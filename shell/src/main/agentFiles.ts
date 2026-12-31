@@ -8,8 +8,10 @@
 //   - In a film, nor its texts, its shots, or a picture or a sound that they name: *Redo this shot* puts the texts back as they
 //     were, not the files. A program copied into a shot's folder would pass for one that our agent wrote.
 //   - No name already taken is written over.
-//   - Only what History holds is deleted: what .gitignore names could not come back. Nor is that moved or copied: under
-//     another name it would enter History, then a Push (a key, a private folder), and *Go back* would take it away.
+//   - Only what History holds is deleted: what .gitignore names, or projectGit.ts keeps on this computer (HERE_ONLY), could not
+//     come back. Nor is that moved or copied: under another name it would enter History, then a Push (a key, a private folder),
+//     and *Go back* would take it away.
+//   - Each act is done in the project's line of versions (studio.ts ▸ recorded): the version made here before a delete is in that turn.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { straight } from './handWork';
@@ -100,7 +102,7 @@ function under(dir: string, rel: string, forList = false): Entry[] {
 /** Why the agent leaves this place alone, or ''. */
 function ours(real: string, film: boolean): string {
     if (/(^|\/)\.git(\/|$)/i.test(real) || /^project\.json$/i.test(real)) return 'the project\'s history (.git) and its settings (project.json) are kept by LlmOnLan.';
-    if (/\.blend$/i.test(real)) return 'a Blender file stays where it is: the person looks after it.';
+    if (/\.blend(\.[0-9a-f]{8}\.tmp)?$/i.test(real)) return 'a Blender file stays where it is: the person looks after it.';
     if (film && FILM.test(real)) return 'the film keeps its texts, its shots and its marks where they are; write and edit change its texts.';
     return '';
 }
@@ -225,14 +227,14 @@ export async function agentFiles(dir: string, asked: unknown, o: FilesOptions): 
             // Made or changed since the last version (by the agent in this reply, by the person meanwhile): a version first.
             let lost = await notInHistory(dir, rels);
             if (lost.length) { await commitAll(dir, `Agent: before deleting ${from.rel}`, AGENT); lost = await notInHistory(dir, rels); }
-            if (lost.length) throw new No(`${lost[0]} is not kept in History (.gitignore leaves it out), so it could not come back: the person deletes it.`);
+            if (lost.length) throw new No(`${lost[0]} is not kept in History, so it could not come back: the person deletes it.`);
             if (o.stopped()) throw new No('stopped by the person.');
             removeTree(from.abs);
             return { ok: true, text: rels.length ? `Deleted ${from.rel}${rels[0] === from.real ? '' : ` (${sum(from.files)})`}. The person finds it again in History.` : `Deleted ${from.rel}, an empty folder.` };
         }
         if (typeof a.to !== 'string' || !a.to.trim()) throw new No('say where: the new path, in `to`.');
         const out = await leftOut(dir, from.files.map((e) => e.rel));
-        if (out) throw new No(`${out} is kept out of History (.gitignore names it), and under another name it would enter it: the person looks after it.`);
+        if (out) throw new No(`${out} is kept out of History, and under another name it would enter it: the person looks after it.`);
         if (a.action === 'copy' && (from.files.length > MAX_FILES_PER_PROJECT || from.files.reduce((n, e) => n + e.size, 0) > MAX_BYTES_PER_PROJECT)) throw new No(`${from.rel} is more than a project may hold (${sum(from.files)}).`);
         const to = free(dir, a.to, film, o, from);
         if (a.action === 'copy') await copyTo(from.abs, to.abs, o.stopped); else await rename(from.abs, to.abs, o.stopped);

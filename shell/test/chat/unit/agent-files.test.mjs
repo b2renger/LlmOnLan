@@ -174,6 +174,34 @@ export default (/** @type {any} */ test) => {
     assert.equal(fs.readFileSync(p.at('private/diary.txt'), 'utf8'), 'D', 'never touched');
   });
 
+  test('agent-files: what stays on this computer only is neither deleted, moved nor copied, whatever .gitignore says and even when an older version has it', async () => {
+    const film = { 'film.json': '{}', 'index.html': 'x', '.gitignore': 'shots/one/shot.mp4\n', 'shots/one/shot.mp4': 'V' };
+    for (const files of [film, {}]) {      // a film, and a project that is none
+      const p = await project({ ...files, 'refs/blender/scene-1.md': 'LIST', 'refs/blender/other.md': 'O' });
+      for (const action of ['copy', 'move', 'delete']) for (const path of ['refs/blender/scene-1.md', 'refs/blender', 'refs']) await p.no({ action, path, to: 'elsewhere' }, /kept out of History|not kept in History|the film keeps/);
+      if (files === film) await p.no({ action: 'copy', path: 'shots/one', to: 'elsewhere' }, /shots\/one\/shot\.mp4 is kept out of History/);
+      // A version of an older LlmOnLan has the list: Go back leaves it as it is, so it would not give it back.
+      const git = require('isomorphic-git'); await git.add({ fs, dir: p.dir, filepath: 'refs/blender/scene-1.md' }); await git.commit({ fs, dir: p.dir, message: 'old', author: G.PERSON });
+      await p.no({ action: 'delete', path: 'refs/blender/scene-1.md' }, /not kept in History|the film keeps/); await p.no({ action: 'copy', path: 'refs/blender/scene-1.md', to: 'mine.md' }, /kept out of History/);
+      p.put('copy.md', 'LIST'); await p.ok({ action: 'delete', path: 'copy.md' }); assert.equal((await G.history(p.dir))[0].message, 'Agent: before deleting copy.md', 'the list does not count as its copy');
+    }
+    const p = await project({ 'a.txt': 'a' }); p.put('models/chair.blend.0a1b2c3d.tmp', 'half'); await p.no({ action: 'copy', path: 'models', to: 'm' }, /it holds models\/chair\.blend\.0a1b2c3d\.tmp: a Blender file/);
+  });
+
+  test('agent-files: a version that left a held file out does not count as having it; nor is anything deleted that no version can take', async () => {
+    const p = await project({ 'a.txt': 'a', 'b.txt': 'b', '.gitignore': 'private/\n', 'private/x': 'X' }); const start = (await G.history(p.dir))[0].oid;
+    const was = fs.readFileSync; const hold = (/** @type {string} */ rel) => { /** @type {any} */ (fs).readFileSync = (/** @type {any} */ f, /** @type {any[]} */ ...o) => { if (path.resolve(String(f)) === p.at(rel)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return was(f, ...o); }; };
+    p.put('a.txt', 'an hour by hand'); p.put('b.txt', 'too');
+    try {
+      hold('a.txt'); assert.ok(await G.commitAll(p.dir, 'You: before this reply', G.PERSON)); await p.no({ action: 'delete', path: 'a.txt' }, /a program holds this file/);
+      hold('.gitignore'); await p.no({ action: 'move', path: 'private', to: 'open' }, /a program holds this file/);      // unread, it would name nothing
+    } finally { fs.readFileSync = was; }
+    // A merge begun with git: no version can be made, so what changed since the last one stays. What that one has may go.
+    fs.writeFileSync(p.at('.git/MERGE_HEAD'), `${start}\n`); await p.no({ action: 'delete', path: 'a.txt' }, /not kept in History/); fs.rmSync(p.at('.git/MERGE_HEAD'));
+    await p.ok({ action: 'delete', path: 'a.txt' }); const [last] = await G.history(p.dir); assert.equal(last.message, 'Agent: before deleting a.txt');
+    await G.restore(p.dir, last.oid); assert.equal(fs.readFileSync(p.at('a.txt'), 'utf8'), 'an hour by hand');
+  });
+
   test('agent-files: a reply that may change nothing lists, and does nothing else; nor does one the person stopped', async () => {
     const p = await project({ 'a.txt': 'a' });
     for (const more of [{ not: 'planning: nothing is changed.' }, { stopped: () => true }]) {

@@ -369,6 +369,40 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  test('studio: two versions asked for at the same instant are one after the other: none is outside the history', async () => {
+    const r = rig();
+    try {
+      for (let i = 0; i < 4; i += 1) {
+        fs.writeFileSync(path.join(r.dir, 'film.json'), `{"n":${i}}`); const made = (await Promise.all([r.studio.commit(PID, 'film.json'), r.studio.commit(PID, 'before')])).map((x) => x.oid).filter(Boolean);
+        const { commits } = await r.studio.history(PID); assert.deepEqual([made, commits.length], [[commits[0].oid], i + 1]);
+      }
+      fs.writeFileSync(path.join(r.dir, 'film.json'), 'by hand'); const { commits } = await r.studio.history(PID); const [save, back] = await Promise.all([r.studio.commit(PID, 'film.json'), r.studio.restore(PID, commits[2].oid)]);
+      assert.deepEqual((await r.studio.history(PID)).commits.slice(0, 2).map((c) => c.oid), [back.oid, save.oid], 'a Save, then a Go back');
+      assert.equal((await r.studio.remote(PID, 'https://127.0.0.1:9/a/b.git')).ok, true); fs.writeFileSync(path.join(r.dir, 'film.json'), 'by hand again'); const was = (await r.studio.history(PID)).commits.length; const [made, sent] = await Promise.all([r.studio.commit(PID, 'film.json'), r.studio.push(PID)]);
+      const now = (await r.studio.history(PID)).commits; assert.deepEqual([sent.code, now.length, now[0].oid], ['E_RUNTIME', was + 1, made.oid], `a Save, then a Push (no server there): ${sent.message}`);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: the agent stopped while the project was recorded before a reply (a skill switched off, another project\'s message): a sentence', async () => {
+    const r = rig(); const ask = (projectId, text) => r.studio.prompt({ projectId, threadId: projectId, model: 'm', text }); const other = 'other-abcd1234'; fs.mkdirSync(path.join(r.root, other));
+    try {
+      const a = await ask(PID, 'hello'); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId);
+      const [said, off] = await Promise.all([ask(PID, 'hello'), r.studio.switchSkill('ponytail', false)]); assert.deepEqual([said.ok, said.code, off.ok], [false, 'E_START', true]); assert.match(said.message, /send your message again/);
+      const b = await ask(PID, 'hello'); assert.equal(b.ok, true, JSON.stringify(b)); await r.done(b.turnId);
+      const [one, two] = await Promise.all([ask(PID, 'write mine.txt: x'), ask(other, 'write theirs.txt: x')]); assert.deepEqual([one.code, two.ok], ['E_START', true]); await r.done(two.turnId); assert.deepEqual([fs.existsSync(path.join(r.dir, 'mine.txt')), fs.existsSync(path.join(r.root, other, 'theirs.txt'))], [false, true]);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: the long answers kept for the agent go when LlmOnLan closes; one that another program holds stops neither the agent nor the close', async () => {
+    const r = rig(); const lists = path.join(r.data, 'lol-studio', 'dsh', 'lol-lists'); const long = path.join(lists, 'session-x', 'a-glob-results.txt'); const put = () => { fs.mkdirSync(path.dirname(long), { recursive: true }); fs.writeFileSync(long, 'a.txt'); };
+    put(); const holds = spawn(NODE, ['-e', 'setTimeout(() => {}, 30000)'], { cwd: path.dirname(long), stdio: 'ignore' }); await new Promise((ok) => holds.once('spawn', ok));      // on Windows, a folder that a program works in cannot be taken away
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'hello' }); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId);
+      const t0 = Date.now(); await r.studio.dispose(); assert.ok(Date.now() - t0 < 3000, 'a quit has 4 s for everything');
+    } finally { holds.kill(); await new Promise((ok) => holds.once('exit', ok)); }
+    put(); await r.studio.dispose(); assert.equal(fs.existsSync(lists), false);
+  });
+
   test('studio: "keep going" is ONE reply across the rounds dsh starts, until the model completes the goal', async () => {
     const r = rig();
     const patchFile = path.join(r.data, 'lol-studio', 'dsh', 'profiles', 'sdk', 'cordis.patch.yml');
@@ -1238,6 +1272,25 @@ export default (test) => {
       await r.studio.stop(); assert.deepEqual(await r.done(a.turnId), { reason: 'stopped' });
       const left = fs.readdirSync(r.dir).sort(); await sleep(300); assert.deepEqual(fs.readdirSync(r.dir).sort(), left, 'nothing after the end');
     } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: the tool `files` waits while a version is made, and the version of the reply waits for its last act', async () => {
+    const r = rig(); const at = (/** @type {string} */ rel) => path.join(r.dir, rel); const was = fs.promises.readdir; const versions = async () => (await r.studio.history(PID)).commits;
+    const until = async (/** @type {() => boolean} */ f) => { for (let i = 0; i < 400 && !f(); i += 1) await sleep(10); assert.ok(f(), String(f)); };
+    try {
+      fs.writeFileSync(at('a.jpg'), 'A');
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'line', model: 'm', text: 'steps 2 then files move a.jpg to b.jpg; files delete b.jpg' }); assert.equal(a.ok, true, JSON.stringify(a));
+      // A Save that is long to make: its list of the files waits.
+      let go = () => {}; const gate = new Promise((ok) => { go = () => ok(null); }); let asked = false;
+      /** @type {any} */ (fs.promises).readdir = async (/** @type {any[]} */ ...o) => { asked = true; await gate; return /** @type {any} */ (was)(...o); };
+      fs.writeFileSync(at('note.txt'), 'by hand'); const save = r.studio.commit(PID, 'note.txt'); await until(() => asked);
+      const seen = (/** @type {string} */ kind) => r.got.filter((m) => m.turnId === a.turnId && m.rec && m.rec.kind === kind);
+      await until(() => seen('call').some((m) => m.rec.name === 'move')); await sleep(200);
+      assert.ok(fs.existsSync(at('a.jpg')) && !fs.existsSync(at('b.jpg')), 'not while it is made');
+      go(); fs.promises.readdir = was; await r.done(a.turnId);
+      const list = await versions(); assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent: steps 2 then files move a.jpg to b.jpg; files delete b.jpg', 'You: note.txt', 'You: before this reply']);
+      assert.deepEqual([list[1].oid, fs.readdirSync(r.dir).filter((n) => n !== '.git')], [(await save).oid, ['note.txt']]);
+    } finally { fs.promises.readdir = was; await r.studio.dispose(); }
   });
 
   test('studio: the tool `files` on the REAL dsh — always offered, several calls in one answer done in their order; its answers and its refusals reach the model; a planning turn only lists (when the runtime is built)', async () => {

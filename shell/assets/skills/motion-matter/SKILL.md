@@ -74,7 +74,7 @@ order. No `Math.random()`, no variable that grows. A turn, a size, a place is al
   `matter: 'chrome'`), `on: 'caption'` (a small line below: a place, an hour). `at`: the second when it comes, 0.8 or later: the event
   first, then its word. Until then the thing alone fills the picture, and the camera draws back to make room for the word. Its size, its place
   and its colour are chosen for you.
-- `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. `mirror: 0.4`: a floor that reflects.
+- `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. Beside `ground`, not in `more`: `mirror: 0.4`, a floor that reflects.
 
 ## 4. Movement: every verb gives a number for `t`
 
@@ -96,7 +96,7 @@ at `y = b`.
   faces us. `cone` [radius at the foot, half height, radius at the top]. `ring` [radius, 0, thickness], faces us.
 - `color`: the film's own, `'a'` red or coral, `'b'` blue, `'c'` yellow, `'d'` green, `'ink'`, `'white'`, `'ground'`; a thing its colour makes
   known (a leaf, bread, a brick) takes a `'#rrggbb'`.
-- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a canvas of w x h).
+- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a w x h canvas; `g` alone: no second canvas, no `Path2D`).
 - `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
   Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
   shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours;

@@ -491,11 +491,12 @@ function createPanel(host, app) {
   }
   /** The words of a job that no line can show, under the film. @param {string} words */
   const under = (words) => { backNote.set(projectId, words); paintStates(); };
-  /** A job whose shot has another maker by now, or is off the list: no line shows it and no Stop reaches it, so it is stopped here. Not while the agent writes the list. */
+  /** A job whose shot has another maker by now, or is off the list: no line shows it and no Stop reaches it, so it is stopped here; one that failed is let go, for the line is the new maker's (what may still run on ComfyQ is said under the film). Not while the agent writes the list. */
   function astray() {
     if (busy || !film) return; const of = projectId;
     for (const [id, j] of jobs) {
-      const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (j.state === 'made' || j.state === 'failed' || (s && s.maker === (j.maker || 'comfyq'))) continue;
+      const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (j.state === 'made' || (s && s.maker === (j.maker || 'comfyq'))) continue;
+      if (j.state === 'failed') { if (NOT_BOOKED[j.code]) under(jobWords(j)); void shots.took(of, id); jobSaid(id, null); continue; }
       if (j.ctl) j.ctl.abort(); jobSaid(id, null);
       if (!j.ctl) void shots.stop(of, id).then((/** @type {any} */ r) => { if (projectId === of && !(r && r.ok)) under(t('film.cqLeft', { why: String((r && r.message) || '?') })); });
     }
@@ -568,7 +569,7 @@ function createPanel(host, app) {
     if (mine && !picking.had) line.append(button(t('film.cqStop'), 'film-cq-stop film-bl-nopick', () => { void shots.sceneStop(projectId); }, t('film.tipBlPickStop')));
     else { const b = button(t('film.blPick'), 'film-bl-pick', () => { void pickFile(s.id, false); }, t('film.tipBlPick')); b.disabled = !canBlend() || busy || drawn || !!picking; line.append(b); }
     const lost = (of && of.missing) || []; const runs = of ? [...of.programs, ...(of.drivers ? [t('film.blDrivers', { n: of.drivers })] : [])] : []; const some = (/** @type {string[]} */ l) => (l.length > 4 ? t('film.blOthers', { files: l.slice(0, 4).join(', '), n: l.length - 4 }) : l.join(', '));
-    const words = mine ? [t(picking.had ? 'film.blPickWaits' : 'film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
+    const words = mine ? [picking.had ? t('film.blPickWaits') : t('film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
     return [field(t('film.blFrom'), one), line, say_];
   }
   /** Another start: what was drawn and written was for the one before. The program goes out of the folder, and stays in the film's history. @param {string} id @param {string} from */

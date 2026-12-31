@@ -47,10 +47,12 @@ LlmOnLan/
                          #   test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop; lol-computer.mjs, a page runs a graph; lol-motion.mjs, a film made of code, with
                          #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, lol-scene.mjs, its shots in 3D, and lol-stage.mjs with
-                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, lol-bricolage.ttf, lol-fraunces.ttf and lol-syne.ttf, their letters (SIL OFL 1.1); lol-mediabunny.mjs,
+                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, fifteen lol-<name>.ttf, the films' letters (their licences: lol-letters.LICENSE.txt); lol-mediabunny.mjs,
                          #   Mediabunny 1.66.8, unmodified, MPL-2.0, its licence beside it), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), sculta-0.6.0/ (sculta's web engine, unmodified, MIT, and our
                          #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel),
+                         #   blender-shot/ (what Blender runs for a film's shot: shot.py and lol3d.py, the words of a scene and the check; bring.py and
+                         #   theirs.py, a copy of the person's own .blend; src/main/blenderShots.ts and ownBlend.ts),
                          #   agent-run/ (node-like.js: what stands for Node when the agent runs its code; src/main/runProgram.ts)
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,
                          #   gen-comfyq-prompts.cjs (ComfyQ's workflow bundles → src/main/comfyqPrompts.json)

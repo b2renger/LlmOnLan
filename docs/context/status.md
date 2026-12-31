@@ -7,7 +7,11 @@
 
 > **On `main`, not released:**
 > - client: **a person's notes on a film's pictures** ([FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md) step 1): draw on the picture, write what to change, and one press corrects every shot that has a note;
-> - client: the films' style **Matter and light** (step 3): solid things, shadows, a camera that places itself, simple people, three typefaces that come with LlmOnLan. *Not checked: a Mac's graphics chip; a person's opinion of a film made in the app;*
+> - client: the films' style **Matter and light** (step 3): solid things, shadows, a camera that places itself. *Not checked: a Mac's graphics chip; a person's opinion of a film made in the app;*
+> - client: in every style of a film, simple people with no face, and a menu of fifteen typefaces that come with LlmOnLan;
+> - client: **a shot of the person's own Blender file** ([client.md](client.md)): Blender draws it from a copy, their file is never written. *Not run yet: its own tests, and the copy made through the client;*
+> - client: what a film's own check finds goes back to the agent by itself, twice at most; and the agent asks ComfyQ for a shot's first picture when the person's own words name ComfyQ;
+> - client: in LOL Vibe, what a person changed by hand is kept in the project's history before the agent's reply or a *Go back* writes over it. *Not run yet;*
 > - client: LOL Computer's **Where is it?** and **Watch** ([COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 1 to 3): a box around each thing named in a picture; hands, a body, a face, objects through this computer's camera. Its files are published ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1)). *Not checked: a real camera, a real person, a slow laptop;*
 > - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; four presses of LOL Motion that could vanish without a word now act, or say why;
 > - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);

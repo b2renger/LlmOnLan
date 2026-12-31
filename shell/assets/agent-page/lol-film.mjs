@@ -1,4 +1,4 @@
-// lol-film.mjs — the page of a film made in LOL Motion (LOL_MOTION_PLAN steps 2 and 5; the motion skill, part 8).
+// lol-film.mjs — the page of a film made in LOL Motion (LOL_MOTION_PLAN steps 2 and 5; the motion skill).
 //
 // A film is a list, film.json, and one file a shot. The project's index.html is one line that loads this file, and nobody
 // edits it. This file reads the list, loads each shot by itself, and gives them to lol-motion.mjs:

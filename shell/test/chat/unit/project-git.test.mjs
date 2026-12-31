@@ -111,6 +111,47 @@ export default (test) => {
     assert.deepEqual(await G.notInHistory(dir, ['a.txt', 'copy.txt', 'new.txt', 'my.key']), ['new.txt', 'my.key']);
   });
 
+  /** `file` is held by another program while `fn` runs, as Windows says it: no read of it answers. */
+  const held = async (file, fn) => {
+    const was = [fs.readFileSync, fs.promises.readFile]; const busy = (f) => { if (path.resolve(String(f)) === path.resolve(file)) throw Object.assign(new Error(`EBUSY: resource busy or locked, open '${f}'`), { code: 'EBUSY' }); };
+    fs.readFileSync = (f, ...o) => { busy(f); return was[0](f, ...o); }; fs.promises.readFile = async (f, ...o) => { busy(f); return was[1].call(fs.promises, f, ...o); };
+    try { return await fn(); } finally { [fs.readFileSync, fs.promises.readFile] = was; }
+  };
+  const names = async (dir, oid) => (await G.changes(dir, oid)).map((f) => f.path);
+
+  test('project git: a file that another program holds waits for the next version, and the rest is recorded; going back and a Push stop whole before anything is written', async () => {
+    const dir = tmp('held'); const at = (n) => path.join(dir, n); fs.writeFileSync(at('film.json'), '1'); fs.writeFileSync(at('effect.ecproj'), 'one'); const v1 = await G.commitAll(dir, 'Agent: first', G.AGENT);
+    for (const name of ['effect.ecproj', 'new.ecproj']) {      // one the history follows, and one it has never seen
+      fs.writeFileSync(at(name), `an hour by hand in ${name}`); fs.writeFileSync(at('film.json'), `by hand beside ${name}`);
+      await held(at(name), async () => {
+        await assert.rejects(G.restore(dir, v1), /EBUSY/); await assert.rejects(G.push(dir, null), /EBUSY/); assert.equal(fs.readFileSync(at('film.json'), 'utf8'), `by hand beside ${name}`, 'nothing was written');
+        assert.deepEqual(await names(dir, await G.commitAll(dir, 'You: before this reply', G.PERSON, 'project.json')), ['film.json']); assert.equal(await G.commitAll(dir, 'You: before this reply'), null);
+      });
+      assert.deepEqual(await names(dir, await G.commitAll(dir, 'Agent: next', G.AGENT)), [name], 'let go: it is in the next one');
+    }
+    fs.writeFileSync(at('.gitignore'), 'shots/01/shot.mp4\n'); fs.mkdirSync(at('shots/01'), { recursive: true }); fs.writeFileSync(at('shots/01/shot.mp4'), 'FILM');
+    await held(at('.gitignore'), () => assert.rejects(G.commitAll(dir, 'x'), /EBUSY/, 'its lines unread, the films would go in'));
+  });
+
+  test('project git: what LlmOnLan leaves out of the history stays out, and on the disk, back to before its line was in .gitignore and forward again', async () => {
+    const dir = tmp('ours'); const put = (n, t) => { fs.mkdirSync(path.dirname(path.join(dir, n)), { recursive: true }); fs.writeFileSync(path.join(dir, n), t); }; const drawn = { 'shots/01/shot.mp4': 'FILM', 'shots/01/effect.mp4': 'FILM 2', 'refs/annotations/a.jpg': 'NOTE' };
+    const there = () => { for (const [n, t] of Object.entries(drawn)) assert.equal(fs.existsSync(path.join(dir, n)) && fs.readFileSync(path.join(dir, n), 'utf8'), t, n); };
+    put('film.json', '{}'); const v1 = await G.commitAll(dir, 'Agent: the list', G.AGENT);
+    put('.gitignore', 'mine/\nshots/01/shot.mp4\nshots/*/effect.mp4\nrefs/annotations/\n'); put('shots/01/scene.py', 'x'); for (const [n, t] of Object.entries(drawn)) put(n, t); const v2 = await G.commitAll(dir, 'Agent: a shot', G.AGENT);
+    assert.deepEqual(await names(dir, await G.restore(dir, v1)), ['.gitignore', 'shots/01/scene.py']); there(); assert.equal(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'), 'shots/01/shot.mp4\nshots/*/effect.mp4\nrefs/annotations/\n', 'our lines stay, theirs go back');
+    assert.deepEqual(await names(dir, await G.restore(dir, v2)), ['.gitignore', 'shots/01/scene.py']); there();
+    // A history that an older LlmOnLan has filled so: they leave it, and stay on the disk.
+    fs.rmSync(path.join(dir, '.gitignore')); assert.deepEqual(await names(dir, await G.commitAll(dir, 'Back to: Agent: the list')), ['.gitignore', ...Object.keys(drawn)].sort());
+    assert.deepEqual(await names(dir, await G.restore(dir, v2)), ['.gitignore', ...Object.keys(drawn)].sort()); there(); put('shots/01/shot.mp4', drawn['shots/01/shot.mp4'] = 'drawn again'); assert.equal(await G.commitAll(dir, 'You: before this reply'), null, 'and nothing of them comes back');
+  });
+
+  test('project git: no version while a merge the person began with git is not finished; Go back says why, and writes nothing', async () => {
+    const dir = tmp('merge'); const f = path.join(dir, 'index.html'); fs.writeFileSync(f, 'one'); const v1 = await G.commitAll(dir, 'Agent: first', G.AGENT); const open = path.join(dir, '.git', 'MERGE_HEAD');
+    fs.writeFileSync(open, `${v1}\n`); fs.writeFileSync(f, '<<<<<<< HEAD\nours\n=======\nside\n>>>>>>> side\n'); assert.equal(await G.commitAll(dir, 'You: before this reply'), null);
+    for (const go of [() => G.restore(dir, v1), () => G.push(dir, null), () => G.pull(dir, null)]) await assert.rejects(go, /a merge begun with git .* is not finished/); assert.deepEqual([(await G.history(dir)).length, fs.readFileSync(f, 'utf8').slice(0, 7)], [1, '<<<<<<<']);
+    fs.rmSync(open); assert.match(await G.commitAll(dir, 'You: a save'), G.OID_RE);
+  });
+
   test('project git: the projects API never lists or counts the .git folder', async () => {
     const { createProjectsApi } = require(path.join(BUILD, 'projects.js'));
     const root = tmp('api');
