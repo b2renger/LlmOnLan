@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (17:55-19:20), by day: **a model of the person's turns on a clean ground, in the light of a studio** (branch `motion-turntable`, not on `main`)
+
+MOTION_IDEAS_PLAN step 2, approved by the owner at 17:48 with its privacy sentence, for v0.2.39. What it does: [client.md](context/client.md) ▸ *A 3D model of theirs, and the turntable*. **All the pictures were drawn on the processor by Cycles; the shots use EEVEE, which needs a graphics card, lent to ComfyQ that evening.** So how it looks and how long it takes in the product is not known yet:
+`docs/spike/runs/turntable/draws.cjs` is ready to say it.
+
+- **The files** (made by Blender 5.1.1 for this, `docs/spike/runs/turntable`): a screw of 3 mm, a building of 41 m a kilometre from the origin, a chair as `.blend`, `.glb`, `.obj` lying down and `.obj` without colours, a `.gltf` with its data beside it, three things of which one picture is missing, a vase, a lamp of chrome and brass, and a `.blend` with a mirror, a cutter, a thing that
+  follows another and a bone. Through the compiled client, on the real Blender: each listed in 1.3 to 2.1 s and drawn; five broken ones and seven that name another computer refused; the originals' sums and dates as before; no path told. About 300 MB: a `.glb` of 6.5 million points 37 s and 5.2 GB of memory, its copy 346 MB; an `.obj` of 2.4 million points 14 s and 2.3 GB.
+- **Found: a model can send the person's name to another computer.** Blender's importers look for a picture wherever the model says, and to ask Windows whether `\\host\share\x.png` is there signs in on `host`. The names are read as text first, and such a one is refused. Read in the importer's code and tried: it drops quotes, joins a line cut in two, and reads a `.mtl` of the model's own name that
+  nobody named: each has its test. Fourteen walls of this check were each taken out once: the unit is red each time. A `.blend` is not guarded: it is opened as Blender opens it.
+- **Found, in v0.2.37 too: every movement of a Blender shot was eased.** Blender does not read its preference for new keys when a program puts one, so *straight* and *jump* did nothing: 1 s into a move of 4 units in 4 s, both were at 0.63. Mended alone (e8027d8c), already on `next`. The first proof of the turntable's seam had missed it: at both ends of an eased turn the steps are the smallest, and alike.
+- **Found, in the person's own Blender file as v0.2.38 would have had it:** `theirs()`, all their things together, also took what the shot had just made. `ground(); camera([theirs()])` aimed at a ground 400 steps wide; `ground(); turntable(theirs())` gave an empty picture and no fault was said; `move(theirs('back')); turntable(theirs())` lost the part that moved. Mended (52c9781d, and b8d57267 on `next`), seen before and after in Blender, with a unit.
+- **The words of before against the turntable,** on a `.blend`, a vase, an `.obj` without colours and a lamp of chrome, small, by Cycles: seen by the session, the new one is better on all four (the light stays while the thing turns; a clear ground of the film's colour; the chrome has something to reflect). It costs a third more to draw there (46 s for 30 pictures against 35). The eye that does not know which is which: not asked yet (`judge.cjs`).
+- **The seam, then:** 1.5 degrees a picture, all along 8 s. The chair: the first picture against the one after the last 0.000 of 255 on the mean; the last to the first 0.810, the first to the second 0.818. The building: 0.002, 3.127, 3.079.
+- **Thirty pictures a second**, as the film (25 before: one picture in six was shown twice). A file that moves by itself keeps its own rate. A fifth more pictures to draw.
+- **Time, on the processor of this computer** (Ryzen 9 9950X3D), one picture of 1280×720 by Cycles with 24 rays: 22 s on 2 threads, 14 s on 4, 7 s on 8. A turn of 8 s is 240 pictures. So Cycles on a processor is not for people. A school laptop, a MacBook M1 and EEVEE: **not measured**.
+- **With the farm's model:** not asked yet: `ten_sentences.cjs` waits for its turn.
+- **Run:** whole units 2436 passed, 2 red, 1 skipped (19:00, before the merge of `next`); after it own-blend, blender-shots, film, skills, docs: 84 passed, 2 red; lint 0; types clean; `models.cjs` whole, 24 files (19:18). The clicks in the client (k51-f, k51-o, k51-p): not run yet.
+- **Red until the merge:** `docs.test.mjs` (tutorials 63 and 64 are on other branches, the pictures of 62 and 65 are not taken).
+- **Not run:** a graphics card, a Mac, the scene of the picture of tutorial 65, a person's own model from a 3D program other than Blender.
+
 ## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
 
 Thirteen tutorials of LOL Motion and tutorial 62 have a new picture, taken from the client itself with the farm's Qwen4 as the agent (`test/docs-pictures/`): a film made for them, its shots redone, noted, drawn in Blender. ComfyQ is a stand-in in them, and Blender draws them small and on the processor.
