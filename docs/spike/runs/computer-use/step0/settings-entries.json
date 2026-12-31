@@ -1,0 +1,57 @@
+{
+ "Système": [
+  "Écran",
+  "Son",
+  "Notifications",
+  "Concentration",
+  "Marche/Arrêt",
+  "Stockage",
+  "Partager",
+  "Multitâche"
+ ],
+ "Bluetooth et appareils": [
+  "Périphériques",
+  "Imprimantes et scanners",
+  "Appareils mobiles",
+  "Caméras",
+  "Souris",
+  "Clavier",
+  "Stylet et Windows Ink",
+  "Exécution automatique",
+  "USB"
+ ],
+ "Réseau et Internet": [
+  "Ethernet",
+  "VPN",
+  "Proxy",
+  "Accès à distance",
+  "Paramètres réseau avancés"
+ ],
+ "Applications": [
+  "Applications installées",
+  "Paramètres avancés des applications",
+  "Applications par défaut",
+  "Actions",
+  "Applications pour les sites web",
+  "Lecture de vidéos",
+  "Démarrage",
+  "Reprendre"
+ ],
+ "Heure et langue": [
+  "Date et heure",
+  "Langue et région",
+  "Saisie",
+  "Voix"
+ ],
+ "Accessibilité": [
+  "Taille du texte",
+  "Effets visuels",
+  "Pointeur de souris et interaction tactile",
+  "Curseur de texte",
+  "Loupe",
+  "Filtres de couleur",
+  "Teinte de l’écran",
+  "Thèmes contrastés",
+  "Narrateur"
+ ]
+}

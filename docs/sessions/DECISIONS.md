@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (18:34), by day; recorded at 18:37.** The answer to the page of the window trial (18:11): *"Playwright mcp is probably a good fit for lol vibe. We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials."* So:
+  - (1) **Playwright MCP is for LOL Vibe:** its agent opens, uses and looks at the pages it makes. A plan with its trial comes first ([VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md)); this is taken as the yes to try the official package in a test folder, not as a yes to ship it.
+  - (2) **cua-driver stays, for the system's settings:** it shows where to click. It is not taken as a yes to press anything, nor as a yes to its privacy sentences: they come back, written for this narrower use.
+  - (3) **Show and tell in our own app, for the tutorials** (*"mayb"*): a plan first, with (2), in [COMPUTER_USE_PLAN](../plans/COMPUTER_USE_PLAN.md).
 - **2026-12-31, the chat (17:48), by day; recorded at 17:50.** Three pages and one question answered at once:
   - (1) **[MOTION_IDEAS_PLAN](../plans/MOTION_IDEAS_PLAN.md): *"yes to all"*.** Its order (the words in fields first, then the turntable, the charts, ComfyQ's cards, the smaller ones), the three sentences for the privacy page, and the line for what is already true today.
   - (2) **What the privacy page must say for client v0.2.38 (the page of 17:21): *"yes to all"*.** Its sentences are written as they are there, with the date of the agent's booking corrected. v0.2.38 waits for its last checks and for the owner's go.
