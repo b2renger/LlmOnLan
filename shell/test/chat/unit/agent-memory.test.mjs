@@ -177,6 +177,9 @@ export default (/** @type {any} */ test) => {
     await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
     const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
     try {
+      await r.say('Hello');
+      const hello = r.memory().now;
+      assert.ok(hello.talk < 100 && hello.rules > 1000, `dsh's own messages are not the chat: ${JSON.stringify(hello)}`);
       await r.say('Our colours are teal and sand. tell a long story');
       const first = r.memory().now;
       assert.equal(first.exact, true, JSON.stringify(first));

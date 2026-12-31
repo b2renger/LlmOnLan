@@ -51,6 +51,7 @@ export const MEMORY_JS = `// LlmOnLan: how full the coding agent's memory is, an
 const say = (m) => { if (process.connected) process.send(m, () => { /* gone meanwhile */ }); };
 const words = (blocks) => (Array.isArray(blocks) ? blocks : []).filter((b) => b && b.type === 'text').map((b) => b.text).join('\\n\\n').trim();
 const chain = (e) => { const out = []; for (let x = e; x && out.length < 6; x = x.cause) out.push([x.code, x.message].filter(Boolean).join(' ')); return out.join(': '); };
+const OWN = ['skill-catalog', 'runtime-context'];   // messages that dsh writes in the person's name: its list of skills, the folder and the date
 const doing = new Map();   // session -> the compaction under way: what there was before it, its summary
 const byHand = new Map();  // the number of a "Compact now" -> what stops it
 if (process.channel) process.channel.unref();   // the agent ends when LlmOnLan closes its input, not when this channel does
@@ -63,7 +64,7 @@ export function apply(ctx) {
     let rules = tools && tools.length ? Math.ceil(JSON.stringify(tools).length / 4) : 0, talk = 0, read = 0;
     for (const n of m.nodes) {
       const e = session.eventAt(n.seq);
-      if (e.type === 'system/message') rules += n.tokens; else if (e.type === 'tool/result') read += n.tokens; else talk += n.tokens;
+      if (e.type === 'system/message' || (e.type === 'user/message' && OWN.includes((e.data.source || (e.data.message || {}).source || {}).kind))) rules += n.tokens; else if (e.type === 'tool/result') read += n.tokens; else talk += n.tokens;
     }
     return { used: m.totalTokens, exact: m.baseline.kind === 'usage' && m.surfaceDeltaTokens === 0, rules, talk, read };
   };

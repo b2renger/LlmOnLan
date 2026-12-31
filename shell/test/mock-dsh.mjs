@@ -51,7 +51,7 @@ const event = (sessionId, type, data) => {
   const s = held(sessionId);
   if (type === 'user/message' || type === 'assistant/message') s.talk += Math.ceil(JSON.stringify(data).length / 4);
   if (type === 'tool/result') s.read += Math.ceil(JSON.stringify(data).length / 4);
-  for (const fn of onEvent) fn({ id: sessionId, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n] }) }, e);
+  for (const fn of onEvent) fn({ id: sessionId, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n], data: {} }) }, e);
   send({ method: 'session.event', params: { sessionId, event: e } });
 };
 /** What each session holds, in tokens: dsh's meter for the plugin lol-memory.mjs. */
@@ -77,7 +77,7 @@ const loadMemory = () => (memoryPlugin ||= (async () => {
   if (!file || !fs.existsSync(file)) return;
   (await import(pathToFileURL(file).href)).apply({
     on: (name, fn) => { if (name === 'session/event') onEvent.push(fn); },
-    agents: { get: (id) => (sessions.has(id) ? { session: { id, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n] }) } } : undefined) },
+    agents: { get: (id) => (sessions.has(id) ? { session: { id, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n], data: {} }) } } : undefined) },
     tokenMeter: { measure: ({ id }) => { const s = held(id); return { totalTokens: s.rules + s.talk + s.read, baseline: { kind: 'usage' }, surfaceDeltaTokens: s.summed ? -1 : 0, nodes: [s.rules, s.talk, s.read].map((tokens, n) => ({ seq: n, tokens })) }; } },
     compaction: { compactNow: async (agent, signal) => {
       const s = held(agent.session.id);
