@@ -390,6 +390,21 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  test('studio: a page that goes away while it is served leaves no file open: on Windows, a save of that file was refused until LlmOnLan was closed', async () => {
+    const r = rig();
+    try {
+      const s = await r.studio.serve(PID); const u = new URL(s.url); const root = r.dir;
+      for (const [name, size] of /** @type {[string, number][]} */ ([['film.json', 1500], ['big.json', 8 << 20]])) {
+        const file = path.join(root, name); fs.writeFileSync(file, 'x'.repeat(size));
+        // Hung up at every moment: before the answer, at its beginning, and in the middle of it.
+        for (let i = 0; i < 40; i++) await new Promise((ok) => { const q = http.get({ host: u.hostname, port: u.port, path: `/${name}` }, (a) => { a.on('error', () => {}); if (i % 2) a.once('data', () => { q.destroy(); }); else q.destroy(); }); q.on('error', () => {}); q.on('close', ok); if (i % 4 === 0) q.on('finish', () => setImmediate(() => q.destroy())); });
+        await new Promise((ok) => setTimeout(ok, 300));
+        fs.writeFileSync(`${file}.tmp`, 'new'); fs.renameSync(`${file}.tmp`, file);      // as every save here: EPERM while somebody holds it
+        assert.equal((await get(s.url, { host: u.host, path: `/${name}` })).body, 'new', name);
+      }
+    } finally { await r.studio.dispose(); }
+  });
+
   test('studio: a page runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3) — its own origin only, line by line, one at a time, a hang-up told, and never on the LAN share', async () => {
     const { pageGraphs, PAGE_GRAPHS_PATH } = require(path.join(BUILD, 'pageGraphs.js'));
     /** @type {any[]} */ const sent = [];

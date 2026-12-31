@@ -330,7 +330,8 @@
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21). A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
-  ends off. The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
+  ends off. A page that goes away in the middle leaves no file open (`util.ts` ▸ `sendFile`, 2026-12-31, not released yet; until then
+  Windows refused every later save of that file until LlmOnLan was closed). The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
   the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2; v0.2.25): a page that shows one of those
   pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 111–135 MB as v0.2.28 ships them, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
