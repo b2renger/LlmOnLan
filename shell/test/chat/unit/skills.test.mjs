@@ -14,8 +14,8 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the thirteen the docs name', () => {
-    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'motion-3d', 'motion-matter', 'ponytail', 'shader-art', 'slides', 'solid', 'threejs']);
+  test('the bundled ones are the fourteen the docs name', () => {
+    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'motion-3d', 'motion-matter', 'ponytail', 'shader-art', 'slides', 'solid', 'threejs', 'webxr-quest']);
   });
 
   // devices teaches the protocol of docs/examples/arduino/lol_serial (the Talk to a board template), a Code box and the
@@ -66,6 +66,27 @@ export default (test) => {
     const types = [...step.matchAll(/`([a-z][\w-]*)`/g)].map((m) => m[1]).filter((k) => !['add_box', 'type', 'list_box_types'].includes(k));
     assert.ok(types.length >= 8, `the types it names: ${types}`);
     for (const k of types) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
+  });
+
+  // webxr-quest's page is copied as it is into a person's project: each three.js name and addon it uses must be in the bundle, its code
+  // must compile, and the button must ask in the click itself. (It runs on a stand-in for the headset: docs/spike/ide/pictures/xr-check.js.)
+  test('webxr-quest: its code compiles, on what our three.js r187 really has, and asks for the session first in the click', () => {
+    const md = fs.readFileSync(path.join(SKILLS, 'webxr-quest', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+    const lib = path.join(SKILLS, '..', 'three-r187');
+    const module = fs.readFileSync(path.join(lib, 'three.module.js'), 'utf8'); const core = fs.readFileSync(path.join(lib, 'three.core.js'), 'utf8');
+    const has = new Set([...(module + core).matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((n) => n.trim().split(' as ').pop())));
+    const page = (md.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1]; const pieces = [...md.matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
+    assert.equal(pieces.length, 2, 'the hands, the hit test');
+    for (const code of [page, ...pieces]) {
+      new vm.Script(`(async () => {${code.replace(/^import .*$/gm, '')}})`);
+      for (const [, n] of code.matchAll(/\bTHREE\.([A-Z]\w+)/g)) assert.ok(has.has(n), `THREE.${n} is not in r187`);
+      for (const [, n] of code.matchAll(/renderer\.xr\.(\w+)/g)) assert.match(module + core, new RegExp(`this\\.${n} = |\\b${n}\\(`), `renderer.xr.${n} is not in r187`);
+    }
+    for (const [, f] of md.matchAll(/three\/addons\/([\w/]+\.js)/g)) assert.ok(fs.existsSync(path.join(lib, f)), `${f} is not in the bundle`);
+    const click = page.slice(page.indexOf('button.onclick'));
+    assert.ok(click.indexOf('await') === click.indexOf('await navigator.xr.requestSession('), 'nothing is awaited before the session is asked for: the click would be over');
+    assert.match(page, /depthSensing: \{ usagePreference: \["gpu-optimized"\], dataFormatPreference: \[\] \}/, 'what three.js r187 needs to hide things by itself');
+    assert.doesNotMatch(page, /requiredFeatures/, 'a refused required feature opens nothing');
   });
 
   // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be

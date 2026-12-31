@@ -4257,3 +4257,17 @@ One run each, other builders working on the same computer. All the client's proc
 ### The same cup again (2026-12-30 and 31, a drawn film of 73 s seen at five pictures a second, ten returns, seed 2, never used for tuning)
 
 At rest the red cup had its number again **10 times of 10**, 0.2 to 0.4 s after it was put down; **8 of 10** by the strict count (twice, the hand bringing another cup carried that number for one or two pictures). On the tuning film: 10 at rest, 8 or 9 strict. **On the scoring film the same two scores, 10 and 8, at 4, 8, 15, 25 and 50 pictures a second**, the boxes drawn in a straight line between the film's pictures, and with the boxes trembling by 3 % (the first follower, which counted in pictures, kept 2 to 6 of 10 from 15 a second up). Not tried: a real model at 25 to 50 a second, a real camera. [Film](results/watch-cups-2026-12-30/README.md).
+
+## LOL Vibe's webxr-quest skill (LOLVIBE_SKILLS_PLAN step 4, 2026-12-31)
+
+The coding agent with and without `shell/assets/skills/webxr-quest` (the other thirteen skills in both arms), on Qwen4 (NVFP4, Basalt) of
+spark-59f9, a context of 65,536 and 32,768 tokens a step, each arm its own data folder, the two arms side by side (two requests at once at most).
+Tasks: `t41-xr-balle` (French: a ball in mixed reality that passes behind the real furniture) and `t42-vr-hands` (English: a VR room, a table,
+five cubes to pick up by hand) should load the skill; `t18-three-room` (a 3D room to turn with the mouse) should not. Two measures: the
+**static check** (`_checks/xr.js`: three.js from the project, `xr.enabled`, a session of the right kind given to three.js, `local-floor`,
+`depth-sensing` with its two preferences or `hand-tracking` with something that happens at a pinch, a word when the address is not trusted,
+nothing from the internet) and **the page on a stand-in for the headset** (`pictures/xr-check.js`: it draws on a screen with no headset; its button
+asks for the session in the click; both eyes are drawn; what is behind the stand-in's wall is hidden; no error).
+
+**The rule, written before the run (22:43):** kept if the skill fires in at least 2 of 3 runs of `t41` and of `t42`, never in `t18`, and the
+runs that pass both measures with it are at least as many as without it, task by task.
