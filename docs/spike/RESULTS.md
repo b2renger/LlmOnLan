@@ -4100,7 +4100,7 @@ builder B on four moments of each shot: *right* means that the things named are 
 | 4 | 7 | a platter that turns with nothing on it to show it; a candle whose flame is a ball; a car whose roof hangs above its body (the check's own false remark had made the agent lower the body, below). The box is open on top from its first picture and its ball grows out of nothing: with a stricter eye, 6 |
 
 - *Done when* of step 7 and 7a, line by line. **8 of 10, twice in a row: not reached on one version** (8 and 10 are of two versions; the two rounds of one version are 10 and 7). The code as it is now (after a3e8ddbe and 90eccc20) has had no round. **A first draft in under a minute: not measured by the shot**: 152 to 391 s for
-  five shots, two films at a time on the Spark, which is 30 to 78 s a shot. For Blender itself both are still to measure (the card: `B-gpu.md`).
+  five shots, two films at a time on the Spark, which is 30 to 78 s a shot. For Blender itself both are still to measure.
 - **Two faults of the check, found in rounds 3 and 4, are corrected since (a3e8ddbe, 90eccc20):** "placed at half its height, so it hangs" was said of planets in a space without a ground, and of a car's body on its wheels. The false remark was not harmless: the agent then put the car's body on the ground and left its roof in the air.
 - A look: 12 to 59 s each time.
 
@@ -4113,3 +4113,25 @@ builder B on four moments of each shot: *right* means that the things named are 
 - **The rule built** (`handWork.ts` ▸ `reach`): network address: never drawn, never opened from LlmOnLan; all inside the film's folder: drawn; elsewhere on this computer: only what the work named while the person had it open from LlmOnLan (`<userData>/hand-work.json`). A 3D model, an `.ocio` or any file type not known to be whole counts as elsewhere, even in the folder. A link or a junction on the way counts as elsewhere and is not followed; nothing is written through one.
 - **Left, said:** while the window is open, what is written in the work is taken as the person's, whoever wrote it. On a Mac, where we do not know when the app closes, that lasts until LlmOnLan is closed. Not tried on a Mac or on Linux.
 - With the real EffectCraft command line: a work made, saved, drawn; the film's folder copied elsewhere: drawn there by itself, on its own shot.
+
+## LOL Computer finds and follows: a photo, a hand, a cup (2026-12-30, 22:40 to 2026-12-31, 02:18)
+
+### "Where is it?" on twenty pictures (2026-12-30, spark-59f9, Qwen4 on Basalt, one request a picture, once)
+
+41 things to find: **37 boxed rightly**, 1 box too large (a teapot: the whole tile with its caption), 3 missed (three children side by side came back as one box); nothing invented, and "none" on the picture without a cup. 0.6 to 3.0 s a picture. Where the true place is known (24 things), the
+box and the true one share 0.87 to 0.97 of their surface (0.65 for a cup half hidden by books). Ten pictures drawn by us, ten from this repository: no photo. [Pictures and table](results/where-is-it-2026-12-30/README.md).
+
+### Watch in the app's own closed page, on the processor (2026-12-30, this computer, drawings of ours as the camera)
+
+| Job | Model | Offered 15 a second | Offered 30 a second |
+|---|---|---|---|
+| Hands | MediaPipe 0.10.35 | 15 | 26 |
+| Body | MediaPipe 0.10.35 | 15 | not run |
+| Face | MediaPipe 0.10.35 | 15 | not run |
+| 80 everyday objects | LibreYOLO26 n, ONNX runtime 1.31.1 | 4 | 4 |
+
+One run each, other builders working on the same computer. All the client's processes together held 478 to 527 MB over 24 seconds of hands, 562 to 589 MB over 24 seconds of objects: no climb seen, on a time far too short to show a slow one. On the graphics card (RTX PRO 6000, 2026-12-31 01:12, 30 s each, 30 pictures a second offered, run by the main session at b7d44e58): **hands 30, body 30, face 30**; objects 5, on the processor. **Objects on the card since 2f287d2e (01:56): 30 to 31**, about 270 MiB of the card's memory.
+
+### The same cup again (2026-12-30 and 31, a drawn film of 73 s seen at five pictures a second, ten returns, seed 2, never used for tuning)
+
+At rest the red cup had its number again **10 times of 10**, 0.2 to 0.4 s after it was put down; **8 of 10** by the strict count (twice, the hand bringing another cup carried that number for one or two pictures). On the tuning film: 10 at rest, 8 or 9 strict. **On the scoring film the same two scores, 10 and 8, at 4, 8, 15, 25 and 50 pictures a second**, the boxes drawn in a straight line between the film's pictures, and with the boxes trembling by 3 % (the first follower, which counted in pictures, kept 2 to 6 of 10 from 15 a second up). Not tried: a real model at 25 to 50 a second, a real camera. [Film](results/watch-cups-2026-12-30/README.md).
