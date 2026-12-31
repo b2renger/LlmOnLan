@@ -165,12 +165,20 @@ export default [
             h.assert(/robot/.test(body), 'the agent corrected the shot');
             await h.screenshot('k51-b-twice');
 
-            // Nothing wrong: one look, no message, and it says so, and what it cannot judge.
+            // Every seat of the farm is taken: no picture is drawn, at no tick of the farm, and the look is still to come.
             await h.mock.state({ codeReply: '{"faults": []}' });
+            const tick = () => h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; });
+            await h.eval(() => { const w = /** @type {any} */ (window); const g = w.LolChat.app.gov; w.__may = g.canStart; g.canStart = (/** @type {string} */ k) => k !== 'background' && w.__may(k); w.__sheets = 0; w.addEventListener('message', (/** @type {any} */ e) => { if (e.data && ((e.data.lolFilm || {}).sheet || (e.data.lolMotion || {}).sheet)) w.__sheets += 1; }); return true; });
             await say(`write shots/01-town/shot.mjs: ${SHOT}`);
+            await until(h, (s) => !s.busy && s.checked && s.owed, 60000);
+            for (let i = 0; i < 3; i += 1) { await tick(); await new Promise((r) => setTimeout(r, 300)); }
+            h.eq([await h.eval(() => /** @type {any} */ (window).__sheets), (await asked()).length, (await until(h, (s) => s.owed)).looking], [0, 2, false], 'a full farm: nothing drawn, nothing sent');
+            await h.eval(() => { window.LolChat.app.gov.canStart = /** @type {any} */ (window).__may; return true; }); await tick();
+
+            // A seat again. Nothing wrong: one look, no message, and it says so, and what it cannot judge.
             const fine = await until(h, (s) => !s.busy && s.checked && !s.owed && /nothing/.test(s.look), 60000);
             h.assert(/nothing to correct. It cannot judge the movement/.test(fine.look), fine.look);
-            h.eq([(await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length], [3, 2]);
+            h.eq([(await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length, await h.eval(() => /** @type {any} */ (window).__sheets)], [3, 2, 1]);
 
             // The person sees it look, and stops it: no answer is waited for, nothing is sent, and it does not start again.
             await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }), askDelayMs: 6000, streamRate: { tickMs: 400, perTick: 1 } });

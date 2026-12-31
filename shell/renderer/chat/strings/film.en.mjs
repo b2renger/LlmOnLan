@@ -79,7 +79,7 @@ registerStrings('film', {
   blOff: 'Its program is written. To have it drawn, switch on Preferences ▸ Blender.', blMissing: 'Its program is written, but Blender 5 is not on this computer.',
   blStale: 'The film’s style, its size or the shot’s length has changed since Blender drew it: press Draw it again in Blender.', blFlaws: 'Drawn, but Blender’s check still says: {why}',
   blProgram: 'Blender could not run its program: {why}', blFaults: 'Blender’s check stopped it: {why}', blLate: 'Blender was still at work after 20 minutes, and was stopped.', blClosed: 'LlmOnLan was closed while Blender drew it: press Draw it in Blender.', blBusy: 'Blender draws another shot.', blFailed: 'Blender did not draw it: {why}',
-  blTrustTitle: 'Run the program of “{name}” in Blender?', blTrustBody: 'This program was not written here by the agent, or it was changed since. Blender runs it with your own rights: it can read, change and send any file of this computer. Run it only when you know who wrote it.', blTrustOk: 'Run it',
+  blTrustTitle: 'Run the program of “{name}” in Blender?', blTrustBody: 'This program was not written here by the agent, or it was changed since, or it asks for more than a drawing. Blender runs it with your own rights: it can read, change and send any file of this computer. Run it only when you know who wrote it.', blTrustOk: 'Run it',
   cqShown: 'In the film', cqTakePicture: 'Picture {n}', cqTakeClip: 'Clip {n}',
   tipTake: 'All that ComfyQ made for this shot stays here. Choose the one the film shows; the next clip starts on the last picture you chose.',
   cqToldPicture: 'What ComfyQ is told for the picture', cqToldClip: 'What ComfyQ is told for the movement',

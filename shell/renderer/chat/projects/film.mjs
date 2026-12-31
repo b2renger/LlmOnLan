@@ -155,6 +155,11 @@ export function withHands(film, paths, was, had) {
 export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
 /** @param {string[]} files what a turn changed @returns {string[]} the shots whose program is among them */
 export const scenesOf = (files) => [...new Set(files.map((f) => (/(?:^|\/)shots\/([^/]+)\/scene\.py$/.exec(f.replace(/\\/g, '/')) || [])[1]).filter(Boolean))];
+/** A program that only draws, as the skill asks: no file, no network, no other module, nothing that hides one. Blender would run any of it, with the person's rights, so what does not look so waits for a person's yes even when
+ *  the agent wrote it: a film somebody sent may have told the agent what to write. This reads words, it is no wall: the wall is that nothing runs while Preferences ▸ Blender is off. @param {string} text */
+export const onlyDraws = (text) => !/\b(?:open|exec|eval|compile|globals|locals|vars|getattr|setattr|input|breakpoint)\s*\(|__|\bfilepath\b|\blibraries\b|\bhandlers\b|\btimers\b|\bbpy\s*\.\s*(?:app|utils|path|ops\s*\.\s*(?:wm|script|text|image|sound|preferences|extensions|export_\w+|import_\w+))\b/.test(text)
+  && [...text.matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+)?import\b[ \t]*(.*)$/gm)].every((m) => (m[1] || m[2]).split(',').every((x) => /^\s*(?:lol3d|bpy|bmesh|math|cmath|random|mathutils|itertools|functools|colorsys)(?:\.\w+)*\s*(?:as\s+\w+\s*)?(?:#.*)?$/.test(x)))
+  && !/[;:][ \t]*(?:from[ \t]+[\w.]+[ \t]+)?import\b/.test(text);
 /** The times what Blender's check found goes back to the agent, before the shot is drawn as it is. */
 export const MENDS = 2;
 /** What Blender said of programs it could not run, or whose shot its check stopped, asked of the agent. @param {any} film @param {{id: string, why: string}[]} found */

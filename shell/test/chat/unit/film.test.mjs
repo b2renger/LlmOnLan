@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -177,6 +177,11 @@ export default (/** @type {any} */ test) => {
     const words = askTold(f, f.shots[1], 'picture'); assert.match(words, /^A short film, “[^”]+”, shot by shot:\n1\. Lina part à vélo\./); assert.match(words, /layers of cut paper.*, a deep teal ground/); assert.match(words, /- Lina has short red hair\./); assert.doesNotMatch(words, /written before/);
     const again = askTold(f, { ...f.shots[0], ask: 'Lina part à pied.' }, 'picture'); assert.match(again, /for the sentence “Lina part à vélo\.”: Lina has short red hair\./); assert.doesNotMatch(again, /Other shots/);
     const clip = askTold(f, { ...f.shots[0], seconds: 3.5 }, 'clip'); assert.match(clip, /continues it for 4 seconds\. The picture was made from these words: Lina has short red hair\./); assert.match(clip, /Do not describe again/);
+  });
+
+  test('blender: a program that only draws runs by itself; one that names a file, the network, another module or a way round waits for a yes', () => {
+    for (const ok of ["light('day'); ball('open book', 2, color='c')", 'import math\nfrom math import sin, cos\nimport bpy, mathutils\nx = sin(SECONDS)', 'from mathutils import Vector  # a point', 'import random as r', "bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1)); adopt(bpy.context.object, 'a')"]) assert.ok(onlyDraws(ok), ok);
+    for (const no of ['import os', 'import math, os', 'x = 1; import os', 'if x: import os', 'from urllib.request import urlopen', "open('C:/x')", 'exec ("1")', '().__class__', "bpy.ops.wm.save_as_mainfile(check=True)", "img.filepath = 'x'", "bpy.data.libraries.load('x')", 'bpy.app.driver_namespace', '  import socket', 'from . import x', "getattr(bpy, 'ap' + 'p')", 'import importlib']) assert.ok(!onlyDraws(no), no);
   });
 
   test('long texts: forty shots of 20,000 characters go in messages the agent takes, each shot whole; the other shots, the look and ComfyQ get the beginning only', () => {

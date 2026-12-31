@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, MENDS } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS } from '../projects/film.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
@@ -128,7 +128,7 @@ async function unknownScenes(app, threadId) {
 async function written(app, threadId, scenes, strange, tries) {
   const of = await filmOf(app, threadId); if (!of || !strange) return;
   const line = inLine.get(of) || new Map(); inLine.set(of, line);
-  for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok) continue; await app.repo.kvSet(sceneKey(of, s), f.text); line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
+  for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
 }
 
 /** The other files of the film, as they were before the turn. @param {any} app @param {{projectId: string, files: Map<string, string>}} g */
@@ -492,7 +492,7 @@ function createPanel(host, app) {
     const of = projectId; const line = inLine.get(of) || new Map();
     if (drawing || busy || !film || !of || !canBlend() || (!line.size && !wrong.size) || [...jobs.values()].some((j) => j.maker === 'blender' && j.state !== 'failed')) return;
     drawing = true;
-    try { for (const [id, how] of line) { line.delete(id); const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (s && s.maker === 'blender' && await render(s, how, line)) return; if (projectId !== of || busy || !film) return; } } finally { drawing = false; if (projectId === of) paintStates(); }
+    try { for (const [id, how] of line) { line.delete(id); const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (s && s.maker === 'blender' && await render(s, how, line)) return; if (projectId !== of || busy || !film) return; again(id); } } finally { drawing = false; if (projectId === of) paintStates(); }
     const found = [...wrong].filter(([id]) => film.shots.some((/** @type {any} */ x) => x.id === id && x.maker === 'blender')).map(([id, w]) => ({ id, ...w }));
     if (!found.length) { wrong.clear(); void look(); return; }
     const due = thread && owed.get(thread.id);
@@ -677,7 +677,7 @@ function createPanel(host, app) {
   function endLook() { if (!looking) return; const l = looking; looking = null; l.ctl.abort(); l.sheet({ n: -1, url: '' }); paintStates(); }
   async function look() {
     const due = thread && owed.get(thread.id);
-    if (!due || looking || busy || blends() || !visible || !checked || !frame || !film || !inMotion() || !app.ask) return;
+    if (!due || looking || busy || blends() || !visible || !checked || !frame || !film || !inMotion() || !app.ask || !app.state.pageVisible) return;
     const id = thread.id; const at = epoch; const of = film; const page = frame;
     const caps = app.farm && app.farm.get ? app.farm.get() : null;
     const model = (app.picker && app.picker.value && app.picker.value()) || (caps && caps.defaultModel) || '';      // the chat's, which writes the film
@@ -685,6 +685,7 @@ function createPanel(host, app) {
     const ids = drawnBy(of, due.files).filter((/** @type {string} */ s) => !due.ids.length || due.ids.includes(s));
     const sheets = ids.length ? momentsOf([...said.values()], ids) : [];
     if (!sheets.length) { owed.delete(id); return; }
+    if (!app.gov.canStart('background')) return;       // every seat is taken: nothing is drawn, and it asks again at the farm's next tick
     lookNote = '';
     /** @type {(s: {n: number, url: string}) => void} */ let got = () => {};
     const mine = looking = { ctl: new AbortController(), sheet: (/** @type {{n: number, url: string}} */ s) => got(s) };
