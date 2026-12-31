@@ -1,0 +1,44 @@
+# Some named checks of the client, many times, on a real Mac: a failure that comes one time in several is found in minutes, not in mac-check's 25 (2026-12-31).
+# docs/spike/mac-one/what.txt: one line for each check, its whole name and how many times. A push of the `night` backup that changes that file, or this one, starts it. It builds and publishes nothing.
+# Half of the runs are beside another client, as in mac-check, and every run must pass.
+
+name: mac-one
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['docs/spike/mac-one/**', '.github/workflows/mac-one.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-one
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: farm
+      - run: npm ci && npm run build
+        working-directory: shell
+      - name: The named checks, two clients at a time
+        working-directory: shell
+        run: |
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"
+          one() { while read -r name times; do [ -n "$name" ] || continue; for i in $(seq 1 "$times"); do node test/chat-harness/run.js --show --slot "$1" --only "$name" --shots "$O/shots$1" >> "$O/slot$1.log" 2>&1 || true; done; done < ../docs/spike/mac-one/what.txt; }
+          one 0 & one 1 & wait
+          grep -h '^{"scenario"' "$O"/slot*.log > "$O/all.txt" || true
+          echo "$(grep -c '"ok":true' "$O/all.txt" || true) passed of $(( 2 * $(awk '{ n += $2 } END { print n + 0 }' ../docs/spike/mac-one/what.txt) ))"
+          grep -h '"ok":false' "$O/all.txt" | cut -c1-900 | tee "$O/failed.txt" || true
+          test -s "$O/all.txt" && test ! -s "$O/failed.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-one, path: "${{ runner.temp }}/out", retention-days: 7 }
