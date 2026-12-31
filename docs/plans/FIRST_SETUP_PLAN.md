@@ -53,7 +53,7 @@ You install the Farm app on a computer. Before any download, one screen:
 - **The screen** (step 2): the computer in one line, the model and why, what there is to download in all (the model, the second one that reads scanned pages beside the two biggest, the farm's
   programs), and the time, measured on at most 3 seconds and 64 MB of a model file. *Install*, and *Choose another model*. Too little disk is said there and *Install* is off; the farm leaves
   10 GB free, as everywhere else. While the model downloads, its bar runs over the whole of it, with the time left.
-- **It says what we measured and nothing more:** *28 of 28 right on our quality check* for the two bigger models, *27 of 28* for the two smaller. The line *it makes more mistakes*
+- **It says what we measured and nothing more:** *28 of 28 right on our quality check* for Gemma 4 26B, *27 of 28* for the three others (Qwen4 said 28 until 2026-12-31: a wrong figure). The line *it makes more mistakes*
   of the first draft is not used: one question apart is not a difference people would see.
 - **The two small models, measured** (step 0, 2026-12-30, 23:30 and 23:45, on the RTX PRO 6000). The E4B, two people at 16k each: 5.7 GB of graphics memory, about 260 tokens a second for one
   person. In French, 1.6 refused words in a thousand. The 12B, the card held to 12 GB, two people at 32k each: 11.0 GB, all on the card, about 180 tokens a second; in French, 0.8. Both read a picture. **The

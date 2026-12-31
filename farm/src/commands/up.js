@@ -40,6 +40,7 @@ const sttMod = require('../stt');
 const svgMod = require('../svg');
 const storageMod = require('../storage');
 const presetsMod = require('../presets');
+const startsMod = require('../starts');
 const { sendKey: sendBusKey } = require('../bus');
 const comfyqMod = require('../comfyq');
 const { summaryOf: comfyqSummary } = comfyqMod;
@@ -1158,9 +1159,11 @@ async function run(args) {
         const native = (meta && meta.contextLength) || null;
         ollamaNative.id = def; ollamaNative.max = native;   // seed the panel's dropdown memo
         // Load the model at a given num_ctx and report Ollama's REAL memory verdict.
+        let loaded = false;   // a model that never loaded says nothing about the window: that answer is not kept
         const psSizeAt = async (ctx) => {
             const warmed = await ollama.warmModel(host, def, config.ollama.keepAlive, ctx, 300000);
             if (!warmed) return null;
+            loaded = true;
             const ps = await ollama.psModels(host);
             const bare = def.split(':')[0];
             const entry = ps.find((m) => m.name === def || m.name === `${def}:latest` || m.name.split(':')[0] === bare);
@@ -1220,7 +1223,7 @@ async function run(args) {
         }
         config.ollama.contextResolved = resolved;
         cache[cacheKey] = resolved;
-        try { fsMod.writeFileSync(cacheFile, JSON.stringify(cache, null, 2)); } catch { /* best-effort cache */ }
+        if (loaded) { try { fsMod.writeFileSync(cacheFile, JSON.stringify(cache, null, 2)); } catch { /* best-effort cache */ } }
         const why = [
             native ? `model max ${native}` : 'model max unknown',
             vram ? `probed on ${vram} GB` : 'probed',
@@ -1537,24 +1540,37 @@ async function run(args) {
             else setEngineUp(true);
         }).catch((e) => log.err(`Strata's restart failed: ${(e && e.message) || e}`));
     }
+    // What a setup of Basalt or of Strata leaves: its block in the external slot, saved switched off, unless another
+    // engine took the place while it downloaded. → {ok, warn} | {ok: false, error}.
+    function saveSetup(block) {
+        if (config.external.basalt || config.external.strata) return { ok: false, error: 'Another engine took this place meanwhile: this run changed nothing.' };
+        Object.assign(config.external, block);
+        const warn = persist('external', block);
+        if (beacon) beacon.kick();
+        return { ok: true, warn: warn || '' };
+    }
+    const strataDir = () => strataMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR);
+    // Inside a download: Strata's own button, and a start (Get started).
+    const setupStrataIn = async (progress) => saveSetup(await strataMod.setup({ hw, root: strataDir(), keepFree: storageMod.KEEP_FREE }, {
+        download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
+        freeBytes: storageMod.freeBytes, ensurePack: basaltSetupMod.ensurePack, say: (t, pct) => progress(t, pct),
+    }));
     function setupStrata() {
         const why = strataMod.whyNot(hw);
         if (why) return { ok: false, error: why };
         if (config.external.strata) return { ok: false, error: 'Strata is already set up on this farm.' };
         if (config.external.basalt) return { ok: false, error: 'This farm has Basalt, which uses the same place.' };
         if (config.external.enabled) return { ok: false, error: 'This farm serves a server a developer set up, and Strata would take its place: switch to another engine first.' };
-        const root = strataMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR);
         return runDownload('strata', 'Setting up Strata', async (progress) => {
-            const block = await strataMod.setup({ hw, root, keepFree: storageMod.KEEP_FREE }, {
-                download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
-                freeBytes: storageMod.freeBytes, ensurePack: basaltSetupMod.ensurePack, say: (t, pct) => progress(t, pct),
-            });
-            if (config.external.basalt || config.external.strata) return { ok: false, error: 'Another engine took this place meanwhile: this run changed nothing.' };
-            Object.assign(config.external, block);
-            const warn = persist('external', block);
-            if (beacon) beacon.kick();
-            return { ok: true, message: `Strata is set up${warn || ''}: press Serve with Strata to start it.` };
+            const r = await setupStrataIn(progress);
+            return r.ok ? { ok: true, message: `Strata is set up${r.warn}: press Serve with Strata to start it.` } : r;
         });
+    }
+    // Strata, this farm's engine but stopped, started again. Inside a job.
+    async function strataAgain(progress) {
+        const r = await startStrata(progress);
+        if (r.ok) setEngineUp(true);
+        return r.ok ? { ok: true, message: 'Strata serves again.' } : { ok: false, error: r.message };
     }
     // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', parallel, vision},
     // {action: 'remove'}. Settings restart it once when it serves; ones that do not start are put back.
@@ -1565,11 +1581,7 @@ async function run(args) {
         if (b.action === 'start') {
             if (!serving) return { ok: false, error: 'Strata is not this farm\'s engine now: Serve with Strata switches to it.' };
             if (strataState.up || strataState.starting) return { ok: true, already: true, message: 'Strata already serves.' };
-            return runJob('engine', 'Starting Strata', async (progress) => {
-                const r = await startStrata(progress);
-                if (r.ok) setEngineUp(true);
-                return r.ok ? { ok: true, message: 'Strata serves again.' } : { ok: false, error: r.message };
-            });
+            return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
             if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.MAX_SEATS) return { ok: false, error: `People at once: 1 to ${strataMod.MAX_SEATS}.` };
@@ -1630,17 +1642,13 @@ async function run(args) {
         if (config.external.enabled) return { ok: false, error: 'This farm serves a server a developer set up, and Basalt would take its place: switch to another engine first.' };
         if (!basaltSetupMod.assetFor()) return { ok: false, error: `Basalt has no build for this computer (${process.platform} ${process.arch}).` };
         return runDownload('basalt', 'Setting up Basalt', async (progress) => {
-            const block = await basaltSetupMod.setup({ hw, storageDir: config.storage && config.storage.dir, farmDir: storageMod.FARM_DIR }, {
-                download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
-                freeBytes: storageMod.freeBytes, resolvePython, basalt: basaltMod, say: (t, pct) => progress(t, pct),
-            });
-            if (config.external.basalt || config.external.strata) return { ok: false, error: 'Another engine took this place meanwhile: this run changed nothing.' };
-            Object.assign(config.external, block);
-            const warn = persist('external', block);
-            if (beacon) beacon.kick();
-            return { ok: true, message: `Basalt is set up (${pathMod.basename(block.basalt.pack)})${warn || ''}: press Serve with Basalt to start it.` };
+            const r = await setupBasaltIn(progress);
+            return r.ok ? { ok: true, message: `Basalt is set up (${pathMod.basename(config.external.basalt.pack)})${r.warn}: press Serve with Basalt to start it.` } : r;
         });
     }
+    // Inside a download: Basalt's own button (Qwen4), and a start (its own `model`).
+    const setupBasaltIn = async (progress, model) => saveSetup(await basaltSetupMod.setup(
+        { hw, storageDir: config.storage && config.storage.dir, farmDir: storageMod.FARM_DIR, model }, basaltDeps(progress)));
 
     // Basalt's models and settings from the panel (BASALT_SETTINGS_PLAN, approved 2026-12-21; the owner the same day:
     // "In basalt we need to be able to have button to switch models"). The library is capacity/basalt.json's `models`:
@@ -1725,18 +1733,25 @@ async function run(args) {
         if (cur && cur.id === m.id) {
             if (basaltChild || basaltState.starting) return { ok: true, already: true, message: `Basalt already serves ${m.name}.` };
             if (engineOf(config) !== 'external') return { ok: false, error: 'Basalt is not this farm\'s engine now: Serve with Basalt switches to it.' };
-            return runJob('engine', `Starting Basalt (${m.name})`, async (progress) => {
-                const r = await startBasalt(progress);
-                if (!r.ok) return { ok: false, error: r.message };
-                if (!(await restartProxy())) return { ok: false, error: 'Basalt started, but the proxy did not come back: see the farm log.' };
-                if (beacon) beacon.kick();
-                return { ok: true, message: `Basalt serves ${m.name} again.` };
-            });
+            return runJob('engine', `Starting Basalt (${m.name})`, (progress) => basaltAgain(m, progress));
         }
         if (!sizeIs(packPath, pack.bytes)) return { ok: false, error: `Download ${m.name} first.` };
-        const block = basaltSetupMod.modelBlock(m, hw, b.root, packPath, b.port);
-        block.basalt.cudaBin = b.cudaBin;
-        return runJob('engine', `Switching Basalt to ${m.name}`, (progress) => applyBasalt(block, progress, `Basalt serves ${m.name}`));
+        return runJob('engine', `Switching Basalt to ${m.name}`, (progress) => applyBasalt(basaltBlock(m), progress, `Basalt serves ${m.name}`));
+    }
+    // The settings that serve `m` with this farm's Basalt, or with the release at `root` (a start whose model is newer).
+    function basaltBlock(m, root = config.external.basalt.root) {
+        const { port, cudaBin } = config.external.basalt;
+        const block = basaltSetupMod.modelBlock(m, hw, root, pathMod.join(basaltModelsDir(), basaltSetupMod.modelPack(m, hw).file), port);
+        block.basalt.cudaBin = cudaBin;
+        return block;
+    }
+    // Basalt, this farm's engine but stopped, started again with the settings it has. Inside a job.
+    async function basaltAgain(m, progress) {
+        const r = await startBasalt(progress);
+        if (!r.ok) return { ok: false, error: r.message };
+        if (!(await restartProxy())) return { ok: false, error: 'Basalt started, but the proxy did not come back: see the farm log.' };
+        if (beacon) beacon.kick();
+        return { ok: true, message: `Basalt serves ${m.name} again.` };
     }
     function basaltUpdate() {
         const b = config.external.basalt;
@@ -2453,6 +2468,9 @@ async function run(args) {
         storageScan: async () => ({ ok: false, error: 'farm still starting' }),
         storageUse: async () => ({ ok: false, error: 'farm still starting' }),
         wslMove: async () => ({ ok: false, error: 'farm still starting' }),
+        startDryRun: async () => ({ ok: false, error: 'farm still starting' }),
+        startApply: async () => ({ ok: false, error: 'farm still starting' }),
+        startNow: async () => ({ ok: false, error: 'farm still starting' }),
     };
 
     // Connected desktop clients — each shell POSTs /lol/client-ping every ~10 s with
@@ -3008,6 +3026,8 @@ async function run(args) {
             storage: storageAdminState(),
             // The Presets card (presets.js): the four, picked for this box, and the one to mark.
             presets: presetView([...installed.keys()]),
+            // Get started (starts.js): the three starting presets, and what each takes here.
+            starts: startView([...installed.keys()]),
             externalConfigured: externalConfigured(),
             download: downloadView(),
             // Whether the llama.cpp engine is even possible here, and why it fell
@@ -4565,44 +4585,8 @@ async function run(args) {
         const targets = oll.reachable.filter(isLocalHost);
         if (!targets.length) return { ok: false, error: 'No local Ollama host to pull onto.' };
         return runJob('pull', `Downloading ${want}`, async (progress) => {
-            for (let hi = 0; hi < targets.length; hi++) {
-                const h = targets[hi];
-                let failed = null;
-                // /api/pull reports progress PER LAYER (one blob per digest), and
-                // passing that straight through is what made this feel broken: the
-                // bar restarted from zero at every layer and the byte figure was
-                // that layer's, so a 30 GB pull looked like it kept starting over
-                // (owner report 2026-09-10). Aggregate instead — sum every digest
-                // seen so far — the same shape the split-GGUF path already uses.
-                // Ollama only reveals a layer when it starts, so the denominator can
-                // grow; the weights blob dominates, so in practice it settles after
-                // the first one. The rate meter is what answers "is it moving?".
-                const layers = new Map();   // digest -> { total, completed }
-                const hostPrefix = targets.length > 1 ? `box ${hi + 1}/${targets.length}: ` : '';
-                await ollama.pullModel(h, want, (line) => {
-                    if (!line || typeof line !== 'object') return;
-                    if (line.error) failed = line.error;
-                    if (line.digest && line.total > 0) {
-                        layers.set(line.digest, { total: line.total, completed: Math.max(0, line.completed || 0) });
-                    }
-                    let done = 0; let total = 0;
-                    for (const l of layers.values()) { done += l.completed; total += l.total; }
-                    const pct = total > 0 ? (done / total) * 100 : null;
-                    // Never echo a raw digest ("pulling 8934d96d3f08" means nothing to
-                    // the person waiting) — name the phase and let the numbers carry
-                    // the detail.
-                    progress(`${hostPrefix}${pullPhase(line.status)}`, pct,
-                        total > 0 ? { bytes: done, total } : null);
-                }).catch((e) => { failed = String((e && e.message) || e); });
-                if (failed) {
-                    // Ollama's registry refuses split GGUF repos outright — point the
-                    // operator at the path that CAN serve them instead of dead-ending.
-                    const hint = /sharded/i.test(failed)
-                        ? ' This repo is a SPLIT .gguf, which Ollama cannot pull. Open the llama.cpp section and use Add a model with the file\'s download URL — the farm fetches all parts.'
-                        : '';
-                    return { ok: false, error: `Could not pull "${want}": ${failed}${hint}` };
-                }
-            }
+            const got = await pullOnto(targets, want, progress);
+            if (!got.ok) return got;
             // gemma4:12b downloaded while another engine serves becomes the model that reads documents (§1.4).
             await readOcrInstalled();
             await refreshOcrModel();
@@ -4631,6 +4615,49 @@ async function run(args) {
             if (beacon) beacon.kick();
             return { ok: true, message: `${want} downloaded and served.${warn || ''}` };
         });
+    }
+    // The download alone, onto each of these hosts: Ollama's own Download, and a start (Get started), whose farm keeps
+    // serving. Inside a job.
+    async function pullOnto(targets, want, progress) {
+        for (let hi = 0; hi < targets.length; hi++) {
+            const h = targets[hi];
+            let failed = null;
+            // /api/pull reports progress PER LAYER (one blob per digest), and
+            // passing that straight through is what made this feel broken: the
+            // bar restarted from zero at every layer and the byte figure was
+            // that layer's, so a 30 GB pull looked like it kept starting over
+            // (owner report 2026-09-10). Aggregate instead — sum every digest
+            // seen so far — the same shape the split-GGUF path already uses.
+            // Ollama only reveals a layer when it starts, so the denominator can
+            // grow; the weights blob dominates, so in practice it settles after
+            // the first one. The rate meter is what answers "is it moving?".
+            const layers = new Map();   // digest -> { total, completed }
+            const hostPrefix = targets.length > 1 ? `box ${hi + 1}/${targets.length}: ` : '';
+            await ollama.pullModel(h, want, (line) => {
+                if (!line || typeof line !== 'object') return;
+                if (line.error) failed = line.error;
+                if (line.digest && line.total > 0) {
+                    layers.set(line.digest, { total: line.total, completed: Math.max(0, line.completed || 0) });
+                }
+                let done = 0; let total = 0;
+                for (const l of layers.values()) { done += l.completed; total += l.total; }
+                const pct = total > 0 ? (done / total) * 100 : null;
+                // Never echo a raw digest ("pulling 8934d96d3f08" means nothing to
+                // the person waiting) — name the phase and let the numbers carry
+                // the detail.
+                progress(`${hostPrefix}${pullPhase(line.status)}`, pct,
+                    total > 0 ? { bytes: done, total } : null);
+            }).catch((e) => { failed = String((e && e.message) || e); });
+            if (failed) {
+                // Ollama's registry refuses split GGUF repos outright — point the
+                // operator at the path that CAN serve them instead of dead-ending.
+                const hint = /sharded/i.test(failed)
+                    ? ' This repo is a SPLIT .gguf, which Ollama cannot pull. Open the llama.cpp section and use Add a model with the file\'s download URL — the farm fetches all parts.'
+                    : '';
+                return { ok: false, error: `Could not pull "${want}": ${failed}${hint}` };
+            }
+        }
+        return { ok: true };
     }
 
     // Delete a model's weights from every local host, un-serving it first so no client is
@@ -4881,6 +4908,140 @@ async function run(args) {
         },
     });
 
+    // --- Get started (makeStarts, src/starts.js): the farm's own setups, downloads and switches, given to the three starts ---
+    const localOllamas = () => (oll.reachable || []).filter(isLocalHost);
+    let startNames = [];       // the models this computer's Ollama has, as last listed
+    let startRelease = null;   // a newer Basalt brought for a start, beside the one that serves: used from its switch on
+    const startPack = (m) => {
+        const pack = basaltSetupMod.modelPack(m, hw);
+        const dir = config.external.basalt ? basaltModelsDir() : pathMod.join(basaltSetupMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR), 'models');
+        return { pack, dir, there: sizeIs(pathMod.join(dir, pack.file), pack.bytes) };
+    };
+    // What a start still has to download with this engine, and whether it can switch at once.
+    function startFiles(engine, m) {
+        if (engine === 'ollama') {
+            const { id, gb } = startsMod.ON_OLLAMA;
+            const done = startNames.some((n) => norm(n) === norm(id));
+            return { dir: storageMod.ollamaModelsFor(config.storage) || storageMod.ollamaDefaultStore(), bytes: done ? 0 : gb * 1e9, disk: done ? 0 : gb * 1e9, done, setUp: false };
+        }
+        if (engine === 'strata') {
+            const s = config.external.strata;
+            const dir = s ? s.root : strataDir();
+            const bytes = s ? 0 : strataMod.DOWNLOAD_BYTES - strataMod.FILES.reduce((n, f) => n + (sizeIs(pathMod.join(dir, 'models', f.file), f.bytes) ? f.bytes : 0), 0);
+            return { dir, bytes, disk: s ? 0 : bytes + strataMod.UNPACKED_BYTES, done: !!s, setUp: !s };
+        }
+        const b = config.external.basalt;
+        const { pack, dir, there } = startPack(m);
+        const asset = basaltSetupMod.assetFor();
+        const newer = b ? !basaltSetupMod.runsModel(b.root, m) && !startRelease : !fsMod.existsSync(pathMod.join(pathMod.dirname(dir), basaltSetupMod.folderOf(asset)));
+        const left = there ? 0 : pack.bytes;
+        return { dir: pathMod.dirname(dir), bytes: left + (newer ? asset.bytes : 0), disk: left + (newer ? asset.bytes * 3 + 0.6e9 : 0), done: !!b && there && !newer, setUp: !b };
+    }
+    // Qwen4 on Ollama, seen to load before the farm says so: Ollama takes any name, and answers only when asked. One that
+    // does not load: the model, or the engine, that served before comes back.
+    async function serveOnOllama(id, progress) {
+        const from = engineOf(config);
+        const { models } = config; const resolved = config.ollama.contextResolved;
+        let undo;
+        if (from === 'ollama') {
+            const r = await setOllamaModel(id, progress);
+            if (!r.ok) return r;
+            undo = async () => { config.models = models; config.ollama.contextResolved = resolved; persistModels(); return { ok: await restartProxy() }; };
+        } else {
+            const prep = prepareEngine({ engine: 'ollama', model: id, context: config.ollama.contextLength, people: config.ollama.numParallel });
+            const r = await setBackend('ollama', progress);
+            if (r.ok === false) { prep.undo(); return r; }
+            undo = async () => { const b = await setBackend(from, progress); prep.undo(); return b; };
+        }
+        progress(`loading ${id}`, null);
+        const up = await Promise.all(localOllamas().map((h) => ollama.warmModel(h, id, config.ollama.keepAlive, ollamaCtxNum(), 600000)));
+        if (up.length && up.every(Boolean)) { await refreshOcrModel(); return { ok: true }; }
+        progress('going back to what served before', null);
+        const back = await undo();
+        return { ok: false, error: `Ollama could not load it (its own log says why). ${back.ok === false ? `What served before did not come back either: ${back.error || 'see the farm log'}` : 'What served before is back.'}` };
+    }
+    async function serveOnBasalt(m, progress) {
+        const ex = config.external;
+        const cur = basaltSetupMod.modelOfPack(ex.basalt.pack);
+        const same = !!cur && cur.id === m.id;
+        const block = same ? null : basaltBlock(m, basaltSetupMod.runsModel(ex.basalt.root, m) ? ex.basalt.root : startRelease);
+        if (engineOf(config) === 'external') return same ? basaltAgain(m, progress) : applyBasalt(block, progress, `Basalt serves ${m.name}`);
+        if (same) return setBackend('external', progress);
+        // Another engine serves: the settings first, saved only, so the switch starts Basalt with them; a switch that
+        // fails puts the engine back itself, and the settings go back here.
+        const before = Object.fromEntries(Object.keys(block).map((k) => [k, ex[k]]));
+        await applyBasalt(block, progress, null);
+        const r = await setBackend('external', progress);
+        if (r.ok === false) { Object.assign(ex, before); persist('external', before); }
+        return r;
+    }
+    const startOps = startsMod.makeStarts({
+        jobs, free: storageMod.freeBytes, keepFree: storageMod.KEEP_FREE, files: startFiles,
+        hw: () => ({ platform: process.platform, arch: process.arch, ...hw }),
+        here: () => {
+            if (config.external.strata) return { engine: 'strata', has: [startsMod.FAST.id] };
+            return config.external.basalt ? { engine: 'basalt', has: startsMod.STARTS.filter((s) => startPack(s.model).there).map((s) => s.model.id) } : null;
+        },
+        // What the plugins that are on take of the card, running or not (startBasalt counts those not running yet).
+        reserveGib: () => (config.ocr.enabled ? config.vllm.ocrReserveGib : 0) + (svcById.embed.enabled(config) ? embedMod.RESERVE_GIB : 0)
+            + sttMod.reserveGib(config) + svgMod.reserveGib(config) + 1 + (hw.unified ? basaltMod.UNIFIED_SYSTEM_GIB : 0),
+        ollamaPeople: () => config.ollama.numParallel,
+        // Who would be cut off: the clients that say they are there, and the places held at the gate (another program).
+        people: () => Math.max(freshClients().length, seats ? seats.view().length : 0),
+        serving: () => {
+            const engine = engineOf(config); const ex = config.external;
+            if (engine === 'external' && ex.basalt) {
+                const m = basaltSetupMod.modelOfPack(ex.basalt.pack);
+                return { engine: 'basalt', model: m && m.id, up: !!basaltChild || basaltState.starting, text: m ? startsMod.nameOf(m) : externalLabel(ex) };
+            }
+            if (engine === 'external' && ex.strata) return { engine: 'strata', model: startsMod.FAST.id, up: strataState.up || strataState.starting, text: startsMod.nameOf(startsMod.FAST) };
+            const id = presetsMod.settingsOf(config).model;
+            const fast = engine === 'ollama' && !!id && norm(id) === norm(startsMod.ON_OLLAMA.id);
+            return { engine, model: fast ? startsMod.FAST.id : id, up: true, text: fast ? startsMod.nameOf(startsMod.FAST) : modelLabelOf(id) };
+        },
+        blocked: (engine) => {
+            const ex = config.external;
+            if (!ex.basalt && !ex.strata && (fileConfig() || config).external.enabled) return externalRefusal().error;
+            if (engine === 'ollama') return localOllamas().length ? null : 'It runs with Ollama here, and no Ollama answers on this computer.';
+            if (engine === 'basalt' && ex.strata) return 'It runs with Basalt here, and this farm has Strata, which uses the same place. Switch to another engine, then press Remove Strata in Strata\'s section.';
+            if (engine === 'strata' && ex.basalt) return 'It runs with Strata here, and this farm has Basalt, which uses the same place.';
+            return null;
+        },
+        refresh: async () => { startNames = (await Promise.all(localOllamas().map((h) => ollama.listModels(h)))).flat(); },
+        prepare: async (engine, m, progress) => {
+            if (engine === 'strata') return setupStrataIn(progress);
+            if (engine === 'ollama') return pullOnto(localOllamas(), startsMod.ON_OLLAMA.id, progress);
+            const b = config.external.basalt;
+            if (!b) return setupBasaltIn(progress, m);
+            if (!basaltSetupMod.runsModel(b.root, m)) startRelease = await basaltSetupMod.ensureRelease({ dir: pathMod.dirname(b.root) }, basaltDeps(progress));
+            const { pack, dir } = startPack(m);
+            await basaltSetupMod.ensurePack(pack, dir, basaltDeps(progress));
+            return { ok: true };
+        },
+        serve: async (engine, m, progress) => {
+            if (engine === 'ollama') return serveOnOllama(startsMod.ON_OLLAMA.id, progress);
+            if (engine === 'basalt') return serveOnBasalt(m, progress);
+            return engineOf(config) === 'external' ? strataAgain(progress) : setBackend('external', progress);
+        },
+        stored: () => config.start,
+        // Which start was chosen, beside the preset By use: whose own record of the engine follows, so it does not call
+        // a start "changed by hand".
+        record: (rec) => {
+            config.start = rec;
+            const { cur, stored } = presetNow();
+            if (stored && stored.applied) config.preset = { ...stored, applied: { ...cur, plugins: stored.applied.plugins } };
+            return notSaved(patchConfigFile(configPath, (raw) => { raw.start = rec; if (stored && stored.applied) raw.preset = config.preset; return raw; }));
+        },
+    });
+    let startViewError = null;
+    function startView(ollamaNames) {
+        startNames = ollamaNames;
+        try { return startOps.view(); } catch (e) {
+            if (startViewError !== e.message) { startViewError = e.message; log.warn(`Get started could not be worked out: ${e.message}`); }
+            return null;
+        }
+    }
+
     // ---- WSL's Linux disk (Windows; the vLLM card) -----------------------------------------------------------------------
     async function wslMove(body = {}) {
         if (process.platform !== 'win32') return { ok: false, error: 'Only on Windows: on Linux, vLLM\'s models move with Move here.' };
@@ -5025,6 +5186,10 @@ async function run(args) {
         // Presets (makePresets): the dry run (a check of this computer at most, nothing changed) and Apply, one job.
         presetDryRun: (id) => presetOps.dryRun(id),
         presetApply: (id) => presetOps.apply(id),
+        // Get started (makeStarts): the dry run, Apply (a download when something is missing, then the switch), Switch now.
+        startDryRun: (id) => startOps.dryRun(id),
+        startApply: (id) => startOps.apply(id),
+        startNow: (id) => startOps.switchNow(id),
     });
     engineDownBox.fn = onEngineDown;   // serialize + liveHealth exist now — arm supervision
     // vLLM: watched from now on, and the start the boot queued runs as the job everyone sees (D5).

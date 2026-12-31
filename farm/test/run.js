@@ -10925,6 +10925,108 @@ test('starts: how many people, only what was measured on this very card; the cla
     assert.deepEqual([59214119810, 19307681408, 3.6e9, 1e6].map(GS.downloadTime), ['about 2 h 45 min', 'about 54 minutes', 'about 10 minutes', 'about 2 minutes']);
 });
 
+// A stand-in farm for makeStarts: its card, what it serves, who is connected, what its setups and switches answer.
+function startFarm(over = {}) {
+    const { makeJobs } = require('../src/commands/up');
+    const f = {
+        hw: GS_HW.pro6000, here: null, people: 0, now: { engine: 'ollama', model: 'gemma4:e4b', up: true, text: 'gemma4:e4b' }, onDisk: false, free: 500e9, blocked: null,
+        did: [], recorded: null, prepared: { ok: true }, served: { ok: true }, whilePreparing: () => {}, ...over,
+    };
+    f.jobs = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });
+    f.ops = GS.makeStarts({
+        jobs: f.jobs, hw: () => f.hw, here: () => f.here, reserveGib: () => 11.5, ollamaPeople: () => 2, people: () => f.people, serving: () => f.now, blocked: () => f.blocked,
+        files: (engine, m) => ({ dir: 'D:/lol', bytes: f.onDisk ? 0 : 62e9, disk: f.onDisk ? 0 : 63e9, done: f.onDisk, setUp: !f.onDisk && engine !== 'ollama' }),
+        free: async () => f.free, keepFree: 10e9, refresh: async () => {},
+        prepare: async (engine, m) => { f.did.push(`get ${m.id} for ${engine}`); await f.whilePreparing(); if (f.prepared.ok) f.onDisk = true; return f.prepared; },
+        serve: async (engine, m) => { f.did.push(`serve ${m.id} with ${engine}`); if (f.served.ok) f.now = { engine, model: m.id, up: true, text: m.name }; return f.served; },
+        stored: () => f.recorded, record: (r) => { f.recorded = r; return null; },
+    });
+    f.settled = async () => { for (let i = 0; i < 200; i++) { const [j, d] = [f.jobs.jobView(), f.jobs.downloadView()]; if ((!j || j.done) && (!d || d.done)) return; await new Promise((r) => setTimeout(r, 5)); } throw new Error('a job never ended'); };
+    f.of = (id) => f.ops.view().starts.find((x) => x.id === id);
+    return f;
+}
+
+test('starts: Apply downloads while the farm serves, then switches by itself only when nobody is connected; else it is ready and Switch now does it', async () => {
+    let f = startFarm();
+    let d = await f.ops.dryRun('general');
+    assert.deepEqual([d.ok, d.refusal, d.connected], [true, null, 0]);
+    assert.match(d.changes[0], /^Downloads Mistral 5 Nano and Basalt, the engine that runs it: 62 GB into D:\/lol, each file checked\. .* about 2 h 45 min\. The farm keeps serving meanwhile\.$/);
+    assert.match(d.changes[1], /^Then the farm serves Mistral 5 Nano with Basalt, in place of gemma4:e4b\. Nobody can chat for a minute or two/);
+    assert.match(d.terms, /preview/i, 'the licence\'s limit, before the download');
+    assert.match(d.when, /switches by itself if nobody is connected\. Otherwise it waits/);
+    assert.deepEqual(f.did, [], 'the review changes nothing');
+    let r = await f.ops.apply('general');
+    assert.ok(r.started && r.download.about === 'start:general', 'in the download slot: the farm is not busy');
+    await f.settled();
+    assert.deepEqual(f.did, ['get mistral-5-nano for basalt', 'serve mistral-5-nano with basalt']);
+    assert.deepEqual(f.recorded, { id: 'general', engine: 'basalt' });
+    assert.deepEqual([f.of('general').current, f.of('general').chosen, f.of('general').ready], [true, true, false]);
+    assert.equal((await f.ops.apply('general')).already, true);
+
+    // Somebody opens the client during the download: nothing switches, whatever comes after.
+    f = startFarm({ whilePreparing: () => { f.people = 2; } });
+    r = await f.ops.apply('fast');
+    await f.settled();
+    assert.deepEqual(f.did, ['get qwen4-35b-a3b for basalt']);
+    assert.match(f.jobs.downloadView().message, /^Fast is ready \(Qwen4 35B-A3B\)\. 2 people are connected: press Switch now/);
+    assert.deepEqual([f.of('fast').ready, f.of('fast').connected, f.of('general').ready, f.now.model], [true, 2, false, 'gemma4:e4b']);
+    f.people = 0;
+    await new Promise((z) => setTimeout(z, 30));
+    assert.equal(f.did.length, 1, 'and not by itself once they leave: a person decides');
+    f.people = 1;
+    assert.equal((await f.ops.switchNow('general')).ok, false, 'only the one that is ready');
+    assert.ok((await f.ops.switchNow('fast')).started);
+    await f.settled();
+    assert.deepEqual([f.now.model, f.of('fast').ready, f.recorded.id], ['qwen4-35b-a3b', false, 'fast'], 'Switch now switches with somebody there: they were told');
+
+    // Already on the disk: at once when nobody is there, else it waits.
+    f = startFarm({ onDisk: true, people: 1 });
+    r = await f.ops.apply('code');
+    assert.match(r.message, /^Code is ready \(Muse Glimmer 1\.5 30B\)\. 1 person is connected: press Switch now/);
+    f.people = 0;
+    assert.match((await f.ops.apply('code')).message, /Nobody is connected: the farm switches to it now/);
+    await f.settled();
+    assert.deepEqual(f.did, ['serve muse-glimmer-1.5-30b with basalt']);
+
+    // Its model, but the engine stopped: started again, whoever waits for it.
+    f = startFarm({ onDisk: true, people: 3, now: { engine: 'basalt', model: 'qwen4-35b-a3b', up: false, text: 'Qwen4 35B-A3B' } });
+    assert.match((await f.ops.dryRun('fast')).changes.join(' '), /^Starts Qwen4 35B-A3B again\./);
+    assert.ok((await f.ops.apply('fast')).started);
+    await f.settled();
+    assert.equal(f.now.up, true);
+});
+
+test('starts: refused, failed or not starting, each leaves the farm as it was and says why', async () => {
+    const same = (f, why) => { assert.equal(f.now.model, 'gemma4:e4b', why); assert.equal(f.recorded, null, why); };
+    // Refused before anything: no room, a licence place taken, a model with no engine here.
+    let f = startFarm({ free: 70e9 });
+    let r = await f.ops.apply('general');
+    assert.match(r.error, /^Not enough room on the disk: this takes 63 GB in D:\/lol, 70 GB are free, and the farm leaves 10 GB free\./);
+    assert.equal((await f.ops.dryRun('general')).refusal, r.error, 'and the review says it first');
+    f.free = 74e9; assert.equal((await f.ops.dryRun('general')).refusal, null);
+    f.blocked = 'This farm has Strata.'; assert.equal((await f.ops.apply('general')).error, 'This farm has Strata.');
+    assert.equal(f.of('general').why, 'This farm has Strata.');
+    f = startFarm({ hw: GS_HW.rtx4070 });
+    assert.match((await f.ops.apply('code')).error, /^Not on this computer yet/);
+    assert.deepEqual(f.did, []); same(f, 'refused');
+    assert.equal((await f.ops.apply('balanced')).ok, false);
+    // The download fails.
+    f = startFarm({ prepared: { ok: false, error: 'its checksum differs' } });
+    await f.ops.apply('general'); await f.settled();
+    assert.deepEqual([f.jobs.downloadView().ok, f.jobs.downloadView().error], [false, 'its checksum differs']);
+    assert.equal(f.did.length, 1); same(f, 'a failed download'); assert.equal(f.of('general').ready, false);
+    // It does not start: the engine's own switch went back (up.js); the start is not tried again by itself.
+    f = startFarm({ served: { ok: false, error: 'Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.' } });
+    await f.ops.apply('general'); await f.settled();
+    assert.equal(f.jobs.jobView().error, 'Mistral 5 Nano did not start. Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.');
+    same(f, 'a model that does not start'); assert.equal(f.of('general').ready, false);
+    // The files went away between Ready and Switch now.
+    f = startFarm({ onDisk: true, people: 1 });
+    await f.ops.apply('fast'); f.onDisk = false;
+    assert.match((await f.ops.switchNow('fast')).error, /not on the disk any more/);
+    same(f, 'gone');
+});
+
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted
 // apart, so "N passed" never counts a check that did not run (review 2026-11-05).
 let skipped = 0;

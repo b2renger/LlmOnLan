@@ -706,6 +706,10 @@ const PresetSchema = z.object({
     }).strict().nullable().default(null),
 }).strict();
 
+// The start chosen under Get started (STARTING_PRESETS_PLAN, 2026-12-31; src/starts.js), remembered beside `preset`, which
+// is the use. Written by the panel only; a farm before this key refuses a file that has it.
+const StartSchema = z.object({ id: z.enum(['general', 'code', 'fast']), engine: z.enum(['basalt', 'strata', 'ollama']) }).strict();
+
 const LiteLLMSchema = z.object({
     // How to invoke LiteLLM. Default assumes `litellm` is on PATH; operators who
     // installed it into a venv point this at that venv's litellm[.exe].
@@ -785,6 +789,7 @@ const ConfigSchema = z.object({
     // what it can. Set live via the admin panel (control.recommendClientPlugin).
     recommendedClientPlugins: z.array(z.string()).default([]),
     preset: PresetSchema.nullable().default(null),
+    start: StartSchema.nullable().default(null),
 }).strict();
 
 // ---- defaults --------------------------------------------------------------

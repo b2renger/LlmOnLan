@@ -15,11 +15,12 @@ const basaltSetup = require('./basaltSetup');
 const strata = require('./strata');
 const firstModel = require('./firstModel');
 
+const nameOf = (model) => model.name.replace(/ \(.*$/, '');   // without its maker's version in brackets
 const STARTS = [
     { id: 'general', label: 'General', what: 'Chat in good French, documents, pictures, and the tools (Blender, ComfyQ).' },
     { id: 'code', label: 'Code', what: 'LOL Vibe\'s agent, a coding lab.' },
     { id: 'fast', label: 'Fast', what: 'The most people at once, the quickest answers, very long documents.' },
-].map((s) => { const model = basaltSetup.LIBRARY.find((m) => m.start === s.id); return { ...s, model, name: model.name.replace(/ \(.*$/, '') }; });
+].map((s) => { const model = basaltSetup.LIBRARY.find((m) => m.start === s.id); return { ...s, model, name: nameOf(model) }; });
 const FAST = STARTS[2].model;                                                    // the one Strata and Ollama run too
 const ON_OLLAMA = firstModel.MODELS.find((m) => m.id === 'qwen4:35b-a3b');
 const ENGINE = { basalt: 'Basalt', strata: 'Strata', ollama: 'Ollama' };
@@ -109,7 +110,7 @@ const persons = (n) => (n === 1 ? '1 person is connected' : `${n} people are con
  * ctx: jobs (up.js makeJobs), hw(), here(), reserveGib(), ollamaPeople(), people() → how many are connected,
  * serving() → { engine, model, up, text }, blocked(engine) → a sentence or null (another server in that place),
  * files(engine, model) → { dir, bytes to download, disk bytes, done }, free(dir) → bytes or null, keepFree,
- * prepare(engine, model, progress) and serve(engine, model, progress) → { ok, error }, stored(), record(rec) → a warning or null.
+ * refresh() (what Ollama has, read again), prepare(engine, model, progress) and serve(engine, model, progress) → { ok, error }, stored(), record(rec) → a warning or null.
  */
 function makeStarts(ctx) {
     const { jobs } = ctx;
@@ -150,6 +151,7 @@ function makeStarts(ctx) {
     async function plan(id) {
         const s = find(id);
         if (!s) return { error: 'Pick General, Code or Fast.' };
+        await ctx.refresh();
         const p = look(s);
         const { engine, files, now } = p;
         if (!engine) return { ...p, refusal: p.why };
@@ -166,6 +168,7 @@ function makeStarts(ctx) {
             changes.push(gb ? `Downloads ${s.name}${files.setUp ? ` and ${ENGINE[engine]}, the engine that runs it` : ''}: ${gb} GB into ${files.dir}, each file checked. At the school's usual speed, ${downloadTime(files.bytes)}. The farm keeps serving meanwhile.`
                 : `Sets up ${ENGINE[engine]}, the engine that runs ${s.name}, and checks its files: a few minutes. The farm keeps serving meanwhile.`);
         }
+        if (p.current && !now.up) changes.push(`Starts ${s.name} again. Nobody can chat for a minute or two while it starts.`);
         if (!p.current) {
             changes.push(now.text === s.name ? `Then the farm serves ${s.name} with ${ENGINE[engine]}. Nobody can chat for a minute or two while it starts.`
                 : `Then the farm serves ${s.name} with ${ENGINE[engine]}, in place of ${now.text}. Nobody can chat for a minute or two while it starts.`);
@@ -218,6 +221,7 @@ function makeStarts(ctx) {
         if (p.error || p.refusal) return { ok: false, error: p.error || p.refusal };
         const { s, engine } = p;
         if (p.current && p.now.up) return { ok: true, already: true, message: `The farm serves ${s.name} already.` };
+        if (p.current) return switchTo(p, true);   // its model is down: nobody is cut off
         if (p.files.done) return switchOrWait(p);
         return jobs.runDownload('start', `Getting ${s.label} ready (${s.name})`, async (progress) => {
             ready = null;
@@ -238,4 +242,4 @@ function makeStarts(ctx) {
     return { view, dryRun, apply, switchNow };
 }
 
-module.exports = { STARTS, ENGINE, PLUGINS_GIB, startOf, anyStart, peopleOf, classHint, downloadTime, makeStarts };
+module.exports = { STARTS, FAST, ON_OLLAMA, ENGINE, PLUGINS_GIB, nameOf, startOf, anyStart, peopleOf, classHint, downloadTime, makeStarts };
