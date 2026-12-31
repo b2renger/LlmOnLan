@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (14:33-14:46), by day: **a note on a shot is not a moment to begin** (branch `next`, not on `main`)
+
+Read while going through what v0.2.38 brings, then measured on spark-59f9 (Qwen4): the same film, one note at 1.6 s, *"la bouteille doit être bleue"*, each answer run and the bottle's colour read before and after that second.
+
+- **With the first words (*"1.6 s after it starts"*), 5 answers of 9 kept the bottle green and turned it blue at 1.6 s.** The model took the second where the person stopped the film for the second when the change begins.
+- **With the new ones (*"seen at 1.6 s"*, and one sentence that says what that second is), 10 of 10 are blue all along.** And a note that is about that moment (*"ici, la bouteille doit sauter"*) still jumps there: 4 of 4, a fifth request never answered and was stopped.
+- What stays in a shot's `changes` after the correction says *Seen at* too.
+- **Checked:** the film's units, 33 passed. The harness's two lines follow; that run waits for the graphics card.
+
 ## 2026-12-31 (13:22-14:33), by day: **a place for each shot of the films** (branch `next`, not on `main`)
 
 The owner, 12:23: *"Yes this is the direction but we can still go further"*. On the bench, the films' weakest point had become the empty room round the thing.

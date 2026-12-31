@@ -126,7 +126,7 @@ const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter
 /** @param {any} s @returns {Note[]} */
 export const notesOf = (s) => (Array.isArray(s.notes) ? s.notes : []).filter((/** @type {any} */ n) => n && typeof n.what === 'string' && n.what.trim() && Number.isFinite(n.at)).map((/** @type {any} */ n) => ({ at: n.at, what: n.what.replace(/\s+/g, ' ').trim(), ...(/^(?:(?:top|bottom|left|right|middle|and) ?)+$/.test(String(n.where)) ? { where: String(n.where) } : {}), ...(/^refs\/annotations\/[\w-][\w.-]{0,80}\.jpg$/.test(String(n.picture)) ? { picture: String(n.picture) } : {}) }));
 /** What a note becomes among the shot's changes: when the shot was corrected, or at once for a shot that ComfyQ makes. @param {Note} n */
-export const noteLine = (n) => `At ${n.at} s${n.where ? `, ${n.where}` : ''}: ${n.what}`;
+export const noteLine = (n) => `Seen at ${n.at} s${n.where ? `, ${n.where}` : ''}: ${n.what}`;
 const isNote = (/** @type {Note} */ a, /** @type {Note} */ b) => a.at === b.at && a.what === b.what && a.picture === b.picture;
 /** The notes a shot has left. @param {any} s @param {Note[]} gone @returns {{notes: Note[]|undefined}} */
 export function withoutNotes(s, gone) { const left = notesOf(s).filter((n) => !gone.some((g) => isNote(g, n))); return { notes: left.length ? left : undefined }; }
@@ -135,7 +135,7 @@ export const notedIn = (film) => film.shots.filter((/** @type {any} */ s) => not
 /** Those notes were followed: each is now a line of what the person asked for that shot. @param {any} film @param {(Note & {id: string})[]} done */
 export const followed = (film, done) => ({ ...film, shots: film.shots.map((/** @type {any} */ s) => { const mine = notesOf(s).filter((n) => done.some((d) => d.id === s.id && isNote(d, n))); return mine.length ? { ...s, ...withoutNotes(s, mine), ...keepChanges([...changesOf(s), ...mine.map(noteLine)]) } : s; }) });
 /** @param {any} s @param {string[]} pictures the marked pictures the agent may open: none when its model sees no picture */
-const noted = (s, pictures) => { const l = notesOf(s); const has = (/** @type {Note} */ n) => !!n.picture && pictures.includes(n.picture); return l.length ? `\n  The person's notes on it${l.some(has) ? ', each with a picture of the film at that moment: open it with read_image, the red marks show where' : ''}:\n${l.map((n) => `  - ${n.at} s after it starts${n.where ? `, ${n.where}` : ''}${has(n) ? `, ${n.picture}` : ''}: ${n.what}`).join('\n')}` : ''; };
+const noted = (s, pictures) => { const l = notesOf(s); const has = (/** @type {Note} */ n) => !!n.picture && pictures.includes(n.picture); return l.length ? `\n  The person's notes on it${l.some(has) ? ', each with a picture of the film at that moment: open it with read_image, the red marks show where' : ''}. The second is where they stopped the film to point at it, not when a change begins: what they ask holds for the whole shot, unless their words are about that moment:\n${l.map((n) => `  - seen at ${n.at} s${n.where ? `, ${n.where}` : ''}${has(n) ? `, ${n.picture}` : ''}: ${n.what}`).join('\n')}` : ''; };
 
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean, pictures?: string[]}} [o] */
 export function askShots(film, ids, o = {}) {

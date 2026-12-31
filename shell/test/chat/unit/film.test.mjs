@@ -238,12 +238,12 @@ export default (/** @type {any} */ test) => {
 
     const msg = askShots(noted, ['02-pont'], { made: true, pictures: [pic(1), pic(2)] });
     assert.match(msg, /^Correct this shot of the film: do what the person's notes say, change nothing else in it, and write no other file:\n- shot 2 of 3/);
-    assert.match(msg, /open it with read_image, the red marks show where:\n  - 0\.4 s after it starts, bottom left, refs\/annotations\/20261231-024001\.jpg: the bike is too small\n  - 1\.2 s after it starts, refs\/annotations\/20261231-024002\.jpg: she looks away$/);
-    const blind = askShots(noted, ['02-pont'], { made: true, pictures: [] }); assert.ok(/- 0\.4 s after it starts, bottom left: the bike is too small/.test(blind) && !/refs|read_image|red marks/.test(blind), blind);
+    assert.match(msg, /open it with read_image, the red marks show where\. The second is where they stopped the film to point at it, not when a change begins: [^\n]*:\n  - seen at 0\.4 s, bottom left, refs\/annotations\/20261231-024001\.jpg: the bike is too small\n  - seen at 1\.2 s, refs\/annotations\/20261231-024002\.jpg: she looks away$/);
+    const blind = askShots(noted, ['02-pont'], { made: true, pictures: [] }); assert.ok(/- seen at 0\.4 s, bottom left: the bike is too small/.test(blind) && !/refs|read_image|red marks/.test(blind), blind);
     assert.match(askShots(noted, ['02-pont'], { made: true, change: 'by night' }), /^Redo one shot[\s\S]*the bike is too small[\s\S]*What to change: by night$/, 'a redo tells them too');
 
     const after = followed(noted, [{ ...two[0], id: '02-pont' }]);
-    assert.deepEqual([after.shots[1].changes, notesOf(after.shots[1]).map((n) => n.what), after.shots[0]], [['At 0.4 s, bottom left: the bike is too small'], ['she looks away'], film.shots[0]]);
+    assert.deepEqual([after.shots[1].changes, notesOf(after.shots[1]).map((n) => n.what), after.shots[0]], [['Seen at 0.4 s, bottom left: the bike is too small'], ['she looks away'], film.shots[0]]);
     const all = followed(noted, two.map((n) => ({ ...n, id: '02-pont' }))); assert.equal('notes' in JSON.parse(filmText(all).split('\n')[2].replace(/,$/, '')), false, 'none left: the line has no notes');
     // An agent that writes the list again loses no note, and does not bring back one that was followed.
     const lost = { ...film, shots: film.shots.map((/** @type {any} */ s) => ({ ...s })) }; assert.deepEqual(notesOf(withHands(lost, [], noted, []).shots[1]).length, 2); assert.equal(withHands(all, [], noted, []), all);
@@ -253,7 +253,7 @@ export default (/** @type {any} */ test) => {
   test('notes: what a person asked since is told to ComfyQ, and what was written before it is written again', () => {
     const s = { id: '01-a', name: 'Sea', ask: 'A beach.', seconds: 3, maker: 'comfyq', ...tellIt({ ask: 'A beach.' }, 'picture', 'Cut paper. A beach.') }; assert.equal(toldOf(s, 'picture'), 'Cut paper. A beach.');
     const now = followed({ shots: [{ ...s, notes: [{ at: 1, what: 'no people' }] }] }, [{ id: '01-a', at: 1, what: 'no people', picture: undefined }]).shots[0];
-    assert.equal(toldOf(now, 'picture'), ''); const q = askTold({ ...film, shots: [now] }, now, 'picture'); assert.match(q, /number 1: A beach\.\n  Then the person asked for this[\s\S]*At 1 s: no people[\s\S]*What was written before[\s\S]*Cut paper\. A beach\./);
+    assert.equal(toldOf(now, 'picture'), ''); const q = askTold({ ...film, shots: [now] }, now, 'picture'); assert.match(q, /number 1: A beach\.\n  Then the person asked for this[\s\S]*Seen at 1 s: no people[\s\S]*What was written before[\s\S]*Cut paper\. A beach\./);
     assert.equal(toldOf({ ...now, ...tellIt(now, 'picture', 'New.') }, 'picture'), 'New.');
   });
 
