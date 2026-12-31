@@ -303,11 +303,11 @@ function createPanel(host, app) {
     const words = about.value.trim();
     if (!words || !aboutFits()) { about.focus(); return; }
     if (!app.projects || !door) { homeNote.textContent = t('film.noApp'); return; }
-    if (app.controller.isStreaming()) { homeNote.textContent = t('film.busy'); return; }      // said before the download, and looked at again after it
+    if (app.controller.isStreaming()) { homeNote.textContent = t('film.elsewhere'); return; }      // said before the download, and looked at again after it
     go.disabled = true; homeNote.textContent = '';
     // No agent on this computer yet: this button says so, the download shows beside it, then the film goes on (owner, 2026-12-31).
     if (await agent.check() && !(await agent.run())) { go.disabled = false; return; }
-    if (home.hidden || app.controller.isStreaming()) { homeNote.textContent = home.hidden ? '' : t('film.busy'); go.disabled = false; return; }
+    if (home.hidden || app.controller.isStreaming()) { homeNote.textContent = home.hidden ? '' : t('film.elsewhere'); go.disabled = false; return; }
     try {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
@@ -467,8 +467,9 @@ function createPanel(host, app) {
       if (!mine() || ctl.signal.aborted) return;
       words = r && r.ok ? String((r.value && r.value.text) || '').replace(/\s+/g, ' ').trim().slice(0, 4000) : '';
       if (!words) { jobSaid(id, { state: 'failed', what, why: String((r && r.error && r.error.message) || '?'), code: 'E_WORDS' }); return; }
-      // The sentence changed while the model wrote, or the agent has the list: what it wrote is for another sentence, or cannot be kept.
-      if ((shot().ask || '') !== (s.ask || '') || !await save(setShot(film, id, /** @type {any} */ (tellIt(shot(), what, words))), false, true)) { jobSaid(id, null); return; }
+      // The sentence changed while the model wrote: what it wrote is for another one, and the press is still theirs.
+      if ((shot().ask || '') !== (s.ask || '')) { jobs.delete(id); await book(id, what, byAgent); return; }
+      if (!await save(setShot(film, id, /** @type {any} */ (tellIt(shot(), what, words))), false, true)) { jobSaid(id, null); return; }
     }
     const now = shot(); const from = keptPicture(now, paths);
     jobSaid(id, { state: 'booking', what });
@@ -750,7 +751,9 @@ function createPanel(host, app) {
   /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
   /** The requests the person made with the panel: one that the film was preparing by itself gives way to them. */ let wished = 0;
   async function ask(ids, change, found) {
-    if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return false;
+    if (!film || !thread || !ids.length) return false;
+    // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so.
+    if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) { if (!found) say(app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy')); return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
     await writing;

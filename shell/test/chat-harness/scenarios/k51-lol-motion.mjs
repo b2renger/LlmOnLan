@@ -574,6 +574,54 @@ export default [
         },
     },
     {
+        // *Make the picture*, pressed, then something that comes while the farm's model writes what ComfyQ is told:
+        // another sentence used to make the press vanish, without a word. (The agent cannot start then: that model holds the farm's place. A redo pressed then says so.)
+        name: 'k51-q-a-picture-asked-of-comfyq-is-not-lost-when-its-sentence-changes',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const before = (await comfyq(undefined)).length; const calls = async () => (await comfyq(undefined)).slice(before).filter((/** @type {any} */ c) => c.name === 'comfyq_generate').length;
+            const ready = () => h.waitFor(() => (document.querySelector('.film-cq-picture:not(:disabled)') ? true : null));
+            const writing = () => until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'writing'));
+            await h.fresh(); await h.view('motion'); await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper. Lina walks."}' }); await comfyq(null);
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && (window.LolChat.app.farm.get().comfyq || {}).models > 0 ? true : null));
+            // The name is written so that the person's words do not hold it: else the first picture is asked for by itself (k51-l).
+            await fill(h, '.film-about', `write film.json: ${LIST.replace('"ask":"Lina walks."', '"ask":"Lina walks.","maker":"comfy\\u0071"')}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true })); await press(h, '.film-shot:nth-child(1) .film-shot-head');
+            await h.eval(() => { const a = window.LolChat.app.ask; const was = a.json.bind(a); window.__wrote = 0; a.json = async (/** @type {any[]} */ ...x) => { window.__wrote += 1; const r = await was(...x); await new Promise((ok) => setTimeout(ok, 900)); return r; }; return true; });
+
+            // A redo of the other shot, while that model writes: it does not leave, and says why.
+            await ready(); await press(h, '.film-cq-picture'); await writing(); await press(h, '.film-shot:nth-child(2) .film-shot-head'); await press(h, '.film-redo');
+            h.eq([(await until(h, (s) => s.says)).says, await calls()], ['The model is answering something else right now — try again when it finishes.', 0]);
+            await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-1.png'); h.eq(await calls(), 1); await press(h, '.film-shot:nth-child(1) .film-shot-head');
+
+            // Another sentence while the model writes: the picture is of the new one.
+            await fill(h, '.film-shot:nth-child(1) .film-ask', 'Lina runs.'); await ready(); await press(h, '.film-cq-picture'); await writing(); await fill(h, '.film-shot:nth-child(1) .film-ask', 'Lina sleeps.');
+            const two = await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-2.png'); h.eq([two.film.shots[0].comfyq.picture.of, await calls()], ['Lina sleeps.', 2]);
+        },
+    },
+    {
+        // A turn goes on when another chat is opened, and the farm answers one at a time: a press on *Make the shot again* then did nothing, and said nothing.
+        name: 'k51-r-a-redo-pressed-while-the-agent-works-in-another-film-is-answered',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const WORDS = 'The agent is at work in another chat. Press again when it has finished, or stop it there.'; const home = async () => { await press(h, '.film-back'); await until(h, (s) => !s.projectId); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null)); };
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const one = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await home(); await fill(h, '.film-about', 'linger. A second film.'); await press(h, '.film-make'); await until(h, (s) => s.projectId && s.busy);
+
+            await home(); await h.waitFor((/** @type {string} */ name) => { const b = [...document.querySelectorAll('.film-card')].find((x) => x.textContent.includes(name)); if (!b) return null; /** @type {HTMLElement} */ (b).click(); return true; }, { args: ['Lina'] }); await until(h, (s) => s.film && s.film.shots.length === 2 && !s.busy); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-redo');
+            h.eq(await h.eval(() => window.LolChat.app.controller.isStreaming()), true, 'the other film is still being made'); const s = await until(h, (x) => /another chat/.test(x.says)); h.eq([s.says, s.busy, s.projectId], [WORDS, false, one.projectId]); await h.screenshot('k51-r-elsewhere');
+
+            // When it has finished, the same press leaves.
+            await h.waitFor(() => (window.LolChat.app.controller.isStreaming() ? null : true)); await fill(h, '.film-shot:nth-child(1) .film-ask', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo'); await until(h, (x) => x.busy); const done = await until(h, (x) => !x.busy && x.checked && x.states[0][1] === 'made'); h.eq(/another chat/.test(done.says), false);
+        },
+    },
+    {
         // Step 7: a shot drawn by Blender, over the real main modules and a stand-in of the program (main.cjs wireShots). The agent writes
         // scene.py, Blender's check stops it, its next program has an error, the third is drawn: nobody pressed anything. A program that
         // this LlmOnLan did not write never runs by itself.
@@ -589,7 +637,7 @@ export default [
             const asked = () => h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
             const says = (/** @type {RegExp} */ re) => h.waitFor((/** @type {string} */ x) => (new RegExp(x).test(document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '') ? true : null), { args: [re.source] }).catch(async () => { throw new Error(`the line says “${await line()}”, not ${re}`); });
             const S = 'shots/01-town/scene.py'; const DIALOG = 'dialog.chat-dialog[open]';
-            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await blender({ on: false }); await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
             await press(h, '.film-shot:nth-child(1) .film-shot-head'); h.eq(await makers(), ['The film’s style, drawn', '3D, in this window'], 'Blender is off in Preferences: it is not offered');
             await blender({ on: true }); await tick(); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null)); h.eq((await makers())[2], '3D, by Blender');

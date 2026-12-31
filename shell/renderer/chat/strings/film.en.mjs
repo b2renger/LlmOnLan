@@ -56,7 +56,7 @@ registerStrings('film', {
   dropTitle: 'Take “{name}” off the film?', dropBody: 'Its file stays in the film’s folder.', dropOk: 'Take off',
   add: 'Add a shot', addName: 'New shot', addAsk: 'Write here what happens.',
   makeRest: 'Make the {n} missing shots', makeRest1: 'Make the missing shot',
-  busy: 'The agent is at work: the list is yours again when it has finished.',
+  busy: 'The agent is at work: the list is yours again when it has finished.', elsewhere: 'The agent is at work in another chat. Press again when it has finished, or stop it there.',
   putBack: 'Put back as they were, for the agent had changed them too: {files}',
   badList: 'film.json cannot be read ({why}). Ask the agent to put it right.',
   notFilm: 'This chat’s project is not a film.',
