@@ -5,7 +5,7 @@ of the plans now in [../archive/plans/](../archive/plans/) are here, one line ea
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
 **What *unreleased* means below (2026-12-30):** an item marked *unreleased* or *not released yet* and built before 2026-12-30 19:30 has shipped since,
-at the latest in client **v0.2.36** and Farm app **farm-v0.0.72** (2026-12-31 and 2026-12-30). What each release holds: [status](../context/status.md).
+at the latest in client **v0.2.37** and Farm app **farm-v0.0.72** (2026-12-31 and 2026-12-30). What each release holds: [status](../context/status.md).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
@@ -77,7 +77,7 @@ file stays the whole list.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
-      2026-12-30 19:21), steps 2, 3 and 5: **released in v0.2.34**. 4 (*Open in EffectCraft / AniCraft*), 7a (3D), 6 (ComfyQ), 7 (Blender) and the look: **built 2026-12-31, on `main` for v0.2.37**. Then people who sit (1c).
+      2026-12-30 19:21), steps 2, 3 and 5: **released in v0.2.34**. 4 (*Open in EffectCraft / AniCraft*), 7a (3D), 6 (ComfyQ), 7 (Blender) and the look: **released in v0.2.37**. Then people who sit (1c).
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
@@ -86,7 +86,7 @@ file stays the whole list.
    2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). **Released in v0.2.34**, 47 tutorials; the owner validates them by number (HUMAN_TESTS T18).
    3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). **Released in v0.2.35.** Left: one real job of each kind, when the owner says so; its question (a result carried from one machine to another).
    4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Released in v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **released in v0.2.35.**
-   5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Built 2026-12-31, on `main` for v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
+   5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Released in v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **The farm release after v0.0.72:**

@@ -3,13 +3,22 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-31) — released: client `v0.2.36` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
 
-> **On `main`, not released (2026-12-31):**
+> **On `main`, not released:**
 > - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);
 > - farm: **however a farm ends, its engine ends with it** (LiteLLM's death, a signal, a start that gives up, a kill): on a Spark, Basalt kept the graphics card and the next start found it taken. Tested with stand-ins on Windows and in WSL; not on a Spark, not with the real Basalt.
-> - client: Preferences with the servers first, and *About & updates* on one page; **Let the agent run its code** ([VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md)), a switch of each LOL Vibe project, off by default. Checked on Windows only;
-> - client: **LOL Motion looks at its film and corrects it** (twice at most, the farm's model, small pictures); it keeps what a person asked to change in a shot; **a shot by other hands**: opened in EffectCraft or AniCraft, drawn in 3D in our window, made by a ComfyQ machine, or drawn by the computer's Blender without a window; texts of 60,000 characters; **Make the film** installs the coding agent when it is missing. Checked on Windows only; not checked: EffectCraft's and AniCraft's windows, a real ComfyQ machine, Blender's EEVEE through the client.
+
+> **Client v0.2.37, released 2026-12-31 (the owner, 2026-12-31, 12:23).** What a person gets:
+> - **LOL Motion looks at its film and corrects it** (the farm's model, small pictures, twice at most), and keeps what a person asked to change in a shot ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md));
+> - **a shot by other hands:** opened in EffectCraft or AniCraft, drawn in 3D in the window, made by a ComfyQ machine, or drawn by the computer's Blender with no window of its own;
+> - texts of 60,000 characters for a film; **Make the film** installs the coding agent when it is missing;
+> - **Let the agent run its code** ([VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md)): a switch of each LOL Vibe project, off by default; no gain was measured (10 of 15 with and without);
+> - Preferences with the servers first, *About & updates* on one page; six tutorials more (51 to 56);
+> - corrected: Open WebUI keeps its address when it restarts; *New chat* at the very end of a reply no longer brings the old chat back; with *reduce motion* on, a window is drawn right from its first picture.
+>
+> **Checked:** 2,308 unit tests of the client under Electron, 0 failed, 1 skipped (06:47); the client driven for real in its test windows, 483 scenarios of 483 (2026-12-31, 06:51 to 06:58; a run at 06:38 had two failures: one was the test, an old history written before the page had looked for one, corrected; the other, a drag on a graph's preview that moved nothing, happened once, its cause is not known, and every run since passed); lint 0; the release check on a packed client against two farms, in a hostile environment: passed (06:47 to 06:48), with a chat, a document read, the coding agent in its fence, a program it ran, five tabs, seven film styles, 56 tutorials with 56 pictures, two quits in the middle of work and a database repaired; on a Mac rented from GitHub (run 52909672714, 2026-12-31, 06:36 to 06:54): 2,307 unit tests, 0 failed, 2 skipped, and 483 scenarios of 483
+> **Not checked:** EffectCraft's and AniCraft's own windows, a real ComfyQ machine for a shot, Blender's EEVEE through the client; a person's Mac: HUMAN_TESTS T18, 51 to 56.
 
 > **Client v0.2.36, released 2026-12-31 (the owner's word of 2026-12-31 01:00: published once every check passes).** v0.2.35, published the same night (00:33), and two repairs of LOL Computer and LOL Vibe's pages, nothing else:
 > - a sketch in ▶ Live that never ends, with another closed page beside it, **stopped the whole window, for twenty seconds or more** (v0.2.35 only: its own repair of a stuck sketch ended the process they share, and an error in the main process left the page waiting). The window goes on;

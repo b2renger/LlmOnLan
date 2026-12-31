@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (13:14), **client v0.2.37 published**
+
+(what is in it was written down as it was built: *LOL Motion's shots by other hands, and a film that is looked at*; *on `main` for the next releases*; *what failed on GitHub's Mac, and a test window that stopped drawing*; *Stop as a chat begins to wait, and a film with nothing in it*; *a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures*)
+
+- **What a person gets:** LOL Motion looks at its film and corrects it; a shot opened in EffectCraft or AniCraft, drawn in 3D, made by ComfyQ, or by the computer's Blender without a window; texts of 60,000 characters; the coding agent installed from **Make the film**; *Let the agent run its code*, off by default; Preferences with the servers first and *About & updates* on one page; six tutorials more. Stop pressed just as a chat begins to wait for a seat says *stopped*, and a film whose shots name their own program is drawn.
+- **Checked:** 2,308 unit tests of the client under Electron, 0 failed, 1 skipped (06:47); the client driven for real in its test windows, 483 scenarios of 483 (2026-12-31, 06:51 to 06:58; a run at 06:38 had two failures: one was the test, an old history written before the page had looked for one, corrected; the other, a drag on a graph's preview that moved nothing, happened once, its cause is not known, and every run since passed); lint 0; the release check on a packed client against two farms, in a hostile environment: passed (06:47 to 06:48), with a chat, a document read, the coding agent in its fence, a program it ran, five tabs, seven film styles, 56 tutorials with 56 pictures, two quits in the middle of work and a database repaired; on a Mac rented from GitHub (run 52909672714, 2026-12-31, 06:36 to 06:54): 2,307 unit tests, 0 failed, 2 skipped, and 483 scenarios of 483
+- **The packed client was made from `078c9178`;** what came after it on `main` before the release is documents, and the privacy sentence of *Let the agent run its code*. Since the first candidate (`8cb37231`, 04:36): a file kept open when a page went away (`a50ab5ea`), and 20 s for the window a program runs in (`078c9178`).
+- **Not in it:** the style *Matter and light*, the annotations on a film's shots, and a quit that keeps the last half second of typing: for v0.2.38.
+- **Known when it went out, corrected on `next` for v0.2.38:** four presses of LOL Motion that can do nothing, without a word, when the agent works on another project or starts at that moment. Pressed again, they work.
+
 ## 2026-12-31 (11:14-12:21), by day: **four presses of LOL Motion that vanished without a word** (branch `next`)
 
 `k51-f`, the scenario of Blender's shots, had run out of time once (then passed 18 times), and nobody knew why. The code was read with one question: what can be asked for, skipped, and never asked for again? Four answers, each forced in the real client before it was cured.
