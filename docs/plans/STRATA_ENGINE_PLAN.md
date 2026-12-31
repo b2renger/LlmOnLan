@@ -1,14 +1,14 @@
 # STRATA_ENGINE_PLAN: Strata as an engine beside Ollama
 
 **Status: approved by the owner, 2026-12-30 (19:37, 22:33).** *"we should have it as an alternative to ollama"*. For the farm's release after v0.0.72. **Steps 1 and 2 are
-built (2026-12-31, not released); step 3, the real Strata behind the farm on a graphics card, has not been run.**
+built; step 3, the real Strata behind the farm, on this computer's card used as one of 7 and of 12 GB, passed on 2026-12-31 ([RESULTS](../spike/RESULTS.md)).**
 
 [Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small graphics card: what the card can't hold stays in the computer's ordinary memory. Measured on
 2026-12-30 ([RESULTS](../spike/RESULTS.md)): on a card of 8 GB, 80 tokens a second where Ollama gives 30, with answers as good.
 
 ## Who it is for
 
-**A few people, with a gaming computer** (the owner, 2026-12-31: *"for a few users on any card: strata"*; *one person at home* until then). Never a class: they share its speed, about 300 tokens a second in all, whether one person asks or eight.
+**A few people, with a gaming computer** (the owner, 2026-12-31: *"for a few users on any card: strata"*; *one person at home* until then). Never a class: they share its speed. On an 8 GB card: 77 tokens a second for one person, 30 to 45 each for two, about 20 each for four.
 
 ## What you would see
 
@@ -18,7 +18,7 @@ In the farm's panel, a section **Strata**, closed, under the other engines. Open
 > **Set up Strata.** Downloads 36 GB (the program from GitHub, the model from Hugging Face), checks every file, and keeps them in this folder. The farm keeps serving meanwhile.
 > **[ Set up Strata ]**
 
-Then **Serve with Strata**, like the other engines. Afterwards: *People at once* (1 to 8), *Pictures*, and **Remove Strata**, which gives the disk back.
+Then **Serve with Strata**, like the other engines. Afterwards: *People at once* (1 to 8, 4 at most on a card under 12 GB), *Pictures*, and **Remove Strata**, which gives the disk back.
 
 On a computer that can't run it, the same section says why, in one sentence, with no button.
 
@@ -39,7 +39,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
   the address it would use to reach the internet leads nowhere. It listens on this computer only.
 - **Nothing is kept once Strata stops.** It writes no conversation to the disk. A picture is written while it is read, then deleted; what the model made of it (numbers, not the picture)
   stays there for the last 64 pictures, so that a chat that goes on doesn't read it again. The farm empties that folder at each start and stop; after a crash, at the next start.
-- **Eight requests at most.** Strata is started with the number of places the farm's seat gate gives, never more than 8. A ninth person waits, as on every engine.
+- **It stays inside the card.** The farm says how much to leave free: more for each person, and for the plugins (`cardPlan` in `farm/src/strata.js`). Pictures are read by the processor on a card under 23 GB, and so is document search under 10 GB.
+- **Eight requests at most,** four on a card under 12 GB. Strata is started with the number of places the farm's seat gate gives, never more than 8. A ninth person waits, as on every engine.
 - **It lives in the farm's own folder,** not in the person's Windows profile. Removing it deletes what the setup and Strata made there, and nothing else: a person's file stays, and the
   message says in which folder.
 - **One engine at a time,** as always. Basalt and Strata share one place in the farm's settings: a farm that has one isn't offered the other.
@@ -55,9 +56,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 ## What we don't know
 
 - Its speed on a real home computer: we imitated a small card inside a big one, beside a strong processor.
-- Strata behind the farm on a real card: only a stand-in, and the real program without a card.
 - More than 32,768 tokens for each person, a Mac, Linux, an AMD card, a week of use.
-- Several people at once on a small card: tried only with the whole big card.
+- A real card of 8 GB: we imitated one inside a big card, and it stayed inside it.
 
 ## What was built (2026-12-31)
 

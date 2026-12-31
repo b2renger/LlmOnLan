@@ -3342,6 +3342,12 @@ test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per mod
     const na = s.modelBlock(nano, pro, '/r', '/p/N.basalt');
     assert.deepEqual([na.parallel, na.basalt.kv, na.basalt.pleIo, s.modelBlock(nano, spark, 'r', 'p').parallel], [32, null, null, 4], 'Nano: 32 seats on a PRO 6000, Basalt\'s own KV format');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: { enabled: true, ...na } }), 'a null KV format and no n-gram table pass the config\'s schema');
+    // A farm that was routed to a server of the operator's own, with the name they gave it, then gets a model of the list (setup, switch and start all save this block).
+    const theirs = ConfigSchema.parse({ external: { enabled: true, baseUrl: 'http://127.0.0.1:18301/v1', model: 'nano', label: 'Mistral 5 Nano preview', apiKey: null } });
+    const said = (c) => require('../src/snapshot').servedModels(c).map((m) => m.underlying);
+    assert.deepEqual(said(theirs), ['Mistral 5 Nano preview'], 'their server, by the name they gave it');
+    Object.assign(theirs.external, s.modelBlock(glimmer, spark, '/r', '/p/Muse-Glimmer-1.5-30B-NVFP4.basalt'));
+    assert.deepEqual([said(theirs), theirs.external.model], [['Muse-Glimmer-1.5-30B-NVFP4 · Basalt'], null], 'the model that serves now, not the name of the server before');
     // basaltArgs: --kv and --ple-io only when the model has them.
     const args = b.basaltArgs({ alias: 'assistant', parallel: 32, contextLength: 262144, vision: true, basalt: na.basalt }, 'k');
     assert.ok(!args.includes('--kv') && !args.includes('--ple-io'), args.join(' '));
@@ -4044,6 +4050,10 @@ test('document search: one pinned model, its contract, and llama-server run with
     c.llamacpp.binDir = path.join(os.tmpdir(), 'my-llama');
     embedMod.spawnEmbed(c, { key: 'kk' }, (cmd) => { calls.push({ cmd }); return { pid: null, on() {} }; });
     assert.equal(calls[1].cmd, path.join(os.tmpdir(), 'my-llama', process.platform === 'win32' ? 'llama-server.exe' : 'llama-server'), 'or the folder a developer chose');
+    // Strata on a small card fills it (2026-12-31: 6.8 GB of the 5.8 that document search and a screen leave of 8): the processor does this then.
+    const seen = (cfg, gb) => { const ctx = makeServices().find((s) => s.id === 'embed').desc.makeCtx(cfg, { pluginKey: () => 'k', fillsCard: (x) => require('../src/strata').fillsCard(x, { vramGb: gb }) }); let env; embedMod.spawnEmbed(cfg, ctx, (cmd, a, o) => { env = o.env; return { pid: null, on() {} }; }); return [env.CUDA_VISIBLE_DEVICES === '-1', ctx.onCpu]; };
+    const st = defaultConfig(); st.external = { ...st.external, enabled: true, strata: { root: 'C:/x', port: 8782 } };
+    assert.deepEqual([seen(st, 8), seen(st, 12), seen({ ...st, external: { ...st.external, enabled: false } }, 8), seen(defaultConfig(), 8)], [[true, true], [false, false], [false, false], [false, false]]);
 });
 
 test('the farm\'s log: a child\'s line cut between two chunks is one line, so its skip pattern sees it whole (2026-12-07)', async () => {
@@ -4145,7 +4155,7 @@ test('document search: started before the engine sizes its memory, and kept out 
         .startsWith('The GPU has 20 GB free. After the model (20 GB), document reading (9 GB), document search (1.5 GB) and a safety margin'));
     assert.equal((up.match(/vllmMod\.planFor\(/g) || []).length, (up.match(/vllmMod\.planFor\([^\n]*pluginReserves\(\)\)/g) || []).length, 'every plan gets both shares');
     assert.ok(up.includes('const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib(), svgReserveGib: svgReserveGib() });') && up.includes('            embedReserveGib: embedReserveGib(),'), 'each its own share; the panel shows them');
-    assert.ok(up.includes('svcById.embed.enabled(config) && !svcById.embed.up ? embedMod.RESERVE_GIB : 0'), 'only while it is not running: then its memory is already taken');
+    assert.ok(up.includes('svcById.embed.enabled(config) && !svcById.embed.up && !strataMod.fillsCard(config, hw) ? embedMod.RESERVE_GIB : 0'), 'only while it is not running: then its memory is already taken; nor beside a Strata that fills the card: it is on the processor');
     const fitOff = V.gpuFit(v, 24).needGib;
     v.embed.enabled = true;
     assert.ok(Math.abs(V.gpuFit(v, 24).needGib - fitOff - embedMod.RESERVE_GIB / (1 - v.vllm.marginPct / 100)) < 1e-9, 'an empty card must hold it beside vLLM too');
@@ -10668,6 +10678,7 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
     assert.ok(/driver 580\.65 or newer: this computer has 572\.16/.test(why({ driver: '572.16' })));
     assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
     assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
+    assert.deepEqual([s.maxSeatsFor({ vramGb: 8 }), s.maxSeatsFor({ vramGb: 10 }), s.maxSeatsFor({ vramGb: 12 }), s.maxSeatsFor({ vramGb: 96 })], [4, 4, 8, 8], 'eight people do not fit on a card of 8 or 10 GB');
 });
 
 test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {
@@ -10679,6 +10690,10 @@ test('Strata: its command and its environment. This computer only, no window ope
     assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
     assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
     assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
+    const plan = (vision, parallel, gb, plugins) => { const p = s.cardPlan({ vision, parallel }, gb, plugins); return [p.reader, p.reserveMib]; };
+    assert.deepEqual([plan(true, 2, 8), plan(true, 8, 12), plan(false, 1, 12), plan(true, 4, 24), plan(true, 4, 96, 2)], [['cpu', 1280], ['cpu', 2240], ['off', 1280], ['gpu', 3200], ['gpu', 5248]], 'its engine takes more for each person, and does not count its own picture reader nor the plugins: the farm keeps their room');
+    assert.equal(s.launchArgs(strataBlock().external, { reader: 'cpu' })[s.launchArgs(strataBlock().external).indexOf('--vision') + 1], 'cpu', 'a small card is kept for the model: pictures are read by the processor');
+    assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8'), /strataMod\.start\(ex, \{ \.\.\.strataMod\.cardPlan\(ex, hw\.vramGb, plugins\)/);
     const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
     assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
     assert.equal(env.Path, 'C:/Windows', 'the rest of the environment as it is');

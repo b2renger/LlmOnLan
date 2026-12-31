@@ -167,8 +167,7 @@
   - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
-- **The farm's Strata engine, and the Farm app's first screen** (built on `main` 2026-12-31, **not released yet**; the owner's yes to
-  the first sentence 2026-12-31 14:40, to the second 12:23):
+- **The farm's Strata engine, and the Farm app's first screen** (since farm-v0.0.73; the first sentence, the owner's yes 2026-12-31 14:40; the second, the owner's yes 2026-12-31 12:23):
   - "**The farm's Strata engine** (a few people, who share its speed): it listens on this computer only, keeps no conversation on the disk and sends nothing out
     (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted;
     what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again."

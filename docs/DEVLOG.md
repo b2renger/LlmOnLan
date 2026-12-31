@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (17:43), by day: **spark-2cb5 serves Glimmer, and the name it kept from the server before**
+
+The two Sparks went to farm-v0.0.73 (spark-59f9 17:28:52 to 17:29:33, spark-2cb5 by 17:30:38), then spark-2cb5 from Nano to Muse Glimmer 1.5: the hand-started Basalt stopped, *Serve with
+Ollama* (5 s), *Get started* ▸ **Code**: Basalt v0.10.0 set up from nothing, the model checked and serving 38 s after the press. **The fault:** the farm answered with Glimmer and called itself
+*Mistral 5 Nano*, the `external.label` written by hand for the server before. Strata's block clears `model` and `label`, Basalt's did not: `modelBlock` does now, so setup, switch and start all do;
+a switch that fails puts them back with the rest. Test: a farm with a named server of the operator's own, then a model of the list (red on the old code). On the Spark the line was taken out by
+hand and the app restarted: Glimmer back by itself after 18 s, under its name. Five questions through its door, alone: 45 to 68 tokens a second, first word 0.3 to 1.7 s. **It thinks before it
+answers, even a sum:** 426 letters for 17 × 23 as it comes, 151 with thinking switched off, 105 with `reasoning_effort: low` (one question each): it thinks less when asked, never not at all.
+**A slip of mine:** I updated spark-59f9 while an agent of this session held its lock, and one of its requests was cut; nobody else was connected. The script now stops on any open connection.
+
+## 2026-12-31 (17:20), **farm-v0.0.73 published**
+
+- **What it brings:** Get started (three models, one press), Strata beside Ollama for a few people, a first screen that looks at the computer, calmer settings for Qwen4, *Set up Basalt* repaired (it stopped at its last step from v0.0.68 to v0.0.72), and a farm that ends gives its card back.
+- **Checked:** farm tests 396 and the Farm app's own tests. **On this computer's PRO 6000, its farm closed, the three models already on its disk:** the three choices of Get started pressed one after the other, each answering in French, reading a picture and calling a tool: General (Basalt v0.10.0 set up from nothing) served 137 s after the press, Code 20 s, Fast 40 s; at the end the card was given back. **On a DGX Spark (spark-2cb5), nobody connected:** *Serve with Ollama*, then Code: Basalt set up from nothing and Muse Glimmer 1.5 serving 38 s after the press (its file was there), five questions right through the farm's door, and the same after a restart of the Farm app. **Found there, in v0.0.73, and corrected in the code for the next one:** a farm whose settings gave a name to a server of the operator's own went on showing that name (*Mistral 5 Nano*) while Glimmer answered; a farm that never had such a line does not have the fault. **Strata behind the farm,** on that card used as a small one: it stays inside a card of 8 GB with 2 and with 4 people, and inside one of 12 GB with 8; on a card under 10 GB document search leaves the card to it; no word of a chat stays on the disk. **A farm that ends badly ends its engine,** with a stand-in for the engine: 15 ways of ending it on Windows with the real LiteLLM, and five tests that are red on the old code, on Windows and in WSL's Linux. **The packed app,** with the client people have (v0.2.37): a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.
+- **Not checked:** Get started pressed with people connected, with a model it must download, or with Strata as its engine (set up and served in one press); the first screen on a computer that has nothing yet; Strata on a real card of 8 or 12 GB, and on a card of 24 GB as the farm now sets it; a farm that stops badly on a real Spark.
+- **What the trials on a card changed, the last afternoon** ([RESULTS](spike/RESULTS.md) ▸ *Strata behind a real farm, as a small card would run it*):
+  - The first runs filled the small card past its end. A first repair kept 1.6 GB for Strata's reader of pictures: **wrong in part**, because Strata puts that reader on the processor under 23 GB, and it was on the card here only because this one has 96 GB. Its own log and its `vision_reader.py` said so.
+  - What was true: its spare room is made for one person. The farm now asks for more with each place (`cardPlan`), and offers 4 people at most under 12 GB (`maxSeatsFor`).
+  - **Every plugin was off in those runs.** The advisor asked, before the tag, what an 8 GB farm really has: document search is on by default with an NVIDIA card, and holds 1.2 GB of it. Measured: Strata takes 6.5 GB at the least, so the two do not fit. Document search now runs on the processor while Strata serves on a card under 10 GB (`fillsCard`).
+- **For the next time:** a small card imitated inside a big one says something only with the settings, the programs' own choices and the plugins of the small one.
+
+## 2026-12-31 (16:07-16:50), by day: **the window trial's part for the owner's Mac, and a plan for LOL Motion's ideas**
+
+- **The owner tries the Mac's System Settings, we try Windows** (their words, about 16:01). [`docs/spike/mac-trial/trial.sh`](spike/mac-trial/trial.sh): it fetches cua-driver 0.91.0 in its own folder, asks the farm's model for ten pages of the settings by the names on the left only, writes right or wrong, and deletes its folder. It changes no setting. The steps: [the page](reports/2026-12-31-1650-try-it-on-your-mac.html).
+- **Tried on GitHub's Mac first, with a stand-in for the farm** (`mac-trial.yml`). The first version sent names of the window's right part and missed half the list; the second sorted by position, and macOS gives none for the rows below the window's edge; the third follows the tree's own links: 28 names read, 2 taken out, 10 of 10 pages, the folder gone.
+- **[MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md):** what we borrow from ComfyUI-Code2Video (ideas, no code: its licence is GPL-3.0), and ComfyQ's cards inside LOL Motion. It waits for the owner. The 3D turntable is LOL Motion's, on the person's own computer (the owner, about 16:05).
+- **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
+- **Not checked:** the script on a person's Mac, with a real farm.
+
 ## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
 
 AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sentence. What it does and what it refuses: [client.md](context/client.md) ▸ *The agent looks after the files*; what was decided on the way: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-1-as-it-is-written).
@@ -38,6 +67,7 @@ AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sent
 - **For the release note:** a person seated on a chair now brings a stool of their own; in an older film with a chair behind them, both are seen. `seat: false` takes the stool away.
 - **Run:** the units `film`, `blender-shots`, `lol-cells`, `lol-stage`, `lol-motion`, `skills`, `own-blend`, `film-panel`, the chat's lint; each new test fails on the code before. 40,000 random programs compared with what Python itself reads: no name hidden from `onlyDraws`.
 - **Not run:** a real Blender with the names of its own (the 278 programs ran on stand-ins, with the same end as before), the whole test suite, a real canvas.
+
 
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 

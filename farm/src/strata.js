@@ -1,7 +1,7 @@
 'use strict';
 // STRATA_ENGINE_PLAN (approved by the owner 2026-12-30): Strata (github.com/Niko1221/Strata, MIT), one Qwen4 35B on a
 // small NVIDIA card, what the card cannot hold staying in the computer's ordinary memory. For A FEW PEOPLE, never a class
-// (the owner, 2026-12-31; RESULTS 2026-12-30: about 300 tokens a second in all, shared, for one person or eight). Like Basalt it runs in the
+// (the owner, 2026-12-31): they share its speed (RESULTS 2026-12-31). Like Basalt it runs in the
 // `external` engine slot, so routing, the seat gate, the snapshot and the switch are the external engine's; this file sets
 // it up, builds its command, and starts, waits for, stops and removes it.
 //
@@ -56,7 +56,7 @@ const WINDOW = 32768;          // the only window tried
 const PORT = 8782;             // 127.0.0.1 only; Basalt's is 8781
 const NEEDS = { vramGb: 8, ramGb: 60, driver: '580.65', computeCap: 7.5 };   // 60: a computer sold with 64 GB says 63 or 64
 
-const FOR_WHOM = 'For a few people, not for a class: they share its speed, about the same in all for one person as for eight.';
+const FOR_WHOM = 'For a few people, not for a class: they share its speed.';
 
 /** PURE: a >= b for "580.65"-like versions. */
 function atLeast(a, b) {
@@ -67,7 +67,7 @@ function atLeast(a, b) {
 
 /**
  * PURE: whether this computer can run it: null, or the sentence that says why not. `hw` = detectHardware() with `driver`.
- * Only what was tried or measured is offered: Windows, NVIDIA, 8 GB of graphics memory (a big card held to 8), and the 33
+ * Only what was tried or measured is offered: Windows, NVIDIA, 8 GB of graphics memory (a big card held to it), and the 33
  * to 42 GB of ordinary memory it held.
  */
 function whyNot(hw, platform = process.platform, arch = process.arch) {
@@ -82,6 +82,10 @@ function whyNot(hw, platform = process.platform, arch = process.arch) {
 
 /** PURE: places at the start: two for a card under 24 GB (one person's chat and what the chat asks beside it), else four. */
 const seatsFor = (hw) => (Number(hw && hw.vramGb) >= 24 ? 4 : 2);
+
+/** PURE: the most people at once on this card. With eight on one of 8 or 10 GB, too little is left for Strata to read a question in: it
+ *  takes 1.5 GB more, past the card's end, and the last person waited 50 s for a word; 14 s on 12 GB, which holds them (2026-12-31). */
+const maxSeatsFor = (hw) => (Number(hw && hw.vramGb) < 12 ? 4 : MAX_SEATS);
 
 /** PURE: the `external` block the setup saves, switched off. */
 const blockFor = (hw, root) => ({
@@ -117,15 +121,31 @@ function strataEnv(root, env = process.env) {
     return { ...out, ...set };
 }
 
+/**
+ * PURE: how Strata shares the card: where its picture reader runs ('off', 'cpu', 'gpu') and what it must leave free, in MiB.
+ * The reader: Strata's own rule, said out loud so that we know it: on the card from 23 GB, else on the processor.
+ * The room: Strata's own (0.6 to 1.25 GB) is made for one person. Its engine takes more as people ask at once, past what it
+ * was told to leave: 870 MiB with two, 1270 with four, 1810 with eight (2026-12-31); and it does not count the reader's
+ * 1.5 GB, nor the plugins. A card filled past its end is one Windows pages: it slows to a crawl.
+ */
+function cardPlan({ vision, parallel }, vramGb, pluginsGib = 0) {
+    const reader = !vision ? 'off' : Number(vramGb) >= 23 ? 'gpu' : 'cpu';
+    return { reader, reserveMib: Math.round(pluginsGib * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0) };
+}
+
+/** PURE: Strata serves on a card with no room beside it: it takes 6.5 GB at the least, whatever it is told to leave (6.8 with people on it, 2026-12-31), and
+ *  document search 1.2 more. An 8 GB card also shows the screen, so document search then runs on the processor (up.js, embed.js). */
+const fillsCard = (config, hw) => !!(config.external && config.external.enabled && config.external.strata) && Number(hw && hw.vramGb) < 10;
+
 /** PURE: `strata launch`'s arguments for the external engine `ex` (its `strata` block set), as they were tried. */
-function launchArgs(ex, { reserveMib = 0 } = {}) {
+function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = {}) {
     const { root, port } = ex.strata;
     return [
         path.join(root, 'app', 'strata.py'), 'launch',
         '--model-path', modelOf(root), '--data-dir', path.join(root, 'data'),
         '--no-tui', '--yes', '--restart',
         '--parallel', String(Math.min(MAX_SEATS, Math.max(1, ex.parallel))), '--context', String(ex.contextLength),
-        '--vision', ex.vision ? 'on' : 'off', '--ple', 'q4', '--drafting', 'mtp', '--tune', 'skip',
+        '--vision', reader, '--ple', 'q4', '--drafting', 'mtp', '--tune', 'skip',
         '--access', 'local', '--no-api-key', '--port', String(port),
         ...(reserveMib > 0 ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
     ];
@@ -184,13 +204,13 @@ function emptyTmp(root) {
 let starting = null;   // the start command while it runs: a stop meanwhile ends it first, with what it started
 
 /** Start it (a Strata already there is replaced) and wait until its model answers. → {ok, model} | {ok: false, message}. */
-async function start(ex, { reserveMib = 0, onLine = () => {} } = {}) {
+async function start(ex, { reserveMib, reader, onLine = () => {} } = {}) {
     const { root } = ex.strata;
     if (!fs.existsSync(python(root))) return { ok: false, message: `Strata is not installed in ${root}: press Remove Strata, then set it up again.` };
     if (!fs.existsSync(modelOf(root))) return { ok: false, message: `Strata's model is not in ${root}: press Remove Strata, then set it up again.` };
     fs.mkdirSync(emptyTmp(root), { recursive: true });
     // 20 minutes: the first start checks 35 GB of files and prepares 6 GB from them (141 s on a fast disk; the next ones 36 to 55 s).
-    const r = await command(root, launchArgs(ex, { reserveMib }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
+    const r = await command(root, launchArgs(ex, { reserveMib, reader }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
     starting = null;
     if (r.code === 0 && await healthy(ex.strata, 10000)) {
         const l = await getJson(`${baseUrlOf(ex.strata)}/models`, 10000);
@@ -296,5 +316,5 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
 
 module.exports = {
     VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
 };
