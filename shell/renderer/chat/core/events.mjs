@@ -26,7 +26,7 @@ export const EV = Object.freeze({
   THREADS_CHANGED: 'threads:changed', // {reason:'create'|'update'|'delete'|'import'|'migrate'|'attach', ids: string[]}
   MESSAGE_PUT: 'message:put',         // Message (a settled write: repo.putMessage/finalize), or
                                       // {id, threadId, status: null, deleted: true, removed} after repo.deleteSubtree
-  STREAM_START: 'stream:start',       // {message}
+  STREAM_START: 'stream:start',       // {message, first: Promise[]}: a listener adds there what it must have read before the agent writes anything
   STREAM_END: 'stream:end',           // {message, result}
   DRAFT_CHANGE: 'composer:draft',     // Draft — also emitted by addPart/updatePart/removePart
   GOV_CHANGE: 'gov:change',           // {foreground:'idle'|'streaming'|'held', holder}

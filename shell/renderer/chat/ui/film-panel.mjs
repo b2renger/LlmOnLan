@@ -87,7 +87,7 @@ export function install(app) {
     create: (/** @type {HTMLElement} */ host, /** @type {any} */ a) => createPanel(host, a || app),
   });
 
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); } });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const m = p && p.message; const id = m && m.threadId; if (!id) return;
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
@@ -551,16 +551,16 @@ function createPanel(host, app) {
     if (!await ask(found.map((f) => f.id), '', { text: askRepair(film, found), then: { left: due ? due.left : LOOKS, mend: due ? due.mend : LOOKS, ids: due ? due.ids : found.map((f) => f.id), files: due ? due.files : [], by: due && due.by, told: due ? due.told : [], tries: new Map(found.map((f) => [f.id, f.n + 1])) } })) return;
     wrong.clear(); for (const f of found) { void shots.took(of, f.id); jobSaid(f.id, null); }
   }
-  /** One shot, by Blender. @param {any} s @param {{n: number, asked: boolean}} how @param {Map<string, any>} line @returns {Promise<boolean>} Blender has it, or another film's shot */
+  /** One shot, by Blender. @param {any} s @param {{n: number, asked: boolean}} how @param {Map<string, any>} line @returns {Promise<boolean>} Blender has it, or another film's shot, or it waits */
   async function render(s, how, line) {
-    const of = projectId; const id = s.id; const here = () => projectId === of && !busy && !!film;
-    const f = await app.projects.read(of, sourceOf(s)); if (!f || !f.ok || !here()) return false;
+    const of = projectId; const id = s.id; const here = () => projectId === of && !busy && !!film; const later = () => { line.set(id, how); return true; };      // the agent has begun meanwhile, or another film is open: back in line
+    const f = await app.projects.read(of, sourceOf(s)); if (!here()) return later(); if (!f || !f.ok) return false;
     const begun = await app.repo.kvGet(hereKey(of), false);
     if (!begun || await app.repo.kvGet(sceneKey(of, id), null) !== f.text) {
       if (!how.asked || !await app.dialogs.confirm({ title: t('film.blTrustTitle', { name: s.name || id }), body: begun ? t('film.blTrustBody') : t('film.blFilmBody'), ok: t('film.blTrustOk'), danger: true, focus: 'cancel' })) return false;
       await app.repo.kvSet(sceneKey(of, id), f.text); await app.repo.kvSet(hereKey(of), true);
     }
-    const { style: styled } = await import('../../../assets/agent-page/lol-styles.mjs'); if (!here()) return false;
+    const { style: styled } = await import('../../../assets/agent-page/lol-styles.mjs'); if (!here()) return later();
     const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette }); const now = film.shots.find((/** @type {any} */ x) => x.id === id) || s;
     hows.set(id, { ...how, as: drawnAs(film, now) }); wrong.delete(id); jobSaid(id, { state: 'booking', what: 'film', maker: 'blender' });
     const r = await shots.make(of, id, 'blender', { what: 'film', prompt: f.text, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, colours: Object.fromEntries(['a', 'b', 'c', 'd', 'ink', 'white', 'ground'].map((c) => [c, kit.hex(c)])), strict: !how.asked && how.n < MENDS });

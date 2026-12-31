@@ -551,6 +551,29 @@ export default [
         },
     },
     {
+        // The list of the programs that were in the film before a turn came after the agent's first write: its own program passed for a stranger's, and the shot was never drawn, without a word (2026-12-31).
+        name: 'k51-p-a-slow-list-of-the-film-does-not-make-a-stranger-of-its-own-agent',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const S = 'shots/01-town/scene.py';
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => window.lolHarness.blenderShots({ on: true })); await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; });
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null));
+            await h.eval((/** @type {number} */ ms) => { const p = window.LolChat.app.projects; const was = p.listFiles.bind(p); window.__late = 0; p.listFiles = async (...a) => { if (/unknownScenes/.test(String(new Error().stack))) { window.__late += 1; await new Promise((r) => setTimeout(r, ms)); } return was(...a); }; return true; }, 1500);
+            await fill(h, '.film-maker', 'blender'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write ${S}: ball('ball', 1, color='a')`); await press(h, '.film-redo');
+            const s = await until(h, (x) => !x.busy && x.checked && !x.jobs.length && x.film.shots[0].file === 'shot.mp4', 12000); h.eq([await h.eval(() => window.__late), s.states[0][1]], [1, 'made']);
+
+            // Draw with Blender, pressed as the agent starts on something else: Blender draws it when the agent has finished. It was taken out of the line, and never drawn.
+            await h.eval(() => { const p = window.LolChat.app.projects; const was = p.read.bind(p); p.read = async (...x) => { if (/\brender\b/.test(String(new Error().stack)) && /scene\.py$/.test(x[1])) await new Promise((r) => setTimeout(r, 500)); return was(...x); }; return true; });
+            const runs = async () => (await h.eval(() => window.lolHarness.blenderShots({}))).runs.length; const had = await runs(); await h.waitFor(() => (document.querySelector('.film-bl-draw:not(:disabled)') ? true : null)); await press(h, '.film-bl-draw');
+            await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'linger' }); return true; }); await until(h, (x) => x.busy); h.eq(await runs(), had, 'not while the agent works');
+            await until(h, (x) => !x.busy && x.checked && !x.jobs.length); for (let i = 0; i < 40 && await runs() === had; i += 1) await new Promise((r) => setTimeout(r, 100)); h.eq(await runs(), had + 1, 'drawn after it'); await until(h, (x) => x.checked && !x.jobs.length && x.states[0][1] === 'made');
+        },
+    },
+    {
         // Step 7: a shot drawn by Blender, over the real main modules and a stand-in of the program (main.cjs wireShots). The agent writes
         // scene.py, Blender's check stops it, its next program has an error, the third is drawn: nobody pressed anything. A program that
         // this LlmOnLan did not write never runs by itself.

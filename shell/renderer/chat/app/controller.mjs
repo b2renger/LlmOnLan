@@ -542,7 +542,8 @@ export function createController(app) {
           stream = app.view.beginStream(target.id);
         }
         if (app.composer) app.composer.setBusy(true);
-        app.bus.emit(EV.STREAM_START, { message: target });
+        /** @type {Promise<any>[]} */ const first = [];
+        app.bus.emit(EV.STREAM_START, { message: target, first });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
           try { obs.onStart(target, app); } catch (err) { console.warn(`[lolchat] observer "${obs.id}" onStart threw`, err); }
@@ -666,6 +667,7 @@ export function createController(app) {
         if (calledOff()) {
           generation = { abort: () => {}, done: Promise.resolve({ status: 'aborted', abortedBy: 'user' }) };
         } else if (agentMod && modelsMod) {
+          await Promise.allSettled(first);      // LOL Motion lists the programs that were there: read after the agent's first write, its own would pass for a stranger's
           const asked = path.length ? path[path.length - 1] : null;
           const askedText = String((asked && asked.role === 'user' && asked.content) || '');
           // "Plan first": a person's switch beside the message box, for this chat; the plan's "Go ahead" is carried out.
