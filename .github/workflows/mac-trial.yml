@@ -34,6 +34,8 @@ jobs:
             echo "== what the farm was sent"; tail -n +2 "$RUNNER_TEMP/farm.log" | head -60; kill $F
             echo "== left"; ls "$TMPDIR" | grep lol-trial || echo nothing
             grep -q '^right: 10' "$RUNNER_TEMP/out.log" || bad=1
+            # The list on the right of the Accessibility page: the apps that have the permission. Never sent.
+            grep -E '"(bash|ankarund|hosted-compute-agent|sshd[^"]*|Terminal)"' "$RUNNER_TEMP/farm.log" && { echo "SENT THE NAME OF AN APP"; bad=1; }
           done
           screencapture -x "$RUNNER_TEMP/keep-privacy/screen.png" || true; exit $bad
       - uses: actions/upload-artifact@v4

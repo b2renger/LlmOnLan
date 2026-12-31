@@ -50,6 +50,8 @@ function answer(p, id) { var r = null; file(p).split('\n').forEach(function (l) 
 function clean(t) { return String(t == null ? '' : t).replace(/[\s\u00a0\u202f]+/g, ' ').trim().slice(0, 80); }
 // The list on the left: the only list (AXOutline, AXTable, AXList) of ten rows or more that stands on the left of the window. Its rows and their names are found by the tree (each item says which one it is in), not by their place:
 // macOS gives the names below the edge of the window too, but not where they are. No such list, or two: no names at all, and the script stops.
+// When the keyboard is elsewhere (you have just pressed a switch on the right), cua-driver gives that list without a number, and its rows as the window's own, beside those of the lists on the right (the names of your apps).
+// Then a row counts only if its own place is within the list on the left; one with a name and no place is not read, and never sent.
 // Taken out: the rows taller than the others (the Apple account, the notices), and whatever has the person's name, an account or an address. A row without a name is a gap between two groups if it is lower than a line; if not, it was not read, and the list is CUT.
 function names(p, me) {
   var r = answer(p, 9), s = r && r.structuredContent || {}, E = s.elements || [], all = E.concat(s.observations || []), w = JSON.parse(file(p + '.win')), at = {}, out = [], hidden = 0, unread = 0;
@@ -58,14 +60,21 @@ function names(p, me) {
   function up(e) { return e.parent_index == null ? null : at[e.parent_index]; }
   function row(e) { for (var n = 0; e && n < 50; n++, e = up(e)) if (e.role === 'AXRow') return e; return null; }
   function has(f) { return f && f.w > 0 && f.h > 0; }
-  var lists = E.filter(function (l) { return /^AX(Outline|Table|List)$/.test(l.role) && has(l.frame) && l.frame.x - w.x < w.width * 0.2 && l.frame.x + l.frame.w - w.x < w.width * 0.6 && E.filter(function (e) { return e.role === 'AXRow' && up(e) === l; }).length >= 10; });
+  function rowsOf(l) {
+    if (l.element_index != null) return E.filter(function (e) { return e.role === 'AXRow' && up(e) === l; });
+    var theirs = E.filter(function (e) { return e.role === 'AXRow' && e.parent_index === l.parent_index && e.depth === l.depth + 1; });
+    var on = theirs.map(function (e) { return has(e.frame) && e.frame.x >= l.frame.x - 2 && e.frame.x + e.frame.w <= l.frame.x + l.frame.w + 2; }), first = on.indexOf(true), last = on.lastIndexOf(true);
+    return theirs.filter(function (e, i) { return on[i] || (i > first && i < last && !has(e.frame)); });
+  }
+  var lists = all.filter(function (l) { return /^AX(Outline|Table|List)$/.test(l.role) && has(l.frame) && l.frame.x - w.x < w.width * 0.2 && l.frame.x + l.frame.w - w.x < w.width * 0.6 && rowsOf(l).length >= 10; });
   var error = !r ? 'no answer' : r.isError ? clean(r.content[0].text) : lists.length !== 1 ? lists.length + ' lists found on the left' : ''; if (error) return { rows: out, hidden: 0, unread: 0, win: w, cut: cut, error: error };
   me = me.toLowerCase().split(/\s+/).filter(function (x) { return x.length > 2; });
-  var rows = E.filter(function (e) { return e.role === 'AXRow' && up(e) === lists[0]; }).map(function (o) {
+  var apart = lists[0].element_index == null, rows = rowsOf(lists[0]).map(function (o) {
     return { f: has(o.frame) ? o.frame : null, t: all.filter(function (e) { return e.role !== 'AXImage' && !/Secure/.test(e.role + e.subrole) && row(e) === o; }).map(function (e) { return clean(e.label || e.title || e.value || e.description); }).filter(function (x) { return x && !/^[\d.,% ]+$/.test(x); })[0] };
   });
   var tall = rows.filter(function (o) { return o.t && o.f; }).map(function (o) { return o.f.h; }).sort(function (x, y) { return x - y; }), line = tall[Math.floor(tall.length / 2)] || 0; // the height of an ordinary row
   rows.forEach(function (o, i) {
+    if (apart && o.t && !o.f) { unread++; return; }
     if (!o.t) { // its own height, or the room between the rows around it
       var a = rows.slice(0, i).filter(function (x) { return x.f; }).pop(), b = rows.slice(i).filter(function (x) { return x.f; })[0], room = o.f ? o.f.h : b ? b.f.y - (a ? a.f.y + a.f.h : lists[0].frame.y) : line;
       if (room >= line * 0.8) unread++; return;
