@@ -252,7 +252,7 @@ export default [
                 return { open: d.computer.doc().title, parts: d.computer.doc().parts.length, list: d.library.list().map((/** @type {any} */ r) => r.title).sort() };
             });
             const late = async () => {
-                await h.reload({ flags: { idbOpenDelayMs: 4500 } });
+                await h.reload({ flags: { idbOpenDelayMs: 8000 } });   // 5 s in 'memory': a slow computer gets there in time
                 await h.view('computer');
                 await h.waitFor(() => (window.LolComputer && window.LolComputer.app && window.LolComputer.app.repo.mode === 'memory' ? true : null), { timeout: 10000 });
             };
