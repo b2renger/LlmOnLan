@@ -10,9 +10,9 @@
 </head>
 <body>
 <header>
-<p class="when">Session 51, by night and in the morning. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 12:21</p>
+<p class="when">Session 51, by night and in the morning. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 12:22</p>
 <h1>v0.2.37 is ready, and the farm’s own model now writes films with matter and light</h1>
-<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight, and since 07:36 most of the faults my eye still found are gone (<a href="../reports/2026-12-31-1039-the-same-films-better-drawn.html">before and after</a>). Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-1221.html">the sum-up</a>.</p>
+<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight, and since 07:36 most of the faults my eye still found are gone (<a href="../reports/2026-12-31-1039-the-same-films-better-drawn.html">before and after</a>). Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-1222.html">the sum-up</a>.</p>
 <nav><a href="#release">Release ready</a> <a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
@@ -65,7 +65,7 @@
 <p>The notes on a film’s shots, better checks on 3D shots, and a quit that keeps the last half second of what you were changing.</p>
 <figure><img src="../../shell/renderer/docs/img/film-look.webp" alt="LOL Motion: a message says what the farm's model saw in a shot, and the shot is drawn again" width="1280" height="720"><figcaption>The look, in v0.2.37: the agent is told what is wrong and draws the shot again.</figcaption></figure>
 <p>Tried and taken out: giving the look the measured height of each thing, so that it stops calling <i>too small</i> what was just made bigger; 112 looks showed no gain. The 3D shots written by the farm’s model were right 6 and 8 times of 10, then 10 and 7 after corrections: the plan asks for 8 twice in a row on one version, which is not reached.</p>
-<p class="proof">Checked by: 488 scenarios of 488 in the real client (07:16 to 07:23), then, with the new films merged in, 490 scenarios of 490 (10:42 to 11:09) and 2,343 unit tests, 0 failed. Two small real flaws were found on the way and cured: the message box jumped as the agent started, and a click could miss it; a <i>Redo</i> pressed as the film found a fault by itself was lost. After that run, presses that did nothing and said nothing (see <a href="#found">Found</a>): with the cures of Blender’s two, 490 scenarios of 490 (472 in one run, the others a client each); with the last two cures, 2,319 unit tests and 10 of the 19 scenarios they touch. The other 9 are to run again: Windows had no memory left for one more client. Not run yet on GitHub’s Mac. ComfyQ’s list on this branch is today’s: 87 cards that take a prompt. Branch <code>next</code>, <code>b70800cd</code>, on this computer only.</p>
+<p class="proof">Checked by: 488 scenarios of 488 in the real client (07:16 to 07:23), then, with the new films merged in, 490 scenarios of 490 (10:42 to 11:09) and 2,343 unit tests, 0 failed. Two small real flaws were found on the way and cured: the message box jumped as the agent started, and a click could miss it; a <i>Redo</i> pressed as the film found a fault by itself was lost. After that run, presses that did nothing and said nothing (see <a href="#found">Found</a>): with the cures of Blender’s two, 490 scenarios of 490 (472 in one run, the others a client each); with the last two cures, 2,319 unit tests and 10 of the 19 scenarios they touch. The other 9 are to run again: Windows had no memory left for one more client. Not run yet on GitHub’s Mac. ComfyQ’s list on this branch is today’s: 87 cards that take a prompt. Branch <code>next</code>, <code>c215374e</code>, on this computer only.</p>
 </article>
 
 <article id="done-evening">
@@ -78,7 +78,7 @@
 
 <section id="questions">
 <h2>To answer</h2>
-<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-1221.html#questions">the sum-up</a>:</p>
+<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-1222.html#questions">the sum-up</a>:</p>
 <article id="q1"><h3>1. Do I publish client v0.2.37, with the sentence on the code the agent runs?</h3><dl><dt>Recommended</dt><dd>Yes.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
 <article id="q2"><h3>2. Are the new films the direction: the style, the computed sound, two or three open typefaces?</h3><dl><dt>Recommended</dt><dd>Yes to the three.</dd><dt>If no answer</dt><dd>Nothing goes in; the work goes on with the rest of v0.2.38.</dd></dl></article>
 <article id="q3"><h3>3. Do I publish farm v0.0.73, with its two sentences (what Strata keeps, what the set-up downloads)?</h3><dl><dt>Recommended</dt><dd>Yes to both; the release after one real run of Strata, an evening with this computer’s farm closed, which must prove the first sentence.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
@@ -113,7 +113,7 @@
 <ul id="found">
 <li>A page that went away while a file was being served left that file open, and Windows then refused every save of it: in the versions people have, repaired in v0.2.37. It probably explains <code>k51-e</code> (ComfyQ’s shot), which failed about once in 35 runs; not proven.</li>
 <li>A press that did nothing and said nothing. <i>Redo this shot</i>, <i>Make the missing shots</i>, and LOL Vibe’s <i>Go ahead</i> and <i>Try to fix the errors</i>, pressed while the agent works in another chat: <b>the version people have does this too</b>. Repaired on <code>next</code>: it says that the agent is at work in another chat. And a picture asked of ComfyQ was dropped when its sentence was changed in the few seconds after: it starts again on the new sentence now. That one is in v0.2.37.</li>
-<li>Two ways a shot of Blender’s stayed undrawn without a word: the agent’s own program could pass for a stranger’s on a slow computer, and a <i>Draw with Blender</i> pressed as the agent starts was lost. Both forced in the real client, then repaired on <code>next</code>. They are in v0.2.37, where the shot waits for a press. They may explain <code>k51-f</code>, which failed once, then passed 18 times; not proven.</li>
+<li>Two ways a shot of Blender’s stayed undrawn without a word: the agent’s own program could pass for a stranger’s on a slow computer, and a <i>Draw it in Blender</i> pressed as the agent starts was lost. Both forced in the real client, then repaired on <code>next</code>. They are in v0.2.37, where the shot waits for a press. They may explain <code>k51-f</code>, which failed once, then passed 18 times; not proven.</li>
 <li>Without a known cause: <code>k25</code>, a drag on a graph’s preview that moved nothing in one whole run of tonight. It passes alone; one more explanation was tried today, and is wrong.</li>
 <li>Our own <code>turn()</code> in a 3D shot drew nothing when it was asked in the last 0.6 s: in v0.2.37, repaired on <code>next</code>.</li>
 <li>A key of spark-59f9’s document reader was printed once in this session’s record (30 December, 23:06). That farm gives it to any computer of its network. Left as it is.</li>
@@ -122,7 +122,7 @@
 <h3>The class rehearsal</h3>
 <p>Two clients, two farms, three minutes (<code>docs/spike/results/rehearsal-2026-12-310515-2c.json</code>, on <code>main</code>): no farm move, no <i>keeps exiting</i>, no message heard from outside. Ready after 16.3 and 30.3 s, first answers after 17.7 and 20.6 s. The night before: 30.5 and 45.7 s, then 31.2 and 35.3 s.</p>
 <h3>The run</h3>
-<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>3d28b19a</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
+<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>f6f90eb6</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
 </section>
 
 </main>
