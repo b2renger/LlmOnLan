@@ -453,6 +453,42 @@ export default [
         },
     },
     {
+        // The review of 2026-12-31: the look read a shot's sentence only, so what a person had asked to change was a fault for it, and the agent undid it.
+        name: 'k51-i-what-a-person-asked-to-change-stays-and-the-look-knows-it',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const looks = () => h.mock.log({ model: 'mock-code' }).then((/** @type {any[]} */ l) => l.filter((x) => x.method === 'POST').map((x) => x.body.messages[0].content.find((/** @type {any} */ c) => c.type === 'text').text));
+            const users = () => h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((x) => x.textContent || ''));
+            const redo = async (/** @type {string} */ words) => { if (!await h.eval(() => !!document.querySelector('.film-shot:nth-child(1) .film-edit'))) await press(h, '.film-shot:nth-child(1) .film-shot-head'); if (words) await fill(h, '.film-change', words); const n = (await looks()).length; const m = (await users()).length; await press(h, '.film-redo'); await h.waitFor((/** @type {number} */ k) => (document.querySelectorAll('#lolchat .chat-msg.user').length > k ? true : null), { args: [m] }); await until(h, (s) => !s.busy && s.checked && !s.owed && /twice|nothing to correct/.test(s.look), 40000); return (await looks()).slice(n); };
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => { const a = window.LolChat.app; const cap = a.farm.cap; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? 'yes' : cap(id, n)); a.picker.set('mock-code', { byUser: true }); return true; });
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `write shots/01-town/shot.mjs: ${SHOT}`);
+            await h.mock.state({ codeReply: '{"faults": []}' }); await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'made', 40000);
+
+            // A redo with words, and what the look finds after it: both looks, and the message that asks for the correction, know what was asked.
+            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: `the door is not there: write shots/01-town/shot.mjs: export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: 500 + t * 200, size: 400 }); } });` }] }) });
+            const one = await redo(`Close on her face, with a yellow scarf. write shots/01-town/shot.mjs: ${SHOT}`);
+            h.eq(one.length, 2, 'two looks'); for (const x of one) h.assert(/Lina walks\.[\s\S]*newer and stronger[\s\S]*Close on her face, with a yellow scarf/.test(x), x);
+            const mend = (await users()).filter((/** @type {string} */ x) => /^The farm's model looked/.test(x)); h.eq(mend.length, 2); for (const x of mend) h.assert(/Close on her face, with a yellow scarf/.test(x), x);
+
+            // Two in a row: both, in their order. Then one without words: they still hold, for the agent and for the look.
+            await h.mock.state({ codeReply: '{"faults": []}' });
+            const two = await redo(`And it snows. write shots/01-town/shot.mjs: ${SHOT}`); h.assert(two.length === 1 && /yellow scarf[\s\S]*And it snows/.test(two[0]), two[0]);
+            await h.eval((/** @type {string} */ p) => window.LolChat.app.projects.write(p, 'shots/01-town/shot.mjs', 'export default () => ({ draw() {} });\n'), (await st(h)).projectId);      // the mock writes the same shot each time: another one stands there, so that it changes
+            const none = await redo(''); h.assert(none.length === 1 && /yellow scarf[\s\S]*And it snows/.test(none[0]), none[0]);
+            const last = (await users()).pop() || ''; h.assert(/^Redo one shot[\s\S]*yellow scarf[\s\S]*And it snows/.test(last) && !/What to change:/.test(last), last);
+
+            // They are in the film's list, a person sees them and takes one out, and an agent that writes the list again does not lose them.
+            h.eq((await st(h)).film.shots[0].changes.map((/** @type {string} */ x) => x.slice(0, 13)), ['Close on her ', 'And it snows.']); await h.screenshot('k51-i-asked-before');
+            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1);
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `linger. More snow, please. write film.json: ${LIST}`); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 40000);
+            h.eq((await st(h)).film.shots[0].changes, ['And it snows.']); const talk = (await looks()).pop() || ''; h.assert(/newest and strongest[\s\S]*More snow, please/.test(talk), talk);
+        },
+    },
+    {
         // The owner, 2026-12-31: "We need to be able to enter way longer prompts." Typed as a person types or pastes (insertText stops at a maxlength):
         // all of it reaches the agent, and a shot's own sentence does too. What is longer than a box takes is said, whole in its box, and not sent.
         name: 'k51-g-a-subject-of-20000-characters-reaches-the-agent-whole-and-one-too-long-is-said',

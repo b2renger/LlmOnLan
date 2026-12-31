@@ -126,7 +126,7 @@ const scenes = {
     },
     async redo(c) {
         await madeFilm(c); await shot(c, 2); const change = '.film-edit .film-field:nth-child(3) textarea'; await c.w.click(change); await c.w.type(c.words[0]);
-        await c.shoot([[1, await c.at('.film-shot:nth-child(2) .film-shot-head')], [2, await c.at(change)], [3, await c.at('.film-redo')], [4, await c.at('#chat-input')]], { all: true }); await c.w.click('.film-redo'); await c.sleep(1500); await replied(c, 2);      // one reply at a time: the next scene waits for this one
+        await c.shoot([[1, await c.at('.film-shot:nth-child(2) .film-shot-head')], [2, await c.at(change)], [3, await c.at('.film-redo')], [5, await c.at('#chat-input')]], { all: true }); await c.w.click('.film-redo'); await c.sleep(1500); await replied(c, 2);      // one reply at a time: the next scene waits for this one
     },
     // ---- LOL Vibe: projects made by the agent, with the tutorials' own words
     async page(c) {

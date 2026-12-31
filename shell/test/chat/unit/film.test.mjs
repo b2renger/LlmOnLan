@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -108,6 +108,20 @@ export default (/** @type {any} */ test) => {
     const text = askMend(film, [{ id: '02-pont', in: 1.2, what: 'Le pont flotte.' }, { id: 'gone', in: 1, what: 'x' }]);
     assert.match(text, /^The farm's model looked at small pictures of the film\. Correct these shots, change nothing else in them, and write no other file:\n- shot 2 of 3, “Le pont”, in shots\/02-pont\/shot\.mjs, 1\.2 s after it starts: Le pont flotte\.\nLeave a shot/);
     assert.deepEqual(faultsOf({ name: 'Le pont' }, ['Plan « Le pont » : a', 'Shot “Le pont”: b', 'Plan « Le départ » : « Le pont »']), ['Plan « Le pont » : a', 'Shot “Le pont”: b']);
+  });
+
+  test('changes: what a person asked to change is kept in the shot\'s line, in order, and wins over the sentence for the agent, the look and the correction', () => {
+    const one = setShot(film, '02-pont', /** @type {any} */ (keepChanges(['En gros plan sur\n son visage. ', 'Il neige.', 'En gros plan sur son visage.', ' ']))); const s = one.shots[1];
+    assert.deepEqual(s.changes, ['Il neige.', 'En gros plan sur son visage.'], 'one a line, the same one once, at its last place'); assert.deepEqual(readFilm(filmText(one)), { ok: true, film: one });
+    const cells = [{ n: 1, id: '01-depart', in: 1 }, { n: 2, id: '02-pont', in: 1 }];
+    assert.match(askLook(one, cells, ['Plus de neige.']), /- “Le pont” \(picture 2\): [^\n]+\n  Then the person asked for this, each line newer and stronger than what is above it:\n  - Il neige\.\n  - En gros plan sur son visage\.\nThe person's last words to whoever drew it, the newest and strongest of all:\n- Plus de neige\.\n\nA fault/);
+    assert.ok(!/person asked for this|last words/.test(askLook(film, cells)), 'nothing asked, nothing said');
+    const redo = askShots(one, ['02-pont'], { made: true }); assert.match(redo, /\n  - Il neige\.\n  - En gros plan sur son visage\.$/, 'a redo without words keeps to them');
+    const more = askShots(one, ['02-pont'], { made: true, change: 'En gros plan  sur son visage.' }); assert.match(more, /it:\n  - Il neige\.\nWhat to change: En gros plan {2}sur son visage\.$/, 'the new one is said once');
+    assert.match(askMend(one, [{ id: '02-pont', in: 1, what: 'x' }, { id: '02-pont', in: 2, what: 'y' }]), /: y\nWhat the person asked to change in “Le pont” stays:\n- Il neige\.\n- En gros plan sur son visage\.\nLeave a shot/);
+    const long = keepChanges(['a'.repeat(15000), 'b'.repeat(15000), 'c']).changes; assert.deepEqual((long || []).map((x) => x[0]), ['b', 'c'], 'the oldest go'); assert.equal(keepChanges([' ']).changes, undefined);
+    // The agent wrote the list again: the person's words come back, and are not touched by hand's own way in.
+    assert.deepEqual(withHands(film, paths, one, paths).shots[1].changes, s.changes); assert.equal(withHands(film, paths, one).shots[1].changes, undefined);
   });
 
   test('look: only the shots a turn drew again are looked at; all of them when what they share changed', () => {

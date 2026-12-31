@@ -91,7 +91,7 @@ export const MOST = Object.freeze({ about: 60000, shot: 20000 });
 /** The first of these shots, as many as their sentences leave room for in one message: the others are still to make, at another press. @param {any} film @param {string[]} ids @returns {string[]} */
 export function atOnce(film, ids) {
   let room = MOST.about; const out = [];
-  for (const id of ids) { const s = film.shots.find((/** @type {any} */ x) => x.id === id) || {}; room -= String(s.ask || '').length + 200; if (out.length && room < 0) break; out.push(id); }
+  for (const id of ids) { const s = film.shots.find((/** @type {any} */ x) => x.id === id) || {}; room -= String(s.ask || '').length + changesOf(s).join('').length + 200; if (out.length && room < 0) break; out.push(id); }
   return out;
 }
 /** A long sentence of a shot where only its beginning is needed. @param {any} v @param {number} most */
@@ -99,10 +99,21 @@ const brief = (v, most) => { const x = String(v || ''); return x.length > most ?
 /** A person's long sentence, come back from the agent with its end cut off: a coding agent reads long lines in part, and wrote the list again. @param {any} now @param {any} was */
 const cutShort = (now, was) => { const k = String(now || '').replace(/\s*(?:…|\.\.\.)?\s*(?:\(line truncated[^)]*\))?\s*$/, ''); return k.length >= 1000 && k.length < String(was || '').length && String(was).startsWith(k); };
 
+/** What a person asked to change in a shot, kept in its line of the list ("changes"), in order: each one is newer than the shot's sentence and wins over it. @param {any} s @returns {string[]} */
+export const changesOf = (s) => (Array.isArray(s.changes) ? s.changes.filter((/** @type {any} */ x) => typeof x === 'string' && x.trim()) : []);
+/** These changes, one a line; the oldest go when all of them are longer than a shot's own sentence may be. @param {string[]} list @returns {{changes: string[]|undefined}} */
+export function keepChanges(list) {
+  const out = []; let room = MOST.shot;
+  for (const x of [...new Set(list.map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean).reverse())]) { room -= x.length; if (room < 0) break; out.unshift(x); }
+  return { changes: out.length ? out : undefined };
+}
+/** Said after a shot's sentence, to the agent and to the look. @param {any} s @param {string} [but] the one that is said apart @param {number} [most] */
+const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter((x) => x !== but); return l.length ? `\n  Then the person asked for this, each line newer and stronger than what is above it:\n${l.map((x) => `  - ${brief(x, most)}`).join('\n')}` : ''; };
+
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}`;
   const head = rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }
@@ -117,7 +128,8 @@ export function guarded(paths, film, ids) {
 export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
-  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
+  const asked = [...new Set(found.map((f) => f.id))].filter((id) => at(id) >= 0 && changesOf(film.shots[at(id)]).length).map((id) => `What the person asked to change in “${film.shots[at(id)].name || id}” stays:\n${changesOf(film.shots[at(id)]).map((x) => `- ${x}`).join('\n')}\n`).join('');
+  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}Leave a shot as it is when what is said of it is not a mistake.`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct. @param {any} film @param {string[]} files */
@@ -142,6 +154,7 @@ export function withHands(film, paths, was, had) {
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
     if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
+    if (had && b && !n.changes && b.changes) { n = { ...n, changes: b.changes }; moved = true; }
     if (THEIRS.includes(n.maker) && n.file && !paths.includes(fileOf(n))) { const { file, ...rest } = n; n = rest; moved = true; }
     for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: (before.get(s.id) || {})[h.key] !== false }; moved = true; } return n; });
   return moved ? { ...film, shots } : film;
@@ -272,16 +285,16 @@ export function momentsOf(shots, ids) {
 
 export const LOOK_SCHEMA = Object.freeze({ type: 'object', properties: { faults: { type: 'array', maxItems: 8, items: { type: 'object', properties: { picture: { type: 'integer' }, what: { type: 'string' } }, required: ['picture', 'what'], additionalProperties: false } } }, required: ['faults'], additionalProperties: false });
 
-/** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells */
-export function askLook(film, cells) {
+/** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells @param {string[]} [said] what the person wrote in the chat for these pictures: it is in no line of the list */
+export function askLook(film, cells, said = []) {
   const of = film.shots.map((/** @type {any} */ s) => ({ s, ns: cells.filter((c) => c.id === s.id).map((c) => c.n) })).filter((/** @type {any} */ x) => x.ns.length); const room = Math.max(300, Math.floor(16000 / of.length));
   return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
 
 The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
-${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}`).join('\n')}
+${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
 
 A fault is something a person who watches the film would find wrong at once:
-- something or somebody the shot must show is not there, is something else, or is far too small to be noticed;
+- something or somebody the shot must show, after what the person asked since, is not there, is something else, or is far too small to be noticed;
 - a body or a thing in a wrong place: sitting on nothing, floating, sunk in the ground, one person inside another, a hand through a face, an object not touching what it should touch;
 - somebody's head or the main subject cut by the edge, or hidden behind something;
 - words that are hard to read on what is behind them, or that cover a face or the subject;

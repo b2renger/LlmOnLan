@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges } from '../projects/film.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
@@ -57,9 +57,10 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 /** @type {Map<string, Promise<void>>} */ const ending = new Map();
 /** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
 /** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
- *  @type {Map<string, {ids: string[], files: string[], left: number}>} */ const owed = new Map();
+ *  What the person wrote for it is in the list (a shot's sentence, its changes), but for the chat: `by` is their message there, `told` their sentences while the agent worked.
+ *  @type {Map<string, {ids: string[], files: string[], left: number, by?: string, told: string[]}>} */ const owed = new Map();
 /** Chats whose turn under way corrects what was found: it does not start the counts again. The looks left; the look that waits for this correction; how many times each of Blender's shots was given back.
- *  @type {Map<string, {left: number, ids?: string[], files?: string[], tries?: Map<string, number>}>} */ const mending = new Map();
+ *  @type {Map<string, {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}>} */ const mending = new Map();
 // Blender runs a shot's program (shots/<id>/scene.py) with all the rights of the person. So one runs only when this LlmOnLan's own agent has
 // just written it, or at a press; and one that was not written here (a film from somebody else, a program changed by another way)
 // never without a yes. What was allowed is kept word for word, in LlmOnLan's data and not in the film's folder.
@@ -85,7 +86,7 @@ export function install(app) {
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
     const files = m.status === 'done' && !m.planning ? [...(m.changes || []).map((/** @type {any} */ c) => String(c.path)), ...(m.created || []).map(String)] : [];
     const ids = g ? g.ids : [];
-    if (files.length) owed.set(id, { ids: !was.ids ? ids : was.ids.length && ids.length ? [...new Set([...was.ids, ...ids])] : [], files: [...(was.files || []), ...files], left: was.left });
+    if (files.length) owed.set(id, { ids: !was.ids ? ids : was.ids.length && ids.length ? [...new Set([...was.ids, ...ids])] : [], files: [...(was.files || []), ...files], left: was.left, by: g ? was.by : m.parentId, told: [...(was.told || []), ...(m.told || []).filter((/** @type {any} */ x) => x.heard).map((/** @type {any} */ x) => x.text)] });
     const scenes = scenesOf(files).filter((s) => !ids.length || ids.includes(s));
     if (!g && !scenes.length) return;
     ending.set(id, (async () => { if (g) await putBack(app, g); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); })().catch(() => {}).then(() => { ending.delete(id); }));
@@ -349,8 +350,11 @@ function createPanel(host, app) {
     const two = make('div', 'film-two'); two.append(field(t('film.name'), name), field(t('film.secondsLabel'), secs));
     const acts = make('div', 'film-acts'); acts.append(redo, early, late, drop);
     const changeField = field(t('film.change'), change, changeLong); changeField.hidden = !there || brought || theirs;
+    const { box: since, note: sinceLong, fits: sinceFits } = roomy('film-in film-changes', MOST.shot); since.value = changesOf(s).join('\n'); since.title = t('film.tipChanges');
+    since.addEventListener('change', () => { if (!sinceFits()) return; const now = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (now) void save(setShot(film, s.id, /** @type {any} */ (keepChanges(since.value.split('\n')))), false, true); });
+    const sinceField = field(t('film.changes'), since, sinceLong); sinceField.hidden = !since.value || brought || theirs;
     const byField = field(t('film.maker'), by); byField.hidden = brought;
-    box.append(two, field(t('film.ask'), what, whatLong), byField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
+    box.append(two, field(t('film.ask'), what, whatLong), byField, sinceField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
     if (hand && (blend ? !!s.file : there)) box.append(byHand(s));
     if (busy) for (const el of box.querySelectorAll('input,textarea,select,button')) /** @type {any} */ (el).disabled = !el.classList.contains('film-cq-stop');
     return box;
@@ -496,7 +500,7 @@ function createPanel(host, app) {
     const found = [...wrong].filter(([id]) => film.shots.some((/** @type {any} */ x) => x.id === id && x.maker === 'blender')).map(([id, w]) => ({ id, ...w }));
     if (!found.length) { wrong.clear(); void look(); return; }
     const due = thread && owed.get(thread.id);
-    if (!await ask(found.map((f) => f.id), '', { text: askRepair(film, found), then: { left: due ? due.left : LOOKS, ids: due ? due.ids : found.map((f) => f.id), files: due ? due.files : [], tries: new Map(found.map((f) => [f.id, f.n + 1])) } })) return;
+    if (!await ask(found.map((f) => f.id), '', { text: askRepair(film, found), then: { left: due ? due.left : LOOKS, ids: due ? due.ids : found.map((f) => f.id), files: due ? due.files : [], by: due && due.by, told: due ? due.told : [], tries: new Map(found.map((f) => [f.id, f.n + 1])) } })) return;
     wrong.clear(); for (const f of found) { void shots.took(of, f.id); jobSaid(f.id, null); }
   }
   /** One shot, by Blender. @param {any} s @param {{n: number, asked: boolean}} how @param {Map<string, any>} line @returns {Promise<boolean>} Blender has it, or another film's shot */
@@ -627,11 +631,13 @@ function createPanel(host, app) {
     if (await save(r.film, true)) { const li = rows.get(r.id); const area = li && li.li.querySelector('textarea'); if (area) { /** @type {any} */ (area).select(); area.focus(); } }
   }
 
-  /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
+  /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
   async function ask(ids, change, found) {
     if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return false;
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     await writing;
+    const its = change && film.shots.find((/** @type {any} */ x) => x.id === ids[0]);
+    if (its && !await save(setShot(film, its.id, /** @type {any} */ (keepChanges([...changesOf(its), change]))), false, true)) return false;      // kept with the shot: the look reads it, and so does the next redo
     const page = await app.projects.read(projectId, 'index.html');
     const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
     for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
@@ -698,9 +704,9 @@ function createPanel(host, app) {
       if (!url) break;
       images.push(url);
     }
-    const cells = sheets.flat();
+    const cells = sheets.flat(); const chat = due.by ? (await app.repo.getPath(id, due.by)).pop() : null; if (looking !== mine) return;
     // It thinks first: a minute or two. Without, three remarks in four were wrong, on good films too (eleven films judged by eye, 2026-12-30).
-    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells), images, schema: LOOK_SCHEMA, think: true, maxTokens: 16384, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
+    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells, [...(chat && chat.role === 'user' ? [chat.content] : []), ...due.told]), images, schema: LOOK_SCHEMA, think: true, maxTokens: 16384, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
     if (looking !== mine) return;
     looking = null;
     if (r && !r.ok && r.error && r.error.kind === 'busy') { paintStates(); return; }       // no free seat, or the window is away: asked again at the farm's next tick
@@ -709,7 +715,7 @@ function createPanel(host, app) {
     if (found && !found.length) lookNote = t('film.lookFine');
     paintStates();
     if (!found || !found.length || at !== epoch || busy || app.controller.isStreaming()) return;
-    await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s)), '', { text: askMend(film, found), then: { left: due.left - 1, tries: new Map([...hows].map(([k, h]) => [k, h.n])) } });
+    await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s)), '', { text: askMend(film, found), then: { left: due.left - 1, by: due.by, told: due.told, tries: new Map([...hows].map(([k, h]) => [k, h.n])) } });
   }
 
   /** The list as it was when the agent's turn began: it is read again in the middle of the turn, without the person's choices on what was done by hand. @type {any} */ let before = null; /** @type {string[]} the files of that moment */ let hadFiles = [];

@@ -47,6 +47,8 @@ registerStrings('film', {
   maker: 'Made with', maker_draw: 'The film’s style, drawn', maker_3d: '3D, in this window', maker_blender: '3D, by Blender', maker_comfyq: 'A picture or a clip, by ComfyQ',
   tipMaker: 'Who makes this shot. Choose, then press Redo.',
   change: 'What to change',
+  changes: 'Asked before, and still true',
+  tipChanges: 'What you asked to change in this shot, one a line. It counts more than the sentence above. Take out a line that is no longer true.',
   changePlaceholder: 'For example: closer, and the bicycle comes from the left',
   redo: 'Redo this shot', makeShot: 'Make this shot',
   tipRedo: 'The agent draws this shot again. The others stay as they are.',
