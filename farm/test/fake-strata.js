@@ -87,5 +87,5 @@ function install(root) {
     return true;
 }
 
-module.exports = { install, ID };
+module.exports = { install, ID, nodeBin };
 if (require.main === module) main(process.argv.slice(2));

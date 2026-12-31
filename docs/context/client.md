@@ -165,7 +165,7 @@
   app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
   off moves the folder to `skills.off` and `seedSkills` skips a bundled one there, the agent stops when idle so each
-  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents, no DeepSeek cloud row,
+  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents (its own JavaScript only by a person's switch, *Let the agent run its code* below), no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
@@ -278,6 +278,27 @@
   when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
   loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
   on the real model, `docs/spike/runs/tell_bench.js`.
+  **Let the agent run its code** (built 2026-12-30, not released; [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md) step 2): a person's
+  switch per project, in the panel's **⋯**, off by default, forgotten at restart (`projects/agent.mjs` `runCode`). On, the agent has
+  one more tool, `run`: a JavaScript file of the project with its arguments, the project's tests, or a few lines to try. It is a dsh
+  plugin of ours (`studio.ts` `RUN_JS`, written as `lol-run.mjs` and inserted by the profile patch only while the switch is on; part
+  of the runtime's key), which runs nothing: it asks main by the channel between the two processes (no port, no key), `runArgv`
+  checks what it asks (dsh checks nothing of a tool added this way), and main runs it. **Where a program runs**
+  (`src/main/runProgram.ts`): a web worker of a hidden window made for that run, sandboxed, in the in-memory partition `lol-run`
+  emptied before each run, on a scheme of its own (`lolrun`), with every wall of the safety review
+  ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a policy that lets it load nothing, every request cancelled, a proxy that
+  leads nowhere, WebRTC, WebTransport and print closed, every permission refused. The project's text files go in as a list
+  (`projectFiles`, never through a link, never `.git`), so a program has no disk. 10 seconds by a clock (`RUN_MS`), 600 MB
+  (`RUN_MEMORY_MB`, the window's memory read ten times a second), 64 KB of words (`RUN_WORDS`), one program at a time; the
+  window is ended after each, and what the program wrote or deleted in its list is dropped, which the agent is told. **What stands for Node**
+  (`assets/agent-run/node-like.js`): `console`, `assert`, `node:test`, `path`, `fs` on that list, `util`, `events`, `Buffer`, `process`,
+  timers, `require` and `import`; a part it has not is said in one sentence, as is a page's `document` or a request. A program that
+  went wrong is an error of the tool: ✗ in the step log. *Plan first* lets it run (it changes nothing). Tests: `run-program.test.mjs`,
+  the studio's (the mock, and the real dsh with the switch and without), and the harness's `k54`: the review's attempts at a listening
+  computer (with an ordinary window as control: they arrive from it), the time, the memory, Stop, and 17 programs with the same words as
+  in Node; `docs/spike/runs/run-limits/product.cjs` replays recorded programs with the product's code, and `IDE_RUN=1` gives the bench
+  (`docs/spike/ide/run.js`) the same window. The walls cover each other: with one of them gone the attempts of `k54` still do not get
+  out, so each is asked for by itself too, in `run-program.test.mjs` (taken out one at a time, 25 of 25 turn it red).
   **Keep going until done** (2026-09-29, [IDE_PLAN §6](../../docs/plans/IDE_PLAN.md)): a person's per-project switch (off by
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,
@@ -491,8 +512,10 @@ config‑bridge (the only module that knows OWUI's env surface; the renderer's `
 touches in the contract table), and the shell config store (a hand-rolled `userData/shell-settings.json`,
 `store.ts`). The renderer hosts the chrome, the webview, the settings UI, LOL Vibe and the Computer.
 
-**Preferences panel** (LOL‑owned, ComfyQ‑styled), sections (data location · connection · **assistant
-tools** · **Home Assistant** · startup & updates · **usage report** · about):
+**Preferences panel** (LOL‑owned, ComfyQ‑styled), one page a subject, in the owner's order (2026-12-31: the servers first,
+*About* and *Startup & updates* on one page): servers · creative apps · Home Assistant · data location · usage report · about & updates:
+- **Servers** (the page Preferences open on) — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
+  "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Data location** — show the current `DATA_DIR` (everything: OWUI's data, LOL Vibe's history, the
   Computer's graphs, media and projects); "Change folder…" (Electron `dialog.showOpenDialog`). The panel
   asks first and says the app restarts: **move** copies OWUI's data now (the sidecar stopped), saves
@@ -503,8 +526,6 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   2026-11-05, v0.2.16). A folder link inside a project is carried over as a link, and what it points to is never touched:
   the old folder is removed by `removeTree.ts`, never by a recursive `fs.rmSync`, which in Electron goes through such a
   link and deletes what is behind it (2026-12-30, released in v0.2.33; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
-- **Connection** — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
-  "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Creative apps** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
   `TOOL_SERVER_CONNECTIONS`, since 2026-11-27), a "Test connection" button (the local helper, and what answers on the
   Blender port: Lab's MCP extension, the community add-on, something else or nothing: `util.ts` `probeBlender`), and the
@@ -565,16 +586,15 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   the person for, switch on the tool in the chat (Qwen4 had asked the owner for *"an access token"*).
 - **Home Assistant** (2026-09-30) — address + long-lived token → **Link** (tested before anything is kept), **Test
   connection**, **Forget**, and **Allow commands…** / **Stop commands** (main's native dialog lists the devices).
-- **Startup & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs
-  only on "Restart & install", 2026-11-05, v0.2.16); "Check for app updates"
-  → "Restart & install update"; a close-means-close note. There is no update channel.
 - **Usage report** (2026-11-12, v0.2.18; `docs/plans/INSIGHTS_PLAN.md` §6.5) — what the app counts, in plain
   words, and **Save a usage report…**: the day-by-day counts as JSON (`chat/core/usage.mjs` `report`, built from its
   frozen lists, never copied from storage; the box types it may name come from the Computer's parts registry, read when
   the button is pressed, so counts stored before a restart still show), saved through `ui/transfer.mjs` `download`. Nothing is sent.
-- **About** — the app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
+- **About & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs
+  only on "Restart & install", 2026-11-05, v0.2.16); "Check for app updates" → "Restart & install update"; a
+  close-means-close note; there is no update channel. The app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
   applied on relaunch; only a newer Open WebUI, or the same one rebuilt with a higher `BUNDLE_REV`, never an older one,
-  checked again where the download starts: `sidecarManager.ts` `offerBundle`, the owner 2026-12-10), and explicit "powered by Open WebUI" attribution + link (Preferences ▸ About).
+  checked again where the download starts: `sidecarManager.ts` `offerBundle`, the owner 2026-12-10), and explicit "powered by Open WebUI" attribution + link.
 
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat

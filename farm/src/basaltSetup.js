@@ -116,8 +116,8 @@ function modelBlock(model, hw, root, packPath, port = 8781) {
  * pass once under way, 8 from a cold start; RESULTS ▸ Basalt's 16 seats on a DGX Spark); 16 otherwise. On shared memory the n-gram table is read from the disk (`direct`): `ram` locks ~11 GB of
  * the one pool.
  */
-function blockFor(hw, root, packPath) {
-    return { enabled: false, ...modelBlock(QWEN4, hw, root, packPath) };
+function blockFor(hw, root, packPath, model = QWEN4) {
+    return { enabled: false, ...modelBlock(model, hw, root, packPath) };
 }
 
 /** Where the setup puts Basalt: `<storage>/basalt`, else the farm's own `.basalt` (kept by a Farm app update). */
@@ -172,7 +172,8 @@ function runCapture(file, args, opts = {}) {
 
 /**
  * The job. `deps` carries what the farm already has: download (ollama.js downloadGguf), extract (llamacpp.js),
- * sha256File and freeBytes (storage.js), resolvePython (python.js), basalt (basalt.js), say(progress text, pct).
+ * sha256File and freeBytes (storage.js), resolvePython (python.js), basalt (basalt.js), say(progress text, pct); `run`
+ * (runCapture) starts Python and Basalt's own check, for the tests.
  * Returns the `external` block to save, or throws with the sentence the panel shows.
  * ponytail: a dropped download starts over (downloadGguf does not resume): 34 GB at ~6 MB/s is about 95 minutes.
  * Upgrade path: an HTTP Range resume in downloadGguf, for every farm download.
@@ -182,7 +183,7 @@ function runCapture(file, args, opts = {}) {
  * Also the panel's Update Basalt: a farm on an older release gets this one beside it, and the old folder is kept.
  */
 async function ensureRelease({ dir, platform = process.platform, arch = process.arch }, deps) {
-    const { download, extract, sha256File, resolvePython, basalt, say = () => {} } = deps;
+    const { download, extract, sha256File, resolvePython, basalt, say = () => {}, run = runCapture } = deps;
     const asset = assetFor(platform, arch);
     if (!asset) throw new Error(`Basalt has no build for this computer (${platform} ${arch}).`);
     const root = path.join(dir, folderOf(asset));
@@ -202,16 +203,16 @@ async function ensureRelease({ dir, platform = process.platform, arch = process.
     const venvPy = path.join(root, '.venv', platform === 'win32' ? 'Scripts' : 'bin', platform === 'win32' ? 'python.exe' : 'python');
     const pins = pyDeps(fs.readFileSync(path.join(root, 'pyproject.toml'), 'utf8'));
     if (!pins.length) throw new Error('Basalt\'s pyproject.toml lists no packages: this release is not the one the farm knows.');
-    const venvOk = fs.existsSync(venvPy) && (await runCapture(venvPy, ['-c', 'import numpy, jinja2, regex, yaml, PIL, pypdf, psutil'])).code === 0;
+    const venvOk = fs.existsSync(venvPy) && (await run(venvPy, ['-c', 'import numpy, jinja2, regex, yaml, PIL, pypdf, psutil'])).code === 0;
     if (!venvOk) {
         const py = resolvePython(platform === 'win32' ? ['py -3.12', 'python'] : ['python3.12', 'python3'], (v) => /Python 3\.(1[2-9])\b/.test(v));
         if (!py) throw new Error('No Python 3.12 or newer on this computer for Basalt\'s server (the Farm app brings its own: update it).');
         say('making Basalt\'s Python environment', null);
         fs.rmSync(path.join(root, '.venv'), { recursive: true, force: true });
-        const mk = await runCapture(`${py.cmd} -m venv "${path.join(root, '.venv')}"`, [], { shell: true });
+        const mk = await run(`${py.cmd} -m venv "${path.join(root, '.venv')}"`, [], { shell: true });
         if (mk.code !== 0) throw new Error(`Basalt's Python environment could not be made: ${mk.out.trim().split('\n').pop()}`);
         say('installing Basalt\'s Python packages', null);
-        const pip = await runCapture(venvPy, ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', ...pins]);
+        const pip = await run(venvPy, ['-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', ...pins]);
         if (pip.code !== 0) throw new Error(`Basalt's Python packages did not install: ${pip.out.trim().split('\n').slice(-3).join(' ')}`);
     }
     return root;
@@ -257,12 +258,13 @@ async function ensurePack(pack, modelsDir, { download, sha256File, freeBytes, sa
     return packPath;
 }
 
-async function setup({ hw, storageDir, farmDir, platform = process.platform, arch = process.arch }, deps) {
-    const { freeBytes, basalt } = deps;
+/** The whole setup, for `model` (Qwen4 unless a start of starts.js brings its own). */
+async function setup({ hw, storageDir, farmDir, model = QWEN4, platform = process.platform, arch = process.arch }, deps) {
+    const { freeBytes, basalt, say = () => {}, run = runCapture } = deps;
     const asset = assetFor(platform, arch);
     if (!asset) throw new Error(`Basalt has no build for this computer (${platform} ${arch}).`);
     if (!basalt.isBlackwell(hw && hw.computeCap)) throw new Error(basalt.blackwellNote(hw && hw.gpu, hw && hw.computeCap));
-    const pack = packFor(hw);
+    const pack = modelPack(model, hw);
     const dir = setupDir(storageDir, farmDir);
     const root = path.join(dir, folderOf(asset));
     const have = (p, bytes) => { try { return fs.statSync(p).size === bytes; } catch { return false; } };
@@ -281,9 +283,9 @@ async function setup({ hw, storageDir, farmDir, platform = process.platform, arc
 
     // 4. Basalt's own check of this computer: the driver, the GPU, cuBLAS 13 and the Python packages. Its lines are the
     // job's error when something is missing: on a Spark, they are what the operator can act on.
-    const block = blockFor(hw, root, packPath);
+    const block = blockFor(hw, root, packPath, model);
     say('Basalt checks this computer', null);
-    const doc = await runCapture(basalt.basaltBin(root), ['doctor'], { cwd: root, env: basalt.basaltEnv(block.basalt, process.env, fs.existsSync, platform) });
+    const doc = await run(basalt.basaltBin(root), ['doctor'], { cwd: root, env: basalt.basaltEnv(block.basalt, process.env, fs.existsSync, platform) });
     if (doc.code !== 0) {
         const lines = doc.out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(-8).join(' · ');
         throw new Error(`Basalt is downloaded, but its check of this computer failed: ${lines}`);

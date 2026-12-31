@@ -8,7 +8,7 @@
 //
 // Never run this against the owner's real userData: the driver always passes a fresh mkdtemp.
 
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, session, shell } = require('electron');
 // Electron answers an error of the main process with a native dialog: over somebody's work, and no test can close it.
 process.on('uncaughtException', (e) => { console.error(`main process error: ${(e && e.stack) || e}`); });
 // The Computer's microphone and camera (2026-09-28): Chromium's own fake devices — a tone for the microphone, a
@@ -37,6 +37,13 @@ app.setName('LolChatHarness');
 if (USER_DATA) app.setPath('userData', USER_DATA);
 
 const tmpDir = () => app.getPath('userData');
+
+// The closed window a program of the coding agent runs in: the client's own (build/main/runProgram.js), its address
+// registered before 'ready' as index.ts does. Absent from an older build: the agent has no such tool.
+const RUN_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'runProgram.js');
+const NODE_LIKE = path.join(__dirname, '..', '..', 'assets', 'agent-run', 'node-like.js');
+const runBuild = fs.existsSync(RUN_BUILD) ? require(RUN_BUILD) : null;
+if (runBuild) protocol.registerSchemesAsPrivileged([runBuild.RUN_SCHEME]);
 const downloadsDir = () => path.join(tmpDir(), 'downloads');
 
 // ---- the client session in DATA_DIR (mirrors shell/src/main/index.ts prepareClientDataAtBoot) ----
@@ -321,6 +328,16 @@ function wireStudio() {
     ipcMain.on('lol:computer:page-line', (_e, id, line) => pageRuns.said(id, line));
     let noAgent = '';      // a computer without the coding agent: 'there' (its install works) or 'fails' (it does not)
     ipcMain.handle('harness:no-agent', (_e, how) => { noAgent = String(how || ''); return true; });
+    const programs = runBuild && runBuild.createProgramRunner({ electron: require('electron'), nodeLike: fs.readFileSync(NODE_LIKE, 'utf8') });
+    // The safety review's attempts against that window, for k54 (run-walls.cjs).
+    ipcMain.handle('harness:run-walls', () => require('./run-walls.cjs')({ electron: require('electron'), work: path.join(tmpDir(), 'run-walls'), nodeLike: fs.readFileSync(NODE_LIKE, 'utf8') }));
+    // The same program in that window and in the real Node the harness runs on, for k54 to compare.
+    ipcMain.handle('harness:run-both', async (_e, q) => {
+        const dir = fs.mkdtempSync(path.join(tmpDir(), 'run-both-'));
+        for (const [f, text] of Object.entries(q.files)) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); }
+        const n = require('child_process').spawnSync(String(process.env.LOL_HARNESS_NODE), q.argv, { cwd: dir, encoding: 'utf8', timeout: 20000, env: { ...process.env, NO_COLOR: '1' } });
+        return { node: { code: n.status, out: n.stdout, err: n.stderr }, ours: await programs.run({ files: q.files, others: [], argv: q.argv }) };
+    });
     const make = () => factory({
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
@@ -340,6 +357,7 @@ function wireStudio() {
         tokens: (() => { const m = new Map(); return { safe: () => true, get: (h) => m.get(h) || null, set: (h, t) => { if (t) m.set(h, t); else m.delete(h); return true; } }; })(),
         // VIBE_PAGE_ERRORS_PLAN: the client's own page check (build/main/pageCheck.js, not a copy), with this Electron.
         checkPage: (url, signal) => require(path.join(__dirname, '..', '..', 'build', 'main', 'pageCheck.js')).checkPage(url, { electron: require('electron'), signal }),
+        ...(programs ? { runProgram: (q, signal) => programs.run(q, signal) } : {}),
     });
     studio = make();
     // LlmOnLan quit and started again, as far as the studio sees it: the old one disposed (as on will-quit), a new one

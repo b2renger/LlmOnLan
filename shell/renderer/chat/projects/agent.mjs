@@ -140,6 +140,14 @@ export function setUseComputer(projectId, on) { if (on) computer.add(String(proj
 /** @param {string} projectId */
 export function useComputer(projectId) { return computer.has(String(projectId)); }
 
+/** "Let the agent run its code", per project (VIBE_RUN_PLAN): the same kind of switch. The agent gets the tool `run`: its
+ *  JavaScript, in a closed window of this app with no network, on a copy of the project's text files. */
+const runs = new Set();
+/** @param {string} projectId @param {boolean} on */
+export function setRunCode(projectId, on) { if (on) runs.add(String(projectId)); else runs.delete(String(projectId)); }
+/** @param {string} projectId */
+export function runCode(projectId) { return runs.has(String(projectId)); }
+
 /** "Plan first", per thread (STUDENT_PLAN_MODE_PLAN as approved: beside the message box, one per chat; the default of
  *  n° 11's question 7, taken 2026-11-21): each message gets a plan and changes nothing — main's fence refuses every
  *  write while the agent plans — until the person approves it. Forgotten at restart. */
@@ -280,7 +288,7 @@ export function seesPictures(farm, model) {
 
 /**
  * One agent turn, shaped like a generation.
- * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
+ * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, run?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
  *   told?: Array<{id: string, text: string, heard: boolean}>, onAccepted?: () => void,
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
  * @returns {{done: Promise<any>, abort: (reason?: string) => void, canTell: () => boolean, tell: (text: string) => Promise<any>, state: ReturnType<typeof emptyTurn>, turnId: string}}
@@ -323,7 +331,7 @@ export function startAgentTurn(o) {
     }
     if (m.done) finish(m.done);
   });
-  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
+  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.run ? { run: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
   Promise.resolve(d.prompt(ask)).then((r) => {
     if (!r || r.ok !== true) { finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); return; }
     accepted = true;

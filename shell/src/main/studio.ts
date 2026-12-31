@@ -24,6 +24,7 @@ import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
 } from './projectGit';
 import type { PageCheck } from './pageCheck';
+import { projectFiles, runArgv, runWords, type RunRequest, type RunResult } from './runProgram';
 import { PAGE_GRAPHS_PATH } from './pageGraphs';
 
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
@@ -275,7 +276,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; hooksConfig?: string; tellPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; hooksConfig?: string; tellPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -290,6 +291,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     }
     // "Tell it": a plugin of ours (TELL_JS), which gives the agent what the person wrote since its last step.
     if (o.tellPlugin) inserts.push('    - id: lol-tell', `      name: ${q(pathToFileURL(o.tellPlugin).href)}`);
+    // "Let the agent run its code" (a person's switch): the tool `run`, a plugin of ours too (RUN_JS).
+    if (o.runPlugin) inserts.push('    - id: lol-run', `      name: ${q(pathToFileURL(o.runPlugin).href)}`);
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
     // Its bearer is read from the runtime's env (LOL_MCP_TOKEN, runtimeEnv), never written into this file (it lives in
     // the data folder). Devices stay a dry run: no MCP tool arms the outputs (mcp.ts).
@@ -383,6 +386,13 @@ export function relPath(p: unknown, dir: string): string {
     return p;
 }
 
+/** What a `run` runs, for the step log: the file and its arguments, the tests, or the first line of the code. */
+function runTarget(a: any, dir: string): string {
+    if (typeof a.code === 'string' && a.code.trim()) return clip(a.code.trim().split('\n')[0], 80);
+    const file = typeof a.file === 'string' && a.file ? relPath(a.file, dir) : '';
+    return clip([a.tests === true ? 'tests' : '', file, ...(Array.isArray(a.args) && a.tests !== true ? a.args : [])].filter(Boolean).join(' '), 120);
+}
+
 /** One dsh session event → the record the renderer gets, or null for the ones it has no use for. */
 export function projectEvent(ev: any, dir: string): StudioRecord | null {
     const d = ev && ev.data;
@@ -401,12 +411,13 @@ export function projectEvent(ev: any, dir: string): StudioRecord | null {
         case 'tool/call': {
             let args: any = {};
             try { args = JSON.parse(d.arguments || '{}') || {}; } catch { /* a garbled call still shows its name */ }
+            const name = String(d.name || '').replace(/^mcp__computer__/, 'Computer: ');
             const target = args.file_path != null ? relPath(args.file_path, dir)
+                : name === 'run' ? runTarget(args, dir)
                 : args.pattern != null ? clip(String(args.pattern), 120)
                     : args.name != null ? clip(String(args.name), 120)
                         // "Use the Computer": a graph's title, or the kind of box
                         : args.title != null ? clip(String(args.title), 120) : args.type != null ? clip(String(args.type), 60) : '';
-            const name = String(d.name || '').replace(/^mcp__computer__/, 'Computer: ');
             return { kind: 'call', callId: String(d.callId || ''), name, target };
         }
         case 'tool/result': {
@@ -524,6 +535,8 @@ const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.g
 
 interface Rt {
     child: ChildProcess; key: string; buf: string; stderr: string; dead: boolean;
+    /** Started with "Let the agent run its code" on: only then has it the tool, and only then is a run answered. */
+    run: boolean;
     next: number; pending: Map<number, (m: any) => void>; sessions: Map<string, string>;
 }
 interface Turn {
@@ -536,6 +549,8 @@ interface Turn {
     cuts: number;
     /** "Tell it": what the person wrote while it worked. `heard`: the model has it (the file alone does not say so). */
     told: { id: string; text: string; heard: boolean }[];
+    /** Ends the programs of this turn that still run, when it is over. */
+    over: AbortController;
 }
 /** After an idle with the goal still active, dsh starts the next round at once; this long without one means it
  *  disarmed the goal (a max-tokens end, an error) and the reply is over. */
@@ -570,6 +585,9 @@ export interface StudioDeps {
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
+    /** VIBE_RUN_PLAN: one program of the project in the closed window (runProgram.ts; main gives it Electron). Absent: the
+     *  agent has no such tool, whatever the switch says. */
+    runProgram?: (q: RunRequest, signal: AbortSignal) => Promise<RunResult>;
 }
 
 export function createStudio(deps: StudioDeps) {
@@ -623,6 +641,7 @@ export function createStudio(deps: StudioDeps) {
         if (!turn) return;
         const t = turn;
         turn = null;
+        t.over.abort();
         if (t.waiting) clearTimeout(t.waiting);
         // "Plan first": the planning turn is over, so the fence lets writes through again (the next prompt clears it too).
         try { fs.rmSync(path.join(homeOf(), PLAN_MARKER), { force: true }); } catch { /* the next prompt clears it */ }
@@ -767,6 +786,18 @@ export function createStudio(deps: StudioDeps) {
         return true;
     }
 
+    /** "Let the agent run its code": the tool `run` (RUN_JS) asks by the runtime's own channel, and is answered there. */
+    async function runFor(r: Rt, m: any): Promise<void> {
+        if (!m || m.lol !== 'run' || typeof m.id !== 'string') return;
+        const answer = (a: { ok: boolean; text: string }) => { if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ }); };
+        const t = turn;
+        if (!r.run || !t || !deps.runProgram) { answer({ ok: false, text: 'The person has not let the agent run its code.' }); return; }
+        const argv = runArgv(m.args, (p) => relPath(p, t.dir));
+        if (!Array.isArray(argv)) { answer({ ok: false, text: argv.why }); return; }
+        try { answer(runWords(await deps.runProgram({ ...projectFiles(t.dir), argv }, t.over.signal))); }
+        catch (e) { answer({ ok: false, text: `The program could not be run: ${(e as Error).message}` }); }
+    }
+
     function call(r: Rt, method: string, params: unknown, ms: number): Promise<any> {
         return new Promise((resolve) => {
             const id = r.next++;
@@ -793,7 +824,7 @@ export function createStudio(deps: StudioDeps) {
         if (deps.seedSkills && fs.existsSync(deps.seedSkills)) seedSkills(deps.seedSkills, dir, path.join(deps.dataDir(), 'lol-studio', 'skills-seeded.json'));
     }
 
-    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean }): Promise<Rt | StudioErr> {
+    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean }): Promise<Rt | StudioErr> {
         const home = homeOf();
         try {
             seed();
@@ -807,10 +838,12 @@ export function createStudio(deps: StudioDeps) {
             const check = path.join(home, 'lol-check.mjs');
             const tellPlugin = path.join(home, 'lol-tell.mjs');
             fs.writeFileSync(tellPlugin, TELL_JS);
+            const runPlugin = path.join(home, 'lol-run.mjs');
+            if (o.run) fs.writeFileSync(runPlugin, RUN_JS); else fs.rmSync(runPlugin, { force: true });
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), hooksConfig: hooks, tellPlugin, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -821,11 +854,12 @@ export function createStudio(deps: StudioDeps) {
         const child = spawn(o.runtime.node, [o.runtime.bin, '--profile', 'sdk'], {
             cwd: o.dir,
             env: runtimeEnv(deps.env || process.env, { home, key: o.farm.key || 'sk-lol-lan', mcpToken: o.computer ? o.computer.token : undefined }),
-            stdio: ['pipe', 'pipe', 'pipe'],
+            // The fourth, only with "Let the agent run its code": the channel its tool asks by (runFor). No port, no key.
+            stdio: o.run ? ['pipe', 'pipe', 'pipe', 'ipc'] : ['pipe', 'pipe', 'pipe'],
             windowsHide: true,
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
-        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, next: 1, pending: new Map(), sessions: new Map() };
+        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map() };
         child.stdout!.setEncoding('utf8');
         child.stdout!.on('data', (d: string) => {
             r.buf += d;
@@ -836,6 +870,7 @@ export function createStudio(deps: StudioDeps) {
                 if (line && rt === r) onLine(line);
             }
         });
+        if (o.run) child.on('message', (m) => { if (rt === r) void runFor(r, m); });
         child.stderr!.setEncoding('utf8');
         child.stderr!.on('data', (d: string) => { r.stderr = (r.stderr + d).slice(-4000); });
         const exited = new Promise<void>((resolve) => child.on('exit', () => resolve()));
@@ -859,7 +894,7 @@ export function createStudio(deps: StudioDeps) {
 
     const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
-        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
+        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; run?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
             const idv = validateId(o.projectId);
             if (!idv.ok || !o.threadId || !o.text) return err('E_ARGS', 'bad arguments');
@@ -892,12 +927,14 @@ export function createStudio(deps: StudioDeps) {
             const computer = o.computer === true && deps.computer ? deps.computer() : null;
             // Whether the model sees pictures (PICTURE_TO_PAGE): the farm's verdict, read by the page at each Send.
             const vision = o.vision === true;
-            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision]);
+            // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
+            const run = o.run === true && !!deps.runProgram;
+            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run]);
             if (!rt || rt.dead || rt.key !== key) {
                 if (goals && maxTokens < GOAL_MAX_TOKENS) {
                     console.info(`[studio] keep going on a ${agentWindow(farm.ctxPerSlot)}-token window: each reply may write ${maxTokens} tokens, not ${GOAL_MAX_TOKENS}, so the agent can still compact`);
                 }
-                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision }); })();
+                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision, run }); })();
                 starting = go.then(() => undefined, () => undefined);
                 let started: Rt | StudioErr;
                 try { started = await go; } finally { starting = null; }
@@ -928,7 +965,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [] };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController() };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {
@@ -1301,6 +1338,53 @@ export function apply(ctx) {
     return told.length ? { ...step, messages: [...step.messages, ...told] } : step;
   });
 }
+`;
+
+/**
+ * "Let the agent run its code" (VIBE_RUN_PLAN step 2): the tool `run`, a plugin of dsh loaded only when a person switched
+ * it on. It runs nothing itself: it hands the request to LlmOnLan by the channel between the two processes and waits for
+ * the answer (runFor above, then runProgram.ts's closed window). A run that went wrong is an error of the tool, so the
+ * step log never shows it as done. dsh checks no argument of a tool registered this way: runArgv does.
+ */
+export const RUN_JS = `// LlmOnLan: the tool "run" of the coding agent, there only while a person lets it run its code (a dsh plugin).
+const waiting = new Map();
+let n = 0;
+process.on('message', (m) => {
+  if (!m || m.lol !== 'ran' || !waiting.has(m.id)) return;
+  const { ok, no } = waiting.get(m.id);
+  waiting.delete(m.id);
+  if (m.ok) ok(String(m.text)); else no(new Error(String(m.text)));
+});
+// The agent ends when LlmOnLan closes its input, not when this channel does.
+if (process.channel) process.channel.unref();
+export const name = 'lol-run';
+export const inject = ['tools'];
+export const run = {
+  name: 'run',
+  description: 'Run JavaScript of this project as node would, and read what it prints. Use it to check what you wrote before you say it is done, and correct what it shows. '
+    + 'Give one of these: tests: true (every test file, like node --test; add file for one of them); file (a .js, .mjs or .cjs file of the project, with its args); '
+    + 'code (a few lines to try: require("./file.js") starts from the project folder). '
+    + 'It sees the text files of the project, with assert, node:test, path, util, events, and fs on those files. There is no network, no package, no page (document, window) and no other program. '
+    + 'It is stopped after 10 seconds. What it writes or deletes there changes nothing in the project: make its files with write, and try things with code, not with a file you would then want to delete.',
+  parameters: { type: 'object', additionalProperties: false, properties: {
+    tests: { type: 'boolean', description: 'Run the tests of the project: every file named like colours.test.js, in any folder, and every .js file in a folder named test' },
+    file: { type: 'string', description: 'A JavaScript file of the project, from its folder: tools/count.js' },
+    args: { type: 'array', items: { type: 'string' }, description: 'What the file gets in process.argv, after its name' },
+    code: { type: 'string', description: 'A few lines of JavaScript to try; print with console.log' },
+  } },
+  output: { schema: { type: 'string' }, render: (_args, text) => [{ type: 'text', text }] },
+  timeoutMs: 120000,
+  execute(args, exec) {
+    return new Promise((ok, no) => {
+      const id = 'run-' + (++n);
+      waiting.set(id, { ok, no });
+      const signal = exec && exec.signal;
+      if (signal) signal.addEventListener('abort', () => { if (waiting.delete(id)) no(new Error('The run was stopped.')); }, { once: true });
+      process.send({ lol: 'run', id, args });
+    });
+  },
+};
+export function apply(ctx) { ctx.tools.register(run); }
 `;
 
 /**

@@ -3400,6 +3400,39 @@ test('Basalt setup job: refuses another GPU, a full disk and a download that is 
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+// Farm v0.0.68 to v0.0.72: the setup ended on "say is not defined" after the whole download (found 2026-12-31).
+test('Basalt\'s setup goes to its end: the release, its Python, the chosen model\'s pack, Basalt\'s own check, and the block to save, switched off; the stand-in then starts with it and answers', async () => {
+    const s = require('../src/basaltSetup'); const b = require('../src/basalt'); const fake = require('./fake-basalt');
+    const { ConfigSchema } = require('../src/config'); const { killTree } = require('../src/proc');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-basalt-setup-'));
+    const hw = { gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, ramGb: 64, unified: false };
+    const glimmer = s.LIBRARY.find((m) => m.id === 'muse-glimmer-1.5-30b'); const asset = s.assetFor('win32', 'x64');
+    const said = []; const ran = []; const sums = {}; let child = null;
+    const small = { ...glimmer, packs: [{ ...glimmer.packs[0], bytes: 4 }] };
+    try {
+        if (!fake.install(path.join(dir, 'probe'))) return 'skip';
+        const block = await s.setup({ hw, storageDir: dir, farmDir: dir, model: small, platform: process.platform === 'win32' ? 'win32' : 'linux', arch: 'x64' }, {
+            download: async (url) => { const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'pack'); sums[p] = /\.basalt$/.test(url) ? glimmer.packs[0].sha256 : (/windows/.test(url) ? asset : s.assetFor('linux', 'x64')).sha256; return { path: p }; },
+            extract: async (file, to) => { fake.install(path.join(to, path.basename(file).replace(/\.(tar\.gz|zip)$/, ''))); },
+            sha256File: async (p) => sums[p] || glimmer.packs[0].sha256, freeBytes: async () => 500e9, resolvePython: () => ({ cmd: 'python' }), basalt: b,
+            say: (t) => said.push(t), run: async (f, a) => { ran.push([path.basename(f), a[0]]); return { code: 0, out: '' }; },
+        });
+        assert.deepEqual([block.enabled, block.parallel, block.contextLength, path.basename(block.basalt.pack)], [false, 16, 262144, 'Muse-Glimmer-1.5-30B-NVFP4.basalt'], 'the model asked for, with its own settings');
+        assert.equal(said[said.length - 1], 'Basalt checks this computer');
+        assert.deepEqual(ran[ran.length - 1][1], 'doctor', 'and it does');
+        // The stand-in, started by the farm's own code on what the setup made.
+        const port = await new Promise((r) => { const x = require('http').createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+        const ex = ConfigSchema.parse({ external: { ...block, basalt: { ...block.basalt, port } } }).external;
+        const key = b.writeKeyFile(path.join(dir, 'key'));
+        child = b.spawnBasalt(ex, path.join(dir, 'key'), { reserveMib: 1024 });
+        assert.ok(await b.waitForBasalt(ex.basalt, 20000, () => child.exitCode != null), 'it starts');
+        const ask = (k) => fetch(`${b.baseUrlOf(ex.basalt)}/chat/completions`, { method: 'POST', headers: { authorization: `Bearer ${k}` }, body: '{"model":"x"}' });
+        assert.equal((await (await ask(key)).json()).choices[0].message.content, 'Bonjour de Muse-Glimmer-1.5-30B-NVFP4');
+        assert.equal((await ask('another')).status, 401);
+        assert.ok(JSON.parse(fs.readFileSync(path.join(ex.basalt.root, 'seen.json'), 'utf8')).includes('--image-remote-only'));
+    } finally { if (child) await killTree(child.pid); await new Promise((r) => setTimeout(r, 200)); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* a file still held: a temporary folder */ } }
+});
+
 test('panel: a Blackwell farm with no Basalt is offered Set up Basalt (what it downloads, where, how long); not when Basalt is there', () => {
     const render = loadPanel();
     const basaltSetup = { version: 'v0.8.0', only: 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark).',
@@ -9981,6 +10014,12 @@ test('first setup: every model reads pictures, a small computer downloads one mo
     assert.deepEqual(card12.choices.map((c) => c.id), ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b'], 'the pick first, then the others, biggest first');
     assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 27 of 28 right on our quality check.");
     assert.equal(card12.choices[2].line, 'Too big for this card: a part of it would run on the processor, and it would answer slowly. 28 of 28 right on our quality check.');
+    // Where the panel's Get started offers a stronger one next: the smallest first, and no false word on the others.
+    const start = firstChoices({ vramGb: 12, ramGb: 64, platform: 'win32', arch: 'x64' }, { small: true });
+    assert.deepEqual(start.choices.map((c) => c.id), ['gemma4:e4b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:12b']);
+    assert.match(start.choices[0].line, /^The smallest of the four, to start quickly\. It reads pictures\. 27 of 28 right on our quality check\. This computer can run a stronger one/);
+    assert.match(start.choices[2].line, /^Too big for this card/);
+    assert.equal(start.choices[3].line, "It fits in this card's memory. 27 of 28 right on our quality check.");
     // The 12B reads the scanned pages itself; the bigger ones bring the farm's reader (config.js preinstall).
     const reader = Object.fromEntries(card12.choices.map((c) => [c.id, c.reader && c.reader.id]));
     assert.deepEqual(reader, { 'gemma4:12b': null, 'gemma4:e4b': null, 'gemma4:26b': 'gemma4:12b', 'qwen4:35b-a3b': 'gemma4:12b' });
@@ -10584,7 +10623,7 @@ test('presets: the config keeps the preset (its ids are presets.js\'s), the plug
     assert.ok(panel.includes('except the Blender recommendation (this session only)'));
 });
 
-// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for one person at home ----
+// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for a few people ----
 const strataBlock = (over = {}, root = 'C:/lol/strata', port = 8782) => ConfigSchema.parse({ external: { enabled: true, contextLength: 32768, parallel: 2, vision: true, strata: { root, port }, ...over } });
 const homePc = { gpu: 'NVIDIA GeForce RTX 4070', computeCap: '8.9', driver: '591.44', vramGb: 12, ramGb: 63, unified: false };
 
@@ -10790,9 +10829,9 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, downloadGb: 36, diskGb: 45, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768 };
     const offer = render(adminState({ strataSetup }));
     const sec = (html) => engSection(html, 'strata');
-    assert.ok(sec(offer).includes('For one person at home, not for a class'), 'who it is for');
+    assert.ok(sec(offer).includes('For a few people, not for a class: they share its speed'), 'who it is for');
     assert.ok(/<button class="start" data-strata-setup="1">Set up Strata<\/button>/.test(offer) && offer.includes('Downloads 36 GB'), 'what it takes');
-    assert.ok(engSummary(offer, 'strata').includes('not set up · for one person at home'), engSummary(offer, 'strata'));
+    assert.ok(engSummary(offer, 'strata').includes('not set up · for a few people'), engSummary(offer, 'strata'));
     assert.ok(/data-strata-setup="1" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
     const cannot = render(adminState({ strataSetup: { ...strataSetup, why: 'Strata needs a computer with 64 GB of memory' } }));
     assert.ok(sec(cannot).includes('Strata needs a computer with 64 GB of memory') && !cannot.includes('data-strata-setup'), 'the reason, no button');
@@ -10828,6 +10867,204 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     assert.deepEqual(sent[0], ['/lol/admin/backend', { engine: 'external' }]);
     assert.ok(asked[0].startsWith('Switch to Strata? It loads its model: about a minute'), asked[0]);
     assert.ok(!/keeps running and keeps its share of the GPU/.test(render.switchConfirm(adminState({ backend, strata: { ...strata, running: true } }), 'ollama')), 'the farm stops its own Strata');
+});
+
+// ---- Three presets to get a farm started (docs/plans/STARTING_PRESETS_PLAN.md, approved by the owner 2026-12-31; src/starts.js) ----
+const GS = require('../src/starts');
+const stHw = (gpu, vramGb, ramGb, computeCap, more = {}) => ({ gpu, vramGb, ramGb, computeCap, unified: false, driver: '595.10', platform: 'win32', arch: 'x64', ...more });
+const GS_HW = {
+    pro6000: stHw('NVIDIA RTX PRO 6000 Blackwell Workstation Edition', 96, 191, '12.0'),
+    spark: stHw('NVIDIA GB10', 119, 119, '12.1', { unified: true, platform: 'linux', arch: 'arm64' }),
+    rtx5090: stHw('NVIDIA GeForce RTX 5090', 32, 64, '12.0'),
+    rtx5080: stHw('NVIDIA GeForce RTX 5080', 16, 64, '12.0'),
+    rtx4070: stHw('NVIDIA GeForce RTX 4070', 12, 64, '8.9'),
+    a6000: stHw('NVIDIA RTX A6000', 48, 128, '8.6', { platform: 'linux' }),
+    mac: stHw('Unknown GPU', 0, 32, null, { platform: 'darwin', arch: 'arm64' }),
+    macBig: stHw('Unknown GPU', 0, 96, null, { platform: 'darwin', arch: 'arm64' }),
+};
+const stEngines = (hw, o) => GS.STARTS.map((s) => GS.startOf(s, hw, o).engine);
+
+test('starts: the engine for each kind of computer. Basalt on a Blackwell card the model fits in, else Strata, else Ollama; another model never, a reason instead', () => {
+    assert.deepEqual(GS.STARTS.map((s) => [s.id, s.label, s.name]), [['general', 'General', 'Mistral 5 Nano'], ['code', 'Code', 'Muse Glimmer 1.5 30B'], ['fast', 'Fast', 'Qwen4 35B-A3B']], 'the owner\'s three, in this order');
+    const engines = Object.fromEntries(Object.entries(GS_HW).map(([k, hw]) => [k, stEngines(hw)]));
+    assert.deepEqual(engines, {
+        pro6000: ['basalt', 'basalt', 'basalt'], spark: ['basalt', 'basalt', 'basalt'], rtx5090: [null, 'basalt', 'basalt'],
+        rtx5080: [null, null, 'strata'], rtx4070: [null, null, 'strata'], a6000: [null, null, 'ollama'], mac: [null, null, null], macBig: [null, null, 'ollama'],
+    });
+    for (const [k, hw] of Object.entries(GS_HW)) for (const s of GS.STARTS) { const r = GS.startOf(s, hw); assert.equal(!!r.engine, !r.why, `${k} ${s.id}: an engine or a reason`); }
+    const why = (k, id, o) => GS.startOf(GS.STARTS.find((s) => s.id === id), typeof k === 'string' ? GS_HW[k] : k, o).why;
+    // Basalt can keep a part of Nano in the computer's memory (its own page): not measured here, never "does not fit".
+    assert.match(why('rtx5090', 'general'), /^Not tried on a card this size: Mistral 5 Nano wants about 59 GB of graphics memory, and this card has 32\. Basalt can keep a part of it .* nobody has measured that here\.$/);
+    // Glimmer is whole on the card or not at all: there the sum says no.
+    assert.match(why('rtx5080', 'code'), /does not fit on this card: it takes about 19 GB/);
+    assert.match(why(stHw('NVIDIA RTX PRO 4000 Blackwell', 24, 64, '12.0'), 'code'), /does not fit beside the farm's plugins: .* they keep 12 of this card's 24\. Turn some off/);
+    assert.equal(why(stHw('NVIDIA RTX PRO 4000 Blackwell', 24, 64, '12.0'), 'code', { reserveGib: 2.5 }), null, 'with document reading off it does');
+    assert.match(why({ ...GS_HW.pro6000, ramGb: 32 }, 'general'), /^Not tried with so little memory: Mistral 5 Nano wants a computer with 64 GB/);
+    assert.equal(why({ ...GS_HW.pro6000, ramGb: 63 }, 'general'), null, 'a computer sold with 64 GB');
+    assert.match(why('rtx4070', 'general'), /^Not on this computer yet: we have not measured Mistral 5 Nano with Strata or Ollama, and Basalt needs an NVIDIA Blackwell card/);
+    assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast'), /needs a computer with 64 GB of memory/, 'Strata\'s own reason');
+    assert.match(why('mac', 'fast'), /^This computer has 32 GB of memory: Qwen4 35B-A3B wants 72 GB/);
+    // An engine already set up that has the model keeps it: a 16 GB Blackwell with Basalt from its own section, a 5090 on Strata.
+    assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), [null, null, 'basalt']);
+    assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), [null, 'basalt', 'strata']);
+    assert.deepEqual(Object.entries(GS_HW).filter(([, hw]) => GS.anyStart(hw)).map(([k]) => k), ['pro6000', 'spark', 'rtx5090', 'rtx5080', 'rtx4070'], 'where the first setup leaves the big model to Get started');
+    // Every pack says what memory it takes, and who says so.
+    for (const m of GS.STARTS.map((s) => s.model)) for (const p of m.packs) assert.ok(p.memory.cardGb > 0 && typeof p.memory.spills === 'boolean' && p.memory.source.length > 40, p.id);
+    // No installed package: the Farm app asks before anything is installed.
+    const src = ['starts', 'basalt', 'basaltSetup', 'strata', 'firstModel', 'proc', 'capacity/scenarios'].map((f) => fs.readFileSync(path.join(__dirname, '..', 'src', `${f}.js`), 'utf8')).join('\n');
+    for (const [, m] of src.matchAll(/require\('([^']+)'\)/g)) assert.ok(/^\.{1,2}\//.test(m) || require('module').builtinModules.includes(m), `starts.js and what it needs: ${m}`);
+});
+
+test('starts: how many people, only what was measured on this very card; the class is sent to Fast; the time a download takes', () => {
+    const people = (k, id, o) => { const s = GS.STARTS.find((x) => x.id === id); const p = GS.peopleOf(s, GS.startOf(s, GS_HW[k]).engine, GS_HW[k], o); return [p.people, p.note]; };
+    assert.deepEqual(people('pro6000', 'general'), ['For 32 people once a session is under way, 16 when everyone starts together.', 'Slower than Fast, which is the one for a class of 30 that starts together.']);
+    assert.deepEqual(people('pro6000', 'code')[0], 'For 48 people once a session is under way, 16 when everyone starts together.');
+    assert.deepEqual(people('pro6000', 'fast'), ['For 48 people once a session is under way, 32 when everyone starts together.', null]);
+    assert.deepEqual(people('spark', 'general'), ['For 4 people once a session is under way, 2 when everyone starts together.', 'Slower than Fast, which is the one for a class.']);
+    assert.deepEqual(people('spark', 'code')[0], 'For 1 or 2 people.');
+    assert.deepEqual(people('spark', 'fast'), ['For 16 people once a session is under way, 8 when everyone starts together.', null]);
+    for (const id of ['code', 'fast']) assert.deepEqual(people('rtx5090', id), ['Not measured on this card: we cannot say for how many people.', null], 'no number of another card');
+    assert.deepEqual(people('rtx4070', 'fast'), ['For a few people: they share its speed.', null]);
+    assert.match(people('a6000', 'fast', { ollamaPeople: 3 })[0], /Ollama answers 3 at a time/);
+    assert.match(GS.classHint(GS_HW.a6000), /take Balanced under By use: it serves with vLLM/);
+    for (const k of ['pro6000', 'spark', 'rtx4070', 'mac']) assert.equal(GS.classHint(GS_HW[k]), null, k);
+    assert.deepEqual([59214119810, 19307681408, 3.6e9, 1e6].map(GS.downloadTime), ['about 2 h 45 min', 'about 54 minutes', 'about 10 minutes', 'about 2 minutes']);
+});
+
+// A stand-in farm for makeStarts: its card, what it serves, who is connected, what its setups and switches answer.
+function startFarm(over = {}) {
+    const { makeJobs } = require('../src/commands/up');
+    const f = {
+        hw: GS_HW.pro6000, here: null, people: 0, now: { engine: 'ollama', model: 'gemma4:e4b', up: true, text: 'gemma4:e4b' }, onDisk: false, free: 500e9, blocked: null,
+        did: [], recorded: null, prepared: { ok: true }, served: { ok: true }, whilePreparing: () => {}, ...over,
+    };
+    f.jobs = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });
+    f.ops = GS.makeStarts({
+        jobs: f.jobs, hw: () => f.hw, here: () => f.here, reserveGib: () => 11.5, ollamaPeople: () => 2, people: () => f.people, serving: () => f.now, blocked: () => f.blocked,
+        files: (engine, m) => ({ dir: 'D:/lol', bytes: f.onDisk ? 0 : 62e9, disk: f.onDisk ? 0 : 63e9, done: f.onDisk, setUp: !f.onDisk && engine !== 'ollama' }),
+        free: async () => f.free, keepFree: 10e9, refresh: async () => {},
+        prepare: async (engine, m) => { f.did.push(`get ${m.id} for ${engine}`); await f.whilePreparing(); if (f.prepared.ok) f.onDisk = true; return f.prepared; },
+        serve: async (engine, m) => { f.did.push(`serve ${m.id} with ${engine}`); if (f.served.ok) f.now = { engine, model: m.id, up: true, text: m.name }; return f.served; },
+        stored: () => f.recorded, record: (r) => { f.recorded = r; return null; },
+    });
+    f.settled = async () => { for (let i = 0; i < 200; i++) { const [j, d] = [f.jobs.jobView(), f.jobs.downloadView()]; if ((!j || j.done) && (!d || d.done)) return; await new Promise((r) => setTimeout(r, 5)); } throw new Error('a job never ended'); };
+    f.of = (id) => f.ops.view().starts.find((x) => x.id === id);
+    return f;
+}
+
+test('starts: Apply downloads while the farm serves, then switches by itself only when nobody is connected; else it is ready and Switch now does it', async () => {
+    let f = startFarm();
+    let d = await f.ops.dryRun('general');
+    assert.deepEqual([d.ok, d.refusal, d.connected], [true, null, 0]);
+    assert.match(d.changes[0], /^Downloads Mistral 5 Nano and Basalt, the engine that runs it: 62 GB into D:\/lol, each file checked\. .* about 2 h 45 min\. The farm keeps serving meanwhile\.$/);
+    assert.match(d.changes[1], /^Then the farm serves Mistral 5 Nano with Basalt, in place of gemma4:e4b\. Nobody can chat for a minute or two/);
+    assert.match(d.terms, /preview/i, 'the licence\'s limit, before the download');
+    assert.match(d.when, /switches by itself if nobody is connected\. Otherwise it waits/);
+    assert.deepEqual(f.did, [], 'the review changes nothing');
+    let r = await f.ops.apply('general');
+    assert.ok(r.started && r.download.about === 'start:general', 'in the download slot: the farm is not busy');
+    await f.settled();
+    assert.deepEqual(f.did, ['get mistral-5-nano for basalt', 'serve mistral-5-nano with basalt']);
+    assert.deepEqual(f.recorded, { id: 'general', engine: 'basalt' });
+    assert.deepEqual([f.of('general').current, f.of('general').chosen, f.of('general').ready], [true, true, false]);
+    assert.equal((await f.ops.apply('general')).already, true);
+
+    // Somebody opens the client during the download: nothing switches, whatever comes after.
+    f = startFarm({ whilePreparing: () => { f.people = 2; } });
+    r = await f.ops.apply('fast');
+    await f.settled();
+    assert.deepEqual(f.did, ['get qwen4-35b-a3b for basalt']);
+    assert.match(f.jobs.downloadView().message, /^Fast is ready \(Qwen4 35B-A3B\)\. 2 people are connected: press Switch now/);
+    assert.deepEqual([f.of('fast').ready, f.of('fast').connected, f.of('general').ready, f.now.model], [true, 2, false, 'gemma4:e4b']);
+    f.people = 0;
+    await new Promise((z) => setTimeout(z, 30));
+    assert.equal(f.did.length, 1, 'and not by itself once they leave: a person decides');
+    f.people = 1;
+    assert.equal((await f.ops.switchNow('general')).ok, false, 'only the one that is ready');
+    assert.ok((await f.ops.switchNow('fast')).started);
+    await f.settled();
+    assert.deepEqual([f.now.model, f.of('fast').ready, f.recorded.id], ['qwen4-35b-a3b', false, 'fast'], 'Switch now switches with somebody there: they were told');
+
+    // Already on the disk: at once when nobody is there, else it waits.
+    f = startFarm({ onDisk: true, people: 1 });
+    r = await f.ops.apply('code');
+    assert.match(r.message, /^Code is ready \(Muse Glimmer 1\.5 30B\)\. 1 person is connected: press Switch now/);
+    f.people = 0;
+    assert.match((await f.ops.apply('code')).message, /Nobody is connected: the farm switches to it now/);
+    await f.settled();
+    assert.deepEqual(f.did, ['serve muse-glimmer-1.5-30b with basalt']);
+
+    // Its model, but the engine stopped: started again, whoever waits for it.
+    f = startFarm({ onDisk: true, people: 3, now: { engine: 'basalt', model: 'qwen4-35b-a3b', up: false, text: 'Qwen4 35B-A3B' } });
+    assert.match((await f.ops.dryRun('fast')).changes.join(' '), /^Starts Qwen4 35B-A3B again\./);
+    assert.ok((await f.ops.apply('fast')).started);
+    await f.settled();
+    assert.equal(f.now.up, true);
+});
+
+test('starts: refused, failed or not starting, each leaves the farm as it was and says why', async () => {
+    const same = (f, why) => { assert.equal(f.now.model, 'gemma4:e4b', why); assert.equal(f.recorded, null, why); };
+    // Refused before anything: no room, a licence place taken, a model with no engine here.
+    let f = startFarm({ free: 70e9 });
+    let r = await f.ops.apply('general');
+    assert.match(r.error, /^Not enough room on the disk: this takes 63 GB in D:\/lol, 70 GB are free, and the farm leaves 10 GB free\./);
+    assert.equal((await f.ops.dryRun('general')).refusal, r.error, 'and the review says it first');
+    f.free = 74e9; assert.equal((await f.ops.dryRun('general')).refusal, null);
+    f.blocked = 'This farm has Strata.'; assert.equal((await f.ops.apply('general')).error, 'This farm has Strata.');
+    assert.equal(f.of('general').why, 'This farm has Strata.');
+    f = startFarm({ hw: GS_HW.rtx4070 });
+    assert.match((await f.ops.apply('code')).error, /^Not on this computer yet/);
+    assert.deepEqual(f.did, []); same(f, 'refused');
+    assert.equal((await f.ops.apply('balanced')).ok, false);
+    // The download fails.
+    f = startFarm({ prepared: { ok: false, error: 'its checksum differs' } });
+    await f.ops.apply('general'); await f.settled();
+    assert.deepEqual([f.jobs.downloadView().ok, f.jobs.downloadView().error], [false, 'its checksum differs']);
+    assert.equal(f.did.length, 1); same(f, 'a failed download'); assert.equal(f.of('general').ready, false);
+    // It does not start: the engine's own switch went back (up.js); the start is not tried again by itself.
+    f = startFarm({ served: { ok: false, error: 'Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.' } });
+    await f.ops.apply('general'); await f.settled();
+    assert.equal(f.jobs.jobView().error, 'Mistral 5 Nano is not serving. Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.');
+    same(f, 'a model that does not start'); assert.equal(f.of('general').ready, false);
+    // The files went away between Ready and Switch now.
+    f = startFarm({ onDisk: true, people: 1 });
+    await f.ops.apply('fast'); f.onDisk = false;
+    assert.match((await f.ops.switchNow('fast')).error, /not on the disk any more/);
+    same(f, 'gone');
+});
+
+test('panel: Get started comes first, three models side by side: in use, grey with the reason, Ready with who is connected and Switch now; the four presets are By use', () => {
+    const render = loadPanel();
+    const view = (over) => { const f = startFarm(over); return f.ops.view(); };
+    const card = (html) => html.slice(html.indexOf('id="starts"'), html.indexOf('id="presets"') > 0 ? html.indexOf('id="presets"') : undefined);
+    const tile = (html, label) => card(html).split('class="startx').find((t) => t.includes(`class="mname">${label}`));
+    const html = render(adminState({ starts: view({ hw: GS_HW.rtx4070 }), presets: { status: { id: 'balanced', label: 'Balanced', changed: [] }, presets: [] } }));
+    assert.ok(html.indexOf('id="starts"') > 0 && html.indexOf('id="starts"') < html.indexOf('id="presets"'), 'above the presets');
+    assert.ok(/id="presets"><h2>By use<\/h2>/.test(html));
+    assert.deepEqual(['General', 'Code', 'Fast'].map((l) => card(html).indexOf(`class="mname">${l}`) > 0), [true, true, true]);
+    assert.ok(/^ off"/.test(tile(html, 'General')) && tile(html, 'General').includes('Not on this computer yet') && /data-startlook="general" disabled/.test(html), 'grey, its reason, no button to press');
+    assert.ok(tile(html, 'Fast').includes('For a few people: they share its speed.') && tile(html, 'Fast').includes('With Strata. Downloads 62 GB.') && !/very long documents|most people/.test(tile(html, 'Fast')), 'Strata is not given Basalt\'s crowd');
+    assert.ok(/data-startlook="fast" aria-expanded="false">Review…/.test(html));
+    // In use, and nothing to press; its engine down: Start again.
+    const now = { engine: 'basalt', model: 'mistral-5-nano', up: true, text: 'Mistral 5 Nano' };
+    const used = render(adminState({ starts: view({ onDisk: true, now }) }));
+    assert.ok(tile(used, 'General').includes('in use') && !/<button/.test(tile(used, 'General')) && card(used).includes('This farm runs <b>General</b>.'));
+    assert.ok(/data-startgo="general">Start again/.test(render(adminState({ starts: view({ onDisk: true, now: { ...now, up: false } }) }))));
+    // Ready.
+    const starts = view({ onDisk: true, now }); Object.assign(starts.starts[2], { ready: true, connected: 2 });
+    const ready = render(adminState({ starts }));
+    assert.ok(tile(ready, 'Fast').includes('2 people are connected.') && /data-startnow="fast">Switch now/.test(ready));
+    assert.ok(/data-startnow="fast" disabled/.test(render(adminState({ starts, job: { label: 'x', done: false } }))), 'not during another job');
+    // The line of the download that ended says to press it: gone once the start is not waiting.
+    const ended = { kind: 'start', about: 'start:fast', label: 'Getting Fast ready', message: 'press Switch now', done: true, ok: true, finishedAt: Date.now() };
+    assert.ok(render(adminState({ starts, download: ended })).includes('press Switch now'));
+    assert.ok(!render(adminState({ starts: view({ onDisk: true, now }), download: ended })).includes('press Switch now'), 'switched since');
+    assert.ok(render(adminState({ starts: view(), download: { ...ended, ok: false, error: 'No room left' } })).includes('No room left'), 'a failure stays');
+    // Its download on the bar: no second press; and vLLM's section does not open for it.
+    const getting = render(adminState({ starts: view(), download: { kind: 'start', about: 'start:code', label: 'Getting Code ready', done: false } }));
+    assert.ok(tile(getting, 'Code').includes('<button disabled>Downloading…</button>') && !engIsOpen(getting, 'vllm'));
+    assert.ok(card(render(adminState({ starts: view({ hw: GS_HW.a6000 }) }))).includes('take Balanced under By use'), 'a class on a big card that is not a Blackwell');
+    assert.ok(!render(adminState()).includes('id="starts"'), 'a farm that does not say: nothing');
 });
 
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted

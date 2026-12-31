@@ -3918,6 +3918,29 @@ Three of the four misses with the list in the first row were coding questions (t
 
 **Limits:** one draw a job; the same ten with nothing said (the control) were not run; not checked on a Mac or on Linux, nor in LOL Motion's chat.
 
+### LOL Vibe's agent with and without running its code (31 December, 00:06 to 01:34)
+
+`docs/spike/ide/run.js`, `IDE_RUN=1` for the side that runs, Qwen4 on Basalt, spark-59f9, a context of 65,536 and 32,768 tokens an answer, all on the farm version before the update of the night (0.0.70). Four at once beside other work: right or wrong only, **no time or speed can be read from it**.
+Eight tasks once, then t28, t29, t30 and t34 twice more (chosen before the first result, from Pi's table). Four runs cut at 20 minutes are not counted (t27 and t34, both sides); t27 was run again with a limit of 40.
+
+| Task | Switch off | Switch on |
+|---|---|---|
+| t27-svg-bounds | 0 of 1 (2 paths right of 26) | 0 of 1 (25 of 26) |
+| t28-oklch | 2 of 3 | 3 of 3 |
+| t29-gcode | 3 of 3 | 1 of 3 |
+| t30-midi | 2 of 3 | 3 of 3 |
+| t31-tween-bugs | 1 of 1 | 1 of 1 |
+| t32-split-sim | 1 of 1 | 1 of 1 |
+| t33-turtle | 0 of 1 (54 programs right of 56) | 1 of 1 |
+| t34-sheet | 1 of 2 | 0 of 2 (39 and 38 sheets right of 40) |
+| **All** | **10 of 15** | **10 of 15** |
+
+- **No gain can be claimed: 10 of 15 on both sides.** The switch won t28, t30 and t33 and lost t29 (twice) and t34. In the tables above the same tasks move as much by chance.
+- **What running caught.** Without it, two programs left did not work at all, one of them on the simplest path (t27: 2 right of 26; t30: 7 of 22). With it the agent saw its errors and repaired them: t30 (three times of three) and t33 went from failed tests to right.
+- **What it did not catch.** On t29 the pen moved without being lifted, twice. The fault was in the output the agent had asked for; it read it, and answered that all the rules were checked. A run shows what a program does, not that it is what was asked.
+- **The window was never the reason.** The agent used it in all 15: 86 programs, of which 27 failed, each for an error of its own. No part of Node was missing.
+- **One thing corrected from it:** the agent deleted its own trial file in a run and believed the project rid of it. It is now told that the project still has it.
+
 ## ComfyQ from the chat (2026-12-30, 22:25-23:49)
 
 `docs/spike/runs/owui_comfyq_picture_check.js` with the set `owui_comfyq_files_set.js`: the released Open WebUI and the client's own ComfyQ tool, a stand-in ComfyQ that gives real cards' guides and answers like it (nothing is booked on a real machine), the file window answered by the test. Qwen4 (NVFP4, Basalt 0.10) on spark-59f9.

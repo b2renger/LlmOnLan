@@ -98,7 +98,8 @@ LOL Vibe's **Generate** books them too, and Open WebUI's **Image** switch edits 
 balancing** (least‑loaded selection, `--coordinator` aggregation, `lol fleet`).
 
 *Operating it* — a **farm panel** at `http://<box>:41997/lol/admin` (token printed by `lol up`; the Farm
-app shows it as its own window). It is where the farm is run: **presets** that set it up for a session in one
+app shows it as its own window). It is where the farm is run: **Get started**, three models for three
+uses, the engine picked for this computer (not released yet), **presets** that set it up for a session in one
 go (Balanced, the farm as it ships, or Documents, LOL Vibe, Computer, picked for this box), **switch engine** (Ollama, llama.cpp, vLLM,
 or Basalt on an NVIDIA Blackwell card; the panel installs vLLM and Basalt itself), pick the served `.gguf` from a **model library** you can add any URL to, set the
 **name users see** and the **context window**, choose **how many people it serves at once**, download / offer /
@@ -124,7 +125,8 @@ download — unlike the client, it never installs one for you. Check it after ea
 farm doesn't drift behind the fleet.) On first launch a wizard downloads its own Ollama + Python and
 the model weights, builds the service venvs, and starts the farm. Its first screen looks at the computer, picks the model
 that suits it and says what there is to download, **from about 9 GB (no graphics card) to about 48 GB (a card of 48 GB or
-more)**, and how long that takes here (on an NVIDIA box 1.2 GB of it is for document search: llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
+more)**, and how long that takes here. Where the panel can offer a stronger model next (an NVIDIA Blackwell card, or an NVIDIA card and 64 GB of memory on
+Windows; not released yet), it installs a small one first, about 10 GB in all (on an NVIDIA box 1.2 GB of it is for document search: llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
 ([breakdown](docs/GETTING_STARTED.md#first-run-download-both-routes)); from then on the window IS the farm's
 **admin panel**. **It starts private to that computer**: turn on its Settings ▸ **Share compute with the
 network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon** (the wizard picks a model for its memory), and the
@@ -132,7 +134,7 @@ network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Si
 
 > **Serving a group?** The default farm (gemma4 on Ollama) answers **two requests at a time per box**
 > (llama.cpp: one). Before a workshop, open the farm panel — the Farm app's window. The quickest way is the
-> **Presets** card at the top: **Review…** then **Apply** sets the farm up for a session (**Documents**, **LOL
+> **Presets** card (**By use** in the next release, under **Get started**): **Review…** then **Apply** sets the farm up for a session (**Documents**, **LOL
 > Vibe** or **Computer**, picked for this box for the most people; **Balanced** is the farm as it ships). By hand: the serving engine's section ▸ **People served
 > at once** (on Ollama it applies after a farm restart); on a big NVIDIA GPU, **vLLM** serves far more. The sizing table is in
 > [`docs/GETTING_STARTED.md` ▸ capacity](docs/GETTING_STARTED.md#4-a-room-full-of-people-capacity--multiple-gpu-boxes),

@@ -4,7 +4,7 @@
 // sidecar (pointed at the farm via config-bridge), and loads it in a <webview>.
 // Discovery (M3) and full Preferences (M4) layer onto this skeleton.
 
-import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, Session, safeStorage, WebContents } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, WebContents } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -24,6 +24,7 @@ import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
 import { checkPictures, createStudio, resolveRuntime, Studio } from './studio';
 import { checkPage } from './pageCheck';
+import { createProgramRunner, RUN_SCHEME, type RunRequest } from './runProgram';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
@@ -62,6 +63,10 @@ app.setName('LlmOnLan');
 // user who picks another language in OWUI's settings overrides it (that choice is
 // cached in localStorage, which beats navigator). Must be set before app 'ready'.
 app.commandLine.appendSwitch('lang', 'en-US');
+
+// The address of the closed window a program of the coding agent runs in (runProgram.ts). Before app 'ready', and one call
+// for all the app's own schemes (a second one replaces the first).
+protocol.registerSchemesAsPrivileged([RUN_SCHEME]);
 
 // Single-instance: a second launch focuses the existing window.
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -929,6 +934,8 @@ function registerIpc(): void {
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
                 checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),
+                // VIBE_RUN_PLAN: a program of the agent, in a closed window, when a person let it run its code.
+                runProgram: (q, signal) => runProgram(q, signal),
                 // Git tokens per host, sealed by the OS (`seal`, above) in <userData>/git-tokens.json; none is kept
                 // where the OS cannot encrypt. Read only here, for a push or a pull.
                 tokens: {
@@ -953,6 +960,11 @@ function registerIpc(): void {
         }
         return studioApi;
     }
+    let programs: ReturnType<typeof createProgramRunner> | null = null;
+    const runProgram = (q: RunRequest, signal: AbortSignal) => {
+        programs ||= createProgramRunner({ electron: { app, BrowserWindow, session }, nodeLike: fs.readFileSync(path.join(app.getAppPath(), 'assets', 'agent-run', 'node-like.js'), 'utf8') });
+        return programs.run(q, signal);
+    };
     const gitTokensFile = () => path.join(app.getPath('userData'), 'git-tokens.json');
     const badStudio = Promise.resolve({ ok: false, code: 'E_ARGS', message: 'bad arguments' });
     ipcMain.handle('lol:studio:prompt', (_e, o: unknown) => {
@@ -965,10 +977,11 @@ function registerIpc(): void {
         if (o.goal !== undefined && typeof o.goal !== 'boolean') return badStudio;
         if (o.computer !== undefined && typeof o.computer !== 'boolean') return badStudio;
         if (o.vision !== undefined && typeof o.vision !== 'boolean') return badStudio;
+        if (o.run !== undefined && typeof o.run !== 'boolean') return badStudio;
         // DROP_TO_MESSAGE_PLAN: at most 4 pictures, PNG/JPEG/WebP/GIF in base64 (studio.ts checkPictures).
         const images = checkPictures(o.images);
         if (!images) return badStudio;
-        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, plan: o.plan === true, vision: o.vision === true, images });
+        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, plan: o.plan === true, vision: o.vision === true, images });
     });
     // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
     ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {

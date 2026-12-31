@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (01:21), by day; recorded at 01:39.** *"update the farm here and on the sparks. when I try to use lol motion coding agent it says the agent is not available on this machine. I also notice that the length of the prompt is too limited in lol motion. We need to be able to enter way longer prompts. / continue building the other features while the checks run"*. So:
+  - (1) **The three farms go to the released farm-v0.0.72,** closed and started by the session (their settings kept, nobody's reply cut).
+  - (2) **LOL Motion takes long prompts:** a whole script, not two sentences.
+  - (3) **LOL Motion leads a person to the agent's install** where they need it (the field note of the same day).
+  - (4) **The ten features go on while a release's checks run.**
 - **2026-12-31, the chat (01:00), by day; recorded at 01:03.** To *"Do you want me to publish LlmOnLan v0.2.36, with only these two repairs, as soon as all its checks pass?"*: **"yes, publish v0.2.36 once all checks pass"**. So v0.2.36 holds the two repairs of v0.2.35's freeze and
   nothing else; the session publishes it itself. The releases after it still each need a go.
 - **2026-12-30, said by the owner in the ComfyQ session's chat, relayed by that session (23:14 to 23:24); recorded the same hour.**

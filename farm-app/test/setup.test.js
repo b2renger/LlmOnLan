@@ -45,7 +45,8 @@ let freeGb = 200;
 storage.freeBytes = async () => freeGb * 1e9;
 const store = path.join(root, 'ollama-models');   // an empty Ollama folder: never this computer's own
 storage.ollamaDefaultStore = () => store;
-const card = (vramGb, gpu = 'NVIDIA GeForce RTX 4070') => { systemInfo.detectHardware = async () => ({ gpu, vramGb, ramGb: 64, unified: false }); };
+// 32 GB of memory: too little for Strata, whatever system runs this test.
+const card = (vramGb, gpu = 'NVIDIA GeForce RTX 4070', more = {}) => { systemInfo.detectHardware = async () => ({ gpu, vramGb, ramGb: 32, unified: false, computeCap: '8.9', driver: '595.10', ...more }); };
 
 const { scanSetup, runSetup, measureDownload, minutesText, farmConfigFor, ollamaBase } = require(inBuild('installer'));
 const readCfg = () => JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
@@ -65,8 +66,8 @@ const test = (name, fn) => tests.push({ name, fn });
 
 test('the first screen: the computer, the model that suits it with its size, the others after it', async () => {
     const s = await scanSetup();
-    assert.equal(s.computer, 'NVIDIA GeForce RTX 4070, 12 GB of graphics memory, 64 GB of memory, 200 GB free on disk.');
-    assert.deepEqual([s.kept, s.chosen, s.choices.map((c) => c.id)], [false, 'gemma4:12b', ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b']]);
+    assert.equal(s.computer, 'NVIDIA GeForce RTX 4070, 12 GB of graphics memory, 32 GB of memory, 200 GB free on disk.');
+    assert.deepEqual([s.kept, s.small, s.chosen, s.choices.map((c) => c.id)], [false, false, 'gemma4:12b', ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b']]);
     const programs = process.platform === 'darwin' ? '1.9' : '3.4';
     assert.equal(s.choices[0].download, `11 GB to download in all: 8 GB for the model and ${programs} GB for the farm's programs.`);
     assert.match(s.choices[1].download, /in all: 37 GB for the model, 8 GB for a second one that reads scanned pages \(Gemma 4 12B\) and /);
@@ -77,6 +78,22 @@ test('the first screen: the computer, the model that suits it with its size, the
     const again = await scanSetup();
     assert.equal(again.choices[0].download, `${programs} GB to download.`);
     assert.ok(!/scanned/.test(again.choices[1].download), 'the reader is there too');
+});
+
+test('where Basalt or Strata can run a stronger model, a small one is installed and the panel offers the rest', async () => {
+    if (process.platform === 'darwin') return;   // neither runs on a Mac
+    card(96, 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', { ramGb: 191, computeCap: '12.0' });
+    const s = await scanSetup();
+    assert.deepEqual([s.small, s.chosen, s.choices.map((c) => c.id)], [true, 'gemma4:e4b', ['gemma4:e4b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:12b']]);
+    assert.match(s.choices[0].line, /^The smallest of the four, to start quickly\. .* the farm's panel offers it next, under Get started\.$/);
+    assert.match(s.choices[0].download, /^10 GB to download in all: 6\.6 GB for the model and 3\.4 GB for the farm's programs\.$/);
+    assert.ok(!s.choices.some((c) => /Too big|too big/.test(c.line)), 'the others fit, and say so');
+    const r = await runSetup(() => {}, async () => {}, s.chosen);
+    assert.equal(r.ok, true, r.error);
+    assert.deepEqual([fakeModels, readCfg().preinstall], [['gemma4:e4b'], []], 'nothing else is downloaded');
+    // Strata, on Windows only: a gaming card with 64 GB of memory.
+    clean(); card(12, 'NVIDIA GeForce RTX 4070', { ramGb: 64 });
+    assert.equal((await scanSetup()).small, process.platform === 'win32');
 });
 
 test('too little disk is said before anything starts, and a smaller model that fits can be chosen', async () => {

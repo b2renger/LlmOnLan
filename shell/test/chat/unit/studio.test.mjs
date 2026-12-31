@@ -269,6 +269,7 @@ export default (test) => {
       ...(o.scultaLib ? { scultaLib: o.scultaLib } : {}),
       ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
+      ...(o.runProgram ? { runProgram: o.runProgram } : {}),
     });
     const done = async (turnId, ms = 15000) => {
       const t0 = Date.now();
@@ -1117,6 +1118,94 @@ export default (test) => {
       assert.equal(r.studio.tell({ turnId, id: 'late', text: 'x' }).code, 'E_IDLE', 'once it is over, the page is told so');
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 90000 });
+
+  test('studio: "Let the agent run its code" — the tool is there only with the switch AND a window to run in; what it asks is checked here, a run that went wrong is an error of the tool, and the turn\'s end ends it', async () => {
+    /** @type {{q: any, signal: AbortSignal}[]} */ const asked = [];
+    const well = { ended: 'done', code: 0, out: 'three\n', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } };
+    /** @type {any} */ let next = well;
+    const r = rig({ runProgram: (/** @type {any} */ q, /** @type {AbortSignal} */ signal) => { asked.push({ q, signal }); return next === 'hang' ? new Promise((ok) => signal.addEventListener('abort', () => ok({ ...well, ended: 'stopped', code: 1, out: '' }))) : Promise.resolve(next); } });
+    const patchFile = path.join(r.data, 'lol-studio', 'dsh', 'profiles', 'sdk', 'cordis.patch.yml');
+    const ask = async (/** @type {string} */ text, more = {}) => { const a = await r.studio.prompt({ projectId: PID, threadId: 'c', model: 'm', text, run: true, ...more }); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId); return { said: r.said(a.turnId), recs: r.got.filter((m) => m.turnId === a.turnId && m.rec).map((m) => m.rec) }; };
+    try {
+      fs.writeFileSync(path.join(r.dir, 'a.js'), 'console.log("three")');
+      const off = await ask('run file a.js', { run: false });
+      assert.match(off.said, /Unknown tool: run/, 'off: no such tool');
+      assert.doesNotMatch(fs.readFileSync(patchFile, 'utf8'), /lol-run/);
+      assert.equal(asked.length, 0);
+
+      const on = await ask('run file a.js with 1 2');
+      assert.match(fs.readFileSync(patchFile, 'utf8'), /- id: lol-run\n {6}name: "file:/);
+      assert.match(on.said, /\[ran: three\]/);
+      assert.deepEqual(asked[0].q.argv, ['a.js', '1', '2']);
+      assert.equal(asked[0].q.files['a.js'], 'console.log("three")', 'the project\'s files go with it');
+      assert.deepEqual(on.recs.filter((x) => x.kind === 'call').map((x) => [x.name, x.target]), [['run', 'a.js 1 2']]);
+
+      next = { ...well, code: 1, out: '✖ one\n', err: 'Uncaught Error: no\n' };
+      const bad = await ask('run the tests');
+      const res = bad.recs.find((x) => x.kind === 'result');
+      assert.deepEqual([res.ok, res.error], [false, 'Error: The program ended with code 1.\n✖ one\nUncaught Error: no'], 'never a ✓ for a program that failed');
+      assert.deepEqual(asked[1].q.argv, ['--test']);
+      const out = await ask('run file ../../secret.js');
+      assert.match(out.said, /Only a file of this project can be run/);
+      assert.equal(asked.length, 2, 'and nothing was run');
+
+      // Stop while a program runs: its window is told to end.
+      next = 'hang';
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'c', model: 'm', text: 'run code: while (true) {}', run: true });
+      for (let i = 0; i < 400 && asked.length < 3; i++) await sleep(20);
+      assert.equal(asked[2].signal.aborted, false);
+      await r.studio.stop();
+      assert.equal(asked[2].signal.aborted, true);
+      assert.deepEqual(await r.done(a.turnId), { reason: 'stopped' });
+    } finally { await r.studio.dispose(); }
+    // No window to run a program in (an older build, a bench): the switch changes nothing.
+    const n = rig();
+    try {
+      const a = await n.studio.prompt({ projectId: PID, threadId: 'd', model: 'm', text: 'run code: 1', run: true });
+      await n.done(a.turnId);
+      assert.match(n.said(a.turnId), /Unknown tool: run/);
+    } finally { await n.studio.dispose(); }
+  });
+
+  test('studio: the tool `run` on the REAL dsh — offered with the switch and not without; its answer and its error reach the model; a planning turn may run (when the runtime is built)', async () => {
+    const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
+    const bin = path.join(DSH, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
+    /** @type {any[]} */ const asked = [];
+    // The model runs a file, then something that is not a request, then says it is done.
+    const calls = ['{"file":"a.js"}', '{"nope":1}'];
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        const body = JSON.parse(raw); asked.push(body);
+        const n = body.messages.filter((/** @type {any} */ m) => m.role === 'tool').length;
+        const has = (body.tools || []).some((/** @type {any} */ x) => x.function.name === 'run');
+        const delta = has && n < calls.length ? { role: 'assistant', tool_calls: [{ index: 0, id: `call_${n}`, type: 'function', function: { name: 'run', arguments: calls[n] } }] } : { role: 'assistant', content: 'Done.' };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const [d, end] of [[delta, null], [{}, delta.tool_calls ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`);
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    let runs = 0;
+    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 }, runProgram: async () => { runs++; return { ended: 'done', code: 0, out: 'it runs\n', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } }; } });
+    fs.writeFileSync(path.join(r.dir, 'a.js'), '');
+    const tools = () => asked[asked.length - 1].tools.map((/** @type {any} */ x) => x.function.name);
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-run', model: 'm', text: 'x', run: true, plan: true });
+      assert.equal(a.ok, true, JSON.stringify(a));
+      assert.deepEqual(await r.done(a.turnId, 60000), { reason: 'completed' });
+      assert.ok(tools().includes('run'), `offered: ${tools()}`);
+      const answers = asked[asked.length - 1].messages.filter((/** @type {any} */ m) => m.role === 'tool').map((/** @type {any} */ m) => (typeof m.content === 'string' ? m.content : m.content.map((/** @type {any} */ c) => c.text).join('')));
+      assert.equal(answers[0], 'it runs', 'a planning turn may run: nothing is changed by it');
+      assert.match(answers[1], /Nothing to run: give/, 'what it asked is checked by us');
+      assert.equal(runs, 1);
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'real-run', model: 'm', text: 'y' });
+      assert.deepEqual(await r.done(b.turnId, 60000), { reason: 'completed' });
+      assert.ok(!tools().includes('run'), `and not without the switch: ${tools()}`);
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 150000 });
 
   test('studio: "Tell it" — read at the next step and followed; after the last step the turn goes on; stopped unread it reaches nobody else; one said to another turn is refused', async () => {
     const r = rig({ roundWaitMs: 2000 });

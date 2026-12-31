@@ -156,7 +156,8 @@ export default [
             await h.mock.state({ askDelayMs: 20000 });
             const ids = await build(h);
             await h.click('#lolcomputer .comp-run-all');
-            await h.waitFor(() => (window.LolComputer.debug.computer.running() ? true : null), { timeout: 10000 });
+            // Its Stop is drawn a frame after the run starts, and a hidden button takes no focus (a slow Mac, 2026-12-31).
+            await h.waitFor(() => { const b = /** @type {any} */ (document.querySelector('#lolcomputer .comp-runbar .comp-run-stop')); return window.LolComputer.debug.computer.running() && b && b.offsetWidth ? true : null; }, { timeout: 10000 });
 
             const sent = await h.eval(() => {
                 const btn = /** @type {any} */ (document.querySelector('#lolcomputer .comp-runbar .comp-run-stop'));

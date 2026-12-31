@@ -410,11 +410,11 @@ offer one ([privacy](context/privacy.md)).
 ## 4. A room full of people (capacity) & multiple GPU boxes
 
 > ### Serving a group? Set the farm up first.
-> **The quickest way: a preset.** The **Presets** card at the top of the panel sets the farm up for a session in
+> **The quickest way: a preset.** The **Presets** card at the top of the panel (**By use** in the next release, under **Get started**) sets the farm up for a session in
 > one go: **Balanced** (the farm as it ships), or **Documents**, **LOL Vibe** or **Computer**, each picked for this
 > box from measurements, for the most people. **Review…** says why, what would change, what restarts and what must
 > be downloaded first, and changes nothing. **Apply** (it reads *Apply Balanced*, *Apply Documents*, …) does it as one job, once any download is done. Anything stays
-> yours to change by hand afterwards. Details: [farm/README.md ▸ Presets](../farm/README.md#presets).
+> yours to change by hand afterwards. Details: [farm/README.md ▸ By use](../farm/README.md#by-use-the-four-presets).
 >
 > By hand: out of the box the farm (gemma4 on Ollama) answers **two requests at a time**; raise it in the panel
 > (the serving engine's section ▸ **People served at once**; on Ollama it applies after a farm restart). On llama.cpp the
@@ -501,7 +501,8 @@ other machine on the LAN it's `http://<box-ip>:41997/lol/admin` with the token t
 applies each change itself, restarting only what it must (on vLLM it asks first), *and* remembers it across
 restarts; only Ollama's people served at once waits for a farm restart.
 
-The panel opens on the **Presets** card ([§4](#4-a-room-full-of-people-capacity--multiple-gpu-boxes)): **Review…**
+In the next release, the panel opens on **Get started**: three models, General, Code and Fast, and the farm picks the engine that runs each on
+this computer ([how it works](../farm/README.md#get-started-three-models)). Until then it opens on the **Presets** card ([§4](#4-a-room-full-of-people-capacity--multiple-gpu-boxes)): **Review…**
 then **Apply** sets the farm up for a kind of session, and a setting changed by hand afterwards marks the card *changed*. Then a
 **Serving** card that answers the two questions that used to need a config file:
 what users' model is called, and which engine is behind it. Under it, **one section per engine** — Ollama,

@@ -37,7 +37,7 @@ const scenes = {
     // ---- First steps
     async connect(c) { await fresh(c); const pill = await c.at('#status'); await c.w.click('#status'); await c.sleep(700); await c.shoot([[1, pill], [2, await c.at('#farm-list .farm.active')], [3, await c.at('#add-host')], [5, await c.at('.farm-auto')]]); await c.w.click('#status'); },
     async tabs(c) { await fresh(c); await c.shoot(await Promise.all(['owui', 'motion', 'chat', 'computer', 'docs'].map(async (v, i) => [i + 1, await c.at('#view-' + v)])), { crop: [508, 0, 760, 260] }); },
-    async settings(c) { await fresh(c); const gear = await c.at('#settings-btn'); const sun = await c.at('#theme-toggle'); await prefs(c, 'Data location'); await c.shoot([[1, gear], [2, await c.at('#change-folder')], [3, await c.at('#prefs-nav button', 'Startup')], [4, sun]], { all: true }); await shut(c); },
+    async settings(c) { await fresh(c); const gear = await c.at('#settings-btn'); const sun = await c.at('#theme-toggle'); await prefs(c, 'Data location'); await c.shoot([[1, gear], [2, await c.at('#change-folder')], [3, await c.at('#prefs-nav button', 'About')], [4, sun]], { all: true }); await shut(c); },
     // ---- LOL Chat
     async ask(c) { const o = await fresh(c); await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#chat-input')], [5, await c.oat('[aria-label="New Chat"]')]], { all: true }); },
     async document(c) {
@@ -117,7 +117,7 @@ const scenes = {
         });
         await madeFilm(c); await shot(c, 2); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender'); await said(c, '.film-edit .film-field:nth-child(2) textarea', 'Une grue soulève une caisse rouge. La caméra tourne lentement autour.'); await choose(c, '.film-secs', '1');
         await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[1].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 2);
-        await c.shoot([[2, await c.at('.film-maker')], [3, await c.at('.film-edit .film-field:nth-child(2) textarea')], [5, await c.at('.film-bl-draw')], [5, await c.at('.film-edit .film-field:nth-child(4) textarea')]], { all: true });
+        await c.shoot([[2, await c.at('.film-maker')], [3, await c.at('.film-edit .film-field:nth-child(2) textarea')], [6, await c.at('.film-bl-draw')], [6, await c.at('.film-edit .film-field:nth-child(4) textarea')]], { all: true });
     },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
@@ -153,6 +153,15 @@ const scenes = {
         await c.shoot([[2, await c.at('#chat-input')], [3, await c.at('#chat-tell')], [4, await c.at('.chat-told-one')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] }); await replied(c);
         const page = await c.w.ev(async () => (await fetch(`${window.LolChat.debug.project.state().serveUrl}index.html`)).text()); if (/<table/i.test(page) || !/Neptune/.test(page)) throw new Error('the page did not follow the sentence');
         const mark = await c.w.ev(() => [...document.querySelectorAll('.chat-told-mark')].map((x) => x.textContent).join()); if (mark !== 'read') throw new Error('its mark: ' + mark);
+    },
+    // The tests must have been run by the agent, and gone well at the end: that is the check.
+    async 'run-its-code'(c) {
+        await newProject(c, 'Couleurs'); await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-run'); await c.sleep(300); await say(c, c.words[0]); await replied(c); await c.sleep(500);
+        const log = await c.w.ev(() => document.querySelector('.chat-msg.assistant .chat-reasoning-body').textContent); const runs = log.match(/→ run .*/g) || []; console.log(runs.join('\n')); if (!/✓/.test(runs[runs.length - 1] || '')) throw new Error('no run that went well at the end: ' + runs.join(' | '));
+        await c.w.click('.chat-msg.assistant .chat-reasoning summary'); await c.sleep(300);
+        const lines = await c.w.ev(() => { const n = document.querySelector('.chat-msg.assistant .chat-reasoning-body').firstChild; const r = document.createRange(); const all = [...n.data.matchAll(/→ run [^\n]*/g)]; const at = (m) => { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getBoundingClientRect(); }; n.parentElement.scrollIntoView({ block: 'end' }); const d = at(all[all.length - 1]); for (let e = n.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop += d.y - e.getBoundingClientRect().y - e.clientHeight / 2; break; } const q = at(all[all.length - 1]); return [q.x, q.y, q.width, q.height]; });
+        await c.w.click('.chat-proj-more'); await c.sleep(300);
+        await c.shoot([[1, await c.at('.chat-proj-more')], [1, await c.at('.chat-proj-run')], [3, lines]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
     },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);

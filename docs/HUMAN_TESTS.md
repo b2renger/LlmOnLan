@@ -249,3 +249,17 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   farm comes up and nothing else closed when the Farm app opened (farm.log may name numbers "left alone").
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).
+
+### With the farm's release after v0.0.72: Get started, the first screen, Strata
+
+**Get started on a real card** (the new Farm app on this computer or on a Spark, with nobody else connected; 10 minutes of yours, and the download)
+1. Open the panel. Expected: **Get started** on top, three models. On this computer: General for 32 people, Code for 48, Fast for 48. On a Spark: 4, 1 or 2, 16. A model that is there already says *Already on this computer*.
+2. **Review…** on one that is not in use. Expected: what it downloads and how long, what it replaces, the licence (Glimmer: not for people under 18; Nano: a preview).
+3. **Apply** with a client open. Expected: people keep chatting during the download; at its end the button says **Switch now**, and how many people are connected.
+4. **Switch now**. Expected: nobody can chat for a minute or two, then the model answers in the client, and its card says *in use*.
+5. The same with every client closed (a place is held 15 minutes after the last message). Expected: it switches by itself.
+
+**The first screen, on a computer with an NVIDIA Blackwell card, or an NVIDIA card and 64 GB of memory on Windows**
+- Expected: *A small model to start with*, Gemma 4 E4B, about 10 GB. When the farm is up, the panel opens on Get started.
+
+**Strata on a real home computer** (the test already in HUMAN_TESTS, if it is there): the section now says *For a few people, not for a class: they share its speed*. Get started's **Fast** does *Set up* and *Serve* in one press.

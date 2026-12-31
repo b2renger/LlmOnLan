@@ -32,8 +32,10 @@ You install the Farm app on a computer. Before any download, one screen:
 | less, or no graphics card | Gemma 4 E4B | 6.6 GB | 27 of 28; 5.7 GB of the card, two people at 16k each (2026-12-30) |
 
 - All four read pictures. A model that can't is never picked.
+- **Where Basalt or Strata can run one of the panel's three starts, the first model is the E4B, whatever the card** ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md), the owner, 2026-12-31): an RTX 50, an RTX PRO Blackwell, a DGX Spark, or an NVIDIA
+  card with 64 GB of memory on Windows. 37 GB for a model you replace an hour later would be a waste. The panel then opens on *Get started*. The table holds for the others: a Mac, Linux with an older card, no card.
 - **A Mac** shares one memory between everything: we count two thirds of it. So a Mac with 16 GB counts for 10: the 12B, which takes 11, doesn't fit there, and it gets the E4B.
-- **A big NVIDIA card** (Blackwell, 48 GB or more) starts on Ollama like the others. The panel then offers Basalt, which serves a class better.
+- **A big NVIDIA card** (Blackwell, 48 GB or more) starts on Ollama like the others, with the E4B. The panel's *Get started* then brings Basalt with the model you pick.
 - On a small computer the same 12B also reads scanned pages, so **19 GB less to download** than today.
 
 ## Steps
@@ -53,7 +55,7 @@ You install the Farm app on a computer. Before any download, one screen:
 - **The screen** (step 2): the computer in one line, the model and why, what there is to download in all (the model, the second one that reads scanned pages beside the two biggest, the farm's
   programs), and the time, measured on at most 3 seconds and 64 MB of a model file. *Install*, and *Choose another model*. Too little disk is said there and *Install* is off; the farm leaves
   10 GB free, as everywhere else. While the model downloads, its bar runs over the whole of it, with the time left.
-- **It says what we measured and nothing more:** *28 of 28 right on our quality check* for the two bigger models, *27 of 28* for the two smaller. The line *it makes more mistakes*
+- **It says what we measured and nothing more:** *28 of 28 right on our quality check* for Gemma 4 26B, *27 of 28* for the three others (Qwen4 said 28 until 2026-12-31: a wrong figure). The line *it makes more mistakes*
   of the first draft is not used: one question apart is not a difference people would see.
 - **The two small models, measured** (step 0, 2026-12-30, 23:30 and 23:45, on the RTX PRO 6000). The E4B, two people at 16k each: 5.7 GB of graphics memory, about 260 tokens a second for one
   person. In French, 1.6 refused words in a thousand. The 12B, the card held to 12 GB, two people at 32k each: 11.0 GB, all on the card, about 180 tokens a second; in French, 0.8. Both read a picture. **The

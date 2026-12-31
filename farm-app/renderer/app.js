@@ -54,7 +54,7 @@ let times = null;         // {id: "about 22 minutes"} once measured; false when 
 
 function renderPick() {
     const c = scan.choices.find((x) => x.id === chosenModel);
-    $('#pick-title').textContent = c !== scan.choices[0] ? 'The model you chose' : scan.kept ? "This farm's model" : 'The model that suits it';
+    $('#pick-title').textContent = c !== scan.choices[0] ? 'The model you chose' : scan.kept ? "This farm's model" : scan.small ? 'A small model to start with' : 'The model that suits it';
     $('#pick-name').textContent = `${c.name}.`;
     $('#pick-line').textContent = c.line;
     const time = !c.downloadGb ? '' : times ? `On this connection: ${times[c.id]}.`

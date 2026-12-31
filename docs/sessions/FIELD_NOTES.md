@@ -11,6 +11,14 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-31 01:21, **the owner**, the client v0.2.35 (on their Mac, as far as GitHub's counters tell): *"when I try to use lol motion coding agent it says the agent is not
+  available on this machine. I also notice that the length of the prompt is too limited in lol motion."*
+  → 2026-12-31 (01:39): the agent is a separate download that nobody had made there (0 downloads of the Mac's file of v0.2.35, which came 15 minutes after the rest of that release). The
+  button for it was a small row away from *Make the film*, and the refusal did not say where to press. Now *Make the film* reads **Install the agent, then make the film** and does both, a
+  release still being uploaded is no longer "there is none" (the versions before are asked too), and GitHub out of reach says so (`c06cc51f`, tests `k57` and `newestWith`). The three
+  boxes stopped at 1,200 and 800 characters: now 60,000 for a film's subject and 20,000 for a shot (`02ebdc75`; the agent's own reader cut a line at 2,000, cured too). Both for v0.2.37, not
+  released. What stays open: the exact words the owner saw, if the install button fails on the Mac.
+
 - 2026-12-23 12:33, **the owner, on this computer**, the client test build `0.2.30+d1223c`, the PRO 6000 on farm-v0.0.70
   with ComfyQ on: *"When I try to generate images in owui I get this"*: in Open WebUI, *"I would like to generate image
   with comfyQ"*; Qwen4 (Blender's tools on, **the ComfyQ tool not switched on in that chat**) searched the chats, notes

@@ -45,7 +45,9 @@ jobs:
               echo "The \`owui-sidecar-*\` archives download automatically on first run — never needed by hand."
               echo "The \`dsh-runtime-*\` archives are LOL Vibe's coding agent, downloaded when you press **Install the coding agent** in the Project panel — never needed by hand either."
             } > /tmp/notes.md
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md --verify-tag
+            # Not "latest" yet: the clients read the latest release, and this one has no files for half an hour (v0.2.35's
+            # Mac agent came 15 minutes after the rest, 2026-12-31). The last job says it, once every file is there.
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md --verify-tag --latest=false
           fi
 
   build:
@@ -164,3 +166,15 @@ jobs:
           files=(shell/dist/*.exe shell/dist/*.dmg shell/dist/*.zip shell/dist/*.AppImage shell/dist/*.blockmap shell/dist/latest*.yml owui-sidecar-*.tar.gz owui-sidecar-*.tar.gz.sha256 owui-sidecar-manifest.json dsh-runtime-*.tar.gz dsh-runtime-*.tar.gz.sha256)
           echo "Uploading ${#files[@]} file(s): ${files[*]}"
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+
+  # Every file is there: from now on this release is the one the clients read. A build that failed leaves the release
+  # before it as the latest: run the failed job again, or say it by hand (gh release edit <tag> --latest).
+  latest:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: This release is the latest one
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --latest
