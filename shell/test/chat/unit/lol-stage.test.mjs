@@ -115,6 +115,36 @@ export default (test) => {
     const m = (/** @type {number} */ p) => L.melt([ball], [{ ...ball, at: [2, 0.5, 0] }], p)[0].at[0]; assert.deepEqual([m(0), m(1)], [0, 2]);
   });
 
+  // Twelve films of the farm's model, 2026-12-31, looked at by eye: what the pictures showed and the check did not say.
+  test('lol-stage: a thing beside the picture is not in it, and small things together are not tiny', async () => {
+    await ready(); const one = (/** @type {any} */ change) => said(film({ words: [], ...change }))[0].join(' | ');
+    const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas };
+    try { const [shot] = /** @type {any[]} */ (L.stage(film({ words: [], see: 'ball', things: () => ({ ball, far: { ...ball, at: [-30, 0.5, 0] } }) }), { width: 1920, height: 1080 })); const high = shot.heights(1); assert.ok(high.far === 0 && high.ball > 0.4, `far on one side, at the height of the eye: ${JSON.stringify(high)}`); } finally { if (had === undefined) delete g.document; else g.document = had; }
+    const crowd = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`seed${i}`, { kind: 'box', at: [i * 0.8 - 2, 0.2, 0], size: [0.2, 0.2, 0.2], color: 'c' }])); assert.equal(one({ size: 'wide', things: () => crowd }), '', 'six small boxes that fill the width');
+  });
+
+  test('lol-stage: a shot starts when there is something to see, and ends when it should', async () => {
+    await ready(); const [s] = L.stage(film({ words: [], see: 'ball', things: (/** @type {number} */ t) => ({ ball: { ...ball, at: [0, 0.5 + 12 * Math.max(0, 1 - t / 0.5), 0] } }) }), { width: 1920, height: 1080 });
+    assert.ok(s.heights(0).ball > 0.12, `it falls from above: ${JSON.stringify(s.heights(0))} at the cut`);
+    /** @type {number[]} */ const last = []; const [own] = L.stage(film({ words: [], leave: undefined, things: (/** @type {number} */ t) => { last.push(t); return { ball: { ...ball, at: [0, 0.5 + 12 * Math.max(0, 1 - t / 0.5), 0] } }; } }), { width: 1920, height: 1080 }); own.heights(1); last.length = 0; own.heights(3); assert.ok(Math.max(...last) > 2.99 && Math.max(...last) <= 3.001, 'its last moment is the shot’s last');
+    /** @type {number[]} */ const seen = []; const [heard] = L.stage(film({ words: [], sound: [], things: (/** @type {number} */ t) => { seen.push(t); return { ball: { ...ball, at: [0, 0.5 + 12 * Math.max(0, 1 - t / 0.5), 0] } }; } }), { width: 1920, height: 1080 }); heard.heights(1); seen.length = 0; heard.heights(0); assert.deepEqual([...new Set(seen)], [0], 'a shot with its own sounds keeps its time');
+  });
+
+  test('lol-stage: at the cut the thing is still in the picture, whatever way the camera leaves, in the three shapes', async () => {
+    await ready(); for (const [width, height] of SHAPES) for (const leave of ['left', 'right', 'up', 'down']) { const list = L.stage(film({ words: [], leave }, { words: [] }), { width, height }); const [end, start] = [list[0].heights(2.999).ball, list[1].heights(0.001).ball]; assert.ok(end > 0.06 && start > 0.06, `${width} x ${height}, ${leave}: ${end} of the picture before the cut, ${start} after`); }
+  });
+
+  test('lol-stage: a word on the wall is measured down to the line its letters stand on, and keeps its feet', async () => {
+    await ready(); const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas };
+    try { for (const [text, rows, foot] of /** @type {[string, number, number][]} */ ([['maman', 1, 1], ['nuage', 1, 0.73 / 0.93], ['le mur', 2, 1]])) { const { lines } = L.wallWord(text, rows); assert.equal(lines.length, 4 * rows); assert.ok(lines.every((/** @type {number} */ y) => y > 0 && y < 1) && Math.abs(Math.max(...lines) - foot) < 0.09, `${text}: ${lines.map((/** @type {number} */ y) => y.toFixed(2))}, its line is at ${foot.toFixed(2)}`); } } finally { if (had === undefined) delete g.document; else g.document = had; }
+    for (const top of [0.6, 0.9, 1.2]) assert.equal(said(film({ see: 'ball', words: [{ say: 'maman', on: 'wall', at: 0.2 }], things: () => ({ ball, low: { kind: 'box', at: [0, top / 2, 0.4], size: [6, top / 2, 0.05], color: 'b' } }) }))[0].join(' '), '', `a low wall of ${top}: the word stands above it`);
+  });
+
+  test('lol-matter: melt: a colour is one or the other, but for a moment in the middle', async () => {
+    await ready(); const at = (/** @type {number} */ p) => L.melt([{ ...ball, color: '#d6533a' }], [{ ...ball, color: '#4c8f5a' }], p)[0]; const red = M.lin('#d6533a'); const green = M.lin('#4c8f5a'); const near = (/** @type {any} */ f, /** @type {number[]} */ c) => (f.rgb || M.lin(f.color)).every((/** @type {number} */ v, /** @type {number} */ i) => Math.abs(v - c[i]) < 1e-6);
+    assert.ok([0, 0.1, 0.2].every((p) => near(at(p), red)) && [0.6, 0.8, 1].every((p) => near(at(p), green)), 'two colours half mixed are a grey lump');
+  });
+
   test('motion-matter: the skill names only verbs, forms and matters the library has', async () => {
     await ready();
     const s = skill(); const verbs = [...new Set([...s.matchAll(/`([a-z]+)\((?:t|forms|formsA|n|\[a|a),/g)].map((m) => m[1]))].filter((v) => v !== 'things' && v !== 'print');

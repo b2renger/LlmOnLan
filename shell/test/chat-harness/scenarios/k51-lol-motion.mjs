@@ -697,7 +697,7 @@ export default [
         async run(/** @type {any} */ h) {
             const list = JSON.stringify({ title: 'Seed', lang: 'en', width: 1080, height: 1920, style: 'matiere', palette: 'soir', shots: [{ id: '01-town', name: 'The seed', seconds: 2.4, ask: 'A seed swells.' }, { id: '02-bike', name: 'The bud', seconds: 2.4, ask: 'It opens.' }] });
             const shot = (/** @type {string} */ things, words = "[{ say: 'grow', on: 'wall', at: 0.2 }]", more = '') => `import { spring } from '/lol-stage.mjs'; export default (k) => ({ ground: 'night', size: 'close', from: 'front', leave: 'up', see: 'seed', words: ${words}, things: (t) => ({ seed: [{ kind: 'ball', at: [0, 0.5, 0], size: [0.4 + 0.2 * spring(t, 0.2, 1, 0.4), 0.5, 0.4], color: 'a' }]${things} })${more} });`;
-            const redo = async (/** @type {string} */ code) => { await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${code}`); await press(h, '.film-redo'); };
+            const redo = (/** @type {string} */ code) => h.waitFor((/** @type {string} */ text) => { const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (!e || !b || b.disabled) return null; e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); return true; }, { timeout: 25000, args: [`write shots/01-town/shot.mjs: ${code}`] });      // (a fault sends the film to the agent by itself: it waits for that turn)
             await h.fresh(); await h.view('motion');
             await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             await press(h, '.film-styles [data-id="matiere"]'); await fill(h, '.film-colours', 'soir'); await press(h, '.film-formats [data-id="tall"]');
@@ -716,6 +716,9 @@ export default [
             // What cannot be read, a word that does not exist: said in words, and only there; in the computer's language, French or English.
             await redo(shot(", wall: { kind: 'box', at: [0, 2, 0.9], size: [6, 4, 0.05], color: 'b' }"));
             const hid = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/“grow” can be read for .* a thing hides it for|« grow » se lit pendant .* quelque chose le cache pendant/.test(hid.faults[0]) && hid.states[1][1] === 'todo', JSON.stringify(hid.faults));
+            // What stands in glass is seen through it: until 2026-12-31 only the empty room was drawn there. (Asked of a shot in fault, so that the picture read is the new one.)
+            await redo(shot(", bell: { kind: 'ball', at: [0, 0.55, 0], size: [0.85, 0.85, 0.85], color: 'ground', matter: 'glass' }", '[]'));
+            await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made'); const inside = await h.waitFor(() => (/** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb'))?.src ? true : null)).then(seen); h.assert(inside.coral > 0.02, `the seed in its glass bell: ${JSON.stringify(inside)}`); await h.screenshot('k51-j-glass');
             await redo(shot('', "[]", ", see: 'cat'"));
             const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" (names nothing in things|ne nomme rien de things) \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
             // Another style, with no word to the agent: the same shot, in the other film's colours.

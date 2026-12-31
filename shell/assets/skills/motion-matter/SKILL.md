@@ -104,7 +104,8 @@ at `y = b`.
   (an umbrella): SVG paths from the back to the front, y down, each with its colour, and a width when it is a stroke; the library gives the
   volume. 3 to 12 paths, its true outline first, then the details by which it is known. What moves by itself is another figure. Known
   figures live by themselves (somebody waves, a bird beats its wings, a gear turns): you move them from place to place.
-- `glow: 2`: a lamp, an eye. `meld: 0.1` to `0.4`: melts into its neighbours like a drop.
+- `glow: 2`: a lamp, an eye: it lights what stands round it by itself. `meld: 0.1` to `0.4`: melts into its neighbours like a drop.
+- What stands in `'glass'`, or behind it, is seen through it: a bulb and its thread, a machine and its wheels. Not a glass behind a glass.
 - `group(forms, { at, turn, tall, size })` moves a whole thing, round its own 0, 0, 0: build a thing round 0, then place it. What turns on
   top of a mast is a group placed `at` the top of the mast.
 - `around(n, form, { at, turn, axis: 'z' })`: n times the same part round a middle (petals, blades, spokes, teeth), described pointing up
