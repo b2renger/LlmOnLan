@@ -8,11 +8,12 @@
 //   - In a film, nor its texts, its shots, or a picture or a sound that they name: *Redo this shot* puts the texts back as they
 //     were, not the files. A program copied into a shot's folder would pass for one that our agent wrote.
 //   - No name already taken is written over.
-//   - Only what History holds is deleted: what .gitignore names could not come back.
+//   - Only what History holds is deleted: what .gitignore names could not come back. Nor is that moved or copied: under
+//     another name it would enter History, then a Push (a key, a private folder), and *Go back* would take it away.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { straight } from './handWork';
-import { AGENT, commitAll, notInHistory } from './projectGit';
+import { AGENT, commitAll, leftOut, notInHistory } from './projectGit';
 import { MAX_BYTES_PER_PROJECT, MAX_FILES_PER_PROJECT } from './projects';
 import { MAX_ABS_LEN, validateRel } from './projectsPath';
 import { removeTree } from './removeTree';
@@ -123,6 +124,7 @@ function taken(dir: string, asked: unknown, film: boolean, o: FilesOptions): Pla
     const s = look(p.abs);
     if (!s) throw new No(`there is no ${p.rel} here: list gives the names.`);
     const all: Entry[] = [{ rel: p.real, kind: s.isDirectory() ? 'folder' : 'file', size: s.size, at: s.mtimeMs }, ...(s.isDirectory() ? under(dir, p.real) : [])];
+    if (/(^|\/)\.gitignore$/i.test(p.real)) throw new No('.gitignore stays where it is: it keeps files out of History. write and edit change it.');
     if (all.length > MOST) throw new No(`${p.rel} holds too many files: the person looks after it.`);
     for (const e of all) {
         const why = e.kind === 'link' ? 'a link to another place: the person looks after it.' : ours(e.rel, film);
@@ -229,6 +231,8 @@ export async function agentFiles(dir: string, asked: unknown, o: FilesOptions): 
             return { ok: true, text: rels.length ? `Deleted ${from.rel}${rels[0] === from.real ? '' : ` (${sum(from.files)})`}. The person finds it again in History.` : `Deleted ${from.rel}, an empty folder.` };
         }
         if (typeof a.to !== 'string' || !a.to.trim()) throw new No('say where: the new path, in `to`.');
+        const out = await leftOut(dir, from.files.map((e) => e.rel));
+        if (out) throw new No(`${out} is kept out of History (.gitignore names it), and under another name it would enter it: the person looks after it.`);
         if (a.action === 'copy' && (from.files.length > MAX_FILES_PER_PROJECT || from.files.reduce((n, e) => n + e.size, 0) > MAX_BYTES_PER_PROJECT)) throw new No(`${from.rel} is more than a project may hold (${sum(from.files)}).`);
         const to = free(dir, a.to, film, o, from);
         if (a.action === 'copy') await copyTo(from.abs, to.abs, o.stopped); else await rename(from.abs, to.abs, o.stopped);

@@ -116,6 +116,7 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 
 - **The way in.** The `ipc` channel between LlmOnLan and its agent, two programs of this computer: no port, no key, nobody else can speak on it. It was open only with *Let the agent run its code* on. It is now open at every start, since this tool is always there. It carries two kinds of request: `run` (still refused without the switch) and `files`.
 - **What may be deleted** is what the last version of the project holds, by its content. What the agent made or changed in the same reply gets a version first. So the rule is not a reading of `.gitignore`: it is *would it come back?*
+- **What `.gitignore` names is not moved nor copied either.** Under another name it would enter History, and then a **Push**: a key, a private folder. And *Go back* would take the new name away without giving the old one back. `.gitignore` itself stays where it is.
 - **A Blender file is never moved, copied or deleted**, in any project. History does not keep a film's copy of it, and a second copy under another name would enter History, and then a **Push**.
 - **In a film**, *Redo this shot* puts back the texts that changed, not the pictures. So a picture or a sound that the film names stays where it is. A name that a shot's program builds from parts is not seen: that picture can be moved, and the shot then misses it, until *Go back*.
 - **A folder that holds a link, or something refused, is not touched at all:** never half of a move.

@@ -434,6 +434,6 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Open the steps of the reply: there is a line for each file, with its old name and its new one.',
       'Not what you meant? In **History**, click the version before, then **Go back to this version**.',
       'To read first what it would do, turn on **Plan first**: it looks at the files, and moves nothing.'],
-    fail: [['A step says that the name is taken', 'Nothing is ever written over. Ask for another name, or say which of the two to delete.'], ['It does not delete a file', 'History does not keep that one (the project’s __.gitignore__ leaves it out), so it could not come back. Delete it yourself, with **Open folder**.'], ['A Blender file did not move', 'It stays where you put it. In **LOL Motion**, so do the shots and the pictures that the film uses: the agent puts the other files in order.']],
+    fail: [['A step says that the name is taken', 'Nothing is ever written over. Ask for another name, or say which of the two to delete.'], ['It leaves a file where it is', 'The project’s __.gitignore__ keeps that one out of **History**: deleted, it could not come back; moved, it would enter it. Do it yourself, with **Open folder**.'], ['A Blender file did not move', 'It stays where you put it. In **LOL Motion**, so do the shots and the pictures that the film uses: the agent puts the other files in order.']],
     leaves: 'The names, folders, sizes and dates of the project’s files go to the farm’s model when the agent lists them. The farm keeps nothing.' },
 ]));

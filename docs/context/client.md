@@ -287,7 +287,7 @@
   main by the `ipc` channel between the two processes (open at every start since this tool: no port, no key; before, only with *Let the agent run its code*),
   and `src/main/agentFiles.ts` does it. **The fence does not see this tool: that file's checks are the only wall.** Refused: outside the project, by a link or `..`;
   a folder that holds a link; `.git` and `project.json`; a `.blend`; a name already taken (looked at again at the moment of the rename); a name that Windows or a Mac
-  does not take. A delete is refused when the last version holds no such content (what `.gitignore` leaves out); what was made or changed in the reply gets a version first (*Agent: before
+  does not take. What `.gitignore` leaves out of History is neither deleted (it could not come back), moved nor copied (under another name it would enter History, then a **Push**), and `.gitignore` itself stays; a delete is refused when the last version holds no such content; what was made or changed in the reply gets a version first (*Agent: before
   deleting …*), so the person finds everything in History. In a film (`film.json`), also its texts, `shots/`, `refs/annotations/`, and a file that `film.json`, `look.mjs` or a
   shot's program names: *Redo this shot* puts the texts back, not the pictures. *Plan first*, and a reply whose *You: before this reply* failed, only list. Stop ends a long copy, and the reply's version waits
   for the act under way. Each act is a line of the steps (`→ move a.jpg → photos/01.jpg ✓`), never one of the reply's `changes` or `created`: a program in those passes for one the agent wrote, and a film would give it to Blender.

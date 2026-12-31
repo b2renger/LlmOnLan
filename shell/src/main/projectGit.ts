@@ -85,6 +85,13 @@ export async function notInHistory(dir: string, rels: string[]): Promise<string[
     return lost;
 }
 
+/** The first of these files that .gitignore keeps out of every version, or '' (agentFiles.ts: it is neither moved nor copied). */
+export async function leftOut(dir: string, rels: string[]): Promise<string> {
+    const head = await headOids(dir);
+    for (const rel of rels) if (!head.has(rel) && await git.isIgnored({ fs, dir, filepath: rel })) return rel;
+    return '';
+}
+
 /** The newest commits first ([] before the first one). */
 export async function history(dir: string, depth = 100): Promise<Commit[]> {
     if (!fs.existsSync(path.join(dir, '.git'))) return [];

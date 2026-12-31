@@ -156,7 +156,13 @@ export default (/** @type {any} */ test) => {
   test('agent-files: only what History holds is deleted, and it comes back', async () => {
     const p = await project({ '.gitignore': 'private/\n*.key\n', 'photo.jpg': 'P', 'private/diary.txt': 'D', 'my.key': 'K' });
     const start = (await G.history(p.dir))[0].oid;
-    for (const path of ['private', 'private/diary.txt', 'my.key']) await p.no({ action: 'delete', path }, /not kept in History/);
+    for (const path of ['private', 'private/diary.txt', 'my.key']) {
+      await p.no({ action: 'delete', path }, /not kept in History/);
+      // Under another name it would enter History, then a Push; and Go back would take it away without giving the first one back.
+      for (const action of ['move', 'copy']) await p.no({ action, path, to: 'elsewhere' }, /kept out of History/);
+    }
+    // Without its .gitignore, all of them would enter the next version.
+    await p.no({ action: 'delete', path: '.gitignore' }, /\.gitignore stays where it is/); await p.no({ action: 'move', path: '.gitignore', to: 'ignored.txt' }, /\.gitignore stays where it is/);
     // Made in this reply: no version has it yet, so one is made first.
     p.put('draft/new.txt', 'N'); p.put('photo.jpg', 'P, retouched');
     await p.ok({ action: 'delete', path: 'draft' }); await p.ok({ action: 'delete', path: 'photo.jpg' });
