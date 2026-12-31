@@ -22,7 +22,7 @@ const inBlender: Run = (exe, args, line) => {
     for (const s of [p.stdout, p.stderr]) { let part = ''; s.setEncoding('utf8'); s.on('data', (d: string) => { const all = (part + d).split(/\r?\n/); part = all.pop() || ''; all.forEach(line); }); }
     return { over: new Promise((ok) => { p.on('error', (e) => { line(String(e.message)); ok(null); }); p.on('close', (code) => ok(code)); }), kill: () => { p.kill('SIGKILL'); } };
 };
-const LONG = 1280; const FPS = 25; const MOST_MS = 20 * 60_000;
+const LONG = 1280; /** The film's own rate: at another, a steady turn goes by jerks. */ const FPS = 30; const MOST_MS = 20 * 60_000;
 /** PURE: the film's shape in Blender's pictures: 1280 on its long side, even numbers. */
 export function sizeOf(film: { width: number; height: number }): { width: number; height: number } {
     const k = Math.min(1, LONG / Math.max(film.width, film.height)); const even = (n: number) => Math.max(2, Math.round(n * k / 2) * 2);
@@ -56,11 +56,11 @@ export function blenderShots(deps: BlenderDeps): Maker & { state: () => { on: bo
             const at = ready(); const own = ask.theirs || null;
             const dir = fresh(['shot.py', 'lol3d.py', ...(own ? ['theirs.py'] : [])], { 'scene.py': ask.prompt }, { ...sizeOf(ask.film), fps: FPS, seconds: ask.film.seconds, colours: ask.colours || {}, strict: !!ask.strict, ...(own ? { theirs: own } : {}), ...(deps.cpu ? { cpu: true } : {}) });
             const film = path.join(dir, 'out.mp4');
-            const ref = `${process.pid}-${Date.now()}-${n += 1}`; const of = Math.max(2, Math.round(ask.film.seconds * FPS));
-            let said: { error?: string; closed?: string; faults?: string[] } = {}; let last = ''; let late = false; let stop: NodeJS.Timeout | undefined;
+            const ref = `${process.pid}-${Date.now()}-${n += 1}`; let of = Math.max(2, Math.round(ask.film.seconds * FPS));
+            let said: { error?: string; closed?: string; faults?: string[]; frames?: number } = {}; let last = ''; let late = false; let stop: NodeJS.Timeout | undefined;
             const p = go(at, dir, 'shot.py', (l) => {
                 const words = l.trim(); if (words) last = words;
-                if (l.startsWith('SHOT ')) { said = { ...said, ...told(l) }; return; }
+                if (l.startsWith('SHOT ')) { said = { ...said, ...told(l) }; of = Number(said.frames) || of; return; }      // a person's file that moves keeps its own rate
                 const f = /append frame (\d+)/i.exec(l); const r = runs.get(ref); if (f && r) r.now = { state: 'running', done: Number(f[1]), of };
             });
             runs.set(ref, { dir, now: { state: 'running', done: 0, of }, kill: () => { p.kill(); } });

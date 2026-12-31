@@ -25,6 +25,9 @@ def _clean():
     for o in bpy.context.view_layer.objects:
         if o.hide_get(): o.hide_set(False)
     s.frame_set(1); _up(); _LAMPS[:] = [o.name for o in s.objects if o.type == 'LIGHT']; return asks, drivers
+def _rate(ours):
+    """Pictures a second: ours, but the file's own when something in it moves by itself, which would go faster or slower at another."""
+    r = bpy.context.scene.render; own = round(r.fps / r.fps_base); return own if bpy.data.actions and 0 < own <= 60 else ours
 def _shut():
     """What is still outside the file is not looked for: a drawing never depends on another file of this disk, nor asks for one on another computer."""
     out = []; bpy.data.file_path_foreach(lambda _i, p, _m: (out.append(re.split(r'[\\/]', p)[-1]), '//not-here/' + out[-1])[1]); return sorted({x for x in out if x})

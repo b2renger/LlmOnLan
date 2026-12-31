@@ -5,7 +5,7 @@
 # What happened, one line: SHOT {…}: `heavy`, its weight, when it is over job.most and nobody has said yes (nothing is written then); else
 # what the person is told (missing, programs, drivers) and the list the agent gets (things, cameras, lamps…).
 import bpy, json, mmap, os, re, sys, time, urllib.parse
-here = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); at = lambda f: os.path.join(here, f); read = lambda f: open(at(f), encoding='utf-8').read(); job = json.loads(read('job.json')); FPS = 25
+here = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); at = lambda f: os.path.join(here, f); read = lambda f: open(at(f), encoding='utf-8').read(); job = json.loads(read('job.json')); FPS = 30
 def said(**o): print('SHOT ' + json.dumps(o), flush=True)
 def leave(**o): said(**o); sys.exit(4)
 N = {'__name__': '__main__', 'SECONDS': 1, 'FPS': FPS, 'LAST': FPS, 'W': 16, 'H': 9, 'COLOURS': {}}
@@ -86,7 +86,7 @@ for f in sorted({round(1 + (end - 1) * i / 12) for i in range(1, 13)}):
         a = was.get(n)
         if a is None or max((p - q).length for p, q in zip(a, b)) > 1e-3 * max(1e-6, max((b[-1] - b[0]).length, .001)): moves[n] = [moves.get(n, [before])[0], f]
     was = now; before = f
-s.frame_set(1); by = {o.name: o for o in objects}; idOf = lambda n: by[n][N['_ID']]; when = lambda n: {'moves': [round((f - 1) / FPS, 1) for f in moves[n]]} if n in moves else {}
+s.frame_set(1); by = {o.name: o for o in objects}; idOf = lambda n: by[n][N['_ID']]; rate = N['_rate'](FPS); when = lambda n: {'moves': [round((f - 1) / rate, 1) for f in moves[n]]} if n in moves else {}
 tops = sorted((n for n in first if n in by and top[n] == n), key=lambda n: -big(n)); things = []
 for n in tops[:40]:
     parts = sorted((o.name for o in by[n].children_recursive if o.name in first and o.name in by), key=lambda p: -big(p))

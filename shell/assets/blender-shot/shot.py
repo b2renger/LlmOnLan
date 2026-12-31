@@ -16,7 +16,7 @@ theirs = job.get('theirs')      # the copy of the person's own file that this sh
 names = {'__name__': '__main__', 'SECONDS': seconds, 'FPS': FPS, 'LAST': max(2, round(seconds * FPS)), 'W': W, 'H': H, 'COLOURS': job.get('colours') or {}, 'engine': engine}
 for f in ('lol3d.py', 'theirs.py') if theirs else ('lol3d.py',): exec(compile(read(f), f, 'exec'), names)
 if theirs:
-    try: names['_open'](theirs); names['_shut']()
+    try: names['_open'](theirs); names['_shut'](); FPS = names['FPS'] = names['_rate'](FPS); names['LAST'] = max(2, round(seconds * FPS))
     except RuntimeError as e: said(closed=str(e).strip().splitlines()[-1]); sys.exit(4)
 else: bpy.ops.wm.read_factory_settings(use_empty=True)
 s = bpy.context.scene; r = s.render
