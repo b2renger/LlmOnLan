@@ -1541,6 +1541,8 @@ export default (test) => {
       metaWritten.delete(r.dir); during = async (d) => { metaWritten.delete(d); fs.rmSync(path.join(d, 'project.json')); fs.mkdirSync(path.join(d, 'project.json')); };
       const held = await yes('command: write s.txt'); await r.done(held); assert.match(r.over(held)[0].how, /^It ended well\. LlmOnLan could not put project\.json back/); assert.match(r.said(held), /could not put project\.json back/);
       fs.rmdirSync(meta); fs.writeFileSync(meta, was); during = async () => {};
+      // LlmOnLan was killed in the middle of a command: what that one left is put right before the next version (agentCommand.ts ▸ settle).
+      const mark = path.join(r.dir, '.git', 'lol-command'); fs.writeFileSync(mark, ''); await r.studio.commit(PID, 'after a kill'); assert.ok(!fs.existsSync(mark));
       // What was there cannot be kept first (another program holds a file): the yes is in the list, and nothing ran.
       const all = r.ran.length; const read = fs.readFileSync; const busy = await r.start('command: write t.txt'); const q = await r.asks(busy); fs.writeFileSync(path.join(r.dir, 'a.txt'), 'by hand');
       fs.readFileSync = /** @type {any} */ ((/** @type {any} */ f, /** @type {any[]} */ ...o) => { if (String(f).endsWith('a.txt')) throw new Error('EBUSY: held'); return /** @type {any} */ (read)(f, ...o); });

@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
-import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, wallDown, type CommandNote } from './agentCommand';
+import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
@@ -660,7 +660,7 @@ export function createStudio(deps: StudioDeps) {
         return p;
     };
     /** One version at a time in a project: two made at once took the same parent, and one was in no history (2026-12-31). In a line of its own: the Preview never waits for it. */
-    const recorded = <T>(dir: string, fn: () => Promise<T>): Promise<T> => inTurn(`history ${dir}`, fn);
+    const recorded = <T>(dir: string, fn: () => Promise<T>): Promise<T> => inTurn(`history ${dir}`, async () => { await settle(dir); return fn(); });
 
     const homeOf = () => path.join(deps.dataDir(), 'lol-studio', 'dsh');
     const toldDir = () => path.join(homeOf(), TOLD_DIR);

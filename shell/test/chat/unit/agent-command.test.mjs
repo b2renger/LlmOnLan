@@ -231,7 +231,7 @@ export default (/** @type {any} */ test) => {
         const left = temps().filter((n) => !before.includes(n));
         assert.equal(left.length, app ? 1 : 0, `${how}: ${left}`);
         for (const n of left) removeTree(path.join(os.tmpdir(), n));   // as a cleaning of ours would
-        if (app) await C.runCommand(rt, dir, 'exit 0');                 // the next one, or the wall's own trial when the agent starts again
+        if (app) await C.settle(dir);                                  // before the next version (studio.ts ▸ recorded)
         assert.equal(print(dir), was, `${how}: the project is whole, with no link left to a folder that is gone`);
       }
 

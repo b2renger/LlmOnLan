@@ -240,6 +240,15 @@ async function straighten(top: string): Promise<void> {
     }
 }
 
+/** There while a command runs, where no command can write. Found later: LlmOnLan was killed, or closed too fast, in the middle of one. */
+const markOf = (dir: string) => path.join(dir, '.git', 'lol-command');
+/** After a command, and before the next version when the mark is still there: through two links to the project in it, a version had no end. */
+export async function settle(dir: string): Promise<void> {
+    if (!fs.existsSync(markOf(dir))) return;
+    await straighten(fs.realpathSync.native(dir));
+    fs.rmSync(markOf(dir), { force: true });
+}
+
 /** Run one command behind the wall. The caller has asked the person. Throws when the project cannot be protected: nothing ran. */
 export async function runCommand(rt: StudioRuntime, dir: string, command: string, o: { ms?: number; signal?: AbortSignal; env?: NodeJS.ProcessEnv } = {}): Promise<CommandResult> {
     const at = fs.realpathSync.native(dir);
@@ -248,6 +257,7 @@ export async function runCommand(rt: StudioRuntime, dir: string, command: string
     const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lol-command-')));
     try {
         if (o.signal?.aborted) return { ended: 'stopped', code: null, out: '', ms: 0 };
+        fs.writeFileSync(markOf(at), '');
         const began = randomUUID();
         const child = spawn(rt.node, ['-e', KEEPER, String(o.ms ?? COMMAND_MS), ...walled(rt, at, tmp, command, began)], {
             cwd: at, env: commandEnv(o.env || process.env, rt.node, tmp), stdio: ['ignore', 'pipe', 'ignore', 'ipc'], windowsHide: true,
@@ -278,7 +288,7 @@ export async function runCommand(rt: StudioRuntime, dir: string, command: string
         return { ...r, ended: r.ended === 'done' && out === all ? 'broke' : r.ended, out };
     } finally {
         try { removeTree(tmp); } catch (e) { console.warn('[command] its temporary folder is still held:', (e as Error).message); }
-        await straighten(at);   // after: a link to that folder leads nowhere now
+        await settle(at);   // after: a link to that folder leads nowhere now
     }
 }
 
