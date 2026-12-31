@@ -9,6 +9,10 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (21:44), by day: **the wall of the agent's commands, read again and tried by three more doors** (for v0.2.39)
+
+Its page for the owner: [the agent can run a command, after your yes](reports/2026-12-31-2144-commands-in-lol-vibe.html). `agentCommand.ts`, `commandFor` and the card were read by a second eye: no fault found. Tried behind the wall and, as a control, without it (each works there): **WSL** (*access denied*), **the task scheduler** (its program and PowerShell: no task made), and **the network's paths**: neither this computer's own share nor `\\wsl.localhost` opens, not even to read, which are two different drivers of Windows. So a school's network drive should be out of reach; no real one was tried. A test more on `next-239` (`01964846`). **Expected open, not tried:** a stick in FAT or exFAT. The page asks the owner for one more sentence in the privacy page.
+
 ## 2026-12-31 (21:35), **farm-v0.0.74 published**: the operator sets Strata's context
 
 - **Why:** the owner, 19:41: *"The farm operator should always be able to set the context size he wants, we can only warn about gpu and ram usage for many connection."* Until now Strata had 32,768 tokens for each person, and no other choice in the panel.
