@@ -19,7 +19,8 @@ const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout 
     const d = window.LolChat.debug.film; const s = d && d.state();
     return s && (0, eval)(src)(s) ? s : null;
 }, { timeout, args: [String(ok)] }).catch(async (/** @type {Error} */ e) => { throw new Error(`${e.message}\nwanted ${ok}\nis ${JSON.stringify(await st(h)).slice(0, 900)}`); });
-const press = (/** @type {any} */ h, /** @type {string} */ css) => h.eval((s) => { const b = /** @type {HTMLElement} */ (document.querySelector(s)); if (!b) throw new Error(`no ${s}`); b.click(); return true; }, css);
+/** A press on what is on screen, or comes there within three seconds: the list is painted just after the state it shows. */
+const press = (/** @type {any} */ h, /** @type {string} */ css) => h.waitFor((/** @type {string} */ s) => { const b = /** @type {HTMLElement} */ (document.querySelector(s)); if (!b) return null; b.click(); return true; }, { timeout: 3000, args: [css] }).catch(() => { throw new Error(`no ${css}`); });
 const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string} */ v) => h.eval((s, x) => {
     const e = /** @type {any} */ (document.querySelector(s)); if (!e) throw new Error(`no ${s}`);
     e.focus(); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true;
@@ -49,9 +50,11 @@ export default [
             // 1. The mock agent writes the list the sentence carries.
             await press(h, '.film-styles [data-id="papier"]');
             await fill(h, '.film-colours', 'mer');
-            await fill(h, '.film-about', `write film.json: ${LIST}`);
+            // It names its own program as the shot's "file", which is for what somebody else made: a real agent did, and its whole film stayed empty (2026-12-31).
+            await fill(h, '.film-about', `write film.json: ${LIST.replace('{"id":"01-town",', '{"id":"01-town","file":"shots/01-town/shot.mjs",')}`);
             await press(h, '.film-make');
             const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            h.eq([first.faults, 'file' in first.film.shots[0]], [[], false], 'its own program is no file of somebody else');
             h.eq(first.states, [['01-town', 'todo'], ['02-bike', 'todo']], 'two shots, neither made');
             const asked = await h.eval(() => document.querySelector('#lolchat .chat-msg.user').textContent);
             h.assert(/A new film of LOL Motion, about 20 seconds\. film\.json is ready/.test(asked), asked);
@@ -202,10 +205,10 @@ export default [
             await until(h, (s) => s.checked && s.film.style === 'neon');
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
 
-            // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 0.4 here.
+            // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 1.5 here.
             await h.mock.state({ askDelayMs: 0, streamRate: {} });
             await h.eval(async (/** @type {string} */ id) => {
-                const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 400 : ms, ...a); };
+                const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 1500 : ms, ...a); };
                 const line = (/** @type {string} */ i, /** @type {string} */ name, /** @type {number} */ start, /** @type {string} */ state) => ({ id: i, name, start, seconds: 2, state });
                 await w.LolChat.app.projects.write(id, 'index.html', `<!doctype html><meta charset="utf-8"><title>Film</title><script>parent.postMessage({ lolFilm: ${JSON.stringify({ shots: [line('01-town', 'The town', 0, 'made'), line('02-bike', 'The bike', 2, 'todo')], checked: true, faults: [] })} }, '*')</${'script'}>`); return true;
             }, twice.projectId);

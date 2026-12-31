@@ -36,6 +36,10 @@ export default (/** @type {any} */ test) => {
     assert.equal(readFilm('{ "shots": [').ok, false); assert.equal(readFilm('[]').ok, false); assert.equal(readFilm('null').ok, false);
     assert.deepEqual(/** @type {any} */ (readFilm('{"shots":[null,3,{"id":"../x"},{"id":"A B"},{"id":"01-a"}]}')).film.shots, [{ id: '01-a' }]);
     assert.deepEqual(/** @type {any} */ (readFilm('{"title":"x"}')).film.shots, []);
+    // "file" is what somebody else made: the shot's own program named there is none, and its folder is not part of a name.
+    const files = (/** @type {string[]} */ ...l) => /** @type {any} */ (readFilm(JSON.stringify({ shots: l.map((file) => ({ id: '01-a', file, ask: 'x' })) }))).film.shots;
+    assert.deepEqual(files('shots/01-a/shot.mjs', 'shot.mjs', './shot.mjs', 'scene.py'), Array(4).fill({ id: '01-a', ask: 'x' }));
+    assert.deepEqual(files('shots/01-a/clip.mp4', 'clip.mp4', 'shots/02-b/clip.mp4').map((/** @type {any} */ x) => x.file), ['clip.mp4', 'clip.mp4', 'shots/02-b/clip.mp4']);
   });
 
   test('film: earlier, later, off the list; the first and the last stay in it', () => {

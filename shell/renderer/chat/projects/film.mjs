@@ -30,13 +30,19 @@ export function filmText(film) {
   return `{ ${top}${top ? ', ' : ''}"shots": [${shots.length ? `\n${shots.map((/** @type {any} */ s) => `  ${JSON.stringify(s)}`).join(',\n')}\n` : ''}] }\n`;
 }
 
+/** "file" is what somebody else made. The shot's own program named there by the agent is no such file, and its folder is not part of a name: the page reads it the same way (lol-film.mjs). @param {any} s */
+function ownFile(s) {
+  if (typeof s.file !== 'string') return s;
+  const file = s.file.replace(`shots/${s.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, ''); if (file === s.file) return s;
+  const { file: _was, ...rest } = s; return file ? { ...rest, file } : rest;
+}
 /** @param {string} text @returns {{ok: true, film: any} | {ok: false, why: string}} */
 export function readFilm(text) {
   try {
     const j = JSON.parse(text);
     if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false, why: 'not a film' };
     // Kept as it is but for the lines that are not shots: what this file does not know, it does not lose.
-    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))) : [] } };
+    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))).map(ownFile) : [] } };
   } catch (e) { return { ok: false, why: String(/** @type {any} */ (e).message || e) }; }
 }
 
