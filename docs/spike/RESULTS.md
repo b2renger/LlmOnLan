@@ -4137,6 +4137,18 @@ builder B on four moments of each shot: *right* means that the things named are 
 - **Two faults of the check, found in rounds 3 and 4, are corrected since (a3e8ddbe, 90eccc20):** "placed at half its height, so it hangs" was said of planets in a space without a ground, and of a car's body on its wheels. The false remark was not harmless: the agent then put the car's body on the ground and left its roof in the air.
 - A look: 12 to 59 s each time.
 
+### Four changes by LOL Motion itself: the end in black, the light, the mark, the cut-out (2026-12-31, 20:00 to 20:03, this computer, drawn on the processor)
+
+MOTION_APPS_PLAN step 1a: the requests that the ArtCraft apps failed in step 0, on the same finished shots, by keys of the shot written by hand. **No model wrote them: this says that the page does what the key says, not that a model writes the key.** Stills of the real page at 1920 x 1080, one judge, who wrote the code.
+
+| Change | Measured |
+|---|---|
+| `black: 0.5`, the last half-second | Whole at 2.4 s, half at 2.7 s, last picture 0 of 255 at its brightest, under the grain of the style too; it stays black under the passage to the next shot. A brought picture file: 0 too |
+| `glow: 1.5` on *la nuit*, letters on the floor | The sky and the moon unchanged (0.0 of 255); the house +9.8 and the tree +6.0 on average, which is the halo's veil in front of them; no pixel burnt to white. The letters throw no shadow any more |
+| `glow: 1.5` on a word of the wall | The moon +6.8, the tree +13.2, the ground 0; no pixel burnt, after the light on the wall was taken down to 0.6 of the first try |
+| `marks`, an arrow and a circle | On the house at 0.5 s, at 1 s and at the end, while the camera moves; the circle draws itself, then stays round the lamp, over the letters in front |
+| `cut: true` on the logo of step 0 | By step 0's own measure: ground gone 100 %, mark whole 100 %, the white inside kept 100 %, colours within 0.03; 44 ms for 800 x 600. The white closed inside the letter A stays |
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.

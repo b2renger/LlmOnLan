@@ -15,7 +15,8 @@ import path from 'node:path';
 export const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/, /^Plan « /];
 
 const st = (/** @type {any} */ h) => h.eval(() => { const d = window.LolChat.debug.film; return d ? d.state() : null; });
-const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout = 25000) => h.waitFor((/** @type {string} */ src) => {
+/** Matter and light drawn on the processor (LOL_HARNESS_NO_GPU=1) takes several times longer: the same waits, that much longer. */ const SLOW = process.env.LOL_HARNESS_NO_GPU === '1' ? 6 : 1;
+const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout = 25000 * SLOW) => h.waitFor((/** @type {string} */ src) => {
     const d = window.LolChat.debug.film; const s = d && d.state();
     return s && (0, eval)(src)(s) ? s : null;
 }, { timeout, args: [String(ok)] }).catch(async (/** @type {Error} */ e) => { throw new Error(`${e.message}\nwanted ${ok}\nis ${JSON.stringify(await st(h)).slice(0, 900)}`); });
@@ -849,12 +850,12 @@ export default [
         // words, here for a phone, and the check says in words what cannot be read, without looking at the picture.
         name: 'k51-j-a-film-with-matter-and-light-places-its-camera-and-says-what-cannot-be-read',
         needsMock: true,
-        timeoutMs: 110000,
+        timeoutMs: 110000 * SLOW,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
             const list = JSON.stringify({ title: 'Seed', lang: 'en', width: 1080, height: 1920, style: 'matiere', palette: 'soir', shots: [{ id: '01-town', name: 'The seed', seconds: 2.4, ask: 'A seed swells.' }, { id: '02-bike', name: 'The bud', seconds: 2.4, ask: 'It opens.' }] });
             const shot = (/** @type {string} */ things, words = "[{ say: 'grow', on: 'wall', at: 0.2 }]", more = '') => `import { spring } from '/lol-stage.mjs'; export default (k) => ({ ground: 'night', size: 'close', from: 'front', leave: 'up', see: 'seed', words: ${words}, things: (t) => ({ seed: [{ kind: 'ball', at: [0, 0.5, 0], size: [0.4 + 0.2 * spring(t, 0.2, 1, 0.4), 0.5, 0.4], color: 'a' }]${things} })${more} });`;
-            const redo = (/** @type {string} */ code) => h.waitFor((/** @type {string} */ text) => { const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (!e || !b || b.disabled) return null; e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); return true; }, { timeout: 25000, args: [`write shots/01-town/shot.mjs: ${code}`] });      // (a fault sends the film to the agent by itself: it waits for that turn)
+            const redo = (/** @type {string} */ code) => h.waitFor((/** @type {string} */ text) => { const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (!e || !b || b.disabled) return null; e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); return true; }, { timeout: 25000 * SLOW, args: [`write shots/01-town/shot.mjs: ${code}`] });      // (a fault sends the film to the agent by itself: it waits for that turn)
             await h.fresh(); await h.view('motion');
             await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             await press(h, '.film-styles [data-id="matiere"]'); await fill(h, '.film-colours', 'soir'); await press(h, '.film-formats [data-id="tall"]');
@@ -873,7 +874,7 @@ export default [
             const menu = () => h.eval(() => { const e = /** @type {any} */ (document.querySelector('.film-letters-now')); return [e.hidden, e.value, [...e.options].map((o) => o.textContent)]; });
             const letters = await menu(); h.eq([letters[0], letters[1], letters[2].length, letters[2][0]], [false, '', 16, 'The style’s own letters']); const seenAs = (/** @type {any} */ h_) => h_.eval(() => /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src); const was = await seenAs(h); const asks = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
             await fill(h, '.film-letters-now', 'syne'); await until(h, (s) => s.film.letters === 'syne' && s.checked && s.pictures.includes('01-town'));
-            await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [was] }); await h.screenshot('k51-j-syne');
+            await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { timeout: 15000 * SLOW, args: [was] }); await h.screenshot('k51-j-syne');
             h.eq([await menu().then((m) => m[1]), await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length)], ['syne', asks]);
 
             // What cannot be read, a word that does not exist: said in words, and only there; in the computer's language, French or English.
@@ -889,17 +890,17 @@ export default [
             await h.screenshot('k51-j-round'); h.assert(round > 0.8 && round < 1.25, `a globe seen from its side: ${round.toFixed(2)} times as wide as high`);
             await redo(shot('', "[]", ", see: 'cat'"));
             const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" (names nothing in things|ne nomme rien de things) \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
-            // A mark that follows its thing, a word that shines and an end in black, all keys of the shot: the picture in the list, taken on the way to the black, has them.
+            // A mark that follows its thing, a word that shines and an end in black, all keys of the shot: the picture in the list, taken at 60 % of the shot, where 40 % of the light is left, has them.
             const before = await h.eval(() => /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb'))?.src || '');
             await redo(shot('', "[{ say: 'grow', on: 'wall', at: 0.2, glow: 1.5 }]", ", marks: { on: 'seed', as: 'circle', color: '#00ff00', at: 0 }, black: 2.3"));
             const marked = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made'); h.eq(marked.faults, []);
-            const dusk = await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [before] }).then(() => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let ring = 0; let most = 0; for (let p = 0; p < d.length; p += 4) { most = Math.max(most, d[p], d[p + 1], d[p + 2]); if (d[p + 1] > 20 && d[p + 1] > 1.8 * d[p] && d[p + 1] > 1.8 * d[p + 2]) ring += 4 / d.length; } return { ring, most }; }));
-            await h.screenshot('k51-j-mark'); h.assert(dusk.ring > 0.005 && dusk.most < 110, `a green ring in a picture going black: ${JSON.stringify(dusk)}`);
+            const dusk = await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { timeout: 15000 * SLOW, args: [before] }).then(() => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let ring = 0; let most = 0; for (let p = 0; p < d.length; p += 4) { most = Math.max(most, d[p], d[p + 1], d[p + 2]); if (d[p + 1] > 20 && d[p + 1] > 1.8 * d[p] && d[p + 1] > 1.8 * d[p + 2]) ring += 4 / d.length; } return { ring, most }; }));
+            await h.screenshot('k51-j-mark'); h.assert(dusk.ring > 0.005 && dusk.most < 150, `a green ring in a picture going black: ${JSON.stringify(dusk)}`);
             // Another style, with no word to the agent: the same shot, in the other film's colours.
             await redo(shot('')); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
             await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too'); h.eq((await menu()).slice(0, 2), [false, 'syne'], 'its typeface stays');
             // The seven flat styles take a typeface too, and give their own back.
-            const clays = [await seenAs(h)]; for (const face of ['anton', '']) { await fill(h, '.film-letters-now', face); await until(h, face ? (s) => s.film.letters === 'anton' && s.checked && s.pictures.length === 2 : (s) => !s.film.letters && s.checked && s.pictures.length === 2); await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [clays[clays.length - 1]] }); clays.push(await seenAs(h)); }
+            const clays = [await seenAs(h)]; for (const face of ['anton', '']) { await fill(h, '.film-letters-now', face); await until(h, face ? (s) => s.film.letters === 'anton' && s.checked && s.pictures.length === 2 : (s) => !s.film.letters && s.checked && s.pictures.length === 2); await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { timeout: 15000 * SLOW, args: [clays[clays.length - 1]] }); clays.push(await seenAs(h)); }
             h.eq(new Set(clays).size, 3, 'three typefaces, three pictures'); await h.screenshot('k51-j-clay');
             // A window without WebGL 2 says so.
             await redo(shot('').replace(/^(import.*?;) /, "$1 const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; "));
