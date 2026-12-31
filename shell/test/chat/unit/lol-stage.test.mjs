@@ -47,6 +47,17 @@ export default (test) => {
     assert.equal(drawn({ pose: 'sit', top: 'c' }).filter((x) => x.c === 'c').length, 3, 'a body and two arms: the seat takes another colour');
   });
 
+  test('lol-subjects: a scarf and a hat sit on the neck and on the head in every pose, seated too, and the skills name them', async () => {
+    const { SUBJECTS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const { path: line } = await import('../../../assets/agent-page/lol-shapes.mjs');
+    for (const pose of ['stand', 'walk', 'wave', 'point', 'think', 'cheer', 'sit', 'type', 'hold']) {
+      let dy = 0; /** @type {number[]} */ const was = []; const g = { save() { was.push(dy); }, restore() { dy = /** @type {number} */ (was.pop()); }, scale() {}, translate(/** @type {number} */ _x, /** @type {number} */ y) { dy += y; }, rotate() {} }; /** @type {Record<string, number[]>} */ const at = {};
+      const k = { volume: true, shape: (/** @type {any} */ _g, /** @type {any} */ s, /** @type {string} */ c) => { const ys = (typeof s === 'string' ? line(s) : s).flatMap((/** @type {any} */ q) => q.p.map((/** @type {number[]} */ p) => p[1] + dy)); at[c] = [Math.min(...ys, ...(at[c] || [])), Math.max(...ys, ...(at[c] || []))]; }, line() {} };
+      SUBJECTS.person.draw(k, g, { pose, t: 0.3, top: 'body', skin: 'face', hairColor: 'hair', legs: 'ink', scarf: 'scarf', hat: 'hat', seat: 'seat' });
+      const head = at.hair[0]; assert.ok(at.scarf[0] - head > 120 && at.scarf[0] - head < 160, `${pose}: the scarf starts under the face, ${Math.round(at.scarf[0] - head)} below the top of the hair`); assert.ok(at.hat[0] < head && at.hat[1] < head + 90, `${pose}: the hat is on the head`);
+    }
+    for (const s of ['motion', 'motion-matter']) { const md = fs.readFileSync(path.join(ASSETS, 'skills', s, 'SKILL.md'), 'utf8'); assert.match(md, /`scarf`, `hat`: (a colour|colours)/, s); }
+  });
+
   test('lol-film: the letters it may name are those that come with LlmOnLan, with their licence, and the skill says them', () => {
     const at = path.join(ASSETS, 'agent-page'); const named = JSON.parse((/const LETTERS = (\[[^\]]+\])/.exec(fs.readFileSync(path.join(at, 'lol-film.mjs'), 'utf8')) || ['', '[]'])[1].replace(/'/g, '"'));
     const files = fs.readdirSync(at).filter((f) => f.endsWith('.ttf')); assert.deepEqual(files, named.map((/** @type {string} */ n) => `lol-${n}.ttf`).sort());

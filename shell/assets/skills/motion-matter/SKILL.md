@@ -99,8 +99,8 @@ at `y = b`.
 - `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a w x h canvas; `g` alone: no second canvas, no `Path2D`).
 - `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
   Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
-  shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours;
-  `who: 1`, `2`…: somebody else, one each; `face: -1`: looks left; `'walk'` with an `at` that moves: the feet hold the ground; `'sit'` and `'type'` bring
+  shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`, `scarf`, `hat`: colours;
+  `who: 1`, `2`…: others; `face: -1`: looks left; `'walk'` with an `at` that moves: the feet hold the ground; `'sit'` and `'type'` bring
   their own seat: no chair, or `seat: false` on something you made), cat, bird, fish,
   tree, plant, flower, mountain, cloud, sun, moon, drop, house, school, building, lamp, bulb, desk, chair, shelf, board, book, pencil,
   palette, laptop, computer, phone, camera, robot, gear, loupe, lock, flask, globe, clock, calendar, envelope, bubble, chart, pin, star,
