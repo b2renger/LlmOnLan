@@ -18,6 +18,7 @@ commit so the history records that a feature was tested + documented before it w
   drawn into the film, which is refused on Windows. And a second press of the button wrote in the file under the open program.
 - **Now** `open -W` stays until the program is quit. Until then the work is the person's; pressing the button again opens the file as it is. Tutorial 53 says to quit AniCraft before asking for the new shot under the drawing.
 - **The tests** say which system they mean (`deps.platform`), so both are run on every computer; a new one holds the Mac's rule. Units 2,306 passed, 0 failed, 1 skipped; lint 0.
+- **On GitHub's Mac** (run 52895059059, commit `8cb37231`): units 2,305 passed, 0 failed, 2 skipped; harness 482 of 483. The one that failed, `k8-input-pinch-zooms-about-the-cursor`, read the zoom's announcement 400 ms after the last pinch step, and that Mac had not settled yet: it waits for the sentence now. The client is not changed by it.
 - **Not checked:** the two programs themselves on a Mac, with a person who draws in them.
 
 ## 2026-12-31 (03:57-04:10), by night: **Stop as a chat begins to wait, and a film with nothing in it**
