@@ -1,0 +1,269 @@
+# id.step  class(O ours, W in Open WebUI, X elsewhere, N nothing to press)  need(0 the tab only, P Preferences page, M a menu or panel open, J the person's own film/project/graph, T only at a moment, or if the farm/computer has it)  selector
+connect.1 O 0 #status
+connect.2 O 0 #status
+connect.3 O M #add-host
+connect.4 O T .farm-key-in
+connect.5 O T .farm-auto
+tabs.1 O 0 #view-owui
+tabs.2 O 0 #view-motion
+tabs.3 O 0 #view-chat
+tabs.4 O 0 #view-computer
+tabs.5 O 0 #view-docs
+settings.1 O 0 #settings-btn
+settings.2 O P #change-folder
+settings.3 O P #check-app-update
+settings.4 O 0 #theme-toggle
+ask.1 W
+ask.2 N
+ask.3 W
+ask.4 W
+ask.5 W
+document.1 W
+document.2 N
+document.3 W
+document.4 N
+knowledge.1 W
+knowledge.2 W
+knowledge.3 W
+knowledge.4 W
+web.1 W
+web.2 W
+web.3 W
+image.1 W
+image.2 W
+image.3 N
+image.4 W
+edit-image.1 W
+edit-image.2 W
+edit-image.3 W
+edit-image.4 N
+voice.1 W
+voice.2 W
+voice.3 W
+comfyq.1 W
+comfyq.2 W
+comfyq.3 W
+comfyq.4 W
+apps.1 O P #pref-apps
+apps.2 W
+apps.3 X
+apps.4 O P #pref-apps-folder
+blender.1 O P #pref-blender-test
+blender.2 O P #pref-blender-test
+blender.3 W
+blender.4 W
+blender.5 W
+twinmotion.1 X
+twinmotion.2 O P #pref-twinmotion-test
+twinmotion.3 W
+twinmotion.4 W
+home.1 O P #pref-home-url
+home.2 W
+home.3 W
+home.4 O P #pref-home-arm
+chat-computer.1 W
+chat-computer.2 W
+chat-computer.3 O 0 #view-computer
+from-file.1 W
+from-file.2 W
+from-file.3 X
+from-file.4 N
+suggest.1 W
+suggest.2 N
+suggest.3 O 0 #view-seg
+suggest.4 N
+film.1 O 0 .film-about
+film.2 O 0 .film-styles
+film.3 O 0 .film-make
+film.4 X
+film.5 O J .film-shot-head
+redo.1 O J .film-shot-head
+redo.2 O J .film-change
+redo.3 O J .film-redo
+redo.4 O J since
+redo.5 O J #chat-input
+film-list.1 O J .film-style-now
+film-list.2 O J .film-shot-head
+film-list.3 O J .film-add
+film-list.4 O J .film-back
+film-files.1 O J .film-folder
+film-files.2 O J #chat-input
+film-files.3 X
+film-save.1 X
+film-save.2 N
+film-save.3 X
+film-look.1 N
+film-look.2 N
+film-look.3 O T .film-note-row
+film-look.4 N
+film-look.5 O T .film-look-stop
+film-look.6 O J .film-change
+film-hand.1 O T .film-open-effectcraft
+film-hand.2 X
+film-hand.3 X
+film-hand.4 X
+film-hand.5 O T .film-hand
+film-hand.6 O J .film-redo
+film-3d.1 O J .film-maker
+film-3d.2 O J .film-ask
+film-3d.3 O J .film-redo
+film-3d.4 N
+film-3d.5 O J .film-change
+film-comfyq.1 O T .film-maker
+film-comfyq.2 O J .film-ask
+film-comfyq.3 O T .film-cq-picture
+film-comfyq.4 O T .film-cq-clip
+film-comfyq.5 O T .film-told-picture
+film-comfyq.6 O J #chat-input
+film-blender.1 O P #pref-blender-test
+film-blender.2 O T .film-maker
+film-blender.3 O J .film-ask
+film-blender.4 N
+film-blender.5 N
+film-blender.6 O T .film-bl-draw
+film-notes.1 O J .film-annotate
+film-notes.2 O J .film-noting
+film-notes.3 O J .chat-proj-annot-send
+film-notes.4 N
+film-notes.5 O J .film-fix
+film-notes.6 O J since
+film-matter.1 O 0 .film-styles
+film-matter.2 O 0 .film-colours
+film-matter.3 N
+film-matter.4 O J .film-letters-now
+film-matter.5 O J .film-change
+film-own-blend.1 O T .film-maker
+film-own-blend.2 O T .film-bl-pick
+film-own-blend.3 O J .film-ask
+film-own-blend.4 N
+film-own-blend.5 O T .film-bl-from
+film-own-blend.6 O T .film-bl-pick
+page.1 O 0 .chat-header-work
+page.2 O M .chat-proj-name-in
+page.3 O 0 #chat-input
+page.4 O J .chat-proj-tab-preview
+page.5 N
+annotate.1 O J .chat-proj-annotate
+annotate.2 O J .chat-proj-annot-host
+annotate.3 O J .chat-proj-annot-host
+annotate.4 O J .chat-proj-annot-send
+versions.1 O J .chat-proj-tab-changes
+versions.2 O J .chat-proj-tab-history
+versions.3 O J .chat-proj-go-back
+versions.4 O J .chat-proj-tab-code
+plan.1 O J .chat-plan-first
+plan.2 O J .chat-proj-keep
+plan.3 O T #chat-stop
+pictures.1 O 0 #chat-input
+pictures.2 O 0 #chat-input
+pictures.3 O 0 #chat-input
+errors.1 O T .chat-msg-note
+errors.2 O T pageFix
+errors.3 N
+screens.1 O J .chat-proj-size
+screens.2 O J .chat-proj-browser
+screens.3 O J .chat-proj-share
+screens.4 O J .chat-proj-share
+solid.1 O 0 #chat-input
+solid.2 N
+solid.3 O J .chat-proj-frame-wrap
+solid.4 N
+solid.5 X
+scene.1 O 0 #chat-input
+scene.2 N
+scene.3 O J .chat-proj-frame-wrap
+slides.1 O 0 #chat-input
+slides.2 O J .chat-proj-size
+slides.3 N
+slides.4 O J .chat-proj-browser
+generate.1 O T .chat-composer-tools
+generate.2 O 0 #chat-input
+generate.3 O 0 #chat-input
+generate.4 O 0 #chat-input
+generate.5 O T .chat-composer-tools
+schedule.1 O J .chat-proj-more
+schedule.2 O J .chat-proj-sched-kind
+schedule.3 O J .chat-proj-sched-start
+schedule.4 O T .chat-proj-sched-stop
+github.1 X
+github.2 O J .chat-proj-git
+github.3 O J .chat-proj-token-in
+github.4 O J .chat-proj-push
+skills.1 O J .chat-proj-more
+skills.2 O J .chat-proj-skill-row
+skills.3 O J .chat-proj-skills-open
+skills.4 N
+chats.1 O 0 .chat-search-input
+chats.2 O J .chat-thread-more
+chats.3 O 0 .chat-new-menu
+chats.4 O 0 .chat-header-system
+chats.5 O J .chat-msg
+front.1 N
+front.2 O J .chat-proj-more
+front.3 O 0 #chat-input
+front.4 X
+tell-it.1 O 0 #chat-input
+tell-it.2 O T #chat-input
+tell-it.3 O T #chat-tell
+tell-it.4 O T .chat-told-one
+run-its-code.1 O J .chat-proj-more
+run-its-code.2 O 0 #chat-input
+run-its-code.3 O J .chat-reasoning
+files.1 O J .chat-proj-folder
+files.2 O 0 #chat-input
+files.3 O J .chat-reasoning
+files.4 O J .chat-proj-tab-history
+files.5 O J .chat-plan-first
+tour.1 O 0 .comp-learn
+tour.2 O M .comp-lesson
+tour.3 O J .comp-rail-show
+tour.4 O M .comp-lesson
+graph.1 O 0 .graph-add
+graph.2 O 0 .graph-add
+graph.3 O J .graph-wire-pill
+graph.4 O J .graph-ins-instruction
+graph.5 O 0 .comp-run-all
+example.1 O J .graph-part-help
+example.2 N
+example.3 O 0 .comp-run-all
+example.4 N
+template.1 O 0 .comp-learn
+template.2 O M .comp-template
+template.3 O J .graph-text
+template.4 O J .graph-preview-edit
+publish.1 O 0 .comp-pub-open
+publish.2 O M .comp-pub-field
+publish.3 O M .comp-pub-doors
+publish.4 O M .comp-pub-switch
+publish.5 W
+voicebot.1 O M .comp-template
+voicebot.2 O J .graph-text
+voicebot.3 O J .graph-converse-start
+voicebot.4 O J .graph-part-field
+voicebot.5 O J .graph-converse-end
+world.1 O M .comp-lesson
+world.2 O J .graph-port
+world.3 O J .comp-run-outputs
+world.4 O 0 .comp-run-all
+opendata.1 O M .comp-template
+opendata.2 X
+opendata.3 O J .graph-part
+list.1 O 0 .graph-add
+list.2 O 0 .graph-add
+list.3 O 0 .graph-add
+list.4 O 0 .comp-run-all
+share-graph.1 O J .comp-card
+share-graph.2 O 0 .comp-side
+share-graph.3 O T chat-dialog
+where.1 O 0 .graph-add
+where.2 O 0 .graph-add
+where.3 O J .graph-ins-instruction
+where.4 O 0 .comp-run-all
+where.5 N
+where.6 O J .graph-part-help
+watch.1 O 0 .graph-add
+watch.2 O J .graph-preview-live
+watch.3 O J .graph-converse-start
+watch.4 N
+watch.5 O J .graph-converse-end
+watch.6 O 0 .graph-add

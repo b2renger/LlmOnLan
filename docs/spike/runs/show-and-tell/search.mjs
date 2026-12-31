@@ -1,0 +1,12 @@
+// Twenty questions as a person asks them (questions.json, written before the first run): what the Docs' search finds today, and what a better
+// search without a model would put first (words weighed by how rare they are). node search.mjs <a checkout that has the 62 tutorials>
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const we = process.argv[2]; const u = (f) => pathToFileURL(path.join(we, 'shell/renderer/docs', f)).href; const { TUTORIALS } = await import(u('tutorials.mjs')); const { find, plain } = await import(u('docs.mjs'));
+const Q = JSON.parse(fs.readFileSync(new URL('./questions.json', import.meta.url), 'utf8'));
+const text = (t) => plain([t.title, t.title, t.title, t.what, ...t.steps.map((s) => (Array.isArray(s) ? `${s[0]} ${s[1].fr} ${s[1].en}` : s)), ...(t.fail || []).flat()].join(' ')).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const docs = TUTORIALS.map((t) => ({ id: t.id, w: text(t), n: 0 })); const df = new Map(); for (const d of docs) for (const w of new Set(d.w)) df.set(w, (df.get(w) || 0) + 1);
+const avg = docs.reduce((a, d) => a + d.w.length, 0) / docs.length;
+const rank = (q) => docs.map((d) => [d.id, plain(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1).reduce((s, w) => { const tf = d.w.filter((x) => x === w).length; return s + (tf ? Math.log(1 + (docs.length - df.get(w) + 0.5) / (df.get(w) + 0.5)) * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * d.w.length / avg)) : 0); }, 0)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+const n = { today: 0, first: 0, three: 0 }; for (const [i, [q, ok]] of Q.entries()) { const a = find(q).map((t) => t.id); const b = rank(q); const t = a.length && ok.includes(a[0]); const f = ok.includes(b[0]); const th = b.slice(0, 3).some((x) => ok.includes(x)); n.today += t ? 1 : 0; n.first += f ? 1 : 0; n.three += th ? 1 : 0; console.log(i < 10 ? 'fr' : 'en', q, '| today', a.length, '| ranked', b.slice(0, 3).join(' '), f ? 'FIRST' : th ? 'in 3' : 'no'); }
+console.log(n); const lang = (a, b) => Q.slice(a, b).filter(([q, ok]) => ok.includes(rank(q)[0])).length; console.log('first: fr', lang(0, 10), 'en', lang(10, 20));
+console.log('all tutorials as text:', TUTORIALS.map((t) => `${t.n} ${t.title}: ${t.steps.map((s) => (Array.isArray(s) ? s[0] : s)).join(' ')}`).join('\n').length, 'characters; titles and "what":', TUTORIALS.map((t) => `${t.n} ${t.title}. ${t.what}`).join('\n').length);

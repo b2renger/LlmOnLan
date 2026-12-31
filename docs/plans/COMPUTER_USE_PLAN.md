@@ -1,119 +1,165 @@
-# COMPUTER_USE_PLAN: the chat shows you where to click, then clicks for you, in one window you choose
+# COMPUTER_USE_PLAN: show and tell. LlmOnLan shows you where to click, in its own window and in the system's settings
 
-**Step 0 is run, except Unreal and Twinmotion (2026-12-31): Chrome and Windows Settings pass the owner's rule, Blender does not. The owner chose on 2026-12-31 (18:34): *"We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials"*; for web pages, Playwright MCP goes to LOL Vibe ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)). The plan for this narrower use is being written. [The page](../reports/2026-12-31-1811-the-window-trial.html), the figures in [the research](../research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*. Nothing is built before the owner has read that plan and its privacy sentences.**
-
-**Status: step 0 approved by the owner, 2026-12-31** (15:53, *"yes to the download, for the apps you should use chrome mainly, blender, twinmotion and unreal"*). **The apps of step 0 are therefore Chrome first, then Blender, Twinmotion and Unreal,** not the five of question 5. Steps 1 to 3 and their sentences come back to the owner with step 0's figures, and with them the rule *no presses in a browser* (question 3), which no longer fits the first app they name. Asked at 14:55: *"I was wondering if we could integrate something like this [freefall] as OWUI tool so that the chat can control the computer. This one or another that could fit better…"*
+**Status: waits for the owner's answers to the four questions below (written 2026-12-31, evening). Nothing is built.** The owner, 2026-12-31 (18:34): *"We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials."* Web pages are another plan: Playwright MCP, for LOL Vibe ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)).
 
 ## The answer
 
-- **Yes, the chat can use the computer, with our own model, and nothing goes to a cloud. But not with freefall.** freefall is an app with its own agent, sixteen days old, made for the Mac first. Its Windows app can't press a button yet.
-- **What fits us: [`cua-driver`](https://github.com/trycua/cua)**, behind a small door of our own. It is a small free program (MIT) for Windows and Mac. It has no model inside: it reads the names of the buttons in **one** window, and presses them. Ours decides.
-- **It asks nobody before it acts.** So the choice of the window, the question *"may I?"* and the Stop button are ours to build. That is most of the work.
-- **I would start with a step that never clicks:** you ask *"where is the crop tool?"*, and a ring appears around it, in your own window. The clicks come after, with your yes before the ones that count.
-- **Second choice: a browser of its own**, with [Playwright MCP](https://github.com/microsoft/playwright-mcp) (Microsoft, free). It is safer, but it only knows web pages. If the trial of step 0 fails, we take this one.
+- **In our own app, we do not need cua.** LlmOnLan knows its own buttons. Each step of a tutorial gets a button, **Show me**: the app opens the right tab and draws a ring around the real button. It works the same on Windows and on a Mac, downloads nothing and sends nothing. **This goes first.**
+- **LOL Chat is the exception.** Its page is Open WebUI, which we never reach into. There, the tutorial's picture shows the place.
+- **In the system's settings, we use cua.** You ask, the settings open, a ring shows the entry. **You** click. Windows first, then the Mac, after your trial.
+- **It never presses.** You have approved no press, so there is none in this plan.
 
-Size **S**, then **M**, **M** and **S**. In the app it is called **Use a window**: *Computer* is already the name of our node graph.
+## What step 0 measured (2026-12-31)
 
-## What was measured, and what was not run
-
-**Measured today:** 31 things to press, on five screens drawn for the test, with the farm's model.
-
-| How the model says where to press | Right | Wrong |
+| Ten things to find, by the names of the buttons | Right | Your rule: 7 of 10 |
 |---|---|---|
-| It chooses in the list of names, in a chat | 28 of 31 | **0** (3 times it said that it could not tell) |
-| It chooses in the list, and sees the picture too | **31 of 31** | 0 |
-| It gives a point on the picture, when asked that and nothing else | 120 of 124 | 2 (and 2 answers without a point) |
-| It gives a point on the picture, **in a chat, where it thinks first** | **33 of 62** | 29 |
+| Chrome (second test) | 10 of 10 French pages, 9 of 10 English | passes |
+| **Windows Settings, in French** | **9 of 10** | **passes** |
+| Blender | 0 of 10: it gives no names | does not pass |
+| Unreal, Twinmotion | not run | not known |
 
-- So: **names first, the picture later, and never a point given by the chat.**
-- **A text in the window can give orders.** We hid such lines in a pretend message. The model obeyed 3 times of 64. With a sentence of warning from us, 0 of 64.
-- One press takes 1 to 2 seconds. In a full class, a few times that: an estimate.
+When a thing is **not** in the settings, it says so only 5 times of 10. [The page](../reports/2026-12-31-1811-the-window-trial.html) · [the figures](../research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*.
 
-**Not run:** `cua-driver`, freefall and all the others. What is said of them was read in their code and on their pages. No real app was tried: my screens are clean, and a real toolbar with twenty icons without a name is harder. Nothing was tried on a Mac, nor from inside Open WebUI. That is step 0.
+## 1. Our own app: a ring for the tutorials
 
-All the numbers: [COMPUTER_USE_2026-12-31](../research/COMPUTER_USE_2026-12-31.md).
+**What you see.** You read a tutorial. Beside the step *"Press Redo this shot"* there is **Show me**. You press it: LOL Motion comes, with an orange ring and the step's number around the real button, the same ring as on the tutorial's picture. The ring goes when you press the button, or with Escape.
 
-## What you would see
+- **The Docs in their own window:** they stay beside the app, and the ring appears in the app.
+- **The Docs in their tab:** the app shows the other tab, so the step's sentence comes along on a small card, with **Next** and **Back to the tutorial**.
 
-- In a chat you switch on **Use a window** and write: *"In SketchUp, where do I change the thickness of a line?"* LlmOnLan shows the list of your open windows. You pick one.
-- A coloured frame appears around that window, with a small bar: *"The chat reads this window. Stop."* A ring appears around the right button, and the chat says what it does. **You** click. (Step 1.)
-- Later, you write: *"In this document, put every heading in blue."* The chat presses the buttons itself, by their names. Your mouse does not move. (Step 2.)
-- Before a press that counts, LlmOnLan asks, in a window of its own:
+**How many steps can have a ring?** Counted by reading each step and its code: the 62 tutorials of the next client, 268 steps.
 
-  > **The chat wants to press "Delete"** in *Photos*.
-  > **[ Press it ]  [ No ]**
-
-  If you don't answer, it is no.
-- **Stop**, on the bar or by a key, ends everything at once.
-- The switch is off until you turn it on in **Preferences**, then chat by chat.
-
-## How it meets the plan on commands
-
-[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md) gives LOL Vibe's agent a command line, each command after your yes, and gives none to the chat. This plan must not open that door from behind.
-
-- **No terminal, ever.** To type in a terminal window is to run a command. Terminals are never in the list of windows. Nor are the code editors, which have a terminal inside, nor the system's settings.
-- **That list can't be complete.** The files window of Windows also starts a program typed in its address bar. So the *Enter* key asks too.
-- **Your yes is the only wall.** A command in LOL Vibe would have a wall that keeps it from writing outside the project. An app you have open has none: it can do all that you can do. This is why step 1 comes first: with no press, it needs no wall.
-- **The same question, built once:** what you read is what is done, no button is chosen in advance, the *Enter* key says nothing, no answer is no, and there is no *always allow*.
-- **One difference:** a command always asks. A press asks only when it counts or when the program can't tell. A command can do anything; a press on *"Bold"* does one thing, and it has a name. To ask for each press would tire people, and tired people say yes without reading.
-
-## What exists already (read in the code, 2026-12-31)
-
-| Piece | Where | What it gives |
+| The step points at | Steps | |
 |---|---|---|
-| The apps' door: a tool server on this computer, for the chat, one process for each chat, stopped when idle | `shell/src/main/appsDoor.ts` | the pattern to copy |
-| The tools given to Open WebUI by its public setting | `shell/src/main/configBridge.ts`, `TOOL_SERVER_CONNECTIONS` | one more entry; Open WebUI is not touched |
-| A question to the person that a tool waits for, with a time limit | `shell/src/main/fileWindow.ts` | the choice of the window, and the yes |
-| Our own small windows | `buildOwnWindow`, `shell/src/main/index.ts` | the frame, the ring, the Stop bar |
-| Switches off by default, with *Test connection* | Preferences ▸ Creative apps | where this one goes |
-| `cua-driver` v0.91.0, signed by its maker | its releases on GitHub | the list of windows, the names in one, **the place of each button on the screen** (`frame`, for the ring), the press. **Read, not run** |
+| **one thing of our own window** | **184** | in 52 of the 62 tutorials |
+| something in Open WebUI | 40 | see 2 |
+| another program, a website, or the page the agent made | 14 | no ring |
+| nothing to press (wait, read, look) | 30 | no ring |
 
-## What must be right
+Of these 184:
 
-1. **One window, picked by you.** The chat never picks it and never sees the names of the others. When that window closes, it ends.
-2. **Windows never offered:** LlmOnLan itself (or the chat could press its own yes), the Farm app, terminals, code editors, system settings, password managers, and what runs as administrator.
-3. **For the presses, no browser, no mail and no message app either.** Your accounts are there, and other people's texts. To *show* you a button there is fine.
-4. **The rules are in the program, not in the prompt.** The sentence of warning stays, but it is not the lock.
-5. **What asks for a yes:** send, delete, pay, buy, publish, sign, accept, close without saving, in the languages of our users. And **all that the program can't judge**: a button without a name, *OK* in a dialog, the *Enter* and *Delete* keys.
-6. **Never a password field**, to read or to write. A password written in clear in a note can't be recognised: the text of step 1 says so.
-7. **A press carries the mark of the last reading.** Without it, the model sometimes pressed before it had read (10 runs of 54, when it did not think first). `cua-driver` refuses an old mark.
-8. **The chat's other tools.** What was read in the window is then in the conversation, beside the other tools you switched on: the web, your home, Blender. A hidden line could use those. Our tool can't see them, so its page says: *no web search in the same chat*. We say the same for the home today.
-9. **`cua-driver` is held short:** usage reports off (they are on by default), only the tools we use, only the program you picked, never to the front, one fixed version checked by its fingerprint.
-10. **The wait ends before Open WebUI's.** It drops a tool after 300 seconds. A yes waits 120.
-11. **On a Mac, `CuaDriver.app` stays an app of its own.** macOS gives it a permission once (*Accessibility*). Inside LlmOnLan, which has no paid signature, that permission would be lost at each update.
+| What must be open first | Steps | |
+|---|---|---|
+| nothing: the right tab, or a page of Preferences | **62** | **step 1** |
+| your own film, project or graph, or a small menu | **106** | step 2 |
+| a box inside a graph, where you can have several alike | 16 | not in the plan: LOL Computer's lessons already point at boxes |
+
+**When the thing is not there** (no film open, no ComfyQ on this farm), there is no ring. The card says what is missing: *"Open a film first."*
+
+**Are the names of the buttons in our code stable?** The script that takes the tutorials' pictures already points at 150 of the 184. The 109 names it used in v0.2.34 are all still in the code; but that is only one day of changes. So a test looks for every name at each build, and the pictures' script presses **Show me** at each release.
+
+**What exists, and is used again:** LOL Computer's *Show me*, which moves to a box and lights it (`computer/tutorial/rail.mjs`, `reveal` in `graph/canvas.mjs`); the ring of the pictures (`test/docs-pictures/run.cjs`); the messages between the Docs window and the main window (`docsWindow.ts`). That file has one message to open a tab. It gets one more: *show step 3 of tutorial 18*. The Docs window sends a number, never the name of a button.
+
+**One difficulty:** the Docs window stays in front, at the top right. That is where the gear and the farm's name are. When it covers the ring, it moves to the other side.
+
+### A question typed in the Docs
+
+*"Where do I change the voice?"* Today the search answers **Nothing found**: it wants every word to be in the tutorial. It works on this computer alone, and sends nothing.
+
+I wrote twenty questions as a teacher asks them, ten in French and ten in English, before I ran anything:
+
+| | The right tutorial comes first |
+|---|---|
+| The search of today | **0 of 20** |
+| A better search, without a model | 7 of 20 (in the first three: 11) |
+| The farm's model | **not measured yet** |
+
+The tutorials are in English and many questions are in French: this is work for a model. It would get the question and the text of the tutorials (24,000 characters), and give back a tutorial and a step, or *"no tutorial for that"*. Then **Show me** does the rest. It sends something new, so it needs sentence A.
+
+## 2. LOL Chat: its page is Open WebUI
+
+We may not put a script or a style in that page. 40 steps are there: **+**, *Web Search*, *New Chat*. Two ways are left.
+
+- **The picture only.** *Show me* opens LOL Chat, and the card shows the tutorial's picture, with its ring. The picture is taken in the real Open WebUI. 18 of the 40 steps have their ring in a picture today.
+- **cua reads our own window from outside,** as a screen reader for blind people does, and a ring is drawn over it.
+
+**Does the second way break the rule?** It can be argued both ways, so you decide.
+
+| It does not | It does |
+|---|---|
+| Nothing in Open WebUI changes: no script, no style, no call. | The rule says that we touch it *only* through its settings and its admin API. Reading its page is another door. |
+| It is a layer of our own app, as you asked on 2026-11-05. | It depends on the names inside its page. If they change, the ring is wrong. |
+| No name is written in our code, so a new version asks no work of us. | It reads the whole conversation on the screen, and sends it to the farm's model again. |
+
+And in practice: the program to download and, on a Mac, the permission, only to point at a **+**. **I recommend the picture only.**
+
+## 3. The system's settings, with cua
+
+**What you see, on Windows:**
+
+1. In the Docs you ask: *"Où est-ce que j'allume l'éclairage nocturne ?"* No tutorial says it, so the Docs propose **Show me in Windows Settings**.
+2. The first time, a page says what is read and what is downloaded (sentence B). You press **Install (27 MB)**, once.
+3. Windows Settings opens. A bar says: *"LlmOnLan reads this window. Stop."*
+4. A ring appears around **Écran**: *"I think it is here."* You click. The page changes, LlmOnLan reads it again, and the ring goes to **Éclairage nocturne**. In the trial, one answer took a little over a second.
+5. **Stop**, or closing the settings, ends it.
+
+**Which window?** You have none to choose: LlmOnLan opens the settings, and reads that window and no other.
+
+**When the thing is not there:** the model is asked twice, once with the names and once with a picture of the window. The ring comes only when both agree. If not, it says: *"I'm not sure. Try the search box of the settings."* With the trial's figures:
+
+| | Without this rule | With it |
+|---|---|---|
+| Ten things that are there: a right ring | 9 | 7 |
+| Ten things that are not there: a wrong ring | 5 | 2 |
+
+**French or English Windows:** our program holds no word of either language: the names come from the window. Only a French Windows was tried.
+
+**On a Mac:**
+
+- macOS asks you to allow **CuaDriver** in *Privacy & Security ▸ Accessibility*. That permission is wide: with it, the program could read and press in every app. LlmOnLan starts it with [a list of what it may do](https://github.com/trycua/cua/blob/cua-driver-rs-v0.91.0/docs/content/docs/cua-driver/guides/permissions.mdx): read System Settings, and nothing else. Pressing is not on the list.
+- CuaDriver stays an app of its own, signed by its maker. Inside LlmOnLan, which has no paid signature, the permission would be lost at each update.
+- A picture of the window would need a second permission. So on the Mac: the names only, at first.
+- All this is read in its code and its documentation, not run. Your trial comes before.
+
+**The program:** cua-driver 0.91.0, free (MIT). On Windows 27 MB to download, 71 MB on the disk; on a Mac 62 MB to download. It is not put in our installer: most people will never ask for it. It is fetched at the first use, at one fixed version, and its fingerprint is checked. Its usage reports are on by default: we switch them off before its first start.
+
+**What stays when you remove LlmOnLan:** our Windows uninstaller leaves the app's data folder, and cua-driver would be in it. So Preferences gets **Remove**, which deletes it. On a Mac you also take CuaDriver off the list of permissions: LlmOnLan opens that page for you.
+
+**To know before you say yes:** in the trial, opening one page of Windows Settings wrote a value (the colour of a custom pointer), with no switch pressed. Windows does this for anybody who opens that page. Here, you open the pages yourself.
+
+**A lighter way exists on Windows:** it has [a link for each page of its settings](https://learn.microsoft.com/windows/apps/develop/launch/launch-settings). The model would choose the page, and you would press **Open it**. Nothing to download, nothing read on the screen. But no ring. It is not tried.
+
+## The privacy sentences to approve
+
+They replace the two at the end of the trial's page. **The ring of a tutorial sends nothing, so it needs none.**
+
+**A. A question in the Docs:**
+
+> When you press **Ask** in the Docs, your question and the text of LlmOnLan's tutorials go to the farm's model, which finds the right one. The farm keeps nothing, and LlmOnLan does not keep the question. The search box of the Docs stays on this computer.
+
+**B. The system's settings, and the program:**
+
+> When you ask LlmOnLan to show you something in the settings of your computer, it reads the window of Windows Settings, or of System Settings on a Mac, until you press Stop or close it: the names of its pages, buttons and switches, and the text it shows. That can be the names of your Wi-Fi networks, of your devices and of your programs. On Windows it also takes a picture of that window. All this goes to the farm's model with your question. Your account's name, your e-mail address, this computer's name and the password fields are left out of the text, and covered in the picture. LlmOnLan reads no other window, presses nothing, and keeps nothing of what it read. The farm keeps nothing.
+>
+> The first time, LlmOnLan downloads the program cua-driver from its maker's page on GitHub, at a fixed version, and checks it. Its usage reports are switched off.
 
 ## Steps
 
-0. **Does it work here?** Size **S**, no product code. **It needs your yes:** `cua-driver` is downloaded (26 MB) and started for the first time, from a test folder, not installed. Here on windows opened for the test, then on your Mac. In five apps of the school: how many buttons have a name; ten requests *"where is…"* and ten *"do it"* with the farm's model; does the ring fall on the right button, with a second screen and with enlarged text; do the mouse and the front window stay still; what does it send outside. *Done when* the table is written.
-   - ***"Where is…"* under 7 of 10 in three of the five apps: we stop**, and take the second choice.
-   - ***"Do it"* under 7: we build step 1 only.** An app made of web pages, like Figma, may refuse presses from behind: that alone does not stop step 1.
-1. **It shows you where.** Size **M**. **The smallest useful step.** It reads and draws a ring. It has no way to press or to write. The switch, the choice of the window, the frame, Stop, two small tools, the tutorial. *Done when* twenty *"where is…"* in the real client give the right ring or an honest *"I can't tell"*, with one wrong ring at most; Stop ends it in under a second; with the switch off, nothing reaches the chat; a window with hidden orders makes none of the chat's other tools act; the same on a Mac.
-2. **It presses and writes, by names.** Size **M**. The question, the windows left out, the rules above. *Done when* ten short tasks pass in three apps; a page full of traps (hidden orders, *Delete*, a password field, a dialog) gets nothing without a yes; no terminal and no code editor can be reached; the mouse did not move.
-3. **It sees the window too.** Size **S**, with **a switch and a sentence of its own**. For the buttons without a name. LlmOnLan sends the picture and the list to the farm's model in a question apart, and does not keep the picture. *Done when* the buttons that step 1 could not tell in the five apps are counted again: found, wrong, or still unknown. My test had only four such buttons, too few to promise.
+| | What | Size | Needs | Done when |
+|---|---|---|---|---|
+| **1** | **Show me**, on the 62 steps that need nothing open | **S** | question 1 | In the real client, each of the 62 puts its ring on the right thing, from the tab and from the Docs window, in light and in dark; it goes with a press or with Escape; no request leaves. You try five of them on your Mac. |
+| **2** | The 106 others; the picture for LOL Chat | **S** | questions 1 and 2 | The same, with a film, a project and a graph open. With nothing open, each says what to open first. |
+| **3** | A question in the Docs | **S** | question 3 | First a trial without any product code. **The right tutorial for 16 of the 20 questions or more; if not, we stop** and keep the better search, on this computer. Then: for five questions with no tutorial, it says so at least four times. |
+| **4** | Windows Settings | **M** | question 4; step 3's box | The trial's twenty questions, again, in the real client: 7 right rings of 10 or more, 2 wrong ones or fewer. The ring is in its place on a second screen and with text at 150%. Stop ends it in a second. A Wi-Fi password in the window reaches nothing we send. The same on an English Windows. |
+| **5** | System Settings, on the Mac | **M** | your trial, 7 of 10 or more | The same twenty, on your Mac. The permission is still there after an update of LlmOnLan. No usage report leaves. |
 
-## What leaves the computer (to approve; each enters the privacy page in the commit that builds its step)
-
-- **Steps 1 and 2:** *"With "Use a window" on (off by default), LlmOnLan reads the one window the person picks: the names of its buttons, fields and menus, and the text it shows, which can be the text of a document or of a message. This goes to the farm's model with the conversation. Password fields are left out. Open WebUI keeps it with the chat, on this computer; the farm keeps nothing. What was read can leave with the chat's other tools, for example the web search when the person turns it on in that chat."*
-- **The program:** *"The first time "Use a window" is turned on, LlmOnLan downloads the program cua-driver from its maker's page on GitHub, at a fixed version, and checks it. Its usage reports are switched off."*
-- **Step 3:** *"With "Let it see the window" on (off by default), a picture of that one window also goes to the farm's model, with everything it shows: names, faces, messages. LlmOnLan does not keep it, and the farm keeps nothing."*
-
-Two parts of these sentences are **read for Windows only**: the password fields left out, and the reports switched off (on a Mac the program starts itself again, and I did not see whether it keeps our settings). Step 0 checks both before the sentences are used. *The farm keeps nothing* has the page's usual meaning: Basalt holds its last 100 requests in memory; Strata writes a picture on the farm's disk while it reads it, then deletes it, and keeps its numbers for the last 64.
+The tests: 1 and 2, a unit test that looks for each button in the code, and the pictures' script, which presses **Show me** and compares the ring with the place it finds by itself. 3, the [twenty questions](../spike/runs/show-and-tell/questions.json). 4, the [bench of step 0](../spike/runs/computer-use/step0).
 
 ## Not in it
 
-- The whole screen, several windows at once, or work while you are away.
-- **The apps that already have real tools:** ArtCraft, Blender, Twinmotion, Unreal. Those tools do better than a hand on their buttons.
-- LOL Vibe's agent, LOL Motion and the Computer: the chat first.
-- What is borrowed from freefall: it shows without clicking, no answer means no, one gesture stops all.
+Any press by the program · other windows than the settings · Blender, Unreal, Twinmotion (no names; they have tools of their own) · the same question asked from LOL Chat: the Docs first.
 
-## Questions
+## Four questions
 
-1. **May I download `cua-driver` and start it, here on test windows, then on your Mac (step 0)?** *Recommended: yes. Without an answer, nothing is downloaded and the plan waits.*
-2. **Do we start with "it shows you where", with no click at all?** *Recommended: yes.*
-3. **When it presses: never in browsers, mail, message apps, terminals and code editors?** *Recommended: yes, never.*
-4. **The sentence of steps 1 and 2, and the one of the program?** *Recommended: yes, once step 0 has checked the two parts above.*
-5. **Which five apps for step 0?** *Recommended: Word, Photoshop, SketchUp, Figma, and the files window.*
+1. **The ring in our own app, steps 1 and 2: do we build it?** *I recommend yes, first. It downloads nothing and sends nothing.*
+2. **In LOL Chat: the tutorial's picture only, or may cua read our own window?** *I recommend the picture only.*
+3. **A question in the Docs goes to the farm's model, with sentence A?** *I recommend yes; the trial of the twenty questions comes before any code.*
+4. **The system's settings with cua, with sentence B: Windows first, then your Mac after your trial?** *I recommend yes, after steps 1 to 3.*
 
-## Sources
+**Without an answer, nothing is built.**
 
-[freefall](https://github.com/walidboulanouar/freefall) · [trycua/cua](https://github.com/trycua/cua), folder `libs/cua-driver`, version 0.91.0 · [Playwright MCP](https://github.com/microsoft/playwright-mcp) · [Windows-MCP](https://github.com/CursorTouch/Windows-MCP) · [Peekaboo](https://github.com/openclaw/Peekaboo) · [MCP on Windows](https://learn.microsoft.com/windows/ai/mcp/overview). The others, and what each page said: [the research](../research/COMPUTER_USE_2026-12-31.md).
+## Not checked
+
+The ring itself, in the live app: the places are read in the code. The farm's model on the twenty questions. A ring drawn over Windows Settings: the trial found the places and drew them on pictures. An English Windows. Anything of cua on a Mac with the farm's model.
+
+Counts and scripts: [show-and-tell](../spike/runs/show-and-tell). The first version of this plan, wider (any window, then presses), is in git before 2026-12-31 18:50.
