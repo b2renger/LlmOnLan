@@ -13,6 +13,10 @@ const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 const NAMES = ['mediapipe-0.10.35.cjs', 'mediapipe-0.10.35-wasm.js', 'mediapipe-0.10.35.wasm', 'hand_landmarker.task'];
 
+/** LOL_SLOW_EYE=250: each picture takes the stand-ins that long, as on GitHub's Mac (4 to 6 a second), where the box says that the computer is slow. */
+const PACE = Number(process.env.LOL_SLOW_EYE) || 0;
+const DRAG = PACE ? `for (const t = performance.now(); performance.now() - t < ${PACE};);` : '';
+
 /** A "HandLandmarker" that finds the bright square. `third` is a line run at its third picture. @param {string} third */
 const engine = (third) => `
 let n = 0, last = 0;
@@ -22,6 +26,7 @@ exports.HandLandmarker = { createFromOptions: async function (set, o) {
   return { detectForVideo: function (frame, at) {
     if (at <= last) throw new Error('the clock went back');
     last = at;
+    ${DRAG}
     if (++n === 3) { ${third} }
     g.drawImage(frame, 0, 0, 160, 120);
     const d = g.getImageData(0, 0, 160, 120).data;
@@ -49,6 +54,7 @@ export const InferenceSession = { async create(model, o) {
   if (!env.wasm.wasmBinary.length || !model.length) throw new Error('the files were not handed over');
   ${opens}
   return { inputNames: ['images'], async run(feeds) {
+    ${DRAG}
     if (++n === 3) { ${third} }
     const d = feeds.images.data;
     let l = 640, t = 640, r = 0, b = 0;
@@ -113,6 +119,8 @@ const face = (/** @type {any} */ h, /** @type {string} */ id) => h.eval((pid) =>
     const c = q('.graph-watch-picture');
     return { state: q('.graph-converse-state').textContent, light: !q('.graph-converse-mic').hidden, note: q('.graph-converse-note').textContent, about: q('.graph-converse-noface').textContent, start: !q('.graph-converse-start').hidden, stop: !q('.graph-converse-end').hidden, picture: c.hidden ? 0 : c.width };
 }, id);
+/** It has ended with a sentence. The line under the box speaks before that too, on a slow computer: the state says which one it is. */
+const stopped = (/** @type {any} */ h, /** @type {string} */ id) => h.waitFor((s) => (document.querySelector(s).textContent === 'Stopped' ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-state')] });
 /** Every track any camera ever gave this page. */
 const tracks = (/** @type {any} */ h) => h.eval(() => /** @type {any} */ (window).__cams.flatMap((/** @type {any} */ s) => s.getTracks().map((/** @type {any} */ t) => t.readyState)));
 const on = (/** @type {any} */ h, /** @type {string} */ id) => h.waitFor((s) => { const c = /** @type {any} */ (document.querySelector(s)); return c && !c.hidden && c.width ? true : null; }, { timeout: 30000, args: [at(id, '.graph-watch-picture')] });
@@ -295,7 +303,7 @@ export default [
             const stuck = await start('while (true) {}');
             const t0 = Date.now();
             try {
-                await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(stuck.id, '.graph-converse-note')] });
+                await stopped(h, stuck.id);
                 const took = Date.now() - t0;
                 h.note(`a model that never opens: ended after ${took} ms`);
                 h.assert(took > 5000 && took < 15000, `ended in time: ${took} ms`);
@@ -344,7 +352,7 @@ export default [
                 const srv = await serve(h, { objects: 'card', third: third.replace('LEAK', `${leak.base}leak`) });
                 try {
                     const id = await start();
-                    await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-note')] });
+                    await stopped(h, id);
                     h.assert(/tried to reach the internet/.test((await face(h, id)).note), `${name}: stopped, and said: ${(await face(h, id)).note}`);
                     await sleep(500);
                     await isOff(h, id, name);
@@ -429,7 +437,8 @@ export default [
                 h.assert(all && !all.busy, `Run all runs: ${JSON.stringify(all).slice(0, 120)}`);
                 await h.screenshot('k55-watch');
 
-                // ■ Stop.
+                // ■ Stop, once the sketch has heard twenty places: how long that takes is the computer's affair.
+                await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow().logs().filter((/** @type {any} */ l) => l.text.startsWith('WATCH hands 1')).length > 20 ? true : null), { timeout: 20000 });
                 await h.input.click(at(id, '.graph-converse-end'));
                 await h.waitFor((s) => (/** @type {any} */ (document.querySelector(s)).hidden ? true : null), { timeout: 3000, args: [at(id, '.graph-converse-mic')] });
                 await isOff(h, id, 'Stop');
@@ -533,10 +542,10 @@ export default [
                     if (!third) {
                         await on(h, id);
                         await sleep(2000);
-                        h.eq((await face(h, id)).note, '', `${name}: it goes on`);
+                        const f = await face(h, id); h.assert(f.light && f.stop && !/internet/.test(f.note), `${name}: it goes on: ${JSON.stringify(f)}`); if (PACE) h.assert(/slow at this/.test(f.note), `the box says that it is slow: ${f.note}`);
                         await h.input.click(at(id, '.graph-converse-end'));
                     } else {
-                        await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-note')] });
+                        await stopped(h, id);
                         h.assert(/tried to reach the internet/.test((await face(h, id)).note), `${name}: stopped, and said`);
                     }
                     await sleep(500);
@@ -591,7 +600,7 @@ export default [
                     await open(h);
                     const id = await h.computer.place('watch', 40, 40);
                     await h.input.click(at(id, '.graph-converse-start'));
-                    await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-note')] });
+                    await stopped(h, id);
                     const f = await face(h, id);
                     h.assert(says.test(f.note), `${name}: "${f.note}"`);
                     h.eq({ state: f.state, start: f.start, light: f.light }, { state: 'Stopped', start: true, light: false }, name);
