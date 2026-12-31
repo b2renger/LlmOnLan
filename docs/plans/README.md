@@ -478,7 +478,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md) steps 1 to 3** (asked by the owner, 2026-12-31 12:23): the ArtCraft apps and Blender by words, inside LOL Motion. Its two sentences for the privacy page, and one choice: a copy of your Blender file drawn without a window (recommended), or your open window. **M**, **S**, **M**.
+- **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)** (asked by the owner, 2026-12-31 22:28): better answers from a person's documents, with ideas from Tencent's
+  WeKnora. A bench in French, then a reader on the farm that keeps headings and tables (**S** to **M**). Its yes, and whether people attach whole knowledge bases.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
