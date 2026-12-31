@@ -68,6 +68,9 @@ function ignoreAnswers(dir: string): void {
     try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
 }
 
+/** A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end. So none is made. */
+export const merging = (dir: string): boolean => fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'));
+
 /**
  * Stage everything (new, changed, deleted) and commit. Returns the new commit's oid, or null when nothing changed.
  * A change is decided by CONTENT (each file hashed as a git blob, compared with the last commit): the status
@@ -79,8 +82,7 @@ function ignoreAnswers(dir: string): void {
  */
 export async function commitAll(dir: string, message: string, author = PERSON, ours = '', whole = false): Promise<string | null> {
     await ensureRepo(dir);
-    // A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end.
-    if (fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'))) {
+    if (merging(dir)) {
         if (whole) throw new Error('a merge begun with git in this folder is not finished: finish it there first');
         return null;
     }

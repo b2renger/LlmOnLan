@@ -22,7 +22,7 @@ import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
-    AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
+    AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging,
 } from './projectGit';
 import type { PageCheck } from './pageCheck';
 import { projectFiles, runArgv, runWords, type RunRequest, type RunResult } from './runProgram';
@@ -976,7 +976,7 @@ export function createStudio(deps: StudioDeps) {
             }
             // What the person changed since the last commit (a picture redrawn, a shot saved in EffectCraft) is a version of
             // its own: the agent may write over it, and its reply's commit would hold only what it became (2026-12-31).
-            const kept = await recorded(dir, () => commitAll(dir, 'You: before this reply', PERSON, 'project.json')).then(() => true, (e) => { console.warn('[studio] could not record the project before the reply:', (e as Error).message); return false; });
+            const kept = await recorded(dir, () => commitAll(dir, 'You: before this reply', PERSON, 'project.json')).then(() => !merging(dir), (e) => { console.warn('[studio] could not record the project before the reply:', (e as Error).message); return false; });
             // Stopped while it started, or while that was recorded: the person's Stop wins (the runtime, if it came up, stays idle for the next
             // Send). Said before the other: a Send after that Stop may have its turn by now.
             if (stops !== stopsAtSend) return err('E_STOPPED', 'Stopped before the coding agent began.');

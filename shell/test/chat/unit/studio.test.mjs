@@ -1267,6 +1267,10 @@ export default (test) => {
       assert.deepEqual(lost.results.map((x) => x.ok), [true, false, false]); assert.match(lost.results[1].error, /could not write the project's history/);
       assert.ok(fs.existsSync(at('copy.jpg'))); assert.ok(!fs.existsSync(at('x')));
       fs.rmSync(at('.git')); fs.renameSync(path.join(r.data, 'git-aside'), at('.git'));
+      // A merge that the person began with git: no version is made before the reply nor after it, and Go back refuses.
+      fs.writeFileSync(at('.git/MERGE_HEAD'), `${(await r.studio.history(PID)).commits[0].oid}\n`);
+      const open = await ask('files list; files move copy.jpg to c.jpg; files folder x'); fs.rmSync(at('.git/MERGE_HEAD'));
+      assert.deepEqual(open.results.map((x) => x.ok), [true, false, false]); assert.match(open.results[1].error, /could not write the project's history/); assert.ok(fs.existsSync(at('copy.jpg')) && !fs.existsSync(at('x')));
 
       const a = await r.studio.prompt({ projectId: PID, threadId: 'f', model: 'm', text: 'steps 3 then files move copy.jpg to c.jpg' });
       await r.studio.stop(); assert.deepEqual(await r.done(a.turnId), { reason: 'stopped' });
