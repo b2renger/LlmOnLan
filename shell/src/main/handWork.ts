@@ -42,15 +42,16 @@ export interface HandDeps {
     /** Opens the app's own window on a file. */
     show?: (cli: string, app: HandApp, file: string) => ChildProcess;
     everyMs?: number;
+    platform?: NodeJS.Platform;
 }
 export interface HandFilm { width: number; height: number; seconds: number }
 type Answer = { ok: true } | { ok: false; code: string; message: string };
 const no = (code: string, message: string): Answer => ({ ok: false, code, message });
 
 const row = (app: HandApp) => APPS.find((a) => a.id === app)!;
-/** The app's window, on this file. On a Mac the system opens it, by the app's name. */
+/** The app's window, on this file. On a Mac the system opens it, by the app's name, and `-W` stays until the app is quit: without it we never know. */
 function showApp(cli: string, app: HandApp, file: string): ChildProcess {
-    const p = process.platform === 'darwin' ? spawn('open', ['-a', row(app).name, file], { stdio: 'ignore' })
+    const p = process.platform === 'darwin' ? spawn('open', ['-W', '-a', row(app).name, file], { stdio: 'ignore' })
         : spawn(cli.replace(/-cli(\.exe)?$/, '$1'), [file], { detached: true, stdio: 'ignore', cwd: path.dirname(file) });
     p.unref(); return p;
 }
@@ -135,8 +136,8 @@ export function guideSteps(files: string[], film: HandFilm, scale: number, old: 
 
 export function createHandWork(deps: HandDeps) {
     const find = deps.find || ((app: HandApp) => findApp(row(app)));
-    const show = deps.show || showApp; const run = deps.run || runCli;
-    /** The works open in a window we opened. */ const open = new Map<string, ChildProcess>();
+    const show = deps.show || showApp; const run = deps.run || runCli; const mac = (deps.platform || process.platform) === 'darwin';
+    /** The works open in a window we opened; on a Mac, until the program itself is quit. */ const open = new Map<string, ChildProcess>();
     /** What a work and its shot were when it was last drawn, or made by us, or failed: nothing to do until they change. */ const seen = new Map<string, string>();
     /** The same, at the look before: a program that is still writing changes between two looks. */ const last = new Map<string, string>();
     /** The works the person has in hand: opened from here, and not closed that we know. */ const theirs = new Set<string>();
@@ -250,12 +251,13 @@ export function createHandWork(deps: HandDeps) {
         async open(projectId: string, shotId: string, app: HandApp, film: HandFilm, pictures: Uint8Array[] = []): Promise<Answer> {
             const dir = await place(projectId, shotId); if (typeof dir !== 'string') return dir; if (!WORK[app]) return no('E_ARGS', 'no such app');
             const cli = find(app); if (!cli) return no('E_APP', `${row(app).name} is not on this computer`);
-            const file = path.join(dir, WORK[app].file); if (open.has(file)) return no('E_OPEN', `it is open in ${row(app).name}`);
+            const file = path.join(dir, WORK[app].file); const again = open.has(file); if (again && !mac) return no('E_OPEN', `it is open in ${row(app).name}`);
             if (!straight(dir, file)) return LINK;
             try {
                 if (fs.existsSync(file)) { const { network } = reach(app, fs.readFileSync(file, 'utf8'), dir, filmOf(dir)); if (network) return no('E_NETWORK', network); }
                 fs.mkdirSync(dir, { recursive: true });
-                if (app === 'anicraft') await guide(cli, dir, film, pictures);
+                if (again) { /* a Mac's program runs on without its window: it is asked for the file again, and nothing is written under it */ }
+                else if (app === 'anicraft') await guide(cli, dir, film, pictures);
                 else if (fs.existsSync(file)) relink(dir);
                 else {
                     const shot = path.join(dir, 'shot.mp4'); if (!fs.existsSync(shot)) return no('E_MISSING', 'the shot has no film yet');
@@ -265,11 +267,11 @@ export function createHandWork(deps: HandDeps) {
                         await put(made, file);
                     });
                 }
-                if (waiting.delete(file)) seen.delete(file); else seen.set(file, stamp(dir, app));      // as we leave it, there is nothing in it to draw
+                if (waiting.delete(file)) seen.delete(file); else if (!again) seen.set(file, stamp(dir, app));      // as we leave it, there is nothing in it to draw
                 const p = show(cli, app, file);
-                if (process.platform !== 'darwin') { open.set(file, p); p.once('exit', () => { trust(app, file); theirs.delete(file); open.delete(file); deps.emit({ projectId, shotId, app, state: 'closed' }); void look(); }); }
+                if (!again) { open.set(file, p); p.once('exit', () => { trust(app, file); theirs.delete(file); open.delete(file); deps.emit({ projectId, shotId, app, state: 'closed' }); void look(); }); }
                 const failed = await new Promise<Error | null>((done) => { p.once('error', done); p.once('spawn', () => done(null)); });
-                if (failed) { open.delete(file); return no('E_APP', failed.message); }
+                if (failed) { if (!again) open.delete(file); return no('E_APP', failed.message); }
                 theirs.add(file); trust(app, file);
                 return { ok: true };
             } catch (e) { return no('E_IO', String((e as Error).message || e)); }
