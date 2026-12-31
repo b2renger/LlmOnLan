@@ -126,6 +126,6 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-own-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .film-own-both { display: flex; align-items: center; gap: 5px; }
 .film-own-pick { width: 34px; height: 30px; flex: none; padding: 2px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
-.film-own .film-own-code { width: 9ch; box-sizing: content-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.film .film-own .film-own-code { width: 10ch; box-sizing: content-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .film-own-code[aria-invalid="true"] { border-color: var(--amber); }
 .film .film-own-says { margin: 0; color: var(--amber); }
