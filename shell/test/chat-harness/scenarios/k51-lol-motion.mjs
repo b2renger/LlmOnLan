@@ -615,6 +615,8 @@ export default [
             // Two in a row: both, in their order. Then one without words: they still hold, for the agent and for the look.
             await h.mock.state({ codeReply: '{"faults": []}' });
             const two = await redo(`And it snows. write shots/01-town/shot.mjs: ${SHOT}`); h.assert(two.length === 1 && /yellow scarf[\s\S]*And it snows/.test(two[0]), two[0]);
+            // “Bigger” is a size: the page's own measures of the shot, before and after, go with what was asked. The shot had a robot, it has a person now.
+            h.assert(/And it snows[\s\S]*Measured by the film's page[^\n]* before that work: robot 360\. In the shot of these pictures: person \d{3}\./.test(two[0]), two[0]);
             await h.eval((/** @type {string} */ p) => window.LolChat.app.projects.write(p, 'shots/01-town/shot.mjs', 'export default () => ({ draw() {} });\n'), (await st(h)).projectId);      // the mock writes the same shot each time: another one stands there, so that it changes
             const none = await redo(''); h.assert(none.length === 1 && /yellow scarf[\s\S]*And it snows/.test(none[0]), none[0]);
             const last = (await users()).pop() || ''; h.assert(/^Redo one shot[\s\S]*yellow scarf[\s\S]*And it snows/.test(last) && !/What to change:/.test(last), last);
