@@ -3400,6 +3400,39 @@ test('Basalt setup job: refuses another GPU, a full disk and a download that is 
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+// Farm v0.0.68 to v0.0.72: the setup ended on "say is not defined" after the whole download (found 2026-12-31).
+test('Basalt\'s setup goes to its end: the release, its Python, the chosen model\'s pack, Basalt\'s own check, and the block to save, switched off; the stand-in then starts with it and answers', async () => {
+    const s = require('../src/basaltSetup'); const b = require('../src/basalt'); const fake = require('./fake-basalt');
+    const { ConfigSchema } = require('../src/config'); const { killTree } = require('../src/proc');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-basalt-setup-'));
+    const hw = { gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, ramGb: 64, unified: false };
+    const glimmer = s.LIBRARY.find((m) => m.id === 'muse-glimmer-1.5-30b'); const asset = s.assetFor('win32', 'x64');
+    const said = []; const ran = []; const sums = {}; let child = null;
+    const small = { ...glimmer, packs: [{ ...glimmer.packs[0], bytes: 4 }] };
+    try {
+        if (!fake.install(path.join(dir, 'probe'))) return 'skip';
+        const block = await s.setup({ hw, storageDir: dir, farmDir: dir, model: small, platform: process.platform === 'win32' ? 'win32' : 'linux', arch: 'x64' }, {
+            download: async (url) => { const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'pack'); sums[p] = /\.basalt$/.test(url) ? glimmer.packs[0].sha256 : (/windows/.test(url) ? asset : s.assetFor('linux', 'x64')).sha256; return { path: p }; },
+            extract: async (file, to) => { fake.install(path.join(to, path.basename(file).replace(/\.(tar\.gz|zip)$/, ''))); },
+            sha256File: async (p) => sums[p] || glimmer.packs[0].sha256, freeBytes: async () => 500e9, resolvePython: () => ({ cmd: 'python' }), basalt: b,
+            say: (t) => said.push(t), run: async (f, a) => { ran.push([path.basename(f), a[0]]); return { code: 0, out: '' }; },
+        });
+        assert.deepEqual([block.enabled, block.parallel, block.contextLength, path.basename(block.basalt.pack)], [false, 16, 262144, 'Muse-Glimmer-1.5-30B-NVFP4.basalt'], 'the model asked for, with its own settings');
+        assert.equal(said[said.length - 1], 'Basalt checks this computer');
+        assert.deepEqual(ran[ran.length - 1][1], 'doctor', 'and it does');
+        // The stand-in, started by the farm's own code on what the setup made.
+        const port = await new Promise((r) => { const x = require('http').createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+        const ex = ConfigSchema.parse({ external: { ...block, basalt: { ...block.basalt, port } } }).external;
+        const key = b.writeKeyFile(path.join(dir, 'key'));
+        child = b.spawnBasalt(ex, path.join(dir, 'key'), { reserveMib: 1024 });
+        assert.ok(await b.waitForBasalt(ex.basalt, 20000, () => child.exitCode != null), 'it starts');
+        const ask = (k) => fetch(`${b.baseUrlOf(ex.basalt)}/chat/completions`, { method: 'POST', headers: { authorization: `Bearer ${k}` }, body: '{"model":"x"}' });
+        assert.equal((await (await ask(key)).json()).choices[0].message.content, 'Bonjour de Muse-Glimmer-1.5-30B-NVFP4');
+        assert.equal((await ask('another')).status, 401);
+        assert.ok(JSON.parse(fs.readFileSync(path.join(ex.basalt.root, 'seen.json'), 'utf8')).includes('--image-remote-only'));
+    } finally { if (child) await killTree(child.pid); await new Promise((r) => setTimeout(r, 200)); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* a file still held: a temporary folder */ } }
+});
+
 test('panel: a Blackwell farm with no Basalt is offered Set up Basalt (what it downloads, where, how long); not when Basalt is there', () => {
     const render = loadPanel();
     const basaltSetup = { version: 'v0.8.0', only: 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark).',
