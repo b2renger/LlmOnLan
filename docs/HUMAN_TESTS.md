@@ -289,6 +289,14 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   *Only you can say:* is the line **On screen, and not in what you wrote** a help, or noise?
 - **65, a model that turns** (needs Blender on that computer, and Preferences ▸ Blender on). A shot **3D, by Blender**, **A 3D file of mine…**, a `.glb` of yours, and the tutorial's sentence. Expected: in a few minutes the object turns once, whole, on a ground of the film's colour, and the end joins the beginning.
   *Only you can say:* is the light good enough to show the object to somebody else?
+- **66, a chart from your table** (your Mac, 10 minutes). In a new film, **Give it a table…**: first the tutorial's table, then cells **copied straight from your own spreadsheet**. Expected: each column read for what it is, then a shot with bars, a line or one big number, whose every figure is yours. Change **Shown as**: it is drawn again at once.
+  *Only you can say:* would you show that chart to a class? Is a column of yours read wrongly?
+- **67, a title by a ComfyQ card** (needs a ComfyQ machine with one of these cards open; about 5 minutes and the queue). A shot, **Made with ▸ A picture or a clip, by ComfyQ**, then a card in **ComfyQ makes**. Expected: the form fills in from your sentence, nothing goes before **Book**, and the clip takes its place in the film. **It has never run on a real ComfyQ machine.**
+  *Only you can say:* is the form clear, and is the title worth the wait beside one drawn by the film?
+- **68, your school's colours** (your Mac, 5 minutes). Open a film, **Your colours…**, and give the five of the school's guide. Expected: the film is drawn again with them at once, in each style.
+  *Only you can say:* is it still your school's look in the eight styles, *Neon* and *Two-ink print* among them?
+- **69, a ready-made film** (your Mac, 10 minutes, no farm needed). Under **Or start from one of ours, and change its words**, press a picture, and type your own words in each shot. Expected: the film shows them at once, and nothing of the example is left at the end.
+  *Only you can say:* which of the six would you really use? What subject is missing?
 - **70, the agent's memory** (your Mac, 10 minutes). In a project of LOL Vibe where you have worked for a while, click the ring beside **Send**, then **Compact now**. Expected: in a minute or less, a line under the last reply with two figures, the second much smaller; **What it kept** opens the summary. Then ask for something you had said at the beginning, and for a change to the page. Expected: it knows, and changes the right file.
   *Only you can say:* is the summary what you would have kept? Do you understand the card without help, and did you see the ring before you were told of it?
 
