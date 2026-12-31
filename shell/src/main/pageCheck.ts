@@ -31,12 +31,14 @@ export interface PageCheckOptions {
     signal?: AbortSignal;
     /** How long the page runs after it loaded (ms). */
     settleMs?: number;
-    /** The most a run lasts from its start (ms): a page that never finishes loading is ended here. */
+    /** The most a page may take to load (ms): one that never finishes is ended here. */
     capMs?: number;
 }
 
 const SETTLE_MS = 4000;
 const CAP_MS = 10000;
+/** How long a page that ran may take to answer: a heavy 3D page on a small computer takes its time, a loop never answers. */
+const ANSWER_MS = 3000;
 const MAX_TEXT = 2000;
 // One in-memory partition (no "persist:"), cleared before each run: no cookie or storage of the person's, and no new
 // session per run kept alive in memory.
@@ -223,14 +225,15 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         };
         const onAbort = () => end(true);
         o.signal?.addEventListener('abort', onAbort);
-        // Never finished loading by the cap: a loop at load, most often.
+        // Never finished loading by the cap: a loop at load, most often. A page that did load is judged by its answer, not by this clock.
         const cap = setTimeout(() => { stalled = true; end(false); }, o.capMs ?? CAP_MS);
         wc.once('did-finish-load', () => {
+            clearTimeout(cap);
             settle = setTimeout(async () => {
                 // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so.
                 const alive = await Promise.race([
                     wc.executeJavaScript('1', true).then(() => true, () => true),
-                    new Promise<boolean>((r) => setTimeout(() => r(false), 800)),
+                    new Promise<boolean>((r) => setTimeout(() => r(false), ANSWER_MS)),
                 ]);
                 if (!alive) stalled = true;
                 end(false);

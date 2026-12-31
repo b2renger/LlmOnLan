@@ -187,8 +187,8 @@
   window gave it two or three, so an error two seconds into a game was missed (up to v0.2.38; `k32`'s second scenario). An in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
   or web address (**one road is still open**, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): a name looked up by `<link rel="dns-prefetch">`; WebTransport, a worker's too, is closed since 2026-12-30 by a policy the check adds to every answer, `connect-src 'self' data: blob:`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
-  no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
-  most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
+  no-op set before the page's own scripts (a page's print held the main process); at most 10 s to load, then 4 s of
+  running, then 3 s to answer: a page that does not is *stalled*, and its renderer ended (a heavy 3D page on a small computer is slow, not stalled). It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
   origin is *not checked* (no false errors); a cancelled data request or picture adds the line *"The check runs the
   page offline: what it gets from <host> was not loaded…"* (`reachedHosts`, the first three), a font or a stylesheet
