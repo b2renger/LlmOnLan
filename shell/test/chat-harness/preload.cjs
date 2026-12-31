@@ -83,6 +83,11 @@ if (process.argv.includes('--lol-studio=1')) api.hand = {
     open: (projectId, shotId, app, film, pictures) => ipcRenderer.invoke('lol:hand:open', projectId, shotId, app, film, pictures),
     onEvent: (fn) => { ipcRenderer.on('lol:hand:event', (_e, msg) => fn(msg)); },
 };
+if (process.argv.includes('--lol-studio=1')) api.tables = {
+    of: (projectId) => ipcRenderer.invoke('lol:tables:of', projectId),
+    add: (projectId, id, table) => ipcRenderer.invoke('lol:tables:add', projectId, id, table),
+    remove: (projectId, id) => ipcRenderer.invoke('lol:tables:remove', projectId, id),
+};
 if (process.argv.includes('--lol-studio=1')) api.shots = {
     cards: () => ipcRenderer.invoke('lol:shots:cards'),
     blender: () => ipcRenderer.invoke('lol:shots:blender'),

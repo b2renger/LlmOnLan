@@ -225,6 +225,12 @@ expose('lol', {
         sceneStop: (projectId: string) => ipcRenderer.invoke('lol:shots:sceneStop', projectId),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
     },
+    // The tables a person gave to a film (src/main/tables.ts): the rows go in, and never out.
+    tables: {
+        of: (projectId: string) => ipcRenderer.invoke('lol:tables:of', projectId),
+        add: (projectId: string, id: string, table: unknown) => ipcRenderer.invoke('lol:tables:add', projectId, id, table),
+        remove: (projectId: string, id: string) => ipcRenderer.invoke('lol:tables:remove', projectId, id),
+    },
     // The IDE's coding agent (src/main/studio.ts): a prompt names a project id, a thread and a model — never a path
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
     studio: {

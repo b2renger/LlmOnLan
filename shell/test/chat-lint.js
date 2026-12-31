@@ -39,7 +39,7 @@ const PURE_MODULES = [
     // features, and the IDE replaced the Studio benches. Of S3 only design/svg-sanitize.mjs exists (below).
     // S0 (Studio rails; studio plan §2.1). S1's map/* entries are NOT here — S1 was replaced by
     // docs/archive/plans/LOLCHAT_COMPUTER_SPEC.md, whose own pure modules are listed at its kickoff.
-    'app/json.mjs', 'app/studio-state.mjs', 'projects/memory.mjs',
+    'app/json.mjs', 'app/studio-state.mjs', 'projects/memory.mjs', 'projects/tables.mjs',
     // C1 (the Computer panel; docs/archive/plans/LOLCHAT_COMPUTER_SPEC.md). The graph ENGINE is pure: the doc
     // and its mutations, topological order, the stale/run sets, value kinds and the undo stack.
     // graph/{panel,canvas,wires,store,runner}.mjs and graph/parts/* are NOT pure — they render,

@@ -39,6 +39,7 @@ import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
 import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
+import { createTables, installTables } from './tables';
 import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
@@ -875,14 +876,17 @@ function registerIpc(): void {
     const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
     ipcMain.handle('lol:projects:root', () => projects().root());
-    ipcMain.handle('lol:projects:list', () => projects().list());
+    // The tables a person gave to their films (tables.ts), beside the projects: those of a film that is gone go now, and each time the films are listed.
+    const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects') }); tables.sweep();
+    installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    ipcMain.handle('lol:projects:list', () => { tables.sweep(); return projects().list(); });
     ipcMain.handle('lol:projects:create', (_e, input: unknown) => (
         isObj(input) && isStr(input.name) && isStr(input.kind)
             ? projects().create(input as never) : badArgs));
     ipcMain.handle('lol:projects:meta', (_e, id: unknown) => (isStr(id) ? projects().meta(id) : badArgs));
     ipcMain.handle('lol:projects:update', (_e, id: unknown, patch: unknown) => (
         isStr(id) && isObj(patch) ? projects().update(id, patch as never) : badArgs));
-    ipcMain.handle('lol:projects:forget', (_e, id: unknown) => (isStr(id) ? projects().forget(id) : badArgs));
+    ipcMain.handle('lol:projects:forget', (_e, id: unknown) => { if (!isStr(id)) return badArgs; tables.sweep(id); return projects().forget(id); });
     ipcMain.handle('lol:projects:listFiles', (_e, id: unknown) => (isStr(id) ? projects().listFiles(id) : badArgs));
     ipcMain.handle('lol:projects:read', (_e, id: unknown, rel: unknown) => (
         isStr(id) && isStr(rel) ? projects().read(id, rel) : badArgs));
@@ -939,6 +943,7 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
+                tables,
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),

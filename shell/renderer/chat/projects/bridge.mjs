@@ -399,5 +399,9 @@ export function install(app) {
 
 /** A film's shots changed by hand in EffectCraft or AniCraft (src/main/handWork.ts), or null on a build without it. */
 export function handDoor() { return preloadProp('hand', ['apps', 'watch', 'base', 'open', 'onEvent']); }
+/** The tables a person gave to a film (src/main/tables.ts), or null on a build without it. */
+export function tablesDoor() { return preloadProp('tables', ['of', 'add', 'remove']); }
+/** A film's tables, without their rows. @param {string} projectId @returns {Promise<{id: string, name: string, columns: {name: string, kind: string, unit: string}[], rows: number}[]>} */
+export async function tablesOf(projectId) { const door = tablesDoor(); const l = door && projectId ? await door.of(projectId).catch(() => null) : null; return Array.isArray(l) ? l : []; }
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
 export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }

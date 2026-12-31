@@ -112,6 +112,8 @@ const PROJECTS_OPS = [
     'write', 'writeBinary', 'remove', 'reveal', 'open', 'path',
 ];
 
+/** @type {null | (() => void)} the tables of films that are gone (build/main/tables.js) */
+let sweepTables = null;
 function wireProjects() {
     let factory = null;
     try {
@@ -135,6 +137,7 @@ function wireProjects() {
     for (const op of PROJECTS_OPS) {
         ipcMain.handle(`lol:projects:${op}`, async (_e, ...args) => {
             if (typeof api[op] !== 'function') return { ok: false, code: 'E_IO', message: `no such op ${op}` };
+            if (op === 'list' && sweepTables) sweepTables();
             return api[op](...args);
         });
     }
@@ -391,8 +394,12 @@ function wireStudio() {
         down: async (_rt, dir, beside) => noWall || (realWall ? command.wallDown(agentRt, dir, beside) : null),
         run: (_rt, dir, words, o) => (realWall ? command.runCommand(agentRt, dir, words, o) : Promise.resolve({ ended: 'done', code: 0, out: 'nothing was run here\n', ms: 10 })),
     };
+    const tables = require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects') });
+    require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    sweepTables = () => tables.sweep();      // as src/main/index.ts, each time the films are listed
     const make = () => factory({
         wall,
+        tables,
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
