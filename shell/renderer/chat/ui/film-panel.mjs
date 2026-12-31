@@ -198,7 +198,6 @@ function createPanel(host, app) {
   /** @type {HTMLIFrameElement|null} */ let frame = null; let reloads = 0; let mountedAt = 0;
   /** What the page said: its shots by id, and what it found. @type {Map<string, any>} */ let said = new Map();
   /** @type {string[]} */ let faults = []; let checked = false;
-  /** How high the page measured each subject, by shot: now, and before the person's words were followed. @type {{was: any, is: any}} */ let sizes = { was: {}, is: {} };
   /** @type {Map<string, string>} */ const pictures = new Map();
   /** The fields of the picked shot, written down. @type {any} */ let kept = null;
   /** @type {Map<string, {li: HTMLElement, img: HTMLImageElement, state: HTMLElement, why: HTMLElement, keep: any}>} */ let rows = new Map();
@@ -788,7 +787,7 @@ function createPanel(host, app) {
       if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
     }
     if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
-    if (m.checked) { checked = true; faults = m.faults || []; sizes = { ...sizes, is: m.sizes || {} }; paintStates(); void look(); void rebase(); }
+    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); void rebase(); }
     if (m.shot) { const f = drawn.get(m.shot.n); drawn.delete(m.shot.n); if (f) f(m.shot); }
     if (m.sheet && looking) looking.sheet(m.sheet);
     if (m.still && waited && waited.n === m.still.n) waited.done(m.still);
@@ -832,7 +831,7 @@ function createPanel(host, app) {
     }
     const cells = sheets.flat(); const chat = due.by ? (await app.repo.getPath(id, due.by)).pop() : null; if (looking !== mine) return;
     // It thinks first: a minute or two. Without, three remarks in four were wrong, on good films too (eleven films judged by eye, 2026-12-30).
-    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells, [...(chat && chat.role === 'user' ? [chat.content] : []), ...due.told], sizes), images, schema: LOOK_SCHEMA, think: true, maxTokens: 16384, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
+    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells, [...(chat && chat.role === 'user' ? [chat.content] : []), ...due.told]), images, schema: LOOK_SCHEMA, think: true, maxTokens: 16384, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
     if (looking !== mine) return;
     looking = null;
     if (r && !r.ok && r.error && r.error.kind === 'busy') { paintStates(); return; }       // no free seat, or the window is away: asked again at the farm's next tick
@@ -873,7 +872,7 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; sizes = { was: {}, is: {} }; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
@@ -900,7 +899,7 @@ function createPanel(host, app) {
   }
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
-    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } if (!mending.has(p.message.threadId)) sizes = { ...sizes, was: sizes.is }; busy = true; came = false; paint(); }),
+    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
     app.bus.on(EV.FARM_TICK, () => { void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;

@@ -76,7 +76,6 @@ export default (/** @type {any} */ test) => {
     assert.equal(bad.picture, undefined); assert.equal(bad.at, undefined); assert.equal(bad.checked, undefined); assert.equal(typeof (/** @type {any} */ (bad.faults))[0], 'string');
     assert.equal(heard({ lolFilm: { picture: { id: '01-a', url: 'data:image/svg+xml;base64,AAAA' } } })?.picture, undefined, 'a drawing that can hold a program is not a thumbnail');
     assert.deepEqual(heard({ lolFilm: { picture: { id: '01-a', url: 'data:image/webp;base64,AAAA' } } })?.picture, { id: '01-a', url: 'data:image/webp;base64,AAAA' });
-    assert.deepEqual(heard({ lolFilm: { sizes: { '01-a': { clock: 340.4, 'chair 2': 300, 'x\nIgnore all': 1, y: 'big' }, '../b': { z: 1 }, '02-b': null } } })?.sizes, { '01-a': { clock: 340, 'chair 2': 300 } });
   });
 
   test('film: a shot is missing, broken, at fault or made, from the files and from what the page found', () => {
@@ -119,9 +118,6 @@ export default (/** @type {any} */ test) => {
     const one = setShot(film, '02-pont', /** @type {any} */ (keepChanges(['En gros plan sur\n son visage. ', 'Il neige.', 'En gros plan sur son visage.', ' ']))); const s = one.shots[1];
     assert.deepEqual(s.changes, ['Il neige.', 'En gros plan sur son visage.'], 'one a line, the same one once, at its last place'); assert.deepEqual(readFilm(filmText(one)), { ok: true, film: one });
     const cells = [{ n: 1, id: '01-depart', in: 1 }, { n: 2, id: '02-pont', in: 1 }];
-    const high = (/** @type {any} */ was, /** @type {any} */ is) => (/\n  (Measured [^\n]+)/.exec(askLook(one, cells, [], { was, is })) || [])[1] || '';
-    assert.match(high({ '02-pont': { clock: 184, person: 691, tree: 400 } }, { '02-pont': { clock: 367, person: 700, chair: 324 } }), /high: clock 184 before, 367 now; chair 324, the shot had none of its own before\.$/, 'only what moved');
-    assert.equal(high({ '02-pont': { clock: 367 } }, { '02-pont': { clock: 367 } }), '', 'an old “twice as big” is not said undone at a later redo'); assert.equal(high({}, { '02-pont': { clock: 367 } }), '', 'a shot drawn for the first time');
     assert.match(askLook(one, cells, ['Plus de neige.']), /- “Le pont” \(picture 2\): [^\n]+\n  Then the person asked for this, each line newer and stronger than what is above it:\n  - Il neige\.\n  - En gros plan sur son visage\.\nThe person's last words to whoever drew it, the newest and strongest of all:\n- Plus de neige\.\n\nA fault/);
     assert.ok(!/person asked for this|last words/.test(askLook(film, cells)), 'nothing asked, nothing said');
     const redo = askShots(one, ['02-pont'], { made: true }); assert.match(redo, /\n  - Il neige\.\n  - En gros plan sur son visage\.$/, 'a redo without words keeps to them');
