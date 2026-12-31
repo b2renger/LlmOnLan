@@ -185,7 +185,7 @@ async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ..
 }
 
 // End what a farm that stopped without `lol down` left running. `rt`: its record, as ownRuntime left it. Every number in
-// it, whatever its name: `lol up` and the Farm app each had a list of their own, and Basalt was missing from one, five
+// it, whatever its name: `lol up` and the Farm app each had a list of their own, and Basalt was missing from one, four
 // plugins from the other (2026-12-31). vLLM has no number there and stays: the next `lol up` keeps it (D4).
 async function endRecorded(rt, { kill = killTree } = {}) {
     if (!rt) return;

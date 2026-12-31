@@ -122,8 +122,8 @@ const pgid = async () => { const s = await status(); return s && s.running ? s.r
 
 // ---- the farm ----------------------------------------------------------------------------------------------------
 const LIB = [
-    { id: 'fake-a', label: 'Fake A', folder: 'fake-a', sizeGb: 0.1, weightsGib: 0.1, vision: false, args: ['--enable-prefix-caching'] },
-    { id: 'fake-b', label: 'Fake B', repo: 'fake/fake-b', sizeGb: 0.1, weightsGib: 0.1, vision: false, args: ['--enable-prefix-caching'] },
+    { id: 'fake-a', label: 'Fake A', folder: 'fake-a', sizeGb: 0.1, weightsGib: 0.1, vision: true, args: ['--enable-prefix-caching'] },
+    { id: 'fake-b', label: 'Fake B', repo: 'fake/fake-b', sizeGb: 0.1, weightsGib: 0.1, vision: true, args: ['--enable-prefix-caching'] },
 ];
 function writeConfig(vllm = {}, top = {}) {
     fs.writeFileSync(path.join(scratch, 'lol.config.json'), JSON.stringify({
@@ -836,7 +836,7 @@ const STEPS = {
         const ask = () => JSON.parse(execFileSync(py, ['-I', '-c', snippet], {
             env: { ...process.env, CLASSIFY_VLLM_URL: `http://127.0.0.1:${PORTS.vllm}` }, encoding: 'utf8', timeout: 60000, windowsHide: true,
         }).trim().split('\n').pop());
-        const qwen = { id: 'qwen3.6-fake', label: 'Qwen3.6 (fake)', folder: 'fake-a', sizeGb: 0.1, weightsGib: 0.1, vision: false, args: ['--enable-prefix-caching'] };
+        const qwen = { id: 'qwen3.6-fake', label: 'Qwen3.6 (fake)', folder: 'fake-a', sizeGb: 0.1, weightsGib: 0.1, vision: true, args: ['--enable-prefix-caching'] };
         writeConfig({ model: 'qwen3.6-fake', library: [...LIB, qwen] });
         await bootReady();
         const r = ask();
