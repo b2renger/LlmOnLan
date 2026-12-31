@@ -15,7 +15,7 @@ type FsApi = typeof fspPromises;
 
 export type ErrCode =
     | 'E_ROOT' | 'E_ID' | 'E_PATH' | 'E_EXT' | 'E_SIZE' | 'E_QUOTA' | 'E_RATE'
-    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO';
+    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO' | 'E_TABLE';
 
 export type Err = { ok: false; code: ErrCode; message: string };
 export type Ok<T> = { ok: true } & T;
