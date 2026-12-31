@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges } from '../projects/film.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
@@ -586,7 +586,7 @@ function createPanel(host, app) {
   function pick(/** @type {string} */ id) {
     picked = picked === id ? '' : id;
     const s = said.get(id);
-    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + Math.min(s.seconds * 0.4, 1.5) } });
+    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + Math.max(settled(s.seconds), Math.min(s.seconds * 0.4, 1.5)) } });
     paint();
   }
 

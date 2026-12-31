@@ -488,7 +488,7 @@
   it hands its own Node to the studio tests' stand-in coding agent as `LOL_TEST_NODE`, as the app runs that agent on a
   Node of its own; ELECTRON_NODE_TESTS_PLAN) and `chat-lint.js` (the static gate, on this machine's node); `chat-scope.js` was LOL Chat vNext's phase
   gate (2026-09): it flags every change outside that phase's allowlist — the farm, CLAUDE.md, most of main — so it is
-  not a gate today; `asar-probe.js`; `node test/chat-harness/run.js [--slot n] [--phase p]` (a chat-only
+  not a gate today; `asar-probe.js`; `node test/chat-harness/run.js [--slot n] [--phase p] [--reduced-motion]` (a chat-only
   Electron driven over CDP against a NON-beaconing `mock-farm.js`; `--phase perf` = the perf budgets). The
   legacy `npm test` = `e2e.js` drives the real app against a beaconing mock — a spare box only (Electron's
   single-instance lock and the owner's real DATA_DIR make it unsafe on a box with a client open). **The class rehearsal**

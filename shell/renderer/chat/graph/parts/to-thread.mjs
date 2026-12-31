@@ -73,7 +73,10 @@ export const toThread = /** @type {any} */ ({
   order: 400,
   label: t('parts.toThreadLabel'),
   thinks: false,
-  size: { w: 250, h: 170 },
+  // Its red sentence takes four lines in a Mac's letters, three in Windows': the box holds four, and an older, shorter one
+  // is raised when it opens (k9-fit).
+  size: { w: 250, h: 190 },
+  minH: 190,
   inputs: [{ name: 'value', label: t('parts.toThreadInput'), accepts: ['any'], many: true, required: true }],
   output: null,
   defaults: () => ({ role: 'assistant', prefix: '' }),

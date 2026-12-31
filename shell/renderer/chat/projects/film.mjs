@@ -273,6 +273,8 @@ export const faultsOf = (said, faults) => (said && said.name ? faults.map((x) =>
 const LOOK_MOST = 36; const LOOK_SHEET = 12;
 export const LOOKS = 2;
 
+/** The first moment of a shot that is all its own: the passage from the shot before lasts 0.8 s, or the whole of a shorter shot (lol-motion.mjs ▸ fade). @param {number} seconds */
+export const settled = (seconds) => Math.min(0.9, seconds * 0.9);
 /** The moments the look is shown, in sheets: two pictures a shot when they fit on one sheet, one when there are many shots, never during the passage from the shot before.
  *  @param {{id: string, name: string, start: number, seconds: number, state: string}[]} shots what the page said @param {string[]} [ids] those shots only
  *  @returns {{n: number, id: string, name: string, at: number, in: number}[][]} */
@@ -280,7 +282,7 @@ export function momentsOf(shots, ids) {
   const all = shots.filter((s) => s.state === 'made' && s.seconds > 0 && (!ids || !ids.length || ids.includes(s.id))).slice(0, LOOK_MOST);
   const many = all.map(() => 1);
   for (let left = Math.min(LOOK_SHEET, Math.max(9, all.length * 2)) - all.length; all.length && left > 0; left -= 1) { const i = many.reduce((best, n, j) => (all[j].seconds / n > all[best].seconds / many[best] + 1e-9 ? j : best), 0); many[i] += 1; }
-  const cells = all.flatMap((s, i) => { const lead = Math.min(0.9, s.seconds * 0.3); return Array.from({ length: many[i] }, (_, j) => { const t = lead + (s.seconds - lead) * (j + 0.5) / many[i]; return { n: 0, id: s.id, name: s.name, at: Math.round((s.start + t) * 100) / 100, in: Math.round(t * 10) / 10 }; }); }).map((c, i) => ({ ...c, n: i + 1 }));
+  const cells = all.flatMap((s, i) => { const lead = settled(s.seconds); return Array.from({ length: many[i] }, (_, j) => { const t = lead + (s.seconds - lead) * (j + 0.5) / many[i]; return { n: 0, id: s.id, name: s.name, at: Math.round((s.start + t) * 100) / 100, in: Math.round(t * 10) / 10 }; }); }).map((c, i) => ({ ...c, n: i + 1 }));
   return Array.from({ length: Math.ceil(cells.length / LOOK_SHEET) }, (_, p) => cells.slice(p * LOOK_SHEET, (p + 1) * LOOK_SHEET));
 }
 
