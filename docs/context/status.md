@@ -3,11 +3,28 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-30) — released: client `v0.2.34` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+## Build status (2026-12-31) — released: client `v0.2.36` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
 
 > **On `main`, not released (2026-12-31):**
 > - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);
 > - client: Preferences with the servers first, and *About & updates* on one page; **Let the agent run its code** ([VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md)), a switch of each LOL Vibe project, off by default. Checked on Windows only.
+
+> **Client v0.2.36, released 2026-12-31 (the owner's word of 2026-12-31 01:00: published once every check passes).** v0.2.35, published the same night (00:33), and two repairs of LOL Computer and LOL Vibe's pages, nothing else:
+> - a sketch in ▶ Live that never ends, with another closed page beside it, **stopped the whole window, for twenty seconds or more** (v0.2.35 only: its own repair of a stuck sketch ended the process they share, and an error in the main process left the page waiting). The window goes on;
+> - a Code box that waits for something that never comes no longer stops the ▶ Live sketch beside it.
+>
+> **Checked:** on Windows, the whole harness on the code of the release (468 scenarios: 467 passed; `p2-notify` lost its connection to the test's own farm once, then passed 4 times of 4 alone and its whole family 99 of 99), 2,245 unit tests, the lint, and the release check on the package itself (first start, two farms, a chat, a PDF, the coding agent and its fence, the Computer, the five tabs, the tutorials, a quit and a kill during a reply, a damaged database repaired). On a hosted Mac (run 52868887270, the same code): 2,244 unit tests, and 459 of 468 scenarios, among them the nine `k12` ones that hold the two repairs. Of its 9 failures, 8 were seen on that Mac before; the ninth, `k1-runbar-escape-stops-from-the-bar`, presses Stop before a slow Mac has drawn it: the test's own race, in code this release does not touch
+> **Not checked:** a person's Mac: HUMAN_TESTS T18.
+
+> **Client v0.2.35, released 2026-12-31 (the owner's word of 2026-12-30 22:33: published by the session once every check passes).** What a person gets:
+> - **everything ComfyQ makes, from the chat** ([COMFYQ_FROM_CHAT_PLAN](../plans/COMFYQ_FROM_CHAT_PLAN.md)): a video, a song, a voice, a 3D object. A card that starts from a file opens a window to pick it; a sound or a video plays in the answer, a 3D object is a link;
+> - **the chat names what makes it** ([LEARN_AND_SUGGEST_PLAN](../plans/LEARN_AND_SUGGEST_PLAN.md) step 1): asked for a teaser, a page, a leaflet, its first sentence says which tab or which app of the computer makes it. One switch in *Preferences ▸ Creative apps* stops it;
+> - **Tell it** ([SPEAK_WHILE_IT_WORKS_PLAN](../plans/SPEAK_WHILE_IT_WORKS_PLAN.md)): a word to LOL Vibe's agent while it works, read at its next step;
+> - three tutorials more (48, 49, 50); a computer stuck on a looping sketch in LOL Computer is free at once; Stop works from the instant a message is sent; the page check lets nothing out by WebTransport; LOL Motion keeps a name typed while it reads the folder.
+>
+> **Checked:** on Windows, the whole harness on the code of the release (463 scenarios: 457 passed; the 6 others, run while another client was open on this computer, then passed 3 times of 3 alone), 2,239 unit tests, the lint, and the release check on the package itself (first start, two farms, a chat, a PDF, the coding agent and its fence, the Computer, the five tabs, the 50 tutorials with their 50 pictures, a quit and a kill during a reply, a damaged database repaired). On a hosted Mac (run 52858623203, `78d09696`): 2,238 unit tests, and 454 of 464 scenarios. Of its 10 failures, 9 were seen on that Mac before, and one is a test that read two moments (`k6-shots-a-pdf-with-too-many-pages`), corrected since and not run there again.
+> **Not right in it:** the freeze v0.2.36 repairs.
+> **Not checked:** a real ComfyQ job of each kind asked from the chat (a stand-in answered); the three features on a person's Mac: HUMAN_TESTS T18, numbers 48 to 50.
 
 > **Client v0.2.34, released 2026-12-30 (the owner's word of 19:21: "give me a release to test with new features").** What a person gets:
 > - **the tabs in the owner's order:** LOL Chat · LOL Motion · LOL Vibe · LOL Computer · Docs. *LOL Chat* is Open WebUI, unchanged, with its own name and logo inside;

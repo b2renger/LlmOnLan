@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v0.2.36 is out, and its files are checked</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 02:18 · <a href="index.html">all the reports</a></p>
+<h1>v0.2.36 is out, and its files are checked</h1>
+<p class="lead">Take this one, not v0.2.35 of 00:33, which could freeze. It has the three new things to try: anything ComfyQ makes, asked from the chat; a chat that says which tool makes what you want; and a word to LOL Vibe's agent while it works.</p>
+</header>
+<main>
+<h2>Start here</h2>
+<ol>
+<li>In LlmOnLan on your Mac: <b>Preferences ▸ Startup &amp; updates ▸ Check for app updates</b>, then <b>Restart &amp; install update</b>. First install: take <a href="https://github.com/b2renger/LlmOnLan/releases/tag/v0.2.36">LlmOnLan-0.2.36-mac-arm64.dmg</a>.</li>
+<li>With the VPN on, choose the farm <code>10.10.16.84</code> (<b>Preferences ▸ Connection ▸ Add by address</b>, the first time).</li>
+<li>Open <b>Docs</b> and do tutorials <b>48, 49 and 50</b>. Tell me the number and <i>works</i>, or what you saw. The other 47 have not moved, and stay to be done in any order.</li>
+</ol>
+<h2>What v0.2.36 repairs</h2>
+<ul>
+<li><b>The window could freeze, for twenty seconds or more (v0.2.35 only).</b> A sketch in <b>▶ Live</b> that never ends, with another box or a page running beside it, stopped the whole window. My own repair of a stuck sketch, made a few hours before, caused it. Now the window goes on, and the sketch says that it was stopped and how to start it again.</li>
+<li><b>A Code box that waits for something that never comes</b> no longer stops the ▶ Live sketch beside it.</li>
+</ul>
+<p>It was found and repaired within half an hour of v0.2.35 going out, by a test being written for the camera boxes. My test bench did not look at errors of the app’s main program: it does now, and fails on them.</p>
+<h2>What is new since v0.2.34</h2>
+<table>
+<tr><th>Tutorial</th><th>What you can do</th><th>Try it with</th></tr>
+<tr><td>48. Your photo as a video, or in 3D</td><td>Ask ComfyQ for a video, a song, a voice or a 3D object from LOL Chat. When it needs a file of yours, a window opens to pick it. Sounds and videos play in the answer. <b>It needs a ComfyQ machine that answers through your VPN.</b></td><td><i>Anime une de mes photos : l’eau bouge doucement, les nuages passent, 5 secondes. Lance la vidéo.</i></td></tr>
+<tr><td>49. The chat says where to make it</td><td>Ask for a thing. The first sentence names the tab or the app that makes it, then the chat helps you as usual.</td><td><i>Il me faut un teaser de 20 secondes pour la journée portes ouvertes de l’école.</i></td></tr>
+<tr><td>50. Say something while the agent works</td><td>In LOL Vibe, write a sentence while the agent is busy and press <b>Tell it</b>. It reads it at its next step, without stopping.</td><td><i>Pas de tableau : des cartes.</i></td></tr>
+</table>
+<figure><img src="../../shell/renderer/docs/img/suggest.webp" alt="A chat asked for a teaser: its first sentence names LOL Motion" style="max-width:100%"><figcaption>The chat asked for a teaser: it names LOL Motion first.</figcaption></figure>
+<figure><img src="../../shell/renderer/docs/img/tell-it.webp" alt="LOL Vibe's agent at work, with Tell it beside Stop" style="max-width:100%"><figcaption><b>Tell it</b>, beside the square that stops the agent.</figcaption></figure>
+<h2>Also repaired since v0.2.34</h2>
+<ul>
+<li><b>Stop</b> works from the first instant. Pressed just after a message was sent, while the chat was still reading your documents, it did nothing, and the reply was written to its end. A run on a hosted Mac showed it last night.</li>
+<li>LOL Computer: after a sketch that never ends, the next one starts at once. It could stay blocked before.</li>
+<li>LOL Motion: a name typed while the film's folder is being read is kept.</li>
+<li>The check of a page made by LOL Vibe lets nothing out to the internet by a road we had left open (WebTransport).</li>
+<li>LOL Vibe and LOL Motion ask for the coding agent when it is not on the computer. On your Mac it was not: open LOL Motion and press <b>Install the coding agent</b> (about 120 MB), at the top of its first page. From v0.2.37 the button <b>Make the film</b> does it by itself.</li>
+</ul>
+<h2>What was checked</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>The whole client, driven by a test on Windows, on the release’s code</td><td>467 of 468 scenarios pass. One (<code>p2-notify</code>) lost its connection to the test’s own farm once; alone it then passed 4 times of 4. Why the connection was lost is not known.</td></tr>
+<tr><td>The four scenarios that reproduce the freeze, five times each</td><td>On v0.2.35’s code: 1 pass of 20. With the two repairs: 20 of 20.</td></tr>
+<tr><td>The unit tests and the text rules</td><td>2,245 pass, none fails; no rule is broken.</td></tr>
+<tr><td>The installed program itself, on Windows (first start, two farms, a chat, a PDF, the coding agent, the Computer, the five tabs, a quit and a kill during a reply)</td><td>All pass.</td></tr>
+<tr><td>The same code on a Mac rented from GitHub</td><td>2,244 unit tests pass, and 459 of 468 scenarios, among them the nine about stuck sketches. Of the 9 that fail, 8 failed there before, on a slow Mac without a graphics card. The ninth is new: the test pressed <b>Stop</b> before the Mac had drawn it. The test is corrected; the app was not at fault.</td></tr>
+<tr><td>The published files</td><td>37 files. The installers for Windows, Mac (Intel and M) and Linux are the ones their update lists describe; the ten packages of the chat engine and of the coding agent match their own sums. The program was not started on a Mac or on Linux.</td></tr>
+</table>
+<h2>What nobody has done yet</h2>
+<ul>
+<li>A real ComfyQ job of each kind asked from the chat: a stand-in answered in its place, so that nothing was booked on the machines people use.</li>
+<li>The three new things on a person's Mac: that is your test.</li>
+</ul>
+<h2>What comes next</h2>
+<p>Your word of this night on Preferences is done and waits for the next client: <b>Servers</b> first, and <b>About &amp; updates</b> on one page. That client, <b>v0.2.37</b>, also brings: LOL Vibe’s agent runs its own programs (off by default), LOL Motion looks at its film and corrects it, a shot opens in EffectCraft or AniCraft, a script as long as you want, and an agent that says how to install itself. Your notes on each shot, and films nearer to fframes, come after it: <a href="../plans/FILM_CRAFT_PLAN.md">the plan</a>. The farm <b>v0.0.73</b> brings the three starting presets you asked for (General, Code, Fast). I ask you before I publish either. What you find on your Mac comes first.</p>
+</main>
+</body>
+</html>
