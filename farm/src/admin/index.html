@@ -249,7 +249,10 @@ function render(s) {
   // Two bars (docs/archive/plans/VLLM_MANAGED_PLAN.md §7.3): the JOB (a switch, a start, an Apply,
   // an Ollama pull) and the DOWNLOAD (installing vLLM, a vLLM model), which runs
   // while the farm keeps serving. Each gets Stop when it can be stopped halfway.
-  const jobBar = barOf(shownBar(job, Date.now()), 'job') + barOf(shownBar(s.download, Date.now()), 'download');
+  // A start's download that ended well says "Ready, press Switch now" (startsCard): gone once it is not waiting any more.
+  const dl = s.download;
+  const switched = !!(dl && dl.done && dl.ok && dl.kind === 'start' && !((s.starts && s.starts.starts) || []).some((x) => x.ready && dl.about === 'start:' + x.id));
+  const jobBar = barOf(shownBar(job, Date.now()), 'job') + (switched ? '' : barOf(shownBar(dl, Date.now()), 'download'));
 
   // --- what serves ----------------------------------------------------------------
   // The headline answers the two questions the panel never used to: what is users'

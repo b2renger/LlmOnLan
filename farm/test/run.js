@@ -11055,6 +11055,11 @@ test('panel: Get started comes first, three models side by side: in use, grey wi
     const ready = render(adminState({ starts }));
     assert.ok(tile(ready, 'Fast').includes('2 people are connected.') && /data-startnow="fast">Switch now/.test(ready));
     assert.ok(/data-startnow="fast" disabled/.test(render(adminState({ starts, job: { label: 'x', done: false } }))), 'not during another job');
+    // The line of the download that ended says to press it: gone once the start is not waiting.
+    const ended = { kind: 'start', about: 'start:fast', label: 'Getting Fast ready', message: 'press Switch now', done: true, ok: true, finishedAt: Date.now() };
+    assert.ok(render(adminState({ starts, download: ended })).includes('press Switch now'));
+    assert.ok(!render(adminState({ starts: view({ onDisk: true, now }), download: ended })).includes('press Switch now'), 'switched since');
+    assert.ok(render(adminState({ starts: view(), download: { ...ended, ok: false, error: 'No room left' } })).includes('No room left'), 'a failure stays');
     // Its download on the bar: no second press; and vLLM's section does not open for it.
     const getting = render(adminState({ starts: view(), download: { kind: 'start', about: 'start:code', label: 'Getting Code ready', done: false } }));
     assert.ok(tile(getting, 'Code').includes('<button disabled>Downloading…</button>') && !engIsOpen(getting, 'vllm'));

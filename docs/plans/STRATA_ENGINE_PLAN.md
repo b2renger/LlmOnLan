@@ -8,13 +8,13 @@ built (2026-12-31, not released); step 3, the real Strata behind the farm on a g
 
 ## Who it is for
 
-**One person at home, with a gaming computer.** Never a class: its speed is shared, about 300 tokens a second in all, whether one person asks or eight.
+**A few people, with a gaming computer** (the owner, 2026-12-31: *"for a few users on any card: strata"*; *one person at home* until then). Never a class: they share its speed, about 300 tokens a second in all, whether one person asks or eight.
 
 ## What you would see
 
 In the farm's panel, a section **Strata**, closed, under the other engines. Opened:
 
-> For one person at home, not for a class. This computer can run it: RTX 4070, 12 GB of graphics memory, 64 GB of memory.
+> For a few people, not for a class: they share its speed. This computer can run it: RTX 4070, 12 GB of graphics memory, 64 GB of memory.
 > **Set up Strata.** Downloads 36 GB (the program from GitHub, the model from Hugging Face), checks every file, and keeps them in this folder. The farm keeps serving meanwhile.
 > **[ Set up Strata ]**
 
@@ -62,7 +62,7 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 ## What was built (2026-12-31)
 
 - **The engine** (step 1): `farm/src/strata.js`, in the place Basalt uses. Set up, start, stop, one new start after a crash, settings, remove. How it works:
-  [farm.md](../context/farm.md); for an operator: [the farm's README](../../farm/README.md#strata-run-by-the-farm-one-person-at-home).
+  [farm.md](../context/farm.md); for an operator: [the farm's README](../../farm/README.md#strata-run-by-the-farm-a-few-people).
 - **The panel** (step 2): the section, with a picture looked at for each state: not set up, can't run here, standby, starting, serving, stopped, couldn't start.
 - **One hole closed on the way:** Strata's server opens a picture named by its path on the computer. The farm's gate now refuses such a request, for every engine.
 - **Proof with a stand-in Strata** (a real `lol up`, its gate, LiteLLM, the panel's own routes; no graphics card): 33 checks. Among them: a chat through the gate; the third person told to

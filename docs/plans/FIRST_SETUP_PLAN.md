@@ -32,8 +32,10 @@ You install the Farm app on a computer. Before any download, one screen:
 | less, or no graphics card | Gemma 4 E4B | 6.6 GB | 27 of 28; 5.7 GB of the card, two people at 16k each (2026-12-30) |
 
 - All four read pictures. A model that can't is never picked.
+- **Where Basalt or Strata can run one of the panel's three starts, the first model is the E4B, whatever the card** ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md), the owner, 2026-12-31): an RTX 50, an RTX PRO Blackwell, a DGX Spark, or an NVIDIA
+  card with 64 GB of memory on Windows. 37 GB for a model you replace an hour later would be a waste. The panel then opens on *Get started*. The table holds for the others: a Mac, Linux with an older card, no card.
 - **A Mac** shares one memory between everything: we count two thirds of it. So a Mac with 16 GB counts for 10: the 12B, which takes 11, doesn't fit there, and it gets the E4B.
-- **A big NVIDIA card** (Blackwell, 48 GB or more) starts on Ollama like the others. The panel then offers Basalt, which serves a class better.
+- **A big NVIDIA card** (Blackwell, 48 GB or more) starts on Ollama like the others, with the E4B. The panel's *Get started* then brings Basalt with the model you pick.
 - On a small computer the same 12B also reads scanned pages, so **19 GB less to download** than today.
 
 ## Steps

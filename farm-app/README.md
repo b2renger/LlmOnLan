@@ -25,6 +25,10 @@ model*, one honest line for each. Too little disk is said there, with Install gr
 | 12 to 23 GB | Gemma 4 12B (`gemma4:12b`) | 8 GB |
 | less, or no NVIDIA card | Gemma 4 E4B (`gemma4:e4b`) | 6.6 GB |
 
+**Where the panel can offer a stronger model next, the first choice is Gemma 4 E4B, whatever the card** (since 2026-12-31, not released yet): on an NVIDIA
+Blackwell card (RTX 50, RTX PRO Blackwell, DGX Spark), and on Windows with an NVIDIA card and 64 GB of memory. About 10 GB in all, and the farm is
+there; the panel then opens on [Get started](../farm/README.md#get-started-three-models). The other models stay under *Choose another model*.
+
 A Mac and a DGX Spark share one memory between everything: two thirds of it count. The memory of an AMD or Intel card is
 not read, so such a computer gets the last row, and can choose another. All four read pictures. The table and its
 sentences are in one file, `farm/src/firstModel.js`. **An installed farm does not change**: a wizard run again (its
@@ -80,7 +84,8 @@ itself is run from the panel below.
 
 ## The model, its name, and capacity — in the panel, not in Settings
 
-All of it lives in the window itself. The panel opens on **Presets** (one click sets the farm up for a kind of
+All of it lives in the window itself. The panel opens on **Get started** (three models, for a general use, for code, for speed; the
+farm picks the engine; not released yet), then **By use**, the presets (one click sets the farm up for a kind of
 session: Balanced, the default; Documents; LOL Vibe; Computer; **Review…** shows why and every change first), then
 **Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card; Strata on a Windows computer with an NVIDIA card, not released yet).
 Each section holds everything about its engine (its models, its part of Model storage); every section but the

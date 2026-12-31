@@ -6,8 +6,8 @@ catalog, and the **default** — serving `gemma4:26b` out of the box: documents,
 24 GB and above),
 **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (`llama-server`, one model, fastest for a few people)
 or **[vLLM](https://docs.vllm.ai)** (many people at once on a big NVIDIA GPU, installed and run by the farm), and on
-NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)**; for one person at home,
-**[Strata](#strata-run-by-the-farm-one-person-at-home)** (not released yet) —
+NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)**; for a few people,
+**[Strata](#strata-run-by-the-farm-a-few-people)** (not released yet) —
 **generates** a [LiteLLM](https://docs.litellm.ai) proxy config that fronts it as one OpenAI‑compatible,
 load‑balanced endpoint, runs the proxy, and broadcasts a UDP discovery beacon so clients find it with
 no URL typed. The engine and the model are chosen in the admin panel, which writes them to the config;
@@ -121,7 +121,7 @@ voice toggle (off by default) · `--ocr` / `--no-ocr` override the document‑OC
 A farm knows **three** built-in engines — Ollama, llama.cpp (this section) and
 [vLLM](#vllm-run-by-the-farm), each switched to from the panel — plus, on NVIDIA Blackwell cards,
 [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only), on a Windows computer with an NVIDIA card,
-[Strata](#strata-run-by-the-farm-one-person-at-home), and an [`external`](#config--lolconfigjson)
+[Strata](#strata-run-by-the-farm-a-few-people), and an [`external`](#config--lolconfigjson)
 server a developer configures (SGLang, TensorRT-LLM, another machine). It serves through **one at a time**.
 Knowing which one is serving is the thing to understand before changing models or sizing for a group.
 
@@ -657,7 +657,8 @@ Then the panel's **Basalt** section offers **Serve**:
 Basalt**. It downloads Basalt's release for this computer (the DGX Spark's `linux-arm64` one), builds its Python side
 with the farm's own Python, downloads a Qwen4 pack chosen for the card (4-bit on a Spark, 8-bit on a 96 GB card),
 checks each file, runs `basalt doctor`, and writes the block above. The farm keeps serving meanwhile; a 34 GB pack takes
-about 95 minutes at 6 MB/s, and an interrupted download starts over. On a Basalt farm a [preset](#presets) switches the
+about 95 minutes at 6 MB/s, and an interrupted download starts over. [Get started](#get-started-three-models) does the same
+for the model you pick there, then switches. On a Basalt farm a [preset](#by-use-the-four-presets) switches the
 plugins only, keeps the model, context and seats, and quotes what was measured on this box.
 
 **Models, settings and updates from the panel** (since farm-v0.0.68; BASALT_SETTINGS_PLAN, the owner's
@@ -686,13 +687,13 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
   128k and 16 seats, two stops, a switch to Glimmer and back to Qwen4, Start; each with a picture chat through the
   farm's gate.
 
-## Strata, run by the farm (one person at home)
+## Strata, run by the farm (a few people)
 
 *Not released yet* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). The
 farm's side is tested with a stand-in; **the real Strata has not run behind the farm on a graphics card yet.**
 
 [Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small NVIDIA card: what the card cannot
-hold stays in the computer's ordinary memory. **For one person at home, not for a class:** its speed is shared, about 300
+hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed, about 300
 tokens a second in all, whether one person asks or eight. Run by hand on a big card held to 8 GB, it gave one person 80
 tokens a second where Ollama gave 30, with answers as good (RESULTS, 2026-12-30).
 
@@ -1244,9 +1245,38 @@ install, a model move). A second one in the same slot is refused rather than que
 because two model reloads racing is how a farm ends up with no backend at all. Some operations also wait for the other
 slot to be free.
 
-## Presets
+## Get started: three models
 
-The panel's **Presets** card (at the top, owner 2026-10-27) sets the farm up for a session in one go. One preset at a
+*Not released yet* ([STARTING_PRESETS_PLAN](../docs/plans/STARTING_PRESETS_PLAN.md), approved by the owner 2026-12-31). At the top of the panel, three
+models, each for a use. **The farm picks the engine that runs it on this computer:** [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only) on an NVIDIA
+Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-people), for a few people, else Ollama.
+
+| | Model | For | RTX PRO 6000 | DGX Spark | Elsewhere |
+|---|---|---|---|---|---|
+| **General** | Mistral 5 Nano | chat in good French, documents, pictures, the tools | 32 people, 16 who start together | 4 people, 2 who start together | grey: not measured |
+| **Code** | Muse Glimmer 1.5 30B | LOL Vibe's agent, a coding lab | 48 people, 16 who start together | 1 or 2 people | an RTX 50 of 32 GB runs it, not measured; else grey |
+| **Fast** | Qwen4 35B-A3B | the most people, the quickest answers, very long documents | 48 people, 32 who start together | 16 people, 8 who start together | an RTX 50 of 32 GB runs it, not measured; Strata (Windows, 64 GB of memory) and Ollama (a card of 48 GB, a Mac of 72): a few people |
+
+- **A button never installs another model under its name.** One that cannot run its model here, or that we have not tried, is grey
+  and says why. The people are those measured on this very card (`src/capacity/basalt.json`): on another, the panel says it does not know.
+- **For a class of 30 that starts together, take Fast.** On a big card that is not a Blackwell, the panel sends a class to
+  [By use](#by-use-the-four-presets), which serves with vLLM.
+- **Review…** says what Apply does, the size and the time of the download, and the model's licence. Two have a limit: Glimmer is not for
+  people under 18; Nano is a preview, and a business that sells access to it needs a separate licence.
+- **Apply** does the whole: the engine if it is missing, the model, each file checked, then the switch. **The farm serves during the
+  download.** At its end it switches by itself only when nobody is connected (no client open, no place held at the gate). Else the
+  button says **Switch now**, with how many people are connected: a class is never cut off by a download that ends.
+- **A model that does not start**, a download that fails, a disk too small: the farm goes back to what served before, or never left it, and
+  says why. A file downloaded whole stays, for the next try.
+- Its plugins stay as they are. The settings are the model's own (`basalt.json` `engine`): a window or a number of people changed by hand
+  in the Basalt section goes back to them when a start switches the model.
+- A farm with Strata cannot get Basalt, nor the reverse: they use the same place, and the button says to remove the other first.
+- **`start`** in `lol.config.json` = `{ id, engine }`: the start chosen, remembered beside `preset`, the use. A farm before this key
+  refuses a file that has it.
+
+## By use: the four presets
+
+The panel's **By use** card (*Presets* until 2026-12-31; owner 2026-10-27) sets the farm up for a session in one go. One preset at a
 time; each is picked **for this box** from the capacity page's own data and code (`src/presets.js` over
 `src/capacity/scenarios.js` `recommend()`, the spike's measurements and the estimator), and only among what this farm
 can run:
@@ -1620,7 +1650,8 @@ get *"the farm is busy"*).
 | `POST /lol/admin/llamacpp/model` · `/llamacpp/library/add` · `/llamacpp/library/remove` | Load a library entry or URL; edit the `.gguf` library. |
 | `POST /lol/admin/model/start` · `/model/stop` · `/model/default` · `/model/alias` | Offer / stop / make default / rename an Ollama model (`{ id }`, `{ id, alias }`). |
 | `POST /lol/admin/ollama/pull` · `/ollama/remove` | Download / delete an Ollama model. |
-| `POST /lol/admin/preset` | `{ id: "balanced" | "rag" | "vibe" | "computer", dryRun? }` — a [preset](#presets): `dryRun` answers `{ reasons, changes, restart, needs, refusal }` and changes nothing (it may check this computer for vLLM); without it, Apply as one job. |
+| `POST /lol/admin/preset` | `{ id: "balanced" | "rag" | "vibe" | "computer", dryRun? }` — a [preset](#by-use-the-four-presets): `dryRun` answers `{ reasons, changes, restart, needs, refusal }` and changes nothing (it may check this computer for vLLM); without it, Apply as one job. |
+| `POST /lol/admin/start` | `{ id: "general" | "code" | "fast", dryRun?, now? }` — [Get started](#get-started-three-models): `dryRun` answers `{ changes, licence, terms, when, refusal }` and changes nothing; without it, Apply (what is missing in the download slot, then the switch); `now`: Switch now, for one that is ready. |
 | `POST /lol/admin/plugin/<id>/enable` · `/disable` | Turn a farm plugin on or off, kept in `<id>.enabled` for the next start. A plugin not installed yet answers at once `{started, job}`: its install runs as the panel's job, `kind: 'plugin'`, each step and pip's bytes in `job` of `/lol/admin/state` (PLUGIN_PROGRESS, 2026-11-28). |
 | `POST /lol/admin/plugin/recommend` | `{ id, on }` — recommend a client plugin (Blender) to the fleet (session only). |
 | `POST /lol/admin/basalt-setup` | Set up Basalt on this computer (an NVIDIA Blackwell GPU only), in the download slot. |
@@ -1704,7 +1735,8 @@ nothing. Shape:
                "ollama": null },               //   (null = farm/.models, farm/.stt/models, Ollama's own place);
                                                //   "ollama" = an Ollama model folder used where it is, or the one the
                                                //   farm's Ollama kept reading when a move left its models (never pruned)
-  "preset": null,                              // the panel's preset: { "id": "vibe", "applied": {…} } ([Presets](#presets), above)
+  "preset": null,                              // the panel's preset: { "id": "vibe", "applied": {…} } ([By use](#by-use-the-four-presets), above)
+  "start": null,                               // the panel's start: { "id": "general", "engine": "basalt" } ([Get started](#get-started-three-models), above)
   "coordinator": false                          // aggregate LAN peers into one balanced endpoint
 }
 ```
@@ -1888,7 +1920,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 - **Admin panel (running the farm):** while `lol up` runs, open `http://<box>:41997/lol/admin` (the
   beacon `httpPort`) from any browser on the LAN — or click **"Manage this farm"** in the desktop
   client's fleet popover. The Farm app shows the same page as its own window. It is where the farm is
-  run: its **[presets](#presets)** (Balanced, Documents, LOL Vibe, Computer), which **engine** serves (Ollama, llama.cpp or vLLM, and Basalt on a Blackwell card) and which `.gguf` or vLLM model it loads, vLLM's
+  run: **[Get started](#get-started-three-models)** (General, Code, Fast), its **[presets](#by-use-the-four-presets)** (Balanced, Documents, LOL Vibe, Computer), which **engine** serves (Ollama, llama.cpp or vLLM, and Basalt on a Blackwell card) and which `.gguf` or vLLM model it loads, vLLM's
   install, downloads, Start and Stop (the vLLM section), the **name chats use**, **how many people**
   it serves at once, the **context window** (applied to whichever engine is serving), the **Ollama
   catalog** (download / offer / delete / make default), the **plugins** (web search, voice, OCR, document search, Classify, speech to text, SVG tracer, message bus, ComfyQ) and
@@ -1978,7 +2010,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   The farm does everything **around** the model — discovery, the seat gate, the shared password, OWUI
   wiring, web search, the panel — and never installs, starts, restarts or configures the server (except with
   `external.basalt` or `external.strata`, where the farm runs [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only) or
-  [Strata](#strata-run-by-the-farm-one-person-at-home) itself). It
+  [Strata](#strata-run-by-the-farm-a-few-people) itself). It
   polls `GET {baseUrl}/models`: unreachable at boot → it falls back to the built-in engine with the
   reason in the panel; dying later → the farm goes unhealthy so clients fail over, exactly like a dead
   llama-server. `contextLength`/`parallel` are declarations, not measurements (no portable endpoint
