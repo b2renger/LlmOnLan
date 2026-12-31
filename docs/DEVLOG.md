@@ -17,6 +17,7 @@ MOTION_IDEAS_PLAN step 9, the last three checks a film of LOL Motion makes of it
 - **What it says:** *the text “Elle l’écrit sur un carnet.” is whole for 0.8 s only, and its 5 words take 1.5 s to read: show it sooner, let it go later, or write fewer words.* One text a shot, after all the other faults, because a page's console keeps the first 2,000 characters.
 - **The plan's figure, counted another way:** 0.4 s and 0.3 s a word, all of it asked of the time a text is whole, called 35 texts too short, most of them easy to read. The 0.4 s is counted while the text comes, and a text is said when more than one word's time is missing.
 - **Checked, in Node only so far** (the evening's calm: no window): the page's whole check on 85 flat films; the unit, red without the check and red with each of eight changes made to its rule; the six ready-made films in English, in French and about another subject, nothing said; lint 0.
+- **Taken out, the two others:** all that comes at the same instant, and a thing that jumps, in *matter and light*. On 88 films, 417 shots, 17 remarks: a spark and its tail, a light and its halo, a printer's nozzle, our own `fall` at the ground. None of use ([RESULTS.md](spike/RESULTS.md) ▸ *What comes at the same instant*, each with its verdict). Nothing of them is in the code.
 
 ## 2026-12-31 (19:40-23:27), by day: **the charts of a film, drawn from the person's table** (branch `motion-charts`, for v0.2.39)
 

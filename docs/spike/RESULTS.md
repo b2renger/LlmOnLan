@@ -4195,6 +4195,33 @@ MOTION_IDEAS_PLAN step 9, the first of its three measures. The page's own check 
 - **The first way of counting was wrong.** With the 0.4 s asked of the time a text is whole, 35 texts were too short, and most of them read well: a title that takes half a second to come is seen while it comes. The 0.4 s is counted there now.
 - **What it costs:** 6,044 pictures drawn by the check in place of 5,692 (+6 %); none more for 58 films of 85, 40 more for the worst.
 
+### What comes at the same instant, and what jumps, in *matter and light*: measured, and not built (2026-12-31, 23:36 to 23:56, this computer, in Node, from the numbers each shot gives)
+
+The two other measures of the same step, on the 88 films in *matter and light* of the same folders that load (417 shots; seven files or shots do not). Tried first on three shots made to be wrong or right: three things that come together are said, the same three 0.1 s apart are not, a ball that changes place at once is said. The camera held still: with the shot's own move, a thing it passes was taken for a thing that comes.
+
+**All at the same instant** (two things or more come, all within 0.05 s): 6 remarks.
+
+| Film, shot | What comes together | Verdict |
+|---|---|---|
+| q-e-pain and its near-copy pj-pain-sq, *L’eau* | the water poured, the ground it wets | false: one gesture |
+| q-h-jazz, *Vendredi* | a light, its halo | false: one thing in two parts |
+| q-k-atelier, *L'étincelle* | a spark, its tail | false, the same |
+| q-kb-jazz, *Le cercle* | a light, the circle it draws | false, the same |
+| q-s-couleurs, *Le mélange* | green, orange, violet | true, and meant: three colours born of one turn |
+
+The words, asked the same (0.1 s): 9 shots of 93 that have two, a caption with its word each time, one of our own ready-made films among them.
+
+**A jump** (every part of a thing changes place by more than 5 % of the picture's height in no time): 11 remarks, on four things in three films.
+
+| Film, shot | What jumps | Verdict |
+|---|---|---|
+| q-h-imprimer, *Le trait*, 7 times | the nozzle, up by one layer | true, and meant: a printer does that |
+| q-k-expo-s, *Le robot* | a poster that lands | false: our own `fall` flattens a thing at once when it touches the ground |
+| q-s-imprimer, *Couche par couche*, twice | two parts of a rabbit | false: the head comes, and the names of the parts after it move by one |
+| q-s-imprimer, the same | a puff of steam | false: it goes back to its start once it is too small to see |
+
+**Not one remark of the 17 is of use to a person, so neither is built.** Each would have cost the agent a turn on a film that was right. These films don't have the two faults: the words they are written with (`spring`, `fall`, `out`) each take their time. To look at again if a film shows one.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
