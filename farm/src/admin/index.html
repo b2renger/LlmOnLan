@@ -108,6 +108,17 @@
   .spark i.z { background: var(--surface2); }
   .warnline { color: var(--warn); font-size: 12.5px; padding: 4px 0; }
   .warnline b { color: var(--warn); }
+  /* Get started: three models side by side, one under the other on a phone; the review opens under them. */
+  .starts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0; }
+  .startx { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface2); }
+  .startx.on { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+  .startx.off { background: none; }
+  .startx.off .mname, .startx.off .smodel { color: var(--muted); }
+  .startx .mname { font-size: 15px; }
+  .startx .smodel { font-weight: 600; font-size: 13px; }
+  .startx button { margin-top: auto; background: var(--surface); }
+  .starts + .preview { margin: 8px 0 0; }
+  @media (max-width: 620px) { .starts { grid-template-columns: 1fr; } }
   /* Presets: one row each, the one in use marked; the review (the dry run) opens under the row looked at. */
   .needline { color: var(--warn); font-size: 12px; }
   .preview { margin: 0 0 4px 20px; }
@@ -514,7 +525,7 @@ function render(s) {
   // and its Performance, every other one ends with its Serve with button.
   const sections = section(s, 'ollama', ollamaBody)
     + section(s, 'llamacpp', llamacppSection(s, jobRunning, capacity, perfBlock))
-    // From one person to many: Strata (one person at home) before vLLM and Basalt.
+    // From a few people to many: Strata before vLLM and Basalt.
     + (s.strata || s.strataSetup ? section(s, 'strata', strataSection(s, jobRunning, capacity + perfBlock)) : '')
     + section(s, 'vllm', vllmSection(s, jobRunning, capacity, perfBlock))
     // Only while a developer configured one (D2): the panel never offers it otherwise.
@@ -671,6 +682,7 @@ function render(s) {
     + `<a class="plan" href="/lol/capacity" target="_blank" rel="noopener" title="Which hardware and model serve how many people, with ready-made scenarios and this farm marked">Plan capacity ↗</a></header>`
     + `<p class="sub">Changes apply to the running farm and are kept for the next start, except the Blender recommendation (this session only) and Ollama's people served at once (after a farm restart).</p>`
     + jobBar
+    + startsCard(s, jobRunning)
     + presetsCard(s, jobRunning)
     + heroCard
     + sections
@@ -690,6 +702,7 @@ function render(s) {
   app.querySelectorAll('button[data-basalt-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/basalt-setup', {}, b, 'Setting up Basalt: its progress shows at the top'); });
   wireBasalt(s);
   wireStrata(s);
+  wireStarts(s);
   wirePresets(s);
   // A person's click on a section's summary (a toggle the render itself caused matches data-open and is not one).
   app.querySelectorAll('details[data-eng]').forEach((d) => d.addEventListener('toggle', () => {
@@ -925,6 +938,73 @@ function clientSay(each) {
   return { whole, docs, agent };
 }
 
+// ---- Get started (owner, 2026-12-31; src/starts.js) -------------------------------------------------------------------
+// Three models, each for a use; the farm picks the engine this computer runs it with. Review asks the farm what it takes
+// (a dry run), Apply does the whole: what is missing is downloaded while the farm serves, then it switches, by itself only
+// when nobody is connected; else the model is ready and Switch now does it.
+let startReview = null;   // { id, d: the dry run's answer | null while it is asked }
+const connectedText = (n) => `${n} ${n === 1 ? 'person is' : 'people are'} connected`;
+function startsCard(s, jobRunning) {
+  const st = s.starts;
+  if (!st || !Array.isArray(st.starts)) return '';
+  const cur = st.starts.find((x) => x.current); const chosen = st.starts.find((x) => x.chosen);
+  const head = cur ? ` This farm runs <b>${esc(cur.label)}</b>.` : chosen ? ` <b>${esc(chosen.label)}</b> was chosen; the farm was changed since.` : '';
+  const dl = s.download && !s.download.done ? s.download.about : null;
+  const tiles = st.starts.map((x) => {
+    const id = esc(x.id); const open = startReview && startReview.id === x.id; const getting = dl === `start:${x.id}`;
+    const badge = x.current ? `<span class="badge on">${x.down ? 'stopped' : 'in use'}</span>` : x.ready ? '<span class="badge star">ready</span>' : '';
+    const takes = `With ${esc(x.engine)}. ${x.done ? 'Already on this computer.' : x.gb ? `Downloads ${x.gb} GB.` : 'A few minutes to set up.'}`;
+    const button = getting ? '<button disabled>Downloading…</button>'
+      : x.current ? (x.down ? `<button class="start" data-startgo="${id}"${jobRunning ? ' disabled' : ''}>Start again</button>` : '')
+      : x.ready ? `<button class="start" data-startnow="${id}"${jobRunning ? ' disabled' : ''}>Switch now</button>`
+      : `<button data-startlook="${id}"${x.why || (jobRunning && !open) ? ' disabled' : ''} aria-expanded="${open ? 'true' : 'false'}">${open ? 'Close' : 'Review…'}</button>`;
+    return `<div class="startx${x.why ? ' off' : x.current ? ' on' : ''}"><div class="mname">${esc(x.label)} ${badge}</div>`
+      + `<div class="smodel">${esc(x.name)}</div><div class="meta">${esc(x.what)}</div>`
+      + (x.why ? `<div class="meta">${esc(x.why)}</div>`
+        : `<div>${esc(x.people)}</div>${x.note ? `<div class="meta">${esc(x.note)}</div>` : ''}<div class="meta">${takes}</div>`)
+      + (x.ready ? `<div class="needline">${x.connected ? `${connectedText(x.connected)}.` : 'Nobody is connected.'} Nobody can chat for a minute or two while it starts.</div>` : '')
+      + `${button}</div>`;
+  }).join('');
+  const seen = startReview && st.starts.find((x) => x.id === startReview.id && !x.ready && dl !== `start:${x.id}`);
+  return `<div class="card" id="starts"><h2>Get started</h2>`
+    + `<div class="hint">Three models, each for a use. The farm picks the engine that runs it on this computer.${head}${st.hint ? ` ${esc(st.hint)}` : ''}</div>`
+    + `<div class="starts">${tiles}</div>${seen ? startReviewBlock(seen, s, jobRunning) : ''}</div>`;
+}
+function startReviewBlock(x, s, jobRunning) {
+  const d = startReview.d;
+  if (!d) return '<div class="preview"><div class="hint">Asking the farm what this takes…</div></div>';
+  if (d.ok === false) return `<div class="preview"><div class="warnline">${esc(d.error || 'The farm could not say.')}</div></div>`;
+  const wait = !x.done && s.download && !s.download.done ? 'Apply waits for the download that is running.' : '';
+  return `<div class="preview"><h2>What Apply does</h2><ul>${(d.changes || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`
+    + `<div class="hint"><b>The licence of ${esc(d.name)}:</b> ${esc(d.licence)}.${d.terms ? ` <b>${esc(d.terms)}</b>` : ''}</div>`
+    + (d.refusal ? `<div class="warnline">${esc(d.refusal)}</div>` : '')
+    + `<div class="row"><span></span><span><div class="meta">${esc(d.refusal ? 'Apply waits for what is above.' : wait || d.when)}</div></span>`
+    + `<span class="badges"><button class="start" data-startapply="${esc(x.id)}"${d.refusal || wait || jobRunning ? ' disabled' : ''}>Apply ${esc(x.label)}</button></span></div></div>`;
+}
+async function startAsk(id) {
+  startReview = { id, d: null };
+  if (lastState) render(lastState);
+  let d;
+  try { d = await api('/lol/admin/start', { method: 'POST', body: JSON.stringify({ id, dryRun: true }) }); }
+  catch (e) { if (e.unauthorized) { logout('Session expired — re-enter the token.'); return; } d = { ok: false, error: 'Error: ' + (e.message || e) }; }
+  if (startReview && startReview.id === id) startReview.d = d;
+  if (lastState) render(lastState);
+}
+function wireStarts(s) {
+  const on = (sel, fn) => app.querySelectorAll(sel).forEach((b) => { b.onclick = () => fn(b); });
+  const go = (b, id, more) => { startReview = null; post('/lol/admin/start', { id, ...more }, b, 'Started: its progress shows at the top'); };
+  on('button[data-startlook]', (b) => {
+    if (startReview && startReview.id === b.dataset.startlook) { startReview = null; render(s); } else startAsk(b.dataset.startlook);
+  });
+  on('button[data-startapply]', (b) => go(b, b.dataset.startapply));
+  on('button[data-startgo]', (b) => go(b, b.dataset.startgo));
+  on('button[data-startnow]', (b) => {
+    const x = s.starts.starts.find((y) => y.id === b.dataset.startnow);
+    if (x.connected && !confirm(`Switch to ${x.label} now? ${connectedText(x.connected)}: nobody can chat for a minute or two.`)) return;
+    go(b, x.id, { now: true });
+  });
+}
+
 // ---- Presets (owner, 2026-10-27; src/presets.js) ----------------------------------------------------------------------
 // Four set-ups for a session, picked by the farm for this box: Review asks it what Apply would change (a dry run that
 // changes nothing), Apply runs the change as one job through the farm's own controls. The review stays open across the
@@ -959,7 +1039,7 @@ function presetsCard(s, jobRunning) {
       + `<span class="badges"><button data-preview="${esc(p.id)}"${jobRunning && !open ? ' disabled' : ''} aria-expanded="${open ? 'true' : 'false'}">${open ? 'Close' : 'Review…'}</button></span></div>`
       + (open ? presetReviewBlock(p, jobRunning) : '');
   }).join('');
-  return `<div class="card" id="presets"><h2>Presets</h2>`
+  return `<div class="card" id="presets"><h2>By use</h2>`
     + `<div class="hint">Set the farm up for a session in one go, picked for this box${ps.gpu && !/unknown/i.test(ps.gpu) ? ` (${esc(ps.gpu)})` : ''}. ${head} Anything stays yours to change by hand afterwards.</div>`
     + (ps.vllmUnchecked ? '<div class="hint">vLLM has not been checked on this computer yet: <b>Review…</b> checks it first (a few seconds).</div>' : '')
     + rows + `</div>`;
@@ -1079,7 +1159,7 @@ function secOpen(s, id) {
   const be = s.backend || {}; const v = s.vllm || {}; const dl = s.download;
   if (sectionNow(s) === id) return true;
   if (id === 'strata') return !!(s.strata && s.strata.bootError);
-  return id === 'vllm' && !!(v.takeOver || v.takenOver || (v.bootError && be.engine === 'ollama') || (dl && !dl.done && dl.kind !== 'move'));
+  return id === 'vllm' && !!(v.takeOver || v.takenOver || (v.bootError && be.engine === 'ollama') || (dl && !dl.done && (dl.kind === 'install' || dl.kind === 'download')));
 }
 // The engine that serves changed (a switch, a fallback): its section opens, whatever was chosen for it before.
 function noteServing(id) {
@@ -1204,8 +1284,8 @@ function basaltSetupBody(s) {
     + `Then <b>Serve with Basalt</b> starts it: ${esc(String(b.seats))} people at once, 512k tokens each, pictures on.</div></span>`
     + `<span class="badges"><button class="start" data-basalt-setup="1"${dlBusy ? ' disabled' : ''}>Set up Basalt</button></span></div>`;
 }
-// Strata (STRATA_ENGINE_PLAN, the owner 2026-12-30: "we should have it as an alternative to ollama"): for one person at
-// home. Not set up: what it is, what setting it up takes, or why this computer cannot run it. Set up: its two settings, and
+// Strata (STRATA_ENGINE_PLAN, the owner 2026-12-30: "we should have it as an alternative to ollama"; 2026-12-31: "for a few
+// users"). Not set up: what it is, what setting it up takes, or why this computer cannot run it. Set up: its two settings, and
 // Remove, which gives the disk back. What a person changes is kept across the 5 s rebuild until Apply or Reset.
 let strataEdit = null;
 function strataSection(s, jobRunning, running) {
@@ -1311,7 +1391,7 @@ const SUMMARY = {
     return { state: 'standby', tone: '', fact: chosen ? `${chosen.label} chosen · about 2 minutes to start` : 'about 2 minutes to start' };
   },
   strata(s, serving) {
-    const t = s.strata; const who = 'for one person at home';
+    const t = s.strata; const who = 'for a few people';
     if (!t) return s.strataSetup.why ? { state: 'cannot run on this computer', tone: '', fact: '' } : { state: 'not set up', tone: '', fact: who };
     if (!serving) return t.bootError ? { state: 'could not start', tone: 'bad', fact: `the farm serves with ${engineLabel(s, (s.backend || {}).engine) || 'another engine'} for now` } : { state: 'standby', tone: '', fact: who };
     if (t.starting) return { state: 'starting', tone: 'busy', fact: '' };

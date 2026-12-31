@@ -3,7 +3,8 @@
 //   /api/generate (a warm-up loads, keep_alive 0 unloads — the farm's eviction, recorded), /api/chat (a tiny
 //   reply, streamed as NDJSON or not: what LiteLLM's ollama_chat/ asks when the farm falls back to Ollama).
 // `requests` keeps one line per call ("POST /api/generate unload fake-ollama:1b"), for the test to read.
-// /api/pull streams a download's progress for `knobs.pullMs` (a test sets it), then succeeds.
+// /api/pull streams a download's progress for `knobs.pullMs` (a test sets it), then succeeds. `knobs.refuse`: a model that
+// does not load (its warm-up and its chats are refused); `knobs.named`: a reply says which model gave it.
 // /api/generate with `images` (the reader's vision OCR, test/nothing-kept.real.js) answers "fake page text" after
 // `knobs.generateMs`, and is recorded as "POST /api/generate images".
 //   node test/fake-ollama.js [port]   (standalone)
@@ -13,7 +14,7 @@ const http = require('http');
 function startFakeOllama(port, { models = ['fake-ollama:1b'], loaded = models.slice(0, 1) } = {}) {
     const inVram = new Set(loaded);
     const requests = [];
-    const knobs = { pullMs: 3000, generateMs: 0 };
+    const knobs = { pullMs: 3000, generateMs: 0, refuse: null, named: false };
     const server = http.createServer((req, res) => {
         let raw = '';
         req.on('data', (c) => { raw += c; });
@@ -28,6 +29,7 @@ function startFakeOllama(port, { models = ['fake-ollama:1b'], loaded = models.sl
             if (p === '/api/tags') return send({ models: models.map((name) => ({ name, model: name, size: 1e9, details: { family: 'fake', parameter_size: '1B' } })) });
             if (p === '/api/ps') return send({ models: [...inVram].map((name) => ({ name, model: name, size: 1e9, size_vram: 1e9 })) });
             if (p === '/api/show') return send({ model_info: { 'general.architecture': 'fake', 'fake.context_length': 8192 }, details: { family: 'fake' }, capabilities: ['completion'] });
+            if ((p === '/api/generate' || p === '/api/chat') && j.model === knobs.refuse && j.keep_alive !== 0) return send({ error: 'model requires more system memory than is available' }, 500);
             if (p === '/api/generate') {
                 if (j.keep_alive === 0) inVram.delete(j.model); else inVram.add(j.model);
                 if (seen) return setTimeout(() => send({ model: j.model, response: 'fake page text', done: true }), knobs.generateMs);
@@ -35,10 +37,11 @@ function startFakeOllama(port, { models = ['fake-ollama:1b'], loaded = models.sl
             }
             if (p === '/api/chat') {
                 inVram.add(j.model);
+                const content = knobs.named ? `Bonjour de ${j.model}` : 'fake ollama reply';
                 const end = { model: j.model, created_at: new Date().toISOString(), done: true, done_reason: 'stop', prompt_eval_count: 3, eval_count: 3 };
-                if (j.stream === false) return send({ ...end, message: { role: 'assistant', content: 'fake ollama reply' } });
+                if (j.stream === false) return send({ ...end, message: { role: 'assistant', content } });
                 res.writeHead(200, { 'content-type': 'application/x-ndjson' });
-                res.write(`${JSON.stringify({ model: j.model, created_at: end.created_at, message: { role: 'assistant', content: 'fake ollama reply' }, done: false })}\n`);
+                res.write(`${JSON.stringify({ model: j.model, created_at: end.created_at, message: { role: 'assistant', content }, done: false })}\n`);
                 return res.end(`${JSON.stringify({ ...end, message: { role: 'assistant', content: '' } })}\n`);
             }
             if (p === '/api/pull') {

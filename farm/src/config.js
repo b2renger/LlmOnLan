@@ -370,7 +370,7 @@ const BasaltSchema = z.object({
     cudaBin: z.string().nullable().default(null),
 }).strict();
 // The second one the farm runs itself (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30): Strata (src/strata.js), for
-// one person at home. Written by the panel's Set up Strata.
+// a few people. Written by the panel's Set up Strata.
 const StrataSchema = z.object({
     // The farm's Strata folder: its programs, the model, what it prepares and writes. The farm empties and deletes folders
     // in it (strata.js emptyTmp, removeFiles): never a drive's own `tmp` or `data`.

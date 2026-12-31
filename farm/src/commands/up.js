@@ -1488,7 +1488,7 @@ async function run(args) {
     }
 
     // Strata (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30), run by the farm in the external slot like Basalt, for
-    // one person at home. Its own command starts and stops it, and what it starts outlives that command: so there is no
+    // a few people. Its own command starts and stops it, and what it starts outlives that command: so there is no
     // child to watch, and the health tick is what sees it stop. `strataState.starting` makes the gate answer "starting".
     async function startStrata(progress = () => {}) {
         const ex = config.external;

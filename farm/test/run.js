@@ -10617,7 +10617,7 @@ test('presets: the config keeps the preset (its ids are presets.js\'s), the plug
     assert.ok(panel.includes('except the Blender recommendation (this session only)'));
 });
 
-// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for one person at home ----
+// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for a few people ----
 const strataBlock = (over = {}, root = 'C:/lol/strata', port = 8782) => ConfigSchema.parse({ external: { enabled: true, contextLength: 32768, parallel: 2, vision: true, strata: { root, port }, ...over } });
 const homePc = { gpu: 'NVIDIA GeForce RTX 4070', computeCap: '8.9', driver: '591.44', vramGb: 12, ramGb: 63, unified: false };
 
@@ -10823,9 +10823,9 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, downloadGb: 36, diskGb: 45, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768 };
     const offer = render(adminState({ strataSetup }));
     const sec = (html) => engSection(html, 'strata');
-    assert.ok(sec(offer).includes('For one person at home, not for a class'), 'who it is for');
+    assert.ok(sec(offer).includes('For a few people, not for a class: they share its speed'), 'who it is for');
     assert.ok(/<button class="start" data-strata-setup="1">Set up Strata<\/button>/.test(offer) && offer.includes('Downloads 36 GB'), 'what it takes');
-    assert.ok(engSummary(offer, 'strata').includes('not set up · for one person at home'), engSummary(offer, 'strata'));
+    assert.ok(engSummary(offer, 'strata').includes('not set up · for a few people'), engSummary(offer, 'strata'));
     assert.ok(/data-strata-setup="1" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
     const cannot = render(adminState({ strataSetup: { ...strataSetup, why: 'Strata needs a computer with 64 GB of memory' } }));
     assert.ok(sec(cannot).includes('Strata needs a computer with 64 GB of memory') && !cannot.includes('data-strata-setup'), 'the reason, no button');
@@ -10897,7 +10897,7 @@ test('starts: the engine for each kind of computer. Basalt on a Blackwell card t
     assert.equal(why({ ...GS_HW.pro6000, ramGb: 63 }, 'general'), null, 'a computer sold with 64 GB');
     assert.match(why('rtx4070', 'general'), /^Not on this computer yet: we have not measured Mistral 5 Nano with Strata or Ollama, and Basalt needs an NVIDIA Blackwell card/);
     assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast'), /needs a computer with 64 GB of memory/, 'Strata\'s own reason');
-    assert.match(why('mac', 'fast'), /^This computer has 32 GB of memory: Qwen4 35B-A3B wants 72/);
+    assert.match(why('mac', 'fast'), /^This computer has 32 GB of memory: Qwen4 35B-A3B wants 72 GB/);
     // An engine already set up that has the model keeps it: a 16 GB Blackwell with Basalt from its own section, a 5090 on Strata.
     assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), [null, null, 'basalt']);
     assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), [null, 'basalt', 'strata']);
@@ -11018,13 +11018,42 @@ test('starts: refused, failed or not starting, each leaves the farm as it was an
     // It does not start: the engine's own switch went back (up.js); the start is not tried again by itself.
     f = startFarm({ served: { ok: false, error: 'Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.' } });
     await f.ops.apply('general'); await f.settled();
-    assert.equal(f.jobs.jobView().error, 'Mistral 5 Nano did not start. Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.');
+    assert.equal(f.jobs.jobView().error, 'Mistral 5 Nano is not serving. Basalt did not become ready: no memory. The previous settings are back and Basalt serves with them.');
     same(f, 'a model that does not start'); assert.equal(f.of('general').ready, false);
     // The files went away between Ready and Switch now.
     f = startFarm({ onDisk: true, people: 1 });
     await f.ops.apply('fast'); f.onDisk = false;
     assert.match((await f.ops.switchNow('fast')).error, /not on the disk any more/);
     same(f, 'gone');
+});
+
+test('panel: Get started comes first, three models side by side: in use, grey with the reason, Ready with who is connected and Switch now; the four presets are By use', () => {
+    const render = loadPanel();
+    const view = (over) => { const f = startFarm(over); return f.ops.view(); };
+    const card = (html) => html.slice(html.indexOf('id="starts"'), html.indexOf('id="presets"') > 0 ? html.indexOf('id="presets"') : undefined);
+    const tile = (html, label) => card(html).split('class="startx').find((t) => t.includes(`class="mname">${label}`));
+    const html = render(adminState({ starts: view({ hw: GS_HW.rtx4070 }), presets: { status: { id: 'balanced', label: 'Balanced', changed: [] }, presets: [] } }));
+    assert.ok(html.indexOf('id="starts"') > 0 && html.indexOf('id="starts"') < html.indexOf('id="presets"'), 'above the presets');
+    assert.ok(/id="presets"><h2>By use<\/h2>/.test(html));
+    assert.deepEqual(['General', 'Code', 'Fast'].map((l) => card(html).indexOf(`class="mname">${l}`) > 0), [true, true, true]);
+    assert.ok(/^ off"/.test(tile(html, 'General')) && tile(html, 'General').includes('Not on this computer yet') && /data-startlook="general" disabled/.test(html), 'grey, its reason, no button to press');
+    assert.ok(tile(html, 'Fast').includes('For a few people: they share its speed.') && tile(html, 'Fast').includes('With Strata. Downloads 62 GB.') && !/very long documents|most people/.test(tile(html, 'Fast')), 'Strata is not given Basalt\'s crowd');
+    assert.ok(/data-startlook="fast" aria-expanded="false">Review…/.test(html));
+    // In use, and nothing to press; its engine down: Start again.
+    const now = { engine: 'basalt', model: 'mistral-5-nano', up: true, text: 'Mistral 5 Nano' };
+    const used = render(adminState({ starts: view({ onDisk: true, now }) }));
+    assert.ok(tile(used, 'General').includes('in use') && !/<button/.test(tile(used, 'General')) && card(used).includes('This farm runs <b>General</b>.'));
+    assert.ok(/data-startgo="general">Start again/.test(render(adminState({ starts: view({ onDisk: true, now: { ...now, up: false } }) }))));
+    // Ready.
+    const starts = view({ onDisk: true, now }); Object.assign(starts.starts[2], { ready: true, connected: 2 });
+    const ready = render(adminState({ starts }));
+    assert.ok(tile(ready, 'Fast').includes('2 people are connected.') && /data-startnow="fast">Switch now/.test(ready));
+    assert.ok(/data-startnow="fast" disabled/.test(render(adminState({ starts, job: { label: 'x', done: false } }))), 'not during another job');
+    // Its download on the bar: no second press; and vLLM's section does not open for it.
+    const getting = render(adminState({ starts: view(), download: { kind: 'start', about: 'start:code', label: 'Getting Code ready', done: false } }));
+    assert.ok(tile(getting, 'Code').includes('<button disabled>Downloading…</button>') && !engIsOpen(getting, 'vllm'));
+    assert.ok(card(render(adminState({ starts: view({ hw: GS_HW.a6000 }) }))).includes('take Balanced under By use'), 'a class on a big card that is not a Blackwell');
+    assert.ok(!render(adminState()).includes('id="starts"'), 'a farm that does not say: nothing');
 });
 
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted

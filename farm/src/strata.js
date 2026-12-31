@@ -1,7 +1,7 @@
 'use strict';
 // STRATA_ENGINE_PLAN (approved by the owner 2026-12-30): Strata (github.com/Niko1221/Strata, MIT), one Qwen4 35B on a
-// small NVIDIA card, what the card cannot hold staying in the computer's ordinary memory. For ONE PERSON at home, never a
-// class (RESULTS 2026-12-30: about 300 tokens a second in all, for one person or eight). Like Basalt it runs in the
+// small NVIDIA card, what the card cannot hold staying in the computer's ordinary memory. For A FEW PEOPLE, never a class
+// (the owner, 2026-12-31; RESULTS 2026-12-30: about 300 tokens a second in all, shared, for one person or eight). Like Basalt it runs in the
 // `external` engine slot, so routing, the seat gate, the snapshot and the switch are the external engine's; this file sets
 // it up, builds its command, and starts, waits for, stops and removes it.
 //
@@ -52,7 +52,7 @@ const WINDOW = 32768;          // the only window tried
 const PORT = 8782;             // 127.0.0.1 only; Basalt's is 8781
 const NEEDS = { vramGb: 8, ramGb: 60, driver: '580.65', computeCap: 7.5 };   // 60: a computer sold with 64 GB says 63 or 64
 
-const FOR_WHOM = 'For one person at home, not for a class: its speed is shared, about the same in all for one person as for eight.';
+const FOR_WHOM = 'For a few people, not for a class: they share its speed, about the same in all for one person as for eight.';
 
 /** PURE: a >= b for "580.65"-like versions. */
 function atLeast(a, b) {

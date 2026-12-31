@@ -19,7 +19,7 @@ const nameOf = (model) => model.name.replace(/ \(.*$/, '');   // without its mak
 const STARTS = [
     { id: 'general', label: 'General', what: 'Chat in good French, documents, pictures, and the tools (Blender, ComfyQ).' },
     { id: 'code', label: 'Code', what: 'LOL Vibe\'s agent, a coding lab.' },
-    { id: 'fast', label: 'Fast', what: 'The most people at once, the quickest answers, very long documents.' },
+    { id: 'fast', label: 'Fast', what: 'The most people at once, the quickest answers, very long documents.', small: 'Quick answers for chat, pictures and the tools.' },
 ].map((s) => { const model = basaltSetup.LIBRARY.find((m) => m.start === s.id); return { ...s, model, name: nameOf(model) }; });
 const FAST = STARTS[2].model;                                                    // the one Strata and Ollama run too
 const ON_OLLAMA = firstModel.MODELS.find((m) => m.id === 'qwen4:35b-a3b');
@@ -49,7 +49,7 @@ function fastWhy(hw, name) {
     const { kind, gb } = firstModel.memoryOf(hw);
     if (hw.platform === 'win32' && kind === 'card') return strata.whyNot(hw, hw.platform, hw.arch);
     if (kind === 'none') return `${name} needs a graphics card, and no NVIDIA card was found on this computer.`;
-    if (kind === 'shared') return `This computer has ${hw.ramGb} GB of memory: ${name} wants ${ON_OLLAMA.from * 1.5}, which it shares with everything else.`;
+    if (kind === 'shared') return `This computer has ${hw.ramGb} GB of memory: ${name} wants ${ON_OLLAMA.from * 1.5} GB, shared with everything else.`;
     return `This card has ${gb} GB: with Ollama, ${name} wants ${ON_OLLAMA.from}. Strata runs it on smaller cards, and was tried on Windows only.`;
 }
 
@@ -135,12 +135,13 @@ function makeStarts(ctx) {
         return {
             hint: classHint(ctx.hw()),
             starts: STARTS.map((s) => {
-                const { engine, why, current, files } = look(s);
+                const { engine, why, current, files, now } = look(s);
                 return {
-                    id: s.id, label: s.label, what: s.what, name: s.name, engine: ENGINE[engine] || null, why,
+                    // Its crowd and its long documents are Basalt's: Strata and Ollama hold neither.
+                    id: s.id, label: s.label, what: engine === 'basalt' || !s.small ? s.what : s.small, name: s.name, engine: ENGINE[engine] || null, why,
                     ...(engine ? peopleOf(s, engine, ctx.hw(), { ollamaPeople: ctx.ollamaPeople() }) : { people: null, note: null }),
                     gb: files ? Math.round(files.bytes / 1e9) : null, done: !!(files && files.done),
-                    current, chosen: !!(stored && stored.id === s.id),
+                    current, down: current && !now.up, chosen: !!(stored && stored.id === s.id),
                     ready: !!(ready && ready.id === s.id), connected: ready && ready.id === s.id ? n : 0,
                 };
             }),
@@ -203,7 +204,7 @@ function makeStarts(ctx) {
             if (n) return waits(s, n);
             ready = null;   // one that does not start is not tried again by itself
             const r = await ctx.serve(engine, s.model, progress);
-            if (!r || r.ok === false) return { ok: false, error: `${s.name} did not start. ${(r && r.error) || 'The switch did not finish.'}` };
+            if (!r || r.ok === false) return { ok: false, error: `${s.name} is not serving. ${(r && r.error) || 'The switch did not finish.'}` };
             const warn = ctx.record({ id: s.id, engine });
             return { ok: true, message: `The farm serves ${s.name} with ${ENGINE[engine]}${warn || ''}.` };
         });
