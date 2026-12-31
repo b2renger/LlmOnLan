@@ -11,6 +11,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (01:00), by day; recorded at 01:03.** To *"Do you want me to publish LlmOnLan v0.2.36, with only these two repairs, as soon as all its checks pass?"*: **"yes, publish v0.2.36 once all checks pass"**. So v0.2.36 holds the two repairs of v0.2.35's freeze and
+  nothing else; the session publishes it itself. The releases after it still each need a go.
 - **2026-12-30, said by the owner in the ComfyQ session's chat, relayed by that session (23:14 to 23:24); recorded the same hour.**
   - **The graphics card's order:** LlmOnLan's work is priority number one, ComfyQ's number two.
   - **The farm stays open:** no to closing it on Saturday 2 January for ComfyQ's tests; the owner wants to see first how this work advances. So no session counts on a free card that day.
@@ -1029,6 +1031,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-31, the chat (01:00), by day; recorded at 01:03.** On the client's Preferences: *"in the new settings client : about and startup and updates option should be on only one tab. We should have the servers at the top."* So: the servers' page is the first of the list, and *About* and *Startup & updates*
+  become one page. In the client release after v0.2.36, which holds only its two repairs.
 - **2026-12-10, the chat (09:33).** n° 30's three by-day questions of 2026-12-09, answered after the default below was
   taken: (1) a plan for the flash check on LOL Vibe pages: **"No"**, nothing planned or built; (2) a `slides` skill
   after `threejs` in [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md): **"Yes"** (one HTML deck at the
