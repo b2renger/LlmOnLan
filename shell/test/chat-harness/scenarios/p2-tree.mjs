@@ -85,8 +85,10 @@ const lastAssistant = async (/** @type {any} */ h) => {
     return assistants[assistants.length - 1] || null;
 };
 
-/** Wait until `n` assistant rows have finished (a `.chat-stats` line is the "done" marker). */
+/** Wait until `n` assistant rows have finished (a `.chat-stats` line is the "done" marker) and the next press is taken:
+ *  the chat is read once more after that line, and until then Regenerate is refused (a slow Mac, 2026-12-31). */
 const waitReplyN = (/** @type {any} */ h, /** @type {number} */ n, timeout = 30000) => h.waitFor((want) => {
+    if (window.LolChat.app.gov.state().foreground !== 'idle') return null;
     const done = Array.prototype.filter.call(document.querySelectorAll('.chat-msg.assistant'), (m) => {
         const s = m.querySelector('.chat-stats');
         return !!(s && s.textContent.trim());
