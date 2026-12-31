@@ -78,7 +78,7 @@ const SAYS = (fr) => (fr ? {
   part: (/** @type {number} */ n, /** @type {number} */ of) => `${of} lignes, trop pour être lues : le graphique montre les ${n} plus grandes valeurs, et l'image le dit.`, holes: (/** @type {number} */ n) => (n > 1 ? `${n} lignes n'ont pas de nombre : elles restent vides, et ne comptent pas pour zéro.` : 'Une ligne n\'a pas de nombre : elle reste vide, et ne compte pas pour zéro.'),
   sorted: 'Les dates n\'étaient pas dans l\'ordre : elles y sont remises.', unread: 'Certaines dates n\'ont pas pu être lues : l\'ordre du tableau est gardé.', long: (/** @type {number} */ n) => `${n} dates, trop pour des barres : le graphique est une ligne.`, one: 'Une seule ligne avec un nombre : le graphique montre ce nombre.',
   twins: 'Une date est là plusieurs fois : chacune de ses lignes est dessinée.', sum: 'La ligne du total n\'est pas dessinée avec les autres.', told: 'Le titre nomme une ligne du tableau. Le titre est lu par le modèle de la ferme : écris plutôt {top}, {low}, {first} ou {last}.', short: (/** @type {number} */ s) => `Il y a beaucoup à lire : ${s} s lui iraient mieux.`,
-  label: (/** @type {number} */ n) => `étiquette ${n} du graphique`, figure: (/** @type {number} */ n) => `nombre ${n} du graphique`, text: 'un texte du graphique', under: 'la ligne sous le titre du graphique',
+  label: (/** @type {number} */ n) => `étiquette ${n} du graphique`, figure: (/** @type {number} */ n) => `nombre ${n} du graphique`, text: 'un texte du graphique', under: 'la ligne sous le titre du graphique', stops: 'le graphique n\'a pas pu être dessiné.',
 } : {
   kind: 'a chart\'s "kind": "bars", "line" or "number".', show: `a chart's "show": ${SHOWS.map((x) => `"${x}"`).join(', ')}.`,
   none: (/** @type {string} */ c, /** @type {string} */ l) => `the table has no column “${c}”. Its columns: ${l}.`, words: (/** @type {string} */ c, /** @type {string} */ l) => `the column “${c}” holds no numbers. Those that do: ${l || 'none'}.`,
@@ -86,7 +86,7 @@ const SAYS = (fr) => (fr ? {
   part: (/** @type {number} */ n, /** @type {number} */ of) => `${of} rows, too many to read: the chart shows the ${n} largest values, and the picture says so.`, holes: (/** @type {number} */ n) => (n > 1 ? `${n} rows have no number: they stay empty, and do not count as zero.` : 'One row has no number: it stays empty, and does not count as zero.'),
   sorted: 'The dates were out of order: the chart puts them in order.', unread: 'Some dates could not be read: the table\'s own order is kept.', long: (/** @type {number} */ n) => `${n} dates, too many for bars: the chart is a line.`, one: 'Only one row has a number: the chart shows that number.',
   twins: 'A date is there several times: each of its rows is drawn.', sum: 'The row of the total is not drawn with the others.', told: 'The title names a row of the table. The farm\'s model reads the title: write {top}, {low}, {first} or {last} instead.', short: (/** @type {number} */ s) => `There is a lot to read: ${s} s would suit it better.`,
-  label: (/** @type {number} */ n) => `label ${n} of the chart`, figure: (/** @type {number} */ n) => `figure ${n} of the chart`, text: 'a text of the chart', under: 'the line under the chart\'s title',
+  label: (/** @type {number} */ n) => `label ${n} of the chart`, figure: (/** @type {number} */ n) => `figure ${n} of the chart`, text: 'a text of the chart', under: 'the line under the chart\'s title', stops: 'the chart could not be drawn.',
 });
 
 // ---- from the table to what is drawn ----------------------------------------------------------------------------------------------------
@@ -145,6 +145,12 @@ export function aliasOf(d) {
   return (/** @type {string} */ s) => { const x = tidy(s); let is = told.get(x); if (!is) { if (d.title && tidy(d.title).includes(x) && !names.has(x)) is = d.raw; else { n += 1; is = names.has(x) ? d.say.label(n) : /\d/.test(x) ? d.say.figure(n) : d.say.text; } told.set(x, /** @type {string} */ (is)); } return is; };
 }
 
+/** The shot of a chart, for lol-film.mjs. An error in a drawing would quote what it was drawing: it is said in our words. @param {any} d @param {any} k @param {{first?: boolean}} [o] */
+export function chartShot(d, k, o = {}) {
+  const draw = flatChart(d, k, o);
+  return { own: aliasOf(d), draw: (/** @type {G} */ g, /** @type {number} */ t, /** @type {any} */ s) => { try { draw(g, t, s); } catch { throw new Error(d.say.stops); } } };
+}
+
 // ---- what is drawn --------------------------------------------------------------------------------------------------------------------
 
 const out = (/** @type {number} */ x) => 1 - (1 - clamp(x)) ** 4; const both = (/** @type {number} */ x) => { const p = clamp(x); return p * p * (3 - 2 * p); };
@@ -181,7 +187,7 @@ export function flatChart(d, k, o = {}) {
     const x0 = W * 0.07; const x1 = W * 0.93; /** How wide a text is at size 100. */ const wide = (/** @type {string} */ x) => { const b = k.text(g, x, { x: 0, y: 0, size: 100, width: 1e6, show: 0 }); return Math.max(1, b.right - b.left); };
     const big = d.kind === 'number' ? 62 * u : 92 * u; let top = H * 0.075; /** @type {any} */ let title = null;
     if (d.title) { for (const z of [1, 0.86, 0.74, 0.62, 0.52, 0.44]) { const b = k.title(g, d.title, { x: x0, y: top, size: big * z, width: x1 - x0, show: 0 }); title = { x: x0, y: top, size: big * z, width: x1 - x0 }; if (b.bottom - b.top <= big * z * 2.4) break; } const b = k.title(g, d.title, { ...title, show: 0 }); top = b.bottom + 14 * u; }
-    const small = Math.max(least, 36 * u); const fit = Math.min(1, (x1 - x0) / (wide(d.under) * small / 100)); const under = { x: x0, y: top, size: Math.max(least, small * fit), width: x1 - x0 }; if (small * fit < least) under.size = small; const down = k.text(g, d.under, { ...under, show: 0 }).bottom;
+    const small = Math.max(least, 42 * u); const fit = Math.min(1, (x1 - x0) / (wide(d.under) * small / 100)); const under = { x: x0, y: top, size: Math.max(least, small * fit), width: x1 - x0 }; if (small * fit < least) under.size = small; const down = k.text(g, d.under, { ...under, show: 0 }).bottom;
     return { W, H, title, under, wide, least, x0, x1, y0: down + 50 * u, y1: H * 0.93, .../** @type {any} */ ({ bars: barsPlan, line: linePlan, number: numberPlan })[d.kind](wide, x0, x1, down + 50 * u, H * 0.93, u, least, W, H) };
   }
   /** A name as long as its room: a little smaller, then cut in its middle, so that two names with one beginning stay two. */
@@ -194,7 +200,7 @@ export function flatChart(d, k, o = {}) {
       const z = thin ? Math.max(least, 34 * u) : size; const up = z * (thin ? 2.1 : 2); const low = z * 1.7; const deep = d.lo < 0 ? z * 1.5 : 0; const bottom = y1 - low; const zero = y0 + up + (bottom - deep - y0 - up) * (d.hi / (d.hi - d.lo));
       return { stand: true, thin, z, slot, zero, unit: (bottom - deep - y0 - up) / (d.hi - d.lo), bottom, names, values, thick: Math.min(slot * (thin ? 0.72 : 0.62), 150 * u) };
     }
-    const pitch = Math.min((y1 - y0) / n, 150 * u); const z = clamp(pitch * 0.5, least, 44 * u); const room = Math.min((x1 - x0) * (W > 1.2 * y1 ? 0.36 : 0.42), longest * z / 100); const side = widest * z * 1.25 / 100 + 26 * u; const left = x0 + room + 26 * u + (d.lo < 0 ? side : 0);
+    const pitch = Math.min((y1 - y0) / n, 150 * u); const z = clamp(pitch * 0.58, least, 44 * u); const room = Math.min((x1 - x0) * (W > 1.2 * y1 ? 0.36 : 0.42), longest * z / 100); const side = widest * z * 1.25 / 100 + 26 * u; const left = x0 + room + 26 * u + (d.lo < 0 ? side : 0);
     return { stand: false, thin: false, z, pitch, room, names: names.map((/** @type {string} */ x) => cut(wide, x, room, z)), values, unit: (x1 - side - left) / (d.hi - d.lo), zero: left + (x1 - side - left) * (-d.lo / (d.hi - d.lo)), thick: Math.min(pitch * 0.62, 74 * u), top: y0 + Math.max(0, (y1 - y0 - pitch * n) / 3) };
   }
   function drawBars(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
@@ -226,14 +232,14 @@ export function flatChart(d, k, o = {}) {
     return { z, a, b, X, Y, bottom, foot: y1 - z * 1.25, runs: runs.filter((r) => r.length).map(fewer), first, last, every, zero: d.cropped ? null : Y(0), dots: n <= 24 };
   }
   function drawLine(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
-    const go = both(p(0.5, 1.95)); const pen = mix(P.a - 20 * u, P.b + 20 * u, go); const { X, Y, z } = P; const seen = (/** @type {number} */ x) => clamp((pen - x) / (26 * u));
-    if (P.zero !== null) k.line(g, poly([[P.x0, P.zero], [P.x1, P.zero]], false), 'letters', 5 * u, { show: p(0.25, 0.7), seed: 90 });
+    const go = both(p(0.5, 1.95)); const pen = mix(P.a - 20 * u, P.b + 95 * u, go); const { X, Y, z } = P; const seen = (/** @type {number} */ x) => clamp((pen - x) / (26 * u));
     g.save(); g.beginPath(); g.rect(-50, -50, pen + 50, P.H + 100); g.clip();
     P.runs.forEach((/** @type {Row[]} */ run, /** @type {number} */ i) => {
       const line = run.map((r) => [X(r), Y(/** @type {number} */ (r.v))]); if (run.length < 2) return;
-      if (P.zero !== null) k.shape(g, poly([[line[0][0], P.zero], ...line, [line[line.length - 1][0], P.zero]]), C.wash, { flat: true, bare: true, depth: 0.5, seed: 20 + i });
+      if (P.zero !== null && k.name !== 'neon') k.shape(g, poly([[line[0][0], P.zero], ...line, [line[line.length - 1][0], P.zero]]), C.wash, { flat: true, bare: true, depth: 0.5, seed: 20 + i });
       k.line(g, poly(line, false), C.line, 11 * u, { seed: 40 + i });
     }); g.restore();
+    if (P.zero !== null) k.line(g, poly([[P.x0, P.zero], [P.x1, P.zero]], false), 'letters', 5 * u, { show: p(0.25, 0.7), seed: 90 });
     for (const run of P.runs) for (const r of run) if ((P.dots || run.length === 1) && seen(X(r)) > 0) k.shape(g, circle(X(r), Y(/** @type {number} */ (r.v)), (run.length === 1 ? 13 : 10) * u * seen(X(r))), C.line, { flat: true, seed: 60 });
     if (go > 0 && go < 1) { const run = P.runs.find((/** @type {Row[]} */ l) => X(l[0]) <= pen && X(l[l.length - 1]) >= pen); if (run) { const j = run.findIndex((/** @type {Row} */ r) => X(r) >= pen); const [q, r] = [run[Math.max(0, j - 1)], run[j]]; const w = X(r) - X(q); k.shape(g, circle(pen, mix(Y(q.v), Y(r.v), w > 0 ? (pen - X(q)) / w : 1), 15 * u), C.line, { flat: true, seed: 61 }); } }
     const name = (/** @type {Row} */ r, /** @type {string} */ align) => k.text(g, r.name, { x: align === 'left' ? Math.min(X(r), P.x1) - 14 * u : align === 'right' ? X(r) + 14 * u : X(r), y: P.foot, size: z * 0.9, align, width: P.every ? P.W : (P.x1 - P.x0) * 0.46, show: clamp((pen - X(r)) / (90 * u)) });
