@@ -49,6 +49,30 @@ export default (test) => {
     assert.throws(() => scene((w) => { w.camera([w.box('b', [1, 1, 1], {})], 'side'); }), /there is no view 'side': front/);
   });
 
+  // Four shots of the ten of 31 December 2026 (docs/spike/RESULTS.md): a lamp on a turntable that never turned, a ball that was out of its box from the first
+  // picture, a word that fell beside its shelf, and a door that filled the picture and was said out of it.
+  test('lol-scene: one key near the end turns until then; elsewhere it starts there and takes 0.6 s', async () => {
+    await ready();
+    const turned = (/** @type {any} */ keys, /** @type {number[]} */ at) => { const s = scene((w) => { const a = w.box('a', [1, 1, 1], {}); w.turn(a, keys, 'around', [0, 0, 0]); w.camera([a]); }); return at.map((t) => { s.pose(t); const e = s.scene.getObjectByName('a').children[0].matrixWorld.elements; return Math.round(Math.atan2(e[1], e[0]) * 180 / Math.PI); }); };
+    assert.deepEqual(turned([[4, 90]], [0, 2, 4]), [0, 45, 90]); assert.deepEqual(turned([[1, 90]], [0, 1, 1.6, 4]), [0, 0, 90, 90]); assert.deepEqual(turned([[0, 0], [4, 90]], [0, 2, 4]), [0, 45, 90]);
+  });
+
+  test('lol-scene: what hops from elsewhere than its place, and what falls on nothing, is said; what lands is not', async () => {
+    await ready();
+    const wrong = (/** @type {(w: any) => void} */ b) => scene(b).faults(twoTones).join(' | ');
+    const hop = (/** @type {any} */ foot, /** @type {number[][]} */ points) => wrong((w) => { w.ground(); const box = w.box('box', [1.4, 1.4, 0.4], {}); const a = w.ball('ball', 0.5, { foot }); w.hop(a, points, 1, 3, 1); w.camera([box, a], 'above'); });
+    assert.match(hop([0, 0, 0.4], [[-0.5, -2, 0], [0.7, -2.8, 0]]), /“ball” is put at \[0, 0, 0\.4\], but hop\(\) starts it at \[-0\.5, -2, 0\]/); assert.equal(hop([0, 0, 0.4], [[0, 0, 0.4], [0.7, -2, 0]]), ''); assert.equal(hop(undefined, [[-1.5, -1.5, 0], [1.5, -1.5, 0]]), '');
+    const word = (/** @type {number} */ x, floor = true) => wrong((w) => { if (floor) w.ground(); const l = w.box('leg', [0.3, 0.6, 1], {}); const shelf = w.box('shelf', [5, 0.8, 0.2], { foot: [0, 0, 1] }); const letters = ['A', 'B'].map((n, i) => w.box(n, [0.6, 0.2, 0.8], { foot: [x + i, 0, 1.2] })); letters.forEach((a, i) => w.drop(a, i * 0.4, 1.4 + i * 0.4, 2)); w.camera([l, shelf, ...letters], 'front'); });
+    assert.equal(word(-1), ''); assert.match(word(-3.2), /"A": falls and stops in the air/); assert.match(word(-3.2, false), /"A": falls/);
+    assert.equal(wrong((w) => { w.ground(); const a = w.ball('ball', 0.6, {}); w.drop(a, 0, 2); w.camera([a]); }), '', 'on the ground');
+  });
+
+  test('lol-scene: a thing that fills the picture is in it', async () => {
+    await ready();
+    const s = scene((w) => { w.ground(); w.box('door', [2, 0.1, 3], { foot: [0, 4, 0] }); w.fly([[0, [0, -6, 1.5], [0, 4, 1.5]], [4, [0, 3.4, 1.5], [0, 4, 1.5]]]); });
+    assert.deepEqual(s.faults(twoTones), []);
+  });
+
   test('lol-scene: a colour is the film’s own when it has a name, else what is written', async () => {
     await ready();
     const s = scene((w) => { w.box('mine', [1, 1, 1], { color: 'a' }); w.box('its', [1, 1, 1], { color: '#112233' }); w.ground('ground'); w.light('studio', { sky: 'ground' }); w.camera([w.ball('b', 1, {})]); }, 4, 1, (/** @type {string} */ n) => ({ a: '#ff0000', ground: '#00ff00' }[n] || '#000000'));

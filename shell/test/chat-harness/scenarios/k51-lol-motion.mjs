@@ -357,10 +357,12 @@ export default [
             h.assert(await share(334) > 0.02, `and in the pink of “neon”: ${await share(334)}`);
 
             // What is wrong, said in words: a thing hung in the air, a word that does not exist and its line, a window without 3D.
+            /** The film sends such a fault to the agent by itself, twice (k51-m): a press meanwhile would be lost. */
+            const sent = async (/** @type {number} */ n) => { await h.waitFor((/** @type {number} */ x) => ([...document.querySelectorAll('#lolchat .chat-msg.user')].filter((m) => /The film checked itself/.test(m.textContent || '')).length === x ? true : null), { timeout: 30000, args: [n] }); await until(h, (s) => !s.busy && s.checked && !s.owed); };
             await redo(shot("w.ground('ground'); const b = w.box('box', [1, 1, 2], { foot: [0, 0, 1], color: 'a' }); w.move(b, [[0, [0, 0, 1]], [2, [1, 0, 1]]]); w.camera([b]);"));
-            const hung = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/"box" ?: (placed at half its height|posé à la moitié de sa hauteur)/.test(hung.faults[0]), JSON.stringify(hung.faults));
+            const hung = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/"box" ?: (placed at half its height|posé à la moitié de sa hauteur)/.test(hung.faults[0]), JSON.stringify(hung.faults)); await sent(2);
             await redo(shot("w.cube('box');"));
-            const none = await until(h, (s) => !s.busy && s.checked && /cube/.test(s.faults[0] || '')); h.assert(/w\.cube is not a function, (line|ligne) 1/.test(none.faults[0]), JSON.stringify(none.faults));
+            const none = await until(h, (s) => !s.busy && s.checked && /cube/.test(s.faults[0] || '')); h.assert(/w\.cube is not a function, (line|ligne) 1/.test(none.faults[0]), JSON.stringify(none.faults)); await sent(4);
             await redo(`const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; ${shot(FALLS).replace(/^(import.*?;) /, '$1 ')}`.replace(/^(const real.*?)(import .*?;) /, '$2 $1'));
             const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/(this window cannot draw in 3D|cette fenêtre ne sait pas dessiner en 3D) \(WebGL\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
             h.eq(flat.states[1][1], 'todo', 'the other shots are as they were');
