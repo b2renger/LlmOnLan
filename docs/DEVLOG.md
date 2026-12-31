@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (20:41-20:55), by day: **on a slow computer LOL Motion could look idle while the agent made a film**
+
+GitHub's second Mac check of v0.2.38: 511 of 512. The red one was `k51-r`, at a step that had passed the time before. v0.2.38 waited.
+
+- **The fault, ours and older than this version:** the controller announces a reply (`STREAM_START`), waits for a few reads, and only then makes the generation that `isStreaming()` looks at. LOL Motion's panel, still reading a new film, asked in that gap, was told no, and took its *at work* away: the buttons stayed active and the list still until the film was done. A fast computer never falls in it: 36 of 36 here, the page up to twelve times slower.
+- **Corrected in the controller, once for everybody:** from its announcement on, a reply is streaming.
+- **Its proof does not wait for a slow Mac:** `k51-r` now holds back the panel's first read and the agent's start. The code before fails at once, every time; this one passes 6 of 6. A unit test holds the controller.
+- **How it was found in 5 minutes and not 25:** `.github/workflows/mac-one.yml` runs the checks named in `docs/spike/mac-one/what.txt` many times on GitHub's Mac (18 of 20 passed), and a failure of LOL Motion's checks now shows the last messages of the chat: *Thought for 4s, Done* said that the request had left.
+
 ## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
 
 507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
