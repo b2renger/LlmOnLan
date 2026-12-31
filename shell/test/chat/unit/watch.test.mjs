@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { namedOf, valueOfSeen, eventOfSeen, THINGS, WATCH_JOBS } from '../../../renderer/chat/graph/watch.mjs';
 import { watch, watchPart } from '../../../renderer/chat/graph/parts/watch.mjs';
+import { climbOf, CLIMB_MAX } from '../../chat-harness/scenarios/k56-watch-real.mjs';
 
 /** 21 points of a hand in a row, or 33 of a body. @param {number} n @param {(i: number) => number[]} at */
 const row = (n, at) => Array.from({ length: n }, (_, i) => at(i));
@@ -45,6 +46,16 @@ function world(w = {}) {
 
 /** @param {(name: string, fn: () => any) => void} test */
 export default (test) => {
+  test('watch: the long run\'s memory check reads the low points of a sawtooth: a leak fails, a collector\'s tooth does not', () => {
+    // Ten minutes of objects on a graphics card, a reading every 30 s (2026-12-31).
+    const read = [1337, 1728, 1734, 1532, 1454, 1452, 1398, 1322, 1704, 1606, 1477, 1436, 1422, 1324, 1713, 1667, 1601, 1539, 1704, 1761];
+    assert.equal(climbOf(read), 2);
+    const leak = (/** @type {number} */ mb) => climbOf(read.map((v, i) => v + mb * i));
+    assert.ok(leak(30) >= CLIMB_MAX, `30 MB more at each reading: ${leak(30)}`);
+    assert.equal(CLIMB_MAX, 200);
+    assert.equal(climbOf([600, 610, 590, 605]), -10, 'a short run, and one that goes down');
+  });
+
   test('watch: a hand in names, as in a mirror; a point out of the picture has no name', () => {
     const points = row(21, (i) => [i === 8 ? 1.2 : 0.2 + i * 0.01, 0.5 + i * 0.01, 0]);
     const [f] = namedOf('hands', [{ points: points.map((p) => p.slice(0, 2)), side: 'Right' }], { mirror: true });

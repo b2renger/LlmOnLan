@@ -94,7 +94,7 @@ licensed for research and evaluation only. We can learn with it. We can't hand i
 - **On a graphics card** (2026-12-31, the RTX PRO 6000, half a minute each, our drawings as the camera): hands, body and face hold the camera's 30 pictures a second. Objects had
   used the processor, 5 a second, without a word: the worker of a closed page has no `navigator.gpu`, the page itself has. The objects' model runs in the page now, and the box says which one it uses
   and why: 30 to 31 a second for half a minute, about 270 MiB of the card. It opens on the thread a ▶ Live sketch draws on (260 ms there, more on a slow laptop), so the watchdogs wait up to 10 s
-  while it does. **Ten minutes: not run yet.**
+  while it does. Ten minutes of objects on the card (2026-12-31, 02:08 to 02:18): 30 to 31 pictures a second, but for one reading of 17 while a film was written on the same card; the memory is a sawtooth between 1322 and 1761 MB whose low point did not move (1322 MB in the first half, 1324 in the second). **Ten minutes of hands: not run yet.**
 - **The camera when something beside it hangs** (2026-12-31, the released client's new `endGuest` ends every closed page at once): it stayed open 14 to 16.5 s after such an end, now 3 to 4 ms, or about
   half a second when the loop is in another window (`k55-watch`, a stand-in model and Chromium's fake camera). A look over 20 s stops the box alone, and the sketch beside it goes on.
 - **Not built:** a video file as the source, several bodies at once, outlines, *Find…* with your words live (OWLv2). *Follow my hand* is the only ready sketch: the three graphs are step 5.

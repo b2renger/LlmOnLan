@@ -98,6 +98,13 @@ setInterval(() => { console.log('HELD ' + Math.round(held) + ' ' + over); held =
 function setup() { createCanvas(80, 60); }
 function draw() { background(20); }`;
 
+/** How far the client's memory climbed over a long run, in MB: the lowest reading of the second half less the lowest of the
+ * first. Its readings are a sawtooth, 400 MB high, the garbage collector's (ten minutes of objects on a card, 2026-12-31), so
+ * the first against the last compares two moments of the tooth; what is really kept raises the low points. Under CLIMB_MAX it
+ * holds. @param {number[]} mb */
+export const climbOf = (mb) => { const half = Math.ceil(mb.length / 2); return Math.min(...mb.slice(half)) - Math.min(...mb.slice(0, half)); };
+export const CLIMB_MAX = 200;
+
 /** The long run, for a computer whose graphics card is free: LOL_WATCH_MINUTES=10 [LOL_WATCH_JOB=objects] LOL_SENSES_DIR=…
  * It uses the graphics card when there is one, writes a line every 30 seconds, and fails when the speed falls or the memory
  * climbs. LOL_WATCH_CARD=1: it also fails when it is not on the graphics card. */
@@ -158,7 +165,9 @@ const long = {
             await h.input.click(at(id, '.graph-converse-end'));
             const first = rows[0], last = rows[rows.length - 1];
             h.assert(last.fps >= first.fps * 0.8, `the speed holds: ${first.fps} then ${last.fps}`);
-            h.assert(last.mb < first.mb + 200, `the memory holds: ${first.mb} then ${last.mb} MB`);
+            const climb = climbOf(rows.map((r) => r.mb));
+            h.note(`${job}: the memory's low point moved by ${climb} MB from the first half to the second`);
+            h.assert(climb < CLIMB_MAX, `the memory holds: its low point climbed by ${climb} MB`);
         } finally { srv.close(); }
     },
 };
