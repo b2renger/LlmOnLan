@@ -104,12 +104,12 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
 }
 
-/** Those of these files that a Go back could not give back, once deleted: the last version holds their content under no name (agentFiles.ts).
- *  What stays on this computer only is one of them even when an old version has it: Go back leaves it as it is. */
+/** Those of these files whose content the last version holds under no name: deleted, they would be lost (agentFiles.ts).
+ *  A name of HERE_ONLY that an old version still has does not count: Go back leaves that file as it is. */
 export async function notInHistory(dir: string, rels: string[]): Promise<string[]> {
     const kept = new Set([...(await headOids(dir))].filter(([rel]) => !HERE_ONLY.test(rel)).map(([, oid]) => oid));
     const lost: string[] = [];
-    for (const rel of rels) if (HERE_ONLY.test(rel) || !kept.has((await git.hashBlob({ object: fs.readFileSync(path.join(dir, rel)) })).oid)) lost.push(rel);
+    for (const rel of rels) if (!kept.has((await git.hashBlob({ object: fs.readFileSync(path.join(dir, rel)) })).oid)) lost.push(rel);
     return lost;
 }
 

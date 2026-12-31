@@ -1275,13 +1275,13 @@ export default (test) => {
   });
 
   test('studio: the tool `files` waits while a version is made, and the version of the reply waits for its last act', async () => {
-    const r = rig(); const at = (/** @type {string} */ rel) => path.join(r.dir, rel); const was = fs.promises.readdir; const versions = async () => (await r.studio.history(PID)).commits;
+    const r = rig(); const at = (/** @type {string} */ rel) => path.join(r.dir, rel); const { readdir: was, copyFile } = fs.promises; let go = () => {}; let end = () => {}; const versions = async () => (await r.studio.history(PID)).commits;
     const until = async (/** @type {() => boolean} */ f) => { for (let i = 0; i < 400 && !f(); i += 1) await sleep(10); assert.ok(f(), String(f)); };
     try {
       fs.writeFileSync(at('a.jpg'), 'A');
       const a = await r.studio.prompt({ projectId: PID, threadId: 'line', model: 'm', text: 'steps 2 then files move a.jpg to b.jpg; files delete b.jpg' }); assert.equal(a.ok, true, JSON.stringify(a));
       // A Save that is long to make: its list of the files waits.
-      let go = () => {}; const gate = new Promise((ok) => { go = () => ok(null); }); let asked = false;
+      const gate = new Promise((ok) => { go = () => ok(null); }); let asked = false;
       /** @type {any} */ (fs.promises).readdir = async (/** @type {any[]} */ ...o) => { asked = true; await gate; return /** @type {any} */ (was)(...o); };
       fs.writeFileSync(at('note.txt'), 'by hand'); const save = r.studio.commit(PID, 'note.txt'); await until(() => asked);
       const seen = (/** @type {string} */ kind) => r.got.filter((m) => m.turnId === a.turnId && m.rec && m.rec.kind === kind);
@@ -1290,7 +1290,13 @@ export default (test) => {
       go(); fs.promises.readdir = was; await r.done(a.turnId);
       const list = await versions(); assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent: steps 2 then files move a.jpg to b.jpg; files delete b.jpg', 'You: note.txt', 'You: before this reply']);
       assert.deepEqual([list[1].oid, fs.readdirSync(r.dir).filter((n) => n !== '.git')], [(await save).oid, ['note.txt']]);
-    } finally { fs.promises.readdir = was; await r.studio.dispose(); }
+
+      // Stopped in the middle of a long copy: the reply is over once the copy is, and its version has it.
+      const long = new Promise((ok) => { end = () => ok(null); }); let copies = false; /** @type {any} */ (fs.promises).copyFile = async (/** @type {any[]} */ ...o) => { copies = true; await long; return /** @type {any} */ (copyFile)(...o); };
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'line', model: 'm', text: 'files copy note.txt to copy.txt' }); assert.equal(b.ok, true, JSON.stringify(b)); await until(() => copies);
+      await r.studio.stop(); await sleep(300); assert.ok(!r.got.some((m) => m.turnId === b.turnId && m.done), 'not over while it copies');
+      end(); assert.deepEqual(await r.done(b.turnId), { reason: 'stopped' }); assert.deepEqual((await r.studio.changes(PID, (await versions())[0].oid)).files.map((/** @type {any} */ f) => f.path), ['copy.txt']);
+    } finally { fs.promises.readdir = was; fs.promises.copyFile = copyFile; go(); end(); await r.studio.dispose(); }
   });
 
   test('studio: the tool `files` on the REAL dsh — always offered, several calls in one answer done in their order; its answers and its refusals reach the model; a planning turn only lists (when the runtime is built)', async () => {
