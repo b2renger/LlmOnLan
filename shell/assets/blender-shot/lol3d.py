@@ -211,8 +211,7 @@ def turntable(*things, up='Z', turn=360, start=-30, ground='ground', view=(0, 14
     whole = [o for o in s.objects if not o.parent and o.type != 'CAMERA']; held = _handle('turntable held', (0, 0, 0)); table = _handle('turntable', (0, 0, 0)); held.parent = table
     for o in whole: o.parent = held; o.matrix_parent_inverse = Matrix.Identity(4)      # all of it, seen or not: a mirror, a skeleton or a cutter that stayed behind would pull the thing apart
     held.matrix_basis = Matrix.Scale(1 / wide, 4) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)) @ way
-    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
-    for f, a in ((1, start), (LAST + 1, start + turn)): table.rotation_euler = (0, 0, math.radians(a)); table.keyframe_insert(data_path='rotation_euler', frame=f)      # the picture after the last is the first one
+    for f, a in ((1, start), (LAST + 1, start + turn)): table.rotation_euler = (0, 0, math.radians(a)); _put(table, 'rotation_euler', f, 'straight')      # the picture after the last is the first one
     s.frame_set(1); far, r, n = 4.5, 2.5, 24; back = [(-14, 0), *((far - r + r * math.sin(math.pi / 2 * i / n), r - r * math.cos(math.pi / 2 * i / n)) for i in range(n + 1)), (far, 16)]
     g = _shape('ground', [(x, y, z + .1) for y, z in back for x in (-20, 20)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(back) - 1)], (0, 0, -.1), ground, smooth=True, rough=.8); _S['ground'] = g
     # The room: bright above and dim around, which is what a shiny thing shows; then three wide soft lamps.
