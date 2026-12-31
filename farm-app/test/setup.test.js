@@ -24,6 +24,7 @@ const cfgFile = path.join(farmDir, 'lol.config.json');
 const settings = {};
 stub(inBuild('paths'), {
     farmRoot: () => farmDir, lolEntry: () => path.join(farmDir, 'bin', 'lol.js'), farmConfigFile: () => cfgFile, bundledFarmSource: () => FARM,
+    farmModule: (name) => require(path.join(FARM, 'src', `${name}.js`)),
     bundledPython: () => 'python', bundledOllamaBin: () => 'ollama', pythonDir: () => root, ollamaDir: () => root, runtimeInstalled: () => false,
 });
 stub(inBuild('store'), { loadSettings: () => settings, updateSettings: (p) => Object.assign(settings, p) });

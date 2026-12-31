@@ -49,7 +49,7 @@ const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers, bannerHosts } = require('../net');
 const { createSeats, createGateStats, createReplyMeter, startSeatGate } = require('../seats');
 const {
-    RUNTIME_FILE, readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
+    RUNTIME_FILE, readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, endRecorded, isOllamaProcess,
 } = require('../proc');
 
 const LOCAL_RX = /^(127\.0\.0\.1|localhost|::1|0\.0\.0\.0)$/i;
@@ -743,13 +743,10 @@ async function run(args) {
         return 1;
     }
     if (existing) {
-        // Stale run (its LiteLLM is gone). Reap any of ITS children that outlived it: the
-        // SearXNG/Kokoro/OCR plugins spawn detached (their own process group), so a crash or
-        // hard-kill of the previous `lol up` can orphan them still holding their ports —
-        // which would then block THIS run's plugins from binding. Best-effort per pid.
-        for (const pid of [existing.searxngPid, existing.kokoroPid, existing.extractPid, existing.embedPid, existing.llamacppPid, existing.basaltPid, ...(existing.ollamaPids || [])]) {
-            if (pid && isAlive(pid)) { try { await killTree(pid); } catch { /* already gone */ } }
-        }
+        // Stale run (its LiteLLM is gone). Reap any of ITS children that outlived it, its engine first of all: a crash or
+        // hard-kill of the previous `lol up` can orphan them still holding their ports and the graphics card, which THIS
+        // run's need.
+        await endRecorded(existing);
         clearRuntime();
     }
 
@@ -989,12 +986,39 @@ async function run(args) {
     // Strata (startStrata, below): here, for a boot that fails after it started.
     const strataState = { starting: false, up: false, bootError: null };   // bootError: why the farm that starts serves with another engine
     const stopServices = async () => {
+        if (child) await killTree(child.pid);
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
-        if (strataState.up) await stopStrata();
+        await stopEngines();
         if (vllmEarly) { bootAborted = true; jobs.cancel('job'); await stopVllmProcess(); releaseBoot(); }
+        if (bootRecorded) clearRuntime();
+    };
+    // Every engine the farm runs, but vLLM, which may outlive it (D4). The one place for all the ways a farm ends: a start
+    // that gives up, Ctrl-C or SIGTERM, LiteLLM's death. Left running, an engine keeps the graphics card, and the next
+    // farm cannot load its own (2026-12-31: on Linux nothing else ends a program whose parent is gone).
+    const stopEngines = async () => {
+        if (llamacppChild || basaltChild || strataState.up || strataState.starting) log.step('Stopping the engine (this frees its memory) …');
+        await stopLlamacpp();
+        await stopBasalt();
+        if (strataState.up || strataState.starting) await stopStrata();
     };
 
+    let child = null;   // LiteLLM. A `let` so the admin control API can bounce it in place (restartProxy)
     let llamacppChild = null;
+    // The record (.lol-runtime.json) while the farm still starts: its engine, from the moment it runs, for a model loads for
+    // minutes, then LiteLLM. So `lol down` finds them, and the next start does if this one is killed. Step 6 puts its own here.
+    let bootRecorded = false;
+    let recordRuntime = () => {
+        bootRecorded = true;
+        writeRuntime({ litellmPid: child && child.pid, llamacppPid: llamacppChild && llamacppChild.pid, basaltPid: basaltChild && basaltChild.pid, strata: config.external.enabled ? config.external.strata : null, startedAt: Date.now() });
+    };
+    // Asked to stop while it still starts. Step 7 puts the whole of it here, once there is more to stop.
+    let shutdown = async (sig) => {
+        if (stopping) return;
+        stopping = true;
+        log.step(`Stopping (${sig}) …`);
+        try { await stopServices(); } finally { process.exit(0); }
+    };
+    const ENDING = { ok: false, message: 'The farm is stopping.' };   // no engine starts once it is
     // Crash supervision is LATE-BOUND: the exit handler can fire during boot
     // (llama-server dies in its first second — the mtp-on-stripped-quant case),
     // before serialize/liveHealth exist. Until fn is assigned (end of the control
@@ -1299,6 +1323,7 @@ async function run(args) {
             }
             config.llamacpp.contextResolved = target;
         }
+        if (stopping) return ENDING;
         const child = llamacpp.spawnLlamacpp(config, mdl.modelPath, mdl.mmprojPath, binDir);
         // Keep the child's recent lines so a startup death can QUOTE the real error
         // (explainEngineFailure) instead of guessing at the cause.
@@ -1317,6 +1342,7 @@ async function run(args) {
         child.stdout.on('data', tapLines());
         child.stderr.on('data', tapLines());
         llamacppChild = child;
+        recordRuntime();
         // Crash supervision. The identity guard makes intentional stops silent:
         // stopLlamacpp nulls llamacppChild BEFORE killing, so by the time exit
         // fires the child is no longer "current". Anything else is a mid-run death
@@ -1410,6 +1436,7 @@ async function run(args) {
         if (!fsMod.existsSync(basaltMod.basaltBin(b.root))) return { ok: false, message: `Basalt is not installed at ${b.root} (no bin/basalt there).` };
         if (!fsMod.existsSync(b.pack)) return { ok: false, message: `Basalt's model pack ${b.pack} is not there.` };
         await stopBasalt();
+        if (stopping) return ENDING;
         progress('starting Basalt', null);
         basaltState.starting = true;
         const key = basaltMod.writeKeyFile(BASALT_KEY_FILE);
@@ -1436,6 +1463,7 @@ async function run(args) {
         });
         basaltChild = child;
         basaltState.root = b.root;
+        recordRuntime();
         ex.baseUrl = basaltMod.baseUrlOf(b);
         ex.apiKey = key;
         progress('Basalt is loading its model', null);
@@ -1494,8 +1522,10 @@ async function run(args) {
         const ex = config.external;
         const why = strataMod.whyNot(hw);
         if (why) return { ok: false, message: why };
+        if (stopping) return ENDING;
         progress('starting Strata (its first start prepares the model: a few minutes)', null);
         Object.assign(strataState, { up: false, starting: true, bootError: null });
+        recordRuntime();
         // The plugins' share of the card, as for Basalt. Document reading's 9 GB only on a card that has them to give: on a
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
         const plugins = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
@@ -2063,7 +2093,7 @@ async function run(args) {
     let vllmDownRunning = false;
     const downAsked = () => {
         if (readRuntime()) return false;
-        log.info('vLLM stopped and the runtime file of this farm is gone: `lol down` ran, so the farm stops too.');
+        log.info('The runtime file of this farm is gone: `lol down` ran, so the farm stops too.');
         shutdown('lol down');
         return true;
     };
@@ -2146,6 +2176,8 @@ async function run(args) {
     //     LiteLLM skips the Ollama deployments for that model_name — because it is the
     //     only way to get speculative decoding on a 12 GB card (see LlamacppSchema).
     //     The client is unaffected: llama-server is OpenAI-compatible behind LiteLLM.
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
     if (engineOf(config) === 'llamacpp') {   // the engine that serves, never a flag left on beside another
         const r = await startLlamacpp((what, pct) => {
             if (pct == null) log.step(`llama.cpp: ${what} …`);
@@ -2182,6 +2214,8 @@ async function run(args) {
             logFallbackNames(engineFallback(config, 'external'));
         }
     }
+    // A signal, or a `lol down` (it ended the engine and took the record), while the engine started: this start ends here.
+    if (stopping || (bootRecorded && downAsked())) return 0;
 
     // 2c. Ollama-engine context: with llama.cpp serving, no local Ollama is routed,
     //     so sizing would probe (and load a model) for nothing. When Ollama IS the
@@ -2255,9 +2289,8 @@ async function run(args) {
     if (!seatGateOn && config.external && config.external.enabled) {
         log.warn('proxy.seatGate is false with an external engine: LiteLLM answers the LAN directly, and its pass-through routes (/vllm/…) reach the engine unfiltered. Keep the seat gate on unless this LAN is yours alone.');
     }
-    // `child` is a `let` so the admin control API can bounce the proxy in place
-    // (restartProxy below) to change the served model set without a full `lol up`.
-    let child = spawnLitellm(config, yamlPath, litellmBind);
+    child = spawnLitellm(config, yamlPath, litellmBind);
+    recordRuntime();
     let restartingProxy = false;   // true while restartProxy() deliberately bounces LiteLLM
     const wireProxyIo = (c) => {
         c.stdout.on('data', log.childPrefix('litellm'));
@@ -2278,7 +2311,6 @@ async function run(args) {
     if (spawnFailed) { await stopServices(); return 1; }
     if (!up) {
         log.err('LiteLLM did not become healthy in time. Check the [litellm] logs above.');
-        await killTree(child.pid);
         await stopServices();
         return 1;
     }
@@ -2295,6 +2327,7 @@ async function run(args) {
     for (const svc of services) {
         // The late ones start once the farm is public; the early ones (Document search) already started, before the engine.
         if (!svc.enabled(config) || svc.isLate(config) || svc.isEarly(config)) continue;
+        if (stopping) return 0;
         const res = await svc.start(config, pluginRuntime);
         if (res && res.level && res.message) log[res.level](res.message);
     }
@@ -2391,7 +2424,6 @@ async function run(args) {
             });
         } catch (e) {
             log.err(`Seat gate could not bind ${config.proxy.host}:${config.proxy.port} (${e.code || e.message}). Is another farm running?`);
-            await killTree(child.pid);
             await stopServices();
             return 1;
         }
@@ -2585,7 +2617,6 @@ async function run(args) {
     // are the Computer's, read at run time, so nothing restarts Open WebUI when they appear. The message
     // bus starts quickly but is the Computer's too, so it comes up with them.
     // `lol down` from another shell must find them: step 6 hands over the runtime writer when it runs.
-    let recordRuntime = () => {};
     void (async () => {
         for (const svc of services) {
             if (!svc.isLate(config) || !svc.enabled(config)) continue;
@@ -2712,6 +2743,7 @@ async function run(args) {
         startedAt,
         host: os.hostname(),
     });
+    if (stopping || (bootRecorded && downAsked())) return 0;   // as above: the farm was stopped while it started
     writeRuntimeState();
     recordRuntime = writeRuntimeState;   // a late plugin (Classify, speech to text, the bus) records itself when up
 
@@ -2726,7 +2758,7 @@ async function run(args) {
     log.plain('');
 
     // 7. Supervise in the foreground (`stopping` is declared with vLLM's boot state, above).
-    const shutdown = async (sig) => {
+    shutdown = async (sig) => {
         if (stopping) return;
         stopping = true;
         log.plain('');
@@ -2737,8 +2769,7 @@ async function run(args) {
         try { if (seatGateServer) seatGateServer.close(); } catch { /* already closed */ }
         await killTree(child.pid);
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
-        if (llamacppChild && llamacppChild.pid) await killTree(llamacppChild.pid);
-        if (strataState.up || strataState.starting) { log.step('Stopping Strata …'); await stopStrata(); }
+        await stopEngines();
         // The Ollama this run started: no exit listener drops its number, so one that died hours ago may name another
         // program by now (review n° 30, H1's rule): killed only while its command line still says `ollama … serve`.
         for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);
@@ -2756,8 +2787,6 @@ async function run(args) {
         log.ok('Farm stopped.');
         process.exit(0);
     };
-    process.on('SIGINT', () => shutdown('SIGINT'));
-    process.on('SIGTERM', () => shutdown('SIGTERM'));
 
     // The proxy-exit handler is NAMED so a deliberate restart (restartProxy, below)
     // can bounce LiteLLM without this treating it as a crash and tearing the farm down.
@@ -2778,8 +2807,8 @@ async function run(args) {
         if (intentional) { log.plain(''); log.ok('Farm stopped (via `lol down`).'); }
         else { log.err(`LiteLLM exited unexpectedly (code ${code}). Shutting down the farm.`); clearRuntime(); }
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
+        await stopEngines();
         for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);   // as above (H1's rule)
-        if (strataState.up || strataState.starting) await stopStrata();   // no pid of it is recorded: the next farm would find it on the card
         process.exit(intentional ? 0 : (code || 1));
     };
     // Bind the exit handler capturing the SPECIFIC child instance (`c`), so onProxyExit's

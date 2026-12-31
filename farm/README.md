@@ -102,7 +102,7 @@ npm link        # then just `lol <cmd>` anywhere
 | `lol install` / `setup` | One‑time bootstrap: install Ollama + LiteLLM, pull every `models` + `preinstall` entry, set up shared web search (SearXNG) + document OCR (both on by default), document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and — only when `llamacpp.enabled` — fetch the llama.cpp engine's build + weights. Idempotent. |
 | `lol init [--force]` | Scaffold a `lol.config.json` in the current directory. |
 | `lol up` / `lol serve` | Ensure Ollama, **pick the Ollama model(s) to serve** (interactive, from what's installed; Enter = default), pull anything missing, start `llama-server` if enabled (fetching build + weights on first run), generate + run the LiteLLM proxy behind the seat gate, start SearXNG + OCR (if enabled) + the beacon + the admin panel, then (vLLM) start or keep vLLM as a job. Foreground; Ctrl‑C stops (vLLM too). |
-| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) + Basalt or Strata + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
+| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) + Basalt or Strata + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`) and before the file was written: a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. Works from any shell. It does not report vLLM or llama.cpp: the panel does (its Serving card, and each engine's section). |
 | `lol fleet` | Every farm on the LAN (this box + peers): health, GPU load, VRAM, loaded models, roles, search URL. |
 | `lol bench` | Load‑test before a workshop: N concurrent chats → first‑token latency (p50/p95) + tokens/s, and how many the seat gate turned away. `--users N --rounds R --model id --url … --people --cancel F --out file.json` (see [Multiple users & capacity](#multiple-users--capacity)). |
@@ -608,7 +608,8 @@ GPUs** (RTX 50 series, RTX PRO Blackwell, DGX Spark), and the panel says so in p
 **What it is in the farm.** It takes the external engine's place, but the farm runs it, as it runs llama-server:
 - it starts `basalt serve` and waits until its model is loaded (minutes for a 62 GB pack; the gate tells people
   *starting* meanwhile);
-- it stops it when the panel switches away and at `lol down`.
+- it stops it when the panel switches away, and whenever the farm ends: `lol down` (also while the model still loads),
+  Ctrl-C, or LiteLLM stopping by itself. After a farm that was killed, the next start ends the Basalt it left.
 
 **What it keeps.** Basalt holds its last 100 requests in memory, never on disk; behind the farm it listens on this
 computer only, with a key only the farm holds ([privacy](../docs/context/privacy.md)).
@@ -2128,7 +2129,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
     (+ the unicast `/lol/self` endpoint + the admin panel).
 11b. Start the plugins that wait until the farm is public: the message bus, ComfyQ, Classify, the SVG tracer, and
     speech to text or document search when not downloaded yet.
-12. Write `.lol-runtime.json` (so `status`/`down` work elsewhere; for vLLM, where it lives, not a pid) and
+12. Write `.lol-runtime.json` (so `status`/`down` work elsewhere; for vLLM, where it lives, not a pid; a first
+    one, with the engine of step 5 or 5b, is there from that step on) and
     supervise until Ctrl‑C (which stops vLLM too).
 13. (vLLM) Start it (when voice is on; otherwise it started early, step 1), or wait for it, as the job "Starting vLLM": the farm stays healthy and says busy, and the
     gate answers a chat with "starting" until it is ready. (An external server on this computer) Look for a

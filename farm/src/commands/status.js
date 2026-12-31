@@ -55,7 +55,7 @@ async function run() {
         log.plain(`    ${log.paint.grey('●')} not running — start with ${log.paint.cyan('lol up')}`);
     }
 
-    if (rt) {
+    if (rt && rt.openaiBaseUrl) {   // not one that still starts
         log.plain(log.paint.grey(`  (runtime: started ${new Date(rt.startedAt).toLocaleString()}, endpoint ${rt.openaiBaseUrl})`));
     }
     return 0;

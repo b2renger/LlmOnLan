@@ -44,6 +44,9 @@ export function bundledFarmSource(): string {
     return path.join(app.getAppPath(), '..', 'farm');
 }
 
+/** One of the farm's own modules (farm/src/<name>.js), of this app's version: those that need no installed package. */
+export const farmModule = (name: string): any => require(path.join(bundledFarmSource(), 'src', `${name}.js`));
+
 // --- bundled runtime binaries (downloaded to farm-runtime/) ------------------
 
 // After extraction, runtimeManager records the ACTUAL resolved interpreter/binary

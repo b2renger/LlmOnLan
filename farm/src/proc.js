@@ -20,7 +20,8 @@ function readRuntime() {
     return null;
 }
 function writeRuntime(state) {
-    fs.writeFileSync(RUNTIME_FILE, JSON.stringify(state, null, 2) + '\n', 'utf8');
+    // `savedAt`: every number in it was running by then, so a program that started later is not the one recorded (ownRuntime).
+    fs.writeFileSync(RUNTIME_FILE, JSON.stringify({ ...state, savedAt: Date.now() }, null, 2) + '\n', 'utf8');
 }
 function clearRuntime() {
     try { fs.unlinkSync(RUNTIME_FILE); } catch { /* already gone */ }
@@ -42,7 +43,19 @@ function killTree(pid) {
             execFile('taskkill', ['/pid', String(pid), '/T', '/F'], () => resolve());
         } else {
             // Negative pid → the whole process group (children spawned with detached).
-            try { process.kill(-pid, 'SIGTERM'); } catch { try { process.kill(pid, 'SIGTERM'); } catch { /* gone */ } }
+            try { process.kill(-pid, 'SIGTERM'); } catch {
+                // No group of its own: an engine (Basalt, llama-server). It ends by itself, Basalt once its engine has left the
+                // card (up to 20 s, its serve/engine/process.py); resolved then and not before, so the next one finds the room.
+                try { process.kill(pid, 'SIGTERM'); } catch { return resolve(); }
+                const until = Date.now() + 30000;
+                const look = () => {
+                    if (!isAlive(pid)) return resolve();
+                    if (Date.now() < until) return setTimeout(look, 100);
+                    try { process.kill(pid, 'SIGKILL'); } catch { /* gone */ }
+                    return setTimeout(resolve, 200);
+                };
+                return look();
+            }
             setTimeout(() => {
                 try { process.kill(-pid, 'SIGKILL'); } catch { /* gone */ }
                 resolve();
@@ -81,9 +94,10 @@ const isOllamaServe = (c) => /ollama/i.test(c) && /\bserve\b/i.test(c);
 // A process's number goes to another program once it ends: Windows gives it again at once, and every number a run
 // recorded before a restart or a logout (Electron runs no quit handler then, so the Farm app's `lol down` never ran)
 // names some other program afterwards. `lol down`, `lol up`'s stale-run reap and the Farm app's (farm-app
-// farmProcess.ts reapStaleFarm, this rule's twin) kill a recorded number only while the program holding it was started
+// farmProcess.ts reapStaleFarm, which calls these) kill a recorded number only while the program holding it was started
 // from this farm's folder: its command line names the folder (every service runs from a venv, a build or a script inside
-// it), or, for an Ollama the farm started, says `ollama … serve`. One whose command line cannot be read is left alone.
+// it), or, for an Ollama the farm started, says `ollama … serve`; and it was running when the record was written
+// (`savedAt`). One whose command line cannot be read is left alone.
 // Review n° 30 (2026-12-08): `lol down` tree-killed a program of ours holding a recorded number, and its child.
 const FARM_ROOT = path.join(__dirname, '..');
 
@@ -91,25 +105,39 @@ const FARM_ROOT = path.join(__dirname, '..');
 // call on Windows for all of them (pids are integers: nothing else reaches the filter), told to write UTF-8: into a pipe
 // Windows PowerShell writes the console's code page, and `C:\Users\Élève\…` came back as `�l�ve` (2026-12-08), which
 // would have made every service of such a farm a stranger. `failed` is set on the map when the tool itself failed.
+// `started` on it: when each one began, in ms, for those the tool tells.
 function commandLines(pids, { platform = process.platform, run = execFile, readFile = fs.readFileSync } = {}) {
     const ids = [...new Set(pids.filter((p) => Number.isInteger(p) && p > 0))];
     const out = new Map(ids.map((p) => [p, null]));
+    out.started = new Map();
+    const began = (p, ms) => { if (Number.isFinite(ms) && ms > 0) out.started.set(p, ms); };
     if (!ids.length) return Promise.resolve(out);
     if (platform === 'linux') {
-        for (const p of ids) { try { out.set(p, String(readFile(`/proc/${p}/cmdline`, 'utf8')).split('\0').join(' ').trim() || null); } catch { /* gone */ } }
+        for (const p of ids) {
+            try {
+                out.set(p, String(readFile(`/proc/${p}/cmdline`, 'utf8')).split('\0').join(' ').trim() || null);
+                // Field 22, counted after the name's bracket: hundredths of a second after the computer started.
+                const ticks = Number(String(readFile(`/proc/${p}/stat`, 'utf8')).split(') ').pop().split(' ')[19]);
+                began(p, Date.now() - (parseFloat(readFile('/proc/uptime', 'utf8')) - ticks / 100) * 1000);
+            } catch { /* gone */ }
+        }
         return Promise.resolve(out);
     }
     const [cmd, args] = platform === 'win32'
         ? ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-            `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
-        : ['ps', ['-o', 'pid=,command=', '-p', ids.join(',')]];
+            `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$(if ($_.CreationDate) { ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() })\`t$($_.CommandLine)" }`]]
+        : ['ps', ['-o', 'pid=,etime=,command=', '-p', ids.join(',')]];
     return new Promise((resolve) => {
         run(cmd, args, { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20, encoding: 'utf8' }, (err, stdout) => {
             // ps exits 1 when one of the pids is gone: only no output at all is a failed read.
             if (err && !String(stdout || '').trim()) out.failed = true;
             for (const line of String(stdout || '').split(/\r?\n/)) {
-                const m = platform === 'win32' ? /^(\d+)\t(.*)$/.exec(line) : /^\s*(\d+)\s+(.*)$/.exec(line);
-                if (m && out.has(Number(m[1])) && m[2].trim()) out.set(Number(m[1]), m[2].trim());
+                const m = platform === 'win32' ? /^(\d+)\t(?:(\d*)\t)?(.*)$/.exec(line) : /^\s*(\d+)\s+(?:([\d:-]+:\d\d)\s+)?(.*)$/.exec(line);
+                if (!m || !out.has(Number(m[1])) || !m[3].trim()) continue;
+                out.set(Number(m[1]), m[3].trim());
+                if (platform === 'win32') began(Number(m[1]), Number(m[2]));
+                // ps says how long it has run, [[days-]hours:]minutes:seconds.
+                else if (m[2]) { const [s, min, h = 0, d = 0] = m[2].split(/[:-]/).map(Number).reverse(); began(Number(m[1]), Date.now() - (((d * 24 + h) * 60 + min) * 60 + s) * 1000); }
             }
             resolve(out);
         });
@@ -124,6 +152,8 @@ const normPath = (s) => String(s).replace(/\\/g, '/').replace(/\/+$/, '').toLowe
 // Windows does not show this user (another user's program, a system one) is not the farm's: the farm's own run as the
 // same user. When the reader itself failed, nothing can be told: every live number is left alone and `unsure` is true
 // (`lol up` then still refuses to start over a LiteLLM that may be the farm's).
+// A program that began after the record was written holds a number given again, even one started from the farm's folder:
+// a person's own Basalt or `ollama serve`. A minute of slack, for a clock set right meanwhile.
 // `dirs`: more folders whose programs are the farm's, the config's `llamacpp.binDir` (an operator's own llama.cpp
 // build, which serves the engine and document search from outside the farm's folder).
 async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ...opts } = {}) {
@@ -139,15 +169,25 @@ async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ..
     }
     const inFarm = (c) => [...forms].some((f) => normPath(c).includes(`${f}/`));
     const out = { ...rt }; const strangers = [];
+    const later = (p) => Number.isFinite(rt.savedAt) && lines.started.get(p) > rt.savedAt + 60000;
     const keep = (p, test) => {
         const c = lines.get(p);
-        if (c != null && test(c)) return true;
+        if (c != null && test(c) && !later(p)) return true;
         if (alive(p)) strangers.push(p);
         return false;
     };
     for (const k of keys) if (!keep(rt[k], inFarm)) out[k] = null;
     if (Array.isArray(rt.ollamaPids)) out.ollamaPids = ollama.filter((p) => keep(p, isOllamaServe));
     return { rt: out, strangers, unsure };
+}
+
+// End what a farm that stopped without `lol down` left running. `rt`: its record, as ownRuntime left it. Every number in
+// it, whatever its name: `lol up` and the Farm app each had a list of their own, and Basalt was missing from one, five
+// plugins from the other (2026-12-31). vLLM has no number there and stays: the next `lol up` keeps it (D4).
+async function endRecorded(rt, { kill = killTree } = {}) {
+    if (!rt) return;
+    const pids = [...Object.keys(rt).filter((k) => /Pid$/.test(k)).map((k) => rt[k]), ...(rt.ollamaPids || [])];
+    for (const pid of pids) if (pid) { try { await kill(pid); } catch { /* already gone */ } }
 }
 
 // ---- spawning the proxy ----------------------------------------------------
@@ -224,6 +264,7 @@ module.exports = {
     isOllamaProcess,
     commandLines,
     ownRuntime,
+    endRecorded,
     resolveSpawn,
     venvLitellmPath,
     resolveLitellmCommand,

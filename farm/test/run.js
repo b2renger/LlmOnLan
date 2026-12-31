@@ -9699,6 +9699,22 @@ test('a recorded process number is killed only while this farm\'s program holds 
     assert.equal(failed.rt.litellmPid, null, 'not killed');
     assert.equal(failed.unsure, true, 'and said: the process list did not answer');
     assert.equal(withBin.unsure, false);
+    // The farm's folder is not enough: a program that began after the record was written took a number given again (a
+    // person's own Basalt, started by hand from the farm's release). Told by PowerShell, in ms; an older record has no date.
+    const T = 1767135600000; const began = (cmd, args, opts, cb) => cb(null, `801\t${T - 5000}\t${farm}${path.sep}a.exe\r\n802\t${T + 3600000}\t${farm}${path.sep}a.exe\r\n803\t${T + 3600000}\tollama serve\r\n804\t\t${farm}${path.sep}a.exe`);
+    const rec = { litellmPid: 801, basaltPid: 802, sttPid: 804, ollamaPids: [803] }; const w = { root, platform: 'win32', alive: () => true, run: began };
+    const dated = await p.ownRuntime({ ...rec, savedAt: T }, w);
+    assert.deepEqual([dated.rt.litellmPid, dated.rt.basaltPid, dated.rt.sttPid, dated.rt.ollamaPids, dated.strangers], [801, null, 804, [], [802, 803]]);
+    assert.equal((await p.ownRuntime(rec, w)).rt.basaltPid, 802);
+    // This computer's own reader tells when a program began.
+    const me = (await p.commandLines([process.pid])).started.get(process.pid);
+    assert.ok(Math.abs(me - (Date.now() - process.uptime() * 1000)) < 5000, `began ${me}`);
+    // Whatever it recorded is ended, the next engine or plugin without a line here: one list (two had each forgotten some).
+    const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const names = [...upSrc.slice(upSrc.indexOf('const writeRuntimeFile = ')).split('});')[0].matchAll(/(\w+Pid):/g)].map((m) => m[1]);
+    assert.ok(names.includes('basaltPid') && names.includes('svgPid') && names.length >= 11, names.join());
+    const ended = []; await p.endRecorded({ ...Object.fromEntries(names.map((n, i) => [n, 900 + i])), kokoroPid: null, ollamaPids: [990], vllm: { root: '/x' }, proxyPort: 4000 }, { kill: async (n) => { ended.push(n); } });
+    assert.deepEqual(ended, [...names.map((n, i) => 900 + i).filter((n, i) => names[i] !== 'kokoroPid'), 990]);
     // Linux: /proc's NUL-separated command line.
     const lx = await p.commandLines([21], { platform: 'linux', readFile: () => '/srv/lol/farm/.venv/bin/python\0-m\0searx.webapp\0' });
     assert.equal(lx.get(21), '/srv/lol/farm/.venv/bin/python -m searx.webapp');
@@ -9715,7 +9731,7 @@ test('lol down and lol up\'s stale-run reap kill only what ownRuntime kept of th
     assert.ok(!/killTree\(recorded\b/.test(down), 'never a number straight from the record');
     const up = src('up.js');
     assert.ok(/const \{ rt: existing, strangers, unsure \} = await ownRuntime\(recorded,/.test(up), 'lol up: the last run\'s record sorted by ownRuntime');
-    assert.ok(/for \(const pid of \[existing\.searxngPid,[^\n]*\]\) \{\n\s*if \(pid && isAlive\(pid\)\) \{ try \{ await killTree\(pid\)/.test(up), 'its stale-run reap kills only those');
+    assert.ok(/await endRecorded\(existing\);/.test(up) && !/endRecorded\((?!existing\))/.test(up), 'its stale-run reap kills only those');
 });
 
 test('lol up starts vLLM beside LiteLLM, the plugins and the panel, gated on the farm going public, except with speech output on (FARM_START step 1, 04030e5d; night n° 49: undone, no test failed)', () => {
@@ -11066,6 +11082,91 @@ test('panel: Get started comes first, three models side by side: in use, grey wi
     assert.ok(card(render(adminState({ starts: view({ hw: GS_HW.a6000 }) }))).includes('take Balanced under By use'), 'a class on a big card that is not a Blackwell');
     assert.ok(!render(adminState()).includes('id="starts"'), 'a farm that does not say: nothing');
 });
+
+// --- however the farm ends, its engine ends with it (2026-12-31) --------------------------------------------------------
+// A real `lol up` on stand-ins (fake-farm.js). Basalt is the engine: it holds up to 60 GB, so one left behind keeps the
+// next start from loading. On Windows Node ends the programs it started when it is killed; on Linux nothing does.
+async function endsWith(body, engine) {
+    const { fakeFarm } = require('./fake-farm');
+    const f = await fakeFarm(engine);
+    if (!f) return 'skip';
+    const { isAlive } = require('../src/proc');
+    const started = [];
+    const until = async (what, fn, sec = 25) => { for (let i = 0; i < sec * 10; i++) { const v = await fn(); if (v) return v; await new Promise((r) => setTimeout(r, 100)); } throw new Error(`${what}: not after ${sec} s\n${started.map((c) => c.text().slice(-900)).join('\n--\n')}`); };
+    const pids = new Set();
+    const t = {
+        f, isAlive, until,
+        up: () => { const c = f.lol('up'); started.push(c); return c; },
+        serving: (c) => until('the farm serves', async () => { if (c.exitCode !== null) throw new Error(`lol up ended: ${c.text().slice(-900)}`); const r = f.record(); return r && r.litellmPid && (await f.chats()) === 200 ? r : null; }),
+        loading: async () => { await until('Basalt loads', async () => (await f.health()) === 503); pids.add(f.basaltPid()); return f.basaltPid(); },
+        ended: (c) => until('lol up ends', () => c.exitCode !== null || c.signalCode),
+        gone: (pid, what = 'Basalt ends') => { assert.ok(pid, what); pids.add(pid); return until(what, () => !isAlive(pid)); },
+    };
+    try { await body(t); } finally {
+        for (const c of started) if (c.exitCode === null && !c.signalCode) c.kill('SIGKILL');
+        const r = f.record(); for (const p of [...pids, r && r.litellmPid, f.basaltPid()]) if (p && isAlive(p)) { try { process.kill(p, 'SIGKILL'); } catch { /* gone */ } }
+        await f.close();
+    }
+}
+
+test('LiteLLM dies, or the farm is asked to stop: Basalt ends with it, and so does its key file', () => endsWith(async ({ f, up, serving, ended, gone }) => {
+    let c = up(); let r = await serving(c);
+    process.kill(r.litellmPid, 'SIGKILL');
+    await ended(c); await gone(r.basaltPid);
+    assert.ok(!fs.existsSync(path.join(f.farm, '.basalt.key')), 'its key file too');
+    c = up(); r = await serving(c);
+    f.set({ stop: 3000 });   // from the next start on: Basalt takes 3 s to leave the card, its port shut first
+    f.signal(c, 'SIGTERM');
+    await ended(c); await gone(r.basaltPid); await gone(r.litellmPid, 'LiteLLM ends');
+    assert.equal(f.record(), null, 'nothing left in the record');
+}));
+
+test('llama.cpp the same: LiteLLM dies, and no llama-server is left', () => endsWith(async ({ up, serving, ended, gone }) => {
+    const c = up(); const r = await serving(c);
+    assert.ok(r.llamacppPid, 'it is the engine');
+    process.kill(r.litellmPid, 'SIGKILL');
+    await ended(c); await gone(r.llamacppPid, 'llama-server ends');
+}, { llamacpp: true }));
+
+test('the farm is killed: the next one, or the Farm app, ends the Basalt of the last run before it starts its own', () => endsWith(async ({ f, isAlive, up, serving, ended, gone }) => {
+    f.set({ stop: 3000 });
+    const c = up(); const r = await serving(c);
+    c.kill('SIGKILL'); await ended(c);
+    if (process.platform !== 'win32') assert.ok(isAlive(r.basaltPid), 'on Linux it outlives the farm: what this test is for');
+    const p = require('../src/proc');
+    const { rt, strangers } = await p.ownRuntime(f.record(), { root: f.farm });
+    assert.deepEqual(strangers, [], 'both still this farm\'s');
+    await p.endRecorded(rt);
+    assert.ok(!isAlive(r.basaltPid) && !isAlive(r.litellmPid), 'gone when it returns, however long Basalt takes: the card is free for the next');
+}));
+
+test('the farm still starts, Basalt loads its model for minutes: a signal, `lol down` or a kill leaves no Basalt', () => endsWith(async ({ f, up, loading, serving, ended, gone }) => {
+    f.set({ load: 60000 });
+    let c = up(); let pid = await loading();
+    f.signal(c, 'SIGTERM');
+    await ended(c); await gone(pid);
+    assert.ok(!/Starting LiteLLM/.test(c.text()), 'and it goes no further');
+    c = up(); pid = await loading();
+    const d = f.lol('down'); await ended(d); await gone(pid); await ended(c);
+    assert.ok(!/Starting LiteLLM/.test(c.text()), 'lol down: the same');
+    c = up(); pid = await loading();
+    c.kill('SIGKILL'); await ended(c);
+    f.set({ load: 100 });
+    c = up(); await gone(pid); const r = await serving(c);
+    assert.ok(r.basaltPid && r.basaltPid !== pid, 'the next farm has its own');
+    f.signal(c, 'SIGTERM'); await ended(c); await gone(r.basaltPid);
+}));
+
+test('a farm that cannot start (another program has its port) takes its Basalt down and ends', () => endsWith(async ({ f, up, ended, gone, until }) => {
+    const other = require('http').createServer(() => {}).listen(f.ports.gate, '127.0.0.1');
+    try {
+        const c = up();
+        const pid = await until('Basalt starts', () => f.basaltPid());
+        await ended(c); await gone(pid);
+        assert.ok(/Seat gate could not bind/.test(c.text()) && c.exitCode === 1, c.text().slice(-600));
+        assert.equal(f.record(), null);
+    } finally { other.close(); }
+}));
 
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted
 // apart, so "N passed" never counts a check that did not run (review 2026-11-05).
