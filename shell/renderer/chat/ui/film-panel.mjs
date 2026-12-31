@@ -458,7 +458,7 @@ function createPanel(host, app) {
         el.value = w.text; el.title = t('film.tipWords'); el.disabled = busy; el.setAttribute('aria-label', t('film.wordOf', { n: i + 1 }));
         el.addEventListener('change', () => { if (fits()) void typeWord(s.id, i, el, long); }); box.append(el, long);
       });
-      if (now.more) tell(now.words.length ? t('film.wordsMore') : t('film.wordsAway')); else if (!now.words.length) tell(t('film.wordsNone'));
+      if (s.effect === true && now.words.length) tell(t('film.wordsEffect')); if (now.more) tell(now.words.length ? t('film.wordsMore') : t('film.wordsAway')); else if (!now.words.length) tell(t('film.wordsNone'));
     }
     box.hidden = !box.childElementCount; return box;
   }

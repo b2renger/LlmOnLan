@@ -46,6 +46,7 @@ export default (/** @type {any} */ test) => {
     put(0, 'Lina Martin', 'Léna'); put(0, 'Léna', 'Une élève'); assert.deepEqual([typedOf(s).length, typedNow(s)], [1, ['Une élève']]); assert.match(typedOf(s)[0].of, /^[0-9a-f]{4}$/);
     const text = filmText({ shots: [s] }); assert.ok(!/Lina|Martin|Léna/.test(text), text); assert.deepEqual(typedOf(/** @type {any} */ (readFilm(text)).film.shots[0]), typedOf(s));
     put(0, 'Une élève', 'Lina Martin'); assert.equal(s.typed, undefined); put(1, 'fin', ''); assert.deepEqual([typedOf(s).length, typedNow(s)], [1, []], 'a word emptied: kept, and nothing to tell the agent');
+    put(1, '', 'fin de\npartie'); put(1, 'fin de\npartie', 'fi\nn'); assert.deepEqual(typedNow(s), ['fi\nn']); s = {}; put(0, 'Portes ouvertes', 'Portes\nouvertes'); assert.deepEqual(typedNow(s), ['Portes\nouvertes'], 'only its lines: a change like another'); put(0, 'Portes\nouvertes', 'Portes'); put(0, 'Portes', 'Portes\nouvertes'); assert.deepEqual(typedNow(s), ['Portes\nouvertes']);
     assert.deepEqual(typedOf({ typed: [null, { of: 1, i: 0, now: 'x' }, { of: 'a', i: 'x', now: 'x' }, 'x'] }), []);
   });
 
@@ -57,6 +58,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(now(shot("'"), 'Remplace BOUM ! par Léna, en rouge')[2], ['Léna']); assert.deepEqual(now(shot("'"), 'BOUM !s')[2], ['Léna'], 'a piece of another word is not that word');
     assert.deepEqual(now("export default (k) => ({ draw(g) { k.title(g, 'Autre'); } })"), [['Autre'], [], [], ['Léna']], 'neither is there');
     assert.deepEqual(keepTyped("k.title(g, 'open", typed), { src: "k.title(g, 'open", typed, back: [], gone: [] }, 'not read for sure: nothing is changed, nothing is forgotten');
+    // Only its capitals were corrected, or its lines: the first word is not taken for theirs. A style's own capitals are.
+    for (const [was, mine] of [['lina', 'Lina'], ['Portes ouvertes', 'Portes\nouvertes'], ['Portes\nouvertes', 'Portes ouvertes']]) { const l = typedOf(type({}, 0, was, mine)); assert.deepEqual([now(shot('`', was), '', l), now(shot('`', mine), '', l), now(shot('`', was), `écris ${was} en rouge`, l)[2]], [[[mine, 'BOUM !'], [mine], [mine], []], [[mine, 'BOUM !'], [mine], [], []], [mine]]); }
+    assert.deepEqual(now(shot("'", 'LINA'), '', typedOf(type({}, 0, 'lina', 'Lina'))), [['LINA', 'BOUM !'], ['Lina'], [], []]);
     // The one of two that was changed, wherever the shot has it now; both of them; and one that was emptied.
     assert.deepEqual(now(shot("'"), '', typedOf(type({}, 1, 'BOUM !', 'BAM !')))[0], ['BOUM !', 'BAM !']); const two = type(t, 1, 'BOUM !', 'BAM !'); assert.deepEqual(now(shot("'"), '', typedOf(two))[0], ['Léna', 'BAM !']);
     assert.deepEqual(now(shot("'"), '', typedOf(type({}, 0, 'BOUM !', ''))), [['', 'BOUM !'], [], [], []]);
@@ -82,7 +86,7 @@ export default (/** @type {any} */ test) => {
   });
 
   test('typed: the agent is told whose words these are, at a redo and at each correction, and the look that they are right; ComfyQ is told nothing of them', () => {
-    const film = { title: 'T', lang: 'fr', style: 'bd', shots: [{ id: '01-a', name: 'A', seconds: 3, ask: 'une fille', ...type({}, 0, 'Lina', 'Léna "la\ngrande"') }, { id: '02-b', name: 'B', seconds: 3, ask: 'un chien', maker: 'comfyq', ...type({}, 0, 'x', 'Rex') }] }; const its = '"Léna \\"la grande\\""';
+    const film = { title: 'T', lang: 'fr', style: 'bd', shots: [{ id: '01-a', name: 'A', seconds: 3, ask: 'une fille', ...type({}, 0, 'Lina', 'Léna "la\ngrande"') }, { id: '02-b', name: 'B', seconds: 3, ask: 'un chien', maker: 'comfyq', ...type({}, 0, 'x', 'Rex') }] }; const its = '"Léna \\"la\\ngrande\\""';
     const redo = askShots(film, ['01-a'], { made: true }); assert.ok(redo.includes(`The person typed these words on the picture themselves, letter for letter: they stay, unless this message asks for others: ${its}`), redo);
     const mend = askMend(film, [{ id: '01-a', in: 1, what: 'cut' }]); const faults = askFaults(film, [{ id: '01-a', what: 'Plan « A » : coupé' }]); for (const x of [mend, faults]) assert.ok(x.includes(`The words the person typed in “A” stay letter for letter, make room for them: ${its}`), x);
     assert.ok(!askFaults(film, [{ id: '02-b', what: 'x' }]).includes('Léna') && !askMend({ ...film, shots: film.shots.map((x) => ({ ...x, typed: undefined })) }, [{ id: '01-a', in: 1, what: 'cut' }]).includes('typed'));

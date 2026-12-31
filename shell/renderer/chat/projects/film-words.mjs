@@ -131,13 +131,13 @@ const markOf = (/** @type {string} */ v) => hash(flat(v)).slice(0, 4);
 /** @param {any} s a line of the list @returns {Typed[]} */
 export const typedOf = (s) => (s && Array.isArray(s.typed) ? s.typed : []).filter((/** @type {any} */ x) => x && typeof x.of === 'string' && Number.isInteger(x.i) && typeof x.now === 'string');
 /** The words of a shot that are the person's, to say to the agent: not a text they emptied. @param {any} s @returns {string[]} */
-export const typedNow = (s) => [...new Set(typedOf(s).map((x) => flat(x.now)).filter(Boolean))];
+export const typedNow = (s) => [...new Set(typedOf(s).map((x) => x.now.trim()).filter(Boolean))];
 const near = (/** @type {any[]} */ l, /** @type {number} */ i) => l.sort((a, b) => Math.abs(a.i - i) - Math.abs(b.i - i))[0];
 
-/** That word is the person's from now on; or it is the first one again, and no more theirs. @param {any} s @param {number} i @param {string} was @param {string} now @returns {{typed: Typed[]|undefined}} */
+/** That word is the person's from now on; or it is the first one again, and no more theirs (the mark says nothing of its lines, so one with lines of its own stays theirs). @param {any} s @param {number} i @param {string} was @param {string} now @returns {{typed: Typed[]|undefined}} */
 export function type(s, i, was, now) {
   const all = typedOf(s); const old = near(all.filter((x) => x.now === was), i); const of = old ? old.of : markOf(was);
-  const left = all.filter((x) => x !== old); const next = of === markOf(now) ? left : [...left, { of, i, now }];
+  const left = all.filter((x) => x !== old); const next = old && of === markOf(now) && !now.includes('\n') ? left : [...left, { of, i, now }];
   return { typed: next.length ? next : undefined };
 }
 /** Whether a person's own words name that text: whole, not a piece of another word. @param {string} words @param {string} text */
@@ -150,7 +150,11 @@ export function keepTyped(src, typed, asked = '') {
   if (!a) return { src, typed, back, gone };
   const free = a.words.map((w, i) => ({ i, text: w.text })); /** @type {Typed[]} */ const kept = []; let next = src;
   const take = (/** @type {any} */ w) => { if (w) free.splice(free.indexOf(w), 1); return w; };
-  const lost = typed.filter((x) => { const w = x.now && take(near(free.filter((f) => low(f.text) === low(x.now)), x.i)); if (w) kept.push({ ...x, i: w.i }); return !w; });
+  // In a style's own capitals it is theirs still; when it is the first word in its own capitals, or on its own lines, it is not.
+  const lost = typed.filter((x) => {
+    const w = x.now && take(near(free.filter((f) => f.text === x.now), x.i) || near(free.filter((f) => low(f.text) === low(x.now) && markOf(f.text) !== x.of), x.i));
+    if (w) kept.push({ ...x, i: w.i }); return !w;
+  });
   for (const x of lost) {
     const like = free.filter((f) => markOf(f.text) === x.of); const w = new Set(like.map((f) => flat(f.text))).size === 1 ? take(near(like, x.i)) : null;      // two texts with one mark: which one is not known
     if (!w) { if (x.now) gone.push(x.now); else kept.push(x); continue; }

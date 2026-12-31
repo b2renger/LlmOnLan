@@ -71,6 +71,7 @@ registerStrings('film', {
   wordsAway: 'The words of this shot are worked out by its program, so they cannot be changed here: write in What to change what they must be.',
   wordsBlender: 'The words of this shot are in its Blender program, so they cannot be changed here: write in What to change what they must be.',
   wordsFile: 'This shot is a picture or a clip: the words in it cannot be changed here.',
+  wordsEffect: 'This shot plays as EffectCraft made it: your words show in the film once EffectCraft has drawn it again, which it does by itself on a computer that has it.',
   wordNumber: 'Not kept: a number is needed here, like 120 or 12.5.', wordMoved: 'Not changed: the shot’s file is no longer the one shown here. Look at the field, then type it again.', wordNotKept: 'Not changed: {why}',
   wordsBack: 'The agent had written the first words again. Yours were put back: {words}.',
   wordsGone: 'The agent drew the shot again without your words, and where they go is not sure: {words}. If you still want them, type them again under Words on screen.',

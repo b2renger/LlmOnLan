@@ -112,7 +112,7 @@ export default (/** @type {any} */ test) => {
 
   test('film panel: a shot without a word to change says why', async () => {
     const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };
-    assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' })],
-      ['', t('film.wordsNone'), t('film.wordsAway'), t('film.wordsAway'), t('film.wordsBlender'), t('film.wordsFile')]);
+    assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' }), await says(shot('01-a', { effect: true }), { [AT]: "k.title(g, 'Lina')", 'shots/01-a/effect.mp4': '' })],
+      ['', t('film.wordsNone'), t('film.wordsAway'), t('film.wordsAway'), t('film.wordsBlender'), t('film.wordsFile'), `${t('film.words')}${t('film.wordsEffect')}`], 'one that plays as EffectCraft made it has its fields, and says that the film waits for it');
   });
 };
