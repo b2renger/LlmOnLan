@@ -41,8 +41,13 @@ async function headOids(dir: string): Promise<Map<string, string>> {
     return out;
 }
 
-/** The files as they will stay: a save writes `name.<random>.tmp` and renames it (projects.ts), and one seen in the listing is gone when it is read, which lost the whole commit. */
-const settled = { ...fs, promises: { ...fs.promises, readdir: async (p: string) => (await fs.promises.readdir(p)).filter((n) => !/\.[a-z0-9]{6,}\.tmp$/i.test(n)) } };
+/**
+ * The files as they will stay: a save writes `name.<8 letters or digits>.tmp` and renames it (projects.ts atomicWrite), and
+ * one seen in the listing is gone when it is read, which lost the whole commit. That exact shape and no other: a person's
+ * `notes.tmp` or `notes.abcdef.tmp` is committed as any file. One of theirs that has that very shape is not, and
+ * projects.ts takes it for its own already (it never lists it, and sweeps it away).
+ */
+const settled = { ...fs, promises: { ...fs.promises, readdir: async (p: string) => (await fs.promises.readdir(p)).filter((n) => !/\.[a-z0-9]{8}\.tmp$/.test(n)) } };
 
 /**
  * Stage everything (new, changed, deleted) and commit. Returns the new commit's oid, or null when nothing changed.
