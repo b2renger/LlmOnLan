@@ -276,7 +276,7 @@
       `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
       either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
   - **Strata — in the external slot too, run by the farm, for A FEW PEOPLE who share its speed, never a class** (STRATA_ENGINE_PLAN, the
-    owner 2026-12-30, *a few* since 2026-12-31; not released yet; **not run behind the farm on a card yet**, tested with `test/fake-strata.js`).
+    owner 2026-12-30, *a few* since 2026-12-31; not released yet; run behind the farm on a big card used as a small one, 2026-12-31; also tested with `test/fake-strata.js`).
     - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
       `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
       snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
@@ -295,8 +295,8 @@
       die (`onStrataDown`: one restart in 5 minutes, as Basalt), `.lol-runtime.json` records `strata` (its folder, not a
       pid) and `lol down` stops it by that command, or by the config when the file is gone. A farm killed leaves it, as vLLM;
       the next boot replaces it, or stops it when another engine serves.
-    - up.js: `setupStrata`, `startStrata` (keeps free on the card the plugins' share plus the 1.25 GB Strata keeps by itself, OCR's 9 GB
-      only from 24 GB), `strataAction` (`start`, `settings` {parallel, vision}, put back when they do not start, `remove`).
+    - up.js: `setupStrata`, `startStrata` (`cardPlan`: what Strata leaves free is 1,280 MiB, 160 more a place after the second, the plugins' share, and 1,600 where
+      its reader of pictures is on the card, from 23 GB; under that the processor reads them; OCR's 9 GB only from 24 GB), `maxSeatsFor` (4 people under 10 GB), `strataAction` (`start`, `settings` {parallel, vision}, put back when they do not start, `remove`).
       Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
     - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
       follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).

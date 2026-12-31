@@ -10668,6 +10668,7 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
     assert.ok(/driver 580\.65 or newer: this computer has 572\.16/.test(why({ driver: '572.16' })));
     assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
     assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
+    assert.deepEqual([s.maxSeatsFor({ vramGb: 8 }), s.maxSeatsFor({ vramGb: 12 }), s.maxSeatsFor({ vramGb: 96 })], [4, 8, 8], 'eight people do not fit on a card of 8 GB');
 });
 
 test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {
@@ -10679,6 +10680,10 @@ test('Strata: its command and its environment. This computer only, no window ope
     assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
     assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
     assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
+    const plan = (vision, parallel, gb, plugins) => { const p = s.cardPlan({ vision, parallel }, gb, plugins); return [p.reader, p.reserveMib]; };
+    assert.deepEqual([plan(true, 2, 8), plan(true, 8, 12), plan(false, 1, 12), plan(true, 4, 24), plan(true, 4, 96, 2)], [['cpu', 1280], ['cpu', 2240], ['off', 1280], ['gpu', 3200], ['gpu', 5248]], 'its engine takes more for each person, and does not count its own picture reader nor the plugins: the farm keeps their room');
+    assert.equal(s.launchArgs(strataBlock().external, { reader: 'cpu' })[s.launchArgs(strataBlock().external).indexOf('--vision') + 1], 'cpu', 'a small card is kept for the model: pictures are read by the processor');
+    assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8'), /strataMod\.start\(ex, \{ \.\.\.strataMod\.cardPlan\(ex, hw\.vramGb, plugins\)/);
     const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
     assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
     assert.equal(env.Path, 'C:/Windows', 'the rest of the environment as it is');

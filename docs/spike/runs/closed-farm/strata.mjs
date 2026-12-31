@@ -8,8 +8,8 @@ const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
 const OUT = path.resolve(process.argv[2] || path.join(S, 'wc-work', 'gpu')); fs.mkdirSync(OUT, { recursive: true }); const FAKE = !!process.env.C_STRATA_FAKE;
 const strata = require(path.join(FARM, 'src', 'strata.js')); const { startFakeOllama } = require(path.join(FARM, 'test', 'fake-ollama.js'));
 const NEED_GB = 45; const FLOOR_GB = 10;   // Windows' memory: free before the start, and under what Strata is stopped
-const RUNS = [   // the card held to `hold` GB; 7 is what an 8 GB card has left beside a screen
-  { hold: 8, places: 2, people: [1, 2] }, { hold: 7, places: 2, people: [1] }, { hold: 8, places: 8, people: [1, 8] }, { hold: 12, places: 4, people: [1, 4] },
+const RUNS = process.env.CARDS ? process.env.CARDS.split(' ').map((x) => { const [card, places, ...people] = x.split(':').map(Number); return { card, places, people }; }) : [   // CARDS="7:2:1:2" = one card of 7 GB (an 8 GB one beside a screen), 2 places, 1 then 2 people. A card of `card` GB: Strata gets what the farm would give it there (cardPlan: pictures read by the processor under 23 GB), and the whole card is read twice a second: engine, picture reader and all must stay inside
+  { card: 8, places: 2, people: [1, 2] }, { card: 8, places: 8, people: [1, 8] }, { card: 12, places: 4, people: [1, 4] },
 ];
 const log = (...a) => { const l = `${new Date().toTimeString().slice(0, 8)} ${a.join(' ')}`; console.log(l); fs.appendFileSync(path.join(OUT, 'strata.log'), `${l}\n`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,7 +22,7 @@ const work = path.join(S, 'wc-work', 'st-gpu'); const farm = path.join(work, 'fa
 strata.removeTree(work); fs.mkdirSync(farm, { recursive: true });
 for (const d of ['bin', 'src', 'contract', 'vllm', 'package.json', 'lol.config.example.json']) if (fs.existsSync(path.join(FARM, d))) fs.cpSync(path.join(FARM, d), path.join(farm, d), { recursive: true });
 fs.cpSync(fs.realpathSync(path.join(FARM, 'node_modules')), path.join(farm, 'node_modules'), { recursive: true });
-const f = path.join(farm, 'src', 'strata.js'); const src = fs.readFileSync(f, 'utf8'); const patched = src.replace('function launchArgs(ex, { reserveMib = 0 } = {}) {', `function launchArgs(ex) {\n    const reserveMib = Number(fs.readFileSync(${JSON.stringify(reserve)}, 'utf8'));`);
+const f = path.join(farm, 'src', 'strata.js'); const src = fs.readFileSync(f, 'utf8'); const patched = src.replace('function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? \'on\' : \'off\' } = {}) {', `function launchArgs(ex) {\n    const { reserveMib, reader: r } = JSON.parse(fs.readFileSync(${JSON.stringify(reserve)}, 'utf8')); const reader = ex.vision ? r : 'off';`);
 if (patched === src) throw new Error('strata.js moved: update this script'); fs.writeFileSync(f, patched);
 let root = path.join(S, 'wc-work', 'LlmOnLan Farm test', '.strata'); if (FAKE) { root = path.join(work, 'strata'); require(path.join(FARM, 'test', 'fake-strata.js')).install(root); }
 if (!fs.existsSync(path.join(root, 'app', 'strata.py'))) throw new Error(`no Strata in ${root}: a farm's own "Set up Strata" makes one`);
@@ -64,21 +64,22 @@ for (const [i, enc] of ['utf8', 'utf16le'].entries()) { const d = path.join(work
 log(`strata; card ${smi('used')} MiB used, ${smi('free')} free; commit free ${commitGb().toFixed(1)} GB; live farm: ${await live()}`);
 if (!FAKE && commitGb() < NEED_GB + FLOOR_GB) { log(`NOT RUN: Strata may take ${NEED_GB} GB of Windows' memory, ${commitGb().toFixed(1)} GB are free, and ${FLOOR_GB} stay free for the rest`); process.exit(3); }
 // What Strata must leave free, of what is free now without it (`--vram-reserve-mib`).
-const free = smi('free'); const hold = (gb) => fs.writeFileSync(reserve, String(FAKE ? 0 : Math.max(0, free - gb * 1024)));
+const free = smi('free'); const hold = (gb, places) => { const p = strata.cardPlan({ vision: true, parallel: places }, gb); fs.writeFileSync(reserve, JSON.stringify({ reader: p.reader, reserveMib: FAKE ? 0 : Math.max(0, free - gb * 1024 + p.reserveMib) })); };
+let most = 0; const eye = spawn('nvidia-smi', ['--query-gpu=memory.used', '--format=csv,noheader,nounits', '-lms', '500'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }); eye.stdout.on('data', (d) => { for (const x of String(d).split('\n')) if (Number(x) > most) most = Number(x); });
 let up = null; let over = false; const ol = await startFakeOllama(P.ollama);
 const end = async () => { if (over) return; over = true; const d = lol('down'); await new Promise((r) => d.on('exit', r)); for (let i = 0; i < 20 && up && up.exitCode === null; i++) await sleep(500); if (up && up.exitCode === null) up.kill(); await ol.close(); };
 const guard = setInterval(async () => { const c = commitGb(); if (!FAKE && c < FLOOR_GB) { clearInterval(guard); log(`STOP: Windows has ${c.toFixed(1)} GB of memory left, so Strata is stopped`); await end(); process.exit(3); } }, 5000);
 process.on('SIGINT', async () => { await end(); process.exit(130); });
 try {
-  hold(RUNS[0].hold); const free0 = smi('used'); up = lol('up', '--no-pick');
+  hold(RUNS[0].card, RUNS[0].places); const free0 = smi('used'); up = lol('up', '--no-pick');
   await until('the farm', async () => { if (up.exitCode !== null) throw new Error('lol up ended'); return (await admin('state')).strata; }, 120);
   let t0 = Date.now(); let j = await job(await admin('backend', { engine: 'external' })); log(`Serve with Strata, the very first start: ${j.ok ? 'ok' : 'FAILED'} in ${Math.round((Date.now() - t0) / 1000)} s: ${j.message || j.error}`); if (!j.ok) throw new Error('it did not start'); before = files();
   let first = true;
   for (const r of RUNS) {
-    hold(r.hold); t0 = Date.now();
+    hold(r.card, r.places); t0 = Date.now(); if (!first) most = 0;
     // The settings route restarts it only for a change: pictures off, then on, when the number of people is the same.
-    const s = (await admin('state')).strata; if (!first || s.parallel !== r.places) { if (s.parallel === r.places) await job(await admin('strata', { action: 'settings', parallel: r.places, vision: false })); t0 = Date.now(); j = await job(await admin('strata', { action: 'settings', parallel: r.places, vision: true })); if (!j.ok) { log(`held to ${r.hold} GB, ${r.places} places: DID NOT START: ${j.error}`); bad += 1; continue; } }
-    log(`held to ${r.hold} GB, ${r.places} places: started in ${Math.round((Date.now() - t0) / 1000)} s; the card took ${smi('used') - free0} MiB; ${mine().join('; ')}; commit free ${commitGb().toFixed(1)} GB`); first = false;
+    const s = (await admin('state')).strata; if (!first || s.parallel !== r.places) { if (s.parallel === r.places) await job(await admin('strata', { action: 'settings', parallel: r.places, vision: false })); t0 = Date.now(); j = await job(await admin('strata', { action: 'settings', parallel: r.places, vision: true })); if (!j.ok) { log(`a card of ${r.card} GB, ${r.places} places: DID NOT START: ${j.error}`); bad += 1; continue; } }
+    log(`a card of ${r.card} GB, ${r.places} places: started in ${Math.round((Date.now() - t0) / 1000)} s; the card took ${smi('used') - free0} MiB, ${most - free0} at the most as it started; ${mine().join('; ')}; commit free ${commitGb().toFixed(1)} GB`); first = false; most = 0;
     log('  a question:', await ask(`Le mot du jour est ${MARK}. Répète-le, puis dis en deux phrases pourquoi le ciel est bleu.`));
     if (r === RUNS[0]) {
       log('  a picture:', await ask([{ type: 'text', text: `${MARK}: give every address, version and graphics card you see, word for word.` }, { type: 'image_url', image_url: { url: `data:image/png;base64,${fs.readFileSync(path.join(R, 'docs', 'img', 'm6-farm-health.png'), 'base64')}` } }]));
@@ -86,11 +87,12 @@ try {
       log('  thinking:', await ask('What is 17 * 23? Answer with the number.', { max_tokens: 3000, chat_template_kwargs: { enable_thinking: true } }));
       if (process.env.C_STRATA_FAKE === 'spill') { const d = path.join(root, 'local', 'conversation-spill'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, '0.bin'), Buffer.alloc(4096, 7)); } await sleep(FAKE ? 1000 : 35000); disk('  while it serves, after 35 seconds without a question');
     }
-    for (const n of r.people) for (const i of [1, 2]) log(`  ${n} at once, run ${i}:`, await bench(n, `strata-${r.hold}-${r.places}-${n}-${i}.json`));
+    for (const n of r.people) for (const i of [1, 2]) log(`  ${n} at once, run ${i}:`, await bench(n, `strata-${r.card}-${r.places}-${n}-${i}.json`));
+    log(`  the card's most while it answered: ${most - free0} MiB of ${r.card * 1024}`); must(FAKE || most - free0 <= r.card * 1024, `it would not stay inside a card of ${r.card} GB`);
   }
   const panel = await admin('state'); log('the panel\'s Performance:', JSON.stringify(panel.perf));
   j = await job(await admin('backend', { engine: 'ollama' })); await sleep(3000); log(`Serve with Ollama: ${j.ok ? 'ok' : `FAILED ${j.error}`}; Strata's processes left: ${mine().join('; ') || 'none'}; the card gave back all but ${smi('used') - free0} MiB`); must(j.ok && !mine().length, 'Ollama does not serve again, or Strata is still there');
-} catch (e) { bad += 1; log('FAILED', e.stack); } finally { clearInterval(guard); await end(); }
+} catch (e) { bad += 1; log('FAILED', e.stack); } finally { clearInterval(guard); eye.kill(); await end(); }
 await sleep(2000);
 if (before) disk('after the stop', true); must(!mine().length, `its processes: ${mine().join('; ')}`);
 log(`card ${smi('used')} MiB used; commit free ${commitGb().toFixed(1)} GB; live farm: ${await live()}`);

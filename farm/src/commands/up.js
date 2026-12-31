@@ -1544,9 +1544,7 @@ async function run(args) {
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
         const plugins = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
             + embedReserveGib() + sttReserveGib() + svgReserveGib();
-        // A number of ours takes the place of the 1.25 GB Strata keeps free by itself on Windows (its wddm_reserve_floor_mib;
-        // less on a card under 16 GB): so that too, or none at all.
-        const r = await strataMod.start(ex, { reserveMib: plugins ? plugins * 1024 + 1280 : 0, onLine: (l) => progress(`Strata: ${l}`, null) });
+        const r = await strataMod.start(ex, { ...strataMod.cardPlan(ex, hw.vramGb, plugins), onLine: (l) => progress(`Strata: ${l}`, null) });
         strataState.starting = false;
         if (!r.ok) return r;
         strataState.up = true;
@@ -1628,7 +1626,7 @@ async function run(args) {
             return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
-            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.MAX_SEATS) return { ok: false, error: `People at once: 1 to ${strataMod.MAX_SEATS}.` };
+            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.maxSeatsFor(hw)) return { ok: false, error: `People at once: 1 to ${strataMod.maxSeatsFor(hw)} on this computer.` };
             if (typeof b.vision !== 'boolean') return { ok: false, error: 'Pictures: on or off.' };
             const want = { parallel: b.parallel, vision: b.vision }; const before = { parallel: ex.parallel, vision: ex.vision };
             if (want.parallel === before.parallel && want.vision === before.vision) return { ok: true, already: true, message: 'Strata already has these settings.' };
@@ -3098,7 +3096,7 @@ async function run(args) {
             strata: config.external.strata ? {
                 port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
                 starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw), bootError: strataState.bootError,
-                contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.MAX_SEATS, vision: !!config.external.vision,
+                contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.maxSeatsFor(hw), vision: !!config.external.vision,
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
                 && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {

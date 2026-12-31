@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your trial on the Mac: finding things in System Settings</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 16:50 · <a href="index.html">all the reports</a></p>
+<h1>Your trial on the Mac: finding things in System Settings</h1>
+<p class="lead">Ready, about ten minutes. The farm's model reads the list on the left of System Settings and says where to go for ten questions. It shows; it presses nothing.</p>
+</header>
+<main>
+<h2>Before</h2>
+<p>The VPN is on. The farm to use is spark-59f9: <b>10.10.16.84</b>, no password. It serves Qwen4.</p>
+
+<h2>The steps</h2>
+<ol>
+<li>Open <b>Terminal</b> (Applications ▸ Utilities).</li>
+<li>Paste this line, then press Enter:
+<pre><code>curl -fsSLo ~/Downloads/lol-trial.sh https://raw.githubusercontent.com/b2renger/LlmOnLan/b0f5bd62109785488df83ab651b534cedf9da5a4/docs/spike/mac-trial/trial.sh &amp;&amp; bash ~/Downloads/lol-trial.sh</code></pre></li>
+<li>Type <code>10.10.16.84</code>, press Enter, then Enter again for the password.</li>
+<li><b>The permission.</b> A window opens on <i>Confidentialité et sécurité ▸ Accessibilité</i>. Press <b>+</b>, choose <b>Terminal</b>, turn its switch on. If macOS offers to choose apps, choose only <i>Réglages Système</i>. Go back to Terminal and press Enter.</li>
+<li>System Settings opens. Touch nothing for a minute. You see ten answers, each with the name found and its place in the list.</li>
+<li>The text at the end is already on your clipboard: <b>paste it in the chat</b>.</li>
+<li><b>Take the permission back.</b> The same window opens again: turn Terminal's switch off, select Terminal, press <b>−</b>. While that switch is on, everything you run in Terminal can read and press in your other apps.</li>
+</ol>
+<p>To stop at any time: Ctrl+C.</p>
+
+<h2>What you should see</h2>
+<p>7 right or more of 10, <i>the list is whole</i>, <i>still running: 0</i>, <i>folder deleted: yes</i>. If it cannot tell the list from the rest of the window, it stops and sends nothing: paste that line in the chat too.</p>
+
+<h2>What leaves your Mac</h2>
+<p>The names in that list (Son, Clavier, Moniteurs…), to the farm. Not the right part of the window, not your name, your Apple account or an e-mail address. No picture is taken. The small program it uses, cua-driver, comes from its makers' page on GitHub into a temporary folder that is deleted at the end; its own reports are off.</p>
+
+<h2>What was checked</h2>
+<ul>
+<li>On GitHub's own Mac (macOS 26, in English), three times today. The first two found faults, now corrected: names of the right part were sent, and half the list was missing. The third read the whole list, 28 names, and left nothing behind.</li>
+<li>There, a stand-in answered in place of the farm's model. So this trial is the first with the real model on a Mac.</li>
+<li>Not checked: a Mac in French, a MacBook, an older macOS.</li>
+</ul>
+
+<h2>What it decides</h2>
+<p>Whether the chat can guide a person by the names in a window. Here on Windows the same questions run on Chrome, Windows Settings and Blender. The figures of both come back to you with the rules I propose, before anything is built.</p>
+</main>
+</body>
+</html>
