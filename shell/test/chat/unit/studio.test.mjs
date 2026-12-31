@@ -346,6 +346,17 @@ export default (test) => {
       assert.match((await r.studio.commit(PID, 'index.html')).oid, /^[0-9a-f]{40}$/, 'a person\'s Save is a commit');
       assert.deepEqual((await r.studio.history(PID)).commits.map((c) => c.message).slice(0, 2), ['You: index.html', 'Back to: Agent: write index.html: <h1>hi</h1>']);
 
+      fs.writeFileSync(path.join(r.dir, 'project.json'), '{"name":"x"}');   // LlmOnLan's own settings: no version before the reply
+      const none = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'qwen3.8:latest', text: 'read index.html' }); await r.done(none.turnId);
+      assert.ok(!(await r.studio.history(PID)).commits.some((x) => x.message === 'You: before this reply'));
+      // Saved beside LlmOnLan (another program, no Save here), then written over by the agent: its own version is kept.
+      fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>by hand</h1>');
+      const over = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'qwen3.8:latest', text: 'write index.html: <h1>again</h1>' });
+      assert.deepEqual(await r.done(over.turnId), { reason: 'completed' });
+      const kept = (await r.studio.history(PID)).commits.slice(0, 2);
+      assert.deepEqual(kept.map((x) => x.message), ['Agent: write index.html: <h1>again</h1>', 'You: before this reply']);
+      assert.deepEqual((await r.studio.changes(PID, kept[1].oid)).files.map((f) => f.after), ['<h1>by hand</h1>']);
+
       const c = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'nemotron-3.5-lightning:30b', text: 'hello', recap: 'Earlier: two edits.' });
       assert.equal(c.ok && c.fresh, true, 'another model is another runtime, so a fresh session with the recap');
       await r.done(c.turnId);

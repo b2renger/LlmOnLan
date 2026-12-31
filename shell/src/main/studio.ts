@@ -940,6 +940,10 @@ export function createStudio(deps: StudioDeps) {
                 try { started = await go; } finally { starting = null; }
                 if ('ok' in started) return started;
             }
+            // What the person changed since the last commit (a picture redrawn, a shot saved in EffectCraft) is a version of
+            // its own: the agent may write over it, and its reply's commit would hold only what it became (2026-12-31).
+            await commitAll(dir, 'You: before this reply', PERSON, 'project.json').catch((e) => console.warn('[studio] could not record the project before the reply:', (e as Error).message));
+            if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             // Stopped while it started: the person's Stop wins (the runtime, if it came up, stays idle for the next Send).
             if (stops !== stopsAtSend) return err('E_STOPPED', 'Stopped before the coding agent began.');
             const r = rt!;

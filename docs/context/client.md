@@ -232,7 +232,9 @@
   language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
-  (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
+  (`src/main/projectGit.ts`, isomorphic-git): a version at the end of each reply that changed files, at each Save, and, since
+  2026-12-31 (on `next`), of what a person changed beside LlmOnLan (a shot saved in EffectCraft) **before** a reply or a *Go back*
+  writes over it; **Share on the LAN** and **GitHub push/pull** are a person's clicks.
   **Solid objects** (owner 2026-12-30, [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 7b, released in v0.2.33): `assets/sculta-0.6.0` holds
   sculta's web engine, unmodified (WebAssembly whose list of imports is empty: it can reach neither the disk nor the network), and our
   `solid.mjs`. `solid(program, { pieces })` builds a program written in sculta's language, gives three.js the object and saves it as

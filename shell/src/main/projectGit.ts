@@ -54,8 +54,9 @@ const settled = { ...fs, promises: { ...fs.promises, readdir: async (p: string) 
  * A change is decided by CONTENT (each file hashed as a git blob, compared with the last commit): the status
  * matrix trusts size + mtime, and an edit of the same size in the same second (a "1" → "2" right after a commit —
  * the agent does that) read as unchanged. The status matrix only lists the files (it honours .gitignore).
+ * `ours`: a file that makes no version when it alone changed (LlmOnLan's own settings of the project).
  */
-export async function commitAll(dir: string, message: string, author = PERSON): Promise<string | null> {
+export async function commitAll(dir: string, message: string, author = PERSON, ours = ''): Promise<string | null> {
     await ensureRepo(dir);
     const head = await headOids(dir);
     const add: string[] = [];
@@ -65,7 +66,7 @@ export async function commitAll(dir: string, message: string, author = PERSON): 
         const { oid } = await git.hashBlob({ object: fs.readFileSync(path.join(dir, filepath)) });
         if (head.get(filepath) !== oid) add.push(filepath);
     }
-    if (!add.length && !remove.length) return null;
+    if (![...add, ...remove].some((f) => f !== ours)) return null;
     for (const filepath of add) await git.add({ fs, dir, filepath });
     for (const filepath of remove) await git.remove({ fs, dir, filepath });
     const msg = String(message || 'Save').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Save';
@@ -169,21 +170,23 @@ export async function pull(dir: string, token: string | null): Promise<void> {
 
 /**
  * Make the project's files what they were at `oid` — tracked files only, so a file never committed is left alone —
- * and record that as a new commit. Returns the new oid, or null when the files already match.
+ * and record that as a new commit. Returns the new oid, or null when the files already match. What changed since the
+ * last commit (a work saved in a program beside LlmOnLan) is recorded first: it was overwritten, and in no version (2026-12-31).
  */
 export async function restore(dir: string, oid: string): Promise<string | null> {
     const { commit } = await git.readCommit({ fs, dir, oid });
     const label = commit.message.split('\n')[0].trim();
     const target = await treeFiles(dir, oid);
+    const tracked = await headOids(dir);
+    await commitAll(dir, 'You: before going back', PERSON);
     for (const [rel, bytes] of target) {
         const abs = inside(dir, rel);
         if (!abs) continue;
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, bytes);
     }
-    const rows = await git.statusMatrix({ fs: settled, dir });
-    for (const [rel, head] of rows) {
-        if (head !== 1 || target.has(rel)) continue;
+    for (const rel of tracked.keys()) {
+        if (target.has(rel)) continue;
         const abs = inside(dir, rel);
         if (abs) fs.rmSync(abs, { force: true });
     }

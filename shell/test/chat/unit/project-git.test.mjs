@@ -82,12 +82,19 @@ export default (test) => {
     assert.equal(fs.readFileSync(path.join(dir, 'gone.txt'), 'utf8'), 'G', 'a deleted file comes back');
     assert.equal(fs.existsSync(path.join(dir, 'new.txt')), false, 'a later file goes');
     const log = await G.history(dir);
-    assert.equal(log.length, 3, 'nothing is rewritten: the reply is still in the history');
-    assert.equal(log[0].message, 'Back to: Agent: first');
-    assert.deepEqual((await G.changes(dir, log[0].oid)).map((f) => f.path).includes('scratch.txt'), true,
-      'the new commit records the whole folder, the untouched scratch file included');
+    assert.deepEqual(log.map((c) => c.message), ['Back to: Agent: first', 'You: before going back', 'Agent: second', 'Agent: first'], 'nothing is rewritten: the reply is still in the history');
+    assert.deepEqual((await G.changes(dir, log[1].oid)).map((f) => f.path), ['scratch.txt'], 'what was in no version is in one now');
     assert.equal(fs.readFileSync(path.join(dir, 'scratch.txt'), 'utf8'), 'not committed', 'never deleted');
     assert.equal(await G.restore(dir, log[0].oid), null, 'already there: no commit');
+  });
+
+  test('project git: a file changed and not recorded yet is in the history before going back writes over it', async () => {
+    const dir = tmp('kept'); const file = path.join(dir, 'effect.ecproj');
+    fs.writeFileSync(file, 'the agent\'s'); const v1 = await G.commitAll(dir, 'Agent: first', G.AGENT);
+    fs.writeFileSync(file, 'an hour by hand');
+    assert.equal(await G.restore(dir, v1), await G.history(dir).then((l) => l[0].oid)); assert.equal(fs.readFileSync(file, 'utf8'), 'the agent\'s');
+    const mine = (await G.history(dir)).find((c) => c.message === 'You: before going back');
+    await G.restore(dir, mine.oid); assert.equal(fs.readFileSync(file, 'utf8'), 'an hour by hand', 'and it comes back');
   });
 
   test('project git: the projects API never lists or counts the .git folder', async () => {
