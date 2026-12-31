@@ -225,12 +225,13 @@ export default [
             h.eq(await lib(h, 'width'), 520, 'nor across the whole window');
 
             await lib(h, 'setWidth', 300);
-            // The width is written beside the drag, in under a millisecond; a page gone in that same turn loses it (GitHub's Mac,
-            // 2026-12-31), which no hand can do. What is judged is what comes back once it is written.
+            // The store writes one thing after another, and a reload does not wait for the queue as a quit does (saveAtQuit): with
+            // each write 2 to 4 ms slower, 300 and 520 are both lost and 180 comes back (GitHub's Mac, 2026-12-31).
+            const stored = () => h.eval(() => window.LolComputer.app.repo.kvGet('computer:sideWidth', 0));
             await h.waitFor(async () => ((await window.LolComputer.app.repo.kvGet('computer:sideWidth', 0)) === 300 ? true : null));
             await h.reload();
             await ready(h);
-            h.eq(await lib(h, 'width'), 300, 'the width came back');
+            h.eq([await lib(h, 'width'), await stored()], [300, 300], 'the width came back [on screen, in the store]');
             const px = await h.eval(() => getComputedStyle(document.getElementById('lolcomputer'))
                 .getPropertyValue('--comp-side-w').trim());
             h.eq(px, '300px', 'and the sheet is reading it');

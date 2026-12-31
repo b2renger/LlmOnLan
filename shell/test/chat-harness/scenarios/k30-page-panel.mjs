@@ -8,6 +8,8 @@
 //                                              model's code throws it away
 //   k30-page-typing-stays-with-its-page-across-a-switch   typing, then another answer's page at once: the typing is
 //                                              kept with the first page, not the second (night n° 49)
+//   k30-a-quit-at-once-keeps-what-was-just-typed  code beside the chat, a message not sent, a box of the Computer: each waits
+//                                              for a pause before it is kept, and a quit (Cmd+Q on a Mac) does not
 
 const HTML = '<!DOCTYPE html>\n<html><body>\n<h1 id="t">Hello</h1>\n<button id="b">Go</button>\n</body></html>';
 const CSS = 'h1 { color: rgb(200, 0, 0); }';
@@ -38,6 +40,42 @@ const openBeside = async (/** @type {any} */ h) => {
 };
 
 export default [
+    {
+        name: 'k30-a-quit-at-once-keeps-what-was-just-typed',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: [/Failed to load resource/, /net::ERR_/],
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            const ids = await seed(h);
+            await openBeside(h);
+            await h.view('computer');
+            const graph = await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId()) || null, { timeout: 20000 });
+            const box = await h.computer.place('note', 40, 40);
+            await h.eval(() => window.LolComputer.app.host.store.flush());
+            // The last change in all three, then what the preload runs when main says the app quits, and the page is gone.
+            const ms = await h.eval(async (id) => {
+                const { saveAtQuit } = await import('../../renderer/chat/projects/bridge.mjs');
+                const t0 = performance.now();
+                const type = (/** @type {any} */ el, /** @type {string} */ text) => { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); };
+                type(Array.from(document.querySelectorAll('.chat-pagep-editor')).find((e) => !(/** @type {any} */ (e)).hidden).querySelector('textarea'), '/* typed and gone */');
+                type(document.getElementById('chat-input'), 'half a sentence');
+                type(document.querySelector(`#lolcomputer .graph-part[data-id="${id}"] textarea`), 'the last words');
+                await Promise.all([saveAtQuit(window.LolChat.app), saveAtQuit(window.LolComputer.app)]);
+                return performance.now() - t0;
+            }, box);
+            await h.reload();
+            h.assert(ms < 200, `it takes no pause: ${Math.round(ms)} ms`);
+            const kept = await h.eval(async (threadId, msgId, graphId, id) => {
+                const repo = window.LolChat.app.repo;
+                await repo.ready;
+                const m = (await repo.getMessages(threadId)).find((/** @type {any} */ x) => x.id === msgId);
+                const part = (await repo.getGraph(graphId)).parts.find((/** @type {any} */ p) => p.id === id);
+                return { code: Object.values((m && m.pageEdits && m.pageEdits.blocks) || {}), draft: (await repo.getThread(threadId)).draft, box: part && part.settings.text };
+            }, ids.threadId, ids.msgId, graph, box);
+            h.eq(kept, { code: ['/* typed and gone */'], draft: 'half a sentence', box: 'the last words' }, 'all three are there after the reopen');
+        },
+    },
     {
         // cd83fa8b (night n° 49: with this flush undone, every test passed, the real-app e2e too): typing not yet
         // handed over belongs to the page it was typed in, so a switch to another answer's page right after it keeps
