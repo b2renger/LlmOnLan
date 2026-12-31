@@ -7,6 +7,7 @@
 
 import { hash } from '../core/ids.mjs';
 import { typedNow } from './film-words.mjs';
+import { isChart } from './charts.mjs';
 
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
@@ -42,6 +43,7 @@ export function filmText(film) {
 
 /** "file" is what somebody else made. The shot's own program named there by the agent is no such file, and its folder is not part of a name: the page reads it the same way (lol-film.mjs). @param {any} s */
 function ownFile(s) {
+  if (isChart(s)) { const { file: _file, maker: _maker, ...rest } = s; return s.file || s.maker ? rest : s; }      // a chart is drawn by LlmOnLan, whatever else its line still says
   if (typeof s.file !== 'string') return s;
   const file = s.file.replace(`shots/${s.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, ''); if (file === s.file) return s;
   const { file: _was, ...rest } = s; return file ? { ...rest, file } : rest;
@@ -64,15 +66,15 @@ export function newFilm(o) {
   return { title: '', lang: /^[a-z]{2}$/.test(o.lang || '') ? o.lang : 'en', width, height, style, palette: palettes.includes(o.palette) ? o.palette : palettes[0], shots: [] };
 }
 
-/** The file of a shot: the agent's, or the one a person brought. @param {any} s */
-export const fileOf = (s) => `shots/${s.id}/${s.file || 'shot.mjs'}`;
+/** The file of a shot: the agent's, or the one a person brought; a chart is its line of the list, and no file. @param {any} s */
+export const fileOf = (s) => (isChart(s) ? 'film.json' : `shots/${s.id}/${s.file || 'shot.mjs'}`);
 /** What the agent writes for a shot: Blender's program, or the shot's own file. @param {any} s */
 export const sourceOf = (s) => (s.maker === 'blender' ? `shots/${s.id}/scene.py` : fileOf(s));
 /** The person's own Blender scene that a shot starts from: the list of what is in it (src/main/ownBlend.ts), or '' for an empty scene. @param {any} s @returns {string} */
 export const ownScene = (s) => { const from = s.maker === 'blender' && s.blender && s.blender.from; return /^refs\/blender\/scene-\d{1,3}\.md$/.test(String(from)) ? from : ''; };
 
 /** The program that draws what a shot shows, and holds its words (film-words.mjs); '' when somebody made a file of it, or Blender. @param {any} s */
-export const programOf = (s) => (s.file || THEIRS.includes(s.maker) ? '' : `shots/${s.id}/shot.mjs`);
+export const programOf = (s) => (isChart(s) || s.file || THEIRS.includes(s.maker) ? '' : `shots/${s.id}/shot.mjs`);
 
 /** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number, maker?: string}} patch */
 export function setShot(film, id, patch) {
@@ -103,8 +105,8 @@ export function addShot(film, o, paths = []) {
 /** @param {string} about @param {number} seconds */
 export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
-const how = (/** @type {any} */ s, /** @type {any} */ film) => (!s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
-/** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
+const how = (/** @type {any} */ s, /** @type {any} */ film) => (isChart(s) ? 'a chart of the person\'s table (only the "chart" of its line is yours, and there is no program to write), ' : !s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
+/** The shots that wait for the agent: not a chart, nor one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
 export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(sourceOf(s))).map((/** @type {any} */ s) => s.id);
 
 /** What a person may write, in characters: a film's subject; a shot's sentence, or what to change in it. The agent's message takes 100,000 (src/main/index.ts), with what stands around them. */
@@ -179,8 +181,15 @@ export function askShots(film, ids, o = {}) {
 
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
 export function guarded(paths, film, ids) {
-  const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(sourceOf));
+  const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map((/** @type {any} */ s) => (isChart(s) ? `shots/${s.id}/shot.mjs` : sourceOf(s))));
   return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p) || /^refs\/blender\/[^/]+\.md$/.test(p)) && !mine.has(p));
+}
+
+/** The list as it was before the turn, with the "chart" the agent gave to the shots it was asked for: the one thing of the list it may write there. @param {string} was @param {string} now @param {string[]} ids @returns {string} */
+export function chartsKept(was, now, ids) {
+  const a = readFilm(was); const b = readFilm(now); if (!a.ok || !b.ok) return was; let film = a.film;
+  for (const s of b.film.shots) { const old = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (old && ids.includes(s.id) && JSON.stringify(old.chart) !== JSON.stringify(s.chart)) film = setShot(film, s.id, /** @type {any} */ ({ chart: isChart(s) ? s.chart : undefined })); }
+  return film === a.film ? was : filmText(film);
 }
 
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
@@ -198,9 +207,9 @@ export function askFaults(film, found) {
   const typed = typedIn(film, found); return `The film checked itself as it played. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}${typed ? `\n${typed.trimEnd()}` : ''}`;
 }
 
-/** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct. @param {any} film @param {string[]} files */
+/** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct; nor a chart, whose picture shows the person's table. @param {any} film @param {string[]} files */
 export function drawnBy(film, files) {
-  const at = files.map((f) => f.replace(/\\/g, '/')); const ids = film.shots.filter((/** @type {any} */ s) => s.maker === 'blender' || (!s.file && s.maker !== 'comfyq')).map((/** @type {any} */ s) => s.id);
+  const at = files.map((f) => f.replace(/\\/g, '/')); const ids = film.shots.filter((/** @type {any} */ s) => !isChart(s) && (s.maker === 'blender' || (!s.file && s.maker !== 'comfyq'))).map((/** @type {any} */ s) => s.id);
   if (at.some((f) => /(^|\/)(film\.json|look\.mjs)$/.test(f))) return ids;
   return ids.filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
 }
@@ -218,7 +227,8 @@ const THEIRS = ['comfyq', 'blender'];
 export function withHands(film, paths, was, had) {
   let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
-    if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (had && b && !isChart(s) && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (had && isChart(b) && !isChart(n) && (had.includes(drawn) || !paths.includes(drawn))) { n = { ...n, chart: b.chart }; moved = true; }      // the list written again without it, and no program in its place
     if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && b.byHand && !n.byHand && n.ask === b.ask) { n = { ...n, byHand: true }; moved = true; }
@@ -337,7 +347,7 @@ export function handLength(s, said) {
 
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string, chart?: boolean}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
@@ -346,7 +356,7 @@ export function heard(data) {
   if (Array.isArray(m.shots)) out.shots = m.shots.slice(0, MAX_SHOTS * 2).map((/** @type {any} */ s) => ({ id: text(s && s.id), name: text(s && s.name), start: Number(s && s.start) || 0, seconds: Number(s && s.seconds) || 0, state: ['made', 'broken'].includes(s && s.state) ? s.state : 'todo', why: text(s && s.why), lasts: { effect: Number(s && s.lasts && s.lasts.effect) || 0, over: Number(s && s.lasts && s.lasts.over) || 0 } }));
   if (m.picture && ID.test(String(m.picture.id)) && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(m.picture.url)) && m.picture.url.length < 400000) out.picture = { id: String(m.picture.id), url: String(m.picture.url) };
   if (m.sheet && Number.isInteger(m.sheet.n) && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.sheet.url)) && m.sheet.url.length < 3000000) out.sheet = { n: m.sheet.n, url: String(m.sheet.url) };
-  if (m.still && Number.isInteger(m.still.n) && Number.isFinite(m.still.at)) out.still = { n: m.still.n, at: m.still.at, url: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.still.url)) && m.still.url.length < 8000000 ? String(m.still.url) : '' };
+  if (m.still && Number.isInteger(m.still.n) && Number.isFinite(m.still.at)) out.still = { n: m.still.n, at: m.still.at, ...(m.still.chart === true ? { chart: true } : {}), url: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.still.url)) && m.still.url.length < 8000000 ? String(m.still.url) : '' };
   // One shot as an .mp4, or as PNG pictures: files, by their first bytes.
   if (m.shot && Number.isInteger(m.shot.n)) {
     const files = Array.isArray(m.shot.files) ? m.shot.files.slice(0, 720) : []; const kind = (/** @type {any} */ b) => { if (!(b instanceof ArrayBuffer) || b.byteLength < 24) return ''; const d = new DataView(b); return d.getUint32(0) === 0x89504e47 ? 'png' : d.getUint32(4) === 0x66747970 ? 'mp4' : ''; };

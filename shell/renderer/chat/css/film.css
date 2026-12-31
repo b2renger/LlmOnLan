@@ -83,6 +83,9 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-why { margin: 0; padding: 0 8px 8px; font-size: 12px; line-height: 1.4; color: var(--amber); overflow-wrap: anywhere; }
 .film-edit { display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 8px; }
 .film-two { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
+.film-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.film-chart > .is-wide { grid-column: 1 / -1; }
+.film-chart > [hidden] { display: none; }
 .film-words { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 6px; font-size: 11px; }
 .film-words > * { flex: 1 1 100%; min-width: 0; margin: 0; }
 .film textarea.film-word { min-height: calc(1lh + 16px); }

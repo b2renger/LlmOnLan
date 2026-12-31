@@ -17,8 +17,9 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept } from '../projects/film.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
+import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, tablesOf } from '../projects/charts.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
@@ -27,7 +28,9 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const APP_NAME = { effectcraft: 'EffectCraft', anicraft: 'AniCraft' };
 /** @type {Record<string, string>} */ const OPEN_TIP = { effectcraft: 'film.tipEffect', anicraft: 'film.tipOver' };
 /** @type {Record<string, string>} */ const WITH = { effectcraft: 'film.withEffect', anicraft: 'film.withOver' };
-/** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d', blender: 'film.maker_blender', comfyq: 'film.maker_comfyq' };
+/** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d', blender: 'film.maker_blender', comfyq: 'film.maker_comfyq', chart: 'film.maker_chart' };
+/** @type {Record<string, string>} */ const CHART_KIND = { bars: 'film.chart_bars', line: 'film.chart_line', number: 'film.chart_number' };
+/** @type {Record<string, string>} */ const CHART_SHOW = { max: 'film.chart_max', min: 'film.chart_min', total: 'film.chart_total', mean: 'film.chart_mean', last: 'film.chart_last' };
 /** @type {Record<string, string>} */ const TAKE_NAME = { picture: 'film.cqTakePicture', clip: 'film.cqTakeClip' };
 /** @type {Record<string, string>} */ const TOLD_NAME = { picture: 'film.cqToldPicture', clip: 'film.cqToldClip' };
 /** @type {Record<string, string>} */ const COST = { picture: 'film.cqCostPicture', clip: 'film.cqCostClip' };
@@ -157,14 +160,14 @@ async function written(app, threadId, scenes, strange, tries) {
   for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); if (here) line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
 }
 
-/** The other files of the film, as they were before the turn. @param {any} app @param {{projectId: string, files: Map<string, string>}} g */
+/** The other files of the film, as they were before the turn; of the list, the charts it was asked for stay as it wrote them. @param {any} app @param {{projectId: string, files: Map<string, string>, ids: string[]}} g */
 async function putBack(app, g) {
   const moved = [];
-  for (const [rel, was] of g.files) {
-    const r = await app.projects.read(g.projectId, rel);
+  for (const [rel, old] of g.files) {
+    const r = await app.projects.read(g.projectId, rel); const was = rel === 'film.json' && r && r.ok ? chartsKept(old, r.text, g.ids) : old;
     if (r && r.ok && r.text === was) continue;
     const w = await app.projects.write(g.projectId, rel, was);
-    if (w && w.ok) moved.push(rel);
+    const now = was !== old && readFilm(r.text); if (w && w.ok && !(now && now.ok && filmText(now.film) === was)) moved.push(rel);      // only written otherwise: nothing was put back
   }
   if (!moved.length) return;
   backNote.set(g.projectId, t('film.putBack', { files: moved.join(', ') }));
@@ -398,15 +401,15 @@ function createPanel(host, app) {
     const secs = make('input', 'film-in film-secs'); secs.type = 'number'; secs.min = '0.5'; secs.max = '60'; secs.step = '0.5'; secs.value = String(Number(s.seconds) || 3);
     const { box: what, note: whatLong, fits: whatFits } = roomy('film-in film-ask', MOST.shot); what.value = s.ask || '';
     const { box: change, note: changeLong, fits: changeFits } = roomy('film-in film-change', MOST.shot); change.placeholder = t('film.changePlaceholder');
-    const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
-    const by = choice(t('film.maker'), ['', ...MAKERS].filter((m) => (m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = MAKERS.includes(s.maker) ? s.maker : ''; by.title = t('film.tipMaker');
-    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value || undefined, ...(what.value.trim() !== (s.ask || '') ? { byHand: true } : {}) });      // a sentence they wrote again is theirs, and not the agent's any more (film.mjs ▸ wroteFor)
+    const own = isChart(s); const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
+    const by = choice(t('film.maker'), ['', ...MAKERS, 'chart'].filter((m) => (m === 'chart' ? own || tables.some(firstChart) : m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = own ? 'chart' : MAKERS.includes(s.maker) ? s.maker : ''; const made = by.value; by.title = t('film.tipMaker');
+    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value === 'chart' ? undefined : by.value || undefined, ...(what.value.trim() !== (s.ask || '') ? { byHand: true } : {}) });      // a sentence they wrote again is theirs, and not the agent's any more (film.mjs ▸ wroteFor)
     /** To ComfyQ, on the last thing it made for this shot; or away from it, or from Blender: their files stay in the folder. A shot.mp4 found there is not taken for Blender's: it may be the one EffectCraft was given. */
-    const moved = () => (brought || by.value === (s.maker || '') ? {} : { blender: undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
-    const keep = () => { if (!whatFits()) return Promise.resolve(false); const n = { ...now(), ...moved() }; const other = n.maker !== (s.maker || undefined); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
+    const moved = () => (brought || by.value === made ? {} : { blender: undefined, chart: by.value === 'chart' ? firstChart(tables.find(firstChart)) : undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
+    const keep = () => { if (!whatFits()) return Promise.resolve(false); const m = moved(); const n = { ...now(), ...m }; const other = Object.keys(m).length > 0; if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
     kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
     const redo = button(notesOf(s).length ? t('film.fix1') : there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { if (!changeFits()) { change.focus(); return; } const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
-    redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
+    if (own) redo.title = t('film.tipRedoChart'); redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
     const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
     const late = button('↓', 'film-down', () => { void save(moveShot(film, s.id, 1), true); }, t('film.down')); late.setAttribute('aria-label', t('film.down')); late.disabled = i === film.shots.length - 1;
     const drop = button(t('film.drop'), 'film-drop', () => { void app.dialogs.confirm({ title: t('film.dropTitle', { name: s.name || s.id }), body: t('film.dropBody'), ok: t('film.dropOk') }).then((/** @type {boolean} */ yes) => { if (yes) { picked = ''; void save(dropShot(film, s.id), true); } }); });
@@ -417,8 +420,8 @@ function createPanel(host, app) {
     since.addEventListener('change', () => { if (!sinceFits()) return; const now = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (now) void save(setShot(film, s.id, /** @type {any} */ (keepChanges(since.value.split('\n')))), false, true); });
     const sinceField = field(t('film.changes'), since, sinceLong); sinceField.hidden = !since.value || brought;
     const byField = field(t('film.maker'), by); byField.hidden = brought;
-    box.append(two, field(t('film.ask'), what, whatLong), wordsBox(s), byField, sinceField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
-    if (hand && (blend ? !!s.file : there)) box.append(byHand(s));
+    box.append(two, field(t('film.ask'), what, whatLong), wordsBox(s), byField, sinceField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts); if (own) byField.after(chartBox(s));
+    if (hand && !own && (blend ? !!s.file : there)) box.append(byHand(s));
     if (busy) for (const el of box.querySelectorAll('input,textarea,select,button')) /** @type {any} */ (el).disabled = !el.classList.contains('film-cq-stop');
     return box;
   }
@@ -436,7 +439,7 @@ function createPanel(host, app) {
     const subject = files.includes('subject.md') ? await app.projects.read(of, 'subject.md') : null; const wrote = wroteFor(list_, files, (subject && subject.ok && subject.text) || '', thread ? await app.repo.getPath(thread.id) : []);
     if (mine !== reads || of !== projectId || busy) return;
     texts = new Map(got); againWords();
-    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
+    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: isChart(s) ? /** @type {any} */ ([{ text: titleWords(s.chart) }]) : (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
     unsaid.replaceChildren(make('span', '', t('film.unsaid')), ...l.slice(0, 8).map((x) => button(t('film.unsaidOne', { what: x.what, n: x.n }), 'film-unsaid-one', () => { if (picked !== x.id) pick(x.id); showWords(x.id); const row = rows.get(x.id); const el = row && row.li.querySelectorAll('.film-word')[x.i]; if (el) /** @type {any} */ (el).focus(); }, t('film.tipUnsaid')))); unsaid.hidden = !l.length;
   }
   /** Those fields again, and only them: what a person is writing stays. */
@@ -474,6 +477,24 @@ function createPanel(host, app) {
     byHandNow.add(id); stopOn = id; backNote.delete(of); if (await save(setShot(film, id, /** @type {any} */ (type(s, i, was, now))), true, true, { write, name: `Words on screen: ${rel}` })) return;
     stopOn = ''; if (projectId !== of) return; await seeWords();      // the fields are new ones: what is in the file, with the reason under it
     const row = rows.get(id); const line_ = row && /** @type {any} */ (row.li.querySelectorAll('.film-words .film-long')[i]); if (line_) { line_.textContent = no || t('film.wordNotKept', { why: 'film.json' }); line_.hidden = false; }
+  }
+
+  // ---- a chart of the person's table (MOTION_IDEAS_PLAN step 4): its menus and its title, each saved when it is changed; nothing is asked of the agent -------
+  /** The film's tables, as their columns. @type {import('../projects/charts.mjs').Table[]} */ let tables = [];
+  /** @param {any} s */
+  function chartBox(s) {
+    const box = make('div', 'film-chart'); const c = s.chart; const table = tables.find((x) => x.id === c.table); const columns = table ? table.columns : [];
+    const set = (/** @type {any} */ patch, /** @type {boolean} */ quiet) => { const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); if (!now) return; stopOn = s.id; void save(setShot(film, s.id, /** @type {any} */ ({ chart: { ...now.chart, ...patch } })), true, quiet); };
+    const menu = (/** @type {string} */ words, /** @type {string} */ cls, /** @type {Array<[string, string]>} */ options, /** @type {any} */ now, /** @type {(v: string) => any} */ patch, quiet = true) => {
+      const all = options.some(([v]) => v === now) ? options : [.../** @type {Array<[string, string]>} */ ([[String(now || ''), String(now || '–')]]), ...options]; const el = choice(words, all, `film-in ${cls}`); el.value = String(now || ''); el.addEventListener('change', () => { set(patch(el.value), quiet); }); const f = field(words, el); box.append(f); return f; };
+    if (!table || tables.length > 1) menu(t('film.chartTable'), 'film-chart-table', [...(table ? [] : /** @type {Array<[string, string]>} */ ([[c.table, t('film.chartAway', { id: c.table })]])), ...tables.filter(firstChart).map((x) => /** @type {[string, string]} */ ([x.id, x.name || x.id]))], c.table, (v) => { const first = firstChart(tables.find((x) => x.id === v)); return { table: v, names: first && first.names, values: first && first.values }; }, false);
+    const show = () => { showField.hidden = kind() !== 'number'; }; const kind = () => (film.shots.find((/** @type {any} */ x) => x.id === s.id) || s).chart.kind;
+    menu(t('film.chartKind'), 'film-chart-kind', KINDS.map((k) => [k, t(/** @type {any} */ (CHART_KIND[k]))]), c.kind, (v) => ({ kind: v })).addEventListener('change', show);
+    const showField = menu(t('film.chartShow'), 'film-chart-show', SHOWS.map((k) => [k, t(/** @type {any} */ (CHART_SHOW[k]))]), c.show || 'max', (v) => ({ show: v }));
+    menu(t('film.chartNames'), 'film-chart-names', columns.map((x) => [x.name, x.name]), c.names, (v) => ({ names: v }));
+    menu(t('film.chartValues'), 'film-chart-values', columns.filter(holdsNumbers).map((x) => [x.name, x.name]), c.values, (v) => ({ values: v })); show();
+    const title = make('input', 'film-in film-word film-chart-title'); title.value = c.title || ''; title.maxLength = 160; title.title = t('film.tipChartTitle'); title.addEventListener('change', () => { set({ title: title.value.trim() }, true); });
+    const wide = field(t('film.chartTitle'), title, make('p', 'chat-proj-note', t('film.chartHint'))); wide.classList.add('is-wide'); box.append(wide); return box;
   }
 
   // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6): a picture, then a clip that starts on it. Booked at a press here, but for the first picture the person asked the agent for -------
@@ -759,7 +780,7 @@ function createPanel(host, app) {
   /** After the film has played: a shot that a program holds, and that was made again, is given to it again. */
   async function rebase() {
     if (!hand || busy || !film) return; const at = epoch; const page = frame;
-    for (const s of film.shots) if (paths.includes(`shots/${s.id}/${HANDS.effectcraft.work}`) && (said.get(s.id) || {}).state === 'made') { const why = await base(s); if (at !== epoch || frame !== page) return; if (why) { work.set(s.id, { app: 'effectcraft', state: 'failed', why }); paintStates(); } }
+    for (const s of film.shots) if (!isChart(s) && paths.includes(`shots/${s.id}/${HANDS.effectcraft.work}`) && (said.get(s.id) || {}).state === 'made') { const why = await base(s); if (at !== epoch || frame !== page) return; if (why) { work.set(s.id, { app: 'effectcraft', state: 'failed', why }); paintStates(); } }
   }
   const onHand = (/** @type {any} */ m) => {
     if (!m || m.projectId !== projectId || !film) return;
@@ -771,7 +792,7 @@ function createPanel(host, app) {
   handHears.add(onHand);
 
   // ---- a person's notes (FILM_CRAFT_PLAN step 1): the film stops, they mark its picture and write what to change; the note stands under its shot until the agent has followed it
-  /** The note being written: over the film, which may be loaded again under it. @type {{id: string, at: number, moment: number, img: HTMLImageElement, box: HTMLElement, where: HTMLElement, why: HTMLElement, marks: any[], layer: any}|null} */ let noting = null;
+  /** The note being written: over the film, which may be loaded again under it. @type {{id: string, at: number, moment: number, img: HTMLImageElement, box: HTMLElement, where: HTMLElement, why: HTMLElement, marks: any[], layer: any, chart?: boolean}|null} */ let noting = null;
   /** The picture the page was asked for. @type {{n: number, done: (s: any) => void}|null} */ let waited = null; let stills = 0;
   /** The film's own picture, where it is or `by` pictures further. @param {number} by */
   async function stop(by) {
@@ -789,7 +810,7 @@ function createPanel(host, app) {
       /** @type {any[]} */ const marks = []; const layer = createLayer(doc, box, bar_, { marks, words: { comment: t('film.notePlaceholder'), send: t('film.noteKeep') }, onSend: (words) => { void keepNote(words); }, onClose: closeNote });
       noting = { id: '', at: 0, moment: 0, img, box, where, why, marks, layer };
     }
-    noting.img.src = s.url; noting.moment = s.at; noting.id = on.id; noting.at = Math.round((s.at - on.start) * 100) / 100; paintNote(); paintStates();
+    noting.img.src = s.url; noting.chart = s.chart; noting.moment = s.at; noting.id = on.id; noting.at = Math.round((s.at - on.start) * 100) / 100; paintNote(); paintStates();
   }
   function closeNote() { if (!noting) return; const n = noting; noting = null; n.layer.destroy(); noteBox.hidden = true; noteBox.replaceChildren(); paintStates(); }
   noteBox.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; const at = /** @type {any} */ (e.target); if (!by || (at.tagName === 'TEXTAREA' && at.value)) return; e.preventDefault(); void stop(by); });
@@ -806,12 +827,12 @@ function createPanel(host, app) {
     if (what.length > MOST.shot) { n.why.textContent = t('film.tooLong', { n: what.length.toLocaleString('en'), most: MOST.shot.toLocaleString('en') }); return; }
     const of = projectId; const s = film.shots.find((/** @type {any} */ x) => x.id === n.id); if (!s) return; n.layer.busy(true);
     const c = make('canvas'); const k = Math.min(1, NOTE_EDGE / Math.max(n.img.naturalWidth, n.img.naturalHeight)); c.width = Math.round(n.img.naturalWidth * k); c.height = Math.round(n.img.naturalHeight * k);
-    const g = c.getContext('2d'); g.drawImage(n.img, 0, 0, c.width, c.height); g.scale(c.width / n.box.clientWidth, c.height / n.box.clientHeight); drawMarks(g, n.marks); const where = placesOf(n.marks, n.box.clientWidth, n.box.clientHeight); const picture = annotationName(new Date(), paths);
-    const w = await aside(of, picture, c.toDataURL('image/jpeg', 0.85)); if (projectId !== of || noting !== n) return;
+    const g = c.getContext('2d'); g.drawImage(n.img, 0, 0, c.width, c.height); g.scale(c.width / n.box.clientWidth, c.height / n.box.clientHeight); drawMarks(g, n.marks); const where = placesOf(n.marks, n.box.clientWidth, n.box.clientHeight); const seen = !!n.chart || isChart(s); const picture = seen ? '' : annotationName(new Date(), paths);      // a picture where a chart is seen would show the person's table to the model: the words and the place are enough
+    const w = seen ? { ok: true } : await aside(of, picture, c.toDataURL('image/jpeg', 0.85)); if (projectId !== of || noting !== n) return;
     if (!w.ok) { n.layer.busy(false); n.why.textContent = t('film.noteFailed', { why: String(w.message || '?').replace(/\.+$/, '') }); return; }
-    paths.push(picture); const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); const ok = !!now && await save(setShot(film, s.id, /** @type {any} */ ({ notes: [...notesOf(now), { at: n.at, what, ...(where ? { where } : {}), picture }] })), false);
-    if (!ok) void app.projects.remove(of, picture); if (noting !== n) return; if (!ok) { n.layer.busy(false); paintNote(); return; }
-    closeNote(); if (s.maker === 'comfyq') say(t('film.noteComfyq'));
+    if (picture) paths.push(picture); const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); const ok = !!now && await save(setShot(film, s.id, /** @type {any} */ ({ notes: [...notesOf(now), { at: n.at, what, ...(where ? { where } : {}), ...(picture ? { picture } : {}) }] })), false);
+    if (!ok && picture) void app.projects.remove(of, picture); if (noting !== n) return; if (!ok) { n.layer.busy(false); paintNote(); return; }
+    closeNote(); if (seen) say(t('film.noteChart')); else if (s.maker === 'comfyq') say(t('film.noteComfyq'));
   }
   /** A marked picture, in the film's folder but not in its saved versions: it goes when the note is followed. @param {string} of @param {string} rel @param {string} url @returns {Promise<{ok: boolean, message?: string}>} */
   async function aside(of, rel, url) {
@@ -835,7 +856,7 @@ function createPanel(host, app) {
   function pick(/** @type {string} */ id) {
     picked = picked === id ? '' : id;
     const s = said.get(id);
-    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + Math.max(settled(s.seconds), Math.min(s.seconds * 0.4, 1.5)) } });
+    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + (film && film.shots.some((/** @type {any} */ x) => x.id === id && isChart(x)) ? s.seconds * 0.75 : Math.max(settled(s.seconds), Math.min(s.seconds * 0.4, 1.5))) } });
     paint();
   }
 
@@ -955,7 +976,8 @@ function createPanel(host, app) {
     const model = chatModel();
     const ids = drawnBy(of, due.files).filter((/** @type {string} */ s) => (!due.ids.length || due.ids.includes(s)) && !byHandNow.has(s));
     // First what the page found by itself: the agent corrects it before any picture is looked at, LOOKS times at most.
-    const faulty = [...said.values()].filter((s) => ids.includes(s.id)).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
+    const wrote = due.files.some((/** @type {string} */ f) => /(^|[\\/])film\.json$/.test(f)); const charts = of.shots.filter((/** @type {any} */ s) => wrote && isChart(s) && (!due.ids.length || due.ids.includes(s.id))).map((/** @type {any} */ s) => s.id);      // of a chart, only a mistake in its line
+    const faulty = [...said.values()].filter((s) => ids.includes(s.id) || (s.state === 'broken' && charts.includes(s.id))).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
     if (faulty.length && due.mend > 0) {
       if (!app.gov.canStart('background')) return;       // every seat is taken: asked at the farm's next tick
       owed.delete(id);
@@ -997,9 +1019,9 @@ function createPanel(host, app) {
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
-    const works = async () => { if (film && !busy) { const h = withHands(film, paths, before || was, before ? hadFiles : undefined); before = null; if (h !== film) await save(h, false); } };
+    const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), tables); before = null; if (h !== film) await save(h, false); } };
     const was = film; const at = epoch; const id = projectId;
-    const r = await app.projects.listFiles(id);
+    const r = await app.projects.listFiles(id); tables = await tablesOf(app.projects, id);
     if (at !== epoch) return false;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
@@ -1067,6 +1089,6 @@ function createPanel(host, app) {
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
     destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, tables, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

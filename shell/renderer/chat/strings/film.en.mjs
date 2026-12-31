@@ -132,6 +132,14 @@ registerStrings('film', {
   noteNoPicture: 'The film gave no picture of this moment. Try again when it plays.', noteFailed: 'This note was not kept: {why}.', noteComfyq: 'Kept with the shot. ComfyQ is told when you press Another picture.',
   fix1: 'Correct this shot', fix: 'Correct these {n} shots', tipFix: 'The agent gets your notes, and the pictures you marked, for these shots only. The others stay as they are.',
   noteBlind: 'This chat’s model does not see pictures: it gets your words, the moment and the place in words, not the marks.',
+  // ---- a chart of the person's table
+  maker_chart: 'A chart of your table', chartKind: 'Shown as', chart_bars: 'Bars', chart_line: 'A line', chart_number: 'One big number',
+  chartTable: 'Table', chartAway: '{id}, not on this computer', chartNames: 'Names', chartValues: 'Numbers',
+  chartShow: 'Which number', chart_max: 'The largest', chart_min: 'The smallest', chart_total: 'The total', chart_mean: 'The average', chart_last: 'The last one',
+  chartTitle: 'Title on screen', tipChartTitle: 'The farm’s model can read this title. It never reads the table',
+  chartHint: 'LlmOnLan fills these from the table: {top} the name of the largest, {max} its number, {low}, {min}, {first}, {last}, {total}, {mean}, {count}. Do not write a name or a number of the table here: the farm’s model reads the title.',
+  tipRedoChart: 'The agent changes this chart as you say. It does not see the rows of your table',
+  noteChart: 'Your note is kept: its words and its place. The picture is not, because your table can be read on it and the farm’s model never sees it.',
   // ---- the look: the farm's model sees small pictures of the film
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',
   lookStop: 'Stop looking',

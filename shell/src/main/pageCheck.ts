@@ -141,7 +141,8 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         if (d.statusCode !== 404) return;
         try {
             const u = new URL(d.url);
-            if (u.origin === origin && u.pathname !== '/favicon.ico') notFound.push(decodeURIComponent(u.pathname).replace(/^\/+/, ''));
+            // A film's table that is not on this computer (a film from somebody else): the film says it to the person, and the agent has nothing to correct.
+            if (u.origin === origin && u.pathname !== '/favicon.ico' && !u.pathname.startsWith('/lol-table/')) notFound.push(decodeURIComponent(u.pathname).replace(/^\/+/, ''));
         } catch { /* not a page request */ }
     });
     ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
