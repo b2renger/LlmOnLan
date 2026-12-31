@@ -36,7 +36,7 @@ registerStrings('film', {
   newFilm: 'New film',
   other: 'Your films',
   tipOther: 'Another film, or a new one',
-  tipStyle: 'Another style draws the same film again, at once: nothing is asked of the agent',
+  tipStyle: 'Another style draws the same film again, at once: nothing is asked of the agent. For Matter and light, redo each shot too',
   folder: 'Open folder',
   tipFolder: 'The film’s folder on this computer, and its saved files',
   shots: '{n} shots, {s} s',

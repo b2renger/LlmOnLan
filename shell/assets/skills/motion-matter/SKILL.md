@@ -74,7 +74,7 @@ order. No `Math.random()`, no variable that grows. A turn, a size, a place is al
   `matter: 'chrome'`), `on: 'caption'` (a small line below: a place, an hour). `at`: the second when it comes, 0.8 or later: the event
   first, then its word. Until then the thing alone fills the picture, and the camera draws back to make room for the word. Its size, its place
   and its colour are chosen for you.
-- `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. `mirror: 0.4`: a floor that reflects.
+- `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. Beside `ground`, not in `more`: `mirror: 0.4`, a floor that reflects.
 
 ## 4. Movement: every verb gives a number for `t`
 

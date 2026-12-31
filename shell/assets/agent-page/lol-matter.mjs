@@ -213,7 +213,7 @@ const pace = globalThis.lolPace = globalThis.lolPace || { want: 'film', ms: 0 };
 const STEPS = [1, 0.75, 0.5, 0.35, 0.25];
 const sizeFor = (W, H) => (pace.want === 'draft' ? 0.5 : pace.want === 'play' ? STEPS.find((k) => pace.ms * W * H * k * k / 1e6 < 30) || 0.25 : 1);
 
-const blind = () => (/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'cette fenêtre ne sait pas dessiner la matière et la lumière (WebGL 2) : prends un autre style.' : 'this window cannot draw matter and light (WebGL 2): take another style.');
+const blind = () => (/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'cette fenêtre ne sait pas dessiner la matière et la lumière (WebGL 2) : prends un autre style, puis refais ce plan.' : 'this window cannot draw matter and light (WebGL 2): take another style, then make this shot again.');
 let G = null;
 function gpu() {
   if (G) return G; const c = document.createElement('canvas'); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw new Error(blind());

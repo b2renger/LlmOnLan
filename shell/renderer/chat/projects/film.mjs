@@ -3,7 +3,7 @@
 //
 // A film is a project folder of kind 'film': film.json (the list of shots), look.mjs (what several shots share),
 // shots/<id>/shot.mjs (one file a shot), and an index.html of one line that loads assets/agent-page/lol-film.mjs, which
-// nobody edits. ui/film-panel.mjs shows and changes the list; the coding agent writes the shots (skills/motion, part 8).
+// nobody edits. ui/film-panel.mjs shows and changes the list; the coding agent writes the shots (skills/motion).
 
 import { hash } from '../core/ids.mjs';
 
@@ -229,7 +229,8 @@ export function askRepair(film, found) {
 }
 
 // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6) ---------------------------------------------------------------------------
-// A picture first, then a clip that starts on the picture kept. src/main/shotJobs.ts books and follows the job, at a person's press only,
+// A picture first, then a clip that starts on the picture kept. src/main/shotJobs.ts books and follows the job: at a person's press, or, for a
+// shot's first picture only, by itself when their own words named ComfyQ (wantsComfyq),
 // and puts what comes beside the others: picture-1.png, picture-2.png, clip-1.mp4. The line says which one the film shows, what ComfyQ was
 // told, and for which sentence: "maker": "comfyq", "file": "clip-1.mp4", "comfyq": { "from": "picture-2.png", "picture": { "of", "text" }, "clip": { "of", "text" } }.
 
