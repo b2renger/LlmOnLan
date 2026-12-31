@@ -21,6 +21,7 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(toolWords('glob', '**/*.js'), { text: 'Searching the project', file: null });
     assert.deepEqual(toolWords('create_goal', ''), { text: 'Setting its goal', file: null });
     assert.deepEqual(toolWords('Computer: run_graph', 'Quiz'), { text: 'Using the Computer', file: null });
+    assert.deepEqual(toolWords('run', 'tests'), { text: 'Running its code', file: null });
     assert.deepEqual(toolWords('something_new', 'x'), { text: 'Using something_new', file: null });
     assert.deepEqual(toolWords('write', ''), { text: 'Writing', file: null });
   });

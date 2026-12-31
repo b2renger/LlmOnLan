@@ -3,7 +3,7 @@
 // answer, a step log and the edits; a turn ends as done, stopped, refused or "ran out of room" — never a silent
 // "done" with nothing in it; the recap keeps the newest turns; a model is trusted with edits only when measured.
 import assert from 'node:assert/strict';
-import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
+import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
 import { profileFor, pickEditor } from '../../../renderer/chat/projects/models.mjs';
 
 const REC = {
@@ -232,6 +232,19 @@ export default (test) => {
     turn2.abort();
     await turn2.done;
     setUseComputer('p-one', false);
+
+    // "Let the agent run its code" (VIBE_RUN_PLAN): off until a person asks, per project, carried the same way.
+    assert.equal(runCode('p-one'), false, 'off by default');
+    assert.equal(door2.prompts[0].run, undefined);
+    setRunCode('p-one', true);
+    assert.equal(runCode('p-two'), false, 'per project');
+    const doorRun = fakeDoor();
+    const turnRun = startAgentTurn({ projectId: 'p-one', threadId: 't', model: 'm', text: 'x', run: runCode('p-one'), door: doorRun });
+    await Promise.resolve();
+    assert.equal(doorRun.prompts[0].run, true);
+    turnRun.abort();
+    await turnRun.done;
+    setRunCode('p-one', false);
 
     // "Plan first" (STUDENT_PLAN_MODE_PLAN): a switch per chat, beside the message box (2026-11-21), carried the same way.
     assert.equal(planFirst('t-one'), false, 'off by default');

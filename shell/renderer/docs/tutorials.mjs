@@ -326,4 +326,11 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Press **Tell it**, beside the small square that stops it, or the Enter key.', 'Your sentence goes under the reply, with the words “read at its next step”. Once the agent has it, they become “read”.'],
     fail: [['It stays at “read at its next step”', 'The agent is writing a long file. It reads your sentence when that file is done.'], ['“not read: it goes with your next message”', 'The reply was stopped, or failed, before that. Send any message: your sentence goes with it, once.'], ['No **Tell it** button', 'It is there while the agent of a project works. An ordinary chat has only the square that stops it.']],
     leaves: 'Your sentence goes to the farm’s model, like any message.' },
+  { n: 51, id: 'run-its-code', group: 'chat', tab: 'chat', title: 'Let the agent try its code',
+    what: 'A calculation, a rule of a game, a file to transform: the agent runs what it wrote, sees what is wrong, and corrects it before it answers.',
+    steps: ['In a project, press **⋯** and turn on **Let the agent run its code**. Read the note.',
+      ['Ask for something that can be right or wrong, with its tests.', { fr: 'Dans couleurs.js, une fonction qui donne le contraste entre deux couleurs, comme WCAG, et ses tests dans couleurs.test.js. Lance les tests.', en: 'In colours.js, a function that gives the contrast between two colours, as WCAG does, and its tests in colours.test.js. Run the tests.' }],
+      'Open the steps of the reply: each **run** is there, ✓ when it went well, ✗ when it did not. After a ✗ the agent corrects, and runs again.'],
+    fail: [['It says that all is checked, and it is not', 'It tries its own examples. Give it one of yours, with the answer you expect.'], ['“stopped after 10 seconds”', 'A program has 10 seconds. Ask for a smaller example.'], ['It asks for a package or the network', 'There is none in that window, on purpose. Ask for plain JavaScript.'], ['It does not run a page', 'A page is for the **Preview**: LlmOnLan looks at its errors there.']],
+    leaves: 'The program runs on this computer, in a closed window with no network. What it prints goes to the farm’s model, like the files the agent reads.' },
 ]));

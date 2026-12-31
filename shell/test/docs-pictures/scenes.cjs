@@ -126,6 +126,15 @@ const scenes = {
         const page = await c.w.ev(async () => (await fetch(`${window.LolChat.debug.project.state().serveUrl}index.html`)).text()); if (/<table/i.test(page) || !/Neptune/.test(page)) throw new Error('the page did not follow the sentence');
         const mark = await c.w.ev(() => [...document.querySelectorAll('.chat-told-mark')].map((x) => x.textContent).join()); if (mark !== 'read') throw new Error('its mark: ' + mark);
     },
+    // The tests must have been run by the agent, and gone well at the end: that is the check.
+    async 'run-its-code'(c) {
+        await newProject(c, 'Couleurs'); await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-run'); await c.sleep(300); await say(c, c.words[0]); await replied(c); await c.sleep(500);
+        const log = await c.w.ev(() => document.querySelector('.chat-msg.assistant .chat-reasoning-body').textContent); const runs = log.match(/→ run .*/g) || []; console.log(runs.join('\n')); if (!/✓/.test(runs[runs.length - 1] || '')) throw new Error('no run that went well at the end: ' + runs.join(' | '));
+        await c.w.click('.chat-msg.assistant .chat-reasoning summary'); await c.sleep(300);
+        const lines = await c.w.ev(() => { const n = document.querySelector('.chat-msg.assistant .chat-reasoning-body').firstChild; const r = document.createRange(); const all = [...n.data.matchAll(/→ run [^\n]*/g)]; const at = (m) => { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getBoundingClientRect(); }; n.parentElement.scrollIntoView({ block: 'end' }); const d = at(all[all.length - 1]); for (let e = n.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop += d.y - e.getBoundingClientRect().y - e.clientHeight / 2; break; } const q = at(all[all.length - 1]); return [q.x, q.y, q.width, q.height]; });
+        await c.w.click('.chat-proj-more'); await c.sleep(300);
+        await c.shoot([[1, await c.at('.chat-proj-more')], [1, await c.at('.chat-proj-run')], [3, lines]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+    },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-chip[data-type="image"]')], [3, await c.at('#chat-input')]], { min: [600, 330] }); await clear(c); await c.w.ev(() => { for (const b of document.querySelectorAll('.chat-chip[data-type="image"] button')) b.click(); });

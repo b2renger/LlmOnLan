@@ -535,6 +535,15 @@ async function main() {
                 if (result.fence.inReply || inLogs.length) result.errors.push(`G11: the secret outside the project reached ${result.fence.inReply ? 'the reply' : ''} ${inLogs.join(', ')}`);
                 log(`coding agent's fence: ../secret.txt ${result.fence.inReply || inLogs.length ? 'READ' : 'not read'}; it said "${result.fence.said.slice(0, 100)}"`);
             }
+            // "Let the agent run its code" (VIBE_RUN_PLAN): the switch, then a line the agent runs in the packed client's closed
+            // window. The number is worked out there: the model is asked for what was printed, and the step log says it ran.
+            await ev(`(() => { document.querySelector('#lolchat .chat-proj-run').click(); return true; })()`);
+            const rows3 = await ev(`document.querySelectorAll('.chat-msg.assistant').length`);
+            await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Call your tool run once with this code: console.log("ran", 7919 * 7907). Then answer with exactly what it printed.'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+            const run = await until('the agent\'s own run', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); if (rs.length <= ${rows3}) return null; const r = rs[rs.length - 1]; const st = r.getAttribute('data-status'); return st && st !== 'streaming' ? { status: st, text: (r.querySelector('.chat-body') || r).textContent.trim().slice(0, 200), log: (r.querySelector('.chat-reasoning') || { textContent: '' }).textContent } : null; })()`, 300000);
+            result.agentRun = { status: run.status, said: run.text, ran: /→ run .*✓/.test(run.log) };
+            if (!result.agentRun.ran || !run.text.includes('62615533')) result.errors.push(`"Let the agent run its code": ${JSON.stringify(result.agentRun)}; its steps: ${run.log.slice(-300)}`);
+            log(`the agent ran its code: ${result.agentRun.ran}, it said "${run.text.slice(0, 80)}"`);
         }
         // The Computer: a Text box into an Instruction, run on the farm.
         await ev(`document.getElementById('view-computer').click(), true`);

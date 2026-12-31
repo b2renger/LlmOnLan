@@ -165,7 +165,7 @@
   app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
   off moves the folder to `skills.off` and `seedSkills` skips a bundled one there, the agent stops when idle so each
-  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents, no DeepSeek cloud row,
+  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents (its own JavaScript only by a person's switch, *Let the agent run its code* below), no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
@@ -278,6 +278,27 @@
   when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
   loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
   on the real model, `docs/spike/runs/tell_bench.js`.
+  **Let the agent run its code** (built 2026-12-30, not released; [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md) step 2): a person's
+  switch per project, in the panel's **⋯**, off by default, forgotten at restart (`projects/agent.mjs` `runCode`). On, the agent has
+  one more tool, `run`: a JavaScript file of the project with its arguments, the project's tests, or a few lines to try. It is a dsh
+  plugin of ours (`studio.ts` `RUN_JS`, written as `lol-run.mjs` and inserted by the profile patch only while the switch is on; part
+  of the runtime's key), which runs nothing: it asks main by the channel between the two processes (no port, no key), `runArgv`
+  checks what it asks (dsh checks nothing of a tool added this way), and main runs it. **Where a program runs**
+  (`src/main/runProgram.ts`): a web worker of a hidden window made for that run, sandboxed, in the in-memory partition `lol-run`
+  emptied before each run, on a scheme of its own (`lolrun`), with every wall of the safety review
+  ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a policy that lets it load nothing, every request cancelled, a proxy that
+  leads nowhere, WebRTC, WebTransport and print closed, every permission refused. The project's text files go in as a list
+  (`projectFiles`, never through a link, never `.git`), so a program has no disk. 10 seconds by a clock (`RUN_MS`), 600 MB
+  (`RUN_MEMORY_MB`, the window's memory read ten times a second), 64 KB of words (`RUN_WORDS`), one program at a time; the
+  window is ended after each, and what the program wrote or deleted in its list is dropped, which the agent is told. **What stands for Node**
+  (`assets/agent-run/node-like.js`): `console`, `assert`, `node:test`, `path`, `fs` on that list, `util`, `events`, `Buffer`, `process`,
+  timers, `require` and `import`; a part it has not is said in one sentence, as is a page's `document` or a request. A program that
+  went wrong is an error of the tool: ✗ in the step log. *Plan first* lets it run (it changes nothing). Tests: `run-program.test.mjs`,
+  the studio's (the mock, and the real dsh with the switch and without), and the harness's `k54`: the review's attempts at a listening
+  computer (with an ordinary window as control: they arrive from it), the time, the memory, Stop, and 17 programs with the same words as
+  in Node; `docs/spike/runs/run-limits/product.cjs` replays recorded programs with the product's code, and `IDE_RUN=1` gives the bench
+  (`docs/spike/ide/run.js`) the same window. The walls cover each other: with one of them gone the attempts of `k54` still do not get
+  out, so each is asked for by itself too, in `run-program.test.mjs` (taken out one at a time, 25 of 25 turn it red).
   **Keep going until done** (2026-09-29, [IDE_PLAN §6](../../docs/plans/IDE_PLAN.md)): a person's per-project switch (off by
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,

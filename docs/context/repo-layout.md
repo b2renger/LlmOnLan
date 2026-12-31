@@ -16,7 +16,7 @@ LlmOnLan/
                          #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
-                         #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph)
+                         #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
@@ -47,7 +47,8 @@ LlmOnLan/
                          #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs; lol-mediabunny.mjs,
                          #   Mediabunny 1.66.8, unmodified, MPL-2.0, its licence beside it), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), sculta-0.6.0/ (sculta's web engine, unmodified, MIT, and our
-                         #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel)
+                         #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel),
+                         #   agent-run/ (node-like.js: what stands for Node when the agent runs its code; src/main/runProgram.ts)
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,
                          #   gen-comfyq-prompts.cjs (ComfyQ's workflow bundles → src/main/comfyqPrompts.json)
     dsh/                 #   the coding agent's runtime: build-runtime.mjs + a committed lockfile
