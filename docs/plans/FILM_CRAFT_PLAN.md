@@ -99,7 +99,7 @@ for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
 ### Letters
 
-Two or three real typefaces. **This one waits for the owner** (the question below).
+Real typefaces that come with LlmOnLan. **Three choices for each kind of letters** (the owner, 2026-12-31 14:40), all under the SIL Open Font License, each file as its maker published it, its licence beside it. The menu groups them by kind.
 
 ## Step 4. Think the film out before drawing it
 
@@ -140,7 +140,10 @@ three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RM
 - **The owner's eye decides.** The model's own opinion of a film is written down, never used as the score.
 - What each step costs: seconds and tokens for a film, and the .mp4's time, on a Mac too. A class of 30 shares one farm: a film that thinks four times longer has to be worth it.
 
-## Question for the owner
+## Answered by the owner
 
-1. **May LlmOnLan carry two or three open typefaces?** Today the films use the computer's own letters, so a film made on Windows doesn't look the same on a Mac, and titles are the most visible part of the gap. *Recommended: yes, typefaces under the SIL Open Font License, their licence shipped beside
+- **The people are the simple ones, with legs (A), in every style** (2026-12-31 14:40).
+- **No sound** (2026-12-31 12:23).
+
+1. **May LlmOnLan carry two or three open typefaces?** (Yes, 2026-12-31 12:23; three for each kind of letters, 14:40.) Today the films use the computer's own letters, so a film made on Windows doesn't look the same on a Mac, and titles are the most visible part of the gap. *Recommended: yes, typefaces under the SIL Open Font License, their licence shipped beside
    them; the names and the sizes will be shown first.* Default without an answer: the computer's letters, as today.

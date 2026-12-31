@@ -1,6 +1,6 @@
 # EVENING_FARM_CLOSED: what needs this computer's farm closed, in order
 
-Farm v0.0.73 waits for two things: the owner's yes to its privacy sentence on Strata (the one on downloads was approved on 2026-12-31, 12:23), and one evening with the farm of this computer (AN-A6000PRO) closed (it is closed since 2026-12-31, 12:28; the card is another session's until its sweep ends). This page is that evening. Everything is ready in the repository.
+Farm v0.0.73 waits for one thing (its two privacy sentences are approved, 2026-12-31 12:23 and 14:40): one evening with the farm of this computer (AN-A6000PRO) closed (it is closed since 2026-12-31, 12:28; the card is another session's until its sweep ends). This page is that evening. Everything is ready in the repository.
 
 **Why closed:** beside the farm people use, about 15 GB of Windows' memory are left. Strata's run asks for 55 before it starts, and the presets' for 100: they load models of 19 to 62 GB.
 
@@ -56,7 +56,7 @@ touch $S/evening/presets/stop
 
 ## Then the release, and the two Sparks
 
-The owner, 2026-12-31: *"Tell me when we are ready to push new farm to the sparks. I would like to test glimmer instead of nano mistral."* With the runs passed and the sentence on Strata approved: farm v0.0.73 is published, the owner is told, then the Sparks, one at a time, when nobody is connected (`usage.clients` in `/lol/self`).
+The owner, 2026-12-31: *"Tell me when we are ready to push new farm to the sparks. I would like to test glimmer instead of nano mistral."* With the runs passed: farm v0.0.73 is published, the owner is told, then the Sparks, one at a time, when nobody is connected (`usage.clients` in `/lol/self`).
 
 1. **spark-59f9** (Qwen4 on the farm's own Basalt 0.10.0): the new app, and nothing else. It must serve Qwen4 again by itself.
 2. **spark-2cb5** (Mistral 5 Nano on a Basalt 0.9.0 started by hand, which the farm only points at): the new app first; the farm serves Nano as before. Then stop the hand-made service (`systemctl --user stop lol-m5-basalt`): it holds about 60 of the 121 GB, and Glimmer needs the place. Then, in the panel, **switch to Ollama**, and in *Get started* press **Code**. Glimmer's file is on it already, checked (19.3 GB); Basalt 0.10.0 is downloaded by the press.
