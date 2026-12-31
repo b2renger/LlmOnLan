@@ -2,7 +2,7 @@
 // Watch with the REAL models (docs/plans/COMPUTER_SENSES_PLAN.md): MediaPipe 0.10.35 and LibreYOLO26, on the processor, a few
 // seconds each. They are 60 MB and not in the repository: put them in a folder under the names of src/main/senses.ts and give
 // it as LOL_SENSES_DIR. Without it each scenario says so and checks nothing. The files go through the real senses.ts, so
-// a file that is not the pinned one fails here too. The camera is a drawing of ours that moves (no picture of a person is
+// a file that is not the pinned one fails here too. LOL_SENSES_DIR=release downloads them from our published release, as a client does. The camera is a drawing of ours that moves (no picture of a person is
 // used anywhere in these tests).
 import http from 'node:http';
 import fs from 'node:fs';
@@ -16,6 +16,7 @@ const at = (/** @type {string} */ id, /** @type {string} */ sel) => `#lolcompute
 
 /** The folder over http, and the client told to ask there. @param {any} h */
 async function serveReal(h) {
+    if (DIR === 'release') { fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), '{}'); return { close() {} }; }
     const srv = http.createServer((q, r) => {
         const f = path.join(DIR, path.basename(decodeURIComponent(String(q.url))));
         if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
