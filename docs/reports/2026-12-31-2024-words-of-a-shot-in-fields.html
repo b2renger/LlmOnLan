@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correct a word of a film yourself</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 20:24 · <a href="index.html">all the reports</a></p>
+<h1>Correct a word of a film yourself</h1>
+<p class="lead">In LOL Motion, each text on the screen now has its field. Type over it: the film shows it at once, without the agent and without the farm. It is built and tested here, not released: it is for v0.2.39.</p>
+</header>
+<main>
+<h2>What you will see</h2>
+<p>Open a shot in the list. Under <b>Words on screen</b>, there is one field for each text.</p>
+<img src="assets/2026-12-31/words-before.jpg" alt="A shot open in the list: its two texts, Open at 8h30 and Lina, each have a field. Under the film: On screen, and not in what you wrote: 8h30 (shot 1)" style="max-width:100%">
+<p>Under the film, one line names the hours, dates and figures that you never wrote: here, <b>8h30</b>. The agent may have invented them. Press one to go to its field.</p>
+<p>Type the right words, then click beside the field:</p>
+<img src="assets/2026-12-31/words-after.jpg" alt="The same shot: the field and the film now both say Open at 9:00, for all, and the line under the film is gone" style="max-width:100%">
+
+<h2>What it does for you</h2>
+<ul>
+<li><b>Your word stays.</b> If the agent draws the shot again and writes its first word, yours is put back, and a line says so. If it writes something else in that place, a line says that too, and you type your word again. A new style keeps it.</li>
+<li><b>Too long for its place?</b> The film finds it and tells you. Nothing goes to the agent before you press.</li>
+<li><b>A wrong change?</b> It is in <b>History</b>, like any other: go back to the version before.</li>
+<li><b>The films you already have</b> get their fields too.</li>
+</ul>
+
+<h2>What it does not do</h2>
+<ul>
+<li>A text that the shot works out by itself (a number that counts up), a shot made by Blender or ComfyQ, and a clip have no field. The shot says so.</li>
+<li>A shot you changed in EffectCraft shows the new word only once EffectCraft has drawn it again.</li>
+<li>The line under the film looks at figures only, not at names. It says nothing when you gave the film a document or a picture, since the figure may come from there.</li>
+</ul>
+
+<h2>Checked</h2>
+<p>The reader was run on the 394 different shots of all our trial films: 1,045 texts found, and each one can be changed without touching anything else of its shot. On 134 films, the line under the film spoke for 12 of them, each time rightly. A test with real clicks and keys goes through the whole road in the real page, with a stand-in for the agent: <b>the farm's real model has not yet drawn a shot again with words typed by hand</b>. The written help is there (tutorial 64); its picture is still to take.</p>
+</main>
+</body>
+</html>
