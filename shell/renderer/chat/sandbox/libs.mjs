@@ -112,6 +112,11 @@ export async function eyeText() {
   return (await fetch(new URL('./eye.js', import.meta.url).href)).text();
 }
 
+/** A text file that ships with the app: a ready-made film of LOL Motion (ui/film-ready.mjs). @param {string} rel from renderer/chat/sandbox/ @returns {Promise<string>} */
+export async function bundledText(rel) {
+  const text = await (await fetch(new URL(rel, import.meta.url).href)).text(); if (!text) throw new Error(`${rel} ?`); return text.replace(/\r\n/g, '\n');
+}
+
 /** Which of the declared libraries are actually present in this build, with the pin and the size —
  * meant for the About section and for a scenario that must skip when nothing is vendored. Nothing calls it
  * yet (lib/README.md: the About sections do not list the libraries).

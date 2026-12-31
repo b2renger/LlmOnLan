@@ -29,6 +29,9 @@ registerStrings('film', {
   makeInstall: 'Install the agent, then make the film',
   tipInstall: 'The coding agent makes the film, and it is not on this computer yet: about 120 MB from GitHub, once. The film starts when it is there.',
   films: 'Your films',
+  // ---- the ready-made films (ui/film-ready.mjs)
+  ready: 'Or start from one of ours, and change its words', tipReady: 'A finished film becomes one of yours. No agent, no wait: open a shot, and type your own words.',
+  ready_open: 'An open day', ready_exhibition: 'An exhibition', ready_project: 'A project in 20 s', ready_recipe: 'A recipe', ready_workshop: 'A workshop’s rules', ready_thanks: 'A thank-you',
   gone: 'This film’s folder is not there any more.',
   noApp: 'This window has no coding agent: open LlmOnLan itself.',
   failed: 'The film was not made: {why}',
