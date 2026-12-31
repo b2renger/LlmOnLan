@@ -331,11 +331,12 @@ export function momentsOf(shots, ids) {
 
 export const LOOK_SCHEMA = Object.freeze({ type: 'object', properties: { faults: { type: 'array', maxItems: 8, items: { type: 'object', properties: { picture: { type: 'integer' }, what: { type: 'string' } }, required: ['picture', 'what'], additionalProperties: false } } }, required: ['faults'], additionalProperties: false });
 
-/** “Twice as big” is a size: the look guessed it from the new picture alone, and once said “still too small” of a clock that had just been doubled (2026-12-31). So the page's own measures go with a shot whose words may name one.
- *  @param {any} film @param {any} s @param {{was: Record<string, Record<string, number>>, is: Record<string, Record<string, number>>}} sizes before the person's words were followed, and now */
+/** “Twice as big” is a size: the look guessed it from the new picture alone, and once said “still too small” of a clock that had just been doubled (2026-12-31). So the page's own measures go with the shot: only what those last words moved, for its older “twice as big” was followed long ago.
+ *  @param {any} film @param {any} s @param {{was: Record<string, Record<string, number>>, is: Record<string, Record<string, number>>}} sizes before the person's last words were followed, and now */
 function measured(film, s, sizes) {
-  const list = (/** @type {Record<string, number>|undefined} */ o) => Object.entries(o || {}).map(([n, h]) => `${n} ${h}`).join(', '); const was = list(sizes.was[s.id]); const is = list(sizes.is[s.id]);
-  return was && is ? `\n  Measured by the film's page, the height of each thing at its largest, for a picture ${Number(film.height) || 1080} high. In the shot as it was before that work: ${was}. In the shot of these pictures: ${is}.` : '';
+  const was = sizes.was[s.id]; const is = sizes.is[s.id]; if (!was || !is) return '';
+  const moved = Object.entries(is).filter(([n, h]) => !was[n] || Math.abs(h - was[n]) > was[n] * 0.1).map(([n, h]) => (was[n] ? `${n} ${was[n]} before, ${h} now` : `${n} ${h}, the shot had none of its own before`));
+  return moved.length ? `\n  Measured by the film's page since the person's last words, heights for a picture ${Number(film.height) || 1080} high: ${moved.join('; ')}.` : '';
 }
 
 /** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells @param {string[]} [said] what the person wrote in the chat for these pictures: it is in no line of the list

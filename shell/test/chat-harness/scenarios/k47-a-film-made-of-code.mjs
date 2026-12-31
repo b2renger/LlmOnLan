@@ -67,7 +67,7 @@ const names = Object.keys(seen); const alike = []; names.forEach((a, i) => names
 const k = style('papier'); const go = (t, a, b) => prog(t, a, b, 'linear'); const cam = (t) => ({ x: 160 + t * 12, zoom: 1.05 });
 const f = await film({ title: 'Styles', style: k, width: 320, height: 180, fps: 10, shots: [
   { name: 'Empty', seconds: 1.5, draw() {} },
-  { name: 'Frozen', seconds: 1.5, enter: 'cut', draw(g) { k.shape(g, 'M100 40H220V150H100Z', 'a'); } },
+  { name: 'Frozen', seconds: 1.5, draw(g) { k.shape(g, 'M100 40H220V150H100Z', 'a'); } },
   { name: 'On somebody', seconds: 2, enter: 'cut', draw(g, t) { k.set(g, 'mer', { cam: cam(t) }); k.camera(g, cam(t), 1, () => k.put(g, 'robot', { x: 160, size: 150 })); k.title(g, 'Over the robot', { y: 60, size: 30, align: 'center' }); } },
   { name: 'Pale', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'gear', { x: 260, size: 60 }); k.title(g, 'Hard to read', { y: 20, size: 30, color: 'ground' }); } },
   { name: 'Outside', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'sun', { x: 60, y: -200, size: 60 }); k.put(g, 'person', { x: 240, y: 260, size: 300 }); k.put(g, 'gear', { x: 60, size: 60 }); } },

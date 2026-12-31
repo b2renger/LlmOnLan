@@ -217,11 +217,10 @@ export default [
             const w1 = await worldAt(h, p);
             h.assert(Math.abs(w1.x - w0.x) * v.zoom <= 1 && Math.abs(w1.y - w0.y) * v.zoom <= 1,
                 `the world point under the cursor stayed within 1 px: ${JSON.stringify({ w0, w1 })}`);
-            // One sentence for the whole gesture, once it has settled.
-            await h.sleep(400);
-            const line = await said(h);
+            // One sentence for the whole gesture, once it has settled: waited for, a slow computer settles late (GitHub's Mac, 2026-12-31).
             const want = await h.eval((n) => window.LolComputer.app.t('graph.saidZoom', { percent: n }), Math.round(v.zoom * 100));
-            h.eq(line, want, 'the zoom is announced once, after the pinch');
+            await h.waitFor((w) => window.LolComputer.debug.computer.state().said === w || null, { args: [want], timeout: 8000 }).catch(() => null);
+            h.eq(await said(h), want, 'the zoom is announced once, after the pinch');
         },
     },
 

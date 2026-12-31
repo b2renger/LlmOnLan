@@ -283,7 +283,7 @@ export async function film(o) {
       const n = Math.max(4, Math.min(10, Math.round(s.seconds * 2 / every)));
       const who = say.shot(s.name); const had = s.grounds.size;
       /** @type {Uint8ClampedArray|null} */ let first = null; /** @type {Uint8ClampedArray|null} */ let before = null; /** @type {any[]} */ let read = [];
-      let most = 0; let empty = true; let broke = false; let firstT = 0;
+      let most = -1; let empty = true; let broke = false; let firstT = 0; let beforeT = 0;
       /** @type {Set<string>} */ const told = new Set(); /** @type {Map<string, {n: number, in: boolean, h: number}>} */ const put = new Map();   // each subject: how often it was put, whether it was ever in the picture, its greatest height
       for (let k = 0; k < n && !broke; k += 1) {
         const t = s.start + s.seconds * (k + 0.5) / n;
@@ -296,12 +296,12 @@ export async function film(o) {
           const px = look();
           if (art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (!oneColour(px)) empty = false;
           const moved = before ? changed(before, px) : null;
-          if (moved !== null) most = Math.max(most, moved);
+          if (moved !== null && beforeT >= s.start + s.fade) most = Math.max(most, moved);      // the passage from the shot before is no movement of this one; a shot too short to be seen twice after it is not judged
           if (!first) { first = px; firstT = t; }
           words(who, t, read, seen, told, s);
           /** @type {Record<string, number>} */ const nth = {};
           for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false, h: 0 }; p.n += 1; p.h = Math.max(p.h, Math.round(b.h)); p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
-          before = px; read = seen; if (s.hand) await seek(t);
+          before = px; beforeT = t; read = seen; if (s.hand) await seek(t);
           const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * H / W);
           /** @type {G} */ (c.getContext('2d')).drawImage(work.c, 0, 0, c.width, c.height);
           all.push({ T: t, shot: s.name, picture: c, moved });
@@ -315,7 +315,7 @@ export async function film(o) {
       s.sizes = Object.fromEntries([...put].map(([id, p]) => [id.replace(/ 1$/, ''), p.h]));
       for (const [id, p] of put) if (p.n > 1 && !p.in) fault(`${who}${FR ? ' : ' : ': '}${say.away(id.replace(/ \d+$/, ''))}`);
       if (empty) fault(`${who} ${say.blank}`);
-      else if (most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
+      else if (most >= 0 && most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
     }
     bare = false;
     const take = Math.min(STRIP, all.length);
