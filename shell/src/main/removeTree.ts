@@ -16,14 +16,18 @@ export function asOnDisk<T>(fn: () => T): T {
     try { return fn(); } finally { el.noAsar = was; }
 }
 export function removeTree(p: string): void { asOnDisk(() => remove(p)); }
+// A folder is first taken off as if it were empty, and gone into only when the system says that it is not. For there is a link that Node takes for a plain
+// folder: a junction made behind the wall of the agent's commands (agentCommand.ts), which Windows writes in a form of its own. rmdir takes such a link off
+// and leaves what it leads to; going in emptied the project it led to, its history with it (2026-12-31). One that leads nowhere looks like nothing at all.
 function remove(p: string): void {
-    let folder: boolean;
-    try { folder = fs.lstatSync(p).isDirectory(); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return; throw e; }
-    if (folder) for (const n of fs.readdirSync(p)) remove(path.join(p, n));
-    for (let left = 3; ; left--) {
+    let folder = true;
+    try { folder = fs.lstatSync(p).isDirectory(); } catch { /* nothing, or a link that leads nowhere: rmdir knows */ }
+    for (let left = 3, been = false; ;) {
         try { if (folder) fs.rmdirSync(p); else fs.unlinkSync(p); return; } catch (e) {
-            if ((e as NodeJS.ErrnoException).code === 'ENOENT') return;
-            if (left <= 1) throw e;
+            const why = (e as NodeJS.ErrnoException).code;
+            if (why === 'ENOENT') return;
+            if (folder && !been && (why === 'ENOTEMPTY' || why === 'EEXIST')) { been = true; for (const n of fs.readdirSync(p)) remove(path.join(p, n)); continue; }
+            if (--left <= 0) throw e;
             if (!folder) try { fs.chmodSync(p, 0o666); } catch { /* said by the next try */ }
             Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);   // a scanner or a program just closed lets go
         }

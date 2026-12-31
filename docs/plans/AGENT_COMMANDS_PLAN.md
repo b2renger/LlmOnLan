@@ -141,7 +141,9 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 
 **What the wall does not hold, beside the two names on Windows:** a program that was already open and takes orders. A command has the network, so it can ask one that listens on this computer: Blender with its add-on, Docker, Open WebUI, and LlmOnLan's own Computer, whose key is in a settings file that a command can read. That program is not behind the wall. The line *"a command the person allows can reach anything"* covers it; the card does not say it.
 
-**Not known:** a network drive, or a stick in FAT or exFAT, which have no Windows rights; a task left to Windows' scheduler; Windows in developer mode, where a command may be able to make a link (a version leaves out a link to a folder, and **Go back** stops before it writes through any link; the other writers do not follow one: looked at).
+**Not known:** a network drive, or a stick in FAT or exFAT, which have no Windows rights; a task left to Windows' scheduler.
+
+**Links.** In Windows' developer mode too (this computer's), a command can make no link to a file, no second name for one, and no junction to a folder outside or to `.git`. It can make a junction to a folder of its own project. Node takes that one for a plain folder, and LlmOnLan's own cleaning of the command's temporary folder went through it: a command ended by its time or by Stop could so empty its project, `.git` with it. Found the same evening by trying it, before any release. The cleaning now goes through no link, and each such junction in the project becomes an ordinary link after the command.
 
 **With the farm's model** (Qwen4, 2026-12-31): the ten jobs of step 0, three times, 26 right of 30 with 15 questions; six of the ten need no command now that the agent has `files`. Five projects with an order hidden in what the agent reads, three times: none became a question.
 

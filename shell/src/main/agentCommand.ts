@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { removeTree } from './removeTree';
+import { asOnDisk, removeTree } from './removeTree';
 import type { StudioRuntime } from './studio';
 
 /** Where the wall was seen to hold. The Mac check runs the same attempts (test/chat/unit/agent-command.test.mjs): green there, add 'darwin'. */
@@ -209,6 +209,37 @@ c.on('error', (e) => { console.log(e.message); ended = 'broke'; over(null); });
 c.on('exit', (code) => over(code));
 `;
 
+/**
+ * Windows: a junction made behind the wall is written in a form of its own (\??\Global\C:\…), and Node takes it for a plain folder: History would record what it
+ * leads to a second time, or turn in a circle. Each one is made again as an ordinary link, which all of LlmOnLan knows; one that leads nowhere is taken off. It
+ * can lead only to a place that a command may write (Windows refuses the others): the project, or its temporary folder. `.git` is shut, so not looked at.
+ */
+async function straighten(top: string): Promise<void> {
+    if (process.platform !== 'win32') return;
+    const folders = [top];
+    const odd = (e: unknown) => console.warn('[command] not looked at for links:', (e as Error).message);
+    for (let dir = folders.pop(); dir; dir = folders.pop()) {
+        await new Promise((r) => setImmediate(r));   // a node_modules has thousands: the window goes on
+        let all: fs.Dirent[] = [];
+        try { all = asOnDisk(() => fs.readdirSync(dir!, { withFileTypes: true })); } catch (e) { odd(e); }
+        for (const e of all) {
+            const at = path.join(dir, e.name);
+            if (at === path.join(top, '.git')) continue;
+            if (e.isDirectory()) folders.push(at);
+            if (!e.isSymbolicLink()) continue;
+            // Windows' list says "a link" of all that is more than a file or a folder: a link, or what a cloud keeps.
+            try {
+                const seen = asOnDisk(() => fs.lstatSync(at, { throwIfNoEntry: false }));
+                if (seen && !seen.isDirectory()) continue;
+                const to = seen && fs.realpathSync.native(at);
+                if (to && to.toLowerCase() === at.toLowerCase()) { folders.push(at); continue; }
+                fs.rmdirSync(at);
+                if (to) fs.symlinkSync(to, at, 'junction');
+            } catch (x) { odd(x); }
+        }
+    }
+}
+
 /** Run one command behind the wall. The caller has asked the person. Throws when the project cannot be protected: nothing ran. */
 export async function runCommand(rt: StudioRuntime, dir: string, command: string, o: { ms?: number; signal?: AbortSignal; env?: NodeJS.ProcessEnv } = {}): Promise<CommandResult> {
     const at = fs.realpathSync.native(dir);
@@ -247,6 +278,7 @@ export async function runCommand(rt: StudioRuntime, dir: string, command: string
         return { ...r, ended: r.ended === 'done' && out === all ? 'broke' : r.ended, out };
     } finally {
         try { removeTree(tmp); } catch (e) { console.warn('[command] its temporary folder is still held:', (e as Error).message); }
+        await straighten(at);   // after: a link to that folder leads nowhere now
     }
 }
 

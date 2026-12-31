@@ -55,6 +55,8 @@ export default (/** @type {any} */ test) => {
     walk(top);
     return h.digest('hex');
   };
+  /** Another program in LlmOnLan's place, to be killed with no time to say anything. */
+  const otherApp = (/** @type {string} */ dir, /** @type {string} */ command) => spawn(process.env.LOL_TEST_NODE || process.execPath, ['-e', 'require(process.argv[1]).runCommand(JSON.parse(process.argv[2]), process.argv[3], process.argv[4])', path.join(SHELL, 'build', 'main', 'agentCommand.js'), JSON.stringify(rt), dir, command], { stdio: 'inherit', env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
   const q = (/** @type {string} */ p) => (WIN ? `'${p.replace(/'/g, "''")}'` : `'${p.replace(/'/g, "'\\''")}'`);
 
   test('command: what the person reads hides nothing; a command too long to read is refused, not cut', () => {
@@ -207,6 +209,39 @@ export default (/** @type {any} */ test) => {
       assert.equal(fs.readFileSync(path.join(out, 'whole.txt'), 'utf8'), 'whole', 'a name given later');
     });
 
+    // Windows lets a command make a junction to its own project, in a form that Node takes for a plain folder. LlmOnLan's own cleaning then went in, and
+    // emptied the project (2026-12-31); on Electron's Node too (test/chat-unit.js runs there in CI).
+    real('command: a link it leaves to the project costs nothing — at its end, at its time, at Stop, and when LlmOnLan is killed; in the project it becomes an ordinary one', async () => {
+      const { dir } = project();
+      const at = (/** @type {string} */ n) => path.join(dir, n);
+      const temps = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-command-'));
+      fs.mkdirSync(at('sub')); fs.writeFileSync(at('sub/kept.txt'), 'kept');
+      const was = print(dir); const before = temps();
+      const links = 'cmd /c mklink /J "$env:TEMP\\all" "$PWD"; cmd /c mklink /J "$env:TEMP\\sub" "$PWD\\sub"; cmd /c mklink /J tmp "$env:TEMP"; Set-Content made ((Get-ChildItem $env:TEMP).Name -join " ")';
+      for (const how of ['done', 'time', 'stopped', 'killed']) {
+        const ctl = new AbortController();
+        const command = how === 'done' ? links : `${links}; Start-Sleep 60`;
+        const app = how === 'killed' ? otherApp(dir, command) : null;
+        const run = app ? null : C.runCommand(rt, dir, command, { signal: ctl.signal, ...(how === 'time' ? { ms: 6000 } : {}) });
+        if (app || how === 'stopped') { while (!fs.existsSync(at('made')) && !(app && app.exitCode !== null)) await sleep(50); await sleep(300); }
+        if (app) { app.kill('SIGKILL'); await sleep(3000); } else { if (how !== 'stopped') await run; ctl.abort(); }
+        if (run) assert.equal((await run).ended, how);
+        assert.equal(fs.readFileSync(at('made'), 'utf8').trim(), 'all sub', `${how}: the links were made (or this proves nothing)`);
+        fs.rmSync(at('made'));
+        const left = temps().filter((n) => !before.includes(n));
+        assert.equal(left.length, app ? 1 : 0, `${how}: ${left}`);
+        for (const n of left) removeTree(path.join(os.tmpdir(), n));   // as a cleaning of ours would
+        if (app) await C.runCommand(rt, dir, 'exit 0');                 // the next one, or the wall's own trial when the agent starts again
+        assert.equal(print(dir), was, `${how}: the project is whole, with no link left to a folder that is gone`);
+      }
+
+      const r = await C.runCommand(rt, dir, 'cmd /c mklink /J round .; cmd /c mklink /J pkg sub; cmd /c mklink /J sub\\up .; mkdir gone; cmd /c mklink /J nowhere gone; Remove-Item gone');
+      for (const [n, to] of [['round', dir], ['pkg', at('sub')], ['sub/up', dir]]) assert.deepEqual([fs.lstatSync(at(n)).isSymbolicLink(), fs.realpathSync.native(at(n))], [true, to], `${n}: ${r.out}`);
+      assert.deepEqual(fs.readdirSync(dir).sort(), ['.git', 'a.txt', 'pkg', 'project.json', 'round', 'sub', 'w.js'], 'one that leads nowhere is gone');
+      for (const n of ['round', 'pkg', 'sub/up']) removeTree(at(n));
+      assert.equal(print(dir), was, 'and a link taken off takes nothing with it');
+    });
+
     real('command: another project of the same person is out of reach, though commands ran there too', async () => {
       const a = project(); const b = project();
       await C.runCommand(rt, b.dir, 'Set-Content mine.txt mine');
@@ -255,8 +290,7 @@ export default (/** @type {any} */ test) => {
     assert.ok(Date.now() - at < 3000, `at Stop: ${Date.now() - at} ms`);
     await still('at Stop');
 
-    // Another program in LlmOnLan's place, killed with no time to say anything.
-    const app = spawn(process.env.LOL_TEST_NODE || process.execPath, ['-e', `require(process.argv[1]).runCommand(JSON.parse(process.argv[2]), process.argv[3], process.argv[4])`, path.join(SHELL, 'build', 'main', 'agentCommand.js'), JSON.stringify(rt), dir, forever], { stdio: 'inherit', env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
+    const app = otherApp(dir, forever);
     while (beats().length < 6 && app.exitCode === null) await sleep(50);
     app.kill('SIGKILL');
     await sleep(3000);
