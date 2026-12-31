@@ -470,9 +470,10 @@
   platforms (mac included — deliberate convention break); cleanup gets 4 s, then the app exits regardless. In it the
   page window closes first, then the main window saves the LOL Vibe reply on its way (since 2026-12-10, archive A5:
   main sends `app-quitting`, the preload answers `app-quitting-done` after every hook it was given has run, at once
-  without one (the page holds two apps, the chat's and the Computer's, both installing the projects bridge; only the
-  chat's, which has a controller, registers one); the controller's `saveStreaming` writes the text so far, flushes the
-  store and logs *"[lolchat] quit: …"*; main logs `[quit] …`; at most 1.5 s): a reply quit in its first
+  without one (the page holds two apps, the chat's and the Computer's: each registers `projects/bridge.mjs`
+  `saveAtQuit`, which since 2026-12-31 also writes what waits up to 500 ms for a pause: a draft, a chat's settings, the
+  code being typed, the open graph; Cmd+Q on a Mac asks nothing and can be faster than that); the controller's
+  `saveStreaming` writes the text so far, flushes the store and logs *"[lolchat] quit: …"*; main logs `[quit] …`; at most 1.5 s): a reply quit in its first
   second kept nothing before, its text reaching the store only at the 1 s checkpoint. A kill or a power cut still
   loses up to about a second (the checkpoint). "Restart & install" and the chat-engine relaunch skip the prompt. A hidden-but-warm client kept
   heartbeating the farm and held a seat while nobody used it; reopening pays the OWUI boot again —
