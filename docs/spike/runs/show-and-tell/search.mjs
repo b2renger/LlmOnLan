@@ -1,4 +1,4 @@
-// Twenty questions as a person asks them (questions.json, written before the first run): what the Docs' search finds today, and what a better
+// Twenty questions as a person asks them (questions.json, written before this script ran; fourteen others had been tried by hand on today's search before): what the Docs' search finds today, and what a better
 // search without a model would put first (words weighed by how rare they are). node search.mjs <a checkout that has the 62 tutorials>
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 const we = process.argv[2]; const u = (f) => pathToFileURL(path.join(we, 'shell/renderer/docs', f)).href; const { TUTORIALS } = await import(u('tutorials.mjs')); const { find, plain } = await import(u('docs.mjs'));

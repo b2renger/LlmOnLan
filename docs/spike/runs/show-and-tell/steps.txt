@@ -1,4 +1,4 @@
-# id.step  class(O ours, W in Open WebUI, X elsewhere, N nothing to press)  need(0 the tab only, P Preferences page, M a menu or panel open, J the person's own film/project/graph, T only at a moment, or if the farm/computer has it)  selector
+# id.step  class(O ours, W in Open WebUI, X elsewhere, N nothing to press)  need(0 the tab only, P a Preferences page, M a menu, a panel or LOL Motion's first page, J the person's own film, project or graph, T only at a moment, or if the farm or the computer has it)  control
 connect.1 O 0 #status
 connect.2 O 0 #status
 connect.3 O M #add-host
@@ -72,9 +72,9 @@ suggest.1 W
 suggest.2 N
 suggest.3 O 0 #view-seg
 suggest.4 N
-film.1 O 0 .film-about
-film.2 O 0 .film-styles
-film.3 O 0 .film-make
+film.1 O M .film-about
+film.2 O M .film-styles
+film.3 O M .film-make
 film.4 X
 film.5 O J .film-shot-head
 redo.1 O J .film-shot-head
@@ -127,8 +127,8 @@ film-notes.3 O J .chat-proj-annot-send
 film-notes.4 N
 film-notes.5 O J .film-fix
 film-notes.6 O J since
-film-matter.1 O 0 .film-styles
-film-matter.2 O 0 .film-colours
+film-matter.1 O M .film-styles
+film-matter.2 O M .film-colours
 film-matter.3 N
 film-matter.4 O J .film-letters-now
 film-matter.5 O J .film-change
@@ -140,7 +140,7 @@ film-own-blend.5 O T .film-bl-from
 film-own-blend.6 O T .film-bl-pick
 page.1 O 0 .chat-header-work
 page.2 O M .chat-proj-name-in
-page.3 O 0 #chat-input
+page.3 O J #chat-input
 page.4 O J .chat-proj-tab-preview
 page.5 N
 annotate.1 O J .chat-proj-annotate
@@ -154,9 +154,9 @@ versions.4 O J .chat-proj-tab-code
 plan.1 O J .chat-plan-first
 plan.2 O J .chat-proj-keep
 plan.3 O T #chat-stop
-pictures.1 O 0 #chat-input
-pictures.2 O 0 #chat-input
-pictures.3 O 0 #chat-input
+pictures.1 O J #chat-input
+pictures.2 O J #chat-input
+pictures.3 O J #chat-input
 errors.1 O T .chat-msg-note
 errors.2 O T pageFix
 errors.3 N
@@ -164,22 +164,22 @@ screens.1 O J .chat-proj-size
 screens.2 O J .chat-proj-browser
 screens.3 O J .chat-proj-share
 screens.4 O J .chat-proj-share
-solid.1 O 0 #chat-input
+solid.1 O J #chat-input
 solid.2 N
 solid.3 O J .chat-proj-frame-wrap
 solid.4 N
 solid.5 X
-scene.1 O 0 #chat-input
+scene.1 O J #chat-input
 scene.2 N
 scene.3 O J .chat-proj-frame-wrap
-slides.1 O 0 #chat-input
+slides.1 O J #chat-input
 slides.2 O J .chat-proj-size
 slides.3 N
 slides.4 O J .chat-proj-browser
 generate.1 O T .chat-composer-tools
-generate.2 O 0 #chat-input
-generate.3 O 0 #chat-input
-generate.4 O 0 #chat-input
+generate.2 O T #chat-input
+generate.3 O T #chat-input
+generate.4 O T #chat-input
 generate.5 O T .chat-composer-tools
 schedule.1 O J .chat-proj-more
 schedule.2 O J .chat-proj-sched-kind
@@ -200,17 +200,17 @@ chats.4 O 0 .chat-header-system
 chats.5 O J .chat-msg
 front.1 N
 front.2 O J .chat-proj-more
-front.3 O 0 #chat-input
+front.3 O J #chat-input
 front.4 X
-tell-it.1 O 0 #chat-input
+tell-it.1 O J #chat-input
 tell-it.2 O T #chat-input
 tell-it.3 O T #chat-tell
 tell-it.4 O T .chat-told-one
 run-its-code.1 O J .chat-proj-more
-run-its-code.2 O 0 #chat-input
+run-its-code.2 O J #chat-input
 run-its-code.3 O J .chat-reasoning
 files.1 O J .chat-proj-folder
-files.2 O 0 #chat-input
+files.2 O J #chat-input
 files.3 O J .chat-reasoning
 files.4 O J .chat-proj-tab-history
 files.5 O J .chat-plan-first
@@ -219,19 +219,19 @@ tour.2 O M .comp-lesson
 tour.3 O J .comp-rail-show
 tour.4 O M .comp-lesson
 graph.1 O 0 .graph-add
-graph.2 O 0 .graph-add
+graph.2 O J .graph-add
 graph.3 O J .graph-wire-pill
 graph.4 O J .graph-ins-instruction
-graph.5 O 0 .comp-run-all
+graph.5 O J .comp-run-all
 example.1 O J .graph-part-help
 example.2 N
-example.3 O 0 .comp-run-all
+example.3 O J .comp-run-all
 example.4 N
 template.1 O 0 .comp-learn
 template.2 O M .comp-template
 template.3 O J .graph-text
 template.4 O J .graph-preview-edit
-publish.1 O 0 .comp-pub-open
+publish.1 O J .comp-pub-open
 publish.2 O M .comp-pub-field
 publish.3 O M .comp-pub-doors
 publish.4 O M .comp-pub-switch
@@ -244,21 +244,21 @@ voicebot.5 O J .graph-converse-end
 world.1 O M .comp-lesson
 world.2 O J .graph-port
 world.3 O J .comp-run-outputs
-world.4 O 0 .comp-run-all
+world.4 O J .comp-run-all
 opendata.1 O M .comp-template
 opendata.2 X
 opendata.3 O J .graph-part
 list.1 O 0 .graph-add
-list.2 O 0 .graph-add
-list.3 O 0 .graph-add
-list.4 O 0 .comp-run-all
+list.2 O J .graph-add
+list.3 O J .graph-add
+list.4 O J .comp-run-all
 share-graph.1 O J .comp-card
 share-graph.2 O 0 .comp-side
 share-graph.3 O T chat-dialog
 where.1 O 0 .graph-add
-where.2 O 0 .graph-add
+where.2 O J .graph-add
 where.3 O J .graph-ins-instruction
-where.4 O 0 .comp-run-all
+where.4 O J .comp-run-all
 where.5 N
 where.6 O J .graph-part-help
 watch.1 O 0 .graph-add
@@ -266,4 +266,4 @@ watch.2 O J .graph-preview-live
 watch.3 O J .graph-converse-start
 watch.4 N
 watch.5 O J .graph-converse-end
-watch.6 O 0 .graph-add
+watch.6 O J .graph-add

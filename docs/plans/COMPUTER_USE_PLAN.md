@@ -40,13 +40,13 @@ Of these 184:
 
 | What must be open first | Steps | |
 |---|---|---|
-| nothing: the right tab, or a page of Preferences | **62** | **step 1** |
-| your own film, project or graph, or a small menu | **106** | step 2 |
+| nothing: the right tab (22), or a page of Preferences (10) | **32** | **step 1** |
+| your own film, project or graph, a menu, or the right moment | **136** | step 2 |
 | a box inside a graph, where you can have several alike | 16 | not in the plan: LOL Computer's lessons already point at boxes |
 
 **When the thing is not there** (no film open, no ComfyQ on this farm), there is no ring. The card says what is missing: *"Open a film first."*
 
-**Are the names of the buttons in our code stable?** The script that takes the tutorials' pictures already points at 150 of the 184. The 109 names it used in v0.2.34 are all still in the code; but that is only one day of changes. So a test looks for every name at each build, and the pictures' script presses **Show me** at each release.
+**Are the names of the buttons in our code stable?** The script that takes the tutorials' pictures already has a ring for 150 of the 184 (matched by the number of the step). The 109 names it used in v0.2.34 are all still in the code; but that is only one day of changes. So a test looks for every name at each build, and the pictures' script presses **Show me** at each release.
 
 **What exists, and is used again:** LOL Computer's *Show me*, which moves to a box and lights it (`computer/tutorial/rail.mjs`, `reveal` in `graph/canvas.mjs`); the ring of the pictures (`test/docs-pictures/run.cjs`); the messages between the Docs window and the main window (`docsWindow.ts`). That file has one message to open a tab. It gets one more: *show step 3 of tutorial 18*. The Docs window sends a number, never the name of a button.
 
@@ -54,9 +54,9 @@ Of these 184:
 
 ### A question typed in the Docs
 
-*"Where do I change the voice?"* Today the search answers **Nothing found**: it wants every word to be in the tutorial. It works on this computer alone, and sends nothing.
+*"Where do I change the voice?"* Today the search answers **Nothing found**: it wants every word to be in the tutorial. Short searches often work (*print in 3D*, *move my data*); whole sentences do not. It works on this computer alone, and sends nothing.
 
-I wrote twenty questions as a teacher asks them, ten in French and ten in English, before I ran anything:
+I wrote twenty questions as a teacher asks them, ten in French and ten in English, and then ran them once (I had tried fourteen others on the search before):
 
 | | The right tutorial comes first |
 |---|---|
@@ -65,6 +65,8 @@ I wrote twenty questions as a teacher asks them, ten in French and ten in Englis
 | The farm's model | **not measured yet** |
 
 The tutorials are in English and many questions are in French: this is work for a model. It would get the question and the text of the tutorials (24,000 characters), and give back a tutorial and a step, or *"no tutorial for that"*. Then **Show me** does the rest. It sends something new, so it needs sentence A.
+
+If you say no to this, or if the trial fails, the Docs get a smaller field for step 4 alone: *"What do you look for in the settings?"*
 
 ## 2. LOL Chat: its page is Open WebUI
 
@@ -102,20 +104,23 @@ And in practice: the program to download and, on a Mac, the permission, only to 
 | Ten things that are there: a right ring | 9 | 7 |
 | Ten things that are not there: a wrong ring | 5 | 2 |
 
+**These figures are for the first ring only,** on the first page. The rings after it, down to the setting itself (*Éclairage nocturne* above), are not measured: in the trial I counted the right page as arrived, and the model chose only among the entries I allowed. Step 4 measures the last ring.
+
 **French or English Windows:** our program holds no word of either language: the names come from the window. Only a French Windows was tried.
 
 **On a Mac:**
 
 - macOS asks you to allow **CuaDriver** in *Privacy & Security ▸ Accessibility*. That permission is wide: with it, the program could read and press in every app. LlmOnLan starts it with [a list of what it may do](https://github.com/trycua/cua/blob/cua-driver-rs-v0.91.0/docs/content/docs/cua-driver/guides/permissions.mdx): read System Settings, and nothing else. Pressing is not on the list.
 - CuaDriver stays an app of its own, signed by its maker. Inside LlmOnLan, which has no paid signature, the permission would be lost at each update.
-- A picture of the window would need a second permission. So on the Mac: the names only, at first.
+- **The second check, with a picture, needs a second permission** (*Screen Recording*). With the names alone, expect what the first column above says: about 5 wrong rings of 10 for things that are not there, not 2. And if that permission is given to LlmOnLan, it is lost at each update. With your Mac's figures, you choose: one permission, or two.
+- **Two promises are not checked on a Mac.** Its Mac version does not mark the password fields: our code must take them out. And its usage reports could come back on when it starts as an app of its own. Step 5 checks both before sentence B is used there.
 - All this is read in its code and its documentation, not run. Your trial comes before.
 
-**The program:** cua-driver 0.91.0, free (MIT). On Windows 27 MB to download, 71 MB on the disk; on a Mac 62 MB to download. It is not put in our installer: most people will never ask for it. It is fetched at the first use, at one fixed version, and its fingerprint is checked. Its usage reports are on by default: we switch them off before its first start.
+**The program:** cua-driver 0.91.0, free (MIT). On Windows 27 MB to download, 71 MB on the disk; on a Mac 62 MB to download. It is not put in our installer: most people will never ask for it. It is fetched at the first use, at one fixed version, and its fingerprint is checked. Its usage reports are on by default: we switch them off before its first start. **On Windows it never takes the picture:** LlmOnLan does, because when cua-driver cannot, it copies what is on the screen at that place, whatever it is.
 
 **What stays when you remove LlmOnLan:** our Windows uninstaller leaves the app's data folder, and cua-driver would be in it. So Preferences gets **Remove**, which deletes it. On a Mac you also take CuaDriver off the list of permissions: LlmOnLan opens that page for you.
 
-**To know before you say yes:** in the trial, opening one page of Windows Settings wrote a value (the colour of a custom pointer), with no switch pressed. Windows does this for anybody who opens that page. Here, you open the pages yourself.
+**To know before you say yes:** in the trial, a value was written (the colour of a custom pointer) at the moment a page of Windows Settings was opened, with no switch pressed. I saw it once. I think that Windows writes it for anybody who opens that page; I did not prove it. Here, you open the pages yourself.
 
 **A lighter way exists on Windows:** it has [a link for each page of its settings](https://learn.microsoft.com/windows/apps/develop/launch/launch-settings). The model would choose the page, and you would press **Open it**. Nothing to download, nothing read on the screen. But no ring. It is not tried.
 
@@ -129,7 +134,7 @@ They replace the two at the end of the trial's page. **The ring of a tutorial se
 
 **B. The system's settings, and the program:**
 
-> When you ask LlmOnLan to show you something in the settings of your computer, it reads the window of Windows Settings, or of System Settings on a Mac, until you press Stop or close it: the names of its pages, buttons and switches, and the text it shows. That can be the names of your Wi-Fi networks, of your devices and of your programs. On Windows it also takes a picture of that window. All this goes to the farm's model with your question. Your account's name, your e-mail address, this computer's name and the password fields are left out of the text, and covered in the picture. LlmOnLan reads no other window, presses nothing, and keeps nothing of what it read. The farm keeps nothing.
+> When you ask LlmOnLan to show you something in the settings of your computer, it reads the window of Windows Settings, or of System Settings on a Mac, until you press Stop or close it: the names of its pages, buttons and switches, and the text it shows. That can be the names of your Wi-Fi networks, of your devices and of your programs. On Windows it also takes a picture of that window. All this goes to the farm's model with your question. Your account's name, your e-mail address, this computer's name and the password fields are left out of the text, and covered in the picture. A password shown in clear in that window cannot be recognised, and would go too. LlmOnLan reads no other window, presses nothing, and keeps nothing of what it read. The farm keeps nothing.
 >
 > The first time, LlmOnLan downloads the program cua-driver from its maker's page on GitHub, at a fixed version, and checks it. Its usage reports are switched off.
 
@@ -137,11 +142,11 @@ They replace the two at the end of the trial's page. **The ring of a tutorial se
 
 | | What | Size | Needs | Done when |
 |---|---|---|---|---|
-| **1** | **Show me**, on the 62 steps that need nothing open | **S** | question 1 | In the real client, each of the 62 puts its ring on the right thing, from the tab and from the Docs window, in light and in dark; it goes with a press or with Escape; no request leaves. You try five of them on your Mac. |
-| **2** | The 106 others; the picture for LOL Chat | **S** | questions 1 and 2 | The same, with a film, a project and a graph open. With nothing open, each says what to open first. |
+| **1** | **Show me**, on the 32 steps that need nothing open | **S** | question 1 | In the real client, each of the 32 puts its ring on the right thing, from the tab and from the Docs window, in light and in dark; it goes with a press or with Escape; no request leaves. You try five of them on your Mac. |
+| **2** | The 136 others; the picture for LOL Chat | **M** | questions 1 and 2 | The same, with a film, a project and a graph open. With nothing open, each says what to open first. |
 | **3** | A question in the Docs | **S** | question 3 | First a trial without any product code. **The right tutorial for 16 of the 20 questions or more; if not, we stop** and keep the better search, on this computer. Then: for five questions with no tutorial, it says so at least four times. |
-| **4** | Windows Settings | **M** | question 4; step 3's box | The trial's twenty questions, again, in the real client: 7 right rings of 10 or more, 2 wrong ones or fewer. The ring is in its place on a second screen and with text at 150%. Stop ends it in a second. A Wi-Fi password in the window reaches nothing we send. The same on an English Windows. |
-| **5** | System Settings, on the Mac | **M** | your trial, 7 of 10 or more | The same twenty, on your Mac. The permission is still there after an update of LlmOnLan. No usage report leaves. |
+| **4** | Windows Settings | **M** | question 4; the field for the question (step 3, or the smaller one) | The trial's twenty questions, again, in the real client. For the ten things that are there, **the last ring is on the setting itself 7 times or more**; for the ten that are not, 2 wrong rings or fewer. The ring is in its place on a second screen and with text at 150%. Stop ends it in a second. A password field is in neither the text nor the picture we send. The same on an English Windows. |
+| **5** | System Settings, on the Mac | **M** | your trial, 7 of 10 or more | The same twenty, on your Mac: 7 right rings of 10 or more; for the wrong ones, the number you accept with one permission, or 2 with two. A password field is not sent. No usage report leaves. The permission is still there after an update of LlmOnLan. |
 
 The tests: 1 and 2, a unit test that looks for each button in the code, and the pictures' script, which presses **Show me** and compares the ring with the place it finds by itself. 3, the [twenty questions](../spike/runs/show-and-tell/questions.json). 4, the [bench of step 0](../spike/runs/computer-use/step0).
 
@@ -154,7 +159,7 @@ Any press by the program · other windows than the settings · Blender, Unreal, 
 1. **The ring in our own app, steps 1 and 2: do we build it?** *I recommend yes, first. It downloads nothing and sends nothing.*
 2. **In LOL Chat: the tutorial's picture only, or may cua read our own window?** *I recommend the picture only.*
 3. **A question in the Docs goes to the farm's model, with sentence A?** *I recommend yes; the trial of the twenty questions comes before any code.*
-4. **The system's settings with cua, with sentence B: Windows first, then your Mac after your trial?** *I recommend yes, after steps 1 to 3.*
+4. **The system's settings with cua, with sentence B: Windows first, then your Mac after your trial?** *I recommend yes, after steps 1 to 3. On the Mac, one or two permissions is a choice for later, with your figures.*
 
 **Without an answer, nothing is built.**
 
@@ -162,4 +167,4 @@ Any press by the program · other windows than the settings · Blender, Unreal, 
 
 The ring itself, in the live app: the places are read in the code. The farm's model on the twenty questions. A ring drawn over Windows Settings: the trial found the places and drew them on pictures. An English Windows. Anything of cua on a Mac with the farm's model.
 
-Counts and scripts: [show-and-tell](../spike/runs/show-and-tell). The first version of this plan, wider (any window, then presses), is in git before 2026-12-31 18:50.
+Counts and scripts: [show-and-tell](../spike/runs/show-and-tell). The first version of this plan, wider (any window, then presses), is in git at `e3769570`.
