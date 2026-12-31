@@ -715,11 +715,14 @@ export default [
                 await h.waitFor(() => (document.querySelector('.chat-msg.assistant[data-status="streaming"]') ? true : null));
             } catch (err) {
                 const st = await h.eval(() => ({
-                    replies: [...document.querySelectorAll('.chat-msg.assistant')].map((m) => `${m.getAttribute('data-status')}:${(m.textContent || '').trim().length}`),
+                    replies: [...document.querySelectorAll('.chat-msg.assistant')].map((m) => `${m.getAttribute('data-status')}: ${(m.textContent || '').trim()}`),
                     gov: window.LolChat.app.gov.state(),
                     toast: [...document.querySelectorAll('.chat-toast, [role="status"], [role="alert"]')].map((t) => (t.textContent || '').trim()).filter(Boolean).slice(-3),
                 })).catch(() => null);
-                throw new Error(`${/** @type {any} */ (err).message} | after the third send: ${JSON.stringify(st)}`);
+                // 2026-12-31: once, the third reply was "The farm is unreachable" (Failed to fetch). Did the request reach the mock,
+                // and what did Chromium call it? FARM_ERRORS hides that line.
+                const mock = await h.mock.log().then((/** @type {any[]} */ l) => l.filter((e) => e.path !== '/lol/self').slice(-6).map((e) => `${new Date(e.ts).toISOString().slice(14, 23)} ${e.method} ${e.path} ${e.status}${e.closedEarly ? ' closed early' : ''}`)).catch(() => null);
+                throw new Error(`${/** @type {any} */ (err).message} | after the third send: ${JSON.stringify(st)} | the mock's last: ${JSON.stringify(mock)} | the console's: ${JSON.stringify(h.consoleErrors().slice(-4))}`);
             }
             await h.sleep(1500);
             await h.click('#chat-stop');
