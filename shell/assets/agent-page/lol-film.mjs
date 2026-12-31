@@ -120,6 +120,6 @@ async function start() {
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;
-  const high = f.sizes(); tell({ faults: f.faults.map(String), checked: true, sizes: Object.fromEntries(of.map((/** @type {any} */ s, /** @type {number} */ i) => [s.id, high[i]])) });
+  const high = f.sizes(); tell({ faults: f.faults.map(String), checked: true, sizes: Object.fromEntries(of.map((/** @type {any} */ s, /** @type {number} */ i) => [s.id, high[i]]).filter((/** @type {any} */ _, /** @type {number} */ i) => of[i].state === 'made')) });
 }
 start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); tell({ faults: [String((e && e.message) || e)], checked: true }); });
