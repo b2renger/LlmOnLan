@@ -131,11 +131,13 @@ export function createController(app) {
     }
   }
 
-  /** @param {any} thread @param {any[]} path */
-  async function show(thread, path) {
+  /** @param {string|null} threadId the chat that was read @param {any} thread @param {any[]} path */
+  async function show(threadId, thread, path) {
+    if (threadId !== app.state.threadId) return;   // another chat was opened while this one was read: it stays on screen
     cur = { thread: thread || null, path: path || [] };
     if (!app.view) return;
-    app.view.showPath(thread || null, path || [], { siblings: await siblingsFor(thread, path) });
+    const siblings = await siblingsFor(thread, path);
+    if (threadId === app.state.threadId) app.view.showPath(thread || null, path || [], { siblings });
   }
 
   /**
@@ -330,12 +332,12 @@ export function createController(app) {
     async selectThread(id) {
       app.bus.emit(EV.THREAD_SELECTED, { threadId: id || null });
       if (!id || !repo()) {
-        await show(null, []);
+        await show(null, null, []);
         return null;
       }
       const thread = await repo().getThread(id);
       const path = thread ? await repo().getPath(id) : [];
-      await show(thread, path);
+      await show(id, thread, path);
       return thread;
     },
 
@@ -973,12 +975,12 @@ export function createController(app) {
     async refreshView() {
       const threadId = app.state.threadId;
       if (!threadId || !repo()) {
-        await show(null, []);
+        await show(null, null, []);
         return;
       }
       const thread = await repo().getThread(threadId);
       const path = thread ? await repo().getPath(threadId) : [];
-      await show(thread, path);
+      await show(threadId, thread, path);
     },
   };
 

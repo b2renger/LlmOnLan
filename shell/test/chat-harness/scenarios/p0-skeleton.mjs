@@ -135,6 +135,8 @@ export default [
                 return true;
             });
             h.assert(grown, 'could not grow the chrome');
+            // The empty state follows the messages box by an anchor (base.css), placed when a frame is drawn.
+            await h.eval(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
             const tall = await h.eval(measure);
             h.assert(tall.form.h > m.form.h + 100, `the composer did not actually grow (${tall.form.h})`);
             checkLayout(h, tall, 'dark (tall chrome)');

@@ -279,6 +279,31 @@ export default (test) => {
     } finally { calls.restore(); }
   });
 
+  test('a new chat opened while the last one is being read stays empty: at the end of a reply, and after a click on a chat', async () => {
+    const { app, controller, view } = await makeWorld();
+    const calls = stubFetch(sseResponse([chunk({ content: 'hi' }), usageChunk(1)]));
+    app.registry.add(SLOTS.SIBLINGS, { id: 'test', provide: async () => new Map() });   // so the view is read again after a reply
+    try {
+      // The reply says it is done, then the chat is read again: New chat is pressed during that read.
+      let fresh = null; let done = false;
+      app.bus.on(EV.STREAM_END, () => { done = true; });
+      const getPath = app.repo.getPath.bind(app.repo);
+      app.repo.getPath = async (...a) => { const path = await getPath(...a); if (done && !fresh) fresh = controller.newThread(); return path; };
+      await controller.send({ text: 'first', parts: [], model: 'assistant' });
+      await settle();
+      const last = () => { const c = view.calls.showPath[view.calls.showPath.length - 1]; return [c.thread && c.thread.id, c.path.length]; };
+      assert.deepEqual(last(), [fresh.id, 0], 'the old chat is not painted over the new one');
+      assert.equal(controller.current().thread.id, fresh.id);
+
+      const old = (await app.repo.listThreads()).find((t) => t.id !== fresh.id);
+      const reading = controller.selectThread(old.id);   // a click on a chat, then New chat before it is read
+      const second = controller.newThread();
+      await reading;
+      await settle();
+      assert.deepEqual(last(), [second.id, 0], 'nor one that was still being read');
+    } finally { calls.restore(); }
+  });
+
   // ---------------------------------------------------------------- the stamp + params
   test('the assistant message is stamped with model, underlying, farm and resolved params', async () => {
     const { app, controller } = await makeWorld();

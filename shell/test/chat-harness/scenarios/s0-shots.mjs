@@ -59,6 +59,7 @@ const installPanel = (/** @type {any} */ h) => h.eval(() => {
 const waitSettled = (/** @type {any} */ h, /** @type {number} */ rows) => h.waitFor((want) => {
     const all = document.querySelectorAll('.chat-msg');
     if (all.length !== want) return null;
+    if (window.LolChat.app.gov.state().foreground !== 'idle') return null;   // done on screen; the next message is taken a moment later
     return all[all.length - 1].getAttribute('data-status') === 'done' ? true : null;
 }, { args: [rows], timeout: 45000 });
 
