@@ -85,6 +85,15 @@ export default (test) => {
     }
   });
 
+  test('lol-stage: a word shines when it is light, on the wall or on the floor, and lights nothing beside it; one that cannot is told', async () => {
+    await ready(); const dull = /“one” does not shine, whatever its glow/;
+    const one = (/** @type {any} */ word, ground = 'night') => said(film({ ground, words: [{ say: 'one', at: 0.4, glow: 1.5, ...word }] }, { ground: 'day' }))[0].join(' | ');
+    for (const on of ['floor', 'wall']) { assert.doesNotMatch(one({ on }), dull, `${on}, at night`); assert.match(one({ on }, 'day'), dull, `${on}, dark letters by day`); assert.doesNotMatch(one({ on, glow: undefined }, 'day'), dull); }
+    assert.match(one({ on: 'caption' }), dull); assert.doesNotMatch(one({ on: 'floor', color: 'a' }, 'day'), dull, 'a red word on a light floor');
+    const word = { kind: 'cut', at: [0, 0.3, 1], size: [1, 0.3, 0.05], half: 2, up: 1, color: '#f4efe6', glow: 1.5 }; const moon = { ...ball, glow: 1 };
+    assert.deepEqual(L.lampOf([word], true), {}, 'the lamp of a shot is what shines in it, never its title'); assert.deepEqual(L.lampOf([word, moon], true), L.lampOf([moon], true));
+  });
+
   test('lol-stage: each fault is said in words, with what to do', async () => {
     await ready();
     const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');

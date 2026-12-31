@@ -55,8 +55,8 @@ export default (k) => ({
 `film.json` may name its `"letters"`: plain, `bricolage` (without it) `outfit` `archivo`; a tale, a book, a museum, `fraunces` `instrument` `young`;
 one or two big words, `syne` `unbounded` `anton`; by hand, `brush` `gochi` `patrick`; typed, `courier` `space` `jetbrains`. No other typeface.
 
-`things(t, seconds)` gives **everything that is there at the second `t`** of the shot, from `t` alone: any moment may be asked, in any
-order. No `Math.random()`, no variable that grows. A turn, a size, a place is always a number.
+`things(t, seconds)` gives **everything that is there at the second `t`** of the shot, from `t` alone. A turn, a size, a place is always
+a number.
 
 ## 3. A shot
 
@@ -72,8 +72,8 @@ order. No `Math.random()`, no variable that grows. A turn, a size, a place is al
   movement. Choose the way the thing itself is moving at that moment. Every shot but the last has one.
 - `words`: `say` one to three words; `on: 'wall'` (huge, behind), `on: 'floor'` (solid letters, standing: one or two short words; `color`,
   `matter: 'chrome'`), `on: 'caption'` (a small line below: a place, an hour). `at`: the second when it comes, 0.8 or later: the event
-  first, then its word. Until then the thing alone fills the picture, and the camera draws back to make room for the word. Its size, its place
-  and its colour are chosen for you.
+  first, then its word. Until then the thing alone fills the picture, and the camera draws back to make room for the word.
+  `glow: 1.5`: a light word, on the wall or on the floor, shines.
 - `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. Beside `ground`, not in `more`: `mirror: 0.4`, a floor that reflects.
 
 ## 4. Movement: every verb gives a number for `t`
