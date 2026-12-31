@@ -40,7 +40,7 @@ export default [
 
             const rows = await h.computer.menu.open();
             const bring = rows.filter((/** @type {any} */ r) => r.group === 'bring').map((/** @type {any} */ r) => r.entry);
-            h.eq(bring.slice(0, 5).join(','), 'note,image,document,audio,file', '"Bring in" offers Document and Sound right after Image');
+            h.eq(bring.slice(0, 5).join(','), 'note,image,document,audio,watch', '"Bring in" offers Document, Sound and Watch right after Image');
             await h.computer.menu.key('Escape');
 
             // A PDF box on a farm with NO extractor says so, in words, before anything is dropped.
