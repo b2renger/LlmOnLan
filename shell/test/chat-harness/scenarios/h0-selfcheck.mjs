@@ -87,7 +87,7 @@ export default [
             // A film's shot changed by hand in EffectCraft or AniCraft (2026-12-30): a project's and a shot's name go in, never a path.
             h.eq(shape.hand, ['apps', 'watch', 'base', 'open', 'onEvent'], 'window.lol.hand is not the real preload method set');
             // A film's shot made by ComfyQ (2026-12-31): the same, with a sentence; main chooses the card, books it and follows the job.
-            h.eq(shape.shots, ['cards', 'of', 'make', 'stop', 'took', 'onEvent'], 'window.lol.shots is not the real preload method set');
+            h.eq(shape.shots, ['cards', 'blender', 'of', 'make', 'stop', 'took', 'onEvent'], 'window.lol.shots is not the real preload method set');
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
             // endGuest (2026-12-30): the name of one of this page's own sandbox frames, true or false back.
             h.eq(shape.appWindow, ['forward', 'endGuest'], 'window.lol.appWindow is not the real preload method set');

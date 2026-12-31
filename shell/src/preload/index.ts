@@ -208,6 +208,7 @@ expose('lol', {
     // a clip starts on. main chooses the card, books it as LlmOnLan and follows the job.
     shots: {
         cards: () => ipcRenderer.invoke('lol:shots:cards'),
+        blender: () => ipcRenderer.invoke('lol:shots:blender'),
         of: (projectId: string) => ipcRenderer.invoke('lol:shots:of', projectId),
         make: (projectId: string, shotId: string, maker: string, ask: unknown) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
         stop: (projectId: string, shotId: string) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),

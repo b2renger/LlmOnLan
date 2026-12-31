@@ -232,6 +232,11 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    - *Left out:* the same reference pictures for the shots of one film, a clip between two pictures, the rough Blender animation made real, the clip's own sound, a title over a shot of ComfyQ's. One job at a time for each computer: the machines are the whole school's.
 7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
+   - **7 as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot drawn by Blender*): the agent writes `scene.py` with the words of `lol3d.py`; Blender runs it without a window, checks it, draws it; what is wrong goes back
+     to the agent twice at most. Harness `k51-f` on a stand-in, units `blender-shots.test.mjs`, and the real Blender 5.1.1 on this computer's processor: four small films of ten pictures (one of them tall, two from scenes the farm's model had written), and a program with an error.
+   - **Its *Done when* is not measured:** 8 right out of 10, twice, and the time of a first draft, need the graphics card. The bench is ready to run (its text is with this session's notes). Until then the figures are the experiment's: 8, then 7.
+   - **The program runs with the person's rights.** So opening a film runs nothing, and a program this LlmOnLan's agent did not write asks first.
+   - *Left out:* the quick grey draft and *Open in Blender*, cloth and liquids (physika), a title drawn over the shot. *Not checked:* EEVEE through this door, a Mac, Linux.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
    - **7a as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot in 3D*): **Made with** in the shot's fields, the page's words in `assets/agent-page/lol-scene.mjs` (from `lol3d.js`), the skill `motion-3d`.
@@ -277,7 +282,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Built 2026-12-30 (*The look, as built*). Before, it got the check's words and no picture, unless a person sent one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
-7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
+7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project. Built 2026-12-31 (step 7).
 8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence, in privacy.md since step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
    from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*
 9. ~~May the 3D shots be made in our own window first, so that nobody needs Blender?~~ **Yes** (2026-12-30 17:39): step 7a. Blender then serves for a better light, cloth and liquids, where it is installed.

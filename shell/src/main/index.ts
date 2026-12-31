@@ -35,8 +35,9 @@ import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
+import { blenderShots } from './blenderShots';
 import { comfyqShots } from './comfyqShots';
-import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
+import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
@@ -110,6 +111,7 @@ const pushHome = () => { if (win && !win.isDestroyed()) win.webContents.send('lo
 const sidecar = new SidecarSupervisor();
 // The creative apps of this computer behind one tool (appsDoor.ts, APPS_DOOR_PLAN). Its links are signed with the install's token.
 let appsDoor: AppsDoor | null = null;
+let blenderMaker: ReturnType<typeof blenderShots> | null = null; // Blender for a film's shots; stopped when its switch goes off, and with the app
 let comfyqDirect: Direct | null = null; // ComfyQ for a film's shots (comfyqShots.ts); null through the farm's relay
 const mcpo = new McpoSupervisor(); // local Blender assistant-tools server (opt-in)
 let discovery: Discovery | null = null;
@@ -900,12 +902,14 @@ function registerIpc(): void {
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's shot made by ComfyQ (shotJobs.ts, comfyqShots.ts): the same ComfyQ as the chat's, once its door is open (below).
     const comfyqMaker = comfyqShots(() => comfyqDirect);
+    // And one drawn by Blender from the agent's scene.py (blenderShots.ts), only while Preferences ▸ Blender is on.
+    const blender = blenderMaker = blenderShots({ on: () => mcpo.isEnabled(), find: () => findApp(APPS.find((a) => a.id === 'blender')!), kit: path.join(app.getAppPath(), 'assets', 'blender-shot') });
     installShotJobs(createShotJobs({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
-        makers: { comfyq: comfyqMaker },
+        makers: { comfyq: comfyqMaker, blender },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
-    }), comfyqMaker.cards, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {
@@ -1131,7 +1135,7 @@ function registerIpc(): void {
         // Mark it a user choice so a farm's Blender recommendation won't override it.
         updateSettings({ blenderMcp: v, blenderMcpUserSet: true });
         if (v) await mcpo.reservePort();   // its address is in Open WebUI's env before mcpo starts
-        void mcpo.setEnabled(v);
+        void mcpo.setEnabled(v); if (!v) blenderMaker?.end();
         syncBlenderTools();
         return { ...mcpo.getState(), enabled: v };
     });
@@ -1714,7 +1718,7 @@ app.on('before-quit', async (e) => {
     if (quitting) return;
     quitting = true;
     e.preventDefault();
-    discovery?.stop();
+    discovery?.stop(); blenderMaker?.end();
     // A guaranteed exit. This used to be a bare `await` on the cleanup, which is
     // fine until it is not: killTree resolves from a taskkill callback, and
     // anything that wedges there (an unkillable python child, a stuck driver

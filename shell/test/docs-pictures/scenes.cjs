@@ -98,6 +98,27 @@ const scenes = {
     },
     /** The two programs must be on this computer; neither is opened. */
     async 'film-hand'(c) { await madeFilm(c); await shot(c, 1); await c.shoot([[1, await c.at('.film-open-effectcraft')], [1, await c.at('.film-open-anicraft')], [6, await c.at('.film-redo')]], { all: true }); },
+    async 'film-3d'(c) {
+        await madeFilm(c); await shot(c, 2); await choose(c, '.film-maker', '3d'); await said(c, '.film-edit .film-field:nth-child(2) textarea', 'Cinq livres de couleur tombent et s’empilent. La caméra ne bouge pas.'); await c.w.click('.film-redo'); await c.sleep(1500); await madeFilm(c); await shot(c, 2);
+        await c.shoot([[1, await c.at('.film-maker')], [2, await c.at('.film-edit .film-field:nth-child(2) textarea')], [3, await c.at('.film-redo')], [5, await c.at('.film-edit .film-field:nth-child(4) textarea')]], { all: true });
+    },
+    // Needs a farm with the stand-in ComfyQ (comfyq.cjs beside this file): never the school's, a booking there is a real job.
+    async 'film-comfyq'(c) {
+        await madeFilm(c); await shot(c, 1); await c.w.until(() => document.querySelector('.film-maker option[value="comfyq"]') && 1); await choose(c, '.film-maker', 'comfyq'); await said(c, '.film-edit .film-field:nth-child(2) textarea', 'Une plage au soleil couchant, un ponton de bois, la mer calme.');
+        await c.w.click('.film-cq-picture'); await c.w.until(() => document.querySelector('.film-take') && 1, 120000); await madeFilm(c); await shot(c, 1);
+        await c.shoot([[1, await c.at('.film-maker')], [2, await c.at('.film-edit .film-field:nth-child(2) textarea')], [3, await c.at('.film-take')], [5, await c.at('.film-told-picture')], [3, await c.at('.film-cq-picture')], [4, await c.at('.film-cq-clip')]], { all: true });
+    },
+    // The computer's own Blender, on two threads of its processor and in small pictures: the graphics card may be somebody else's. The switch of Preferences is only said to be on: turned on
+    // for real, it installs the chat's Blender tools.
+    async 'film-blender'(c) {
+        await c.inMain(() => {
+            const need = process.mainModule.require; const fs = need('fs'); const path = need('path'); const cp = need('child_process'); const own = cp.spawn; need(path.join(path.dirname(process.mainModule.filename), 'mcpoSupervisor.js')).McpoSupervisor.prototype.isEnabled = () => true;
+            cp.spawn = (exe, args, ...o) => { if (/blender/i.test(exe) && args.includes('-b')) { const f = path.join(args[args.length - 1], 'job.json'); const job = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({ ...job, width: Math.round(job.width / 6) * 2, height: Math.round(job.height / 6) * 2, cpu: true })); args = ['-t', '2', ...args]; } return own(exe, args, ...o); };
+        });
+        await madeFilm(c); await shot(c, 2); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender'); await said(c, '.film-edit .film-field:nth-child(2) textarea', 'Une grue soulève une caisse rouge. La caméra tourne lentement autour.'); await choose(c, '.film-secs', '1');
+        await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[1].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 2);
+        await c.shoot([[2, await c.at('.film-maker')], [3, await c.at('.film-edit .film-field:nth-child(2) textarea')], [5, await c.at('.film-bl-draw')], [5, await c.at('.film-edit .film-field:nth-child(4) textarea')]], { all: true });
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
@@ -222,6 +243,9 @@ async function project(c, name) {
 /** The film made by the scene "film", once its shots are all drawn. */
 async function madeFilm(c) { await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && !s.looking && !s.owed && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(600); }
 const shot = async (c, n) => { if (!await c.w.ev((k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) await c.w.click(`.film-shot:nth-child(${n}) .film-shot-head`); await c.sleep(700); };
+/** A field of the shot, as a person leaves it. */
+const choose = async (c, sel, value) => { await c.w.ev((s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value); await c.sleep(700); };
+const said = async (c, sel, text) => { await c.w.click(sel); await c.w.ev((s) => document.querySelector(s).select(), sel); await c.w.type(text); await c.w.ev((s) => document.querySelector(s).blur(), sel); await c.sleep(700); };
 const clear = async (c) => { await c.w.ev(() => { const e = document.querySelector('#chat-input'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }); };
 /** LOL Motion on its first page. */
 async function films(c) { await c.view('motion'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.sleep(500); if (await c.w.ev(() => { const m = document.querySelector('.film-main'); return !!m && !m.hidden; })) { await c.w.click('.film-back'); await c.sleep(500); } await c.w.until(() => document.querySelector('.film-home:not([hidden]) .film-about') && 1); }

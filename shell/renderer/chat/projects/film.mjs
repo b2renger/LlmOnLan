@@ -16,8 +16,8 @@ export const STYLES = Object.freeze({
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);
 export const MAX_SHOTS = 40;
-/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'comfyq': a machine of the school, at a person's press (below). */
-export const MAKERS = Object.freeze(['3d', 'comfyq']);
+/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'blender': the agent writes scene.py, and the person's Blender draws it (below). 'comfyq': a machine of the school, at a person's press (below). */
+export const MAKERS = Object.freeze(['3d', 'blender', 'comfyq']);
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
 /** The page of every film: the same line for all of them. @param {string} lang */
@@ -50,6 +50,8 @@ export function newFilm(o) {
 
 /** The file of a shot: the agent's, or the one a person brought. @param {any} s */
 export const fileOf = (s) => `shots/${s.id}/${s.file || 'shot.mjs'}`;
+/** What the agent writes for a shot: Blender's program, or the shot's own file. @param {any} s */
+export const sourceOf = (s) => (s.maker === 'blender' ? `shots/${s.id}/scene.py` : fileOf(s));
 
 /** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number, maker?: string}} patch */
 export function setShot(film, id, patch) {
@@ -80,34 +82,34 @@ export function addShot(film, o, paths = []) {
 /** @param {string} about @param {number} seconds */
 export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot.)`;
 
-const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : '');
+const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
-export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(fileOf(s))).map((/** @type {any} */ s) => s.id);
+export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(sourceOf(s))).map((/** @type {any} */ s) => s.id);
 
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${fileOf(s)}: ${s.ask || s.name || s.id}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}`;
   const head = rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }
 
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files. @param {string[]} paths @param {any} film @param {string[]} ids */
 export function guarded(paths, film, ids) {
-  const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(fileOf));
-  return paths.filter((p) => (p === 'film.json' || p === 'look.mjs' || /^shots\/[^/]+\/[^/]+\.mjs$/.test(p)) && !mine.has(p));
+  const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(sourceOf));
+  return paths.filter((p) => (p === 'film.json' || p === 'look.mjs' || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p)) && !mine.has(p));
 }
 
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
 export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${fileOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct. @param {any} film @param {string[]} files */
 export function drawnBy(film, files) {
-  const at = files.map((f) => f.replace(/\\/g, '/')); const ids = film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq').map((/** @type {any} */ s) => s.id);
+  const at = files.map((f) => f.replace(/\\/g, '/')); const ids = film.shots.filter((/** @type {any} */ s) => s.maker === 'blender' || (!s.file && s.maker !== 'comfyq')).map((/** @type {any} */ s) => s.id);
   if (at.some((f) => /(^|\/)(film\.json|look\.mjs)$/.test(f))) return ids;
   return ids.filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
 }
@@ -118,15 +120,34 @@ export function drawnBy(film, files) {
 /** @type {Readonly<Record<string, {key: 'effect'|'over', gives: string, work: string}>>} */
 export const HANDS = Object.freeze({ effectcraft: { key: 'effect', gives: 'effect.mp4', work: 'effect.ecproj' }, anicraft: { key: 'over', gives: 'over.webp', work: 'drawing.anicraft' } });
 
+/** The makers whose film is a file they give, named by the line: until then the shot is to make. */
+const THEIRS = ['comfyq', 'blender'];
 /** The list with what the folder holds of a work done by hand: the agent may have written the list again without it. `false`, a person's own choice, stays, from the list that was there before (`was`) too.
- *  A shot of ComfyQ's keeps its maker, its pictures and its texts in the same way, after a turn of the agent's (`had`: the files there were before it), unless the agent has drawn it: its shot.mjs is new. @param {any} film @param {string[]} paths @param {any} [was] @param {string[]} [had] */
+ *  A shot of ComfyQ's or Blender's keeps its maker, its film and its texts in the same way, after a turn of the agent's (`had`: the files there were before it), unless the agent has drawn it: its shot.mjs is new. @param {any} film @param {string[]} paths @param {any} [was] @param {string[]} [had] */
 export function withHands(film, paths, was, had) {
   let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
-    if (had && b && b.maker === 'comfyq' && (s.maker === 'comfyq' || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', 'comfyq']) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
-    if (n.maker === 'comfyq' && n.file && !paths.includes(fileOf(n))) { const { file, ...rest } = n; n = rest; moved = true; }
+    if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (THEIRS.includes(n.maker) && n.file && !paths.includes(fileOf(n))) { const { file, ...rest } = n; n = rest; moved = true; }
     for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: (before.get(s.id) || {})[h.key] !== false }; moved = true; } return n; });
   return moved ? { ...film, shots } : film;
+}
+
+// ---- a shot drawn by Blender (LOL_MOTION_PLAN step 7) --------------------------------------------------------------------------
+// The agent writes shots/<id>/scene.py; src/main/blenderShots.ts has the person's Blender draw it into shot.mp4. The line says so once it is
+// there: "maker": "blender", "file": "shot.mp4", "blender": { "as": what of the film it was drawn for }.
+
+/** Blender's film is for this size, these colours and this length: another film, or another length, and it is to draw again. @param {any} film @param {any} s */
+export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
+/** @param {string[]} files what a turn changed @returns {string[]} the shots whose program is among them */
+export const scenesOf = (files) => [...new Set(files.map((f) => (/(?:^|\/)shots\/([^/]+)\/scene\.py$/.exec(f.replace(/\\/g, '/')) || [])[1]).filter(Boolean))];
+/** The times what Blender's check found goes back to the agent, before the shot is drawn as it is. */
+export const MENDS = 2;
+/** What Blender said of programs it could not run, or whose shot its check stopped, asked of the agent. @param {any} film @param {{id: string, why: string}[]} found */
+export function askRepair(film, found) {
+  const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
+  return `Blender did not draw this. Correct what it says, in these files only, with the motion-3d skill (its part on Blender), and change nothing else:\n${lines.join('\n')}`;
 }
 
 // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6) ---------------------------------------------------------------------------
@@ -203,7 +224,7 @@ export function heard(data) {
 
 /** A shot's state in the list. @param {any} s the list's line @param {string[]} paths @param {any} said the page's line, or null @param {string[]} faults */
 export function stateOf(s, paths, said, faults) {
-  if (!paths.includes(fileOf(s)) || (s.maker === 'comfyq' && !s.file)) return { state: 'todo', why: '' };
+  if (!paths.includes(fileOf(s)) || (THEIRS.includes(s.maker) && !s.file)) return { state: 'todo', why: '' };
   if (said && said.state === 'broken') return { state: 'broken', why: said.why };
   const [f] = faultsOf(said, faults);
   return f ? { state: 'fault', why: f } : { state: 'made', why: (said && said.why) || '' };      // made, and a work done by hand on it does not open

@@ -102,7 +102,7 @@ export default (/** @type {any} */ test) => {
       for (const from of ['../../picture-1.png', 'shot.mjs', 'picture-9.png', undefined]) assert.equal((await jobs.make('p1', '01-a', 'comfyq', { what: 'clip', prompt: 'x', film: FILM, from })).ok, false, String(from));
       assert.equal((await jobs.make('p1', '03-c', 'comfyq', picture)).code, 'E_LINK'); assert.equal((await jobs.make('p1', '03-c', 'comfyq', { what: 'clip', prompt: 'x', film: FILM, from: 'picture-1.png' })).code, 'E_LINK');
       for (const [id, shot, maker] of [['p2', '01-a', 'comfyq'], ['p1', '../01-a', 'comfyq'], ['p1', '01-a', 'constructor']]) assert.equal((await jobs.make(id, shot, maker, picture)).code, 'E_ARGS');
-      /** @type {Record<string, (...a: any[]) => any>} */ const door = {}; installShotJobs(jobs, jobs.maker.cards, (/** @type {string} */ ch, /** @type {any} */ fn) => { door[ch] = fn; });
+      /** @type {Record<string, (...a: any[]) => any>} */ const door = {}; installShotJobs(jobs, jobs.maker.cards, () => ({ on: false, here: false }), (/** @type {string} */ ch, /** @type {any} */ fn) => { door[ch] = fn; });
       for (const bad of [null, { ...picture, what: 'film' }, { ...picture, prompt: '' }, { ...picture, prompt: 'x'.repeat(4001) }, { ...picture, film: { width: 1e9, height: 1, seconds: 1 } }, { ...picture, from: 7 }]) assert.equal((await door['lol:shots:make']('p1', '01-a', 'comfyq', bad)).code, 'E_ARGS');
       assert.equal(l.q.calls.length, 0, 'none of it reached ComfyQ');
     });

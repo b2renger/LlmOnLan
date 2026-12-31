@@ -99,6 +99,11 @@ export function reach(app: HandApp, text: string, dir: string, film: string): { 
     }
     return { network: '', outside };
 }
+/** A film's history keeps what a person or the agent made, not what is drawn again from it. */
+export function unkept(film: string, lines: string[]): void {
+    const f = path.join(film, '.gitignore'); if (!straight(film, f)) return; let had = ''; try { had = fs.readFileSync(f, 'utf8'); } catch { /* none yet */ }
+    const more = lines.filter((l) => !had.split(/\r?\n/).includes(l)); if (more.length) fs.writeFileSync(f, `${had}${had && !had.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);
+}
 /** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment. */
 export async function put(from: string, to: string): Promise<void> {
     const near = `${to}.handwork.tmp`; fs.rmSync(near, { force: true }); fs.copyFileSync(from, near, fs.constants.COPYFILE_EXCL);
@@ -163,11 +168,6 @@ export function createHandWork(deps: HandDeps) {
         waiting.add(file); return { code: 'E_OUTSIDE', why: other };
     }
     const stamp = (dir: string, app: HandApp) => [WORK[app].file, ...WORK[app].on].map((f) => when(path.join(dir, f))).join(' ');
-    /** A film's history keeps what a person or the agent made, not what is drawn again from it. */
-    function unkept(dir: string, lines: string[]): void {
-        const f = path.join(filmOf(dir), '.gitignore'); if (!straight(filmOf(dir), f)) return; let had = ''; try { had = fs.readFileSync(f, 'utf8'); } catch { /* none yet */ }
-        const more = lines.filter((l) => !had.split(/\r?\n/).includes(l)); if (more.length) fs.writeFileSync(f, `${had}${had && !had.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);
-    }
     const inTemp = async <T>(fn: (tmp: string) => Promise<T>): Promise<T> => { const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-hand-')); try { return await fn(tmp); } finally { try { removeTree(tmp); } catch { /* the system empties it */ } } };
     function relink(dir: string): void {
         const f = path.join(dir, WORK.effectcraft.file); const text = fs.readFileSync(f, 'utf8'); const next = relinked(text, dir);
@@ -211,7 +211,7 @@ export function createHandWork(deps: HandDeps) {
                 } else await run(cli, ['webp', '--out', out, file], dir);
                 await put(out, path.join(dir, w.gives)); fs.utimesSync(path.join(dir, w.gives), at / 1000, at / 1000);
             });
-            seen.set(file, stamp(dir, app)); unkept(dir, [`shots/*/${WORK.effectcraft.gives}`, `shots/*/${WORK.anicraft.gives}`]);
+            seen.set(file, stamp(dir, app)); unkept(filmOf(dir), [`shots/*/${WORK.effectcraft.gives}`, `shots/*/${WORK.anicraft.gives}`]);
             deps.emit({ projectId, shotId, app, state: 'done' });
         } catch (e) { deps.emit({ projectId, shotId, app, state: 'failed', why: String((e as Error).message || e) }); }
     }
@@ -244,7 +244,7 @@ export function createHandWork(deps: HandDeps) {
         async base(projectId: string, shotId: string, film: Uint8Array): Promise<Answer> {
             const dir = await place(projectId, shotId); if (typeof dir !== 'string') return dir;
             if (film.length < 100 || film.length > MOST || Buffer.from(film.subarray(4, 8)).toString('latin1') !== 'ftyp') return no('E_ARGS', 'not an .mp4');
-            try { fs.mkdirSync(dir, { recursive: true }); await inTemp(async (tmp) => { const f = path.join(tmp, 'shot.mp4'); fs.writeFileSync(f, film); await put(f, path.join(dir, 'shot.mp4')); }); unkept(dir, [`shots/${shotId}/shot.mp4`]); return { ok: true }; } catch (e) { return no('E_IO', (e as Error).message); }
+            try { fs.mkdirSync(dir, { recursive: true }); await inTemp(async (tmp) => { const f = path.join(tmp, 'shot.mp4'); fs.writeFileSync(f, film); await put(f, path.join(dir, 'shot.mp4')); }); unkept(filmOf(dir), [`shots/${shotId}/shot.mp4`]); return { ok: true }; } catch (e) { return no('E_IO', (e as Error).message); }
         },
         /** The shot in the program's window: its work as it was left, or a new one. */
         async open(projectId: string, shotId: string, app: HandApp, film: HandFilm, pictures: Uint8Array[] = []): Promise<Answer> {

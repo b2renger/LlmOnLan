@@ -4,7 +4,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { Refused, boxOf, filesOf, type Direct } from './comfyqOwn';
-import type { Maker, ShotAsk, ShotLook, What } from './shotJobs';
+import type { Maker, ShotAsk, ShotLook, What as Any } from './shotJobs';
+
+/** What ComfyQ makes of a shot (shotJobs.ts asks it for nothing else). */ type What = Exclude<Any, 'film'>;
 
 export interface Card { card: string; title: string; typical: string; queue: string; machine: string }
 const secondsOf = (typical: unknown): number => { const m = /([\d.]+)\s*(s|min|h)/.exec(String(typical || '')); return m ? Number(m[1]) * ({ s: 1, min: 60, h: 3600 } as Record<string, number>)[m[2]] : 1e6; };
@@ -39,7 +41,7 @@ const OPENS: Record<What, RegExp> = { picture: /\.(png|jpe?g|webp)$/i, clip: /\.
 
 /** What a booking says: the card, the sentence, its settings, and the picture it starts from, sent to the machine that has the card. */
 async function prepared(d: Direct, ask: ShotAsk): Promise<Record<string, unknown>> {
-    const c = cardFor(await d.tool('comfyq_list_cards', {}), ask.what);
+    const c = cardFor(await d.tool('comfyq_list_cards', {}), ask.what as What);
     if (!c) throw new Refused(`no ComfyQ machine makes ${ask.what === 'clip' ? 'a clip from a picture' : 'a picture'} now`);
     const guide = await d.tool('comfyq_card_guide', { card: c.card }); const files: Record<string, string> = {};
     if (ask.from) {
@@ -68,7 +70,8 @@ export function comfyqShots(direct: () => Direct | null): Maker & { cards: () =>
             if (s.status === 'scheduled') return { state: 'waiting', ahead: Number(s.ahead) || 0, start: String(s.estimatedStart || '') };
             return { state: 'running', typical: String(s.typical || '') };      // sent, being made, being collected: ComfyQ has several words for it
         },
-        async take(ref, what) {
+        async take(ref, asked) {
+            const what = asked as What;
             const d = at(); const [r, m] = await Promise.all([done(ref, what), d.machineOf(ref)]);
             if (!r) throw new Refused(`ComfyQ gave no ${what} for this job`); if (!m) throw new Error('the machine that made it does not answer');
             return { ext: path.extname(String(r.file)).slice(1).toLowerCase().replace('jpeg', 'jpg'), bytes: await d.get(String(r.link), m.address) };

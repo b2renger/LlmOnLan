@@ -74,6 +74,7 @@ if (process.argv.includes('--lol-studio=1')) api.hand = {
 };
 if (process.argv.includes('--lol-studio=1')) api.shots = {
     cards: () => ipcRenderer.invoke('lol:shots:cards'),
+    blender: () => ipcRenderer.invoke('lol:shots:blender'),
     of: (projectId) => ipcRenderer.invoke('lol:shots:of', projectId),
     make: (projectId, shotId, maker, ask) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
     stop: (projectId, shotId) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
@@ -99,6 +100,7 @@ if (process.isMainFrame === true) {
     contextBridge.exposeInMainWorld('lolHarness', {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
         comfyq: (now) => ipcRenderer.invoke('harness:comfyq', now),
+        blenderShots: (now) => ipcRenderer.invoke('harness:blender-shots', now),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),

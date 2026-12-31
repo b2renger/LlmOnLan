@@ -7,7 +7,7 @@
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
-//                        pictures the camera goes slowly; a card while it has made none
+//                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
 //                        over it), when its line says "effect": true, "over": true. The shot under them is still made and made again
 //
@@ -80,12 +80,12 @@ async function load(s, k, i, name) {
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
-  const theirs = s.maker === 'comfyq';
+  const theirs = s.maker === 'comfyq' || s.maker === 'blender';
   const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { ...base, ...(await brought(at, base, theirs ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    if (s.file) return { ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;

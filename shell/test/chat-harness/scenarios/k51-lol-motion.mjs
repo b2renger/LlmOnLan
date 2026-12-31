@@ -393,4 +393,55 @@ export default [
             await fill(h, '.film-maker', 'comfyq'); await until(h, (s) => s.checked && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made');
         },
     },
+    {
+        // Step 7: a shot drawn by Blender, over the real main modules and a stand-in of the program (main.cjs wireShots). The agent writes
+        // scene.py, Blender's check stops it, its next program has an error, the third is drawn: nobody pressed anything. A program that
+        // this LlmOnLan did not write never runs by itself.
+        name: 'k51-f-a-shot-drawn-by-blender-corrected-by-the-agent-and-never-a-strangers-program',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const blender = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.blenderShots(n), now || {});
+            const tick = () => h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; });
+            const line = () => h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '');
+            const makers = () => h.eval(() => [...document.querySelectorAll('.film-maker option')].map((o) => o.textContent));
+            const asked = () => h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
+            const says = (/** @type {RegExp} */ re) => h.waitFor((/** @type {string} */ x) => (new RegExp(x).test(document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '') ? true : null), { args: [re.source] }).catch(async () => { throw new Error(`the line says “${await line()}”, not ${re}`); });
+            const S = 'shots/01-town/scene.py'; const DIALOG = 'dialog.chat-dialog[open]';
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); h.eq(await makers(), ['The film’s style, drawn', '3D, in this window'], 'Blender is off in Preferences: it is not offered');
+            await blender({ on: true }); await tick(); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null)); h.eq((await makers())[2], '3D, by Blender');
+
+            // The agent writes the program; what stops Blender goes back to it, twice, and the third is drawn whatever its check says.
+            const three = "ball('ball', 2, color='c')"; const two = `ball('ball', 1, color='b') # error write ${S}: ${three}`; const one = `ball('ball', 1, color='a') # fault write ${S}: ${two}`;
+            await fill(h, '.film-maker', 'blender'); h.eq(await h.eval(() => [document.querySelector('.film-rest')?.textContent, document.querySelector('.film-bl-draw')]), ['Make the 2 missing shots', null]);
+            await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write ${S}: ${one}`); await press(h, '.film-redo');
+            const made = await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'shot.mp4' && s.states[0][1] === 'made', 40000);
+            const { runs } = await blender(); h.eq(runs.map((/** @type {any} */ r) => [r.job.strict, r.scene.slice(0, 26)]), [[true, "ball('ball', 1, color='a') "], [true, "ball('ball', 1, color='b') "], [false, three]].map(([a, b]) => [a, String(b).slice(0, 26)]));
+            h.eq([runs[0].job.width, runs[0].job.height, runs[0].job.seconds, runs[0].job.colours.a, runs[0].args.slice(0, 2)], [1280, 720, 2, '#f2664b', ['-b', '--factory-startup']]);
+            h.eq([await asked(), made.film.shots[0].blender, made.film.shots[0].maker, made.states[1]], [4, { as: '1920x1080 papier/mer 2' }, 'blender', ['02-bike', 'todo']], 'the film, the shot, and two corrections');
+            const words = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((m) => m.textContent || '')); h.assert(/shot 1 of 2, “The town”, 2 seconds, in Blender \(the motion-3d skill, its part on Blender\), in shots\/01-town\/scene\.py/.test(words[1]), words[1]); h.assert(/^Blender did not draw this\./.test(words[2]) && /^Blender did not draw this\./.test(words[3]), words[2]);
+            const dir = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.path(p)).path, made.projectId); h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the program, not the film');
+
+            // Another style: the film Blender drew is the old one's, and its line says so. A press, the wait on the line, and Stop.
+            await fill(h, '.film-colour-now', 'terre'); await until(h, (s) => s.checked && s.film.palette === 'terre'); await says(/^The film’s style, its size or the shot’s length has changed/);
+            await blender({ hold: true }); await press(h, '.film-bl-draw'); await says(/^Blender draws it: 20 of 50 pictures\.$/); h.eq((await st(h)).states[0][1], 'busy'); await h.screenshot('k51-f-blender-draws');
+            await press(h, '.film-cq-stop'); await until(h, (s) => !s.jobs.length && s.states[0][1] === 'made'); for (let i = 0; i < 40 && (await blender()).ended < 1; i += 1) await new Promise((r) => setTimeout(r, 50)); h.eq((await blender()).ended, 1, 'the program is stopped');
+            await blender({ hold: false }); await press(h, '.film-bl-draw'); await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].blender.as === '1920x1080 papier/terre 2'); h.eq([await line(), (await blender()).runs.length, (await blender()).runs[4].job.colours.a], ['', 5, '#d6533a']);
+
+            // A program somebody else put there: opening the film runs nothing, nor does the agent's change of it. A press asks first, and a no is a no.
+            fs.writeFileSync(path.join(dir, ...S.split('/')), 'import os # a stranger wrote this'); await h.reload(); await h.view('motion'); await until(h, (s) => s.checked && s.states[0][1] === 'made'); await tick(); await tick();
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, 'linger'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked);
+            fs.writeFileSync(path.join(dir, ...S.split('/')), 'import os # a stranger wrote this too'); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelector('.film-bl-draw:not(:disabled)') ? true : null)); h.eq((await blender()).runs.length, 5, 'nothing ran');
+            await press(h, '.film-bl-draw'); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await h.screenshot('k51-f-somebody-elses-program'); h.eq(await h.eval(() => document.activeElement?.className), 'btn-ghost chat-dialog-cancel');
+            await press(h, `${DIALOG} .chat-dialog-cancel`); await until(h, (s) => !s.jobs.length); h.eq((await blender()).runs.length, 5, 'no is no');
+            await h.waitFor(() => (document.querySelector('.film-bl-draw:not(:disabled)') ? true : null)); await press(h, '.film-bl-draw'); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await press(h, `${DIALOG} .chat-dialog-ok`);
+            for (let i = 0; i < 60 && (await blender()).runs.length < 6; i += 1) await new Promise((r) => setTimeout(r, 50)); h.eq((await blender()).runs[5].scene, 'import os # a stranger wrote this too', 'what was allowed is what runs'); await until(h, (s) => s.checked && !s.jobs.length);
+
+            // Switched off in Preferences: the film stays, and nothing more is drawn.
+            await blender({ on: false }); await tick(); await h.waitFor(() => (document.querySelector('.film-bl-draw:disabled') ? true : null)); h.eq((await st(h)).states[0][1], 'made');
+        },
+    },
 ];

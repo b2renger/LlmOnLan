@@ -1,8 +1,8 @@
 ---
 name: motion-3d
 description: >
-  A shot of a LOL Motion film IN 3D: things with volume, light, shadows and a camera, drawn by three.js in the film's page.
-  Use when a line of film.json says "maker": "3d", or when the user asks for a shot in 3D, in relief, a mechanism, an object
+  A shot of a LOL Motion film IN 3D: things with volume, light, shadows and a camera, drawn by three.js in the film's page, or by
+  Blender when that is asked. Use when a line of film.json says "maker": "3d" or "maker": "blender", or when the user asks for a shot in 3D, in relief, a mechanism, an object
   seen from all sides, letters with depth, a camera that turns or flies. En français : un plan en 3D, en volume, en relief,
   la caméra tourne autour, des lettres en relief. Read the motion skill first: it holds the film's files. Not for a page the
   visitor moves in (threejs) nor a part to print (solid).
@@ -92,3 +92,22 @@ ground nor the walls.
 LlmOnLan plays the shot and says what is wrong with it: a thing out of the picture, hidden, hung in the air, a camera that goes through a
 wall. **You have not seen it:** correct what is said, and say what you wrote, not how it looks. No glass that bends light, no
 cloth, no liquid: say so when the person asks for them.
+
+## In Blender, only when the line says `"maker": "blender"`
+
+Write `shots/<id>/scene.py` in place of `shot.mjs`: **the same words in Python**, and after your turn LlmOnLan has the person's Blender
+run it, check it, and draw it. The same crane:
+
+```python
+light('day'); ground('#c9b79c')
+mast = box('mast', (0.4, 0.4, 5), foot=(0, 0, 0), color='c'); arm = box('arm', (4, 0.3, 0.3), foot=(1.6, 0, 5), color='c')
+crate = box('crate', (0.8, 0.8, 0.8), foot=(3, 0, 0), color='a'); rope = rod('rope', (3, 0, 5), (3, 0, 0.8), 0.03, 'ink')
+move(crate, [(0.5, (3, 0, 0)), (SECONDS, (3, 0, 3))]); size(rope, [(0.5, 1), (SECONDS, (1, 1, 0.285))])
+camera([mast, arm, crate], 'three-quarter', orbit=20)
+```
+
+- No `w.`, no `import`; the options are keywords; `SECONDS` is the shot's length. `light` has no `sky`, and there is no `over`: the words
+  of the shot stand in the scene, by `text` or `letters`.
+- What these words lack, `bpy` has: make the mesh object yourself, then `adopt(obj, 'a')`, moved and turned like the others.
+- **Never:** the picture's size, its frames, the engine, the output, a render, a save, a file, the network. LlmOnLan sets them.
+- Leave the line's `"file"` and `"blender"` alone: LlmOnLan writes them when the shot is drawn.

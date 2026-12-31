@@ -82,7 +82,7 @@ async function lookAt(F, film, cells, images) {
 }
 async function looks(dir, id, turn) {
     const F = await import(require('url').pathToFileURL(path.join(ROOT, 'shell', 'renderer', 'chat', 'projects', 'film.mjs')).href);
-    const texts = () => new Map(fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f === 'film.json' || /^[^.].*\.mjs$/.test(f) && !f.startsWith('vendor/')).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+    const texts = () => new Map(fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f === 'film.json' || /^[^.].*\.(mjs|py)$/.test(f) && !f.startsWith('vendor/')).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
     const rows = []; let ids = [];
     for (let n = 0; n <= F.LOOKS; n += 1) {
         copyDir(dir, path.join(dataDir, 'stages', `${id}-${n}`));
@@ -100,6 +100,34 @@ async function looks(dir, id, turn) {
         if (!ids.length) break;
     }
     return rows;
+}
+// IDE_BLENDER=1 (LOL_MOTION_PLAN step 7): the 3D shots of a film's task are asked in Blender, and drawn after each turn by the client's own
+// code (build/main/blenderShots.js) and rules (projects/film.mjs): one after the other, an error or what the check finds goes back to the model,
+// MENDS times at most, then the shot is drawn as it is. IT USES THE GRAPHICS CARD; IDE_BLENDER=cpu: two threads of the processor, for a trial of a few small pictures.
+const blender = process.env.IDE_BLENDER || '';
+const inBlender = (text) => text.split('\n').filter((l) => !/three\.js/.test(l)).join('\n').replace(/in 3D \(the motion-3d skill\), in (shots\/[^/]+)\/shot\.mjs/g, 'in Blender (the motion-3d skill, its part on Blender), in $1/scene.py');
+let blendTries = new Map(); const blendRows = [];
+async function blends(dir, turn, only) {
+    const load = (p) => import(require('url').pathToFileURL(path.join(ROOT, 'shell', ...p.split('/'))).href); const F = await load('renderer/chat/projects/film.mjs'); const { style } = await load('assets/agent-page/lol-styles.mjs');
+    const { blenderShots } = require(path.join(ROOT, 'shell', 'build', 'main', 'blenderShots.js')); const { APPS, findApp } = require(path.join(ROOT, 'shell', 'build', 'main', 'appsDoor.js'));
+    const maker = blenderShots({ on: () => true, find: () => findApp(APPS.find((a) => a.id === 'blender')), kit: path.join(ROOT, 'shell', 'assets', 'blender-shot'), cpu: blender === 'cpu' });
+    const list = path.join(dir, 'film.json'); const read = () => F.readFilm(fs.readFileSync(list, 'utf8')).film; let ids = only || read().shots.map((s) => s.id);
+    for (;;) {
+        const wrong = [];
+        for (const id of ids) {
+            const film = read(); const s = film.shots.find((x) => x.id === id); if (!s) continue; const file = path.join(dir, F.sourceOf(s)); if (s.maker !== 'blender' || !fs.existsSync(file)) { blendRows.push({ id, none: true }); continue; }
+            const n = blendTries.get(id) || 0; const kit = style(film.style, { palette: film.palette }); const t0 = Date.now(); let l;
+            const ref = await maker.start({ what: 'film', prompt: fs.readFileSync(file, 'utf8'), from: null, film: blender === 'cpu' ? { width: 320, height: 180, seconds: 0.4 } : { width: film.width, height: film.height, seconds: s.seconds }, colours: Object.fromEntries(['a', 'b', 'c', 'd', 'ink', 'white', 'ground'].map((c) => [c, kit.hex(c)])), strict: n < F.MENDS });
+            do { await new Promise((r) => setTimeout(r, 200)); l = await maker.look(ref); } while (l.state === 'running');
+            blendRows.push({ id, n, state: l.state, code: l.code, why: l.why, s: (Date.now() - t0) / 1000 });
+            if (l.state === 'made') { fs.writeFileSync(path.join(dir, 'shots', id, 'shot.mp4'), (await maker.take(ref)).bytes); fs.writeFileSync(list, F.filmText(F.setShot(read(), id, { file: 'shot.mp4', blender: { as: F.drawnAs(film, s) } }))); }
+            else if (n < F.MENDS && ['E_FAULTS', 'E_PROGRAM'].includes(l.code)) wrong.push({ id, why: l.why });
+            maker.over(ref);
+        }
+        if (!wrong.length) return;
+        for (const w of wrong) blendTries.set(w.id, (blendTries.get(w.id) || 0) + 1);
+        const t1 = Date.now(); await turn(F.askRepair(read(), wrong)); blendRows.push({ repair: wrong.map((w) => w.id), s: (Date.now() - t1) / 1000 }); ids = wrong.map((w) => w.id);
+    }
 }
 function copyDir(a, b) { fs.cpSync(a, b, { recursive: true }); }
 
@@ -125,7 +153,8 @@ async function runTask(task) {
     // A task whose project already holds three.js (a page's second turn: the Preview copied it at the first), as the
     // client's Preview leaves it (LOLVIBE_SKILLS_PLAN step 2).
     if (fs.existsSync(path.join(TASKS, task, 'vendor-three.txt'))) S.ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
-    const prompt = fs.readFileSync(path.join(TASKS, task, 'prompt.txt'), 'utf8').trim();
+    let prompt = fs.readFileSync(path.join(TASKS, task, 'prompt.txt'), 'utf8').trim();
+    if (blender) { prompt = inBlender(prompt); const f = path.join(dir, 'film.json'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/"maker": ?"3d"/g, '"maker":"blender"')); }
     const recs = [];
     const t0 = Date.now();
     const done = new Promise((resolve) => {
@@ -154,6 +183,13 @@ async function runTask(task) {
         S.ensureVendor(dir, 'vendor/sculta/solid.mjs', S.VENDOR_SCULTA, SCULTA_LIB);
     }
     const check = runCheck();
+    /** One more message in the same thread, to its end. */
+    const turn = async (text) => {
+        const over = new Promise((resolve) => { onEmit = (m) => { if (m.rec) recs.push({ t: Date.now() - t0, ...m.rec }); if (m.done) resolve(m.done); }; });
+        const r3 = await studio.prompt({ ...ask, text }); if (!r3.ok) return;
+        if ((await Promise.race([over, atLimit()])).reason === 'harness-timeout') await stopAtLimit(over);
+    };
+    if (blender) await blends(dir, turn);
     // IDE_PAGE_CHECK=1: the page runs once with the client's own check (errors, outside requests), recorded, no fix sent.
     const ran = process.env.IDE_PAGE_CHECK === '1' ? pageCheck(dir) : undefined;
     // VIBE_PAGE_ERRORS_PLAN step 3 (IDE_FIX_ONCE=1): the page runs once with the client's own check; with something to
@@ -178,9 +214,8 @@ async function runTask(task) {
         }
     }
     const looked = process.env.IDE_LOOK === '1' ? await looks(dir, id, async (text) => {
-        const over = new Promise((resolve) => { onEmit = (m) => { if (m.done) resolve(m.done); }; });
-        const r3 = await studio.prompt({ ...ask, text }); if (!r3.ok) return;
-        if ((await Promise.race([over, atLimit()])).reason === 'harness-timeout') await stopAtLimit(over);
+        const scenes = () => new Map(fs.readdirSync(path.join(dir, 'shots')).map((s) => { try { return [s, fs.readFileSync(path.join(dir, 'shots', s, 'scene.py'), 'utf8')]; } catch { return [s, '']; } }));
+        const was = blender ? scenes() : null; await turn(text); if (was) await blends(dir, turn, [...scenes()].filter(([s, t]) => t !== was.get(s)).map(([s]) => s));
     }) : undefined;
     const steps = recs.filter((x) => x.kind === 'step');
     // dsh's own token count for the session (input not served from the engine's cache, from it, and output).
@@ -208,6 +243,7 @@ async function runTask(task) {
         ...(page ? { page } : {}),
         ...(ran !== undefined ? { ran } : {}),
         ...(looked ? { looked } : {}),
+        ...(blender ? { blender: blendRows.splice(0) } : {}),
     };
 }
 

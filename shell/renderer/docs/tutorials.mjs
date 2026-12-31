@@ -355,4 +355,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'What the machine is told is written under your sentence, in English. You can change it.'],
     fail: [['**A picture or a clip, by ComfyQ** is not in the list', 'This farm has no ComfyQ machine now.'], ['A long wait', 'The machines make one thing at a time, for the whole school. Close the film if you like: the picture comes all the same. **Stop** gives your place back.'], ['The picture has the wrong style', 'Change what ComfyQ is told: the style is in its first words.']],
     leaves: 'The words of the shot go to the farm. What ComfyQ is told, the picture a clip starts on and the name LlmOnLan go to a ComfyQ machine of the school’s network.' },
+  { n: 54, id: 'film-blender', group: 'motion', tab: 'motion', title: 'A shot drawn by Blender',
+    what: 'The agent writes the scene, and the Blender of your computer draws it, without opening its window. The light and the shadows are finer than in this window’s own 3D.',
+    steps: ['You need Blender 5 on this computer, and **Preferences ▸ Blender** switched on.',
+      'Click a shot in the list. In **Made with**, choose **3D, by Blender**.',
+      'In **What happens**, name the things, how they move, and the camera. Press **Make this shot**.',
+      'The agent writes the scene. Then Blender draws it: the line under the shot counts the pictures. When something is wrong, the agent corrects it by itself, twice at most.',
+      'After a change of style or length, press **Draw it again in Blender**. To correct the shot, write in **What to change** and press **Redo this shot**.'],
+    fail: [['**3D, by Blender** is not in the list', 'Blender 5 is not on this computer, or **Preferences ▸ Blender** is off.'], ['Something else needs the graphics card', 'Press **Stop**: the shot stays as it was.'], ['LlmOnLan asks whether to run the program', 'It was not written here by the agent. Blender runs it with your own rights: say yes only when you know who wrote it.']],
+    leaves: 'The words of the shot go to the farm, as for any shot. Blender works on this computer.' },
 ]));

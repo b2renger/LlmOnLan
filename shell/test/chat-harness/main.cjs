@@ -286,11 +286,26 @@ async function wireShots() {
     const farm = http.createServer((_q, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ machines: q.hosts.map((key) => ({ key })) })); }); await new Promise((r) => farm.listen(0, '127.0.0.1', r));
     let kept = null; const own = built('comfyqOwn.js').makeComfyqOwn({ farm: () => ({ self: `http://127.0.0.1:${farm.address().port}`, key: null }), resultsDir: () => tmpDir(), secret: 'harness', base: 'http://127.0.0.1:9', kept: () => kept, keep: (a) => { kept = a; }, askFile: async () => ({ text: '' }), fit: async (bytes, ext) => ({ bytes, ext, size: [1280, 720] }),
         fetch: (url, init) => { if (new URL(String(url)).hostname !== '127.0.0.1') throw new Error(`the harness asks no other computer: ${url}`); return fetch(url, init); } });
+    // And Blender (step 7): the REAL blenderShots.js, over a stand-in of the program that reads what it was given and says Blender's lines. A program
+    // that says "# fault …" is stopped by its check, one that says "# error …" cannot run (the first of the two); `hold` keeps it at work.
+    const bl = { on: false, here: true, hold: false, runs: [], ended: 0 };
+    const run = (_exe, args, line) => {
+        const dir = args[args.length - 1]; const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
+        const over = (async () => {
+            const [, kind, why] = /# (fault|error) (.*)/.exec(scene) || []; if (kind === 'error') { line(`SHOT ${JSON.stringify({ error: why })}`); return 4; }
+            const faults = why ? [why] : []; line(`SHOT ${JSON.stringify({ faults, frames: 50 })}`); if (faults.length && job.strict) return 4;
+            for (let i = 1; i <= 50 && !dead; i += 1) { line(`00:01.000  render           | Video append frame ${i}`); await new Promise((r) => setTimeout(r, 6)); while (bl.hold && i === 20 && !dead) await new Promise((r) => setTimeout(r, 30)); }
+            if (dead) { bl.ended += 1; return null; } fs.copyFileSync(path.join(__dirname, '..', 'fixtures', 'hand', 'effect.mp4'), path.join(dir, 'out.mp4')); return 0;
+        })();
+        return { over, kill: () => { dead = true; } };
+    };
+    const blender = built('blenderShots.js').blenderShots({ on: () => bl.on, find: () => (bl.here ? 'stand-in' : null), kit: path.join(__dirname, '..', '..', 'assets', 'blender-shot'), run });
     const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
-    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
-    installShotJobs(jobs, maker.cards, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    installShotJobs(jobs, maker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    ipcMain.handle('harness:blender-shots', (_e, now) => { Object.assign(bl, now || {}); return bl; });
     ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
-    app.on('will-quit', () => { jobs.end(); q.close(); farm.close(); });
+    app.on('will-quit', () => { jobs.end(); blender.end(); q.close(); farm.close(); });
 }
 const STUDIO_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'studio.js');
 /** @type {any} */

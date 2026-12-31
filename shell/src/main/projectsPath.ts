@@ -11,7 +11,7 @@ import * as path from 'node:path';
 /** Text files the API will read/write as UTF-8. */
 export const TEXT_EXT: readonly string[] = Object.freeze([
     '.html', '.htm', '.js', '.mjs', '.css', '.json', '.md', '.txt', '.svg', '.ino', '.h', '.hpp',
-    '.c', '.cpp', '.ini', '.yml', '.yaml', '.csv', '.glsl', '.frag', '.vert',
+    '.c', '.cpp', '.ini', '.yml', '.yaml', '.csv', '.glsl', '.frag', '.vert', '.py',
 ]);
 
 /** Binary files the API will read/write as base64. */
