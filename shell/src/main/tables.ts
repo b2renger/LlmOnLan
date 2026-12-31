@@ -10,9 +10,15 @@
 // LlmOnLan starts and each time they are listed (`sweep`): a renamed one keeps its tables, and those of a folder that is gone wait 30 days before they
 // go, for lines that a person pasted may be nowhere else. A film that is only hidden (projects.ts ▸ forget) keeps its folder, and its tables.
 // Nothing here says what is in a table: not in the log, nor in an answer. JSON.parse's own errors quote the text.
+//
+//   <data folder>/lol-studio/made-of-tables                      a line for each file that was made of a table: its size, and the digest of its bytes
+//
+// A ComfyQ card that was given a table makes a clip or a picture where its rows can be read. That file is in the film's folder, where anybody gives it
+// another name, copies it, or writes the list again. So it is known by its bytes, from the moment it lands (`mark`; shotJobs.ts ▸ land), and what shows
+// a film to the farm's model asks here (`made`, `seen`), and nowhere else. When this cannot be read, a picture and a clip count as made of a table.
 import * as fs from 'fs';
 import * as path from 'path';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { projectDir, validateId } from './projectsPath';
 import { removeTree } from './removeTree';
 import { tableText } from './shotJobs';
@@ -37,6 +43,7 @@ export function sound(v: unknown): Table | null {
     return { name: t.name, columns: t.columns.map(({ name, kind, unit }) => ({ name, kind, unit })), rows: t.rows };
 }
 
+/** What shows something when no list can say what it is made of. */ const SHOWS = /\.(?:png|jpe?g|webp|gif|avif|bmp|mp4|m4v|mov|webm|mkv)$/i;
 /** How long the tables of a film that is not found are kept. */ const WAIT_MS = 30 * 24 * 3600_000;
 
 export interface TablesDeps { dataDir: () => string; projectsRoot: () => string }
@@ -51,11 +58,48 @@ export function createTables(deps: TablesDeps) {
     const born = (film: string) => { try { return Number(JSON.parse(fs.readFileSync(path.join(deps.projectsRoot(), film, 'project.json'), 'utf8')).createdAt) || 0; } catch { return 0; } };
     /** A number kept beside the tables: `film`, when their film was made, and `gone`, when it was first not found. */
     const kept = (dir: string, what: 'film' | 'gone') => { try { return Number(fs.readFileSync(path.join(dir, what), 'utf8')) || 0; } catch { return 0; } };
-    /** Each chart of the film, by its list as it is on the disk now. */
-    const charts = (projectId: string): { table?: unknown; names?: unknown; values?: unknown }[] => {
-        try { const j = JSON.parse(fs.readFileSync(path.join(projectDir(deps.projectsRoot(), projectId), 'film.json'), 'utf8')); return (Array.isArray(j.shots) ? j.shots : []).map((s: { chart?: unknown } | null) => s && s.chart).filter((c: unknown) => c && typeof c === 'object'); } catch { return []; }
+    /** The lines of the film's list, as it is on the disk now. */
+    const lines = (projectId: string): Record<string, any>[] => { try { const j = JSON.parse(fs.readFileSync(path.join(projectDir(deps.projectsRoot(), projectId), 'film.json'), 'utf8')); return (Array.isArray(j.shots) ? j.shots : []).filter((s: unknown) => s && typeof s === 'object'); } catch { return []; } };
+    const charts = (projectId: string): { table?: unknown; names?: unknown; values?: unknown }[] => lines(projectId).map((s) => s.chart).filter((c) => c && typeof c === 'object');
+
+    const marksFile = () => path.join(deps.dataDir(), 'lol-studio', 'made-of-tables');
+    /** The digests, by the size of their files; null when they cannot be had. */
+    const marks = (): Map<number, Set<string>> | null => {
+        let text = ''; try { text = fs.readFileSync(marksFile(), 'utf8'); } catch (e) { return (e as NodeJS.ErrnoException).code === 'ENOENT' ? new Map() : null; }
+        const all = new Map<number, Set<string>>(); for (const line of text.split('\n').filter(Boolean)) { const m = /^(\d+) ([0-9a-f]{64})$/.exec(line); if (!m) return null; const n = Number(m[1]); all.set(n, (all.get(n) || new Set()).add(m[2])); }
+        return all;
+    };
+    const isFilm = (projectId: string) => fs.existsSync(path.join(projectDir(deps.projectsRoot(), projectId), 'film.json'));
+    const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+    /** The digest of a file read once, until it changes. */ const known = new Map<string, { as: string; sum: string }>();
+    const isMade = (file: string, all: Map<number, Set<string>> | null): boolean => {
+        if (!all) return SHOWS.test(file); if (!all.size) return false;
+        try {
+            const st = fs.statSync(file); const sums = all.get(st.size); if (!sums || !st.isFile()) return false; const as = `${st.size} ${st.mtimeMs} ${st.ctimeMs}`; let k = known.get(file);
+            if (!k || k.as !== as) { k = { as, sum: digest(fs.readFileSync(file)) }; known.set(file, k); } return sums.has(k.sum);
+        } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ENOENT' && SHOWS.test(file); }
+    };
+    /** The clip of a line whose card is given a table: a film that came from another computer has no digest here, and its list still says it. */
+    const told = (projectId: string) => lines(projectId).filter((s) => s.maker === 'comfyq' && s.comfyq && s.comfyq.table && s.file).map((s) => path.join('shots', String(s.id), String(s.file)));
+    /** The files of a project, its history and its copies of a library left out. A folder that cannot be read is thrown. */
+    const filesOf = (dir: string, under = ''): string[] => fs.readdirSync(path.join(dir, under), { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (/^(?:\.git|node_modules|vendor)$/.test(d.name) ? [] : filesOf(dir, path.join(under, d.name))) : d.isFile() ? [path.join(under, d.name)] : []));
+    /** Is there one in this project, or in this folder of it? When that cannot be known, yes. */
+    const seen = (projectId: unknown, under = ''): boolean => {
+        const v = validateId(projectId); if (!v.ok) return true; const dir = projectDir(deps.projectsRoot(), v.id); if (!fs.existsSync(dir)) return false; const all = marks(); const said = told(v.id); if (all && !all.size && !said.length) return false;
+        try { return said.some((f) => f.startsWith(under) && fs.existsSync(path.join(dir, f))) || filesOf(dir, under).some((f) => isMade(path.join(dir, f), all)); } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ENOENT'; }
     };
     return {
+        /** This file is made of a table: known by its bytes from now on, on this computer. Thrown when it cannot be written down: the file must then not land. */
+        mark(bytes: Buffer): void {
+            const all = marks(); if (!all) throw new Error('E_MARKS'); const sum = digest(bytes); if (all.get(bytes.length)?.has(sum)) return; const f = marksFile(); fs.mkdirSync(path.dirname(f), { recursive: true });
+            const near = `${f}.tmp`; fs.writeFileSync(near, [...all].flatMap(([n, l]) => [...l].map((x) => `${n} ${x}\n`)).join('') + `${bytes.length} ${sum}\n`); fs.renameSync(near, f);
+        },
+        /** Was this file of a project made of a table? Its place in the project, or its whole address. */
+        made(projectId: string, file: string): boolean { const v = validateId(projectId); if (!v.ok) return true; const dir = projectDir(deps.projectsRoot(), v.id); const at = path.resolve(dir, file); return isMade(at, marks()) || told(projectId).some((f) => f.toLowerCase() === path.relative(dir, at).toLowerCase()); },
+        seen,
+        /** Is this project a film to which a person gave a table, or where something was made of one? */
+        within(projectId: string): boolean { const dir = folder(projectId); return !!dir && isFilm(projectId) && (ids(dir).length > 0 || seen(projectId)); },
+        film: isFilm,
         of(projectId: unknown): TableHead[] { const dir = folder(projectId); return dir ? ids(dir).flatMap((id) => { const t = read(dir, id); return t ? [{ id, name: t.name, columns: t.columns, rows: t.rows.length }] : []; }) : []; },
         /** After the person's yes only. Whole or not at all, and never over another one. */
         add(projectId: unknown, id: unknown, table: unknown): { ok: true } | Refusal {
@@ -97,5 +141,5 @@ export type Tables = ReturnType<typeof createTables>;
 
 /** The page's calls. The rows go in, and never out. */
 export function installTables(tables: Tables, handle: (channel: string, fn: (...args: unknown[]) => unknown) => void): void {
-    handle('lol:tables:of', (p) => tables.of(p)); handle('lol:tables:add', (p, id, table) => tables.add(p, id, table)); handle('lol:tables:remove', (p, id) => tables.remove(p, id));
+    handle('lol:tables:of', (p) => tables.of(p)); handle('lol:tables:add', (p, id, table) => tables.add(p, id, table)); handle('lol:tables:remove', (p, id) => tables.remove(p, id)); handle('lol:tables:seen', (p) => tables.seen(p));
 }

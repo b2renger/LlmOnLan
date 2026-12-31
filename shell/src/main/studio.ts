@@ -634,7 +634,7 @@ export interface StudioDeps {
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
-    tables?: { page(projectId: string, id: string, lan: boolean): string | null };
+    tables?: { page(projectId: string, id: string, lan: boolean): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean };
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -1446,6 +1446,7 @@ const LISTS_DIR = 'lol-lists';
 export const FENCE_JS = `// LlmOnLan: the IDE's coding agent reads and changes files ONLY inside its project (a dsh PreToolUse hook).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const WIN = process.platform === 'win32';
 const fold = (p) => (WIN ? p.toLowerCase() : p);
@@ -1454,6 +1455,8 @@ const deny = (why) => { process.stderr.write('LOL Vibe: ' + why); process.exit(2
 const PLANNING = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lol-planning');
 // Where dsh saves an answer too long for one message (buildPatch, spill-local): the agent may read it there, nothing else.
 const LISTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '${LISTS_DIR}');
+// The digests of what was made of a person's table, beside the fence's own folder (tables.ts).
+const MADE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'made-of-tables');
 /** The real path of p, or of its nearest existing parent joined with the rest (a file about to be made). */
 function real(p) {
   let cur = path.resolve(p);
@@ -1494,6 +1497,14 @@ process.stdin.on('end', () => {
   // A Blender file of the person's stays on this computer (ownBlend.ts): the model gets the list beside it, never the file, nor its copy half made.
   for (const p of [args.file_path, args.path]) {
     if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().match(/\\.blend(\\.[0-9a-f]{8}\\.tmp)?$/)) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
+  }
+  // A picture or a clip made of a table of the person's shows its rows: it is known by its bytes, under any name (tables.ts ▸ mark). No list yet: none was made.
+  if (name === 'read_image' || name === 'read') for (const p of [args.file_path, args.path]) if (typeof p === 'string' && p) {
+    const at = real(path.resolve(root, p)); let list = null; let shows = false;
+    try { list = fs.readFileSync(MADE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') list = ''; }
+    if (list === null || !/^(\\d+ [0-9a-f]{64}\\n)*$/.test(list)) shows = /\\.(png|jpe?g|webp|gif|avif|bmp|mp4|m4v|mov|webm|mkv)$/i.test(at);      // it cannot be known: counted as such
+    else try { const n = fs.statSync(at).size + ' '; shows = list.includes(n) && list.includes(n + createHash('sha256').update(fs.readFileSync(at)).digest('hex')); } catch { /* no such file: the tool says it */ }
+    if (shows) deny('this file was made of a table of the person: its rows can be read on it, so it is not looked at. The film plays it, and the person sees it.');
   }
   // A table of the person's (tables.ts) is drawn by LlmOnLan from the film's list. A program that asked for it would put its rows in a picture or an error, which go to the model.
   if ((name === 'write' || name === 'edit') && /lol-table\\/|lol-studio[\\\\/]+tables/i.test(JSON.stringify(args))) deny('a program never reads a table of the person: a chart is a line of film.json ("chart"), and LlmOnLan draws it.');
@@ -1895,7 +1906,9 @@ export function lanAddresses(): string[] {
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
  * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
- * `tables`: a film's tables, at /lol-table/<id>.json (tables.ts), on both.
+ * `tables`: a film's tables, at /lol-table/<id>.json (tables.ts), on both. A file of a film that was made of a table is at
+ * /lol-table/<its place> and refused at its own: lol-film.mjs plays it and knows what it is, and no program of the agent draws
+ * it (the fence lets none name /lol-table/), whatever name the file has by now.
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
     extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
@@ -1912,14 +1925,16 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         try { rel = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
         if (rel === '' || rel.endsWith('/')) rel += 'index.html';
         // A table is answered here or not at all: a file that the agent wrote under that name would pass for the person's figures.
-        if (/^lol-table(?:\/|$)/i.test(rel)) {
+        const film = !!tables && tables.film(id); const asked = film ? /^lol-table\/(?!table-\d+\.json$)(.+\.\w+)$/.exec(rel) : null;
+        if (asked) rel = asked[1];
+        else if (/^lol-table(?:\/|$)/i.test(rel)) {
             const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan) : null;
             if (!table) { res.writeHead(404).end(); return; }
             res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : table); return;
         }
         // The files of LlmOnLan that a page loads: agentPageExtras on the Preview, sharedExtras on the LAN share.
-        const extra = extras ? extras(rel) : null;
+        const extra = extras && !asked ? extras(rel) : null;
         if (extra) {
             res.writeHead(200, { 'content-type': extra.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : extra.body);
@@ -1942,6 +1957,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         // The share serves the page, never what a person gave the coding agent (review 2026-12-03 M2, the owner's
         // "2 yes"): refs/ holds pasted pictures and marked screenshots. Judged on the real path, however the URL wrote it.
         if (lan && inside.split(path.sep)[0] === 'refs') { res.writeHead(404).end(); return; }
+        const made = film && tables!.made(id, inside); if (made !== !!asked) { res.writeHead(made ? 403 : 404).end(); return; }
         fs.stat(real, (e, st) => {
             if (e || !st.isFile()) { res.writeHead(404).end(); return; }
             res.writeHead(200, {

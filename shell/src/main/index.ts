@@ -867,6 +867,7 @@ function registerIpc(): void {
                     showItemInFolder: (target: string) => shell.showItemInFolder(target),
                     openPath: (target: string) => shell.openPath(target),
                 },
+                ofTable: (id, rel) => tables.made(id, rel),
             });
         }
         return projectsApi;
@@ -908,7 +909,7 @@ function registerIpc(): void {
     const hand = createHandWork({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'hand-work.json'),
-        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); }, tables,
     });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's shot made by ComfyQ (shotJobs.ts, comfyqShots.ts): the same ComfyQ as the chat's, once its door is open (below).
@@ -918,7 +919,7 @@ function registerIpc(): void {
     installShotJobs(createShotJobs({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
-        makers: { comfyq: comfyqMaker, blender }, tables: { of: async (id) => tables.of(id), text: tables.text },
+        makers: { comfyq: comfyqMaker, blender }, tables: { ...tables, of: async (id) => tables.of(id) },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
     }), comfyqMaker.cards, comfyqMaker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's own copy of a Blender file or a 3D model of the person's, picked in this window and nowhere else (ownBlend.ts).

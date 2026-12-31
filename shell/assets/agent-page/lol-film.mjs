@@ -72,13 +72,16 @@ async function drawing(at) {
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
 
+/** Where a file of the film is, or null. One that was made of the person's table, by a card of ComfyQ, is known by its bytes, whatever its name and its line say now (src/main/tables.ts): LlmOnLan's server gives it at another address, to this file and to no program of a shot, and `own` says what may be said of it. @param {string} at @returns {Promise<{at: string, own?: () => string}|null>} */
+const where = (at) => fetch(at, { method: 'HEAD' }).then((r) => (r.ok ? { at } : r.status === 403 ? { at: `/lol-table/${at}`, own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : null), () => null);
+
 /** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
 async function byHand(s, name) {
   let why = '';
-  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
+  /** @type {any} */ let own; const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { const at = `shots/${s.id}/${file}`; try { const w = await where(at); if (w && w.own) own = w.own; return await open(w ? w.at : at); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
   const fx = s.effect === true ? await get('effect.mp4', clip) : null; const top = s.over === true ? await get('over.webp', drawing) : null;
   if (!fx && !top) return { why };
-  return { why, lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
+  return { why, ...(own ? { own } : {}), lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
     hand: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o, /** @type {() => any} */ draw, /** @type {number} */ all) => {
       if (fx) g.drawImage(await fx.at(Math.min(t, fx.seconds - 0.001)), 0, 0, o.width, o.height); else await draw();
       if (!top || all < 2) return;
@@ -108,12 +111,12 @@ async function load(line, k, i, name, lang) {
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
   const theirs = s.maker === 'comfyq' || s.maker === 'blender';
-  const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  const there = !theirs || s.file ? await where(at) : null;
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made', ...(s.maker === 'comfyq' && s.comfyq && s.comfyq.table ? { own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : {}) };      // made of the person's table by a card: its rows can be read there
-    const m = await import(new URL(at, document.baseURI).href);
+    if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
