@@ -26,8 +26,8 @@ if (process.env.LOL_HARNESS_CAMERA) app.commandLine.appendSwitch('use-file-for-f
 // Nothing a scenario plays reaches the box's speakers (a Converse answer is seconds of sound): the page still
 // decodes, plays and measures it, nobody near the machine hears it.
 if (process.env.LOL_HARNESS_MUTE === '1') app.commandLine.appendSwitch('mute-audio');
-// A run that must leave the graphics card alone (a farm is serving on it): everything on the processor.
-if (process.env.LOL_HARNESS_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('disable-gpu'); }
+// A run that must leave the graphics card alone (a farm is serving on it): everything on the processor, a film's WebGL2 too.
+if (process.env.LOL_HARNESS_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('disable-gpu'); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
