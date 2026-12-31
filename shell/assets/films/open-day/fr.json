@@ -1,0 +1,7 @@
+{ "title": "Portes ouvertes", "shots": {
+  "01-plane": { "name": "L’invitation", "ask": "Un avion en papier tourne autour d’un grand disque : il porte l’invitation.", "words": ["Portes\nouvertes"] },
+  "02-town": { "name": "Le jour", "ask": "L’avion traverse la ville, et la caméra vole avec lui.", "words": ["Samedi 14 mars"] },
+  "03-door": { "name": "Les heures", "ask": "Des gens marchent vers le bâtiment, et la caméra va vers sa porte.", "words": ["De 10 h à 17 h"] },
+  "04-try": { "name": "Ce qu’on y fait", "ask": "Trois panneaux de couleur montent l’un après l’autre, avec quelqu’un d’occupé dans chacun.", "words": ["Regarder", "Essayer", "Demander"] },
+  "05-come": { "name": "Le lieu", "ask": "Une foule arrive, et l’avion passe au-dessus d’elle.", "words": ["On vous attend !", "12 rue du Jardin"] }
+} }

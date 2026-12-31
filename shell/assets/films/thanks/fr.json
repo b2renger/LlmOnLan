@@ -1,0 +1,6 @@
+{ "title": "Merci", "shots": {
+  "01-letter": { "name": "La lettre", "ask": "Une enveloppe se pose doucement, s’ouvre, et des cœurs en sortent.", "words": ["Merci"] },
+  "02-people": { "name": "Les gens", "ask": "La caméra longe une rangée de personnes qui nous saluent.", "words": ["à tous ceux qui ont aidé"] },
+  "03-names": { "name": "Les noms", "ask": "Trois ballons montent, chacun avec un prénom.", "words": ["Amina", "Léo", "Sofia"] },
+  "04-end": { "name": "Le dernier mot", "ask": "Un grand cœur bat au milieu de boules de couleur qui tombent.", "words": ["À l’année\nprochaine"] }
+} }
