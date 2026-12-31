@@ -402,7 +402,7 @@ export function install(app) {
     try {
       const id = app.state && app.state.threadId;
       const th = id && app.repo && typeof app.repo.getThread === 'function' ? await app.repo.getThread(id) : null;
-      return th && th.studio && th.studio.projectId ? id : null;
+      return th && th.studio && th.studio.projectId ? th : null;
     } catch { return null; }
   }
 
@@ -411,7 +411,7 @@ export function install(app) {
     const c = caps();
     meter.setCaps(c);
     const project = await projectThread();
-    app.memory.show(project);
+    app.memory.show(project && project.id, !!(project && project.headId));
     meter.suppress(!!project);                             // kept hidden through every later repaint, until a plain chat
     if (!c || !c.present || project) {
       // No farm, no budget, nothing outside it: a row left dimmed would claim a trim that is not

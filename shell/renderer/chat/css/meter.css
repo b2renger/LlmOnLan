@@ -130,9 +130,9 @@
 .chat-layer .chat-mem-used { font-size: 13px; color: var(--text); }
 .chat-layer .chat-mem-bar { position: relative; display: flex; height: 8px; margin: 7px 0 9px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--border) 80%, transparent); }
 .chat-layer .chat-mem-bar > span { height: 100%; }
-.chat-layer .chat-mem-mark { position: absolute; top: 0; width: 2px; background: var(--text); }
+.chat-layer .chat-mem-mark { position: absolute; top: 0; width: 2px; background: var(--amber); }
 .chat-layer .chat-mem-rules, .chat-layer .is-rules .chat-mem-dot { background: var(--grey); }
-.chat-layer .chat-mem-talk, .chat-layer .is-talk .chat-mem-dot { background: var(--accent); }
+.chat-layer .chat-mem-talk, .chat-layer .is-talk .chat-mem-dot { background: var(--text); }
 .chat-layer .chat-mem-read, .chat-layer .is-read .chat-mem-dot { background: var(--green); }
 .chat-layer .chat-mem .chat-meter-row { justify-content: flex-start; gap: 8px; }
 .chat-layer .chat-mem .chat-meter-val { margin-left: auto; }

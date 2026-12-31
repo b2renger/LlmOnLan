@@ -45,6 +45,7 @@ function h(tag, cls, text) { const el = document.createElement(tag); el.classNam
 export function createAgentMemory(app, meter) {
   /** main's figures, by chat @type {Map<string, any>} */ const known = new Map();
   /** the open chat, when it is tied to a project @type {string|null} */ let thread = null;
+  /** it has messages */ let begun = false;
   /** the chat whose memory is being compacted @type {string|null} */ let compacting = null;
   /** the card on the screen, or the last one @type {{el: HTMLElement, close: () => void}|null} */ let card = null;
 
@@ -54,8 +55,8 @@ export function createAgentMemory(app, meter) {
 
   function paint() {
     const now = thread ? known.get(thread) : null;
-    // A chat with no reply yet has nothing to say: no ring.
-    meter.agent(thread && (now || replies().length) ? { ...ringOf(now, compacting === thread), build } : null);
+    // A new chat has nothing to say: no ring.
+    meter.agent(thread && (now || begun) ? { ...ringOf(now, compacting === thread), build } : null);
     if (card && card.el.isConnected) { card.el.replaceChildren(); build(card.el, card.close); }
   }
 
@@ -132,8 +133,8 @@ export function createAgentMemory(app, meter) {
   });
 
   const api = {
-    /** The open chat, when the coding agent answers it; else null. @param {string|null} threadId */
-    show(threadId) { thread = threadId; paint(); },
+    /** The open chat, when the coding agent answers it; else null. @param {string|null} threadId @param {boolean} has it has messages */
+    show(threadId, has) { thread = threadId; begun = has; paint(); },
     /**
      * /compact in the message box is not a message. → 'no': it is one; 'taken': done, the box empties; 'kept': said why not, the words stay.
      * @param {string} text

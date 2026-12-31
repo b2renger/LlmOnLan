@@ -13,7 +13,8 @@ beside **Send** was hidden in a project chat, because the page does not know wha
 ## What the person sees
 
 1. **A ring beside Send**, after the agent's first reply. It fills up to the point where the agent compacts by itself, not to the end
-   of the model's window (the rest is kept for the replies, and the chat never fills it). Amber above 80 % of the way.
+   of the model's window (the rest is kept for the replies, and the chat never fills it). Amber above 80 % of the way. During a reply it leaves
+   its place to **Tell it**.
 2. **A click opens a card**: *6.2k of 131k tokens* (the farm's own count of the last step; *about* when dsh estimates), a bar with its
    three parts, always *about* (its instructions and tools; this chat and the files it wrote; the files and results it read), when it
    compacts by itself, and that the chat and the files stay whole.
