@@ -115,7 +115,7 @@ const PROJECTS_OPS = [
 /** @type {null | (() => void)} the tables of films that are gone (build/main/tables.js) */
 let sweepTables = null;
 /** Main's own store of the films' tables, one for the page, the films' server and the cards (build/main/tables.js). @type {any} */
-let theTables = null; const filmTables = () => (theTables = theTables || require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects') }));
+let theTables = null; const filmTables = () => (theTables = theTables || require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects'), charts: () => require(path.join(__dirname, '..', '..', 'assets', 'agent-page', 'lol-chart.mjs')) }));
 function wireProjects() {
     let factory = null;
     try {

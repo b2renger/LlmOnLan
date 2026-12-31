@@ -634,7 +634,7 @@ export interface StudioDeps {
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
-    tables?: { page(projectId: string, id: string, lan: boolean): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean };
+    tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean };
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -1921,14 +1921,14 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only.
         if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { asks(req, res); return; }
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }).end(); return; }
-        let rel = '';
-        try { rel = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
+        let rel = ''; let query = new URLSearchParams();
+        try { const u = new URL(req.url || '/', 'http://x'); query = u.searchParams; rel = decodeURIComponent(u.pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
         if (rel === '' || rel.endsWith('/')) rel += 'index.html';
         // A table is answered here or not at all: a file that the agent wrote under that name would pass for the person's figures.
         const film = !!tables && tables.film(id); const asked = film ? /^lol-table\/(?!table-\d+\.json$)(.+\.\w+)$/.exec(rel) : null;
         if (asked) rel = asked[1];
         else if (/^lol-table(?:\/|$)/i.test(rel)) {
-            const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan) : null;
+            const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan, Number(query.get('shot') ?? -1), String(query.get('lang') || '')) : null;
             if (!table) { res.writeHead(404).end(); return; }
             res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : table); return;

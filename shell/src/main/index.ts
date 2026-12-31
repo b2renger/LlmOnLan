@@ -878,7 +878,7 @@ function registerIpc(): void {
 
     ipcMain.handle('lol:projects:root', () => projects().root());
     // The tables a person gave to their films (tables.ts), beside the projects: those of a film that is gone go now, and each time the films are listed.
-    const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects') }); tables.sweep();
+    const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects'), charts: () => require(path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-chart.mjs')) }); tables.sweep();
     installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     ipcMain.handle('lol:projects:list', () => { tables.sweep(); return projects().list(); });
     ipcMain.handle('lol:projects:create', (_e, input: unknown) => (

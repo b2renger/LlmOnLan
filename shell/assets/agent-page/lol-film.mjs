@@ -92,11 +92,11 @@ async function byHand(s, name) {
 
 /** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
 async function charted(s, k, i, name, lang) {
-  const { chartOf, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
-  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json?shot=${i}&lang=${lang}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
   const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
-  if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
-  const d = chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
+  if (!table || (!table.drawn && (!Array.isArray(table.columns) || !Array.isArray(table.rows)))) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
+  const d = table.drawn ? received(table.drawn, FR) : chartOf(s.chart, table, { lang, fr: FR, seconds });      // `drawn`: this page is on the network, and gets what the chart shows if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 

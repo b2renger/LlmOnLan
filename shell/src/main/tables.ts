@@ -46,7 +46,9 @@ export function sound(v: unknown): Table | null {
 /** What shows something when no list can say what it is made of. */ const SHOWS = /\.(?:png|jpe?g|webp|gif|avif|bmp|mp4|m4v|mov|webm|mkv)$/i;
 /** How long the tables of a film that is not found are kept. */ const WAIT_MS = 30 * 24 * 3600_000;
 
-export interface TablesDeps { dataDir: () => string; projectsRoot: () => string }
+/** What works out a chart: the film's own lol-chart.mjs, so that what goes on the network is what is drawn here. */
+export interface Charts { chartOf: (chart: unknown, table: Table, o: { lang: string; seconds: number }) => unknown; sent: (d: unknown) => unknown }
+export interface TablesDeps { dataDir: () => string; projectsRoot: () => string; charts: () => Charts }
 export function createTables(deps: TablesDeps) {
     const base = () => path.join(deps.dataDir(), 'lol-studio', 'tables');
     /** The folder of a film's tables, or '' when there is no such film. */
@@ -127,13 +129,13 @@ export function createTables(deps: TablesDeps) {
             } catch (e) { console.warn('[tables] the tables of a film that is not found are still held:', (e as NodeJS.ErrnoException).code || 'E_IO'); }
         },
         /** What the film's page gets, or null: a table that is not here. The cells of a column that no chart of the film names are left out here already (empty, the columns keep their
-         *  places): a program that the agent wrote runs in that page too, and what it would draw is looked at by the farm's model. On the network, only the columns that the charts
-         *  name, without the file's name, and nothing when no chart uses the table. */
-        page(projectId: string, id: string, lan: boolean): string | null {
+         *  places): a program that the agent wrote runs in that page too, and what it would draw is looked at by the farm's model.
+         *  On the network, what the chart of that shot draws (`at`: its place in the list) and nothing else, and nothing when that shot has no chart of this table. */
+        page(projectId: string, id: string, lan: boolean, at = -1, lang = ''): string | null {
             const dir = folder(projectId); const t = dir && ID.test(id) ? read(dir, id) : null; if (!t) return null;
+            if (lan) { const s = lines(projectId)[at]; if (!s || !s.chart || s.chart.table !== id) return null; try { const c = deps.charts(); const drawn = c.sent(c.chartOf(s.chart, t, { lang, seconds: 0 })); return drawn ? JSON.stringify({ id, drawn }) : null; } catch { return null; } }
             const asked = new Set(charts(projectId).filter((c) => c.table === id).flatMap((c) => [c.names, c.values])); const shown = t.columns.map((c, i) => (asked.has(c.name) ? i : -1)).filter((i) => i >= 0);
-            if (!lan) return JSON.stringify({ id, ...t, rows: t.rows.map((r) => r.map((x, i) => (shown.includes(i) ? x : null))) });
-            return shown.length ? JSON.stringify({ id, name: '', columns: shown.map((i) => t.columns[i]), rows: t.rows.map((r) => shown.map((i) => r[i])) }) : null;
+            return JSON.stringify({ id, ...t, rows: t.rows.map((r) => r.map((x, i) => (shown.includes(i) ? x : null))) });
         },
     };
 }
