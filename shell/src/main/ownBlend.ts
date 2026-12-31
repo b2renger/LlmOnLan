@@ -3,13 +3,14 @@
 //   refs/blender/scene-1.blend   the film's own copy of it, whole: what it links to and its pictures are inside. Made once, when the person picks the file
 //   refs/blender/scene-1.md      the list the coding agent reads: the names of its things, their sizes, its cameras, what moves
 //
-// The person picks the file in the system's window; its address is known here only, never to the page nor to the agent. Blender reads it once where it
+// The person picks the file in the system's window; its address is known here only, never to the page nor to the agent, and only while the copy is made:
+// what is kept is a mark of it, that knows the same file again and cannot be read back. Blender reads it once where it
 // is (blenderShots.ts ▸ bring, assets/blender-shot/bring.py) and it is never written. Two shots from the same file share the copy; the same file
-// picked again takes the copy's place. The copy never leaves this computer: it is out of the film's history (projectGit.ts, so out of a Push), the
+// picked again takes the copy's place. The copy and its list never leave this computer: they are out of the film's history (projectGit.ts, so out of a Push), the
 // agent's tools are refused it (studio.ts ▸ FENCE_JS), and refs/ is not in what a share on the network shows.
 import * as fs from 'fs';
 import * as path from 'path';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import type { Brought } from './blenderShots';
 import { straight, unkept } from './handWork';
 import { Refused } from './comfyqOwn';
@@ -61,7 +62,7 @@ ${lamps} lamp${lamps === 1 ? '' : 's'}${b.sky ? ', and a sky' : ''}
 }
 
 export interface OwnScene { /** The list, in the film's folder: what a shot's line names. */ from: string; /** The file's own name, as the person knows it. */ name: string; /** Files it uses that did not come. */ missing: string[]; /** Its own programs, which do not run. */ programs: string[]; drivers: number }
-type Kept = Record<string, Record<string, { file: string } & Omit<OwnScene, 'from'>>>;
+type Kept = Record<string, Record<string, { mark: string } & Omit<OwnScene, 'from'>>>;
 type Refusal = { ok: false; code: string; message: string; name?: string };
 type Picked = ({ ok: true; again: boolean } & OwnScene) | Refusal;
 
@@ -69,12 +70,12 @@ export interface OwnDeps {
     folder: (projectId: string) => Promise<string | null>;
     /** The system's file window: a file, or null. */ pick: () => Promise<string | null>;
     bring: (file: string, most: number) => { over: Promise<{ said: Brought; copy: string; done: () => void }>; stop: () => void };
-    /** The file of LlmOnLan's own data that knows which file each copy came from, and what the person was told of it. */ memory: string;
+    /** The file of LlmOnLan's own data that knows by a mark which file each copy came from, and what the person was told of it. */ memory: string;
     heavy?: number;
 }
 export function createOwnBlend(deps: OwnDeps) {
-    const no = (code: string, message = '', name?: string): Refusal => ({ ok: false, code, message, ...(name ? { name } : {}) }); const same = (a: string, b: string) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
-    const known = (): Kept => { try { return JSON.parse(fs.readFileSync(deps.memory, 'utf8')) as Kept; } catch { return {}; } };
+    const no = (code: string, message = '', name?: string): Refusal => ({ ok: false, code, message, ...(name ? { name } : {}) }); const markOf = (file: string) => createHash('sha256').update(process.platform === 'win32' ? file.toLowerCase() : file).digest('hex');
+    const known = (): Kept => { try { const t = fs.readFileSync(deps.memory, 'utf8'); return t.includes('"file":"') ? {} /* one of our trials: it held the addresses */ : JSON.parse(t) as Kept; } catch { return {}; } };
     const keep = (k: Kept) => { fs.mkdirSync(path.dirname(deps.memory), { recursive: true }); fs.writeFileSync(`${deps.memory}.tmp`, JSON.stringify(k)); fs.renameSync(`${deps.memory}.tmp`, deps.memory); };
     /** The one pick under way, and the heavy files that wait for a yes, by film. */ let now: { projectId: string; off: boolean; stop: () => void } | null = null; const heavy = new Map<string, string>();
     const here = (film: string) => { const at = path.join(film, ...DIR); try { return straight(film, at) ? fs.readdirSync(at) : []; } catch { return []; } };
@@ -107,13 +108,15 @@ export function createOwnBlend(deps: OwnDeps) {
                 if (said.heavy) { heavy.set(projectId, file); return no('E_HEAVY', String(said.heavy), name); }
                 if (!copy) return no('E_BLENDER', bare(said.error || '?'), name);
                 const dir = path.join(film, ...DIR); if (!straight(film, dir)) return no('E_LINK');
-                const all = known(); const mine = all[projectId] || {}; const files = here(film); const old = Object.keys(mine).find((s) => same(mine[s].file, file) && files.includes(`${s}.blend`));
-                let n = 1; while (files.some((f) => f.startsWith(`scene-${n}.`))) n += 1; const s = old || `scene-${n}`;
-                unkept(film, ['refs/blender/*.blend']); fs.mkdirSync(dir, { recursive: true });      // out of the history before it is there
+                const all = known(); const mine = all[projectId] || {}; const files = here(film); const mark = markOf(file); const old = Object.keys(mine).find((s) => mine[s].mark === mark && files.includes(`${s}.blend`));
+                // A number that no shot names either: in a film from another computer the shots name lists that stayed there, and would have been drawn from this file.
+                let named = ''; try { named = fs.readFileSync(path.join(film, 'film.json'), 'utf8'); } catch { /* no list of shots yet */ }
+                let n = 1; while (files.some((f) => f.startsWith(`scene-${n}.`)) || named.includes(`scene-${n}.md`)) n += 1; const s = old || `scene-${n}`;
+                unkept(film, ['refs/blender/*.blend', 'refs/blender/scene-[0-9]*.md']); fs.mkdirSync(dir, { recursive: true });      // out of the history before it is there
                 if (!await land(copy, path.join(dir, `${s}.blend`), () => me.off)) return no('E_STOPPED');
                 fs.writeFileSync(path.join(dir, `${s}.md`), sceneText(said));
                 const text = (v: unknown) => (Array.isArray(v) ? v.map(plain).filter(Boolean).slice(0, 40) : []); const it = { name, missing: text(said.missing), programs: text(said.programs), drivers: Number(said.drivers) || 0 };
-                keep({ ...all, [projectId]: { ...mine, [s]: { file, ...it } } });
+                keep({ ...all, [projectId]: { ...mine, [s]: { mark, ...it } } });
                 return { ok: true, again: !!old, from: `refs/blender/${s}.md`, ...it };
             } catch (e) { return no(e instanceof Refused ? 'E_REFUSED' : 'E_IO', bare((e as Error).message || e)); } finally { done(); now = null; }
         },

@@ -10,7 +10,7 @@ import { install } from '../../../renderer/chat/ui/film-panel.mjs';
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 // The panel takes the preload's door once, for good: the same object for every test.
 /** @type {any} */ let main = null; /** @type {(m: any) => void} */ let say = () => {};
-const shots = { cards: async () => ({ ok: false, message: 'off' }), blender: async () => ({ on: false, here: false }), of: async () => main.jobs, make: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), stop: async (/** @type {string} */ p, /** @type {string} */ s) => { main.told.push(`stop ${p} ${s}`); return main.stops; }, took: async () => true, scenes: async () => [], scene: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), sceneStop: async () => true, onEvent: (/** @type {any} */ fn) => { say = fn; } };
+const shots = { cards: async () => ({ ok: false, message: 'off' }), blender: async () => ({ on: false, here: false }), of: async () => main.jobs, make: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), stop: async (/** @type {string} */ p, /** @type {string} */ s) => { main.told.push(`stop ${p} ${s}`); return main.stops; }, took: async (/** @type {string} */ p, /** @type {string} */ s) => { main.read.push(`${p} ${s}`); return true; }, scenes: async () => [], scene: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), sceneStop: async () => true, onEvent: (/** @type {any} */ fn) => { say = fn; } };
 
 /** What the panel asks of a page that the runner's DOM has not. */
 function page() {
@@ -28,7 +28,7 @@ export default (/** @type {any} */ test) => {
   /** A film of LOL Motion, open. @param {any[]} list its shots @param {any[]} jobs what main says of it @param {(l: any) => Promise<void>} body @param {any} [stops] main's answer to a Stop */
   const open = async (list, jobs, body, stops = { ok: true }) => {
     const g = /** @type {any} */ (globalThis); const was = [g.document, g.window]; const doc = page(); g.document = doc; g.window = doc.defaultView;
-    main = { jobs: jobs.map((j) => ({ projectId: 'p1', what: 'picture', state: 'waiting', ahead: 3, ...j })), told: [], stops };
+    main = { jobs: jobs.map((j) => ({ projectId: 'p1', what: 'picture', state: 'waiting', ahead: 3, ...j })), told: [], read: [], stops };
     const files = new Map([['film.json', filmText({ ...newFilm({}), shots: list })]]); const thread = { id: 't1', studio: { projectId: 'p1' } }; /** @type {any} */ let slot = null; /** @type {Array<[string, (p: any) => void]>} */ const hears = []; let streaming = false;
     const app = {
       registry: { add: (/** @type {string} */ _s, /** @type {any} */ item) => { slot = item; } }, bus: { on: (/** @type {string} */ ev, /** @type {any} */ fn) => { hears.push([ev, fn]); return () => {}; } }, state: { pageVisible: true }, gov: { canStart: () => true }, now: () => Date.now(),
@@ -40,7 +40,7 @@ export default (/** @type {any} */ test) => {
       install(app); await tick(); doc.body.dataset.view = 'motion'; const host = doc.createElement('div'); const panel = slot.create(host, app); panel.show({ thread }); await tick();
       const tell = (/** @type {string} */ ev, /** @type {any} */ p) => { for (const [e, fn] of hears) if (e === ev) fn(p); };
       const l = {
-        host, told: main.told, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
+        host, told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
         line: () => host.querySelector('.film-why').textContent, click: async (/** @type {string} */ sel) => { host.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); },
         choose: async (/** @type {string} */ sel, /** @type {string} */ v) => { const s = host.querySelector(sel); s.value = v; s.dispatchEvent({ type: 'change' }); await tick(); },
         /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next) => {
@@ -69,6 +69,13 @@ export default (/** @type {any} */ test) => {
   test('film panel: a job left behind before is stopped when its film is opened; one that main books for such a shot too', async () => open([shot('01-a')], [job], async (l) => {
     assert.deepEqual([l.told, l.jobs()], [['stop p1 01-a'], []]); say({ projectId: 'p1', shotId: '01-a', maker: 'comfyq', what: 'picture', state: 'waiting' }); await tick(); assert.deepEqual([l.told.length, l.jobs()], [2, []]);
   }));
+
+  test('film panel: why ComfyQ did not make a shot is on its line while the shot is ComfyQ\'s; the line of its next maker is its own, and nobody keeps the old reason', async () => {
+    const failed = { ...job, state: 'failed', why: 'no card answers' }; const words = t('film.cqFailed', { why: 'no card answers' });
+    await open([mine], [failed], async (l) => { await l.click('.film-shot-head'); assert.deepEqual([l.line(), l.read, l.jobs()], [words, [], [['01-a', 'failed']]]); await l.choose('.film-maker', ''); assert.deepEqual([l.read, l.jobs()], [['p1 01-a'], []]); });
+    await open([shot('01-a', { maker: 'blender' }), shot('02-b')], [failed, { ...failed, shotId: '03-gone' }], async (l) => { await l.click('.film-shot-head'); assert.ok(!l.host.textContent.includes('no card answers'), l.host.textContent); assert.deepEqual([l.read, l.jobs(), l.told], [['p1 01-a', 'p1 03-gone'], [], []]); });
+    await open([shot('01-a', { maker: 'blender' })], [{ ...failed, code: 'E_SILENT' }], async (l) => { await l.click('.film-shot-head'); assert.ok(l.says().includes(t('film.cqSilent', { why: 'no card answers' })) && l.line() !== t('film.cqSilent', { why: 'no card answers' }), 'it may be booked all the same: said under the film'); assert.deepEqual(l.jobs(), []); });
+  });
 
   test('film panel: ComfyQ did not confirm that it stopped: said under the film, and never on the line of the shot\'s new maker', async () => {
     const words = (/** @type {string} */ why) => t('film.cqLeft', { why });

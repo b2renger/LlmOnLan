@@ -2,7 +2,7 @@
 // A film's shots drawn from the person's own Blender file (MOTION_APPS_PLAN step 3; src/main/ownBlend.ts, and what it asks of blenderShots.ts,
 // shotJobs.ts, projects.ts, projectGit.ts and the agent's fence), against the COMPILED main modules and a stand-in of Blender. What must hold:
 // their file is read and never written; its address and its name are told to nobody but the person; the film has one whole copy of it, or none;
-// the copy is in no history, so in no Push, and the agent's tools are refused it; the agent gets the list, and the list only.
+// the copy and its list are in no history, so in no Push, and the agent's tools are refused the copy, half made too; the agent gets the list, and the list only.
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -39,10 +39,11 @@ export default (/** @type {any} */ test) => {
     const own = l.open(); l.picks = l.file('My secret client.blend'); const was = fs.statSync(l.picks).mtimeMs; assert.deepEqual(await own.of('p1'), []);
     const r = await l.takes(own); assert.deepEqual(r, { ok: true, again: false, from: 'refs/blender/scene-1.md', name: 'My secret client.blend', missing: ['wood.png'], programs: ['rig_ui.py'], drivers: 2 });
     const [run] = l.runs; assert.deepEqual([run.job, run.files], [{ theirs: l.picks, most: HEAVY }, ['bring.py', 'job.json', 'lol3d.py', 'theirs.py']]); for (const a of ['-b', '--factory-startup', '--disable-autoexec', '--offline-mode']) assert.ok(run.args.includes(a), a);
-    assert.deepEqual([l.has(), fs.readFileSync(path.join(l.dir, 'scene-1.blend'), 'utf8'), fs.readFileSync(path.join(l.film, '.gitignore'), 'utf8'), fs.existsSync(run.dir)], [['scene-1.blend', 'scene-1.md'], 'copy of BLENDER of My secret client.blend', 'refs/blender/*.blend\n', false]);
+    assert.deepEqual([l.has(), fs.readFileSync(path.join(l.dir, 'scene-1.blend'), 'utf8'), fs.readFileSync(path.join(l.film, '.gitignore'), 'utf8'), fs.existsSync(run.dir)], [['scene-1.blend', 'scene-1.md'], 'copy of BLENDER of My secret client.blend', 'refs/blender/*.blend\nrefs/blender/scene-[0-9]*.md\n', false]);
     assert.deepEqual([fs.readFileSync(l.picks, 'utf8'), fs.statSync(l.picks).mtimeMs, fs.readdirSync(l.theirs)], ['BLENDER of My secret client.blend', was, ['My secret client.blend']], 'theirs is as it was');
     const list = fs.readFileSync(path.join(l.dir, 'scene-1.md'), 'utf8'); for (const no of ['secret', 'Their things', l.root, 'wood.png', 'rig_ui']) assert.ok(!list.includes(no), `the list says ${no}`);
     assert.deepEqual(await own.of('p1'), [{ from: 'refs/blender/scene-1.md', name: 'My secret client.blend', missing: ['wood.png'], programs: ['rig_ui.py'], drivers: 2 }]); assert.ok(!JSON.stringify([r, await own.of('p1')]).includes('Their things'), 'the page is given no address');
+    assert.doesNotMatch(fs.readFileSync(l.memory, 'utf8'), /Their things|lol-own-test/, 'nor is it kept');
     fs.rmSync(l.memory); assert.deepEqual((await own.of('p1')).map((/** @type {any} */ x) => x.name), ['scene-1.blend'], 'a film that came from another computer');
   }));
 
@@ -51,7 +52,14 @@ export default (/** @type {any} */ test) => {
     const again = await l.takes(own); assert.deepEqual([again.again, again.from, l.has(), fs.readFileSync(path.join(l.dir, 'scene-1.blend'), 'utf8')], [true, 'refs/blender/scene-1.md', ['scene-1.blend', 'scene-1.md'], 'copy of BLENDER newer']);
     l.picks = b; const other = await l.takes(own); assert.deepEqual([other.again, other.from, l.has().length, (await own.of('p1')).map((/** @type {any} */ x) => x.name)], [false, 'refs/blender/scene-2.md', 4, ['a.blend', 'b.blend']]);
     fs.rmSync(path.join(l.dir, 'scene-1.blend')); l.picks = a; const third = await l.takes(own); assert.deepEqual([third.again, third.from], [false, 'refs/blender/scene-3.md'], 'its copy is gone, and a shot may still name its list: another number');
+    if (process.platform === 'win32') { l.picks = b.toUpperCase(); const same = await l.takes(own); assert.deepEqual([same.again, same.from], [true, 'refs/blender/scene-2.md'], 'Windows writes one address in two ways'); l.runs.pop(); }
+    fs.writeFileSync(l.memory, JSON.stringify({ p1: { 'scene-2': { file: b, name: 'b.blend' } } })); l.picks = a; assert.equal((await l.takes(own)).ok, true); l.runs.pop(); assert.doesNotMatch(fs.readFileSync(l.memory, 'utf8'), /Their things/, 'one of our trials, which kept the address');
     l.picks = l.file('notes.txt'); assert.deepEqual(await own.pick('p1', false), { ok: false, code: 'E_KIND', message: 'notes.txt' }); l.picks = ''; assert.equal((await own.pick('p1', false)).code, 'E_CANCEL'); assert.equal((await own.pick('nobody', false)).code, 'E_ARGS'); assert.equal(l.runs.length, 4);
+  }));
+
+  test('own blend: a film from another computer names lists that stayed there: a file picked here takes none of their numbers', async () => world(async (l) => {
+    fs.writeFileSync(path.join(l.film, 'film.json'), JSON.stringify({ shots: [{ id: '01-a', maker: 'blender', blender: { from: 'refs/blender/scene-1.md' } }, { id: '02-b', maker: 'blender', blender: { from: 'refs/blender/scene-2.md' } }] }));
+    const own = l.open(); l.picks = l.file('a.blend'); const r = await l.takes(own); assert.deepEqual([r.from, l.has(), blendOf(l.film, 'refs/blender/scene-1.md')], ['refs/blender/scene-3.md', ['scene-3.blend', 'scene-3.md'], '']);
   }));
 
   test('own blend: a heavy file is said before the copy, and copied after a yes, without another window; the yes is for that file, once', async () => world(async (l) => {
@@ -114,16 +122,19 @@ export default (/** @type {any} */ test) => {
     assert.equal(ownScene(again({ maker: 'blender', blender: { from: 'refs/blender/scene-2.md' } })), 'refs/blender/scene-2.md');
   });
 
-  test('own blend: the copy is in no history, whatever .gitignore says, and going back leaves it; it does not fill the project; the agent\'s tools are refused it', async () => world(async (l) => {
+  test('own blend: the copy and its list are in no history, whatever .gitignore says, and going back leaves both, for the shots that start from them; it does not fill the project; the agent\'s tools are refused it', async () => world(async (l) => {
     const G = built('projectGit.js'); fs.mkdirSync(l.dir, { recursive: true }); fs.writeFileSync(path.join(l.dir, 'scene-1.blend'), 'x'.repeat(500)); fs.writeFileSync(path.join(l.dir, 'scene-1.md'), 'list'); fs.writeFileSync(path.join(l.film, 'film.json'), '{}');
-    const first = await G.commitAll(l.film, 'one', G.AGENT); assert.deepEqual((await G.changes(l.film, first)).map((/** @type {any} */ c) => c.path), ['film.json', 'refs/blender/scene-1.md']); fs.writeFileSync(path.join(l.dir, 'scene-1.blend'), 'other'); assert.equal(await G.commitAll(l.film, 'two', G.AGENT), null);
-    fs.writeFileSync(path.join(l.film, 'film.json'), '{"a":1}'); await G.commitAll(l.film, 'three', G.AGENT); await G.restore(l.film, first); assert.deepEqual([fs.readFileSync(path.join(l.film, 'film.json'), 'utf8'), l.has()], ['{}', ['scene-1.blend', 'scene-1.md']]);
+    const first = await G.commitAll(l.film, 'one', G.AGENT); assert.deepEqual((await G.changes(l.film, first)).map((/** @type {any} */ c) => c.path), ['film.json']); fs.writeFileSync(path.join(l.dir, 'scene-1.blend'), 'other'); fs.writeFileSync(path.join(l.dir, 'scene-1.md'), 'the list of now'); assert.equal(await G.commitAll(l.film, 'two', G.AGENT), null);
+    fs.writeFileSync(path.join(l.film, 'film.json'), '{"a":1}'); await G.commitAll(l.film, 'three', G.AGENT); await G.restore(l.film, first); assert.deepEqual([fs.readFileSync(path.join(l.film, 'film.json'), 'utf8'), l.has(), blendOf(l.film, 'refs/blender/scene-1.md')], ['{}', ['scene-1.blend', 'scene-1.md'], path.join(l.dir, 'scene-1.blend')]);
+    // A version that holds a list all the same (somebody's own git): neither it, nor a version without it, touches the one of now.
+    const git = require('isomorphic-git'); await git.add({ fs, dir: l.film, filepath: 'refs/blender/scene-1.md' }); const holds = await git.commit({ fs, dir: l.film, message: 'theirs', author: { name: 'x', email: 'x' } }); fs.writeFileSync(path.join(l.dir, 'scene-1.md'), 'the list of today');
+    for (const to of [first, holds]) { await G.restore(l.film, to); assert.equal(fs.readFileSync(path.join(l.dir, 'scene-1.md'), 'utf8'), 'the list of today'); }
 
     const { createProjectsApi } = built('projects.js'); const at = path.join(l.root, 'projects'); const api = createProjectsApi({ rootDir: at, shellApi: { showItemInFolder: () => {}, openPath: async () => '', trashItem: async () => {} }, limits: { files: 9, bytes: 40, textMax: 30, projects: 2 } });
     const made = await api.create({ name: 'f', kind: 'film' }); assert.ok(made.ok, JSON.stringify(made)); const there = path.join(at, made.project.id, 'refs', 'blender'); fs.mkdirSync(there, { recursive: true }); fs.writeFileSync(path.join(there, 'scene-1.blend'), 'x'.repeat(900)); assert.equal((await api.write(made.project.id, 'film.json', '{}')).ok, true);
 
     const fence = path.join(l.root, 'fence.mjs'); fs.writeFileSync(fence, built('studio.js').FENCE_JS); const call = (/** @type {string} */ tool, /** @type {any} */ args) => { const r = spawnSync(process.execPath, [fence], { input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: args, cwd: l.film }), env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', CLAUDE_PROJECT_DIR: l.film }, encoding: 'utf8' }); return [r.status, r.stderr]; };
-    for (const [tool, args] of /** @type {[string, any][]} */ ([['read', { file_path: 'refs/blender/scene-1.blend' }], ['read', { file_path: path.join(l.dir, 'SCENE-1.BLEND') }], ['write', { file_path: 'refs/blender/scene-1.blend', content: 'x' }], ['grep', { pattern: 'x', path: 'refs/blender/scene-1.blend' }]])) { const [code, why] = call(tool, args); assert.equal(code, 2, tool); assert.match(String(why), /read the list beside it/); }
+    for (const [tool, args] of /** @type {[string, any][]} */ ([['read', { file_path: 'refs/blender/scene-1.blend' }], ['read', { file_path: path.join(l.dir, 'SCENE-1.BLEND') }], ['write', { file_path: 'refs/blender/scene-1.blend', content: 'x' }], ['grep', { pattern: 'x', path: 'refs/blender/scene-1.blend' }], ['read', { file_path: 'refs/blender/scene-1.blend.0123abcd.tmp' }], ['grep', { pattern: 'x', path: 'refs/blender/scene-1.blend.0123abcd.tmp' }]])) { const [code, why] = call(tool, args); assert.equal(code, 2, tool); assert.match(String(why), /read the list beside it/); }
     assert.equal(call('read', { file_path: 'refs/blender/scene-1.md' })[0], 0);
   }), { timeoutMs: 20000 });
 };
