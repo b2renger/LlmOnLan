@@ -198,6 +198,23 @@ const scenes = {
         await c.w.click('.chat-msg.assistant .chat-reasoning summary'); await c.sleep(300);
         await c.shoot([[2, await c.at('#chat-input')], [3, await stepLine(c, 'move')], [4, await tab(c, 'history')], [5, await c.at('.chat-plan-first')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
     },
+    // A page, its pictures, and a folder that must not be in the archive. One yes for each command it asks; the archive must be right: that is the check. On Windows only.
+    async commands(c) {
+        await newProject(c, 'Affiche'); const read = (n) => require('fs').readFileSync(require('path').join(c.files, n)).toString('base64');
+        await c.w.ev(async (pics) => {
+            const id = window.LolChat.debug.project.state().projectId; const p = window.lol.projects;
+            for (const [n, b] of pics) await p.writeBinary(id, n, b);
+            await p.write(id, 'index.html', '<!doctype html><meta charset="utf-8"><title>Affiche</title><link rel="stylesheet" href="style.css"><h1>Portes ouvertes</h1><img src="images/ponton.jpg" width="400">');
+            await p.write(id, 'style.css', 'h1 { font: 700 40px sans-serif }'); await p.write(id, 'brouillons/idees.txt', 'à revoir');
+        }, [['images/ponton.jpg', read('ponton.jpg')], ['images/tasses.jpg', read('tasses.jpg')]]);
+        await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-cmd'); await c.w.until(() => document.querySelector('.chat-proj-cmd').getAttribute('aria-pressed') === 'true' && 1, 40000); await c.w.click('.chat-proj-more');
+        const yes = '.chat-cmd[data-state="asked"] button[data-say="yes"]'; const ended = () => { const m = [...document.querySelectorAll('.chat-msg.assistant')].pop(); return m && m.getAttribute('data-status') !== 'streaming'; };
+        await say(c, c.words[0]); await c.w.until((s) => { const b = document.querySelector(s); return b && !b.disabled && 1; }, 180000, yes); await c.sleep(400);
+        await c.shoot([[1, await c.at('.chat-proj-more')], [2, await c.at('#chat-input')], [3, await c.at('.chat-cmd[data-state="asked"] .chat-cmd-text')], [3, await c.at(yes)]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+        for (let i = 0; i < 6 && !await c.w.ev(ended); i += 1) { console.log(await c.w.ev(() => (document.querySelector('.chat-cmd[data-state="asked"] .chat-cmd-text') || {}).textContent)); await c.w.click(yes); await c.w.until((s) => { const m = [...document.querySelectorAll('.chat-msg.assistant')].pop(); const b = document.querySelector(s); return (m && m.getAttribute('data-status') !== 'streaming' || b && !b.disabled) && 1; }, 180000, yes); }
+        const id = await c.w.ev(() => window.LolChat.debug.project.state().projectId); const zip = await c.w.ev(async (p) => { const r = await window.lol.projects.readBinary(p, 'rendu.zip'); return r.ok ? r.base64 || r.data || '' : ''; }, id);
+        const names = Buffer.from(zip, 'base64').toString('latin1'); if (!/index\.html/.test(names) || !/ponton\.jpg/.test(names) || /brouillons/.test(names)) throw new Error(`the archive is not right (${names.length} bytes)`);
+    },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-chip[data-type="image"]')], [3, await c.at('#chat-input')]], { min: [600, 330] }); await clear(c); await c.w.ev(() => { for (const b of document.querySelectorAll('.chat-chip[data-type="image"] button')) b.click(); });
