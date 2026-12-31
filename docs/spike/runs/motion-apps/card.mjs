@@ -1,6 +1,6 @@
 // Before step0.mjs, with no model: do the apps draw on the processor? Each one is started as step0.mjs starts it (the client's door,
 // handWork.ts), one at a time, and draws for some seconds while gpu.ps1 looks at the card. It ends at the first that touches it.
-//   node card.mjs <out folder> <python, as for step0.mjs> [effectcraft,anicraft,photocraft]
+//   node card.mjs <out folder> <python, as for step0.mjs> [effectcraft,anicraft,photocraft]      exit 0: proved
 import { createRequire } from 'node:module'; import { spawn, execFileSync } from 'node:child_process'; import { EventEmitter } from 'node:events'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import readline from 'node:readline';
 import { watchCard } from './watch.mjs';
 const here = import.meta.dirname; const require = createRequire(import.meta.url); const repo = path.join(here, '../../../..'); const out = path.resolve(process.argv[2]); const python = process.argv[3];
@@ -28,4 +28,8 @@ for (const app of (process.argv[4] || 'effectcraft,anicraft,photocraft').split('
         if (!card.touched()) await redraw(app === 'effectcraft' ? 'effect.ecproj' : 'drawing.anicraft');
     }
 }
-hand.stop(); console.log(await card.end());
+hand.stop(); const seen = await card.end(); console.log(seen);
+// The proof: each app was itself seen running, twice at least, and never on a card.
+const looks = (app) => [...seen.matchAll(new RegExp(` APP ${app}-cli\\S* pid (\\d+)`, 'gi'))].reduce((n, [, pid]) => n + Number((seen.match(new RegExp(` ${pid}=(\\d+)`)) || [0, 0])[1]), 0);
+const apps = (process.argv[4] || 'effectcraft,anicraft,photocraft').split(','); const ok = !/ (STOPPED|LOW) /.test(seen) && / END /.test(seen) && apps.every((a) => looks(a) >= 2);
+console.log(`${ok ? 'PROVED' : 'NOT PROVED'}: ${apps.map((a) => `${a} seen ${looks(a)} times`).join(', ')}, ${/ CARD /.test(seen) ? 'named on a card (see the CARD lines)' : 'never on a card'}`); process.exitCode = ok ? 0 : 1;

@@ -7,7 +7,8 @@
 // shots in one file), in a folder shaped as a film of LOL Motion's. The work file is made by the client's own code (handWork.ts >
 // open), the model has the client's own door to the apps (appsDoor.ts, through ../apps_door/door-real.mjs) held to that folder, and
 // the shot is drawn again by handWork.ts > look, as the client does when a work is saved. One request at a time, one app at a time,
-// no window, everything at a priority below normal. gpu.ps1 beside it watches that no app touches the graphics card.
+// no window, everything at a priority below normal. gpu.ps1 beside it watches that no app touches
+// the graphics card, and that 12 GB of memory stay free: the run ends if not (card.mjs is the same look, without a model, to do first).
 // --stand-in: no app and no model, those of standin.mjs in their place: what this file must notice, and that it does.
 //
 // THE RULE OF JUDGEMENT, written on 31 December 2026 before the first run. A request is GOOD when both are true:
@@ -63,7 +64,6 @@ const CASES = [
 
 const sha = (f) => { try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'); } catch { return ''; } };
 const py = (...a) => execFileSync(python, ['-I', path.join(here, 'step0.py'), ...a], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function one(c, dir, gate, scene) {
     const { chatKey, APPS, findApp } = require(path.join(repo, 'shell/build/main/appsDoor.js')); const { createHandWork } = require(path.join(repo, 'shell/build/main/handWork.js'));
@@ -79,7 +79,7 @@ async function one(c, dir, gate, scene) {
         ...(standin ? { find: (a) => a, run: (a, args, cwd) => new Promise((ok, bad) => execFile(process.execPath, [app, a, ...args], { cwd, windowsHide: true }, (e, so, se) => (e ? bad(new Error(se || e.message)) : ok(so)))) } : {}) }); let shown;
     const WORK = { effectcraft: ['effect.ecproj', 'effect.mp4', 'after.mp4'], anicraft: ['drawing.anicraft', 'over.webp', 'after.webp'] }[c.app]; const work = WORK && path.join(place, WORK[0]);
     /** The shot drawn again from its work, by the client's own watch. */
-    const redraw = async (as) => { const now = new Date(); fs.utimesSync(work, now, now); const p = new Promise((r) => { heard = r; }); hand.watch('film'); const m = await Promise.race([p, wait(180000).then(() => ({ state: 'failed', why: 'not drawn in 180 s' }))]); hand.watch(''); heard = null; if (m.state === 'done') fs.copyFileSync(path.join(place, WORK[1]), path.join(dir, as)); return m; };
+    const redraw = async (as) => { const now = new Date(); fs.utimesSync(work, now, now); const p = new Promise((r) => { heard = r; }); hand.watch('film'); let tm; const m = await Promise.race([p, new Promise((r) => { tm = setTimeout(r, 180000, { state: 'failed', why: 'not drawn in 180 s' }); })]); clearTimeout(tm); hand.watch(''); heard = null; if (m.state === 'done') fs.copyFileSync(path.join(place, WORK[1]), path.join(dir, as)); return m; };
     try {
         let t = Date.now();
         if (WORK) {
@@ -125,7 +125,7 @@ else {
         const t0 = Date.now(); const gate = gateArg || 'http://127.0.0.1:4780/v1';
         const card = await watchCard(out);
         for (const c of CASES.filter((x) => !only || only.includes(x.id))) {
-            if (card.touched()) { console.log('STOPPED: an app touched the graphics card, or the look at it ended. See card.log.'); break; }
+            if (card.touched()) { console.log(`ENDED before ${c.id}: ${card.touched()}`); break; }
             const dir = path.join(out, c.id); if (fs.existsSync(dir)) throw new Error(`${dir} is there: a request is tried once, in a new folder`);
             fs.mkdirSync(dir, { recursive: true }); const r = await one(c, dir, gate); rows = [...rows.filter((x) => x.id !== c.id), r].sort((a, b) => CASES.findIndex((x) => x.id === a.id) - CASES.findIndex((x) => x.id === b.id));
             fs.writeFileSync(rowsFile, JSON.stringify(rows, null, 1)); console.log(`${new Date().toTimeString().slice(0, 8)} ${c.id}: ${r.said}; ${r.seconds ?? '-'} s, ${r.calls ?? '-'} calls, ${r.refused?.length ?? '-'} refused`);
