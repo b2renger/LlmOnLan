@@ -9,7 +9,7 @@
 //   4. LOL Vibe and back: each keeps its own chat, and the film opens again by itself.
 // What app.js does at a click on a tab (body[data-view], lol:view) is h.view's own copy here; the real tabs are a rig item.
 
-const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/, /^Plan « /];
+export const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/, /^Plan « /];
 
 const st = (/** @type {any} */ h) => h.eval(() => { const d = window.LolChat.debug.film; return d ? d.state() : null; });
 const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout = 25000) => h.waitFor((/** @type {string} */ src) => {

@@ -870,7 +870,7 @@ export function createStudio(deps: StudioDeps) {
             const farm = deps.farm();
             if (!farm) return err('E_FARM', 'No farm is connected, so there is no model to write the code.');
             const runtime = deps.runtime();
-            if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet.');
+            if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             // A page still being checked after the last reply: this turn will change it again.
             if (checking) { checking.abort(); checking = null; }

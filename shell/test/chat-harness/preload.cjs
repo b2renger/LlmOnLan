@@ -84,6 +84,7 @@ if (process.isMainFrame === true) {
     // The harness's own door, apart from window.lol (whose keys h0 holds to the shell's): a studio restart in place.
     contextBridge.exposeInMainWorld('lolHarness', {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
+        noAgent: (how) => ipcRenderer.invoke('harness:no-agent', how),
         // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).
         pageWindow: (op, arg) => ipcRenderer.invoke('harness:page-window', op, arg),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.

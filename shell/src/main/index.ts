@@ -42,7 +42,7 @@ import { installPageWindow, frameAllowed, answerEndGuest } from './pageWindow';
 import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
-    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, releaseAssetUrl, installFrom,
+    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, newestWith, installFrom,
 } from './sidecarManager';
 import { ShellSettings, DiscoveredFarm, ScanRange, McpoState } from './types';
 import {
@@ -982,8 +982,8 @@ function registerIpc(): void {
     ipcMain.handle('lol:studio:token', (_e, id: unknown, token: unknown) => (isStr(id) && (token === null || isStr(token)) ? studio().token(id, token as string | null) : badStudio));
     ipcMain.handle('lol:studio:push', (_e, id: unknown) => (isStr(id) ? studio().push(id) : badStudio));
     ipcMain.handle('lol:studio:pull', (_e, id: unknown) => (isStr(id) ? studio().pull(id) : badStudio));
-    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (the latest release's as a
-    // fallback) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
+    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (another release's as a
+    // fallback, newestWith) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
     // A person's click, never automatic; progress rides the studio event channel.
     let installing: Promise<unknown> | null = null;
     ipcMain.handle('lol:studio:install', () => {
@@ -993,9 +993,8 @@ function registerIpc(): void {
         installing = (async () => {
             try {
                 say({ phase: 'check' });
-                const url = (await releaseAssetUrl(`v${app.getVersion()}`, name).catch(() => null))
-                    || (await releaseAssetUrl('latest', name).catch(() => null));
-                if (!url) return { ok: false, code: 'E_RUNTIME', message: `There is no ${name} on the release yet.` };
+                const url = await newestWith(app.getVersion(), name);
+                if (!url) return { ok: false, code: 'E_RUNTIME', message: `The coding agent for this computer is not on GitHub (${name}). A new version may be on its way there: try again in an hour.` };
                 await studioApi?.dispose();
                 await installFrom(url, path.join(app.getPath('userData'), 'dsh-runtime'), say, { precompile: false, label: 'the coding agent' });
                 say({ phase: 'done' });

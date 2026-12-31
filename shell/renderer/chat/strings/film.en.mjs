@@ -24,6 +24,8 @@ registerStrings('film', {
   seconds: '{n} s',
   make: 'Make the film',
   tipMake: 'The coding agent writes the list of shots and draws them, in a few minutes',
+  makeInstall: 'Install the agent, then make the film',
+  tipInstall: 'The coding agent makes the film, and it is not on this computer yet: about 120 MB from GitHub, once. The film starts when it is there.',
   films: 'Your films',
   gone: 'This film’s folder is not there any more.',
   noApp: 'This window has no coding agent: open LlmOnLan itself.',

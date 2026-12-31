@@ -271,11 +271,13 @@ function wireStudio() {
     // A page of a project runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3): the real build/main/pageGraphs.js.
     const pageRuns = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageGraphs.js')).pageGraphs((m) => harnessWin.webContents.send('lol:computer:page', m));
     ipcMain.on('lol:computer:page-line', (_e, id, line) => pageRuns.said(id, line));
+    let noAgent = '';      // a computer without the coding agent: 'there' (its install works) or 'fails' (it does not)
+    ipcMain.handle('harness:no-agent', (_e, how) => { noAgent = String(how || ''); return true; });
     const make = () => factory({
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
-        runtime: () => ({ node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
+        runtime: () => (noAgent ? null : { node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
         computer: () => ({ url: 'http://127.0.0.1:9/mcp', token: 'harness' }),   // "Use the Computer" can be switched on; the mock calls no tool, a scenario does (k49)
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:studio:event', m); },
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
@@ -311,7 +313,11 @@ function wireStudio() {
     ipcMain.handle('lol:studio:skills-open', () => ({ ok: true }));   // the harness opens no folder on screen
     ipcMain.handle('lol:studio:status', () => studio.status());
     ipcMain.handle('lol:studio:serve', (_e, id) => (typeof id === 'string' ? studio.serve(id) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
-    ipcMain.handle('lol:studio:install', () => ({ ok: false, code: 'E_RUNTIME', message: 'the harness downloads nothing' }));
+    ipcMain.handle('lol:studio:install', async (e) => {
+        if (noAgent !== 'there') return { ok: false, code: 'E_RUNTIME', message: 'the harness downloads nothing' };
+        for (const p of [{ phase: 'check' }, { phase: 'download', percent: 40 }, { phase: 'extract' }]) { e.sender.send('lol:studio:event', { turnId: '', install: p }); await new Promise((r) => setTimeout(r, 400)); }
+        noAgent = ''; return { ok: true };
+    });
     ipcMain.handle('lol:studio:share', (_e, id, on) => (typeof id === 'string' ? studio.share(id, on === true) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:history', (_e, id) => studio.history(String(id)));
     ipcMain.handle('lol:studio:changes', (_e, id, oid) => studio.changes(String(id), String(oid)));

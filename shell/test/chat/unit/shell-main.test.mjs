@@ -1122,6 +1122,14 @@ export default (test) => {
     assert.equal(await SM.releaseAssetUrl('latest', 'nope.tar.gz', github(files).head), null, 'the latest release has no such file');
     assert.equal(await SM.releaseAssetUrl('v9.9.9', 'owui-sidecar-win32-x64.tar.gz', github(files).head), null, 'no such release');
     await assert.rejects(SM.releaseAssetUrl('v0.2.16', 'x', async () => ({ status: 429 })), /GitHub 429/, 'a refusal is an error the callers turn into null');
+    // The coding agent, on a release whose files are still being uploaded (v0.2.35 had no Mac agent for 15 minutes, 2026-12-31):
+    // the version before it has one. None anywhere is null; GitHub out of reach is an error, never "there is none".
+    const mac = 'dsh-runtime-darwin-arm64.tar.gz';
+    assert.equal(await SM.newestWith('0.2.17', mac, github({ [`${DL}v0.2.16/${mac}`]: { status: 302, location: STORE } }).head), `${DL}v0.2.16/${mac}`, 'the version before');
+    const old = github({ [`${DL}v0.2.33/${mac}`]: { status: 302, location: STORE } }).head;
+    assert.equal(await SM.newestWith('0.2.35', mac, old), `${DL}v0.2.33/${mac}`, 'two versions back');
+    assert.equal(await SM.newestWith('0.2.35', mac, async () => ({ status: 404 })), null);
+    await assert.rejects(SM.newestWith('0.2.35', mac, async () => { throw new Error('getaddrinfo ENOTFOUND github.com'); }), /ENOTFOUND/);
     const src = fs.readFileSync(path.join(SRC, 'sidecarManager.ts'), 'utf8');
     assert.ok(!src.includes('api.github.com'), 'the chat engine and the coding agent never ask the API');
   });
