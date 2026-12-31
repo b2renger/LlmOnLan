@@ -86,10 +86,10 @@ export default (/** @type {any} */ test) => {
   // ---- the look: the farm's model sees small pictures of the film
   const said = (/** @type {number[]} */ seconds) => { let start = 0; return seconds.map((s, i) => { const r = { id: `${String(i + 1).padStart(2, '0')}-x`, name: `n${i + 1}`, start, seconds: s, state: 'made' }; start += s; return r; }); };
   test('look: two pictures a shot on one sheet of twelve at most, one a shot when there are many, never in the passage from the shot before', () => {
-    for (const [seconds, pictures, sheets] of /** @type {[number[], number, number][]} */ ([[[4], 9, 1], [[4, 4, 4, 4, 4], 10, 1], [[2, 9, 3, 3], 9, 1], [Array(8).fill(2), 12, 1], [Array(12).fill(2), 12, 1], [Array(20).fill(2), 20, 2], [Array(40).fill(2), 36, 3]])) {
+    for (const [seconds, pictures, sheets] of /** @type {[number[], number, number][]} */ ([[[4], 9, 1], [[4, 4, 4, 4, 4], 10, 1], [[2, 9, 3, 3], 9, 1], [[3, 1, 0.5], 9, 1], [Array(8).fill(2), 12, 1], [Array(12).fill(2), 12, 1], [Array(20).fill(2), 20, 2], [Array(40).fill(2), 36, 3]])) {
       const all = said(seconds); const got = momentsOf(all); const flat = got.flat();
       assert.deepEqual([flat.length, got.length], [pictures, sheets], JSON.stringify(seconds)); assert.deepEqual(flat.map((c) => c.n), flat.map((_, i) => i + 1), 'numbered through');
-      for (const c of flat) { const s = /** @type {any} */ (all.find((x) => x.id === c.id)); assert.ok(c.at >= s.start + Math.min(0.9, s.seconds * 0.3) && c.at < s.start + s.seconds, JSON.stringify([c, s])); }
+      for (const c of flat) { const s = /** @type {any} */ (all.find((x) => x.id === c.id)); assert.ok(c.at >= s.start + Math.min(0.8, s.seconds * 0.9) && c.at < s.start + s.seconds, JSON.stringify([c, s])); }
       if (seconds.length <= 12) for (const s of all) assert.ok(flat.some((c) => c.id === s.id), 'every shot is seen');
     }
     assert.equal(momentsOf(said([2, 9, 3, 3])).flat().filter((c) => c.id === '02-x').length, 4, 'a long shot is looked at more often');
