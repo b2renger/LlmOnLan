@@ -616,9 +616,11 @@ export default [
 
             await home(); await h.waitFor((/** @type {string} */ name) => { const b = [...document.querySelectorAll('.film-card')].find((x) => x.textContent.includes(name)); if (!b) return null; /** @type {HTMLElement} */ (b).click(); return true; }, { args: ['Lina'] }); await until(h, (s) => s.film && s.film.shots.length === 2 && !s.busy); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-redo');
             h.eq(await h.eval(() => window.LolChat.app.controller.isStreaming()), true, 'the other film is still being made'); const s = await until(h, (x) => /another chat/.test(x.says)); h.eq([s.says, s.busy, s.projectId], [WORDS, false, one.projectId]); await h.screenshot('k51-r-elsewhere');
+            // The film's page was still loading at the press: what it says next does not take the sentence away (GitHub's Mac, 2026-12-31).
+            await until(h, (x) => x.checked); await press(h, '.film-shot:nth-child(2) .film-shot-head'); await press(h, '.film-shot:nth-child(1) .film-shot-head'); h.eq((await st(h)).says, WORDS, 'the sentence stays while the other film is made');
 
             // When it has finished, the same press leaves.
-            await h.waitFor(() => (window.LolChat.app.controller.isStreaming() ? null : true)); await fill(h, '.film-shot:nth-child(1) .film-ask', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo'); await until(h, (x) => x.busy); const done = await until(h, (x) => !x.busy && x.checked && x.states[0][1] === 'made'); h.eq(/another chat/.test(done.says), false);
+            await h.waitFor(() => (window.LolChat.app.controller.isStreaming() ? null : true)); await until(h, (x) => !x.says); await fill(h, '.film-shot:nth-child(1) .film-ask', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo'); await until(h, (x) => x.busy); const done = await until(h, (x) => !x.busy && x.checked && x.states[0][1] === 'made'); h.eq(/another chat/.test(done.says), false);
         },
     },
     {
