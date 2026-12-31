@@ -6,17 +6,22 @@
 //   film.json            { "title", "lang", "width", "height", "style", "palette", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
-//   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it
+//   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
+//                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
+//   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
+//                        over it), when its line says "effect": true, "over": true. The shot under them is still made and made again
 //
 // A shot not made yet is a card with its sentence, and one that is broken is a card with what went wrong, said to the page
 // check (console.error): the others play. The window that holds the page (ui/film-panel.mjs) hears what the film is made of, and
-// may ask for a moment of it. Its words are only { lolMotion: { go: seconds } }.
+// may ask for a moment of it, or for small pictures of some moments on one sheet. Its words are only { lolMotion: { go: seconds } } and
+// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet; and { lolMotion: { shoot: { n, id, what } } }, one shot
+// alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
 
 const FR = /^fr/i.test(document.documentElement.lang || '');
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
-const tell = (/** @type {any} */ m) => { if (parent !== window) parent.postMessage({ lolFilm: m }, '*'); };   // the window is a file:// page: it has no origin to name
+const tell = (/** @type {any} */ m, /** @type {ArrayBuffer[]} */ given = []) => { if (parent !== window) parent.postMessage({ lolFilm: m }, '*', given); };   // the window is a file:// page: it has no origin to name
 const say = (/** @type {string} */ s) => { setTimeout(console.error, 0, s); };                                // the page check hears it, with no line of this file
 
 /** A card in place of a shot. @param {string} big @param {string} small @param {boolean} [wrong] */
@@ -28,18 +33,44 @@ const card = (big, small, wrong = false) => ({ still: true, enter: 'cut', draw(/
   /** @param {string} text @param {number} size @param {number} y @param {string} color */
   const lines = (text, size, y, color) => {
     g.font = `${size}px "Segoe UI", system-ui, sans-serif`; g.fillStyle = color;
-    /** @type {string[]} */ const out = ['']; for (const w of text.split(/\s+/)) { const last = out[out.length - 1]; if (last && g.measureText(`${last} ${w}`).width > W * 0.8) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w; }
+    /** @type {string[]} */ const out = ['']; for (const w of text.slice(0, 600).split(/\s+/)) { const last = out[out.length - 1]; if (last && g.measureText(`${last} ${w}`).width > W * 0.8) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w; }
     out.slice(0, 6).forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.3));
   };
   lines(big, unit * 0.075, H * 0.36, '#ffffff'); lines(small, unit * 0.042, H * 0.52, wrong ? '#ffc48a' : '#b9bfcd');
   g.lolQuiet = false;
 } });
 
-/** A film or a picture made elsewhere, cut to fill the picture. @param {string} at @param {any} s */
-async function brought(at, s) {
+/** A film or a picture made elsewhere, cut to fill the picture. `goes`: the camera goes slowly over a picture, in (1) or out (-1). @param {string} at @param {any} s @param {number} [goes] */
+async function brought(at, s, goes = 0) {
   const cover = (/** @type {any} */ g, /** @type {any} */ c, /** @type {any} */ o) => { const w = c.videoWidth || c.naturalWidth || c.width; const h = c.videoHeight || c.naturalHeight || c.height; const z = Math.max(o.width / w, o.height / h); g.drawImage(c, (o.width - w * z) / 2, (o.height - h * z) / 2, w * z, h * z); };
-  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); return { still: true, seconds: s.seconds || 3, draw: (/** @type {any} */ g, /** @type {number} */ _t, /** @type {any} */ o) => cover(g, p, o) }; }
-  const c = await clip(at); return { seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); const all = s.seconds || 3;
+    return { still: true, seconds: all, draw: (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => { const far = Math.min(1, Math.max(0, t / all)); const z = goes ? 1.01 + 0.09 * (goes > 0 ? far : 1 - far) : 1; g.save(); g.translate(o.width / 2, o.height / 2); g.scale(z, z); g.translate(-o.width / 2, -o.height / 2); cover(g, p, o); g.restore(); } }; }
+  const c = await clip(at); return { still: true, seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
+}
+
+/** An animated WebP with its transparency, the picture of any moment. @param {string} at */
+async function drawing(at) {
+  const r = await fetch(at); if (!r.ok) throw new Error(at);
+  const d = new (/** @type {any} */ (window)).ImageDecoder({ data: await r.arrayBuffer(), type: 'image/webp' }); await d.tracks.ready; await d.completed;
+  const n = d.tracks.selectedTrack.frameCount; /** @type {number[]} */ const ends = []; let end = 0;
+  for (let i = 0; i < n; i += 1) { const { image } = await d.decode({ frameIndex: i }); end += (image.duration || 0) / 1e6; ends.push(end); image.close(); }
+  let last = -1; /** @type {any} */ let now = null;
+  return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
+}
+
+/** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
+async function byHand(s, name) {
+  let why = '';
+  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
+  const fx = s.effect === true ? await get('effect.mp4', clip) : null; const top = s.over === true ? await get('over.webp', drawing) : null;
+  if (!fx && !top) return { why };
+  return { why, lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
+    hand: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o, /** @type {() => any} */ draw, /** @type {number} */ all) => {
+      if (fx) g.drawImage(await fx.at(Math.min(t, fx.seconds - 0.001)), 0, 0, o.width, o.height); else await draw();
+      if (!top || all < 2) return;
+      for (let i = 0; i < 40; i += 1) g.restore();      // whatever the shot left behind: a camera, a mask
+      g.globalAlpha = 1; g.drawImage(await top.at(t), 0, 0, o.width, o.height);
+    } };
 }
 
 /** @param {any} s one line of the list @param {any} k the style @param {number} i @param {string} name */
@@ -49,15 +80,17 @@ async function load(s, k, i, name) {
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
-  const there = await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  const theirs = s.maker === 'comfyq' || s.maker === 'blender';
+  const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
-    if (s.file) return { ...base, ...(await brought(at, base)), state: 'made' };
+    const hand = await byHand(s, name);
+    if (s.file) return { ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || typeof shot.draw !== 'function') return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
-    return { ...shot, ...base, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
+    return { ...shot, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
 }
 
@@ -72,10 +105,14 @@ async function start() {
   const inside = location.hash === '#motion';
   const f = await film({ title: String(list.title || 'film'), style: k, width: Number(list.width) || 1920, height: Number(list.height) || 1080, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
   if (parent === window) return;
-  const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '' }));
+  const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));
   tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });
   f.heard = (/** @type {number} */ t) => tell({ at: t });
-  addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go); });
+  addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
+    const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
+    const one = m && m.shoot; const i = one ? of.findIndex((/** @type {any} */ s) => s.id === one.id) : -1;
+    if (i >= 0) (one.what === 'pictures' ? f.pictures(i, 12) : f.make({ only: i }).then((/** @type {Blob} */ b) => [b])).then((/** @type {Blob[]} */ l) => Promise.all(l.map((b) => b.arrayBuffer()))).then((/** @type {ArrayBuffer[]} */ files) => tell({ shot: { n: one.n, files } }, files), (/** @type {any} */ e) => tell({ shot: { n: one.n, files: [], why: String((e && e.message) || e) } }));
+  });
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;

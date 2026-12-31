@@ -94,7 +94,7 @@ export default (test) => {
   });
 
   test('the extension lists are the ones the sandbox and the OCR/binary calls rely on', () => {
-    for (const e of ['.js', '.mjs', '.html', '.css', '.json', '.md', '.ino', '.cpp', '.frag']) {
+    for (const e of ['.js', '.mjs', '.html', '.css', '.json', '.md', '.ino', '.cpp', '.frag', '.py']) {
       assert.ok(P.TEXT_EXT.includes(e), `${e} must be writable as text`);
     }
     for (const e of ['.png', '.jpg', '.wav', '.woff2']) {

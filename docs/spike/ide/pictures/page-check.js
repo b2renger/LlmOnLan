@@ -9,6 +9,7 @@ const { app, BrowserWindow, session } = require('electron');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+if (process.env.IDE_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }      // 3D on the processor: nothing on the card
 const { checkPage } = require(path.join(__dirname, '..', '..', '..', '..', 'shell', 'build', 'main', 'pageCheck.js'));
 
 // What the Preview's server adds to a project (studio.ts agentPageExtras): the film's page and its library.

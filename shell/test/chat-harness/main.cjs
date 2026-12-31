@@ -271,6 +271,54 @@ function wireDebugLog() {
 // The IDE's coding agent (docs/plans/IDE_PLAN.md): the REAL createStudio from the compiled main output, over the
 // harness's projects root, with test/mock-dsh.mjs as the runtime (on the harness runner's own Node) — never a real
 // dsh or a real farm. The endpoint only lands in the patch file: the mock never calls it.
+// A film's shots changed by hand (LOL_MOTION_PLAN step 4): the REAL build/main/handWork.js, over stand-ins for EffectCraft's and
+// AniCraft's command lines, which write what the real ones do (test/fixtures/hand was made by them) and open no window.
+function wireHand() {
+    const { createHandWork, installHandWork } = require(path.join(__dirname, '..', '..', 'build', 'main', 'handWork.js')); const { EventEmitter } = require('events');
+    const made = path.join(__dirname, '..', 'fixtures', 'hand'); const after = (args, name) => args[args.indexOf(name) + 1];
+    const run = async (_cli, args) => {
+        if (args.includes('--save-as')) fs.writeFileSync(after(args, '--save-as'), JSON.stringify({ items: { 1: { id: 1, kind: { type: 'Footage', path: JSON.parse(args[2]).paths[0] } }, 2: { id: 2, kind: { type: 'Comp' } } } }));
+        else if (args[0] === 'render') fs.copyFileSync(path.join(made, 'effect.mp4'), after(args, '--out'));
+        else if (args[0] === 'webp') fs.copyFileSync(path.join(made, 'over.webp'), after(args, '--out'));
+        else if (args[0] === 'new') fs.writeFileSync(after(args, '--out'), 'new');
+        else if (args[0] === 'run') fs.writeFileSync(after(args, '--save'), `drawing on ${JSON.parse(fs.readFileSync(args[2], 'utf8')).filter((s) => s.cmd === 'file.import').length} pictures`);
+        else if (args[0] === 'info') return JSON.stringify({ layers: [] });
+        return '{}';
+    };
+    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'hand-work.json'), everyMs: 200, find: () => 'stand-in', run, show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
+        emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:hand:event', m); } });
+    installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    app.on('will-quit', () => { hand.stop(); });
+}
+// A film's shot made by ComfyQ (LOL_MOTION_PLAN step 6): the REAL build/main shotJobs.js, comfyqShots.js and comfyqOwn.js, over a stand-in
+// ComfyQ on loopback whose jobs are where the scenario puts them (harness:comfyq). No machine of the network is ever asked.
+async function wireShots() {
+    const built = (name) => require(path.join(__dirname, '..', '..', 'build', 'main', name)); const http = require('http');
+    const q = await require(path.join(__dirname, '..', 'comfyq-standin.cjs')).standIn({ picture: fs.readFileSync(path.join(__dirname, '..', 'docs-pictures', 'files', 'plage.png')), film: fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'hand', 'effect.mp4')) });
+    const farm = http.createServer((_q, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ machines: q.hosts.map((key) => ({ key })) })); }); await new Promise((r) => farm.listen(0, '127.0.0.1', r));
+    let kept = null; const own = built('comfyqOwn.js').makeComfyqOwn({ farm: () => ({ self: `http://127.0.0.1:${farm.address().port}`, key: null }), resultsDir: () => tmpDir(), secret: 'harness', base: 'http://127.0.0.1:9', kept: () => kept, keep: (a) => { kept = a; }, askFile: async () => ({ text: '' }), fit: async (bytes, ext) => ({ bytes, ext, size: [1280, 720] }),
+        fetch: (url, init) => { if (new URL(String(url)).hostname !== '127.0.0.1') throw new Error(`the harness asks no other computer: ${url}`); return fetch(url, init); } });
+    // And Blender (step 7): the REAL blenderShots.js, over a stand-in of the program that reads what it was given and says Blender's lines. A program
+    // that says "# fault …" is stopped by its check, one that says "# error …" cannot run (the first of the two); `hold` keeps it at work.
+    const bl = { on: false, here: true, hold: false, runs: [], ended: 0 };
+    const run = (_exe, args, line) => {
+        const dir = args[args.length - 1]; const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
+        const over = (async () => {
+            const [, kind, why] = /# (fault|error) (.*)/.exec(scene) || []; if (kind === 'error') { line(`SHOT ${JSON.stringify({ error: why })}`); return 4; }
+            const faults = why ? [why] : []; line(`SHOT ${JSON.stringify({ faults, frames: 50 })}`); if (faults.length && job.strict) return 4;
+            for (let i = 1; i <= 50 && !dead; i += 1) { line(`00:01.000  render           | Video append frame ${i}`); await new Promise((r) => setTimeout(r, 6)); while (bl.hold && i === 20 && !dead) await new Promise((r) => setTimeout(r, 30)); }
+            if (dead) { bl.ended += 1; return null; } fs.copyFileSync(path.join(__dirname, '..', 'fixtures', 'hand', 'effect.mp4'), path.join(dir, 'out.mp4')); return 0;
+        })();
+        return { over, kill: () => { dead = true; } };
+    };
+    const blender = built('blenderShots.js').blenderShots({ on: () => bl.on, find: () => (bl.here ? 'stand-in' : null), kit: path.join(__dirname, '..', '..', 'assets', 'blender-shot'), run });
+    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    installShotJobs(jobs, maker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    ipcMain.handle('harness:blender-shots', (_e, now) => { Object.assign(bl, now || {}); return bl; });
+    ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
+    app.on('will-quit', () => { jobs.end(); blender.end(); q.close(); farm.close(); });
+}
 const STUDIO_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'studio.js');
 /** @type {any} */
 let studio = null;
@@ -281,6 +329,8 @@ function wireStudio() {
     // A page of a project runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3): the real build/main/pageGraphs.js.
     const pageRuns = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageGraphs.js')).pageGraphs((m) => harnessWin.webContents.send('lol:computer:page', m));
     ipcMain.on('lol:computer:page-line', (_e, id, line) => pageRuns.said(id, line));
+    let noAgent = '';      // a computer without the coding agent: 'there' (its install works) or 'fails' (it does not)
+    ipcMain.handle('harness:no-agent', (_e, how) => { noAgent = String(how || ''); return true; });
     const programs = runBuild && runBuild.createProgramRunner({ electron: require('electron'), nodeLike: fs.readFileSync(NODE_LIKE, 'utf8') });
     // The safety review's attempts against that window, for k54 (run-walls.cjs).
     ipcMain.handle('harness:run-walls', () => require('./run-walls.cjs')({ electron: require('electron'), work: path.join(tmpDir(), 'run-walls'), nodeLike: fs.readFileSync(NODE_LIKE, 'utf8') }));
@@ -295,7 +345,7 @@ function wireStudio() {
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
-        runtime: () => ({ node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
+        runtime: () => (noAgent ? null : { node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
         computer: () => ({ url: 'http://127.0.0.1:9/mcp', token: 'harness' }),   // "Use the Computer" can be switched on; the mock calls no tool, a scenario does (k49)
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:studio:event', m); },
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
@@ -332,7 +382,11 @@ function wireStudio() {
     ipcMain.handle('lol:studio:skills-open', () => ({ ok: true }));   // the harness opens no folder on screen
     ipcMain.handle('lol:studio:status', () => studio.status());
     ipcMain.handle('lol:studio:serve', (_e, id) => (typeof id === 'string' ? studio.serve(id) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
-    ipcMain.handle('lol:studio:install', () => ({ ok: false, code: 'E_RUNTIME', message: 'the harness downloads nothing' }));
+    ipcMain.handle('lol:studio:install', async (e) => {
+        if (noAgent !== 'there') return { ok: false, code: 'E_RUNTIME', message: 'the harness downloads nothing' };
+        for (const p of [{ phase: 'check' }, { phase: 'download', percent: 40 }, { phase: 'extract' }]) { e.sender.send('lol:studio:event', { turnId: '', install: p }); await new Promise((r) => setTimeout(r, 400)); }
+        noAgent = ''; return { ok: true };
+    });
     ipcMain.handle('lol:studio:share', (_e, id, on) => (typeof id === 'string' ? studio.share(id, on === true) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:history', (_e, id) => studio.history(String(id)));
     ipcMain.handle('lol:studio:changes', (_e, id, oid) => studio.changes(String(id), String(oid)));
@@ -343,6 +397,8 @@ function wireStudio() {
     ipcMain.handle('lol:studio:push', (_e, id) => studio.push(String(id)));
     ipcMain.handle('lol:studio:pull', (_e, id) => studio.pull(String(id)));
     app.on('will-quit', () => { void studio.dispose(); });
+    wireHand();
+    void wireShots();
     console.log('[harness-main] studio wired (mock dsh)');
     return true;
 }

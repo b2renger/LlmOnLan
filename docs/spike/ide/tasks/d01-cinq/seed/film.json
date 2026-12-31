@@ -1,0 +1,7 @@
+{ "title": "Cinq plans en 3D", "lang": "fr", "width": 1920, "height": 1080, "style": "affiche", "palette": "rouge", "shots": [
+  {"id": "01-ballon", "name": "La montgolfière", "seconds": 5, "ask": "Une montgolfière rayée monte doucement dans le ciel au-dessus d'une prairie.", "maker": "3d"},
+  {"id": "02-plateau", "name": "Le plateau", "seconds": 5, "ask": "Un plateau rond tourne lentement et présente une lampe de bureau.", "maker": "3d"},
+  {"id": "03-boite", "name": "La boîte", "seconds": 5, "ask": "Une boîte en carton s'ouvre et une balle jaune en sort en sautant.", "maker": "3d"},
+  {"id": "04-panneaux", "name": "Les panneaux", "seconds": 5, "ask": "Dix panneaux blancs pivotent l'un après l'autre et découvrent un mur rouge.", "maker": "3d"},
+  {"id": "05-voiture", "name": "La voiture", "seconds": 5, "ask": "Une voiture bleue passe devant trois immeubles, de droite à gauche.", "maker": "3d"}
+] }

@@ -11,7 +11,7 @@
 
 export const TEXT_EXT = Object.freeze([
   '.html', '.htm', '.js', '.mjs', '.css', '.json', '.md', '.txt', '.svg', '.ino', '.h', '.hpp',
-  '.c', '.cpp', '.ini', '.yml', '.yaml', '.csv', '.glsl', '.frag', '.vert',
+  '.c', '.cpp', '.ini', '.yml', '.yaml', '.csv', '.glsl', '.frag', '.vert', '.py',
 ]);
 
 export const BIN_EXT = Object.freeze([

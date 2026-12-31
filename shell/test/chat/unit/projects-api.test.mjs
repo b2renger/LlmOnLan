@@ -251,6 +251,15 @@ export default (test) => {
     err(await api.create({ name: 'q3', kind: 'dom' }), 'E_QUOTA', 'one project too many');
   });
 
+  test('quotas: what a film\'s shot is drawn again into (LOL Motion, by hand) does not fill the project; the work itself counts', async () => {
+    const root = path.join(tempRoot('drawn'), 'p');
+    const api = createProjectsApi({ rootDir: root, shellApi: fakeShell(), limits: { files: 9, bytes: 40, textMax: 30, projects: 2 } });
+    const id = ok(await api.create({ name: 'f', kind: 'film' }), 'create').project.id; const at = path.join(root, id, 'shots', '01-a');
+    fs.mkdirSync(at, { recursive: true }); for (const f of ['shot.mp4', 'effect.mp4', 'over.webp']) fs.writeFileSync(path.join(at, f), 'x'.repeat(900));
+    ok(await api.write(id, 'film.json', '{}'), 'the list can still be written');
+    fs.writeFileSync(path.join(at, 'effect.ecproj'), 'x'.repeat(39)); err(await api.write(id, 'look.mjs', 'abc'), 'E_QUOTA', 'a work done by hand is a file like another');
+  });
+
   test('the write rate limit is a token bucket, and it refills', async () => {
     const root = path.join(tempRoot('rate'), 'p');
     let clock = 1_000_000;

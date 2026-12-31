@@ -33,8 +33,12 @@ import { startMcpServer, pageCaller, publishedTools, TOOLS as MCP_TOOLS, MCP_POR
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
-import { makeComfyqOwn } from './comfyqOwn';
-import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
+import { makeComfyqOwn, type Direct } from './comfyqOwn';
+import { createHandWork, installHandWork } from './handWork';
+import { createShotJobs, installShotJobs } from './shotJobs';
+import { blenderShots } from './blenderShots';
+import { comfyqShots } from './comfyqShots';
+import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
@@ -43,7 +47,7 @@ import { installPageWindow, frameAllowed, answerEndGuest } from './pageWindow';
 import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
-    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, releaseAssetUrl, installFrom,
+    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, newestWith, installFrom,
 } from './sidecarManager';
 import { ShellSettings, DiscoveredFarm, ScanRange, McpoState } from './types';
 import {
@@ -112,6 +116,8 @@ const pushHome = () => { if (win && !win.isDestroyed()) win.webContents.send('lo
 const sidecar = new SidecarSupervisor();
 // The creative apps of this computer behind one tool (appsDoor.ts, APPS_DOOR_PLAN). Its links are signed with the install's token.
 let appsDoor: AppsDoor | null = null;
+let blenderMaker: ReturnType<typeof blenderShots> | null = null; // Blender for a film's shots; stopped when its switch goes off, and with the app
+let comfyqDirect: Direct | null = null; // ComfyQ for a film's shots (comfyqShots.ts); null through the farm's relay
 const mcpo = new McpoSupervisor(); // local Blender assistant-tools server (opt-in)
 let discovery: Discovery | null = null;
 
@@ -892,6 +898,23 @@ function registerIpc(): void {
     ipcMain.handle('lol:projects:reveal', (_e, id: unknown) => (isStr(id) ? projects().reveal(id) : badArgs));
     ipcMain.handle('lol:projects:open', (_e, id: unknown) => (isStr(id) ? projects().open(id) : badArgs));
     ipcMain.handle('lol:projects:path', (_e, id: unknown) => (isStr(id) ? projects().path(id) : badArgs));
+    // A film's shots changed by hand in EffectCraft or AniCraft (handWork.ts).
+    const hand = createHandWork({
+        folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        memory: path.join(app.getPath('userData'), 'hand-work.json'),
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
+    });
+    installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    // A film's shot made by ComfyQ (shotJobs.ts, comfyqShots.ts): the same ComfyQ as the chat's, once its door is open (below).
+    const comfyqMaker = comfyqShots(() => comfyqDirect);
+    // And one drawn by Blender from the agent's scene.py (blenderShots.ts), only while Preferences ▸ Blender is on.
+    const blender = blenderMaker = blenderShots({ on: () => mcpo.isEnabled(), find: () => findApp(APPS.find((a) => a.id === 'blender')!), kit: path.join(app.getAppPath(), 'assets', 'blender-shot') });
+    installShotJobs(createShotJobs({
+        folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
+        makers: { comfyq: comfyqMaker, blender },
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
+    }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {
@@ -995,8 +1018,8 @@ function registerIpc(): void {
     ipcMain.handle('lol:studio:token', (_e, id: unknown, token: unknown) => (isStr(id) && (token === null || isStr(token)) ? studio().token(id, token as string | null) : badStudio));
     ipcMain.handle('lol:studio:push', (_e, id: unknown) => (isStr(id) ? studio().push(id) : badStudio));
     ipcMain.handle('lol:studio:pull', (_e, id: unknown) => (isStr(id) ? studio().pull(id) : badStudio));
-    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (the latest release's as a
-    // fallback) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
+    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (another release's as a
+    // fallback, newestWith) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
     // A person's click, never automatic; progress rides the studio event channel.
     let installing: Promise<unknown> | null = null;
     ipcMain.handle('lol:studio:install', () => {
@@ -1006,9 +1029,8 @@ function registerIpc(): void {
         installing = (async () => {
             try {
                 say({ phase: 'check' });
-                const url = (await releaseAssetUrl(`v${app.getVersion()}`, name).catch(() => null))
-                    || (await releaseAssetUrl('latest', name).catch(() => null));
-                if (!url) return { ok: false, code: 'E_RUNTIME', message: `There is no ${name} on the release yet.` };
+                const url = await newestWith(app.getVersion(), name);
+                if (!url) return { ok: false, code: 'E_RUNTIME', message: `The coding agent for this computer is not on GitHub (${name}). A new version may be on its way there: try again in an hour.` };
                 await studioApi?.dispose();
                 await installFrom(url, path.join(app.getPath('userData'), 'dsh-runtime'), say, { precompile: false, label: 'the coding agent' });
                 say({ phase: 'done' });
@@ -1130,7 +1152,7 @@ function registerIpc(): void {
         // Mark it a user choice so a farm's Blender recommendation won't override it.
         updateSettings({ blenderMcp: v, blenderMcpUserSet: true });
         if (v) await mcpo.reservePort();   // its address is in Open WebUI's env before mcpo starts
-        void mcpo.setEnabled(v);
+        void mcpo.setEnabled(v); if (!v) blenderMaker?.end();
         syncBlenderTools();
         return { ...mcpo.getState(), enabled: v };
     });
@@ -1545,10 +1567,9 @@ app.whenReady().then(async () => {
                 ...(opens.length ? { filters: [{ name: 'Files it opens', extensions: opens }, { name: 'All files', extensions: ['*'] }] } : {}) });
             return r.canceled ? [] : r.filePaths;
         });
-        const comfyq = {
-            ...makeComfyq(kept),
-            ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, askFile, fit: async (bytes, ext, box) => (win && !win.isDestroyed() ? fitPicture(win.webContents, bytes, ext, box) : null), kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
-        };
+        const own = loadSettings().comfyqThroughFarm ? null : makeComfyqOwn({ ...kept, askFile, fit: async (bytes, ext, box) => (win && !win.isDestroyed() ? fitPicture(win.webContents, bytes, ext, box) : null), kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } });
+        comfyqDirect = own ? own.direct : null;
+        const comfyq = { ...makeComfyq(kept), ...(own ? { open: own.open } : {}) };
         // The creative apps (APPS_DOOR_PLAN). For an app with a tool of its own, "on" is: that tool is offered to Open WebUI.
         const appOn = (id: string): boolean => {
             const s = loadSettings();
@@ -1714,7 +1735,7 @@ app.on('before-quit', async (e) => {
     if (quitting) return;
     quitting = true;
     e.preventDefault();
-    discovery?.stop();
+    discovery?.stop(); blenderMaker?.end();
     // A guaranteed exit. This used to be a bare `await` on the cleanup, which is
     // fine until it is not: killTree resolves from a taskkill callback, and
     // anything that wedges there (an unkillable python child, a stuck driver

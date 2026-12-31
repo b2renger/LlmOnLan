@@ -77,7 +77,7 @@ file stays the whole list.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
-      2026-12-30 19:21), steps 2, 3 and 5: **released in v0.2.34**. Then 4 (*Open in EffectCraft / AniCraft*), 7a, 6 and 7, and people who sit (1c).
+      2026-12-30 19:21), steps 2, 3 and 5: **released in v0.2.34**. 4 (*Open in EffectCraft / AniCraft*), 7a (3D), 6 (ComfyQ), 7 (Blender) and the look: **built 2026-12-31, on `main` for v0.2.37**. Then people who sit (1c).
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
