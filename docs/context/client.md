@@ -190,7 +190,7 @@
   no-op set before the page's own scripts (a page's print held the main process); at most 10 s to load, then 4 s of
   running, then 3 s to answer: a page that does not is *stalled*, and its renderer ended (a heavy 3D page on a small computer is slow, not stalled). It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
-  origin is *not checked* (no false errors); a cancelled data request or picture adds the line *"The check runs the
+  origin is *not checked* (no false errors); neither is one that the browser refused 3D to because the computer's graphics program had stopped (`no3d`, since v0.2.39); a cancelled data request or picture adds the line *"The check runs the
   page offline: what it gets from <host> was not loaded…"* (`reachedHosts`, the first three), a font or a stylesheet
   nothing (2026-12-09). The result (`pageCheck`, after `done`) goes on the reply's record
   (`message.pageErrors`, `projects/agent.mjs` `pageNote`): a note under the reply, and on the newest reply **Try to fix
@@ -451,7 +451,9 @@
   whole from the first moment to the last, in the film's own shape. It is drawn by the project's own three.js (`vendor/three/`, copied the first time) in one WebGL renderer for the whole page, straight into the film's picture: titles, passages, work by hand,
   the look and the .mp4 are those of any shot. Colours may be the film's (`a`, `b`, `ground`…), so another style changes them. **The film's check asks each such shot what is wrong with it** (`check` in `lol-motion.mjs`): a thing out of the picture, hidden,
   hung at half its height, a thing that falls beside what should receive it, or hops from elsewhere than its own place, a camera that goes through a wall, a picture all black or burnt; an error says the line of the file. A window without WebGL says so on the shot. No glass that bends light, no cloth, no liquid, no model from a file, no `solid` yet.
-  Harness `k51-d`, units `lol-scene.test.mjs`.
+  **The computer's 3D can stop for some minutes** (2026-12-31, not released yet): when its graphics program restarts, Chromium refuses WebGL to every page of 127.0.0.1, so to every film, for two minutes or more; the refusal only says so in an event (`webglcontextcreationerror`, “…and was blocked”).
+  Then the shot says that there is nothing to change in it, the film's page asks for 3D again every five seconds and loads itself anew when it has it, LOL Motion says it on its line, and nothing goes to the agent (`refusal`, `rests` in `lol-shapes.mjs`, for `lol-scene.mjs` and `lol-matter.mjs`; `lol-rests` in `lol-film.mjs`).
+  Harness `k51-d`, `k66`, units `lol-scene.test.mjs`.
   **Matter and light** (the style `matiere`; 2026-12-31, released in v0.2.38; FILM_CRAFT_PLAN step 3): a shot's file gives no `draw` but `things(t, seconds)`, the solid forms that are there at the moment `t`, with its ground, its size (`close`, `wide`…), its words and
   how it leaves. `lol-stage.mjs` does the filming: it places the camera so that the thing and its letters fill the picture as asked, in the film's own shape, sets the word on the wall where the thing hides it least, on one to three rows, and links each shot to the next by one
   movement. `lol-matter.mjs` draws it with one WebGL 2 program (up to 22 forms that melt into each other; clay, lacquer, chrome, glass, water; soft shadows, depth of field, glow), and holds the verbs of movement (`spring`, `wind`, `fall`, `squash`…). The skill is `motion-matter`.

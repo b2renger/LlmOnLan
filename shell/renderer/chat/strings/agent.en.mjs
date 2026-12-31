@@ -66,6 +66,7 @@ registerStrings('agent', {
   pageReached: 'The check runs the page offline: what it gets from outside this computer was not loaded, and the code that uses it did not run.',
   pageReachedFrom: 'The check runs the page offline: what it gets from {hosts} was not loaded, and the code that uses it did not run.',
   pageOutside: 'This page loads code from the internet ({host}): it was not checked.',
+  pageNo3d: 'The 3D of this computer has stopped for a few minutes: this page was not checked. There is nothing to change in it.',
   pageFix: 'Try to fix the errors',
   tipPageFix: 'Send these errors to the coding agent, as your message',
   pageFixText: 'The page shows these errors when it runs. Fix them, and change nothing else:\n{errors}',

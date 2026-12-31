@@ -121,6 +121,8 @@ async function load(line, k, i, name, lang) {
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
 }
 
+// 3D stopped for some minutes: LOL Motion says it, and nothing is said of the check, which would be sent to the agent; the film loads itself anew (lol-shapes.mjs ▸ rests).
+const resting = () => !!(/** @type {any} */ (globalThis).lolRests); addEventListener('lol-rests', () => tell({ rests: true }));
 async function start() {
   const r = await fetch('film.json'); if (!r.ok) throw new Error(FR ? 'film.json n\'est pas dans le projet.' : 'film.json is not in the project.');
   /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
@@ -148,6 +150,6 @@ async function start() {
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;
-  tell({ faults: f.faults.map(String), checked: true });
+  if (!resting()) tell({ faults: f.faults.map(String), checked: true });
 }
-start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); tell({ faults: [String((e && e.message) || e)], checked: true }); });
+start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); if (!resting()) tell({ faults: [String((e && e.message) || e)], checked: true }); });

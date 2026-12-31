@@ -85,6 +85,11 @@ export default (/** @type {any} */ test) => {
   test('what the check cancelled is not an error: the network noise goes when a request was cancelled, and only then', () => {
     const noise = ['Uncaught (in promise) TypeError: Failed to fetch', "WebSocket connection to 'ws://127.0.0.1:4000/' failed", 'index.html:3: real bug'];
     assert.deepEqual(summarise(seen({ consoleErrors: noise, reached: true })).errors, ['index.html:3: real bug']);
+    // The computer's 3D stopped, and the browser refuses it to every page: nothing to correct in this one, and no button to do it.
+    const blocked = summarise(seen({ consoleErrors: ['vendor/three/three.core.js:2053: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Web page caused context loss and was blocked', 'index.html:9: Uncaught TypeError: null'] }));
+    assert.deepEqual([blocked.errors, blocked.no3d], [[], true]);
+    assert.equal(pageNote(blocked).fix, null); assert.match(pageNote(blocked).note, /nothing to change in it/);
+    assert.equal(summarise(seen({ consoleErrors: ['THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL is disabled'] })).errors.length, 1, 'a computer without 3D is still said');
     assert.equal(summarise(seen({ consoleErrors: noise })).errors.length, 3, 'nothing was cancelled: a failed fetch is the page\'s own');
   });
 

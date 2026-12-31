@@ -362,7 +362,7 @@ export function handLength(s, said) {
 
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string, chart?: boolean}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string, chart?: boolean}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean, rests?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
@@ -378,6 +378,7 @@ export function heard(data) {
     out.shot = { n: m.shot.n, files: files.length && files.every(kind) ? files : [], why: text(m.shot.why) };
   }
   if (Number.isFinite(m.at)) out.at = m.at;
+  if (m.rests === true) out.rests = true;
   if (Array.isArray(m.faults)) out.faults = m.faults.slice(0, 40).map(text);
   if (m.checked === true) out.checked = true;
   if (Number.isFinite(m.seconds)) out.seconds = m.seconds;

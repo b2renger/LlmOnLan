@@ -19,6 +19,8 @@ export interface PageCheck {
     reachedHosts: string[];
     /** The page did not answer in time (a loop at load, or one that holds its renderer). */
     stalled: boolean;
+    /** The computer's graphics program had stopped, and the browser refused 3D to every page for a while: the page was not checked. */
+    no3d?: boolean;
 }
 
 export interface PageCheckElectron {
@@ -76,6 +78,8 @@ export function sourceOf(sourceId: string, origin: string, line: number): string
 export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean }): PageCheck {
     const reachedHosts = (seen.reachedHosts || []).slice(0, 3);
     if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, reachedHosts, stalled: false };
+    // Chromium's own words (webgl_rendering_context_base.cc), logged by three.js. What the page throws after them comes of it: no error of the page's.
+    if (seen.consoleErrors.some((c) => /caused context loss and was blocked/i.test(c))) return { errors: [], outside: null, reached: seen.reached, reachedHosts, stalled: false, no3d: true };
     const out: string[] = [];
     const add = (s: string) => { const line = s.replace(/\s+/g, ' ').trim(); if (line && !out.includes(line)) out.push(line); };
     for (const c of seen.consoleErrors) {

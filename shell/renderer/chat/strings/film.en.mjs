@@ -159,6 +159,7 @@ registerStrings('film', {
   tipRedoChart: 'The agent changes this chart as you say. It does not see the rows of your table',
   noteChart: 'Your note is kept: its words and its place. The picture is not, because your table can be read on it and the farm’s model never sees it.',
   // ---- the look: the farm's model sees small pictures of the film
+  rests: 'The 3D of this computer has stopped for a few minutes. Nothing is wrong with your film: it comes back by itself.',
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',
   lookStop: 'Stop looking',
   tipLookStop: 'The film stays as it is',

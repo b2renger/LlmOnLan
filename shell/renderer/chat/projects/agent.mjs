@@ -271,6 +271,7 @@ export function onPageCheck(turnId, fn) {
 export function pageNote(c) {
   if (!c) return null;
   if (c.outside) return { note: t('agent.pageOutside', { host: c.outside }), fix: null };
+  if (c.no3d) return { note: t('agent.pageNo3d'), fix: null };
   const errors = (c.errors || []).slice();
   if (c.stalled) errors.push(t('agent.pageStalled'));
   // Named when the check said where (a reply saved before 2026-12-09 has no hosts: the general sentence).
