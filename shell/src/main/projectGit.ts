@@ -49,6 +49,9 @@ async function headOids(dir: string): Promise<Map<string, string>> {
  */
 const settled = { ...fs, promises: { ...fs.promises, readdir: async (p: string) => (await fs.promises.readdir(p)).filter((n) => !/\.[a-z0-9]{8}\.tmp$/.test(n)) } };
 
+/** A film's copy of the person's own Blender file (ownBlend.ts) is in no history, so in no Push, whatever .gitignore says: the agent may write that file, and an older one comes back. */
+const HERE_ONLY = /^refs\/blender\/[^/]+\.blend$/i;
+
 /**
  * Stage everything (new, changed, deleted) and commit. Returns the new commit's oid, or null when nothing changed.
  * A change is decided by CONTENT (each file hashed as a git blob, compared with the last commit): the status
@@ -61,6 +64,7 @@ export async function commitAll(dir: string, message: string, author = PERSON): 
     const add: string[] = [];
     const remove: string[] = [];
     for (const [filepath, , work] of await git.statusMatrix({ fs: settled, dir })) {
+        if (HERE_ONLY.test(filepath)) continue;
         if (work === 0) { if (head.has(filepath)) remove.push(filepath); continue; }
         const { oid } = await git.hashBlob({ object: fs.readFileSync(path.join(dir, filepath)) });
         if (head.get(filepath) !== oid) add.push(filepath);

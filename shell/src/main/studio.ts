@@ -1214,6 +1214,10 @@ process.stdin.on('end', () => {
   for (const p of [args.file_path, args.path]) {
     if (typeof p === 'string' && p && !inside(p)) deny('only files inside this project can be read or changed (' + p + ' is outside).');
   }
+  // A Blender file of the person's stays on this computer (ownBlend.ts): the model gets the list beside it, never the file.
+  for (const p of [args.file_path, args.path]) {
+    if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().endsWith('.blend')) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
+  }
   // The project's history and its settings are LlmOnLan's: .git/config holds the remote a person's Push sends to (with
   // the token kept for its host), project.json the project's settings. Read them, never change them.
   if (input.tool_name === 'write' || input.tool_name === 'edit') {

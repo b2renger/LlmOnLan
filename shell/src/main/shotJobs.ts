@@ -12,9 +12,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { Refused } from './comfyqOwn';
 import { put, straight, unkept } from './handWork';
+import { blendOf } from './ownBlend';
 
 export type What = 'picture' | 'clip' | 'film';
-export interface ShotAsk { what: What; /** What it is told: a sentence, or Blender's program. */ prompt: string; film: { width: number; height: number; seconds: number }; /** The picture it starts from, whole address. */ from: string | null; /** Blender: the film's colours by their role, and whether what its check finds stops it. */ colours?: Record<string, string>; strict?: boolean }
+export interface ShotAsk { what: What; /** What it is told: a sentence, or Blender's program. */ prompt: string; film: { width: number; height: number; seconds: number }; /** The picture it starts from, whole address. */ from: string | null; /** Blender: the film's colours by their role, and whether what its check finds stops it. */ colours?: Record<string, string>; strict?: boolean; /** Blender: the film's copy of the person's own file that the shot starts from, whole address. */ theirs?: string }
 export interface ShotLook { state: 'waiting' | 'running' | 'made' | 'failed'; ahead?: number; start?: string; typical?: string; /** Pictures drawn, of how many. */ done?: number; of?: number; why?: string; code?: string }
 export interface Maker {
     /** Starts it, and gives its name there. */ start: (ask: ShotAsk) => Promise<string>;
@@ -102,9 +103,10 @@ export function createShotJobs(deps: ShotDeps) {
             if (starting.has(maker) || live().some((j) => j.maker === maker)) return no('E_BUSY', 'one at a time');
             const from = ask.from ? path.join(dir, ask.from) : null;
             if (ask.what === 'clip' ? !from || !TAKE.test(ask.from!) || !ask.from!.startsWith('picture-') || !straight(dir, from) || !fs.existsSync(from) : !!from) return no('E_ARGS', 'a clip starts from a picture of the shot');
+            const theirs = ask.theirs ? blendOf(path.dirname(path.dirname(dir)), ask.theirs) : ''; if (ask.theirs && (maker !== 'blender' || !theirs)) return no('E_NOCOPY', 'the film has no copy of this Blender file');
             const me = { at: `${projectId}/${shotId}`, off: false }; starting.set(maker, me);
             try {
-                const ref = await m.start({ ...ask, from });
+                const ref = await m.start({ ...ask, from, ...(ask.theirs ? { theirs } : {}) });
                 if (me.off) { m.over?.(ref); return await m.stop(ref).then(() => no('E_STOPPED', 'stopped'), (e) => no('E_LEFT', String((e as Error).message || e).slice(0, 300))); }
                 const job: Job = { projectId, shotId, maker, what: ask.what, ref };
                 jobs = [...jobs.filter((j) => j.projectId !== projectId || j.shotId !== shotId), job]; keep(); deps.emit(view(job)); void look(); return { ok: true };
@@ -136,8 +138,8 @@ export function installShotJobs(jobs: ShotJobs, cards: () => Promise<unknown>, b
         const ask = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>; const f = (ask.film && typeof ask.film === 'object' ? ask.film : {}) as Record<string, unknown>;
         const film = { width: size(f.width, 8192), height: size(f.height, 8192), seconds: size(f.seconds, 600) };
         const film3d = ask.what === 'film'; const tones = Object.entries(ask.colours && typeof ask.colours === 'object' ? ask.colours : {}); const colours = Object.fromEntries(tones.slice(0, 12).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && /^#[0-9a-f]{6}$/i.test(String(v)))) as Record<string, string>;
-        return str(id) && str(shot) && str(maker) && (ask.what === 'picture' || ask.what === 'clip' || film3d) && str(ask.prompt, film3d ? 200_000 : 4000) && film.width && film.height && film.seconds && (ask.from === undefined || str(ask.from, 40))
-            ? jobs.make(id, shot, maker, { what: ask.what as What, prompt: ask.prompt, film, ...(ask.from ? { from: ask.from as string } : {}), ...(film3d ? { colours, strict: ask.strict === true } : {}) }) : bad;
+        return str(id) && str(shot) && str(maker) && (ask.what === 'picture' || ask.what === 'clip' || film3d) && str(ask.prompt, film3d ? 200_000 : 4000) && film.width && film.height && film.seconds && (ask.from === undefined || str(ask.from, 40)) && (ask.theirs === undefined || str(ask.theirs, 60))
+            ? jobs.make(id, shot, maker, { what: ask.what as What, prompt: ask.prompt, film, ...(ask.from ? { from: ask.from as string } : {}), ...(film3d ? { colours, strict: ask.strict === true, ...(ask.theirs ? { theirs: ask.theirs as string } : {}) } : {}) }) : bad;
     });
     handle('lol:shots:stop', (id, shot) => (str(id) && str(shot) ? jobs.stop(id, shot) : bad));
     handle('lol:shots:took', (id, shot) => { if (str(id) && str(shot)) jobs.took(id, shot); return true; });

@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed } from '../projects/film.mjs';
+import { STYLES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene } from '../projects/film.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
@@ -31,7 +31,7 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const TOLD_NAME = { picture: 'film.cqToldPicture', clip: 'film.cqToldClip' };
 /** @type {Record<string, string>} */ const COST = { picture: 'film.cqCostPicture', clip: 'film.cqCostClip' };
 /** @type {Record<string, string>} */ const NOT_BOOKED = { E_BUSY: 'film.cqBusy', E_SILENT: 'film.cqSilent', E_LEFT: 'film.cqLeft' };
-/** @type {Record<string, string>} */ const NOT_DRAWN = { E_PROGRAM: 'film.blProgram', E_FAULTS: 'film.blFaults', E_LATE: 'film.blLate', E_CLOSED: 'film.blClosed', E_BUSY: 'film.blBusy' };
+/** @type {Record<string, string>} */ const NOT_DRAWN = { E_PROGRAM: 'film.blProgram', E_FAULTS: 'film.blFaults', E_LATE: 'film.blLate', E_CLOSED: 'film.blClosed', E_BUSY: 'film.blBusy', E_NOCOPY: 'film.blNoCopy', E_THEIRS: 'film.blTheirs' };
 /** @type {Record<string, string>} */ const HAND_HELD = { E_NETWORK: 'film.handNetwork', E_OUTSIDE: 'film.handOutside', E_LINK: 'film.handLink' };
 /** Why a work is not drawn or opened: a sentence of ours, or the program's own words. @param {any} m @param {string} app_ */
 const heldWhy = (m, app_) => { const says = String((m && (m.why || m.message)) || '?'); return m && HAND_HELD[m.code] ? t(/** @type {any} */ (HAND_HELD[m.code]), { app: APP_NAME[app_], why: says }) : says; };
@@ -500,7 +500,7 @@ function createPanel(host, app) {
       // Its maker is another one by now, or the shot is off the list: the file is in the folder, and the film stays as it is.
       if (s && s.maker === j.maker) {
         const how = hows.get(id); if (j.maker === 'blender') { if (j.why) flaws.set(id, j.why); else flaws.delete(id); await app.repo.kvSet(`film-base:${of}:${id}`, ''); }      // shot.mp4 is Blender's now, not the page's
-        if (!await save(setShot(film, id, /** @type {any} */ (j.maker === 'blender' ? { file: j.file, blender: how ? { as: how.as } : undefined } : showTake(s, j.file))), true, true)) return;
+        if (!await save(setShot(film, id, /** @type {any} */ (j.maker === 'blender' ? { file: j.file, blender: how || ownScene(s) ? { ...(ownScene(s) ? { from: ownScene(s) } : {}), ...(how ? { as: how.as } : {}) } : undefined } : showTake(s, j.file))), true, true)) return;
       }
       void shots.took(of, id); jobSaid(id, null);
     }
@@ -537,16 +537,56 @@ function createPanel(host, app) {
   }
   /** @param {any} s */
   function byBlender(s) {
-    const box = make('div', 'film-blender'); const line = make('div', 'film-acts'); const job = jobs.get(s.id);
+    const box = make('div', 'film-blender'); const line = make('div', 'film-acts'); const job = jobs.get(s.id); box.append(...startsFrom(s, (!!job && job.state !== 'failed') || waits(s.id)));
     if ((job && job.state !== 'failed') || waits(s.id)) line.append(button(t('film.cqStop'), 'film-cq-stop', () => { (inLine.get(projectId) || new Map()).delete(s.id); void unbook(s.id); }, t('film.tipBlStop')));
     else if (paths.includes(sourceOf(s))) { const b = button(s.file ? t('film.blAgain') : t('film.blDraw'), 'film-bl-draw', () => { const l = inLine.get(projectId) || new Map(); inLine.set(projectId, l); l.set(s.id, { n: 0, asked: true }); again(s.id); void drain(); }, t('film.tipBlDraw')); b.disabled = !canBlend() || busy; line.append(b); }
     if (line.childElementCount) box.append(line);
     return box;
   }
+  /** The film's copies of the person's own Blender files (src/main/ownBlend.ts), and the shot for which one is being picked. @type {any[]} */ let scenes = []; /** @type {{of: string, id: string}|null} */ let picking = null;
+  /** Why a file was not taken, by shot. @type {Map<string, string>} */ const notTaken = new Map();
+  const seeScenes = async () => { const of = projectId; const l = shots && of ? await shots.scenes(of) : []; if (of === projectId) scenes = Array.isArray(l) ? l : []; };
+  /** What a shot starts from: an empty scene, or a Blender file of the person's. @param {any} s @param {boolean} drawn it is being drawn now @returns {HTMLElement[]} */
+  function startsFrom(s, drawn) {
+    const own = ownScene(s); const of = scenes.find((x) => x.from === own); const twice = (/** @type {any} */ x) => scenes.filter((y) => y.name === x.name).length > 1;
+    const one = choice(t('film.blFrom'), [['', t('film.blEmpty')], ...scenes.map((x) => /** @type {[string, string]} */ ([x.from, twice(x) ? `${x.name} (${x.from.replace(/^.*-|\.md$/g, '')})` : x.name])), ...(own && !of ? [/** @type {[string, string]} */ ([own, own.replace(/^.*\/|\.md$/g, '')])] : [])], 'film-in film-bl-from'); one.value = own; one.title = t('film.tipBlFrom'); one.disabled = busy || drawn || !!picking;
+    one.addEventListener('change', () => { void startFrom(s.id, one.value); });
+    const line = make('div', 'film-acts'); const mine = !!picking && picking.of === projectId && picking.id === s.id;
+    if (mine) line.append(button(t('film.cqStop'), 'film-cq-stop film-bl-nopick', () => { void shots.sceneStop(projectId); }, t('film.tipBlPickStop')));
+    else { const b = button(t('film.blPick'), 'film-bl-pick', () => { void pickFile(s.id, false); }, t('film.tipBlPick')); b.disabled = !canBlend() || busy || drawn || !!picking; line.append(b); }
+    const lost = (of && of.missing) || []; const runs = of ? [...of.programs, ...(of.drivers ? [t('film.blDrivers', { n: of.drivers })] : [])] : []; const some = (/** @type {string[]} */ l) => (l.length > 4 ? t('film.blOthers', { files: l.slice(0, 4).join(', '), n: l.length - 4 }) : l.join(', '));
+    const words = mine ? [t('film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
+    return [field(t('film.blFrom'), one), line, say_];
+  }
+  /** Another start: what was drawn and written was for the one before. The program goes out of the folder, and stays in the film's history. @param {string} id @param {string} from */
+  async function startFrom(id, from) {
+    const of = projectId; const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); if (!s || s.maker !== 'blender' || busy || ownScene(s) === from) return;
+    const at = sourceOf(s); const a = /** @type {any} */ (doc.activeElement); const typing = !!a && list.contains(a) && ['TEXTAREA', 'INPUT'].includes(a.tagName);
+    hows.delete(id); wrong.delete(id); flaws.delete(id); (inLine.get(of) || new Map()).delete(id); if (jobs.has(id)) { void shots.took(of, id); jobs.delete(id); }
+    if (!await save(setShot(film, id, /** @type {any} */ ({ blender: from ? { from } : undefined, file: undefined })), true, typing)) return;
+    if (paths.includes(at)) { await app.projects.remove(of, at); if (door) void door.commit(of, at); if (projectId === of) await refresh(); }
+    if (projectId === of) { if (typing) again(id); else paint(); }
+  }
+  /** A file of the person's: main opens the window, Blender makes the copy. The film's list is written once the agent has finished, if it has begun meanwhile. @param {string} id @param {boolean} yes to a heavy one */
+  async function pickFile(id, yes) {
+    const of = projectId; if (picking || !canBlend()) return; picking = { of, id }; notTaken.delete(id); again(id);
+    const r = await shots.scene(of, yes).catch((/** @type {any} */ e) => ({ ok: false, code: 'E_IO', message: String(e.message || e) })); while (busy && projectId === of) await new Promise((k) => setTimeout(k, 250)); picking = null; if (projectId !== of || !film) { again(picked); return; }      // the copy is in its own film: the list there offers it
+    if (r && r.ok) {
+      await seeScenes(); if (projectId !== of) return;
+      // The same file again, as it is today: the shots drawn from the copy of before say so.
+      if (r.again) await save({ ...film, shots: film.shots.map((/** @type {any} */ x) => (ownScene(x) === r.from && x.file ? { ...x, blender: { from: r.from, as: 'older' } } : x)) }, false, true);
+      await startFrom(id, r.from);
+    } else if (r && r.code === 'E_HEAVY') {
+      const size = Number(r.message) >= 1e9 ? `${(Number(r.message) / 1e9).toFixed(1)} GB` : `${Math.round(Number(r.message) / 1e6)} MB`; again(id);
+      if (await app.dialogs.confirm({ title: t('film.blHeavyTitle', { name: r.name, size }), body: t('film.blHeavyBody'), ok: t('film.blHeavyOk') })) { if (projectId === of) { await pickFile(id, true); return; } }
+      void shots.sceneStop(of);
+    } else if (!r || !['E_CANCEL', 'E_STOPPED'].includes(r.code)) notTaken.set(id, !r ? t('film.blNotTaken', { why: '?' }) : r.code === 'E_KIND' ? t('film.blNotBlend', { name: r.message }) : r.code === 'E_BLENDER' ? t('film.blNotRead', { name: r.name, why: r.message }) : r.code === 'E_BUSY' ? t('film.blPickBusy') : t('film.blNotTaken', { why: r.message || r.code }));
+    again(id); void drain();
+  }
   /** Blender draws the shots in line, one after the other; then what it could not draw goes to the agent. */ let drawing = false;
   async function drain() {
     const of = projectId; const line = inLine.get(of) || new Map();
-    if (drawing || busy || !film || !of || !canBlend() || (!line.size && !wrong.size) || [...jobs.values()].some((j) => j.maker === 'blender' && j.state !== 'failed')) return;
+    if (drawing || busy || picking || !film || !of || !canBlend() || (!line.size && !wrong.size) || [...jobs.values()].some((j) => j.maker === 'blender' && j.state !== 'failed')) return;
     drawing = true;
     try { for (const [id, how] of line) { line.delete(id); const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (s && s.maker === 'blender' && await render(s, how, line)) return; if (projectId !== of || busy || !film) return; again(id); } } finally { drawing = false; if (projectId === of) paintStates(); }
     const found = [...wrong].filter(([id]) => film.shots.some((/** @type {any} */ x) => x.id === id && x.maker === 'blender')).map(([id, w]) => ({ id, ...w }));
@@ -567,7 +607,7 @@ function createPanel(host, app) {
     const { style: styled } = await import('../../../assets/agent-page/lol-styles.mjs'); if (!here()) return later();
     const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette }); const now = film.shots.find((/** @type {any} */ x) => x.id === id) || s;
     hows.set(id, { ...how, as: drawnAs(film, now) }); wrong.delete(id); jobSaid(id, { state: 'booking', what: 'film', maker: 'blender' });
-    const r = await shots.make(of, id, 'blender', { what: 'film', prompt: f.text, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, colours: Object.fromEntries(['a', 'b', 'c', 'd', 'ink', 'white', 'ground'].map((c) => [c, kit.hex(c)])), strict: !how.asked && how.n < MENDS });
+    const r = await shots.make(of, id, 'blender', { what: 'film', prompt: f.text, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, ...(ownScene(now) ? { theirs: ownScene(now) } : {}), colours: Object.fromEntries(['a', 'b', 'c', 'd', 'ink', 'white', 'ground'].map((c) => [c, kit.hex(c)])), strict: !how.asked && how.n < MENDS });
     if (projectId !== of) return true;
     if (r && r.ok) { if ((jobs.get(id) || {}).state === 'booking') jobSaid(id, { state: 'running', what: 'film', maker: 'blender' }); return true; }
     if (r && r.code === 'E_STOPPED') { jobSaid(id, null); return false; }
@@ -712,7 +752,7 @@ function createPanel(host, app) {
       const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender'; const job = theirs || blend ? jobs.get(s.id) : null; const next = !job && (blend ? canBlend() && waits(s.id) : theirs && lined(s.id)); const calm = job ? job.state !== 'failed' : blend ? !why && !flaws.has(s.id) : next;
       if (busy && !theirs && ((g && g.ids.includes(s.id)) || (state === 'todo' && !(g && g.ids.length)))) { state = 'busy'; why = ''; }
       if (next || (job && job.state !== 'failed')) state = 'busy';
-      if (blend && !why && !busy) why = next ? t('film.blNext') : !s.file ? (paths.includes(sourceOf(s)) ? (!bl.here ? t('film.blMissing') : !bl.on ? t('film.blOff') : t('film.blReady')) : '') : flaws.has(s.id) ? t('film.blFlaws', { why: flaws.get(s.id) || '' }) : s.blender && s.blender.as && s.blender.as !== drawnAs(film, s) ? t('film.blStale') : '';
+      if (blend && !why && !busy) why = next ? t('film.blNext') : !s.file ? (ownScene(s) && !paths.includes(ownScene(s).replace(/md$/, 'blend')) ? t('film.blNoCopy') : paths.includes(sourceOf(s)) ? (!bl.here ? t('film.blMissing') : !bl.on ? t('film.blOff') : t('film.blReady')) : '') : flaws.has(s.id) ? t('film.blFlaws', { why: flaws.get(s.id) || '' }) : s.blender && s.blender.as && s.blender.as !== drawnAs(film, s) ? t('film.blStale') : '';
       if (theirs && next) why = t('film.cqLined');
       row.state.textContent = t(/** @type {any} */ (STATE_NAME[state])); row.state.dataset.state = state;
       const w = work.get(s.id); const long = handLength(s, said.get(s.id)); const app_ = w ? APP_NAME[w.app] : '';
@@ -884,7 +924,7 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); notTaken.clear(); scenes = []; serveUrl = ''; pictures.clear(); rows = new Map(); }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
@@ -898,6 +938,7 @@ function createPanel(host, app) {
     if (door) { const s = await door.serve(projectId); if (at !== epoch) return; serveUrl = s && s.ok ? s.url : ''; }
     await refresh();
     if (at !== epoch) return;
+    await seeScenes(); if (at !== epoch) return;
     if (shots) { const l = await shots.of(projectId); if (at !== epoch) return; for (const [k, j] of [...jobs]) if (!['writing', 'booking'].includes(j.state)) jobs.delete(k); for (const j of Array.isArray(l) ? l : []) { jobs.set(j.shotId, j); if (j.state === 'failed') lost(j.shotId); } }
     paint(); mount(); void seeBlender(); void landed().then(drain).then(bookNext);
   }

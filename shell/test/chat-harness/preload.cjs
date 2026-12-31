@@ -86,6 +86,9 @@ if (process.argv.includes('--lol-studio=1')) api.shots = {
     make: (projectId, shotId, maker, ask) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
     stop: (projectId, shotId) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
     took: (projectId, shotId) => ipcRenderer.invoke('lol:shots:took', projectId, shotId),
+    scenes: (projectId) => ipcRenderer.invoke('lol:shots:scenes', projectId),
+    scene: (projectId, yes) => ipcRenderer.invoke('lol:shots:scene', projectId, yes),
+    sceneStop: (projectId) => ipcRenderer.invoke('lol:shots:sceneStop', projectId),
     onEvent: (fn) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
 };
 // The Computer's MCP door, the SAME shape as shell/src/preload/index.ts. No MCP server runs here (a scenario calls a tool

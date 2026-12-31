@@ -60,6 +60,8 @@ export function newFilm(o) {
 export const fileOf = (s) => `shots/${s.id}/${s.file || 'shot.mjs'}`;
 /** What the agent writes for a shot: Blender's program, or the shot's own file. @param {any} s */
 export const sourceOf = (s) => (s.maker === 'blender' ? `shots/${s.id}/scene.py` : fileOf(s));
+/** The person's own Blender scene that a shot starts from: the list of what is in it (src/main/ownBlend.ts), or '' for an empty scene. @param {any} s @returns {string} */
+export const ownScene = (s) => { const from = s.maker === 'blender' && s.blender && s.blender.from; return /^refs\/blender\/scene-\d{1,3}\.md$/.test(String(from)) ? from : ''; };
 
 /** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number, maker?: string}} patch */
 export function setShot(film, id, patch) {
@@ -90,7 +92,7 @@ export function addShot(film, o, paths = []) {
 /** @param {string} about @param {number} seconds */
 export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
-const how = (/** @type {any} */ s, /** @type {any} */ film) => (!s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
+const how = (/** @type {any} */ s, /** @type {any} */ film) => (!s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
 export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(sourceOf(s))).map((/** @type {any} */ s) => s.id);
 
@@ -148,7 +150,7 @@ export function askShots(film, ids, o = {}) {
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
 export function guarded(paths, film, ids) {
   const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(sourceOf));
-  return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p)) && !mine.has(p));
+  return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p) || /^refs\/blender\/[^/]+\.md$/.test(p)) && !mine.has(p));
 }
 
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
@@ -197,7 +199,8 @@ export function withHands(film, paths, was, had) {
 
 // ---- a shot drawn by Blender (LOL_MOTION_PLAN step 7) --------------------------------------------------------------------------
 // The agent writes shots/<id>/scene.py; src/main/blenderShots.ts has the person's Blender draw it into shot.mp4. The line says so once it is
-// there: "maker": "blender", "file": "shot.mp4", "blender": { "as": what of the film it was drawn for }.
+// there: "maker": "blender", "file": "shot.mp4", "blender": { "as": what of the film it was drawn for }. A shot that starts from the person's own
+// Blender file says so there too: "from": "refs/blender/scene-1.md", the list of what is in the film's copy of it (src/main/ownBlend.ts).
 
 /** Blender's film is for this size, these colours and this length: another film, or another length, and it is to draw again. @param {any} film @param {any} s */
 export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
@@ -213,7 +216,7 @@ export const MENDS = 2;
 /** What Blender said of programs it could not run, or whose shot its check stopped, asked of the agent. @param {any} film @param {{id: string, why: string}[]} found */
 export function askRepair(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}${ownScene(s) ? ` (it starts from the person's own scene: ${ownScene(s)})` : ''}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
   return `Blender did not draw this. Correct what it says, in these files only, with the motion-3d skill (its part on Blender), and change nothing else:\n${lines.join('\n')}`;
 }
 

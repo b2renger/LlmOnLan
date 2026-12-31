@@ -683,6 +683,69 @@ export default [
         },
     },
     {
+        // MOTION_APPS_PLAN step 3 (2026-12-31): the shot turns around the person's own model. What they pick is read once; the film keeps a copy and
+        // its list; nothing of where their file was goes to the page, the film's texts or the agent.
+        name: 'k51-o-a-shot-starts-from-the-persons-own-blender-file',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const blender = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.blenderShots(n), now || {}); const DIALOG = 'dialog.chat-dialog[open]'; const FROM = 'refs/blender/scene-1.md'; const PICK = '.film-bl-pick:not(:disabled)';
+            const says = () => h.eval(() => document.querySelector('.film-bl-says')?.textContent || ''); const said = (/** @type {RegExp} */ re) => h.waitFor((/** @type {string} */ x) => (new RegExp(x).test(document.querySelector('.film-bl-says')?.textContent || '') ? true : null), { args: [re.source] }).catch(async () => { throw new Error(`it says “${await says()}”, not ${re}`); });
+            const line = (/** @type {number} */ n, /** @type {RegExp} */ re) => h.waitFor((/** @type {number} */ i, /** @type {string} */ x) => (new RegExp(x).test(document.querySelector(`.film-shot:nth-child(${i}) .film-why`)?.textContent || '') ? true : null), { args: [n, re.source] }).catch(async () => { throw new Error(`the line of shot ${n} never says ${re}: ${JSON.stringify(await st(h)).slice(0, 700)}`); });
+            const starts = () => h.eval(() => { const e = /** @type {any} */ (document.querySelector('.film-bl-from')); return [e.value, [...e.options].map((o) => o.textContent)]; });
+            const wrote = (/** @type {string} */ id, /** @type {string} */ words) => fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/${id}/scene.py: ${words}`);
+            await blender({ on: true, file: null, weighs: 0 }); await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const { projectId } = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null));
+            const film = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.path(p)).path, projectId); const has = () => { try { return fs.readdirSync(path.join(film, 'refs', 'blender')).sort(); } catch { return []; } };
+            const theirs = path.join(film, '..', '..', 'The person things'); fs.mkdirSync(theirs, { recursive: true }); const mine = path.join(theirs, 'Secret chair.blend'); fs.writeFileSync(mine, 'BLENDER one'); fs.writeFileSync(path.join(theirs, 'notes.txt'), 'x');
+
+            // No file, a file that is not Blender's, then a heavy one: it is said before the copy, and a no is a no.
+            await fill(h, '.film-maker', 'blender'); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await starts(), await says()], [['', ['An empty scene']], '']);
+            await press(h, PICK); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await says(), has()], ['', []]);
+            await blender({ file: path.join(theirs, 'notes.txt') }); await press(h, PICK); await said(/^“notes\.txt” is not a Blender file\.$/); h.eq((await blender()).brought.length, 0);
+            await blender({ file: mine, weighs: 734003200 }); await press(h, PICK); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await h.screenshot('k51-o-a-heavy-file');
+            h.assert(/“Secret chair\.blend” is heavy: 734 MB/.test(await h.eval((/** @type {string} */ d) => document.querySelector(d)?.textContent || '', DIALOG))); await press(h, `${DIALOG} .chat-dialog-cancel`); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([has(), (await blender()).brought.length], [[], 1]);
+            await press(h, PICK); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await press(h, `${DIALOG} .chat-dialog-ok`);
+            await said(/^Not found on this computer, or impossible to copy, so the shot is drawn without: wood\.png\. This file has programs of its own \(rig_ui\.py, drivers: 2\), and LlmOnLan never runs them/);
+            h.eq([await starts(), has(), (await blender()).brought.map((/** @type {any} */ b) => b.most), (await st(h)).film.shots[0].blender], [[FROM, ['An empty scene', 'Secret chair.blend']], ['scene-1.blend', 'scene-1.md'], [5e8, 5e8, 0], { from: FROM }]); await h.screenshot('k51-o-the-shot-starts-from-it');
+
+            // The agent is sent to the list, and Blender opens the film's copy.
+            await wrote('01-town', "camera([theirs('chair')], 'three-quarter', orbit=120)"); await press(h, '.film-redo'); await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.states[0][1] === 'made', 40000);
+            const one = await blender(); h.eq([one.runs.length, one.runs[0].job.theirs, (await st(h)).film.shots[0].blender], [1, path.join(film, 'refs', 'blender', 'scene-1.blend'), { from: FROM, as: '1920x1080 papier/mer 2' }]);
+            const chat = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg')].map((m) => m.textContent || '').join('\n')); h.assert(/in Blender, starting from the person's own scene \(read refs\/blender\/scene-1\.md first/.test(chat), chat.slice(-600));
+
+            // Another shot from the same file: the copy is there already.
+            await press(h, '.film-shot:nth-child(2) .film-shot-head'); await fill(h, '.film-maker', 'blender'); await h.waitFor(() => (document.querySelectorAll('.film-bl-from:not(:disabled) option').length === 2 ? true : null)); await fill(h, '.film-bl-from', FROM); await until(h, (s) => (s.film.shots[1].blender || {}).from === 'refs/blender/scene-1.md');
+            await wrote('02-bike', "camera([theirs()], 'front')"); await press(h, '.film-redo'); await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.states[1][1] === 'made', 40000); const two = await blender(); h.eq([two.brought.length, two.runs.length, two.runs[1].job.theirs, has()], [3, 2, one.runs[0].job.theirs, ['scene-1.blend', 'scene-1.md']]);
+
+            // Nothing of where it was, nor its name, in the film's folder (its history too) and in what the agent was told.
+            const texts = []; const walk = (/** @type {string} */ d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== '.git') walk(p); } else if (!/\.(mp4|blend|png|webp|ttf)$/.test(e.name)) texts.push(fs.readFileSync(p, 'utf8')); } }; walk(film);
+            const told = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg')].map((m) => m.textContent || '').join('\n')); for (const no of ['Secret', 'person things', 'wood.png', 'rig_ui']) h.assert(![...texts, told].some((x) => x.includes(no)), `${no} is told`);
+            h.assert(/^refs\/blender\/\*\.blend$/m.test(fs.readFileSync(path.join(film, '.gitignore'), 'utf8')), 'the copy is out of the history');
+
+            // The same file, changed since: one copy, the new one, and both shots say that they are to draw again.
+            fs.writeFileSync(mine, 'BLENDER two'); await blender({ weighs: 0 }); await press(h, PICK); await line(1, /or its Blender file: press Draw it again in Blender\.$/); await line(2, /or its Blender file/); h.eq([has(), fs.readFileSync(path.join(film, 'refs', 'blender', 'scene-1.blend'), 'utf8')], [['scene-1.blend', 'scene-1.md'], 'a copy of BLENDER two']);
+            await press(h, '.film-bl-draw:not(:disabled)'); await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[1].blender.as === '1920x1080 papier/mer 2'); h.eq((await st(h)).film.shots[0].blender.as, 'older');
+
+            // Stop while Blender reads another one: the film stays as it was.
+            const other = path.join(theirs, 'Lamp.blend'); fs.writeFileSync(other, 'BLENDER lamp'); const ended = (await blender({ hold: true, file: other })).ended; await press(h, PICK); await said(/^Choose your file\./); await h.waitFor(() => (document.querySelector('.film-bl-from:disabled') ? true : null)); await press(h, '.film-bl-nopick');
+            await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([(await blender({ hold: false })).ended, has(), (await starts())[0]], [ended + 1, ['scene-1.blend', 'scene-1.md'], FROM]);
+
+            // The agent begins while Blender reads: the list is not written under it, but after it.
+            await blender({ hold: true }); await press(h, PICK); await said(/^Choose your file\./); await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'linger' }); return true; }); await until(h, (s) => s.busy); await blender({ hold: false });
+            for (let i = 0; i < 80 && !has().includes('scene-2.md'); i += 1) await new Promise((r) => setTimeout(r, 50)); const mid = await st(h); if (mid.busy) h.eq(mid.film.shots[1].blender.from, FROM); await until(h, (s) => !s.busy && s.checked && s.film.shots[1].blender.from === 'refs/blender/scene-2.md'); h.eq(has(), ['scene-1.blend', 'scene-1.md', 'scene-2.blend', 'scene-2.md']);
+
+            // An empty scene again: what was written for the chair goes, and the shot is to make.
+            await fill(h, '.film-bl-from', ''); await until(h, (s) => s.film.shots[1].blender === undefined && s.film.shots[1].file === undefined && s.states[1][1] === 'todo'); await h.waitFor(() => (document.querySelector('.film-bl-draw') ? null : true)); h.eq(fs.existsSync(path.join(film, 'shots', '02-bike', 'scene.py')), false);
+
+            // A film that comes back without its copy, as one from another computer: it says which file to choose, and draws nothing.
+            fs.rmSync(path.join(film, 'refs', 'blender', 'scene-1.blend')); const drawn = (await blender()).runs.length; await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-bl-draw:not(:disabled)'); await line(1, /^The film has no copy of its Blender file on this computer/); h.eq((await blender()).runs.length, drawn);
+            h.eq([fs.readFileSync(mine, 'utf8'), fs.readdirSync(theirs).sort()], ['BLENDER two', ['Lamp.blend', 'Secret chair.blend', 'notes.txt']], 'theirs is as it was');
+        },
+    },
+    {
         // The review of 2026-12-31: the look read a shot's sentence only, so what a person had asked to change was a fault for it, and the agent undid it.
         name: 'k51-i-what-a-person-asked-to-change-stays-and-the-look-knows-it',
         needsMock: true,
