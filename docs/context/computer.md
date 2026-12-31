@@ -200,7 +200,7 @@
   armed. A graph that waits for a person or a device (Button, Confirm, Dialog, Converse, a receiving box, Trigger), or that came from someone and
   was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. For a chat it is text in, text out: a picture is only named.
   The panel proposes each name from the graph's own arrows, on both sides (`doorName`; with none, `text`, `picture` or `answer`), and `list_graphs` gives, for the open graph, the names it
-  will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). An Image box that holds a picture is not proposed as a way in. Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
+  will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). Beside it, `publishing` says that only the person can publish, where, and that a call's inputs stand in for the boxes' words (2026-12-31: a model asked to publish renamed the graph and said it was done). An Image box that holds a picture is not proposed as a way in. Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
   **A page of LOL Vibe runs a published graph** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 3): it imports `/lol-computer.mjs`
   (`assets/agent-page/`), whose `run(name, inputs, {onStep, signal})` posts to `/lol-computer/run` on the project's own Preview server
   (`src/main/pageGraphs.ts`; never on the LAN share), answered line by line: the steps, then what comes out. An Image box is a way in too, for a page

@@ -49,6 +49,19 @@ export default (test) => {
     assert.ok(none.isError && /No box b/.test(none.text));
   }));
 
+  test('list_graphs says who publishes the open graph, and nothing of it once it is published', () => withGraph(async (tool) => {
+    const row = { id: 'g1', name: 'graph_first', what: '', inputs: [], outputs: [] };
+    const app = { published: { has: () => false, tools: () => /** @type {any[]} */ ([]), proposed: () => /** @type {any} */ (row) } };
+    /** @type {any} */ (globalThis).window.LolComputer.app = app;
+    const [open, other] = JSON.parse((await tool('list_graphs')).text);
+    assert.equal(open.ifPublished.run, 'first');
+    assert.match(open.publishing, /person.*press Publish, turn Published on/);
+    assert.equal(other.publishing, undefined);
+    Object.assign(app.published, { tools: () => [row], proposed: () => null });
+    const [done] = JSON.parse((await tool('list_graphs')).text);
+    assert.deepEqual([done.published.run, done.publishing], ['first', undefined]);
+  }));
+
   test('add_box: a place no person would find again is not taken', () => withGraph(async (tool, now) => {
     const at = async (a) => { const { id } = JSON.parse((await tool('add_box', { type: 'note', ...a })).text); const p = now().doc.parts.find((q) => q.id === id); return [p.x, p.y]; };
     assert.deepEqual(await at({ x: -300, y: 400 }), [-300, 400]);

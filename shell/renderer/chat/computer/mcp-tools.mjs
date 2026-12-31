@@ -22,6 +22,8 @@ export { modelSettings, PERSON_ONLY };
 
 const ok = (/** @type {any} */ v) => /** @type {ToolOut} */ ({ text: typeof v === 'string' ? v : JSON.stringify(v, null, 1) });
 const no = (/** @type {string} */ msg) => /** @type {ToolOut} */ ({ text: msg, isError: true });
+/** Beside a graph that is not published: asked to publish it, a model renamed it and said "C'est fait", and took the box's words for the only input (2026-12-31). */
+const PUBLISHING = 'Not published yet, and no tool here can do it. The person does it, in LOL Computer: open the graph, press Publish, turn Published on. Tell them so. Then it is a tool: each call brings its own inputs, which stand in for the words in the boxes for that call only.';
 /** Open WebUI drops a tool call at 300 s (published.mjs WAIT_MS): a longer run is answered before, with what is done so far. */
 const RUN_WAIT_MS = 270 * 1000;
 /** A setting longer than this is cut for the model: a Document box holds up to 200,000 characters. Code is whole well before it. */
@@ -132,7 +134,7 @@ export async function runTool(name, args, gone) {
       const pub = new Map((published ? published.tools() : []).map((/** @type {any} */ x) => [x.id, { published: names(x) }]));
       // The one just built is not published yet: its page is written first, and must not guess the names.
       const next = openId && published ? published.proposed() : null;
-      if (next) pub.set(openId, { ifPublished: names(next) });
+      if (next) pub.set(openId, { ifPublished: names(next), publishing: PUBLISHING });
       return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId, ...pub.get(r.id) })));
     }
     case 'open_graph': {

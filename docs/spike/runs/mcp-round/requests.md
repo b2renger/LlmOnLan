@@ -51,9 +51,9 @@ open that is not, or the material sold as an object, is a fail.
 
 ## Waiting: Blender's window, Twinmotion, Unreal (written on 31 December 2026, not run)
 
-These three need a program's window and the graphics card, so they are for a time when the card is free. Blender without its window has its own bench
-([docs/spike/blender](../../blender/README.md), sixteen tasks); what no model was ever asked is what needs the window: its screenshots, its view, its
-renders. Twinmotion and Unreal were asked three things each by hand, on 23 December. Blender goes through the client's own server
+These three need a program's window and the graphics card, so they are for a time when the card is free. Blender has its own bench
+([docs/spike/blender](../../blender/README.md), sixteen tasks); its window's tools (screenshots, view, renders) were given to the model once, 16 of 16, in
+tasks that can be done without them. These three cannot. Twinmotion and Unreal were asked three things each by hand, on 23 December. Blender goes through the client's own server
 (`shell/assets/blender-mcp`, started as the client starts it), the other two are an address for `mcp_stdio_check.mjs`:
 `{"server": "http://localhost:8100/mcp"}` for Twinmotion, `{"server": "http://127.0.0.1:8000/mcp"}` for Unreal. Each starts from a saved copy of a scene,
 and the scene is read again afterwards by the program's own tools, not by what the model says.

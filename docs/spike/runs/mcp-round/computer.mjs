@@ -27,6 +27,8 @@ const graph = (h) => h.eval(() => { const c = window.LolComputer.debug.computer;
 /** Run it whole, as a person's Run all. */
 async function run(h) { await h.eval(async () => { const c = window.LolComputer.debug.computer; await c.run({}); }); const t = Date.now(); while (await h.computer.running() && Date.now() - t < 240000) await new Promise((r) => setTimeout(r, 300)); return graph(h); }
 const text = (v) => (v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v));
+// Titles that are numbered are counted by their numbers: a sentence after them is no title (corrected on 2026-12-31 at 23:25, judged again on the same answers).
+const titles = (v) => { const all = lines(v).filter((l) => l.length > 5); const n = all.filter((l) => /^\d+[.)]\s/.test(l)); return n.length ? n : all; };
 const lines = (v) => text(v).split('\n').map((l) => l.trim()).filter((l) => l && !/^(#|```|\*\*[^*]+\*\*:?$)/.test(l));
 /** The boxes a box feeds, near or far. */
 const after = (g, id) => { const seen = new Set(); const go = (x) => { for (const w of g.wires) if (w.from === x && !seen.has(w.to)) { seen.add(w.to); go(w.to); } }; go(id); return g.parts.filter((p) => seen.has(p.id)); };
@@ -44,7 +46,7 @@ export const REQUESTS = {
   c1: {
     ask: ['Fais-moi un graphe dans le Computer : j\'écris un thème dans une boîte, le modèle propose cinq titres d\'exposition, et je vois le résultat mis en page. Appelle-le « Titres d\'expo ».', 'Finalement je préfère dix titres, et en anglais.'],
     async between(h, turn, s) { if (turn === 0) s.first = await this.look(h, 'la lumière'); },
-    async look(h, theme) { const g = await graph(h); const inn = g.parts.find((p) => p.type === 'note' && !g.wires.some((w) => w.to === p.id) && after(g, p.id).some(ASKS)); if (!inn) return { g, none: true }; await h.computer.set(inn.id, { text: theme }); const r = await run(h); const ask = after(r, inn.id).filter(ASKS); return { g: r, asks: ask.length, shown: ask.length && after(r, ask.at(-1).id).some(shows), titles: ask.length ? lines(ask.at(-1).value).filter((l) => l.length > 5).length : 0, said: ask.length ? text(ask.at(-1).value) : '', bad: errors(r) }; },
+    async look(h, theme) { const g = await graph(h); const inn = g.parts.find((p) => p.type === 'note' && !g.wires.some((w) => w.to === p.id) && after(g, p.id).some(ASKS)); if (!inn) return { g, none: true }; await h.computer.set(inn.id, { text: theme }); const r = await run(h); const ask = after(r, inn.id).filter(ASKS); return { g: r, asks: ask.length, shown: ask.length && after(r, ask.at(-1).id).some(shows), titles: ask.length ? titles(ask.at(-1).value).length : 0, said: ask.length ? text(ask.at(-1).value) : '', bad: errors(r) }; },
     async judge(h, _run, s) { const b = await this.look(h, 'wood'); const a = s.first || {};
       return need([[!a.none && !b.none, 'no text box feeds an instruction'], [/titres d.expo/i.test(b.g.title), `the title is "${b.g.title}"`], [a.titles === 5, `${a.titles} titles at the first turn`], [a.shown && b.shown, 'nothing shows it'], [b.titles === 10, `${b.titles} titles at the second`], [/\b(the|of|and|in)\b/i.test(b.said) && !/\b(le|la|les|des|du)\b/i.test(b.said), 'not in English'], [b.asks === 1, `${b.asks} instructions`], [!(a.bad || []).length && !b.bad.length, `errors: ${[...(a.bad || []), ...b.bad].join(', ')}`]]); },
   },
