@@ -41,11 +41,20 @@ function lineFor(m, picked, kind) {
     return `${slow} ${checked(m)}`;
 }
 
+// The same where Basalt or Strata can run one of the panel's three starts (starts.js anyStart; STARTING_PRESETS_PLAN, the
+// owner 2026-12-31): the smallest first, for the panel offers a bigger one next. The others stay to be chosen.
+const SMALLEST = MODELS[MODELS.length - 1];
+function lineToStart(m, suits, kind) {
+    if (m === SMALLEST) return `The smallest of the four, to start quickly. It reads pictures. ${checked(m)} This computer can run a stronger one, with an engine made for its card: the farm's panel offers it next, under Get started.`;
+    return MODELS.indexOf(m) < MODELS.indexOf(suits) ? lineFor(m, suits, kind) : `It fits in this ${kind === 'card' ? "card's" : "computer's"} memory. ${checked(m)}`;
+}
+
 // The setup screen's choices, the picked one first. `hw`: systemInfo.js detectHardware's, plus the platform and arch.
-function firstChoices(hw) {
+function firstChoices(hw, { small = false } = {}) {
     const memory = memoryOf(hw);
-    const picked = chooseFirstModel(hw);
-    const row = (m) => ({ id: m.id, name: m.name, gb: m.gb, reader: readerFor(m), line: lineFor(m, picked, memory.kind) });
+    const suits = chooseFirstModel(hw);
+    const picked = small ? SMALLEST : suits;
+    const row = (m) => ({ id: m.id, name: m.name, gb: m.gb, reader: readerFor(m), line: (small ? lineToStart : lineFor)(m, suits, memory.kind) });
     return { memory, choices: [picked, ...MODELS.filter((m) => m !== picked)].map(row) };
 }
 

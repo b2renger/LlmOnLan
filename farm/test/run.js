@@ -10014,6 +10014,12 @@ test('first setup: every model reads pictures, a small computer downloads one mo
     assert.deepEqual(card12.choices.map((c) => c.id), ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b'], 'the pick first, then the others, biggest first');
     assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 27 of 28 right on our quality check.");
     assert.equal(card12.choices[2].line, 'Too big for this card: a part of it would run on the processor, and it would answer slowly. 28 of 28 right on our quality check.');
+    // Where the panel's Get started offers a stronger one next: the smallest first, and no false word on the others.
+    const start = firstChoices({ vramGb: 12, ramGb: 64, platform: 'win32', arch: 'x64' }, { small: true });
+    assert.deepEqual(start.choices.map((c) => c.id), ['gemma4:e4b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:12b']);
+    assert.match(start.choices[0].line, /^The smallest of the four, to start quickly\. It reads pictures\. 27 of 28 right on our quality check\. This computer can run a stronger one/);
+    assert.match(start.choices[2].line, /^Too big for this card/);
+    assert.equal(start.choices[3].line, "It fits in this card's memory. 27 of 28 right on our quality check.");
     // The 12B reads the scanned pages itself; the bigger ones bring the farm's reader (config.js preinstall).
     const reader = Object.fromEntries(card12.choices.map((c) => [c.id, c.reader && c.reader.id]));
     assert.deepEqual(reader, { 'gemma4:12b': null, 'gemma4:e4b': null, 'gemma4:26b': 'gemma4:12b', 'qwen4:35b-a3b': 'gemma4:12b' });
