@@ -403,13 +403,14 @@ export default [
     },
     {
         // The coordinator's rule of 2026-12-31: a picture may be booked by the agent, when the person's own words asked for ComfyQ; never a clip, never two at once, never again after a refusal or a stop.
-        name: 'k51-j-the-agent-asks-comfyq-for-a-picture-only-when-the-person-asked-for-comfyq',
+        name: 'k51-l-the-agent-asks-comfyq-for-a-picture-only-when-the-person-asked-for-comfyq',
         needsMock: true,
         timeoutMs: 110000,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
             const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
-            const calls = async (/** @type {string} */ name) => (await comfyq(undefined)).filter((/** @type {any} */ c) => c.name === name).length;
+            const before = (await comfyq(undefined)).length;      // the stand-in keeps the calls of the scenarios before this one
+            const calls = async (/** @type {string} */ name) => (await comfyq(undefined)).slice(before).filter((/** @type {any} */ c) => c.name === name).length;
             const tick = async () => { for (let i = 0; i < 3; i += 1) { await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await new Promise((r) => setTimeout(r, 150)); } };
             const line = (/** @type {number} */ n) => h.eval((/** @type {number} */ k) => document.querySelector(`.film-shot:nth-child(${k}) .film-why`)?.textContent || '', n);
             const list = (/** @type {number} */ n, /** @type {number[]} */ by) => JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: Array.from({ length: n }, (_, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: `Lina walks, ${i + 1}.`, ...(by.includes(i + 1) ? { maker: 'comfyq' } : {}) })) });
@@ -420,7 +421,7 @@ export default [
             // The person's words name it: the first pictures of the two shots, one after the other, and no clip.
             await comfyq({ status: 'scheduled', ahead: 1, estimatedStart: 'in about 1 min' }); await fill(h, '.film-about', `A film made with ComfyQ. linger. write film.json: ${list(2, [1, 2])}`); await press(h, '.film-make'); await until(h, (s) => s.busy); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
             await until(h, (s) => !s.busy && s.jobs.length === 1 && s.jobs[0][0] === '01-x' && s.jobs[0][1] === 'waiting' && s.states[1][1] === 'busy', 40000); await tick();
-            h.eq([await calls('comfyq_generate'), await line(2)], [1, 'You asked for ComfyQ: LlmOnLan asks it for this picture next.'], 'one at a time'); await h.screenshot('k51-j-in-line');
+            h.eq([await calls('comfyq_generate'), await line(2)], [1, 'You asked for ComfyQ: LlmOnLan asks it for this picture next.'], 'one at a time'); await h.screenshot('k51-l-in-line');
             await comfyq(null); await until(h, (s) => !s.jobs.length && s.film.shots.every((/** @type {any} */ x) => x.file === 'picture-1.png'), 40000); await tick(); h.eq([await calls('comfyq_generate'), await calls('upload')], [2, 0], 'a picture each, no clip');
 
             // The agent gives it another shot by itself: nobody asked, nothing is booked.
