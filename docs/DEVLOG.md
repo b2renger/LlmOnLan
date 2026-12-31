@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:12-23:01), by day: **a film in a person's own colours** (branch `motion-colours`, from `next-239`, not on `main`)
+
+MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what does not follow: [client.md](context/client.md) ▸ *A person's own colours*.
+
+- **Built:** *Your colours…*, the last line of LOL Motion's lists of colours; the form (`ui/film-colours.mjs`); `lol-colours.mjs`, what a colour is and what is too close to read, for the film's page and the form alike (the page's own rule moved there, not a second one); `"colors"` in `film.json`; tutorial 68 and its scene.
+- **Found by looking, and changed:** *Neon* in a light set of colours came out washed and pink: its ground is made darker, and its colours brighter before they are made lighter. *Two-ink print* had no way to print a third colour of the person's: it has a fourth ink now, for them only. A code of seven characters was cut in its field.
+- **Seen:** one same film (a street with a person and a school, bars with a robot, a stage in *matter and light*) in the eight styles, two moments each, in its own palette, in a light set and in a dark one; three shots by Blender 5.1. All drawn by the processor.
+- **Run:** the unit tests on Electron's Node, 2,307 green up to `studio`, where the run stopped on a call to this computer that got no answer (`connect ETIMEDOUT 127.0.0.1`, in a test of the Preview this work does not touch), then `studio` and the ten files after it alone, 192 green; two red, of the tutorials: 66, 67 and 69 are on other branches, and the picture of 68 is not taken. Lint 0, build. The harness, drawn by the processor: `k63` (real keys and clicks, the pixels of the film's page read, no request to the farm counted) and the eighteen of `k51`. The film's own check, on the two sets, in the eight styles for the light one and in the seven flat ones for the dark one: nothing to say; on a set made too faint on purpose, it speaks of the title and of the bars' names.
+- **Seen in passing, not touched:** the network share of a project gives no `lol-*.mjs` (`studio.ts`, on purpose, with its test), and a film's page is one line that loads one: a film shared from LOL Vibe should show nothing on another computer. Read in the code, not tried; LOL Motion has no button to share one
+- **Not checked:** Blender's EEVEE and the graphics card; the farm's model told of the five colours; a Mac; the system's own colour window, which the harness cannot show. **Not good enough yet:** the fourth colour comes from the second, so a tree is not always green; the red of a title in *Neon* turns towards pink.
+
 ## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
@@ -25,6 +36,18 @@ Found by the study of WeKnora, reading Open WebUI beside it. Proved on the real 
 - **Which farms:** none of the school's three (131,072 and more). A farm made with a small card is one.
 - **The check:** `docs/spike/runs/owui_small_farm_check.sh`, to run again at each new Open WebUI (INTEGRATION_BRIEF), and one unit.
 
+## 2026-12-31 (21:39-22:24), by day: **a shot of a film made by a ready-made card of ComfyQ** (branch `motion-cards`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 5, approved by the owner at 17:48 with its sentence of the privacy page. How it works: [client.md](context/client.md) ▸ *A shot made by a ready-made card of ComfyQ*. **Nothing was booked on a real machine.**
+
+- **Built:** `projects/film-cards.mjs` (a card's guide as a form, what the film gives, what is sent), the form in `film-panel.mjs`, the booking in `shotJobs.ts` and `comfyqShots.ts`, and the cards told to the agent when the person names ComfyQ.
+- **A line with a card is never booked by itself.** The test was red on the code of before: the agent wrote `"comfyq": {"card": …}`, and an ordinary picture was booked. Green now for six ways of writing the line, and its control, a line without a card, still books.
+- **The real cards, not the contract, decided.** Read from the ComfyQ of this computer (one list, two guides) and from its own code (`server/mcp/local.js`) for its twelve cards: no input says a `role` yet, a title card has no length of its own (*seconds for each line*), and a table is a text whose default is somebody else's figures, drawn when it is left out. That default is never shown nor sent.
+- **What the form sends passes ComfyQ's own checks**, run here on its own code with a queue that takes nothing: the eight cards that a film can use of the twelve; the other four need a clip or a 3D model and are not offered.
+- **Filled in by the farm's real model** (Qwen4 on spark-59f9, 22:17-22:18; seven sentences, then ten others): the first question left the choices aside, 13 right of 21. Asked to go through the fields one by one, and told that quoted words are what is read: 20 of 21, and 25 of 30 on the others, 0.2 to 0.7 s each. Of the six wrong ones, four miss a choice that the sentence did say, one puts how the word moves on the screen in words, one colours half a date. The person reads the form before **Book**.
+- **Run on this Windows computer:** all the units of the page (2,495 green, none red, on plain Node, not Electron's); the lint and the types; the harness's `k62` (given by the agent, filled in, corrected, booked, stopped, booked again, a lost input, a chart from a table, a picture, a closed card), and beside it `k51-a`, `e`, `k`, `l`, `q`, both `k59` and three of `h0`. The rest of the harness was not run.
+- **Not known:** a real job; ComfyQ's beacon with such a title; a Mac.
+
 ## 2026-12-31 (21:37-22:23), by day: **a person gives a film a table, and its rows never reach the farm's model** (branch `motion-tables`, not released, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy sentence. How it works: [client.md](context/client.md) ▸ *A table given to a film*. No chart yet: that is step 4 (branch `motion-charts`), which also gives the agent the line about the table. Until then the table is kept and nothing of it is sent.
@@ -40,18 +63,6 @@ MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy senten
 - **Joined to the cards of ComfyQ** (the entry below; 22:40): a card takes the film's real table in place of a stand-in, whole, read by main at Book. `k62` gives a table with a marked row through the box: before Book the mark is in no call to ComfyQ and no request to the farm; after it, in the one booking, and to the end of the scenario in nothing else.
 - **Run on this Windows computer:** all the units on Electron's Node at 22:13 (2,513 green, one skipped), those near the two corrections again at 22:22 (240); the lint; in the harness `k60` (both), every `k51`, `k53`, `p2-tree`, `k57`, `h0`, `k34`, `k59` (words), and `k60` again. On the tree joined to the cards, at 23:00: 317 units (tables, film, shots, cards, studio, projects, composer, schedule, edit), the lint, `k24` (the schedule), `k51-f`, both `k53`, `k62` and `k60-b`; the long `k60` passed before the rule of the 30 days and is to be run again after it. **Not run:** the whole harness, a Mac, the real client with a real model, a real copy from Excel or Google Sheets (the paste is text with tabs, as they give it).
 
-
-## 2026-12-31 (21:39-22:24), by day: **a shot of a film made by a ready-made card of ComfyQ** (branch `motion-cards`, for v0.2.39)
-
-MOTION_IDEAS_PLAN step 5, approved by the owner at 17:48 with its sentence of the privacy page. How it works: [client.md](context/client.md) ▸ *A shot made by a ready-made card of ComfyQ*. **Nothing was booked on a real machine.**
-
-- **Built:** `projects/film-cards.mjs` (a card's guide as a form, what the film gives, what is sent), the form in `film-panel.mjs`, the booking in `shotJobs.ts` and `comfyqShots.ts`, and the cards told to the agent when the person names ComfyQ.
-- **A line with a card is never booked by itself.** The test was red on the code of before: the agent wrote `"comfyq": {"card": …}`, and an ordinary picture was booked. Green now for six ways of writing the line, and its control, a line without a card, still books.
-- **The real cards, not the contract, decided.** Read from the ComfyQ of this computer (one list, two guides) and from its own code (`server/mcp/local.js`) for its twelve cards: no input says a `role` yet, a title card has no length of its own (*seconds for each line*), and a table is a text whose default is somebody else's figures, drawn when it is left out. That default is never shown nor sent.
-- **What the form sends passes ComfyQ's own checks**, run here on its own code with a queue that takes nothing: the eight cards that a film can use of the twelve; the other four need a clip or a 3D model and are not offered.
-- **Filled in by the farm's real model** (Qwen4 on spark-59f9, 22:17-22:18; seven sentences, then ten others): the first question left the choices aside, 13 right of 21. Asked to go through the fields one by one, and told that quoted words are what is read: 20 of 21, and 25 of 30 on the others, 0.2 to 0.7 s each. Of the six wrong ones, four miss a choice that the sentence did say, one puts how the word moves on the screen in words, one colours half a date. The person reads the form before **Book**.
-- **Run on this Windows computer:** all the units of the page (2,495 green, none red, on plain Node, not Electron's); the lint and the types; the harness's `k62` (given by the agent, filled in, corrected, booked, stopped, booked again, a lost input, a chart from a table, a picture, a closed card), and beside it `k51-a`, `e`, `k`, `l`, `q`, both `k59` and three of `h0`. The rest of the harness was not run.
-- **Not known:** a real job; ComfyQ's beacon with such a title; a Mac.
 
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 

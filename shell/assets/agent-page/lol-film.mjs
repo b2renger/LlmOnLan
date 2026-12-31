@@ -3,8 +3,9 @@
 // A film is a list, film.json, and one file a shot. The project's index.html is one line that loads this file, and nobody
 // edits it. This file reads the list, loads each shot by itself, and gives them to lol-motion.mjs:
 //
-//   film.json            { "title", "lang", "width", "height", "style", "palette", "letters", "sound", "shots": [
+//   film.json            { "title", "lang", "width", "height", "style", "palette", "colors", "letters", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
+//                         "colors": { "ground", "ink", "a", "b", "c" }, each '#rrggbb', are a person's own, in the place of the palette (lol-colours.mjs);
 //                         a line's "black": 0.5 ends its shot in black, in half a second, whoever made it; the shot's own file may say it too, and is heard first
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
 //                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
@@ -23,6 +24,7 @@
 // stopped where it is, or `by` pictures from the moment `at`, and that picture, for a person who marks it.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
+import { FIVE, readColors } from './lol-colours.mjs';
 
 const FR = /^fr/i.test(document.documentElement.lang || '');
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -123,14 +125,15 @@ async function start() {
   const r = await fetch('film.json'); if (!r.ok) throw new Error(FR ? 'film.json n\'est pas dans le projet.' : 'film.json is not in the project.');
   /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
   const rows = Array.isArray(list.shots) ? list.shots.filter((/** @type {any} */ s) => s && typeof s === 'object') : [];
-  let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  const own = readColors(list.colors); if (own.wrong) say(`film.json: "colors": "${own.wrong}"${own.is ? ` (${own.is})` : ''} ${FR ? "n'est pas une couleur" : 'is not a colour'}: ${FIVE.map((x) => `"${x}"`).join(', ')}, '#rrggbb'.`);
+  let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters, colors: own.five || undefined }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
   const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
   let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
-  if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex });
+  if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });
   const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
   if (parent === window) return;
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));

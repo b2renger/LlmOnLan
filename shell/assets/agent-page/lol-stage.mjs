@@ -9,11 +9,13 @@ const hex = (c) => `#${c.map((v) => Math.round(clamp(v <= 0.0031308 ? v * 12.92 
 const lum = (c) => { const [r, g, b] = lin(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const toward = (a, b, p) => { const x = lin(a); const y = lin(b); return hex(x.map((v, i) => mix(v, y[i], p))); };
 const DARK = '#16130f'; const LIGHT = '#f4efe6';
-const inkOn = (c) => (lum(c) > 0.3 ? DARK : LIGHT);
+/** The person's own background and ink, when the film has their colours (lol-colours.mjs): a light studio is that background, and words are in that ink wherever it is read. @type {{ground: string, ink: string}|null} */ let mine = null;
+const inkOn = (c) => (mine && [mine.ink, mine.ground].sort((x, y) => ratio(y, c) - ratio(x, c)).find((x) => ratio(x, c) >= 3)) || (lum(c) > 0.3 ? DARK : LIGHT);
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 /** The studio of a ground: 'day', 'night' or a colour, which the floor and the wall share. */
 export function studioOf(ground = 'day', mirror = 0) {
+  if (mine && ground === 'day') ground = mine.ground;
   if (ground === 'day' || ground === 'night') return { ...STUDIO[ground], mirror };
   const n = lum(ground) < 0.05; const s = STUDIO[n ? 'night' : 'day'];
   return { ...s, floor: ground, wall: ground, ink: inkOn(ground), mirror, ambient: n ? toward(s.ambient, ground, 0.4) : toward('#8f8a84', ground, 0.25), sky: n ? [toward(ground, '#000000', 0.6), toward(ground, '#7f8796', 0.18)] : [toward(ground, '#000000', 0.45), toward(ground, '#ffffff', 0.55)], lift: n ? 4 : 1, key: n ? 1.5 : 0.74 };
@@ -267,10 +269,10 @@ const say = FR ? {
 
 /**
  * The shots of a film, in order, ready for film(): each knows how the one before it leaves. A line that has no things is a shot somebody
- * else makes: it is given back as it is. o.width, o.height: the film's. o.hex: its style, asked for a colour by its role.
+ * else makes: it is given back as it is. o.width, o.height: the film's. o.hex: its style, asked for a colour by its role. o.own: a person's own background and ink.
  */
 export function stage(list, o = {}) {
-  WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
+  WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); mine = o.own || null; if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
   const next = (i) => (list[i + 1] && list[i + 1].things ? list[i + 1] : null);
   const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } if (!plans[i]) { plans[i] = plan(list[i], i, list); plans[i].place = places[i]; } return plans[i]; }; const places = placesOf(list);
   return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), marked: (t) => marksAt(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));

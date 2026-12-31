@@ -8,6 +8,7 @@
 import { hash } from '../core/ids.mjs';
 import { typedNow } from './film-words.mjs';
 import { isChart } from './charts.mjs';
+import { FIVE, readColors } from '../../../assets/agent-page/lol-colours.mjs';
 
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
@@ -64,12 +65,18 @@ export function readFilm(text) {
   } catch (e) { return { ok: false, why: String(/** @type {any} */ (e).message || e) }; }
 }
 
-/** @param {{lang?: string, format?: string, style?: string, palette?: string}} o */
+/** A person's own five colours (MOTION_IDEAS_PLAN step 6), in the place of the palette, or null. The palette's name stays in the list beside them. @param {any} film */
+export const ownColours = (film) => readColors(film && film.colors).five;
+/** They are part of what a shot was drawn for. @param {any} film */ const ownMark = (film) => Object.values(ownColours(film) || {}).join('');
+/** What the agent must know of them: the letters are roles, and `a` may be green. @param {any} film @param {string} whose */
+const ownSaid = (film, whose) => { const own = ownColours(film); return own ? ` The colours are ${whose}: "colors" in film.json stays there as it is, and the shots use them by their roles, never by their code: ${FIVE.map((x) => `'${x}' is ${own[x]}`).join(', ')}, and 'd' is made from 'b'.` : ''; };
+
+/** @param {{lang?: string, format?: string, style?: string, palette?: string, colors?: Record<string, string>|null}} o */
 export function newFilm(o) {
   const [width, height] = FORMATS[o.format || ''] || FORMATS.wide;
   const style = Object.prototype.hasOwnProperty.call(STYLES, o.style || '') ? String(o.style) : 'affiche';
   const palettes = /** @type {any} */ (STYLES)[style];
-  return { title: '', lang: /^[a-z]{2}$/.test(o.lang || '') ? o.lang : 'en', width, height, style, palette: palettes.includes(o.palette) ? o.palette : palettes[0], shots: [] };
+  return { title: '', lang: /^[a-z]{2}$/.test(o.lang || '') ? o.lang : 'en', width, height, style, palette: palettes.includes(o.palette) ? o.palette : palettes[0], ...(o.colors ? { colors: o.colors } : {}), shots: [] };
 }
 
 /** The file of a shot: the agent's, or the one a person brought; a chart is its line of the list, and no file. @param {any} s */
@@ -108,8 +115,8 @@ export function addShot(film, o, paths = []) {
 
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
-/** @param {string} about @param {number} seconds */
-export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
+/** @param {string} about @param {number} seconds @param {any} [film] its list, as it begins */
+export const askFilm = (about, seconds, film) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.${ownSaid(film, 'mine')})`;
 
 const how = (/** @type {any} */ s, /** @type {any} */ film) => (isChart(s) ? 'a chart of the person\'s table (only the "chart" of its line is yours, and there is no program to write), ' : !s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
 /** The shots that wait for the agent: not a chart, nor one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
@@ -182,7 +189,7 @@ export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
   const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${typedBy(s, ', letter for letter: they stay, unless this message asks for others')}${noted(s, o.pictures || [])}`;
   const head = !o.change && rows.every((/** @type {any} */ s) => notesOf(s).length) ? `Correct ${rows.length > 1 ? `these ${rows.length} shots` : 'this shot'} of the film: do what the person's notes say, change nothing else in ${rows.length > 1 ? 'them' : 'it'}, and write no other file:` : rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
-  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.`;
+  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.${ownSaid(film, "the person's")}`;
 }
 
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
@@ -252,7 +259,7 @@ export function withHands(film, paths, was, had) {
 // Blender file says so there too: "from": "refs/blender/scene-1.md", the list of what is in the film's copy of it (src/main/ownBlend.ts).
 
 /** Blender's film is for this size, these colours and this length: another film, or another length, and it is to draw again. @param {any} film @param {any} s */
-export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
+export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette}${ownMark(film)} ${Number(s.seconds) || 3}`;
 /** @param {string[]} files what a turn changed @returns {string[]} the shots whose program is among them */
 export const scenesOf = (files) => [...new Set(files.map((f) => (/(?:^|\/)shots\/([^/]+)\/scene\.py$/.exec(f.replace(/\\/g, '/')) || [])[1]).filter(Boolean))];
 /** An f-string whose end is sure: what its braces hold has no brace, no `#`, and no quote but whole ones. */ const PLAIN_F = /^(?:[^{}]|\{\{|\}\}|\{(?:[^{}"'\\#\n]|'[^'"{}\\#\n]*'|"[^'"{}\\#\n]*")+\})*$/;
@@ -335,15 +342,16 @@ export function wantsComfyq(path) {
 /** What the farm's model is asked, to write what ComfyQ is told. The rules are those of ComfyQ's guides for FLUX.3 and LTX 2.5. @param {any} film @param {any} s @param {'picture'|'clip'} what */
 export function askTold(film, s, what) {
   const look = LOOK_WORDS[film.style] || LOOK_WORDS.affiche; const kin = film.shots.filter((/** @type {any} */ o) => o.id !== s.id && o.comfyq && toldOf(o, 'picture')).slice(-3); const old = (s.comfyq || {})[what];
+  const own = ownColours(film); const colours = own ? `in the person's own colours, each called by its name in words, never by its code: ${own.a}, ${own.b} and ${own.c} on a ground of ${own.ground}, with ${own.ink} for what is ${own.ink < own.ground ? 'dark' : 'light'}` : look[film.palette] || '';
   const head = `A short film${film.title ? `, “${film.title}”` : ''}, shot by shot:\n${film.shots.map((/** @type {any} */ o, /** @type {number} */ i) => `${i + 1}. ${brief(o.ask, 300) || o.name || o.id}`).join('\n')}\n\nThe shot to make now, number ${film.shots.findIndex((/** @type {any} */ o) => o.id === s.id) + 1}: ${s.ask || s.name || s.id}${since(s)}\n\n`;
   const again = old && old.text ? `\n\nWhat was written before, for the sentence “${old.of}”: ${old.text}\nKeep from it all that the sentence of now, and what the person asked since, do not change.` : '';
   const end = '\n\nAnswer in JSON: {"text": "…"}.';
   if (what === 'clip') return `${head}A video model gets one picture of this shot and continues it for ${Math.max(1, Math.ceil(Number(s.seconds) || 3))} seconds. The picture was made from these words: ${toldOf(s, 'picture') || s.ask || s.name}\n\nWrite what the video model is told. In English, one paragraph of 30 to 80 words, in the present tense: what moves, in the order it happens, calm enough for that length; then what the camera does. Do not describe again what the picture shows. No cut, nobody new, no words on the picture.${again}${end}`;
-  return `${head}Write what an image model is told to make one still picture of this shot. In English, one paragraph of 40 to 90 words, whole sentences. Begin with the medium, which is the look of the whole film: ${look.is}, ${look[film.palette] || ''}. Then who or what is there and what they do, where they stand in the picture, the place, the light, and where the camera is. Say what is there, never what is not. No words and no letters in the picture, unless the shot's sentence asks for them: then in "quotes".${kin.length ? `\n\nOther shots of this film were made from these words. The same person, place or thing is described in the same words here:\n${kin.map((/** @type {any} */ o) => `- ${toldOf(o, 'picture')}`).join('\n')}` : ''}${again}${end}`;
+  return `${head}Write what an image model is told to make one still picture of this shot. In English, one paragraph of 40 to 90 words, whole sentences. Begin with the medium, which is the look of the whole film: ${look.is}, ${colours}. Then who or what is there and what they do, where they stand in the picture, the place, the light, and where the camera is. Say what is there, never what is not. No words and no letters in the picture, unless the shot's sentence asks for them: then in "quotes".${kin.length ? `\n\nOther shots of this film were made from these words. The same person, place or thing is described in the same words here:\n${kin.map((/** @type {any} */ o) => `- ${toldOf(o, 'picture')}`).join('\n')}` : ''}${again}${end}`;
 }
 
 /** What a shot's own pictures come from: when it changes, its film is made again for the program that holds it. @param {any} film @param {any} s @param {string[]} texts of its file and of look.mjs */
-export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...(film.letters ? [film.letters] : []), ...texts]));
+export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...(film.letters ? [film.letters] : []), ...(ownColours(film) ? [ownMark(film)] : []), ...texts]));
 
 /** A work that does not last as long as its shot. @param {any} s @param {any} said the page's line @returns {{app: string, is: number, shot: number} | null} */
 export function handLength(s, said) {
