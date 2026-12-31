@@ -197,6 +197,22 @@ function dust(g, P, c, t, focus, dark) {
   }
   g.restore();
 }
+/** Where a named thing is in the picture at t: its middle and half its width and height, 0, 0 the middle of the picture, 1 its height; null when it is not in it. */
+export function where(P, t, key) {
+  const c = P.camera(t); const at = flat(P.things(t)[key]).filter((f) => f.kind !== 'cut').map((f) => (f.kind === 'ball' ? { ...f, size: f.size.map((v) => v / 0.72) } : f)).flatMap(corners).map((p) => seen(c, p)); if (!at.length || at.some((p) => p[2] < 0.05)) return null;   // a ball's corners are drawn in: here they are its edges
+  const [x0, x1, y0, y1] = [0, 1].flatMap((j) => { const v = at.map((p) => p[j]); return [Math.min(...v), Math.max(...v)]; }); return x1 < -WIDE / 2 || x0 > WIDE / 2 || y1 < -0.5 || y0 > 0.5 ? null : { x: (x0 + x1) / 2, y: -(y0 + y1) / 2, w: (x1 - x0) / 2, h: (y1 - y0) / 2 };
+}
+/** The marks of a shot at t, each on its thing: an arrow comes from the side with more room, the same to the end of the shot. */
+const marksOf = (P) => [].concat(P.s.marks || []).filter(Boolean).map((m) => ({ as: 'arrow', color: 'a', ...m, at: clamp(Number(m.at ?? 0.3) || 0, 0, Math.max(0, P.S - 1)) }));
+const marksAt = (P, t) => marksOf(P).map((m) => { const b = t >= m.at && where(P, t, m.on); return b && { ...m, ...b, age: t - m.at, side: (where(P, (m.at + P.S) / 2, m.on) || b).x > 0 ? -1 : 1 }; }).filter(Boolean);
+/** A circle that draws itself round the thing in a second, or an arrow whose point stops short of it. */
+function mark(g, m) {
+  const H = g.canvas.height; const u = H * 0.02; const [x, y, w, h] = [m.x, m.y, m.w, m.h].map((v) => v * H); g.save(); g.translate(g.canvas.width / 2, H / 2); g.strokeStyle = g.fillStyle = hex(lin(m.color)); g.lineWidth = u; g.lineCap = 'round'; g.beginPath();
+  if (m.as === 'circle') { g.arc(x, y, Math.max(w, h) * 1.12 + u, -Math.PI / 2, Math.PI * (2 * Math.min(1, m.age) - 0.5)); g.stroke(); } else {
+    const room = (WIDE / 2 - 0.2) * H; const L = H * 0.2 * out(m.age, 0, 0.5); const head = Math.min(L, u * 2.6); g.translate(clamp(x + m.side * (w * 1.05 + u), -room, room), clamp(y - h * 0.55, -0.35 * H, 0.45 * H)); g.rotate(m.side > 0 ? -0.45 : Math.PI + 0.45);
+    if (L > u) { g.moveTo(head, 0); g.lineTo(L, 0); g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(head, head * 0.62); g.lineTo(head, -head * 0.62); g.fill(); }
+  } g.restore();
+}
 /** The moment of the shot's own time that the film shows at t. */
 const timeOf = (P, t) => P.from + t * (P.S - P.from) / P.S;
 function picture(P, g, at_) {
@@ -207,6 +223,7 @@ function picture(P, g, at_) {
   dust(g, P, c, t, focus, lum(studio.wall) < 0.08);
   const W = g.canvas.width; const H = g.canvas.height; const unit = Math.min(W, H) / 1080; let y = H * (tall() ? 0.88 : 0.913);
   for (const w of [...P.captions].reverse()) { const at = w.at ?? 0.6; const q = out(t, at, at + 0.45); const fit = (rows) => Math.min(50 * unit, ...rows.map((x) => W * 0.86 / measure(x, 600).w)); let rows = [w.say]; if (fit(rows) < 44 * unit) rows = rowsOf(w.say, 2); const size = fit(rows); if (q) { g.save(); g.globalAlpha = q; g.fillStyle = studio.ink; rows.forEach((x, i) => line(g, x, W / 2, y - (rows.length - 1 - i) * size * 1.2 + 24 * unit * (1 - q), size, 600)); g.restore(); } y -= rows.length * size * 1.24; }
+  for (const m of marksAt(P, t)) mark(g, m);
   if (s.over) { g.save(); s.over(g, t); g.restore(); }
 }
 
@@ -217,6 +234,8 @@ const say = FR ? {
   wall: (w) => `le mur n'est pas dans l'image, « ${w} » ne peut donc pas se lire : from: 'front' ou 'low', un plan plus large, ou on: 'floor'.`,
   read: (w, r, must, cut, hid) => `« ${w} » se lit pendant ${s1(r)} s, il en faut ${s1(must)}${cut > 0.3 ? ` ; le bord de l'image le coupe pendant ${s1(cut)} s` : ''}${hid > 0.3 ? ` ; quelque chose le cache pendant ${s1(hid)} s` : ''}.`,
   line: (w, r, must) => `la ligne « ${w} » reste ${s1(r)} s, il en faut ${s1(must)}.`, many: (n) => `${n} textes à la fois : un seul le dit, deux au plus.`,
+  mark: (m, all) => `marks : ${JSON.stringify(m)} ne va pas. on: une chose de things par son nom (${all.join(', ')}), as: 'arrow' ou 'circle'.`,
+  lost: (on, v) => `la marque sur « ${on} » ne montre rien pendant ${s1(v)} s : la chose est cachée ou hors de l'image. see: '${on}', un from d'où on la voit, ou at: quand elle est là.`,
   dull: (w) => `« ${w} » ne brille pas, malgré son glow : seul un mot clair brille, au mur ou au sol, pas une ligne du bas. ground: 'night', ou sur on: 'floor' une color claire.`,
   number: (f, key, t) => `dans things, une forme ${f.kind} de « ${key} » a une place, une taille ou un angle qui n'est pas un nombre à ${s1(t)} s (at: [${f.at}], size: [${f.size}]). Un verbe donne un nombre pour t : spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `dans things, « ${key} » a ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, qui n'existe pas : ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' Pour une lumière : glow: 2.'}`; },
@@ -231,6 +250,8 @@ const say = FR ? {
   wall: (w) => `the wall is not in the picture, so “${w}” can't be read: from: 'front' or 'low', a wider size, or on: 'floor'.`,
   read: (w, r, must, cut, hid) => `“${w}” can be read for ${s1(r)} s, it needs ${s1(must)} s${cut > 0.3 ? `; the edge of the picture cuts it for ${s1(cut)} s` : ''}${hid > 0.3 ? `; a thing hides it for ${s1(hid)} s` : ''}.`,
   line: (w, r, must) => `the line “${w}” stays ${s1(r)} s, it needs ${s1(must)} s.`, many: (n) => `${n} words at once: one says it, two at most.`,
+  mark: (m, all) => `marks: ${JSON.stringify(m)} is not right. on: a thing of things by its name (${all.join(', ')}), as: 'arrow' or 'circle'.`,
+  lost: (on, v) => `the mark on “${on}” shows nothing for ${s1(v)} s: the thing is hidden or out of the picture. see: '${on}', a from where it is seen, or at: when it is there.`,
   dull: (w) => `“${w}” does not shine, whatever its glow: only a light word does, on the wall or on the floor, not a caption. ground: 'night', or a light color on: 'floor'.`,
   number: (f, key, t) => `in things, a ${f.kind} of “${key}” has a place, a size or a turn that is not a number at ${s1(t)} s (at: [${f.at}], size: [${f.size}]). A verb gives one number for t: spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `in things, “${key}” has ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, which does not exist: ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' For a light: glow: 2.'}`; },
@@ -250,7 +271,7 @@ export function stage(list, o = {}) {
   WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
   const next = (i) => (list[i + 1] && list[i + 1].things ? list[i + 1] : null);
   const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } if (!plans[i]) { plans[i] = plan(list[i], i, list); plans[i].place = places[i]; } return plans[i]; }; const places = placesOf(list);
-  return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
+  return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), marked: (t) => marksAt(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
 }
 
 /** The width and the height that points take of the picture: nothing for what is beside it, above it or behind the eye. */
@@ -273,6 +294,10 @@ function faults(P, s, before, after, last) {
   for (const b of P.big) { if (b.fault) { out_.push(b.fault); continue; } const { cx, cy, wide, high, m } = b.best; count(b.w, m.lines.flatMap((y) => Array.from({ length: 10 }, (_, k) => [cx + wide * ((k + 0.5) / 10 - 0.5), cy + high * (0.5 - y), P.wallZ])), b.at + 0.2); }
   for (const { w, f, up: high } of P.stand) count(w, grid(f.at[0], f.at[1], f.at[2] + f.size[2], f.size[0] * 2, high), (w.at ?? 0.1) + 0.3);
   for (const w of P.captions) { const read = P.S - (w.at ?? 0.6) - 0.3; if (read < need(w.say) - 0.05) out_.push(say.line(w.say, read, need(w.say))); }
+  for (const m of marksOf(P)) {
+    const all = P.things(P.S / 2); if (!['arrow', 'circle'].includes(m.as) || !Array.from({ length: 20 }, (_, i) => P.things(P.S * i / 20)).some((r) => flat(r[m.on]).length)) { out_.push(say.mark({ on: m.on, as: m.as }, Array.isArray(all) ? ['things: { name: [ … ] }'] : Object.keys(all))); continue; }
+    let lost = 0; for (let t = m.at + 0.05; t < P.S; t += step) { const b = where(P, t, m.on); const r = P.things(t); const mid = b && inside(flat(r[m.on]).flatMap(corners)).mid; if (!b || Math.abs(b.x) > WIDE / 2 || Math.abs(b.y) > 0.5 || Object.entries(r).some(([key, x]) => key !== m.on && flat(x).some((f) => !f.clear && !MATTER[f.matter]?.clear && veil(f, P.camera(t).eye)(mid)))) lost += step; } if (lost > 0.45) out_.push(say.lost(m.on, lost));
+  }
   const most = Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => flat(P.things(p * P.S)).length)) + P.stand.length; if (most > MAX) out_.push(say.forms(most));
   const unlike = (of) => Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => new Set(flat(P.things(p * P.S)).map(of).filter(Boolean)).size)); const figs = unlike((f) => f.fig); if (figs > FIGS) out_.push(say.figs(figs)); const prints = unlike((f) => f.kind === 'box' && f.print !== undefined && typeof f.print !== 'number' && printKey(f)); if (prints > PRINTS) out_.push(say.prints(prints));
   for (const w of P.words) if (shine(w) && (w.on === 'caption' || lin(P.stand.find((x) => x.w === w)?.f.color || P.studio.ink).reduce((a, v) => a + v) < 0.3)) out_.push(say.dull(w.say));   // the light of a dark letter is a dark light

@@ -75,6 +75,7 @@ a number.
   first, then its word. Until then the thing alone fills the picture, and the camera draws back to make room for the word.
   `glow: 1.5`: a light word, on the wall or on the floor, shines.
 - `more: (t) => ({ … })` if you need it: `lamp: [x, y, z, strength]` with `lampColor`; `bloom` 0.3 to 1. Beside `ground`, not in `more`: `mirror: 0.4`, a floor that reflects.
+- `marks: [{ on: 'flower', as: 'arrow', color: 'a', at: 0.5 }]`: an arrow, or a `'circle'`, that follows a thing of `things`.
 
 ## 4. Movement: every verb gives a number for `t`
 
@@ -119,5 +120,4 @@ at `y = b`.
 
 ## 6. When you have written it
 
-LlmOnLan draws the film and tells you what cannot be read, what is cut, what is hidden: correct those shots and nothing else. You have not
-seen it: say what you wrote, not how it looks.
+LlmOnLan draws the film and tells you what cannot be read, what is cut, what is hidden: correct those shots and nothing else.

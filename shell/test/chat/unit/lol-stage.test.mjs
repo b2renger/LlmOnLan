@@ -94,6 +94,21 @@ export default (test) => {
     assert.deepEqual(L.lampOf([word], true), {}, 'the lamp of a shot is what shines in it, never its title'); assert.deepEqual(L.lampOf([word, moon], true), L.lampOf([moon], true));
   });
 
+  test('lol-stage: a mark is on its thing from its moment to the end, while the camera and the thing move; one that shows nothing is told', async () => {
+    await ready(); const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas };
+    const moves = (/** @type {number} */ t) => ({ ball: { ...ball, at: [t - 1.5, 0.5, 0] }, post: { kind: 'box', at: [2.6, 0.9, -1], size: [0.1, 0.9, 0.1], color: 'b' } });
+    const shot = (/** @type {any} */ x) => film({ words: [], things: moves, ...x });
+    try {
+      const [s] = L.stage(shot({ marks: [{ on: 'ball', at: 0.5 }, { on: 'post', as: 'circle', at: 0 }] }), { width: 1920, height: 1080 });
+      assert.deepEqual(s.marked(0.2).map((/** @type {any} */ m) => m.on), ['post'], 'each at its own moment'); const at = [0.5, 1.5, 2.6].map((t) => s.marked(t)); assert.ok(at.every((l) => l.length === 2));
+      assert.ok(at[0][0].x < at[1][0].x && at[1][0].x < at[2][0].x, 'it goes with the ball'); for (const l of at) { assert.ok(l[0].x < l[1].x && Math.abs(l[0].w / l[0].h - 1) < 0.35, 'as wide as it is high'); assert.equal(l[0].side, at[0][0].side, 'an arrow never changes side'); assert.equal(l[1].side, -1, 'and comes from where there is room'); }
+    } finally { if (had === undefined) delete g.document; else g.document = had; }
+    const one = (/** @type {any} */ x) => said(shot(x))[0].join(' | ');
+    assert.equal(one({ marks: [{ on: 'ball' }] }), one({}), 'a good mark, in a shot whose end carries everything away: nothing is said of it');
+    assert.match(one({ marks: { on: 'house', as: 'arrow' } }), /marks: \{"on":"house","as":"arrow"\} is not right\. on: a thing of things by its name \(ball, post\)/); assert.match(one({ marks: [{ on: 'ball', as: 'star' }] }), /as: 'arrow' or 'circle'/); assert.match(one({ things: () => [ball], marks: [{ on: 'ball' }] }), /by its name \(things: \{ name/);
+    const wall = { kind: 'box', at: [0, 1, 1.2], size: [2, 1, 0.1], color: 'b' }; assert.match(one({ things: () => ({ ball, wall }), marks: [{ on: 'ball' }] }), /the mark on “ball” shows nothing for 2\.\d s: the thing is hidden or out of the picture/); assert.doesNotMatch(one({ things: () => ({ ball, wall: { ...wall, matter: 'glass' } }), marks: [{ on: 'ball' }] }), /shows nothing/, 'behind a glass it is seen');
+  });
+
   test('lol-stage: each fault is said in words, with what to do', async () => {
     await ready();
     const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');
