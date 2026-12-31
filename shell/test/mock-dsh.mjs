@@ -2,7 +2,7 @@
 // A stand-in for DeepSeek Harness's SDK runtime (`dsh --profile sdk`), for the IDE's unit tests and the harness: the
 // same wire (JSON-RPC 2.0, one message per line on stdio) and the same event shapes as the recorded sessions in
 // test/chat/fixtures/dsh/, with a scripted "model" that reads the prompt:
-//   "write <file>: <text>"             → a `write` tool call that really creates the file (in cwd)
+//   "write <file>: <text>"             → a `write` tool call that really creates the file (in cwd); "also write <file>: <text>", further on: one more
 //   "replace <old> with <new> in <file>" → an `edit` tool call that really edits it, with meta.diffs
 //   "read <file>"                      → a `read` call (a missing file is an isError result)
 //   "slow"                             → the turn waits 60 s before it answers (for Stop)
@@ -201,8 +201,8 @@ const asksNow = (text) => text.split(/\nNow:\n+/).pop();
 
 /** The file tools a request asks for, one step each → the next step's number. */
 async function act(sessionId, step, text) {
-  const w = /write (\S+): ([^\n]+)/.exec(text);
-  if (w) {
+  const first = /write (\S+): ([^\n]+)/.exec(text);
+  for (const w of first ? [first, ...text.matchAll(/also write (\S+): ([^\n]+)/g)] : []) {
     await tool(sessionId, step++, 'write', { file_path: w[1], content: w[2] }, () => {
       fs.mkdirSync(path.dirname(path.resolve(w[1])), { recursive: true });   // dsh's write makes the folders too
       fs.writeFileSync(path.resolve(w[1]), w[2]);

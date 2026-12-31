@@ -131,14 +131,16 @@ export function createController(app) {
     }
   }
 
-  /** @param {string|null} threadId the chat that was read @param {any} thread @param {any[]} path */
-  async function show(threadId, thread, path) {
+  /** @param {string|null} threadId the chat that was read @param {any} thread @param {any[]} path @param {Map<any, any>} [siblings] already read */
+  async function show(threadId, thread, path, siblings) {
     if (threadId !== app.state.threadId) return;   // another chat was opened while this one was read: it stays on screen
     cur = { thread: thread || null, path: path || [] };
     if (!app.view) return;
-    const siblings = await siblingsFor(thread, path);
-    if (threadId === app.state.threadId) app.view.showPath(thread || null, path || [], { siblings });
+    const near = siblings || await siblingsFor(thread, path);
+    if (threadId === app.state.threadId) app.view.showPath(thread || null, path || [], { siblings: near });
   }
+  /** Messages written since the client started. A read is a copy: one that a write overtook is an older chat. */
+  let puts = 0; app.bus.on(EV.MESSAGE_PUT, () => { puts += 1; });
 
   /**
    * Build the RequestDraft for a path: draftFromPath, then every REQUEST_TRANSFORMS item in order.
@@ -979,9 +981,17 @@ export function createController(app) {
         await show(null, null, []);
         return;
       }
-      const thread = await repo().getThread(threadId);
-      const path = thread ? await repo().getPath(threadId) : [];
-      await show(threadId, thread, path);
+      // Read again when a message was written meanwhile: Stop pressed on a waiting row during the read left "waiting" on
+      // screen for ever. Three times at most: a chat that is written all the time is shown as last read.
+      for (let left = 3; ; left -= 1) {
+        const was = puts;
+        const thread = await repo().getThread(threadId);
+        const path = thread ? await repo().getPath(threadId) : [];
+        const siblings = await siblingsFor(thread, path);
+        if (puts !== was && left > 1 && threadId === app.state.threadId) continue;
+        await show(threadId, thread, path, siblings);
+        return;
+      }
     },
   };
 

@@ -26,6 +26,9 @@ Two things to keep in mind:
 
 ## Step 1. Annotate each shot
 
+**Built 2026-12-31**, not released: it waits for the owner's yes to one privacy sentence. As written below, with three precisions: the film stops at the press and steps one picture at a time with the arrows; a note that was followed becomes one more
+line of the shot's `changes`, and its picture is deleted then; the marked pictures are not in the film's history. Harness `k51-k`. How it works: [client.md](../context/client.md), LOL Motion.
+
 Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has the tool already (`projects/annotate.mjs`: a frame, an arrow, a circle, a free line, a comment); LOL Motion uses it on the film.
 
 - **Annotate** stops the film where it is. The person draws on the picture and writes what to change. The note belongs to **that shot, at that moment**: *Shot 2, at 1.4 s: the door is too small.*

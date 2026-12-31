@@ -148,12 +148,12 @@ export default async (k) => {
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
 - **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
-  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: the person books it.
+  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: LlmOnLan books a picture, the person a clip.
 
 ## 7. When you have written it
 
 **You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong (an empty shot, one that does not move, a text cut, hidden or hard to read):
+- LlmOnLan runs the page and says what is wrong (an empty or still shot, a text cut, hidden or hard to read):
   fix those shots.
-- To show it to you, the person presses **Planche** (Contact sheet) in the page, then **Annotate** and **Send to the agent**.
+- To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).

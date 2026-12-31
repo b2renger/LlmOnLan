@@ -19,7 +19,8 @@ const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout 
     const d = window.LolChat.debug.film; const s = d && d.state();
     return s && (0, eval)(src)(s) ? s : null;
 }, { timeout, args: [String(ok)] }).catch(async (/** @type {Error} */ e) => { throw new Error(`${e.message}\nwanted ${ok}\nis ${JSON.stringify(await st(h)).slice(0, 900)}`); });
-const press = (/** @type {any} */ h, /** @type {string} */ css) => h.eval((s) => { const b = /** @type {HTMLElement} */ (document.querySelector(s)); if (!b) throw new Error(`no ${s}`); b.click(); return true; }, css);
+/** A press on what is on screen, or comes there within three seconds: the list is painted just after the state it shows. */
+const press = (/** @type {any} */ h, /** @type {string} */ css) => h.waitFor((/** @type {string} */ s) => { const b = /** @type {HTMLElement} */ (document.querySelector(s)); if (!b) return null; b.click(); return true; }, { timeout: 3000, args: [css] }).catch(() => { throw new Error(`no ${css}`); });
 const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string} */ v) => h.eval((s, x) => {
     const e = /** @type {any} */ (document.querySelector(s)); if (!e) throw new Error(`no ${s}`);
     e.focus(); e.value = x; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true;
@@ -49,12 +50,14 @@ export default [
             // 1. The mock agent writes the list the sentence carries.
             await press(h, '.film-styles [data-id="papier"]');
             await fill(h, '.film-colours', 'mer');
-            await fill(h, '.film-about', `write film.json: ${LIST}`);
+            // It names its own program as the shot's "file", which is for what somebody else made: a real agent did, and its whole film stayed empty (2026-12-31).
+            await fill(h, '.film-about', `write film.json: ${LIST.replace('{"id":"01-town",', '{"id":"01-town","file":"shots/01-town/shot.mjs",')}`);
             await press(h, '.film-make');
             const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            h.eq([first.faults, 'file' in first.film.shots[0]], [[], false], 'its own program is no file of somebody else');
             h.eq(first.states, [['01-town', 'todo'], ['02-bike', 'todo']], 'two shots, neither made');
             const asked = await h.eval(() => document.querySelector('#lolchat .chat-msg.user').textContent);
-            h.assert(/A new film of LOL Motion, about 20 seconds\. film\.json is ready/.test(asked), asked);
+            h.assert(/A new film of LOL Motion, about 20 seconds unless I said another length\. film\.json is ready/.test(asked), asked);
             const kept = await h.eval(async (p) => { const a = window.LolChat.app; const m = await a.projects.meta(p); const i = await a.projects.read(p, 'index.html'); const t = await a.repo.getThread(a.state.threadId); return { kind: m.project.kind, index: i.text, panel: t.studio.panel, bound: t.studio.projectId === p }; }, first.projectId);
             h.assert(kept.kind === 'film' && kept.bound && kept.panel === 'film' && /src="\/lol-film\.mjs"/.test(kept.index), JSON.stringify(kept));
             h.assert(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-main')).offsetWidth >= 300), 'the agent is beside the film');
@@ -125,6 +128,30 @@ export default [
             await h.screenshot('k51-your-films');
             await press(h, '.film-card');
             await until(h, (s) => s.projectId && s.checked);
+        },
+    },
+    {
+        // What the film's own page finds goes back to the agent by itself, before any picture is looked at, twice at most (2026-12-31: a real film kept a line nobody could read,
+        // because only the look's remarks were sent).
+        name: 'k51-m-what-the-film-finds-by-itself-goes-back-to-the-agent-twice-at-most',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            const say = (/** @type {string} */ text) => h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text);
+            const told = () => h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((x) => x.textContent || '').filter((x) => /The film checked itself/.test(x)));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            // The shot stops with an error whose words are the correction: the mock agent writes it, and the shot is drawn.
+            await say(`write shots/01-town/shot.mjs: export default () => { throw new Error(${JSON.stringify(`write shots/01-town/shot.mjs: ${SHOT}`)}); };`);
+            const mended = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'made', 40000); const one = await told();
+            h.eq(one.length, 1, JSON.stringify(one)); h.assert(/shot 1 of 2, “The town”, in shots\/01-town\/shot\.mjs: write shots/.test(one[0]), one[0]); h.eq(mended.faults, []);
+            // The same fault each time: twice, then the person has it.
+            await say('write shots/01-town/shot.mjs: export default () => { throw new Error("no way"); };');
+            const left = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'broken', 60000); await h.sleep(1200);
+            h.eq([(await told()).length, left.states[0]], [3, ['01-town', 'broken']], 'twice, and no more'); h.eq((await st(h)).busy, false);
         },
     },
     {
@@ -202,10 +229,10 @@ export default [
             await until(h, (s) => s.checked && s.film.style === 'neon');
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
 
-            // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 0.4 here.
+            // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 1.5 here.
             await h.mock.state({ askDelayMs: 0, streamRate: {} });
             await h.eval(async (/** @type {string} */ id) => {
-                const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 400 : ms, ...a); };
+                const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 1500 : ms, ...a); };
                 const line = (/** @type {string} */ i, /** @type {string} */ name, /** @type {number} */ start, /** @type {string} */ state) => ({ id: i, name, start, seconds: 2, state });
                 await w.LolChat.app.projects.write(id, 'index.html', `<!doctype html><meta charset="utf-8"><title>Film</title><script>parent.postMessage({ lolFilm: ${JSON.stringify({ shots: [line('01-town', 'The town', 0, 'made'), line('02-bike', 'The bike', 2, 'todo')], checked: true, faults: [] })} }, '*')</${'script'}>`); return true;
             }, twice.projectId);
@@ -399,6 +426,107 @@ export default [
             // Taken from ComfyQ, and back: what it made is still there. The agent is told of the shots that wait for it only.
             await fill(h, '.film-maker', ''); await until(h, (s) => !s.film.shots[0].maker && !s.film.shots[0].file && s.states[0][1] === 'todo'); h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the 2 missing shots');
             await fill(h, '.film-maker', 'comfyq'); await until(h, (s) => s.checked && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made');
+
+            // What a person marks on it goes to ComfyQ, in words, at their next press; there is nothing in it for the agent.
+            const were = await told(); await press(h, '.film-annotate'); await until(h, (s) => s.noting && s.noting.id === '01-town'); await fill(h, '.film-noting textarea', 'a boat on the sea'); await press(h, '.film-noting .chat-proj-annot-send'); await until(h, (s) => !s.noting && (s.film.shots[0].notes || []).length === 1);
+            h.eq(await h.eval(() => /** @type {any} */ (document.querySelector('.film-fix')).hidden), true); await comfyq(null); await press(h, '.film-cq-picture'); const sea = await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-3.png');
+            const last = JSON.stringify((await h.mock.log()).filter((/** @type {any} */ r) => /Write what an image model is told/.test(JSON.stringify(r.body || ''))).pop().body); h.assert(/At [\d.]+ s: a boat on the sea/.test(last) && !/data:image/.test(last), last);
+            h.eq([await told() - were, sea.film.shots[0].notes, sea.film.shots[0].changes.length, fs.readdirSync(path.join(dir, 'refs', 'annotations'))], [1, undefined, 1, []]);
+        },
+    },
+    {
+        // FILM_CRAFT_PLAN step 1 (the owner, 2026-12-31): notes on the film's own pictures, several on several shots, then one press; the other shots are the same files as before.
+        name: 'k51-k-a-person-marks-the-films-pictures-and-one-press-corrects-those-shots-only',
+        needsMock: true,
+        timeoutMs: 150000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const robot = (/** @type {number} */ x) => `export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: ${x} + t * 200, size: 400 }); } });`; const file = (/** @type {number} */ n) => `shots/0${n}-x/shot.mjs`;
+            const asks = ['Lina walks.', `She finds a bike. write ${file(2)}: ${robot(300)}`, 'It rains.', `She rides. also write ${file(4)}: ${robot(900)}`, 'Home.'];
+            const list = JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: asks.map((ask, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: ask.replace(/write /, 'w_rite ') })) });
+            const read = (/** @type {string} */ rel) => h.eval(async (/** @type {string} */ p) => { const r = await window.LolChat.app.projects.read(window.LolChat.debug.film.state().projectId, p); return r.ok ? r.text : null; }, rel);
+            const write = (/** @type {string} */ rel, /** @type {string} */ text) => h.eval(async (/** @type {string} */ p, /** @type {string} */ x) => (await window.LolChat.app.projects.write(window.LolChat.debug.film.state().projectId, p, x)).ok, rel, text);
+            const pictures = () => h.eval(async () => (await window.LolChat.app.projects.listFiles(window.LolChat.debug.film.state().projectId)).files.map((/** @type {any} */ f) => f.path).filter((/** @type {string} */ p) => p.startsWith('refs/annotations/')));
+            const again = async () => { await h.view('computer'); await h.view('motion'); await until(h, (s) => s.film && s.checked && !s.busy); };
+            const noting = (/** @type {(n: any) => any} */ ok) => h.waitFor((/** @type {string} */ src) => { const n = window.LolChat.debug.film.state().noting; return n && (0, eval)(src)(n) ? n : null; }, { args: [String(ok)] });
+            const annotate = async (/** @type {number} */ n) => { if (!await h.eval((/** @type {number} */ k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) await press(h, `.film-shot:nth-child(${n}) .film-shot-head`); await new Promise((r) => setTimeout(r, 400)); await press(h, '.film-annotate'); return noting((x) => x.id); };
+            const draw = () => h.eval(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.film-noting .chat-proj-annot-layer')); const r = c.getBoundingClientRect(); const ev = (/** @type {string} */ type, /** @type {number} */ x, /** @type {number} */ y) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x * r.width, clientY: r.top + y * r.height, pointerId: 1 })); ev('pointerdown', 0.25, 0.25); ev('pointermove', 0.5, 0.5); ev('pointerup', 0.5, 0.5); return [Math.round(r.width), Math.round(r.height)]; });
+            const keep = async (/** @type {string} */ words) => { await fill(h, '.film-noting textarea', words); await press(h, '.film-noting .chat-proj-annot-send'); await until(h, (s) => !s.noting); };
+            await h.fresh(); await h.view('motion'); await h.mock.state({ codeReply: '{"faults": []}' }); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            await h.eval(() => { const a = window.LolChat.app; const cap = a.farm.cap; const w = /** @type {any} */ (window); w.__sees = 'yes'; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? w.__sees : cap(id, n)); a.picker.set('mock-code', { byUser: true }); return true; });
+            await fill(h, '.film-about', `write film.json: ${list}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.film && s.film.shots.length === 5);
+            for (let i = 1; i <= 5; i += 1) h.assert(await write(file(i), SHOT.replace('900 + t', `${900 + i} + t`)), file(i)); await write('film.json', list.replace(/w_rite /g, 'write ')); await again(); await until(h, (s) => !s.owed && !s.looking && s.states.every((/** @type {any} */ x) => x[1] === 'made'));
+
+            // The film stops where it is; one picture further, one back; a note without words is not kept; the mark is on the picture that is kept, where it was drawn.
+            const first = await annotate(2); h.eq([first.id, first.at], ['02-x', 0.9]);
+            const key = (/** @type {string} */ k) => h.eval((/** @type {string} */ x) => { document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: x, bubbles: true })); return true; }, k);
+            await key('ArrowRight'); await noting((n) => n.at > 0.9); await press(h, '.film-note-after'); const on = await noting((n) => n.at > 0.95); await key('ArrowLeft'); await noting((n) => n.at < 0.95); h.assert(on.at < 1.05, JSON.stringify(on));
+            const size = await draw(); h.assert(Math.abs(size[0] / size[1] - 16 / 9) < 0.02 && size[0] > 200, `the film's shape: ${size}`); await press(h, '.film-noting .chat-proj-annot-send'); h.eq((await st(h)).film.shots[1].notes, undefined, 'no words, no note'); await h.screenshot('k51-k-annotate');
+            await keep('the door is too small'); const one = (await st(h)).film.shots[1].notes; h.eq([one.length, one[0].what, one[0].at > 0.9 && one[0].at < 0.95, await pictures()], [1, 'the door is too small', true, [one[0].picture]]); h.assert(/^refs\/annotations\/$/m.test(await read('.gitignore') || ''), 'the picture is not in the saved versions');
+            const px = await h.eval(async (/** @type {string} */ rel) => { const r = await window.LolChat.app.projects.readBinary(window.LolChat.debug.film.state().projectId, rel); const img = new Image(); img.src = `data:image/jpeg;base64,${r.base64}`; await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(img, 0, 0); const red = (/** @type {number} */ x, /** @type {number} */ y) => { const d = g.getImageData(Math.round(x * c.width) - 4, Math.round(y * c.height) - 4, 9, 9).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] < 90 && d[i + 2] < 120) n += 1; return n; }; return { w: c.width, h: c.height, edge: red(0.25, 0.4), top: red(0.4, 0.25), inside: red(0.375, 0.375) }; }, one[0].picture);
+            h.assert(px.w === 1536 && px.h === 864 && px.edge > 8 && px.top > 8 && px.inside === 0, JSON.stringify(px));
+
+            // Two more on two shots, and one taken back with its picture.
+            await annotate(4); await draw(); await keep('she looks the other way'); await annotate(4); await keep('a cloud'); await annotate(4); await keep('and a hat'); h.eq((await pictures()).length, 4);
+            await press(h, '.film-shot:nth-child(4) .film-note-line:nth-child(2) .film-note-off'); await until(h, (s) => s.film.shots[3].notes.length === 2); await h.waitFor(async () => ((await window.LolChat.app.projects.listFiles(window.LolChat.debug.film.state().projectId)).files.filter((/** @type {any} */ f) => f.path.startsWith('refs/annotations/')).length === 3 ? true : null));
+            await h.waitFor(() => ([...document.querySelectorAll('.film-note-pic')].every((/** @type {any} */ i) => i.naturalWidth > 0) ? true : null)); await h.screenshot('k51-k-notes'); h.eq(await h.eval(() => [document.querySelectorAll('.film-note-pic').length, document.querySelector('.film-fix')?.textContent, document.querySelector('.film-shot:nth-child(4) .film-redo')?.textContent]), [3, 'Correct these 2 shots', 'Correct this shot']);
+
+            // One press: a message with the shots, the moments, the pictures and the words; the three other shots are the same files.
+            const was = await Promise.all([1, 3, 5].map((i) => read(file(i)))); const marked = await pictures(); await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed, 40000);
+            const msg = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || ''); h.assert(/^Correct these 2 shots of the film/.test(msg.trim()) && ['the door is too small', 'she looks the other way', 'and a hat', ...marked].every((x) => msg.includes(x)) && !/a cloud/.test(msg), msg);
+            h.eq(await Promise.all([1, 3, 5].map((i) => read(file(i)))), was, 'the other shots'); h.assert(/robot/.test(await read(file(2)) || '') && /robot/.test(await read(file(4)) || ''), 'the two shots');
+            const end = await st(h); h.eq([end.film.shots.map((/** @type {any} */ s) => [s.notes, (s.changes || []).map((/** @type {string} */ x) => x.replace(/^At [\d.]+ s/, 'At'))]), await pictures()], [[[undefined, []], [undefined, ['At, middle: the door is too small']], [undefined, []], [undefined, ['At, middle: she looks the other way', 'At: and a hat']], [undefined, []]], []], 'followed: they stay as what was asked, and the pictures are gone');
+
+            // A stopped agent leaves the note; so does one that did not touch the shot.
+            await annotate(1); await keep('more light. linger'); await press(h, '.film-redo'); await until(h, (s) => s.busy); await h.eval(() => { window.LolChat.app.controller.stop(); return true; }); await until(h, (s) => !s.busy && s.checked); h.eq([(await st(h)).film.shots[0].notes.length, (await pictures()).length], [1, 1], 'stopped');
+            await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed); h.eq((await st(h)).film.shots[0].notes.length, 1, 'nothing written');
+
+            // A model that sees no pictures gets the words and the moment. A shot that is somebody's file, or not made yet, cannot be noted, and says so.
+            await h.eval(() => { /** @type {any} */ (window).__sees = 'no'; return true; }); await again(); h.eq(await h.eval(() => /** @type {any} */ (document.querySelector('.film-blind')).hidden), false); await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked);
+            const plain = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || ''); h.assert(/more light/.test(plain) && !/refs\/annotations|read_image/.test(plain), plain);
+            const now = JSON.parse(await read('film.json') || '{}'); now.shots[2].file = 'mine.png'; await h.eval(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; return (await window.LolChat.app.projects.writeBinary(window.LolChat.debug.film.state().projectId, 'shots/03-x/mine.png', c.toDataURL('image/png').split(',')[1])).ok; }); now.shots.push({ id: '06-x', name: 'Later', seconds: 2, ask: 'Night.' }); await write('film.json', JSON.stringify(now)); await again();
+            for (const [n, why] of /** @type {[number, RegExp][]} */ ([[3, /Somebody brought this shot/], [6, /not made yet/]])) { await annotate(n); const s = await h.eval(() => [document.querySelector('.film-note-why')?.textContent, /** @type {any} */ (document.querySelector('.film-noting .chat-proj-annot-send')).disabled]); h.assert(why.test(s[0]) && s[1] === true, JSON.stringify(s)); await press(h, '.film-noting .chat-proj-annot-cancel'); await until(h, (x) => !x.noting); }
+        },
+    },
+    {
+        // The coordinator's rule of 2026-12-31: a picture may be booked by the agent, when the person's own words asked for ComfyQ; never a clip, never two at once, never again after a refusal or a stop.
+        name: 'k51-l-the-agent-asks-comfyq-for-a-picture-only-when-the-person-asked-for-comfyq',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const before = (await comfyq(undefined)).length;      // the stand-in keeps the calls of the scenarios before this one
+            const calls = async (/** @type {string} */ name) => (await comfyq(undefined)).slice(before).filter((/** @type {any} */ c) => c.name === name).length;
+            const tick = async () => { for (let i = 0; i < 3; i += 1) { await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await new Promise((r) => setTimeout(r, 150)); } };
+            const line = (/** @type {number} */ n) => h.eval((/** @type {number} */ k) => document.querySelector(`.film-shot:nth-child(${k}) .film-why`)?.textContent || '', n);
+            const list = (/** @type {number} */ n, /** @type {number[]} */ by) => JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: Array.from({ length: n }, (_, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: `Lina walks, ${i + 1}.`, ...(by.includes(i + 1) ? { maker: 'comfyq' } : {}) })) });
+            const say = async (/** @type {string} */ text) => { const n = await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return document.querySelectorAll('#lolchat .chat-msg.assistant').length; }, text); await h.waitFor((/** @type {number} */ k) => (document.querySelectorAll('#lolchat .chat-msg.assistant').length > k ? true : null), { args: [n] }); };
+            await h.fresh(); await h.view('motion'); await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper. Lina walks."}' });
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present && (window.LolChat.app.farm.get().comfyq || {}).models > 0 ? true : null)); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+
+            // The person's words name it: the first pictures of the two shots, one after the other, and no clip.
+            await comfyq({ status: 'scheduled', ahead: 1, estimatedStart: 'in about 1 min' }); await fill(h, '.film-about', `A film made with ComfyQ. linger. write film.json: ${list(2, [1, 2])}`); await press(h, '.film-make'); await until(h, (s) => s.busy); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+            await until(h, (s) => !s.busy && s.jobs.length === 1 && s.jobs[0][0] === '01-x' && s.jobs[0][1] === 'waiting' && s.states[1][1] === 'busy', 40000); await tick();
+            h.eq([await calls('comfyq_generate'), await line(2)], [1, 'You asked for ComfyQ: LlmOnLan asks it for this picture next.'], 'one at a time'); await h.screenshot('k51-l-in-line');
+            await comfyq(null); await until(h, (s) => !s.jobs.length && s.film.shots.every((/** @type {any} */ x) => x.file === 'picture-1.png'), 40000); await tick(); h.eq([await calls('comfyq_generate'), await calls('upload')], [2, 0], 'a picture each, no clip');
+
+            // The agent gives it another shot by itself: nobody asked, nothing is booked.
+            await say(`Another shot, please. write film.json: ${list(3, [1, 2, 3]).replace(/"comfyq"/g, '"comfy\\u0071"')}`); await until(h, (s) => !s.busy && s.film.shots.length === 3 && s.film.shots[2].maker === 'comfyq'); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[2][1]], [2, 'todo']);
+
+            // A machine that takes no job: said on its line, not asked again, nor what stood behind it.
+            await comfyq({ refuse: 'The queue is full.' }); await say(`Two more by ComfyQ. write film.json: ${list(5, [1, 2, 3, 4, 5])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '04-x' && j[1] === 'failed')); await tick();
+            h.eq([await calls('comfyq_generate'), (await st(h)).states[4][1]], [3, 'todo']); h.assert(/The queue is full/.test(await line(4)), await line(4));
+
+            // A person's Stop on the first takes it out, and the second is not asked for.
+            await comfyq({ status: 'scheduled', ahead: 1 }); await say(`Two more by ComfyQ. write film.json: ${list(7, [1, 2, 3, 4, 5, 6, 7])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '06-x' && j[1] === 'waiting') && s.states[6][1] === 'busy');
+            await press(h, '.film-shot:nth-child(6) .film-shot-head'); await h.waitFor(() => document.querySelector('.film-cq-stop') || null); await press(h, '.film-cq-stop'); await until(h, (s) => !s.jobs.some((/** @type {any} */ j) => j[0] === '06-x') && s.states[6][1] === 'todo'); await tick(); h.eq([await calls('comfyq_generate'), await calls('comfyq_cancel')], [4, 1]);
+
+            // A stopped agent, then a farm that has no ComfyQ any more: nothing.
+            await say(`linger. Another by ComfyQ. write film.json: ${list(8, [1, 2, 3, 4, 5, 6, 7, 8])}`); await until(h, (s) => s.busy); await h.waitFor(async () => /08-x/.test((await window.LolChat.app.projects.read(window.LolChat.debug.film.state().projectId, 'film.json')).text) || null); await h.eval(() => { window.LolChat.app.controller.stop(); return true; });
+            await until(h, (s) => !s.busy && s.film.shots.length === 8); await tick(); h.eq(await calls('comfyq_generate'), 4, 'the agent was stopped');
+            await h.eval(() => { const f = window.LolChat.app.farm; const get = f.get.bind(f); f.get = () => ({ ...get(), comfyq: null }); return true; }); await say(`Another by ComfyQ. write film.json: ${list(9, [1, 2, 3, 4, 5, 6, 7, 8, 9])}`);
+            await until(h, (s) => !s.busy && s.film.shots.length === 9); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[8][1]], [4, 'todo'], 'no ComfyQ here now');
         },
     },
     {
@@ -487,6 +615,8 @@ export default [
             // Two in a row: both, in their order. Then one without words: they still hold, for the agent and for the look.
             await h.mock.state({ codeReply: '{"faults": []}' });
             const two = await redo(`And it snows. write shots/01-town/shot.mjs: ${SHOT}`); h.assert(two.length === 1 && /yellow scarf[\s\S]*And it snows/.test(two[0]), two[0]);
+            // “Bigger” is a size: the page's own measures of the shot, before and after, go with what was asked. The shot had a robot, it has a person now.
+            h.assert(/And it snows[\s\S]*Measured by the film's page[^\n]* before that work: robot 360\. In the shot of these pictures: person \d{3}\./.test(two[0]), two[0]);
             await h.eval((/** @type {string} */ p) => window.LolChat.app.projects.write(p, 'shots/01-town/shot.mjs', 'export default () => ({ draw() {} });\n'), (await st(h)).projectId);      // the mock writes the same shot each time: another one stands there, so that it changes
             const none = await redo(''); h.assert(none.length === 1 && /yellow scarf[\s\S]*And it snows/.test(none[0]), none[0]);
             const last = (await users()).pop() || ''; h.assert(/^Redo one shot[\s\S]*yellow scarf[\s\S]*And it snows/.test(last) && !/What to change:/.test(last), last);

@@ -50,7 +50,7 @@ export default (test) => {
     const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');
     assert.match(one({ leave: undefined }), /it has no leave: the cut after it is dead/);
     assert.match(one({ things: (/** @type {number} */ t) => ({ ball: { ...ball, at: [0, L.fall(t, 0, 2), 0] } }) }), /in things, a ball of “ball” has a place, a size or a turn that is not a number at 0\.2 s/);
-    assert.match(one({ things: () => ({ sun: { ...ball, matter: 'light' } }) }), /in things, “sun” has matter: 'light', which does not exist: lacquer, clay, .* For a light: glow: 2\./); assert.match(one({ things: () => ({ sun: [ball, { ...ball, kind: 'sphere' }] }) }), /“sun” has kind: 'sphere', which does not exist: ball, box, tube, ring, disc, cone\./);
+    assert.match(one({ things: () => ({ sun: { ...ball, matter: 'light' } }) }), /in things, “sun” has matter: 'light', which does not exist: lacquer, clay, .* For a light: glow: 2\./); assert.match(one({ things: () => ({ sun: [ball, { ...ball, kind: 'sphere' }] }) }), /“sun” has kind: 'sphere', which does not exist: ball, box, tube, ring, disc, cone, figure\./);
     // A line that comes too late is brought forward first (it was asked at 1 s, of 2.4): it is said only when that is not enough.
     assert.match(one({ words: [{ say: 'a whole sentence that somebody has to read', on: 'caption', at: 1 }], seconds: 2.4 }), /the line “a whole sentence that somebody has to read” stays 2\.1 s, it needs/);
     assert.match(one({ things: (/** @type {number} */ t) => ({ ball: t < 1.6 ? { ...ball, at: [0, 0.5, 40] } : ball }), see: 'ball', words: [{ say: 'one', on: 'caption', at: 0.4 }] }), /nothing is in the picture/);

@@ -3,6 +3,7 @@
 // drawn by one shader that follows each ray of light: melted forms, chrome that reflects them, glass that bends what is behind it, soft
 // shadows, then the lens (what is out of focus, what shines). Everything is a function of the moment asked for, in any order.
 // The films of LOL Motion do not call it: they say what is there, and lol-stage.mjs places the camera, the words and the light.
+import { figure, relief, topOf, CELL } from './lol-figures.mjs';
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, p) => a + (b - a) * p;
 
@@ -37,16 +38,18 @@ export const breathe = (t, seed = 0) => (Math.sin(t * 1.31 + seed * 4.1) + Math.
 // ---------------------------------------------------------------- forms
 /** The film's colours by their role (a, b, c, d, ink, white, ground), filled in by the stage. */
 export const tones = {};
+/** The moment of the shot being asked for: what lives by itself in a figure goes by it. */
+export const clock = { t: 0 };
 export const tone = (c) => tones[c] || c;
 export const lin = (c) => { c = String(tone(c)); if (/^#[0-9a-f]{3}$/i.test(c)) c = c.replace(/[0-9a-f]/gi, '$&$&'); if (!/^#[0-9a-f]{6}$/i.test(c)) throw new Error(`color: '${c}' ? '#rrggbb', a, b, c, d, ink, white, ground.`); const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); };
 /** A size given short is completed: a ball by its radius, a tube, a disc or a cone by its radius and its half height. */
 /** A form as it was meant: without a place it is at the middle, a single number of degrees turns it flat to us, a short size is completed. */
-export const sound = (f) => { const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; return { ...f, at, ...(turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}), size: whole(f) }; };
+export const sound = (f) => { const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; const T = turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}; if (f.kind === 'figure' && !f.fig) { const fig = figure({ ...f, at }, tones, clock.t); const b = (f.high ?? (f.size ? 2 * whole(f)[1] : 1)) / 2; const up = f.middle ? [0, 0, 0] : qrot(f.q || quat(T.turn || [0, 0, 0]), [0, b, 0]); return { ...f, ...T, fig, at: at.map((x, i) => x + up[i]), size: [b * fig.asp, b, b * Math.max(1, fig.asp) * CELL.PAD * topOf(fig, edt) * (f.thick ?? 1)] }; } return { ...f, at, ...T, size: whole(f) }; };
 export const whole = (f) => { const [a, b, c] = [].concat(f.size ?? 0.3); return f.kind === 'ring' ? [a, 0, c ?? b ?? a * 0.08] : [a, b ?? a, c ?? a]; };
-export const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6 };
+export const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6, figure: 7 };
 export const MATTER = {
   lacquer: { metal: 0, rough: 0.06 }, clay: { metal: 0, rough: 0.75 }, chrome: { metal: 1, rough: 0.03 }, brushed: { metal: 1, rough: 0.32 },
-  glass: { metal: 0, rough: 0.02, clear: 1 }, paper: { metal: 0, rough: 0.95 }, rubber: { metal: 0, rough: 0.4 },
+  glass: { metal: 0, rough: 0.02, clear: 1 }, paper: { metal: 0, rough: 0.95 }, rubber: { metal: 0, rough: 0.4 }, water: { metal: 0, rough: 0.03, clear: 0.5 },
 };
 export const quat = ([x = 0, y = 0, z = 0]) => { const r = Math.PI / 360; const [a, b, c, d, e, f] = [Math.cos(x * r), Math.sin(x * r), Math.cos(y * r), Math.sin(y * r), Math.cos(z * r), Math.sin(z * r)]; return [b * c * e - a * d * f, a * d * e + b * c * f, a * c * f - b * d * e, a * c * e + b * d * f]; };
 const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
@@ -102,7 +105,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 out vec4 O;
 uniform vec4 F[${MAX * V}]; uniform int N; uniform vec4 bound; uniform vec2 res; uniform vec2 jit; uniform int aa;
 uniform vec3 eye, right, up, ahead; uniform float lens;
-uniform sampler2D cuts, prints, wallT;
+uniform sampler2D cuts, prints, wallT, figs, figC;
 uniform vec3 floorC, wallC, inkC; uniform float wallZ, mirror, wallH, wallY, wallX, ink; uniform vec4 pool; uniform vec3 ambient; uniform vec4 wave; uniform vec4 ripple; bool said=true;
 uniform vec4 LD[4]; uniform vec4 LU[4]; uniform vec4 LC[4]; uniform vec3 sky0, sky1; uniform vec3 key; uniform float keyI; uniform vec3 keyC; uniform float hard;
 uniform vec4 lamp; uniform vec3 lampC; uniform float lift; uniform vec3 face;
@@ -117,6 +120,8 @@ float form(int i, vec3 p){
   if(k==3){ vec2 w=vec2(length(l.xy)-b.x,l.z); return length(w)-b.z; }
   if(k==4){ vec2 d=abs(vec2(length(l.xz),l.y))-vec2(b.x,b.y)+b.w; return min(max(d.x,d.y),0.)+length(max(d,0.))-b.w; }
   if(k==6){ float h=b.y; vec2 w=vec2(length(l.xz),l.y); vec2 k1=vec2(b.z,h), k2=vec2(b.z-b.x,2.*h); vec2 ca=vec2(w.x-min(w.x,(w.y<0.)?b.x:b.z),abs(w.y)-h); vec2 cb=w-k1+k2*clamp(dot(k1-w,k2)/dot(k2,k2),0.,1.); float s=(cb.x<0.&&ca.y<0.)?-1.:1.; return s*sqrt(min(dot(ca,ca),dot(cb,cb)))-b.w; }
+  // a figure: b its half width, half height and half depth; e.x its cell, e.z its width over its height as it was drawn
+  if(k==7){ vec2 C=b.xy*1.08*max(vec2(1.),vec2(1./e.z,e.z)); vec2 uv=vec2(l.x,-l.y)/(2.*C)+.5; vec2 cl=clamp(uv,.004,.996); int c=int(F[i*${V}+5].x+.5); vec4 T=textureLod(figs,(cl+vec2(float(c%4),float(c/4)))*vec2(.25,.5),0.); float u=min(C.x,C.y); float d2=T.r*u; float o=length((uv-cl)*2.*C); if(o>0.) d2=length(vec2(max(d2,0.),o)); float z=abs(l.z); vec2 w=vec2(d2,max((z-T.g*b.z)/sqrt(1.+T.b*T.b),z-b.z)); return (min(max(w.x,w.y),0.)+length(max(w,0.)))*.85; }
   // letters: b.y half their height, b.z half their depth; e.z where one of them gives way under a weight, e.w how much
   float s=b.y; vec3 m=l/s; if(e.w!=0.){ float g=exp(-pow((m.x-e.z)/.34,2.)); float t=1.-e.w*g; m.y=(m.y+.72)/t-.72; m.x=e.z+(m.x-e.z)*mix(1.,sqrt(max(t,.2)),g); }
   vec2 uv=vec2(m.x/8.+.5,.5-m.y*.5); vec2 cl=clamp(uv,vec2(.004,.02),vec2(.996,.98)); float d2=texture(cuts,vec2(cl.x,(e.z*0.+cl.y+F[i*${V}+5].x)*.125)).r+length((uv-cl)*vec2(8.,2.));
@@ -130,9 +135,10 @@ float march(vec3 ro,vec3 rd,int n,float px){ vec2 s=sph(ro,rd); if(s.y<=0.) retu
 struct M { vec3 c; float metal, rough, glow, clear; };
 M matter(vec3 p){ M m; vec3 c=vec3(0.); vec4 e=vec4(0.); float s=0.; for(int i=0;i<N;i++){ float d=max(form(i,p),0.); float k=max(F[i*${V}+4].w,.004); float w=exp(-d/k*6.); vec3 a=F[i*${V}+3].rgb; float pr=F[i*${V}+5].x; int kd=int(F[i*${V}].w+.5);
     if(kd==1&&pr>=0.){ vec4 A=F[i*${V}],B=F[i*${V}+1]; vec3 l=ri(F[i*${V}+2],p-A.xyz); if(l.z>-B.z*.5+F[i*${V}+5].y*(B.y-l.y)*(B.y-l.y)){ vec2 uv=clamp(vec2(l.x/B.x,-l.y/B.y)*.5+.5,.003,.997); int q=int(pr+.5); vec4 T=textureLod(prints,(uv+vec2(float(q%2),float(q/2)))/vec2(2.,3.),0.); a=pow(T.rgb,vec3(2.2)); } }
+    if(kd==7&&F[i*${V}+5].y>0.){ vec3 l=ri(F[i*${V}+2],p-F[i*${V}].xyz); float as=F[i*${V}+5].z; vec2 C=F[i*${V}+1].xy*1.08*max(vec2(1.),vec2(1./as,as)); vec2 uv=clamp(vec2(l.x,-l.y)/(2.*C)+.5,.003,.997); int q=int(pr+.5); a=pow(textureLod(figC,(uv+vec2(float(q%4),float(q/4)))*vec2(.25,.5),0.).rgb,vec3(2.2)); }
     c+=a*w; e+=vec4(F[i*${V}+3].w,F[i*${V}+4].xyz)*w; s+=w; } c/=s; e/=s; m.c=c; m.metal=e.x; m.rough=e.y; m.glow=e.z*mix(1.,smoothstep(.02,.2,dot(c,vec3(.4))),step(.5,e.z)); m.clear=e.w; return m; }
 vec3 env(vec3 d,float r){ vec3 c=mix(sky0,sky1,smoothstep(-.35-r,.6+r,d.y))+face*pow(max(d.z,0.),1.5)*(.3+.7*smoothstep(-.5,.7,d.y+.35*d.x)); for(int i=0;i<4;i++){ if(LC[i].w<=0.) continue; vec3 z=LD[i].xyz; float a=dot(d,z); if(a<=0.02) continue; vec3 u=LU[i].xyz; vec3 v=cross(z,u); vec2 q=vec2(dot(d,v),dot(d,u))/a; vec2 h=vec2(LD[i].w,LU[i].w); float s=.03+r*1.1; vec2 g=smoothstep(h+s,h-s,abs(q)); float f=1.-.45*clamp(dot(q/h,q/h)*.5,0.,1.); c+=LC[i].rgb*LC[i].w*g.x*g.y*f/(1.+r*r*3.); } return c; }
-float shade(vec3 p,vec3 l,float k){ vec2 s=sph(p,l); if(s.y<=0.) return 1.; float t=max(s.x,.02),r=1.; for(int i=0;i<26;i++){ float d=map(p+l*t); r=min(r,k*d/t); t+=clamp(d,.03,.4); if(r<.005||t>s.y) break; } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
+float shade(vec3 p,vec3 l,float k){ vec2 s=sph(p,l); if(s.y<=0.) return 1.; float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); float t=max(s.x,.02)+.03*j,r=1.; for(int i=0;i<40;i++){ float d=map(p+l*t); r=min(r,k*d/t); t+=clamp(d*(.5+.2*j),.02,.3); if(r<.005||t>s.y) break; } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
 float occ(vec3 p,vec3 n){ float a=0.,w=1.; for(int i=1;i<=5;i++){ float h=.05*float(i)*float(i)*.6+.02; a+=max(h-map(p+n*h),0.)*w; w*=.62; } return clamp(1.-1.5*a,0.,1.); }
 vec3 ground(vec3 p,vec3 n,bool isWall,bool full){ vec3 base=isWall?wallC:floorC; float k=smoothstep(wallZ+2.2,wallZ,p.z); base=mix(floorC,wallC,isWall?1.:k);
   if(isWall&&said){ vec2 uv=vec2((p.x-wallX)/(wallH*2.)+.5,1.-(p.y-wallY)/wallH); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) base=mix(base,inkC,texture(wallT,uv).a*ink); }
@@ -168,11 +174,19 @@ function gpu() {
   if (G) return G; const c = document.createElement('canvas'); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw new Error(blind());
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error(blind());
   const make = (fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; return { p, at: (n) => (u[n] === undefined ? (u[n] = gl.getUniformLocation(p, n)) : u[n]) }; };
-  c.addEventListener('webglcontextlost', () => { G = null; cutsNew = true; printsNew = !!prints; for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew
+  c.addEventListener('webglcontextlost', () => { G = null; placed.length = 0; cutsNew = true; printsNew = !!prints; for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew
   gl.bindVertexArray(gl.createVertexArray()); G = { c, gl, main: make(FS), down: make(DOWN), blur: make(BLUR), dof: make(DOF), end: make(FINISH), rt: {}, tex: {} };
   const tex = (unit) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; };
+  G.tex.figs = tex(8); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, CELL.N * 4, CELL.N * 2, 0, gl.RGBA, gl.FLOAT, null); G.tex.figC = tex(9); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, CELL.PAINT * 4, CELL.PAINT * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   G.newTex = tex; G.tex.cuts = tex(5); G.tex.prints = tex(6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); G.tex.none = tex(7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   return G;
+}
+/** The cell of each figure of this picture; eight at most, the one shown longest ago gives its place. */
+const placed = [];
+function cellOf(fig, busy) {
+  let i = placed.findIndex((p) => p && p.fig === fig); if (i < 0) { i = placed.length < 8 ? placed.length : placed.map((p, j) => [busy.has(j) ? 1e18 : p.at, j]).sort((a, b) => a[0] - b[0])[0][1]; relief(fig, edt); const { gl } = G; const x = i % 4; const y = Math.floor(i / 4);
+    gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, G.tex.figs); gl.texSubImage2D(gl.TEXTURE_2D, 0, x * CELL.N, y * CELL.N, CELL.N, CELL.N, gl.RGBA, gl.FLOAT, fig.data); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, G.tex.figC); gl.texSubImage2D(gl.TEXTURE_2D, 0, x * CELL.PAINT, y * CELL.PAINT, gl.RGBA, gl.UNSIGNED_BYTE, fig.paint); }
+  placed[i] = { fig, at: performance.now() }; busy.add(i); return i;
 }
 function target(name, w, h) { const { gl, rt } = G; let r = rt[name]; if (r && r.w === w && r.h === h) return r; if (r) { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.f); } const t = G.newTex(4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); r = rt[name] = { t, f, w, h }; return r; }
 export const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -193,16 +207,16 @@ export function matter(g, o) {
   if (printsNew) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, G.tex.prints); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, prints); printsNew = false; }
   gl.activeTexture(gl.TEXTURE7); const wl = o.wall && walls[o.wall.name || o.wall]; if (wl && !wl.tex) { wl.tex = G.newTex(7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wl.c); } gl.bindTexture(gl.TEXTURE_2D, wl ? wl.tex : G.tex.none);
   const P = G.main; gl.useProgram(P.p); const u = (n, ...v) => gl[`uniform${v.length}f`](P.at(n), ...v); const ui = (n, v) => gl.uniform1i(P.at(n), v);
-  const RS = []; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length);
+  const RS = []; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length); const busy = new Set();
   for (let i = 0; i < n; i += 1) {
     const f = { ...MATTER[forms[i].matter || 'lacquer'], ...forms[i] }; const k = i * V * 4; const q = f.q || quat(f.turn || [0, 0, 0]); const rgb = f.rgb || lin(f.color || '#cccccc'); const sz = whole(f);
-    d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, f.meld || 0, f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.bend || 0, f.corner || (f.press ? f.press[0] : 0), f.press ? f.press[1] : 0], k);
+    d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, f.meld || 0, f.kind === 'figure' ? cellOf(f.fig, busy) : f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.kind === 'figure' ? (f.metal || f.clear ? 0 : 1) : f.bend || 0, f.kind === 'figure' ? f.fig.asp : f.corner || (f.press ? f.press[0] : 0), f.press ? f.press[1] : 0], k);
     const R = f.kind === 'cut' ? Math.hypot(sz[1] * (f.half || 4), sz[1], sz[2]) : f.kind === 'ring' ? sz[0] + sz[2] : f.kind === 'tube' ? sz[0] + sz[1] : f.kind === 'ball' ? Math.max(...sz) : Math.hypot(sz[0], sz[1], sz[2]) + Math.abs(f.bend || 0) * 4 * sz[1] * sz[1];
     RS.push([f.at, R]); lo = lo.map((x, j) => Math.min(x, f.at[j] - R)); hi = hi.map((x, j) => Math.max(x, f.at[j] + R));
   }
   gl.uniform4fv(P.at('F'), d); ui('N', n); const mid = n ? lo.map((x, j) => (x + hi[j]) / 2) : [0, -99, 0]; u('bound', ...mid, n ? reach(mid) + 0.05 : 0.01);
   const eye = o.eye; const ahead = norm(o.target.map((x, j) => x - eye[j])); const roll = (o.roll || 0) * Math.PI / 180; let right = norm(cross(ahead, [0, 1, 0])); let up = cross(right, ahead); [right, up] = [right.map((x, j) => x * Math.cos(roll) + up[j] * Math.sin(roll)), up.map((x, j) => x * Math.cos(roll) - right[j] * Math.sin(roll))];
-  u('eye', ...eye); u('right', ...right); u('up', ...up); u('ahead', ...ahead); u('lens', o.lens || 1.5); u('res', w, h); u('jit', 0, 0); ui('aa', o.aa || 1); ui('cuts', 5); ui('prints', 6); ui('wallT', 7);
+  u('eye', ...eye); u('right', ...right); u('up', ...up); u('ahead', ...ahead); u('lens', o.lens || 1.5); u('res', w, h); u('jit', 0, 0); ui('aa', o.aa || 1); ui('cuts', 5); ui('prints', 6); ui('wallT', 7); ui('figs', 8); ui('figC', 9);
   u('floorC', ...lin(s.floor)); u('wallC', ...lin(s.wall)); u('inkC', ...lin(s.ink)); u('ink', o.wall ? o.wall.ink ?? 1 : 0); u('wallZ', o.wall?.z ?? s.wallZ ?? -3); u('wallH', o.wall?.high ?? 3); u('wallY', o.wall?.y ?? 0); u('wallX', o.wall?.x ?? 0); u('mirror', s.mirror || 0);
   const dim = o.light ?? 1; const pool = o.pool || [0, 0, 0, 3.4]; u('pool', ...pool); u('ambient', ...lin(s.ambient).map((x) => x * (o.ambient ?? dim))); u('wave', ...(o.wave || [0, 0, 0, 0])); u('ripple', ...(o.ripple || [0, 0, 0, 0]));
   const LD = []; const LU = []; const LC = []; for (let i = 0; i < 4; i += 1) { const l = s.lights[i] || [[0, 1, 0], 0.1, 0.1, '#000000', 0]; const z = norm(l[0]); const v = norm(cross([0, 1, 0.001], z)); const y = cross(z, v); LD.push(...z, l[1]); LU.push(...y, l[2]); LC.push(...lin(l[3]), l[4] * (l[5] ?? 1) * (i || o.lit === undefined ? dim : o.lit)); }

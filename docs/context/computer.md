@@ -139,7 +139,8 @@
   outputs are armed and home commands are allowed. Where data lives: all of it in DATA_DIR — graphs and their
   files in the renderer's IndexedDB (`lol-chat` → `graphs`, `attachments`), which is the main window's
   session at `<DATA_DIR>/lol-client`, and File-box outputs in `<DATA_DIR>/LOL Studio Projects/` (one
-  project per graph); a data-folder move carries both. The opt-in **Record log** writes `%APPDATA%\LlmOnLan\logs\computer\*.jsonl`
+  project per graph); a data-folder move carries both. A database slower than 3 s to open is waited for
+  (`docstore.mjs storeOpened`): until then no graph is open, and nothing is written in its place. The opt-in **Record log** writes `%APPDATA%\LlmOnLan\logs\computer\*.jsonl`
   (25 MB per file; 15 recordings kept + up to 30 with a marked bug; keys redacted; `src/main/debugLog.ts`,
   [docs/COMPUTER_DEBUG_LOG.md](../../docs/COMPUTER_DEBUG_LOG.md)). Learn shelf: the tour, lessons 1–14 (5 = code counts,
   the model names; 6 = a loop that stops; 7 listen and speak, 8 a picture to a model, 9 act on the world, 10 hear the

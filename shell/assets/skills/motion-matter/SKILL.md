@@ -20,8 +20,9 @@ The ONE idea in a sentence. Then the CARRIER: one thing that crosses the whole f
 what we see happen (cause, then effect), what it makes us feel, its word.
 - Every shot shows ONE event a person can tell in a sentence (*the seed cracks and a stem pushes out*). A thing that only stands there
   or turns is not an event. That sentence is the `ask` of its line in `film.json`.
-- Show the real thing the film is about, built so that a child names it: 3 to 12 forms with its true proportions, and the one feature
-  nothing else has. A thing seen in several shots is written once, in `look.mjs`.
+- Show the real thing the film is about, and a child names it at once: a `figure` (part 5), by its name when it has one, else drawn by
+  you: never boxes and balls that stand for it. Forms are for what moves by parts, melts, pours, breaks, and for places. A thing seen
+  in several shots is written once, in `look.mjs`.
 - What a shot is about is already in the picture when it starts: it comes from the shot before, it does not appear out of nothing.
 - One or two words a shot, in the language of the request. The film ends on what must be remembered. A shot lasts 2.4 to 4 seconds.
 
@@ -59,9 +60,10 @@ order. No `Math.random()`, no variable that grows. A turn, a size, a place is al
 - `ground`: `'day'` (light), `'night'` (black: chrome, glass and lamps shine) or a colour, for the floor and the wall. Two shots in a
   row never have the same.
 - `size`: `'macro'` (a detail fills it), `'close'`, `'medium'`, `'wide'`; `to`: the size at the end when the camera goes nearer or away.
-  `from`: `'front'`, `'left'`, `'right'`, `'left side'`, with `low`, `high` or `above`. `side`: `'left'` or `'right'`, where the thing
-  stands, when the word needs the other half. `see: 'flower'` or `['pot', 'flower']`: what the camera holds when `things` has more;
-  without it, everything. `follow: true`: the camera goes with a thing that travels.
+  `from`: `'front'`, `'left'`, `'right'`, `'left side'`, with `low`, `high` or `above`. `side`: `'left'` or `'right'` only when you
+  must decide where the thing stands: without it the library finds the place where the thing is largest and the word whole. `see: 'flower'`
+  or `['pot', 'flower']`: what the camera holds when `things` has more; without it, everything, so one small thing far away makes all
+  the others small. What the shot is about is a third of the picture high at least; one `'wide'` a film is enough. `follow: true`: the camera goes with a thing that travels.
 - `leave`: `'up'`, `'down'`, `'left'`, `'right'`, `'in'`, `'out'`: how the picture goes to the next shot, which arrives with the same
   movement. Choose the way the thing itself is moving at that moment. Every shot but the last has one.
 - `words`: `say` one to three words; `on: 'wall'` (huge, behind), `on: 'floor'` (solid letters, standing: one or two short words; `color`,
@@ -82,7 +84,7 @@ times 0.01 to 0.05, or a few degrees. `mix(a, b, p)`.
 ## 5. Forms, in metres: y is up, the ground is y = 0, the camera is towards +z
 
 `{ kind, at: [x, y, z], size: [a, b, c], turn: [degrees x, y, z], color, matter, round, meld, glow }`, 20 at most in a shot. `matter`:
-`'lacquer'` `'chrome'` `'brushed'` `'glass'` `'clay'` `'rubber'` `'paper'`. `at` is the CENTRE: a box half as high as `b` stands on the ground
+`'lacquer'` `'chrome'` `'brushed'` `'glass'` `'water'` `'clay'` `'rubber'` `'paper'`. `at` is the CENTRE: a box half as high as `b` stands on the ground
 at `y = b`.
 - `ball` [half width, half height, half depth]. `box` the same; `round` softens its edges, `corner` rounds its outline, `bend` curves it.
   `tube` [radius, half length, radius], upright, turn it. `disc` [radius, half thickness, radius], flat on the ground; `turn: [90, 0, 0]`
@@ -90,6 +92,17 @@ at `y = b`.
 - `color`: the film's own, `'a'` red or coral, `'b'` blue, `'c'` yellow, `'d'` green, `'ink'`, `'white'`, `'ground'`; a thing its colour makes
   known (a leaf, bread, a brick) takes a `'#rrggbb'`.
 - `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it (a canvas of w x h).
+- `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
+  Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
+  shows its thickness. Names: person (`pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours; `who: 1`,
+  `2`…: somebody else, one each; `face: -1`: looks left; `'walk'` with an `at` that moves: the feet hold the ground), cat, bird, fish,
+  tree, plant, flower, mountain, cloud, sun, moon, drop, house, school, building, lamp, bulb, desk, chair, shelf, board, book, pencil,
+  palette, laptop, computer, phone, camera, robot, gear, loupe, lock, flask, globe, clock, calendar, envelope, bubble, chart, pin, star,
+  heart, trophy, note, mug, bread, ball, bike, bus, car, boat, plane, rocket.
+- Any other thing: a figure that you draw, `{ kind: 'figure', draw: [['M-90 -60 C-90 -130 90 -130 90 -60 Z', '#d8432f'], ['M0 -60 L0 60 C0 85 -30 85 -30 62', '#2a2730', 8]], at, high }`
+  (an umbrella): SVG paths from the back to the front, y down, each with its colour, and a width when it is a stroke; the library gives the
+  volume. 3 to 12 paths, its true outline first, then the details by which it is known. What moves by itself is another figure. Known
+  figures live by themselves (somebody waves, a bird beats its wings, a gear turns): you move them from place to place.
 - `glow: 2`: a lamp, an eye. `meld: 0.1` to `0.4`: melts into its neighbours like a drop.
 - `group(forms, { at, turn, tall, size })` moves a whole thing, round its own 0, 0, 0: build a thing round 0, then place it. What turns on
   top of a mast is a group placed `at` the top of the mast.

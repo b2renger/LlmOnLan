@@ -83,6 +83,8 @@ export function install(app) {
       if (app.work && typeof app.work.request === 'function') app.work.request('page');
       if (live && typeof live.load === 'function') live.load(target);
     },
+    /** The code typed beside the chat, kept now (a quit: projects/bridge.mjs saveAtQuit). */
+    flush: () => (live ? live.saveNow() : null),
     /** For the harness. */
     debug: () => (live && live.debug ? live.debug() : null),
   };
@@ -277,6 +279,15 @@ export function createPanel(host, app, targetOf, io) {
     }
   }
 
+  /** What was typed and is not kept yet, kept now. @returns {Promise<any>} */
+  async function saveNow() {
+    for (const x of eds.values()) x.ed.flush();          // the last typing reaches `changed` first
+    if (!saveTimer || !target) return;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try { await io.writeEdits(target, { ...edits }); } catch { /* written on the next change */ }
+  }
+
   async function resetEdits() {
     if (!target || !Object.keys(edits).length) return;
     const ok = app.dialogs && typeof app.dialogs.confirm === 'function'
@@ -423,12 +434,9 @@ export function createPanel(host, app, targetOf, io) {
       stopPage();
       for (const x of eds.values()) x.ed.end();          // their last typing reaches `changed` first
       if (runTimer) { clearTimeout(runTimer); runTimer = 0; }
-      if (saveTimer && target) {
-        clearTimeout(saveTimer);
-        saveTimer = 0;
-        Promise.resolve(io.writeEdits(target, { ...edits })).catch(() => { /* written on the next change */ });
-      }
+      void saveNow();
     },
+    saveNow,
     /** @param {{thread: any}} ctx */
     onThread(ctx) {
       const id = ctx && ctx.thread ? String(ctx.thread.id) : '';

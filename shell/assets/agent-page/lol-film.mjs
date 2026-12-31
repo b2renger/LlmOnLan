@@ -15,8 +15,9 @@
 // A shot not made yet is a card with its sentence, and one that is broken is a card with what went wrong, said to the page
 // check (console.error): the others play. The window that holds the page (ui/film-panel.mjs) hears what the film is made of, and
 // may ask for a moment of it, or for small pictures of some moments on one sheet. Its words are only { lolMotion: { go: seconds } } and
-// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet; and { lolMotion: { shoot: { n, id, what } } }, one shot
-// alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in.
+// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet; { lolMotion: { shoot: { n, id, what } } }, one shot
+// alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in; and { lolMotion: { still: { n, by, at } } }, the film
+// stopped where it is, or `by` pictures from the moment `at`, and that picture, for a person who marks it.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
 
@@ -74,8 +75,10 @@ async function byHand(s, name) {
     } };
 }
 
-/** @param {any} s one line of the list @param {any} k the style @param {number} i @param {string} name */
-async function load(s, k, i, name) {
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name */
+async function load(line, k, i, name) {
+  // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
+  const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
   const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (shots/${s.id}/${s.file || 'shot.mjs'}) : ${why}` : `Shot “${name}” (shots/${s.id}/${s.file || 'shot.mjs'}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
@@ -112,12 +115,13 @@ async function start() {
   f.heard = (/** @type {number} */ t) => tell({ at: t });
   addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
     const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
+    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '' } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
     const one = m && m.shoot; const i = one ? of.findIndex((/** @type {any} */ s) => s.id === one.id) : -1;
     if (i >= 0) (one.what === 'pictures' ? f.pictures(i, 12) : f.make({ only: i }).then((/** @type {Blob} */ b) => [b])).then((/** @type {Blob[]} */ l) => Promise.all(l.map((b) => b.arrayBuffer()))).then((/** @type {ArrayBuffer[]} */ files) => tell({ shot: { n: one.n, files } }, files), (/** @type {any} */ e) => tell({ shot: { n: one.n, files: [], why: String((e && e.message) || e) } }));
   });
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;
-  tell({ faults: f.faults.map(String), checked: true });
+  const high = f.sizes(); tell({ faults: f.faults.map(String), checked: true, sizes: Object.fromEntries(of.map((/** @type {any} */ s, /** @type {number} */ i) => [s.id, high[i]])) });
 }
 start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); tell({ faults: [String((e && e.message) || e)], checked: true }); });

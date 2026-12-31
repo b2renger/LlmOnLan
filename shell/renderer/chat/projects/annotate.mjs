@@ -46,6 +46,17 @@ export function drawMarks(ctx, marks) {
   }
 }
 
+/** PURE: where the marks are, in words, for whoever does not see them: 'top left', 'middle', 'right'…, three places at most; '' without a mark. An arrow is where it points. @param {Mark[]} marks @param {number} width @param {number} height */
+export function placesOf(marks, width, height) {
+  const third = (/** @type {number} */ v, /** @type {number} */ of) => Math.max(0, Math.min(2, Math.floor((v / of) * 3)));
+  const names = marks.filter((m) => m.points.length).map((m) => {
+    const xs = m.points.map((p) => p.x); const ys = m.points.map((p) => p.y); const tip = m.points[m.points.length - 1];
+    const [x, y] = m.tool === 'arrow' ? [tip.x, tip.y] : [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    return [['top', '', 'bottom'][third(y, height)], ['left', '', 'right'][third(x, width)]].filter(Boolean).join(' ') || 'middle';
+  });
+  return [...new Set(names)].slice(0, 3).join(' and ');
+}
+
 /** PURE: a mark worth keeping (a click with no drag draws nothing). @param {Mark} m @returns {boolean} */
 export function isMark(m) {
   const p = m.points;
@@ -81,7 +92,7 @@ export function annotationMessage(/** @type {string} */ comment, /** @type {stri
 /**
  * The layer over the Preview: a canvas the size of `wrap` that draws the marks, and a bar of tools.
  * @param {Document} doc @param {HTMLElement} wrap the frame's box (position: relative) @param {HTMLElement} barHost where the bar goes (outside the frame's box: it is not in the picture)
- * @param {{marks: Mark[], onSend: (comment: string) => void, onClose: () => void}} o  marks: the project's, kept by the caller
+ * @param {{marks: Mark[], onSend: (comment: string) => void, onClose: () => void, words?: {comment: string, send: string}}} o  marks: the project's, kept by the caller; words: another panel's (ui/film-panel.mjs)
  */
 export function createLayer(doc, wrap, barHost, o) {
   const marks = o.marks;
@@ -108,9 +119,9 @@ export function createLayer(doc, wrap, barHost, o) {
   const comment = /** @type {HTMLTextAreaElement} */ (doc.createElement('textarea'));
   comment.className = 'chat-proj-annot-comment';
   comment.rows = 2;
-  comment.placeholder = t('project.annotPlaceholder');
-  comment.setAttribute('aria-label', t('project.annotPlaceholder'));
-  const send = btn(t('project.annotSend'), 'chat-proj-annot-send', () => o.onSend(comment.value));
+  comment.placeholder = o.words ? o.words.comment : t('project.annotPlaceholder');
+  comment.setAttribute('aria-label', comment.placeholder);
+  const send = btn(o.words ? o.words.send : t('project.annotSend'), 'chat-proj-annot-send', () => o.onSend(comment.value));
   const cancel = btn(t('project.annotCancel'), 'chat-proj-annot-cancel', () => o.onClose());
   const tools = doc.createElement('div'); tools.className = 'chat-proj-annot-tools';
   tools.append(...TOOLS.map((k) => toolBtn[k]), undo, clear);
@@ -160,7 +171,7 @@ export function createLayer(doc, wrap, barHost, o) {
   redraw();
   comment.focus();
   return {
-    comment,
+    comment, send,
     /** Ready for its picture: the marks painted (two frames, so the compositor has them). @returns {Promise<void>} */
     painted: () => new Promise((res) => { redraw(); const raf = doc.defaultView && doc.defaultView.requestAnimationFrame; if (!raf) { res(); return; } raf(() => raf(() => res())); }),
     busy(/** @type {boolean} */ on) { send.disabled = on; cancel.disabled = on; },

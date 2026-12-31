@@ -3,7 +3,7 @@
 // (scenes.cjs), so they are taken again at a release instead of going out of date (DOCUMENTATION_PLAN).
 //   node test/docs-pictures/run.cjs --farm <self port, or host:port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
-// pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open.
+// pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open; --attach --stop closes it.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
 const { connect } = require('../chat-harness/cdp.js');
@@ -110,7 +110,7 @@ async function guest(match, type) {
             const bytes = Buffer.from(got, 'base64'); fs.writeFileSync(path.join(OUT, `${id}.webp`), bytes); console.log(`${id}  ${cut[2]}x${cut[3]}  ${Math.round(bytes.length / 1024)} KB`);
             await w.ev(() => document.getElementById('docs-rings')?.remove());
         };
-        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : S.order;
+        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : has('stop') ? [] : S.order;
         const say = (await import('file://' + path.join(SHELL, 'renderer', 'docs', 'tutorials.mjs').replace(/\\/g, '/'))).TUTORIALS;
         const view = async (v) => { await w.click(`.viewseg-btn[data-view="${v}"]`); await sleep(400); };
         for (const id of ids) {
