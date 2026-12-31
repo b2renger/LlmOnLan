@@ -72,8 +72,8 @@ file stays the whole list.
 ## 1. Now
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
-   0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: a storyboard thought out before the code, the twelve principles of animation and shaders inside the
-      film library. For the releases after v0.2.37.
+   0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
+      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
