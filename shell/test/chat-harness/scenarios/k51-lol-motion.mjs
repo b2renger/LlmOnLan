@@ -18,7 +18,7 @@ const st = (/** @type {any} */ h) => h.eval(() => { const d = window.LolChat.deb
 const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout = 25000) => h.waitFor((/** @type {string} */ src) => {
     const d = window.LolChat.debug.film; const s = d && d.state();
     return s && (0, eval)(src)(s) ? s : null;
-}, { timeout, args: [String(ok)] }).catch(async (/** @type {Error} */ e) => { throw new Error(`${e.message}\nwanted ${ok}\nis ${JSON.stringify(await st(h)).slice(0, 900)}`); });
+}, { timeout, args: [String(ok)] }).catch(async (/** @type {Error} */ e) => { throw new Error(`${e.message}\nthe chat: ${JSON.stringify(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg')].slice(-3).map((x) => /** @type {HTMLElement} */ (x).innerText.replace(/\s+/g, ' ').slice(0, 160))))}\nwanted ${ok}\nis ${JSON.stringify(await st(h)).slice(0, 900)}`); });      // the chat says why a request never left (GitHub's Mac, 2026-12-31)
 /** A press on what is on screen, or comes there within three seconds: the list is painted just after the state it shows. */
 const press = (/** @type {any} */ h, /** @type {string} */ css) => h.waitFor((/** @type {string} */ s) => { const b = /** @type {HTMLElement} */ (document.querySelector(s)); if (!b) return null; b.click(); return true; }, { timeout: 3000, args: [css] }).catch(() => { throw new Error(`no ${css}`); });
 const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string} */ v) => h.eval((s, x) => {
