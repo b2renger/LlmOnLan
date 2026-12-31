@@ -6,6 +6,8 @@
 //   2. The click sends the errors as the person's own message; the reply to it (the mock changes no file) is not
 //      checked, and the button on the older reply is gone.
 //   3. A clean page: no note at all.
+// A second scenario: an error that comes after 2.5 s of a movement is seen (2026-12-31: in a hidden window a page that draws
+// was given two or three frames a second, so a game or a sketch was checked on its first instants only).
 // The run's safety (zero requests out, permissions, a page that loops) is checked in the client's Electron by
 // docs/spike/ide/pictures/page-check.js.
 
@@ -35,6 +37,25 @@ const row = (/** @type {any} */ h, /** @type {number} */ n, /** @type {number} *
     return { status: st, note: note && !note.classList.contains('hidden') ? note.textContent : '', fixShown: !!fix && getComputedStyle(fix).display !== 'none' };
 }, { timeout, args: [n] });
 
+/** A fresh LOL Vibe with a project of that name open, its Preview served. */
+async function project(/** @type {any} */ h, /** @type {string} */ name) {
+    await h.fresh();
+    await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+    h.eq(await h.eval(() => !!(window.lol && window.lol.studio)), true, 'the harness wired the runner (build/main/studio.js)');
+    await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+    await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+    await h.eval((v) => {
+        const input = /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in'));
+        input.value = v;
+        /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+        return true;
+    }, name);
+    await h.waitFor(() => {
+        const s = window.LolChat.debug.project && window.LolChat.debug.project.state();
+        return s && s.projectId && s.serveUrl ? s : null;
+    }, { timeout: 15000 });
+}
+
 export default [
     {
         name: 'k32-a-page-that-throws-gets-its-errors-under-the-reply-and-try-to-fix-sends-them',
@@ -42,21 +63,7 @@ export default [
         timeoutMs: 180000,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
-            await h.fresh();
-            await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
-            h.eq(await h.eval(() => !!(window.lol && window.lol.studio)), true, 'the harness wired the runner (build/main/studio.js)');
-            await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
-            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
-            await h.eval(() => {
-                const input = /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in'));
-                input.value = 'oops';
-                /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
-                return true;
-            });
-            await h.waitFor(() => {
-                const s = window.LolChat.debug.project && window.LolChat.debug.project.state();
-                return s && s.projectId && s.serveUrl ? s : null;
-            }, { timeout: 15000 });
+            await project(h, 'oops');
 
             // 1. A page that throws when it runs.
             await send(h, 'write index.html: <p>hi</p><script>notDefinedAnywhere(1)</script>');
@@ -168,6 +175,25 @@ export default [
                 h.eq(packets.length, 0, `the page check reached the network over WebTransport: ${packets.join(', ')}`);
                 h.assert(/WebTransport is not defined/.test(transport), `the note names the missing WebTransport: ${JSON.stringify(transport)}`);
             } finally { udp.close(); tcp.close(); }
+        },
+    },
+    {
+        name: 'k32-an-error-late-in-a-movement-is-seen',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await project(h, 'moves');
+            // The page must really draw: one that only counts its frames is given sixty a second, hidden or not. It moves as a game
+            // does, no more than 50 ms a frame, so 2.5 s of movement need fifty frames, on a slow computer too.
+            await send(h, 'write index.html: <canvas id="c"></canvas><script>const x = document.getElementById("c").getContext("2d"); let n = 0, t = 0, last = performance.now(); requestAnimationFrame(function step(now) { requestAnimationFrame(step); n++; t += Math.min(now - last, 50); last = now; x.clearRect(0, 0, 300, 150); x.fillRect(t / 10, 60, 20, 20); if (t > 2500) { t = -1e9; throw new Error("the ball is gone"); } }); setTimeout(() => console.error("frames in 3.5 s: " + n), 3500);</script>');
+            await row(h, 1);
+            const noted = await h.waitFor(() => {
+                const note = document.querySelector('#lolchat .chat-msg.assistant .chat-msg-note');
+                return note && /The page /.test(note.textContent || '') ? note.textContent : null;
+            }, { timeout: 25000 });
+            h.note(JSON.stringify(noted));
+            h.assert(/the ball is gone/.test(noted), `an error after 2.5 s of movement is in the note: ${JSON.stringify(noted)}`);
         },
     },
 ];

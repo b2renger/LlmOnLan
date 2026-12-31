@@ -183,7 +183,8 @@
   **The page check** (*since v0.2.28*; [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), the owner's
   2026-12-08): after a turn that changed files (never a plan, never a stopped turn), main runs the project's `index.html`
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
-  studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
+  studio as `checkPage`), drawn in memory (`offscreen`): a page that draws then gets its sixty frames a second, where a plain hidden
+  window gave it two or three, so an error two seconds into a game was missed (up to v0.2.38; `k32`'s second scenario). An in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
   or web address (**one road is still open**, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): a name looked up by `<link rel="dns-prefetch">`; WebTransport, a worker's too, is closed since 2026-12-30 by a policy the check adds to every answer, `connect-src 'self' data: blob:`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
   no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
