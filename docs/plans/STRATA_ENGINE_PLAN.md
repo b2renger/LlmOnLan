@@ -53,6 +53,14 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 3. **The real one, on the graphics card:** the main session runs it (`Serve with Strata`, a chat, a picture, eight at once, a stop, then a search of its folder for the words of the chat, and a look at the folder of pictures).
    *Done when:* it works on a card held to 8 GB, and nothing of the chat is on the disk.
 
+4. **A longer window for each person** (proposed on 2026-12-31, **not approved yet**). The owner asked how a person raises it *"up to the max the model cand handle"*. Today they can't from the panel:
+   the farm starts Strata with 32,768 tokens each, the only window we tried. The model reads 1,048,576 (its `max_position_embeddings`), and so does the engine we pin (`context_1m`, since its 0.1.75).
+   By its maker's figures each person's window takes about 11 MiB of the card for 1,000 tokens as the conversation grows (`strata_control/qwen4_family.py`): 1.4 GB at 128K, 2.8 at 256K, 11 at 1M. On a small card that room
+   comes from the model's own share, so everybody's answers slow down.
+   - **Measure first** (a session's own work): 64K, 128K, 256K and 1M, with one, two and four people, on the card held to 8, 12 and 24 GB: does it start, does it find a sentence at the far end, how long before the first word, what is left of the speed, does it stay inside the card (`cardPlan` was measured at 32K only).
+   - **Then, with the owner's yes:** *Context per person* in the Strata section, beside *People at once*, offering only the sizes that passed on a card of that size, with the time a long document takes.
+   - Until then, by hand: `external.contextLength` in the farm's `lol.config.json`, then a restart of the farm. `launchArgs` passes it on, the clients are told it, and the panel's *Apply* keeps it. Read in the code, not run.
+
 ## What we don't know
 
 - Its speed on a real home computer: we imitated a small card inside a big one, beside a strong processor.

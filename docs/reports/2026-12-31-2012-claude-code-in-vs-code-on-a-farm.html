@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yes, Claude Code in VS Code can work on your farm</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 20:12 · <a href="index.html">all the reports</a></p>
+<h1>Yes, Claude Code in VS Code can work on your farm</h1>
+<p class="lead">For you, and for a few people who already use VS Code: yes. It works today on both Sparks, with no Claude account, and most of the work is right. Not for a class of 30: the two Sparks together have 20 seats. And Anthropic writes that it does not support this use. For classes, LOL Vibe stays the right tool.</p>
+</header>
+<main>
+<figure>
+<img src="assets/2026-12-31/cc-poster.webp" alt="A poster in the browser: Portes ouvertes in large black letters over coloured shapes, with a date line and a moving band at the bottom">
+<figcaption>Asked with one sentence: “Crée index.html : une affiche animée avec p5.js pour la journée portes ouvertes de mon école de design…” The shapes and the letters move. It invented the date, and said to change it.</figcaption>
+</figure>
+
+<h2>Try it on your Mac, in five minutes</h2>
+<p><strong>I have not tried the panel itself.</strong> I ran the program that is inside the extension, without its window. So this is the test that is missing. The settings stay in one folder, so your other projects go on as before. Only the tick of step 5 is for all of VS Code.</p>
+<ol>
+<li>Turn the VPN on. In a browser, open <code>http://10.10.16.84:4000/health/liveliness</code>. It must answer “I'm alive!”.</li>
+<li>In VS Code, install the extension <strong>Claude Code</strong>, by Anthropic, if it is not there.</li>
+<li>Make an empty folder, open it in VS Code, and say that you trust it.</li>
+<li>In it, make a new file named <code>.claude/settings.local.json</code>. Paste the settings below and save.</li>
+<li>In VS Code's settings, search for <code>claudeCode.disableLoginPrompt</code> and tick it.</li>
+<li>In the Command Palette, run <strong>Developer: Reload Window</strong>, then open the Claude Code panel. Its mode should be <strong>Manual</strong>: it asks before each change.</li>
+<li>Type <code>/context</code>. <strong>It must say “assistant” and “200k”.</strong> If it names a Claude model, or if you are asked to sign in, stop: your words would go to Anthropic. See “If it does not work” below.</li>
+<li>Ask for a poster, in your words. With these settings it took 69 seconds here on spark-59f9, and 77 on spark-2cb5.</li>
+</ol>
+<p>To undo it: delete the folder and untick the setting.</p>
+
+<h3>The settings to copy</h3>
+<pre><code>{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://10.10.16.84:4000",
+    "ANTHROPIC_AUTH_TOKEN": "lol",
+    "ANTHROPIC_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "assistant",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "200000",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1"
+  },
+  "permissions": { "deny": ["WebSearch"] },
+  "skipWebFetchPreflight": true
+}</code></pre>
+<table>
+<tr><th>Lines</th><th>What they do</th></tr>
+<tr><td>Address</td><td>The farm. For spark-2cb5: <code>http://10.10.16.218:4000</code>.</td></tr>
+<tr><td>Token</td><td>The farm's password, or <code>lol</code> when it has none. It replaces a Claude account in this folder.</td></tr>
+<tr><td>Models (5)</td><td>Whatever Claude model the program asks for, the farm's model answers.</td></tr>
+<tr><td>Tokens</td><td>How much the model can hold. Without it the program believes 1,000,000, more than the farm has.</td></tr>
+<tr><td>Disable (2)</td><td>No statistics, error reports or updates with Anthropic, and no add-ons fetched.</td></tr>
+<tr><td>Deny</td><td>Takes the web search away, because on a farm it invents its results.</td></tr>
+<tr><td>Skip</td><td>Before it reads a web page, the program asks Anthropic if the site is safe. This stops it.</td></tr>
+</table>
+<details>
+<summary>If it does not work: the other place for the settings</summary>
+<p>This is <a href="https://code.claude.com/docs/en/llm-gateway-connect">the place Anthropic's page gives</a> for the panel. I have not tried it. <strong>It is for every project in VS Code, until you take it away.</strong> Keep the first file too. In the Command Palette, run <strong>Preferences: Open User Settings (JSON)</strong>, and add this inside the outer braces:</p>
+<pre><code>"claudeCode.environmentVariables": [
+  { "name": "ANTHROPIC_BASE_URL", "value": "http://10.10.16.84:4000" },
+  { "name": "ANTHROPIC_AUTH_TOKEN", "value": "lol" },
+  { "name": "ANTHROPIC_MODEL", "value": "assistant" },
+  { "name": "ANTHROPIC_DEFAULT_FABLE_MODEL", "value": "assistant" },
+  { "name": "ANTHROPIC_DEFAULT_OPUS_MODEL", "value": "assistant" },
+  { "name": "ANTHROPIC_DEFAULT_SONNET_MODEL", "value": "assistant" },
+  { "name": "ANTHROPIC_DEFAULT_HAIKU_MODEL", "value": "assistant" },
+  { "name": "CLAUDE_CODE_MAX_CONTEXT_TOKENS", "value": "200000" },
+  { "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "value": "1" },
+  { "name": "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL", "value": "1" }
+]</code></pre>
+</details>
+
+<h2>What was tried</h2>
+<p>Six tasks of a design school, on 31 December, with the extension's own program (2.1.358): 22 runs, 20 right.</p>
+<table>
+<tr><th>Task</th><th>Muse Glimmer 1.5, spark-2cb5</th><th>Qwen4, spark-59f9</th></tr>
+<tr><td>A slider and a button in a p5.js sketch</td><td>2 of 2 (174, 82 s)</td><td>2 of 2 (15, 29 s)</td></tr>
+<tr><td>An Arduino lamp and its wiring</td><td>2 of 2 (165, 131 s)</td><td><strong>0 of 2</strong> (69, 92 s)</td></tr>
+<tr><td>Four questions on a program of 43 files</td><td>2 of 2 (52, 107 s)</td><td>2 of 2 (24, 18 s)</td></tr>
+<tr><td>Three bugs from students' complaints</td><td>2 of 2 (75, 108 s)</td><td>2 of 2 (95, 98 s)</td></tr>
+<tr><td>Build the page a picture shows</td><td>2 of 2 (71, 98 s)</td><td>1 of 1 (18 s)</td></tr>
+<tr><td>A solar system in 3D</td><td>2 of 2 (298, 123 s)</td><td>1 of 1 (21 s)</td></tr>
+</table>
+<p><strong>Qwen4 is much faster on most tasks. On the lamp it was less careful.</strong> These are a few runs, not a ranking. In its first lamp, the knob changed nothing until the next press. In its second, the monitor wrote every two seconds, not twice a second. Spark-2cb5 also had other work, so its times are not its best.</p>
+<details>
+<summary>Two more pictures, and the figures</summary>
+<figure>
+<img src="assets/2026-12-31/cc-signin.webp" alt="Three sign-in pages side by side: the picture given, the page built by Qwen4, the page built by Muse Glimmer">
+<figcaption>It was given a picture of a page, and asked to build that page.</figcaption>
+</figure>
+<figure>
+<img src="assets/2026-12-31/cc-solar.webp" alt="Two solar systems in 3D: a detailed one with labels and controls, and a simpler one with planets that are nearly black">
+<figcaption>The solar systems. The first has a glow with square edges, and the second has planets too dark to see well.</figcaption>
+</figure>
+<ul>
+<li>Hidden tests judged four tasks. I compared the answers on the code with facts written down before.</li>
+<li>I judged the 3D scenes myself, in a browser: three planets, a moon, and the mouse turns them. Our own test refuses all three, because they load three.js from the internet. It was written for LOL Vibe, which puts three.js in the project.</li>
+<li>One task takes 2 to 15 steps, reads 30,000 to 320,000 tokens in all, and writes 1,200 to 11,000.</li>
+<li>On harder exercises, measured on 19 and 20 December on the PRO 6000 (18 runs each), Glimmer passed 18 with Claude Code and 15 with LOL Vibe's agent. Qwen4 passed 17 and 14. Claude Sonnet passed 18. LOL Vibe's agent could not run its code then.</li>
+</ul>
+</details>
+
+<h2>What works, and what does not</h2>
+<ul>
+<li><strong>Tried, and works:</strong> changing files, running commands, pictures, plan mode, helpers in parallel (subagents), a tool by MCP, reading a web page. The last two and plan mode were tried on Glimmer only.</li>
+<li><strong>Web search is dangerous here.</strong> It needs Anthropic's servers. On the farm, Glimmer wrote “results” from its memory, with a version and a date for p5.js, as if they came from GitHub. The settings above remove it.</li>
+<li><strong>Long chats:</strong> the program sums them up by itself when they are full. I tried it on Glimmer with a small limit (60,000), not with the 200,000 of this page. Each summary took from 21 seconds to over 4 minutes, and it then forgot most of the request. Begin a new chat for each task.</li>
+<li><strong>Not on a farm,</strong> says the documentation: <a href="https://code.claude.com/docs/en/permission-modes">Auto mode</a>, which needs a Claude model, and <a href="https://code.claude.com/docs/en/vs-code">voice, plan usage and cloud sessions</a>, which need an account.</li>
+<li>Asked who it is, Glimmer answered “je suis Claude Fable 5”: the program's instructions say so. It is not Claude.</li>
+</ul>
+
+<h2>What leaves the computer</h2>
+<p>I put a gate in front of the program. It writes the name of each site asked for, and refuses it.</p>
+<table>
+<tr><th>Settings</th><th>Asked for, outside the farm</th></tr>
+<tr><td>Only the farm's address and model</td><td><code>api.anthropic.com</code>, 9 times in 75 seconds (each was refused, so some may be second tries)</td></tr>
+<tr><td>The settings of this page</td><td><strong>Nothing</strong>, in 75 seconds of waiting and while it made two posters</td></tr>
+<tr><td>The same, when it reads a web page</td><td>Only that site. Without the last line, Anthropic is asked first, with the site's name.</td></tr>
+</table>
+<p>What can still go out:</p>
+<ul>
+<li><strong>The panel's window</strong> is a second program that has Anthropic's address in it. I did not measure it.</li>
+<li><strong>VS Code</strong> has Microsoft's statistics. Set <code>telemetry.telemetryLevel</code> to <code>off</code>.</li>
+<li><strong>A command you accept,</strong> such as an installation. Read it before you say yes.</li>
+<li><strong>The pages it makes</strong> load p5.js and three.js from the internet when you open them.</li>
+</ul>
+<p>The chats stay on the computer as plain text, for 30 days (<a href="https://code.claude.com/docs/en/data-usage">documentation</a>). Think of it on a shared computer.</p>
+
+<h2>With a class</h2>
+<ul>
+<li>One computer takes one seat. Spark-59f9 has 16 and spark-2cb5 has 4: <strong>20 people at most.</strong></li>
+<li>The PRO 6000 was not tried tonight. In a test of 19 and 20 December it had 64 places: 28 simulated people chatted while four Claude Code worked, with no error. But the four took 4 to 6 times longer than alone. Thirty people who code at once were never measured.</li>
+<li>One person with three helpers sends <strong>four requests at once</strong> (measured). On spark-2cb5 that is the whole farm, and the others wait.</li>
+<li>When the farm is full, the person reads “All 16 seats on this server are in use. The next one frees in about 15 min…”. If a seat frees within a minute, the program tries again by itself: in my test, ten times in almost six minutes before this message came. I used a copy of the farm's answer, not a full farm.</li>
+</ul>
+
+<h2>May one do it?</h2>
+<p>Facts read on 31 December 2026, not legal advice.</p>
+<ul>
+<li><a href="https://code.claude.com/docs/en/llm-gateway">Anthropic's page on gateways</a> says that it “doesn't support routing Claude Code to non-Claude models through any gateway”. So no help from them, and an update can break it.</li>
+<li>In the <a href="https://www.anthropic.com/legal/commercial-terms">commercial</a> and <a href="https://www.anthropic.com/legal/consumer-terms">consumer</a> terms, I read the parts on use. I found no sentence that forbids another model, and none that allows it. I did not read the policies they refer to.</li>
+<li>The consumer terms say: “You must be at least 18 years old to use the Services.” It matters if you have younger students.</li>
+<li><a href="https://code.claude.com/docs/en/legal-and-compliance">The legal page</a> sets conditions for whoever preinstalls it “in your products or services”: each person signs in with their own account or key. So <strong>LlmOnLan should not carry it.</strong></li>
+</ul>
+
+<h2>Which tool for whom</h2>
+<table>
+<tr><th></th><th>Good for</th><th>Know that</th></tr>
+<tr><td><strong>LOL Vibe</strong></td><td>Classes and beginners: web pages, sketches, films. The page shows beside the chat.</td><td>No terminal. It runs its own JavaScript only if you switch it on.</td></tr>
+<tr><td><strong>Claude Code on the farm</strong></td><td>You, or a colleague who codes: a real project, tests, commands.</td><td>Not supported by its maker. It runs commands on the computer.</td></tr>
+<tr><td><strong>Cline</strong><br>(read, not tried)</td><td>A group in VS Code. A server of one's own is <a href="https://docs.cline.bot/provider-config/openai-compatible">a documented choice</a>, and the program is open source.</td><td>It sends statistics <a href="https://docs.cline.bot/more-info/telemetry">until you switch them off</a>, without your code or prompts, it says.</td></tr>
+</table>
+<p><strong>My recommendation:</strong> use Claude Code on the farm yourself, as a trial. Keep LOL Vibe for the classes. Do not install Claude Code for students.</p>
+
+<h2>Two questions for you</h2>
+<ol>
+<li><strong>Do you want an assistant inside VS Code for a group, such as the coding lab?</strong> I recommend yes, with Cline: I would give it the same six tasks and measure what it sends. It must first be installed here, so it needs your yes. Without an answer, nothing is installed.</li>
+<li><strong>Should LlmOnLan's documentation explain Claude Code on a farm?</strong> I recommend no, because its maker does not support it. Without an answer, no page is written.</li>
+</ol>
+
+<h2>What was not checked</h2>
+<ul>
+<li>The panel in its window, the model menu, a Mac, and the VPN.</li>
+<li>Several people at once on a Spark, and a farm that is really full.</li>
+<li>The sketches on a real board: a program that imitates one played them.</li>
+<li>A second try of two tasks with Qwen4: the farm was needed for other work.</li>
+</ul>
+</main>
+</body>
+</html>
