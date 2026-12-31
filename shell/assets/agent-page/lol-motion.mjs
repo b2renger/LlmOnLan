@@ -164,7 +164,7 @@ function hear(/** @type {string} */ file) {
 export async function hurried(looks, seconds, there, from = 0, after = 0) {
   const all = [...new Set(looks.flatMap((l) => [...l.whole.keys()]))]; const out = [];
   for (const key of all) {
-    const stem = key.replace(/[^\p{L}]+$/u, ''); if (all.some((x) => x !== key && x.startsWith(stem))) continue;   // written a letter at a time, behind a cursor or not: each step of it is a text
+    const stem = key.replace(/[^\p{L}#]+$/u, ''); if (all.some((x) => x !== key && x.startsWith(stem))) continue;   // written a letter at a time, behind a cursor or not: each step of it is a text
     const i = looks.findIndex((l) => l.whole.has(key)); const j = looks.findLastIndex((l) => l.whole.has(key)); const text = String(looks[j].whole.get(key)); const words = (text.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; const must = 0.3 * words;
     let whole = looks[j].t - Math.max(from, looks[i].t); if (whole >= must - 0.3) continue;
     const edge = async (/** @type {number} */ yes, /** @type {number} */ no) => { for (let n = 0; n < 4; n += 1) { const t = (yes + no) / 2; if ((await there(t)).has(key)) yes = t; else no = t; } return no; };
@@ -222,8 +222,8 @@ export async function film(o) {
     };
     // What a style puts: a title that goes over somebody is hard to read, and the maker of the film does not see it.
     /** @type {any} */ (g).lolThing = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {{way: number, x: number}|null} */ walks) => { if (texts) { const n = texts.length; put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], H); if (texts.length > n) Object.assign(/** @type {any} */ (texts[n]), { thing: true, walks }); } };
-    // A style draws a line of text letter by letter: it says the whole line once.
-    /** @type {any} */ (g).lolText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ faint, /** @type {string} */ block) => { if (whole) whole.add(block); if (texts) { put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], size); Object.assign(/** @type {any} */ (texts[texts.length - 1]), { block, ...(faint ? { faint, ground: !!on.s && on.s.grounds.has(block) } : {}) }); } };
+    // A style draws a line of text letter by letter: it says the whole line once. `label`: of a chart, whose time to read is never asked.
+    /** @type {any} */ (g).lolText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ faint, /** @type {string} */ block, /** @type {boolean} */ label) => { if (whole) whole.add(block); if (texts) { put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], size); Object.assign(/** @type {any} */ (texts[texts.length - 1]), { block, label, ...(faint ? { faint, ground: !!on.s && on.s.grounds.has(block) } : {}) }); } };
     /** A text the check found hard to read here: the style puts a ground behind it. */
     /** @type {any} */ (g).lolGround = (/** @type {string} */ block) => !!on.s && on.s.grounds.has(block);
     /** The colour behind a line of text, before it is drawn; only while the check looks. */
@@ -359,7 +359,7 @@ export async function film(o) {
           const moved = before ? changed(before, px) : null;
           if (moved !== null && beforeT >= s.start + s.fade) most = Math.max(most, moved);      // the passage from the shot before is no movement of this one; a shot too short to be seen twice after it is not judged
           if (!first) { first = px; firstT = t; }
-          words(who, t, read, seen, told, s); /** @type {Map<string, string>} */ const lines = new Map(); for (const b of /** @type {any[]} */ (seen)) if (b.block) { const l = lines.get(b.block) || ''; if (!l.includes(b.s)) lines.set(b.block, `${l} ${b.s}`.trim()); } mine.push({ t: t - s.start, whole: lines });
+          words(who, t, read, seen, told, s); /** @type {Map<string, string>} */ const lines = new Map(); for (const b of /** @type {any[]} */ (seen)) if (b.block && !b.label) { const l = lines.get(b.block) || ''; if (!l.includes(b.s)) lines.set(b.block, `${l} ${b.s}`.trim()); } mine.push({ t: t - s.start, whole: lines });
           /** @type {Record<string, number>} */ const nth = {};
           for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false }; p.n += 1; p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
           before = px; beforeT = t; read = seen; if (s.hand) await seek(t);

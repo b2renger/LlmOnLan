@@ -106,6 +106,11 @@ export default (/** @type {any} */ test) => {
     }
   });
 
+  test('the style says which texts are the labels of its bars: the check never says one of them went too soon', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('papier'); const c = canvas(); c.width = 1920; c.height = 1080; const g = c.getContext('2d'); /** @type {any[]} */ const said = []; g.lolText = (/** @type {any[]} */ ...a) => said.push([a[0], !!a[8]]);
+    k.begin(g, 0); k.bars(g, [['Year six', 12], ['Year seven', 30]]); k.text(g, 'Who comes by bicycle', { y: 40 }); assert.deepEqual(said, [['Year six', true], ['12', true], ['Year seven', true], ['30', true], ['Who comes by bicycle', false]]);
+  }));
+
   for (const id of READY) test(`ready films: ${id} plays whole, and every word of it can be read, in English, in French and about something else`, () => drawn(async () => { for (thin of [1, 0.78]) {
     for (const lang of ['en', 'fr']) assert.deepEqual(await faults((await readyFilm(id, lang, read)).files), [], lang);
     const { files } = await readyFilm(id, 'en', read); for (const [s, l] of Object.entries(OTHER[id])) files.set(`shots/${s}/shot.mjs`, withWords(String(files.get(`shots/${s}/shot.mjs`)), /** @type {string[]} */ (l)));

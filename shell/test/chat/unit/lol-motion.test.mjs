@@ -51,6 +51,7 @@ export default async (/** @type {any} */ test) => {
     assert.deepEqual((await read({ 'Tonight!': [3.7, 9], '2026 …': [0.2, 0.3] })).said, [], 'one word is read as it comes');
     assert.deepEqual((await read({ 'She writes': [0.7, 0.9], 'She writes in her': [1.2, 1.4], [S]: [1.6, 9] })).said, [], 'the steps of a text written by hand are no texts');
     assert.deepEqual((await read({ 'She writes in|': [0.7, 0.9], 'She writes in her note|': [1.2, 1.4], [S]: [1.6, 9] })).said, [], 'nor behind a cursor');
+    assert.deepEqual((await read({ 'We open at #': [3.7, 9], 'We open at the school': [0.2, 3] })).said, ['We open at #'], 'a figure is no cursor');
     assert.deepEqual([(await read({ [S]: [0, 1.5] })).said, (await read({ [S]: [0, 1.5] }, 4, 0.5)).said], [[], [S]], 'not read under the shot that leaves');
     assert.deepEqual([(await read({ [S]: [3, 9] })).said, (await read({ [S]: [3, 9] }, 4, 0, 0.4)).said], [[S], []], 'still read while the shot goes');
     assert.deepEqual((await read({ 'One two three four': [3.4, 9], [S]: [3.5, 9] })).said, [S, 'One two three four'], 'the worst first');

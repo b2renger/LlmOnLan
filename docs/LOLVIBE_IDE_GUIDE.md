@@ -272,7 +272,7 @@ the agent choose:** *affiche* (a flat poster), *papier découpé* (cut paper), *
 - **Play** shows the film. **Contact sheet** shows it as a strip of pictures, each with its moment and how much changed since the one
   before.
 - LlmOnLan checks the film by itself, and says under it what is wrong: a shot that is empty or does not move, words cut by the edge, hard to
-  read, or on top of a subject, a head cut by the edge, somebody who walks backwards. **Try to fix the errors** sends that to the agent.
+  read, gone before one can read them, or on top of a subject, a head cut by the edge, somebody who walks backwards. **Try to fix the errors** sends that to the agent.
 - **The agent does not see its film.** To show it: **Contact sheet**, then **Annotate**, a few marks and words, **Send to the agent**.
 - **Make the film (.mp4)**, then **Save**: 1920 × 1080, with the sound. Twenty seconds of film take from a few seconds to two and a half minutes to
   make on a strong computer: *néon* and *pâte à modeler* are the slow ones, and *matière et lumière* the slowest (up to about five minutes). Stay in LOL Vibe until it is done: leaving empties the Preview.

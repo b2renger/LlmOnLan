@@ -70,7 +70,7 @@ const f = await film({ title: 'Styles', style: k, width: 320, height: 180, fps: 
   { name: 'Frozen', seconds: 1.5, draw(g) { k.shape(g, 'M100 40H220V150H100Z', 'a'); } },
   { name: 'On somebody', seconds: 2, enter: 'cut', draw(g, t) { k.set(g, 'mer', { cam: cam(t) }); k.camera(g, cam(t), 1, () => k.put(g, 'robot', { x: 160, size: 150 })); k.title(g, 'Over the robot', { y: 60, size: 30, align: 'center' }); } },
   { name: 'Pale', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'gear', { x: 260, size: 60 }); k.title(g, 'Hard to read', { y: 20, size: 30, color: 'ground' }); } },
-  { name: 'Too soon', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'gear', { x: 50 + t * 8, size: 60 }); k.title(g, 'Gone before it is read', { x: 90, y: 20, size: 18, show: go(t, 1.1, 1.4) }); } },
+  { name: 'Too soon', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'gear', { x: 50 + t * 8, size: 60 }); k.title(g, 'Gone before it is read', { x: 90, y: 20, size: 18, show: go(t, 1.1, 1.4) }); if (t > 1.4) k.bars(g, [['Boys and girls of the sixth form', 3], ['Others', 5]], { x: 100, y: 60, w: 200, h: 110, p: 1 }); } },
   { name: 'Outside', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'sun', { x: 60, y: -200, size: 60 }); k.put(g, 'person', { x: 240, y: 260, size: 300 }); k.put(g, 'gear', { x: 60, size: 60 }); } },
   { name: 'Backwards', seconds: 2, enter: 'cut', draw(g, t) { k.put(g, 'person', { x: 80 + t * 60, y: 170, size: 110, pose: 'walk', face: -1 }); } },
   { name: 'Good', seconds: 2.5, draw(g, t) { k.set(g, 'paysage', { cam: cam(t) }); k.camera(g, cam(t), 1, () => k.put(g, { hair: 'long', top: 'a' }, { x: 250 - t * 14, size: 90, pose: 'walk', face: -1 })); k.front(g, 'paysage', { cam: cam(t) }); k.title(g, 'All is well', { x: 16, y: 10, size: 30, show: go(t, 0, 0.6) }); } },
@@ -164,7 +164,7 @@ export default [
             const { styles } = await said(h, 'styles');
             h.eq([styles.wrong, styles.alike], [[], []], JSON.stringify(styles));
             h.assert(styles.drawn > 700, `subjects, places and words, in each palette: ${styles.drawn}`);
-            const faults = [/^Shot “Empty” draws nothing/, /^Shot “Frozen” does not move/, /^Shot “On somebody”: .*“Over the robot” goes over “robot”/, /^Shot “Outside”: the person's head is cut/, /^Shot “Outside”: “sun” is never in the picture/, /^Shot “Backwards”: a person walks backwards/, /^Shot “Too soon”: the text “Gone before it is read” is whole for 0\.[67] s only, and its 5 words take 1\.5 s to read: show it sooner/];   // the time to read after all the others: a console keeps its first lines
+            const faults = [/^Shot “Empty” draws nothing/, /^Shot “Frozen” does not move/, /^Shot “On somebody”: .*“Over the robot” goes over “robot”/, /^Shot “Outside”: the person's head is cut/, /^Shot “Outside”: “sun” is never in the picture/, /^Shot “Backwards”: a person walks backwards/, /^Shot “Too soon”: the text “Gone before it is read” is whole for 0\.[67] s only, and its 5 words take 1\.5 s to read: show it sooner/];   // the time to read after all the others: a console keeps its first lines; and the label of the bars, which comes later still, is never asked
             h.assert(styles.faults.length === faults.length && faults.every((x, n) => x.test(styles.faults[n])), JSON.stringify(styles.faults));
             // Words hard to read are no fault any more: the style puts a ground behind them, and the check measured it again.
             h.eq(styles.grounds, ['', '', 'Over the robot', 'Hard to read', '', '', '', ''], 'the texts that got a ground');
