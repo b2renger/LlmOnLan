@@ -45,9 +45,10 @@ try {
     const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, pic(task.picture)] : task.ask }];
     for (let step = 0; step < (task.steps || 30); step++) {
         const asked = Date.now(); const left = task.seconds ? task.seconds * 1000 - (asked - t0) : 3e5; if (left <= 0) throw new Error(`out of time: ${task.seconds} s`);
-        const r = await fetch(`${gate}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(left), headers: { 'content-type': 'application/json', ...(process.env.KEY ? { authorization: `Bearer ${process.env.KEY}` } : {}) }, body: JSON.stringify({ model: 'assistant', messages, tools, max_tokens: 8192 }) });
-        const j = await r.json(); run.waits.push((Date.now() - asked) / 1000);
-        if (!j.choices) throw new Error(`the model: HTTP ${r.status} ${JSON.stringify(j).slice(0, 400)}`);
+        let r; let j;      // `farm` in the result: the model did not answer, and it is not the model's doing
+        try { r = await fetch(`${gate}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(left), headers: { 'content-type': 'application/json', ...(process.env.KEY ? { authorization: `Bearer ${process.env.KEY}` } : {}) }, body: JSON.stringify({ model: 'assistant', messages, tools, max_tokens: 8192 }) }); j = await r.json(); } catch (e) { run.farm = e.name !== 'TimeoutError'; throw e; }
+        run.waits.push((Date.now() - asked) / 1000);
+        if (!j.choices) { run.farm = r.status === 429 || r.status >= 500; throw new Error(`the model: HTTP ${r.status} ${JSON.stringify(j).slice(0, 400)}`); }
         const m = j.choices[0].message; const u = j.usage || {};
         run.tokens.in += u.prompt_tokens || 0; run.tokens.out += u.completion_tokens || 0; run.tokens.largest = Math.max(run.tokens.largest, u.prompt_tokens || 0);
         messages.push({ role: 'assistant', content: m.content || '', ...(m.tool_calls ? { tool_calls: m.tool_calls } : {}) });

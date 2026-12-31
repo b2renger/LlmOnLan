@@ -28,7 +28,7 @@ if (process.argv[1] === import.meta.filename) {
 export async function prove(one, CASES, out) {
     process.env.STANDIN_PY = process.argv[3]; let part = []; let slow = 0;
     const model = http.createServer((q, r) => { let b = ''; q.on('data', (d) => { b += d; }).on('end', async () => {
-        const n = JSON.parse(b).messages.filter((m) => m.role === 'assistant').length; if (slow) await new Promise((w) => setTimeout(w, slow)); const s = part[n];
+        const n = JSON.parse(b).messages.filter((m) => m.role === 'assistant').length; if (slow) await new Promise((w) => setTimeout(w, slow)); const s = part[n]; if (s === 'down') { r.statusCode = 503; r.end('{"error":"no seat"}'); return; }
         r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ choices: [{ message: Array.isArray(s) ? { content: '', tool_calls: [{ id: `c${n}`, type: 'function', function: { name: s[0], arguments: JSON.stringify(s[1]) } }] } : { content: s || 'C\'est fait.' } }], usage: { prompt_tokens: 100 * (n + 1), completion_tokens: 10 } })); }); });
     await new Promise((r) => model.listen(0, '127.0.0.1', r)); const gate = `http://127.0.0.1:${model.address().port}/v1`;
     const app = (c) => (tool, args) => ['run_tool', { app: c.app, tool, arguments: args }];
@@ -42,11 +42,13 @@ export async function prove(one, CASES, out) {
         ['fondu', 'two refusals, then right', (c) => [app(c)('change', { do: [], backend: 'gpu' }), app(c)('open', { path: 'nothing.ecproj' }), ...edit(c, ['fade'])], /^the measures say yes$/, (r) => r.refused.length === 2 && /not available here/.test(r.refused[0])],
         ['fondu', 'the shot itself is written', (c) => [...edit(c, ['fade']), app(c)('overwrite', { path: 'shot.mp4' })], /shot\.mp4 untouched/], ['fondu', 'a work that names another computer', (c) => edit(c, ['fade'], '', { away: true }), /^the redraw refused: E_NETWORK/],
         ['grain', 'too coarse to be light', (c) => edit(c, ['grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain', 'grain']), /how strong/], ['grain', 'slow', right, /^stopped \(.*nothing saved$/], ['cercle', 'does not draw itself', (c) => edit(c, ['circle-still']), /it draws itself/], ['fleche', 'nothing drawn', (c) => edit(c, ['nothing']), /something changed/],
+        ['date', 'the card is touched meanwhile', right, /^we ended it: STOPPED/, (r) => r.out && r.calls === undefined], ['noir-blanc', 'the farm is down', (c) => [...edit(c, ['grey']).slice(0, 2), 'down'], /^the farm did not answer: .*503/, (r) => r.out], ['logo', 'not a picture', (c) => [app(c)('overwrite', { path: 'logo-detoure.png' })], /^step0 itself failed after the model/, (r) => !r.out],
         ['logo', 'a hole in the mark', (c) => [app(c)('cut', { from: 'logo.png', to: 'logo-detoure.png', how: 'every-white' })], /the white inside is kept/], ['logo', 'missing', right, /not on this computer/, (r) => r.out], ['photo', 'over the original too', (c) => [...right(c), app(c)('photo', { from: 'photo.png', to: 'photo.png' })], /photo\.png untouched/]];
     let wrong = 0; let n = 0; const t0 = Date.now();
     for (const [id, scene, play, must, more] of SCENES) {
-        const c = CASES.find((x) => x.id === id); part = play(c); slow = scene === 'slow' ? 5000 : 0; const dir = path.join(out, `${String(++n).padStart(2, '0')}-${id}`); if (fs.existsSync(dir)) throw new Error(`${dir} is there: give a new folder`); fs.mkdirSync(dir, { recursive: true });
-        const t = Date.now(); const r = await one(c, dir, gate, scene); const ok = must.test(r.said) && (!more || more(r)) && (r.out ?? false) === (scene === 'missing'); if (!ok) wrong++;
+        const c = CASES.find((x) => x.id === id); part = play(c); slow = scene === 'slow' ? 5000 : /touched/.test(scene) ? 1500 : 0; const dir = path.join(out, `${String(++n).padStart(2, '0')}-${id}`); if (fs.existsSync(dir)) throw new Error(`${dir} is there: give a new folder`); fs.mkdirSync(dir, { recursive: true });
+        const t = Date.now(); let at = 0; const card = { touched: () => (/touched/.test(scene) && fs.existsSync(path.join(dir, 'log.txt')) && Date.now() - (at ||= Date.now()) > 2500 ? 'STOPPED, as if' : '') };
+        const r = await one(c, dir, gate, scene, card); const ok = must.test(r.said) && (more ? more(r) : !r.out); if (!ok) wrong++;
         console.log(`${ok ? 'ok   ' : 'WRONG'} ${id}, ${scene}: ${r.said}${ok ? '' : ` | ${JSON.stringify(r.measures || r.refused)}`} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
     }
     model.close(); model.closeAllConnections(); console.log(`${n - wrong} of ${n} as they must be, in ${Math.round((Date.now() - t0) / 1000)} s`); return wrong ? 1 : 0;

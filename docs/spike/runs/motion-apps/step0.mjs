@@ -32,8 +32,12 @@
 // step0.py also measures "done as asked" where a number can say it. A measure that failed and an eye that says good, or the
 // other way round, is looked at again and told in the table; the eye decides on 1, the measure on 2.
 // NOT GOOD, each said by its own name: nothing saved (the work is as it was, whatever the model said); saved under another name; the
-// redraw refused; stopped (out of time: 480 s, or 120 steps); done wrong; the rest touched. An app that is not installed is no
-// failure of the model: the request is left out of the count and said. One try a request: no second chance, no choice of the best.
+// redraw refused; stopped (out of time: 480 s, or 120 steps); done wrong; the rest touched. One try a request: no second chance, no
+// choice of the best.
+// NOT COUNTED, and said: what is not the model's doing, and nothing else. The app is not installed, or its untouched work can't be
+// drawn; the farm did not answer (HTTP 429 or 5xx, no connection, no JSON); we ended it (the graphics card, the memory). Such a
+// request is run again, the same command with --only, until ten count: its old folder is kept beside, under another name. A fault of
+// this script once the model has worked is counted, and the eye decides. With an app missing there is no ten, and no conclusion.
 // 7 good of 10 or more: step 1 gives the agent the apps' own tools. Fewer: ready-made changes for the five commonest requests.
 import { createRequire } from 'node:module'; import { spawn, execFile, execFileSync } from 'node:child_process'; import { EventEmitter } from 'node:events';
 import { watchCard } from './watch.mjs'; import crypto from 'node:crypto'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -65,11 +69,11 @@ const CASES = [
 const sha = (f) => { try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'); } catch { return ''; } };
 const py = (...a) => execFileSync(python, ['-I', path.join(here, 'step0.py'), ...a], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
 
-async function one(c, dir, gate, scene) {
+async function one(c, dir, gate, scene, card = { touched: () => '' }) {
     const { chatKey, APPS, findApp } = require(path.join(repo, 'shell/build/main/appsDoor.js')); const { createHandWork } = require(path.join(repo, 'shell/build/main/handWork.js'));
     // The door names a chat's folder <day>-<eight characters>, a name handWork takes for a shot's: the same folder serves both, and neither is changed.
     const film = path.join(dir, 'film'); const shotId = `2026-12-31-${chatKey('one-chat')}`; const place = path.join(film, 'shots', shotId); fs.mkdirSync(place, { recursive: true });
-    const row = { id: c.id, app: c.app, ask: c.ask }; const exe = standin ? '' : findApp(APPS.find((a) => a.id === c.app)); if (exe === null || scene === 'missing') return { ...row, said: 'the app is not on this computer', out: true };
+    const row = { id: c.id, app: c.app, ask: c.ask }; let worked = false; const ended = () => (card.touched() ? { ...row, said: `we ended it: ${card.touched()}`, out: true } : null); const exe = standin ? '' : findApp(APPS.find((a) => a.id === c.app)); if (exe === null || scene === 'missing') return { ...row, said: 'the app is not on this computer', out: true };
     const file = path.join(dir, 'case.json'); const s = { ...c, dir: slash(dir), place: slash(place), guide: slash(path.join(dir, 'guide')), film: c.film && slash(path.join(FILMS, `film4-${c.film}.mp4`)) };
     const save = () => fs.writeFileSync(file, JSON.stringify(s, null, 1)); save(); if (c.film) Object.assign(s, JSON.parse(py('make', file))); else py('make', file);
     const given = c.film ? 'shot.mp4' : c.file; s.given = { [given]: sha(path.join(place, given)) }; save();
@@ -89,26 +93,30 @@ async function one(c, dir, gate, scene) {
             const m = await redraw(c.app === 'effectcraft' ? 'control.mp4' : 'control.webp'); if (m.state !== 'done') return { ...row, said: `the untouched work was not drawn: ${m.code || ''} ${m.why || ''}`, out: true };
             row.redraw = +((Date.now() - t) / 1000).toFixed(1); fs.copyFileSync(work, path.join(dir, `before-${WORK[0]}`));
         }
+        if (ended()) return ended();
         const before = Object.fromEntries(fs.readdirSync(place).map((f) => [f, sha(path.join(place, f))]));
         // --- the model at work
         fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify({ server: [process.execPath, path.join(here, '../apps_door/door-real.mjs'), path.join(film, 'shots')], ask: c.ask, about: ABOUT[c.app](s), steps: 120, seconds: scene === 'slow' ? 3 : 480 }, null, 1));
-        await new Promise((r) => { const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); const p = spawn(process.execPath, [path.join(here, '../mcp_stdio_check.mjs'), path.join(dir, 'task.json'), path.join(dir, 'run'), gate], { stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, ONLY: c.app, NEVER: 'gpu|render\\.backend', ...(standin ? { STANDIN: app } : {}) } }); p.on('close', r); });
+        await new Promise((r) => { const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); const p = spawn(process.execPath, [path.join(here, '../mcp_stdio_check.mjs'), path.join(dir, 'task.json'), path.join(dir, 'run'), gate], { stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, ONLY: c.app, NEVER: 'gpu|render\\.backend', ...(standin ? { STANDIN: app } : {}) } }); const look = setInterval(() => { if (card.touched()) p.kill(); }, 500);      // the door loses its line, and ends the app
+            p.on('close', () => { clearInterval(look); r(); }); });
+        if (ended()) return ended();
         const run = JSON.parse(fs.readFileSync(path.join(dir, 'run', 'run.json'), 'utf8'));
+        worked = true; if (run.farm) return { ...row, said: `the farm did not answer: ${run.error}`, out: true };
         Object.assign(row, { seconds: run.seconds, model: Math.round(run.waits.reduce((a, b) => a + b, 0)), steps: run.waits.length, calls: run.calls.length, refused: run.calls.filter((x) => x.bad || /"ok":\s*false|"error":\s*"/.test(x.said)).map((x) => `${x.args.tool || x.tool}${x.args.arguments?.id || x.args.arguments?.command ? ` ${x.args.arguments.id || x.args.arguments.command}` : ''}: ${x.said.replace(/\s+/g, ' ').slice(0, 240)}`), tokens: run.tokens, answer: run.answer ?? null, stopped: run.error || (run.answer == null ? 'no answer after 120 steps' : '') });
         // --- what it left
         const now = fs.readdirSync(place).filter((f) => fs.statSync(path.join(place, f)).isFile()); row.files = now.filter((f) => before[f] !== sha(path.join(place, f)) && !(WORK && f === WORK[1]));
         const want = WORK ? WORK[0] : c.save; const other = row.files.filter((f) => f !== want && path.extname(f) === path.extname(want));
         if (!row.files.includes(want)) return { ...row, said: `${row.stopped ? `stopped (${row.stopped}), ` : ''}${other.length ? `saved under another name: ${other}` : 'nothing saved'}` };
-        if (WORK) { t = Date.now(); const m = await redraw(WORK[2]); row.redraw2 = +((Date.now() - t) / 1000).toFixed(1); if (m.state !== 'done') return { ...row, said: `the redraw refused: ${m.code || ''} ${m.why || ''}`.trim() }; } else fs.copyFileSync(path.join(place, want), path.join(dir, 'after.png'));
+        if (WORK) { t = Date.now(); const m = await redraw(WORK[2]); row.redraw2 = +((Date.now() - t) / 1000).toFixed(1); if (ended()) return ended(); if (m.state !== 'done') return { ...row, said: `the redraw refused: ${m.code || ''} ${m.why || ''}`.trim() }; } else fs.copyFileSync(path.join(place, want), path.join(dir, 'after.png'));
         py('judge', file); const j = JSON.parse(fs.readFileSync(path.join(dir, 'measures.json'), 'utf8')); return { ...row, ...j, said: `${row.stopped ? `stopped (${row.stopped}), what was saved: ` : ''}${j.failed.length ? `a measure says no: ${j.failed.join('; ')}` : 'the measures say yes'}` };
-    } catch (e) { return { ...row, said: `step0 itself failed: ${String(e.stderr || e.message || e).trim().slice(-600)}`, out: true }; } finally { hand.stop(); }
+    } catch (e) { return { ...row, said: `step0 itself failed ${worked ? 'after the model had worked, look by eye' : 'before the model'}: ${String(e.stderr || e.message || e).trim().slice(-600)}`, ...(worked ? {} : { out: true }) }; } finally { hand.stop(); }
 }
 
 /** The table: what the measures say, then what the eyes said, when they have. */
 function table(rows) {
     let eyes = {}; try { eyes = JSON.parse(fs.readFileSync(path.join(out, 'eyes.json'), 'utf8')); } catch { /* not looked at yet */ }
     const counted = rows.filter((r) => !r.out); const good = counted.filter((r) => eyes[r.id]?.good).length; const cell = (s) => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ');
-    const md = ['| Request | App | Good | Why (by eye) | The measures | Seconds | Calls (refused) | Tokens written | Largest request |', '|---|---|---|---|---|---|---|---|---|', ...rows.map((r) => `| ${cell(r.ask)} | ${r.app} | ${r.out ? 'not counted' : eyes[r.id] ? (eyes[r.id].good ? 'yes' : 'no') : 'to look at'} | ${cell(eyes[r.id]?.why)} | ${cell(r.said)} | ${r.seconds ?? ''} | ${r.calls ?? ''}${r.refused ? ` (${r.refused.length})` : ''} | ${r.tokens?.out ?? ''} | ${r.tokens?.largest ?? ''} |`), '', `${Object.keys(eyes).length ? `Good: ${good} of ${counted.length}` : `Not looked at yet: ${counted.length}`}.`].join('\n');
+    const md = ['| Request | App | Good | Why (by eye) | The measures | Seconds | Calls (refused) | Tokens written | Largest request |', '|---|---|---|---|---|---|---|---|---|', ...rows.map((r) => `| ${cell(r.ask)} | ${r.app} | ${r.out ? 'not counted' : eyes[r.id] ? (eyes[r.id].good ? 'yes' : 'no') : 'to look at'} | ${cell(eyes[r.id]?.why)} | ${cell(r.said)} | ${r.seconds ?? ''} | ${r.calls ?? ''}${r.refused ? ` (${r.refused.length})` : ''} | ${r.tokens?.out ?? ''} | ${r.tokens?.largest ?? ''} |`), '', `${Object.keys(eyes).length ? `Good: ${good} of ${counted.length}` : `Not looked at yet: ${counted.length}`}.${counted.length < CASES.length ? ` Not counted, or not run: ${CASES.length - counted.length}. No conclusion before ten count.` : ''}`].join('\n');
     fs.writeFileSync(path.join(out, 'table.md'), `${md}\n`); return md;
 }
 
@@ -126,10 +134,10 @@ else {
         const card = await watchCard(out);
         for (const c of CASES.filter((x) => !only || only.includes(x.id))) {
             if (card.touched()) { console.log(`ENDED before ${c.id}: ${card.touched()}`); break; }
-            const dir = path.join(out, c.id); if (fs.existsSync(dir)) throw new Error(`${dir} is there: a request is tried once, in a new folder`);
-            fs.mkdirSync(dir, { recursive: true }); const r = await one(c, dir, gate); rows = [...rows.filter((x) => x.id !== c.id), r].sort((a, b) => CASES.findIndex((x) => x.id === a.id) - CASES.findIndex((x) => x.id === b.id));
+            const dir = path.join(out, c.id); if (fs.existsSync(dir)) { if (!rows.find((x) => x.id === c.id)?.out) throw new Error(`${dir} is there: a request is tried once, in a new folder`); fs.renameSync(dir, `${dir}-not-counted-${fs.readdirSync(out).filter((f) => f.startsWith(`${c.id}-not-counted`)).length + 1}`); }
+            fs.mkdirSync(dir, { recursive: true }); const r = await one(c, dir, gate, '', card); rows = [...rows.filter((x) => x.id !== c.id), r].sort((a, b) => CASES.findIndex((x) => x.id === a.id) - CASES.findIndex((x) => x.id === b.id));
             fs.writeFileSync(rowsFile, JSON.stringify(rows, null, 1)); console.log(`${new Date().toTimeString().slice(0, 8)} ${c.id}: ${r.said}; ${r.seconds ?? '-'} s, ${r.calls ?? '-'} calls, ${r.refused?.length ?? '-'} refused`);
         }
-        const seen = await card.end(); fs.appendFileSync(path.join(out, 'card-all.log'), seen); console.log(`\n${seen}\n${table(rows)}\nin ${Math.round((Date.now() - t0) / 1000)} s. Look at <request>/sheet.jpg and after.mp4, write ${slash(path.join(out, 'eyes.json'))}: {"lueur": {"good": true, "why": "…"}, …}, then --table.`);
+        const why = card.touched(); if (why) process.exitCode = 1; const seen = await card.end(); fs.appendFileSync(path.join(out, 'card-all.log'), seen); console.log(`\n${seen}\n${table(rows)}\nin ${Math.round((Date.now() - t0) / 1000)} s. Look at <request>/sheet.jpg and after.mp4, write ${slash(path.join(out, 'eyes.json'))}: {"lueur": {"good": true, "why": "…"}, …}, then --table.`);
     }
 }
