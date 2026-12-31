@@ -85,6 +85,11 @@ export default (test) => {
     const half = M.melt(drops, [cloud], 0.5); assert.ok(half[2].at[0] - half[0].at[0] < 1, 'they gather'); assert.equal(M.melt(drops, [ball], 0.5).length, 3, 'forms bend into each other as before');
   });
 
+  test('lol-stage: solid letters under a thin tall thing are as large as it is tall, not as it is wide', async () => {
+    await ready(); const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas }; const thread = { kind: 'tube', at: [0, 0.8, 0], size: [0.03, 0.75, 0.03], color: 'a' };
+    try { const [s] = /** @type {any[]} */ (L.stage(film({ things: () => ({ thread }), words: [{ say: 'it lights the room', on: 'floor', at: 1.2 }] }), { width: 1080, height: 1080 })); const high = s.heights(2.6).thread; assert.ok(high < 0.65, `in a square film the camera draws back for them: the thread is ${high} of the picture high, and was 0.73 when they were small`); } finally { if (had === undefined) delete g.document; else g.document = had; }
+  });
+
   test('lol-stage: a moment is the same whatever was asked before it, and a colour that does not exist is refused', async () => {
     await ready();
     const list = film(); const twice = said([...list]); assert.deepEqual(said([...list]), twice);
