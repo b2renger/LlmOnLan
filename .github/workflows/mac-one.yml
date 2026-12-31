@@ -27,7 +27,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
         working-directory: farm
-      - run: npm ci && npm run build
+      - run: npm ci && npm run build && npx electron --version   # Electron comes at its first start: two clients at once spoiled the download (2026-12-31)
         working-directory: shell
       - name: The named checks, two clients at a time
         working-directory: shell
@@ -36,9 +36,9 @@ jobs:
           one() { while read -r name times; do [ -n "$name" ] || continue; for i in $(seq 1 "$times"); do node test/chat-harness/run.js --show --slot "$1" --only "$name" --shots "$O/shots$1" >> "$O/slot$1.log" 2>&1 || true; done; done < ../docs/spike/mac-one/what.txt; }
           one 0 & one 1 & wait
           grep -h '^{"scenario"' "$O"/slot*.log > "$O/all.txt" || true
-          echo "$(grep -c '"ok":true' "$O/all.txt" || true) passed of $(( 2 * $(awk '{ n += $2 } END { print n + 0 }' ../docs/spike/mac-one/what.txt) ))"
+          want=$(( 2 * $(awk '{ n += $2 } END { print n + 0 }' ../docs/spike/mac-one/what.txt) )); got=$(grep -c '"ok":true' "$O/all.txt" || true); echo "$got passed of $want"
           grep -h '"ok":false' "$O/all.txt" | cut -c1-900 | tee "$O/failed.txt" || true
-          test -s "$O/all.txt" && test ! -s "$O/failed.txt"
+          test "$got" = "$want" && test ! -s "$O/failed.txt"   # a round that never started is not a pass
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac-one, path: "${{ runner.temp }}/out", retention-days: 7 }
