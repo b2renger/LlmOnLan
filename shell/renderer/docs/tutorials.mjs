@@ -504,4 +504,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Save it as any other film (tutorial 21).'],
     fail: [['A shot says “to look at”', 'The film found it by itself, and says why: your words are too long for their place, or gone before one can read them. Choose shorter ones, or give the shot more **Seconds**.'], ['The words are in English', 'They are in French on a computer set to French, and in English on any other. Type yours over them: only the words have a language.'], ['You want ours again', 'Press its picture once more: it makes another film, and yours stays as it is.']],
     leaves: 'Nothing: the six films come with LlmOnLan, and yours is on this computer. If you ask the agent for a change later, the film goes to the farm’s model.' },
+  { n: 70, id: 'agent-memory', group: 'chat', tab: 'chat', title: 'See what the agent remembers, and make room',
+    what: 'The agent cannot hold an endless chat in its memory. A ring beside the send button shows how full it is. Make room when you choose, and read what it kept.',
+    steps: ['In a chat of a project, a ring stands beside **Send** after the first reply. It fills as the agent reads and writes, and turns orange when its memory is nearly full.',
+      'Click the ring: how much it holds, what takes the room, and when it will compact by itself.',
+      'Before a new part of the work, press **Compact now**, or send __/compact__ in the message box. The agent sums up what was said and done, and goes on from there.',
+      'A line under the reply says how much room came back. Press **What it kept** and read it. Is something missing? Say it in your next message.',
+      'For another subject, press **New chat in this project**: an empty memory, on the same files.'],
+    fail: [['The button is grey', 'The agent is working: wait for the end of its reply. Or it holds nothing, because it was stopped or its model was changed: your next message goes with a short reminder of the chat.'], ['It forgot a detail', 'The summary keeps the thread, not every word. Say the detail again, or name the file where it is. Before you compact, tell the agent what it must keep.'], ['“Nothing more to gain”', 'Its memory is already short: its instructions, its tools and your last exchange always stay.']],
+    leaves: 'Nothing new. The farm’s model writes the summary from the conversation it already had, and the farm keeps nothing. You can read the summary until LlmOnLan is closed; its figures stay with the chat.' },
 ]));

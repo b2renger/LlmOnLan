@@ -21,6 +21,7 @@ import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
 import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
+import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, type AgentMemory, type Compacted } from './agentMemory';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
@@ -51,7 +52,10 @@ export type StudioRecord =
     // "Tell it": the sentence (by its id) is in the request the model gets now.
     | { kind: 'heard'; id: string }
     // "Let the agent run commands": what it asks (the words of plainly: nothing hidden), then the answer, or how it ended. `printed` is what the model gets too.
-    | { kind: 'command'; id: string; state: 'asked' | 'running' | 'no' | 'done'; command?: string; why?: string; project?: string; ok?: boolean; how?: string; printed?: string };
+    | { kind: 'command'; id: string; state: 'asked' | 'running' | 'no' | 'done'; command?: string; why?: string; project?: string; ok?: boolean; how?: string; printed?: string }
+    // Its memory was nearly full, so it compacts it by itself (agentMemory.ts); then what became of it (`why`: it could not).
+    | { kind: 'compacting' }
+    | ({ kind: 'compacted' } & (Compacted | { why: string }));
 
 /** "Keep going until done": at most this many rounds, whatever the model asks for (a round is a whole agent turn).
  *  ponytail: a constant; a per-project setting if people need longer loops. */
@@ -245,8 +249,6 @@ export function checkPictures(x: unknown): { type: 'image'; data: string; mimeTy
 /** `model`: the farm's default model id (an agent page's model when it names none) — never a credential. */
 export interface StudioFarm { endpoint: string; key: string | null; ctxPerSlot: number | null; model?: string | null }
 
-/** Compaction's headroom in the patch (the P5-L spike: dsh's 65536 default never compacted a 32k window). */
-const COMPACT_HEADROOM = 4096;
 /** "Keep going": a turn cut on max-tokens disarms dsh's goal, and 8192 cut real goal work (the P5-L spike). */
 const GOAL_MAX_TOKENS = 16384;
 
@@ -275,13 +277,14 @@ export function agentMaxTokens(asked: unknown, window: number, goals: boolean): 
 
 export interface StudioRuntime { node: string; bin: string }
 /** `pageCheck` comes after `done`, a few seconds later, for a turn that changed files (VIBE_PAGE_ERRORS_PLAN). */
-export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck; pageChecking?: boolean }
+/** `memory`: how full the agent's memory of a chat is; with `threadId: null`, it has none left of any chat (its program ended). */
+export interface StudioEmit { memory?: { threadId: string | null; now: AgentMemory | null }; turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck; pageChecking?: boolean }
 
 const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not a whole file
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -296,6 +299,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     }
     // "Tell it": a plugin of ours (TELL_JS), which gives the agent what the person wrote since its last step.
     if (o.tellPlugin) inserts.push('    - id: lol-tell', `      name: ${q(pathToFileURL(o.tellPlugin).href)}`);
+    // How full its memory is, and "Compact now" (VIBE_CONTEXT_PLAN): a plugin of ours too (MEMORY_JS).
+    if (o.memoryPlugin) inserts.push('    - id: lol-memory', `      name: ${q(pathToFileURL(o.memoryPlugin).href)}`);
     // The tool `files` (AGENT_COMMANDS_PLAN step 1): list, move, copy, delete, a plugin of ours too (FILES_JS).
     if (o.filesPlugin) inserts.push('    - id: lol-files', `      name: ${q(pathToFileURL(o.filesPlugin).href)}`);
     // "Let the agent run its code" (a person's switch): the tool `run`, a plugin of ours too (RUN_JS).
@@ -563,6 +568,10 @@ interface Rt {
     commands: boolean;
     runtime: StudioRuntime;
     next: number; pending: Map<number, (m: any) => void>; sessions: Map<string, string>;
+    /** How full its memory of each chat is, by thread; the window the model has, and where dsh compacts by itself. */
+    memory: Map<string, AgentMemory>; window: number; compactAt: number | null;
+    /** "Compact now" under way: ends it. */
+    compact: { stop: () => void; done: (m: any) => void } | null;
 }
 interface Turn {
     id: string; sessionId: string; running: boolean; end: string | null; error: string | null; dir: string; prompt: string;
@@ -847,8 +856,23 @@ export function createStudio(deps: StudioDeps) {
         return true;
     }
 
+    /** What MEMORY_JS says. It comes by another way than the turn's events, so a figure may come after the end of the turn: it is the chat's, not the turn's. */
+    function memoryOf(r: Rt, m: any): void {
+        if (m.lol === 'compact-done') { r.compact?.done(m); return; }
+        const threadId = [...r.sessions].find(([, id]) => id === m.session)?.[0];
+        if (!threadId) return;
+        if (m.lol === 'memory') {
+            const now = readMemory(m, r.window, r.compactAt);
+            r.memory.set(threadId, now);
+            deps.emit({ turnId: '', memory: { threadId, now } });
+        } else if (turn && turn.sessionId === m.session) {
+            deps.emit({ turnId: turn.id, rec: m.lol === 'compacting' ? { kind: 'compacting' } : { kind: 'compacted', ...(m.why ? { why: String(m.why).slice(0, 400) } : readCompacted(m)) } });
+        }
+    }
+
     /** A tool of ours (askTool) asks by the runtime's own channel, and is answered there. */
     async function toolFor(r: Rt, m: any): Promise<void> {
+        if (m && (m.lol === 'memory' || m.lol === 'compacting' || m.lol === 'compacted' || m.lol === 'compact-done')) { memoryOf(r, m); return; }
         if (!m || typeof m.id !== 'string') return;
         // dsh gave the call up: a question still on the screen is a No, and what runs ends.
         if (m.lol === 'dropped') { const q = asked; if (q && q.callId === m.id) q.say('stopped'); else if (m.id.startsWith('command-')) turn?.command?.abort(); return; }
@@ -977,7 +1001,15 @@ export function createStudio(deps: StudioDeps) {
         r.dead = true;
         for (const res of r.pending.values()) res({ error: { message: 'stopped' } });
         r.pending.clear();
+        forgot(r);
         await killTree(r.child.pid);
+    }
+
+    /** Its program ended, and its memory of every chat with it: the next message starts from a short reminder (the page's recap). */
+    function forgot(r: Rt): void {
+        r.compact?.done({ ok: false, code: 'gone' });
+        if (r.memory.size) deps.emit({ turnId: '', memory: { threadId: null, now: null } });
+        r.memory.clear();
     }
 
     /** The bundled skills into DATA_DIR/skills (seedSkills below); a person's own edits are never touched. */
@@ -1001,6 +1033,8 @@ export function createStudio(deps: StudioDeps) {
             const check = path.join(home, 'lol-check.mjs');
             const tellPlugin = path.join(home, 'lol-tell.mjs');
             fs.writeFileSync(tellPlugin, TELL_JS);
+            const memoryPlugin = path.join(home, 'lol-memory.mjs');
+            fs.writeFileSync(memoryPlugin, MEMORY_JS);
             const filesPlugin = path.join(home, 'lol-files.mjs');
             fs.writeFileSync(filesPlugin, FILES_JS);
             const runPlugin = path.join(home, 'lol-run.mjs');
@@ -1011,7 +1045,7 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -1029,7 +1063,8 @@ export function createStudio(deps: StudioDeps) {
             windowsHide: true,
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
-        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime };
+        const window = Math.max(4096, agentWindow(o.farm.ctxPerSlot));   // what the patch tells dsh
+        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime, memory: new Map(), window, compactAt: compactsAt(window, o.maxTokens), compact: null };
         child.stdout!.setEncoding('utf8');
         child.stdout!.on('data', (d: string) => {
             r.buf += d;
@@ -1050,6 +1085,7 @@ export function createStudio(deps: StudioDeps) {
             r.dead = true;
             for (const res of r.pending.values()) res({ error: { message: 'the coding agent stopped' } });
             r.pending.clear();
+            forgot(r);
             if (rt === r) { rt = null; finish('error', lastLine(r.stderr) || 'The coding agent stopped.'); }
         });
         rt = r;
@@ -1080,6 +1116,7 @@ export function createStudio(deps: StudioDeps) {
             const runtime = deps.runtime();
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
+            if (rt?.compact) return err('E_BUSY', 'The agent is compacting its memory. Send your message when it is done, or press Stop.');
             // A page still being checked after the last reply: this turn will change it again.
             if (checking) { checking.abort(); checking = null; }
             const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
@@ -1154,6 +1191,27 @@ export function createStudio(deps: StudioDeps) {
             return { ok: true, turnId: id, fresh };
         },
 
+        /** "Compact now" (VIBE_CONTEXT_PLAN): dsh sums up what it holds of this chat, and goes on from the summary. Nothing else changes: not the chat on
+         *  the screen, not a file. A failure leaves its memory as it was. */
+        async compact(threadId: string): Promise<({ ok: true } & Compacted) | StudioErr> {
+            const no = (code: string, why = '') => err(code === 'busy' ? 'E_BUSY' : code === 'none' ? 'E_IDLE' : 'E_RUNTIME', notCompacted(code, why));
+            if (turn || starting || rt?.compact) return no('busy');
+            const r = rt;
+            const session = r?.sessions.get(threadId);
+            if (!r || r.dead || !session || !r.memory.has(threadId)) return no('none');
+            if (!deps.farm()) return err('E_FARM', 'No farm is connected, so there is no model to write the summary. Its memory is as it was.');
+            const id = randomBytes(8).toString('hex');
+            const m = await new Promise<any>((done) => {
+                r.compact = { done, stop: () => { if (r.child.connected) r.child.send({ lol: 'compact-stop', id }, () => { /* gone meanwhile */ }); } };
+                r.child.send({ lol: 'compact', id, session, ms: COMPACT_MS }, (e) => { if (e) done({ ok: false, code: 'gone' }); });
+            });
+            r.compact = null;
+            if (m.ok !== true) return m.code === 'gone' ? err('E_RUNTIME', 'The coding agent stopped before it was done.') : no(String(m.code), String(m.why || ''));
+            return { ok: true, ...readCompacted(m) };
+        },
+        /** The person's Stop while it compacts: its memory stays as it was, and so does the agent. */
+        compactStop(): { ok: true } { rt?.compact?.stop(); return { ok: true }; },
+
         /** "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): a sentence for the turn that runs. The agent takes it at its next step
          *  (TELL_JS), or gets it at its end (sayTheRest); a `heard` record says when. */
         tell(o: { turnId: string; id: string; text: string }): { ok: true } | StudioErr {
@@ -1221,7 +1279,7 @@ export function createStudio(deps: StudioDeps) {
         /** Switch a skill on or off. Never during a turn or a start; then the agent stops when idle, so every chat's next
          * message starts a session with the new list (an open session keeps the one it began with: step 0). */
         async switchSkill(name: unknown, on: boolean): Promise<{ ok: true; skills: SkillInfo[] } | StudioErr> {
-            if (turn || starting) return err('E_BUSY', 'The coding agent is working: switch the skill when its reply is done.');
+            if (turn || starting || rt?.compact) return err('E_BUSY', 'The coding agent is working: switch the skill when its reply is done.');
             try { seed(); } catch { /* the move below says what is wrong */ }
             const r = moveSkill(deps.dataDir(), name, on === true);
             if (r.ok !== true) return r;

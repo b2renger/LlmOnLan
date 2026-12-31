@@ -19,6 +19,9 @@ registerStrings('agent', {
   // the next message when it never did.
   heard: '← It has read what you wrote meanwhile.',
   toldBefore: '(Said while you were working, and not read then: {text})',
+  // Its memory filled up while it worked (VIBE_CONTEXT_PLAN).
+  compacted: '← Its memory was nearly full: it was compacted, and it goes on from the summary.',
+  compactFailed: '← Its memory is nearly full, and could not be compacted: the model wrote no summary that is short enough.',
   stepChanges: '({n} change)',
   stepChangesMany: '({n} changes)',
 

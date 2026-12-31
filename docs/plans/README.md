@@ -56,6 +56,8 @@ processed in a cloud; the code follows the ponytail ladder.
   Computer as a backend, vision and sound, LOL Motion, helper models, Pi; and since 20:22 a local live conversation,
   teaching a model, exporting an app; Gemini Live is set aside). The first steps of four are
   approved (2026-12-29 20:22): section 1, first item. The rest: section 4.
+- [VIBE_CONTEXT_PLAN.md](VIBE_CONTEXT_PLAN.md) — **the memory of LOL Vibe's agent: a ring, Compact now, a line when it compacted** (the owner,
+  2026-12-31 22:28). Built the same night, not released. Left to the owner: a sentence of what must be kept; the last summary in the reminder after a Stop.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): only the variables a program needs, by name, **approved by the owner, 2026-12-21**; built, released
   in v0.2.31; the check with a hostile environment passed; the Mac left.

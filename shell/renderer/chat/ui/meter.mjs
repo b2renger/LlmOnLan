@@ -61,6 +61,7 @@ export function createMeter(app) {
 
   const root = /** @type {HTMLButtonElement} */ (h('button', 'chat-meter'));
   let suppressed = false;
+  /** In a chat the coding agent answers: its own ring and card (ui/agent-memory.mjs), in place of this meter's. @type {any} */ let agent = null;
   root.type = 'button';
   root.setAttribute('aria-haspopup', 'dialog');
   const bar = h('span', 'chat-meter-bar');
@@ -108,6 +109,18 @@ export function createMeter(app) {
     const present = !!(c && c.present);
     // `suppressed`: a chat the meter cannot measure (a project chat: the coding agent keeps its own context). Every
     // repaint keeps it hidden there, not only the next recompute (the owner's screenshot, 2026-12-09: "~0 / 65.5k").
+    root.classList.toggle('is-working', !!(agent && agent.working));
+    if (agent) {
+      root.hidden = false;
+      if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', agent.share.toFixed(3));
+      root.classList.toggle('is-over', false);
+      root.classList.toggle('is-warn', agent.near);
+      root.classList.toggle('is-ok', !agent.near);
+      text.textContent = ''; src.hidden = true;
+      root.title = agent.title;
+      root.setAttribute('aria-label', agent.title);
+      return;
+    }
     root.hidden = !present || suppressed;
     if (!present || suppressed) return;
 
@@ -181,7 +194,7 @@ export function createMeter(app) {
       if (openPopover && typeof openPopover.close === 'function') openPopover.close();
     } catch { /* already gone */ }
     // The real dialogs call build(el, close); core/fakes.mjs calls build(el) (plan §2.6 Z).
-    openPopover = app.dialogs.popover(root, (/** @type {HTMLElement} */ el) => buildPopover(el));
+    openPopover = app.dialogs.popover(root, (/** @type {HTMLElement} */ el, /** @type {() => void} */ close) => (agent ? agent.build(el, close) : buildPopover(el)));
   }
 
   root.addEventListener('click', (ev) => {
@@ -208,6 +221,8 @@ export function createMeter(app) {
       suppressed = !!on;
       render();
     },
+    /** The agent's own ring, or null. @param {any} view agent-memory.mjs ringOf, and its card's `build` */
+    agent(view) { agent = view; render(); },
     open,
     el: root,
   };

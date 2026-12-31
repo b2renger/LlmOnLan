@@ -283,6 +283,14 @@
   when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
   loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
   on the real model, `docs/spike/runs/tell_bench.js`.
+  **The agent's memory** (built 2026-12-31 on the branch `vibe-context`, not released; [VIBE_CONTEXT_PLAN](../plans/VIBE_CONTEXT_PLAN.md)), in LOL Vibe and
+  LOL Motion: in a project chat the ring beside Send (`ui/meter.mjs`, hidden there before) shows what dsh's session holds (`ui/agent-memory.mjs`: ring, card, *Compact now*, `/compact`).
+  A dsh plugin of ours (`src/main/agentMemory.ts` `MEMORY_JS`, written as `lol-memory.mjs` at every start, always loaded) reads dsh's token meter after each step and tells main by the `ipc` channel. The total is
+  *exact* when it is the farm's own usage of the last step, else said *about*; the three parts are dsh's estimate (a quarter of the letters) brought to that total, always *about*; dsh's own messages (its list of skills, the folder and the date) count with the instructions. The ring goes while *Tell it* is there (`css/composer.css`: no room for both). It is full at the point
+  where dsh compacts by itself (`compactsAt`, the same sum as dsh's: the smaller of 0.8 × window and window − reply − 4096), and amber above 0.8 of the way.
+  *Compact now* is dsh's own `compactNow`, asked over the same channel (`lol:studio:compact`, `lol:studio:compact-stop`): refused while the agent works; the chat's place is held meanwhile, and Stop ends it with the memory as it was. **LlmOnLan makes no request of its own:**
+  dsh asks the farm's model for the summary, from the same conversation. dsh's own compaction, and its shortening of tool results over 8,192 characters, are told too: a line under the reply (`compacted`, a message field: `[{before, after, trimmed, by, id}]`), and *What it kept*, the summary, which is
+  **not saved with the chat**: it can be read until the window is loaded again. The memory ends with dsh's process (Stop, another model, a switch, a restart): the ring is empty and the card says so. Tests: `agent-memory.test.mjs` (with the real dsh and a scripted model), the harness's `k65`.
   **The agent looks after the files** (built 2026-12-31, released in v0.2.38; [AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md)
   step 1), in LOL Vibe and in LOL Motion, with no switch and no question: one more tool, `files`: list (folders, sizes, dates), make a folder, move
   or rename, copy, delete, one act a call. A dsh plugin of ours (`studio.ts` `FILES_JS`, written as `lol-files.mjs` at every start), which does nothing: it asks

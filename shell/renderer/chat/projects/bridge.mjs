@@ -281,6 +281,9 @@ export function studioDoor() {
     openSkills: () => (typeof api.openSkills === 'function' ? call('openSkills', []) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot open the skills folder' })),
     // "Let the agent run commands" (src/main/agentCommand.ts): main asks, by a record; this only carries the answer to that one question.
     answer: (o) => opt('answer', [o]),
+    // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; the person's Stop of that.
+    compact: (threadId) => opt('compact', [String(threadId)]),
+    compactStop: () => opt('compactStop', []),
     canCommand: (projectId) => opt('canCommand', [String(projectId)]),
     commands: () => opt('commands', []),
     commandsOff: (projectId) => opt('commandsOff', [String(projectId)]),

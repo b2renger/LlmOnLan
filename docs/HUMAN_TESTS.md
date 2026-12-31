@@ -289,6 +289,8 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   *Only you can say:* is the line **On screen, and not in what you wrote** a help, or noise?
 - **65, a model that turns** (needs Blender on that computer, and Preferences ▸ Blender on). A shot **3D, by Blender**, **A 3D file of mine…**, a `.glb` of yours, and the tutorial's sentence. Expected: in a few minutes the object turns once, whole, on a ground of the film's colour, and the end joins the beginning.
   *Only you can say:* is the light good enough to show the object to somebody else?
+- **70, the agent's memory** (your Mac, 10 minutes). In a project of LOL Vibe where you have worked for a while, click the ring beside **Send**, then **Compact now**. Expected: in a minute or less, a line under the last reply with two figures, the second much smaller; **What it kept** opens the summary. Then ask for something you had said at the beginning, and for a change to the page. Expected: it knows, and changes the right file.
+  *Only you can say:* is the summary what you would have kept? Do you understand the card without help, and did you see the ring before you were told of it?
 
 ### With farm-v0.0.74, when somebody has the computer for it
 
