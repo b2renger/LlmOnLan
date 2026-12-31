@@ -42,6 +42,7 @@ export default (test) => {
     const wrong = (/** @type {(w: any) => void} */ b) => scene(b).faults(twoTones).join(' | ');
     assert.match(wrong((w) => { w.ground(); const a = w.box('box', [1, 1, 2], { foot: [0, 0, 1] }); w.move(a, [[0, [0, 0, 1]], [4, [1, 0, 1]]]); w.camera([a]); }), /"box": placed at half its height/);
     assert.doesNotMatch(wrong((w) => { const a = w.ball('earth', 0.5, { foot: [3, 0, 0.5] }); w.move(a, [[0, [3, 0, 0.5]], [4, [-3, 0, 0.5]]]); w.camera([a]); }), /half its height/);      // in space, with no ground, nothing hangs above it
+    assert.doesNotMatch(wrong((w) => { w.ground(); const parts = [w.box('body', [2.7, 1.2, 0.6], { foot: [0, 0, 0.3] }), ...[-0.9, 0.9].map((x) => w.ball(`wheel ${x}`, 0.3, { foot: [x, -0.6, 0] }))]; const car = w.group('car', parts, {}); w.move(car, [[0, [2, 0, 0]], [4, [-2, 0, 0]]]); w.camera([car]); }), /half its height/);      // a car's body is held by its wheels
     assert.match(wrong((w) => { const wall = w.box('wall', [6, 0.2, 6], { foot: [0, -2, 0] }); const a = w.ball('ball', 0.5, {}); w.move(a, [[0, [0, 0, 0]], [4, [1, 0, 0]]]); w.camera([a], 'front'); assert.ok(wall); }), /“ball” is hidden behind “wall”/);
     assert.match(wrong((w) => { const a = w.box('pillar', [1, 1, 3], {}); assert.ok(a); w.fly([[0, [0, -6, 1], [0, 0, 1]], [4, [0, 6, 1], [0, 9, 1]]]); }), /the camera goes through “pillar”/);
     assert.match(wrong((w) => { w.box('box', [1, 1, 1], {}); }), /the scene has no camera: end with w\.camera/);
