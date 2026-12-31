@@ -27,7 +27,7 @@ sized()
 code = read('scene.py')
 # The program has the words, not what they are made with: no module but bpy and math, nor the ones that open a file or write one. And its names are
 # its own: the W or the SECONDS it writes are not those a word reads, so a tower called H moves no camera.
-own = {k: v for k, v in names.items() if k in ('bpy', 'math') or not (isinstance(v, type(os)) or k in ('_open', '_shut', 'look_for_faults'))}
+own = {k: v for k, v in names.items() if k in ('bpy', 'math') or not (isinstance(v, type(os)) or k in ('_open', '_shut', '_blocks', '_elsewhere', 'look_for_faults'))}
 try: exec(compile(code, 'scene.py', 'exec'), own)
 except Exception as e:
     import inspect, traceback

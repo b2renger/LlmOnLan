@@ -1,13 +1,79 @@
 # A shot that starts from the person's own Blender file. LlmOnLan keeps a copy of it in the film's folder (bring.py makes it, src/main/ownBlend.ts
 # keeps it); shot.py opens that copy in place of an empty scene, and runs this after lol3d.py, in the same names: the words of lol3d.py then
 # work on the person's things too, and there are four more: theirs(), foot(), hide() and through().
-import functools, unicodedata
+import functools, os, struct, unicodedata
 _SHAPES = {'MESH', 'CURVE', 'CURVES', 'SURFACE', 'FONT', 'META', 'POINTCLOUD', 'VOLUME', 'GREASEPENCIL'}
 _HELD = {}; _LAMPS = []; _OWN = set(); _ID = 'lol_id'
 def _slug(name): return re.sub('[^a-z0-9]+', '-', unicodedata.normalize('NFKD', str(name)).encode('ascii', 'ignore').decode().lower()).strip('-')[:40].strip('-') or 'thing'
+def _host(path):
+    """The computer that Windows asks for this path: '' for this one, and on a Mac or Linux, where a path names none."""
+    p = re.sub(r'(?i)^\\\\[?.]\\UNC\\', r'\\\\', os.path.splitdrive(os.path.normpath(path))[0]); return p.lstrip('\\').split('\\')[0].lower() if p[:2] == '\\\\' else ''
+# Of the paths a .blend holds, those that Blender never asks for: where it writes, where a thing came from, and words that are no path.
+_QUIET = {'RenderData.pic', 'BakeData.filepath', 'NodeImageMultiFile.base_path', 'NodeImageMultiFileSocket.path', 'DynamicPaintSurface.image_output_path', 'ImagePackedFile.filepath', 'LibraryWeakReference.library_filepath',
+    'FileGlobal.filename', 'FileGlobal.filepath', 'FileSelectParams.dir', 'FileSelectParams.file', 'FileSelectParams.renamefile', 'MStringProperty.s', 'TextVars.text', 'bNodeSocketValueString.value'}
+def _blocks(d):
+    """What a .blend is made of: its bytes, unpacked, its blocks (code, struct, old address, how many, where), and for a struct its paths and what says that they are packed: (name, where, a pointer or not), then its size."""
+    if d[:4] == b'(\xb5/\xfd': import zstandard; d = zstandard.ZstdDecompressor().stream_reader(d, read_across_frames=True).read()      # ponytail: whole in memory, as Blender itself takes it
+    elif d[:2] == b'\x1f\x8b': import gzip; d = gzip.decompress(d)
+    if d[:7] != b'BLENDER': raise ValueError(d[:7])
+    new = d[7:9] == b'17'; P = 4 if d[7:8] == b'_' else 8; E = '>' if d[8:9] == b'V' else '<'; get = lambda p, k, c: struct.unpack_from(f'{E}{k}{c}', d, p)
+    head = struct.Struct(E + ('4siQqq' if new else '4siIii' if P == 4 else '4siQii')); p = 17 if new else 12; blocks = []; code = b''
+    while code != b'ENDB':
+        code, a, old, b, n = head.unpack_from(d, p); p += head.size; size, kind = (b, a) if new else (a, b)
+        if size < 0 or p + size > len(d): raise ValueError(code)
+        blocks.append((code, kind, old, n, p, size)); p += size
+    p = base = next(b[4] for b in blocks if b[0] == b'DNA1') + 4; up = lambda p: p + (base - p) % 4; lists = []      # the file says itself how each struct is laid out
+    for _ in 'names', 'types':
+        k = get(p + 4, 1, 'i')[0]; p += 8; lists.append([])
+        for _ in range(k): e = d.index(b'\0', p); lists[-1].append(d[p:e].decode('latin-1')); p = e + 1
+        p = up(p)
+    names, types = lists; sizes = dict(zip(types, get(p + 4, len(types), 'h'))); p = up(p + 4 + 2 * len(types)); k = get(p + 4, 1, 'i')[0]; p += 8; made = {}
+    for _ in range(k): t, m = get(p, 2, 'h'); f = get(p + 4, 2 * m, 'h'); made[types[t]] = [(types[u], names[n]) for u, n in zip(f[::2], f[1::2])]; p += 4 + 4 * m
+    kinds = list(made)
+    def paths(t, at=0):
+        for u, n in made[t]:
+            k = math.prod(int(x) for x in re.findall(r'\[(\d+)\]', n)); size = P if '*' in n else sizes[u]; name = f"{t}.{n.split('[')[0]}"
+            if n in ('*packedfile', 'packedfiles') or u == 'char' and re.search(r'^\*\w*(directory|filepath)$', n): yield name, at, True
+            elif '*' in n: pass
+            elif u in ('char', 'uchar', 'int8_t') and k >= 200 and name not in _QUIET and t != 'ID': yield name, at, False
+            elif u in made:
+                for i in range(k): yield from paths(u, at + i * size)
+            at += size * k
+    return d, blocks, functools.cache(lambda kind: (list(paths(kinds[kind])), sizes[kinds[kind]]) if kind else ([], 0)), lambda p: get(p, 1, 'I' if P == 4 else 'Q')[0]      # struct 0: plain bytes
+def _elsewhere(file):
+    """Why a .blend is not opened: what it looks for on another computer than its own, read before Blender opens it. Blender asks for some of it while it opens, and only to ask
+    whether a file is there, Windows signs the person in on that computer. It holds for what Blender writes: a file forged byte by byte can do worse, to Blender itself."""
+    here = _host(os.path.realpath(file)); seen = set(); short = lambda n: re.split(r'[\\/]', n.rstrip('\\/'))[-1]
+    def look(d, home, lib):
+        d, blocks, plan, pointer = _blocks(d); at = {b[2]: b for b in blocks if b[0] == b'DATA'}; text = lambda p: os.fsdecode(d[p:p + 1024].split(b'\0')[0]); lib = lib and f' (in its library {lib})'
+        for i, (code, kind, _old, n, start, _size) in enumerate(blocks):
+            fields, step = plan(kind)
+            for q in range(start, start + n * step, step) if fields else ():
+                packed = next((x for f, o, _p in fields if 'packedfile' in f for x in [pointer(q + o)] if x), 0)
+                for f, o, far in fields:
+                    if far: o = 'packedfile' not in f and pointer(q + o) in at and at[pointer(q + o)][4]      # a path of any length is kept beside
+                    if o is False: continue
+                    name = text(o if far else q + o); path = os.path.join(home, name[2:]) if name[:2] == '//' else name; away = _host(path) not in ('', here)
+                    if code == b'LI\0\0':      # another .blend: Blender opens it when something of it is used here, and then it is as this one
+                        if next(b[0] for b in blocks[i + 1:] if b[0] != b'DATA') != b'ID\0\0' or os.path.normcase(path) in seen: continue
+                        seen.add(os.path.normcase(path)); data = None
+                        if packed: p, size = at[pointer(at[packed][4] + 8)][4:]; data = d[p:p + size]
+                        elif not away and os.path.isfile(path): data = open(path, 'rb').read()
+                        why = data and look(data, os.path.dirname(path), short(name))
+                        if why: return why
+                    if away and not packed:
+                        way = 'Object ▸ Relations ▸ Make Local ▸ All puts it in the file' if code == b'LI\0\0' else 'File ▸ External Data ▸ Pack Resources puts it in the file' if any('packedfile' in x[0] for x in fields) else 'choose a copy of it on this computer'
+                        return f'it looks for "{short(name)}" on another computer{lib}, and that is not followed: in Blender, {way}'
+                    if f == 'CacheFile.filepath' and re.search(r'(?i)\.usd[acz]?$', name): return f'it plays "{short(name)}"{lib}, and a USD file can look for others on another computer: in Blender, apply its Mesh Sequence Cache modifier'
+        return f'it has an Import node{lib}, which reads other files while it is drawn: in Blender, apply that modifier' if b'GeometryNodeImport' in d else ''      # its path may be made of pieces: it cannot be read here
+    try: return look(open(file, 'rb').read(), os.path.dirname(file), '')
+    except OSError: return ''      # Blender says that better
+    except Exception as e: print('NOT READ', repr(e)[:200], flush=True); return 'it is broken, or not a Blender file'
 def _open(path):
     """The file as a shot may use it. None of its own programs runs, nothing in it writes a file or reads one of this disk, and what is seen is what is drawn.
     Done each time, not only on the copy we made: a film can come from somebody else. Gives what was put aside: its programs, and the names of the files it looks for."""
+    why = os.name == 'nt' and _elsewhere(path)
+    if why: raise RuntimeError(why)
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=False, use_scripts=False); return _clean()
 def _clean():
     s = bpy.context.scene; r = s.render; _up()
@@ -30,7 +96,8 @@ def _rate(ours):
     r = bpy.context.scene.render; own = round(r.fps / r.fps_base); return own if bpy.data.actions and 0 < own <= 60 else ours
 def _shut():
     """What is still outside the file is not looked for: a drawing never depends on another file of this disk, nor asks for one on another computer."""
-    out = []; bpy.data.file_path_foreach(lambda _i, p, _m: (out.append(re.split(r'[\\/]', p)[-1]), '//not-here/' + out[-1])[1]); return sorted({x for x in out if x})
+    out = []; to = lambda p: '//not-here/' + re.split(r'[\\/]', p)[-1]; bpy.data.file_path_foreach(lambda _i, p, _m: out.append(to(p)[11:]))
+    bpy.data.file_path_foreach(lambda _i, p, _m: to(p), flags=set()); return sorted({x for x in out if x})      # the packed ones too: a film that says it is packed is still played from its path
 def _seenBy(names=None):
     """Every thing drawn now, by the object it belongs to (a copy by an empty or by geometry nodes belongs to what makes it): its shape's object, and its eight corners."""
     for i in bpy.context.evaluated_depsgraph_get().object_instances:

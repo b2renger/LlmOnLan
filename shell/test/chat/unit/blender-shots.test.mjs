@@ -59,7 +59,7 @@ print([[k.interpolation for k in c.keyframe_points] for c in curves])`;
     assert.equal(`${r.stdout}${r.stderr}`.trim(), "[['BEZIER', 'LINEAR'], ['BEZIER', 'BEZIER'], ['CONSTANT', 'BEZIER']]");
   });
 
-  (py ? test : test.skip)('blender: theirs() is what was in the person\'s file: never the ground nor what the shot has made, and a part that was moved comes with its handle; the file keeps its own pictures a second only when something in it moves', () => {
+  (py ? test : test.skip)('blender: theirs() is what was in the person\'s file: never the ground nor what the shot has made, and a part that was moved comes with its handle; the file keeps its own pictures a second only when something in it moves; no path is left in it, packed or not', () => {
     const code = `import re, sys
 from types import SimpleNamespace as N
 class O:
@@ -74,9 +74,14 @@ n['_hold'] = hold; n['_corners'] = lambda obs: [o for o in obs if o is not leg];
 all.append(O('ground')); n['theirs']('back'); n['theirs']('knob'); print(sorted(n['theirs']().has))
 try: n['theirs']('bak')
 except ValueError as e: print(e)
-n['bpy'].data = N(actions=[]); s = n['bpy'].context.scene; s.render = N(fps=24, fps_base=1.0); still = n['_rate'](30); n['bpy'].data.actions = [1]; moves = n['_rate'](30); s.render.fps = 120; print(still, moves, n['_rate'](30))`;
+n['bpy'].data = N(actions=[]); s = n['bpy'].context.scene; s.render = N(fps=24, fps_base=1.0); still = n['_rate'](30); n['bpy'].data.actions = [1]; moves = n['_rate'](30); s.render.fps = 120; print(still, moves, n['_rate'](30))
+P = {'near': r'\\\\\\\\nas\\\\a\\\\oak.png', 'packed': r'\\\\\\\\nas\\\\a\\\\film.mp4'}
+def each(f, flags=('SKIP_PACKED',)):
+    for k in P:
+        if k != 'packed' or not flags: P[k] = f(None, P[k], None) or P[k]
+n['bpy'].data.file_path_foreach = each; print(n['_shut'](), sorted(P.values()))`;
     const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', code, path.join(SHELL, 'assets', 'blender-shot', 'theirs.py')], { encoding: 'utf8', timeout: 9000, windowsHide: true });
-    assert.deepEqual(`${r.stdout}${r.stderr}`.trim().split(/\r?\n/), ["['Seat', 'back']", "there is no 'bak' in the person's file. It has: seat, back, knob, leg", '30 24 30']);
+    assert.deepEqual(`${r.stdout}${r.stderr}`.trim().split(/\r?\n/), ["['Seat', 'back']", "there is no 'bak' in the person's file. It has: seat, back, knob, leg", '30 24 30', "['oak.png'] ['//not-here/film.mp4', '//not-here/oak.png']"]);
   });
 
   test('blender: the film\'s shape, 1280 on its long side, in even numbers; a small film stays small', () => {

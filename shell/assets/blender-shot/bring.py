@@ -14,8 +14,8 @@ file = job['theirs']; short = lambda p: p.replace('\\', '/').split('/')[-1]; siz
 def needs():
     """The files a model names, read as text before Blender looks for them: (those of this computer, those of another one). Only to ask whether a file of
     another computer is there, Windows signs in on it: a model from anywhere would choose who hears of this person."""
-    near, away = [file], []; home = os.path.dirname(file); drive = lambda p: os.path.splitdrive(os.path.normpath(p))[0]
-    def one(name): p = os.path.join(home, name); (away if drive(p)[:2] == '\\\\' and drive(p) != drive(file) else near).append(p)
+    near, away = [file], []; home = os.path.dirname(file); here = N['_host'](os.path.realpath(file))
+    def one(name): p = os.path.join(home, name); (near if N['_host'](p) in ('', here) else away).append(p)
     if kind == '.obj':      # its importer drops quotes, joins a line that ends in \\ to the next, and reads the .mtl of the same name unasked: so any word that starts as such an address counts
         def words(path):
             if not os.path.getsize(path): return []
@@ -49,14 +49,14 @@ try:
         [plaster(o) for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; programs, drivers = N['_clean']()
         if not any(True for _ in N['_seenBy']()): leave(error='there is no thing in it to draw')
 except RuntimeError as e: leave(error=str(e).strip().splitlines()[-1])
-s = bpy.context.scene; outside = lambda: set(bpy.utils.blend_paths(absolute=True, packed=False, local=False)); weight = size_of([*sides, *outside()])
+s = bpy.context.scene; outside = lambda: {p for p in bpy.utils.blend_paths(absolute=True, packed=False, local=False) if N['_host'](p) in ('', N['_host'](os.path.realpath(file)))}; weight = size_of([*sides, *outside()])
 if too(weight): leave(heavy=weight)
-lost = {short(l.filepath) for l in bpy.data.libraries if not os.path.isfile(bpy.path.abspath(l.filepath))}
-if bpy.data.libraries: bpy.ops.object.make_local(type='ALL')
+lost = {short(i.library.filepath) for i in bpy.data.user_map() if i.library and i.is_missing}
+if bpy.data.libraries:
+    bpy.ops.object.make_local(type='ALL')
+    for i in [i for i in bpy.data.user_map() if getattr(i, 'is_linked_packed', False)]: i.make_local()      # what is kept inside the file with its library's name stays linked without this
 linked = {i.library for i in bpy.data.user_map() if i.library}
-for l in list(bpy.data.libraries):
-    if l in linked: lost.add(short(l.filepath))
-    else: bpy.data.libraries.remove(l)
+lost |= {short(l.filepath) for l in linked}; bpy.data.batch_remove([l for l in bpy.data.libraries if l not in linked])
 try: bpy.ops.file.pack_all()
 except RuntimeError: pass      # it stops at none of them, and says the last one that is not there: they are counted below
 lost |= set(N['_shut']()) | {short(p) for p in sides if not os.path.isfile(p)}
