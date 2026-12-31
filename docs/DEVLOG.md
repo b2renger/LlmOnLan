@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
+
+- **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
+- **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
+- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
+
+## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)
+
+Found by the study of WeKnora, reading Open WebUI beside it. Proved on the real Open WebUI 0.14.3 of our client (22:43 to 22:44, no model, no card).
+
+- **The fault:** on a farm with less than 24,576 tokens for each person, LlmOnLan asks Open WebUI to search a document instead of sending all of it. Since 0.13.1 Open WebUI sends any file of up to 50,000 characters whole all the same. A document of 39,000 characters: **40,624 characters** went with the first question. That is about 10,000 tokens (four characters each), more than a farm of 8,000 has for everything.
+- **Corrected:** `FULL_TEXT_THRESHOLD=8000`, on those farms only. The same document: **10,175 characters**. A page or three still go whole.
+- **Which farms:** none of the school's three (131,072 and more). A farm made with a small card is one.
+- **The check:** `docs/spike/runs/owui_small_farm_check.sh`, to run again at each new Open WebUI (INTEGRATION_BRIEF), and one unit.
+
 ## 2026-12-31 (21:37-22:23), by day: **a person gives a film a table, and its rows never reach the farm's model** (branch `motion-tables`, not released, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy sentence. How it works: [client.md](context/client.md) ▸ *A table given to a film*. No chart yet: that is step 4 (branch `motion-charts`), which also gives the agent the line about the table. Until then the table is kept and nothing of it is sent.
@@ -22,6 +38,7 @@ MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy senten
 - **Found on the way:** a film shared on the network does not play today. Its page asks for `/lol-film.mjs`, and the share answers 404 (`share` gives no `extras`; the test asserts it as it is). Not changed here: what the network may get is not this step's.
 - **Joined to the cards of ComfyQ** (the entry below; 22:40): a card takes the film's real table in place of a stand-in, whole, read by main at Book. `k62` gives a table with a marked row through the box: before Book the mark is in no call to ComfyQ and no request to the farm; after it, in the one booking and in nothing else.
 - **Run on this Windows computer:** all the units on Electron's Node at 22:13 (2,513 green, one skipped), those near the two corrections again at 22:22 (240); the lint; in the harness `k60` (both), every `k51`, `k53`, `p2-tree`, `k57`, `h0`, `k34`, `k59` (words), and `k60` again on the last code. **Not run:** the whole harness, a Mac, the real client with a real model, a real copy from Excel or Google Sheets (the paste is text with tabs, as they give it).
+
 
 ## 2026-12-31 (21:39-22:24), by day: **a shot of a film made by a ready-made card of ComfyQ** (branch `motion-cards`, for v0.2.39)
 

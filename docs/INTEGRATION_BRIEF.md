@@ -56,6 +56,8 @@ new pin's source and on one box:
   `bash docs/spike/runs/owui_doc_check.sh <the new pin's open-webui executable> <an empty folder>` prints `PASS` (about
   40 s, no GPU; PASS on 0.13.3, 2026-11-20, on 0.14.0, 2026-12-10, and on 0.14.3, 2026-12-21). A change in Open WebUI's middleware would otherwise undo it silently, and
   the farm would read every document again at each question;
+- on a small farm a long file is still searched, not sent whole: `bash docs/spike/runs/owui_small_farm_check.sh` with the same two
+  arguments prints `PASS` (about 40 s, no GPU; PASS on 0.14.3, 2026-12-31);
 - the tool and picture checks in `docs/spike/runs/` pass again: `owui_comfyq_check.js`, `owui_comfyq_own_check.js`,
   `owui_twinmotion_check.js` (a second time with `unreal`) and `owui_image_edit_check.js`
   ([context/owui-contract.md](context/owui-contract.md) says what each proves);

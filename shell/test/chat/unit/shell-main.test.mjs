@@ -788,6 +788,9 @@ export default (test) => {
     assert.deepEqual(rag(131072), ['true', 'true'], '128k: whole documents, read once per chat');
     assert.deepEqual(rag(undefined), ['true', 'true'], 'a farm that does not say its context: whole documents, as before');
     assert.deepEqual(rag(16384), ['false', 'false'], '16k: passages, which change with each question, stay out of the system message');
+    // Below, Open WebUI's own limit (50,000 characters whole) would fill the farm's room with one file (docs/spike/runs/owui_small_farm_check.sh).
+    const whole = (/** @type {number|undefined} */ contextPerSlot) => CB.buildSidecarEnv({ endpoint: 'http://10.0.0.5:4000/v1', dataDir: tempDir('ragwhole'), contextPerSlot }).FULL_TEXT_THRESHOLD;
+    assert.deepEqual([whole(8192), whole(16384), whole(24576), whole(undefined)], ['8000', '8000', undefined, undefined]);
     // 64k → 128k changes nothing Open WebUI is launched with: no restart (sidecar.ts repoint compares the env).
     const same = tempDir('ragsame');
     const env = (/** @type {number} */ c) => CB.buildSidecarEnv({ endpoint: 'http://10.0.0.5:4000/v1', dataDir: same, contextPerSlot: c });
