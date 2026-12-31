@@ -95,6 +95,9 @@ export default async (/** @type {any} */ test) => {
     box.made(k).draw({}, 1, { seconds: 4, width: 1920, height: 1080 }); assert.deepEqual(drew, ['set', 'camera', 'put', 'put', 'front', 'title']);
     new vm.Script(`(() => {${(md.match(/```js\n(const kite[\s\S]*?)```/) || [])[1]}})`);
     const lib = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-motion.mjs'), 'utf8');
+    // The words of the page's buttons are words: `back` was there twice, and the button showed a function's code (2026-12-31).
+    const says = (lib.match(/^const say = FR \? (\{[\s\S]*?^\}) : (\{[\s\S]*?^\});/m) || []).slice(1); assert.equal(says.length, 2);
+    for (const w of says) for (const k of ['play', 'pause', 'sheet', 'back', 'make', 'stop']) assert.equal(vm.runInNewContext(`typeof (${w}).${k}`), 'string', k);
     for (const w of ['Planche', 'Contact sheet', 'Fabriquer le film', 'Enregistrer']) assert.ok(md.includes(w) && lib.includes(w), w);
   });
 

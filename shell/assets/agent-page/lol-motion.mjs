@@ -37,7 +37,7 @@ const say = FR ? {
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » est coupé par le bord de l'image à ${at}.`,
   faint: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » se détache mal du fond à ${at} : change sa couleur ou sa place.`,
   on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `le texte « ${a} » passe sur « ${b} » à ${at} : déplace l'un des deux.`,
-  back: (/** @type {string} */ at) => `une personne marche à reculons à ${at} : elle va d'un côté et regarde de l'autre. Vers la gauche il faut face: -1, vers la droite aucun face.`,
+  backwards: (/** @type {string} */ at) => `une personne marche à reculons à ${at} : elle va d'un côté et regarde de l'autre. Vers la gauche il faut face: -1, vers la droite aucun face.`,
   head: (/** @type {string} */ at) => `la tête de la personne est coupée par le haut de l'image à ${at} : baisse-la (y plus grand), ou recule la caméra.`,
   away: (/** @type {string} */ s) => `« ${s} » n'est jamais dans l'image. x et y se comptent en pixels depuis le coin en haut à gauche ; y, ses pieds, vers le bas.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `les textes « ${a} » et « ${b} » sont l'un sur l'autre à ${at}.`,
@@ -58,7 +58,7 @@ const say = FR ? {
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” is cut by the edge of the picture at ${at}.`,
   faint: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” hardly stands out from what is behind it at ${at}: change its colour or its place.`,
   on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the text “${a}” goes over “${b}” at ${at}: move one of the two.`,
-  back: (/** @type {string} */ at) => `a person walks backwards at ${at}: they go one way and look the other. To the left it takes face: -1, to the right no face.`,
+  backwards: (/** @type {string} */ at) => `a person walks backwards at ${at}: they go one way and look the other. To the left it takes face: -1, to the right no face.`,
   head: (/** @type {string} */ at) => `the person's head is cut by the top of the picture at ${at}: put them lower (a larger y), or move the camera back.`,
   away: (/** @type {string} */ s) => `“${s}” is never in the picture. x and y count in pixels from the top left corner; y, its foot, goes down.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the texts “${a}” and “${b}” are on top of each other at ${at}.`,
@@ -360,7 +360,7 @@ export async function film(o) {
     const least = Math.round(H / 45);
     const tell = (/** @type {string} */ kind, /** @type {string} */ s) => { if (!told.has(kind)) { told.add(kind); fault(`${who}${FR ? ' : ' : ': '}${s}`); } };
     const feet = (/** @type {any[]} */ l) => l.filter((x) => x.s === 'person'); const then = feet(was);
-    feet(is).forEach((a, i) => { const b = then[i]; if (a.walks && b && b.walks && then.length === feet(is).length && a.walks.way === b.walks.way && (a.walks.x - b.walks.x) * a.walks.way < -W * 0.01) tell('back', say.back(secs(T))); });
+    feet(is).forEach((a, i) => { const b = then[i]; if (a.walks && b && b.walks && then.length === feet(is).length && a.walks.way === b.walks.way && (a.walks.x - b.walks.x) * a.walks.way < -W * 0.01) tell('back', say.backwards(secs(T))); });
     for (const a of rest) {
       if (a.thing) { if (a.s === 'person' && a.y < -H * 0.02 && a.y + a.h > H * 0.3 && a.x + a.w > 0 && a.x < W) tell('head', say.head(secs(T))); continue; }
       if (a.x < -2 || a.y < -2 || a.x + a.w > W + 2 || a.y + a.h > H + 2) tell('cut', say.cut(a.s, secs(T)));
