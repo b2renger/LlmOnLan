@@ -94,7 +94,7 @@ const scenes = {
     },
     async 'film-list'(c) {
         await madeFilm(c); await shot(c, 1);
-        await c.shoot([[1, await c.at('.film-style-now')], [1, await c.at('.film-colour-now')], [2, await c.at('.film-edit .film-two')], [2, await c.at('.film-up')], [2, await c.at('.film-down')], [2, await c.at('.film-drop')], [3, await c.at('.film-add')], [4, await c.at('.film-back')]], { all: true });
+        await c.shoot([[1, await c.at('.film-style-now')], [1, await c.at('.film-colour-now')], [1, await c.at('.film-letters-now')], [2, await c.at('.film-edit .film-two')], [2, await c.at('.film-up')], [2, await c.at('.film-down')], [2, await c.at('.film-drop')], [3, await c.at('.film-add')], [4, await c.at('.film-back')]], { all: true });
     },
     /** The two programs must be on this computer; neither is opened. */
     async 'film-hand'(c) { await madeFilm(c); await shot(c, 1); await rings(c, [[1, '.film-open-effectcraft'], [1, '.film-open-anicraft'], [6, '.film-redo']]); },
@@ -108,13 +108,8 @@ const scenes = {
         await c.w.click('.film-cq-picture'); await c.sleep(1500); await c.w.until(() => document.querySelector('.film-take') && !window.LolChat.debug.film.state().jobs.length && 1, 120000); await madeFilm(c); await shot(c, 1);
         await rings(c, [[1, '.film-maker'], [3, '.film-take'], [5, '.film-told-picture'], [3, '.film-cq-picture'], [4, '.film-cq-clip']]);
     },
-    // The computer's own Blender, on two threads of its processor and in small pictures: the graphics card may be somebody else's. The switch of Preferences is only said to be on: turned on
-    // for real, it installs the chat's Blender tools.
     async 'film-blender'(c) {
-        await c.inMain(() => {
-            const need = process.mainModule.require; const fs = need('fs'); const path = need('path'); const cp = need('child_process'); const own = cp.spawn; if (own.small) return; need(path.join(need('electron').app.getAppPath(), 'build', 'main', 'mcpoSupervisor.js')).McpoSupervisor.prototype.isEnabled = () => true;
-            cp.spawn = (exe, args, ...o) => { if (/blender/i.test(exe) && args.includes('-b')) { const f = path.join(args[args.length - 1], 'job.json'); const job = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({ ...job, width: Math.round(job.width / 6) * 2, height: Math.round(job.height / 6) * 2, cpu: true })); args = ['-t', '2', ...args]; } return own(exe, args, ...o); }; cp.spawn.small = true;
-        });
+        await smallBlender(c);
         await madeFilm(c); await shot(c, 2); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender'); await said(c, '.film-ask', 'Une grue soulève une caisse rouge. La caméra tourne lentement autour.'); await choose(c, '.film-secs', '2');
         await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[1].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 2);
         await rings(c, [[2, '.film-maker'], [3, '.film-ask'], [6, '.film-bl-draw'], [6, '.film-change']]);
@@ -126,12 +121,6 @@ const scenes = {
         await madeFilm(c); await note(3, [0.45, 0.09, 0.93, 0.6], 'Écris « Bienvenue » sur le tableau.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.sleep(900); await shot(c, 3); await note(5, [0.565, 0.12, 0.69, 0.31], c.words[0]);
         await rings(c, [[1, '.film-annotate'], [2, '.film-noting textarea'], [3, '.film-noting .chat-proj-annot-send'], [3, '.film-note-line'], [5, '.film-fix']]); await c.w.click('.film-noting button', 'Cancel'); await c.sleep(500); await c.w.click('.film-note-off'); await c.sleep(500);
     },
-    /** A film of its own, by the farm's model: look at its shots first (--keep), then choose here the one that shows the style best. */
-    async 'film-matter'(c) {
-        await films(c); await c.w.click('.film-about'); await c.w.type(c.words[0]); await c.w.click('.film-styles [data-id="matiere"]'); await choose(c, '.film-colours', 'soir'); await c.w.click('.film-make');
-        await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); await madeFilm(c); await shot(c, 1);
-        await rings(c, [[1, '.film-style-now'], [2, '.film-colour-now'], [4, '.film-letters-now'], [5, '.film-change']]);
-    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
@@ -141,6 +130,24 @@ const scenes = {
     async redo(c) {
         await madeFilm(c); await shot(c, 3); const change = '.film-change'; await c.w.click(change); await c.w.type(c.words[0]);
         await rings(c, [[1, '.film-shot:nth-child(3) .film-shot-head'], [2, change], [3, '.film-redo'], [5, '#chat-input']]); await c.w.click('.film-redo'); await c.sleep(1500); await replied(c, 2);      // one reply at a time: the next scene waits for this one
+    },
+    // Their file is a small one, made here by the same Blender (chair.py): nobody's own. The shot is one that no scene above gave to another maker.
+    async 'film-own-blend'(c) {
+        const path = require('path'); const { blender, folder } = await smallBlender(c); if (!blender) throw new Error('Blender 5 is not on this computer'); const file = path.join(folder, 'chaise.blend');
+        require('child_process').execFileSync(blender, ['-b', '--factory-startup', '-t', '2', '--python-exit-code', '3', '-P', path.join(__dirname, 'chair.py'), '--', file], { stdio: 'ignore', timeout: 120000 });
+        await madeFilm(c); await shot(c, 4); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender');
+        await c.pick(file); await c.w.click('.film-bl-pick'); await c.w.until(() => { const s = document.querySelector('.film-bl-from'); return s && s.value && !s.disabled && s.selectedOptions[0].textContent === 'chaise.blend' && 1; }, 120000);
+        await said(c, '.film-ask', c.words[0]); await choose(c, '.film-secs', '2');
+        await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[3].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 4);
+        await rings(c, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [5, '.film-bl-from'], [6, '.film-bl-draw']]);
+    },
+    /** A film of its own, by the farm's model, so the last of LOL Motion: the scenes above work on the film that is open, which is opened again after it. Look at its shots first (--keep), then choose here the one that shows the style best. */
+    async 'film-matter'(c) {
+        await c.view('motion'); const was = await c.w.ev(async () => { const id = window.LolChat.debug.film.state().projectId; const p = id && (await window.LolChat.app.projects.list()).projects.find((x) => x.id === id && x.kind === 'film'); return p ? p.name : ''; });
+        await films(c); await c.w.click('.film-about'); await c.w.type(c.words[0]); await c.w.click('.film-styles [data-id="matiere"]'); await choose(c, '.film-colours', 'soir'); await c.w.click('.film-make');
+        await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); await madeFilm(c); await shot(c, 1);
+        await rings(c, [[1, '.film-style-now'], [2, '.film-colour-now'], [4, '.film-letters-now'], [5, '.film-change']]);
+        if (was) { await films(c); await c.w.click('.film-card', was); await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); }
     },
     // ---- LOL Vibe: projects made by the agent, with the tutorials' own words
     async page(c) {
@@ -306,6 +313,16 @@ const rings = async (c, list) => { let found = []; for (let i = 0; i < 2; i += 1
 /** A field of the shot, as a person leaves it. */
 const choose = async (c, sel, value) => { await c.w.ev((s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value); await c.sleep(700); };
 const said = async (c, sel, text) => { await c.w.click(sel); await c.w.ev((s) => document.querySelector(s).select(), sel); await c.w.type(text); await c.w.ev((s) => document.querySelector(s).blur(), sel); await c.sleep(700); };
+/** The computer's own Blender, on two threads of its processor and in small pictures: the graphics card may be somebody else's. The switch of Preferences is only said to be on: turned on
+ *  for real, it installs the chat's Blender tools. Gives where Blender is, and the client's folder that is thrown away. */
+const smallBlender = (c) => c.inMain(() => {
+    const need = process.mainModule.require; const fs = need('fs'); const path = need('path'); const cp = need('child_process'); const { app } = need('electron'); const ours = (f) => need(path.join(app.getAppPath(), 'build', 'main', f)); const own = cp.spawn;
+    if (!own.small) {
+        ours('mcpoSupervisor.js').McpoSupervisor.prototype.isEnabled = () => true;
+        cp.spawn = (exe, args, ...o) => { if (/blender/i.test(exe) && args.includes('-b')) { const f = path.join(args[args.length - 1], 'job.json'); const job = JSON.parse(fs.readFileSync(f, 'utf8')); fs.writeFileSync(f, JSON.stringify({ ...job, ...(job.width ? { width: Math.round(job.width / 6) * 2, height: Math.round(job.height / 6) * 2 } : {}), cpu: true })); args = ['-t', '2', ...args]; } return own(exe, args, ...o); }; cp.spawn.small = true;
+    }
+    const { APPS, findApp } = ours('appsDoor.js'); const at = findApp(APPS.find((a) => a.id === 'blender')); return { blender: at && at.endsWith('.app') ? path.join(at, 'Contents', 'MacOS', 'Blender') : at, folder: app.getPath('userData') };
+});
 const clear = async (c) => { await c.w.ev(() => { const e = document.querySelector('#chat-input'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }); };
 /** LOL Motion on its first page. */
 async function films(c) { await c.view('motion'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.sleep(500); if (await c.w.ev(() => { const m = document.querySelector('.film-main'); return !!m && !m.hidden; })) { await c.w.click('.film-back'); await c.sleep(500); } await c.w.until(() => document.querySelector('.film-home:not([hidden]) .film-about') && 1); }
