@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
+
+- **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
+- **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
+- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
+
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)
 
 Found by the study of WeKnora, reading Open WebUI beside it. Proved on the real Open WebUI 0.14.3 of our client (22:43 to 22:44, no model, no card).
