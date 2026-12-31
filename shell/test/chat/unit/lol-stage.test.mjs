@@ -56,6 +56,7 @@ export default (test) => {
       const head = at.hair[0]; assert.ok(at.scarf[0] - head > 120 && at.scarf[0] - head < 160, `${pose}: the scarf starts under the face, ${Math.round(at.scarf[0] - head)} below the top of the hair`); assert.ok(at.hat[0] < head && at.hat[1] < head + 90, `${pose}: the hat is on the head`);
     }
     for (const s of ['motion', 'motion-matter']) { const md = fs.readFileSync(path.join(ASSETS, 'skills', s, 'SKILL.md'), 'utf8'); assert.match(md, /`scarf`, `hat`: (a colour|colours)/, s); }
+    assert.match(fs.readFileSync(path.join(ASSETS, 'skills', 'motion', 'SKILL.md'), 'utf8'), /for one shot, in its `put`: `scarf: 'c'`/, 'a shot made again may write its own file only, and the person is described in look.mjs: the agent drew the scarf by hand (2026-12-31)');
   });
 
   test('lol-film: the letters it may name are those that come with LlmOnLan, with their licence, and the skill says them', () => {

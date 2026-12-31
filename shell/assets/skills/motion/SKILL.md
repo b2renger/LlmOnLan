@@ -25,7 +25,7 @@ no canvas, no button.
 
 ## 2. The styles: `style(name, { palette })`
 
-| name | what it looks like | palettes | good for |
+| name | its look | palettes | good for |
 |---|---|---|---|
 | `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a message, a school |
 | `papier` | cut paper in layers, real shadows, stop motion | `terre` `mer` | a story, nature, children |
@@ -79,14 +79,14 @@ export default (k) => ({
 - A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. A film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
-`{ seconds, width, height }`. Moments are asked in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
-variable that grows. The ground, the grain and the passages are the style's: do not draw them.
+`{ seconds, width, height }`. Moments come in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
+variable that grows. Ground, grain and passages are the style's: do not draw them.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
 - Pixels: 1920 × 1080, 1080 × 1920 (a phone) or 1080 × 1080.
 - Beside `draw`, when needed: `enter: 'cut'` (else the style's own passage), `sound`.
-- Other letters, when asked: `"letters"` in `film.json`; their names are in the `motion-matter` skill, section 2.
+- Other letters, when asked: `"letters"` in `film.json` (names: `motion-matter` skill, section 2).
 
 ## 4. What you can put
 
@@ -94,7 +94,7 @@ variable that grows. The ground, the grain and the passages are the style's: do 
 leave `y` out: it stands on the floor of the place), `size` its height in pixels, `show` 0 to 1 makes it arrive, `turn` in radians. Subjects move by themselves.
 
 - **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `top`, `legs`,
-  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `scarf`, `hat`: a colour; `face: -1`: looks, walks left. Seated, on a stool
+  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `scarf`, `hat`: a colour; for one shot, in its `put`: `scarf: 'c'`. `face: -1`: looks, walks left. Seated, on a stool
   (`seat: false`: none). `who: 5` gives somebody else each number. `crowd` with `n`, `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
