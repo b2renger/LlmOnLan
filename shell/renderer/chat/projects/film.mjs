@@ -10,7 +10,7 @@ import { hash } from '../core/ids.mjs';
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
   affiche: ['rouge', 'nuit'], papier: ['terre', 'mer'], riso: ['rose', 'menthe'], carnet: ['encre', 'tableau'],
-  argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'],
+  argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'], matiere: ['studio', 'soir'],
 });
 /** @type {Readonly<Record<string, [number, number]>>} */
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
@@ -88,7 +88,7 @@ export function addShot(film, o, paths = []) {
 /** @param {string} about @param {number} seconds */
 export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
-const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
+const how = (/** @type {any} */ s, /** @type {any} */ film) => (!s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
 export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(sourceOf(s))).map((/** @type {any} */ s) => s.id);
 
@@ -138,7 +138,7 @@ const noted = (s, pictures) => { const l = notesOf(s); const has = (/** @type {N
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean, pictures?: string[]}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${noted(s, o.pictures || [])}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${noted(s, o.pictures || [])}`;
   const head = !o.change && rows.every((/** @type {any} */ s) => notesOf(s).length) ? `Correct ${rows.length > 1 ? `these ${rows.length} shots` : 'this shot'} of the film: do what the person's notes say, change nothing else in ${rows.length > 1 ? 'them' : 'it'}, and write no other file:` : rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }
@@ -152,7 +152,7 @@ export function guarded(paths, film, ids) {
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
 export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)], film)}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   const asked = [...new Set(found.map((f) => f.id))].filter((id) => at(id) >= 0 && changesOf(film.shots[at(id)]).length).map((id) => `What the person asked to change in “${film.shots[at(id)].name || id}” stays:\n${changesOf(film.shots[at(id)]).map((x) => `- ${x}`).join('\n')}\n`).join('');
   return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}Leave a shot as it is when what is said of it is not a mistake.`;
 }
@@ -242,6 +242,7 @@ export const LOOK_WORDS = Object.freeze({
   carnet: { is: 'a page of a sketchbook, drawn by hand', encre: 'dark blue ink lines and light washes of orange, blue and yellow, on white paper', tableau: 'white and pastel chalk on a dark green blackboard' },
   argile: { is: 'clay figures on a small clay set, as in a stop-motion film, in soft studio light', bonbon: 'salmon pink, light blue and yellow on pale pink', menthe: 'orange, sea blue and yellow on pale mint green' },
   bd: { is: 'a comic strip panel: thick black outlines, flat colours, printed dots', pop: 'red, bright blue and yellow on pale yellow', nuit: 'a royal blue night with red, light blue, yellow and violet' },
+  matiere: { is: 'a small studio set photographed close: solid coloured objects of clay, lacquer, glass and metal on a plain coloured ground, soft light and long shadows', studio: 'vermilion, blue, warm yellow and green on a pale warm ground', soir: 'coral, violet blue, amber and sea green on a dusk blue ground' },
   neon: { is: 'glowing neon lines in the dark', ville: 'pink, cyan and violet light on a night blue ground', foret: 'mint green, orange and blue light on a dark green ground' },
 });
 

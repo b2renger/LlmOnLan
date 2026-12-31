@@ -43,10 +43,11 @@ LlmOnLan/
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal),
                          #   on-electron.js (tests on Electron's Node), safe-storage.js, mock-dsh.mjs (the agent's stand-in)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
-                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, devices; one SKILL.md each,
+                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, motion-matter, devices; one SKILL.md each,
                          #   test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop; lol-computer.mjs, a page runs a graph; lol-motion.mjs, a film made of code, with
-                         #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, and lol-scene.mjs, its shots in 3D; lol-mediabunny.mjs,
+                         #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, lol-scene.mjs, its shots in 3D, and lol-stage.mjs with
+                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, lol-bricolage.ttf, lol-fraunces.ttf and lol-syne.ttf, their letters (SIL OFL 1.1); lol-mediabunny.mjs,
                          #   Mediabunny 1.66.8, unmodified, MPL-2.0, its licence beside it), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), sculta-0.6.0/ (sculta's web engine, unmodified, MIT, and our
                          #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel),

@@ -209,6 +209,8 @@ export async function film(o) {
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };
+  /** What the next picture is for, told to lol-matter.mjs, whose pictures cost a graphics card dear: 'film' whole, 'play' as large as this computer keeps up with, 'draft' for the eye of the check. */
+  const pace = (/** @type {'film'|'play'|'draft'} */ want) => { const p = /** @type {any} */ (globalThis).lolPace; if (p) p.want = want; return p; };
   async function seek(/** @type {number} */ T, raw = bare) {
     if (one) { await paint(work, one, Math.min(T, one.seconds - 1e-6)); return; }
     const now = clamp(T, 0, total - 1e-6);
@@ -224,13 +226,13 @@ export async function film(o) {
     if (art && !raw) art.finish(work.g, now);
   }
   // Movement blur, for the .mp4: a camera's shutter stays open for half a picture. The moments go forward only: a clip read backwards starts again.
-  const SUBS = (art && art.blur) || 8; const blur = o.blur ?? !!(art && art.blur); /** @type {any} */ let sum = null;
+  let subs = (art && art.blur) || 8; const blur = o.blur ?? !!(art && art.blur); /** @type {any} */ let sum = null;
   async function shoot(/** @type {number} */ T) {
     if (!blur) { await seek(T); return; }
     if (!sum) { const c = document.createElement('canvas'); c.width = W; c.height = H; sum = c.getContext('2d', { colorType: 'float16' }); }
     await seek(T, true); sum.globalAlpha = 1; sum.drawImage(work.c, 0, 0); const first = look();
-    for (let j = 1; j < SUBS; j += 1) {
-      await seek(T + j / SUBS * 0.5 / fps, true);
+    for (let j = 1; j < subs; j += 1) {
+      await seek(T + j / subs * 0.5 / fps, true);
       if (j === 1 && same(first, look())) break;   // nothing moves: one moment is enough
       sum.globalAlpha = 1 / (j + 1); sum.drawImage(work.c, 0, 0);
     }
@@ -287,7 +289,7 @@ export async function film(o) {
         const t = s.start + s.seconds * (k + 0.5) / n;
         await alone(async () => {
           texts = [];
-          hands = 0;
+          hands = 0; pace('draft');
           try { await seek(t); } catch (e) { broke = true; fault(`${who} ${say.stops(secs(t), String((e && /** @type {any} */ (e).message) || e))}`); }
           hands = 2; const seen = texts; texts = null;
           if (broke) return;
@@ -307,7 +309,7 @@ export async function film(o) {
         await breathe();
       }
       if (broke || s.grounds.size > had) return;
-      await alone(async () => { hands = 0; await seek(firstT); hands = 2; if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
+      await alone(async () => { hands = 0; pace('draft'); await seek(firstT); hands = 2; if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
       // What a shot knows of itself and its picture does not show: lol-scene.mjs, a thing cut, hidden or in the air.
       if (s.check) await alone(async () => { try { for (const x of await s.check(of(s))) fault(`${who}${FR ? ' : ' : ': '}${x}`); } catch (e) { fault(`${who}${FR ? ' : ' : ': '}${String((e && /** @type {any} */ (e).message) || e)}`); } });
       for (const [id, p] of put) if (p.n > 1 && !p.in) fault(`${who}${FR ? ' : ' : ': '}${say.away(id.replace(/ \d+$/, ''))}`);
@@ -363,6 +365,8 @@ export async function film(o) {
         if (heardIt) { await heardIt.add(all); heardIt.close(); }
         if (alone1) { one = alone1; hands = 0; }
         const n = Math.max(1, Math.round((alone1 ? alone1.seconds : total) * fps));
+        // A slow graphics card: fewer moments in each picture's blur, so that the film is made in minutes, not in an hour.
+        const p = pace('film'); if (p && p.ms) { const all8 = subs; subs = [8, 4, 1].find((k) => k <= all8 && p.ms * W * H / 1e6 * k * n < 3e5) || 1; }
         for (let i = 0; i < n; i += 1) {
           if (m.signal && m.signal.aborted) throw new DOMException('stopped', 'AbortError');
           await shoot(i / fps);
@@ -379,7 +383,7 @@ export async function film(o) {
     await api.checked; const s = shots[i]; const k = Math.min(1, 640 / Math.max(W, H)); const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = /** @type {G} */ (c.getContext('2d', { willReadFrequently: true }));
     /** @type {Blob[]} */ const out = [];
     for (let j = 0; j < Math.max(1, Math.round(s.seconds * rate)); j += 1) {
-      await alone(async () => { one = s; hands = 1; bare = true; try { await seek(j / rate); } finally { one = null; hands = 2; bare = false; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, 0, 0, c.width, c.height); });
+      await alone(async () => { one = s; hands = 1; bare = true; pace('draft'); try { await seek(j / rate); } finally { one = null; hands = 2; bare = false; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, 0, 0, c.width, c.height); });
       // Sixteen tones a colour: a paper's grain made a second of shot weigh 10 MB, at 640 px so it is 2, and it is only there to be drawn over. Not toBlob: it waits for an idle page, a second a picture.
       const d = g.getImageData(0, 0, c.width, c.height); for (let p = 0; p < d.data.length; p += 1) if (p % 4 !== 3) d.data[p] = (d.data[p] >> 4) * 17; g.putImageData(d, 0, 0);
       out.push(new Blob([Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]), (x) => x.charCodeAt(0))], { type: 'image/png' })); await breathe();
@@ -394,7 +398,7 @@ export async function film(o) {
     g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height);
     for (const [i, t] of times.entries()) {
       const x = (i % 3) * (w + gap); const y = Math.floor(i / 3) * (h + gap);
-      await alone(async () => { hands = 0; try { await seek(t); } finally { hands = 2; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
+      await alone(async () => { hands = 0; pace('draft'); try { await seek(t); } finally { hands = 2; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
       g.fillStyle = '#000000'; g.fillRect(x, y, 26, 24); g.fillStyle = '#ffffff'; g.font = '700 17px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(first + i), x + 13, y + 13);
       await breathe();
     }
@@ -402,7 +406,7 @@ export async function film(o) {
   }
 
   const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip,
-    /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
+    /** @param {number} t @param {boolean} [playing] @returns {Promise<HTMLCanvasElement>} */ at: (t, playing = false) => alone(async () => { pace(playing ? 'play' : 'film'); await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
   const ui = player(api, sound, !!o.bare); Object.assign(api, { go: ui.go, still: ui.still });
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty
   api.checked = check().then(ui.done);
@@ -448,8 +452,8 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   go.textContent = say.play; make.textContent = say.make; see.textContent = say.sheet; state.textContent = say.looking;
   let T = 0; let playing = false; let since = 0; let shown = 0; /** @type {AudioContext|null} */ let ac = null; /** @type {AudioBufferSourceNode|null} */ let voice = null;
   const show = (/** @type {HTMLCanvasElement} */ c) => { sg.drawImage(c, 0, 0); clock.textContent = `${secs(T)} / ${secs(f.seconds)}`; if (f.heard) f.heard(T); };
-  const draw = () => { const mine = ++shown; return f.at(T).then((/** @type {any} */ c) => { if (mine === shown) show(c); }).catch(() => null); };
-  function pause() { playing = false; go.textContent = say.play; if (voice) { voice.stop(); voice = null; } }
+  const draw = () => { const mine = ++shown; return f.at(T, playing).then((/** @type {any} */ c) => { if (mine === shown) show(c); }).catch(() => null); };
+  function pause() { const was = playing; playing = false; if (was) void draw(); go.textContent = say.play; if (voice) { voice.stop(); voice = null; } }
   async function play() {
     if (T >= f.seconds - 0.05) T = 0;
     playing = true; go.textContent = say.pause;

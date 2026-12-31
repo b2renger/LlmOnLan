@@ -60,6 +60,8 @@ export default (/** @type {any} */ test) => {
     assert.match(one, /^Redo one shot of the film, and write no other file:\n- shot 2 of 3, “Le pont”, 3 seconds, in shots\/02-pont\/shot\.mjs: Elle passe le pont\.\nWhat to change: plus de vent$/);
     assert.match(askShots(setShot(film, '02-pont', { maker: '3d' }), ['01-depart', '02-pont']), /\n- shot 1 of 3, “[^”]*”, [\d.]+ seconds, in shots\/[^\n]*\n- shot 2 of 3, “[^”]*”, [\d.]+ seconds, in 3D \(the motion-3d skill\), in shots\/02-pont\/shot\.mjs/);
     assert.ok(!filmText(setShot(setShot(film, '02-pont', { maker: '3d' }), '02-pont', { maker: undefined })).includes('maker'), 'drawn again: the line says nothing');
+    // The style of matter and light has a skill of its own: each shot the agent draws names it, and a shot by other hands does not.
+    const lit = { ...setShot(film, '02-pont', { maker: '3d' }), style: 'matiere' }; assert.match(askShots(lit, ['01-depart', '02-pont']), /\n- shot 1 of 3, [^\n]*with matter and light \(the motion-matter skill\), [^\n]*\n- shot 2 of 3, [^\n]*in 3D \(the motion-3d skill\), /); assert.doesNotMatch(askShots(film, ['01-depart']), /motion-matter/);
     assert.match(askShots(film, ['01-depart']), /^Make one shot/); assert.match(askShots(film, ['01-depart', '02-pont']), /^Make these 2 shots[^\n]*\n- shot 1[^\n]*\n- shot 2[^\n]*$/);
     assert.match(askFilm('Un film sur l’eau', 20), /^Un film sur l’eau\n\n.*about 20 seconds unless I said another length.*the language of my words/);
   });

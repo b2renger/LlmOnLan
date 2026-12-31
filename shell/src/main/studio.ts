@@ -574,7 +574,7 @@ export interface StudioDeps {
     roundWaitMs?: number;
     /** The Computer's MCP server, when this session holds its port (mcp.ts) — for "Use the Computer". */
     computer?: () => { url: string; token: string } | null;
-    /** assets/agent-page: its lol-*.mjs, served to a project's page on this computer (/lol-agent.mjs, /lol-computer.mjs). */
+    /** assets/agent-page: its lol-*.mjs and lol-*.ttf, served to a project's page on this computer (/lol-agent.mjs, /lol-computer.mjs). */
     pageLibs?: string;
     /** A project's page asks the Computer to run a graph (pageGraphs.ts). */
     pageAsks?: (projectId: string, req: http.IncomingMessage, res: http.ServerResponse) => void;
@@ -620,7 +620,7 @@ export function createStudio(deps: StudioDeps) {
     /** Agent pages (IDE_PLAN §5 option A): what the Preview's server adds to a project — the loop library, and where
      *  the farm is and its default model. Never the farm's password (on a farm that has one the page asks the person):
      *  any program on this computer can reach the loopback server. */
-    function agentPageExtras(rel: string): { type: string; body: string } | null {
+    function agentPageExtras(rel: string): { type: string; body: string | Buffer } | null {
         if (rel === 'lol-farm.json') {
             const f = deps.farm();
             return {
@@ -628,8 +628,8 @@ export function createStudio(deps: StudioDeps) {
                 body: JSON.stringify(f ? { baseUrl: f.endpoint, requiresKey: !!f.key, defaultModel: f.model || null } : { baseUrl: null, requiresKey: false, defaultModel: null }),
             };
         }
-        if (deps.pageLibs && /^lol-[a-z]+\.mjs$/.test(rel)) {
-            try { return { type: 'text/javascript; charset=utf-8', body: fs.readFileSync(path.join(deps.pageLibs, rel), 'utf8') }; } catch { return null; }
+        if (deps.pageLibs && /^lol-[a-z]+\.(mjs|ttf)$/.test(rel)) {   // the .ttf: the letters of the films
+            try { return { type: rel.endsWith('.ttf') ? 'font/ttf' : 'text/javascript; charset=utf-8', body: fs.readFileSync(path.join(deps.pageLibs, rel)) }; } catch { return null; }
         }
         return null;
     }
@@ -1582,7 +1582,7 @@ export function lanAddresses(): string[] {
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
-    extras?: (rel: string) => { type: string; body: string } | null, preferred?: number, lan = false,
+    extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
     asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void): Promise<{ server: http.Server; port: number }> {
     let port = 0;
     const server = http.createServer((req, res) => {

@@ -40,8 +40,8 @@ const heldWhy = (m, app_) => { const says = String((m && (m.why || m.message)) |
 /** @type {any} */ let hand = null; /** @type {Set<(m: any) => void>} */ const handHears = new Set();
 // The same for the shots ComfyQ and Blender make.
 /** @type {any} */ let shots = null; /** @type {Set<(m: any) => void>} */ const shotsHear = new Set();
-/** @type {Record<string, string>} */ const STYLE_NAME = { affiche: 'film.style_affiche', papier: 'film.style_papier', riso: 'film.style_riso', carnet: 'film.style_carnet', argile: 'film.style_argile', bd: 'film.style_bd', neon: 'film.style_neon' };
-/** @type {Record<string, string>} */ const PALETTE_NAME = { rouge: 'film.pal_rouge', nuit: 'film.pal_nuit', terre: 'film.pal_terre', mer: 'film.pal_mer', rose: 'film.pal_rose', menthe: 'film.pal_menthe', encre: 'film.pal_encre', tableau: 'film.pal_tableau', bonbon: 'film.pal_bonbon', pop: 'film.pal_pop', ville: 'film.pal_ville', foret: 'film.pal_foret' };
+/** @type {Record<string, string>} */ const STYLE_NAME = { affiche: 'film.style_affiche', papier: 'film.style_papier', riso: 'film.style_riso', carnet: 'film.style_carnet', argile: 'film.style_argile', bd: 'film.style_bd', neon: 'film.style_neon', matiere: 'film.style_matiere' };
+/** @type {Record<string, string>} */ const PALETTE_NAME = { rouge: 'film.pal_rouge', nuit: 'film.pal_nuit', terre: 'film.pal_terre', mer: 'film.pal_mer', rose: 'film.pal_rose', menthe: 'film.pal_menthe', encre: 'film.pal_encre', tableau: 'film.pal_tableau', bonbon: 'film.pal_bonbon', pop: 'film.pal_pop', ville: 'film.pal_ville', foret: 'film.pal_foret', studio: 'film.pal_studio', soir: 'film.pal_soir' };
 /** @type {Record<string, string>} */ const FORMAT_NAME = { wide: 'film.format_wide', tall: 'film.format_tall', square: 'film.format_square' };
 /** @type {Record<string, string>} */ const STATE_NAME = { todo: 'film.state_todo', made: 'film.state_made', fault: 'film.state_fault', broken: 'film.state_broken', busy: 'film.state_busy' };
 /** @type {Record<string, string>} */ const IDEAS = { water: 'film.idea1', concert: 'film.idea2', robot: 'film.idea3' };
