@@ -566,7 +566,7 @@ export default [
             await fill(h, '.film-maker', 'blender'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write ${S}: ball('ball', 1, color='a')`); await press(h, '.film-redo');
             const s = await until(h, (x) => !x.busy && x.checked && !x.jobs.length && x.film.shots[0].file === 'shot.mp4', 12000); h.eq([await h.eval(() => window.__late), s.states[0][1]], [1, 'made']);
 
-            // Draw with Blender, pressed as the agent starts on something else: Blender draws it when the agent has finished. It was taken out of the line, and never drawn.
+            // Draw it in Blender, pressed as the agent starts on something else: Blender draws it when the agent has finished. It was taken out of the line, and never drawn.
             await h.eval(() => { const p = window.LolChat.app.projects; const was = p.read.bind(p); p.read = async (...x) => { if (/\brender\b/.test(String(new Error().stack)) && /scene\.py$/.test(x[1])) await new Promise((r) => setTimeout(r, 500)); return was(...x); }; return true; });
             const runs = async () => (await h.eval(() => window.lolHarness.blenderShots({}))).runs.length; const had = await runs(); await h.waitFor(() => (document.querySelector('.film-bl-draw:not(:disabled)') ? true : null)); await press(h, '.film-bl-draw');
             await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'linger' }); return true; }); await until(h, (x) => x.busy); h.eq(await runs(), had, 'not while the agent works');
