@@ -131,16 +131,8 @@ const scenes = {
         await madeFilm(c); await shot(c, 3); const change = '.film-change'; await c.w.click(change); await c.w.type(c.words[0]);
         await rings(c, [[1, '.film-shot:nth-child(3) .film-shot-head'], [2, change], [3, '.film-redo'], [5, '#chat-input']]); await c.w.click('.film-redo'); await c.sleep(1500); await replied(c, 2);      // one reply at a time: the next scene waits for this one
     },
-    // Their file is a small one, made here by the same Blender (chair.py): nobody's own. The shot is one that no scene above gave to another maker.
-    async 'film-own-blend'(c) {
-        const path = require('path'); const { blender, folder } = await smallBlender(c); if (!blender) throw new Error('Blender 5 is not on this computer'); const file = path.join(folder, 'chaise.blend');
-        require('child_process').execFileSync(blender, ['-b', '--factory-startup', '-t', '2', '--python-exit-code', '3', '-P', path.join(__dirname, 'chair.py'), '--', file], { stdio: 'ignore', timeout: 120000 });
-        await madeFilm(c); await shot(c, 4); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender');
-        await c.pick(file); await c.w.click('.film-bl-pick'); await c.w.until(() => { const s = document.querySelector('.film-bl-from'); return s && s.value && !s.disabled && s.selectedOptions[0].textContent === 'chaise.blend' && 1; }, 120000);
-        await said(c, '.film-ask', c.words[0]); await choose(c, '.film-secs', '2');
-        await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[3].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 4);
-        await rings(c, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [5, '.film-bl-from'], [6, '.film-bl-draw']]);
-    },
+    async 'film-own-blend'(c) { await ownFile(c, 'chaise.blend', 4, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [5, '.film-bl-from'], [6, '.film-bl-draw']]); },
+    async 'film-turntable'(c) { await ownFile(c, 'chaise.glb', 5, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [3, '.film-redo'], [5, '.film-change']]); },
     /** A film of its own, by the farm's model, so the last of LOL Motion: the scenes above work on the film that is open, which is opened again after it. Look at its shots first (--keep), then choose here the one that shows the style best. */
     async 'film-matter'(c) {
         await c.view('motion'); const was = await c.w.ev(async () => { const id = window.LolChat.debug.film.state().projectId; const p = id && (await window.LolChat.app.projects.list()).projects.find((x) => x.id === id && x.kind === 'film'); return p ? p.name : ''; });
@@ -329,6 +321,16 @@ const rings = async (c, list) => { let found = []; for (let i = 0; i < 2; i += 1
 /** A field of the shot, as a person leaves it. */
 const choose = async (c, sel, value) => { await c.w.ev((s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value); await c.sleep(700); };
 const said = async (c, sel, text) => { await c.w.click(sel); await c.w.ev((s) => document.querySelector(s).select(), sel); await c.w.type(text); await c.w.ev((s) => document.querySelector(s).blur(), sel); await c.sleep(700); };
+/** A shot that starts from a file of the person's: a small one, made here by the same Blender (chair.py), nobody's own. The shot is one that no scene before gave to another maker. */
+const ownFile = async (c, name, n, marks) => {
+    const path = require('path'); const { blender, folder } = await smallBlender(c); if (!blender) throw new Error('Blender 5 is not on this computer'); const file = path.join(folder, name);
+    require('child_process').execFileSync(blender, ['-b', '--factory-startup', '-t', '2', '--python-exit-code', '3', '-P', path.join(__dirname, 'chair.py'), '--', file], { stdio: 'ignore', timeout: 120000 });
+    await madeFilm(c); await shot(c, n); await c.w.until(() => document.querySelector('.film-maker option[value="blender"]') && 1); await choose(c, '.film-maker', 'blender');
+    await c.pick(file); await c.w.click('.film-bl-pick'); await c.w.until((f) => { const s = document.querySelector('.film-bl-from'); return s && s.value && !s.disabled && s.selectedOptions[0].textContent === f && 1; }, 120000, name);
+    await said(c, '.film-ask', c.words[0]); await choose(c, '.film-secs', '2');
+    await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until((i) => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[i].file === 'shot.mp4' && 1; }, 600000, n - 1); await madeFilm(c); await shot(c, n);
+    await rings(c, marks);
+};
 /** The computer's own Blender, on two threads of its processor and in small pictures: the graphics card may be somebody else's. The switch of Preferences is only said to be on: turned on
  *  for real, it installs the chat's Blender tools. Gives where Blender is, and the client's folder that is thrown away. */
 const smallBlender = (c) => c.inMain(() => {

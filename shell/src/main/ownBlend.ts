@@ -55,7 +55,7 @@ The words of the motion-3d skill (its part on Blender) work on them, and there a
 studio in the film's colours: a clean ground, a soft light, a still camera that holds the thing whole, one full turn that joins its beginning. No \`ground\`, no \`light\`,
 no \`camera\` beside it; 6 to 10 seconds are right. When the thing is said to lie on its side: \`turntable(${all}, up='-Y')\`, up is the side that is its top.
 
-A camera that turns around the model where it stands: \`camera([theirs('${model}')], 'three-quarter', orbit=120)\`.
+A camera that turns around the model where it stands: \`camera([${all}], 'three-quarter', orbit=120)\`.
 No \`ground\`: the file has its own floor, or none. ${lit ? 'No `light` either, unless the person asks for another one: `light(\'night\')` puts out the lamps of the file.' : '**The file has no lamp: write `light(\'studio\')`.**'}
 You see names and sizes only. The .blend beside this list cannot be read: do not guess what a thing looks like, and say so when no name tells which one the person means.
 

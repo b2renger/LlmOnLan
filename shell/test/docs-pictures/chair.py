@@ -1,4 +1,4 @@
-# blender -b --factory-startup --python-exit-code 3 -P chair.py -- <chaise.blend>
+# blender -b --factory-startup --python-exit-code 3 -P chair.py -- <chaise.blend, or chaise.glb: the chair alone>
 # The Blender file of tutorial 61's picture, in place of a person's own: a wooden chair in named parts, on a floor, with a lamp and a camera.
 import bpy, sys
 out = sys.argv[sys.argv.index('--') + 1]
@@ -25,4 +25,5 @@ block('Sol', (6, 6, 0), (0, 0, 0), grey)
 lamp = bpy.data.objects.new('Lampe', bpy.data.lights.new('Lampe', 'AREA')); lamp.data.energy = 120; lamp.data.size = 1.5; lamp.location = (1.6, -1.8, 2.6); link(lamp)
 eye = bpy.data.objects.new('Vue de face', bpy.data.cameras.new('Vue de face')); eye.location = (0, -3, 1); link(eye); bpy.context.scene.camera = eye
 for o in (lamp, eye): c = o.constraints.new('TRACK_TO'); c.target = seat; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
-bpy.ops.wm.save_as_mainfile(filepath=out)
+if out.endswith('.glb'): bpy.data.objects.remove(bpy.data.objects['Sol']); bpy.ops.export_scene.gltf(filepath=out)
+else: bpy.ops.wm.save_as_mainfile(filepath=out)
