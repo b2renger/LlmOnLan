@@ -428,6 +428,8 @@ function wireStudio() {
     });
     ipcMain.handle('lol:studio:tell', (_e, o) => (o && typeof o === 'object' ? studio.tell(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:stop', () => studio.stop());
+    ipcMain.handle('lol:studio:compact', (_e, id) => studio.compact(String(id)));
+    ipcMain.handle('lol:studio:compact-stop', () => studio.compactStop());
     ipcMain.handle('lol:studio:answer', (_e, o) => studio.answer({ turnId: String(o.turnId), id: String(o.id), say: String(o.say) }));
     ipcMain.handle('lol:studio:can-command', (_e, id) => studio.canCommand(String(id)));
     ipcMain.handle('lol:studio:commands', () => studio.commands());

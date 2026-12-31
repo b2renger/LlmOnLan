@@ -33,6 +33,7 @@ registerStrings('render', {
   liveToolGoal: 'Setting its goal',
   liveToolComputer: 'Using the Computer',
   liveToolRun: 'Running its code',
+  liveToolCompact: 'Compacting its memory',
   liveToolFiles: 'Arranging the files',
   liveToolCommand: 'Running a command',
   liveAsking: 'Waiting for your answer: may it run this command?',

@@ -34,6 +34,8 @@ import { liveLine } from './live-line.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/core.en.mjs';
 import '../strings/render.en.mjs';
+import '../strings/memory.en.mjs';
+import { fmtTokens } from '../ui/meter.mjs';
 
 const REASONING_KEY = 'ui:reasoningOpen';
 /** How many opened-reasoning ids `ui:reasoningOpen` keeps (§3.7: "last 200 ids"). */
@@ -98,6 +100,7 @@ export function createThreadView(app, el) {
   /** @type {Map<string, {position: number, count: number}>|null} */ let lastSiblings = null;
   /** @type {Set<string>} */ let outside = new Set();
   /** What each command printed, by its number: in memory, never with the chat (projects/agent.mjs emptyTurn). @type {Map<string, string>} */ const printed = new Map();
+  /** What the agent went on from after each compaction: the same. @type {Map<string, string>} */ const summaries = new Map();
   let follow = true;
   let atBottom = true;
   let streaming = 0;
@@ -305,6 +308,36 @@ export function createThreadView(app, el) {
     }));
     const above = row.cmdEl || row.body;
     if (above.nextSibling !== row.toldEl) row.node.insertBefore(row.toldEl, above.nextSibling);
+  }
+
+  /**
+   * The agent's memory was compacted during this reply, by itself, or after it, by the person (VIBE_CONTEXT_PLAN): one line each, that opens on what it goes
+   * on from. The summary is there while LlmOnLan is open, as the agent's own memory is: it is not kept with the chat.
+   * @param {any} row @param {any[]|null|undefined} list projects/agent.mjs emptyTurn().compacted
+   */
+  function setCompacted(row, list) {
+    if (row.compactEl) { row.compactEl.remove(); row.compactEl = null; }
+    if (!list || !list.length) return;
+    row.compactEl = div('chat-compacted');
+    row.compactEl.setAttribute('role', 'group');
+    row.compactEl.setAttribute('aria-label', t('memory.lineLabel'));
+    for (const x of list) {
+      if (x.summary) summaries.set(x.id, x.summary);
+      const say = { before: fmtTokens(x.before), after: fmtTokens(x.after) };
+      const says = x.trimmed ? t('memory.lineTrimmed', say) : x.by === 'person' ? t('memory.linePerson', say) : t('memory.lineItself', say);
+      const text = summaries.get(x.id);
+      if (!text) { const one = div('chat-compacted-one'); one.textContent = says; row.compactEl.append(one); continue; }
+      const one = document.createElement('details'); one.className = 'chat-compacted-one';
+      const head = document.createElement('summary');
+      const open = document.createElement('span'); open.className = 'chat-compacted-open'; open.textContent = t('memory.lineOpen');
+      head.append(says, ' ', open);
+      const about = div('chat-compacted-about'); about.textContent = t('memory.lineAbout');
+      const body = div('chat-body chat-compacted-text');
+      createStreamRenderer(H, body, optsFor(row.msg || {})).finish(parseBlocks(text));
+      one.append(head, about, body);
+      row.compactEl.append(one);
+    }
+    row.node.insertBefore(row.compactEl, (row.toldEl || row.cmdEl || row.body).nextSibling);
   }
 
   /**
@@ -579,6 +612,7 @@ export function createThreadView(app, el) {
     setNote(row, note);
     setCommands(row, msg.commands, msg.status === 'streaming');
     setTold(row, msg.told, msg.status === 'streaming');
+    setCompacted(row, msg.compacted);
 
     // stats (§3.4: only for a finished message that has them)
     const wantStats = (msg.status === 'done' || msg.status === 'aborted') && msg.stats && msg.stats.text;
@@ -613,6 +647,7 @@ export function createThreadView(app, el) {
       msg.error && msg.error.message ? msg.error.message : '',
       (msg.told || []).map((/** @type {any} */ x) => `${x.id}${x.heard ? '+' : '-'}`).join(' '),
       (msg.commands || []).map((/** @type {any} */ x) => `${x.id}${x.state}`).join(' '),
+      (msg.compacted || []).map((/** @type {any} */ x) => x.id).join(' '),
     ].join('|');
   };
 
@@ -960,6 +995,14 @@ export function createThreadView(app, el) {
       const row = rows.get(id);
       if (!row) return;
       setCommands(row, list, live);
+      if (follow) scrollToBottom();
+    },
+
+    /** The agent's memory was compacted (VIBE_CONTEXT_PLAN), with the summaries. @param {string} id @param {any[]} list */
+    compacted(id, list) {
+      const row = rows.get(id);
+      if (!row) return;
+      setCompacted(row, list);
       if (follow) scrollToBottom();
     },
 

@@ -24,6 +24,10 @@
 //   "command: <a line>"               → the tool `command` of LlmOnLan's plugin (DSH_HOME/lol-command.mjs), the same way (\n in the line is a new line);
 //                                        "two commands: <a> ;; <b>" asks for both at once, "dropped command: <a>" is given up by dsh after 0.4 s
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
+//   "fill N"                           → the session holds N tokens more, as a long chat does (dsh's meter, in a few lines)
+//   "gets full"                        → before the first step dsh compacts the session by itself, 1 s; "gets trimmed": it only shortens what it read
+// LlmOnLan's plugin lol-memory.mjs is loaded too, on a stand-in for dsh's meter and compaction ("Compact now": 1.5 s; nothing to gain twice in a
+// row, as on the real one; after "then no farm", the summary's request fails).
 // Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
 // user/message, and what it asks (write, replace) is done there. A plugin of its own cannot be asked after the last step.
 // Its final answer quotes the whole prompt it received, so a test can see a recap arrive.
@@ -42,8 +46,48 @@ const sessions = new Set();
 /** Each session's last request (what "Carry out the plan above." acts out). */
 const asked = new Map();
 const send = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
-const event = (sessionId, type, data) => send({ method: 'session.event', params: { sessionId, event: { type, seq: seq++, time: Date.now(), data } } });
-const status = (sessionId, s) => send({ method: 'session.status', params: { sessionId, status: s } });
+const event = (sessionId, type, data) => {
+  const e = { type, seq: seq++, time: Date.now(), data };
+  const s = held(sessionId);
+  if (type === 'user/message' || type === 'assistant/message') s.talk += Math.ceil(JSON.stringify(data).length / 4);
+  if (type === 'tool/result') s.read += Math.ceil(JSON.stringify(data).length / 4);
+  for (const fn of onEvent) fn({ id: sessionId, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n] }) }, e);
+  send({ method: 'session.event', params: { sessionId, event: e } });
+};
+/** What each session holds, in tokens: dsh's meter for the plugin lol-memory.mjs. */
+const holds = new Map();
+const held = (id) => { if (!holds.has(id)) holds.set(id, { rules: 4000, talk: 0, read: 0, idle: true, summed: false, farm: true }); return holds.get(id); };
+const onEvent = [];
+const SUMMARY = '## Primary Request and Intent\n- the summary the mock wrote\n\n## Critical Context\n- the colours: teal and sand';
+async function compactIt(id, turn, ms, signal) {
+  const s = held(id);
+  const compactionId = `c-${seq}`;
+  event(id, 'compaction/start', { compactionId, turn });
+  const failed = await new Promise((r) => { const t = setTimeout(() => r(s.farm ? null : new Error('fetch failed')), ms); if (signal) signal.addEventListener('abort', () => { clearTimeout(t); r(new Error('aborted')); }, { once: true }); });
+  if (failed) { event(id, 'compaction/end', { compactionId, turn, error: failed.message }); throw Object.assign(new Error('manual compaction could not produce a smaller summary', { cause: failed }), { code: 'summary' }); }
+  event(id, 'compaction/summary', { compactionId, summary: [{ type: 'text', text: SUMMARY }] });
+  s.talk = 300; s.read = 0; s.summed = true;
+  event(id, 'compaction/end', { compactionId, turn });
+  return {};
+}
+let memoryPlugin = null;
+/** Loaded before the first event of the first session, as dsh loads it at its start. */
+const loadMemory = () => (memoryPlugin ||= (async () => {
+  const file = process.env.DSH_HOME ? path.join(process.env.DSH_HOME, 'lol-memory.mjs') : '';
+  if (!file || !fs.existsSync(file)) return;
+  (await import(pathToFileURL(file).href)).apply({
+    on: (name, fn) => { if (name === 'session/event') onEvent.push(fn); },
+    agents: { get: (id) => (sessions.has(id) ? { session: { id, requestHeader: () => ({ tools: [] }), eventAt: (n) => ({ type: ['system/message', 'user/message', 'tool/result'][n] }) } } : undefined) },
+    tokenMeter: { measure: ({ id }) => { const s = held(id); return { totalTokens: s.rules + s.talk + s.read, baseline: { kind: 'usage' }, surfaceDeltaTokens: s.summed ? -1 : 0, nodes: [s.rules, s.talk, s.read].map((tokens, n) => ({ seq: n, tokens })) }; } },
+    compaction: { compactNow: async (agent, signal) => {
+      const s = held(agent.session.id);
+      if (!s.idle) throw Object.assign(new Error('manual compaction requires an idle agent'), { code: 'busy' });
+      if (s.summed) throw Object.assign(new Error('manual compaction could not produce a smaller summary', { cause: new Error('summary is not smaller than the shadowed content (300 estimated framed tokens >= 300)') }), { code: 'summary' });
+      return compactIt(agent.session.id, null, 1500, signal);
+    } },
+  });
+})());
+const status = (sessionId, s) => { held(sessionId).idle = s === 'idle'; if (s !== 'idle') held(sessionId).summed = false; send({ method: 'session.status', params: { sessionId, status: s } }); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let callN = 0;
 
@@ -150,9 +194,15 @@ async function goalTurn(sessionId, text) {
 }
 
 async function turn(sessionId, text) {
+  await loadMemory();
   if (/Take this on as a goal/.test(text)) return goalTurn(sessionId, text);
   status(sessionId, 'running');
   event(sessionId, 'turn/start', { turn: 1 });
+  const s = held(sessionId);
+  s.talk += Number((/fill (\d+)/.exec(asksNow(text)) || [])[1] || 0);
+  s.farm = !/then no farm/.test(text);
+  if (/gets full/.test(asksNow(text))) await compactIt(sessionId, 1, 1000).catch(() => { /* dsh goes on */ });
+  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(0); }
   if (/crash/.test(text)) { await sleep(50); process.exit(3); }
   if (/slow/.test(asksNow(text))) await sleep(60000);
   if (/farm-full/.test(text)) {

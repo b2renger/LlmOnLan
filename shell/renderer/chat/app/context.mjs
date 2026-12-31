@@ -31,6 +31,7 @@ import { KV_KEYS } from '../core/types.mjs';
 import { calibrateFromSample, calibrationSample, estimateMessage, DEFAULT_RATIO } from '../ctx/tokens.mjs';
 import { trustedBudget, reserveFor, planTrim, gateVerdict, DEFAULT_GATE_THRESHOLD } from '../ctx/budget.mjs';
 import { createMeter } from '../ui/meter.mjs';
+import { createAgentMemory } from '../ui/agent-memory.mjs';
 import '../strings/context.en.mjs';
 import '../strings/core.en.mjs';
 
@@ -99,6 +100,7 @@ export function install(app) {
   };
 
   const meter = createMeter(app);
+  app.memory = createAgentMemory(app, meter);   // LOL Vibe's coding agent keeps its own context: its ring, in a project chat
 
   /** Fire-and-forget kv write: nothing in this module is worth failing a reply over. */
   const write = (/** @type {string} */ key, /** @type {any} */ value) => {
@@ -393,23 +395,24 @@ export function install(app) {
     }, ms);
   }
 
-  /** Is the open thread bound to a project? Its replies come from the coding agent, which keeps its own context and
+  /** The open thread, if it is bound to a project. Its replies come from the coding agent, which keeps its own context and
    * is sent only the new message (and a short recap in a fresh session) — never this chat's history, so there is no
    * request here to measure or to gate (found by the in-app review, 2026-09-28). */
   async function projectThread() {
     try {
       const id = app.state && app.state.threadId;
       const th = id && app.repo && typeof app.repo.getThread === 'function' ? await app.repo.getThread(id) : null;
-      return !!(th && th.studio && th.studio.projectId);
-    } catch { return false; }
+      return th && th.studio && th.studio.projectId ? id : null;
+    } catch { return null; }
   }
 
   async function recompute() {
     if (!app.controller || typeof app.controller.preview !== 'function') return;
     const c = caps();
     meter.setCaps(c);
-    const project = !!(c && c.present) && await projectThread();
-    meter.suppress(project);                             // kept hidden through every later repaint, until a plain chat
+    const project = await projectThread();
+    app.memory.show(project);
+    meter.suppress(!!project);                             // kept hidden through every later repaint, until a plain chat
     if (!c || !c.present || project) {
       // No farm, no budget, nothing outside it: a row left dimmed would claim a trim that is not
       // happening any more.
