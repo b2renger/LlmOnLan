@@ -4,7 +4,8 @@
 // task.json: {"server": ["C:/…/photocraft-cli.exe", "mcp", "--headless", …], "ask": "what a person writes",
 //   "picture": "a file sent with the request, or a list of them, optional", "tools": ["only these", …] (optional), "steps": 30,
 //   "inside": "C:/one/folder" (optional: a call that names a path anywhere else is refused, for a server with no fence),
-//   "about": "what the model is told beside the server's own words" (optional), "seconds": 480 (optional: stopped after that)}
+//   "about": "what the model is told beside the server's own words" (optional), "seconds": 480 (optional: stopped after that),
+//   "after": "another run's messages.json" (optional: the same talk goes on, with "ask" as the next thing said to the model)}
 // KEY in the environment: the farm's key.
 // A picture a tool gives back is shown to the model as Open WebUI shows it: a user message that holds it.
 import { spawn } from 'node:child_process';
@@ -43,6 +44,8 @@ try {
     console.log(`${at()} ${hello.serverInfo.name} ${hello.serverInfo.version}: ${tools.length} tools, ${JSON.stringify(tools).length} characters`);
     const pic = (f) => ({ type: 'image_url', image_url: { url: `data:image/png;base64,${fs.readFileSync(f).toString('base64')}` } });
     const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, ...[task.picture].flat().map(pic)] : task.ask }];
+    if (task.after) messages.splice(0, 1, ...JSON.parse(fs.readFileSync(task.after, 'utf8')));
+    run.messages = messages;
     for (let step = 0; step < (task.steps || 30); step++) {
         const asked = Date.now(); const left = task.seconds ? task.seconds * 1000 - (asked - t0) : 3e5; if (left <= 0) throw new Error(`out of time: ${task.seconds} s`);
         let r; let j;      // `farm` in the result: the model did not answer, and it is not the model's doing
@@ -68,6 +71,7 @@ try {
     }
 } catch (e) { run.error = e.message; console.log(`${at()} stopped: ${e.message}; ${err.slice(-300)}`); }
 run.seconds = Math.round((Date.now() - t0) / 1000);
+if (run.messages) { fs.writeFileSync(path.join(out, 'messages.json'), JSON.stringify(run.messages)); delete run.messages; }
 fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(run, null, 1));
 console.log(`${at()} ${run.answer == null ? 'NO ANSWER' : 'answered'}; ${run.calls.length} calls, ${run.calls.filter((c) => c.bad).length} refused; ${run.tokens.out} tokens written, ${run.tokens.largest} in the largest request\n${String(run.answer || '').slice(0, 700)}`);
 // The server ends by itself when nobody speaks to it: one that has started programs of its own ends them too.

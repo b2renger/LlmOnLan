@@ -34,6 +34,7 @@ const canvas = () => {
   const g = new Proxy(own, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } }); const c = { width: 1, height: 1, getContext: () => g }; own.canvas = c; return c;
 };
 globalThis.document = { documentElement: { lang: 'fr' }, createElement: canvas };
-await import(pathToFileURL(path.join(lib, 'film.mjs')).href); const film = globalThis.FILM; const shot = film.shots[Number(n)]; const fps = film.fps || 30; const frames = Math.round(shot.seconds * fps);
+await import(pathToFileURL(path.join(lib, 'film.mjs')).href); const film = globalThis.FILM; fs.writeFileSync(path.join(outDir, 'shots.json'), JSON.stringify(film.shots.map((s) => ({ name: s.name, seconds: s.seconds, ground: s.ground, size: s.size, to: s.to, from: s.from, see: s.see, leave: s.leave, words: s.words, marks: s.marks, things: String(s.things), more: String(s.more) })))); if (key === '-') process.exit(0);      // what the shots say, for words.mjs
+const shot = film.shots[Number(n)]; const fps = film.fps || 30; const frames = Math.round(shot.seconds * fps);
 const places = Array.from({ length: frames }, (_, i) => shot.where((i + 0.5) / fps, key)); fs.writeFileSync(path.join(outDir, 'places.json'), JSON.stringify({ key, fps, places }));
 const f3 = (p) => (p ? `${p.x.toFixed(3)} ${p.y.toFixed(3)} ±${p.w.toFixed(3)} ±${p.h.toFixed(3)}` : 'not in the picture'); console.log(shot.name, frames, 'pictures;', key, 'at the start', f3(places[0]), '| middle', f3(places[frames >> 1]), '| end', f3(places[frames - 1]));

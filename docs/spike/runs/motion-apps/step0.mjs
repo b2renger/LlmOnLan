@@ -1,6 +1,6 @@
 // Step 0 of MOTION_APPS_PLAN: does the farm's model do ten requests on finished shots, through the ArtCraft apps?
 //
-//   node step0.mjs <out folder> <python with av, numpy, cv2, PIL> [gate URL] [--only lueur,zoom] [--stand-in] [--sees]     KEY=<the farm's key>
+//   node step0.mjs <out folder> <python with av, numpy, cv2, PIL> [gate URL] [--only lueur,zoom] [--stand-in] [--sees] [--facts]     KEY=<the farm's key>
 //   node step0.mjs <out folder> --table        the table again, with what the eyes said (<out>/eyes.json)
 //
 // Each request has a fresh copy of its shot, cut out of a finished film (docs/reports/assets/2026-12-31/film4-*.mp4: each is five
@@ -14,6 +14,11 @@
 // --sees: APART FROM THE TEN, added after them on 31 December (18:10), for the two drawings: AniCraft's picture of a frame leaves the guide
 // out, so the model drew over a shot it could not see. With it, three pictures of the shot go with the request, as the step that comes would
 // send them. Same rule, one try each, another folder: it says what the form of step 1 changes, it does not change the count of the ten.
+//
+// --facts: APART FROM THE TEN too, added at 19:05 for the form step 1 leans to: once the model has said that it is done, its result is drawn,
+// facts.py reads facts in the pictures without knowing what was asked, and they are said to the model, once: it leaves its work as it is, or
+// corrects it. Kept: the first result (first.mp4 or first.png, first-sheet.jpg, `first` in the row) and the last, both judged by the same
+// rule. It answers two things: does a request that failed fail again for the same reason, and does the model repair it when told.
 //
 // THE RULE OF JUDGEMENT, written on 31 December 2026 before the first run. A request is GOOD when both are true:
 //
@@ -101,19 +106,28 @@ async function one(c, dir, gate, scene, card = { touched: () => '' }) {
         const before = Object.fromEntries(fs.readdirSync(place).map((f) => [f, sha(path.join(place, f))]));
         // --- the model at work
         const seen = has('--sees') && c.app === 'anicraft' ? JSON.parse(py('stills', file)) : []; const about = ABOUT[c.app](s) + (seen.length ? ` The pictures sent with the request are the shot itself, as large as the stage (${s.width} x ${s.height}), at frames ${seen.map((x) => x.frame).join(', ')} of the drawing: AniCraft's own picture (anicraft_render) shows the drawing alone, on white, never the shot.` : '');
-        fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify({ server: [process.execPath, path.join(here, '../apps_door/door-real.mjs'), path.join(film, 'shots')], ask: c.ask, about, ...(seen.length ? { picture: seen.map((x) => x.file) } : {}), steps: 120, seconds: scene === 'slow' ? 3 : 480 }, null, 1));
-        await new Promise((r) => { const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); const p = spawn(process.execPath, [path.join(here, '../mcp_stdio_check.mjs'), path.join(dir, 'task.json'), path.join(dir, 'run'), gate], { stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, ONLY: c.app, NEVER: 'gpu|render\\.backend', ...(standin ? { STANDIN: app } : {}) } }); const look = setInterval(() => { if (card.touched()) p.kill(); }, 500);      // the door loses its line, and ends the app
+        const talk = async (n, more = {}) => {      // n: '' the request, '-2' what the facts are answered with
+        fs.writeFileSync(path.join(dir, `task${n}.json`), JSON.stringify({ server: [process.execPath, path.join(here, '../apps_door/door-real.mjs'), path.join(film, 'shots')], ask: c.ask, about, ...(seen.length ? { picture: seen.map((x) => x.file) } : {}), steps: 120, seconds: scene === 'slow' ? 3 : 480, ...more }, null, 1));
+        await new Promise((r) => { const log = fs.openSync(path.join(dir, `log${n}.txt`), 'w'); const p = spawn(process.execPath, [path.join(here, '../mcp_stdio_check.mjs'), path.join(dir, `task${n}.json`), path.join(dir, `run${n}`), gate], { stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, ONLY: c.app, NEVER: 'gpu|render\\.backend', ...(standin ? { STANDIN: app } : {}) } }); const look = setInterval(() => { if (card.touched()) p.kill(); }, 500);      // the door loses its line, and ends the app
             p.on('close', () => { clearInterval(look); r(); }); });
-        if (ended()) return ended();
-        const run = JSON.parse(fs.readFileSync(path.join(dir, 'run', 'run.json'), 'utf8'));
+        return ended() ? null : JSON.parse(fs.readFileSync(path.join(dir, `run${n}`, 'run.json'), 'utf8')); };
+        let run = await talk(''); if (!run) return ended();
         worked = true; if (run.farm) return { ...row, said: `the farm did not answer: ${run.error}`, out: true };
-        Object.assign(row, { seconds: run.seconds, model: Math.round(run.waits.reduce((a, b) => a + b, 0)), steps: run.waits.length, calls: run.calls.length, refused: run.calls.filter((x) => x.bad || /"ok":\s*false|"error":\s*"/.test(x.said)).map((x) => `${x.args.tool || x.tool}${x.args.arguments?.id || x.args.arguments?.command ? ` ${x.args.arguments.id || x.args.arguments.command}` : ''}: ${x.said.replace(/\s+/g, ' ').slice(0, 240)}`), tokens: run.tokens, answer: run.answer ?? null, stopped: run.error || (run.answer == null ? 'no answer after 120 steps' : '') });
+        const told = () => Object.assign(row, { seconds: (row.seconds || 0) + run.seconds, model: Math.round(run.waits.reduce((a, b) => a + b, 0)), steps: run.waits.length, calls: (row.calls || 0) + run.calls.length, refused: [...(row.refused || []), ...run.calls.filter((x) => x.bad || /"ok":\s*false|"error":\s*"/.test(x.said)).map((x) => `${x.args.tool || x.tool}${x.args.arguments?.id || x.args.arguments?.command ? ` ${x.args.arguments.id || x.args.arguments.command}` : ''}: ${x.said.replace(/\s+/g, ' ').slice(0, 240)}`)], tokens: run.tokens, answer: run.answer ?? null, stopped: run.error || (run.answer == null ? 'no answer after 120 steps' : '') }); told();
         // --- what it left
+        const left = async () => {
         const now = fs.readdirSync(place).filter((f) => fs.statSync(path.join(place, f)).isFile()); row.files = now.filter((f) => before[f] !== sha(path.join(place, f)) && !(WORK && f === WORK[1]));
         const want = WORK ? WORK[0] : c.save; const other = row.files.filter((f) => f !== want && path.extname(f) === path.extname(want));
         if (!row.files.includes(want)) return { ...row, said: `${row.stopped ? `stopped (${row.stopped}), ` : ''}${other.length ? `saved under another name: ${other}` : 'nothing saved'}` };
         if (WORK) { t = Date.now(); const m = await redraw(WORK[2]); row.redraw2 = +((Date.now() - t) / 1000).toFixed(1); if (ended()) return ended(); if (m.state !== 'done') return { ...row, said: `the redraw refused: ${m.code || ''} ${m.why || ''}`.trim() }; } else fs.copyFileSync(path.join(place, want), path.join(dir, 'after.png'));
-        py('judge', file); const j = JSON.parse(fs.readFileSync(path.join(dir, 'measures.json'), 'utf8')); return { ...row, ...j, said: `${row.stopped ? `stopped (${row.stopped}), what was saved: ` : ''}${j.failed.length ? `a measure says no: ${j.failed.join('; ')}` : 'the measures say yes'}` };
+        py('judge', file); const j = JSON.parse(fs.readFileSync(path.join(dir, 'measures.json'), 'utf8')); return { ...row, ...j, said: `${row.stopped ? `stopped (${row.stopped}), what was saved: ` : ''}${j.failed.length ? `a measure says no: ${j.failed.join('; ')}` : 'the measures say yes'}` }; };
+        const r = await left(); if (!has('--facts') || c.app === 'anicraft' || r.out || !r.measures || run.answer == null) return r;
+        // --- what the pictures say, told to the model, once
+        const ext = WORK ? 'mp4' : 'png'; fs.copyFileSync(path.join(dir, `after.${ext}`), path.join(dir, `first.${ext}`)); fs.copyFileSync(path.join(dir, 'sheet.jpg'), path.join(dir, 'first-sheet.jpg'));
+        const facts = execFileSync(python, ['-I', path.join(here, 'facts.py'), file], { encoding: 'utf8', windowsHide: true }).trim().replace(/^[^:]*: /, ''); const want = WORK ? WORK[0] : c.save;
+        const was = sha(path.join(place, want)); run = await talk('-2', { after: slash(path.join(dir, 'run', 'messages.json')), ask: `LlmOnLan read your result, picture by picture. It does not know what was asked; it only says what is there: ${facts}. If that is what the person asked for, change nothing and answer in one sentence. If it is not, correct it. The app was closed after your answer: open ${want} again, correct it, save it under the same name.` }); if (!run) return ended();
+        const first = { facts, said: r.said, failed: r.failed, seconds: row.seconds, calls: row.calls, answer: row.answer }; if (run.farm) return { ...r, first, said: `the farm did not answer the facts: ${run.error}`, out: true };
+        told(); return { ...(await left()), first, changedAgain: was !== sha(path.join(place, want)) };
     } catch (e) { return { ...row, said: `step0 itself failed ${worked ? 'after the model had worked, look by eye' : 'before the model'}: ${String(e.stderr || e.message || e).trim().slice(-600)}`, ...(worked ? {} : { out: true }) }; } finally { hand.stop(); }
 }
 
