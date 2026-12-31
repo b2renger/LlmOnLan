@@ -149,6 +149,24 @@ export default (test) => {
     await ready(); const drawn = { kind: 'figure', fig: {}, at: [0, 1, 0], size: [0.5, 0.5, 0.1] };
     assert.deepEqual(['sun', 'moon', 'tree'].map((name) => M.sound({ ...drawn, name }).glow), [1, 1, undefined]); assert.equal(M.sound({ ...drawn, name: 'sun', glow: 0.3 }).glow, 0.3);
   });
+  test('lol-figures: an outline turned on a lathe is rounded between its points, and keeps its corners and its straight sides', async () => {
+    await ready(); const { rounder } = await import('../../../assets/agent-page/lol-figures.mjs');
+    const ring = Array.from({ length: 56 }, (_, i) => [100 * Math.cos(i / 28 * Math.PI), 100 * Math.sin(i / 28 * Math.PI)]); const off = (/** @type {number[][]} */ p) => Math.max(...p.map((x, i) => { const y = p[(i + 1) % p.length]; return Math.abs(100 - Math.hypot((x[0] + y[0]) / 2, (x[1] + y[1]) / 2)); }));
+    assert.ok(off(ring) > 0.15 && off(rounder(ring)) < 0.01, `${off(ring)} then ${off(rounder(ring))}`);
+    const mug = [[-80, 0], [80, 0], [70, 150], [68, 158], [62, 163], [55, 164], [-55, 164], [-62, 163], [-68, 158], [-70, 150]]; assert.ok(rounder(mug).every(([x, y]) => y > 150 || Math.abs(Math.abs(x) - (80 - y / 15)) < 0.01 || y < 0.01), 'a straight side stays straight');
+  });
+  test('lol-matter: a bulb has its rays when it glows, not before', async () => {
+    await ready(); const bulb = { kind: 'figure', name: 'bulb', fig: {}, at: [0, 1, 0], size: [0.5, 0.5, 0.1] };
+    assert.deepEqual([{}, { glow: 0.2 }, { glow: 2 }, { on: 1 }].map((x) => M.sound({ ...bulb, ...x }).on), [0, 0, 1, 1]);
+  });
+  test('lol-stage: a word goes off a small light: a star on a letter is a letter lost', async () => {
+    await ready(); const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas };
+    try {
+      const word = (/** @type {any} */ more) => L.stage(film({ see: 'ball', words: [{ say: 'il fait nuit', on: 'wall', at: 0.4 }], things: () => ({ ball, ...more }) }), { width: 1920, height: 1080 })[0].wall(); const alone = word({});
+      const star = { kind: 'ball', at: [alone.cx + alone.wide * 0.2, alone.cy, alone.z + 0.15], size: [0.09, 0.09, 0.09], color: 'c', glow: 1.5 }; const now = word({ star });
+      assert.ok(Math.abs(star.at[0] - now.cx) > now.wide / 2 || Math.abs(star.at[1] - now.cy) > now.high / 2, JSON.stringify([star.at, now.cx, now.cy, now.wide, now.high]));
+    } finally { if (had === undefined) delete g.document; else g.document = had; }
+  });
   test('lol-matter: melt: a colour is one or the other, but for a moment in the middle', async () => {
     await ready(); const at = (/** @type {number} */ p) => L.melt([{ ...ball, color: '#d6533a' }], [{ ...ball, color: '#4c8f5a' }], p)[0]; const red = M.lin('#d6533a'); const green = M.lin('#4c8f5a'); const near = (/** @type {any} */ f, /** @type {number[]} */ c) => (f.rgb || M.lin(f.color)).every((/** @type {number} */ v, /** @type {number} */ i) => Math.abs(v - c[i]) < 1e-6);
     assert.ok([0, 0.1, 0.2].every((p) => near(at(p), red)) && [0.6, 0.8, 1].every((p) => near(at(p), green)), 'two colours half mixed are a grey lump');
