@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:30-23:35), by night: **LOL Vibe: how full the agent's memory is, and Compact now** (branch `vibe-context`, not released)
+
+The owner, 22:28: *"in lol vibe we should have a way to manage context and compact"*. Plan and choices: [VIBE_CONTEXT_PLAN](plans/VIBE_CONTEXT_PLAN.md); how it works: [client](context/client.md) ▸ *The agent's memory*.
+
+- **dsh did it already, and told nobody.** Its meter, its `compactNow` and its own compaction were there. A plugin of ours says what they do. dsh is not changed, and LlmOnLan asks the farm nothing more.
+- **What a person gets:** a ring beside **Send**, its card, **Compact now** and `/compact`, a line in the chat each time with the figures and the summary, and an empty memory on the same files. The same in LOL Motion.
+- **Not seen yet: a farm's real model.** No request of this work reached one (the Spark was in use, then the quiet time began). What to look at first: LlmOnLan gives the summary 4,096 tokens at most (`buildPatch`, since v0.2.5), thinking included. Qwen4 thinks long: if it meets that limit, **Compact now** says that the summary was too long, and dsh's own compaction fails too, as it would in v0.2.38, where nothing says so.
+- **Three faults the units had not found:** the chat's part of the bar had the grey of the instructions (its picture); after a restart the ring was missing (the harness); dsh's own messages (its skills, the folder, the date) were counted as the chat (dsh's source, read).
+- **Checked:** `agent-memory` (9 units, one with the real dsh and a scripted model: 11,587 to 2,058 tokens by hand, 21,154 to 11,498 by itself), studio 88, agent 68, controller 47, bridge 45; the harness: `k65` (2), and 25 of its neighbours (k24, k35, k39, k51, k53, k58, k59, p2); one failed, k24, whose check still wanted no ring in a project chat: corrected, and passed at 23:24. **Not run:** the whole suite, the client in one piece with Open WebUI, a Mac.
+
+## 2026-12-31 (22:11-23:34), by day: **six ready-made films, whose every word is a field**
+
+MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a project in 20 s, a recipe, a workshop's rules, a thank-you: under the form of LOL Motion, *Or start from one of ours, and change its words*. One press copies the film into a project of the person's own, with a first version in its History. No agent, no model.
+
+- **Ordinary films** (`assets/films/<id>`): 30 shots, 14 to 20 s, silent, five of our styles (*matter and light* twice). No new engine: the page, the fields, the check and *Redo this shot* are those of any film.
+- **English on disk, French beside** (`fr.json`): the French words go in by the same function as the fields, on a computer in French. One set of shots to keep, 30 short lines more.
+- **What a longer word did.** With French words and with another subject (`ready-other.json`), the first drawings had titles cut, one text on another, words on the cake. The library wrote a long text on more lines and never looked at its height: `k.title` and `k.text` now take a `height`, and write smaller until it all fits. The films use it, nothing else changes: a text with no `height` is drawn as before.
+- **Seen by the coordinator, corrected:** the dates (13 March, 1 April to 30 June 2027); rule 1 shows safety glasses, rule 2 a tail with its tie; the letters far from the gear; the bubble off the heads; the works whole at the end of the camera's move; a round cake where there was a loaf. **Seen by me on the French sheets:** the wrong words on the jars (a field's order is the order in the file), two names of three on a dark plate, a title on the light.
+- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; the letters taken wide, then narrow; with the `height`s taken out of four shots it fails on their three films); the page's own check, with the real letters: 0 fault for the six in English, in French and about another subject; `k64` in the real client, 1 of 1; the first 17 of `k51`, all passed, then stopped by the clock (its last ones and `k53` are to run after the merge); lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
+- **To know:** the fields change the words, not the pictures: the glasses and the hair of rules 1 and 2, the cake and the clock at 35 minutes, the project's lamp stay until *Redo this shot*. In the exhibition's dates, words on two lines (“Monday 21 to Friday 25 June”) have a letter half behind the tall block, and the check says nothing. Wide format only.
+
 ## 2026-12-31 (19:40-23:27), by day: **the charts of a film, drawn from the person's table** (branch `motion-charts`, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 4, approved by the owner at 17:48. How it works, and what it does with an awkward table: [client.md](context/client.md) ▸ *A chart of the person's table*.
@@ -44,17 +65,6 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 - **Not run:** `k59` (the words of a shot, whose first line at the start of a reply this work shares): the test window was never free before the evening's calm. The scene of tutorial 68: read by Node only. *Matter and light* in the dark set was looked at, not checked by the film's page.
 - **Not checked:** Blender's EEVEE and the graphics card; the farm's model told of the five colours; a Mac; the system's own colour window, which the harness cannot show. **Not good enough yet:** the fourth colour comes from the second, so a tree is not always green; the red of a title in *Neon* turns towards pink.
 
-## 2026-12-31 (22:11-23:34), by day: **six ready-made films, whose every word is a field**
-
-MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a project in 20 s, a recipe, a workshop's rules, a thank-you: under the form of LOL Motion, *Or start from one of ours, and change its words*. One press copies the film into a project of the person's own, with a first version in its History. No agent, no model.
-
-- **Ordinary films** (`assets/films/<id>`): 30 shots, 14 to 20 s, silent, five of our styles (*matter and light* twice). No new engine: the page, the fields, the check and *Redo this shot* are those of any film.
-- **English on disk, French beside** (`fr.json`): the French words go in by the same function as the fields, on a computer in French. One set of shots to keep, 30 short lines more.
-- **What a longer word did.** With French words and with another subject (`ready-other.json`), the first drawings had titles cut, one text on another, words on the cake. The library wrote a long text on more lines and never looked at its height: `k.title` and `k.text` now take a `height`, and write smaller until it all fits. The films use it, nothing else changes: a text with no `height` is drawn as before.
-- **Seen by the coordinator, corrected:** the dates (13 March, 1 April to 30 June 2027); rule 1 shows safety glasses, rule 2 a tail with its tie; the letters far from the gear; the bubble off the heads; the works whole at the end of the camera's move; a round cake where there was a loaf. **Seen by me on the French sheets:** the wrong words on the jars (a field's order is the order in the file), two names of three on a dark plate, a title on the light.
-- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; the letters taken wide, then narrow; with the `height`s taken out of four shots it fails on their three films); the page's own check, with the real letters: 0 fault for the six in English, in French and about another subject; `k64` in the real client, 1 of 1; the first 17 of `k51`, all passed, then stopped by the clock (its last ones and `k53` are to run after the merge); lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
-- **To know:** the fields change the words, not the pictures: the glasses and the hair of rules 1 and 2, the cake and the clock at 35 minutes, the project's lamp stay until *Redo this shot*. In the exhibition's dates, words on two lines (“Monday 21 to Friday 25 June”) have a letter half behind the tall block, and the check says nothing. Wide format only.
-
 ## 2026-12-31 (23:10), by day: **a film waits for the computer's 3D when it has stopped** (branch `film-rests`, for v0.2.39)
 
 - **Seen on GitHub's Mac** (mac-check 53038431050, 21:20 UTC): `k51-d` and `k51-j` were refused WebGL about 40 and 145 seconds after the graphics device was lost and its program ended; 3D was back later in the same run. For LOL Motion each was a fault of the shot, sent to the agent, which can only make it worse.
@@ -62,7 +72,6 @@ MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a pro
 - **Now:** the shot says there is nothing to change in it; the film's page asks again every five seconds and loads itself anew; LOL Motion says it on its line; the agent is asked for nothing. A 3D picture whose context is lost is not drawn black into a film being made: it stops with the same words. Chromium's protection stays as it is.
 - **The page check too** (found on `k66`'s picture): the reply beside the film listed the refusal as four errors, with *Try to fix the errors*. With Chromium's words among a page's errors, the page is not checked, in LOL Motion and in LOL Vibe: one line says why, and there is no button (`no3d`, `pageCheck.ts`).
 - **Run:** `k66` at 23:23, green in 18 s: the refusal played for nine seconds, the line shown, nothing asked of the agent, the film back whole. All the units: 2,548 passed, 1 skipped. **Not seen:** Chromium refusing by itself on a real accident.
-
 
 ## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
 
