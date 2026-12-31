@@ -444,4 +444,43 @@ export default [
             await blender({ on: false }); await tick(); await h.waitFor(() => (document.querySelector('.film-bl-draw:disabled') ? true : null)); h.eq((await st(h)).states[0][1], 'made');
         },
     },
+    {
+        // The owner, 2026-12-31: "We need to be able to enter way longer prompts." Typed as a person types or pastes (insertText stops at a maxlength):
+        // all of it reaches the agent, and a shot's own sentence does too. What is longer than a box takes is said, whole in its box, and not sent.
+        name: 'k51-g-a-subject-of-20000-characters-reaches-the-agent-whole-and-one-too-long-is-said',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const type = (/** @type {string} */ css, /** @type {string} */ words) => h.eval((/** @type {string} */ s, /** @type {string} */ x) => {
+                const e = /** @type {any} */ (document.querySelector(s)); if (!e) throw new Error(`no ${s}`); e.focus(); e.select(); document.execCommand('insertText', false, x); const b = e.getBoundingClientRect();
+                return { n: e.value.length, high: Math.round(b.height), scrolls: e.scrollHeight > e.clientHeight + 2, half: Math.round(innerHeight / 2) };
+            }, css, words);
+            const note = (/** @type {string} */ css) => h.eval((/** @type {string} */ s) => { const p = /** @type {HTMLElement} */ (document.querySelector(s)); return p.hidden ? '' : p.textContent; }, css);
+            const heard = () => h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((m) => m.textContent || ''));
+            const script = (/** @type {number} */ n) => { let x = ''; for (let i = 1; x.length < n; i += 1) x += `Scene ${i}: Lina opens the window number ${i}, and somebody waves. `; return `${x.slice(0, n - 8)} THE END`; };
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+
+            // One line, then a page: the box grows, to half the window, and scrolls.
+            const one = await type('.film-about', 'A cat.'); const page = await type('.film-about', script(20000)); await h.screenshot('k51-g-a-long-subject');
+            h.assert(one.high < 100 && !one.scrolls && page.n === 20000 && page.high > one.high * 2 && page.high <= page.half + 1 && page.scrolls, JSON.stringify([one, page]));
+
+            // Longer than it takes: said, kept whole, not sent. Shorter again: the line goes.
+            h.eq((await type('.film-about', script(60001))).n, 60001); h.eq(await note('.film-home .film-long'), 'Too long: 60,001 characters, and 60,000 at most. Nothing is cut off, but nothing is sent or saved until it is shorter.'); await h.screenshot('k51-g-too-long');
+            await press(h, '.film-make'); await new Promise((r) => setTimeout(r, 300)); h.eq([(await st(h)).projectId, (await heard()).length], ['', 0]);
+
+            // The agent gets it all: the mock writes in a file the line it was given.
+            const words = script(20000); await type('.film-about', `write heard.txt: ${words}`); h.eq(await note('.film-home .film-long'), ''); await press(h, '.film-make');
+            const made = await until(h, (s) => s.projectId && !s.busy && s.film && s.paths.includes('heard.txt'));
+            const got = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.read(p, 'heard.txt')).text, made.projectId); h.eq([got.length, got === words], [20000, true]); h.assert((await heard())[0].includes(words), 'and the chat shows it all');
+
+            // A shot's sentence, and what to change in it: whole in the list, in the message, and after a reload. The other shot's long sentence is not sent with it.
+            await h.eval(async (/** @type {string} */ p, /** @type {string} */ list) => { await window.LolChat.app.projects.write(p, 'film.json', list); }, made.projectId, LIST.replace('She finds a bike.', script(9000).replace(/Lina/g, 'Nobody'))); await h.reload(); await h.view('motion'); await until(h, (s) => s.film && s.film.shots.length === 2 && s.checked);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); const ask = script(19000).replace(/window/g, 'garden'); h.eq((await type('.film-shot:nth-child(1) .film-ask', ask)).n, 19000); await h.screenshot('k51-g-a-long-sentence');
+            await press(h, '.film-redo'); await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-msg.user').length === 2 ? true : null)); const done = await until(h, (s) => !s.busy && s.film && s.film.shots[0].ask.length === 19000); h.eq(done.film.shots[0].ask, ask);
+            const last = (await heard()).pop(); h.assert(last.includes(ask) && !last.includes('Nobody'), last.slice(0, 200));
+            await h.waitFor(() => (document.querySelector('.film-shot:nth-child(1) .film-ask:not(:disabled)') ? true : null)); await type('.film-shot:nth-child(1) .film-ask', script(20001)); h.assert(/^Too long: 20,001 characters/.test(await note('.film-shot:nth-child(1) .film-long')), 'said under its box');
+            const n = (await heard()).length; await press(h, '.film-redo'); await new Promise((r) => setTimeout(r, 300)); h.eq([(await heard()).length, (await st(h)).film.shots[0].ask.length], [n, 19000], 'neither sent nor saved');
+        },
+    },
 ];

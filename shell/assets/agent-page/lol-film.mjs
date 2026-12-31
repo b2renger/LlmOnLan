@@ -33,7 +33,7 @@ const card = (big, small, wrong = false) => ({ still: true, enter: 'cut', draw(/
   /** @param {string} text @param {number} size @param {number} y @param {string} color */
   const lines = (text, size, y, color) => {
     g.font = `${size}px "Segoe UI", system-ui, sans-serif`; g.fillStyle = color;
-    /** @type {string[]} */ const out = ['']; for (const w of text.split(/\s+/)) { const last = out[out.length - 1]; if (last && g.measureText(`${last} ${w}`).width > W * 0.8) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w; }
+    /** @type {string[]} */ const out = ['']; for (const w of text.slice(0, 600).split(/\s+/)) { const last = out[out.length - 1]; if (last && g.measureText(`${last} ${w}`).width > W * 0.8) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w; }
     out.slice(0, 6).forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.3));
   };
   lines(big, unit * 0.075, H * 0.36, '#ffffff'); lines(small, unit * 0.042, H * 0.52, wrong ? '#ffc48a' : '#b9bfcd');

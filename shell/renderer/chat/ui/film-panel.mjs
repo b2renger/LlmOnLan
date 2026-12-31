@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, MENDS } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, MENDS } from '../projects/film.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
@@ -178,9 +178,16 @@ function createPanel(host, app) {
   // ---- the start ------------------------------------------------------------------------------------------------------------
   const home = make('div', 'film-home');
   const form = make('form', 'film-new');
-  const about = make('textarea', 'film-about'); about.rows = 3; about.maxLength = 1200; about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
+  /** A box as tall as what is in it (film.css), and the line under it that says when that is more than it takes: nothing is cut off, and nothing too long is sent.
+   *  @param {string} cls @param {number} most @returns {{box: any, note: HTMLElement, fits: () => boolean}} */
+  const roomy = (cls, most) => {
+    const box = make('textarea', cls); const note = make('p', 'chat-proj-note film-long'); note.hidden = true; note.setAttribute('role', 'status');
+    const fits = () => { const n = box.value.trim().length; note.hidden = n <= most; note.textContent = n > most ? t('film.tooLong', { n: n.toLocaleString('en'), most: most.toLocaleString('en') }) : ''; return n <= most; };
+    box.addEventListener('input', fits); return { box, note, fits };
+  };
+  const { box: about, note: aboutLong, fits: aboutFits } = roomy('film-about', MOST.about); about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
   const ideas = make('p', 'film-ideas chat-proj-note', t('film.ideas'));
-  ideas.append(...Object.keys(IDEAS).map((k) => { const words = t(/** @type {any} */ (IDEAS[k])); return button(words, 'film-idea', () => { about.value = words; about.focus(); }); }));
+  ideas.append(...Object.keys(IDEAS).map((k) => { const words = t(/** @type {any} */ (IDEAS[k])); return button(words, 'film-idea', () => { about.value = words; aboutFits(); about.focus(); }); }));
   let style = 'affiche'; let format = 'wide';
   const colours = choice(t('film.colours'), [], 'film-colours');
   const paintColours = (/** @type {HTMLSelectElement} */ s, /** @type {string} */ of, /** @type {string} */ now) => { s.replaceChildren(...(/** @type {any} */ (STYLES)[of] || []).map((/** @type {string} */ p) => { const o = make('option', '', t(/** @type {any} */ (PALETTE_NAME[p]))); o.value = p; return o; })); if (now) s.value = now; };
@@ -196,10 +203,10 @@ function createPanel(host, app) {
   paintColours(colours, style, '');
   const go = make('button', 'btn-accent film-make', t('film.make')); go.type = 'submit'; go.title = t('film.tipMake');
   const line = make('div', 'film-line');
-  const field = (/** @type {string} */ words, /** @type {HTMLElement} */ el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), el); return l; };
+  const field = (/** @type {string} */ words, /** @type {HTMLElement[]} */ ...el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), ...el); return l; };
   line.append(formats, field(t('film.colours'), colours), field(t('film.length'), length), go);
   const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
-  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, ideas, styles, line, homeNote);
+  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, styles, line, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
   home.append(agent.el, form, mineTitle, mine);
 
@@ -211,7 +218,7 @@ function createPanel(host, app) {
   const colourSel = choice(t('film.colours'), [], 'film-colour-now'); colourSel.title = t('film.tipStyle');
   bar.append(button(t('film.other'), 'film-back', () => { void toHome(); }, t('film.tipOther')), nameEl, count, styleSel, colourSel, button(t('film.folder'), 'film-folder', () => { if (projectId) void app.projects.reveal(projectId); }, t('film.tipFolder')));
   const list = make('ol', 'film-list');
-  const rest = button('', 'film-rest', () => { if (film) void ask(toDraw(film, paths)); });
+  const rest = button('', 'film-rest', () => { if (film) void ask(atOnce(film, toDraw(film, paths))); });
   const add = button(t('film.add'), 'film-add', () => { void addOne(); });
   const side = make('div', 'film-side'); const foot = make('div', 'film-foot'); foot.append(rest, add);
   const note = make('p', 'chat-proj-note film-note'); note.setAttribute('role', 'status');
@@ -259,7 +266,7 @@ function createPanel(host, app) {
   form.addEventListener('submit', async (/** @type {Event} */ ev) => {
     ev.preventDefault();
     const words = about.value.trim();
-    if (!words) { about.focus(); return; }
+    if (!words || !aboutFits()) { about.focus(); return; }
     if (!app.projects || !door) { homeNote.textContent = t('film.noApp'); return; }
     if (app.controller.isStreaming()) { homeNote.textContent = t('film.busy'); return; }
     go.disabled = true; homeNote.textContent = '';
@@ -319,25 +326,25 @@ function createPanel(host, app) {
     const box = make('div', 'film-edit');
     const name = make('input', 'film-in'); name.value = s.name || ''; name.maxLength = 60;
     const secs = make('input', 'film-in film-secs'); secs.type = 'number'; secs.min = '0.5'; secs.max = '60'; secs.step = '0.5'; secs.value = String(Number(s.seconds) || 3);
-    const what = make('textarea', 'film-in'); what.rows = 3; what.maxLength = 800; what.value = s.ask || '';
-    const change = make('textarea', 'film-in'); change.rows = 2; change.maxLength = 800; change.placeholder = t('film.changePlaceholder');
+    const { box: what, note: whatLong, fits: whatFits } = roomy('film-in film-ask', MOST.shot); what.value = s.ask || '';
+    const { box: change, note: changeLong, fits: changeFits } = roomy('film-in film-change', MOST.shot); change.placeholder = t('film.changePlaceholder');
     const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
     const by = choice(t('film.maker'), ['', ...MAKERS].filter((m) => (m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = MAKERS.includes(s.maker) ? s.maker : ''; by.title = t('film.tipMaker');
     const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value || undefined });
     /** To ComfyQ, on the last thing it made for this shot; or away from it, or from Blender: their files stay in the folder. A shot.mp4 found there is not taken for Blender's: it may be the one EffectCraft was given. */
     const moved = () => (brought || by.value === (s.maker || '') ? {} : { blender: undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
-    const keep = () => { const n = { ...now(), ...moved() }; const other = n.maker !== (s.maker || undefined); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
+    const keep = () => { if (!whatFits()) return Promise.resolve(false); const n = { ...now(), ...moved() }; const other = n.maker !== (s.maker || undefined); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
     kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
-    const redo = button(there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
+    const redo = button(there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { if (!changeFits()) { change.focus(); return; } const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
     redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
     const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
     const late = button('↓', 'film-down', () => { void save(moveShot(film, s.id, 1), true); }, t('film.down')); late.setAttribute('aria-label', t('film.down')); late.disabled = i === film.shots.length - 1;
     const drop = button(t('film.drop'), 'film-drop', () => { void app.dialogs.confirm({ title: t('film.dropTitle', { name: s.name || s.id }), body: t('film.dropBody'), ok: t('film.dropOk') }).then((/** @type {boolean} */ yes) => { if (yes) { picked = ''; void save(dropShot(film, s.id), true); } }); });
     const two = make('div', 'film-two'); two.append(field(t('film.name'), name), field(t('film.secondsLabel'), secs));
     const acts = make('div', 'film-acts'); acts.append(redo, early, late, drop);
-    const changeField = field(t('film.change'), change); changeField.hidden = !there || brought || theirs;
+    const changeField = field(t('film.change'), change, changeLong); changeField.hidden = !there || brought || theirs;
     const byField = field(t('film.maker'), by); byField.hidden = brought;
-    box.append(two, field(t('film.ask'), what), byField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
+    box.append(two, field(t('film.ask'), what, whatLong), byField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
     if (hand && (blend ? !!s.file : there)) box.append(byHand(s));
     if (busy) for (const el of box.querySelectorAll('input,textarea,select,button')) /** @type {any} */ (el).disabled = !el.classList.contains('film-cq-stop');
     return box;
@@ -370,9 +377,9 @@ function createPanel(host, app) {
     }
     for (const what of /** @type {('picture'|'clip')[]} */ (['picture', 'clip'])) {
       const words = toldOf(s, what); if (!words) continue;
-      const told = make('textarea', `film-in film-told-${what}`); told.rows = 4; told.maxLength = 4000; told.value = words; told.title = t('film.tipTold'); told.disabled = busy;
-      told.addEventListener('change', () => { const text = told.value.trim(); const now = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (text && now) void save(setShot(film, s.id, /** @type {any} */ (tellIt(now, what, text))), false, true); });
-      box.append(field(t(/** @type {any} */ (TOLD_NAME[what])), told));
+      const { box: told, note: toldLong, fits: toldFits } = roomy(`film-in film-told-${what}`, 4000); told.value = words; told.title = t('film.tipTold'); told.disabled = busy;
+      told.addEventListener('change', () => { if (!toldFits()) return; const text = told.value.trim(); const now = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (text && now) void save(setShot(film, s.id, /** @type {any} */ (tellIt(now, what, text))), false, true); });
+      box.append(field(t(/** @type {any} */ (TOLD_NAME[what])), told, toldLong));
     }
     const line = make('div', 'film-acts');
     const go = (/** @type {'picture'|'clip'} */ what) => { void keep().then((ok) => { if (ok) void book(s.id, what); }); };

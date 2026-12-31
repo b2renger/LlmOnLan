@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -177,6 +177,24 @@ export default (/** @type {any} */ test) => {
     const words = askTold(f, f.shots[1], 'picture'); assert.match(words, /^A short film, “[^”]+”, shot by shot:\n1\. Lina part à vélo\./); assert.match(words, /layers of cut paper.*, a deep teal ground/); assert.match(words, /- Lina has short red hair\./); assert.doesNotMatch(words, /written before/);
     const again = askTold(f, { ...f.shots[0], ask: 'Lina part à pied.' }, 'picture'); assert.match(again, /for the sentence “Lina part à vélo\.”: Lina has short red hair\./); assert.doesNotMatch(again, /Other shots/);
     const clip = askTold(f, { ...f.shots[0], seconds: 3.5 }, 'clip'); assert.match(clip, /continues it for 4 seconds\. The picture was made from these words: Lina has short red hair\./); assert.match(clip, /Do not describe again/);
+  });
+
+  test('long texts: forty shots of 20,000 characters go in messages the agent takes, each shot whole; the other shots, the look and ComfyQ get the beginning only', () => {
+    const long = `Lina entre. ${'Elle regarde par la fenêtre. '.repeat(700)}`.slice(0, MOST.shot); const f = { ...film, shots: Array.from({ length: 40 }, (_, i) => ({ id: `${String(i + 1).padStart(2, '0')}-plan`, name: `Plan ${i + 1}`, seconds: 3, ask: long })) };
+    assert.equal(askFilm('x'.repeat(MOST.about), 20).slice(0, MOST.about), 'x'.repeat(MOST.about)); assert.ok(askFilm('x'.repeat(MOST.about), 20).length < 100000);
+    let left = f.shots.map((s) => s.id); let turns = 0;
+    while (left.length) { const now = atOnce(f, left); const words = askShots(f, now); assert.ok(now.length && words.length < 100000, `${now.length} shots, ${words.length}`); assert.equal(words.split(long).length - 1, now.length, 'each one whole'); left = left.filter((id) => !now.includes(id)); turns += 1; }
+    assert.equal(turns, 20); assert.ok(askShots(f, ['03-plan'], { change: long, made: true }).length < 100000);
+    assert.deepEqual(atOnce(film, ['01-depart', '02-pont', '03-mer']), ['01-depart', '02-pont', '03-mer']); assert.equal(atOnce({ ...f, shots: f.shots.map((s) => ({ ...s, ask: 'Une phrase. '.repeat(60) })) }, f.shots.map((s) => s.id)).length, 40, 'forty shots of a few lines, in one message');
+    assert.ok(askLook(f, f.shots.map((s, i) => ({ n: i + 1, id: s.id, in: 1 }))).length < 25000); assert.ok(askTold(f, f.shots[1], 'picture').length < 40000); assert.ok(askTold(f, f.shots[1], 'picture').includes(`The shot to make now, number 2: ${long}`));
+    const told = setShot(f, '02-plan', /** @type {any} */ (tellIt(f.shots[1], 'picture', 'Lina by a window.'))).shots[1]; assert.equal(toldOf(told, 'picture'), 'Lina by a window.'); assert.ok(told.comfyq.picture.of.length < 700, 'the sentence is not in the list a second time'); assert.equal(toldOf({ ...told, ask: `${long.slice(0, -1)}!` }, 'picture'), '', 'and its last word counts');
+    assert.equal(/** @type {any} */ (readFilm(filmText(f))).film.shots[39].ask, long);
+  });
+
+  test('long texts: a sentence the agent gives back with its end cut off is the person\'s again; one it wrote anew, or shortened at the person\'s word, is the new one', () => {
+    const long = 'Lina entre et regarde par la fenêtre. '.repeat(100).trim(); const was = { ...film, shots: film.shots.map((s, i) => (i ? s : { ...s, ask: long })) }; const back = (/** @type {string} */ ask, /** @type {string[]|null} */ had = paths) => withHands({ ...was, shots: was.shots.map((s, i) => (i ? s : { ...s, ask })) }, paths, was, had || undefined).shots[0].ask;
+    for (const cut of [long.slice(0, 1930), `${long.slice(0, 1930)}... (line truncated to 2000 chars)`, `${long.slice(0, 1500)}…`]) assert.equal(back(cut), long);
+    for (const ask of ['Lina entre.', `${long} Elle sourit.`, long.replace('Lina', 'Marie').slice(0, 1930)]) assert.equal(back(ask), ask); assert.equal(back(long.slice(0, 1930), null), long.slice(0, 1930), 'the person\'s own change, not after a turn');
   });
 
   test('look: the sheet the page sends is a JPEG of a sensible size, or nothing', () => {

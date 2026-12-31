@@ -6,9 +6,10 @@ registerStrings('film', {
   label: 'Film',
   // ---- the start: a new film, or one made before
   homeTitle: 'What is your film about?',
-  homeBody: 'Say it in one or two sentences, in the language of the film. The coding agent writes the list of shots, then draws each one. You change any of them after.',
+  homeBody: 'Say it in one sentence, or paste a whole script, in the language of the film. The coding agent writes the list of shots, then draws each one. You change any of them after.',
   aboutLabel: 'What the film is about',
   aboutPlaceholder: 'A student comes to our design school for the first time and makes friends.',
+  tooLong: 'Too long: {n} characters, and {most} at most. Nothing is cut off, but nothing is sent or saved until it is shorter.',
   ideas: 'For example:',
   idea1: 'The way of the water, from the cloud to the tap.',
   idea2: 'Announce the school’s concert: Saturday 18 April, 8 pm, in the yard.',

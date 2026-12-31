@@ -74,6 +74,8 @@ export default (test) => {
     assert.match(S.buildPatch({ ...base, vision: true }), /- id: "qwen3\.6"\n {12}contextWindow: 65536\n {12}input: \[text, image\]\n/);
     assert.ok(!S.buildPatch(base).includes('input:'), 'a model the farm does not call seeing is text-only, as before');
     assert.ok(!S.buildPatch({ ...base, vision: false }).includes('input:'));
+    // A film's list has a person's long sentence on one line: dsh's reader would cut it at 2,000 characters.
+    assert.match(S.buildPatch({ ...base, film: true }), /- id: tool-fs\n {2}config:\n {4}readMaxLineLength: 40000\n/); assert.ok(!S.buildPatch(base).includes('tool-fs\n'));
   });
 
   test('studio: dsh\'s goal loop is in the patch only when a person switched on "keep going"', () => {
