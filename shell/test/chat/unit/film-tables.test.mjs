@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url); const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'); const built = (/** @type {string} */ f) => require(path.join(SHELL, 'build', 'main', f));
 const FILM = 'visiteurs-abcd1234'; const TABLE = { name: 'MARK-FILE.csv', columns: [{ name: 'Élève', kind: 'names', unit: '' }, { name: 'Mois', kind: 'names', unit: '' }, { name: 'Vis', kind: 'number', unit: '' }], rows: [['MARK-PUPIL', 'janvier', 212], ['Tom', 'février', null]] };
-/** @returns {Promise<{status: number, body: string}>} */
-const get = (/** @type {string} */ base, /** @type {string} */ at, host = '') => new Promise((ok, no) => { const u = new URL(base); const req = http.request({ host: '127.0.0.1', port: u.port, path: at, headers: { host: host || u.host } }, (res) => { let body = ''; res.setEncoding('utf8'); res.on('data', (d) => { body += d; }); res.on('end', () => ok({ status: res.statusCode || 0, body })); }); req.on('error', no); req.end(); });
+/** @returns {Promise<{status: number, body: string, policy: string}>} */
+const get = (/** @type {string} */ base, /** @type {string} */ at, host = '', method = 'GET') => new Promise((ok, no) => { const u = new URL(base); const req = http.request({ host: '127.0.0.1', port: u.port, path: at, method, headers: { host: host || u.host } }, (res) => { let body = ''; res.setEncoding('utf8'); res.on('data', (d) => { body += d; }); res.on('end', () => ok({ status: res.statusCode || 0, body, policy: String(res.headers['content-security-policy'] || '') })); }); req.on('error', no); req.end(); });
 
 export default (/** @type {any} */ test) => {
   const { createTables, installTables, sound } = built('tables.js');
@@ -80,6 +80,18 @@ export default (/** @type {any} */ test) => {
       fs.writeFileSync(path.join(l.film, 'film.json'), '{ half'); assert.equal((await there(at)).status, 404); assert.deepEqual([(await here('/lol-table/table-9.json')).status, (await here('/lol-table/..%2Ftable-1.json')).status, (await here('/index.html')).status], [404, 404, 200]);
       // The film's own page library is on the network too, so a film that is shared there plays; what calls the farm is not.
       assert.deepEqual([(await here('/lol-film.mjs')).status, (await there('/lol-film.mjs')).status, (await there('/lol-agent.mjs')).status], [200, 200, 404]);
+    } finally { await studio.dispose(); }
+  }));
+
+  test('tables: the page of a film that has one asks its own server and nobody else, and runs no graph of the Computer; a film without one stays as it was', async () => world(async (l) => {
+    let ran = 0; const studio = built('studio.js').createStudio({ ...l.deps, farm: () => null, runtime: () => null, emit: () => {}, tables: l.tables, lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] }, pageLibs: path.join(SHELL, 'assets', 'agent-page'), pageAsks: (/** @type {string} */ _id, /** @type {any} */ _q, /** @type {any} */ res) => { ran += 1; res.writeHead(200).end(); } });
+    try {
+      const own = (await studio.serve(FILM)).url; const lan = (await studio.share(FILM, true)).urls[0]; fs.writeFileSync(path.join(l.film, 'index.html'), 'x'); fs.mkdirSync(path.join(l.film, 'shots', '01-a'), { recursive: true }); fs.writeFileSync(path.join(l.film, 'shots', '01-a', 'work.js'), 'x');
+      const policies = async () => { const all = []; for (const at of ['/', '/shots/01-a/work.js', '/lol-film.mjs', '/film.json', '/none.html']) all.push((await get(own, at)).policy, (await get(lan, at, new URL(lan).host)).policy); return [...new Set(all)]; }; const graph = async () => (await get(own, '/lol-computer/run', '', 'POST')).status;
+      l.charts(); assert.deepEqual([await policies(), await graph(), ran], [[''], 200, 1]);
+      l.tables.add(FILM, 'table-1', TABLE); const [one, ...more] = await policies(); assert.deepEqual([more, await graph(), ran], [[], 403, 1]);
+      const said = Object.fromEntries(one.split('; ').map((x) => [x.split(' ')[0], x.split(' ').slice(1)])); for (const k of ['default-src', 'script-src', 'style-src', 'connect-src', 'form-action']) assert.ok(said[k].every((/** @type {string} */ x) => ["'self'", 'data:', 'blob:', "'unsafe-inline'", "'unsafe-eval'"].includes(x)), k); assert.ok(one.includes(built('pageCheck.js').INSIDE), 'the page check knows this refusal by its words');
+      l.tables.remove(FILM, 'table-1'); assert.deepEqual(await policies(), ['']); l.tables.mark(Buffer.from('CLIP')); fs.writeFileSync(path.join(l.film, 'shots', '01-a', 'clip.mp4'), 'CLIP'); assert.deepEqual([(await policies())[0] === one, await graph()], [true, 403], 'the table is taken out, a clip made of it is still there');
     } finally { await studio.dispose(); }
   }));
 

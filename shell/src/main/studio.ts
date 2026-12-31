@@ -27,7 +27,7 @@ import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
 } from './projectGit';
 import { metaWritten } from './projects';
-import type { PageCheck } from './pageCheck';
+import { INSIDE, type PageCheck } from './pageCheck';
 import { projectFiles, runArgv, runWords, type RunRequest, type RunResult } from './runProgram';
 import { PAGE_GRAPHS_PATH } from './pageGraphs';
 
@@ -634,7 +634,7 @@ export interface StudioDeps {
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
-    tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean };
+    tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean; /** A film that was given a table, or has something made of one. */ within(projectId: string): boolean };
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -1903,6 +1903,12 @@ export function lanAddresses(): string[] {
 }
 
 /**
+ * What the page of a film with a table of the person's may ask for: its own server, and nothing else. A program that came with somebody's film reads
+ * what the charts draw, for it runs in the same page. A policy does not stop a page that goes to another address: in LlmOnLan's window
+ * `frameAllowed` (pageWindow.ts) does, and the frame opens no window (renderer/chat/sandbox/host.mjs); an ordinary browser does not.
+ */
+const OWN_ONLY = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:", "style-src 'self' 'unsafe-inline' data: blob:", INSIDE, "object-src 'none'", "base-uri 'self'", "form-action 'self'"].join('; ');
+/**
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
  * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
@@ -1918,8 +1924,9 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         const named = String(req.headers.host || '');
         const ok = named === `127.0.0.1:${port}` || named === `localhost:${port}` || addresses().some((a) => named === `${a}:${port}`);
         if (!ok) { res.writeHead(403).end(); return; }
-        // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only.
-        if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { asks(req, res); return; }
+        const closed = !!tables && tables.within(id); if (closed) res.setHeader('content-security-policy', OWN_ONLY);
+        // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only. A graph asks the farm's model: not for a film with a table.
+        if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { if (closed) res.writeHead(403, { 'content-type': 'application/json' }).end('{"error":"A film with a table of the person\'s runs no graph."}'); else asks(req, res); return; }
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }).end(); return; }
         let rel = ''; let query = new URLSearchParams();
         try { const u = new URL(req.url || '/', 'http://x'); query = u.searchParams; rel = decodeURIComponent(u.pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
