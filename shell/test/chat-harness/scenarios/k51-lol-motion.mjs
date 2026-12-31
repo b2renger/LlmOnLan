@@ -402,6 +402,46 @@ export default [
         },
     },
     {
+        // The coordinator's rule of 2026-12-31: a picture may be booked by the agent, when the person's own words asked for ComfyQ; never a clip, never two at once, never again after a refusal or a stop.
+        name: 'k51-j-the-agent-asks-comfyq-for-a-picture-only-when-the-person-asked-for-comfyq',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const calls = async (/** @type {string} */ name) => (await comfyq(undefined)).filter((/** @type {any} */ c) => c.name === name).length;
+            const tick = async () => { for (let i = 0; i < 3; i += 1) { await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await new Promise((r) => setTimeout(r, 150)); } };
+            const line = (/** @type {number} */ n) => h.eval((/** @type {number} */ k) => document.querySelector(`.film-shot:nth-child(${k}) .film-why`)?.textContent || '', n);
+            const list = (/** @type {number} */ n, /** @type {number[]} */ by) => JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: Array.from({ length: n }, (_, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: `Lina walks, ${i + 1}.`, ...(by.includes(i + 1) ? { maker: 'comfyq' } : {}) })) });
+            const say = async (/** @type {string} */ text) => { const n = await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return document.querySelectorAll('#lolchat .chat-msg.assistant').length; }, text); await h.waitFor((/** @type {number} */ k) => (document.querySelectorAll('#lolchat .chat-msg.assistant').length > k ? true : null), { args: [n] }); };
+            await h.fresh(); await h.view('motion'); await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper. Lina walks."}' });
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present && (window.LolChat.app.farm.get().comfyq || {}).models > 0 ? true : null)); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+
+            // The person's words name it: the first pictures of the two shots, one after the other, and no clip.
+            await comfyq({ status: 'scheduled', ahead: 1, estimatedStart: 'in about 1 min' }); await fill(h, '.film-about', `A film made with ComfyQ. linger. write film.json: ${list(2, [1, 2])}`); await press(h, '.film-make'); await until(h, (s) => s.busy); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+            await until(h, (s) => !s.busy && s.jobs.length === 1 && s.jobs[0][0] === '01-x' && s.jobs[0][1] === 'waiting' && s.states[1][1] === 'busy', 40000); await tick();
+            h.eq([await calls('comfyq_generate'), await line(2)], [1, 'You asked for ComfyQ: LlmOnLan asks it for this picture next.'], 'one at a time'); await h.screenshot('k51-j-in-line');
+            await comfyq(null); await until(h, (s) => !s.jobs.length && s.film.shots.every((/** @type {any} */ x) => x.file === 'picture-1.png'), 40000); await tick(); h.eq([await calls('comfyq_generate'), await calls('upload')], [2, 0], 'a picture each, no clip');
+
+            // The agent gives it another shot by itself: nobody asked, nothing is booked.
+            await say(`Another shot, please. write film.json: ${list(3, [1, 2, 3]).replace(/"comfyq"/g, '"comfy\\u0071"')}`); await until(h, (s) => !s.busy && s.film.shots.length === 3 && s.film.shots[2].maker === 'comfyq'); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[2][1]], [2, 'todo']);
+
+            // A machine that takes no job: said on its line, not asked again, nor what stood behind it.
+            await comfyq({ refuse: 'The queue is full.' }); await say(`Two more by ComfyQ. write film.json: ${list(5, [1, 2, 3, 4, 5])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '04-x' && j[1] === 'failed')); await tick();
+            h.eq([await calls('comfyq_generate'), (await st(h)).states[4][1]], [3, 'todo']); h.assert(/The queue is full/.test(await line(4)), await line(4));
+
+            // A person's Stop on the first takes it out, and the second is not asked for.
+            await comfyq({ status: 'scheduled', ahead: 1 }); await say(`Two more by ComfyQ. write film.json: ${list(7, [1, 2, 3, 4, 5, 6, 7])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '06-x' && j[1] === 'waiting') && s.states[6][1] === 'busy');
+            await press(h, '.film-shot:nth-child(6) .film-shot-head'); await h.waitFor(() => document.querySelector('.film-cq-stop') || null); await press(h, '.film-cq-stop'); await until(h, (s) => !s.jobs.some((/** @type {any} */ j) => j[0] === '06-x') && s.states[6][1] === 'todo'); await tick(); h.eq([await calls('comfyq_generate'), await calls('comfyq_cancel')], [4, 1]);
+
+            // A stopped agent, then a farm that has no ComfyQ any more: nothing.
+            await say(`linger. Another by ComfyQ. write film.json: ${list(8, [1, 2, 3, 4, 5, 6, 7, 8])}`); await until(h, (s) => s.busy); await h.waitFor(async () => /08-x/.test((await window.LolChat.app.projects.read(window.LolChat.debug.film.state().projectId, 'film.json')).text) || null); await h.eval(() => { window.LolChat.app.controller.stop(); return true; });
+            await until(h, (s) => !s.busy && s.film.shots.length === 8); await tick(); h.eq(await calls('comfyq_generate'), 4, 'the agent was stopped');
+            await h.eval(() => { const f = window.LolChat.app.farm; const get = f.get.bind(f); f.get = () => ({ ...get(), comfyq: null }); return true; }); await say(`Another by ComfyQ. write film.json: ${list(9, [1, 2, 3, 4, 5, 6, 7, 8, 9])}`);
+            await until(h, (s) => !s.busy && s.film.shots.length === 9); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[8][1]], [4, 'todo'], 'no ComfyQ here now');
+        },
+    },
+    {
         // Step 7: a shot drawn by Blender, over the real main modules and a stand-in of the program (main.cjs wireShots). The agent writes
         // scene.py, Blender's check stops it, its next program has an error, the third is drawn: nobody pressed anything. A program that
         // this LlmOnLan did not write never runs by itself.

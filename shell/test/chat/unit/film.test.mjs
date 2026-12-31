@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -214,6 +214,16 @@ export default (/** @type {any} */ test) => {
     const long = 'Lina entre et regarde par la fenêtre. '.repeat(100).trim(); const was = { ...film, shots: film.shots.map((s, i) => (i ? s : { ...s, ask: long })) }; const back = (/** @type {string} */ ask, /** @type {string[]|null} */ had = paths) => withHands({ ...was, shots: was.shots.map((s, i) => (i ? s : { ...s, ask })) }, paths, was, had || undefined).shots[0].ask;
     for (const cut of [long.slice(0, 1930), `${long.slice(0, 1930)}... (line truncated to 2000 chars)`, `${long.slice(0, 1500)}…`]) assert.equal(back(cut), long);
     for (const ask of ['Lina entre.', `${long} Elle sourit.`, long.replace('Lina', 'Marie').slice(0, 1930)]) assert.equal(back(ask), ask); assert.equal(back(long.slice(0, 1930), null), long.slice(0, 1930), 'the person\'s own change, not after a turn');
+  });
+
+  test('ComfyQ is asked for by the person only: their words since the agent last changed a file, what they told it meanwhile, and no text of the film', () => {
+    const user = (/** @type {string} */ content) => ({ role: 'user', content }); const agent = (/** @type {any} */ o = {}) => ({ role: 'assistant', content: 'I give shot 2 to ComfyQ.', ...o });
+    assert.equal(wantsComfyq([user('Un film avec ComfyQ'), agent({ created: ['film.json'] })]), true, 'this message, and the reply that wrote the list');
+    assert.equal(wantsComfyq([user('Un film'), agent({ created: ['film.json'] })]), false, 'the agent named it, not the person');
+    assert.equal(wantsComfyq([user('by comfy q, please'), agent(), user('yes'), agent({ changes: [{ path: 'film.json' }] })]), true, 'asked, answered with a question, then yes');
+    assert.equal(wantsComfyq([user('Un film avec ComfyQ'), agent({ created: ['film.json'] }), user('Un autre plan'), agent({ changes: [{ path: 'film.json' }] })]), false, 'what was asked before the last change is over');
+    assert.equal(wantsComfyq([user('Un autre plan'), agent({ told: [{ text: 'fait par ComfyQ' }], changes: [{ path: 'film.json' }] })]), true, 'told while it worked');
+    assert.equal(wantsComfyq([]), false);
   });
 
   test('look: the sheet the page sends is a JPEG of a sensible size, or nothing', () => {

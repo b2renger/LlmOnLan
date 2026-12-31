@@ -93,6 +93,7 @@ registerStrings('film', {
   cqStop: 'Stop', tipCqStop: 'Takes the job out of ComfyQ’s queue, or stops it',
   cqCostPicture: 'A picture takes {typical}. Its machine now: {queue}.', cqCostClip: 'A clip takes {typical}. Its machine now: {queue}.',
   cqNone: 'This farm has no ComfyQ now: what was made stays, and nothing new can be asked.', cqAway: 'ComfyQ does not answer now: {why}',
+  cqLined: 'You asked for ComfyQ: LlmOnLan asks it for this picture next.',
   cqWriting: 'The farm’s model writes what ComfyQ is told…', cqBooking: 'Asking ComfyQ…', cqMade: 'Made. It is put in the film when the agent has finished.',
   cqWaiting: '{n} before you on ComfyQ. It starts {start}. You can close the film: it comes all the same.', cqNext: 'You are next on ComfyQ.',
   cqRunning: 'ComfyQ is making it: {typical} in all.', cqRunningNow: 'ComfyQ is making it.',
