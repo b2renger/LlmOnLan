@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (17:48), by day; recorded at 17:50.** Three pages and one question answered at once:
+  - (1) **[MOTION_IDEAS_PLAN](../plans/MOTION_IDEAS_PLAN.md): *"yes to all"*.** Its order (the words in fields first, then the turntable, the charts, ComfyQ's cards, the smaller ones), the three sentences for the privacy page, and the line for what is already true today.
+  - (2) **What the privacy page must say for client v0.2.38 (the page of 17:21): *"yes to all"*.** Its sentences are written as they are there, with the date of the agent's booking corrected. v0.2.38 waits for its last checks and for the owner's go.
+  - (3) **The Mac trial:** the owner ran it on their Mac; it stopped (*"0 lists found on the left"*) and sent nothing. The fault is ours to find.
+  - (4) **The admin key of spark-59f9's panel, read in a log by a session:** *"if it didn't leave the machine it ok"*. **It did leave it:** a session runs on Anthropic's servers, so what it reads goes there. Told in the answer; the condition of the yes is not met, so the question stays open: a new key, or not.
 - **2026-12-31, the chat (15:53), by day; recorded at 15:54.** The two pages of 15:36 and ComfyUI-Code2Video answered at once, *"yes to all"*. So:
   - (1) **The chat uses a window:** *"yes to the download, for the apps you should use chrome mainly, blender, twinmotion and unreal"*. cua-driver is downloaded and started for step 0 of [COMPUTER_USE_PLAN](../plans/COMPUTER_USE_PLAN.md), **on Chrome above all**, then Blender, Twinmotion and Unreal, in place of Word, Photoshop, SketchUp, Figma and the files window; here first, on their Mac later. The plan's rule *no presses in a browser* no longer fits the first app they name: it comes back to them with step 0's figures.
     Added the same hour (recorded at 16:02): *"you could try with windows os and I'll try with mac os to navigate the settings"*. So the trial covers **the system's own settings too: Windows' here, by a session; the Mac's by the owner**, with steps ready to follow.

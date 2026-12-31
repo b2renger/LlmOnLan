@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sw_vers; defaults write -g AppleLanguages -array ${{ matrix.lang }}; bad=0
+          set +e; sw_vers; defaults write -g AppleLanguages -array ${{ matrix.lang }}; bad=0
           for page in none privacy; do
             echo "=========== Settings open before: $page"; K="$RUNNER_TEMP/keep-$page"; mkdir -p "$K"; killall "System Settings" 2>/dev/null; sleep 2
             if [ $page = privacy ]; then open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; sleep 6; fi
