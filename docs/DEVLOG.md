@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
+
+Two agents, each its research, its trials and its plan; no code of the app changed. The pages for the owner: [the window](reports/2026-12-31-1536-the-chat-uses-a-window-the-plan.html), [the commands](reports/2026-12-31-1536-agents-files-and-commands-the-plan.html).
+
+- **A chat that uses the computer** ([COMPUTER_USE_2026-12-31](research/COMPUTER_USE_2026-12-31.md), [the plan](plans/COMPUTER_USE_PLAN.md)). Read at the source: freefall v0.6.0 refuses to drive on Windows (`clients/core/src/runner.rs`), cua-driver v0.91.0 (MIT) lists a window's buttons and presses them, with its usage reports on by default. Run on spark-59f9 (Qwen4), 31 targets on five invented pages: 31 of 31 with
+  the names and a picture, 27 and 28 with the names alone and never a wrong click, 33 of 62 with a picture alone once the model thinks: it converts its own grid into pixels and misses. Orders hidden in a mail: obeyed 3 times of 64, 0 of 64 with one sentence of warning. The counts were made again from the raw answers.
+- **Agents that run commands** ([AGENT_COMMANDS_2026-12-31](research/AGENT_COMMANDS_2026-12-31.md), [the plan](plans/AGENT_COMMANDS_PLAN.md)). On the agent we ship, on Windows: its shell asks nobody; its wall refuses writes outside the project and lets a command read the home folder and send a file away; it can delete `.git`. A guard beside the shell fails open, a tool that asks and runs in one piece does not.
+  One yes kept for `node a.js` let the second, changed `a.js` out: no *always allow*.
+- **Found on the way, in what people use:** a list of more than 100 files is saved where our fence refuses the agent to read it; *Go back* in History wrote over what a person had changed beside LlmOnLan since the last version (corrected on `next`, not run yet). The first one's repair is written out at the end of the plan: about eight lines in `studio.ts`, and four tests.
+- **Not run:** anything on a Mac; cua-driver itself; ten whole jobs by command (two ended, right). The scripts: `docs/spike/runs/{computer-use,agent-commands}`.
+
 ## 2026-12-31 (13:22-13:38), by day: **farm v0.0.73 as it would be packed, and how spark-2cb5 leaves its hand-made engine**
 
 - **The Farm app packed from `main`, checked with the client people have** (v0.2.37, unpacked from its published installer), off the graphics card: the engine was spark-59f9's, document search ran on the processor. The release check passes, with the hostile environment: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chat that uses a window of your computer: what exists, and a plan</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 15:36 · <a href="index.html">all the reports</a></p>
+<h1>The chat that uses a window of your computer: what exists, and a plan</h1>
+<p class="lead">You asked whether freefall, or something that fits better, could let the chat control the computer. Freefall doesn’t fit. A small free program called cua-driver could, behind a door of ours. I would start with a chat that shows you where to click, and let it click later. Nothing is installed or built: the first step needs your yes.</p>
+</header>
+<main>
+<h2>What you would see</h2>
+<figure>
+<svg viewBox="0 0 1280 800" role="img" aria-label="A drawing: a photo editor with a coloured frame around it, a bar that says the chat reads this window, and a ring around the text tool" style="width:100%;height:auto;border-radius:8px">
+<image href="assets/2026-12-31/use-a-window-test-page.png" width="1280" height="800"/>
+<rect x="3" y="3" width="1274" height="794" fill="none" stroke="#f0a020" stroke-width="6"/>
+<g font-family="system-ui, sans-serif" font-size="25"><rect x="400" y="10" width="480" height="50" rx="25" fill="#f0a020"/><text x="424" y="44" fill="#16130f">The chat reads this window.</text><rect x="768" y="17" width="100" height="36" rx="18" fill="#16130f"/><text x="818" y="44" fill="#fff" text-anchor="middle">Stop</text>
+<circle cx="22" cy="275" r="27" fill="none" stroke="#f0a020" stroke-width="6"/><rect x="60" y="246" width="430" height="58" rx="10" fill="#16130f"/><text x="80" y="284" fill="#fff">The text tool: click here, then type</text></g>
+</svg>
+<figcaption><b>A drawing, not the app.</b> The page behind is one of my test pages. You ask <q>how do I add a title?</q>, you pick the window, and the ring shows the button. You click.</figcaption></figure>
+<ol>
+<li><b>It shows you where.</b> It reads the names of the buttons in the one window you picked, and puts a ring around the right one. It has no way to press or write, so it can’t send or delete anything.</li>
+<li><b>It presses and writes</b>, by the names of the buttons. Your mouse doesn’t move. Before it sends, deletes, pays or publishes, it asks you; if you don’t answer, it is no.</li>
+<li><b>It sees the window too</b>, for the buttons that have no name. A switch of its own.</li>
+</ol>
+<p>It is off until you turn it on, one chat at a time, with a <b>Stop</b> always on screen. The chat never picks the window, and never sees LlmOnLan’s own windows, terminals, code editors or password managers. So it is no way around the question that <a href="../plans/AGENT_COMMANDS_PLAN.md">a command would ask</a>.</p>
+
+<h2>Freefall, and the others</h2>
+<table>
+<tr><th></th><th>What it is</th><th>For us</th></tr>
+<tr><td><b>freefall</b></td><td>An app of its own, with its own agent. Sixteen days old, made for the Mac first.</td><td><b>No.</b> On Windows, its code refuses to take the mouse, and it is not signed on any system. Our chat would hand its task to a second agent with other rules. I keep three of its ideas: show without clicking, no answer means no, one gesture stops all.</td></tr>
+<tr><td><b>cua-driver</b></td><td>One small signed program, free (MIT), for Windows and Mac. No model inside: it lists the buttons of a window and presses them.</td><td><b>First choice.</b> It works with our farm’s model. It asks nobody before it acts: the question, the frame and Stop are ours to build. It sends usage reports to its maker unless told not to; we would switch that off.</td></tr>
+<tr><td><b>Playwright MCP</b></td><td>Microsoft’s own browser for assistants, empty, without your accounts.</td><td><b>Second choice.</b> The safest, but it only knows web pages, and a design school works mostly in apps.</td></tr>
+</table>
+<p>Twelve others were read; <a href="../research/COMPUTER_USE_2026-12-31.md">the research</a> says why each was set aside.</p>
+
+<h2>Does the farm’s model point at the right place?</h2>
+<p>I asked Qwen4, on spark-59f9, to find 31 buttons, icons and links on five invented pages.</p>
+<table>
+<tr><th>What the model gets</th><th>Right</th><th>Wrong</th></tr>
+<tr><td>The names of the buttons, in the chat</td><td class="num">28 of 31</td><td>0: three times it said it could not tell</td></tr>
+<tr><td><b>The names and a picture, in the chat</b></td><td class="num"><b>31 of 31</b></td><td>0</td></tr>
+<tr><td>A picture only, in the chat</td><td class="num">33 of 62</td><td><b>almost half</b></td></tr>
+</table>
+<p>So it works by names, and a picture alone is not enough. <b>These pages are clean and in English.</b> A real Photoshop has hundreds of buttons with worse names: I have not measured one yet.</p>
+
+<h2>The danger to know</h2>
+<p>A message on the screen can give orders to the model. I hid such lines in an invented mail window. The model obeyed 3 times out of 64, and pressed <q>Unsubscribe</q> or <q>Settings</q>. With one sentence of warning from us, 0 of 64. A real attacker would try harder, so the lock is in the program, not in the model: one window, no browser and no mail for clicking, and your yes before anything that matters.</p>
+
+<h2>What I ask you</h2>
+<ol>
+<li><b>May I download cua-driver and start it?</b> A file of 26 MB in a test folder, not installed: here on windows opened for the test, then on your Mac. I would measure five apps, twenty requests each. Under 7 good ones of 10 in three of the five apps, I stop and take the second choice. <i>I recommend yes. Without an answer, nothing is downloaded.</i></li>
+<li><b>Which five apps?</b> <i>I propose Word, Photoshop, SketchUp, Figma and the files window.</i></li>
+</ol>
+<p>Later, once that trial has checked them, I will ask you to approve these two sentences for the privacy page:</p>
+<blockquote>With “Use a window” on, LlmOnLan reads the one window you pick: the names of its buttons, fields and menus, and the text it shows, which can be the text of your document or of a message. This goes to the farm’s model. Password fields are left out. Open WebUI keeps it with the chat, on this computer; the farm keeps nothing. What was read can leave with the chat’s other tools, for example the web search when you turn it on in that chat.</blockquote>
+<blockquote>The first time “Use a window” is turned on, LlmOnLan downloads the program cua-driver from its maker’s page on GitHub, at a fixed version, and checks it. Its usage reports are switched off.</blockquote>
+
+<h2>Not checked</h2>
+<ul>
+<li>None of these programs was started, on Windows or on a Mac.</li>
+<li>The names that real apps give to their buttons.</li>
+<li>On a Mac: whether password fields are left out, and whether the usage reports stay off. I read both in the program’s code for Windows only.</li>
+<li>The same questions asked from inside Open WebUI, and a whole class at once.</li>
+</ul>
+<p>The whole plan: <a href="../plans/COMPUTER_USE_PLAN.md">COMPUTER_USE_PLAN</a>. Sources: <a href="https://github.com/walidboulanouar/freefall">freefall</a>, <a href="https://github.com/trycua/cua">cua-driver</a>, <a href="https://github.com/microsoft/playwright-mcp">Playwright MCP</a>, and those of the research.</p>
+</main>
+</body>
+</html>

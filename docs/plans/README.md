@@ -474,6 +474,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)** (2026-12-31, from the owner's ask of 14:55): our agents look after files (step 1, no question to answer), then run a command when the person says yes to it (step 2, LOL Vibe only). Tried on the real agent the same day:
+  the wall of the agent we ship holds what a command writes, not what it reads nor the internet. Two sentences for `privacy.md`. **S**, then **M**. Its step 0 (over 100 files, the agent is sent to a list that our own fence refuses) is a fault that ships today: approved in advance.
+- **[COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)** (2026-12-31, same ask): the chat uses one window that the person picks, by the names of its buttons: it shows where to click, later it clicks. Not freefall: cua-driver behind a door of ours. Step 0 needs the owner's yes to download it and start it. **S**, **M**, **M**, **S**.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
