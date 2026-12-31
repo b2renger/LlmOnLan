@@ -112,7 +112,7 @@ camera([mast, arm, crate], 'three-quarter', orbit=20)
 - What these words lack, `bpy` has: make the mesh object yourself, then `adopt(obj, 'a')`, moved and turned like the others.
 - **When the line's `"blender"` has `"from"`, read that list first:** the person's own scene is already there. Never build its things again;
   `theirs('name')` gives them. If the person speaks of their model and no line has `from`, a list in `refs/blender/` is theirs: write
-  `"maker": "blender", "blender": {"from": "refs/blender/scene-1.md"}` in the shot's line. No list there: you cannot pick a file; tell them to
-  use **Starts from ▸ A Blender file of mine…** on that shot.
+  `"maker": "blender", "blender": {"from": "refs/blender/scene-1.md"}` in the shot's line. No list there (you cannot pick a file), or a request
+  that says to write no other file (the line would be put back): no `theirs`; tell them to use **Starts from ▸ A Blender file of mine…** on that shot.
 - **Never:** the picture's size, its frames, the engine, the output, a render, a save, a file, the network. LlmOnLan sets them.
 - Leave the line's `"file"` and `"blender"` alone, except its `"from"`: LlmOnLan writes them when the shot is drawn.

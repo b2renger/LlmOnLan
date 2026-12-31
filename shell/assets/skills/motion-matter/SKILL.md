@@ -96,7 +96,7 @@ at `y = b`.
   faces us. `cone` [radius at the foot, half height, radius at the top]. `ring` [radius, 0, thickness], faces us.
 - `color`: the film's own, `'a'` red or coral, `'b'` blue, `'c'` yellow, `'d'` green, `'ink'`, `'white'`, `'ground'`; a thing its colour makes
   known (a leaf, bread, a brick) takes a `'#rrggbb'`.
-- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a canvas of w x h).
+- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a canvas of w x h; by `g` alone: no second canvas, no `Path2D`).
 - `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
   Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
   shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours;

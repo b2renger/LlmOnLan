@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (16:08-16:29), by day: **the review's findings on a Blender shot's program and on a painted print, mended** (branch `review2-look`, not on `main`)
+
+- **A shot's program could reach the system without a question.** `scene.py` ran in the same names as `lol3d.py`, whose `os` came with them, and `onlyDraws` did not look for it, in v0.2.37 too. Now `shot.py` gives the program names of its own (the words, `bpy`, `math`), and `onlyDraws` refuses `os.` and the other ways round that were found: another name for a module, another
+  spelling, a string whose end is hidden, a thing named by a string, Blender's own classes, a node that reads a file, a driver. So a program's own `H`, `SECONDS` or `size` changes no word any more.
+- **Fewer questions for nothing:** a comment, what a label says and the numbers of numpy ask nothing. Of the 278 different programs that the models wrote in the trials, 7 waited for a yes, 3 do now (a font's file, a `getattr`, `bpy.app.handlers`).
+- **A painter that moves the pen and does not put it back** made the words measured after it too large or too small, also when it failed: the pen is saved and put back round it.
+- **Said in the skills, not built:** a painted print sees what is drawn by `g` alone (no second canvas, no `Path2D`); a request that says to write no other file gets no `theirs`.
+- **For the release note:** a person seated on a chair now brings a stool of their own; in an older film with a chair behind them, both are seen. `seat: false` takes the stool away.
+- **Run:** the units `film`, `blender-shots`, `lol-cells`, `lol-stage`, `lol-motion`, `skills`, `own-blend`, `film-panel`, the chat's lint; each new test fails on the code before. 40,000 random programs compared with what Python itself reads: no name hidden from `onlyDraws`.
+- **Not run:** a real Blender with the names of its own (the 278 programs ran on stand-ins, with the same end as before), the whole test suite, a real canvas.
+
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 
 Two agents, each its research, its trials and its plan; no code of the app changed. The pages for the owner: [the window](reports/2026-12-31-1536-the-chat-uses-a-window-the-plan.html), [the commands](reports/2026-12-31-1536-agents-files-and-commands-the-plan.html).
