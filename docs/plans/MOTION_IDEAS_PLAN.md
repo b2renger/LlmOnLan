@@ -142,8 +142,8 @@ Sent to the ComfyQ session on 2026-12-31, so that its first two cards (a chart f
 
 **What LOL Motion asks of a ComfyQ card that makes one shot of a film (through ComfyQ's own MCP; no card is known to us by its name)**
 1. In `comfyq_list_cards`: `kind: "motion graphics"` (a kind of its own: v0.2.37 could take another one for its video model), `returns: "video"` or `"picture"`, `needs`: a list among `picture` and `table`, empty when words are enough (a card that needs a video is not offered for now).
-2. In `comfyq_card_guide`, each input may have a `role`: `words`, `table`, `color-ground`, `color-ink`, `color-accent`, `typeface`, `width`, `height`, `seconds`, `fps`. Without one, our form shows its label, type, default, choices, min, max and step as today.
-3. Size: 1920x1080, 1080x1920 and 1080x1080 at least, drawn at the size asked, with no bars. A size it cannot draw is refused, never changed in silence.
+2. In `comfyq_card_guide`, each input may have a `role`: `words`, `table`, `color-ground`, `color-ink`, `color-accent`, `typeface`, `size`, `seconds`, `fps`. Without one, our form shows its label, type, default, choices, min, max and step as today.
+3. Size, one choice (ComfyQ's session, 2026-12-31 16:36): wide 1920x1080, tall 1080x1920, square 1080x1080, drawn at the size asked, with no bars. The texts of a clip are one field, one line a text: *"0-4 title: The city at night"*, *"5-9 label at 62,40: Steel street lamp"*. A size it cannot draw is refused, never changed in silence.
 4. Pictures a second: the number given (our films are at 30), constant. Length: 0.5 to 60 s, and the file lasts what was asked, to one picture.
 5. Silent: no sound track. The first picture and the last are whole pictures, not black.
 6. Colours: text `#rrggbb`. `color-ground` fills the whole picture.

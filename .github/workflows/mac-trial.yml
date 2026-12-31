@@ -1,0 +1,27 @@
+# COMPUTER_USE_PLAN step 0, the owner's own trial on a Mac: the script they will paste in Terminal, run here first with a stand-in farm (2026-12-31).
+# It proves that the script starts, checks and stops cua-driver, and reads the names of System Settings; it says nothing of the model. To be removed with the trial.
+name: mac-trial
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['docs/spike/mac-trial/**', '.github/workflows/mac-trial.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -o pipefail
+          node docs/spike/mac-trial/farm.cjs > "$RUNNER_TEMP/farm.log" & sleep 2
+          # "q" answers the question of the permission, if GitHub's Mac has not given it: the script then stops and says so.
+          printf '127.0.0.1:%s\nsecret\nq\n' "$(head -1 "$RUNNER_TEMP/farm.log")" | bash docs/spike/mac-trial/trial.sh 2>&1 | tee "$RUNNER_TEMP/out.log" || true
+          echo "== what the farm was sent"; tail -n +2 "$RUNNER_TEMP/farm.log" | head -80
+          echo "== left"; ls "$TMPDIR" | grep lol-trial || echo nothing
+          grep -q '^right: ' "$RUNNER_TEMP/out.log"
