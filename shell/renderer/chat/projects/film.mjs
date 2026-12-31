@@ -16,7 +16,7 @@ export const STYLES = Object.freeze({
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);
 export const MAX_SHOTS = 40;
-/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'blender': the agent writes scene.py, and the person's Blender draws it (below). 'comfyq': a machine of the school, at a person's press (below). */
+/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'blender': the agent writes scene.py, and the person's Blender draws it (below). 'comfyq': a machine of the school (below). */
 export const MAKERS = Object.freeze(['3d', 'blender', 'comfyq']);
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
@@ -213,6 +213,14 @@ export const LOOK_WORDS = Object.freeze({
 });
 
 export const TOLD_SCHEMA = Object.freeze({ type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false });
+/** Whether the person asked for ComfyQ: in what they wrote since the agent last changed a file, this turn's message and what they told it meanwhile included. No text of ours around their words names it. @param {any[]} path the chat, up to and with the agent's reply */
+export function wantsComfyq(path) {
+  for (let i = path.length - 1; i >= 0; i -= 1) {
+    const m = path[i]; if (m.role !== 'user' && i < path.length - 1 && ((m.changes || []).length || (m.created || []).length)) return false;
+    if ((m.role === 'user' ? [m.content] : (m.told || []).map((/** @type {any} */ x) => x.text)).some((/** @type {any} */ w) => /comfy\s?q/i.test(String(w || '')))) return true;
+  }
+  return false;
+}
 /** What the farm's model is asked, to write what ComfyQ is told. The rules are those of ComfyQ's guides for FLUX.3 and LTX 2.5. @param {any} film @param {any} s @param {'picture'|'clip'} what */
 export function askTold(film, s, what) {
   const look = LOOK_WORDS[film.style] || LOOK_WORDS.affiche; const kin = film.shots.filter((/** @type {any} */ o) => o.id !== s.id && o.comfyq && toldOf(o, 'picture')).slice(-3); const old = (s.comfyq || {})[what];

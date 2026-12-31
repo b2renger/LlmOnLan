@@ -88,6 +88,14 @@ export default (/** @type {any} */ test) => {
     const n = l.booked().length; assert.equal((await jobs.make('p1', '01-a', 'comfyq', picture)).code, 'E_REFUSED', 'nothing was booked: it can be asked again'); l.off = false; l.q.now = null; assert.equal(l.booked().length, n);
   }));
 
+  test('shots: a Stop pressed while the job is being asked for holds: it is taken out as soon as it has a name', async () => world(async (l) => {
+    /** @type {(v: string) => void} */ let named = () => {}; /** @type {string[]} */ const stopped = []; const maker = { start: () => new Promise((r) => { named = r; }), look: async () => ({ state: 'made' }), take: async () => ({ ext: 'png', bytes: PNG }), stop: async (/** @type {string} */ r) => { stopped.push(r); } };
+    /** @type {any[]} */ const said = []; const jobs = createShotJobs({ folder: async () => path.join(l.root, 'p1'), emit: (/** @type {any} */ m) => said.push(m), memory: path.join(l.root, 'other.json'), makers: { comfyq: maker }, everyMs: 5 });
+    const asked = jobs.make('p1', '01-a', 'comfyq', picture); await new Promise((r) => setTimeout(r, 20)); assert.deepEqual(await jobs.stop('p1', '01-a'), { ok: true }); named('job-1');
+    assert.equal((await asked).code, 'E_STOPPED'); assert.deepEqual([stopped, jobs.of('p1'), said], [['job-1'], [], []]);
+    const next = jobs.make('p1', '01-a', 'comfyq', picture); await new Promise((r) => setTimeout(r, 20)); named('job-2'); assert.deepEqual(await next, { ok: true }, 'the next one is not held back'); jobs.end();
+  }));
+
   test('shots: an answer that never comes after a booking is not asked for again', async () => world(async (l) => {
     let asked = 0; const maker = { start: async () => { asked += 1; throw new Error('timeout'); }, look: async () => ({ state: 'made' }), take: async () => ({ ext: 'png', bytes: PNG }), stop: async () => {} };
     const jobs = createShotJobs({ folder: async () => path.join(l.root, 'p1'), emit: () => {}, memory: path.join(l.root, 'other.json'), makers: { comfyq: maker }, everyMs: 5 });
