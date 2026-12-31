@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (12:23), by day; recorded at 12:24.** The owner quoted the questions of three pages (the sum-ups of 2026-12-30 19:10 and 2026-12-31 07:28, the five films of 05:44) and answered *"yes to all"* to each, then: *"Yes this is the direction but we can still go further, the characters are bad though they should be simpler. No sound. Yes to typeface"*, *"we should be able to use tools from appcraft or even blender from this lol motion tab"*, *"Very good work ! Continue onto the targets and objectives we fixed."* So:
+  - (1) **Client v0.2.37 is published,** with the sentence on *Let the agent run its code* in privacy.md.
+  - (2) **The films' new look goes into LOL Motion as a style** beside today's, once it is light enough for a MacBook, and goes further. **The characters are to be simpler.**
+  - (3) **No sound in the films.** The same message says yes to all of the 07:28 page, where *the computed sound is kept* was one of three; *"No sound"* is the owner's own words on the films' page, so it is what counts.
+  - (4) **Two or three open typefaces come with LlmOnLan** (a free licence, shown to the owner first).
+  - (5) **The notes on a film's shots go out,** with their sentence in privacy.md, and LOL Vibe's line on a marked page is corrected with the same words (the agent's copy stays 30 days on this computer).
+  - (6) **Farm v0.0.73: yes to the sentence on what the set-up downloads, and to the release after one real run of Strata,** an evening with this computer's farm closed. The second sentence, on what Strata keeps on the farm's disk, was not on the page they answered (it said that it would come back): **it still needs their yes.**
+  - (7) **The nine files of LOL Computer's camera may be published on our GitHub** (MediaPipe's, onnxruntime-web's, the hands', bodies' and faces' models, LibreYOLO26n; 72 MB; their licences beside them), with the two sentences: the Watch box's camera, and its download at the first *Start*. The microphone comes later, with its own question.
+  - (8) **LOL Motion can use the tools of the ArtCraft apps and of Blender:** a new ask, with its plan first (what the agent may call, and what it sends).
+  - (9) Confirmed again: the agent's own programs (off by default), the look at the film, the chat's suggestions, the farm's first setup that chooses the model.
+  - (10) **Another session wants the graphics card for a few hours.** Told: LlmOnLan's sessions use neither the card nor the farm until the night session of 02:00.
 - **2026-12-31, the chat (01:53), by day; recorded at 01:53.** *"Lets continue the work and keep the features and releases coming !"* So the features go on and the releases stay small and frequent. It names no release: each one's go is still asked in one sentence.
 - **2026-12-31, the chat (01:50), by day; recorded at 01:53.** *"ok in lol motion we should be able to anotate each shot. But we are far from what projects like ffframes showcase. We need a better harness, a better thinking and a better visual outcoume (probably with shaders) something more polished and we need to be aware of the 12 principles of ani"* (cut there; read as *animation*). So:
   - (1) **LOL Motion: a person annotates each shot,** on its picture.

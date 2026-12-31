@@ -25,8 +25,9 @@
   The app repairs a half-downloaded copy there before the start of a folder still on it.
 - **Over the network (all to the trusted‑LAN farm, which stores nothing; the client trusts its network, so use it on one you trust: a device that answers as a farm gets this list, above all a new client's first farm, but every address stays on the host the chat goes to, except the ComfyQ machines, whose addresses the farm gives, 2026-11-06 and 2026-12-30):** the chat context per
   completion (from OWUI, LOL Vibe, or a Computer Instruction — with an Image box's or a Preview's rendered pixels when wired);
-  LOL Vibe: a marked screenshot of the person's own project page, sent with a request to the coding agent (kept only in
-  the project's `refs/annotations/`; the owner's yes 2026-11-27 16:04, VIBE_ANNOTATE_PLAN step 2);
+  LOL Vibe: a marked screenshot of the person's own project page, sent with a request to the coding agent (the picture stays in
+  the project's `refs/annotations/`, and the agent's copy of it stays in LlmOnLan's data folder on this computer for 30 days; the owner's yes 2026-11-27 16:04,
+  VIBE_ANNOTATE_PLAN step 2, and 2026-12-31 12:23 for the words on the copy);
   LOL Vibe: a picture or an SVG a person puts in a chat tied to a project with Shift + drop, **Add to project's code**,
   or a picture chip's own menu (and an SVG dropped there), saved in the project's `refs/` and sent with a request to the
   coding agent when it reads it (the owner's yes 2026-12-01 09:05, PICTURE_TO_PAGE_PLAN steps 2–4; the way in changed
@@ -84,7 +85,9 @@
   10 s: a random id made once per install and kept in the app's settings, hostname, platform, version, idle seconds;
   `shell/src/main/index.ts` `getClientId`). The last two lines: the owner's yes 2026-12-03 (review M3).
 - While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them. — the owner's yes
-  2026-12-30 19:21 (LOL_MOTION_PLAN, question 5; not released yet).
+  2026-12-30 19:21 (LOL_MOTION_PLAN, question 5; since v0.2.37).
+- With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
+  2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
   armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs; a Home box also reads the home's forecasts, its calendar's events and the past values of its devices — and what a model read can leave with its other
@@ -122,7 +125,7 @@
   machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
   address its operator added.
 - When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it. — the owner's yes
-  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8; not released yet).
+  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8; since v0.2.37).
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,
@@ -152,8 +155,8 @@
   - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
-- **The farm's Strata engine, and the Farm app's first screen** (built on `main` 2026-12-31, **not released: these two sentences wait for
-  the owner's yes, and no farm is released with either before it**):
+- **The farm's Strata engine, and the Farm app's first screen** (built on `main` 2026-12-31, **not released: the first sentence waits for
+  the owner's yes, and no farm is released before it**; the second, the owner's yes 2026-12-31 12:23):
   - "**The farm's Strata engine** (a few people, who share its speed): it listens on this computer only, keeps no conversation on the disk and sends nothing out
     (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted;
     what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again."
