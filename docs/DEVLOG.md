@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-31 (22:11-23:11), by day: **six ready-made films, whose every word is a field**
+## 2026-12-31 (22:11-23:34), by day: **six ready-made films, whose every word is a field**
 
 MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a project in 20 s, a recipe, a workshop's rules, a thank-you: under the form of LOL Motion, *Or start from one of ours, and change its words*. One press copies the film into a project of the person's own, with a first version in its History. No agent, no model.
 
@@ -17,8 +17,8 @@ MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a pro
 - **English on disk, French beside** (`fr.json`): the French words go in by the same function as the fields, on a computer in French. One set of shots to keep, 30 short lines more.
 - **What a longer word did.** With French words and with another subject (`ready-other.json`), the first drawings had titles cut, one text on another, words on the cake. The library wrote a long text on more lines and never looked at its height: `k.title` and `k.text` now take a `height`, and write smaller until it all fits. The films use it, nothing else changes: a text with no `height` is drawn as before.
 - **Seen by the coordinator, corrected:** the dates (13 March, 1 April to 30 June 2027); rule 1 shows safety glasses, rule 2 a tail with its tie; the letters far from the gear; the bubble off the heads; the works whole at the end of the camera's move; a round cake where there was a loaf. **Seen by me on the French sheets:** the wrong words on the jars (a field's order is the order in the file), two names of three on a dark plate, a title on the light.
-- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; the letters taken wide, then narrow; with the `height`s taken out of four shots it fails on their three films); the page's own check, with the real letters: 0 fault for the six in English and in French, and for the four flat ones about another subject; `k64` in the real client; lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
-- **To know:** the fields change the words, not the pictures: the glasses and the hair of rules 1 and 2, the cake and the clock at 35 minutes, the project's lamp stay until *Redo this shot*. Wide format only.
+- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; the letters taken wide, then narrow; with the `height`s taken out of four shots it fails on their three films); the page's own check, with the real letters: 0 fault for the six in English, in French and about another subject; `k64` in the real client, 1 of 1; the first 17 of `k51`, all passed, then stopped by the clock (its last ones and `k53` are to run after the merge); lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
+- **To know:** the fields change the words, not the pictures: the glasses and the hair of rules 1 and 2, the cake and the clock at 35 minutes, the project's lamp stay until *Redo this shot*. In the exhibition's dates, words on two lines (“Monday 21 to Friday 25 June”) have a letter half behind the tall block, and the check says nothing. Wide format only.
 
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 
