@@ -157,10 +157,10 @@ export function createTables(app, doc, film) {
 /** The message box and the other fields outside the panel, for the chat of a film: also when it is open in LOL Vibe. @param {any} app */
 export function install(app) {
   /** @type {Map<string, boolean>} */ const films = new Map();
-  /** The film of the open chat, or ''. */
-  const filmHere = async () => { const cur = app.controller && app.controller.current ? app.controller.current() : null; const id = String((cur && cur.thread && cur.thread.studio && cur.thread.studio.projectId) || ''); if (!id || !app.projects) return ''; if (!films.has(id)) { const m = await app.projects.meta(id); if (!m || !m.ok) return ''; films.set(id, m.project.kind === 'film'); } return films.get(id) ? id : ''; };
+  /** The film of the open chat, or ''. Asked of the store: the controller's copy of a new chat does not have its project yet. A project that cannot be read may be a film. */
+  const filmHere = async () => { const at = app.state && app.state.threadId; const th = at && app.repo ? await app.repo.getThread(at) : null; const id = String((th && th.studio && th.studio.projectId) || ''); if (!id || !app.projects) return ''; if (!films.has(id)) { const m = await app.projects.meta(id); if (!m || !m.ok) return id; films.set(id, m.project.kind === 'film'); } return films.get(id) ? id : ''; };
   const toFilm = async (/** @type {any} */ start) => { const id = await filmHere(); return id ? give(app, id, [], start) : false; };
-  const message = offerFor(app, { text: () => app.composer.getDraft().text, set: (s) => app.composer.setText(s), put: (el) => app.composer.region('above').append(el), give: toFilm });
+  const message = offerFor(app, { text: () => app.composer.getDraft().text, set: (s) => app.composer.setText(s), put: (el) => app.composer.region('above').after(el), give: toFilm });
   const stops = async () => { if (!tableIn(app.composer.getDraft().text, left) || !(await filmHere())) { message.hide(); return false; } return message.holds(); };
   app.registry.add(SLOTS.BEFORE_SEND, { id: 'film-table', order: 1, stage: 'gate', tells: true, run: async (/** @type {any} */ draft) => ((await stops()) ? null : draft) });
   app.bus.on(EV.DRAFT_CHANGE, () => { if (app.composer) void stops(); });
