@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.35 system-ui, sans-serif; background: #f6f4ef; color: #1d1b18; }
+header { padding: 28px 28px 12px; }
+h1 { margin: 0; font-size: 34px; }
+header p { margin: 4px 0 16px; color: #5b554c; }
+.groups { display: flex; gap: 8px; flex-wrap: wrap; }
+.groups button { font: inherit; padding: 8px 14px; border: 1px solid #b9b1a3; border-radius: 6px; background: #fff; cursor: pointer; }
+.groups button[aria-pressed=true] { background: #1d1b18; color: #fff; border-color: #1d1b18; }
+.scroll { overflow-x: auto; padding: 0 28px 28px; }
+.table { min-width: 860px; display: grid; grid-template-columns: 56px repeat(5, 1fr); grid-template-rows: 34px repeat(18, 30px); column-gap: 6px; }
+.day { font-weight: 600; align-self: center; }
+.hour { grid-column: 1; font-size: 12px; color: #7a7266; transform: translateY(-8px); }
+.line { grid-column: 2 / -1; border-top: 1px solid #ddd6c8; }
+.session { margin: 1px 0; padding: 6px 9px; border-radius: 6px; overflow: hidden; }
+.session b { display: block; font-weight: 600; }
+.session span { font-size: 12px; }
+.print { background: #ffd7c2; } .film { background: #cfe3ff; } .object { background: #d7efcf; } .all { background: #ece0ff; }
+@media (max-width: 600px) { header { padding: 20px 16px 10px; } h1 { font-size: 27px; } .scroll { padding: 0 16px 20px; } }

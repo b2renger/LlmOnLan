@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-look="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The library, at any hour</title>
+<link rel="stylesheet" href="night.css">
+</head>
+<body>
+<header>
+  <p class="name">The school's library</p>
+  <button id="look" type="button" aria-pressed="false">Night</button>
+</header>
+<main>
+  <h1>A quiet place, until late</h1>
+  <p class="lead">Forty seats, a long table, and somebody who knows where every book is.</p>
+  <section class="cards">
+    <article class="card hours"><h2>Opening hours</h2><dl><dt>Monday to Thursday</dt><dd>8:30 to 22:00</dd><dt>Friday</dt><dd>8:30 to 19:00</dd><dt>Saturday</dt><dd>10:00 to 17:00</dd></dl></article>
+    <article class="card"><h2>Borrowing</h2><p>Five books for three weeks. Magazines stay here, and the scanner is free.</p></article>
+    <article class="card note"><h2>This week</h2><p>The type collection is out of its boxes, on the long table, until Friday evening.</p></article>
+  </section>
+  <form id="ask"><label for="q">Ask for a book</label><div class="row"><input id="q" name="q" required placeholder="A title or a name"><button type="submit">Ask</button></div><p id="said" role="status"></p></form>
+</main>
+<script src="night.js"></script>
+</body>
+</html>

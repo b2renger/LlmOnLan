@@ -7,7 +7,7 @@ const rows = new Map(); for (const l of fs.readFileSync(path.join(WORK, 'runs.js
 const id = (k, i) => crypto.createHash('sha1').update(k + '#' + i).digest('hex').slice(0, 6);
 const claims = []; for (const [k, r] of rows) (r.faults || []).forEach((t, i) => claims.push({ id: id(k, i), k, page: r.page, text: typeof t === 'string' ? t : JSON.stringify(t) }));
 if (process.argv[2] === 'blind') {
-    for (const p of Object.keys(KEY).filter((x) => x !== 'about')) { console.log(`\n== ${p}: ${KEY[p].fault || 'the page is right'}`); for (const c of claims.filter((c) => c.page === p).sort((a, b) => (a.id < b.id ? -1 : 1))) console.log(c.id, c.text); }
+    for (const p of Object.keys(KEY).filter((x) => !x.startsWith('about'))) { console.log(`\n== ${p}: ${KEY[p].fault || 'the page is right'}`); for (const c of claims.filter((c) => c.page === p).sort((a, b) => (a.id < b.id ? -1 : 1))) console.log(c.id, c.text); }
     for (const [k, r] of rows) if (!r.faults) console.log('no list:', k, r.ended, r.end, (r.last || '').slice(-300));
 } else {
     const judged = JSON.parse(fs.readFileSync(path.join(process.argv[3] || __dirname, 'judged.json'), 'utf8')), by = {}, cell = {};
