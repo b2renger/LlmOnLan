@@ -9,6 +9,7 @@
 // film's check quotes) names the columns, and never a cell.
 
 import { poly, circle, clamp, mix } from './lol-shapes.mjs';
+import { contrast } from './lol-styles.mjs';
 
 /** @typedef {CanvasRenderingContext2D} G */
 /** @typedef {{i: number, name: string, v: number|null, t?: number}} Row */
@@ -150,6 +151,8 @@ export function aliasOf(d) {
   return (/** @type {string} */ s) => { const x = tidy(s); let is = told.get(x); if (!is) { if (d.title && tidy(d.title).includes(x) && !names.has(x)) is = d.raw; else { n += 1; is = names.has(x) ? d.say.label(n) : /\d/.test(x) ? d.say.figure(n) : d.say.text; } told.set(x, /** @type {string} */ (is)); } return is; };
 }
 
+/** The colour of the big figure: the accent, or that of the letters where the accent can hardly be read on its ground (a pencil's peach on cream: 2.4). @param {any} c the style's colours */
+export const figureIn = (c) => (/^#/.test(c.a) && /^#/.test(c.ground) && contrast(c.a, c.ground) < 2.6 ? {} : { color: 'a' });
 /** The shot of a chart, for lol-film.mjs. An error in a drawing would quote what it was drawing: it is said in our words. @param {any} d @param {any} k @param {{first?: boolean}} [o] */
 export async function chartShot(d, k, o = {}) {
   const draw = flatChart(d, k, { ...o, solid: k.name === 'matiere' ? await Promise.all([import('./lol-stage.mjs'), import('./lol-matter.mjs')]).then(([a, b]) => solidOf(a, b)) : null });
@@ -277,7 +280,7 @@ export function flatChart(d, style, o = {}) {
   /** The figure, whose row it is, and all the rows, small, under it: where it stands among them. */
   function drawNumber(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
     const { z, high, y, zero, slot, thick } = P; const room = P.x1 - P.x0;
-    if (!o.solid) k.title(g, d.figure.text, { x: P.x0, y, size: high, width: room * 1.01, color: 'a', show: p(0.55, 1.25) }); if (d.figure.of) k.text(g, d.figure.of, { x: P.x0 + 6 * u, y: y + high * 1.02 + z * 0.12, size: z, width: room, show: p(1.1, 1.6) });
+    if (!o.solid) k.title(g, d.figure.text, { x: P.x0, y, size: high, width: room * 1.01, ...(figureIn(k.colors)), show: p(0.55, 1.25) }); if (d.figure.of) k.text(g, d.figure.of, { x: P.x0 + 6 * u, y: y + high * 1.02 + z * 0.12, size: z, width: room, show: p(1.1, 1.6) });
     if (!P.few) return;
     const n = d.all.length;
     // So many that each is a hair: one outline for all of them, a gap where a cell is empty.

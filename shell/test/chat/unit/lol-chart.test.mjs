@@ -68,6 +68,11 @@ export default async (test) => {
     let d = chartOf(line({ kind: 'line' }), table([['a', 1000], ['b', 1010], ['c', 1005]]), fr); assert.ok(d.cropped && d.lo > 990); assert.match(d.under, /ne part pas de zéro/);
     d = chartOf(line({ kind: 'line' }), table([['a', 10], ['b', 1010]]), fr); assert.equal(d.lo, 0); assert.ok(!d.cropped); d = chartOf(line(), table([['a', 1000], ['b', 1010]]), fr); assert.equal(d.lo, 0, 'never for bars');
   });
+  await test('a chart: the big figure is read on its ground in every style and every palette', async () => {
+    const { style, STYLES, contrast } = await import('../../../assets/agent-page/lol-styles.mjs'); const { figureIn } = await import('../../../assets/agent-page/lol-chart.mjs'); let n = 0;
+    for (const [name, s] of Object.entries(STYLES)) for (const palette of Object.keys(s.palettes)) { const c = style(name, { palette }).colors; const ink = figureIn(c).color ? c.a : c.letters; if (![ink, c.ground].every((x) => /^#/.test(x))) continue; n += 1; assert.ok(contrast(ink, c.ground) >= 2.6, `${name} ${palette}: ${contrast(ink, c.ground).toFixed(2)}`); }
+    assert.ok(n >= 12, String(n)); assert.deepEqual(figureIn(style('carnet', { palette: 'encre' }).colors), {});
+  });
   await test('a chart: figures as a person writes them', () => {
     assert.equal(writer([12.5, 7], 'fr', '%')(12.5), `12,5${NB}%`); assert.equal(writer([12.5, 7], 'en', '%')(12.5), '12.5%'); assert.equal(writer([3], 'en', '€')(3), '€3'); assert.equal(writer([3], 'fr', '€')(3), `3${NB}€`); assert.equal(writer([1234.5678], 'fr')(1234.5678), `1${NB}234,57`); assert.equal(writer([0.00042, 0.5], 'en')(0.00042), '0.00042');
     assert.equal(writer([12345678, 900000], 'fr')(12345678), `12,3${NB}M`); assert.equal(writer([0.1 + 0.2, 1], 'en')(0.1 + 0.2), '0.3'); assert.equal(writer([-0.001, 5], 'en')(-0.001), '−0.001'); assert.equal(writer([1e-9, 5e6], 'en')(5e6), '5,000,000');
