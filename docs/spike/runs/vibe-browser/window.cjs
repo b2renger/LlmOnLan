@@ -65,7 +65,8 @@ async function size(width) {
 }
 async function open(q) {
     if (!win) {
-        class Hidden extends BrowserWindow { constructor(o) { super(o); win = this; wc = this.webContents; } }
+        const OFF = process.env.TRIAL_OFFSCREEN !== '0';   // draw in memory, at a rate we set: steadier than the consumer below (steady 60 a second, a key held for half a second seen whole)
+        class Hidden extends BrowserWindow { constructor(o) { super(OFF ? { ...o, webPreferences: { ...o.webPreferences, offscreen: true } } : o); win = this; wc = this.webContents; if (OFF) { wc.setFrameRate(60); wc.startPainting(); } } }
         void checkPage(URL0, { electron: { BrowserWindow: Hidden, session }, settleMs: 2e9, capMs: 2e9 });
         while (!wc || wc.getURL().split('#')[0] !== URL0) await sleep(30);
         // The check refuses every move; here a page may go to another page of its own project (a form sent, a link).
@@ -75,7 +76,7 @@ async function open(q) {
         wc.on('render-process-gone', () => errors.push('the page ended'));
         await cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
         // A window that is never shown draws about once a second (shell/test/chat-harness/run.js): something must take its frames.
-        if (process.env.TRIAL_PUMP !== '0') {
+        if (process.env.TRIAL_PUMP === '1') {
             wc.debugger.on('message', (_e, method, p) => { if (method === 'Page.screencastFrame') cdp('Page.screencastFrameAck', { sessionId: p.sessionId }).catch(() => {}); });
             await cdp('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64, maxHeight: 64, everyNthFrame: 1 });
         }
