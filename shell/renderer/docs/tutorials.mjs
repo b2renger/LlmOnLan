@@ -327,7 +327,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     fail: [['It stays at “read at its next step”', 'The agent is writing a long file. It reads your sentence when that file is done.'], ['“not read: it goes with your next message”', 'The reply was stopped, or failed, before that. Send any message: your sentence goes with it, once.'], ['No **Tell it** button', 'It is there while the agent of a project works. An ordinary chat has only the square that stops it.']],
     leaves: 'Your sentence goes to the farm’s model, like any message.' },
   { n: 51, id: 'run-its-code', group: 'chat', tab: 'chat', title: 'Let the agent try its code',
-    what: 'A calculation, a rule of a game, a file to transform: the agent runs what it wrote, sees what is wrong, and corrects it before it answers.',
+    what: 'A calculation, a rule of a game, a file to transform: the agent can run what it wrote before it answers, and correct the errors it sees. It does not see them all.',
     steps: ['In a project, press **⋯** and turn on **Let the agent run its code**. Read the note.',
       ['Ask for something that can be right or wrong, with its tests.', { fr: 'Dans couleurs.js, une fonction qui donne le contraste entre deux couleurs, comme WCAG, et ses tests dans couleurs.test.js. Lance les tests.', en: 'In colours.js, a function that gives the contrast between two colours, as WCAG does, and its tests in colours.test.js. Run the tests.' }],
       'Open the steps of the reply: each **run** is there, ✓ when it went well, ✗ when it did not. After a ✗ the agent corrects, and runs again.'],
