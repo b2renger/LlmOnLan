@@ -2,7 +2,7 @@
 // behind a farm's gate; the model calls them until it answers. Prints each call, writes the whole run beside the result.
 //   node docs/spike/runs/mcp_stdio_check.mjs <task.json> <out folder> [gate URL, default http://127.0.0.1:4780/v1]
 // task.json: {"server": ["C:/…/photocraft-cli.exe", "mcp", "--headless", …], "ask": "what a person writes",
-//   "picture": "a file sent with the request, optional", "tools": ["only these", …] (optional), "steps": 30,
+//   "picture": "a file sent with the request, or a list of them, optional", "tools": ["only these", …] (optional), "steps": 30,
 //   "inside": "C:/one/folder" (optional: a call that names a path anywhere else is refused, for a server with no fence),
 //   "about": "what the model is told beside the server's own words" (optional), "seconds": 480 (optional: stopped after that)}
 // KEY in the environment: the farm's key.
@@ -42,7 +42,7 @@ try {
     const tools = all.map((t) => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.inputSchema || { type: 'object', properties: {} } } }));
     console.log(`${at()} ${hello.serverInfo.name} ${hello.serverInfo.version}: ${tools.length} tools, ${JSON.stringify(tools).length} characters`);
     const pic = (f) => ({ type: 'image_url', image_url: { url: `data:image/png;base64,${fs.readFileSync(f).toString('base64')}` } });
-    const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, pic(task.picture)] : task.ask }];
+    const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, ...[task.picture].flat().map(pic)] : task.ask }];
     for (let step = 0; step < (task.steps || 30); step++) {
         const asked = Date.now(); const left = task.seconds ? task.seconds * 1000 - (asked - t0) : 3e5; if (left <= 0) throw new Error(`out of time: ${task.seconds} s`);
         let r; let j;      // `farm` in the result: the model did not answer, and it is not the model's doing

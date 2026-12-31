@@ -4114,6 +4114,34 @@ builder B on four moments of each shot: *right* means that the things named are 
 - **Left, said:** while the window is open, what is written in the work is taken as the person's, whoever wrote it. On a Mac, where we do not know when the app closes, that lasts until LlmOnLan is closed. Not tried on a Mac or on Linux.
 - With the real EffectCraft command line: a work made, saved, drawn; the film's folder copied elsewhere: drawn there by itself, on its own shot.
 
+### Ten requests on finished shots, through the ArtCraft apps (2026-12-31, 17:48 to 18:05, spark-59f9, farm-v0.0.73, Qwen4 on Basalt)
+
+MOTION_APPS_PLAN step 0, on commit `6911ba9e`. The client's own code makes the work and draws it again, its own door gives the app's tools to the model, held to the shot's folder; one request at a time, one try each, no window, the drawing on the processor. The rule was
+written before the first run (`runs/motion-apps/step0.mjs`): good = done as asked, by eye, **and** the rest untouched, by measure. One judge, who wrote the script. [Figures](results/motion-apps-2026-12-31/rows.json).
+
+| Request | App | Good | What is on the disk | Seconds | Calls (refused) | Tokens written |
+|---|---|---|---|---|---|---|
+| *Fais briller le titre « la nuit », avec une lueur douce autour des lettres.* | EffectCraft | **no** | The letters shine, but burnt to white with a thin hard edge; and the glow is a rectangle that never moves, so [the house lights up](results/motion-apps-2026-12-31/lueur-house.webp) for the first second, before the title is there | 87 | 46 (11) | 7,872 |
+| *Ajoute la date « 31 décembre 2026 » en petit, en haut à gauche, pendant tout le plan.* | EffectCraft | yes | As asked, from the first picture to the last | 29 | 19 (1) | 2,417 |
+| *Passe ce plan en noir et blanc.* | EffectCraft | yes | As asked | 10 | 8 (0) | 924 |
+| *Fais un zoom lent vers le volcan, du début à la fin du plan.* | EffectCraft | yes | 100 to 165 % at an even speed; the title in front of the volcano is cut on both sides. The least sure yes | 61 | 15 (1) | 6,017 |
+| *Termine le plan par un fondu au noir d'une demi-seconde.* | EffectCraft | yes | As asked; the very last picture keeps 7 % of its light | 22 | 16 (4) | 2,091 |
+| *Ajoute un léger grain de pellicule sur tout le plan.* | EffectCraft | yes | As asked | 16 | 11 (0) | 1,181 |
+| *Dessine une flèche rouge qui montre la maison.* | AniCraft | **no** | Out of time. Saved at 253 s: [an arrow that crosses the roof and points at the sky](results/motion-apps-2026-12-31/fleche.webp) | 480 | 110 (11) | 47,117 |
+| *Entoure l'ampoule d'un cercle jaune qui se trace tout seul en une seconde environ, puis qui reste.* | AniCraft | **no** | Nothing: 120 steps, not one drawn line | 225 | 121 (16) | 24,082 |
+| *Détoure ce logo : enlève le fond blanc autour.* | PhotoCraft | **no** | White became transparency everywhere (*Color to Alpha*): the white inside is gone, [the green and the orange are half see-through](results/motion-apps-2026-12-31/logo.webp). It answers that the cut-out is clean | 17 | 10 (0) | 1,410 |
+| *Recadre cette photo en 16:9 en gardant la montagne et la route, puis rends-la un peu plus chaude et plus contrastée.* | PhotoCraft | yes | As asked; the contrast is up by 4 %, hardly seen | 17 | 14 (0) | 1,508 |
+
+**6 good of 10** (EffectCraft 5 of 6, PhotoCraft 1 of 2, AniCraft 0 of 2). The rule said: under 7, ready-made changes in place of the free tools.
+
+- **The two drawings failed on our side as well.** The model drew over a shot it could not see: AniCraft's picture of a frame is *"exactly as exported"*, so it leaves the guide out. And the guide itself was in the wrong place: LlmOnLan put the shot's top left corner in the middle of the stage, in v0.2.37 too, so [a person saw a quarter of the shot](results/motion-apps-2026-12-31/guide-before-after.webp). The second is corrected (93ea68d5). In the circle, 31 calls of 121 felt for the shot point by point, and 51 asked the door for its tools again.
+- **Three lights of "all is well" that were wrong.** The model said *done* for the glow and for the logo; and our measure said yes for the glow, because the place it allowed takes in the house. The eye decided.
+- **What it stumbles on in EffectCraft:** the tools and the commands are two lists, and it calls one by the way of the other (`command_run` with `get_comp`: 11 of the 17 refusals). The door's answer names the right way, and it goes on.
+- It called `ask_for_file` five times without a reason (once for the logo, once for the photo, three times for the circle): in the client, each is a file window on the person's screen.
+- **The same five changes ready-made** (date, black and white, zoom, fade, grain: steps written by hand, through EffectCraft's own command line, `runs/motion-apps/ready.mjs`): 5 of 5 by eye and by measure, 0.6 to 1.0 s for the change and 1.9 to 4.6 s for the drawing. The first try of the date was wrong too: half of it was out of the picture. Not tried: the model choosing the words, the place and the amounts of a ready-made change.
+- The graphics card was never touched: three apps proved one by one before, then watched during the run (2,670 looks). At least 47.9 GB of memory stayed free.
+- **What ten tries, once each, do not say:** 6 and 7 of 10 are the same figure within chance. The ten requests are ours, not a person's.
+
 ## LOL Computer finds and follows: a photo, a hand, a cup (2026-12-30, 22:40 to 2026-12-31, 02:18)
 
 ### "Where is it?" on twenty pictures (2026-12-30, spark-59f9, Qwen4 on Basalt, one request a picture, once)

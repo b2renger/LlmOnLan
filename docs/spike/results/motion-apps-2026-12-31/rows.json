@@ -1,0 +1,275 @@
+{
+ "commit": "6911ba9e",
+ "farm": "spark-59f9, farm-v0.0.73, Qwen4 on Basalt",
+ "when": "2026-12-31 17:48 to 18:05",
+ "ten": [
+  {
+   "id": "lueur",
+   "app": "effectcraft",
+   "ask": "Fais briller le titre « la nuit », avec une lueur douce autour des lettres.",
+   "good": false,
+   "why": "done wrong: the letters shine, but burnt to flat white with a thin hard blue edge, and the glow is a rectangle that stays: the house and the person light up for the first second, before the title is there, and again at the last pictures. The measure did not see it: its area is the lower half, where the house begins",
+   "measures": "the measures say yes",
+   "seconds": 87,
+   "model_seconds": 86,
+   "answers": 44,
+   "calls": 46,
+   "refused": [
+    "command_run get_comp: unknown command `get_comp` get_comp is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"get_comp\".",
+    "command_run list_effects: unknown command `list_effects` list_effects is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"list_effects\".",
+    "command_run list_commands: unknown command `list_commands` list_commands is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"list_commands\".",
+    "command_run list_commands: unknown command `list_commands` list_commands is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"list_commands\".",
+    "command_batch: unknown argument \"commands\" for command_batch; expected: steps, stop_on_error",
+    "command_run get_layer: unknown command `get_layer` get_layer is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"get_layer\".",
+    "get_property: invalid parameters for `prop.get`: `masks/#1` is a property group; use layer.tree (MCP: get_layer) to inspect its children, then select a leaf property",
+    "command_batch: {\"completed\":0,\"failed\":1,\"results\":[{\"error\":\"unknown command `set_mask_path`\",\"ok\":false}]}",
+    "command_batch: {\"completed\":1,\"failed\":1,\"results\":[{\"ok\":true,\"result\":null},{\"error\":\"unknown command `get_property`\",\"ok\":false}]} get_property is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"get_property\".",
+    "command_batch: {\"completed\":0,\"failed\":1,\"results\":[{\"error\":\"unknown command `set_property`\",\"ok\":false}]} set_property is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"set_property\".",
+    "command_batch: {\"completed\":0,\"failed\":1,\"results\":[{\"error\":\"unknown command `set_property`\",\"ok\":false}]} set_property is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"set_property\"."
+   ],
+   "tokens": {
+    "in": 914798,
+    "out": 7872,
+    "largest": 33017
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 4
+  },
+  {
+   "id": "date",
+   "app": "effectcraft",
+   "ask": "Ajoute la date « 31 décembre 2026 » en petit, en haut à gauche, pendant tout le plan.",
+   "good": true,
+   "why": "the words asked for, small, white, top left, from the first picture to the last",
+   "measures": "the measures say yes",
+   "seconds": 29,
+   "model_seconds": 28,
+   "answers": 18,
+   "calls": 19,
+   "refused": [
+    "run_script: `script.run` is not available while file access is confined (--automation-read-root/--automation-write-root)"
+   ],
+   "tokens": {
+    "in": 191292,
+    "out": 2417,
+    "largest": 17724
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 1.3
+  },
+  {
+   "id": "noir-blanc",
+   "app": "effectcraft",
+   "ask": "Passe ce plan en noir et blanc.",
+   "good": true,
+   "why": "no colour left, the picture still reads",
+   "measures": "the measures say yes",
+   "seconds": 10,
+   "model_seconds": 10,
+   "answers": 8,
+   "calls": 8,
+   "refused": [],
+   "tokens": {
+    "in": 27119,
+    "out": 924,
+    "largest": 4886
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 1.9
+  },
+  {
+   "id": "zoom",
+   "app": "effectcraft",
+   "ask": "Fais un zoom lent vers le volcan, du début à la fin du plan.",
+   "good": true,
+   "why": "100 to 165 % at one even speed, the volcano kept in the middle, no border. The title in front of it is cut on both sides, as in any zoom on a flat shot; the least sure of the yeses",
+   "measures": "the measures say yes",
+   "seconds": 61,
+   "model_seconds": 60,
+   "answers": 15,
+   "calls": 15,
+   "refused": [
+    "describe_tools: No tool named run_tool. EffectCraft's tools: list_commands, describe_command, execute_command, run_script, get_project, get_comp, get_layer, get_property, set_property, add_keyframe, add_effect, list_effects, list_fonts, get_state, render_f"
+   ],
+   "tokens": {
+    "in": 60023,
+    "out": 6017,
+    "largest": 6531
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 1.8
+  },
+  {
+   "id": "fondu",
+   "app": "effectcraft",
+   "ask": "Termine le plan par un fondu au noir d'une demi-seconde.",
+   "good": true,
+   "why": "half a second, nothing changed before it. The very last picture keeps 7 % of its light: the last key is one picture after the end",
+   "measures": "the measures say yes",
+   "seconds": 22,
+   "model_seconds": 22,
+   "answers": 15,
+   "calls": 16,
+   "refused": [
+    "command_run open_project: unknown command `open_project` open_project is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"open_project\".",
+    "command_run get_comp: unknown command `get_comp` get_comp is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"get_comp\".",
+    "command_run describe: unknown command `describe`",
+    "command_run list_commands: unknown command `list_commands` list_commands is one of EffectCraft's tools, not a command: run_tool with \"tool\": \"list_commands\"."
+   ],
+   "tokens": {
+    "in": 81286,
+    "out": 2091,
+    "largest": 11835
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 1.5
+  },
+  {
+   "id": "grain",
+   "app": "effectcraft",
+   "ask": "Ajoute un léger grain de pellicule sur tout le plan.",
+   "good": true,
+   "why": "fine, moving, light, over the whole shot",
+   "measures": "the measures say yes",
+   "seconds": 16,
+   "model_seconds": 16,
+   "answers": 10,
+   "calls": 11,
+   "refused": [],
+   "tokens": {
+    "in": 108270,
+    "out": 1181,
+    "largest": 23472
+   },
+   "changed_files": [
+    "effect.ecproj"
+   ],
+   "redraw_seconds": 2.6
+  },
+  {
+   "id": "fleche",
+   "app": "anicraft",
+   "ask": "Dessine une flèche rouge qui montre la maison.",
+   "good": false,
+   "why": "stopped at 480 s. What was saved at 253 s: a red arrow that crosses the roof and points at the sky. The model never saw the shot under its drawing (AniCraft's picture leaves the guide out), and our guide is shifted by half a picture",
+   "measures": "stopped (The operation was aborted due to timeout), what was saved: the measures say yes",
+   "seconds": 480,
+   "model_seconds": 479,
+   "answers": 106,
+   "calls": 110,
+   "refused": [
+    "run_tool: AniCraft has no tool run_tool. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 0 } ], \"error\": \"modify.transform: nothing is selected\", \"failed_step\": 2 }",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 31 } ], \"error\": \"element.select: element 3 is not on the active layer, or any layer, at this frame\", \"failed_step\": 2 }",
+    "anicrift_commands: AniCraft has no tool anicrift_commands. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicrift_render: AniCraft has no tool anicrift_render. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 12 } ], \"error\": \"element.select: param 'ids' is required\", \"failed_step\": 2 } anicraft_run_script takes: steps.",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 4 }, { \"selected\": [ 11 ] }, { \"undone\": \"Transform\" }, { \"frame\": 8 }, { \"selected\": [ 19 ] }, { \"undone\": \"Transform\" }, { \"frame\": 12 }, { \"selected\": [ 27 ] }, { \"undone\": \"Transform\" }, { \"frame\": 16 }, { \"select",
+    "anicrift_run_script: AniCraft has no tool anicrift_run_script. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "file.save: No app \"anicrift\" here. The apps: anicraft.",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 0 }, { \"color\": \"#4fa3ff\", \"height\": 100, \"layer\": 1, \"locked\": true, \"mask\": null, \"name\": \"The shot (a guide)\", \"onion\": true, \"opacity\": 100.0, \"outline\": false, \"type\": \"normal\", \"visible\": true } ], \"error\": \"ele",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 0 } ], \"error\": \"element.select: element 3 is on layer 'The shot (a guide)', which is locked or hidden\", \"failed_step\": 2 }"
+   ],
+   "tokens": {
+    "in": 4586554,
+    "out": 47117,
+    "largest": 66587
+   },
+   "changed_files": [
+    "drawing.anicraft"
+   ],
+   "redraw_seconds": 0.9
+  },
+  {
+   "id": "cercle",
+   "app": "anicraft",
+   "ask": "Entoure l'ampoule d'un cercle jaune qui se trace tout seul en une seconde environ, puis qui reste.",
+   "good": false,
+   "why": "stopped at 120 steps, nothing saved: it felt for the shot under its drawing point by point, and never drew. The same two causes",
+   "measures": "stopped (no answer after 120 steps), nothing saved",
+   "seconds": 225,
+   "model_seconds": 225,
+   "answers": 120,
+   "calls": 121,
+   "refused": [
+    "run_tool file.open: AniCraft has no tool run_tool. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "run_tool file.open: AniCraft has no tool run_tool. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicRAFT_commands: AniCraft has no tool anicRAFT_commands. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"selected\": [ 3 ] } ], \"error\": \"modify.transformation_point: only a symbol instance keeps a transformation point: select one (Modify › Convert to Symbol makes one)\", \"failed_step\": 2 }",
+    "anicRAFT_commands: AniCraft has no tool anicRAFT_commands. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "run_tool: AniCraft has no tool run_tool. Its tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"selected\": [ 3 ] } ], \"error\": \"modify.transformation_point: only a symbol instance keeps a transformation point: select one (Modify › Convert to Symbol makes one)\", \"failed_step\": 2 }",
+    "anicraft_run_script layer.properties: \"steps\" must be an array",
+    "describe_tools: No tool named find_tools. AniCraft's tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "describe_tools: No tool named find_tools. AniCraft's tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"camera\": false }, { \"element\": null } ], \"error\": \"element.select: element 3 is not on the active layer, or any layer, at this frame\", \"failed_step\": 3 }",
+    "describe_tools: No tool named find_tools. AniCraft's tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render.",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 5 }, { \"element\": 13, \"layer\": 1 }, { \"element\": 13, \"layer\": 1 }, { \"frame\": 19 }, { \"element\": 41, \"layer\": 1 } ], \"error\": \"element.select: element 78 is not on the active layer, or any layer, at this frame\", \"fail",
+    "anicraft_run_script: { \"done\": [], \"error\": \"timeline.undo: unknown command 'timeline.undo'\", \"failed_step\": 1 }",
+    "anicraft_run_script: { \"done\": [ { \"frame\": 0 }, { \"selected\": [ 3 ] } ], \"error\": \"frames.transform: param 'items' must be a list of [layer, frame, id]\", \"failed_step\": 3 }",
+    "describe_tools: No tool named find_tools. AniCraft's tools: anicraft_commands, anicraft_run, anicraft_run_script, anicraft_document, anicraft_render."
+   ],
+   "tokens": {
+    "in": 4950792,
+    "out": 24082,
+    "largest": 71114
+   },
+   "changed_files": [],
+   "redraw_seconds": null
+  },
+  {
+   "id": "logo",
+   "app": "photocraft",
+   "ask": "Détoure ce logo : enlève le fond blanc autour.",
+   "good": false,
+   "why": "done wrong: the white became transparency everywhere (Color to Alpha), so the white inside is gone and the green and the orange are half see-through",
+   "measures": "a measure says no: the mark is whole; the white inside is kept; its colours",
+   "seconds": 17,
+   "model_seconds": 17,
+   "answers": 9,
+   "calls": 10,
+   "refused": [],
+   "tokens": {
+    "in": 57066,
+    "out": 1410,
+    "largest": 9706
+   },
+   "changed_files": [
+    "logo-detoure.png"
+   ],
+   "redraw_seconds": null
+  },
+  {
+   "id": "photo",
+   "app": "photocraft",
+   "ask": "Recadre cette photo en 16:9 en gardant la montagne et la route, puis rends-la un peu plus chaude et plus contrastée.",
+   "good": true,
+   "why": "16:9, the mountain and the road whole, a little warmer; the contrast is up by 4 %, hardly seen",
+   "measures": "the measures say yes",
+   "seconds": 17,
+   "model_seconds": 17,
+   "answers": 15,
+   "calls": 14,
+   "refused": [],
+   "tokens": {
+    "in": 106081,
+    "out": 1508,
+    "largest": 11027
+   },
+   "changed_files": [
+    "photo-2.png"
+   ],
+   "redraw_seconds": null
+  }
+ ]
+}

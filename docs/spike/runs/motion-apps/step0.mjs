@@ -1,6 +1,6 @@
 // Step 0 of MOTION_APPS_PLAN: does the farm's model do ten requests on finished shots, through the ArtCraft apps?
 //
-//   node step0.mjs <out folder> <python with av, numpy, cv2, PIL> [gate URL] [--only lueur,zoom] [--stand-in]     KEY=<the farm's key>
+//   node step0.mjs <out folder> <python with av, numpy, cv2, PIL> [gate URL] [--only lueur,zoom] [--stand-in] [--sees]     KEY=<the farm's key>
 //   node step0.mjs <out folder> --table        the table again, with what the eyes said (<out>/eyes.json)
 //
 // Each request has a fresh copy of its shot, cut out of a finished film (docs/reports/assets/2026-12-31/film4-*.mp4: each is five
@@ -10,6 +10,10 @@
 // no window, everything at a priority below normal. gpu.ps1 beside it watches that no app touches
 // the graphics card, and that 12 GB of memory stay free: the run ends if not (card.mjs is the same look, without a model, to do first).
 // --stand-in: no app and no model, those of standin.mjs in their place: what this file must notice, and that it does.
+//
+// --sees: APART FROM THE TEN, added after them on 31 December (18:10), for the two drawings: AniCraft's picture of a frame leaves the guide
+// out, so the model drew over a shot it could not see. With it, three pictures of the shot go with the request, as the step that comes would
+// send them. Same rule, one try each, another folder: it says what the form of step 1 changes, it does not change the count of the ten.
 //
 // THE RULE OF JUDGEMENT, written on 31 December 2026 before the first run. A request is GOOD when both are true:
 //
@@ -96,7 +100,8 @@ async function one(c, dir, gate, scene, card = { touched: () => '' }) {
         if (ended()) return ended();
         const before = Object.fromEntries(fs.readdirSync(place).map((f) => [f, sha(path.join(place, f))]));
         // --- the model at work
-        fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify({ server: [process.execPath, path.join(here, '../apps_door/door-real.mjs'), path.join(film, 'shots')], ask: c.ask, about: ABOUT[c.app](s), steps: 120, seconds: scene === 'slow' ? 3 : 480 }, null, 1));
+        const seen = has('--sees') && c.app === 'anicraft' ? JSON.parse(py('stills', file)) : []; const about = ABOUT[c.app](s) + (seen.length ? ` The pictures sent with the request are the shot itself, as large as the stage (${s.width} x ${s.height}), at frames ${seen.map((x) => x.frame).join(', ')} of the drawing: AniCraft's own picture (anicraft_render) shows the drawing alone, on white, never the shot.` : '');
+        fs.writeFileSync(path.join(dir, 'task.json'), JSON.stringify({ server: [process.execPath, path.join(here, '../apps_door/door-real.mjs'), path.join(film, 'shots')], ask: c.ask, about, ...(seen.length ? { picture: seen.map((x) => x.file) } : {}), steps: 120, seconds: scene === 'slow' ? 3 : 480 }, null, 1));
         await new Promise((r) => { const log = fs.openSync(path.join(dir, 'log.txt'), 'w'); const p = spawn(process.execPath, [path.join(here, '../mcp_stdio_check.mjs'), path.join(dir, 'task.json'), path.join(dir, 'run'), gate], { stdio: ['ignore', log, log], windowsHide: true, env: { ...process.env, ONLY: c.app, NEVER: 'gpu|render\\.backend', ...(standin ? { STANDIN: app } : {}) } }); const look = setInterval(() => { if (card.touched()) p.kill(); }, 500);      // the door loses its line, and ends the app
             p.on('close', () => { clearInterval(look); r(); }); });
         if (ended()) return ended();

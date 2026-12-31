@@ -168,8 +168,17 @@ def standin(what, a):
 if __name__ == '__main__':
     what, *a = sys.argv[1:]
     if what.startswith('standin-'): standin(what[8:], a)
+    elif what == 'strip':      # nine pictures of a film, in order
+        fr = frames(a[0])[0]; n = len(fr); w, h = 480, round(480 * fr.shape[1] / fr.shape[2]); im = Image.new('RGB', (w * 3, h * 3))
+        for i in range(9): im.paste(Image.fromarray(fr[round(i * (n - 1) / 8)]).resize((w, h)), (i % 3 * w, i // 3 * h))
+        im.save(a[1], quality=90)
     else:
         c = json.load(open(a[0], encoding='utf-8'))
         if what == 'make': make(c)
+        elif what == 'stills':      # the shot itself at the times that are looked at, for the model (--sees)
+            fr, rate, _ = frames(os.path.join(c['place'], 'shot.mp4')); said = []; n = round(len(fr) / rate * 12)
+            for t in c['look']:
+                k = min(n - 1, round(t * (n - 1))); f = os.path.join(c['dir'], f'shot-{k}.png'); Image.fromarray(fr[min(len(fr) - 1, round(k / 12 * rate))]).save(f); said.append({'frame': k, 'file': f.replace(os.sep, '/')})
+            print(json.dumps(said))
         else:
             m, bad = judge(c); r = {'measures': m, 'failed': bad}; json.dump(r, open(os.path.join(c['dir'], 'measures.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False, default=str); print(json.dumps({'failed': bad}))
