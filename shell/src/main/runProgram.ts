@@ -144,6 +144,7 @@ function closeSession(ses: Session): void {
     ses.on('will-download', (e) => e.preventDefault());
 }
 
+const OPEN_MS = 20_000;
 const within = <T>(p: Promise<T>, ms: number): Promise<T> => {
     let t: NodeJS.Timeout;
     return Promise.race([p, new Promise<T>((_r, no) => { t = setTimeout(() => no(new Error('no answer')), ms); })]).finally(() => clearTimeout(t));
@@ -211,18 +212,20 @@ export function createProgramRunner(o: RunOptions): { run(q: RunRequest, signal?
             if (m && Math.max(m.memory.workingSetSize, m.memory.privateBytes ?? 0) / 1024 > memoryMb) finish(none('memory'));
         }, 100);
         let cap: NodeJS.Timeout | undefined;
+        // Each step that opens the window: long for a slow computer (3 to 5 s were too short on a busy Mac, 2026-12-31), and a Stop ends it at once.
+        const step = <T>(p: Promise<T>): Promise<T> => within(Promise.race([p, ended.then((r): never => { throw new Error(r.ended); })]), OPEN_MS);
         try {
             // The window has no renderer before its first load: about:blank first, then what each document loses.
-            await within(wc.loadURL('about:blank'), 5000);
+            await step(wc.loadURL('about:blank'));
             wc.debugger.attach('1.3');
-            await within(wc.debugger.sendCommand('Page.enable'), 3000);
-            await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: TAKE_AWAY }), 3000);
+            await step(wc.debugger.sendCommand('Page.enable'));
+            await step(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: TAKE_AWAY }));
             wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
             wc.setAudioMuted(true);
             wc.setWindowOpenHandler(() => ({ action: 'deny' }));
             wc.on('will-navigate', (e) => e.preventDefault());
             wc.on('will-frame-navigate', (e) => e.preventDefault());
-            await within(wc.loadURL(HOME), 5000);
+            await step(wc.loadURL(HOME));
             const program = `${WORKER_TAKE_AWAY}\n${o.nodeLike}\nnodeLike(${JSON.stringify({ ...q, most: RUN_WORDS })});`;
             // The page's own clock ends a program; this one ends a page that does not answer.
             cap = setTimeout(() => finish(none('time')), ms + 3000);
