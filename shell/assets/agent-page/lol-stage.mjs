@@ -13,7 +13,7 @@ const inkOn = (c) => (lum(c) > 0.3 ? DARK : LIGHT);
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 /** The studio of a ground: 'day', 'night' or a colour, which the floor and the wall share. */
-function studioOf(ground = 'day', mirror = 0) {
+export function studioOf(ground = 'day', mirror = 0) {
   if (ground === 'day' || ground === 'night') return { ...STUDIO[ground], mirror };
   const n = lum(ground) < 0.05; const s = STUDIO[n ? 'night' : 'day'];
   return { ...s, floor: ground, wall: ground, ink: inkOn(ground), mirror, ambient: n ? toward(s.ambient, ground, 0.4) : toward('#8f8a84', ground, 0.25), sky: n ? [toward(ground, '#000000', 0.6), toward(ground, '#7f8796', 0.18)] : [toward(ground, '#000000', 0.45), toward(ground, '#ffffff', 0.55)], lift: n ? 4 : 1, key: n ? 1.5 : 0.74 };
@@ -22,8 +22,8 @@ function studioOf(ground = 'day', mirror = 0) {
 // ---------------------------------------------------------------- words
 const pen = document.createElement('canvas').getContext('2d');
 const font = (size, weight = 800) => `${weight} ${size}px ${FACE}`;
-const line = (g, text, x, y, size, weight = 800, gap = -0.03) => { g.font = font(size, weight); g.letterSpacing = `${gap * size}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, x + gap / 2 * size, y); };
-const measure = (text, weight = 800, gap = -0.03) => { pen.font = font(200, weight); pen.letterSpacing = `${gap * 200}px`; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
+export const line = (g, text, x, y, size, weight = 800, gap = -0.03) => { g.font = font(size, weight); g.letterSpacing = `${gap * size}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, x + gap / 2 * size, y); };
+export const measure = (text, weight = 800, gap = -0.03) => { pen.font = font(200, weight); pen.letterSpacing = `${gap * 200}px`; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
 /** A text in n rows of about the same length. */
 const rowsOf = (text, n) => { const words = String(text).split(/\s+/).filter(Boolean); const all = words.join(' ').length; const rows = [[]]; for (const x of words) { const last = rows[rows.length - 1]; if (last.length && rows.length < n && [...last, x].join(' ').length > all / n * 1.15) rows.push([x]); else last.push(x); } return rows.map((r) => r.join(' ')); };
 const LEAD = 0.98; const COMES = 0.78;   // a word on the wall is whole after so many seconds
@@ -47,6 +47,8 @@ function solidWord(text, n = 1) {
   const id = `${n} ${text}`; let r = solid.get(id); if (r) return r; let rows = rowsOf(text, n); if (measure(rows[rows.length - 1]).down > 0.03) rows = rows.map((x) => x.toLocaleUpperCase()); const w = Math.max(...rows.map((x) => measure(x, 800, APART).w)); const high = measure(rows[0]).up + (rows.length - 1) * LEAD; const size = Math.min(166 / high, 1000 / w); const base = 128 + high * size / 2; const cell = cuts++ % 8;
   for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base - (rows.length - 1 - i) * LEAD * size, size, 800, APART))); r = { cell, half: w * size / 256, up: high * size / 128, rows: rows.length }; solid.set(id, r); return r;
 }
+/** Any outline as one solid form, painted once, white, on 1024 by 256: its cell, shared with the solid words. */
+export function solidShape(id, paint) { const has = solid.get(id); if (has) return has.cell; const cell = cuts++ % 8; for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, paint); solid.set(id, { cell }); return cell; }
 /** What a painter paints, as text: one painter at two moments, or one helper given two words, are two prints. ponytail: what a Path2D, another canvas or a pattern holds is not in it, so two prints that differ only there are one, and one that moves only there stands still: the skill says to paint by `g` alone. */
 const asked = (paint, w, h) => { const all = []; pen.save(); try { paint(new Proxy(pen, { get: (_, k) => (k === 'canvas' ? { width: w, height: h } : typeof pen[k] === 'function' ? (...a) => { all.push([k, a]); if (!/^(measure|create|get|is)/.test(String(k))) return undefined; const r = pen[k](...a); if (r?.addColorStop) { const add = r.addColorStop.bind(r); r.addColorStop = (...c) => { all.push(c); add(...c); }; } return r; } : pen[k]), set: (_, k, v) => { pen[k] = v; all.push([k, String(v)]); return true; } }), w, h); } finally { pen.restore(); } return JSON.stringify(all, (_, v) => v?.src || v); };
 const printKey = (f) => { const [a, b] = whole(f); return `${typeof f.print === 'function' ? asked(f.print, Math.round(1024 * Math.min(1, a / b)), Math.round(1024 * Math.min(1, b / a))) : f.print}|${(a / b).toFixed(2)}|${f.color}|${f.ink || ''}`; };

@@ -146,8 +146,8 @@ export function aliasOf(d) {
 }
 
 /** The shot of a chart, for lol-film.mjs. An error in a drawing would quote what it was drawing: it is said in our words. @param {any} d @param {any} k @param {{first?: boolean}} [o] */
-export function chartShot(d, k, o = {}) {
-  const draw = flatChart(d, k, o);
+export async function chartShot(d, k, o = {}) {
+  const draw = flatChart(d, k, { ...o, solid: k.name === 'matiere' ? await Promise.all([import('./lol-stage.mjs'), import('./lol-matter.mjs')]).then(([a, b]) => solidOf(a, b)) : null });
   return { own: aliasOf(d), draw: (/** @type {G} */ g, /** @type {number} */ t, /** @type {any} */ s) => { try { draw(g, t, s); } catch { throw new Error(d.say.stops); } } };
 }
 
@@ -170,15 +170,17 @@ function coloursOf(/** @type {any} */ k) {
 }
 
 /**
- * The shot of a chart, for a film in a flat style. `first`: no shot before it, so no passage to wait for.
- * @param {any} d what chartOf gives @param {any} k the style @param {{first?: boolean}} [o]
+ * The shot of a chart. `first`: no shot before it, so no passage to wait for. `solid`: in matter and light, what draws its forms (solidOf);
+ * the words are the same, in the same places.
+ * @param {any} d what chartOf gives @param {any} style the style @param {{first?: boolean, solid?: any}} [o]
  */
-export function flatChart(d, k, o = {}) {
-  /** @type {any} */ let plan = null; const C = coloursOf(k); const { write } = d;
+export function flatChart(d, style, o = {}) {
+  /** @type {any} */ let plan = null; const C = coloursOf(style); const { write } = d; const k = o.solid ? { ...style, shape() {}, line() {} } : style;
   return (/** @type {G} */ g, /** @type {number} */ t, /** @type {{seconds: number, width: number, height: number}} */ s) => {
     const W = s.width; const H = s.height; const u = Math.min(W, H) / 1080; const least = Math.max(H / 43, 27 * u);
     if (!plan || plan.W !== W || plan.H !== H) plan = layout(g, W, H, u, least);
     const P = plan; const begin = o.first ? 0.1 : 0.5; /** Everything is in its place at 58 % of the shot, and stays. */ const pace = clamp((s.seconds * 0.58 - begin) / 2.5, 0.4, 1); const at = (/** @type {number} */ x) => begin + x * pace; const p = (/** @type {number} */ from, /** @type {number} */ to) => clamp((t - at(from)) / (at(to) - at(from)));
+    if (o.solid) o.solid(g, { t, d, k: style, C, P, p, u });
     if (d.title) k.title(g, d.title, { ...P.title, show: p(0, 0.75) }); k.text(g, d.under, { ...P.under, show: p(0.3, 0.8) });
     (d.kind === 'bars' ? drawBars : d.kind === 'line' ? drawLine : drawNumber)(g, P, p, u);
   };
@@ -188,7 +190,7 @@ export function flatChart(d, k, o = {}) {
     const big = d.kind === 'number' ? 62 * u : 92 * u; let top = H * 0.075; /** @type {any} */ let title = null;
     if (d.title) { for (const z of [1, 0.86, 0.74, 0.62, 0.52, 0.44]) { const b = k.title(g, d.title, { x: x0, y: top, size: big * z, width: x1 - x0, show: 0 }); title = { x: x0, y: top, size: big * z, width: x1 - x0 }; if (b.bottom - b.top <= big * z * 2.4) break; } const b = k.title(g, d.title, { ...title, show: 0 }); top = b.bottom + 14 * u; }
     const small = Math.max(least, 42 * u); const fit = Math.min(1, (x1 - x0) / (wide(d.under) * small / 100)); const under = { x: x0, y: top, size: Math.max(least, small * fit), width: x1 - x0 }; if (small * fit < least) under.size = small; const down = k.text(g, d.under, { ...under, show: 0 }).bottom;
-    return { W, H, title, under, wide, least, x0, x1, y0: down + 50 * u, y1: H * 0.93, .../** @type {any} */ ({ bars: barsPlan, line: linePlan, number: numberPlan })[d.kind](wide, x0, x1, down + 50 * u, H * 0.93, u, least, W, H) };
+    return { W, H, title, under, wide, least, x0, x1, y0: down + 50 * u, y1: H * 0.93, .../** @type {any} */ ({ bars: barsPlan, line: linePlan, number: numberPlan })[d.kind](wide, x0, x1, down + 50 * u, H * 0.93, u, least, W, H, g) };
   }
   /** A name as long as its room: a little smaller, then cut in its middle, so that two names with one beginning stay two. */
   function cut(/** @type {(x: string) => number} */ wide, /** @type {string} */ name, /** @type {number} */ room, /** @type {number} */ size) { if (wide(name) * size / 100 <= room) return name; let n = name.length; for (; n > 4; n -= 1) { const s = `${name.slice(0, Math.ceil(n * 0.6)).trimEnd()}…${name.slice(name.length - Math.floor(n * 0.4) + 1).trimStart()}`; if (wide(s) * size / 100 <= room) return s; } return `${name.slice(0, 3)}…`; }
@@ -210,10 +212,10 @@ export function flatChart(d, k, o = {}) {
       const mid = P.stand ? P.x0 + P.slot * (i + 0.5) : P.top + P.pitch * (i + 0.5); const half = P.thick / 2;
       const [x, y, w, h] = P.stand ? [mid - half, less ? P.zero : P.zero - long, P.thick, long] : [less ? P.zero - long : P.zero, mid - half, long, P.thick]; const shape = bar(x, y, w, h, round, P.stand ? (less ? 'down' : 'up') : less ? 'left' : 'right');
       if (long > 1.5) { if (lit < 1) k.shape(g, shape, C.quiet, { seed: i + 1, depth: 0.7 }); if (lit > 0) { g.save(); if (lit < 1) { g.beginPath(); if (P.stand) g.rect(x - 60, less ? y - 60 : y + h * (1 - lit) - (lit > 0.98 ? 60 : 0), w + 120, h * lit + 120); else g.rect(less ? x + w * (1 - lit) : x - 60, y - 60, w * lit + 60, h + 120); g.clip(); } k.shape(g, shape, C.best, { seed: i + 1, depth: 0.7 }); g.restore(); } }
-      const value = p(1 + i * gap, 1.3 + i * gap); const z = P.z * (best ? mix(0.86, 1.22, lit) : 0.86);
+      const value = p(1 + i * gap, 1.3 + i * gap); const z = P.z * (best ? mix(0.86, 1.22, lit) : 0.86); /** The top of a solid bar that is under the eye is seen: its figure stands behind it. */ const over = o.solid ? Math.max(0, P.zero - long - P.H / 2) * 0.06 : 0;
       if (P.stand) {
         const ends = P.thin && !(best || i === 0 || i === n - 1); if (!ends && !(P.thin && !best && [...d.focus].some((f) => Math.abs(d.rows.findIndex((/** @type {Row} */ q) => q.i === f) - i) * P.slot < P.z * 5))) { const w1 = P.thin ? P.z * 7 : P.slot * 1.3; const tx = clamp(mid, P.x0 + (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0), P.x1 - (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0)); k.text(g, P.names[i], { x: tx, y: P.bottom + P.z * 0.45, size: P.z, align: 'center', width: w1, show: value }); }
-        if (!P.thin || best) k.text(g, P.values[i], { x: mid, y: less ? P.zero + long + P.z * 0.25 : P.zero - long - z * 1.32 - P.z * 0.1, size: z, align: 'center', width: P.slot * 1.5 + (P.thin ? P.z * 7 : 0), show: value });
+        if (!P.thin || best) k.text(g, P.values[i], { x: mid, y: less ? P.zero + long + P.z * 0.36 : P.zero - long - z * 1.32 - P.z * 0.1 - over, size: z, align: 'center', width: P.slot * 1.5 + (P.thin ? P.z * 7 : 0), show: value });
       } else {
         k.text(g, P.names[i], { x: P.x0 + P.room, y: mid - P.z * 0.6, size: P.z, align: 'right', width: P.room * 1.05, show: p(0.35 + i * gap, 0.7 + i * gap) });
         k.text(g, P.values[i], { x: less ? P.zero - long - 20 * u : P.zero + long + 20 * u, y: mid - z * 0.6, size: z, align: less ? 'right' : 'left', width: P.W, show: value });
@@ -224,7 +226,7 @@ export function flatChart(d, k, o = {}) {
 
   /** The line's own room: its two ends have their figure beside them, its best point over it. */
   function linePlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least) {
-    const z = Math.max(least, 38 * u); const has = d.rows.filter((/** @type {Row} */ r) => r.v !== null); const [first, last] = [has[0], has[has.length - 1]]; const n = d.rows.length; const beside = (/** @type {Row} */ r) => (d.focus.has(r.i) ? 0 : wide(write(r.v)) * z * 0.95 / 100 + 30 * u); const a = x0 + Math.max(beside(first), 14 * u); const b = x1 - Math.max(beside(last), 14 * u);
+    const z = Math.max(least, 42 * u); const has = d.rows.filter((/** @type {Row} */ r) => r.v !== null); const [first, last] = [has[0], has[has.length - 1]]; const n = d.rows.length; const beside = (/** @type {Row} */ r) => (d.focus.has(r.i) ? 0 : wide(write(r.v)) * z * 0.95 / 100 + 30 * u); const a = x0 + Math.max(beside(first), 14 * u); const b = x1 - Math.max(beside(last), 14 * u);
     const up = z * 3.3; const down = z * 1.9; const top = y0 + up; const bottom = y1 - down - (d.lo < 0 ? z * 1.4 : 0); const at = d.dated && d.rows[n - 1].t > d.rows[0].t ? (/** @type {Row} */ r) => (/** @type {number} */ (r.t) - d.rows[0].t) / (d.rows[n - 1].t - d.rows[0].t) : (/** @type {Row} */ r) => d.rows.indexOf(r) / Math.max(1, n - 1);
     const X = (/** @type {Row} */ r) => mix(a, b, at(r)); const Y = (/** @type {number} */ v) => bottom - (v - d.lo) / (d.hi - d.lo) * (bottom - top); /** @type {Row[][]} */ const runs = [[]]; for (const r of d.rows) if (r.v === null) runs.push([]); else runs[runs.length - 1].push(r);
     // The names under the line: all of them when they can be read, else the first and the last.
@@ -254,16 +256,65 @@ export function flatChart(d, k, o = {}) {
     });
   }
 
-  function numberPlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least, /** @type {number} */ W, /** @type {number} */ H) {
-    void wide; void W; const few = d.all.length > 1; const strip = few ? Math.min((y1 - y0) * 0.27, 260 * u) : 0; const z = Math.max(least, 58 * u); return { few, strip, z, big: Math.min((y1 - y0 - strip - z * 2.2) * 0.86, 460 * u, H * 0.42) };
+  function numberPlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least, /** @type {number} */ W, /** @type {number} */ H, /** @type {G} */ g) {
+    void wide; void W; const few = d.all.length > 1; const strip = few ? Math.min((y1 - y0) * 0.27, 260 * u) : 0; const z = Math.max(least, 58 * u); const room = x1 - x0; const high = k.title(g, d.figure.text, { x: x0, y: 0, size: Math.min((y1 - y0 - strip - z * 2.2) * 0.86, 460 * u, H * 0.42), width: room, show: 0 }).size; const all = high * 1.02 + (d.figure.of ? z * 1.5 : 0); const free = y1 - y0 - strip - (few ? z * 0.6 : 0);
+    const n = d.all.length; const lo = Math.min(0, d.facts.min); const hi = Math.max(0, d.facts.max) || (lo < 0 ? 0 : 1); const slot = room / n; return { few, strip, z, high, y: y0 + Math.max(0, (free - all) * 0.4), slot, zero: y1 - strip * (-lo / (hi - lo)), unit: strip / (hi - lo), thick: Math.max(2, Math.min(slot * 0.68, 90 * u)) };
   }
   /** The figure, whose row it is, and all the rows, small, under it: where it stands among them. */
   function drawNumber(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
-    const { z } = P; const room = P.x1 - P.x0; const probe = k.title(g, d.figure.text, { x: P.x0, y: 0, size: P.big, width: room, show: 0 }); const high = probe.size; const all = high * 1.02 + (d.figure.of ? z * 1.5 : 0); const free = P.y1 - P.y0 - P.strip - (P.few ? z * 0.6 : 0); const y = P.y0 + Math.max(0, (free - all) * 0.4);
-    k.title(g, d.figure.text, { x: P.x0, y, size: high, width: room * 1.01, color: 'a', show: p(0.55, 1.25) }); if (d.figure.of) k.text(g, d.figure.of, { x: P.x0 + 6 * u, y: y + high * 1.02 + z * 0.12, size: z, width: room, show: p(1.1, 1.6) });
+    const { z, high, y, zero, slot, thick } = P; const room = P.x1 - P.x0;
+    if (!o.solid) k.title(g, d.figure.text, { x: P.x0, y, size: high, width: room * 1.01, color: 'a', show: p(0.55, 1.25) }); if (d.figure.of) k.text(g, d.figure.of, { x: P.x0 + 6 * u, y: y + high * 1.02 + z * 0.12, size: z, width: room, show: p(1.1, 1.6) });
     if (!P.few) return;
-    const n = d.all.length; const lo = Math.min(0, d.facts.min); const hi = Math.max(0, d.facts.max) || (lo < 0 ? 0 : 1); const zero = P.y1 - P.strip * (-lo / (hi - lo)); const slot = room / n; const thick = Math.max(2, Math.min(slot * 0.68, 90 * u));
-    d.all.forEach((/** @type {Row} */ r, /** @type {number} */ i) => { if (r.v === null) return; const come = out(p(1 + 0.7 * i / n, 1.5 + 0.7 * i / n)); const h = Math.abs(r.v) / (hi - lo) * P.strip * come; if (h < 1) return; const best = d.focus.has(r.i) && p(1.95, 2.2) > 0; k.shape(g, bar(P.x0 + slot * (i + 0.5) - thick / 2, r.v < 0 ? zero : zero - h, thick, h, 5 * u, r.v < 0 ? 'down' : 'up'), best ? C.best : C.quiet, { flat: n > 24, depth: 0.5, seed: i + 1 }); });
+    const n = d.all.length;
+    d.all.forEach((/** @type {Row} */ r, /** @type {number} */ i) => { if (r.v === null) return; const come = out(p(1 + 0.7 * i / n, 1.5 + 0.7 * i / n)); const h = Math.abs(r.v) * P.unit * come; if (h < 1) return; const best = d.focus.has(r.i) && p(1.95, 2.2) > 0; k.shape(g, bar(P.x0 + slot * (i + 0.5) - thick / 2, r.v < 0 ? zero : zero - h, thick, h, 5 * u, r.v < 0 ? 'down' : 'up'), best ? C.best : C.quiet, { flat: n > 24, depth: 0.5, seed: i + 1 }); });
     k.line(g, poly([[P.x0, zero], [P.x1, zero]], false), 'letters', 4 * u, { show: p(0.9, 1.4), seed: 90 });
   }
 }
+
+// ---- in matter and light ----------------------------------------------------------------------------------------------------------------
+
+/**
+ * What draws the forms of a chart in matter and light. The camera looks straight at them and stands still, and the faces of all the forms are in one
+ * plane parallel to the picture: a length there is the flat chart's, to the pixel, and what the light adds is only depth and shadow.
+ * @param {any} stage lol-stage.mjs @param {any} matter lol-matter.mjs
+ */
+function solidOf(stage, { matter, lin }) {
+  const HIGH = 3.2; const LENS = 2; /** The most bars that are each a form of their own: a picture holds 22. */ const OWN = 16; /** @type {any} */ let bare = null; const mine = `chart ${count += 1}`;
+  return (/** @type {G} */ g, /** @type {any} */ { t, d, k, C, P, p, u }) => {
+    const { W, H } = P; const m = HIGH / H; const lying = d.kind === 'bars' && !P.stand; const thick = P.thick || 60 * u; const deep = (lying ? Math.min(thick * 0.6, 34 * u) : d.kind === 'number' ? 90 * u : clamp(thick * 0.8, 40 * u, 130 * u)) * m;
+    const floor = lying ? H * 0.97 : d.kind === 'number' ? P.y1 : d.kind === 'line' ? (P.zero === null || d.lo < 0 ? P.foot + P.z * 1.5 : P.zero) : d.lo < 0 ? P.bottom : P.zero;
+    const at = (/** @type {number} */ x, /** @type {number} */ y, z = 0) => [(x - W / 2) * m, (floor - y) * m, z]; const ground = k.hex('ground'); const dark = Math.max(...lin(ground)) < 0.15; const dye = (/** @type {string} */ c) => lin(k.hex(c)); const lit = both(p(1.95, 2.35)); const glow = dark ? 0.9 : 0;
+    /** @type {any[]} */ const forms = []; /** A solid rectangle whose face is this one. */ const block = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ more, z = deep) => { const r = Math.min(7 * u, w * 0.3, h * 0.3) * m; forms.push({ kind: 'box', at: at(x + w / 2, y + h / 2, -z / 2), size: [w / 2 * m, h / 2 * m, z / 2], round: r, matter: 'lacquer', rough: 0.22, ...more }); };
+    /** Any outline as one solid: what `paint` fills, in the picture's own pixels, inside this rectangle. */
+    const plate = (/** @type {string} */ id, /** @type {number[]} */ [x, y, w, h], /** @type {(g: G) => void} */ paint, /** @type {any} */ more, z = deep, back = 0) => {
+      const s = Math.min(1000 / w, 240 / h); const cx = x + w / 2; const cy = y + h / 2; const half = 128 / s * m;
+      const cell = stage.solidShape(`${mine} ${W} ${H} ${id}`, (/** @type {G} */ c) => { c.translate(512, 128); c.scale(s, s); c.translate(-cx, -cy); c.fillStyle = c.strokeStyle = '#fff'; c.lineJoin = c.lineCap = 'round'; paint(c); });
+      forms.push({ kind: 'cut', cell, half: w * s / 256 + 0.05, up: h * s / 128, at: at(cx, cy, -z / 2 - back), size: [(w * s / 256 + 0.05) * half, half, z / 2], round: 3 * u * m, matter: 'lacquer', rough: 0.25, ...more });
+    };
+    /** The bars of these rows, painted. */ const bars = (/** @type {Row[]} */ rows, /** @type {(i: number) => number} */ mid, /** @type {number} */ wide, /** @type {number} */ zero, /** @type {number} */ unit) => (/** @type {G} */ c) => rows.forEach((r, i) => { if (r.v === null || d.focus.has(r.i)) return; const h = Math.max(1.5 * u, Math.abs(r.v) * unit); c.fillRect(mid(i) - wide / 2, r.v < 0 ? zero : zero - h, wide, h + (r.v < 0 ? 0 : 6 * u)); });
+    const best = { rgb: dye(C.quiet).map((/** @type {number} */ v, /** @type {number} */ i) => mix(v, dye(C.best)[i], lit)), glow: glow * lit }; let sweep = 1; let from = 0;
+    if (d.kind === 'bars') {
+      const n = d.rows.length; const gap = Math.min(0.12, 0.9 / n); const alone = n <= OWN;
+      d.rows.forEach((/** @type {Row} */ r, /** @type {number} */ i) => {
+        if (r.v === null || !(alone || d.focus.has(r.i))) return; const long = Math.abs(r.v) * P.unit * out(p(0.45 + i * gap, 1.15 + i * gap)); if (long < 1) return; const less = r.v < 0; const half = P.thick / 2; const more = d.focus.has(r.i) ? best : { rgb: dye(C.quiet) };
+        if (P.stand) block(P.x0 + P.slot * (i + 0.5) - half, less ? P.zero : P.zero - long, P.thick, long + (less || d.lo < 0 ? 0 : 12 * u), more); else block(less ? P.zero - long : P.zero, P.top + P.pitch * (i + 0.5) - half, long, P.thick, more);
+      });
+      if (!alone) { sweep = both(p(0.4, 1.7)); plate('bars', [P.x0, P.y0, P.x1 - P.x0, P.bottom + 6 * u - P.y0], bars(d.rows, (i) => P.x0 + P.slot * (i + 0.5), P.thick, P.zero, P.unit), { rgb: dye(C.quiet) }); }
+      const base = p(0.25, 0.7); if (base > 0 && lying) block(P.zero - 4 * u, P.top, 8 * u, P.pitch * n * base, { rgb: dye('letters') }, deep * 1.15); else if (base > 0 && d.lo < 0) block(P.x0, P.zero - 3 * u, (P.x1 - P.x0) * base, 6 * u, { rgb: dye('letters') }, deep * 1.15);
+    } else if (d.kind === 'line') {
+      sweep = both(p(0.5, 1.95)); const top = P.y0; const low = Math.max(P.bottom, P.zero ?? 0) + 20 * u; const rect = [P.x0 - 20 * u, top, P.x1 - P.x0 + 40 * u, low - top]; const { X, Y } = P; const along = (/** @type {G} */ c, /** @type {Row[]} */ run) => run.forEach((r, i) => c[i ? 'lineTo' : 'moveTo'](X(r), Y(/** @type {number} */ (r.v))));
+      plate('line', rect, (c) => { c.lineWidth = 15 * u; for (const run of P.runs) { c.beginPath(); along(c, run); c.stroke(); if (P.dots || run.length === 1) for (const r of run) { c.beginPath(); c.arc(X(r), Y(/** @type {number} */ (r.v)), 15 * u, 0, 7); c.fill(); } } }, { rgb: dye(C.line) }, 34 * u * m);
+      if (P.zero !== null) plate('under', rect, (c) => { for (const run of P.runs) { if (run.length < 2) continue; c.beginPath(); along(c, run); c.lineTo(X(run[run.length - 1]), P.zero); c.lineTo(X(run[0]), P.zero); c.closePath(); c.fill(); if (d.lo >= 0) c.fillRect(X(run[0]), P.zero - 1, X(run[run.length - 1]) - X(run[0]), 20 * u); } }, { rgb: dye(C.wash), matter: 'clay', rough: 0.6 }, 90 * u * m, 12 * u * m);
+      if (d.lo < 0) block(P.x0, P.zero - 3 * u, P.x1 - P.x0, 6 * u, { rgb: dye('letters') }, 60 * u * m);
+      if (lit > 0) d.rows.filter((/** @type {Row} */ r) => d.focus.has(r.i)).forEach((/** @type {Row} */ r) => { if (forms.length > 18) return; const x = X(r); const y = Y(/** @type {number} */ (r.v)); forms.push({ kind: 'ball', at: at(x, y), size: 25 * u * m * lit, matter: 'lacquer', rgb: dye(C.best), glow: glow * lit }); if (P.zero !== null && Math.abs(P.zero - y) > 60 * u) { const end = mix(y, P.zero, lit); forms.push({ kind: 'tube', at: at(x, (y + end) / 2, 0.01), size: [4 * u * m, Math.abs(end - y) / 2 * m, 4 * u * m], matter: 'lacquer', rgb: dye(C.best), glow: glow * lit }); } });
+    } else {
+      const said = d.figure.text; const wide = stage.measure(said, 800, 0.05).w; const size = Math.min(P.high, (P.x1 - P.x0) / wide); const come = out(p(0.55, 1.35)); if (come > 0) plate('figure', [P.x0, P.y, wide * size, P.high * 1.1], (c) => stage.line(c, said, P.x0 + wide * size / 2, P.y + P.high * 0.82, size, 800, 0.05), { rgb: dye('a'), glow: glow * 0.8 }, deep, (1 - come) * deep * 1.3);      // out of the wall
+      if (P.few) { if (d.facts.min < 0) block(P.x0, P.zero - 2 * u, (P.x1 - P.x0) * p(0.9, 1.4), 4 * u, { rgb: dye('letters') }, 48 * u * m); sweep = both(p(1, 2)); from = P.y1 - P.strip - 20 * u; plate('strip', [P.x0, from, P.x1 - P.x0, P.y1 + 8 * u - from], bars(d.all, (i) => P.x0 + P.slot * (i + 0.5), P.thick, P.zero, P.unit), { rgb: dye(C.quiet) }, 40 * u * m); d.all.forEach((/** @type {Row} */ r, /** @type {number} */ i) => { if (r.v !== null && d.focus.has(r.i) && forms.length < 20) { const h = Math.abs(r.v) * P.unit; if (h >= 1) block(P.x0 + P.slot * (i + 0.5) - P.thick / 2, r.v < 0 ? P.zero : P.zero - h, P.thick, h + (r.v < 0 || d.facts.min < 0 ? 0 : 8 * u), best, 44 * u * m); } }); }
+    }
+    const wall = d.kind === 'line' || P.stand ? -deep - 0.75 : -deep - 0.02; const eye = at(W / 2, H / 2, HIGH * LENS); const o = { t, studio: stage.studioOf(ground), wall: { name: '', z: wall, high: 3, ink: 0 }, eye, target: [eye[0], eye[1], 0], lens: LENS, open: 0, pool: [0, eye[1] * 0.4, 0, 5.5], edge: 0.28 };
+    if (sweep < 1 && (!bare || bare.width !== W || bare.height !== H)) { bare = document.createElement('canvas'); bare.width = W; bare.height = H; matter(bare.getContext('2d'), { ...o, forms: [] }); }
+    matter(g, { ...o, forms, ...stage.lampOf(forms, dark) });
+    if (sweep < 1) { const c = document.createElement('canvas'); c.width = W; c.height = H; const f = /** @type {G} */ (c.getContext('2d')); const x = mix(P.x0 - 160 * u, P.x1 + 30 * u, sweep); const fade = f.createLinearGradient(x, 0, x + 130 * u, 0); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, '#000'); f.fillStyle = fade; f.fillRect(0, from, W, H - from); f.globalCompositeOperation = 'source-in'; f.drawImage(bare, 0, 0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); }
+  };
+}
+let count = 0;

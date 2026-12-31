@@ -402,10 +402,10 @@ function createPanel(host, app) {
     const { box: what, note: whatLong, fits: whatFits } = roomy('film-in film-ask', MOST.shot); what.value = s.ask || '';
     const { box: change, note: changeLong, fits: changeFits } = roomy('film-in film-change', MOST.shot); change.placeholder = t('film.changePlaceholder');
     const own = isChart(s); const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
-    const by = choice(t('film.maker'), ['', ...MAKERS, 'chart'].filter((m) => (m === 'chart' ? own || tables.some(firstChart) : m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = own ? 'chart' : MAKERS.includes(s.maker) ? s.maker : ''; const made = by.value; by.title = t('film.tipMaker');
+    const by = choice(t('film.maker'), ['', ...MAKERS, 'chart'].filter((m) => (m === 'chart' ? own || heads.some(firstChart) : m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = own ? 'chart' : MAKERS.includes(s.maker) ? s.maker : ''; const made = by.value; by.title = t('film.tipMaker');
     const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value === 'chart' ? undefined : by.value || undefined, ...(what.value.trim() !== (s.ask || '') ? { byHand: true } : {}) });      // a sentence they wrote again is theirs, and not the agent's any more (film.mjs ▸ wroteFor)
     /** To ComfyQ, on the last thing it made for this shot; or away from it, or from Blender: their files stay in the folder. A shot.mp4 found there is not taken for Blender's: it may be the one EffectCraft was given. */
-    const moved = () => (brought || by.value === made ? {} : { blender: undefined, chart: by.value === 'chart' ? firstChart(tables.find(firstChart)) : undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
+    const moved = () => (brought || by.value === made ? {} : { blender: undefined, chart: by.value === 'chart' ? firstChart(heads.find(firstChart)) : undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
     const keep = () => { if (!whatFits()) return Promise.resolve(false); const m = moved(); const n = { ...now(), ...m }; const other = Object.keys(m).length > 0; if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
     kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
     const redo = button(notesOf(s).length ? t('film.fix1') : there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { if (!changeFits()) { change.focus(); return; } const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
@@ -480,14 +480,14 @@ function createPanel(host, app) {
   }
 
   // ---- a chart of the person's table (MOTION_IDEAS_PLAN step 4): its menus and its title, each saved when it is changed; nothing is asked of the agent -------
-  /** The film's tables, as their columns. @type {import('../projects/charts.mjs').Table[]} */ let tables = [];
+  /** The film's tables, as their columns. @type {import('../projects/charts.mjs').Table[]} */ let heads = [];
   /** @param {any} s */
   function chartBox(s) {
-    const box = make('div', 'film-chart'); const c = s.chart; const table = tables.find((x) => x.id === c.table); const columns = table ? table.columns : [];
+    const box = make('div', 'film-chart'); const c = s.chart; const table = heads.find((x) => x.id === c.table); const columns = table ? table.columns : [];
     const set = (/** @type {any} */ patch, /** @type {boolean} */ quiet) => { const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); if (!now) return; stopOn = s.id; void save(setShot(film, s.id, /** @type {any} */ ({ chart: { ...now.chart, ...patch } })), true, quiet); };
     const menu = (/** @type {string} */ words, /** @type {string} */ cls, /** @type {Array<[string, string]>} */ options, /** @type {any} */ now, /** @type {(v: string) => any} */ patch, quiet = true) => {
       const all = options.some(([v]) => v === now) ? options : [.../** @type {Array<[string, string]>} */ ([[String(now || ''), String(now || '–')]]), ...options]; const el = choice(words, all, `film-in ${cls}`); el.value = String(now || ''); el.addEventListener('change', () => { set(patch(el.value), quiet); }); const f = field(words, el); box.append(f); return f; };
-    if (!table || tables.length > 1) menu(t('film.chartTable'), 'film-chart-table', [...(table ? [] : /** @type {Array<[string, string]>} */ ([[c.table, t('film.chartAway', { id: c.table })]])), ...tables.filter(firstChart).map((x) => /** @type {[string, string]} */ ([x.id, x.name || x.id]))], c.table, (v) => { const first = firstChart(tables.find((x) => x.id === v)); return { table: v, names: first && first.names, values: first && first.values }; }, false);
+    if (!table || heads.length > 1) menu(t('film.chartTable'), 'film-chart-table', [...(table ? [] : /** @type {Array<[string, string]>} */ ([[c.table, t('film.chartAway', { id: c.table })]])), ...heads.filter(firstChart).map((x) => /** @type {[string, string]} */ ([x.id, x.name || x.id]))], c.table, (v) => { const first = firstChart(heads.find((x) => x.id === v)); return { table: v, names: first && first.names, values: first && first.values }; }, false);
     const show = () => { showField.hidden = kind() !== 'number'; }; const kind = () => (film.shots.find((/** @type {any} */ x) => x.id === s.id) || s).chart.kind;
     menu(t('film.chartKind'), 'film-chart-kind', KINDS.map((k) => [k, t(/** @type {any} */ (CHART_KIND[k]))]), c.kind, (v) => ({ kind: v })).addEventListener('change', show);
     const showField = menu(t('film.chartShow'), 'film-chart-show', SHOWS.map((k) => [k, t(/** @type {any} */ (CHART_SHOW[k]))]), c.show || 'max', (v) => ({ show: v }));
@@ -1019,9 +1019,9 @@ function createPanel(host, app) {
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
-    const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), tables); before = null; if (h !== film) await save(h, false); } };
+    const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), heads); before = null; if (h !== film) await save(h, false); } };
     const was = film; const at = epoch; const id = projectId;
-    const r = await app.projects.listFiles(id); tables = await tablesOf(app.projects, id);
+    const r = await app.projects.listFiles(id); heads = await tablesOf(app.projects, id);
     if (at !== epoch) return false;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
@@ -1089,6 +1089,6 @@ function createPanel(host, app) {
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
     destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, tables, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

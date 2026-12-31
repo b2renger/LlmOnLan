@@ -92,7 +92,7 @@ async function charted(s, k, i, name, lang) {
   const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
   if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
   const d = chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
-  return { name, seconds, black: s.black, ...chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
+  return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
 /** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang */

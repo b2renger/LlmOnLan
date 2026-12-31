@@ -47,7 +47,7 @@ LlmOnLan/
                          #   test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop; lol-computer.mjs, a page runs a graph; lol-motion.mjs, a film made of code, with
                          #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, lol-scene.mjs, its shots in 3D, and lol-stage.mjs with
-                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, fifteen lol-<name>.ttf, the films' letters (their licences: lol-letters.LICENSE.txt); lol-mediabunny.mjs,
+                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, lol-chart.mjs, the charts of a person's table, fifteen lol-<name>.ttf, the films' letters (their licences: lol-letters.LICENSE.txt); lol-mediabunny.mjs,
                          #   Mediabunny 1.66.8, unmodified, MPL-2.0, its licence beside it), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), sculta-0.6.0/ (sculta's web engine, unmodified, MIT, and our
                          #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel),
