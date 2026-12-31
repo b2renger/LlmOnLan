@@ -65,7 +65,9 @@ export default [
                 return performance.now() - t0;
             }, box);
             await h.reload();
-            h.assert(ms < 200, `it takes no pause: ${Math.round(ms)} ms`);
+            // Longer than the shortest pause (500 ms), a timer could have done the work, and this would prove nothing.
+            h.note(`typed and saved in ${Math.round(ms)} ms`);
+            h.assert(ms < 500, `no timer did it: ${Math.round(ms)} ms`);
             const kept = await h.eval(async (threadId, msgId, graphId, id) => {
                 const repo = window.LolChat.app.repo;
                 await repo.ready;
