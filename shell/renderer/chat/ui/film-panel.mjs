@@ -515,8 +515,14 @@ function createPanel(host, app) {
 
   // ---- a chart of the person's table (MOTION_IDEAS_PLAN step 4): its menus and its title, each saved when it is changed; nothing is asked of the agent -------
   /** The film's tables, as their columns. @type {import('../projects/charts.mjs').Table[]} */ let heads = [];
-  /** A table came, or went: the menus of a shot know it at once, and the charts are drawn again. */
-  function chartTables() { const l = filmTables.shown(); if (!projectId || !film || JSON.stringify(l) === JSON.stringify(heads)) return; heads = l; paint(); if (frame && film.shots.some(isChart)) mount(); }
+  /** A table came, or went: the menus of the open shot know it at once, and the charts are drawn again. Only those parts of its fields: what a person is writing beside them is kept nowhere else. */
+  function chartTables() {
+    const l = filmTables.shown(); if (!projectId || !film || JSON.stringify(l) === JSON.stringify(heads)) return; heads = l;
+    const row = rows.get(picked); const s = film.shots.find((/** @type {any} */ x) => x.id === picked); const old = row && row.li.querySelector('.film-chart'); if (old && s && isChart(s)) old.replaceWith(chartBox(s));
+    const by = row && /** @type {HTMLSelectElement|null} */ (row.li.querySelector('.film-maker')); const its = by && by.querySelector('option[value="chart"]'); const has = isChart(s) || heads.some(firstChart);
+    if (by && its && !has) its.remove(); else if (by && !its && has) by.append(new Option(t('film.maker_chart'), 'chart'));
+    if (frame && film.shots.some(isChart)) mount();
+  }
   /** @param {any} s */
   function chartBox(s) {
     const box = make('div', 'film-chart'); const c = s.chart; const table = heads.find((x) => x.id === c.table); const columns = table ? table.columns : [];
