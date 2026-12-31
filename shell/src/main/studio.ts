@@ -1633,7 +1633,7 @@ export const COMMAND_JS = askTool('the tool "command" of the coding agent, there
     description: commandAbout(),
     parameters: { type: 'object', additionalProperties: false, required: ['command', 'why'], properties: {
         command: { type: 'string', description: 'The whole command, as the shell takes it' },
-        why: { type: 'string', description: 'What it is for, in a few words of the person\'s language: they read it before they say yes' },
+        why: { type: 'string', description: 'What it is for, in a few words, in the language of the person\'s message: they read it before they say yes' },
     } },
 });
 

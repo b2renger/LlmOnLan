@@ -54,7 +54,7 @@ export function commandAbout(platform: string = process.platform): string {
         : `The shell is bash on ${platform === 'darwin' ? 'a Mac: the tools are those of macOS, not of Linux' : 'Linux'}.`;
     return `Run one command on the person's computer, in the project folder, and read what it prints. ${shell} `
         + 'LlmOnLan shows the whole command to the person, and runs it only if they say yes. So ask only for what your other tools cannot do: '
-        + 'files lists, moves, copies and deletes; grep, read, write and edit do the rest. Ask for one thing at a time, and say in `why`, in a few words of the person\'s language, what it is for. '
+        + 'files lists, moves, copies and deletes; grep, read, write and edit do the rest. Ask for one thing at a time, and say in `why`, in a few words, in the language of their message, what it is for. '
         + 'It can change files only in the project. The project\'s history (.git) and project.json are kept by LlmOnLan: git can read them, not commit. '
         + `It has ${COMMAND_MS / 60000} minutes at most, nobody can type an answer to it, and all it started ends with it: no server, nothing in the background. `
         + 'Print little: only the start and the end of a long print come back. If the person says no, go on without it.';
