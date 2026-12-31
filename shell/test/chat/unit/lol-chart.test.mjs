@@ -59,6 +59,11 @@ export default async (test) => {
     for (const s of ['mars', '12 mars', '31/02/2026', 'lundi', '12/34', 'v2.0']) assert.ok(Number.isNaN(moment(s)), s);
     assert.deepEqual(momentsOf(['01/31/2026', '02/28/2026']), [day(2026, 1, 31), day(2026, 2, 28)], 'the month first when only that is a date'); assert.deepEqual(momentsOf(['01/02/2026', '01/03/2026', '01/04/2026'].map((x) => x)), [day(2026, 2), day(2026, 3), day(2026, 4)]); assert.deepEqual(momentsOf(['01/02/2026', '01/05/2026', '02/01/2026']), [day(2026, 1, 2), day(2026, 1, 5), day(2026, 2, 1)], 'the way that is in order');
   });
+  await test('a chart: a date written for a machine is read as a person says it, its year when there are several', () => {
+    const d = chartOf(line({ title: '{top}' }), table([['2026-09-08', 5], ['2026-09-01', 3], ['2026-10-01', 4]], 'date'), fr); assert.deepEqual(d.rows.map((r) => r.name), ['1er septembre', '8 septembre', '1er octobre']); assert.equal(d.title, '8 septembre');
+    assert.deepEqual(chartOf(line(), table([['2025-12-31', 5], ['2026-01-02', 3]], 'date'), { lang: 'en' }).rows.map((r) => r.name), ['31 December 2025', '2 January 2026']); assert.deepEqual(chartOf(line(), table([['2025-11', 5], ['2025-12', 3]], 'date'), fr).rows.map((r) => r.name), ['novembre 2025', 'décembre 2025']);
+    assert.deepEqual(chartOf(line(), table([['08/09/2026', 5], ['09/09/2026', 3]], 'date'), fr).rows.map((r) => r.name), ['08/09/2026', '09/09/2026'], 'what a person wrote stays');
+  });
   await test('a chart: a line that would be flat leaves zero, and the picture says it', () => {
     let d = chartOf(line({ kind: 'line' }), table([['a', 1000], ['b', 1010], ['c', 1005]]), fr); assert.ok(d.cropped && d.lo > 990); assert.match(d.under, /ne part pas de zéro/);
     d = chartOf(line({ kind: 'line' }), table([['a', 10], ['b', 1010]]), fr); assert.equal(d.lo, 0); assert.ok(!d.cropped); d = chartOf(line(), table([['a', 1000], ['b', 1010]]), fr); assert.equal(d.lo, 0, 'never for bars');

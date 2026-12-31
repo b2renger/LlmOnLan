@@ -89,6 +89,11 @@ const SAYS = (fr) => (fr ? {
   label: (/** @type {number} */ n) => `label ${n} of the chart`, figure: (/** @type {number} */ n) => `figure ${n} of the chart`, text: 'a text of the chart', under: 'the line under the chart\'s title', stops: 'the chart could not be drawn.',
 });
 
+/** 2026-09-08 is for a machine: on the picture it is 8 septembre, with its year when there are several. */
+const ISO = /^\d{4}-\d\d(?:-\d\d)?$/; const said = (/** @type {Row[]} */ rows, /** @type {string} */ lang) => {
+  const years = new Set(rows.map((r) => r.name.slice(0, 4))).size > 1; for (const r of rows) { const day = r.name.length > 7; r.name = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { timeZone: 'UTC', month: 'long', ...(day ? { day: 'numeric' } : {}), ...(years || !day ? { year: 'numeric' } : {}) }).format(r.t).replace(/^1 /, lang === 'fr' ? '1er ' : '1 '); }
+};
+
 // ---- from the table to what is drawn ----------------------------------------------------------------------------------------------------
 
 const holds = (/** @type {any} */ c) => c.kind === 'number' || c.kind === 'share';
@@ -113,7 +118,7 @@ export function chartOf(chart, table, o = {}) {
   // The total of a table is not one more of its rows: beside it, every bar is a small one, and it would be the largest.
   const sum = rows.findIndex((r) => r.v !== null && /^(?:grand |sous-)?tota(?:l|ux)\b|^(?:ensemble|somme|sum)$/.test(flat(r.name)));
   if (sum >= 0 && rows.length > 2) { const others = rows.reduce((n, r, i) => n + (i === sum ? 0 : r.v || 0), 0); if (Math.abs(others - /** @type {number} */ (rows[sum].v)) <= Math.abs(others) * 0.01 + 1e-9) { rows = rows.filter((_, i) => i !== sum); notes.push(say.sum); } }
-  const times = ni < 0 ? null : momentsOf(rows.map((r) => r.name)); if (times) { rows.forEach((r, i) => { r.t = times[i]; }); const was = rows; rows = [...rows].sort((a, b) => /** @type {number} */ (a.t) - /** @type {number} */ (b.t)); if (rows.some((r, i) => r !== was[i])) notes.push(say.sorted); if (new Set(times).size < times.length) notes.push(say.twins); }
+  const times = ni < 0 ? null : momentsOf(rows.map((r) => r.name)); if (times) { rows.forEach((r, i) => { r.t = times[i]; }); const was = rows; rows = [...rows].sort((a, b) => /** @type {number} */ (a.t) - /** @type {number} */ (b.t)); if (rows.some((r, i) => r !== was[i])) notes.push(say.sorted); if (new Set(times).size < times.length) notes.push(say.twins); if (rows.every((r) => ISO.test(r.name))) said(rows, lang); }
   else if (ni >= 0 && cols[ni].kind === 'date' && rows.some((r) => Number.isFinite(moment(r.name)))) notes.push(say.unread);
   const has = /** @type {{i: number, name: string, v: number}[]} */ (rows.filter((r) => r.v !== null)); if (!has.length) return { nothing: say.empty };
   if (has.length < rows.length) notes.push(say.holes(rows.length - has.length));
@@ -195,15 +200,21 @@ export function flatChart(d, style, o = {}) {
   /** A name as long as its room: a little smaller, then cut in its middle, so that two names with one beginning stay two. */
   function cut(/** @type {(x: string) => number} */ wide, /** @type {string} */ name, /** @type {number} */ room, /** @type {number} */ size) { if (wide(name) * size / 100 <= room) return name; let n = name.length; for (; n > 4; n -= 1) { const s = `${name.slice(0, Math.ceil(n * 0.6)).trimEnd()}…${name.slice(name.length - Math.floor(n * 0.4) + 1).trimStart()}`; if (wide(s) * size / 100 <= room) return s; } return `${name.slice(0, 3)}…`; }
 
+  /** A name on two lines, as even as its words allow. */
+  function halves(/** @type {(x: string) => number} */ wide, /** @type {string} */ name) { const w = name.split(' '); const ways = w.slice(1).map((_, i) => [w.slice(0, i + 1).join(' '), w.slice(i + 1).join(' ')]); return ways.sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0] || [name]; }
+
   function barsPlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least, /** @type {number} */ W) {
     const n = d.rows.length; const names = d.rows.map((/** @type {Row} */ r) => r.name); const values = d.rows.map((/** @type {Row} */ r) => (r.v === null ? '–' : write(r.v))); const longest = Math.max(...names.map(wide)); const widest = Math.max(...values.map(wide)); const thin = n > MOST;
     const slot = (x1 - x0) / n; const size = Math.min(46 * u, slot * 0.92 / longest * 100, slot * 1.02 / widest * 100);
-    if (thin || size >= least) {      // standing, in the table's order
+    if (thin || size >= least * 1.35) {      // standing, in the table's order
       const z = thin ? Math.max(least, 34 * u) : size; const up = z * (thin ? 2.1 : 2); const low = z * 1.7; const deep = d.lo < 0 ? z * 1.5 : 0; const bottom = y1 - low; const zero = y0 + up + (bottom - deep - y0 - up) * (d.hi / (d.hi - d.lo));
       return { stand: true, thin, z, slot, zero, unit: (bottom - deep - y0 - up) / (d.hi - d.lo), bottom, names, values, thick: Math.min(slot * (thin ? 0.72 : 0.62), 150 * u) };
     }
-    const pitch = Math.min((y1 - y0) / n, 150 * u); const z = clamp(pitch * 0.58, least, 44 * u); const room = Math.min((x1 - x0) * (W > 1.2 * y1 ? 0.36 : 0.42), longest * z / 100); const side = widest * z * 1.25 / 100 + 26 * u; const left = x0 + room + 26 * u + (d.lo < 0 ? side : 0);
-    return { stand: false, thin: false, z, pitch, room, names: names.map((/** @type {string} */ x) => cut(wide, x, room, z)), values, unit: (x1 - side - left) / (d.hi - d.lo), zero: left + (x1 - side - left) * (-d.lo / (d.hi - d.lo)), thick: Math.min(pitch * 0.62, 74 * u), top: y0 + Math.max(0, (y1 - y0 - pitch * n) / 3) };
+    const pitch = Math.min((y1 - y0) / n, 150 * u); let z = clamp(pitch * 0.58, least, 44 * u); const most = (x1 - x0) * (W > 1.2 * y1 ? 0.36 : 0.42); let lines = names.map((/** @type {string} */ x) => [x]); const all = () => Math.max(...lines.flat().map(wide));
+    // Names longer than their room: on two lines, all in one size, when the rows are far enough apart for it; what is still too long is cut.
+    if (longest * z / 100 > most && pitch / 2.6 >= least) { z = Math.min(z, pitch / 2.6); lines = names.map((/** @type {string} */ x) => (wide(x) * z / 100 <= most ? [x] : halves(wide, x))); z = clamp(z, least, Math.max(least, most * 100 / all())); }
+    const room = Math.min(most, all() * z / 100); const side = widest * z * 1.25 / 100 + 26 * u; const left = x0 + room + 26 * u + (d.lo < 0 ? side : 0);
+    return { stand: false, thin: false, z, pitch, room, names: lines.map((/** @type {string[]} */ l) => l.map((x) => cut(wide, x, room, z))), values, unit: (x1 - side - left) / (d.hi - d.lo), zero: left + (x1 - side - left) * (-d.lo / (d.hi - d.lo)), thick: Math.min(pitch * 0.62, 74 * u), top: y0 + Math.max(0, (y1 - y0 - pitch * n) / 3) };
   }
   function drawBars(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
     const n = d.rows.length; const round = (k.name === 'argile' ? 22 : k.name === 'papier' || k.name === 'neon' ? 5 : 8) * u; const gap = Math.min(0.12, 0.9 / n);
@@ -217,7 +228,7 @@ export function flatChart(d, style, o = {}) {
         const ends = P.thin && !(best || i === 0 || i === n - 1); if (!ends && !(P.thin && !best && [...d.focus].some((f) => Math.abs(d.rows.findIndex((/** @type {Row} */ q) => q.i === f) - i) * P.slot < P.z * 5))) { const w1 = P.thin ? P.z * 7 : P.slot * 1.3; const tx = clamp(mid, P.x0 + (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0), P.x1 - (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0)); k.text(g, P.names[i], { x: tx, y: P.bottom + P.z * 0.45, size: P.z, align: 'center', width: w1, show: value }); }
         if (!P.thin || best) k.text(g, P.values[i], { x: mid, y: less ? P.zero + long + P.z * 0.36 : P.zero - long - z * 1.32 - P.z * 0.1 - over, size: z, align: 'center', width: P.slot * 1.5 + (P.thin ? P.z * 7 : 0), show: value });
       } else {
-        k.text(g, P.names[i], { x: P.x0 + P.room, y: mid - P.z * 0.6, size: P.z, align: 'right', width: P.room * 1.05, show: p(0.35 + i * gap, 0.7 + i * gap) });
+        P.names[i].forEach((/** @type {string} */ x, /** @type {number} */ j, /** @type {string[]} */ l) => k.text(g, x, { x: P.x0 + P.room, y: mid - P.z * (0.6 * l.length - 1.2 * j), size: P.z, align: 'right', width: P.room * 1.05, show: p(0.35 + i * gap, 0.7 + i * gap) }));
         k.text(g, P.values[i], { x: less ? P.zero - long - 20 * u : P.zero + long + 20 * u, y: mid - z * 0.6, size: z, align: less ? 'right' : 'left', width: P.W, show: value });
       }
     });
@@ -281,7 +292,7 @@ export function flatChart(d, style, o = {}) {
 function solidOf(stage, { matter, lin }) {
   const HIGH = 3.2; const LENS = 2; /** The most bars that are each a form of their own: a picture holds 22. */ const OWN = 16; /** @type {any} */ let bare = null; const mine = `chart ${count += 1}`;
   return (/** @type {G} */ g, /** @type {any} */ { t, d, k, C, P, p, u }) => {
-    const { W, H } = P; const m = HIGH / H; const lying = d.kind === 'bars' && !P.stand; const thick = P.thick || 60 * u; const deep = (lying ? Math.min(thick * 0.6, 34 * u) : d.kind === 'number' ? 90 * u : clamp(thick * 0.8, 40 * u, 130 * u)) * m;
+    const { W, H } = P; const m = HIGH / H; const lying = d.kind === 'bars' && !P.stand; const thick = P.thick || 60 * u; const deep = (lying ? 15 * u : d.kind === 'bars' && d.lo < 0 ? 44 * u : d.kind === 'number' ? 90 * u : d.kind === 'line' ? 105 * u : clamp(thick * 0.8, 40 * u, 130 * u)) * m;
     const floor = lying ? H * 0.97 : d.kind === 'number' ? P.y1 : d.kind === 'line' ? (P.zero === null || d.lo < 0 ? P.foot + P.z * 1.5 : P.zero) : d.lo < 0 ? P.bottom : P.zero;
     const at = (/** @type {number} */ x, /** @type {number} */ y, z = 0) => [(x - W / 2) * m, (floor - y) * m, z]; const ground = k.hex('ground'); const dark = Math.max(...lin(ground)) < 0.15; const dye = (/** @type {string} */ c) => lin(k.hex(c)); const lit = both(p(1.95, 2.35)); const glow = dark ? 0.9 : 0;
     /** @type {any[]} */ const forms = []; /** A solid rectangle whose face is this one. */ const block = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ more, z = deep) => { const r = Math.min(7 * u, w * 0.3, h * 0.3) * m; forms.push({ kind: 'box', at: at(x + w / 2, y + h / 2, -z / 2), size: [w / 2 * m, h / 2 * m, z / 2], round: r, matter: 'lacquer', rough: 0.22, ...more }); };
@@ -300,18 +311,18 @@ function solidOf(stage, { matter, lin }) {
         if (P.stand) block(P.x0 + P.slot * (i + 0.5) - half, less ? P.zero : P.zero - long, P.thick, long + (less || d.lo < 0 ? 0 : 12 * u), more); else block(less ? P.zero - long : P.zero, P.top + P.pitch * (i + 0.5) - half, long, P.thick, more);
       });
       if (!alone) { sweep = both(p(0.4, 1.7)); plate('bars', [P.x0, P.y0, P.x1 - P.x0, P.bottom + 6 * u - P.y0], bars(d.rows, (i) => P.x0 + P.slot * (i + 0.5), P.thick, P.zero, P.unit), { rgb: dye(C.quiet) }); }
-      const base = p(0.25, 0.7); if (base > 0 && lying) block(P.zero - 4 * u, P.top, 8 * u, P.pitch * n * base, { rgb: dye('letters') }, deep * 1.15); else if (base > 0 && d.lo < 0) block(P.x0, P.zero - 3 * u, (P.x1 - P.x0) * base, 6 * u, { rgb: dye('letters') }, deep * 1.15);
+      const base = p(0.25, 0.7); if (base > 0 && lying) block(P.zero - 4 * u, P.top, 8 * u, P.pitch * n * base, { rgb: dye('letters') }, deep * 1.15); else if (base > 0 && d.lo < 0) block(P.x0, P.zero - 3 * u, (P.x1 - P.x0) * base, 6 * u, { rgb: dye('letters') }, 14 * u * m);
     } else if (d.kind === 'line') {
       sweep = both(p(0.5, 1.95)); const top = P.y0; const low = Math.max(P.bottom, P.zero ?? 0) + 20 * u; const rect = [P.x0 - 20 * u, top, P.x1 - P.x0 + 40 * u, low - top]; const { X, Y } = P; const along = (/** @type {G} */ c, /** @type {Row[]} */ run) => run.forEach((r, i) => c[i ? 'lineTo' : 'moveTo'](X(r), Y(/** @type {number} */ (r.v))));
       plate('line', rect, (c) => { c.lineWidth = 15 * u; for (const run of P.runs) { c.beginPath(); along(c, run); c.stroke(); if (P.dots || run.length === 1) for (const r of run) { c.beginPath(); c.arc(X(r), Y(/** @type {number} */ (r.v)), 15 * u, 0, 7); c.fill(); } } }, { rgb: dye(C.line) }, 34 * u * m);
       if (P.zero !== null) plate('under', rect, (c) => { for (const run of P.runs) { if (run.length < 2) continue; c.beginPath(); along(c, run); c.lineTo(X(run[run.length - 1]), P.zero); c.lineTo(X(run[0]), P.zero); c.closePath(); c.fill(); if (d.lo >= 0) c.fillRect(X(run[0]), P.zero - 1, X(run[run.length - 1]) - X(run[0]), 20 * u); } }, { rgb: dye(C.wash), matter: 'clay', rough: 0.6 }, 90 * u * m, 12 * u * m);
-      if (d.lo < 0) block(P.x0, P.zero - 3 * u, P.x1 - P.x0, 6 * u, { rgb: dye('letters') }, 60 * u * m);
+      if (d.lo < 0) block(P.x0, P.zero - 3 * u, P.x1 - P.x0, 6 * u, { rgb: dye('letters') }, 14 * u * m);
       if (lit > 0) d.rows.filter((/** @type {Row} */ r) => d.focus.has(r.i)).forEach((/** @type {Row} */ r) => { if (forms.length > 18) return; const x = X(r); const y = Y(/** @type {number} */ (r.v)); forms.push({ kind: 'ball', at: at(x, y), size: 25 * u * m * lit, matter: 'lacquer', rgb: dye(C.best), glow: glow * lit }); if (P.zero !== null && Math.abs(P.zero - y) > 60 * u) { const end = mix(y, P.zero, lit); forms.push({ kind: 'tube', at: at(x, (y + end) / 2, 0.01), size: [4 * u * m, Math.abs(end - y) / 2 * m, 4 * u * m], matter: 'lacquer', rgb: dye(C.best), glow: glow * lit }); } });
     } else {
       const said = d.figure.text; const wide = stage.measure(said, 800, 0.05).w; const size = Math.min(P.high, (P.x1 - P.x0) / wide); const come = out(p(0.55, 1.35)); if (come > 0) plate('figure', [P.x0, P.y, wide * size, P.high * 1.1], (c) => stage.line(c, said, P.x0 + wide * size / 2, P.y + P.high * 0.82, size, 800, 0.05), { rgb: dye('a'), glow: glow * 0.8 }, deep, (1 - come) * deep * 1.3);      // out of the wall
       if (P.few) { if (d.facts.min < 0) block(P.x0, P.zero - 2 * u, (P.x1 - P.x0) * p(0.9, 1.4), 4 * u, { rgb: dye('letters') }, 48 * u * m); sweep = both(p(1, 2)); from = P.y1 - P.strip - 20 * u; plate('strip', [P.x0, from, P.x1 - P.x0, P.y1 + 8 * u - from], bars(d.all, (i) => P.x0 + P.slot * (i + 0.5), P.thick, P.zero, P.unit), { rgb: dye(C.quiet) }, 40 * u * m); d.all.forEach((/** @type {Row} */ r, /** @type {number} */ i) => { if (r.v !== null && d.focus.has(r.i) && forms.length < 20) { const h = Math.abs(r.v) * P.unit; if (h >= 1) block(P.x0 + P.slot * (i + 0.5) - P.thick / 2, r.v < 0 ? P.zero : P.zero - h, P.thick, h + (r.v < 0 || d.facts.min < 0 ? 0 : 8 * u), best, 44 * u * m); } }); }
     }
-    const wall = d.kind === 'line' || P.stand ? -deep - 0.75 : -deep - 0.02; const eye = at(W / 2, H / 2, HIGH * LENS); const o = { t, studio: stage.studioOf(ground), wall: { name: '', z: wall, high: 3, ink: 0 }, eye, target: [eye[0], eye[1], 0], lens: LENS, open: 0, pool: [0, eye[1] * 0.4, 0, 5.5], edge: 0.28 };
+    const wall = d.lo >= 0 && (P.stand || (d.kind === 'line' && P.zero !== null)) ? -deep - 0.75 : -deep - 0.03; const eye = at(W / 2, H / 2, HIGH * LENS); const o = { t, studio: stage.studioOf(ground), wall: { name: '', z: wall, high: 3, ink: 0 }, eye, target: [eye[0], eye[1], 0], lens: LENS, open: 0, pool: [0, eye[1] * 0.4, 0, 5.5], edge: 0.28 };
     if (sweep < 1 && (!bare || bare.width !== W || bare.height !== H)) { bare = document.createElement('canvas'); bare.width = W; bare.height = H; matter(bare.getContext('2d'), { ...o, forms: [] }); }
     matter(g, { ...o, forms, ...stage.lampOf(forms, dark) });
     if (sweep < 1) { const c = document.createElement('canvas'); c.width = W; c.height = H; const f = /** @type {G} */ (c.getContext('2d')); const x = mix(P.x0 - 160 * u, P.x1 + 30 * u, sweep); const fade = f.createLinearGradient(x, 0, x + 130 * u, 0); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, '#000'); f.fillStyle = fade; f.fillRect(0, from, W, H - from); f.globalCompositeOperation = 'source-in'; f.drawImage(bare, 0, 0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.restore(); }
