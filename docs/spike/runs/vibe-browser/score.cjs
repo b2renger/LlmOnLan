@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto'); const WORK = process.env.TRIAL_WORK;
 const KEY = JSON.parse(fs.readFileSync(path.join(__dirname, 'key.json'), 'utf8'));
 const order = Object.keys(KEY), SECOND = new Set(order.slice(order.indexOf('about the four below') + 1));
-const rows = new Map(); for (const l of fs.readFileSync(path.join(WORK, 'runs.jsonl'), 'utf8').trim().split('\n')) { const r = JSON.parse(l); if (r.run > 0) rows.set(`${r.page}-${r.arm}-${r.run}`, r); }
+const rows = new Map(); for (const l of fs.readFileSync(path.join(WORK, 'runs.jsonl'), 'utf8').trim().split('\n')) { const r = JSON.parse(l); if (r.run > 0 && KEY[r.page]) rows.set(`${r.page}-${r.arm}-${r.run}`, r); }
 const id = (k, i) => crypto.createHash('sha1').update(k + '#' + i).digest('hex').slice(0, 6);
 const claims = []; for (const [k, r] of rows) (r.faults || []).forEach((t, i) => claims.push({ id: id(k, i), k, page: r.page, text: typeof t === 'string' ? t : JSON.stringify(t) }));
 if (process.argv[2] === 'blind') {
