@@ -27,7 +27,7 @@ class Matrix {
 /** How wide the letters are: each film is read with wide ones and with narrow ones, since a title that is shrunk to its width when they are wide can be too high when they are not. */ let thin = 1;
 /** A canvas that draws nothing: it measures letters as a bold sans serif does, about, and knows where its camera is. */
 function canvas() {
-  /** @type {any} */ const c = { width: 1, height: 1, getContext: () => g, toDataURL: () => '', transferToImageBitmap: () => c }; let m = new Matrix(); /** @type {Matrix[]} */ const kept = [];
+  /** @type {any} */ const c = { width: 1, height: 1, getContext: () => g, toDataURL: () => '', close() {}, transferToImageBitmap: () => c }; let m = new Matrix(); /** @type {Matrix[]} */ const kept = [];
   /** @type {any} */ const own = { canvas: c, font: '', globalAlpha: 1, save() { kept.push(m); }, restore() { m = kept.pop() || m; }, reset() { m = new Matrix(); }, resetTransform() { m = new Matrix(); }, getTransform: () => m,
     setTransform(/** @type {any} */ ...a) { m = typeof a[0] === 'object' ? a[0] : new Matrix(a); }, translate(/** @type {number} */ x, /** @type {number} */ y) { m = m.multiply(new Matrix([1, 0, 0, 1, x, y])); }, scale(/** @type {number} */ x, /** @type {number} */ y) { m = m.scale(x, y); }, rotate(/** @type {number} */ r) { m = m.rotate(r * 180 / Math.PI); },
     measureText: (/** @type {string} */ s) => { const px = (Number((/(\d+(\.\d+)?)px/.exec(own.font) || [])[1]) || 10); const w = s.length * px * (/anton/i.test(own.font) ? 0.46 : 0.56) * thin; return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: px * 0.73, actualBoundingBoxDescent: /[gjpqyç,]/.test(s) ? px * 0.2 : 0 }; },
