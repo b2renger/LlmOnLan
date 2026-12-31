@@ -52,8 +52,10 @@ on a processor alone 270 to 510 ms at a quarter of the size. **Not measured on a
 a word cut by the edge or hidden, a print stretched, dark on dark, letters mirrored in the floor, a wind turbine nobody recognises, an end that does not live. So the order of what follows: **first what code can settle** (the camera frames what must be read, a print keeps its proportions, no mirror unless asked; then the checks sent back:
 darkness, cut or hidden words, contrast), **then the storyboard** (step 4).
 
-**A second page, 2026-12-31, 05:44** ([five films by the farm's model, with sound](../reports/2026-12-31-0544-five-films-by-the-farms-model.html)): the same model and the same sentences, after step 3's first part. The eight films are drawn without a fault left, four at the first try, the others in two or three; the middle of
-the eight is 1 min 9 s and 28,000 tokens. The picture of the design show changes by 5.0 (3.0 at 02:20, 3.8 for LOL Motion's film of today). The weakest are the bread (bowl and dough melt into one shape) and the credits of the Atelier (a word on the floor nobody reads). **Still not measured on a Mac's graphics chip.**
+**A second page, 2026-12-31, 05:44** ([five films by the farm's model, with sound](../reports/2026-12-31-0544-five-films-by-the-farms-model.html)): the same model and the same sentences, after step 3's first part. The program finds no fault left in the eight, four at the first try, the others in two or three (its verdict, not the eye's: two of the eight are weak); the middle of
+the eight is 1 min 9 s and 28,000 tokens. The picture of the design show changes by 5.0 (3.0 at 02:20, 3.8 for LOL Motion's film of today). The weakest are the bread (bowl and dough melt into one shape) and the credits of the Atelier (a word on the floor nobody could read, corrected since). These were asked directly on a bench. **In LOL Motion itself** (06:06, the real client and its agent): three films, one press each, 138, 180 and 182 s with their corrections, no fault found; the bread was weak: a fire shut inside its oven, water as white as flour. Both corrected at 06:18, and the same sentence gave a better film (210 s). Next: a bowl with a hollow (`cut` is there, the model does not use it), a picture left empty by a passage, a caption too small.
+
+**On a Mac, 2026-12-31, 06:15** (`shell/test/gpu-probe.cjs`, a fixed scene as heavy as a film's picture, on GitHub's Mac: *Apple M1 (Virtual)*, through Metal): 229 ms at 960 x 540 and 876 ms at 1920 x 1080, against 2.2 and 6.5 ms on the RTX PRO 6000: 135 times longer. A real M1 should do better than a virtual one, by how much is not known. **So the style does not go to `main` as it is, whatever the owner says of its look: it must become lighter first**, and be measured again there, then on the owner's Mac. **Still not measured on a Mac's graphics chip.**
 
 ## Step 3. The craft, in the library
 
@@ -65,7 +67,7 @@ Size **L**, in small releases.
 - **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
 - **What goes back to the model, in a sentence:** a thing too small, a word hidden or without the time to be read, a nearly black picture, feet in the ground, a shot that does not say how it leaves.
 - **Costs, on the RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle; 20 ms at worst), 50 to 130 ms for the relief of a figure, once each.
-- **Left in it:** a check for a word printed on a thing or on the floor too pale to be read; the rule that keeps two things of different matter from melting together.
+- **Left in it:** the check says nothing of a word too small or too pale to be read (solid letters under a thin tall thing were: they are now as large as it is tall); the rule that keeps two things of different matter from melting together.
 
 ### Movement: the twelve principles, by construction
 
@@ -104,12 +106,12 @@ Size **M**. **Tried on 2026-12-31 and set aside: with our model it costs twice a
 
 | | At once | Storyboard first |
 |---|---|---|
-| Films without a fault left | 8 of 8 | 4 of 8 |
+| Films in which the program finds no fault | 8 of 8 | 4 of 8 |
 | Right at the first try | 4 | 2 |
 | Time, the middle of the eight | 1 min 9 s | 2 min 13 s |
 | Tokens, the middle of the eight | 28,000 | 60,000 |
 
-One run of each, one storyboard's form, one model (Qwen4-35B-A3B, thinking). The reason, as far as we can see: it already plans the film while it thinks (45,000 to 91,000 letters of thought), so a list written before is a second plan to obey, and the film gets stiffer. What stays: the first section of the skill asks for the one idea, the thing
+One run of each, one storyboard's form, one model (Qwen4-35B-A3B, thinking), asked directly on the bench and not through LOL Motion's agent. The reason, as far as we can see: it already plans the film while it thinks (45,000 to 91,000 letters of thought), so a list written before is a second plan to obey, and the film gets stiffer. What stays: the first section of the skill asks for the one idea, the thing
 that leads and what each shot hands to the next, **inside its thinking**, and the film's own comment keeps it. A storyboard could still be worth it for a film longer than 20 seconds: not tried. What follows is the plan as it was.
 
 **This is where the measured gain is** in the literature. [Code2Video](https://arxiv.org/html/2510.01174v1) (a model that writes teaching films as code, GPT-4.1) took its parts away one by one: without the plan made before the code, the look of the films fell from 79.0 to 38.1 points of 100; without the critic that looks
