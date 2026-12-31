@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (10:28-11:13), by day: **the evening with this computer's farm closed is ready**
+
+Farm v0.0.73 waits for a real card twice: Strata behind a real farm, and one press of General, Code and Fast. Both scripts lived in the session's scratch folder. They are now in `docs/spike/runs/closed-farm/`, with [one page](plans/EVENING_FARM_CLOSED.md) for the order, the commands and what to look at. The owner closes the Farm app and says so; the rest is the session's.
+
+- **`presets.mjs`** presses the three buttons through the panel's own route on a scratch farm of this checkout, asks each model French, a sum, a tool and a picture, and can leave Fast serving for a film. The models are hard links to the live farm's files (140 GB, already here), looked at again at the end.
+- **`strata.mjs`** holds the card to 7, 8 and 12 GB.
+- **Tried without the card, and two faults found in the scripts:**
+  - The first real press would have failed: a farm takes a model folder without its mark (`.lol-storage`) for an unplugged drive. With every file already there, the first try never reached that check; a download refused on purpose did.
+  - **The proof for Strata's privacy sentence couldn't see what it looked for.** It searched the disk for the words of a chat, and an engine keeps a conversation as numbers. It now also lists every file that is new or changed since the first start, after 35 seconds without a question (Strata 0.2.47 writes after 20) and after the stop, and looks for the folder and the sentence that version uses.
+- Five runs with the stand-ins: the presets (good, a refused download, Fast left serving) and Strata (good, a kept conversation planted on the disk). The planted one is seen by the comparison of the files, and not by the search for words. Not run on a card: that is the evening.
+- **Read for the presets' step 2:** the Strata we pin has Nano (as *NemoChonk*, 41 GB) and Glimmer (15 to 17 GB), each with an engine of its own ([STARTING_PRESETS_PLAN](plans/STARTING_PRESETS_PLAN.md)).
+- **The branches `next` and `film-matter` together** (merge `b19b891d`, not on `main`): 2,343 unit tests, 0 failed; 490 scenarios of 490 in the real client, 0 failed, one client at a time beside the live farm. My guard closed a client twice as Windows went under 12 GB of memory left to give (at 10:45 and 10:59); what it cut was run again. Not run on GitHub's Mac.
+
 ## 2026-12-31 (07:36-10:26), by day: **the same films, better filmed** (branch `film-matter`, not on `main`)
 
 FILM_CRAFT_PLAN step 3, second part ([the page, with the films](reports/2026-12-31-1039-the-same-films-better-drawn.html)). Twelve films the farm's model had written were frozen, and only the library changed: what the eye found in them had to go without a word of a film being rewritten. Then four new sentences, to see faults nobody had met yet.
