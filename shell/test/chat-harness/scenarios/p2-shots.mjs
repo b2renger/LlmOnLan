@@ -40,6 +40,7 @@ const waitSettled = (/** @type {any} */ h, /** @type {number} */ rows) => h.wait
   if (all.length !== want) return null;
   const last = all[all.length - 1];
   if (last.getAttribute('data-status') !== 'done') return null;
+  if (window.LolChat.app.gov.state().foreground !== 'idle') return null;   // done on screen; the next message is taken a moment later
   const stats = last.querySelector('.chat-stats');
   return stats && stats.textContent.trim() ? true : null;
 }, { args: [rows], timeout: 45000 });
