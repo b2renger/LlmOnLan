@@ -167,6 +167,23 @@ export default (test) => {
       assert.ok(Math.abs(star.at[0] - now.cx) > now.wide / 2 || Math.abs(star.at[1] - now.cy) > now.high / 2, JSON.stringify([star.at, now.cx, now.cy, now.wide, now.high]));
     } finally { if (had === undefined) delete g.document; else g.document = had; }
   });
+  test('lol-matter: a small thing melts like a drop: five beads do not become one big pear', async () => {
+    await ready(); const bead = { kind: 'ball', size: [0.02, 0.02, 0.02], meld: 0.3 };
+    assert.equal(M.melds(bead), 0.05); assert.equal(M.melds({ ...bead, size: [0.5, 0.3, 0.4] }), 0.3); assert.equal(M.melds({ ...bead, size: 0.02 }), 0.05); assert.equal(M.melds({ kind: 'ball', size: [1, 1, 1] }), 0);
+  });
+  test('lol-matter: edt: the distance to the nearest point, as counted one by one', async () => {
+    await ready(); const [w, h] = [23, 17]; let n = 7; const rnd = () => { n = (n * 48271) % 2147483647; return n / 2147483647; };
+    for (const some of [0.02, 0.3, 1]) { const q = Float32Array.from({ length: w * h }, () => (rnd() < some ? (rnd() < 0.5 ? 0 : rnd() * 0.25) : 1e20)); q[40] = 0; const far = M.edt(q.slice(), w, h);
+      for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) { let best = 1e20; for (let v = 0; v < h; v += 1) for (let u = 0; u < w; u += 1) best = Math.min(best, (x - u) ** 2 + (y - v) ** 2 + q[v * w + u]); assert.ok(Math.abs(far[y * w + x] - best) < 1e-3, JSON.stringify([some, x, y, far[y * w + x], best])); } }
+    assert.ok(M.edt(new Float32Array(w * h).fill(1e20), w, h).every((/** @type {number} */ v) => v >= 1e19), 'nothing there: far everywhere'); assert.ok(M.edt(new Float32Array(w * h), w, h).every((/** @type {number} */ v) => v === 0));
+  });
+  test('lol-subjects: the globe can turn: its meridians are half ellipses, its parallels are flat when it has a volume', async () => {
+    const { SUBJECTS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const lines = (/** @type {boolean} */ volume, /** @type {number} */ t) => { const all = /** @type {any[]} */ ([]); SUBJECTS.globe.draw({ volume, shape() {}, line: (/** @type {any} */ _, /** @type {any} */ q) => all.push(q[0].p) }, null, { t }); return all; };
+    for (const t of [0.3, 1, 2]) { const all = lines(true, t); const down = all.filter((p) => p[0][1] === -290); const flat = all.filter((p) => p[0][1] !== -290); assert.deepEqual([down.length, flat.length], [4, 3]);
+      for (const p of down) { const wide = Math.max(...p.map((/** @type {number[]} */ q) => Math.abs(q[0]))); if (wide > 5) for (const [x, y] of p) assert.ok(Math.abs((x / wide) ** 2 + ((y + 150) / 140) ** 2 - 1) < 0.02, JSON.stringify([t, x, y, wide])); }
+      for (const p of flat) assert.ok(p.every((/** @type {number[]} */ q) => Math.abs(q[1] - p[0][1]) < 1e-6)); }
+    assert.ok(lines(false, 1).some((p) => p[0][1] !== -290 && p.some((/** @type {number[]} */ q) => q[1] > p[0][1] + 5)), 'drawn flat, its parallels are curved: that is its volume');
+  });
   test('lol-matter: melt: a colour is one or the other, but for a moment in the middle', async () => {
     await ready(); const at = (/** @type {number} */ p) => L.melt([{ ...ball, color: '#d6533a' }], [{ ...ball, color: '#4c8f5a' }], p)[0]; const red = M.lin('#d6533a'); const green = M.lin('#4c8f5a'); const near = (/** @type {any} */ f, /** @type {number[]} */ c) => (f.rgb || M.lin(f.color)).every((/** @type {number} */ v, /** @type {number} */ i) => Math.abs(v - c[i]) < 1e-6);
     assert.ok([0, 0.1, 0.2].every((p) => near(at(p), red)) && [0.6, 0.8, 1].every((p) => near(at(p), green)), 'two colours half mixed are a grey lump');

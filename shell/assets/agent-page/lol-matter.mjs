@@ -47,6 +47,8 @@ export const lin = (c) => { c = String(tone(c)); if (/^#[0-9a-f]{3}$/i.test(c)) 
 /** A size given short is completed: a ball by its radius, a tube, a disc or a cone by its radius and its half height. */
 /** A form as it was meant: without a place it is at the middle, a single number of degrees turns it flat to us, a short size is completed. */
 /** The figures that are lights: they throw no shadow. */ const SHINES = new Set(['sun', 'moon']);
+/** How far a form melts: never more than two and a half times its own size, or five small beads become one big pear. */
+export const melds = (f) => Math.min(f.meld || 0, 2.5 * Math.max(...whole(f)));
 export const sound = (f) => { if (SHINES.has(f.name) && f.glow === undefined) f = { ...f, glow: 1 }; if (f.name === 'bulb' && f.on === undefined) f = { ...f, on: (f.glow || 0) > 0.4 ? 1 : 0 }; const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; const T = turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}; if (f.kind === 'figure' && !f.fig) { const fig = figure({ ...f, at }, tones, clock.t); const b = (f.high ?? (f.size ? 2 * whole(f)[1] : 1)) / 2; const up = f.middle ? [0, 0, 0] : qrot(f.q || quat(T.turn || [0, 0, 0]), [0, b, 0]); return { ...f, ...T, fig, at: at.map((x, i) => x + up[i]), size: [b * fig.asp, b, b * Math.max(1, fig.asp) * CELL.PAD * topOf(fig, edt) * (f.thick ?? 1)] }; } return { ...f, at, ...T, size: whole(f) }; };
 export const whole = (f) => { const [a, b, c] = [].concat(f.size ?? 0.3); return f.kind === 'ring' ? [a, 0, c ?? b ?? a * 0.08] : [a, b ?? a, c ?? a]; };
 export const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6, figure: 7 };
@@ -81,11 +83,12 @@ export function melt(a, b, p, { late = 0.35, meld = 0.35 } = {}) {
 }
 
 // ---------------------------------------------------------------- letters and drawings as solid forms: the distance to their outline
-function edt(f, n, m) {
-  const d = new Float32Array(Math.max(n, m)); const v = new Int32Array(Math.max(n, m)); const z = new Float32Array(Math.max(n, m) + 1);
-  const pass = (get, set, len) => { let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20; for (let q = 1; q < len; q += 1) { let s; do { s = ((get(q) + q * q) - (get(v[k]) + v[k] * v[k])) / (2 * q - 2 * v[k]); } while (s <= z[k] && --k > -1); k += 1; v[k] = q; z[k] = s; z[k + 1] = 1e20; } k = 0; for (let q = 0; q < len; q += 1) { while (z[k + 1] < q) k += 1; d[q] = (q - v[k]) ** 2 + get(v[k]); } for (let q = 0; q < len; q += 1) set(q, d[q]); };
-  for (let x = 0; x < n; x += 1) pass((q) => f[q * n + x], (q, u) => { f[q * n + x] = u; }, m);
-  for (let y = 0; y < m; y += 1) { const row = f.slice(y * n, y * n + n); pass((q) => row[q], (q, u) => { f[y * n + q] = u; }, n); }
+export function edt(f, n, m) {
+  const long = Math.max(n, m); const l = new Float32Array(long); const v = new Int32Array(long); const z = new Float32Array(long + 1);
+  const pass = (at, step, len) => { let k = -1; let any = false; for (let q = 0; q < len; q += 1) { l[q] = f[at + q * step]; if (l[q]) any = true; } if (!any) return;
+    for (let q = 0; q < len; q += 1) { const a = l[q]; if (a >= 1e20) continue; let s = -1e20; while (k >= 0) { const p = v[k]; s = ((a + q * q) - (l[p] + p * p)) / (2 * q - 2 * p); if (s > z[k]) break; k -= 1; } if (k < 0) s = -1e20; k += 1; v[k] = q; z[k] = s; } if (k < 0) return;
+    const last = k; k = 0; for (let q = 0; q < len; q += 1) { while (k < last && z[k + 1] < q) k += 1; const p = v[k]; f[at + q * step] = (q - p) ** 2 + l[p]; } };
+  for (let x = 0; x < n; x += 1) pass(x, n, m); for (let y = 0; y < m; y += 1) pass(y * n, 1, n);
   return f;
 }
 const CW = 1024; const CH = 256;   // a cell of the letters' picture; four of them
@@ -251,12 +254,12 @@ export function matter(g, o) {
   const RS = []; const DIM = []; let LIT = 0; let CUTM = 0; let CLR = 0; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length); const busy = new Set();
   for (let i = 0; i < n; i += 1) {
     const f = { ...MATTER[forms[i].matter || 'lacquer'], ...forms[i] }; if (f.clear && f.glow > 1) f.clear *= clamp(2 - f.glow);   /* glass that shines is a lamp: it is seen through another glass */ const k = i * V * 4; const q = f.q || quat(f.turn || [0, 0, 0]); const rgb = f.rgb || lin(f.color || '#cccccc'); const sz = whole(f);
-    d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, f.meld || 0, f.kind === 'figure' ? cellOf(f.fig, busy) : f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.kind === 'figure' ? (f.metal || f.clear ? 0 : 1) : f.bend || 0, f.kind === 'figure' ? f.fig.asp : f.corner || (f.press ? f.press[0] : 0), f.kind === 'figure' ? f.fig.axis : f.press ? f.press[1] : 0], k);
+    d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, melds(f), f.kind === 'figure' ? cellOf(f.fig, busy) : f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.kind === 'figure' ? (f.metal || f.clear ? 0 : 1) : f.bend || 0, f.kind === 'figure' ? f.fig.asp : f.corner || (f.press ? f.press[0] : 0), f.kind === 'figure' ? f.fig.axis : f.press ? f.press[1] : 0], k);
     const R = f.kind === 'cut' ? Math.hypot(sz[1] * (f.half || 4), sz[1], sz[2]) : f.kind === 'ring' ? sz[0] + sz[2] : f.kind === 'tube' ? sz[0] + sz[1] : f.kind === 'ball' ? Math.max(...sz) : Math.hypot(sz[0], sz[1], sz[2]) + Math.abs(f.bend || 0) * 4 * sz[1] * sz[1];
     const lit = f.glow || 0; const thin = f.kind === 'ring' || f.kind === 'cut' || f.kind === 'figure' ? sz[2] : f.kind === 'tube' ? sz[0] : Math.min(...sz); if (lit >= 1) LIT |= 1 << i; DIM.push(clamp((lit - 0.1) / 0.9) * thin * 1.4); if (f.kind === 'cut') CUTM |= 1 << i; if (f.clear > 0.01) CLR |= 1 << i;
     RS.push([f.at, R]); lo = lo.map((x, j) => Math.min(x, f.at[j] - R)); hi = hi.map((x, j) => Math.max(x, f.at[j] + R));
   }
-  gl.uniform4fv(P.at('F'), d); ui('N', n); if (n) { gl.uniform1fv(P.at('RAD'), RS.map((x) => x[1])); gl.uniform1fv(P.at('DIM'), DIM); } ui('LIT', LIT); ui('CUTS', CUTM); ui('CLR', CLR); u('soft', Math.max(0, ...forms.slice(0, n).map((f) => f.meld || 0))); const mid = n ? lo.map((x, j) => (x + hi[j]) / 2) : [0, -99, 0]; u('bound', ...mid, n ? reach(mid) + 0.05 : 0.01);
+  gl.uniform4fv(P.at('F'), d); ui('N', n); if (n) { gl.uniform1fv(P.at('RAD'), RS.map((x) => x[1])); gl.uniform1fv(P.at('DIM'), DIM); } ui('LIT', LIT); ui('CUTS', CUTM); ui('CLR', CLR); u('soft', Math.max(0, ...forms.slice(0, n).map(melds))); const mid = n ? lo.map((x, j) => (x + hi[j]) / 2) : [0, -99, 0]; u('bound', ...mid, n ? reach(mid) + 0.05 : 0.01);
   const eye = o.eye; const ahead = norm(o.target.map((x, j) => x - eye[j])); const roll = (o.roll || 0) * Math.PI / 180; let right = norm(cross(ahead, [0, 1, 0])); let up = cross(right, ahead); [right, up] = [right.map((x, j) => x * Math.cos(roll) + up[j] * Math.sin(roll)), up.map((x, j) => x * Math.cos(roll) - right[j] * Math.sin(roll))];
   u('eye', ...eye); u('right', ...right); u('up', ...up); u('ahead', ...ahead); u('lens', o.lens || 1.5); u('res', w, h); u('jit', 0, 0); ui('aa', o.aa || 1); ui('cuts', 5); ui('prints', 6); ui('wallT', 7); ui('figs', 8); ui('figC', 9);
   u('floorC', ...lin(s.floor)); u('wallC', ...lin(s.wall)); u('inkC', ...lin(s.ink)); u('ink', o.wall ? o.wall.ink ?? 1 : 0); u('wallZ', o.wall?.z ?? s.wallZ ?? -3); u('wallH', o.wall?.high ?? 3); u('wallY', o.wall?.y ?? 0); u('wallX', o.wall?.x ?? 0); u('mirror', s.mirror || 0);
