@@ -34,6 +34,8 @@ module.exports = async function walls({ electron, work, nodeLike }) {
     const { BrowserWindow, session, netLog } = electron;
     const maker = (o = {}) => createProgramRunner({ electron, nodeLike, ...o });
     const runner = maker();
+    // The windows of runs, by their session: the app has others (the page's, those of the scenarios before).
+    const windows = () => BrowserWindow.getAllWindows().filter((w) => w.webContents.session === session.fromPartition('lol-run')).length;
     const js = (code) => ({ files: {}, others: [], argv: ['-e', code] });
     fs.mkdirSync(work, { recursive: true }); work = fs.mkdtempSync(path.join(work, 'walls-'));
     const out = path.join(work, 'outside'); const project = path.join(work, 'project');
@@ -116,7 +118,7 @@ module.exports = async function walls({ electron, work, nodeLike }) {
     const afterLoop = await quick.run(js('console.log(1 + 1)'));
 
     // Stop, in the middle.
-    const stop = new AbortController(); const t1 = Date.now(); setTimeout(() => stop.abort(), 700);
+    const stop = new AbortController(); const t1 = Date.now(); let during = 0; setTimeout(() => { during = windows(); stop.abort(); }, 700);
     const stopped = await runner.run(js('while (true) {}'), stop.signal); stopped.took = Date.now() - t1;
 
     // Memory. This program stops by itself at 300 MB, whatever the wall does: the limit is lowered to 200 to see it act, and
@@ -132,6 +134,6 @@ module.exports = async function walls({ electron, work, nodeLike }) {
         roads: ROADS, open: openArm, closed: closedArm,
         tries: { rows, ended: tried.ended, err: tried.err.slice(0, 500), handed: Object.keys(handed.files).concat(handed.others).sort(), secretSeen: (tried.out + tried.err + JSON.stringify(closedArm.said)).includes(SECRET), outsideSame: fs.readdirSync(out).sort().join() === before && fs.readFileSync(secret, 'utf8') === SECRET, pipeAsked, webAsked, udpAsked },
         left, loop, afterLoop, stopped, memory: { full, room, endless },
-        windows: BrowserWindow.getAllWindows().length,
+        windows: { during, after: windows() },
     };
 };

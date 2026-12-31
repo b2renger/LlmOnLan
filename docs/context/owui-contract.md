@@ -242,7 +242,7 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   listener); for Open WebUI the browser's own guard against pages reaching this computer is the only one.
   **The lesser answer, chosen by the owner (2026-12-21, since v0.2.31):** Open WebUI's port is **drawn at
   random once per install** between 20000 and 31999 and kept (`shell-settings.json` `owuiPort`, `sidecar.ts`
-  `owuiPortOf`; it was 8080 when free), so such a page must find the port first. A port busy at a start is replaced
+  `owuiPortOf`; it was 8080 when free), so such a page must find the port first. A port still busy after a second is replaced
   for that start only (`findFreePort`), so the page's address and what Open WebUI's page keeps under it stay put.
   Open WebUI keeps no login (the owner: *"I dont really want a signin"*).
 

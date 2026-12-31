@@ -252,6 +252,8 @@ export default [
             await h.fresh();
             await h.view('motion');
             await visible(h, '#lolchat .film-about');
+            // The styles' pictures move the button when they come: a press before that lands beside it.
+            await h.waitFor(() => ([...document.querySelectorAll('.film-styles img')].every((i) => /** @type {any} */ (i).complete) ? true : null));
             await h.input.click('#lolchat .film-styles [data-id="papier"]');
             await h.eval(() => {
                 const about = /** @type {HTMLTextAreaElement} */ (document.querySelector('#lolchat .film-about'));
