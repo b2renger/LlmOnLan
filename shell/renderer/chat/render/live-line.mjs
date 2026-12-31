@@ -13,6 +13,7 @@ import '../strings/render.en.mjs';
 /**
  * @typedef {{
  *   phase: 'waiting'|'reading'|'thinking'|'writing'|'tool'|'checking',
+ *   agent?: boolean,                      // the coding agent's reply: its first step arrives whole
  *   since?: number,                       // when this reply (or this wait) started, app.now() ms
  *   seats?: {used: number, slots: number}|null,
  *   pieces?: number,                      // the answer's pieces so far
@@ -27,6 +28,9 @@ export function clock(ms) {
   const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** The coding agent's reading, at most: after it, the agent thinks. */
+const AGENT_READS_MS = 10_000;
 
 // Same-file literal keys (chat-lint rule 5).
 const TOOL_WORD = {
@@ -94,6 +98,7 @@ export function liveLine(s, now) {
       return { text: t('render.liveChecking'), file: null, sub: [t('render.liveFewSeconds')], tone: 'green' };
     case 'reading':
     default:
-      return { text: t('render.liveReading'), file: null, sub: [elapsed], tone: 'green' };
+      // The coding agent's steps arrive whole: its first thoughts say nothing, for minutes at times, and the reading takes seconds.
+      return { text: s && s.agent && now - since >= AGENT_READS_MS ? t('render.liveThinking') : t('render.liveReading'), file: null, sub: [elapsed], tone: 'green' };
   }
 }

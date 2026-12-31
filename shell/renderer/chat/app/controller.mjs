@@ -568,7 +568,7 @@ export function createController(app) {
         // A resend out of a seat wait keeps "Waiting for a seat" until its first word: a 429 again would make the line
         // blink between the two at every try.
         const resumed = !!(app.view && typeof app.view.liveOf === 'function' && (app.view.liveOf(liveId) || {}).phase === 'waiting');
-        if (!resumed) say({ phase: 'reading' });
+        if (!resumed) say({ phase: 'reading', agent: !!agentMod });
 
         /** @type {any} */
         let lastState = null;

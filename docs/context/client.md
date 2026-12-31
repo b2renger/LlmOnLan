@@ -660,7 +660,7 @@ the seat gate). Tests: `model-chip.test.mjs`, the harness's `k38`, `p2-strip` an
 
 **The live line** (*since v0.2.28*; VIBE_REDESIGN_PLAN B): under a reply on its way, one line says what happens now
 with the seconds (`render/live-line.mjs`, pure; drawn by `render/thread-view.mjs` `live(id, state)`, kept per message so
-it survives a thread switch). The moments: *Reading your message* (sent, no word yet), *Thinking*, *Writing · about N
+it survives a thread switch). The moments: *Reading your message* (sent, no word yet; with the coding agent, *Thinking* after ten seconds: its first step arrives whole), *Thinking*, *Writing · about N
 tokens · about N a second* (the stream's pieces, `contentDeltas`), the agent's tool and file (`tool/call` → the turn's
 `current`, cleared by its result; *round n of max* in a loop), *Checking the page* (main's new `pageChecking` true/false
 around `checkAfter`), *Waiting for a seat* (amber, `app/seat-wait.mjs`; a resend out of the wait keeps it until a first

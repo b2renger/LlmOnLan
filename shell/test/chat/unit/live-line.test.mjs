@@ -31,6 +31,10 @@ export default (/** @type {any} */ test) => {
   test('live-line: each moment of a reply, with its details', () => {
     const t0 = 1_000_000;
     assert.deepEqual(liveLine({ phase: 'reading', since: t0 }, t0 + 3200), { text: 'Reading your message', file: null, sub: ['0:03'], tone: 'green' });
+    // The coding agent says nothing before its first step is whole: three minutes of thoughts read "Reading your message" (2026-12-31).
+    assert.equal(liveLine({ phase: 'reading', agent: true, since: t0 }, t0 + 3200).text, 'Reading your message');
+    assert.deepEqual(liveLine({ phase: 'reading', agent: true, since: t0 }, t0 + 175_000), { text: 'Thinking', file: null, sub: ['2:55'], tone: 'green' });
+    assert.equal(liveLine({ phase: 'reading', since: t0 }, t0 + 175_000).text, 'Reading your message');
     assert.deepEqual(liveLine({ phase: 'thinking', since: t0 }, t0 + 8000), { text: 'Thinking', file: null, sub: ['0:08'], tone: 'green' });
     assert.deepEqual(liveLine({ phase: 'waiting', since: t0, seats: { used: 2, slots: 2 } }, t0 + 12000),
       { text: 'Waiting for a seat', file: null, sub: ['2 of 2 in use', '0:12', 'it sends by itself'], tone: 'amber' });
