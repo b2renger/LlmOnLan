@@ -140,6 +140,8 @@
   address its operator added.
 - When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you book it (since v0.2.37), or the agent you asked does (since v0.2.38). While the job waits or runs, the start of what ComfyQ is told shows on its queue and to this network. — the owner's yes
   2026-12-30 16:19 (LOL_MOTION_PLAN, question 8), the dates and the last sentence 2026-12-31 17:48.
+- When a shot of a film is made by a ComfyQ card, the words, the colours, the pictures and the table you give it, and the name LlmOnLan, go to a ComfyQ machine of this network once you press Book. That machine keeps them with the result until its operator clears them, and the start of the title shows on its queue and to this network. Do not send the names or marks of pupils. — the owner's yes
+  2026-12-31 17:48 (MOTION_IDEAS_PLAN step 5; since v0.2.39; **not released yet**).
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,

@@ -85,6 +85,8 @@ if (process.argv.includes('--lol-studio=1')) api.hand = {
 };
 if (process.argv.includes('--lol-studio=1')) api.shots = {
     cards: () => ipcRenderer.invoke('lol:shots:cards'),
+    guide: (card) => ipcRenderer.invoke('lol:shots:guide', card),
+    tables: (projectId) => ipcRenderer.invoke('lol:shots:tables', projectId),
     blender: () => ipcRenderer.invoke('lol:shots:blender'),
     of: (projectId) => ipcRenderer.invoke('lol:shots:of', projectId),
     make: (projectId, shotId, maker, ask) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),

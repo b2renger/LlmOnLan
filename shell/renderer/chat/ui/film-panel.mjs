@@ -17,8 +17,9 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor } from '../projects/film.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
+import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
@@ -32,6 +33,7 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const TOLD_NAME = { picture: 'film.cqToldPicture', clip: 'film.cqToldClip' };
 /** @type {Record<string, string>} */ const COST = { picture: 'film.cqCostPicture', clip: 'film.cqCostClip' };
 /** @type {Record<string, string>} */ const NOT_BOOKED = { E_BUSY: 'film.cqBusy', E_SILENT: 'film.cqSilent', E_LEFT: 'film.cqLeft' };
+/** Why a ready-made card was not booked: nothing was sent. @type {Record<string, string>} */ const NOT_SENT = { E_LOST: 'film.cdLost', E_NOCARD: 'film.cdNoCard', E_NOTABLE: 'film.cdTableGone', E_LONGTABLE: 'film.cdTableLong', E_NOPICTURE: 'film.cdPictureGone', E_SHOWN: 'film.cdShown' };
 /** @type {Record<string, string>} */ const NOT_DRAWN = { E_PROGRAM: 'film.blProgram', E_FAULTS: 'film.blFaults', E_LATE: 'film.blLate', E_CLOSED: 'film.blClosed', E_BUSY: 'film.blBusy', E_NOCOPY: 'film.blNoCopy', E_THEIRS: 'film.blTheirs' };
 /** @type {Record<string, string>} */ const HAND_HELD = { E_NETWORK: 'film.handNetwork', E_OUTSIDE: 'film.handOutside', E_LINK: 'film.handLink' };
 /** Why a work is not drawn or opened: a sentence of ours, or the program's own words. @param {any} m @param {string} app_ */
@@ -92,6 +94,7 @@ export function install(app) {
 
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id);
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
@@ -140,8 +143,15 @@ async function listOf(app, threadId) {
 /** The shots the agent has just given to ComfyQ, because the person asked for it: their first picture is in line. @param {any} app @param {any} m the agent's reply @param {string[]|null} had */
 async function given(app, m, had) {
   const now = had && await listOf(app, m.threadId); if (!had || !now || !wantsComfyq([...await app.repo.getPath(m.threadId, m.parentId), m])) return;
-  const ids = now.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq' && !had.includes(s.id) && !keptPicture(s, now.paths)).map((/** @type {any} */ s) => s.id);
+  const ids = now.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq' && !cardOf(s) && !had.includes(s.id) && !keptPicture(s, now.paths)).map((/** @type {any} */ s) => s.id);
   if (ids.length) toBook.set(m.threadId, [...(toBook.get(m.threadId) || []).filter((x) => !ids.includes(x)), ...ids]);
+}
+/** Whether the farm has a ComfyQ. @param {any} app */
+const farmComfyq = (app) => { const c = app.farm && app.farm.get ? app.farm.get() : null; return !!(c && c.comfyq && c.comfyq.models > 0); };
+/** The ready-made cards of ComfyQ, named to the agent only when the person's own words name ComfyQ. It may give a shot to one; it never books. A ComfyQ that is slow to answer does not hold the message. @param {any} app @param {any} m the reply that begins @param {string[]} also */
+async function tellCards(app, m, also) {
+  const its = shots || shotsDoor(); if (!its || !farmComfyq(app) || !await filmOf(app, m.threadId) || !wantsComfyq([...await app.repo.getPath(m.threadId, m.parentId), m])) return;
+  const r = await Promise.race([its.cards(), new Promise((k) => setTimeout(k, 4000, null))]); const words = r && r.ok ? cardsLine((r.cards && r.cards.made) || []) : ''; if (words) also.push(words);
 }
 /** @param {any} app @param {string} threadId */
 async function unknownScenes(app, threadId) {
@@ -404,7 +414,7 @@ function createPanel(host, app) {
     /** To ComfyQ, on the last thing it made for this shot; or away from it, or from Blender: their files stay in the folder. A shot.mp4 found there is not taken for Blender's: it may be the one EffectCraft was given. */
     const moved = () => (brought || by.value === (s.maker || '') ? {} : { blender: undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
     const keep = () => { if (!whatFits()) return Promise.resolve(false); const n = { ...now(), ...moved() }; const other = n.maker !== (s.maker || undefined); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
-    kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
+    kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep().then(() => { if (cardOf(s) && picked === s.id) again(s.id); }); });
     const redo = button(notesOf(s).length ? t('film.fix1') : there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { if (!changeFits()) { change.focus(); return; } const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
     redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
     const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
@@ -448,7 +458,7 @@ function createPanel(host, app) {
   /** @param {any} s */
   function wordsBox(s) {
     const box = make('div', 'film-words'); const now = texts.get(s.id); const tell = (/** @type {string} */ words) => box.append(make('p', 'chat-proj-note', words));
-    if (s.file && s.maker !== 'blender') tell(t('film.wordsFile')); else if (s.maker === 'blender' && paths.includes(sourceOf(s))) tell(t('film.wordsBlender'));
+    if (cardOf(s)) { box.hidden = true; return box; } if (s.file && s.maker !== 'blender') tell(t('film.wordsFile')); else if (s.maker === 'blender' && paths.includes(sourceOf(s))) tell(t('film.wordsBlender'));
     else if (now) {
       if (now.words.length) box.append(make('span', 'film-label', t('film.words')));
       now.words.forEach((w, i) => {
@@ -477,15 +487,16 @@ function createPanel(host, app) {
   }
 
   // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6): a picture, then a clip that starts on it. Booked at a press here, but for the first picture the person asked the agent for -------
-  const hasComfyq = () => { const c = app.farm && app.farm.get ? app.farm.get() : null; return !!(c && c.comfyq && c.comfyq.models > 0); };
+  const hasComfyq = () => farmComfyq(app);
   /** Whether the farm had it at its last word: a film may be open before the farm is found. */ let could = hasComfyq();
   /** A shot's job, as main says it, or what comes before it. @type {Map<string, any>} */ const jobs = new Map();
   /** What a picture and a clip cost now, by ComfyQ's own list. @type {{at: number, cards: any, why: string}} */ let costs = { at: 0, cards: null, why: '' };
   const COSTS_MS = 30000;
   async function price() {
     if (!shots || !hasComfyq() || app.now() - costs.at < COSTS_MS) return;
-    costs = { ...costs, at: app.now() };
+    costs = { ...costs, at: app.now() }; const had = JSON.stringify(madeNow());
     const r = await shots.cards(); costs = { at: app.now(), cards: r && r.ok ? r.cards : null, why: r && r.ok ? '' : String((r && r.message) || '?') };
+    if (!film) return; const s = film.shots.find((/** @type {any} */ x) => x.id === picked); if (s && (cardOf(s) || had !== JSON.stringify(madeNow()))) { again(picked); return; }
     for (const [id, row] of rows) { const el = id === picked && row.li.querySelector('.film-cost'); if (el) el.textContent = costWords(film.shots.find((/** @type {any} */ x) => x.id === id)); }
   }
   /** @param {any} s */
@@ -496,11 +507,12 @@ function createPanel(host, app) {
   }
   /** @param {any} s @param {() => Promise<any>} keep its fields, written down */
   function byComfyq(s, keep) {
-    const box = make('div', 'film-comfyq'); const takes = takesOf(paths, s.id); const from = keptPicture(s, paths); const job = jobs.get(s.id); const works = (!!job && job.state !== 'failed') || lined(s.id); const can = !!shots && hasComfyq() && !busy;
+    const box = make('div', 'film-comfyq'); const card = cardOf(s); const what_ = whatMakes(s); if (what_) box.append(what_); const takes = takesOf(paths, s.id); const from = keptPicture(s, paths); const job = jobs.get(s.id); const works = (!!job && job.state !== 'failed') || lined(s.id); const can = !!shots && hasComfyq() && !busy;
     if (takes.length) {
       const one = choice(t('film.cqShown'), takes.map((x) => [x.file, t(/** @type {any} */ (TAKE_NAME[x.what]), { n: x.n })]), 'film-in film-take'); one.value = s.file || ''; one.title = t('film.tipTake'); one.disabled = busy;
       one.addEventListener('change', () => { void save(setShot(film, s.id, /** @type {any} */ (showTake(film.shots.find((/** @type {any} */ x) => x.id === s.id) || s, one.value))), true); }); box.append(field(t('film.cqShown'), one));
     }
+    if (card) { box.append(...byCard(s, keep)); void price(); return box; }
     for (const what of /** @type {('picture'|'clip')[]} */ (['picture', 'clip'])) {
       const words = toldOf(s, what); if (!words) continue;
       const { box: told, note: toldLong, fits: toldFits } = roomy(`film-in film-told-${what}`, 4000); told.value = words; told.title = t('film.tipTold'); told.disabled = busy;
@@ -521,8 +533,8 @@ function createPanel(host, app) {
   function again(id) {
     paintStates(); const row = rows.get(id); const old = row && row.li.querySelector('.film-comfyq, .film-blender'); const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); if (!old || !row.keep || !s) return;
     if (s.maker === 'blender') { old.replaceWith(byBlender(s)); return; } if (s.maker !== 'comfyq') return;
-    const a = /** @type {any} */ (doc.activeElement); const next = byComfyq(s, row.keep); const mine = a && a.tagName === 'TEXTAREA' && old.contains(a) ? a : null; old.replaceWith(next);
-    const same = mine && next.querySelector(`.${mine.className.split(' ').pop()}`); if (same) { same.value = mine.value; same.focus(); }
+    const a = /** @type {any} */ (doc.activeElement); const next = byComfyq(s, row.keep); const mine = a && old.contains(a) && (a.tagName === 'TEXTAREA' || a.dataset.key) ? a : null; old.replaceWith(next);
+    const same = mine && next.querySelector(mine.dataset.key ? `[data-key="${mine.dataset.key}"]` : `.${mine.className.split(' ').pop()}`); if (same) { same.value = mine.value; same.focus(); }
   }
   /** The jobs that were asked for by the agent, and are not over. @type {Set<string>} */ const agents = new Set();
   const lined = (/** @type {string} */ id) => !!thread && (toBook.get(thread.id) || []).includes(id);
@@ -535,13 +547,13 @@ function createPanel(host, app) {
     if (!hasComfyq()) { toBook.delete(id); again(picked); return; }
     if (busy || looking || !visible || !app.state.pageVisible || !film || !shots || owed.has(id) || app.controller.isStreaming() || !app.gov.canStart('foreground') || [...jobs.values()].some((j) => j.maker !== 'blender' && j.state !== 'failed')) return;
     const next = /** @type {string} */ (line.shift()); if (!line.length) toBook.delete(id);
-    const s = film.shots.find((/** @type {any} */ x) => x.id === next); if (!s || s.maker !== 'comfyq' || keptPicture(s, paths)) { await bookNext(); return; }
+    const s = film.shots.find((/** @type {any} */ x) => x.id === next); if (!s || s.maker !== 'comfyq' || cardOf(s) || keptPicture(s, paths)) { await bookNext(); return; }
     booking = true; agents.add(next); try { await book(next, 'picture', true); } finally { booking = false; }
   }
   /** What ComfyQ is told, by the farm's model when nobody has written it for the sentence of now; then the booking. @param {string} id @param {'picture'|'clip'} what @param {boolean} [byAgent] */
   async function book(id, what, byAgent) {
     const of = projectId; const shot = () => film && film.shots.find((/** @type {any} */ x) => x.id === id); const mine = () => projectId === of && !!shot();
-    let s = shot(); if (!s || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    let s = shot(); if (!s || cardOf(s) || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;      // a ready-made card is booked by its own form only (bookCard)
     const left = notesOf(s).map((n) => ({ ...n, id })); if (left.length) { if (!await save(followed(film, left), false)) return; for (const n of left) if (n.picture) void app.projects.remove(of, n.picture); s = shot(); if (!s) return; }      // what they wrote on its pictures is what ComfyQ is told now
     void shots.took(of, id);      // the one that failed has been read
     let words = toldOf(s, what); const ctl = new AbortController();
@@ -557,12 +569,121 @@ function createPanel(host, app) {
     }
     const now = shot(); const from = keptPicture(now, paths);
     jobSaid(id, { state: 'booking', what });
-    const r = await shots.make(of, id, 'comfyq', { what, prompt: words, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, ...(what === 'clip' ? { from } : {}) });
+    await goes(of, id, what, { what, prompt: words, film: shapeOf(now), ...(what === 'clip' ? { from } : {}) }, byAgent);
+  }
+  const shapeOf = (/** @type {any} */ s) => ({ width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(s.seconds) || 3 });
+  /** The booking, and what main says of it. @param {string} of @param {string} id @param {string} what @param {any} ask_ @param {boolean} [byAgent] */
+  async function goes(of, id, what, ask_, byAgent) {
+    const r = await shots.make(of, id, 'comfyq', ask_);
     costs.at = 0; if (projectId !== of || (jobs.get(id) || {}).maker) return;      // main has said more of it since, or it is another maker's shot by now
     if (r && r.code === 'E_STOPPED') jobSaid(id, null);
     else if (r && r.code === 'E_BUSY' && byAgent && thread) { toBook.set(thread.id, [id, ...(toBook.get(thread.id) || [])]); jobSaid(id, null); }      // another film's: asked again at the farm's next tick
     else if (!r || !r.ok) jobSaid(id, { state: 'failed', what, why: String((r && r.message) || '?'), code: r && r.code });
     else if ((jobs.get(id) || {}).state === 'booking') jobSaid(id, { state: 'waiting', what });
+  }
+  // ---- a shot made by a ready-made card of ComfyQ (MOTION_IDEAS_PLAN step 5): its form, filled in once by the farm's model, corrected by the person, booked at their press only -------
+  /** @returns {any[]} */ const madeNow = () => (costs.cards && costs.cards.made) || [];
+  /** The cards' forms, by card, read once in this panel, and again when ComfyQ refuses one. `here`: ComfyQ gave it now; if not it is the one kept on this computer. @type {Map<string, any>} */ const guides = new Map();
+  /** Shots whose *More* is open. @type {Set<string>} */ const unfolded = new Set();
+  /** Shots whose form the model has filled in or tried to, with the card. @type {Set<string>} */ const tried = new Set();
+  /** What is said beside *Book*, by shot. @type {Map<string, string>} */ const said_ = new Map();
+  /** The film's tables. @type {{id: string, name: string}[]} */ let tables = [];
+  /** The styles of the films, for their colours. @type {any} */ let styled = null;
+  /** The card's id, without a machine's name: an agent may have written its title. @param {any} s */
+  const cardId = (s) => { const c = findCard(madeNow(), cardOf(s)); return c ? c.card : cardOf(s).split('@')[0]; };
+  /** @param {any} s @returns {string} */ const cardName = (s) => (findCard(madeNow(), cardOf(s)) || {}).title || (s.comfyq || {}).title || cardOf(s);
+  /** @param {string} id @param {string[]} keys */ const labelsOf = (id, keys) => { const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); const g = s && guides.get(cardId(s)); return keys.map((k) => `“${(g && g.labels[k]) || k}”`).join(', '); };
+  /** What the film gives to a form. @param {any} s */
+  const givesOf = (s) => { const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette }); return { ...shapeOf(s), colours: { ground: kit.hex('ground'), ink: kit.hex('letters'), accent: kit.hex('a') }, face: faceOf(film) }; };
+  /** A picture, then a movement; or one of the cards. Null: there is no card to choose. @param {any} s */
+  function whatMakes(s) {
+    const made = madeNow(); const now = cardOf(s) && cardId(s); if (!made.length && !now) return null; const job = jobs.get(s.id);
+    const one = choice(t('film.cdWhat'), [['', t('film.cdTwo')], ...made.map((c) => /** @type {[string, string]} */ ([c.card, c.title])), ...(now && !made.some((c) => c.card === now) ? [/** @type {[string, string]} */ ([now, cardName(s)])] : [])], 'film-in film-cd-what'); one.value = now; one.title = t('film.tipCdWhat'); one.disabled = busy || (!!job && job.state !== 'failed');
+    one.addEventListener('change', () => { const x = film.shots.find((/** @type {any} */ y) => y.id === s.id); said_.delete(s.id); if (job) { void shots.took(projectId, s.id); jobs.delete(s.id); } if (x) void save(setShot(film, s.id, /** @type {any} */ (giveCard(x, made.find((c) => c.card === one.value) || null))), false); });
+    return field(t('film.cdWhat'), one);
+  }
+  /** @param {string} id a card @param {boolean} [fresh] read it again */
+  async function seeGuide(id, fresh) {
+    const had = guides.get(id); if (had && (had.asking || !fresh)) return; guides.set(id, { labels: {}, ...had, asking: true });
+    const kept = had && had.form ? had : await app.repo.kvGet(`film-card:${id}`, null); const r = await shots.guide(id).catch((/** @type {any} */ e) => ({ ok: false, message: String(e.message || e) }));
+    styled = styled || (await import('../../../assets/agent-page/lol-styles.mjs')).style; const guide = r && r.ok ? r.guide : (kept && kept.guide) || null; const form = guide && formOf(guide);
+    const labels = { ...((kept && kept.labels) || {}), ...(form ? Object.fromEntries(form.fields.map((f) => [f.key, f.label])) : {}) }; guides.set(id, { guide, form, labels, here: !!(r && r.ok), why: r && r.ok ? '' : String((r && r.message) || '?'), code: r && r.code });
+    if (r && r.ok) void app.repo.kvSet(`film-card:${id}`, { guide, labels });      // its names of today: what a card lost is told by them, and a shot opened without ComfyQ shows what was written
+    again(picked);
+  }
+  async function seeTables() { const of = projectId; const l = await shots.tables(of); if (of !== projectId || !Array.isArray(l) || JSON.stringify(l) === JSON.stringify(tables)) return; tables = l; again(picked); }
+  /** The film's own pictures, by the words a person knows them by: this shot's first, then the others', then those given in the chat. @param {any} s @returns {[string, string][]} */
+  function picturesOf(s) {
+    const own = (/** @type {any} */ x) => takesOf(paths, x.id).filter((y) => y.what === 'picture').map((y) => /** @type {[string, string]} */ ([`shots/${x.id}/${y.file}`, x.id === s.id ? t('film.cdThisShot', { n: y.n }) : t('film.cdThatShot', { shot: x.name || x.id, n: y.n })]));
+    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => /^refs\/(?!annotations\/).+\.(png|jpe?g|webp)$/i.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
+  }
+  /** One field of a form: what it shows, and what is read in it. @param {any} s @param {any} f @param {boolean} off @returns {{el: any, row: HTMLElement, show: (v: any) => void, read: () => any, was?: any}} */
+  function cardField(s, f, off) {
+    /** @type {HTMLElement[]} */ let under_ = [];
+    /** @type {any} */ let el; const list_ = f.type === 'picture' ? picturesOf(s) : f.type === 'table' ? tables.map((x) => /** @type {[string, string]} */ ([x.id, x.name])) : f.options.map((/** @type {any} */ o) => [o.value, o.label]);
+    if (f.type === 'text') { const r = roomy('film-in film-cd-text', MOST_CARD.text); el = r.box; el.rows = 1; under_ = [r.note]; } else if (['choice', 'picture', 'table'].includes(f.type)) el = choice(f.label, f.type === 'choice' ? list_ : [['', f.needed ? t('film.cdChoose') : t('film.cdNone')], ...list_], 'film-in film-cd-one');
+    else { el = make('input', f.type === 'switch' ? '' : `film-in film-cd-${f.type}`); el.type = f.type === 'switch' ? 'checkbox' : f.type === 'colour' ? 'color' : 'number'; if (f.type === 'number') for (const k of ['min', 'max', 'step']) if (f[k] !== undefined) el[k] = String(f[k]); }
+    el.dataset.key = f.key; el.disabled = off; const pic = f.type === 'picture' ? make('img', 'film-cd-pic') : null; if (pic) { pic.alt = ''; under_.push(pic); }
+    if (f.type === 'picture' && !list_.length) under_.push(make('p', 'chat-proj-note', t('film.cdNoPicture'))); if (f.type === 'table') under_.push(make('p', 'chat-proj-note', list_.length ? t('film.cdTableGoes') : t('film.cdNoTable')));
+    const show = (/** @type {any} */ v) => {
+      if (f.type === 'switch') { el.checked = v === true; return; } const x = String(v ?? ''); if (el.tagName === 'SELECT' && x && ![...el.children].some((o) => o.value === x)) { const o = make('option', '', x); o.value = x; el.append(o); }
+      el.value = x; if (pic) seePicture(pic, x);
+    };
+    const row = f.type === 'switch' ? make('label', 'film-with') : field(f.label, el, ...under_); if (f.type === 'switch') row.append(el, make('span', '', f.label));
+    return { el, row, show, read: () => (f.type === 'switch' ? el.checked : f.type === 'number' ? (el.value === '' ? undefined : Number(el.value)) : el.value) };
+  }
+  /** The form of a shot's card, and its button. @param {any} s @param {() => Promise<any>} keep the shot's own fields, written down @returns {HTMLElement[]} */
+  function byCard(s, keep) {
+    const tell = (/** @type {string} */ words, cls = '') => make('p', `chat-proj-note${cls}`, words); const id = cardId(s); const made = findCard(madeNow(), id); const c = s.comfyq || {}; const job = jobs.get(s.id); const works = !!job && job.state !== 'failed'; const stop_ = button(t('film.cqStop'), 'film-cq-stop', () => { void unbook(s.id); }, t('film.tipCqStop'));
+    const away = !shots || !hasComfyq() ? t('film.cqNone') : costs.why ? t('film.cqAway', { why: costs.why }) : ''; if (shots && (costs.cards || away)) void seeGuide(id); const g = guides.get(id);
+    const look_ = button(t('film.cdRetry'), 'film-cd-retry', () => { costs.at = 0; void price(); void seeGuide(id, true); }); const gone = away || (made && g && g.why && g.code !== 'E_NOCARD' ? t('film.cqAway', { why: g.why }) : t('film.cdGone', { card: cardName(s) }));
+    if (!g || !g.form) return [tell(!g || g.asking ? t('film.cdLooking') : gone), ...(works ? [stop_] : g && !g.asking ? [look_] : [])];
+    const form = /** @type {import('../projects/film-cards.mjs').Form} */ (g.form); const here = !!made && g.here && !away; const no = form.no === 'shown' ? t('film.cdShown') : form.no ? t('film.cdNeeds') : ''; const fixed = busy || (works && ['writing', 'booking'].includes(job.state));
+    const now = () => film.shots.find((/** @type {any} */ x) => x.id === s.id) || s; const values = (/** @type {any} */ x) => valuesOf(form, x.comfyq, givesOf(x)); const v = values(s);
+    if (here && !no && !works && !busy && !c.of && !tried.has(`${s.id} ${id}`) && app.gov.canStart('foreground')) { tried.add(`${s.id} ${id}`); queueMicrotask(() => { void fillCard(s.id); }); }
+    const why = tell(said_.get(s.id) || '', ' film-cd-says film-cd-warn'); why.setAttribute('role', 'status'); why.hidden = !why.textContent;
+    /** @type {Map<any, ReturnType<typeof cardField>>} */ const all = new Map(); const front = make('div', 'film-cd-fields'); const more = make('details', 'film-cd-more'); more.append(make('summary', '', t('film.cdMore'))); more.open = unfolded.has(s.id); more.addEventListener('toggle', () => { if (more.open) unfolded.add(s.id); else unfolded.delete(s.id); });
+    const showAll = (/** @type {Map<string, any>} */ x) => { for (const [f, e] of all) { e.show((x.get(f.key) || {}).value); e.was = e.read(); } };
+    /** What the fields say, in the film's list: what is as the film or the card has it is not kept. */
+    const commit = () => {
+      let x = now(); let any = false; let drawn_ = false; if (busy) return;
+      for (const [f, e] of all) {
+        const said1 = e.read(); if (said1 === e.was) continue; any = true; drawn_ = drawn_ || f.type === 'picture'; const own = { ...x, ...writeField(x, f, undefined) }; const its = (values(own).get(f.key) || {}).value; const v1 = said1 === undefined ? null : fits(f, said1);
+        x = v1 == null || String(v1).toLowerCase() === String(its).toLowerCase() ? own : { ...x, ...writeField(x, f, v1) };
+      }
+      if (!any) return; said_.delete(s.id); why.hidden = true; void save(setShot(film, s.id, /** @type {any} */ ({ comfyq: { ...x.comfyq, card: id, title: cardName(s) } })), false, true); showAll(values(now())); if (drawn_) again(s.id);
+    };
+    for (const f of form.fields) { const e = cardField(s, f, fixed); all.set(f, e); for (const on of ['change', 'blur']) e.el.addEventListener(on, commit); (upFront(f, /** @type {any} */ (v.get(f.key))) ? front : more).append(e.row); } showAll(v); if (form.fields.some((f) => f.type === 'table')) void seeTables();
+    const by = (/** @type {string} */ role) => form.fields.some((f) => (f.role === role || (role === 'color' && f.role.startsWith('color-'))) && (v.get(f.key) || {}).by === 'film');
+    const gives = [by('size') ? `${film.width} × ${film.height}` : '', by('seconds') || by('each') ? t('film.seconds', { n: Number(s.seconds) || 3 }) : '', by('color') ? t('film.cdColours') : '', by('typeface') ? t('film.cdLetters') : ''].filter(Boolean); const ownFace = form.fields.some((f) => f.role === 'typeface' && (v.get(f.key) || {}).by === 'card');
+    const lost_ = lostOf(form, c); const out = []; const does = String(g.guide.does || g.guide.about || ''); if (does) { const p = tell(does, ' film-cd-does'); p.title = String(g.guide.about || does).slice(0, 600); out.push(p); }
+    if (lost_.length && !(job && job.code === 'E_LOST')) out.push(tell(t('film.cdLostWas', { fields: lost_.map((x) => `“${g.labels[x.key] || x.key}”${form.fields.some((f) => f.key === x.key) ? ` (${x.value})` : ''}`).join(', ') }), ' film-cd-warn'));
+    out.push(front); if (more.childElementCount > 1) out.push(more); if (gives.length || ownFace) out.push(tell([gives.length ? t('film.cdGives', { what: gives.join(', ') }) : '', ownFace ? t('film.cdOwnLetters') : ''].filter(Boolean).join(' ')));
+    const line = make('div', 'film-acts'); const stale = !!c.of && !filledFor(s); if (stale && !works) out.push(tell(t('film.cdStale')));
+    if (works) line.append(stop_);
+    else {
+      const b = button(takesOf(paths, s.id).length ? t('film.cdBookAgain') : t('film.cdBook'), 'film-cd-book btn-accent', () => { commit(); void keep().then((ok) => { if (ok) void bookCard(s.id); }); }, t('film.tipCdBook')); b.disabled = !here || !!no || busy; line.append(b);
+      if (Object.keys(cardSchema(form).properties).length) { const f = button(c.of ? t('film.cdRefill') : t('film.cdFill'), 'film-cd-fill', () => { commit(); void keep().then((ok) => { if (ok) void fillCard(s.id); }); }, t('film.tipCdFill')); f.disabled = !here || !!no || busy; line.append(f); } if (!here && !g.asking) line.append(look_);
+    }
+    const cost = tell(no || (!here ? (g.asking ? t('film.cdLooking') : gone) : t('film.cdCost', { typical: made.typical || '?', queue: made.queue || '?' })), ' film-cost'); return [...out, why, line, cost];
+  }
+  /** The form, by the farm's model, from the shot's sentence: once by itself, then at a press. What fails leaves the form as the card has it. @param {string} id */
+  async function fillCard(id) {
+    const of = projectId; const shot = () => film && film.shots.find((/** @type {any} */ x) => x.id === id); const s = shot(); const card = s && cardId(s); const g = card && guides.get(card); if (!s || !g || !g.form || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    if (jobs.has(id)) void shots.took(of, id); tried.add(`${id} ${card}`); said_.delete(id); const schema = cardSchema(g.form); const about_ = { title: cardName(s), about: g.guide.about }; const asked_ = askOf(s); const ctl = new AbortController(); const mine = () => projectId === of && !!shot() && cardId(shot()) === card;
+    if (!Object.keys(schema.properties).length) return; jobSaid(id, { state: 'writing', what: 'card', ctl });
+    const r = await app.ask.json({ task: 'film-card', prompt: askCard(film, s, about_, g.form), schema, maxTokens: 2000, model: chatModel() || null, signal: ctl.signal, cache: false }); if (!mine() || ctl.signal.aborted) return; jobs.delete(id);
+    if (!r || !r.ok) said_.set(id, t('film.cdNotFilled', { why: String((r && r.error && r.error.message) || '?').replace(/\.+$/, '') })); else await save(setShot(film, id, /** @type {any} */ ({ comfyq: { ...fillIn(shot(), g.form, readFilled(g.form, r.value), asked_).comfyq, card, title: cardName(shot()) } })), false, true);
+    if (projectId === of) again(id);
+  }
+  /** What the form shows, to ComfyQ. The only place that books a card: at a press on *Book*. @param {string} id */
+  async function bookCard(id) {
+    const of = projectId; let s = film && film.shots.find((/** @type {any} */ x) => x.id === id); const card = s && cardId(s); const g = card && guides.get(card); if (!s || !g || !g.form || !g.here || g.form.no || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    const gone = lostOf(g.form, s.comfyq); if (gone.length) { if (!await save(setShot(film, id, /** @type {any} */ (dropLost(s, gone))), false, true)) return; s = film.shots.find((/** @type {any} */ x) => x.id === id) || s; }
+    const out = toSend(g.form, valuesOf(g.form, s.comfyq, givesOf(s))); const names = (/** @type {string[]} */ l) => l.map((x) => `“${x}”`).join(', ');
+    said_.set(id, [out.missing.length ? t('film.cdMissing', { fields: names(out.missing) }) : '', out.long.length ? t('film.cdTooLong', { fields: names(out.long), most: MOST_CARD.text.toLocaleString('en') }) : ''].filter(Boolean).join(' ')); if (said_.get(id)) { again(id); return; }
+    void shots.took(of, id); jobSaid(id, { state: 'booking', what: g.guide.what }); await goes(of, id, g.guide.what, { what: g.guide.what, film: shapeOf(s), card: { id: card, settings: out.settings, files: out.files, ...(out.table ? { table: out.table } : {}) } });
+    if (projectId === of && (jobs.get(id) || {}).state === 'failed') void seeGuide(card, true);      // the card is not what the form shows any more, perhaps
   }
   /** @param {string} id */
   async function unbook(id) {
@@ -610,8 +731,8 @@ function createPanel(host, app) {
   /** The line under a shot, while ComfyQ or Blender works for it. @param {any} j */
   function jobWords(j) {
     if (j.maker === 'blender' && j.state !== 'made') return j.state === 'failed' ? t(/** @type {any} */ (NOT_DRAWN[j.code] || 'film.blFailed'), { why: j.why || '?' }) : j.of ? t('film.blRunning', { n: j.done || 0, of: j.of }) : t('film.blStarting');
-    if (j.state === 'writing') return t('film.cqWriting'); if (j.state === 'booking') return t('film.cqBooking'); if (j.state === 'made') return t('film.cqMade');
-    if (j.state === 'failed') return j.code && NOT_BOOKED[j.code] ? t(/** @type {any} */ (NOT_BOOKED[j.code]), { why: j.why }) : j.code === 'E_WORDS' ? t('film.cqNoWords', { why: j.why }) : t('film.cqFailed', { why: j.why || '?' });
+    if (j.state === 'writing') return j.what === 'card' ? t('film.cdFilling') : t('film.cqWriting'); if (j.state === 'booking') return t('film.cqBooking'); if (j.state === 'made') return t('film.cqMade');
+    if (j.state === 'failed') return j.code && (NOT_BOOKED[j.code] || NOT_SENT[j.code]) ? t(/** @type {any} */ (NOT_BOOKED[j.code] || NOT_SENT[j.code]), { why: j.code === 'E_LOST' ? labelsOf(([...jobs].find(([, x]) => x === j) || [''])[0], String(j.why).split(', ')) : j.why }) : j.code === 'E_WORDS' ? t('film.cqNoWords', { why: j.why }) : t('film.cqFailed', { why: j.why || '?' });
     if (j.state === 'running') return j.typical ? t('film.cqRunning', { typical: j.typical }) : t('film.cqRunningNow');
     return j.why ? t('film.cqLost', { why: j.why }) : j.ahead ? t('film.cqWaiting', { n: j.ahead, start: j.start || '?' }) : t('film.cqNext');
   }
@@ -811,7 +932,7 @@ function createPanel(host, app) {
     if (!w.ok) { n.layer.busy(false); n.why.textContent = t('film.noteFailed', { why: String(w.message || '?').replace(/\.+$/, '') }); return; }
     paths.push(picture); const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); const ok = !!now && await save(setShot(film, s.id, /** @type {any} */ ({ notes: [...notesOf(now), { at: n.at, what, ...(where ? { where } : {}), picture }] })), false);
     if (!ok) void app.projects.remove(of, picture); if (noting !== n) return; if (!ok) { n.layer.busy(false); paintNote(); return; }
-    closeNote(); if (s.maker === 'comfyq') say(t('film.noteComfyq'));
+    closeNote(); if (s.maker === 'comfyq') say(cardOf(s) ? t('film.cdNote') : t('film.noteComfyq'));
   }
   /** A marked picture, in the film's folder but not in its saved versions: it goes when the note is followed. @param {string} of @param {string} rel @param {string} url @returns {Promise<{ok: boolean, message?: string}>} */
   async function aside(of, rel, url) {
@@ -820,12 +941,17 @@ function createPanel(host, app) {
     return await app.projects.writeBinary(of, rel, url.replace(/^data:[^,]*,/, '')) || { ok: false };
   }
   /** The marked pictures, read once. @type {Map<string, string>} */ const shown = new Map();
+  /** @param {HTMLImageElement} img @param {string} rel a picture of the film's folder, or none */
+  function seePicture(img, rel) {
+    const of = projectId; img.hidden = !rel || !paths.includes(rel); if (img.hidden) return; img.dataset.rel = rel; if (shown.has(rel)) { img.src = /** @type {string} */ (shown.get(rel)); return; }
+    void app.projects.readBinary(of, rel).then((/** @type {any} */ r) => { if (!r || !r.ok || projectId !== of) return; const url = `data:image/jpeg;base64,${r.base64}`; shown.set(rel, url); if (img.dataset.rel === rel) img.src = url; });
+  }
   /** @param {any} s @param {any[]} notes */
   function notesUnder(s, notes) {
     const ul = make('ul', 'film-notes'); const of = projectId;
     for (const n of notes) {
       const li = make('li', 'film-note-line'); const img = make('img', 'film-note-pic'); img.alt = ''; img.hidden = !n.picture || !paths.includes(n.picture);
-      if (!img.hidden) { if (shown.has(n.picture)) img.src = shown.get(n.picture); else void app.projects.readBinary(of, n.picture).then((/** @type {any} */ r) => { if (!r || !r.ok || projectId !== of) return; const url = `data:image/jpeg;base64,${r.base64}`; shown.set(n.picture, url); img.src = url; }); }
+      if (!img.hidden) seePicture(img, n.picture);
       const off = button('×', 'film-note-off', () => { const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); if (now) void save(setShot(film, s.id, /** @type {any} */ (withoutNotes(now, [n]))), false).then((ok) => { if (ok && n.picture) void app.projects.remove(of, n.picture); }); }, t('film.noteOff')); off.setAttribute('aria-label', t('film.noteOff')); off.disabled = busy;
       const words = make('span', 'film-note-what'); words.append(make('b', '', t('film.seconds', { n: n.at })), ` ${n.what}`); li.append(img, words, off); ul.append(li);
     }
@@ -845,11 +971,11 @@ function createPanel(host, app) {
     for (const s of film.shots) {
       const row = rows.get(s.id); if (!row) continue;
       let { state, why } = stateOf(s, paths, said.get(s.id) || null, faults);
-      const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender'; const job = theirs || blend ? jobs.get(s.id) : null; const next = !job && (blend ? canBlend() && waits(s.id) : theirs && lined(s.id)); const calm = job ? job.state !== 'failed' : blend ? !why && !flaws.has(s.id) : next;
+      const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender'; const job = theirs || blend ? jobs.get(s.id) : null; const next = !job && (blend ? canBlend() && waits(s.id) : theirs && lined(s.id)); const calm = job ? job.state !== 'failed' : blend ? !why && !flaws.has(s.id) : next || (!!cardOf(s) && !s.file);
       if (busy && !theirs && ((g && g.ids.includes(s.id)) || (state === 'todo' && !(g && g.ids.length)))) { state = 'busy'; why = ''; }
       if (next || (job && job.state !== 'failed')) state = 'busy';
       if (blend && !why && !busy) why = next ? t('film.blNext') : !s.file ? (ownScene(s) && !paths.includes(ownScene(s).replace(/md$/, 'blend')) ? t('film.blNoCopy') : paths.includes(sourceOf(s)) ? (!bl.here ? t('film.blMissing') : !bl.on ? t('film.blOff') : t('film.blReady')) : '') : flaws.has(s.id) ? t('film.blFlaws', { why: flaws.get(s.id) || '' }) : s.blender && s.blender.as && s.blender.as !== drawnAs(film, s) ? t('film.blStale') : '';
-      if (theirs && next) why = t('film.cqLined');
+      const card = cardOf(s); if (theirs && next) why = t('film.cqLined'); else if (card && !why && !s.file && !job && s.id !== picked) why = t('film.cdWaits', { card: cardName(s) });
       row.state.textContent = t(/** @type {any} */ (STATE_NAME[state])); row.state.dataset.state = state;
       const w = work.get(s.id); const long = handLength(s, said.get(s.id)); const app_ = w ? APP_NAME[w.app] : '';
       if (w) why = w.state === 'failed' ? t('film.handFailed', { app: app_, why: w.why }) : t(/** @type {any} */ (HAND_STATE[w.state]), { app: app_ });
@@ -1022,7 +1148,7 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; refused = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); notTaken.clear(); scenes = []; serveUrl = ''; pictures.clear(); rows = new Map(); texts = new Map(); byHandNow.clear(); stopOn = ''; unsaid.hidden = true; }
+    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; refused = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); notTaken.clear(); scenes = []; serveUrl = ''; pictures.clear(); rows = new Map(); texts = new Map(); byHandNow.clear(); stopOn = ''; unsaid.hidden = true; unfolded.clear(); tried.clear(); said_.clear(); tables = []; }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
@@ -1051,7 +1177,7 @@ function createPanel(host, app) {
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
     app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; if (!mending.has(thread.id)) byHandNow.clear(); unsaid.hidden = true; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
-    app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); if (picked) again(picked); } }),
+    app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); guides.clear(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
       const id = thread.id; await ending.get(id);
