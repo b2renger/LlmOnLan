@@ -20,6 +20,15 @@ The owner, 12:23: *"Yes this is the direction but we can still go further"*. On 
 - **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is the check of tutorial 60, whose picture is still to be taken); lint 0.
 - **Not run:** the cost on the graphics card and on a Mac, and a film written by the model with the new sentence: when the card is free.
 
+## 2026-12-31 (13:22-13:38), by day: **farm v0.0.73 as it would be packed, and how spark-2cb5 leaves its hand-made engine**
+
+- **The Farm app packed from `main`, checked with the client people have** (v0.2.37, unpacked from its published installer), off the graphics card: the engine was spark-59f9's, document search ran on the processor. The release check passes, with the hostile environment: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.
+- **A first run failed, by the test's own script:** Git Bash turned robocopy's `/E` into a drive's path, so nothing was copied, and the farm set up its document reader and its document search from nothing, 655 MB of downloads included. It did so without a fault, but later than the check asked for a PDF. The second run waited for *Document search up*.
+- **The step nobody had tried:** spark-2cb5's farm points at a Basalt started by hand, and on such a farm the three starts are grey. The plan was to empty `external.baseUrl` in the settings file: **the farm refuses that file and does not start.** From the panel it works: *Serve with Ollama*, then **Code**. The recipe is in [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md) ▸ *Then the release, and the two Sparks*.
+- **The grey buttons say it now:** *"This farm answers with a server it did not start. Press Serve with Ollama first, in Ollama's section: this works then."* Before, the general refusal of the engine's settings, which did not say that these buttons work afterwards.
+- **Checked:** `PRESETS_FAKE=hand` (new) and `PRESETS_FAKE=1` of `docs/spike/runs/closed-farm/presets.mjs`, all three serve in both; `npm test` 396 passed.
+- **Not checked:** the same on Linux, with the real Glimmer: that is the update of spark-2cb5. The packed app is to be made and checked again on the release's own commit.
+
 ## 2026-12-31 (12:31-13:21), by day: **simpler people in the films, their letters, and the camera's files on GitHub** (branch `next`, not on `main`)
 
 The owner's answers of 12:23: *"the characters are bad though they should be simpler. No sound. Yes to typeface"*, and yes to publishing the Watch box's nine files with their two privacy sentences.
@@ -14031,7 +14040,6 @@ small card, no NVIDIA) in HUMAN_TESTS.md; whether speech to text should be on by
 search (it stays off); whether OWUI's 2 s end-of-phrase is good enough in the studio (it cannot be tuned without a
 voice mode of LOL's own).
 
-
 ## 2026-10-09 (14:36) — Release client v0.2.10 and Farm app farm-v0.0.44: document search on the farm, the home on the Computer
 
 The owner asked at 12:00 for a release to start the human tests on (docs/HUMAN_TESTS.md). Done:
@@ -14169,7 +14177,6 @@ only; no code changed.
   refused by the projects API but not by the agent's fence (read from the code, not tested); the vLLM button's "about
   35 GB" may read higher with document search on; whether the ★ tests run on a local build or a pre-release tag.
 - **Checks:** no control character in any doc (the farm test's rule, run by hand); every old open item has one place.
-
 
 ## 2026-10-09 (10:31) — Owner decisions: document search stays on by default; ggml-org's arm64 build to be tried on a Spark; releases wait
 
@@ -14384,7 +14391,6 @@ the ones the farm fetches. It fails with the pin, the CUDA tag or the workflow p
 
 **Not done:** the merge (it runs `build-llamacpp-arm64`), a farm release, the Spark tarball on a real Spark, and
 the farm's embeddings service itself (another branch).
-
 
 ## 2026-10-08 (14:05) — The clean-state run on the PRO 6000 begins; the vLLM card opened out of sight
 
@@ -15366,6 +15372,7 @@ scratch profile and data folder, against the non-beaconing mock farm, Open WebUI
   client over CDP; no committed test drives the real `app.js` webview.
 - **Not done:** a boot log in the packaged client. The owner's installed client is v0.2.7 and still runs Open
   WebUI 0.10.2, downloaded 2026-07-01: the engine only updates from About ▸ Check for chat-engine update.
+
 ## 2026-10-07 (18:14) — The capacity explorer on the farm, with usage scenarios
 
 The owner asked for the explorer to be on the farm, for operators to go through, with usage scenarios ("RAG with 5
@@ -15398,6 +15405,7 @@ people: what hardware, what model, what context"; "vibe-code a three.js XR app w
   copy. Shell unchanged: build, chat-unit 1834/0, unit 29, lint 0. Headless-Chrome screenshots of the page served
   by the farm's own HTTP server on a scratch port (a PRO 6000 farm, light and dark; a GB10 farm), and of the single
   file offline.
+
 ## 2026-10-07 (17:48) — The studio's PRO 6000 farm now serves vLLM: 48 people at 64k instead of 2
 
 The owner gave the go ("we can switch to vllm now"). It was done with `docs/archive/PRO6000_VLLM_SWITCH.md`, while the

@@ -5036,7 +5036,7 @@ async function run(args) {
         },
         blocked: (engine) => {
             const ex = config.external;
-            if (!ex.basalt && !ex.strata && (fileConfig() || config).external.enabled) return externalRefusal().error;
+            if (!ex.basalt && !ex.strata && (fileConfig() || config).external.enabled) return 'This farm answers with a server it did not start. Press Serve with Ollama first, in Ollama\'s section: this works then.';
             if (engine === 'ollama') return localOllamas().length ? null : 'It runs with Ollama here, and no Ollama answers on this computer.';
             if (engine === 'basalt' && ex.strata) return 'It runs with Basalt here, and this farm has Strata, which uses the same place. Switch to another engine, then press Remove Strata in Strata\'s section.';
             if (engine === 'strata' && ex.basalt) return 'It runs with Strata here, and this farm has Basalt, which uses the same place.';
