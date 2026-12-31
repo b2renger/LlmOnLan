@@ -568,7 +568,7 @@ function createPanel(host, app) {
     if (mine && !picking.had) line.append(button(t('film.cqStop'), 'film-cq-stop film-bl-nopick', () => { void shots.sceneStop(projectId); }, t('film.tipBlPickStop')));
     else { const b = button(t('film.blPick'), 'film-bl-pick', () => { void pickFile(s.id, false); }, t('film.tipBlPick')); b.disabled = !canBlend() || busy || drawn || !!picking; line.append(b); }
     const lost = (of && of.missing) || []; const runs = of ? [...of.programs, ...(of.drivers ? [t('film.blDrivers', { n: of.drivers })] : [])] : []; const some = (/** @type {string[]} */ l) => (l.length > 4 ? t('film.blOthers', { files: l.slice(0, 4).join(', '), n: l.length - 4 }) : l.join(', '));
-    const words = mine ? [t(picking.had ? 'film.blPickWaits' : 'film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
+    const words = mine ? [picking.had ? t('film.blPickWaits') : t('film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
     return [field(t('film.blFrom'), one), line, say_];
   }
   /** Another start: what was drawn and written was for the one before. The program goes out of the folder, and stays in the film's history. @param {string} id @param {string} from */

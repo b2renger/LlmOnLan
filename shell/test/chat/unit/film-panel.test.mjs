@@ -10,7 +10,7 @@ import { install } from '../../../renderer/chat/ui/film-panel.mjs';
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 // The panel takes the preload's door once, for good: the same object for every test.
 /** @type {any} */ let main = null; /** @type {(m: any) => void} */ let say = () => {};
-const shots = { cards: async () => ({ ok: false, message: 'off' }), blender: async () => ({ on: false, here: false }), of: async () => main.jobs, make: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), stop: async (/** @type {string} */ p, /** @type {string} */ s) => { main.told.push(`stop ${p} ${s}`); return main.stops; }, took: async () => true, onEvent: (/** @type {any} */ fn) => { say = fn; } };
+const shots = { cards: async () => ({ ok: false, message: 'off' }), blender: async () => ({ on: false, here: false }), of: async () => main.jobs, make: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), stop: async (/** @type {string} */ p, /** @type {string} */ s) => { main.told.push(`stop ${p} ${s}`); return main.stops; }, took: async () => true, scenes: async () => [], scene: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), sceneStop: async () => true, onEvent: (/** @type {any} */ fn) => { say = fn; } };
 
 /** What the panel asks of a page that the runner's DOM has not. */
 function page() {
