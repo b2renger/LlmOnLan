@@ -154,7 +154,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
 
   // ---- LOL Motion -----------------------------------------------------------------------------------------------------------
   { n: 17, id: 'film', group: 'motion', tab: 'motion', title: 'Make a film from one sentence',
-    what: 'A short film drawn by code: characters, places, titles, in one of seven styles. Count three to ten minutes for a film of 20 seconds.',
+    what: 'A short film drawn by code: characters, places, titles, in one of eight styles. Count three to ten minutes for a film of 20 seconds.',
     steps: [['Open **LOL Motion** and say what the film is about: one sentence, or a whole script (60,000 characters at most). It is kept in the film’s folder, in __subject.md__. The first time, the button is **Install the agent, then make the film** (about 120 MB, once).', { fr: 'Une étudiante arrive pour la première fois dans notre école de design et se fait des amis.', en: 'A student comes to our design school for the first time and makes friends.' }],
       'Choose a style, its colours, a format and a length.', 'Press **Make the film**. The list of shots comes first, on the left; then the shots, one by one.', 'When it has finished, press Play under the picture.',
       'Something is wrong? A shot says **to look at**, and why. Make it again (tutorial 18).'],
@@ -180,7 +180,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   { n: 21, id: 'film-save', group: 'motion', tab: 'motion', title: 'Save the film',
     what: 'An MP4 with its sound, 1920 × 1080, for any player or editing program.',
     steps: ['Under the film, press the button that makes it: __Make the film__, or __Fabriquer le film__ in French.', 'Stay in LOL Motion until it has finished: some seconds to two or three minutes.', 'Press __Save the film__ (__Enregistrer__).'],
-    fail: [['It is slow', 'Neon and clay are the slowest styles. Close other heavy programs.']],
+    fail: [['It is slow', 'Matter and light, neon and clay are the slowest styles. Close other heavy programs.']],
     leaves: 'Nothing: the film is made on this computer.' },
 
   // ---- LOL Vibe -------------------------------------------------------------------------------------------------------------

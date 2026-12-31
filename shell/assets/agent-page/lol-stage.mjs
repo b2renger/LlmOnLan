@@ -1,0 +1,192 @@
+// @ts-nocheck — geometry, with lists of numbers everywhere.
+// lol-stage.mjs — a film with matter and light (FILM_CRAFT_PLAN; the style `matiere` of LOL Motion, the skill motion-matter). A shot says
+// what is in it and what must be seen. The camera, the size and the place of the words, the light of the ground and the passage to the
+// next shot are worked out here, from the moment `t` alone; and so is what is wrong with it, without looking at the picture.
+import { MAX, tones, tone, whole, sound, group, matter, STUDIO, cut, print, wall, quat, qrot, lin, norm, cross, mix, out, into, both, spring, breathe, clamp } from './lol-matter.mjs';
+export { group, melt, out, into, both, spring, wind, fall, squash, breathe, mix } from './lol-matter.mjs';
+const FACE = '"Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+const hex = (c) => `#${c.map((v) => Math.round(clamp(v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')).join('')}`;
+const lum = (c) => { const [r, g, b] = lin(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const toward = (a, b, p) => { const x = lin(a); const y = lin(b); return hex(x.map((v, i) => mix(v, y[i], p))); };
+const DARK = '#16130f'; const LIGHT = '#f4efe6';
+const inkOn = (c) => (lum(c) > 0.3 ? DARK : LIGHT);
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+/** The studio of a ground: 'day', 'night' or a colour, which the floor and the wall share. */
+function studioOf(ground = 'day', mirror = 0) {
+  if (ground === 'day' || ground === 'night') return { ...STUDIO[ground], mirror };
+  const n = lum(ground) < 0.05; const s = STUDIO[n ? 'night' : 'day'];
+  return { ...s, floor: ground, wall: ground, ink: inkOn(ground), mirror, ambient: n ? toward(s.ambient, ground, 0.4) : toward('#8f8a84', ground, 0.25), sky: n ? [toward(ground, '#000000', 0.6), toward(ground, '#7f8796', 0.18)] : [toward(ground, '#000000', 0.45), toward(ground, '#ffffff', 0.55)], lift: n ? 4 : 1, key: n ? 1.5 : 0.74 };
+}
+
+// ---------------------------------------------------------------- words
+const pen = document.createElement('canvas').getContext('2d');
+const font = (size, weight = 800) => `${weight} ${size}px ${FACE}`;
+const line = (g, text, x, y, size, weight = 800) => { g.font = font(size, weight); g.letterSpacing = `${-0.03 * size}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, x - 0.015 * size, y); };
+const measure = (text, weight = 800) => { pen.font = font(200, weight); pen.letterSpacing = '-6px'; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
+/** A text in n rows of about the same length. */
+const rowsOf = (text, n) => { const words = String(text).split(/\s+/).filter(Boolean); const all = words.join(' ').length; const rows = [[]]; for (const x of words) { const last = rows[rows.length - 1]; if (last.length && rows.length < n && [...last, x].join(' ').length > all / n * 1.15) rows.push([x]); else last.push(x); } return rows.map((r) => r.join(' ')); };
+const LEAD = 0.98;
+const onWall = new Map(); const solid = new Map(); const printed = new Map();
+/** A text on the wall in n rows, as large as its picture allows: where its ink is, in parts of the picture. It is painted when it is first shown. */
+function wallWord(text, n) {
+  const id = `${n} ${text}`; let r = onWall.get(id); if (r) return r; const rows = rowsOf(text, n); const ms = rows.map((x) => measure(x)); const w = Math.max(...ms.map((m) => m.w)); const { up } = ms[0]; const { down } = ms[ms.length - 1]; const high = up + down + (rows.length - 1) * LEAD; const size = Math.min(1960 / w, 940 / high); const top = 512 - high * size / 2; const base = top + up * size; let there = false;
+  r = { rows: rows.length, em: size / 1024, wide: w * size / 2048, top: top / 1024, low: 1 - top / 1024, name: `say:${id}`, show() { if (!there) wall(r.name, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base + i * LEAD * size, size))); there = true; return r.name; } }; r.aspect = r.wide * 2 / (r.low - r.top); onWall.set(id, r); return r;
+}
+/** A word in solid letters that stand on the ground; one with a tail (g, p, j) is written in capitals, so that nothing sinks. */
+function solidWord(text) {
+  let r = solid.get(text); if (r) return r; let say = text; if (measure(say).down > 0.03) say = text.toLocaleUpperCase(); const m = measure(say); const size = Math.min(226, 1000 / m.w); const base = 128 + m.up * size / 2; const cell = solid.size % 8;
+  for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, (g, w) => line(g, say, w / 2, base, size)); r = { cell, half: m.w * size / 256, up: m.up * size / 128, say }; solid.set(text, r); return r;
+}
+/** The cell of what is printed on a box: a painter, or a sentence that is set for it. */
+function printCell(f) {
+  const [a, b] = whole(f); const key = `${typeof f.print === 'function' ? f.print.toString() : f.print}|${(a / b).toFixed(2)}|${f.color}|${f.ink || ''}`; let c = printed.get(key); if (c !== undefined) { printed.delete(key); printed.set(key, c); return c; }
+  c = printed.size < 6 ? printed.size : printed.values().next().value; for (const [k, v] of printed) if (v === c) printed.delete(k); printed.set(key, c); const ground = tone(f.color || '#f4efe6'); const ink = tone(f.ink || inkOn(ground));
+  print(c, (g, w, h) => {
+    if (typeof f.print === 'function') { f.print(g, w, h); return; } g.fillStyle = ground; g.fillRect(0, 0, w, h); g.fillStyle = ink; const words = String(f.print).split(/\s+/); let best = null;
+    for (let n = 1; n <= Math.min(4, words.length); n += 1) { const t = rowsOf(f.print, n); const size = Math.min(...t.map((x) => w * 0.84 / measure(x).w), h * 0.84 / t.length); if (!best || size > best.size) best = { size, t }; }
+    best.t.forEach((x, i) => line(g, x, w / 2, h / 2 + (i - (best.t.length - 1) / 2) * best.size * 1.02 + best.size * 0.35, best.size));
+  }, a, b); return c;
+}
+
+// ---------------------------------------------------------------- what a form takes in space
+function box(f) {
+  const [a, b, c] = whole(f); const h = f.kind === 'ball' ? [a, b, c] : f.kind === 'tube' ? [a, b + a, a] : f.kind === 'ring' ? [a + c, a + c, c] : f.kind === 'disc' ? [a, b, a] : f.kind === 'cone' ? [Math.max(a, c), b, Math.max(a, c)] : f.kind === 'cut' ? [b * (f.half || 4), b * (f.up || 2) / 2, c] : [a, b, c + Math.abs(f.bend || 0) * Math.max(a, b) ** 2];
+  const swell = Math.min(0.3 * (f.meld || 0), 0.6 * Math.max(...h)); return { h: h.map((v) => v + swell), q: f.q || quat(f.turn || [0, 0, 0]), at: f.at };   // forms that melt into each other swell
+}
+const corners = (f) => { const { h, q, at } = box(f); const k = f.kind === 'ball' ? 0.72 : 1; return [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => { const p = qrot(q, [x * h[0] * k, y * h[1] * k, z * h[2] * k]); return [p[0] + at[0], p[1] + at[1], p[2] + at[2]]; }))); };
+const inside = (points) => { const lo = [1e9, 1e9, 1e9]; const hi = [-1e9, -1e9, -1e9]; for (const p of points) for (let j = 0; j < 3; j += 1) { lo[j] = Math.min(lo[j], p[j]); hi[j] = Math.max(hi[j], p[j]); } return { lo, hi, mid: lo.map((x, j) => (x + hi[j]) / 2) }; };
+/** Does this form stand between the eye and the point? */
+function hides(f, eye, p) {
+  const { h: H, q, at } = box(f); const h = H.map((v) => v * 1.05); const back = [-q[0], -q[1], -q[2], q[3]]; const o = qrot(back, eye.map((x, j) => x - at[j])); const e = qrot(back, p.map((x, j) => x - at[j])); const d = e.map((x, j) => x - o[j]);
+  if (f.kind === 'ring') { const [a, , c] = whole(f); const t = -o[2] / (d[2] || 1e-9); return t > 0 && t < 0.985 && Math.abs(Math.hypot(o[0] + d[0] * t, o[1] + d[1] * t) - a) < c * 1.3; }
+  if (f.kind === 'ball') { const O = o.map((x, j) => x / h[j]); const D = d.map((x, j) => x / h[j]); const a = D[0] ** 2 + D[1] ** 2 + D[2] ** 2; const b = O[0] * D[0] + O[1] * D[1] + O[2] * D[2]; const c = O[0] ** 2 + O[1] ** 2 + O[2] ** 2 - 1; const r = b * b - a * c; if (r <= 0) return false; const t = (-b - Math.sqrt(r)) / a; return t > 0 && t < 0.985; }
+  let near = -1e9; let far = 1e9; for (let j = 0; j < 3; j += 1) { if (Math.abs(d[j]) < 1e-9) { if (Math.abs(o[j]) > h[j]) return false; continue; } const u = (-h[j] - o[j]) / d[j]; const v = (h[j] - o[j]) / d[j]; near = Math.max(near, Math.min(u, v)); far = Math.min(far, Math.max(u, v)); } return near < far && near > 0 && near < 0.985;
+}
+
+// ---------------------------------------------------------------- the camera
+/** The width of the picture over its height: a page holds one film. */ let WIDE = 16 / 9; const tall = () => WIDE < 1.1; const LENS = { macro: 2.1, close: 1.85, medium: 1.6, wide: 1.35 }; const FILL = { macro: 1.55, close: 0.86, medium: 0.67, wide: 0.55 }; const BLUR = { macro: 0.6, close: 0.42, medium: 0.3, wide: 0.16 };
+const axes = (eye, target) => { const ahead = norm(target.map((x, j) => x - eye[j])); const right = norm(cross(ahead, [0, 1, 0])); return { ahead, right, up: cross(right, ahead) }; };
+/** Where a point falls in the picture: 0, 0 the middle, half a picture high at 0.5. */
+const seen = (c, p) => { const d = p.map((x, j) => x - c.eye[j]); const z = d[0] * c.ahead[0] + d[1] * c.ahead[1] + d[2] * c.ahead[2]; const k = c.lens / Math.max(z, 1e-3); return [(d[0] * c.right[0] + d[1] * c.right[1] + d[2] * c.right[2]) * k, (d[0] * c.up[0] + d[1] * c.up[1] + d[2] * c.up[2]) * k, z]; };
+function angles(from = '') { const s = String(from); let yaw = /left/.test(s) ? -30 : /right/.test(s) ? 30 : 7; if (/side/.test(s)) yaw = /right/.test(s) ? 68 : -68; if (/front/.test(s)) yaw = 0; const pitch = /above/.test(s) ? 52 : /high/.test(s) ? 25 : /low/.test(s) ? 1 : 9; return { yaw, pitch }; }
+/** The place from where these points fill the picture as asked: found by looking, then coming nearer or aside, fourteen times. `hold`: solid letters that are framed with them. */
+function place(points, { yaw, pitch, lift = 0, foot = -0.44 }, fill, side, lens, hold = [], room = 1) {
+  const Y = yaw * Math.PI / 180; const Q = pitch * Math.PI / 180; const dir = [Math.sin(Y) * Math.cos(Q), Math.sin(Q), Math.cos(Y) * Math.cos(Q)]; const all = inside(points); let target = [...all.mid]; let far = Math.hypot(...all.hi.map((x, j) => x - all.lo[j])) * 1.6 + 0.2; const aside = side && side !== 'center' && !tall(); const ask = aside ? (side === 'left' ? -0.24 : 0.24) * WIDE : 0; const wideAs = aside ? 0.62 : 1; let cam = null;
+  const span = (l, i) => { const v = l.map((p) => p[i]); return [Math.min(...v), Math.max(...v)]; };
+  for (let i = 0; i < 14; i += 1) {
+    const eye = target.map((x, j) => x + dir[j] * far); if (eye[1] < 0.14) eye[1] = 0.14; cam = { eye, target: [...target], lens, ...axes(eye, target) }; const flat = points.map((p) => seen(cam, p)); const [x0, x1] = span(flat, 0); const [y0, y1] = span(flat, 1); let k = Math.max((x1 - x0) / (WIDE * fill * wideAs), (y1 - y0) / (fill * room)); let cx = (x0 + x1) / 2 - ask; let cy = (y0 + y1) / 2 + (fill < 0.8 ? 0.05 : 0) - lift;
+    if (hold.length) { const both_ = [...flat, ...hold.map((p) => seen(cam, p))]; const [a0, a1] = span(both_, 0); const [b0, b1] = span(both_, 1); k = Math.max(k, (a1 - a0) / (WIDE * (aside ? 0.62 : 0.88)), (b1 - b0) / ((0.44 - foot) * Math.min(1, fill * 1.35))); cy = (b0 + b1) / 2 - (0.44 + foot) / 2; if (!aside) cx = (a0 + a1) / 2; }
+    const move = far / lens; target = target.map((x, j) => x + cam.right[j] * cx * move * 0.8 + cam.up[j] * cy * move * 0.8); far *= mix(1, k, 0.75);
+  }
+  return { target, far, yaw, pitch, lens };
+}
+const view = (a) => { const Y = a.yaw * Math.PI / 180; const Q = a.pitch * Math.PI / 180; const eye = [a.target[0] + Math.sin(Y) * Math.cos(Q) * a.far, Math.max(0.12, a.target[1] + Math.sin(Q) * a.far), a.target[2] + Math.cos(Y) * Math.cos(Q) * a.far]; return { eye, target: a.target, lens: a.lens, ...axes(eye, a.target) }; };
+
+// ---------------------------------------------------------------- a shot
+const flat = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap((y) => flat(y)) : x.kind ? [sound(x)] : Object.values(x).flatMap((y) => flat(y)));
+const AWAY = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+const need = (text) => Math.max(0.9, 0.35 + 0.055 * String(text).length);
+function plan(s, i, list) {
+  const p = planAt(s, i, list); const b = p.big[0]; if (!b) return p;
+  let best = p; const value = (x) => { const w = x.big[0]; return w && w.best ? w.best.score : -1; }; for (const near of [1, 0.75, 0.55]) { for (const side of s.side || tall() ? [s.side] : ['left', 'right']) { const q = planAt({ ...s, side }, i, list, near); if (value(q) > value(best) * (best === p && b.best && b.best.share <= 0.04 ? 1.3 : 1.05)) best = q; } if (best.big[0].best && best.big[0].best.share <= 0.04) break; } return best;
+}
+function planAt(s, i, list, near = 1) {
+  const things = (t) => { const r = typeof s.things === 'function' ? s.things(t, S) : s.things || {}; return r; }; const S = s.seconds; const words = [].concat(s.words || []).filter((w) => w && w.say).map((w) => ({ ...w, at: Math.max(0.05, Math.min(w.at ?? (w.on === 'caption' ? 0.6 : 0.15), S - need(w.say) - 0.45)) })); const onIt = (k) => words.some((w) => w.on === k); const behind = words.some((w) => !['floor', 'caption'].includes(w.on)); const studio = studioOf(s.ground, s.mirror && !onIt('floor') ? Math.min(0.4, s.mirror === true ? 0.35 : s.mirror) : 0); const dark = lum(studio.floor) < 0.08; const side = behind ? s.side : undefined;
+  const some = [0.35, 0.6, 0.85].map((p) => things(p * S)); const pick = (r) => { const names = [].concat(s.see || []); if (!names.length || Array.isArray(r)) return flat(r); const got = names.flatMap((n) => flat(r[n])); if (!got.length) throw new Error(say.see(s.see, Object.keys(r))); return got; };
+  const main = some.flatMap((r) => pick(r).filter((f) => f.kind !== 'cut').flatMap(corners)).filter((p) => p[1] > -0.6); const all = some.flatMap((r) => flat(r).flatMap(corners)); const body = main.length ? inside(main) : { lo: [-0.6, 0, -0.1], hi: [0.6, 0.8, 0.1], mid: [0, 0.4, 0] };
+  // solid letters: before the thing, on the ground, as wide as what is there, or alone
+  const letters = words.filter((w) => w.on === 'floor'); let z = body.hi[2] + 0.28; const step = main.length ? 1.9 : 0; const stand = letters.map((w) => { const m = solidWord(w.say); const tallest = main.length ? 0.34 * (body.hi[1] - Math.max(0, body.lo[1])) : 9; const wide = w.high ? w.high * 2 * m.half / m.up : main.length ? Math.max(0.5, Math.min(1.7 * (body.hi[0] - body.lo[0]), tallest * 2 * m.half / m.up)) : 3.4; const half = wide / 2 / m.half; const tall = half * m.up; const f = { kind: 'cut', cell: m.cell, half: m.half, up: m.up, at: [w.x ?? body.mid[0], half * m.up / 2, w.z ?? (main.length ? z + tall * step : 0)], size: [m.half * half, half, w.deep ?? Math.min(0.11, tall * 0.13)], round: Math.min(0.03, tall * 0.05), matter: w.matter || 'lacquer', rough: w.matter ? undefined : 0.14, color: w.color && ratio(w.color, studio.floor) > 2.6 ? w.color : studio.ink, glow: dark ? 0.4 : 0 }; if (f.rough === undefined) delete f.rough; z += 0.5; return { w, f, tall }; });
+  const wallZ = Math.min(-1.6, (all.length ? inside(all).lo[2] : 0) - 1.1); const hold = stand.flatMap((x) => corners(x.f)); const a = angles(s.from); if (onIt('caption')) { a.lift = 0.1; a.foot = -0.34; } if (behind && tall()) a.lift = (a.lift || 0) - 0.17; const room = behind && tall() ? 0.72 : 1; if (behind) { a.pitch = Math.min(a.pitch, 13); a.yaw = clamp(a.yaw, -34, 34); } if (onIt('floor')) { a.pitch = main.length ? clamp(a.pitch, 13, 18) : Math.min(a.pitch, 15); a.yaw = clamp(a.yaw, -17, 17); } const size = s.size in FILL ? s.size : 'medium'; const to = s.to in FILL ? s.to : size; const points = main.length ? main : hold; const lensOf = (k) => LENS[k];
+  const one = place(points, a, FILL[size] * near * (size === to ? 0.94 : 1), side, lensOf(size), size === 'macro' && to !== 'macro' ? [] : hold, room); const two = place(points, { yaw: a.yaw + (s.turn ?? (a.yaw > 0 ? -9 : 9)), pitch: a.pitch, lift: a.lift, foot: a.foot }, FILL[to] * near * (size === to ? 1.05 : 1), side, lensOf(to), hold, room);
+  const before = list[i - 1]; const come = before && before.things ? before.leave || '' : ''; const go = s.leave || '';
+  const camera = (t) => {
+    const p = both(t, 0.05 * S, 0.92 * S, 1.6); const m = { target: one.target.map((x, j) => mix(x, two.target[j], p)), far: Math.exp(mix(Math.log(one.far), Math.log(two.far), p)), yaw: mix(one.yaw, two.yaw, p) + 0.5 * breathe(t, i), pitch: mix(one.pitch, two.pitch, p) + 0.3 * breathe(t, i + 5), lens: mix(one.lens, two.lens, p) };
+    if (s.follow) { let y = [0, 0, 0]; for (let k = 0; k < 5; k += 1) { const pts = pick(things(Math.max(0, t - k * 0.05))).flatMap(corners); if (pts.length) y = y.map((v, j) => v + (inside(pts).mid[j] - body.mid[j]) / 5); } m.target = m.target.map((x, j) => x + y[j] * 0.8); }
+    const last = go && list[i + 1] && list[i + 1].things ? into(t, S - 0.3, S + 0.02, 2.6) : 0; const first = come ? 1 - out(t, -0.02, 0.42, 3) : 0; const v = view(m);
+    if (go in AWAY || come in AWAY) { const [gx, gy] = AWAY[go] || [0, 0]; const [cx, cy] = AWAY[come] || [0, 0]; const x = (gx * last - cx * first) * 0.95; const y = (gy * last - cy * first) * 0.62; const d = Math.hypot(...v.target.map((q, j) => q - v.eye[j])); v.target = v.target.map((q, j) => q + (v.right[j] * x + v.up[j] * y) * d); Object.assign(v, axes(v.eye, v.target)); }
+    const near = (go === 'in' ? -0.72 * last : go === 'out' ? 1.4 * last : 0) + (come === 'in' ? 1.1 * first : come === 'out' ? -0.55 * first : 0); if (near) { v.eye = v.eye.map((q, j) => v.target[j] + (q - v.target[j]) * (1 + near)); v.eye[1] = Math.max(0.12, v.eye[1]); Object.assign(v, axes(v.eye, v.target)); }
+    return v;
+  };
+  // the word on the wall: as large as the picture shows while it is read, where the things hide it least
+  const big = words.filter((w) => w.on === 'wall' || !['floor', 'caption'].includes(w.on)).slice(0, 1).map((w) => {
+    const at = w.at ?? 0.15; const when = [at + 0.2, (at + S) / 2, S - 0.4].map((x) => clamp(x, 0, S)); const foot = onIt('caption') ? -0.31 : -0.45; const room = { x0: -1e9, x1: 1e9, y0: 0.02, y1: 1e9 }; let span = 1;
+    for (const t of when) { const c = camera(t); const hit = (u, v) => { const d = c.ahead.map((x, j) => x * c.lens + c.right[j] * u + c.up[j] * v); if (d[2] > -1e-3) return null; const k = (wallZ - c.eye[2]) / d[2]; return [c.eye[0] + d[0] * k, c.eye[1] + d[1] * k]; }; const e = WIDE * 0.46; const L = [hit(-e, -0.45), hit(-e, 0.45)]; const R = [hit(e, -0.45), hit(e, 0.45)]; const U = [hit(-e, 0.45), hit(e, 0.45)]; const D = [hit(-e, foot), hit(e, foot)]; if ([...L, ...R].some((p) => !p)) { room.x1 = room.x0; continue; } span = R[0][0] - L[0][0]; room.x0 = Math.max(room.x0, ...L.map((p) => p[0])); room.x1 = Math.min(room.x1, ...R.map((p) => p[0])); room.y1 = Math.min(room.y1, ...U.map((p) => p[1])); room.y0 = Math.max(room.y0, ...D.map((p) => p[1])); }
+    const W = room.x1 - room.x0; const H = room.y1 - room.y0; if (!(W > 0.1 && H > 0.1)) return { w, fault: say.wall(w.say) };
+    const looks = [at + 0.35, ...when.slice(1)].map((t) => ({ eye: camera(t).eye, f: [...flat(things(t)), ...stand.map((x) => x.f)] })); let best = null;
+    for (let n = 1; n <= Math.min(3, String(w.say).split(/\s+/).length); n += 1) { const m = wallWord(w.say, n); if (m.rows < n) continue; const lines = Array.from({ length: 2 * n + 1 }, (_, i) => (i + 0.4) / (2 * n + 0.8));
+      for (const k of [1, 0.85, 0.7, 0.58, 0.48, 0.4]) { const wide = Math.min(W * k, H * 0.9 * m.aspect); const high = wide / m.aspect; const em = wide / (2 * m.wide) * m.em / span * [1, 0.72, 0.58][n - 1]; if (best && em <= best.score) continue;
+        for (const u of [0.5, 0, 1, 0.25, 0.75]) for (const v of [0.5, 1, 0.75, 0.25, 0]) { const cx = room.x0 + wide / 2 + (W - wide) * u; const cy = room.y0 + high / 2 + (H - high) * v; let hid = 0; let all = 0; for (const { eye, f } of looks) for (let a1 = 0; a1 < 14; a1 += 1) for (const b1 of lines) { all += 1; const p = [cx + wide * 1.09 * ((a1 + 0.5) / 14 - 0.5), cy + high * (b1 - 0.5), wallZ]; if (f.some((x) => hides(x, eye, p))) hid += 1; } const share = hid / all; const score = em * Math.max(0.02, 1 - Math.max(0, share - 0.025) * 8); if (!best || score > best.score) best = { score, wide, high, cx, cy, share, m }; } } }
+    const { m } = best; const h = best.wide / (2 * m.wide); return { w, at, best, wall: { name: m.name, z: wallZ, high: h, y: best.cy - best.high / 2 - h * (1 - m.low), x: best.cx } };
+  });
+  return { s, S, things, studio, words, stand, wallZ, camera, big, size, to, captions: words.filter((w) => w.on === 'caption'), main, body };
+}
+
+/** What a shot adds, made sound: several lamps are one, at their middle, as strong as all of them. */
+function extra(m) {
+  const x = { ...(m || {}) }; if (Array.isArray(x.lamp)) { const all = (Array.isArray(x.lamp[0]) ? x.lamp : [x.lamp]).map((l) => [0, 1, 2, 3].map((i) => (Number.isFinite(+l[i]) ? +l[i] : i === 3 ? 1 : 0))).filter((l) => l[3] > 0); const sum = all.reduce((a, l) => a + l[3], 0); if (sum) x.lamp = [0, 1, 2].map((i) => all.reduce((a, l) => a + l[i] * l[3], 0) / sum).concat(sum); else delete x.lamp; } else delete x.lamp;
+  if (Array.isArray(x.lampColor)) [x.lampColor] = x.lampColor; for (const k of ['bloom', 'light', 'ambient', 'edge', 'open', 'focus']) if (k in x && !Number.isFinite(x[k])) delete x[k]; return x;
+}
+function picture(P, g, t) {
+  const { s, S, studio } = P; const c = P.camera(t); const more = extra(typeof s.more === 'function' ? s.more(t, S) : s.more); const forms = flat(P.things(t)).map((f) => (f.print !== undefined && typeof f.print !== 'number' ? { ...f, print: printCell(f) } : f));
+  for (const { w, f, tall } of P.stand) { const at = w.at ?? 0.1; const p = spring(t, at, 0.75, 0.38); if (t < at) continue; const m = solidWord(w.say); forms.push({ ...f, cell: m.cell, at: [f.at[0], f.at[1] - tall * 1.15 * (1 - p), f.at[2]] }); }
+  const b = P.big[0]; if (b && b.best) b.best.m.show(); const near = P.body.mid; const focus = Math.max(0.2, Math.hypot(...near.map((x, j) => x - c.eye[j])) - (P.body.hi[2] - P.body.lo[2]) * 0.35); const k = b && b.wall ? out(t, b.at, b.at + 0.35, 2) : 0;
+  matter(g, { t, studio, forms, wall: b && b.wall ? { ...b.wall, ink: k } : { name: '', z: P.wallZ, high: 3, ink: 0 }, eye: c.eye, target: c.target, lens: c.lens, focus, open: mix(BLUR[P.size], BLUR[P.to], both(t, 0, S)) * (b ? 0.55 : 1), pool: [near[0], near[1], near[2] - 0.6, Math.max(3.2, Math.hypot(...P.body.hi.map((x, j) => x - P.body.lo[j])) * 1.5)], edge: 0.34, ...more });
+  const W = g.canvas.width; const H = g.canvas.height; const unit = Math.min(W, H) / 1080; let y = H * (tall() ? 0.88 : 0.913);
+  for (const w of [...P.captions].reverse()) { const at = w.at ?? 0.6; const q = out(t, at, at + 0.45); const fit = (rows) => Math.min(50 * unit, ...rows.map((x) => W * 0.86 / measure(x, 600).w)); let rows = [w.say]; if (fit(rows) < 44 * unit) rows = rowsOf(w.say, 2); const size = fit(rows); if (q) { g.save(); g.globalAlpha = q; g.fillStyle = studio.ink; rows.forEach((x, i) => line(g, x, W / 2, y - (rows.length - 1 - i) * size * 1.2 + 24 * unit * (1 - q), size, 600)); g.restore(); } y -= rows.length * size * 1.24; }
+  if (s.over) { g.save(); s.over(g, t); g.restore(); }
+}
+
+const FR = /^fr/i.test(document.documentElement.lang || navigator.language || '');
+const s1 = (v) => v.toFixed(1).replace('.', FR ? ',' : '.');
+const say = FR ? {
+  see: (x, all) => `see: ${JSON.stringify(x)} ne nomme rien de things (${all.join(', ')}).`,
+  wall: (w) => `le mur n'est pas dans l'image, « ${w} » ne peut donc pas se lire : from: 'front' ou 'low', un plan plus large, ou on: 'floor'.`,
+  read: (w, r, must, cut, hid) => `« ${w} » se lit pendant ${s1(r)} s, il en faut ${s1(must)}${cut > 0.3 ? ` ; le bord de l'image le coupe pendant ${s1(cut)} s` : ''}${hid > 0.3 ? ` ; quelque chose le cache pendant ${s1(hid)} s` : ''}.`,
+  line: (w, r, must) => `la ligne « ${w} » reste ${s1(r)} s, il en faut ${s1(must)}.`, many: (n) => `${n} textes à la fois : un seul le dit, deux au plus.`,
+  number: (f, key, t) => `dans things, une forme ${f.kind} de « ${key} » a une place, une taille ou un angle qui n'est pas un nombre à ${s1(t)} s (at: [${f.at}], size: [${f.size}]). Un verbe donne un nombre pour t : spring(t, from, seconds, bounce).`,
+  forms: (n) => `${n} formes à la fois, avec les lettres : l'image en tient ${MAX}, les dernières n'y sont pas. Enlève ce qui ne se verrait pas.`,
+  bare: (t) => `pendant ${s1(t)} s il n'y a rien dans l'image. Ce dont parle le plan est déjà là quand il commence, et reste jusqu'à sa fin.`,
+  same: 'il ressemble au plan d\'avant : même fond, même taille, même place dans l\'image. Changes-en deux sur trois.', leave: 'il n\'a pas de leave : la coupe qui le suit est morte.', mute: 'le dernier plan ne dit rien : un nom, une date, un lieu.',
+} : {
+  see: (x, all) => `see: ${JSON.stringify(x)} names nothing in things (${all.join(', ')}).`,
+  wall: (w) => `the wall is not in the picture, so “${w}” can't be read: from: 'front' or 'low', a wider size, or on: 'floor'.`,
+  read: (w, r, must, cut, hid) => `“${w}” can be read for ${s1(r)} s, it needs ${s1(must)} s${cut > 0.3 ? `; the edge of the picture cuts it for ${s1(cut)} s` : ''}${hid > 0.3 ? `; a thing hides it for ${s1(hid)} s` : ''}.`,
+  line: (w, r, must) => `the line “${w}” stays ${s1(r)} s, it needs ${s1(must)} s.`, many: (n) => `${n} words at once: one says it, two at most.`,
+  number: (f, key, t) => `in things, a ${f.kind} of “${key}” has a place, a size or a turn that is not a number at ${s1(t)} s (at: [${f.at}], size: [${f.size}]). A verb gives one number for t: spring(t, from, seconds, bounce).`,
+  forms: (n) => `${n} forms at once, letters included: the picture holds ${MAX}, the last ones are not in it. Take out what nobody would miss.`,
+  bare: (t) => `for ${s1(t)} s nothing is in the picture. What the shot is about is already there when it starts, and stays until its end.`,
+  same: 'it looks like the shot before it: the same ground, the same size, the same place in the picture. Change two of the three.', leave: 'it has no leave: the cut after it is dead.', mute: 'the last shot says nothing: a name, a date, a place.',
+};
+
+/**
+ * The shots of a film, in order, ready for film(): each knows how the one before it leaves. A line that has no things is a shot somebody
+ * else makes: it is given back as it is. o.width, o.height: the film's. o.hex: its style, asked for a colour by its role.
+ */
+export function stage(list, o = {}) {
+  WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
+  const next = (i) => (list[i + 1] && list[i + 1].things ? list[i + 1] : null);
+  const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } return (plans[i] = plans[i] || plan(list[i], i, list)); };
+  return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
+}
+
+/** What a person would not see or read in a shot: worked out from the scene, without looking at the picture. One line a fault. */
+function faults(P, s, before, after, last) {
+  const out_ = []; const step = 0.1;
+  const count = (w, points, from) => { let read = 0; const why = { cut: 0, hidden: 0 }; for (let t = from; t < P.S; t += step) { const c = P.camera(t); const f = flat(P.things(t)); let off = 0; let hid = 0; for (const p of points) { const [x, y, z] = seen(c, p); if (z < 0.05 || Math.abs(x) > WIDE / 2 || Math.abs(y) > 0.5) off += 1; else if (f.some((k) => hides(k, c.eye, p))) hid += 1; } if (off / points.length > 0.06) why.cut += step; else if (hid / points.length > 0.12) why.hidden += step; else read += step; } const must = need(w.say); if (read < must - 0.05 || why.cut > (last ? 0 : 0.35) + 0.45 || why.hidden > 0.6) out_.push(say.read(w.say, read, must, why.cut, why.hidden)); };
+  const grid = (x, y, z, w, h) => Array.from({ length: 20 }, (_, k) => [x + w * ((k % 10 + 0.5) / 10 - 0.5), y + h * (k < 10 ? -0.25 : 0.25), z]);
+  for (const t of [0.05, 0.35, 0.6, 0.85]) { const r = P.things(t * P.S); for (const [key, forms] of Array.isArray(r) ? [['things', r]] : Object.entries(r)) for (const f of flat(forms)) if (![...f.at, ...f.size, ...(f.turn || f.q || [0])].every(Number.isFinite)) return [say.number(f, key, t * P.S)]; }
+  for (const b of P.big) { if (b.fault) out_.push(b.fault); else count(b.w, grid(b.best.cx, b.best.cy, P.wallZ, b.best.wide, b.best.high), b.at + 0.2); }
+  for (const { w, f, tall: high } of P.stand) count(w, grid(f.at[0], f.at[1], f.at[2] + f.size[2], f.size[0] * 2, high), (w.at ?? 0.1) + 0.3);
+  for (const w of P.captions) { const read = P.S - (w.at ?? 0.6) - 0.3; if (read < need(w.say) - 0.05) out_.push(say.line(w.say, read, need(w.say))); }
+  const most = Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => flat(P.things(p * P.S)).length)) + P.stand.length; if (most > MAX) out_.push(say.forms(most));
+  const many = P.words.filter((w) => w.on !== 'caption').length; if (many > 2) out_.push(say.many(many));
+  let bare = 0; for (let t = 0.2; t < P.S - 0.3; t += step) { const c = P.camera(t); const there = [...flat(P.things(t)), ...P.stand.filter((x) => t > (x.w.at ?? 0.1) + 0.15).map((x) => x.f)].some((f) => { const p = corners(f).map((q) => seen(c, q)).filter((q) => q[2] > 0.05); if (!p.length) return false; const xs = p.map((q) => clamp(q[0], -WIDE / 2, WIDE / 2)); const ys = p.map((q) => clamp(q[1], -0.5, 0.5)); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) > 0.045; }); if (!there) bare += step; }
+  if (bare > 0.45) out_.push(say.bare(bare));
+  if (before && before.things && before.ground === s.ground && (before.size || 'medium') === (s.size || 'medium') && (before.to || before.size || 'medium') === (s.to || s.size || 'medium') && (before.side || 'center') === (s.side || 'center') && (before.from || '') === (s.from || '')) out_.push(say.same);
+  if (after && !s.leave) out_.push(say.leave); if (last && !P.words.length) out_.push(say.mute);
+  return [...new Set(out_)];
+}
+
+/** The same part several times round a middle, like blades, petals, spokes or numbers on a dial. The part is described pointing up from the middle, which is 0, 0, 0; `turn` degrees turns them all. */
+export function around(n, part, { at = [0, 0, 0], turn = 0, axis = 'z' } = {}) { const a = { x: 0, y: 1, z: 2 }[axis]; const list = [].concat(part); return Array.from({ length: n }, (_, i) => { const r = Array.isArray(turn) ? [...turn] : [0, 0, 0]; r[a] = (Array.isArray(turn) ? turn[a] : turn) + 360 * i / n; return group(list, { at, turn: r }); }).flat(); }

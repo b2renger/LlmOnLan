@@ -1,0 +1,91 @@
+// assets/agent-page/lol-stage.mjs and lol-matter.mjs, the films with matter and light (FILM_CRAFT_PLAN), in Node: no picture is drawn here
+// (the harness's k51-j draws them). What these tests protect:
+//   - the skill's own example runs, whole, in the three shapes a film may have, with nothing wrong said of it;
+//   - each fault is said, in words, and only when it is there: a film a model writes is corrected from these sentences alone;
+//   - the skill names only verbs, forms and matters the library has;
+//   - the movements start where they are, end where they must, and never go through the ground.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets');
+const skill = () => fs.readFileSync(path.join(ASSETS, 'skills', 'motion-matter', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+/** A canvas that measures letters as a bold sans serif does, about, and draws nothing. */
+const canvas = () => { const c = { width: 1, height: 1, getContext: () => g }; const g = { canvas: c, font: '', scale() {}, fillText() {}, fillRect() {}, measureText: (/** @type {string} */ s) => { const px = Number((/(\d+(\.\d+)?)px/.exec(g.font) || [])[1]) || 10; return { width: s.length * px * 0.56, actualBoundingBoxAscent: px * 0.73, actualBoundingBoxDescent: /[gjpqyç,]/.test(s) ? px * 0.2 : 0 }; }, getImageData: (/** @type {number} */ _x, /** @type {number} */ _y, /** @type {number} */ w, /** @type {number} */ h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }; return c; };
+const SHAPES = [[1920, 1080], [1080, 1080], [1080, 1920]];
+
+export default (test) => {
+  /** @type {any} */ let L = null; /** @type {any} */ let M = null;
+  const ready = async () => {
+    if (L) return; const g = /** @type {any} */ (globalThis); const had = g.document;
+    g.document = { documentElement: { lang: 'en' }, createElement: canvas };
+    try { M = await import('../../../assets/agent-page/lol-matter.mjs'); L = await import('../../../assets/agent-page/lol-stage.mjs'); } finally { if (had === undefined) delete g.document; else g.document = had; }
+  };
+  /** What the check says of each shot of a list: solid letters are cut out while it looks, so the canvas is there. */
+  const said = (/** @type {any[]} */ list, [width, height] = SHAPES[0]) => { const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas }; try { return L.stage(list, { width, height, hex: (/** @type {string} */ r) => ({ a: '#d6533a', b: '#2f6fb0', c: '#e7a534', d: '#4c8f5a', ink: '#16130f', white: '#f4efe6', ground: '#e9e2d6' }[r]) }).map((/** @type {any} */ s) => (s.check ? s.check({ seconds: s.seconds }) : null)); } finally { if (had === undefined) delete g.document; else g.document = had; } };
+  const ball = { kind: 'ball', at: [0, 0.5, 0], size: [0.5, 0.5, 0.5], color: 'a' };
+  /** A film of two shots with nothing wrong in it; one thing changed in its first one. */
+  const film = (/** @type {any} */ change = {}, last = {}) => [
+    { seconds: 3, ground: 'day', size: 'medium', leave: 'up', words: [{ say: 'one', on: 'floor', at: 0.4 }], things: () => ({ ball }), ...change },
+    { seconds: 3, ground: 'night', size: 'wide', words: [{ say: 'two', on: 'caption', at: 0.6 }], things: () => ({ ball }), ...last }];
+
+  test('motion-matter: its example runs in a wide film, a square one and a phone’s, and has no fault', async () => {
+    await ready();
+    const code = [...skill().matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1].replace(/^import .*\n/gm, '')); assert.equal(code.length, 2);
+    const look = new Function('around', `${code[0].replace(/export const/g, 'const')}\nreturn { POT, stem, petals };`)(L.around);
+    const shot = new Function('spring', 'breathe', 'POT', 'stem', 'petals', `return (${code[1].trim().replace(/^export default /, '').replace(/;$/, '')})`)(L.spring, L.breathe, look.POT, look.stem, look.petals)({});
+    for (const shape of SHAPES) assert.deepEqual(said([{ ...shot, seconds: 3.4 }, ...film().slice(1)], shape), [[], []], shape.join(' x '));
+  });
+
+  test('lol-stage: a film with nothing wrong has no fault, and a line without things is left as it is', async () => {
+    await ready();
+    for (const shape of SHAPES) assert.deepEqual(said(film(), shape), [[], []], shape.join(' x '));
+    const other = { seconds: 3, file: 'by-hand.mp4' }; const list = [film()[0], other, film()[1]]; const out = L.stage(list, { width: 1920, height: 1080 });
+    assert.equal(out[1], other); assert.deepEqual(said(list), [[], null, []]);
+  });
+
+  test('lol-stage: each fault is said in words, with what to do', async () => {
+    await ready();
+    const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');
+    assert.match(one({ leave: undefined }), /it has no leave: the cut after it is dead/);
+    assert.match(one({ things: (/** @type {number} */ t) => ({ ball: { ...ball, at: [0, L.fall(t, 0, 2), 0] } }) }), /in things, a ball of “ball” has a place, a size or a turn that is not a number at 0\.2 s/);
+    // A line that comes too late is brought forward first (it was asked at 1 s, of 2.4): it is said only when that is not enough.
+    assert.match(one({ words: [{ say: 'a whole sentence that somebody has to read', on: 'caption', at: 1 }], seconds: 2.4 }), /the line “a whole sentence that somebody has to read” stays 2\.1 s, it needs/);
+    assert.match(one({ things: (/** @type {number} */ t) => ({ ball: t < 1.6 ? { ...ball, at: [0, 0.5, 40] } : ball }), see: 'ball' }), /nothing is in the picture/);
+    assert.match(one({ words: ['a', 'b', 'c'].map((say) => ({ say, on: 'floor', at: 0.3 })) }), /3 words at once/);
+    assert.match(one({ things: () => ({ ball, seeds: Array.from({ length: 24 }, (_, i) => ({ ...ball, at: [i / 12 - 1, 0.1, 0.5], size: [0.02, 0.02, 0.02] })) }) }), /26 forms at once, letters included: the picture holds 22/);
+    assert.throws(() => said(film({ see: 'cat' })), /see: "cat" names nothing in things \(ball\)/);
+    assert.match(said(film({ words: [] }, { ground: 'day', size: 'medium' }))[1].join(), /it looks like the shot before it/);
+    assert.match(said(film({}, { words: [] }))[1].join(), /the last shot says nothing/);
+    // Before a wall of things, a word on the wall behind them cannot be read; without them, it can.
+    const wall = { kind: 'box', at: [0, 1.5, 0.6], size: [6, 3, 0.1], color: 'b' }; const words = [{ say: 'hello', on: 'wall', at: 0.2 }];
+    assert.match(one({ words, see: 'ball', things: () => ({ ball, wall }) }), /“hello” can be read for .*a thing hides it for/); assert.equal(one({ words }), '');
+  });
+
+  test('lol-stage: a moment is the same whatever was asked before it, and a colour that does not exist is refused', async () => {
+    await ready();
+    const list = film(); const twice = said([...list]); assert.deepEqual(said([...list]), twice);
+    assert.throws(() => M.lin('teal'), /'teal'/); assert.deepEqual(M.lin('#fff').map(Math.round), [1, 1, 1]);
+  });
+
+  test('lol-matter: movements start at 0, end at 1, and what falls never goes through the ground', async () => {
+    await ready();
+    for (const f of [L.out, L.into, L.both, L.wind]) assert.deepEqual([f(0, 1, 2), f(1, 1, 2), f(2, 1, 2), f(9, 1, 2)].map((x) => Math.abs(x)), [0, 0, 1, 1]);
+    const s = Array.from({ length: 60 }, (_, i) => L.spring(i / 10, 1, 1, 0.45)); assert.ok(s.slice(0, 11).every((x) => x === 0) && Math.max(...s) > 1.05 && Math.max(...s) < 1.4 && Math.abs(s[59] - 1) < 0.01);
+    assert.ok(L.wind(1.3, 1, 2) < 0, 'a step back first');
+    for (let t = 0; t < 4; t += 0.02) { const f = L.fall(t, 0.5, 2); assert.ok(f.y >= 0 && f.y <= 2 && f.tall > 0.3 && f.tall < 1.6, `${t}: ${JSON.stringify(f)}`); assert.equal(f.hit > 0, t > 0.5 + Math.sqrt(2 * 2 / 22)); }
+    const q = L.squash([1, 1, 1], 0.5); assert.ok(Math.abs(q[0] * q[1] * q[2] - 1) < 1e-9, 'its volume stays');
+    const petals = L.around(4, { kind: 'ball', at: [0, 1, 0], size: 0.1 }); assert.deepEqual(petals.map((/** @type {any} */ p) => p.at.map((/** @type {number} */ v) => Math.round(v) + 0)), [[0, 1, 0], [-1, 0, 0], [0, -1, 0], [1, 0, 0]]);
+    const m = (/** @type {number} */ p) => L.melt([ball], [{ ...ball, at: [2, 0.5, 0] }], p)[0].at[0]; assert.deepEqual([m(0), m(1)], [0, 2]);
+  });
+
+  test('motion-matter: the skill names only verbs, forms and matters the library has', async () => {
+    await ready();
+    const s = skill(); const verbs = [...new Set([...s.matchAll(/`([a-z]+)\((?:t|forms|formsA|n|\[a|a),/g)].map((m) => m[1]))].filter((v) => v !== 'things' && v !== 'print');
+    assert.ok(verbs.length >= 12, verbs.join()); assert.deepEqual(verbs.filter((v) => typeof L[v] !== 'function'), []);
+    const names = (/** @type {RegExp} */ r) => [...(r.exec(s) || ['', ''])[1].matchAll(/`'?([a-z]+)'?`/g)].map((m) => m[1]);
+    assert.deepEqual(names(/`matter`:\n([\s\S]*?)`at` is the CENTRE/).sort(), Object.keys(M.MATTER).sort());
+    for (const kind of ['ball', 'box', 'tube', 'disc', 'cone', 'ring']) { assert.ok(s.includes(`\`${kind}\` [`) || s.includes(`\`${kind}\` the same`), kind); assert.deepEqual(said(film({ things: () => ({ it: { kind, at: [0, 0.5, 0], size: [0.4, 0.4, 0.3], color: 'b' } }) }))[0], [], kind); }
+  });
+};

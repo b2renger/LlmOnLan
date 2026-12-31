@@ -43,7 +43,7 @@ export default [
                 const seen = (/** @type {string} */ s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && /** @type {HTMLElement} */ (e).offsetWidth > 0; };
                 return { side: seen('#lolchat .chat-side'), chat: seen('#lolchat .chat-main'), styles: document.querySelectorAll('.film-styles .film-pick').length, pictures: [...document.querySelectorAll('.film-styles img')].every((i) => /** @type {any} */ (i).naturalWidth > 0), wide: document.documentElement.scrollWidth <= innerWidth };
             });
-            h.eq(start, { side: false, chat: false, styles: 7, pictures: true, wide: true }, 'the start of a film, alone on the screen');
+            h.eq(start, { side: false, chat: false, styles: 8, pictures: true, wide: true }, 'the start of a film, alone on the screen');
             await h.screenshot('k51-new-film');
 
             // 1. The mock agent writes the list the sentence carries.
@@ -555,6 +555,45 @@ export default [
             await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'Make the end longer.' }); return true; });
             const said = await h.waitFor(() => { const all = [...document.querySelectorAll('#lolchat .chat-msg.assistant')]; const m = all[1]; return m && m.getAttribute('data-status') === 'done' ? m.textContent : null; });
             h.assert(/Earlier in this conversation/.test(said) && /whole in subject\.md, in their own words/.test(said) && said.includes('Make the end longer.') && !said.includes('THE END'), said.slice(0, 600));
+        },
+    },
+    {
+        // FILM_CRAFT_PLAN: a film with matter and light. A shot says what is in it and what must be read; the library places the camera and the
+        // words, here for a phone, and the check says in words what cannot be read, without looking at the picture.
+        name: 'k51-j-a-film-with-matter-and-light-places-its-camera-and-says-what-cannot-be-read',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const list = JSON.stringify({ title: 'Seed', lang: 'en', width: 1080, height: 1920, style: 'matiere', palette: 'soir', shots: [{ id: '01-town', name: 'The seed', seconds: 2.4, ask: 'A seed swells.' }, { id: '02-bike', name: 'The bud', seconds: 2.4, ask: 'It opens.' }] });
+            const shot = (/** @type {string} */ things, words = "[{ say: 'grow', on: 'wall', at: 0.2 }]", more = '') => `import { spring } from '/lol-stage.mjs'; export default (k) => ({ ground: 'night', size: 'close', from: 'front', leave: 'up', see: 'seed', words: ${words}, things: (t) => ({ seed: [{ kind: 'ball', at: [0, 0.5, 0], size: [0.4 + 0.2 * spring(t, 0.2, 1, 0.4), 0.5, 0.4], color: 'a' }]${things} })${more} });`;
+            const redo = async (/** @type {string} */ code) => { await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${code}`); await press(h, '.film-redo'); };
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await press(h, '.film-styles [data-id="matiere"]'); await fill(h, '.film-colours', 'soir'); await press(h, '.film-formats [data-id="tall"]');
+            await fill(h, '.film-about', `write film.json: ${list}`); await press(h, '.film-make');
+            const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            h.eq([first.film.style, first.film.palette, first.film.width, first.film.height], ['matiere', 'soir', 1080, 1920]);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await redo(shot(''));
+            const made = await until(h, (s) => !s.busy && s.checked && s.pictures.includes('01-town') && !['todo', 'busy'].includes(s.states[0][1]));
+            h.eq([made.states[0], made.faults], [['01-town', 'made'], []]);
+            h.assert(/shot 1 of 2, “The seed”, 2\.4 seconds, with matter and light \(the motion-matter skill\), in shots\/01-town\/shot\.mjs/.test(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || '')), 'the agent is told which skill');
+            /** How much of the shot's picture in the list is coral (the evening's a), and how much is as light as its word. */
+            const seen = () => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 90; c.height = 160; const g = /** @type {any} */ (c.getContext('2d')); const k = Math.min(90 / i.width, 160 / i.height); g.drawImage(i, 0, 0, i.width * k, i.height * k); const d = g.getImageData(0, 0, 90, 160).data; let coral = 0; let light = 0; for (let j = 0; j < d.length; j += 4) { const [r, v, b] = [d[j], d[j + 1], d[j + 2]]; if (r > 90 && r > v * 1.5 && r > b * 1.4) coral += 1; if (Math.min(r, v, b) > 150) light += 1; } return { coral: coral / 14400, light: light / 14400, shape: i.width / i.height }; });
+            const look = await seen(); h.assert(look.coral > 0.03 && look.light > 0.004, `a coral seed and its word: ${JSON.stringify(look)}`);
+            await h.screenshot('k51-j-matter');
+
+            // What cannot be read, a word that does not exist, too many forms: said in words, and only there.
+            await redo(shot(", wall: { kind: 'box', at: [0, 2, 0.9], size: [6, 4, 0.05], color: 'b' }"));
+            const hid = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/“grow” can be read for .* a thing hides it for/.test(hid.faults[0]) && hid.states[1][1] === 'todo', JSON.stringify(hid.faults));
+            await redo(shot('', "[]", ", see: 'cat'"));
+            const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" names nothing in things \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
+            // Another style, with no word to the agent: the same shot, in the other film's colours.
+            await redo(shot('')); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
+            await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too');
+            // A window without WebGL 2 says so.
+            await redo(shot('').replace(/^(import.*?;) /, "$1 const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; "));
+            const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/this window cannot draw matter and light \(WebGL 2\): take another style/.test(flat.faults[0]), JSON.stringify(flat.faults));
         },
     },
 ];

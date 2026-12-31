@@ -6,6 +6,7 @@
 //   film.json            { "title", "lang", "width", "height", "style", "palette", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
+//                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
 //                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
@@ -89,7 +90,7 @@ async function load(s, k, i, name) {
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
-    if (!shot || typeof shot.draw !== 'function') return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
+    if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
     return { ...shot, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
 }
@@ -101,9 +102,10 @@ async function start() {
   let k; try { k = style(list.style || 'affiche', list.palette ? { palette: list.palette } : {}); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  const shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
-  const inside = location.hash === '#motion';
-  const f = await film({ title: String(list.title || 'film'), style: k, width: Number(list.width) || 1920, height: Number(list.height) || 1080, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
+  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
+  if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex });
+  const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
   if (parent === window) return;
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));
   tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });
