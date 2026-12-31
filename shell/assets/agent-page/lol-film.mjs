@@ -5,6 +5,7 @@
 //
 //   film.json            { "title", "lang", "width", "height", "style", "palette", "letters", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
+//                         a line's "black": 0.5 ends its shot in black, in half a second, whoever made it; the shot's own file may say it too, and is heard first
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
 //                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
@@ -96,12 +97,12 @@ async function load(line, k, i, name) {
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
-    return { ...shot, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
+    return { ...shot, black: shot.black ?? s.black, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
 }
 

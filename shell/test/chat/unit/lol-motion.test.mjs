@@ -26,6 +26,17 @@ export default async (/** @type {any} */ test) => {
     assert.ok(all.every((x) => x >= 0 && x < 1) && new Set(all).size === 500);
   });
 
+  test('lol-motion: a shot that ends in black is wholly black on its last picture, at 24 and at 30 a second, not touched before, and black stays while the next one comes', () => {
+    for (const fps of [24, 30]) for (const [seconds, black] of [[3, 0.5], [2.4, 1], [4, 4]]) {
+      const all = Array.from({ length: Math.round(seconds * fps) }, (_, i) => M.blackAt(i / fps, seconds, black));
+      assert.equal(all.at(-1), 1, `${fps} a second, ${seconds} s`); assert.ok(all.every((p, i) => !i || p >= all[i - 1]) && all.every((p, i) => p === 0 || i / fps > seconds - 0.05 - black), 'only darker, and only at the end');
+    }
+    assert.equal(M.blackAt(3.4, 3, 0.5), 1); assert.deepEqual([0, 2, 3, 9].map((t) => M.blackAt(t, 3, 0)), [0, 0, 0, 0], 'a shot that says nothing never darkens');
+    /** @type {any[]} */ const did = []; const g = { canvas: { width: 192, height: 108 }, restore() { did.push('restore'); }, resetTransform() { did.push('reset'); }, fillRect(/** @type {number[]} */ ...a) { did.push([/** @type {any} */ (g).globalAlpha, /** @type {any} */ (g).fillStyle, ...a]); } };
+    M.darken(g, 0); assert.deepEqual(did, [], 'nothing is done to a shot in its light');
+    M.darken(g, 0.4); assert.deepEqual([did.at(-2), did.at(-1), /** @type {any} */ (g).globalAlpha], ['reset', [0.4, '#000000', 0, 0, 192, 108], 1], 'the whole picture, whatever camera the shot left');
+  });
+
   test('lol-shapes: lines of about the same length, every word in order, and never a break French forbids', async () => {
     const { lines } = await import('../../../assets/agent-page/lol-shapes.mjs');
     const wide = (/** @type {string} */ s) => s.length * 100;

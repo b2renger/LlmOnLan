@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -76,6 +76,10 @@ const EASE = {
 };
 /** How far a movement is, that starts at `from` seconds and ends at `to`: 0 before and 1 after, exactly (a circle refuses a radius of -1e-14). `ease`: linear, in, out, inOut, back. @param {number} t @param {number} from @param {number} to @param {string} [ease] */
 export const prog = (t, from, to, ease = 'out') => (t <= from ? 0 : t >= to ? 1 : (EASE[ease] || EASE.out)((t - from) / (to - from)));
+/** How black a shot that ends in black is at `t`, 0 to 1: all of it a twentieth of a second before its end, so that its last picture is; and it stays so while the next one comes. @param {number} t @param {number} seconds @param {number} black */
+export const blackAt = (t, seconds, black) => (black > 0 ? prog(t, seconds - 0.05 - black, seconds - 0.05, 'linear') : 0);
+/** Black over the whole picture, whatever the shot left behind: a camera, a mask. @param {any} g @param {number} p */
+export function darken(g, p) { if (!p) return; for (let i = 0; i < 40; i += 1) g.restore(); g.resetTransform(); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = p; g.fillStyle = '#000000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 const bytes = async (/** @type {string} */ file) => {
   const r = await fetch(file).catch(() => null);
   if (!r || !r.ok) throw new Error(say.gone(file));
@@ -130,10 +134,10 @@ function hear(/** @type {string} */ file) {
 /**
  * The film, its player and its .mp4. A shot's `seconds` may be left out when it has a `sound` (a voice): it then lasts as long as
  * the voice, and a little more. `style`: what style('papier') gives; without one, `draw` paints everything itself on `background`. `enter`: the passage
- * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `sound` on the film: a music, `volume` 0 to 1, `loop: true` so that
+ * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `black`: it ends in black, over so many seconds. `sound` on the film: a music, `volume` 0 to 1, `loop: true` so that
  * it lasts as long as the film, whatever its own length.
  * @param {{title?: string, style?: any, blur?: boolean, width?: number, height?: number, fps?: number, background?: string, sound?: any,
- *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
+ *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, black?: number, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
  */
 export async function film(o) {
   const W = Math.round((o.width || 1920) / 2) * 2; const H = Math.round((o.height || 1080) / 2) * 2;
@@ -151,7 +155,7 @@ export async function film(o) {
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
     const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
-    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -197,15 +201,18 @@ export async function film(o) {
   const work = sheet(); const under = sheet(); const over = sheet();
   let bare = false;   // while the check looks: the ground still, no grain
   /** How much of the work done by hand is drawn: 2 all of it (the film), 1 the effects without the drawing (what a drawing is made over), 0 none of it (what the agent drew). */ let hands = 2;
+  let dark = 0;       // how black the picture just painted is: a shot may end in black
+  const finish = (/** @type {number} */ T) => { if (art) art.finish(work.g, T); darken(work.g, dark); };   // the grain is light: black goes over it too
   /** @type {Shot|null} */ let one = null;   // this shot alone, from its own start: no passage from the shot before, no grain
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
-    to.g.reset(); to.s = s;
+    to.g.reset(); to.s = s; dark = 0;
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s) return;
     const o = of(s);
     if (s.hand && hands) await s.hand(to.g, t, o, () => s.draw(to.g, at, o), hands); else await s.draw(to.g, at, o);
+    if (hands === 2) darken(to.g, dark = blackAt(t, s.seconds, s.black));   // not what a drawing is made over, or it would be there twice
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };
@@ -215,7 +222,7 @@ export async function film(o) {
     if (one) { await paint(work, one, Math.min(T, one.seconds - 1e-6)); return; }
     const now = clamp(T, 0, total - 1e-6);
     const i = shots.findLastIndex((s) => s.start <= now); const s = shots[i]; const t = now - s.start;
-    if (t >= s.fade) { await paint(work, s, t); if (art && !raw) art.finish(work.g, now); return; }
+    if (t >= s.fade) { await paint(work, s, t); if (!raw) finish(now); return; }
     // Each on its own canvas: a transform or a clip one of them leaves behind never touches the other.
     const heard = texts; texts = null; await paint(under, i ? shots[i - 1] : null, i ? shots[i - 1].seconds + t : 0); texts = heard;   // the shot that leaves is not looked at again
     await paint(over, s, t);
@@ -223,7 +230,7 @@ export async function film(o) {
     const pass = typeof s.enter === 'function' ? s.enter : art && art.ENTER[s.enter];
     if (pass) pass(work.g, under.c, over.c, t / s.fade, art ? art.colors : {});
     else { work.g.drawImage(under.c, 0, 0); work.g.globalAlpha = EASE.inOut(t / s.fade); work.g.drawImage(over.c, 0, 0); }
-    if (art && !raw) art.finish(work.g, now);
+    if (!raw) finish(now);
   }
   // Movement blur, for the .mp4: a camera's shutter stays open for half a picture. The moments go forward only: a clip read backwards starts again.
   let subs = (art && art.blur) || 8; const blur = o.blur ?? !!(art && art.blur); /** @type {any} */ let sum = null;
@@ -236,7 +243,7 @@ export async function film(o) {
       if (j === 1 && same(first, look())) break;   // nothing moves: one moment is enough
       sum.globalAlpha = 1 / (j + 1); sum.drawImage(work.c, 0, 0);
     }
-    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (art && !one) art.finish(work.g, T);
+    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (!one) finish(T);
   }
 
   const mix2 = async () => {

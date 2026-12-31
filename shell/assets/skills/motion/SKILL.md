@@ -79,13 +79,14 @@ export default (k) => ({
 - A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. A film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
-`{ seconds, width, height }`. Moments come in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
+`{ seconds, width, height }`. No `Math.random()` (use `rand(i)`), no `Date.now()`, no
 variable that grows. Ground, grain and passages are the style's: do not draw them.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
-- Pixels: 1920 × 1080, 1080 × 1920 (a phone) or 1080 × 1080.
-- Beside `draw`, when needed: `enter: 'cut'` (else the style's own passage), `sound`.
+- Pixels: 1920 × 1080, 1080 × 1920 or 1080 × 1080.
+- Beside `draw` or `things`, when needed: `enter: 'cut'` (else the style's own passage), `sound`, `black: 0.5` (the shot ends in black,
+  over 0.5 s; one with a `"file"`: in its line of the list).
 - Other letters, when asked: `"letters"` in `film.json` (names: `motion-matter` skill, section 2).
 
 ## 4. What you can put
@@ -103,8 +104,8 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   shapes): they come furnished: add no second sun. Two backdrops for a close-up: `cercle` (`x`: where the disc is) and `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
   `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
-  one on the other). For what is brown (bread, wood, fur): `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
-- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, big letters, `y` their top, `\n` breaks the line; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
+  one on the other). For what is brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
+- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, `y` its top; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
 
 **What is not in the list, draw it** in the same style, from its outline, standing on 0, 0, about 300 high:
@@ -121,9 +122,9 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 ## 5. What makes it look made by somebody
 
 - **Change the distance** at each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
-  then a thing alone and huge.
+  then a thing alone, huge.
 - **The camera moves in most shots:** `cam` with `x`, `y` (the point it looks at; the middle is 960, 540), `zoom` 1 to 1.4.
-- **One thing carries the film** from shot to shot: the same person, a paper plane, a ball that becomes the sun. It leaves on
+- **One thing carries the film** from shot to shot: the same person, a paper plane. It leaves on
   the right and comes in on the left.
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
   over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
