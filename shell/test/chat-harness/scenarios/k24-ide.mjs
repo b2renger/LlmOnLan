@@ -235,8 +235,8 @@ export default [
             await h.sleep(900);
             h.eq(await h.eval(() => {
                 const m = /** @type {HTMLElement|null} */ (document.querySelector('#lolchat .chat-meter'));
-                return m ? m.hidden : null;
-            }), true, 'no context meter in a project chat');
+                return m && !m.hidden ? /agent’s memory/.test(m.title) && (m.querySelector('.chat-meter-text') || {}).textContent : null;
+            }), '', 'the agent’s own ring (k65), never the plain chat’s count of the draft');
 
             // 4. Stop ends a running turn (sent with ONE click, the threshold at 1).
             await send(h, 'slow');
