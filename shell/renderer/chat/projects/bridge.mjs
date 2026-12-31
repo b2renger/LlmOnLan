@@ -352,7 +352,8 @@ export function quitDoor() {
 /**
  * What this page would lose at a quit, written now. The LOL Vibe reply on its way (archive A5), and what waits up to 500 ms
  * for a pause: a draft, a chat's settings, the code being typed, the open graph. Then the store's queue. A quit can be
- * faster than that pause: Cmd+Q on a Mac asks nothing, and with no Open WebUI running there is nothing to stop first.
+ * faster than that pause: Cmd+Q on a Mac asks nothing, and stopping Open WebUI does not always give the page that long (a
+ * real client lost a draft so, 2026-12-31: the release check's A5).
  * The chat and the Computer each call it with their own app, which holds only some of these. @param {any} app
  */
 export async function saveAtQuit(app) {
