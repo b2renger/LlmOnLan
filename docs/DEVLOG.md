@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (02:30-05:45), by night: **films with matter and light, written by the farm's own model** (branch `film-matter`, not on `main`)
+
+FILM_CRAFT_PLAN step 3, first part, and step 4 tried. The owner's words of 01:50. Not in v0.2.37: it waits for the owner's yes and a timing on a Mac's graphics chip.
+
+- **Built:** `lol-matter.mjs` (one WebGL2 program), `lol-stage.mjs` (the camera places itself, the words, the checks sent back to the model), `lol-figures.mjs` (known things by their name, any other from a few paths), the skill `motion-matter`, the style *Matter and light* in LOL Motion.
+- **The set:** the eight French sentences of the plan, Qwen4-35B-A3B on this computer's farm (0 clients, one request at a time), twice each: at once, and from a storyboard a program checks. At once: 8 of 8 without a fault left, 4 at the first try, the middle 69 s and 28,000 tokens. Storyboard first: 4 of 8, 2 at the first try,
+  133 s and 60,000 tokens, and stiffer films. So step 4 is set aside for films of 20 seconds and less.
+- **Movement** (the mean change between two looks, ten a second): the design show 5.0 (3.0 at 02:20 with the first library, 3.8 for LOL Motion's film of today, 4.6 and 8.1 for fframes' two). The others: 4.1 (welcome), 4.3 (jazz), 3.1 (3D printing), 2.4 (wind turbine, 20 s).
+- **Costs, RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle), 20 ms at worst; a figure's relief 50 to 130 ms, once; an .mp4 of 12 to 20 s with its blur in 22 to 79 s while the model was writing beside it.
+- **Sound, a trial in scratch only:** computed from the film; the plan's step 5 has it.
+- **Checked:** units 2,323 passed, 0 failed, 1 skipped; lint 0; LOL Motion's 15 scenarios: 14 passed, and `k51-f` (a shot by Blender) ran out of its 25 s once, while three other programs drew on the same card. Its message was cut by my own command, so the cause is not known: it passed the 18 runs made since (4 of them under the same load).
+  B saw `k51-e` do the same once in about 17. On `next` the state printed at a failure now holds what the panel says.
+- **Not checked:** a Mac, a class, a film longer than 20 s, the sound by ear.
+
 ## 2026-12-31 (04:25-04:36), by night: **a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures**
 
 (on `main`; for client v0.2.37, not released)

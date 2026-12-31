@@ -131,4 +131,13 @@ export default (/** @type {any} */ test) => {
     assert.ok(source.indexOf('WebTransport') < source.indexOf('nodeLike('), 'before the program');
     assert.ok(last < program && names.indexOf('ended') > program && names.lastIndexOf('destroyed') === names.length - 1, `the renderer ended, then the window: ${names}`);
   });
+
+  // The window gets 20 s a step to open, for a slow computer: a Stop must not wait for them.
+  test('run-program: a Stop while the window is opening ends the run at once, and the window with it', async () => {
+    let gone = false; const nothing = () => {}; const session = { protocol: { handle: nothing }, webRequest: { onBeforeRequest: nothing }, setPermissionRequestHandler: nothing, setPermissionCheckHandler: nothing, setDevicePermissionHandler: nothing, on: nothing, setProxy: async () => {}, clearStorageData: async () => {}, clearCache: async () => {} };
+    const electron = { session: { fromPartition: () => session }, app: { getAppMetrics: () => [] }, BrowserWindow: class { webContents = { on: nothing, getOSProcessId: () => 0, loadURL: () => new Promise(nothing), forcefullyCrashRenderer: nothing }; destroy() { gone = true; } } };
+    const stop = new AbortController(); const t0 = Date.now(); setTimeout(() => stop.abort(), 150);
+    const r = await P.createProgramRunner({ electron, nodeLike: '' }).run({ files: {}, others: [], argv: ['-e', '1'] }, stop.signal);
+    assert.equal(r.ended, 'stopped'); assert.ok(Date.now() - t0 < 2000 && gone, 'at once, and no window left');
+  });
 };
