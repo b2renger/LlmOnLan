@@ -656,6 +656,18 @@ export default (test) => {
     }
   });
 
+  test('from STREAM_START on, a reply is streaming: whoever asks before its generation exists is told so (hosted Mac, 2026-12-31)', async () => {
+    // LOL Motion's panel, still reading its film, asked in that gap, was told no, and took its "at work" away for the whole reply.
+    const { app, controller } = await makeWorld();
+    const calls = stubFetch(sseResponse([chunk({ content: 'a' })]));
+    try {
+      /** @type {boolean[]} */ const told = []; app.bus.on(EV.STREAM_START, () => { told.push(controller.isStreaming()); void Promise.resolve().then(() => told.push(controller.isStreaming())); });
+      await controller.send({ text: 'one', parts: [], model: 'assistant' });
+      await settle();
+      assert.deepEqual([told, controller.isStreaming()], [[true, true], false]);
+    } finally { calls.restore(); }
+  });
+
   test('stop() with nothing streaming runs the first ACTIVE cancel handler', async () => {
     const { app, controller } = await makeWorld();
     const ran = [];

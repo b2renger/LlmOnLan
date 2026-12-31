@@ -66,6 +66,7 @@ export function createController(app) {
   let cur = { thread: null, path: [] };
   /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
+  /** A reply was announced (STREAM_START) and its generation does not exist yet: it counts as streaming. */ let starting = false;
   /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
    *  was a generation to abort. */
   /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
@@ -543,6 +544,7 @@ export function createController(app) {
         }
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
+        starting = true;
         app.bus.emit(EV.STREAM_START, { message: target, first });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
@@ -731,7 +733,7 @@ export function createController(app) {
           });
         }
         // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
-        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } };
+        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } }; starting = false;
         if (calledOff()) generation.abort('user');   // pressed while the agent's pictures were read
 
         const result = await generation.done;
@@ -861,7 +863,7 @@ export function createController(app) {
         app.bus.emit(EV.STREAM_END, { message: target, result: { status: 'error', error: classified } });
         return { status: 'error', abortedBy: null, content: target.content, reasoning: target.reasoning, reasoningMs: target.reasoningMs, usage: null, finishReason: null, ttftMs: null, durationMs: null, tokPerSec: null, error: classified };
       } finally {
-        active = null;
+        active = null; starting = false;
         // The live line ends with the generation, but only the moments it owns: a wait the seat wait set (a 429) or a
         // page check that already started outlives it (VIBE_REDESIGN_PLAN B).
         if (target && app.view && typeof app.view.liveOf === 'function') {
@@ -943,7 +945,7 @@ export function createController(app) {
     },
 
     isStreaming() {
-      return !!active;
+      return !!active || starting;
     },
 
     /**

@@ -51,6 +51,15 @@ MOTION_APPS_PLAN step 1a, after step 0 gave 5 good of 10 with the ArtCraft apps.
 - **The film checks run without a graphics card:** `LOL_HARNESS_NO_GPU=1` had no WebGL 2, so a film with matter and light could not be drawn. It can (SwiftShader); k51-j takes 2 min 48 s there, and its waits are six times longer in that case only.
 - **Not done:** the facts read on the picture after a change (decided after the runs that say whether the model corrects itself when told); the farm's model writing these words by itself, not tried; a graphics card and a Mac, not looked at.
 
+## 2026-12-31 (20:41-20:55), by day: **on a slow computer LOL Motion could look idle while the agent made a film**
+
+GitHub's second Mac check of v0.2.38: 511 of 512. The red one was `k51-r`, at a step that had passed the time before. v0.2.38 waited.
+
+- **The fault, ours and older than this version:** the controller announces a reply (`STREAM_START`), waits for a few reads, and only then makes the generation that `isStreaming()` looks at. LOL Motion's panel, still reading a new film, asked in that gap, was told no, and took its *at work* away: the buttons stayed active and the list still until the film was done. A fast computer never falls in it: 36 of 36 here, the page up to twelve times slower.
+- **Corrected in the controller, once for everybody:** from its announcement on, a reply is streaming.
+- **Its proof does not wait for a slow Mac:** `k51-r` now holds back the panel's first read and the agent's start. The code before fails at once, every time; this one passes 6 of 6. A unit test holds the controller.
+- **How it was found in 5 minutes and not 25:** `.github/workflows/mac-one.yml` runs the checks named in `docs/spike/mac-one/what.txt` many times on GitHub's Mac (18 of 20 passed), and a failure of LOL Motion's checks now shows the last messages of the chat: *Thought for 4s, Done* said that the request had left.
+
 ## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
 
 507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
@@ -131,7 +140,6 @@ answers, even a sum:** 426 letters for 17 × 23 as it comes, 151 with thinking s
 - **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
 - **Not checked:** the script on a person's Mac, with a real farm.
 
-
 ## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
 
 AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sentence. What it does and what it refuses: [client.md](context/client.md) ▸ *The agent looks after the files*; what was decided on the way: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-1-as-it-is-written).
@@ -161,7 +169,6 @@ AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sent
 - **For the release note:** a person seated on a chair now brings a stool of their own; in an older film with a chair behind them, both are seen. `seat: false` takes the stool away.
 - **Run:** the units `film`, `blender-shots`, `lol-cells`, `lol-stage`, `lol-motion`, `skills`, `own-blend`, `film-panel`, the chat's lint; each new test fails on the code before. 40,000 random programs compared with what Python itself reads: no name hidden from `onlyDraws`.
 - **Not run:** a real Blender with the names of its own (the 278 programs ran on stand-ins, with the same end as before), the whole test suite, a real canvas.
-
 
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 
