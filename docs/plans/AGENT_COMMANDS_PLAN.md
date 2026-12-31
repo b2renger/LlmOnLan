@@ -122,7 +122,7 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 - **In a film**, *Redo this shot* puts back the texts that changed, not the pictures. So a picture or a sound that the film names stays where it is. A name that a shot's program builds from parts is not seen: that picture can be moved, and the shot then misses it, until *Go back*.
 - **A folder that holds a link, or something refused, is not touched at all:** never half of a move.
 - **One act a call.** The model can make several calls in one answer; they are done in their order. A list of moves in one call is not needed: the farm's model put twenty photos in order in about 30 s.
-- **Still to do before it is done:** a Mac, and the picture of tutorial 62.
+- **Still to do before it is done:** a Mac.
 
 ## Step 2, as it is written
 
