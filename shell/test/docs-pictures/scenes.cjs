@@ -125,7 +125,7 @@ const scenes = {
     async 'film-words'(c) {
         await madeFilm(c); const n = await c.w.ev(() => window.LolChat.debug.film.state().film.shots.length); let at = 0; for (let k = 1; k <= n && !at; k += 1) { await shot(c, k); await c.sleep(600); if (await c.w.ev(() => !!document.querySelector('.film-words .film-word:not(.is-number)'))) at = k; } if (!at) throw new Error('no shot has a word in a field');
         const word = '.film-words .film-word:not(.is-number)'; const was = await c.w.ev((q) => document.querySelector(q).value, word); const put = async (v) => { await c.w.click(word); await c.w.ev((q) => document.querySelector(q).select(), word); await c.w.type(v); await c.w.click('.film-words .chat-proj-note, .film-words'); await c.sleep(1500); };
-        await put(was + ' !'); await madeFilm(c); await shot(c, at);
+        await put(was.replace(/[ .!?…]+$/, '') + ' !'); await madeFilm(c); await shot(c, at);
         await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : []), [4, '.film-redo']]); await put(was); await madeFilm(c);
     },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },

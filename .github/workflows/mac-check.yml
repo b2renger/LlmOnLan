@@ -54,7 +54,8 @@ jobs:
           done; wait
           node test/chat-harness/run.js --show --only c3-sandbox-navigate > "$O/navigate.log" 2>&1 || true
           grep -h '^\[run\].*passed' "$O"/*.log; grep -h '"ok":false' "$O"/*.log | cut -c1-600 | tee "$O/failed.txt"
-          test ! -s "$O/failed.txt"
+          want=$(( $(wc -l < "$O/all.txt") + 1 )); got=$(cat "$O"/slot*.log "$O/navigate.log" | grep '^{"scenario"' | grep -c '"ok":true' || true); echo "$got passed of $want"
+          test ! -s "$O/failed.txt" && test "$got" = "$want"   # a client that never started leaves no red line
       - name: How fast this Mac draws a film with matter and light (it judges nothing)
         if: always()
         working-directory: shell
