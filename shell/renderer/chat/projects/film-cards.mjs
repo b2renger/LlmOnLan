@@ -115,10 +115,10 @@ export function toSend(form, values) {
 /** What the model may fill: words, choices and switches that the film does not give. A table is the person's, and not one word of it is told. @param {Form} form */
 const askable = (form) => form.fields.filter((f) => (f.type === 'text' || f.type === 'choice' || f.type === 'switch') && (!f.role || f.role === 'words'));
 /** @param {Form} form */
-export const cardSchema = (form) => { const l = askable(form); return { type: 'object', properties: Object.fromEntries(l.map((f) => [f.key, f.type === 'switch' ? { type: 'boolean' } : f.type === 'choice' ? { type: 'string', enum: f.options.map((o) => o.value) } : { type: 'string' }])), required: l.filter((f) => f.needed || (f.type === 'text' && f.value)).map((f) => f.key), additionalProperties: false }; };
+export const cardSchema = (form) => { const l = askable(form); return { type: 'object', properties: Object.fromEntries(l.map((f) => [f.key, f.type === 'switch' ? { type: 'boolean' } : f.type === 'choice' ? { type: 'string', enum: f.options.map((o) => o.value) } : { type: 'string' }])), required: l.map((f) => f.key), additionalProperties: false }; };
 /** @param {any} film @param {any} s @param {{title: string, about?: string}} card @param {Form} form */
 export function askCard(film, s, card, form) {
-  const table = form.fields.some((f) => f.type === 'table'); const line = (/** @type {Field} */ f) => `- ${f.key}: ${f.label}${f.type === 'choice' ? `. One of: ${f.options.map((o) => JSON.stringify(o.value)).join(', ')}` : f.type === 'switch' ? '. true or false' : ''}${f.type === 'text' && f.value ? `. An example of another film: ${JSON.stringify(brief(f.value, 300))}` : f.type === 'text' ? '' : `. As it is: ${JSON.stringify(f.value)}`}`;
+  const table = form.fields.some((f) => f.type === 'table'); const line = (/** @type {Field} */ f) => `- ${f.key}: ${f.label}. ${f.type === 'choice' ? `One of: ${f.options.map((o) => JSON.stringify(o.value)).join(', ')}. When the sentence does not say: ${JSON.stringify(f.value)}` : f.type === 'switch' ? `true only when the sentence asks for it, else ${f.value}` : f.value ? `An example of another film: ${JSON.stringify(brief(f.value, 300))}` : f.needed ? 'Never empty: words from the sentence, or a short title for what the shot shows' : '"" when the sentence does not give it'}`;
   return `A short film${film.title ? `, “${film.title}”` : ''}, shot by shot:\n${film.shots.map((/** @type {any} */ o, /** @type {number} */ i) => `${i + 1}. ${brief(o.ask, 300) || o.name || o.id}`).join('\n')}
 
 The shot to make now, number ${film.shots.findIndex((/** @type {any} */ o) => o.id === s.id) + 1}, lasts ${Number(s.seconds) || 3} seconds: ${s.ask || s.name || s.id}${since(s)}
@@ -128,11 +128,13 @@ A machine makes it from a form. What it makes: “${card.title}”.${card.about 
 Fill in the form from the shot's sentence. Its fields:
 ${askable(form).map(line).join('\n')}
 
+- Go through the fields one by one. For each choice, look in the sentence for the words that decide it (how it moves, which kind, which way, where): then take that choice, not the one for a sentence that does not say.
 - What is read on screen is in the language of the shot's sentence, with its accents, short enough to be read in ${Number(s.seconds) || 3} seconds. English only where a field asks for it.
-- Words the sentence gives between quotes are copied as they are. No name, no date, no hour and no figure that the sentence does not give.${table ? '\n- The person gives the table themselves: you do not see it, so say nothing of its figures.' : ''}
-- Leave out a field that the sentence says nothing about: it stays as it is.
+- Words the sentence gives between quotes (« », “ ”, " ") are what is read: copy them letter for letter, and add none. What tells a movement or a place on the screen is a choice above, never words to read. No name, no date, no hour and no figure that the sentence does not give.${table ? '\n- The person gives the table themselves: you do not see it, so say nothing of its figures.' : ''}
 
-Answer in JSON, by the names of the fields.`;
+The sentence again: ${brief(askOf(s), 1200)}
+
+Answer in JSON, every field by its name.`;
 }
 /** The model's answer, as the fields can take it; what is as the card has it is not kept. @param {Form} form @param {any} value @returns {Record<string, any>} */
 export function readFilled(form, value) {

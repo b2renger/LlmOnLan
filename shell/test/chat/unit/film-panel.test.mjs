@@ -61,6 +61,8 @@ export default (/** @type {any} */ test) => {
     const turn = async (/** @type {any} */ more) => { let made = /** @type {any[]} */ ([]); await open([shot('01-a')], [], async (l) => { main.path = [{ role: 'user', content: 'Make shot 1 with ComfyQ, its moving title' }]; const next = [shot('01-a', { maker: 'comfyq', ...more })]; await l.turn(next); await l.turn(next, {}, []); l.tick(); await tick(30); made = main.made.map((/** @type {any[]} */ a) => [a[1], a[2], a[3].what]); }); return made; };
     assert.deepEqual(await turn({}), [['01-a', 'comfyq', 'picture']], 'the control: this turn does book when no card is named (a second one, that changes nothing, ends the wait for the look: this page never plays)');
     for (const more of [{ comfyq: { card: 'moving_title' } }, { comfyq: { card: 'Moving title', fields: { prompt: 'Hello' } } }, { comfyq: 'Moving title' }, { card: 'Moving title' }, { comfyq: { title: 'Moving title' } }, { comfyq: { card: { id: 'moving_title' } } }]) assert.deepEqual(await turn(more), [], JSON.stringify(more));
+    // In line already as an ordinary picture, then given to a card before its turn came.
+    await open([shot('01-a')], [], async (l) => { main.path = [{ role: 'user', content: 'Make shot 1 with ComfyQ' }]; await l.turn([shot('01-a', { maker: 'comfyq' })]); assert.deepEqual(main.made, [], 'it waits for the look'); await l.turn([shot('01-a', { maker: 'comfyq', comfyq: { card: 'moving_title' } })], {}, []); l.tick(); await tick(30); assert.deepEqual(main.made, []); });
   });
 
   test('film panel: a shot given back to the agent by the menu takes its job out of ComfyQ\'s line: no line and no Stop would show it any more', async () => open([mine], [job], async (l) => {
