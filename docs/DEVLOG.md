@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
+
+The owner, 22:28: *"You should continue testing and improving the mcp."* The table, whose fault each failure is, and the limits: [RESULTS](spike/RESULTS.md) ▸ *Our tool servers, asked eighteen new things*; the requests and their rules, written before the first run: `docs/spike/runs/mcp-round/requests.md`.
+
+- **The apps' door** (`appsDoor.ts`): a refusal, an argument that the tool does not have and a list that is cut all end with what the tool takes. Recipes for VectorCraft (a real size), SoundCraft (a crossfade; it writes no MP3, our own row said that it did), WordCraft (a report). A key tag at its true size: 0 of 3 before, 2 of 3 after.
+- **LOL Computer's tools** (`mcp-tools.mjs`): a setting that a box does not have is said, not kept (the model went round 33 calls on one); `list_graphs` says that a person publishes, and where (2 of 4 before, 3 of 3 after).
+- **Not better, and said:** the report in WordCraft, 4 of 6 against 2 of 3; the cup cut out in PhotoCraft; an MP3, which no app but FilmCraft writes.
+- **Checked:** 2,482 unit tests of the client under Electron, 0 failed, 1 skipped (23:31 to 23:34), then the door's own file once more after its last line (15 of 15; 14 of 15 on the build of before); the harness scenarios of the Computer's tools, of a published graph and of the agent that runs one, 3 of 3; lint 0. Not tried: a chat in Open WebUI.
+- **A mistake of mine:** FilmCraft's command line takes 26 MB of the graphics card as it starts, and I had started it before the watch was on. It is out of the round (`WITHOUT`).
+
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 
 MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.

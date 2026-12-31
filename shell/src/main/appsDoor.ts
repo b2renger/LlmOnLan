@@ -386,7 +386,7 @@ export function makeAppsDoor(deps: AppsDeps) {
         const schema = (tools.find((t) => t.name === tool)!.inputSchema || {}) as { properties?: object; additionalProperties?: unknown };
         const props = Object.keys(schema.properties || {});
         const odd = props.length && !schema.additionalProperties ? Object.keys(args).filter((k) => !props.includes(k)) : [];
-        const lost = r.isError ? /unknown argument|missing (field|argument)|required/i.test(said) : odd.length || said.length > MAX_TEXT;
+        const lost = r.isError ? /unknown argument|missing (\w+ )?(field|argument)|required/i.test(said) : odd.length || said.length > MAX_TEXT;
         const saved = [...look(folder)].filter(([f, v]) => before.get(f) !== v).slice(0, 12);
         said = cut(said);
         // Without it a model asks for the whole of a long list again and again (WordCraft's: 185,000 characters, its `filter` ignored without a word).

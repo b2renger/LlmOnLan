@@ -1,6 +1,6 @@
 # Eighteen requests for our tool servers, and when each is good
 
-Written on 31 December 2026, 22:38, before the first run. None was tried before. Ten are in French. The model gets the tools the way the client
+Written on 31 December 2026, 22:38, before the first run. None was tried before. Eleven are in French. The model gets the tools the way the client
 gives them. **A request is judged on the graph or the file that is left**, not on what the model says of it, except where the request is about what it
 must say (c3, c5, the three of ComfyQ). One try each, then two more on the same code for each one that fails, before anything is changed.
 
