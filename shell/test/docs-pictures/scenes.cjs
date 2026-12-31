@@ -119,6 +119,13 @@ const scenes = {
         await c.w.click('.film-redo'); await c.sleep(1500); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.busy && !s.jobs.some((j) => j[1] !== 'failed') && s.film.shots[1].file === 'shot.mp4' && 1; }, 600000); await madeFilm(c); await shot(c, 2);
         await rings(c, [[2, '.film-maker'], [3, '.film-ask'], [6, '.film-bl-draw'], [6, '.film-change']]);
     },
+    /** Two notes: the first is kept, the second is being written. Taken back after the picture: nothing is sent. The marks and the words are for the film of that day: look at the shots first (--keep), then change them here. */
+    async 'film-notes'(c) {
+        const m = (type, x, y) => c.w.cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+        const note = async (n, [x0, y0, x1, y1], words) => { await shot(c, n); await c.w.click('.film-annotate'); const [x, y, wd, ht] = await c.at('.film-noting .chat-proj-annot-layer'); await m('mousePressed', x + wd * x0, y + ht * y0); await m('mouseMoved', x + wd * x1, y + ht * y1); await m('mouseReleased', x + wd * x1, y + ht * y1); await c.w.click('.film-noting textarea'); await c.w.type(words); await c.sleep(300); };
+        await madeFilm(c); await note(3, [0.45, 0.09, 0.93, 0.6], 'Écris « Bienvenue » sur le tableau.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.sleep(900); await shot(c, 3); await note(5, [0.565, 0.12, 0.69, 0.31], c.words[0]);
+        await rings(c, [[1, '.film-annotate'], [2, '.film-noting textarea'], [3, '.film-noting .chat-proj-annot-send'], [3, '.film-note-line'], [5, '.film-fix']]); await c.w.click('.film-noting button', 'Cancel'); await c.sleep(500); await c.w.click('.film-note-off'); await c.sleep(500);
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
@@ -259,7 +266,8 @@ async function project(c, name) {
     await c.w.until(() => { const e = document.querySelector('.chat-proj-main'); return e && e.getBoundingClientRect().width > 0 && 1; }); await c.sleep(700);
 }
 /** The film made by the scene "film", once its shots are all drawn. */
-async function madeFilm(c) { await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && !s.looking && !s.owed && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(600); }
+// Asked twice: between the look's answer and the agent's correction the film is at rest for a moment.
+async function madeFilm(c) { await c.view('motion'); for (let i = 0; i < 2; i += 1) { await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && !s.looking && !s.owed && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(1500); } }
 // Opened again when it is open already: the film goes to a shot when it is opened, and it may have been loaded again since.
 const shot = async (c, n) => { const head = `.film-shot:nth-child(${n}) .film-shot-head`; if (await c.w.ev((k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) { await c.w.click(head); await c.sleep(300); } await c.w.click(head); await c.sleep(900); };
 // Measured twice: `at` scrolls each thing into the list's view, which moves the ones measured before it.

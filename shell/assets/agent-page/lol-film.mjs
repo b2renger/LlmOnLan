@@ -14,8 +14,9 @@
 // A shot not made yet is a card with its sentence, and one that is broken is a card with what went wrong, said to the page
 // check (console.error): the others play. The window that holds the page (ui/film-panel.mjs) hears what the film is made of, and
 // may ask for a moment of it, or for small pictures of some moments on one sheet. Its words are only { lolMotion: { go: seconds } } and
-// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet; and { lolMotion: { shoot: { n, id, what } } }, one shot
-// alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in.
+// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet; { lolMotion: { shoot: { n, id, what } } }, one shot
+// alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in; and { lolMotion: { still: { n, by, at } } }, the film
+// stopped where it is, or `by` pictures from the moment `at`, and that picture, for a person who marks it.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
 
@@ -112,6 +113,7 @@ async function start() {
   f.heard = (/** @type {number} */ t) => tell({ at: t });
   addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
     const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
+    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '' } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
     const one = m && m.shoot; const i = one ? of.findIndex((/** @type {any} */ s) => s.id === one.id) : -1;
     if (i >= 0) (one.what === 'pictures' ? f.pictures(i, 12) : f.make({ only: i }).then((/** @type {Blob} */ b) => [b])).then((/** @type {Blob[]} */ l) => Promise.all(l.map((b) => b.arrayBuffer()))).then((/** @type {ArrayBuffer[]} */ files) => tell({ shot: { n: one.n, files } }, files), (/** @type {any} */ e) => tell({ shot: { n: one.n, files: [], why: String((e && e.message) || e) } }));
   });

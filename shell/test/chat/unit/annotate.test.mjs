@@ -1,7 +1,7 @@
 // @ts-check
 // VIBE_ANNOTATE step 2 (projects/annotate.mjs): the marks, how they are drawn, the picture's name and the message.
 import assert from 'node:assert/strict';
-import { drawMarks, isMark, annotationName, annotationMessage, MARK_COLOR } from '../../../renderer/chat/projects/annotate.mjs';
+import { drawMarks, isMark, placesOf, annotationName, annotationMessage, MARK_COLOR } from '../../../renderer/chat/projects/annotate.mjs';
 
 /** A 2D context that records what it is asked to draw. */
 function recorder() {
@@ -36,6 +36,9 @@ export default (/** @type {any} */ test) => {
 
   test('annotate: a click without a drag is no mark; a drag is', () => {
     assert.equal(isMark({ tool: 'rect', points: [{ x: 5, y: 5 }] }), false);
+    /** @param {any} tool @param {number[]} p */ const mark = (tool, ...p) => ({ tool, points: [{ x: p[0], y: p[1] }, { x: p[2], y: p[3] }] });
+    assert.equal(placesOf([], 900, 600), ''); assert.equal(placesOf([mark('rect', 100, 400, 250, 590)], 900, 600), 'bottom left'); assert.equal(placesOf([mark('circle', 400, 250, 500, 350)], 900, 600), 'middle');
+    assert.equal(placesOf([mark('arrow', 100, 500, 899, 5), mark('rect', 880, 200, 900, 400), mark('rect', 880, 210, 900, 390)], 900, 600), 'top right and right', 'an arrow is where it points; a place is said once');
     assert.equal(isMark({ tool: 'rect', points: [{ x: 5, y: 5 }, { x: 6, y: 6 }] }), false, 'a 1-pixel jitter');
     assert.equal(isMark({ tool: 'arrow', points: [{ x: 5, y: 5 }, { x: 40, y: 5 }] }), true);
     assert.equal(isMark({ tool: 'free', points: [{ x: 5, y: 5 }, { x: 6, y: 5 }, { x: 6, y: 6 }] }), true, 'a little scribble counts');

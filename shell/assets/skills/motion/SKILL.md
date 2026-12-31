@@ -152,5 +152,5 @@ export default async (k) => {
 **You have not seen the film.** Say what you wrote, not how it looks.
 - LlmOnLan runs the page and says what is wrong (an empty shot, one that does not move, a text cut, hidden or hard to read). If errors
   come back to you, fix those shots.
-- To show it to you, the person presses **Planche** (Contact sheet) in the page, then **Annotate** and **Send to the agent**.
+- To show it to you, the person presses **Annotate** by the page and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**). Only the page needs LlmOnLan.

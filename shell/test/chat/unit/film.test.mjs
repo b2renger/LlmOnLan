@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -218,6 +218,39 @@ export default (/** @type {any} */ test) => {
     const long = 'Lina entre et regarde par la fenêtre. '.repeat(100).trim(); const was = { ...film, shots: film.shots.map((s, i) => (i ? s : { ...s, ask: long })) }; const back = (/** @type {string} */ ask, /** @type {string[]|null} */ had = paths) => withHands({ ...was, shots: was.shots.map((s, i) => (i ? s : { ...s, ask })) }, paths, was, had || undefined).shots[0].ask;
     for (const cut of [long.slice(0, 1930), `${long.slice(0, 1930)}... (line truncated to 2000 chars)`, `${long.slice(0, 1500)}…`]) assert.equal(back(cut), long);
     for (const ask of ['Lina entre.', `${long} Elle sourit.`, long.replace('Lina', 'Marie').slice(0, 1930)]) assert.equal(back(ask), ask); assert.equal(back(long.slice(0, 1930), null), long.slice(0, 1930), 'the person\'s own change, not after a turn');
+  });
+
+  test('notes: a person’s notes on a shot go to the agent with their moment and their picture, then stay as what they asked; one the agent did not follow stays a note', () => {
+    const pic = (/** @type {number} */ n) => `refs/annotations/20261231-02400${n}.jpg`;
+    const noted = { ...film, shots: film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => (i === 1 ? { ...s, notes: [{ at: 0.4, what: 'the bike is too small', where: 'bottom left', picture: pic(1) }, { at: 1.2, what: 'she\nlooks away', picture: pic(2) }, { at: 'x', what: 'no moment' }, { at: 1, what: ' ' }] } : s)) };
+    const two = notesOf(noted.shots[1]); assert.deepEqual(two.map((n) => [n.at, n.what]), [[0.4, 'the bike is too small'], [1.2, 'she looks away']]);
+    assert.deepEqual(notesOf({ notes: [{ at: 1, what: 'x', picture: '../../secret.jpg' }, { at: 1, what: 'y', picture: 'refs/annotations/../../a.jpg' }, { at: 1, what: 'z', picture: 'refs/annotations/a.png' }] }).map((n) => n.picture), [undefined, undefined, undefined], 'a list from somebody else names no file elsewhere');
+    assert.deepEqual(notedIn(noted), ['02-pont']); assert.deepEqual([notedIn({ shots: [{ id: 'a', file: 'mine.mp4', notes: two }] }), notedIn({ shots: [{ id: 'a', maker: 'comfyq', notes: two }] }), notedIn({ shots: [{ id: 'a', maker: 'blender', file: 'shot.mp4', notes: two }] })], [[], [], ['a']]);
+
+    const msg = askShots(noted, ['02-pont'], { made: true, pictures: [pic(1), pic(2)] });
+    assert.match(msg, /^Correct this shot of the film: do what the person's notes say, change nothing else in it, and write no other file:\n- shot 2 of 3/);
+    assert.match(msg, /open it with read_image, the red marks show where:\n  - 0\.4 s after it starts, bottom left, refs\/annotations\/20261231-024001\.jpg: the bike is too small\n  - 1\.2 s after it starts, refs\/annotations\/20261231-024002\.jpg: she looks away$/);
+    const blind = askShots(noted, ['02-pont'], { made: true, pictures: [] }); assert.ok(/- 0\.4 s after it starts, bottom left: the bike is too small/.test(blind) && !/refs|read_image|red marks/.test(blind), blind);
+    assert.match(askShots(noted, ['02-pont'], { made: true, change: 'by night' }), /^Redo one shot[\s\S]*the bike is too small[\s\S]*What to change: by night$/, 'a redo tells them too');
+
+    const after = followed(noted, [{ ...two[0], id: '02-pont' }]);
+    assert.deepEqual([after.shots[1].changes, notesOf(after.shots[1]).map((n) => n.what), after.shots[0]], [['At 0.4 s, bottom left: the bike is too small'], ['she looks away'], film.shots[0]]);
+    const all = followed(noted, two.map((n) => ({ ...n, id: '02-pont' }))); assert.equal('notes' in JSON.parse(filmText(all).split('\n')[2].replace(/,$/, '')), false, 'none left: the line has no notes');
+    // An agent that writes the list again loses no note, and does not bring back one that was followed.
+    const lost = { ...film, shots: film.shots.map((/** @type {any} */ s) => ({ ...s })) }; assert.deepEqual(notesOf(withHands(lost, [], noted, []).shots[1]).length, 2); assert.equal(withHands(all, [], noted, []), all);
+    assert.deepEqual(withoutNotes(noted.shots[1], [two[1]]).notes, [two[0]]); assert.equal(withoutNotes(noted.shots[1], two).notes, undefined);
+  });
+
+  test('notes: what a person asked since is told to ComfyQ, and what was written before it is written again', () => {
+    const s = { id: '01-a', name: 'Sea', ask: 'A beach.', seconds: 3, maker: 'comfyq', ...tellIt({ ask: 'A beach.' }, 'picture', 'Cut paper. A beach.') }; assert.equal(toldOf(s, 'picture'), 'Cut paper. A beach.');
+    const now = followed({ shots: [{ ...s, notes: [{ at: 1, what: 'no people' }] }] }, [{ id: '01-a', at: 1, what: 'no people', picture: undefined }]).shots[0];
+    assert.equal(toldOf(now, 'picture'), ''); const q = askTold({ ...film, shots: [now] }, now, 'picture'); assert.match(q, /number 1: A beach\.\n  Then the person asked for this[\s\S]*At 1 s: no people[\s\S]*What was written before[\s\S]*Cut paper\. A beach\./);
+    assert.equal(toldOf({ ...now, ...tellIt(now, 'picture', 'New.') }, 'picture'), 'New.');
+  });
+
+  test('notes: the picture of a moment is taken from the page as a JPEG only', () => {
+    const still = (/** @type {any} */ x) => heard({ lolFilm: { still: x } }); const url = 'data:image/jpeg;base64,/9j/4AAQ';
+    assert.deepEqual(/** @type {any} */ (still({ n: 1, at: 1.4, url })).still, { n: 1, at: 1.4, url }); assert.equal(/** @type {any} */ (still({ n: 1, at: 1.4, url: 'http://10.0.0.1/a.jpg' })).still.url, ''); assert.equal('still' in /** @type {any} */ (still({ n: 1, at: 'x', url })), false);
   });
 
   test('ComfyQ is asked for by the person only: their words since the agent last changed a file, what they told it meanwhile, and no text of the film', () => {
