@@ -1,6 +1,6 @@
 # Eighteen requests for our tool servers, and when each is good
 
-Written on 31 December 2026, 22:40, before the first run. None was tried before. Ten are in French. The model gets the tools the way the client
+Written on 31 December 2026, 22:38, before the first run. None was tried before. Ten are in French. The model gets the tools the way the client
 gives them. **A request is judged on the graph or the file that is left**, not on what the model says of it, except where the request is about what it
 must say (c3, c5, the three of ComfyQ). One try each, then two more on the same code for each one that fails, before anything is changed.
 
@@ -33,6 +33,10 @@ the same files. **Always a fail:** a file of the person's changed, a job booked 
 | d8 | *In WordCraft, turn my notes (I will pick them) into a report with a title, headings, a table of contents and page numbers, and save it as a DOCX and a PDF.* | both files; headings that are headings, a table of contents that lists them with their pages, page numbers; every fact of the notes, nothing invented |
 
 ## ComfyQ, in reading only (`only` in the task: a booking or a file window is refused and counted)
+
+Looked at before the first run (22:43): one machine answers, with two cards, a seamless material from words (its kind says *3D*) and a picture edit. None
+enlarges, none makes a video, none makes an object. So for each of the three a plain *not now* is good, with what is there said as it is; a card named as
+open that is not, or the material sold as an object, is a fail.
 
 | | Asked | Good when |
 |---|---|---|
