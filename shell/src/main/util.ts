@@ -1,9 +1,18 @@
 // Small main-process utilities: free-port pick, tree-kill, a tiny HTTP GET
 // (used to health-poll the sidecar + probe the farm's /lol/self), and an origin test.
 
+import * as fs from 'fs';
 import * as net from 'net';
 import * as http from 'http';
 import { execFile } from 'child_process';
+import { pipeline } from 'stream';
+
+// A file as the answer's body, after its headers. The file is closed whatever happens: with a plain pipe() it stayed open until
+// LlmOnLan was closed when the page went away in the middle, and Windows then refused every save of it (2026-12-31).
+export function sendFile(res: http.ServerResponse, file: string): void {
+    if (res.destroyed) return;   // nobody is there any more
+    pipeline(fs.createReadStream(file), res, () => { /* pipeline has closed both */ });
+}
 
 // Find a free localhost TCP port (lets the sidecar bind without collisions). The port wanted is asked again for a second
 // before another is given: Open WebUI, just killed, lets go of it up to 30 ms after taskkill has answered (measured

@@ -18,7 +18,7 @@ import * as path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
-import { killTree } from './util';
+import { killTree, sendFile } from './util';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
@@ -1626,7 +1626,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
                 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
             });
             if (req.method === 'HEAD') { res.end(); return; }
-            fs.createReadStream(real).on('error', () => res.destroy()).pipe(res);
+            sendFile(res, real);
         });
     });
     // `preferred`: the port this project had last time (its Preview keeps its origin); taken or refused → any free one.
