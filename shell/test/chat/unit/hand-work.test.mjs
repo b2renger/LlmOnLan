@@ -86,7 +86,7 @@ export default (/** @type {any} */ test) => {
     assert.equal(mod.guideSteps(['a.png'], FILM, 2, null).at(-2).params.name, 'My drawing');
     await world({}, async ({ hand, at, ran }) => {
       assert.equal((await hand.open('p1', '01-a', 'anicraft', FILM, [PNG, PNG])).ok, true); assert.deepEqual(ran.map((/** @type {string[]} */ a) => a[0]), ['new', 'run']);
-      const made = JSON.parse(fs.readFileSync(at('drawing.anicraft'), 'utf8')); assert.equal(made.filter((/** @type {any} */ s) => s.cmd === 'file.import').length, 2); assert.equal(made.find((/** @type {any} */ s) => s.cmd === 'element.set_transform').params.sx, 2, '640 wide on 1280');
+      const made = JSON.parse(fs.readFileSync(at('drawing.anicraft'), 'utf8')); assert.equal(made.filter((/** @type {any} */ s) => s.cmd === 'file.import').length, 2); assert.deepEqual(made.find((/** @type {any} */ s) => s.cmd === 'element.set_transform').params, { sx: 2, sy: 2, x: 0, y: 0 }, '640 wide on 1280, from corner to corner');
     });
     await world({}, async ({ hand, at }) => { fs.writeFileSync(at('drawing.anicraft'), 'mine'); await hand.open('p1', '01-a', 'anicraft', FILM, [PNG]); assert.deepEqual(JSON.parse(fs.readFileSync(at('drawing.anicraft'), 'utf8')).find((/** @type {any} */ s) => s.cmd === 'library.delete').params.items, [{ bitmap: 4 }]); });
     await world({ guide: false }, async ({ hand, at }) => { fs.writeFileSync(at('drawing.anicraft'), 'mine'); assert.equal((await hand.open('p1', '01-a', 'anicraft', FILM, [PNG])).ok, true); assert.equal(fs.readFileSync(at('drawing.anicraft'), 'utf8'), 'mine', 'they took the guide off: the file is as they left it'); });
