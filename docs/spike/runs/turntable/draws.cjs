@@ -8,7 +8,7 @@
 // card (OPTIX, else CUDA, METAL…). `cpu`: Cycles on 8 threads, in small, to try the script.
 const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process'); const KIT = path.resolve(__dirname, '..', '..', '..', '..', 'shell', 'assets', 'blender-shot');
 const [models, blender, out, ways = 'eevee,eevee-plain,cycles', secs = '6', names = 'chair.blend,vase.glb,bare.obj,lamp.glb'] = process.argv.slice(2); if (!out) { console.log('usage: node draws.cjs <models> <blender> <out> [ways] [seconds] [names]'); process.exit(2); }
-const WORDS = { before: "light('studio')\ncamera([theirs()], 'three-quarter', orbit=360)\n", turntable: 'turntable(theirs())\n' };
+const WORDS = { before: "light('studio')\nground('ground')\ncamera([theirs()], 'three-quarter', orbit=360)\n", turntable: 'turntable(theirs())\n' };
 const STILLS = `
 import time
 if hasattr(r.image_settings, 'media_type'): r.image_settings.media_type = 'IMAGE'
