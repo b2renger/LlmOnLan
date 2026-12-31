@@ -1,6 +1,6 @@
 # VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
 
-**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), **built 2026-12-30, on `main` since 2026-12-31, not released** ([What was built](#what-was-built-step-2)); [measured](#does-it-help-measured-and-not-proven-step-2-31-december): the agent uses it and repairs what it sees, but is not right more often on our tasks; step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), **built 2026-12-30, released in v0.2.37** ([What was built](#what-was-built-step-2)); [measured](#does-it-help-measured-and-not-proven-step-2-31-december): the agent uses it and repairs what it sees, but is not right more often on our tasks; step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
 Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
 This plan says what it is, what it was measured to bring, and what it risks.
 
