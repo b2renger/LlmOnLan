@@ -33,6 +33,17 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(missing, []);
   });
 
+  test('preferences: the servers first, a page for each button of the list, one page for the version, the updates and the start', () => {
+    const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
+    const ids = (/** @type {string} */ tag) => [...html.matchAll(new RegExp(`<${tag}[^>]*data-page="([^"]+)"`, 'g'))].map((m) => m[1]);
+    const list = ids('button');
+    assert.equal(list[0], 'servers');
+    assert.deepEqual([...ids('section')].sort(), [...list].sort(), 'every button has its page, every page its button');
+    const about = html.slice(html.indexOf('<section class="pref-sec" data-page="about">')).split('</section>')[0];
+    for (const id of ['ver-shell', 'ver-owui', 'check-app-update', 'check-owui-update', 'pref-autoupdate', 'pref-launch', 'owui-link']) assert.ok(about.includes(`id="${id}"`), id);
+    assert.match(fs.readFileSync(path.join(SHELL, 'renderer', 'app.js'), 'utf8'), /showPrefPage\('servers'\)/, 'Preferences open on it');
+  });
+
   test('docs: “tutorial N” and the first page point at tutorials that are there', () => {
     for (const t of TUTORIALS) for (const [, n] of textOf(t).matchAll(/tutorial (\d+)/g)) assert.ok(Number(n) !== t.n && TUTORIALS[Number(n) - 1], `${t.id} → ${n}`);
     for (const a of AIMS) for (const id of a.ids) assert.ok(TUTORIALS.some((t) => t.id === id), id);

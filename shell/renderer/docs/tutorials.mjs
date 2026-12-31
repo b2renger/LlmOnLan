@@ -56,7 +56,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     what: 'All your work is in one folder of this computer. You can move it, and the app updates itself.',
     steps: ['Press the gear at the top right: **Preferences** opens.',
       '**Data location** shows the folder. **Change folder…** moves it: pick an empty folder, then **Move my data**. The app restarts.',
-      '**Startup & updates**: **Check for app updates**, then **Restart & install update** when there is one.',
+      '**About & updates**: **Check for app updates**, then **Restart & install update** when there is one.',
       'The sun or the moon, beside the gear, changes between light and dark.'],
     fail: [['“This folder already holds something”', 'Pick an empty folder: a move would write over what is there.']],
     leaves: 'Nothing. **Usage report** saves a file of counts for you to read; it is sent to nobody.' },

@@ -30,7 +30,7 @@ registerStrings('net', {
   seatsFullBody: 'Every seat on this server is in use. A seat frees once its holder has been idle a while: try again in about {seconds} s.',
   upstreamDownBody: 'The farm answered, but the model behind it did not — it may be restarting. Try again in a few seconds.',
   // The password is entered on the farm's card in the connection popover (the top bar's pill) —
-  // Preferences › Connection has no password field.
+  // Preferences › Servers has no password field.
   authBody: 'The farm did not accept the password this client is sending. Click the connection pill in the top bar and enter it again on the farm’s card.',
   keyMissingBody: 'This farm needs a password. Click the connection pill in the top bar, enter it on the farm’s card, then send again.',
   contextOverflowBody: 'This chat is more than the model can read at once. Start a new chat, shorten your message, or use "Stop keeping in context" on the messages you kept.',
