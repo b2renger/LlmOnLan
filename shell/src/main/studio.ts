@@ -705,7 +705,7 @@ export function createStudio(deps: StudioDeps) {
         try {
             // In the line with the others; the network is not: a Send never waits for it.
             await recorded(d.dir, () => commitAll(d.dir, `You: before ${how}ing`, PERSON, '', true));
-            await (how === 'push' ? push(d.dir, token) : pull(d.dir, token));
+            await (how === 'push' ? push : pull)(d.dir, token, false);
             return { ok: true };
         } catch (e) {
             const x = e as { code?: string; data?: { statusCode?: number }; message?: string };

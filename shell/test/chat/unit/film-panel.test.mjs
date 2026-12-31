@@ -74,6 +74,7 @@ export default (/** @type {any} */ test) => {
     const failed = { ...job, state: 'failed', why: 'no card answers' }; const words = t('film.cqFailed', { why: 'no card answers' });
     await open([mine], [failed], async (l) => { await l.click('.film-shot-head'); assert.deepEqual([l.line(), l.read, l.jobs()], [words, [], [['01-a', 'failed']]]); await l.choose('.film-maker', ''); assert.deepEqual([l.read, l.jobs()], [['p1 01-a'], []]); });
     await open([shot('01-a', { maker: 'blender' }), shot('02-b')], [failed, { ...failed, shotId: '03-gone' }], async (l) => { await l.click('.film-shot-head'); assert.ok(!l.host.textContent.includes('no card answers'), l.host.textContent); assert.deepEqual([l.read, l.jobs(), l.told], [['p1 01-a', 'p1 03-gone'], [], []]); });
+    await open([shot('01-a', { maker: 'blender' })], [{ ...failed, code: 'E_SILENT' }], async (l) => { await l.click('.film-shot-head'); assert.ok(l.says().includes(t('film.cqSilent', { why: 'no card answers' })) && l.line() !== t('film.cqSilent', { why: 'no card answers' }), 'it may be booked all the same: said under the film'); assert.deepEqual(l.jobs(), []); });
   });
 
   test('film panel: ComfyQ did not confirm that it stopped: said under the film, and never on the line of the shot\'s new maker', async () => {

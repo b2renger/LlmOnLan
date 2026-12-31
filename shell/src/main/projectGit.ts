@@ -171,16 +171,16 @@ const auth = (token: string | null) => ({
     onAuthFailure: () => ({ cancel: true }),
 });
 
-/** Send this project's history to its remote (branch `main`). What leaves is the committed files, nothing else. */
-export async function push(dir: string, token: string | null): Promise<void> {
-    await commitAll(dir, 'You: before pushing', PERSON, '', true);
+/** Send this project's history to its remote (branch `main`). What leaves is the committed files, nothing else. `record`: false when the caller has just made the version (studio.ts, in its line). */
+export async function push(dir: string, token: string | null, record = true): Promise<void> {
+    if (record) await commitAll(dir, 'You: before pushing', PERSON, '', true);
     const r = await git.push({ fs, http, dir, remote: 'origin', ref: 'main', ...auth(token) });
     if (!r.ok) throw new Error(r.error || 'the remote refused the push');
 }
 
 /** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. */
-export async function pull(dir: string, token: string | null): Promise<void> {
-    await commitAll(dir, 'You: before pulling', PERSON, '', true);
+export async function pull(dir: string, token: string | null, record = true): Promise<void> {
+    if (record) await commitAll(dir, 'You: before pulling', PERSON, '', true);
     if (!(await history(dir, 1)).length) {
         // An empty project taking a remote's work: fetch, point main at it, check it out.
         const f = await git.fetch({ fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, ...auth(token) });

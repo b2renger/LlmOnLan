@@ -491,12 +491,12 @@ function createPanel(host, app) {
   }
   /** The words of a job that no line can show, under the film. @param {string} words */
   const under = (words) => { backNote.set(projectId, words); paintStates(); };
-  /** A job whose shot has another maker by now, or is off the list: no line shows it and no Stop reaches it, so it is stopped here; one that failed is let go, for the line is the new maker's. Not while the agent writes the list. */
+  /** A job whose shot has another maker by now, or is off the list: no line shows it and no Stop reaches it, so it is stopped here; one that failed is let go, for the line is the new maker's (what may still run on ComfyQ is said under the film). Not while the agent writes the list. */
   function astray() {
     if (busy || !film) return; const of = projectId;
     for (const [id, j] of jobs) {
       const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (j.state === 'made' || (s && s.maker === (j.maker || 'comfyq'))) continue;
-      if (j.state === 'failed') { void shots.took(of, id); jobSaid(id, null); continue; }
+      if (j.state === 'failed') { if (NOT_BOOKED[j.code]) under(jobWords(j)); void shots.took(of, id); jobSaid(id, null); continue; }
       if (j.ctl) j.ctl.abort(); jobSaid(id, null);
       if (!j.ctl) void shots.stop(of, id).then((/** @type {any} */ r) => { if (projectId === of && !(r && r.ok)) under(t('film.cqLeft', { why: String((r && r.message) || '?') })); });
     }

@@ -376,6 +376,8 @@ export default (test) => {
       }
       fs.writeFileSync(path.join(r.dir, 'film.json'), 'by hand'); const { commits } = await r.studio.history(PID); const [save, back] = await Promise.all([r.studio.commit(PID, 'film.json'), r.studio.restore(PID, commits[2].oid)]);
       assert.deepEqual((await r.studio.history(PID)).commits.slice(0, 2).map((c) => c.oid), [back.oid, save.oid], 'a Save, then a Go back');
+      assert.equal((await r.studio.remote(PID, 'https://127.0.0.1:9/a/b.git')).ok, true); fs.writeFileSync(path.join(r.dir, 'film.json'), 'by hand again'); const was = (await r.studio.history(PID)).commits.length; const [made, sent] = await Promise.all([r.studio.commit(PID, 'film.json'), r.studio.push(PID)]);
+      const now = (await r.studio.history(PID)).commits; assert.deepEqual([sent.code, now.length, now[0].oid], ['E_RUNTIME', was + 1, made.oid], `a Save, then a Push (no server there): ${sent.message}`);
     } finally { await r.studio.dispose(); }
   });
 
