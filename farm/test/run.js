@@ -4044,6 +4044,10 @@ test('document search: one pinned model, its contract, and llama-server run with
     c.llamacpp.binDir = path.join(os.tmpdir(), 'my-llama');
     embedMod.spawnEmbed(c, { key: 'kk' }, (cmd) => { calls.push({ cmd }); return { pid: null, on() {} }; });
     assert.equal(calls[1].cmd, path.join(os.tmpdir(), 'my-llama', process.platform === 'win32' ? 'llama-server.exe' : 'llama-server'), 'or the folder a developer chose');
+    // Strata on a small card fills it (2026-12-31: 6.8 GB of the 5.8 that document search and a screen leave of 8): the processor does this then.
+    const seen = (cfg, gb) => { const ctx = makeServices().find((s) => s.id === 'embed').desc.makeCtx(cfg, { pluginKey: () => 'k', fillsCard: (x) => require('../src/strata').fillsCard(x, { vramGb: gb }) }); let env; embedMod.spawnEmbed(cfg, ctx, (cmd, a, o) => { env = o.env; return { pid: null, on() {} }; }); return [env.CUDA_VISIBLE_DEVICES === '-1', ctx.onCpu]; };
+    const st = defaultConfig(); st.external = { ...st.external, enabled: true, strata: { root: 'C:/x', port: 8782 } };
+    assert.deepEqual([seen(st, 8), seen(st, 12), seen({ ...st, external: { ...st.external, enabled: false } }, 8), seen(defaultConfig(), 8)], [[true, true], [false, false], [false, false], [false, false]]);
 });
 
 test('the farm\'s log: a child\'s line cut between two chunks is one line, so its skip pattern sees it whole (2026-12-07)', async () => {
@@ -4145,7 +4149,7 @@ test('document search: started before the engine sizes its memory, and kept out 
         .startsWith('The GPU has 20 GB free. After the model (20 GB), document reading (9 GB), document search (1.5 GB) and a safety margin'));
     assert.equal((up.match(/vllmMod\.planFor\(/g) || []).length, (up.match(/vllmMod\.planFor\([^\n]*pluginReserves\(\)\)/g) || []).length, 'every plan gets both shares');
     assert.ok(up.includes('const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib(), svgReserveGib: svgReserveGib() });') && up.includes('            embedReserveGib: embedReserveGib(),'), 'each its own share; the panel shows them');
-    assert.ok(up.includes('svcById.embed.enabled(config) && !svcById.embed.up ? embedMod.RESERVE_GIB : 0'), 'only while it is not running: then its memory is already taken');
+    assert.ok(up.includes('svcById.embed.enabled(config) && !svcById.embed.up && !strataMod.fillsCard(config, hw) ? embedMod.RESERVE_GIB : 0'), 'only while it is not running: then its memory is already taken; nor beside a Strata that fills the card: it is on the processor');
     const fitOff = V.gpuFit(v, 24).needGib;
     v.embed.enabled = true;
     assert.ok(Math.abs(V.gpuFit(v, 24).needGib - fitOff - embedMod.RESERVE_GIB / (1 - v.vllm.marginPct / 100)) < 1e-9, 'an empty card must hold it beside vLLM too');
@@ -10668,7 +10672,7 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
     assert.ok(/driver 580\.65 or newer: this computer has 572\.16/.test(why({ driver: '572.16' })));
     assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
     assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
-    assert.deepEqual([s.maxSeatsFor({ vramGb: 8 }), s.maxSeatsFor({ vramGb: 12 }), s.maxSeatsFor({ vramGb: 96 })], [4, 8, 8], 'eight people do not fit on a card of 8 GB');
+    assert.deepEqual([s.maxSeatsFor({ vramGb: 8 }), s.maxSeatsFor({ vramGb: 10 }), s.maxSeatsFor({ vramGb: 12 }), s.maxSeatsFor({ vramGb: 96 })], [4, 4, 8, 8], 'eight people do not fit on a card of 8 or 10 GB');
 });
 
 test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {

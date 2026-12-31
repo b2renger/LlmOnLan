@@ -296,7 +296,7 @@
       pid) and `lol down` stops it by that command, or by the config when the file is gone. A farm killed leaves it, as vLLM;
       the next boot replaces it, or stops it when another engine serves.
     - up.js: `setupStrata`, `startStrata` (`cardPlan`: what Strata leaves free is 1,280 MiB, 160 more a place after the second, the plugins' share, and 1,600 where
-      its reader of pictures is on the card, from 23 GB; under that the processor reads them; OCR's 9 GB only from 24 GB), `maxSeatsFor` (4 people under 10 GB), `strataAction` (`start`, `settings` {parallel, vision}, put back when they do not start, `remove`).
+      its reader of pictures is on the card, from 23 GB; under that the processor reads them; OCR's 9 GB only from 24 GB), `maxSeatsFor` (4 people under 12 GB), `fillsCard` (Strata on a card under 10 GB: it takes 6.5 GB at the least, so document search runs on the processor, told by `CUDA_VISIBLE_DEVICES=-1`, until the farm's next start on another engine), `strataAction` (`start`, `settings` {parallel, vision}, put back when they do not start, `remove`).
       Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
     - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
       follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).

@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (16:07-16:50), by day: **the window trial's part for the owner's Mac, and a plan for LOL Motion's ideas**
+
+- **The owner tries the Mac's System Settings, we try Windows** (their words, about 16:01). [`docs/spike/mac-trial/trial.sh`](spike/mac-trial/trial.sh): it fetches cua-driver 0.91.0 in its own folder, asks the farm's model for ten pages of the settings by the names on the left only, writes right or wrong, and deletes its folder. It changes no setting. The steps: [the page](reports/2026-12-31-1650-try-it-on-your-mac.html).
+- **Tried on GitHub's Mac first, with a stand-in for the farm** (`mac-trial.yml`). The first version sent names of the window's right part and missed half the list; the second sorted by position, and macOS gives none for the rows below the window's edge; the third follows the tree's own links: 28 names read, 2 taken out, 10 of 10 pages, the folder gone.
+- **[MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md):** what we borrow from ComfyUI-Code2Video (ideas, no code: its licence is GPL-3.0), and ComfyQ's cards inside LOL Motion. It waits for the owner. The 3D turntable is LOL Motion's, on the person's own computer (the owner, about 16:05).
+- **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
+- **Not checked:** the script on a person's Mac, with a real farm.
+
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 
 Two agents, each its research, its trials and its plan; no code of the app changed. The pages for the owner: [the window](reports/2026-12-31-1536-the-chat-uses-a-window-the-plan.html), [the commands](reports/2026-12-31-1536-agents-files-and-commands-the-plan.html).

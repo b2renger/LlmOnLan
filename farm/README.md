@@ -697,6 +697,8 @@ with a stand-in, and with the real Strata on a big card used as a small one (RES
 hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed. On an 8 GB
 card beside a screen: 77 tokens a second for one person, where Ollama gave 30, with answers as good; 30 to 45 each for two (RESULTS, 2026-12-30 and 31).
 A picture is read by the processor, in about 8 seconds, on a card under 23 GB.
+On a card under 10 GB **document search runs on the processor** while Strata serves: the two do not fit there together. Speech to
+text on the card does not fit there either: leave it off, or set its `device` to `"cpu"`.
 
 **Where it is offered.** The panel has a section **Strata** on a Windows computer with an NVIDIA card, unless Basalt or a
 developer's server has its place. **Set up Strata** shows where it can run: a card of 8 GB or more, 64 GB of memory, NVIDIA's
@@ -709,7 +711,7 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
   10 more to stay free. The farm keeps serving meanwhile; an interrupted download starts that file over.
 - **Serve with Strata** starts it: about a minute, a few more the very first time (it prepares the model). A start that fails
   puts the engine before it back, and says why.
-- **People at once** (1 to 8, 4 at most on a card under 10 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
+- **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
   Settings that do not start are put back. Each person has 32,768 tokens: no other window was tried.
 - **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
 - **Remove Strata**, while another engine serves, deletes what the setup made, and only that: a file of yours in the folder
@@ -1663,7 +1665,7 @@ get *"the farm is busy"*).
 | `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start (the state's `basalt.release.running` says what serves until then), the old folder kept. |
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
 | `POST /lol/admin/strata-setup` | Set up Strata on this computer (Windows, an NVIDIA card of 8 GB or more, 64 GB of memory), in the download slot. *Not released yet.* |
-| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 10 GB, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Not released yet.* |
+| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Not released yet.* |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`

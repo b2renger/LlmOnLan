@@ -18,7 +18,7 @@ In the farm's panel, a section **Strata**, closed, under the other engines. Open
 > **Set up Strata.** Downloads 36 GB (the program from GitHub, the model from Hugging Face), checks every file, and keeps them in this folder. The farm keeps serving meanwhile.
 > **[ Set up Strata ]**
 
-Then **Serve with Strata**, like the other engines. Afterwards: *People at once* (1 to 8, 4 at most on a card under 10 GB), *Pictures*, and **Remove Strata**, which gives the disk back.
+Then **Serve with Strata**, like the other engines. Afterwards: *People at once* (1 to 8, 4 at most on a card under 12 GB), *Pictures*, and **Remove Strata**, which gives the disk back.
 
 On a computer that can't run it, the same section says why, in one sentence, with no button.
 
@@ -39,8 +39,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
   the address it would use to reach the internet leads nowhere. It listens on this computer only.
 - **Nothing is kept once Strata stops.** It writes no conversation to the disk. A picture is written while it is read, then deleted; what the model made of it (numbers, not the picture)
   stays there for the last 64 pictures, so that a chat that goes on doesn't read it again. The farm empties that folder at each start and stop; after a crash, at the next start.
-- **It stays inside the card.** The farm says how much to leave free: more for each person, and for the plugins (`cardPlan` in `farm/src/strata.js`). Pictures are read by the processor on a card under 23 GB.
-- **Eight requests at most,** four on a card under 10 GB. Strata is started with the number of places the farm's seat gate gives, never more than 8. A ninth person waits, as on every engine.
+- **It stays inside the card.** The farm says how much to leave free: more for each person, and for the plugins (`cardPlan` in `farm/src/strata.js`). Pictures are read by the processor on a card under 23 GB, and so is document search under 10 GB.
+- **Eight requests at most,** four on a card under 12 GB. Strata is started with the number of places the farm's seat gate gives, never more than 8. A ninth person waits, as on every engine.
 - **It lives in the farm's own folder,** not in the person's Windows profile. Removing it deletes what the setup and Strata made there, and nothing else: a person's file stays, and the
   message says in which folder.
 - **One engine at a time,** as always. Basalt and Strata share one place in the farm's settings: a farm that has one isn't offered the other.

@@ -83,9 +83,9 @@ function whyNot(hw, platform = process.platform, arch = process.arch) {
 /** PURE: places at the start: two for a card under 24 GB (one person's chat and what the chat asks beside it), else four. */
 const seatsFor = (hw) => (Number(hw && hw.vramGb) >= 24 ? 4 : 2);
 
-/** PURE: the most people at once on this card. With eight on an 8 GB one, too little is left for Strata to read a question in: it
- *  takes 1.5 GB more, past the card's end, and the last person waited 51 s for a word (2026-12-31). */
-const maxSeatsFor = (hw) => (Number(hw && hw.vramGb) < 10 ? 4 : MAX_SEATS);
+/** PURE: the most people at once on this card. With eight on one of 8 or 10 GB, too little is left for Strata to read a question in: it
+ *  takes 1.5 GB more, past the card's end, and the last person waited 50 s for a word; 14 s on 12 GB, which holds them (2026-12-31). */
+const maxSeatsFor = (hw) => (Number(hw && hw.vramGb) < 12 ? 4 : MAX_SEATS);
 
 /** PURE: the `external` block the setup saves, switched off. */
 const blockFor = (hw, root) => ({
@@ -132,6 +132,10 @@ function cardPlan({ vision, parallel }, vramGb, pluginsGib = 0) {
     const reader = !vision ? 'off' : Number(vramGb) >= 23 ? 'gpu' : 'cpu';
     return { reader, reserveMib: Math.round(pluginsGib * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0) };
 }
+
+/** PURE: Strata serves on a card with no room beside it: it takes 6.5 GB at the least, whatever it is told to leave (6.8 with people on it, 2026-12-31), and
+ *  document search 1.2 more. An 8 GB card also shows the screen, so document search then runs on the processor (up.js, embed.js). */
+const fillsCard = (config, hw) => !!(config.external && config.external.enabled && config.external.strata) && Number(hw && hw.vramGb) < 10;
 
 /** PURE: `strata launch`'s arguments for the external engine `ex` (its `strata` block set), as they were tried. */
 function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = {}) {
@@ -312,5 +316,5 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
 
 module.exports = {
     VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
 };
