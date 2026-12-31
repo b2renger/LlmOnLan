@@ -8,6 +8,9 @@ def _slug(name): return re.sub('[^a-z0-9]+', '-', unicodedata.normalize('NFKD', 
 def _host(path):
     """The computer that Windows asks for this path: '' for this one, and on a Mac or Linux, where a path names none."""
     p = re.sub(r'(?i)^\\\\[?.]\\UNC\\', r'\\\\', os.path.splitdrive(os.path.normpath(path))[0]); return p.lstrip('\\').split('\\')[0].lower() if p[:2] == '\\\\' else ''
+def _here(file):
+    """The computers whose files a file of theirs may use: this one, and its own, by the name it was picked under and by the one that name leads to."""
+    return {'', _host(file), _host(os.path.realpath(file))}
 # Of the paths a .blend holds, those that Blender never asks for: where it writes, where a thing came from, and words that are no path.
 _QUIET = {'RenderData.pic', 'BakeData.filepath', 'NodeImageMultiFile.base_path', 'NodeImageMultiFileSocket.path', 'DynamicPaintSurface.image_output_path', 'ImagePackedFile.filepath', 'LibraryWeakReference.library_filepath',
     'FileGlobal.filename', 'FileGlobal.filepath', 'FileSelectParams.dir', 'FileSelectParams.file', 'FileSelectParams.renamefile', 'MStringProperty.s', 'TextVars.text', 'bNodeSocketValueString.value'}
@@ -43,7 +46,7 @@ def _blocks(d):
 def _elsewhere(file):
     """Why a .blend is not opened: what it looks for on another computer than its own, read before Blender opens it. Blender asks for some of it while it opens, and only to ask
     whether a file is there, Windows signs the person in on that computer. It holds for what Blender writes: a file forged byte by byte can do worse, to Blender itself."""
-    here = _host(os.path.realpath(file)); seen = set(); short = lambda n: re.split(r'[\\/]', n.rstrip('\\/'))[-1]
+    here = _here(file); root = os.environ.get('SystemRoot', 'C:')[:2] + '\\'; seen = set(); short = lambda n: re.split(r'[\\/]', n.rstrip('\\/'))[-1]
     def look(d, home, lib):
         d, blocks, plan, pointer = _blocks(d); at = {b[2]: b for b in blocks if b[0] == b'DATA'}; text = lambda p: os.fsdecode(d[p:p + 1024].split(b'\0')[0]); lib = lib and f' (in its library {lib})'
         for i, (code, kind, _old, n, start, _size) in enumerate(blocks):
@@ -53,22 +56,24 @@ def _elsewhere(file):
                 for f, o, far in fields:
                     if far: o = 'packedfile' not in f and pointer(q + o) in at and at[pointer(q + o)][4]      # a path of any length is kept beside
                     if o is False: continue
-                    name = text(o if far else q + o); path = os.path.join(home, name[2:]) if name[:2] == '//' else name; away = _host(path) not in ('', here)
+                    name = text(o if far else q + o); path = f'{home}\\{name[2:]}' if name[:2] == '//' else os.path.join(root, name); away = _host(path) not in here      # as Blender puts them together
                     if code == b'LI\0\0':      # another .blend: Blender opens it when something of it is used here, and then it is as this one
                         if next(b[0] for b in blocks[i + 1:] if b[0] != b'DATA') != b'ID\0\0' or os.path.normcase(path) in seen: continue
-                        seen.add(os.path.normcase(path)); data = None
-                        if packed: p, size = at[pointer(at[packed][4] + 8)][4:]; data = d[p:p + size]
-                        elif not away and os.path.isfile(path): data = open(path, 'rb').read()
-                        why = data and look(data, os.path.dirname(path), short(name))
+                        seen.add(os.path.normcase(path)); why = ''
+                        try:
+                            if packed: p, size = at[pointer(at[packed][4] + 8)][4:]; why = look(d[p:p + size], os.path.dirname(path), short(name))
+                            elif not away and os.path.isfile(path): why = look(open(path, 'rb').read(), os.path.dirname(path), short(name))
+                        except Exception as e: print('NOT READ', repr(e)[:200], flush=True); why = f'its library "{short(name)}" cannot be read: in Blender, Object ▸ Relations ▸ Make Local ▸ All puts it in the file'
                         if why: return why
                     if away and not packed:
                         way = 'Object ▸ Relations ▸ Make Local ▸ All puts it in the file' if code == b'LI\0\0' else 'File ▸ External Data ▸ Pack Resources puts it in the file' if any('packedfile' in x[0] for x in fields) else 'choose a copy of it on this computer'
                         return f'it looks for "{short(name)}" on another computer{lib}, and that is not followed: in Blender, {way}'
                     if f == 'CacheFile.filepath' and re.search(r'(?i)\.usd[acz]?$', name): return f'it plays "{short(name)}"{lib}, and a USD file can look for others on another computer: in Blender, apply its Mesh Sequence Cache modifier'
         return f'it has an Import node{lib}, which reads other files while it is drawn: in Blender, apply that modifier' if b'GeometryNodeImport' in d else ''      # its path may be made of pieces: it cannot be read here
-    try: return look(open(file, 'rb').read(), os.path.dirname(file), '')
-    except OSError: return ''      # Blender says that better
-    except Exception as e: print('NOT READ', repr(e)[:200], flush=True); return 'it is broken, or not a Blender file'
+    try: data = open(file, 'rb').read()
+    except OSError as e: return f'it could not be read: {e.strerror}'
+    try: return look(data, os.path.dirname(file), '')
+    except Exception as e: print('NOT READ', repr(e)[:200], flush=True); return 'it is broken, or not a Blender file'      # and never opened to see: Blender opens some files that Python cannot unpack
 def _open(path):
     """The file as a shot may use it. None of its own programs runs, nothing in it writes a file or reads one of this disk, and what is seen is what is drawn.
     Done each time, not only on the copy we made: a film can come from somebody else. Gives what was put aside: its programs, and the names of the files it looks for."""

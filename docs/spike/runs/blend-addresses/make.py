@@ -54,7 +54,7 @@ def strip(o, m, s): x = s.sequence_editor_create().strips.new_image('i', at('px.
 def pointcache(o, m, s): bpy.ops.object.modifier_add(type='CLOTH'); c = o.modifiers[0].point_cache; c.use_external = True; c.filepath = far('')
 # Taken: nothing of these is asked for, or it is on this disk.
 def clean(o, m, s): pass
-def output(o, m, s): s.render.filepath = far('output')
+def output(o, m, s): s.render.filepath = far('output'); g = s.compositing_node_group = bpy.data.node_groups.new('c', 'CompositorNodeTree'); g.nodes.new('CompositorNodeOutputFile').directory = far('output')
 def text(o, m, s): open(at('a.txt'), 'w').write('a'); bpy.data.texts.load(at('a.txt')).filepath = far('text.py')
 def inside(o, m, s): packed(m, 'p').filepath_raw = far('packed.png')
 def movie(o, m, s): im = packed(m, 'm'); im.source = 'MOVIE'; im.filepath_raw = far('movie.mp4')      # packed, and a film: Blender plays it from its path
@@ -68,6 +68,8 @@ def gone(o, m, s): p = lib('gone-lib.blend', True); base(); save('far-gone.blend
 KINDS = {f.__name__: f for f in (library, inner, picture, unused, world, sound, font, volume, alembic, usd, meshcache, ocean, importnode, computed, bake, ies, clip, strip, pointcache, clean, output, text, inside, movie, libpacked, embedded, weak, near, gone)}; KINDS['image'] = KINDS.pop('picture')
 def make(k): o, m = base(); KINDS[k](o, m, bpy.context.scene); save(f'far-{k}.blend'); print('MADE', k, flush=True)
 im = bpy.data.images.new('p', 4, 4); im.filepath_raw = at('px.png'); im.file_format = 'PNG'; im.save()
-for k in kinds or KINDS:
+for k in [k for k in kinds if k != 'gzip'] or (() if kinds else KINDS):
     try: make(k)
     except Exception as e: print('NOT MADE', k, type(e).__name__, str(e).strip()[:200])
+if not kinds or 'gzip' in kinds:      # packed as Blender 2 did it, with a letter too many: Python does not unpack it, and Blender opens it
+    import gzip, zstandard; make('image'); raw = zstandard.ZstdDecompressor().stream_reader(open(at('far-image.blend'), 'rb'), read_across_frames=True).read(); open(at('far-gzip.blend'), 'wb').write(gzip.compress(raw) + b'x'); print('MADE gzip')

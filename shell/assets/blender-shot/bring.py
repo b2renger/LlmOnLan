@@ -14,8 +14,8 @@ file = job['theirs']; short = lambda p: p.replace('\\', '/').split('/')[-1]; siz
 def needs():
     """The files a model names, read as text before Blender looks for them: (those of this computer, those of another one). Only to ask whether a file of
     another computer is there, Windows signs in on it: a model from anywhere would choose who hears of this person."""
-    near, away = [file], []; home = os.path.dirname(file); here = N['_host'](os.path.realpath(file))
-    def one(name): p = os.path.join(home, name); (near if N['_host'](p) in ('', here) else away).append(p)
+    near, away = [file], []; home = os.path.dirname(file); here = N['_here'](file)
+    def one(name): p = os.path.join(home, name); (near if N['_host'](p) in here else away).append(p)
     if kind == '.obj':      # its importer drops quotes, joins a line that ends in \\ to the next, and reads the .mtl of the same name unasked: so any word that starts as such an address counts
         def words(path):
             if not os.path.getsize(path): return []
@@ -49,7 +49,7 @@ try:
         [plaster(o) for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; programs, drivers = N['_clean']()
         if not any(True for _ in N['_seenBy']()): leave(error='there is no thing in it to draw')
 except RuntimeError as e: leave(error=str(e).strip().splitlines()[-1])
-s = bpy.context.scene; outside = lambda: {p for p in bpy.utils.blend_paths(absolute=True, packed=False, local=False) if N['_host'](p) in ('', N['_host'](os.path.realpath(file)))}; weight = size_of([*sides, *outside()])
+s = bpy.context.scene; outside = lambda: {p for p in bpy.utils.blend_paths(absolute=True, packed=False, local=False) if N['_host'](p) in N['_here'](file)}; weight = size_of([*sides, *outside()])
 if too(weight): leave(heavy=weight)
 lost = {short(i.library.filepath) for i in bpy.data.user_map() if i.library and i.is_missing}
 if bpy.data.libraries:
