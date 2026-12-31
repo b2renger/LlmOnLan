@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Draw Pad</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --accent: #4f7cff;
+    --border: #d9dce3;
+    --text: #2b2f36;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  header {
+    padding: 10px 16px 4px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    z-index: 2;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background: #f7f8fa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  label { font-size: 13px; user-select: none; }
+  input[type="color"] {
+    width: 38px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+  }
+  input[type="range"] {
+    width: 130px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .size-preview {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .size-dot {
+    border-radius: 50%;
+    background: var(--text);
+  }
+  button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: background .15s, transform .05s;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  button:hover { background: #f0f2f6; }
+  button:active { transform: scale(.97); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { background: #3d68e8; }
+  button:disabled { opacity: .45; cursor: default; }
+  .swatches { display: flex; gap: 6px; }
+  .swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--border);
+    cursor: pointer;
+  }
+  .swatch.active { box-shadow: 0 0 0 2px var(--accent); }
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    margin: 12px 16px 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    background: #fff;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;   /* stop scrolling while drawing */
+    cursor: crosshair;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>🎨 Draw Pad</header>
+
+  <div class="toolbar">
+    <div class="group">
+      <label for="color">Colour</label>
+      <input type="color" id="color" value="#4f7cff" title="Pick a colour">
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="group">
+      <label for="size">Size</label>
+      <input type="range" id="size" min="1" max="60" value="6">
+      <div class="size-preview"><div class="size-dot" id="sizeDot"></div></div>
+    </div>
+
+    <button id="undoBtn" disabled title="Undo last stroke (Ctrl+Z)">↩ Undo</button>
+    <button id="clearBtn" title="Clear the whole drawing">🗑 Clear</button>
+    <button id="saveBtn" class="primary" title="Save your drawing as a PNG picture">💾 Save</button>
+  </div>
+
+  <div class="canvas-wrap" id="wrap">
+    <canvas id="canvas"></canvas>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas  = document.getElementById('canvas');
+  const wrap    = document.getElementById('wrap');
+  const ctx     = canvas.getContext('2d');
+
+  const colorInput = document.getElementById('color');
+  const sizeInput  = document.getElementById('size');
+  const sizeDot    = document.getElementById('sizeDot');
+  const undoBtn    = document.getElementById('undoBtn');
+  const clearBtn   = document.getElementById('clearBtn');
+  const saveBtn    = document.getElementById('saveBtn');
+  const swatchesEl = document.getElementById('swatches');
+
+  // ---- state ----
+  let drawing = false;
+  let last = null;                 // last point of the current stroke
+  const strokes = [];              // history for undo (each = array of points)
+  let currentStroke = null;
+
+  // quick colour swatches
+  const SWATCHES = ['#2b2f36', '#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#4f7cff', '#9b59b6', '#ffffff'];
+  SWATCHES.forEach(hex => {
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = hex;
+    s.title = hex;
+    s.addEventListener('click', () => setColor(hex));
+    swatchesEl.appendChild(s);
+  });
+
+  function setColor(hex) {
+    colorInput.value = hex;
+    [...swatchesEl.children].forEach(el => el.classList.toggle('active', el.title === hex));
+  }
+  colorInput.addEventListener('input', () => setColor(colorInput.value));
+
+  function updateSizePreview() {
+    const d = Math.max(2, Math.min(26, +sizeInput.value));
+    sizeDot.style.width  = d + 'px';
+    sizeDot.style.height = d + 'px';
+  }
+  sizeInput.addEventListener('input', updateSizePreview);
+
+  // ---- canvas sizing (crisp on any screen / retina) ----
+  function resize() {
+    const rect = wrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    // keep existing drawing: snapshot, resize, restore
+    const snap = document.createElement('canvas');
+    snap.width = canvas.width; snap.height = canvas.height;
+    if (canvas.width) snap.getContext('2d').drawImage(canvas, 0, 0);
+
+    canvas.width  = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (snap.width) ctx.drawImage(snap, 0, 0, snap.width / dpr, snap.height / dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- drawing with Pointer Events (mouse + finger + pen) ----
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return; // left button only
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    last = pos(e);
+    currentStroke = [{ ...last, color: colorInput.value, size: +sizeInput.value }];
+    dot(last); // draw a dot so a simple tap leaves a mark
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+    // interpolate so fast movement still gives a smooth line
+    const steps = Math.max(1, Math.ceil(dist(last, p) / 3));
+    for (let i = 1; i <= steps; i++) {
+      const q = { x: last.x + (p.x - last.x) * i / steps,
+                  y: last.y + (p.y - last.y) * i / steps };
+      segment(last, q);
+      currentStroke.push({ ...q, color: colorInput.value, size: +sizeInput.value });
+    }
+    last = p;
+  });
+
+  function endStroke(e) {
+    if (!drawing) return;
+    drawing = false;
+    if (currentStroke && currentStroke.length) strokes.push(currentStroke);
+    currentStroke = null;
+    undoBtn.disabled = strokes.length === 0;
+  }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+
+  function segment(a, b) {
+    ctx.strokeStyle = colorInput.value;
+    ctx.lineWidth   = +sizeInput.value;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+  }
+  function dot(p) {
+    ctx.fillStyle = colorInput.value;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, +sizeInput.value / 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+
+  // ---- undo ----
+  function undo() {
+    if (!strokes.length) return;
+    strokes.pop();
+    redraw();
+    undoBtn.disabled = strokes.length === 0;
+  }
+  function redraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const stroke of strokes) {
+      if (!stroke.length) continue;
+      const s0 = stroke[0];
+      ctx.fillStyle = s0.color;
+      if (stroke.length === 1) { dot(s0); continue; }
+      // first mark as a dot, then connect points
+      for (let i = 1; i < stroke.length; i++) segment(stroke[i - 1], stroke[i]);
+    }
+  }
+  undoBtn.addEventListener('click', undo);
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  });
+
+  // ---- clear ----
+  clearBtn.addEventListener('click', () => {
+    if (strokes.length && !confirm('Clear the whole drawing?')) return;
+    strokes.length = 0;
+    redraw();
+    undoBtn.disabled = true;
+  });
+
+  // ---- save as picture (PNG) ----
+  saveBtn.addEventListener('click', () => {
+    // export on a white background so transparent pixels look right everywhere
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(canvas, 0, 0);
+
+    const a = document.createElement('a');
+    a.download = 'my-drawing.png';
+    a.href = out.toDataURL('image/png');
+    a.click();
+  });
+
+  // prevent pinch-zoom / scroll gestures over the canvas on mobile
+  document.addEventListener('gesturestart', e => e.preventDefault());
+})();
+</script>
+</body>
+</html>

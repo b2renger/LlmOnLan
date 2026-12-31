@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night walk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #10151f; color: #e9edf5; }
+  nav { display: flex; gap: 24px; padding: 18px 32px; background: #182033; }
+  nav a { color: #9fc0ff; text-decoration: none; }
+  .hero { padding: 48px 32px 16px; max-width: 720px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; }
+  form { max-width: 420px; padding: 0 32px 40px; }
+  label { display: block; margin: 14px 0 4px; }
+  input, select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #36425e; background: #0c111a; color: inherit; font: inherit; }
+  button { margin-top: 20px; width: 100%; padding: 12px; border: 0; border-radius: 6px; background: #ffcf5c; color: #1b1400; font: inherit; font-weight: 600; cursor: pointer; }
+  #thanks { padding: 0 32px; font-size: 20px; }
+  @media (max-width: 600px) {
+    nav { position: fixed; left: 0; right: 0; bottom: 0; justify-content: space-around; padding: 26px 8px; }
+    .hero { padding: 24px 20px 4px; }
+    h1 { font-size: 30px; }
+    form { padding: 0 20px 12px; }
+  }
+</style>
+</head>
+<body>
+<nav><a href="#walk">The walk</a><a href="#join">Join</a><a href="#map">Map</a></nav>
+<section class="hero" id="walk">
+  <h1>A walk through the city at night</h1>
+  <p id="map">We meet at the old station at 21:30, and end by the river around midnight. Bring a lamp.</p>
+</section>
+<form id="join">
+  <label for="name">Your name</label>
+  <input id="name" name="name" required>
+  <label for="mail">Your e-mail</label>
+  <input id="mail" name="mail" type="email" required>
+  <label for="phone">Your phone, for the night itself</label>
+  <input id="phone" name="phone" type="tel">
+  <label for="people">How many of you</label>
+  <select id="people" name="people"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+  <label for="heard">How you heard of it</label>
+  <input id="heard" name="heard">
+  <label for="diet">Anything we should know</label>
+  <input id="diet" name="diet">
+  <p>We walk about six kilometres, with three stops. If it rains hard we go the next evening, and we write to you before five.</p>
+  <button type="submit">Keep my place</button>
+</form>
+<p id="thanks" role="status"></p>
+<script>
+  const form = document.querySelector('#join');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    form.hidden = true;
+    form.style.display = 'none';
+    document.querySelector('#thanks').textContent = `Thank you ${d.get('name')}, we keep ${d.get('people')} place${d.get('people') === '1' ? '' : 's'} for you.`;
+  });
+</script>
+</body>
+</html>
