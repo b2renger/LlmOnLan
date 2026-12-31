@@ -170,7 +170,8 @@
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
   (`FENCE_JS`) that refuses any file tool outside the project, and a write or edit to `project.json` or `.git/` (the
-  remote a person's Push sends to; 2026-10-09), because dsh itself confines writes only (on Windows
+  remote a person's Push sends to; 2026-10-09). One folder more may be read and searched, never written: `lol-lists`, beside the fence, where dsh saves a list over 100 files or an answer over about 12,500 tokens
+  (`spill-local`; in the temporary folder before 2026-12-31, where the fence refused what dsh had just told the agent to read), emptied at each start. The fence is needed because dsh itself confines writes only (on Windows
   dsh runs hooks through PowerShell: the command needs `&` and `; exit $LASTEXITCODE`, else it silently passes; and
   dsh runs a hook only where its sandbox starts — elsewhere it lets every call through, so on Windows `sandboxBlocked`
   tries dsh's own runner first and the agent does not start on a folder whose permissions a person cannot change, a

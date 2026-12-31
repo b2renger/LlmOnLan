@@ -276,7 +276,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; hooksConfig?: string; tellPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -367,6 +367,9 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
         // and the agent that writes the list again would lose the rest: in a film's folder it reads them whole.
         ...(o.film ? ['- id: tool-fs', '  config:', '    readMaxLineLength: 40000'] : []),
         ...(o.goals ? ['- id: goal', '  config:', `    defaultMaxGoalRounds: ${GOAL_ROUNDS}`] : []),
+        // Over 100 files (or about 12,500 tokens) dsh saves the whole answer in a file and tells the agent to read it: in the temporary
+        // folder by default, which the fence refuses. Here, beside the fence, which lets `read` and `grep` in (2026-12-31).
+        ...(o.listsDir ? ['- id: spill-local', '  config:', `    root: ${q(o.listsDir)}`] : []),
         ...off.map((id) => `- { id: ${id}, disabled: true }`),
         ...(inserts.length ? ['- insert:', ...inserts] : []),
         '',
@@ -843,7 +846,9 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const lists = path.join(home, LISTS_DIR);
+            removeTree(lists);   // the project before's: a runtime has one project, and the old one is stopped by now
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: lists, hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -1164,6 +1169,9 @@ export function createStudio(deps: StudioDeps) {
 
 export type Studio = ReturnType<typeof createStudio>;
 
+/** The long answers dsh saves for the agent to read again, beside the fence; emptied at each start of the agent. */
+const LISTS_DIR = 'lol-lists';
+
 /**
  * The project fence (2026-09-28): dsh confines WRITES to the workspace but not reads ("preserving the local
  * filesystem's read behavior" — its dsh-fs-sandbox README), so the agent could read any file of this account and
@@ -1182,6 +1190,8 @@ const fold = (p) => (WIN ? p.toLowerCase() : p);
 const deny = (why) => { process.stderr.write('LOL Vibe: ' + why); process.exit(2); };
 // "Plan first": the shell puts this file beside the fence while a planning turn runs (PLAN_MARKER in studio.ts).
 const PLANNING = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lol-planning');
+// Where dsh saves an answer too long for one message (buildPatch, spill-local): the agent may read it there, nothing else.
+const LISTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '${LISTS_DIR}');
 /** The real path of p, or of its nearest existing parent joined with the rest (a file about to be made). */
 function real(p) {
   let cur = path.resolve(p);
@@ -1215,8 +1225,9 @@ process.stdin.on('end', () => {
   if (args.sandbox_permissions && args.sandbox_permissions !== 'workspace-write') deny('the agent works only inside this project; it gets no wider access.');
   const root = real(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
   const inside = (p) => { const a = fold(real(path.resolve(root, p))); const r = fold(root); return a === r || a.startsWith(r + path.sep); };
+  const listed = (p) => (name === 'read' || name === 'grep') && fold(real(path.resolve(root, p))).startsWith(fold(real(LISTS)) + path.sep);
   for (const p of [args.file_path, args.path]) {
-    if (typeof p === 'string' && p && !inside(p)) deny('only files inside this project can be read or changed (' + p + ' is outside).');
+    if (typeof p === 'string' && p && !inside(p) && !listed(p)) deny('only files inside this project can be read or changed (' + p + ' is outside).');
   }
   // A Blender file of the person's stays on this computer (ownBlend.ts): the model gets the list beside it, never the file.
   for (const p of [args.file_path, args.path]) {

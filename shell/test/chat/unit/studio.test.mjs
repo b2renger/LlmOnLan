@@ -65,6 +65,9 @@ export default (test) => {
       'session-log-deepseek', 'deepseek-account', 'llm-deepseek', 'tool-subagent', 'tool-workflow', 'tool-jobs', 'tool-goal']) {
       assert.ok(p.includes(`- { id: ${id}, disabled: true }`), `${id} is off`);
     }
+    // A list over 100 files is saved in a file: where the fence lets the agent read it, not in the temporary folder.
+    assert.ok(!p.includes('spill-local'));
+    assert.ok(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', listsDir: 'C:\\a b\\lol-lists' }).includes(`- id: spill-local\n  config:\n    root: ${JSON.stringify('C:\\a b\\lol-lists')}\n`));
     // Compaction fits a small window: its default 65536-token headroom made it never compact on 32k (P5-L spike).
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
   });
@@ -914,6 +917,15 @@ export default (test) => {
     assert.equal(call('write', { file_path: '../a.js', content: 'y', sandbox_permissions: 'workspace-write', justification: 'x' }).code, 2, 'and still only inside');
     assert.equal(call('write', { file_path: 'a.js', content: 'y', sandbox_permissions: 'require_escalated' }).code, 2, 'any other value is wider');
     assert.equal(run(null, 'not json').code, 2, 'unsure: refused');
+    // The long lists dsh saved for the agent, beside the fence: read and searched, never changed; that folder and no other.
+    const long = path.join(dir, 'lol-lists', 'session-x', 'c-glob-results.txt');
+    fs.mkdirSync(path.dirname(long), { recursive: true }); fs.writeFileSync(long, 'a.txt');
+    fs.mkdirSync(path.join(dir, 'lol-lists-2')); fs.writeFileSync(path.join(dir, 'lol-lists-2', 'a.txt'), 'no');
+    assert.equal(call('read', { file_path: long }).code, 0, 'a long list is read');
+    assert.equal(call('grep', { pattern: 'a', path: path.dirname(long) }).code, 0, 'and searched');
+    for (const tool of ['write', 'edit', 'glob']) assert.equal(call(tool, { file_path: long, path: path.dirname(long), pattern: '*' }).code, 2, `${tool}: refused there`);
+    assert.equal(call('read', { file_path: path.join(dir, 'lol-lists') + '/../lol-fence.mjs' }).code, 2, 'a climb out of it');
+    assert.equal(call('read', { file_path: path.join(dir, 'lol-lists-2', 'a.txt') }).code, 2, 'a folder whose name only begins the same');
     // .git/config holds the remote a person's Push sends to; project.json the project's settings (2026-10-09).
     const kept = call('edit', { file_path: '.git/config', old_string: 'a', new_string: 'b' });
     assert.equal(kept.code, 2, 'the remote cannot be changed');
@@ -1232,6 +1244,43 @@ export default (test) => {
       assert.ok(!tools().includes('run'), `and not without the switch: ${tools()}`);
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
+
+  test('studio: over 100 files, the list the REAL dsh saves can be read by the agent: our fence lets it in, and the next start empties it (when the runtime is built)', async () => {
+    const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
+    const bin = path.join(DSH, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
+    const text = (/** @type {any} */ m) => (typeof m.content === 'string' ? m.content : m.content.map((/** @type {any} */ c) => c.text).join(''));
+    /** @type {string[]} */ let answers = [];
+    // The model lists everything, then reads the file the answer names, then says it is done.
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        const got = JSON.parse(raw).messages.filter((/** @type {any} */ m) => m.role === 'tool').map(text); if (got.length) answers = got;
+        const saved = /stored at: (.+?glob-results\.txt)/.exec(got[0] || '');
+        const next = got.length === 0 ? ['glob', { pattern: '**/*.txt' }] : got.length === 1 && saved ? ['read', { file_path: saved[1] }] : null;
+        const delta = next ? { role: 'assistant', tool_calls: [{ index: 0, id: `call_${got.length}`, type: 'function', function: { name: next[0], arguments: JSON.stringify(next[1]) } }] } : { role: 'assistant', content: 'Done.' };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const [d, end] of [[delta, null], [{}, next ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`);
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
+    const names = Array.from({ length: 150 }, (_, i) => `f${String(i).padStart(3, '0')}.txt`);
+    for (const n of names) fs.writeFileSync(path.join(r.dir, n), 'x');
+    const lists = path.join(r.data, 'lol-studio', 'dsh', 'lol-lists');
+    fs.mkdirSync(lists, { recursive: true }); fs.writeFileSync(path.join(lists, 'before.txt'), 'the project before');
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'long-list', model: 'm', text: 'x' });
+      assert.equal(a.ok, true, JSON.stringify(a));
+      assert.deepEqual(await r.done(a.turnId, 60000), { reason: 'completed' });
+      assert.equal(answers.length, 2, 'it listed, then read');
+      assert.ok(answers[0].includes(lists), `saved in our folder: ${answers[0].slice(-300)}`);
+      for (const n of names) assert.ok(answers[1].includes(n), `${n} is in what it read: ${answers[1].slice(0, 200)}`);
+      assert.ok(!fs.existsSync(path.join(lists, 'before.txt')), 'what an earlier start left is gone');
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 90000 });
 
   test('studio: "Tell it" — read at the next step and followed; after the last step the turn goes on; stopped unread it reaches nobody else; one said to another turn is refused', async () => {
     const r = rig({ roundWaitMs: 2000 });
