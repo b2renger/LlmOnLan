@@ -1,7 +1,7 @@
 # STRATA_ENGINE_PLAN: Strata as an engine beside Ollama
 
 **Status: approved by the owner, 2026-12-30 (19:37, 22:33).** *"we should have it as an alternative to ollama"*. For the farm's release after v0.0.72. **Steps 1 and 2 are
-built (2026-12-31, not released); step 3, the real Strata behind the farm on a graphics card, has not been run.**
+built; step 3, the real Strata behind the farm on a graphics card held to 7, 8 and 12 GB, passed on 2026-12-31 at 16:17 ([RESULTS](../spike/RESULTS.md)).**
 
 [Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small graphics card: what the card can't hold stays in the computer's ordinary memory. Measured on
 2026-12-30 ([RESULTS](../spike/RESULTS.md)): on a card of 8 GB, 80 tokens a second where Ollama gives 30, with answers as good.
@@ -55,9 +55,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 ## What we don't know
 
 - Its speed on a real home computer: we imitated a small card inside a big one, beside a strong processor.
-- Strata behind the farm on a real card: only a stand-in, and the real program without a card.
 - More than 32,768 tokens for each person, a Mac, Linux, an AMD card, a week of use.
-- Several people at once on a small card: tried only with the whole big card.
+- A real card of 8 GB: as it starts, Strata takes about 10 GB of ours for a moment, then 6.6.
 
 ## What was built (2026-12-31)
 

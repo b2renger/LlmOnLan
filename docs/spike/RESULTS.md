@@ -3422,6 +3422,32 @@ twice: `class-bench.mjs`, a new text of about 4,000 tokens, then two follow-ups.
 - **Not tried:** a real student's computer (this one has a strong processor, which counts when part of the model is outside the card), a Mac, AMD, more than 32,768 tokens, our client on it, a week of use.
 - Before each run the card was empty. Physika's baking ran beside Compact's 28 questions and French, which aren't timed.
 
+# Strata behind a real farm, the card held to a small one's size (RTX PRO 6000, the farm closed, 2026-12-31 16:08-16:17, by day)
+
+**Why:** STRATA_ENGINE_PLAN step 3, the condition of farm-v0.0.73. **What:** a farm of this checkout, *Serve with Strata* from the panel's own route, Qwen4 35B Balanced, 32,768 tokens a person, pictures on, thinking off; the card held by
+`--vram-reserve-mib`. Each figure twice, `class-bench.mjs`: a new text of about 4,000 tokens, then two follow-ups. The script: `docs/spike/runs/closed-farm/strata.mjs`.
+
+| The card held to | Places | People asking | First word on a new text (the last one's) | Tokens a second for each, once under way |
+|---|---|---|---|---|
+| 7 GB (an 8 GB card beside a screen) | 2 | 1 | 1.7 / 1.6 s | 89 / 87 |
+| 8 GB | 2 | 1 | 1.7 / 1.5 s | 125 / 116 |
+| 8 GB | 2 | 2 | 3.2 / 3.2 s | 49 / 55 |
+| 8 GB | 8 | 1 | 1.6 / 1.6 s | 100 / 100 |
+| 8 GB | 8 | 8 | **13.4 / 13.4 s** | **13 / 15** |
+| 12 GB | 4 | 1 | 1.3 / 1.3 s | 206 / 196 |
+| 12 GB | 4 | 4 | 5.3 / 5.6 s | 53 / 58 |
+
+- **It serves:** a question, a picture read (2.5 s), a tool called, a sum with thinking. The first start of the day took 167 s, the next one 56 s, a change of settings about a minute.
+- **Eight people on 8 GB works, and is slow:** the panel's own choice of 2 places on a small card is right.
+- **What it takes:** 40.9 GB of the computer's memory in every case (31 to 36 GB counted against Windows' limit). On the card, held to 8 GB: 6.6 GB while people ask (its engine 5.1, its picture reader 1.5), **and about 10 GB for a moment as it starts**, seen at both starts: on a real 8 GB card
+  Windows would lend that moment ordinary memory. Not tried on a real small card.
+- **It leaves no chat behind.** The words of the chat were searched in every file it writes, as text and as UTF-16, 35 seconds after a question while it served, and after the stop: none. The files it changed were read: its settings, its logs (names, sizes, speeds, no word of a question or an answer), no kept
+  conversation. A picture's numbers (7.6 MB) are in its folder while it serves; the folder is gone after the stop.
+- **It sends nothing out:** it did try `github.com` once, by itself, at a start; the farm starts it with an address that leads nowhere, so the call was refused (its own note, `refused-hosts.json`).
+- After *Serve with Ollama*: no process of its own left, the card given back.
+- **One fault, of the script:** the first run stopped on a file the engine holds locked. The search now names such a file and reads it after the stop.
+- **Not tried:** a real card of 8 or 12 GB, a computer with 64 GB of memory, a day of use.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
