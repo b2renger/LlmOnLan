@@ -62,6 +62,17 @@ export default (test) => {
     assert.equal(out[1], other); assert.deepEqual(said(list), [[], null, []]);
   });
 
+  test('lol-stage: each shot has a place, never the same twice running, and a word on it is still read', async () => {
+    await ready(); const x = { things: () => ({}) }; const places = L.placesOf(Array(9).fill(x)); assert.ok(places.every((/** @type {string} */ p, /** @type {number} */ i) => L.PLACES.includes(p) && p !== places[i - 1]), places.join());
+    assert.deepEqual(L.placesOf([x, { ...x, set: 'arch' }, x, x, {}, { ...x, set: 'sky' }]), ['window', 'arch', 'disc', 'window', '', 'arch']); // a line without things has none; a place that does not exist is chosen
+    const lum = (/** @type {string} */ c) => M.lin(c).reduce((/** @type {number} */ s, /** @type {number} */ v, /** @type {number} */ i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    for (const wall of ['#f2ead8', '#12324a', '#0c0d12', '#f1b434', '#c8412e', '#2f7d4f', '#8a8a8a']) for (const color of ['a', 'b', 'c', 'd', '#ffffff']) for (const kind of ['disc', 'arch']) {
+      const ink = lum(wall) > 0.18 ? '#17150f' : '#f7f0e0'; const P = { studio: { wall, ink }, S: 3, wallZ: -2, big: [{}], things: () => ({ ball: { ...ball, color } }), body: { mid: [0, 0.5, 0], lo: [-0.5, 0, -0.5], hi: [0.5, 1, 0.5] }, camera: () => ({ eye: [0, 1, 6] }) };
+      const { shape, shapeColor } = L.placeOf(P, kind); assert.ok(shape.every(Number.isFinite) && shape[2] >= 0.4 && shape[2] <= 3.2, JSON.stringify(shape));
+      const [hi, lo] = [lum(ink), lum(shapeColor)].sort((a, b) => b - a); const [h2, l2] = [lum(ink), lum(wall)].sort((a, b) => b - a); const least = Math.min(4.5, (h2 + 0.05) / (l2 + 0.05)); assert.ok((hi + 0.05) / (lo + 0.05) >= least - 0.05, `${ink} on ${shapeColor}, wall ${wall}`);
+    }
+  });
+
   test('lol-stage: each fault is said in words, with what to do', async () => {
     await ready();
     const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');

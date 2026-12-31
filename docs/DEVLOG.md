@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (13:22-14:01), by day: **a place for each shot of the films** (branch `next`, not on `main`)
+
+The owner, 12:23: *"Yes this is the direction but we can still go further"*. On the bench, the films' weakest point had become the empty room round the thing.
+
+- **Each shot of *Matter and light* stands in a place** made of the film's colours: a window's light (by day, or moonlight in a dark shot), a disc or an arch behind the thing, washes of colour on the walls, dust in the light (`placesOf`, `placeOf`, `dust` in `lol-stage.mjs`; `panes`, `panel`, `washes` in the ground's formula of `lol-matter.mjs`). The skill gained one sentence, on `set`.
+- **Words on the wall rise letter by letter,** 0.78 s in all, painted again in the same texture.
+- **Drawn on the processor, at a quarter of the size: 18 films the farm's model had written, without a line changed,** among them one upright and one square. No shape hides its subject. One fault was found by the new unit check and not by eye: on a red wall the disc came out orange, and the cream word on it was harder to read than on the bare wall. The shape's colour now moves away from the ink until the word reads as well.
+- **Two of my explanations were wrong and are out:** a word cut at its first letter was the shot leaving, not the word arriving; a grey *le jour* was the small preview, it is as black as before at full size.
+- **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is the check of tutorial 60, whose picture is still to be taken); lint 0.
+- **Not run:** the cost on the graphics card and on a Mac, and a film written by the model with the new sentence: when the card is free.
+
 ## 2026-12-31 (12:31-13:21), by day: **simpler people in the films, their letters, and the camera's files on GitHub** (branch `next`, not on `main`)
 
 The owner's answers of 12:23: *"the characters are bad though they should be simpler. No sound. Yes to typeface"*, and yes to publishing the Watch box's nine files with their two privacy sentences.

@@ -2,7 +2,7 @@
 // lol-stage.mjs — a film with matter and light (FILM_CRAFT_PLAN; the style `matiere` of LOL Motion, the skill motion-matter). A shot says
 // what is in it and what must be seen. The camera, the size and the place of the words, the light of the ground and the passage to the
 // next shot are worked out here, from the moment `t` alone; and so is what is wrong with it, without looking at the picture.
-import { within, clock, MAX, KIND, MATTER, tones, tone, whole, sound, group, matter, STUDIO, cut, print, wall, quat, qrot, lin, norm, cross, mix, out, into, both, spring, breathe, clamp } from './lol-matter.mjs';
+import { within, clock, MAX, KIND, MATTER, tones, tone, whole, sound, group, matter, STUDIO, cut, print, wall, rewall, quat, qrot, lin, norm, cross, mix, out, into, both, spring, breathe, clamp } from './lol-matter.mjs';
 export { group, melt, out, into, both, spring, wind, fall, squash, breathe, mix } from './lol-matter.mjs';
 const FACE = '"LOL letters", "Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const hex = (c) => `#${c.map((v) => Math.round(clamp(v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')).join('')}`;
@@ -26,12 +26,20 @@ const line = (g, text, x, y, size, weight = 800, gap = -0.03) => { g.font = font
 const measure = (text, weight = 800, gap = -0.03) => { pen.font = font(200, weight); pen.letterSpacing = `${gap * 200}px`; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
 /** A text in n rows of about the same length. */
 const rowsOf = (text, n) => { const words = String(text).split(/\s+/).filter(Boolean); const all = words.join(' ').length; const rows = [[]]; for (const x of words) { const last = rows[rows.length - 1]; if (last.length && rows.length < n && [...last, x].join(' ').length > all / n * 1.15) rows.push([x]); else last.push(x); } return rows.map((r) => r.join(' ')); };
-const LEAD = 0.98;
+const LEAD = 0.98; const COMES = 0.78;   // a word on the wall is whole after so many seconds
 const onWall = new Map(); const solid = new Map(); const printed = new Map();
 /** A text on the wall in n rows, as large as its picture allows: where its ink is, in parts of the picture. It is painted when it is first shown. */
 export function wallWord(text, n) {
   const id = `${n} ${text}`; let r = onWall.get(id); if (r) return r; const rows = rowsOf(text, n); const ms = rows.map((x) => measure(x)); const w = Math.max(...ms.map((m) => m.w)); const { up } = ms[0]; const { down } = ms[ms.length - 1]; const high = up + down + (rows.length - 1) * LEAD; const size = Math.min(1960 / w, 940 / high); const top = 512 - high * size / 2; const base = top + up * size; let there = false;
-  r = { rows: rows.length, em: size / 1024, wide: w * size / 2048, top: top / 1024, low: 1 - top / 1024, name: `say:${id}`, /** The heights where the bodies of its letters are, from the top of its ink, down to the line they stand on. */ lines: rows.flatMap((_, i) => [up * 0.2, up - Math.min(0.42, up * 0.8), up - 0.24, up - 0.05].map((y) => (i * LEAD + y) / high)), show() { if (!there) wall(r.name, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base + i * LEAD * size, size))); there = true; return r.name; } }; r.aspect = r.wide * 2 / (r.low - r.top); onWall.set(id, r); return r;
+  r = { rows: rows.length, em: size / 1024, wide: w * size / 2048, top: top / 1024, low: 1 - top / 1024, name: `say:${id}`, /** The heights where the bodies of its letters are, from the top of its ink, down to the line they stand on. */ lines: rows.flatMap((_, i) => [up * 0.2, up - Math.min(0.42, up * 0.8), up - 0.24, up - 0.05].map((y) => (i * LEAD + y) / high)), /** Each letter rises from behind its line, a little after the one before it. `age`: the seconds since the word came. */
+    show(age = 9) {
+      const all = (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base + i * LEAD * size, size)); if (!there) wall(r.name, all); const now = age >= COMES ? 0 : Math.max(1, Math.round(age * 60)); if (!there && !now) { there = true; r.now = 0; return r.name; } there = true; if (r.now === now) return r.name; r.now = now;
+      const step = Math.min(0.035, 0.3 / String(text).length); let n = 0;
+      rewall(r.name, !now ? all : (g, W) => rows.forEach((x, i) => {
+        g.font = font(size); g.letterSpacing = `${-0.03 * size}px`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const y = base + i * LEAD * size; const x0 = W / 2 - 0.015 * size - g.measureText(x).width / 2; g.save(); g.beginPath(); g.rect(0, y - 1.02 * size, W, 1.27 * size); g.clip();
+        let so = ''; for (const l of x) { so += l; const p = spring(age, 0.02 + step * n++, 0.42, 0.18); g.fillText(l, x0 + g.measureText(so).width - g.measureText(l).width, y + 1.3 * size * (1 - p)); } g.restore();
+      })); return r.name;
+    } }; r.aspect = r.wide * 2 / (r.low - r.top); onWall.set(id, r); return r;
 }
 const APART = 0.06;   // solid letters have a round edge: set as close as printed ones, they grow into each other
 /** A word in solid letters that stand on the ground, in n rows; one whose last row has a tail (g, p, j) is written in capitals, so that nothing sinks. */
@@ -149,19 +157,48 @@ function extra(m) {
   const x = { ...(m || {}) }; if (Array.isArray(x.lamp)) { const all = (Array.isArray(x.lamp[0]) ? x.lamp : [x.lamp]).map((l) => [0, 1, 2, 3].map((i) => (Number.isFinite(+l[i]) ? +l[i] : i === 3 ? 1 : 0))).filter((l) => l[3] > 0); const sum = all.reduce((a, l) => a + l[3], 0); if (sum) x.lamp = [0, 1, 2].map((i) => all.reduce((a, l) => a + l[i] * l[3], 0) / sum).concat(sum); else delete x.lamp; } else delete x.lamp;
   if (Array.isArray(x.lampColor)) [x.lampColor] = x.lampColor; for (const k of ['bloom', 'light', 'ambient', 'edge', 'open', 'focus']) if (k in x && !Number.isFinite(x[k])) delete x[k]; return x;
 }
+/**
+ * The place a shot stands in, made of the film's own colours: light through a window, a large shape behind the thing, a colour on the
+ * walls. Chosen from the shot's rank, never the same twice in a row; `set`: 'window', 'disc', 'arch' or 'plain' when a shot asks for one.
+ */
+export const PLACES = ['window', 'disc', 'arch', 'plain'];
+export function placesOf(list) { let last = ''; let n = 0; return list.map((s) => { if (!s.things) return (last = ''); let k = PLACES.includes(s.set) ? s.set : ''; while (!k) { const x = ['window', 'disc', 'window', 'arch'][n++ % 4]; if (x !== last) k = x; } return (last = k); }); }
+const eyeOf = (c) => lin(c).map(Math.sqrt); const apart = (a, b) => Math.hypot(...eyeOf(a).map((v, j) => v - eyeOf(b)[j])); const vivid = (c) => { const x = eyeOf(c); return Math.max(...x) - Math.min(...x); };
+export function placeOf(P, kind) {
+  const { studio, body, wallZ, S } = P; const wall = studio.wall; const dark = lum(wall) < 0.08; const word = P.big.length > 0; const forms = flat(P.things(S * 0.6)).map((f) => [f.rgb ? hex(f.rgb) : f.color || '#cccccc', Math.max(...whole(f))]); const most = Math.max(...forms.map((f) => f[1]), 0.01);
+  /** The film's colours mixed into the wall, best first: far from the thing it stands behind, and still a colour (blue in a tan wall is a grey). */
+  const least = Math.min(4.5, ratio(studio.ink, wall)); const read = (c) => { for (let i = 0; i < 12 && ratio(studio.ink, c) < least; i += 1) c = toward(c, lum(studio.ink) > lum(wall) ? '#000000' : '#ffffff', 0.12); return c; };   // a word reads on the shape as it does on the wall
+  const tints = ROLES.map((r) => (tones[r] ? r : INKS[r])).map((r) => { const c = toward(wall, r, dark ? 0.13 : word ? 0.3 : 0.6); return { c: word ? read(c) : c, r, k: Math.min(0.5, ...forms.filter((f) => f[1] > most * 0.3).map((f) => apart(f[0], c))) + 1.3 * vivid(c) - (dark ? 1.2 * Math.max(0, lum(c) - 0.09) : 0) - (ratio(studio.ink, c) < 4.5 ? 1 : 0) }; }).sort((x, y) => y.k - x.k);
+  const c = P.camera(S * 0.6); const k = clamp((wallZ - c.eye[2]) / Math.min(-0.2, body.mid[2] - c.eye[2]), 1, 4); const at = [0, 1].map((j) => c.eye[j] + (body.mid[j] - c.eye[j]) * k); const hw = (body.hi[0] - body.lo[0]) / 2; const hh = (body.hi[1] - body.lo[1]) / 2; const r = clamp(k * Math.max(hh * 1.25, hw * 0.95), 0.5, 3.2);
+  const o = { wash: [[tints[0].r, dark ? 0.4 : 0.14], [tints[1].r, dark ? 0.22 : 0.08]] };
+  if (kind === 'window') Object.assign(o, { pane: [1, r * 0.85, r * 1.05, r * 0.07], paneAt: [at[0] + r * 0.35, Math.max(at[1], r * 0.7), wallZ], paneIn: dark ? [2.1, 2.5, 3.2] : [1.14, 1.09, 0.98], paneOut: dark ? [0.75, 0.75, 0.8] : [0.66, 0.68, 0.73] });
+  if (kind === 'disc' || kind === 'arch') Object.assign(o, { shape: kind === 'arch' ? [at[0], Math.max(0.2, at[1] + hh * k * 0.35), r * 0.85, 2] : [at[0], Math.max(at[1], r * 0.55), r, 1], shapeColor: tints[0].c });
+  return o;
+}
+const ROLES = ['a', 'b', 'c', 'd']; const INKS = { a: '#e4573d', b: '#2f6db3', c: '#f1b434', d: '#3f8f5f' };
 /** The light of what shines, when the shot gives no lamp of its own: from the middle of all of it, its colour, stronger when it is larger; less in a studio that is already bright. */
 function lampOf(forms, dark) {
   const lit = forms.filter((f) => f.glow > 0.4).map((f) => { const [a, b, c] = whole(f); const h = [...box(f).h].sort((x, y) => y - x); return { f, w: Math.min(3, f.glow) * (f.kind === 'ring' ? 12 * a * c : f.kind === 'ball' ? 3 * h[0] * h[1] : f.kind === 'cut' || f.kind === 'figure' ? 1.5 * h[0] * h[1] : 4 * h[0] * h[1]) }; }); const sum = lit.reduce((s, x) => s + x.w, 0); if (sum < 0.01) return {};
   const mean = (of) => [0, 1, 2].map((j) => lit.reduce((s, x) => s + of(x.f)[j] * x.w, 0) / sum); const at = mean((f) => f.at); const c = mean((f) => f.rgb || lin(f.color || '#cccccc')); const most = Math.max(...c, 1e-3);
   return { lamp: [at[0], at[1] + 0.12, at[2] + 0.3, Math.min(dark ? 1.8 : 0.35, sum * (dark ? 0.8 : 0.2))], lampColor: hex(c.map((v) => v / most)) };
 }
+/** Specks of dust in the light, between the eye and the thing: they drift, and the nearest are the least sharp. */
+function dust(g, P, c, t, focus, dark) {
+  const W = g.canvas.width; const H = g.canvas.height; const h = (n) => { const x = Math.sin(n * 127.1 + P.S * 7.7) * 43758.5453; return x - Math.floor(x); }; g.save(); g.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+  for (let i = 0; i < 26; i += 1) {
+    const far = focus * (0.35 + 0.6 * h(i)); const u = (h(i + 40) - 0.5) * WIDE * 1.2 + 0.03 * Math.sin(t * 0.5 + i) + 0.012 * t; const v = (h(i + 80) - 0.5) * 1.2 + 0.02 * Math.sin(t * 0.7 + i * 2) + 0.01 * t; const r = H * (0.0016 + 0.011 * Math.abs(1 - focus / far) * h(i + 120)); const a = (dark ? 0.34 : 0.5) * clamp(H * 0.0022 / r, 0.1, 1) * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 5));
+    const x = W / 2 + u * H; const y = H / 2 - v * H; const s = g.createRadialGradient(x, y, r * 0.5, x, y, r); const k = dark ? '200,214,255' : '255,250,238'; s.addColorStop(0, `rgba(${k},${a})`); s.addColorStop(1, `rgba(${k},0)`); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  g.restore();
+}
 /** The moment of the shot's own time that the film shows at t. */
 const timeOf = (P, t) => P.from + t * (P.S - P.from) / P.S;
 function picture(P, g, at_) {
   const { s, S, studio } = P; const t = timeOf(P, at_); const c = P.camera(t); const more = extra(typeof s.more === 'function' ? s.more(t, S) : s.more); const forms = flat(P.things(t)).map((f) => (f.print !== undefined && typeof f.print !== 'number' ? { ...f, print: printCell(f) } : f));
   for (const { w, f, up, rows, rise } of P.stand) { const at = w.at ?? 0.1; const p = spring(t, at, 0.75, 0.38); if (t < at) continue; const m = solidWord(w.say, rows); forms.push(rise ? { ...f, cell: m.cell, size: f.size.map((x) => x * Math.max(0.02, p)) } : { ...f, cell: m.cell, at: [f.at[0], f.at[1] - up * 1.15 * (1 - p), f.at[2]] }); }
-  const b = P.big[0]; if (b && b.best) b.best.m.show(); const near = P.body.mid; const focus = Math.max(0.2, Math.hypot(...near.map((x, j) => x - c.eye[j])) - (P.body.hi[2] - P.body.lo[2]) * 0.35); const k = b && b.wall ? out(t, b.at, b.at + 0.35, 2) : 0; /** How far out of focus the wall is when the lens is wide open: a word that is to be read is never a blur. */ const soft = Math.abs(c.eye[2] - P.wallZ - focus) / Math.max(0.1, c.eye[2] - P.wallZ); const open = mix(BLUR[P.size], BLUR[P.to], both(t, 0, S)) * (b ? 0.55 : 1);
-  matter(g, { t, studio, forms, wall: b && b.wall ? { ...b.wall, ink: k } : { name: '', z: P.wallZ, high: 3, ink: 0 }, eye: c.eye, target: c.target, lens: c.lens, focus, open: b ? mix(open, Math.min(open, 0.1 / Math.max(soft, 0.05)), both(t, b.at - 0.3, b.at + 0.2)) : open, pool: [near[0], near[1], near[2] - 0.6, Math.max(3.2, Math.hypot(...P.body.hi.map((x, j) => x - P.body.lo[j])) * 1.5)], edge: 0.34, ...(more.lamp ? {} : lampOf(forms, lum(studio.floor) < 0.12)), ...more });
+  const b = P.big[0]; if (b && b.best) b.best.m.show(t - b.at); const near = P.body.mid; const focus = Math.max(0.2, Math.hypot(...near.map((x, j) => x - c.eye[j])) - (P.body.hi[2] - P.body.lo[2]) * 0.35); const k = b && b.wall && t > b.at ? 1 : 0; /** How far out of focus the wall is when the lens is wide open: a word that is to be read is never a blur. */ const soft = Math.abs(c.eye[2] - P.wallZ - focus) / Math.max(0.1, c.eye[2] - P.wallZ); const open = mix(BLUR[P.size], BLUR[P.to], both(t, 0, S)) * (b ? 0.55 : 1);
+  P.set = P.set || placeOf(P, P.place); matter(g, { t, studio, forms, ...P.set, ...(P.set.shape ? { shape: [P.set.shape[0], P.set.shape[1], P.set.shape[2] * mix(0.93, 1.04, out(t, 0, S, 1.6)), P.set.shape[3]] } : {}), ...(P.set.paneAt ? { paneAt: [P.set.paneAt[0] + 0.05 * t, P.set.paneAt[1], P.set.paneAt[2]] } : {}), wall: b && b.wall ? { ...b.wall, ink: k } : { name: '', z: P.wallZ, high: 3, ink: 0 }, eye: c.eye, target: c.target, lens: c.lens, focus, open: b ? mix(open, Math.min(open, 0.1 / Math.max(soft, 0.05)), both(t, b.at - 0.3, b.at + 0.2)) : open, pool: [near[0], near[1], near[2] - 0.6, Math.max(3.2, Math.hypot(...P.body.hi.map((x, j) => x - P.body.lo[j])) * 1.5)], edge: 0.34, ...(more.lamp ? {} : lampOf(forms, lum(studio.floor) < 0.12)), ...more });
+  dust(g, P, c, t, focus, lum(studio.wall) < 0.08);
   const W = g.canvas.width; const H = g.canvas.height; const unit = Math.min(W, H) / 1080; let y = H * (tall() ? 0.88 : 0.913);
   for (const w of [...P.captions].reverse()) { const at = w.at ?? 0.6; const q = out(t, at, at + 0.45); const fit = (rows) => Math.min(50 * unit, ...rows.map((x) => W * 0.86 / measure(x, 600).w)); let rows = [w.say]; if (fit(rows) < 44 * unit) rows = rowsOf(w.say, 2); const size = fit(rows); if (q) { g.save(); g.globalAlpha = q; g.fillStyle = studio.ink; rows.forEach((x, i) => line(g, x, W / 2, y - (rows.length - 1 - i) * size * 1.2 + 24 * unit * (1 - q), size, 600)); g.restore(); } y -= rows.length * size * 1.24; }
   if (s.over) { g.save(); s.over(g, t); g.restore(); }
@@ -202,7 +239,7 @@ const say = FR ? {
 export function stage(list, o = {}) {
   WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
   const next = (i) => (list[i + 1] && list[i + 1].things ? list[i + 1] : null);
-  const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } return (plans[i] = plans[i] || plan(list[i], i, list)); };
+  const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } if (!plans[i]) { plans[i] = plan(list[i], i, list); plans[i].place = places[i]; } return plans[i]; }; const places = placesOf(list);
   return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
 }
 

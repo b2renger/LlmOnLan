@@ -61,7 +61,8 @@ order. No `Math.random()`, no variable that grows. A turn, a size, a place is al
 ## 3. A shot
 
 - `ground`: `'day'` (light), `'night'` (black: chrome, glass and lamps shine) or a colour, for the floor and the wall. Two shots in a
-  row never have the same.
+  row never have the same. The library builds the place round the thing (a window's light, a large disc or an arch behind it, in the
+  film's colours). `set`: `'window'`, `'disc'`, `'arch'`, `'plain'`, only if a shot needs one.
 - `size`: `'macro'` (a detail fills it), `'close'`, `'medium'`, `'wide'`; `to`: the size at the end when the camera goes nearer or away.
   `from`: `'front'`, `'left'`, `'right'`, `'left side'`, with `low`, `high` or `above`. `side`: `'left'` or `'right'` only when you
   must decide where the thing stands: without it the library finds the place where the thing is largest and the word whole. `see: 'flower'`

@@ -101,6 +101,11 @@ One WebGL2 context for the whole film, after the 2D drawing. A few named words t
 Rules: every picture comes from the moment `t` alone, in any order; without a graphics card the film plays with the plain drawing and says so; the grain never hides a still shot from the check; the time to make the .mp4 is measured for each word (the neon style already takes 150 s
 for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
+### The place
+
+**Built on the branch, 2026-12-31, 14:01** (the owner, 12:23: *"we can still go further"*). What was still poor was the empty room round each thing: a bare cream or black studio, the same in every shot. The library now builds a place from the film's own colours, inside the ground's own formula: the light of a window by day or by moonlight, a large disc or an arch behind the thing, a colour on the walls, a little dust in the light.
+It changes at each shot, never the same twice running. The words on the wall rise letter by letter. No film's text changes, and a shot may ask with `set: 'window' | 'disc' | 'arch' | 'plain'`. A word is as easy to read on the shape as on the bare wall: the shape's colour moves away from the ink until it is (a unit check). **Not measured yet:** what it costs on a graphics card, and on a Mac.
+
 ### Letters
 
 Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. A person changes it with the menu **Letters**, beside the colours, which only this style has. Solid letters are set wider apart: they grew into each other.
