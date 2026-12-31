@@ -17,6 +17,7 @@ registerStrings('film', {
   style: 'Style',
   style_affiche: 'Poster', style_papier: 'Cut paper', style_riso: 'Two-ink print', style_carnet: 'Sketchbook', style_argile: 'Clay', style_bd: 'Comic', style_neon: 'Neon', style_matiere: 'Matter and light',
   colours: 'Colours',
+  letters: 'Letters', letters_bricolage: 'Bricolage', letters_fraunces: 'Fraunces', letters_syne: 'Syne', tipLetters: 'Another typeface for the film’s words, at once: nothing is asked of the agent',
   pal_rouge: 'Red', pal_nuit: 'Night', pal_terre: 'Earth', pal_mer: 'Sea', pal_rose: 'Pink', pal_menthe: 'Mint', pal_encre: 'Ink', pal_tableau: 'Blackboard',
   pal_bonbon: 'Sweets', pal_pop: 'Pop', pal_ville: 'City', pal_foret: 'Forest', pal_studio: 'Studio', pal_soir: 'Evening',
   format: 'Format',

@@ -3,8 +3,9 @@
 // drawing kit's own; a change of one shot moves one line; what the agent is asked names one file; every other file of the
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, LETTERS, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -16,6 +17,12 @@ const paths = ['film.json', 'index.html', 'look.mjs', 'shots/01-depart/shot.mjs'
 export default (/** @type {any} */ test) => {
   test('film: the styles and the palettes offered are those the kit draws, in its order', () => {
     assert.deepEqual(Object.entries(STYLES).map(([k, p]) => [k, [...p]]), Object.entries(DRAWN).map(([k, s]) => [k, Object.keys(/** @type {any} */ (s).palettes)]));
+  });
+
+  test('film: the typefaces offered are the files that come with the kit, and those its page knows', () => {
+    const kit = new URL('../../../assets/agent-page/', import.meta.url);
+    assert.deepEqual(readdirSync(kit).filter((f) => f.endsWith('.ttf')).sort(), LETTERS.map((n) => `lol-${n}.ttf`).sort());
+    assert.deepEqual(/const LETTERS = (\[[^\]]+\])/.exec(readFileSync(new URL('lol-film.mjs', kit), 'utf8'))?.[1].match(/\w+/g), [...LETTERS]);
   });
 
   test('film: a new film takes what was chosen, and only what exists', () => {
@@ -151,7 +158,7 @@ export default (/** @type {any} */ test) => {
   test('hand: a shot is given again to EffectCraft when its drawing, its length or the film\'s style changed, and not for a word of the list', () => {
     const [s] = film.shots; const k = baseKey(film, s, ['a', 'b']);
     assert.equal(baseKey(film, { ...s, name: 'x', ask: 'y', effect: true }, ['a', 'b']), k);
-    for (const o of [baseKey(film, s, ['a2', 'b']), baseKey(film, s, ['a', 'b2']), baseKey(film, { ...s, seconds: 5 }, ['a', 'b']), baseKey({ ...film, palette: 'x' }, s, ['a', 'b']), baseKey({ ...film, width: 1080 }, s, ['a', 'b'])]) assert.notEqual(o, k);
+    for (const o of [baseKey(film, s, ['a2', 'b']), baseKey(film, s, ['a', 'b2']), baseKey(film, { ...s, seconds: 5 }, ['a', 'b']), baseKey({ ...film, palette: 'x' }, s, ['a', 'b']), baseKey({ ...film, width: 1080 }, s, ['a', 'b']), baseKey({ ...film, letters: 'syne' }, s, ['a', 'b'])]) assert.notEqual(o, k);
   });
 
   test('hand: a work shorter or longer than its shot is said, one switched off is not', () => {

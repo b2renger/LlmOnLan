@@ -103,7 +103,7 @@ for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
 ### Letters
 
-Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. Solid letters are set wider apart: they grew into each other.
+Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. A person changes it with the menu **Letters**, beside the colours, which only this style has. Solid letters are set wider apart: they grew into each other.
 
 ## Step 4. Think the film out before drawing it
 

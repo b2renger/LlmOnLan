@@ -12,6 +12,8 @@ export const STYLES = Object.freeze({
   affiche: ['rouge', 'nuit'], papier: ['terre', 'mer'], riso: ['rose', 'menthe'], carnet: ['encre', 'tableau'],
   argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'], matiere: ['studio', 'soir'],
 });
+/** The typefaces of a film with matter and light: assets/agent-page/lol-<name>.ttf, the first one being the default. film.json's "letters". */
+export const LETTERS = Object.freeze(['bricolage', 'fraunces', 'syne']);
 /** @type {Readonly<Record<string, [number, number]>>} */
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);
@@ -266,7 +268,7 @@ export function askTold(film, s, what) {
 }
 
 /** What a shot's own pictures come from: when it changes, its film is made again for the program that holds it. @param {any} film @param {any} s @param {string[]} texts of its file and of look.mjs */
-export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...texts]));
+export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...(film.letters ? [film.letters] : []), ...texts]));
 
 /** A work that does not last as long as its shot. @param {any} s @param {any} said the page's line @returns {{app: string, is: number, shot: number} | null} */
 export function handLength(s, said) {

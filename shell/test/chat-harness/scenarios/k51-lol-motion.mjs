@@ -802,6 +802,12 @@ export default [
             const seen = () => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 90; c.height = 160; const g = /** @type {any} */ (c.getContext('2d')); const k = Math.min(90 / i.width, 160 / i.height); g.drawImage(i, 0, 0, i.width * k, i.height * k); const d = g.getImageData(0, 0, 90, 160).data; let coral = 0; let light = 0; for (let j = 0; j < d.length; j += 4) { const [r, v, b] = [d[j], d[j + 1], d[j + 2]]; if (r > 90 && r > v * 1.5 && r > b * 1.4) coral += 1; if (Math.min(r, v, b) > 150) light += 1; } return { coral: coral / 14400, light: light / 14400, shape: i.width / i.height }; });
             const look = await seen(); h.assert(look.coral > 0.03 && look.light > 0.004, `a coral seed and its word: ${JSON.stringify(look)}`);
             await h.screenshot('k51-j-matter');
+            // Its typeface, by the menu that only this style has: written in the list, and the word is drawn in it. Nothing is asked of the agent.
+            const menu = () => h.eval(() => { const e = /** @type {any} */ (document.querySelector('.film-letters-now')); return [e.hidden, e.value, [...e.options].map((o) => o.textContent)]; });
+            h.eq(await menu(), [false, 'bricolage', ['Bricolage', 'Fraunces', 'Syne']]); const was = await h.eval(() => /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src); const asks = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
+            await fill(h, '.film-letters-now', 'syne'); await until(h, (s) => s.film.letters === 'syne' && s.checked && s.pictures.includes('01-town'));
+            await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [was] }); await h.screenshot('k51-j-syne');
+            h.eq([await menu().then((m) => m[1]), await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length)], ['syne', asks]);
 
             // What cannot be read, a word that does not exist: said in words, and only there; in the computer's language, French or English.
             await redo(shot(", wall: { kind: 'box', at: [0, 2, 0.9], size: [6, 4, 0.05], color: 'b' }"));
@@ -818,7 +824,7 @@ export default [
             const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" (names nothing in things|ne nomme rien de things) \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
             // Another style, with no word to the agent: the same shot, in the other film's colours.
             await redo(shot('')); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
-            await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too');
+            await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too'); h.eq((await menu())[0], true, 'the other styles have letters of their own');
             // A window without WebGL 2 says so.
             await redo(shot('').replace(/^(import.*?;) /, "$1 const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; "));
             const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/this window cannot draw matter and light \(WebGL 2\): take another style|cette fenêtre ne sait pas dessiner la matière et la lumière \(WebGL 2\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
