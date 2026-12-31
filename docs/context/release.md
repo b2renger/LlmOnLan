@@ -131,6 +131,11 @@ built with `electron-builder --publish never`, and every artifact uploaded via
 (422 already_exists, dropped assets), so it's deliberately not used for publishing. The sidecar and coding-agent
 tarballs ride the same release (a coding-agent build that fails is skipped, never fatal). Public repo → the updater needs no token.
 
+**"Latest" is said last** (since 2026-12-31, first used by the release after v0.2.36): the release is created with `--latest=false`, and
+the job `latest` marks it once every build has uploaded its files. Until then the clients read the release before it, which is whole.
+Before, a release was the latest for its whole build (about 40 minutes) with files missing: v0.2.35's Mac coding agent came 15 minutes
+after the rest. A build that fails leaves the older release as the latest: run the failed job again, or `gh release edit <tag> --latest`.
+
 **Each tarball's sum rides beside it** (since v0.2.32, 2026-12-29, review 2026-12-21 L8):
 the upload step writes `<archive>.sha256` (the hex digits and a newline, by a Node one-liner: every runner has Node)
 for each `owui-sidecar-*` and `dsh-runtime-*` archive it uploads. The client's `installFrom` (`sidecarManager.ts`
