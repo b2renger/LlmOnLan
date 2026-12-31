@@ -1010,6 +1010,8 @@ function createHelpers(ctx) {
                     if (!el) throw new Error('input: no element for ' + sel);
                     el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                     const r = el.getBoundingClientRect();
+                    // A person cannot press what is not shown: without this the press lands on 0,0 and the test goes on.
+                    if (!r.width && !r.height) throw new Error('input: ' + sel + ' is there but not shown');
                     return at ? { x: r.left + at.x, y: r.top + at.y } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
                 }, target, o.at || null);
             },

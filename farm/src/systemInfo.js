@@ -17,16 +17,18 @@ function execFileP(cmd, args, timeoutMs = 4000) {
     });
 }
 
-// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores, computeCap, unified }.
+// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver }.
 async function detectHardware() {
     const ramGb = Math.round(os.totalmem() / (1024 ** 3));
     const cpuCores = (os.cpus() || []).length;
     let gpu = 'Unknown GPU';
     let vramGb = 0;
-    const out = await execFileP('nvidia-smi', ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits']);
+    let driver = null;   // NVIDIA's, "580.88": Strata needs a recent one (strata.js)
+    const out = await execFileP('nvidia-smi', ['--query-gpu=name,memory.total,driver_version', '--format=csv,noheader,nounits']);
     if (out) {
-        const [name, memMb] = (out.split(/\r?\n/)[0] || '').split(',').map((s) => (s || '').trim());
+        const [name, memMb, drv] = (out.split(/\r?\n/)[0] || '').split(',').map((s) => (s || '').trim());
         if (name) { gpu = name; vramGb = Math.round((Number(memMb) || 0) / 1024); }
+        if (name && /^\d+(\.\d+)+$/.test(drv || '')) driver = drv;
     }
     // Unified-memory GPUs (NVIDIA GB10/Grace-Blackwell in the DGX Spark, Jetson,
     // integrated) share system RAM and report memory.total as 0/[N/A] via nvidia-smi —
@@ -44,7 +46,7 @@ async function detectHardware() {
         const v = cc && (cc.split(/\r?\n/)[0] || '').trim();
         if (v && /^\d+\.\d+$/.test(v)) computeCap = v;
     }
-    return { gpu, vramGb, ramGb, cpuCores, computeCap, unified };
+    return { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver };
 }
 
 // Live GPU stats (refreshed on the health timer): util% + VRAM used/total in GB, and the

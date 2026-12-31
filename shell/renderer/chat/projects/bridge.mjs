@@ -229,7 +229,7 @@ export function endGuest(name) {
  * The IDE's coding agent (src/main/studio.ts, docs/plans/IDE_PLAN.md): a prompt names a project id, a thread, a model and
  * the turn's own id — never a path, a URL or a password (the farm is main's). A turn's records arrive on onEvent,
  * tagged with that id. Every answer is {ok:true,...} or {ok:false, code, message}. null outside the app.
- * @returns {null | {prompt(o: any): Promise<any>, stop(): Promise<any>, status(): Promise<any>,
+ * @returns {null | {prompt(o: any): Promise<any>, tell?: (o: any) => Promise<any>, stop(): Promise<any>, status(): Promise<any>,
  *   serve(projectId: string): Promise<any>, share(projectId: string, on: boolean): Promise<any>, install(): Promise<any>,
  *   history(projectId: string): Promise<any>, changes(projectId: string, oid: string): Promise<any>,
  *   commit(projectId: string, message: string): Promise<any>, restore(projectId: string, oid: string): Promise<any>,
@@ -251,6 +251,8 @@ export function studioDoor() {
     : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app has no project history' }));
   return {
     prompt: (o) => call('prompt', [o]),
+    // Optional: an older shell cannot hear a sentence while its agent works ("Tell it").
+    ...(typeof api.tell === 'function' ? { tell: (/** @type {any} */ o) => call('tell', [o]) } : {}),
     stop: () => call('stop', []),
     status: () => call('status', []),
     serve: (projectId) => call('serve', [String(projectId)]),

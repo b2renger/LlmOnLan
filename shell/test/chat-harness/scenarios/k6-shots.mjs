@@ -220,13 +220,13 @@ export default [
             const one = await str(h, 'parts.dropOnlyOne', { name: 'thesis.pdf', n: 1 });
             await h.waitFor((w) => (Array.from(document.querySelectorAll('.chat-toast')).some((el) => el.textContent === w) ? true : null),
                 { args: [one], timeout: 8000 });
-            const m = await layout(h, [docId]);
-            const noteBox = await h.eval((pid) => {
+            // Both read at one moment: on a slow Mac the box was still moving to its place between two reads (2026-12-31).
+            const at = await h.eval((pid) => {
                 const el = document.querySelector(`#lolcomputer .graph-part[data-id="${pid}"] .graph-doc-note`);
-                const b = el.getBoundingClientRect();
-                return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+                const [note, box] = [el, el.closest('.graph-part')].map((x) => { const b = x.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; });
+                return { note, box };
             }, docId);
-            h.assert(inside(noteBox, m[docId].box), `the refusal is inside its box: ${JSON.stringify({ noteBox, box: m[docId].box })}`);
+            h.assert(inside(at.note, at.box), `the refusal is inside its box: ${JSON.stringify(at)}`);
             await shoot(h, 'k6-shots-too-many-pages');
             h.eq((await h.mock.log({ path: OCR })).length, 0, 'not one page went to the extractor');
             const kept = await h.eval((pid) => {

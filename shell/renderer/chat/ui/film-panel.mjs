@@ -173,7 +173,8 @@ function createPanel(host, app) {
 
   const root = make('div', 'film');
   host.replaceChildren(root);
-  const agent = installRow(doc, door);
+  let noAgent = false;
+  const agent = installRow(doc, door, (missing) => { noAgent = missing; go.textContent = missing ? t('film.makeInstall') : t('film.make'); go.title = missing ? t('film.tipInstall') : t('film.tipMake'); });
 
   // ---- the start ------------------------------------------------------------------------------------------------------------
   const home = make('div', 'film-home');
@@ -208,7 +209,7 @@ function createPanel(host, app) {
   const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
   form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, styles, line, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
-  home.append(agent.el, form, mineTitle, mine);
+  home.append(form, mineTitle, mine);
 
   // ---- a film ---------------------------------------------------------------------------------------------------------------
   const main = make('div', 'film-main');
@@ -268,8 +269,11 @@ function createPanel(host, app) {
     const words = about.value.trim();
     if (!words || !aboutFits()) { about.focus(); return; }
     if (!app.projects || !door) { homeNote.textContent = t('film.noApp'); return; }
-    if (app.controller.isStreaming()) { homeNote.textContent = t('film.busy'); return; }
+    if (app.controller.isStreaming()) { homeNote.textContent = t('film.busy'); return; }      // said before the download, and looked at again after it
     go.disabled = true; homeNote.textContent = '';
+    // No agent on this computer yet: this button says so, the download shows beside it, then the film goes on (owner, 2026-12-31).
+    if (await agent.check() && !(await agent.run())) { go.disabled = false; return; }
+    if (home.hidden || app.controller.isStreaming()) { homeNote.textContent = home.hidden ? '' : t('film.busy'); go.disabled = false; return; }
     try {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
@@ -290,6 +294,7 @@ function createPanel(host, app) {
   const total = () => film.shots.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + (Number(s.seconds) || 0), 0);
   function paint() {
     home.hidden = !!projectId; main.hidden = !projectId;
+    if (projectId) main.prepend(agent.el); else form.insertBefore(agent.el, homeNote);      // where the person looks: beside Make the film, or over the film
     if (app.root) app.root.classList.toggle('is-film-start', !projectId);      // no film: no chat beside it either (css/film.css)
     if (!projectId) return;
     nameEl.textContent = nameEl.title = (film && film.title) || projectName;
@@ -625,6 +630,7 @@ function createPanel(host, app) {
   /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
   async function ask(ids, change, found) {
     if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return false;
+    if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     await writing;
     const page = await app.projects.read(projectId, 'index.html');
     const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
@@ -743,6 +749,7 @@ function createPanel(host, app) {
     }
     if (hand) void hand.watch(visible ? projectId : '');
     if (!projectId) { unmount(); paint(); await paintHome(); return; }
+    void agent.check();
     busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
     if (door) { const s = await door.serve(projectId); if (at !== epoch) return; serveUrl = s && s.ok ? s.url : ''; }
     await refresh();

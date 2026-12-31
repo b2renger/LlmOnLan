@@ -1,6 +1,6 @@
 # LEARN_AND_SUGGEST_PLAN: lessons in the app, an example for each feature, a model that says what it can do
 
-**Status: step 1 approved with its sentence by the owner, 2026-12-30 (19:21). The *Learn* panel of steps 2 to 5 becomes the Docs tab of [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). Nothing is built.** The owner (13:56): *"I also want tutorials in app, examples and I want a model to be
+**Status: step 1 approved with its sentence by the owner, 2026-12-30 (19:21). The *Learn* panel of steps 2 to 5 becomes the Docs tab of [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). Step 1 is built (2026-12-30), for client v0.2.35.** The owner (13:56): *"I also want tutorials in app, examples and I want a model to be
 proactive about telling its users what tools it can activate to create content (with blender, twin appcrafts, generating video with code
 etc.) I want an example for each feature we have."* It completes [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md) (approved the same day), which had
 set lessons aside, and takes the place of [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md)'s step 3. Everything that changes the client waits for v0.2.33.
@@ -75,6 +75,9 @@ when you ask for a thing to be made; never on a question, an explanation or a te
    promised what LOL Vibe was never seen doing (a print-ready leaflet), so the list must also say what each feature doesn't do. And the list makes the model
    think less (491 tokens an answer, 1,334 without): no time added, but its answers' rightness is to be checked with the list on.
 1. **The suggestion in the real chat.** *From you:* question 1. *You see:* the teaser example above, on a laptop with no creative app.
+   **Built 2026-12-30** (`appsDoor.ts`: `TABS`, `RULES`). LlmOnLan's three tabs are always in the list, each with what it doesn't make; the creative apps join it when the computer has some. The switch is the one that existed,
+   *Preferences ▸ Creative apps ▸ Let the chat suggest what this computer can do*. **The tab or the app is named in the answer's first sentence:** at the end, where it first stood, a person had read a page of advice before learning that a tab does the work.
+   Measured on the client's own words ([RESULTS](../spike/RESULTS.md) ▸ *The chat names the tab that makes it*). The tutorial: 49, *The chat says where to make it*.
 2. **The *Learn* panel with six features, whole:** film, web page, ComfyQ picture, documents, Annotate, the Computer. Each with its page, lesson
    and example. *Done when:* you follow two and say whether the length and the tone are right. **This is DOCUMENTATION_PLAN's step 1, made larger.**
 3. **LOL Vibe's other examples** (2 to 9). *Done when:* each opens on a blank profile and a test opens all of them.

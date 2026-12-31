@@ -46,6 +46,7 @@ if (process.argv.includes('--lol-home=1')) api.home = {
 // main.cjs wired the real runner over the mock dsh (build/main/studio.js exists).
 if (process.argv.includes('--lol-studio=1')) api.studio = {
     prompt: (o) => ipcRenderer.invoke('lol:studio:prompt', o),
+    tell: (o) => ipcRenderer.invoke('lol:studio:tell', o),
     stop: () => ipcRenderer.invoke('lol:studio:stop'),
     status: () => ipcRenderer.invoke('lol:studio:status'),
     serve: (projectId) => ipcRenderer.invoke('lol:studio:serve', projectId),
@@ -101,6 +102,9 @@ if (process.isMainFrame === true) {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
         comfyq: (now) => ipcRenderer.invoke('harness:comfyq', now),
         blenderShots: (now) => ipcRenderer.invoke('harness:blender-shots', now),
+        noAgent: (how) => ipcRenderer.invoke('harness:no-agent', how),
+        // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).
+        pageWindow: (op, arg) => ipcRenderer.invoke('harness:page-window', op, arg),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),

@@ -1,9 +1,9 @@
 // LlmOnLan Farm — Electron main process entry.
 //
 // Two lives:
-//   • First run  → a setup wizard downloads the runtime (Python + Ollama), copies the
-//                  farm code, pulls gemma4:26b (and gemma4:12b for document reading), builds the service venvs, and launches
-//                  the farm (installer.ts / runtimeManager.ts).
+//   • First run  → a setup wizard looks at the computer and shows the model that suits it, then downloads the
+//                  runtime (Python + Ollama), copies the farm code, pulls that model, builds the service venvs, and
+//                  launches the farm (installer.ts / runtimeManager.ts).
 //   • Steady     → the window IS the farm's admin panel (/lol/admin in a <webview>,
 //                  token auto-seeded), with thin chrome: status dot, Start/Stop, the
 //                  LAN address, settings + self-update. The FarmSupervisor keeps
@@ -17,13 +17,13 @@ import * as url from 'url';
 import { loadSettings, updateSettings } from './store';
 import { runtimeReady } from './runtimeManager';
 import { farmInstalled } from './paths';
-import { runSetup, setShareMode, ensurePluginPorts, refreshFarmCodeIfUpdated } from './installer';
+import { runSetup, scanSetup, measureDownload, minutesText, setShareMode, ensurePluginPorts, refreshFarmCodeIfUpdated } from './installer';
 import { reapStaleFarm } from './farmProcess';
 import { FarmSupervisor } from './farmSupervisor';
 import { appendFarmLog } from './farmLog';
 import { autostartEntry } from './util';
 import { initUpdateCheck, checkFarmUpdate, setUpdateNotifier } from './updater';
-import { FarmSettings, FarmState, SetupProgress } from './types';
+import { FarmSettings, FarmState, SetupProgress, SetupScan } from './types';
 
 app.setName('LlmOnLan Farm');
 app.commandLine.appendSwitch('lang', 'en-US');
@@ -155,7 +155,6 @@ function currentPrefs() {
         appVersion: app.getVersion(),
         platform: process.platform,
         arch: process.arch,
-        ramGb: Math.round(os.totalmem() / 1e9),
         hostname: os.hostname(),
         // For driving the panel from another browser on the LAN (headless boxes):
         // the token is the panel's login. It lives in this box's own config — only
@@ -178,7 +177,18 @@ function registerIpc(): void {
     // First-run setup (also the Retry path — idempotent). Runs the wizard; once phases 1–4 are done it marks the farm
     // installed and stamps the farm-code version, then launches the farm (phase 5). A failed launch shows the wizard's
     // Retry; the next boot skips the wizard and starts the farm.
-    ipcMain.handle('start-setup', async () => {
+    // The first screen: the computer and the models to choose from, then how long each one's download takes here (the
+    // last choice is always one of the table's, so its file can be asked for).
+    let scan: SetupScan | null = null;
+    ipcMain.handle('scan-setup', async () => {
+        try { scan = await scanSetup(); return { scan }; } catch (e) { return { error: (e as Error).message }; }
+    });
+    ipcMain.handle('measure-download', async () => {
+        const choices = scan?.choices || [];
+        const rate = choices.length ? await measureDownload(choices[choices.length - 1].id) : null;
+        return rate ? Object.fromEntries(choices.map((c) => [c.id, minutesText(c.downloadGb * 1e9 / rate)])) : null;
+    });
+    ipcMain.handle('start-setup', async (_e, modelId?: string) => {
         if (setupRunning) return { ok: false, error: 'Setup already running.' };
         setupRunning = true;
         try {
@@ -192,13 +202,13 @@ function registerIpc(): void {
                 try {
                 // Mark installed + stamp the farm-code version (setup just copied the current
                 // bundle) so the next boot doesn't needlessly re-copy.
-                updateSettings({ installed: true, farmCodeVersion: app.getVersion() });
+                updateSettings({ installed: true, setupModel: null, farmCodeVersion: app.getVersion() });
                 await startFarm();
                 if (supervisor.getState().status !== 'ready') {
                     throw new Error(supervisor.getState().message || 'The farm did not start.');
                 }
                 } finally { supervisor.off('state', relay); }
-            });
+            }, modelId === undefined ? undefined : String(modelId));
             return res;
         } finally {
             setupRunning = false;

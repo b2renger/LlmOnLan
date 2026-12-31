@@ -42,11 +42,11 @@ import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
-import { installPageWindow, frameAllowed, endGuest } from './pageWindow';
+import { installPageWindow, frameAllowed, answerEndGuest } from './pageWindow';
 import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
-    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, releaseAssetUrl, installFrom,
+    checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, newestWith, installFrom,
 } from './sidecarManager';
 import { ShellSettings, DiscoveredFarm, ScanRange, McpoState } from './types';
 import {
@@ -823,7 +823,7 @@ function registerIpc(): void {
     });
     // A sandbox guest that stopped answering: its process ends with it (pageWindow.ts endGuest). The page waits for the answer:
     // the frame must still be in the page when its process is looked up.
-    ipcMain.on('window-end-guest', (e, name) => { e.returnValue = endGuest(e.sender.mainFrame, String(name || ''), runnerUrl()) > 0; });
+    ipcMain.on('window-end-guest', (e, name) => answerEndGuest(e, name, runnerUrl));
 
     ipcMain.handle('set-theme', (_e, theme: ShellSettings['theme']) => {
         const s = updateSettings({ theme });
@@ -976,6 +976,11 @@ function registerIpc(): void {
         const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
         return captureSelf(e.sender, rect, { width, height });
     });
+    // "Tell it": a sentence for the turn that runs, said while the agent works (SPEAK_WHILE_IT_WORKS_PLAN).
+    ipcMain.handle('lol:studio:tell', (_e, o: unknown) => {
+        if (!isObj(o) || !isStr(o.turnId) || !isStr(o.id) || !isStr(o.text) || o.text.length > 100000) return badStudio;
+        return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
+    });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
     // SKILL_SWITCH_PLAN: the skills, a switch by name (never a path: studio.ts moveSkill checks it), the folder opened.
     ipcMain.handle('lol:studio:skills', () => studio().skills());
@@ -1000,8 +1005,8 @@ function registerIpc(): void {
     ipcMain.handle('lol:studio:token', (_e, id: unknown, token: unknown) => (isStr(id) && (token === null || isStr(token)) ? studio().token(id, token as string | null) : badStudio));
     ipcMain.handle('lol:studio:push', (_e, id: unknown) => (isStr(id) ? studio().push(id) : badStudio));
     ipcMain.handle('lol:studio:pull', (_e, id: unknown) => (isStr(id) ? studio().pull(id) : badStudio));
-    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (the latest release's as a
-    // fallback) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
+    // Install the agent: this version's dsh-runtime-<platform>-<arch>.tar.gz from GitHub (another release's as a
+    // fallback, newestWith) into <userData>/dsh-runtime, where resolveRuntime finds it — the sidecar's own download + unpack.
     // A person's click, never automatic; progress rides the studio event channel.
     let installing: Promise<unknown> | null = null;
     ipcMain.handle('lol:studio:install', () => {
@@ -1011,9 +1016,8 @@ function registerIpc(): void {
         installing = (async () => {
             try {
                 say({ phase: 'check' });
-                const url = (await releaseAssetUrl(`v${app.getVersion()}`, name).catch(() => null))
-                    || (await releaseAssetUrl('latest', name).catch(() => null));
-                if (!url) return { ok: false, code: 'E_RUNTIME', message: `There is no ${name} on the release yet.` };
+                const url = await newestWith(app.getVersion(), name);
+                if (!url) return { ok: false, code: 'E_RUNTIME', message: `The coding agent for this computer is not on GitHub (${name}). A new version may be on its way there: try again in an hour.` };
                 await studioApi?.dispose();
                 await installFrom(url, path.join(app.getPath('userData'), 'dsh-runtime'), say, { precompile: false, label: 'the coding agent' });
                 say({ phase: 'done' });

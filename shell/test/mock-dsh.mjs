@@ -17,6 +17,9 @@
 //   "rounds N"                         → create_goal, then N rounds, each writing round-<n>.txt; the last completes it
 //   "goal-maxtokens"                   → create_goal, then the turn ends on max-tokens (dsh disarms the goal)
 //   "goal-stall"                       → create_goal, a normal end, and no round ever comes (a disarmed goal)
+//   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
+// Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
+// user/message, and what it asks (write, replace) is done there. A plugin of its own cannot be asked after the last step.
 // Its final answer quotes the whole prompt it received, so a test can see a recap arrive.
 // Like dsh, it runs LlmOnLan's fence before each file tool (DSH_HOME/lol-fence.mjs, written by studio.ts at every start:
 // the call as JSON on stdin, exit 2 = refused, its stderr the tool's error), so "Plan first" and the project fence act
@@ -25,6 +28,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 let seq = 0;
 let buf = '';
@@ -37,7 +41,21 @@ const status = (sessionId, s) => send({ method: 'session.status', params: { sess
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let callN = 0;
 
+/** LlmOnLan's plugin, loaded as dsh does (a ctx with `on`), asked as `agent/pre-step` is → what was said meanwhile. */
+let preStep = null;
+async function heard(sessionId, step) {
+  const file = process.env.DSH_HOME ? path.join(process.env.DSH_HOME, 'lol-tell.mjs') : '';
+  if (!preStep && file && fs.existsSync(file)) (await import(pathToFileURL(file).href)).apply({ on: (name, fn) => { if (name === 'agent/pre-step') preStep = fn; } });
+  if (!preStep) return;
+  const { messages } = await preStep({ agent: { session: { id: sessionId } }, messages: [], turn: 1, step }, async () => ({ kind: 'enter', messages: [] }));
+  for (const m of messages) event(sessionId, 'user/message', m);
+  for (const m of messages) { said.push(m.content[0].text); await act(sessionId, step, m.content[0].text); }
+}
+/** What was said during this turn, for the final answer. */
+let said = [];
+
 async function tool(sessionId, step, name, args, run) {
+  await heard(sessionId, step);
   const callId = `call-${++callN}`;
   event(sessionId, 'assistant/message', {
     turn: 1, step, usage: { inputTokens: 100, outputTokens: 20, totalTokens: 120 },
@@ -114,7 +132,7 @@ async function turn(sessionId, text) {
   status(sessionId, 'running');
   event(sessionId, 'turn/start', { turn: 1 });
   if (/crash/.test(text)) { await sleep(50); process.exit(3); }
-  if (/slow/.test(text)) await sleep(60000);
+  if (/slow/.test(asksNow(text))) await sleep(60000);
   if (/farm-full/.test(text)) {
     // pi-ai's text for an openai-SDK error: "<status>: <the parsed error object>" (utils/error-body.js formatProviderError).
     const said = { message: 'All 2 seats on this server are in use. Try again in a moment.', type: 'rate_limit_error', code: 'lol_seats_full' };
@@ -144,7 +162,30 @@ async function turn(sessionId, text) {
     status(sessionId, 'idle');
     return;
   }
-  let step = 1;
+  const now = asksNow(text);
+  let step = await act(sessionId, 1, now);
+  for (let i = Number((/steps (\d+)/.exec(now) || [])[1] || 0); i > 0; i--) {
+    await sleep(400);
+    await tool(sessionId, step++, 'glob', { pattern: `step-${i}` }, () => ({ text: 'No files found' }));
+  }
+  await heard(sessionId, step);
+  const told = said.length ? ` [told: ${said.join(' | ')}]` : '';
+  said = [];
+  event(sessionId, 'assistant/message', {
+    turn: 1, step, usage: { inputTokens: 120, outputTokens: 30, totalTokens: 150 },
+    message: { role: 'assistant', content: [{ type: 'reasoning', text: 'Done.' }, { type: 'text', text: `Done. I saw: ${text}${told}${/mcp\?/.test(text) ? ` [the Computer's token: ${process.env.LOL_MCP_TOKEN ? 'set' : 'unset'}]` : ''}` }], source: { kind: 'model', replayState: { response: { stopReason: 'stop' } } } },
+  });
+  // The moment between the last step and the end, long enough for a test to say something in it.
+  if (/late-end/.test(now)) await sleep(1500);
+  event(sessionId, 'turn/end', { turn: 1, reason: { kind: 'completed' } });
+  status(sessionId, 'idle');
+}
+
+/** A fresh session's prompt opens with the recap (agent.mjs buildRecap): what it says was done is not asked again. */
+const asksNow = (text) => text.split(/\nNow:\n+/).pop();
+
+/** The file tools a request asks for, one step each → the next step's number. */
+async function act(sessionId, step, text) {
   const w = /write (\S+): ([^\n]+)/.exec(text);
   if (w) {
     await tool(sessionId, step++, 'write', { file_path: w[1], content: w[2] }, () => {
@@ -172,12 +213,7 @@ async function turn(sessionId, text) {
     });
   }
   if (/linger/.test(text)) await sleep(2000);
-  event(sessionId, 'assistant/message', {
-    turn: 1, step, usage: { inputTokens: 120, outputTokens: 30, totalTokens: 150 },
-    message: { role: 'assistant', content: [{ type: 'reasoning', text: 'Done.' }, { type: 'text', text: `Done. I saw: ${text}${/mcp\?/.test(text) ? ` [the Computer's token: ${process.env.LOL_MCP_TOKEN ? 'set' : 'unset'}]` : ''}` }], source: { kind: 'model', replayState: { response: { stopReason: 'stop' } } } },
-  });
-  event(sessionId, 'turn/end', { turn: 1, reason: { kind: 'completed' } });
-  status(sessionId, 'idle');
+  return step;
 }
 
 process.stdin.setEncoding('utf8');

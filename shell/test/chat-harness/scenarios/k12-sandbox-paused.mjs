@@ -14,6 +14,51 @@ async function open(/** @type {any} */ h) {
     await h.setFarm(null);
 }
 
+const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+/** Two sketches: one stops answering half a second in, the other goes on and says so. */
+const LOOPS = 'let n = 0; function setup() { createCanvas(40, 40); } function draw() { if (++n > 30) while (true) {} }';
+const BEHAVES = 'let n = 0; function setup() { createCanvas(40, 40); } function draw() { if (++n % 10 === 0) console.log(n); }';
+
+/** A Code box and a Preview. `run` runs the Code box and gives what it holds after. */
+async function boxes(/** @type {any} */ h) {
+    const code = await h.computer.place('code', 80, 80);
+    const pre = await h.computer.place('preview', 420, 80);
+    const run = async (/** @type {string} */ source) => { await h.computer.set(code, { code: source }); await h.computer.runFrom(code); return boxNow(h, code); };
+    return { code, pre, run };
+}
+const boxNow = async (/** @type {any} */ h, /** @type {string} */ id) => { const p = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === id); return { state: p.state, data: p.value ? p.value.data : null }; };
+
+/** Press ▶ Live, and wait until the sketch runs. */
+async function live(/** @type {any} */ h, /** @type {string} */ id) {
+    const button = `#lolcomputer .graph-part[data-id="${id}"] .graph-preview-live`;
+    await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 15000, args: [button] });
+    await h.click(button);
+    await h.waitFor(() => { const sb = window.LolComputer.app.host.session.sandboxNow(); const l = sb && sb.liveNow(); return l && l.state() === 'running' ? true : null; }, { timeout: 15000 });
+}
+/** The Preview as a person sees it once its sketch is over: its sentence, whether a sketch is still framed, its button. */
+const liveBox = (/** @type {any} */ h, /** @type {string} */ id) => h.eval((pid) => {
+    const box = /** @type {any} */ (document.querySelector(`#lolcomputer .graph-part[data-id="${pid}"]`));
+    const e = box.querySelector('.graph-preview-error');
+    return { said: e && !e.hidden ? e.textContent : '', frames: box.querySelectorAll('iframe').length, asks: box.querySelector('.graph-preview-live').textContent };
+}, id);
+
+/** Every toast that appears, kept: a toast lives 4.2 s, a stall takes about as long. */
+const keepToasts = (/** @type {any} */ h) => h.eval(() => {
+    const w = /** @type {any} */ (window);
+    if (w.__k12mo) w.__k12mo.disconnect();
+    w.__k12toasts = [];
+    const seen = new WeakSet();
+    w.__k12mo = new MutationObserver(() => {
+        for (const el of Array.from(document.querySelectorAll('.chat-toast'))) {
+            if (seen.has(el)) continue;
+            seen.add(el);
+            w.__k12toasts.push({ text: el.textContent, error: el.classList.contains('chat-toast-error') });
+        }
+    });
+    w.__k12mo.observe(document.body, { childList: true, subtree: true });
+    return true;
+});
+
 const sandbox = (/** @type {any} */ h) => h.eval(() => window.LolComputer.debug.computer.sandbox());
 
 export default [
@@ -30,23 +75,7 @@ export default [
                 paused: window.LolComputer.app.t('sandbox.errPaused'),
                 couldNot: window.LolComputer.app.t('sandbox.errDisabled'),
             }));
-            // Every toast that appears, kept: a toast lives 4.2 s, a stall takes about as long.
-            await h.eval(() => {
-                const w = /** @type {any} */ (window);
-                w.__k12toasts = [];
-                const seen = new WeakSet();
-                const mo = new MutationObserver(() => {
-                    for (const el of Array.from(document.querySelectorAll('.chat-toast'))) {
-                        if (seen.has(el)) continue;
-                        seen.add(el);
-                        w.__k12toasts.push({ text: el.textContent, error: el.classList.contains('chat-toast-error') });
-                    }
-                });
-                mo.observe(document.body, { childList: true, subtree: true });
-                w.__k12mo = mo;
-                return true;
-            });
-
+            await keepToasts(h);
             const code = await h.computer.place('code', 80, 80);
             await h.computer.set(code, { code: 'while (true) {}' });
 
@@ -131,6 +160,136 @@ return 1;`);
             code = await h.computer.place('code', 80, 80);
             h.eq(await run('while (true) {}'), 'error', 'the loop is stopped');
             for (const n of [7, 8, 9]) h.eq(await run(`return ${n};`), 'done', `the box after it runs (${n})`);
+        },
+    },
+    {
+        // Found 2026-12-31: every closed page of the app runs in one process. A ▶ Live sketch that looped had it ended, and
+        // when the other page's own watchdog then asked for the same, main failed on the page that was gone and never
+        // answered: the whole window stood still, under an error dialog.
+        name: 'k12-sandbox-a-loop-in-live-leaves-the-other-closed-page-in-order',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        timeoutMs: 100000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            await keepToasts(h);
+            const { run, code, pre } = await boxes(h);
+            await h.computer.set(pre, { mode: 'p5', source: LOOPS });
+            for (let i = 1; i <= 4; i++) {
+                h.eq(await run(`return ${i};`), { state: 'done', data: i }, `the boxes' closed page is up (${i})`);
+                await live(h, pre);
+                await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? null : true), { timeout: 15000 });
+                // The sketch says it was stopped, and is not left on its last picture.
+                h.eq(await liveBox(h, pre), { said: await h.eval(() => window.LolComputer.app.t('parts.previewLiveStalled')), frames: 0, asks: '▶ Live' }, `the sketch (${i})`);
+                // The box that had finished keeps its result, and the sketch's loop is no stall of the boxes' page.
+                h.eq(await boxNow(h, code), { state: 'done', data: i }, `the finished box is as it was (${i})`);
+                h.eq((await sandbox(h)).blocked, false, `the boxes are not paused (${i})`);
+                // At once, and once the other page's own watchdog has had its time.
+                if (i % 2 === 0) await sleep(2500);
+                const t0 = Date.now();
+                h.eq(await run(`return ${i} * 10;`), { state: 'done', data: i * 10 }, `the next run (${i})`);
+                h.assert(Date.now() - t0 < 3000, `it did not wait on the page that was gone: ${Date.now() - t0} ms`);
+            }
+            const words = await h.eval(() => [window.LolComputer.app.t('sandbox.stalled'), window.LolComputer.app.t('sandbox.disabled')]);
+            const said = await h.eval(() => /** @type {any} */ (window).__k12toasts.map((/** @type {any} */ x) => x.text));
+            h.eq(said.filter((/** @type {string} */ x) => words.includes(x)), [], 'and no notice about the boxes\' page');
+        },
+    },
+    {
+        name: 'k12-sandbox-a-loop-in-a-box-stops-the-live-sketch-which-says-so-and-starts-again',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        timeoutMs: 100000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            const { run, pre } = await boxes(h);
+            await h.computer.set(pre, { mode: 'p5', source: BEHAVES });
+            for (let i = 1; i <= 2; i++) {
+                await live(h, pre);
+                await h.waitFor(() => window.LolComputer.app.host.session.sandboxNow().liveNow().logs().length > 3 || null, { timeout: 15000 });
+                h.eq((await run('while (true) {}')).state, 'error', `the loop is stopped (${i})`);
+                await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? null : true), { timeout: 5000 });
+                h.eq(await liveBox(h, pre), { said: await h.eval(() => window.LolComputer.app.t('parts.previewLiveStalled')), frames: 0, asks: '▶ Live' }, `the sketch beside it says it was stopped (${i})`);
+            }
+            await live(h, pre);
+            await h.waitFor(() => window.LolComputer.app.host.session.sandboxNow().liveNow().logs().length > 3 || null, { timeout: 15000 });
+            h.eq((await liveBox(h, pre)).said, '', 'and it starts again');
+            h.eq(await run('return 5;'), { state: 'done', data: 5 }, 'beside a box that runs');
+        },
+    },
+    {
+        // Found 2026-12-31: a Code box that waits for something that never comes is not a loop, and ending its process took
+        // the sketches beside it too.
+        name: 'k12-sandbox-a-box-that-never-answers-leaves-the-live-sketch-running',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        timeoutMs: 60000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            const { run, code, pre } = await boxes(h);
+            await h.computer.set(pre, { mode: 'p5', source: BEHAVES });
+            await live(h, pre);
+            await h.eval(() => { /** @type {any} */ (window).__k12live = window.LolComputer.app.host.session.sandboxNow().liveNow(); return true; });
+            const sketch = () => h.eval(() => { const l = /** @type {any} */ (window).__k12live; const all = l.logs(); return { state: l.state(), same: window.LolComputer.app.host.session.sandboxNow().liveNow() === l, last: Number((all[all.length - 1] || {}).text || 0) }; });
+            h.eq((await run('return new Promise(() => {});')).state, 'error', 'the box is stopped');
+            const why = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === code).error;
+            h.assert(JSON.stringify(why).includes(await h.eval(() => window.LolComputer.app.t('sandbox.errTimeout'))), `for its time: ${JSON.stringify(why)}`);
+            const a = await sketch();
+            await sleep(1500);
+            const b = await sketch();
+            h.eq({ state: b.state, same: b.same }, { state: 'running', same: true }, 'the sketch is the same one, running');
+            h.assert(a.last > 0 && b.last > a.last, `and it goes on drawing: picture ${a.last}, then ${b.last}`);
+            h.eq((await liveBox(h, pre)).said, '', 'with nothing said about it');
+            h.eq(await run('return 2;'), { state: 'done', data: 2 }, 'and the box runs again');
+        },
+    },
+    {
+        // Two windows of the app, one process for the closed pages of both (measured 2026-12-31).
+        name: 'k12-sandbox-a-loop-and-the-page-in-its-own-window',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        timeoutMs: 100000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            await keepToasts(h);
+            const { run, code, pre } = await boxes(h);
+            const inPage = (/** @type {string} */ js) => h.eval((/** @type {string} */ x) => /** @type {any} */ (window).lolHarness.pageWindow('eval', x), js);
+            const page = async () => ({ ...(await inPage('__lolPage.debug()')), said: await inPage("[...document.querySelectorAll('#lolchat *')].filter((e) => !e.children.length).map((e) => e.textContent).join('\\n')"), frames: await inPage("document.querySelectorAll('iframe').length") });
+            const until = async (/** @type {(p: any) => boolean} */ ok, /** @type {string} */ what) => {
+                const end = Date.now() + 15000;
+                for (;;) { const p = await page(); if (ok(p)) return p; if (Date.now() > end) throw new Error(`${what}: ${JSON.stringify(p).slice(0, 600)}`); await sleep(100); }
+            };
+            const closed = await h.eval(() => window.LolComputer.app.t('render.pageStalled'));
+            await h.eval((/** @type {any} */ x) => /** @type {any} */ (window).lolHarness.pageWindow('open', x), {
+                threadId: 't1', msgId: 'm1', pageIndex: 0,
+                fences: [{ lang: 'html', code: '<!DOCTYPE html>\n<html><body><h1>Hello</h1><script>let n = 0; setInterval(() => console.log(\'tick \' + ++n), 200);</script></body></html>' }],
+            });
+            await until((p) => p.state === 'running' && p.lines > 2, 'the page runs in its window');
+
+            // A sketch of the main window loops: the page in the other window says it was closed, and runs again.
+            await h.computer.set(pre, { mode: 'p5', source: LOOPS });
+            h.eq(await run('return 1;'), { state: 'done', data: 1 });
+            await live(h, pre);
+            await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? null : true), { timeout: 15000 });
+            const was = await until((p) => p.state !== 'running', 'the page hears it');
+            h.eq({ state: was.state, frames: was.frames, said: was.said.includes(closed) }, { state: 'stalled', frames: 0, said: true }, 'the page is not left on its last picture');
+            h.eq(await run('return 2;'), { state: 'done', data: 2 }, 'the boxes run');
+            await inPage("[...document.querySelectorAll('button')].find((b) => /Run/.test(b.textContent)).click()");
+            await until((p) => p.state === 'running' && p.lines > 2, 'the page runs again');
+
+            // The page loops: the main window's sketch says it was stopped, its finished box keeps its result, and all run again.
+            await h.computer.set(pre, { mode: 'p5', source: BEHAVES });
+            await live(h, pre);
+            await h.waitFor(() => window.LolComputer.app.host.session.sandboxNow().liveNow().logs().length > 3 || null, { timeout: 15000 });
+            await inPage(`(() => { const ed = document.querySelector('#lolchat textarea'); ed.value = '<!DOCTYPE html>\\n<html><body><script>setTimeout(() => { while (true) {} }, 300);<' + '/script></body></html>'; ed.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+            await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? null : true), { timeout: 20000 });
+            h.eq(await liveBox(h, pre), { said: await h.eval(() => window.LolComputer.app.t('parts.previewLiveStalled')), frames: 0, asks: '▶ Live' }, 'the sketch of the main window says it was stopped');
+            await until((p) => p.state === 'stalled' && p.said.includes(closed), 'and so does the page that looped');
+            h.eq(await boxNow(h, code), { state: 'done', data: 2 }, 'the finished box is as it was');
+            await sleep(2500);
+            h.eq(await run('return 3;'), { state: 'done', data: 3 }, 'and the next run is right');
+            await live(h, pre);
+            await h.waitFor(() => window.LolComputer.app.host.session.sandboxNow().liveNow().logs().length > 3 || null, { timeout: 15000 });
         },
     },
 ];

@@ -1122,6 +1122,14 @@ export default (test) => {
     assert.equal(await SM.releaseAssetUrl('latest', 'nope.tar.gz', github(files).head), null, 'the latest release has no such file');
     assert.equal(await SM.releaseAssetUrl('v9.9.9', 'owui-sidecar-win32-x64.tar.gz', github(files).head), null, 'no such release');
     await assert.rejects(SM.releaseAssetUrl('v0.2.16', 'x', async () => ({ status: 429 })), /GitHub 429/, 'a refusal is an error the callers turn into null');
+    // The coding agent, on a release whose files are still being uploaded (v0.2.35 had no Mac agent for 15 minutes, 2026-12-31):
+    // the version before it has one. None anywhere is null; GitHub out of reach is an error, never "there is none".
+    const mac = 'dsh-runtime-darwin-arm64.tar.gz';
+    assert.equal(await SM.newestWith('0.2.17', mac, github({ [`${DL}v0.2.16/${mac}`]: { status: 302, location: STORE } }).head), `${DL}v0.2.16/${mac}`, 'the version before');
+    const old = github({ [`${DL}v0.2.33/${mac}`]: { status: 302, location: STORE } }).head;
+    assert.equal(await SM.newestWith('0.2.35', mac, old), `${DL}v0.2.33/${mac}`, 'two versions back');
+    assert.equal(await SM.newestWith('0.2.35', mac, async () => ({ status: 404 })), null);
+    await assert.rejects(SM.newestWith('0.2.35', mac, async () => { throw new Error('getaddrinfo ENOTFOUND github.com'); }), /ENOTFOUND/);
     const src = fs.readFileSync(path.join(SRC, 'sidecarManager.ts'), 'utf8');
     assert.ok(!src.includes('api.github.com'), 'the chat engine and the coding agent never ask the API');
   });
@@ -3096,7 +3104,7 @@ export default (test) => {
   test('endGuest: the process of the runner frame of that name, and never the page\'s own', () => {
     const { endGuest } = require(path.join(BUILD, 'pageWindow.js'));
     const runner = 'file:///C:/app/renderer/chat/sandbox/runner.html';
-    const frame = (name, url, osProcessId) => ({ name, url, osProcessId, framesInSubtree: [] });
+    const frame = (name, url, osProcessId) => ({ detached: false, name, url, osProcessId, framesInSubtree: [] });
     const main = frame('', 'file:///C:/app/renderer/index.html', 10);
     main.framesInSubtree = [main, frame('lol-guest-1', runner, 21), frame('lol-guest-2', runner, 22), frame('lol-guest-3', '', 10),
       frame('lol-guest-4', 'http://127.0.0.1:5555/', 24), frame('lol-guest-5', runner, 10), frame('', runner, 26)];
@@ -3106,6 +3114,43 @@ export default (test) => {
     for (const name of ['lol-guest-9', '', 'lol-guest-3', 'lol-guest-4', 'lol-guest-5']) assert.equal(end(name), 0, name || 'no name');
     assert.deepEqual(killed, [22], 'not a frame that is not there, one still in the page\'s process, or one that is not the runner');
     assert.equal(endGuest(main, 'lol-guest-1', runner, () => { throw new Error('ESRCH'); }), 0, 'it ended by itself in between');
+    // A guest whose process has ended stays in the list, and Electron throws on all it is asked but `detached`.
+    const dead = { detached: true, get name() { throw new Error('Render frame was disposed before WebFrameMain could be accessed'); } };
+    main.framesInSubtree.splice(1, 0, dead);
+    assert.equal(end('lol-guest-2'), 22, 'past a dead frame, the one asked for');
+    assert.equal(end('lol-guest-9'), 0);
+  });
+
+  test('window-end-guest always answers: the page stands still until it does', () => {
+    const { answerEndGuest } = require(path.join(BUILD, 'pageWindow.js'));
+    const runner = 'file:///C:/app/renderer/chat/sandbox/runner.html';
+    const said = [];
+    const was = console.error;
+    console.error = (...a) => said.push(a);
+    try {
+      const main = { detached: false, name: '', url: 'file:///C:/app/renderer/index.html', osProcessId: 10, framesInSubtree: [] };
+      const errors = [
+        { get mainFrame() { throw new Error('the window is gone'); } },
+        { mainFrame: { ...main, get framesInSubtree() { throw new Error('Render frame was disposed before WebFrameMain could be accessed'); } } },
+        { mainFrame: { ...main, framesInSubtree: [{ detached: false, get name() { throw new Error('disposed'); } }] } },
+      ];
+      for (const sender of errors) {
+        const e = { sender, returnValue: undefined };
+        answerEndGuest(e, 'lol-guest-1', () => runner);
+        assert.equal(e.returnValue, false);
+      }
+      const e = { sender: { mainFrame: main }, returnValue: undefined };
+      answerEndGuest(e, undefined, () => { throw new Error('no path'); });
+      assert.equal(e.returnValue, false);
+      assert.equal(said.length, 4, 'and each error is written down');
+      answerEndGuest(e, 'lol-guest-1', () => runner);
+      assert.equal(e.returnValue, false, 'no such guest');
+      assert.equal(said.length, 4);
+    } finally { console.error = was; }
+    // The app and the harness answer it with the same words, so a scenario drives the app's own.
+    const line = "ipcMain.on('window-end-guest', (e, name) => answerEndGuest(e, name, runnerUrl));";
+    assert.ok(indexSrc().includes(line));
+    assert.ok(fs.readFileSync(path.join(SHELL, 'test', 'chat-harness', 'main.cjs'), 'utf8').includes(line));
   });
 
   test('VIBE_PAGE_PLAN 2: the page window messages go where they belong, from whom they may come', () => {

@@ -3,7 +3,7 @@
 // answer, a step log and the edits; a turn ends as done, stopped, refused or "ran out of room" — never a silent
 // "done" with nothing in it; the recap keeps the newest turns; a model is trusted with edits only when measured.
 import assert from 'node:assert/strict';
-import { buildRecap, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
+import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
 import { profileFor, pickEditor } from '../../../renderer/chat/projects/models.mjs';
 
 const REC = {
@@ -127,6 +127,53 @@ export default (test) => {
     const rr = await refused.done;
     assert.equal(rr.status, 'error');
     assert.match(rr.error.message, /not installed/);
+  });
+
+  test('agent: "Tell it" — offered once the agent has the message and until it ends; a sentence is under the reply from the moment it is said, read when main says so', async () => {
+    const door = { ...fakeDoor(), told: /** @type {any[]} */ ([]), tell: async (/** @type {any} */ o) => { door.told.push(o); return door.answer; }, answer: /** @type {any} */ ({ ok: true }) };
+    /** @type {any[]} */ const seen = [];
+    let accepted = 0;
+    const turn = startAgentTurn({ projectId: 'p', threadId: 't', model: 'm', text: 'x', door, onAccepted: () => { accepted += 1; }, onTail: (s) => seen.push(s.told.map((/** @type {any} */ x) => ({ ...x }))) });
+    assert.equal(turn.canTell(), false, 'not before the agent has the message');
+    assert.equal((await turn.tell('too soon')).ok, false);
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(accepted, 1);
+    assert.equal(turn.canTell(), true);
+    assert.deepEqual(await turn.tell('make it blue'), { ok: true });
+    assert.equal(door.told.length, 1);
+    assert.equal(door.told[0].turnId, turn.turnId);
+    assert.equal(door.told[0].text, 'make it blue');
+    assert.deepEqual(seen.at(-1), [{ id: door.told[0].id, text: 'make it blue', heard: false }], 'shown at once, unread');
+    applyRecord(turn.state, { kind: 'heard', id: door.told[0].id });
+    applyRecord(turn.state, { kind: 'heard', id: door.told[0].id });
+    assert.equal(turn.state.told[0].heard, true);
+    assert.equal(turn.state.reasoning, '← It has read what you wrote meanwhile.', 'the step log keeps its place, once');
+    door.answer = { ok: false, code: 'E_IDLE' };
+    assert.equal((await turn.tell('too late')).code, 'E_IDLE');
+    assert.equal(turn.state.told.length, 1, 'refused: it is not under the reply, it stays the composer\'s');
+    turn.abort();
+    await turn.done;
+    assert.equal(turn.canTell(), false);
+    const old = startAgentTurn({ projectId: 'p', threadId: 't', model: 'm', text: 'x', door: fakeDoor() });
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(old.canTell(), false, 'a shell without the door: no button');
+    old.abort();
+  });
+
+  test('agent: a sentence never read goes with the next message, once; one read is history, in its place', () => {
+    const path = [
+      { role: 'user', content: 'a page' },
+      { role: 'assistant', content: 'Stopped.', told: [{ id: '1', text: 'in blue', heard: true }, { id: '2', text: 'and bigger', heard: false }] },
+      { role: 'user', content: 'go on' },
+    ];
+    assert.match(buildRecap(path.slice(0, -1)), /Person: a page\nPerson: in blue\nYou: Stopped\./);
+    assert.doesNotMatch(buildRecap(path.slice(0, -1)), /bigger/, 'not history yet');
+    const u = unread(path);
+    assert.deepEqual(u.messages, [path[1]]);
+    assert.match(u.text, /and bigger/);
+    assert.doesNotMatch(u.text, /blue/);
+    assert.deepEqual(unread([path[0], path[2]]), { messages: [], text: '' });
+    assert.match(buildRecap([{ role: 'assistant', content: '', told: [{ id: '1', text: 'in blue', heard: true }] }]), /Person: in blue/, 'a reply with no words yet');
   });
 
   test('agent: "keep going" — the goal and each round in the step log, and an early end says why in words', async () => {

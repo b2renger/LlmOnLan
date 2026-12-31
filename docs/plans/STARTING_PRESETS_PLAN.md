@@ -1,0 +1,67 @@
+# STARTING_PRESETS_PLAN: three presets to get a farm started
+
+**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."*
+
+## What the operator sees
+
+At the top of the panel, **Get started**: three buttons, in this order. Each says its model, for how many people, what it downloads, and, when this computer can't run it, why.
+
+| Preset | Model | For |
+|---|---|---|
+| **General** | Mistral 5 Nano | Chat in good French, documents, pictures, the tools (Blender, ComfyQ) |
+| **Code** | Muse Glimmer 1.5 30B | LOL Vibe's agent, a coding lab |
+| **Fast** | Qwen4 35B-A3B | The most people at once, the quickest answers, very long documents |
+
+One press shows what will change. **Apply** does the whole of it: the engine's setup if it is missing, the download, the switch.
+- **The farm keeps serving during the download.** At its end it switches by itself only if nobody is connected. Otherwise the panel says **Ready**, with a button **Switch now**: a class is never cut off by a download that ends.
+- **If the new model doesn't start, the farm goes back to the one that served before**, and says why.
+
+**The same three models exist for every engine, and the computer chooses the engine:**
+1. **Basalt**, when the graphics card is an NVIDIA Blackwell and the model fits in it.
+2. Else **Strata**, for a few people: what the card can't hold stays in the computer's ordinary memory.
+3. Else **Ollama**, whose library has the three as well (53, 19 and 37 GB, read 2026-12-31).
+
+**A button never installs another model under its name.** When none of the three can run that model here, or when we have not tried it, the button is grey and says so. A big card that is not a Blackwell and serves a class is sent to vLLM, under *By use*.
+
+The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay under them as **By use**. The farm remembers the two apart: which start was chosen, and which use.
+
+**The Farm app's first screen** joins up with it. Where one of the three can run on Basalt or Strata, it installs a small model only (Gemma 4 E4B, 6.6 GB, the one that answers if an engine fails) and the panel opens on *Get started*. Nobody downloads 37 GB and then 60 more.
+
+## What we know, and what we don't
+
+**On Basalt, all three are measured** (`farm/src/capacity/basalt.json`):
+
+| | RTX PRO 6000, once a session is under way | The same, when everyone starts together | DGX Spark, under way | Download |
+|---|---|---|---|---|
+| General | 32 people | 16 | 4 | 59 GB |
+| Code | 48 people, at half Qwen4's speed | 16 | 1 or 2 coders | 19 GB |
+| Fast | 48 people | 32 | 16 | 62 GB (34 on a Spark) |
+
+- **The choice agrees with the measures.** Nano: 1.0 French word in 1,000 refused by a spell checker, where Qwen4 has 4 to 7 with its new settings; 48 of 48 Blender requests. Glimmer: 6 of 6 two-file projects, 45 of 45 on the agent's tasks. Qwen4: the fastest for a class.
+- **For a class of 30 that starts at the same moment, only Fast holds.** General's card says so. On a DGX Spark, a class takes Fast.
+- **Two licences to show before the download.** Glimmer: Meta's usage policy says not for people under 18. Nano is a preview, and a business that sells access to it needs a separate licence.
+- **Only two Blackwell computers were measured.** On an RTX 50, a preset says *not measured on this card* and gives no number of people. General needs 59 GB there, so it doesn't fit.
+- **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
+
+**On Strata, only Qwen4 was measured.** Strata's own pages (read 2026-12-31, v0.2.47) offer the two others:
+
+| | Strata's own words | What is left to know |
+|---|---|---|
+| Nano, *Compact* | 38 GB; "40 GiB VRAM + RAM"; starts on 8 GB of graphics memory | speed, right answers, French, memory held |
+| Glimmer | 11 to 16 GB; fits cards of 11 to 32 GB | the same; which size keeps its coding |
+| Qwen4, *Balanced* | measured 2026-12-30: 27 of 28, 80 tokens a second on 8 GB | the farm's own run on a real card |
+
+- Strata has a build of each for AMD, Intel, a Mac and Linux too. **"Any card" is, for now, Windows with an NVIDIA card:** what we tried. Each other kind waits for one real computer to try it on.
+- On Ollama, Nano and Glimmer were never measured either.
+
+## Steps
+
+1. **The three presets on Basalt, and Fast on Strata and Ollama**: what is measured. General and Code are grey elsewhere until step 2. The first screen as above. *Done when:* on a stand-in of each kind of computer (PRO 6000, Spark, an RTX 50 of 32 GB, an RTX 40, a Mac), the three buttons say
+   the right engine, people and download, or why not; Apply ends on a farm that answers with that model; with somebody connected it waits for **Switch now**; a refused download, a failed one, and a model that doesn't start each leave the farm as it was.
+   *In the code today, each says the contrary:* `presets.js` `pickFor` (Basalt serving: always the engine kept) and `refusedOnExternal`; `up.js` `engineStep` (returns at once on `external`); the ids in the config's schema, `statusOf` and the *Pick Balanced…* message; `basalt.json` (Nano
+   "neither the class model nor the lab's", no preset); `strata.js` `FOR_WHOM` and STRATA_ENGINE_PLAN ("one person at home", now a few people). The setups and the model switch the panel already has are used, never written twice.
+2. **Nano and Glimmer measured on Strata, and on Ollama where they fit**, on this computer's card held to 8, 12 and 24 GB (Nano takes about 40 GB of memory: an evening with this computer's farm closed): the 28 questions, French, speed for one and for four people, memory held, a tool call. *Done when:* the figures are in RESULTS, and each model is offered or refused with its reason.
+3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). Only for what step 2 found good.
+4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
+
+**Before the release:** Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.

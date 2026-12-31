@@ -225,6 +225,18 @@ export default (test) => {
     assert.equal(reply.underlying, 'Qwen3.8-27B-UD-Q2_K_XL');
   });
 
+  test('transfer: what was said while the agent worked travels with its reply, and only that', async () => {
+    const th = { id: 't1', title: 'A page', createdAt: 1, updatedAt: 2, headId: 'm1' };
+    const file = (/** @type {any} */ told) => JSON.stringify({ lolchat: LOLCHAT_FORMAT, threads: [th], attachments: [], messages: [{ id: 'm1', threadId: 't1', parentId: null, role: 'assistant', content: 'Done.', status: 'done', createdAt: 1, updatedAt: 1, told }] });
+    const back = parseImport(file([{ id: 'a', text: 'in blue', heard: true, extra: 1 }, { text: 5 }, 'x', { id: 'b', text: 'bigger', heard: 'yes' }]), { newId: minter('t') });
+    assert.deepEqual(back.errors, []);
+    assert.deepEqual(back.messages[0].told, [{ id: 'a', text: 'in blue', heard: true }, { id: 'b', text: 'bigger', heard: false }]);
+    assert.equal('told' in parseImport(file('x'), { newId: minter('u') }).messages[0], false, 'not a list: dropped');
+    const doc = exportThreads({ threads: back.threads, messages: back.messages, attachments: [], now: 0 });
+    assert.deepEqual(doc.messages[0].told, back.messages[0].told);
+    assert.match(threadToMarkdown(back.threads[0], back.messages), /while it worked: in blue/);
+  });
+
   test('transfer: the live Blob handle is never exported', async () => {
     const doc = exportThreads({
       threads: [{ id: 't', title: 'x' }],

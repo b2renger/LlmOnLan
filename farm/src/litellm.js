@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const yaml = require('js-yaml');
 const { vllmEntry, baseUrl: vllmBaseUrl } = require('./vllm');
+const basalt = require('./basaltSetup');
 
 // Model families that accept IMAGE input (Ollama multimodal). We flag these with
 // `model_info.supports_vision` below. Why it matters: LOL Vibe and the Computer read it from `/model_group/info` and
@@ -89,6 +90,23 @@ function engineOf(config) {
 // the panel load models next to vLLM.
 function ollamaServes(config) {
     return engineOf(config) === 'ollama';
+}
+
+// What the seat gate adds to a chat that asks for no thinking and names no sampling (seats.js `withSampling`), by the
+// name clients ask for: { assistant: { temperature, … } }, or null. Only where it was measured, 108 French texts a side
+// (RESULTS 2026-12-30 and 31): Qwen4 on Basalt, and Ollama's own Qwen4, with the same values. Gemma 4 has few slips
+// either way, and Strata's Qwen4 had the fewest as served.
+const CALM_ON_OLLAMA = /^qwen4:35b-a3b(-|$)/i;
+function noThinkSampling(config) {
+    const engine = engineOf(config);
+    if (engine === 'external') {
+        const s = basalt.noThinkSampling(config.external);
+        return s ? { [config.external.alias]: s } : null;
+    }
+    if (engine !== 'ollama') return null;
+    const calm = basalt.LIBRARY.find((m) => m.id === 'qwen4-35b-a3b').engine.noThink;
+    const names = servedEntries(config).filter((e) => CALM_ON_OLLAMA.test(e.underlying)).map((e) => [e.servedName, calm]);
+    return names.length ? Object.fromEntries(names) : null;
 }
 
 // The catalog entry clients auto-select on the Ollama engine (same rule as
@@ -400,6 +418,9 @@ function buildLitellmConfig(config, peers = []) {
                     // a llama.cpp→Ollama fallback that default is 5m, and every user
                     // after a pause ate a 30-60 s model reload.
                     keep_alive: keepAliveValue(config.ollama.keepAlive),
+                    // LiteLLM's ollama_chat drops presence_penalty, which Ollama reads: let it through where the seat
+                    // gate adds it (noThinkSampling above).
+                    ...(CALM_ON_OLLAMA.test(underlying) ? { allowed_openai_params: ['presence_penalty'] } : {}),
                     ...replyCap,
                 },
             };
@@ -518,5 +539,5 @@ function writeLitellmConfig(config, outPath = generatedConfigPath(), peers = [])
 
 module.exports = {
     buildLitellmConfig, toYaml, generatedConfigPath, writeLitellmConfig, modelSupportsVision, noteCapabilities, servedEntries,
-    engineOf, ollamaServes, defaultModelEntry, carryNameAcross, fallbackNamePlan, applyNamePlan, engineFallback, serverRoute,
+    engineOf, ollamaServes, noThinkSampling, defaultModelEntry, carryNameAcross, fallbackNamePlan, applyNamePlan, engineFallback, serverRoute,
 };

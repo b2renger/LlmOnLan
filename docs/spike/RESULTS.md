@@ -3699,6 +3699,43 @@ Every text asked with the script below is in the table.
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
 - Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
 
+### The same on Ollama: Qwen4 gains, Gemma 4 does not need it (2026-12-30 23:29 to 2026-12-31 00:46)
+
+The same script, Ollama 0.40.21, thinking off, two places, 108 texts a side for each line, beside the live farm on the PRO 6000. "Calmer" is temperature 0.7, top_p 0.8, a presence penalty of 1.
+
+| Model | As served: refused in 1,000 | Calmer | Texts with at least one | Foreign letters |
+|---|---|---|---|---|
+| Qwen4 35B-A3B, Ollama asked directly | 10.5 | **5.5** | 77, then 56 | 13, then 6 |
+| Qwen4 35B-A3B, **through a whole farm** (seat gate, LiteLLM, Ollama) | 11.3 | **7.2** | 84, then 61 | 25, then 6 |
+| Gemma 4 E4B | 1.6 | 0.7 | 19, then 8 | 0 |
+| Gemma 4 12B | 0.8 | 1.0 | 12, then 12 | 0 |
+| Gemma 4 26B | 0.9 | 1.0 | 12, then 14 | 0 |
+
+- **Decided:** the seat gate gives Qwen4 on Ollama the calmer settings too. Gemma 4 keeps Ollama's.
+- **LiteLLM drops `presence_penalty` on its way to Ollama** (its `ollama_chat` does not list it), so the gate alone would have sent two settings of three. The route now names it (`allowed_openai_params`). Seen at Ollama's door for the 216 requests of the second line: 108 with the
+  three settings, 108 with the temperature the request named and nothing else.
+- Files: the texts in `results/french-ollama-2026-12-31/`.
+
+## The models of a first setup on Ollama (2026-12-30 23:29 to 2026-12-31 00:25)
+
+**Why:** the Farm app's first screen picks a model for the computer in front of it. **How:** `runs/first_setup_models.mjs`, Ollama 0.40.21, thinking off, the RTX PRO 6000 beside the live farm (nobody connected); for the 12B, the card held to 12 GB.
+
+| | Gemma 4 E4B (6.6 GB) | Gemma 4 12B (8 GB) | Gemma 4 26B | Qwen4 35B-A3B |
+|---|---|---|---|---|
+| Context for each of two people | 16,384 | 32,768 | 16,384 | 16,384 |
+| Graphics memory taken | 5,658 MiB | 11,030 MiB, all on the card | 19,900 MiB | 23,775 MiB |
+| One person, tokens a second, two tries | 257, 261 | 179, 181 | 212, 221 | 88, 96 |
+| The 28 questions | 27 (code 9 of 10) | 27 (exact answers 6 of 7) | not run | not run (27 of 28 before, thinking or not) |
+| Reads a screenshot | yes | yes | not run | not run |
+
+- **Qwen4 on Ollama holds up to 34 GB of Windows' memory commit** beside the card: its server keeps the last conversations in memory, up to 8 GB more than at its start. Two hundred requests took it there and it stayed.
+- **Not measured:** their speed on a small card, on a Mac, or on a processor alone.
+
+## Mistral 5 Nano asked not to think (2026-12-31 00:53, spark-2cb5, Basalt 0.9.0)
+
+Open WebUI asks for each chat's title with thinking off. Nano reasons all the same: eight titles of eight came back whole, in **2.0 to 3.9 s** and 70 to 142 tokens, 200 to 490 letters of them reasoning. Qwen4 on the other Spark: 0.4 to 0.6 s, 11 to 18 tokens, no reasoning. So Nano serves the
+chat's small calls, five times slower; nothing comes back empty.
+
 ## Following an object in 6DOF, on films drawn by Blender (2026-12-30, 15:45-15:49)
 
 **Why:** the owner asked for tracking like BundleSDF's (2026-12-29 19:46), and said go on 2026-12-30. A drawn film gives the true place of the object in every picture, so the error is measured, not judged. **How:** Metric6D, with the
@@ -3840,3 +3877,69 @@ LOL Vibe's real agent (`docs/spike/ide/run.js`), Qwen4 (NVFP4, Basalt 0.10) on s
 | **One shot redone** (the guide before it was shortened to 10 KB) | **5 of 5, the other shots untouched** | 152 (57 to 226) | 8,702 (14,347) | none |
 
 In the real client, one film: the tutorial's sentence, five shots, 20 s of film, no fault, in 97 s, while another tab was in use. **Limits:** one draw a task; nobody but the check judged these films; the words that are hard to read are the fault that stays, and the agent does not see its film. Next for it: let the style itself put a ground behind a text that needs one.
+
+## The chat names the tab that makes it, on the client's own words (2026-12-30, 22:55-23:28)
+
+`docs/spike/runs/apps_door/suggest-door.mjs`: 78 requests in French and English, one draw each, Qwen4 (NVFP4, Basalt 0.10) through spark-59f9's farm, thinking on, four at a time, with the text and the tools the client itself gives (`appsDoor.ts`, compiled). Judged by program (the names in the answer and in its
+calls); every miss and every name on an ordinary question read by eye.
+
+| | List | The right feature offered | A name on an ordinary question | The offer in the first 200 characters | Answer, median |
+|---|---|---|---|---|---|
+| **No creative app**, "help, then offer" | 1,287 characters, no tool | 20 of 22 | 2 of 39 | **4 of 30** | 30 s, 1,131 tokens |
+| **No creative app**, "name it first, then help" (**in v0.2.35**) | 1,295 | 20 of 22 | 1 of 39 | **30 of 30** | 23 s, 1,175 |
+| Every app, "help, then offer" | 3,316, five tools | 36 of 38 | 1 of 39 | 29 of 39 | 12 s, 546 |
+| Every app, "name it first" (**in v0.2.35**) | 3,324, five tools | 35 of 38 | 2 of 39 | **38 of 38** | 13 s, 619 |
+
+- **Why the order changed:** walked in the real client, the first wording made a page of advice about a teaser, then one line at the end: the tab makes it. The person had to read the page to learn that. The words *first* cost nothing measurable.
+- **The misses:** EffectCraft for an animated title and DeckCraft for slides (both do it; the list wanted LlmOnLan's own tab); an ESP32 program, a sketch and slides written in the answer instead of offered.
+- **The names on an ordinary question** are not offers: *a 3D printer's model is drawn in Blender*, *a shader is written in Blender, Unity…*
+- **Weak:** without an architecture app, a filmed walk through a building is sent to LOL Motion, with an honest caveat (a drawing, not a photograph).
+- **Limits:** one draw a request; one model.
+
+**Does the list cost the ordinary answers anything?** (23:35-23:56, same farm and model, thinking on.) The 28 questions of `spike_bench.py quality`, three times each way, then its ten coding questions eight times each way; the longest list (16 apps and LlmOnLan's three tabs) against none.
+
+| | Without the list | With it |
+|---|---|---|
+| The 28 questions, three times | 28, 28, 28 | 27, 27, 26 |
+| The ten coding questions, eight times | 78 of 80 | 77 of 80 |
+| Every coding question together | 108 of 110 | 104 of 110 |
+
+Three of the four misses with the list in the first row were coding questions (the fourth, a calculation), so those were asked again: over all of them, no difference shown (p about 0.28). A loss of a few answers in a hundred can't be excluded. Not measured: the short list of a computer with no creative app (1,295 characters).
+
+### LOL Vibe: a word to the agent while it works (2026-12-30, 23:10)
+
+`docs/spike/runs/tell_bench.js`, LOL Vibe's real agent on Qwen4 (NVFP4, Basalt 0.10, spark-59f9): ten jobs, one sentence said during each. Counted in the last request the model received, then in the files.
+
+| Said | Jobs | Followed | Lost | Said twice |
+|---|---|---|---|---|
+| As the agent starts | 3 | 3 | 0 | 0 |
+| Just after it wrote a file | 4 | 4 | 0 | 0 |
+| After its last words | 3 | 3 | 0 | 0 |
+
+**Limits:** one draw a job; the same ten with nothing said (the control) were not run; not checked on a Mac or on Linux, nor in LOL Motion's chat.
+
+## ComfyQ from the chat (2026-12-30, 22:25-23:49)
+
+`docs/spike/runs/owui_comfyq_picture_check.js` with the set `owui_comfyq_files_set.js`: the released Open WebUI and the client's own ComfyQ tool, a stand-in ComfyQ that gives real cards' guides and answers like it (nothing is booked on a real machine), the file window answered by the test. Qwen4 (NVFP4, Basalt 0.10) on spark-59f9.
+*Right* = the right card, one window for each file it wants, one booking and no more, the result in the answer.
+
+| | Right |
+|---|---|
+| Sixteen requests (a song, sea waves, a piano, a poster, a photo as a video, an object in 3D, a wrong file, a window closed, a file picked late…), four draws each | **56 of 64** |
+| Of these, the twelve kinds with no fault at all | 48 of 48 |
+| The four others: a photo as a video (English) 3 of 4 · a song 3 of 4 (once booked twice) · a song in another style 2 of 4 · a portrait that says a recording 0 of 4 | 8 of 16 |
+
+Then the words that say when a card starts from a file were moved up in the tool's text (**these are v0.2.35's**), and six requests asked again, four draws each:
+
+| | Before | After |
+|---|---|---|
+| A song in another style: the window for the person's song opens | 2 of 10 | **3 of 4** |
+| The same, right to the end | 2 of 10 | 1 of 4 |
+| A portrait that says a recording: both windows open | 10 of 10 | 3 of 4 |
+| The same, booked without a question | 2 of 10 | 0 of 4 |
+| A song, a photo as a video, two pictures, a wrong file | - | 16 of 16 |
+
+- **What is counted wrong there is mostly a question.** For the portrait, the model asks how long the recording is, or what the place looks like, before it books: the card's guide asks for both. The test answers nothing, so nothing is booked. *Not tried:* a person who answers.
+- **A song "of mine" in another style** sends the model looking for the words in the person's chats and notes first; it then makes a new song on the same line, and says so.
+- **One request is one job:** the double booking came once in 64, the model having corrected its own lyrics after the song was made; the tool's text now says to read them again before, and none came in the 24 that followed.
+- **Limits:** one model; no real job of each kind.

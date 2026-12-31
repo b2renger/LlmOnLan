@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (01:00), by day; recorded at 01:03.** To *"Do you want me to publish LlmOnLan v0.2.36, with only these two repairs, as soon as all its checks pass?"*: **"yes, publish v0.2.36 once all checks pass"**. So v0.2.36 holds the two repairs of v0.2.35's freeze and
+  nothing else; the session publishes it itself. The releases after it still each need a go.
+- **2026-12-30, said by the owner in the ComfyQ session's chat, relayed by that session (23:14 to 23:24); recorded the same hour.**
+  - **The graphics card's order:** LlmOnLan's work is priority number one, ComfyQ's number two.
+  - **The farm stays open:** no to closing it on Saturday 2 January for ComfyQ's tests; the owner wants to see first how this work advances. So no session counts on a free card that day.
 - **2026-12-30, the chat (22:33), by day; recorded at 22:34.** To the list of the next ten features, the release dates and two questions: *"Yes to all but don't wait continue to build all 10 features until the end and test document commit and push. You can spawn a few more agents if you need to."* So:
   - (1) **All ten are built now, one after the other or side by side, without waiting for an answer:** ComfyQ from the chat, the chat's suggestions, a word to the agent while it works, its own programs, LOL Motion's look at its film, *Open in EffectCraft / AniCraft*, the
     farm's first setup, Strata beside Ollama, ComfyQ and Blender as makers of a film's shots, and LOL Computer that finds and follows. Each one tested, documented, committed and backed up.
@@ -885,6 +890,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-31, the chat (00:48), by day; recorded within minutes.** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt - general purpose and good tool calling and french, should be mistral nano - code muse
+  glimmer - fast qwen4. I think this is about right from the experience I have and from the tests you did."* So: three presets to start with, **General** (Mistral 5 Nano), **Code** (Muse Glimmer 1.5 30B), **Fast** (Qwen4 35B-A3B); the engine follows the computer: Basalt on a Blackwell card and for a class,
+  Strata for a few people on another card. The plan: [STARTING_PRESETS_PLAN](../plans/STARTING_PRESETS_PLAN.md).
 - **2026-12-03, the chat (10:08).** n° 25's question 1, end ComfyUI's server: **"1 comfy closed and it was closed,
   the farm was up (i just closed it) you didn't check ... when you should have"**. At night the card held the live
   farm's vLLM as well as ComfyUI, and the rule below let the session stop the Farm app for the tracer's run. A session
@@ -1023,6 +1031,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-31, the chat (01:00), by day; recorded at 01:03.** On the client's Preferences: *"in the new settings client : about and startup and updates option should be on only one tab. We should have the servers at the top."* So: the servers' page is the first of the list, and *About* and *Startup & updates*
+  become one page. In the client release after v0.2.36, which holds only its two repairs.
 - **2026-12-10, the chat (09:33).** n° 30's three by-day questions of 2026-12-09, answered after the default below was
   taken: (1) a plan for the flash check on LOL Vibe pages: **"No"**, nothing planned or built; (2) a `slides` skill
   after `threejs` in [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md): **"Yes"** (one HTML deck at the

@@ -80,7 +80,7 @@ export function addShot(film, o, paths = []) {
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
 /** @param {string} about @param {number} seconds */
-export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot. subject.md has these same words, for later: do not read it now, do not change it.)`;
+export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
 const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */

@@ -12,6 +12,25 @@ export interface SetupPhase {
     percent?: number;         // 0–100 for the two big downloads (runtime + model)
 }
 
+// A model the first screen offers (installer.ts scanSetup; the table and its sentences: farm/src/firstModel.js).
+export interface SetupChoice {
+    id: string;               // its Ollama tag
+    name: string;
+    gb: number | null;        // its download, null when not known (a farm's own model outside the table)
+    line: string;             // why it suits this computer, or what choosing it means
+    reader: { id: string; name: string; gb: number | null } | null;   // a second model, which reads scanned pages
+    size: string;             // `gb` in words ('' when not known)
+    downloadGb: number;       // all that is still to download with it: models and programs
+    download: string;         // the same, in a sentence
+    short: string | null;     // too little room on the disk: the sentence that says so
+}
+export interface SetupScan {
+    computer: string;         // this computer in one line
+    choices: SetupChoice[];   // the one that suits it first
+    kept: boolean;            // the first one is this farm's own model, from before
+    chosen: string;           // the id shown first: choices[0]'s, or the model of a setup that did not finish
+}
+
 // A single setup-progress push to the renderer: the full phase list + an optional
 // appended log line. The renderer renders the checklist and appends to the log.
 export interface SetupProgress {
@@ -44,6 +63,7 @@ export interface DownloadProgress {
 
 export interface FarmSettings {
     installed: boolean;            // first-run setup completed → skip the wizard
+    setupModel: string | null;     // the model a setup not finished yet is installing; null once it is
     farmCodeVersion: string | null; // app version whose farm code is in userData/farm (re-copy on update)
     adminToken: string | null;     // the pinned admin token written into lol.config.json
     dataDir: string | null;        // reserved: a custom farm data folder (null => userData/farm)

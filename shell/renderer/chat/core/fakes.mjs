@@ -620,6 +620,9 @@ export function controller(app) {
       return /** @type {any} */ ({ model: null, system: null, systemAppend: [], messages: [], paramLayers: { recipe: {}, thread: {}, call: {} }, params: {}, responseFormat: null, mode: 'new', meta: { engine: null, budget: null, estimate: 0, trimmedIds: [], newTurnEstimate: 0, allowances: [] } });
     },
     stop() { if (abort) abort.abort(); },
+    /** The coding agent's alone ("Tell it"): the fake has none. */
+    canTell() { return false; },
+    async tell() { return { ok: false }; },
     isStreaming() { return !!abort; },
     /** The real controller tracks which thread it is generating into; the fake only ever has one. */
     async abortThread(/** @type {string|null} */ threadId) {

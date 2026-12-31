@@ -104,7 +104,15 @@
   `d3.`, an HTML page's scripts too since 2026-12-30); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
   `runner.html`, compared without regard to case on Windows, `util.ts sameFileUrl`: an app path spelt `c:\` refused it
   and no sandbox started, review 2026-11-15, v0.2.18). A guest that stops answering (a loop) is torn down and rebuilt,
-  never re-run; three such stalls in a minute pause it until a person runs again. Main ends its process at that moment (2026-12-30, `pageWindow.ts` `endGuest`, by the frame's name): left alone it spun a core for about 12 s, and after a sketch that had tried to leave for a website it never ended, with every new guest put into it: no box could draw until the app restarted. Since 2026-12-10 the rebuild's first
+  never re-run; three such stalls in a minute pause it until a person runs again. Main ends its process at that moment (2026-12-30, `pageWindow.ts` `endGuest`, by the frame's name): left alone it spun a core for about 12 s, and after a sketch that had tried to leave for a website it never ended, with every new guest put into it: no box could draw until the app restarted.
+  **All guests share one process**, those of LOL Vibe's page in its own window too (measured 2026-12-31), so a loop in one
+  stops them all, and nothing tells whose it was: the first watchdog to fire has the process ended, and `host.mjs`
+  `endProcess` tells the other guests of the page at once (another window's by their own watchdog, 2 to 3 s). A ▶ Live
+  sketch or a page says it was stopped, *it, or something running beside it*, and starts again at a press; a finished box
+  keeps its result, and its next run boots a new guest; a guest with nothing in hand counts no stall. The page asks main
+  by the app's one synchronous message, so `answerEndGuest` always answers: in v0.2.35 an error in there (a dead frame's
+  name) stopped the whole window. A request that runs out of time in a guest that still answers its pings (a Code box that
+  waits for something that never comes) is no loop: only its own frame goes, and what runs beside it goes on. Since 2026-12-10 the rebuild's first
   boot, which can time out while the stuck guest's process is still going, is tried once more inside the same boot, so
   a draw waiting on it runs instead of saying *could not start* (review n° 30, the rebuild race)
   **WebRTC out** (2026-11-06, v0.2.16; its CSP never governed WebRTC, and Chromium ignores `webrtc 'block'` here: a guest sent UDP and a TURN TCP connection to an address it chose, and an `<iframe srcdoc>` is a fresh realm): the window has `nodeIntegrationInSubFrames`, so `src/preload/index.ts` runs in every frame before its scripts, gives the `lol` door to the main frame alone (`process.isMainFrame === true`) and strips `RTC*` from every other; `setWebRTCIPHandlingPolicy` is the backstop for UDP; harness `c3-sandbox-webrtc`. **One road is still open** (found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a page's `<link rel="dns-prefetch">` has a name looked up, which its content policy does not stop. Plus at most one **Live** guest that gets the mouse and keys (`lol.orbit(camera)` is the first-party

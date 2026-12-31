@@ -15,7 +15,7 @@ const RECAP_MAX = 6000;   // characters of earlier turns a fresh agent session s
 
 /**
  * The recap a fresh agent session starts with: the thread before this prompt, newest kept, each turn clipped.
- * @param {Array<{role: string, content?: string}>} path the thread's messages BEFORE the new prompt
+ * @param {Array<{role: string, content?: string, told?: Array<{text: string, heard: boolean}>}>} path the thread's messages BEFORE the new prompt
  * @param {boolean} [subject] a film whose folder has its subject whole, in the person's words (subject.md): the recap names it
  * @returns {string} '' when there is nothing earlier
  */
@@ -25,9 +25,14 @@ export function buildRecap(path, subject = false) {
   for (let i = path.length - 1; i >= 0 && room > 0; i--) {
     const m = path[i];
     const text = String((m && m.content) || '').trim();
-    if (!text || (m.role !== 'user' && m.role !== 'assistant')) continue;
-    const clipped = text.length > 1200 ? `${text.slice(0, 1200)}…` : text;
-    const line = m.role === 'user' ? t('agent.recapPerson', { text: clipped }) : t('agent.recapYou', { text: clipped });
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    const clip = (/** @type {string} */ x) => (x.length > 1200 ? `${x.slice(0, 1200)}…` : x);
+    // What the person said while this reply was written ("Tell it") comes before it: it answers that too. One the agent
+    // has not read is not history yet: it goes with the message (unread, below).
+    const told = m.role === 'assistant' ? (m.told || []).filter((x) => x.heard).map((x) => t('agent.recapPerson', { text: clip(x.text) })) : [];
+    if (text) told.push(m.role === 'user' ? t('agent.recapPerson', { text: clip(text) }) : t('agent.recapYou', { text: clip(text) }));
+    if (!told.length) continue;
+    const line = told.join('\n');
     if (line.length > room && lines.length) break;
     lines.unshift(line);
     room -= line.length;
@@ -35,9 +40,22 @@ export function buildRecap(path, subject = false) {
   return lines.length ? [t('agent.recapHead'), ...(subject ? [t('agent.recapSubject')] : []), ...lines, '', t('agent.recapNow')].join('\n') : '';
 }
 
+/**
+ * "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): the replies that hold a sentence the agent never read (it was stopped, or failed,
+ * or the app closed). It goes with the next message, before it, so the person never writes it twice.
+ * @param {any[]} path @returns {{messages: any[], text: string}}
+ */
+export function unread(path) {
+  const messages = (path || []).filter((m) => m && m.role === 'assistant' && (m.told || []).some((/** @type {any} */ x) => !x.heard));
+  const said = messages.flatMap((m) => m.told.filter((/** @type {any} */ x) => !x.heard)).map((x) => t('agent.toldBefore', { text: x.text }));
+  return { messages, text: said.length ? `${said.join('\n')}\n\n` : '' };
+}
+
 /** A fresh turn's state. */
 export function emptyTurn() {
   return {
+    // "Tell it": what the person said while it works, and whether the agent has read it.
+    /** @type {Array<{id: string, text: string, heard: boolean}>} */ told: [],
     // sawToolCalls stays false: to the controller it means a farm tool call it cannot run, which is not this.
     content: '', reasoning: '', contentDeltas: 0, sawToolCalls: false,
     /** @type {Array<{path: string, oldText: string, newText: string}>} */ changes: [],
@@ -95,6 +113,10 @@ export function applyRecord(s, rec) {
   } else if (rec.kind === 'round') {
     s.rounds = Number(rec.n) || s.rounds;
     line(t('agent.round', { n: s.rounds, max: s.goalMax || GOAL_ROUNDS }));
+  } else if (rec.kind === 'heard') {
+    // "Tell it": the sentence is in what the model reads now; the step log keeps its place.
+    const said = s.told.find((x) => x.id === String(rec.id));
+    if (said && !said.heard) { said.heard = true; line(t('agent.heard')); }
   }
   return s;
 }
@@ -259,14 +281,17 @@ export function seesPictures(farm, model) {
 /**
  * One agent turn, shaped like a generation.
  * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
+ *   told?: Array<{id: string, text: string, heard: boolean}>, onAccepted?: () => void,
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
- * @returns {{done: Promise<any>, abort: (reason?: string) => void, state: ReturnType<typeof emptyTurn>, turnId: string}}
+ * @returns {{done: Promise<any>, abort: (reason?: string) => void, canTell: () => boolean, tell: (text: string) => Promise<any>, state: ReturnType<typeof emptyTurn>, turnId: string}}
  */
 export function startAgentTurn(o) {
   const d = o.door || getDoor();
   const now = o.now || (() => Date.now());
   const started = now();
   const s = emptyTurn();
+  if (o.told) s.told = o.told;   // the same reply again, after a wait for a seat: what was said stays under it
+  let accepted = false;
   const turnId = `t${started.toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   /** @type {(r: any) => void} */ let settle = () => {};
   const done = new Promise((r) => { settle = r; });
@@ -288,7 +313,7 @@ export function startAgentTurn(o) {
 
   if (!d) {
     finish({ reason: 'refused', error: t('agent.noApp') });
-    return { done, abort: () => {}, state: s, turnId };
+    return { done, abort: () => {}, canTell: () => false, tell: async () => ({ ok: false }), state: s, turnId };
   }
   turns.set(turnId, (m) => {
     if (m.rec) {
@@ -299,10 +324,28 @@ export function startAgentTurn(o) {
     if (m.done) finish(m.done);
   });
   const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
-  Promise.resolve(d.prompt(ask)).then((r) => { if (!r || r.ok !== true) finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); });
+  Promise.resolve(d.prompt(ask)).then((r) => {
+    if (!r || r.ok !== true) { finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); return; }
+    accepted = true;
+    if (o.onAccepted) o.onAccepted();
+  });
+  // "Tell it": only once the agent has the message (before, there is no turn to tell) and until it ends.
+  const canTell = () => accepted && !finished && typeof d.tell === 'function';
+  const shown = () => { if (o.onTail) o.onTail(s); if (o.onCheckpoint) o.onCheckpoint(s); };
   return {
     done,
     abort: () => { void Promise.resolve(d.stop()); finish({ reason: 'stopped' }); },
+    canTell,
+    /** Main's answer: refused (E_IDLE: it has just finished), the sentence is not under the reply and stays the caller's. */
+    tell: async (/** @type {string} */ text) => {
+      if (!canTell()) return { ok: false, code: 'E_IDLE' };
+      const said = { id: `m${now().toString(36)}${Math.random().toString(36).slice(2, 10)}`, text, heard: false };
+      s.told.push(said);   // before the answer: "read" may come first
+      const r = await d.tell({ turnId, id: said.id, text });
+      if (!r || r.ok !== true) s.told = s.told.filter((x) => x !== said);
+      shown();
+      return r || { ok: false };
+    },
     state: s,
     turnId,
   };

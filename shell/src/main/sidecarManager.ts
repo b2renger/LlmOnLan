@@ -131,6 +131,21 @@ export async function releaseAssetUrl(tagOrLatest: string, name: string, head: H
     throw new Error(`too many redirects for ${name}`);
 }
 
+/** One file, from the first release that has it: this version's, the latest, then the three versions before this one. A
+ *  release is there about half an hour before its last file is (the Mac's coding agent came 15 minutes after v0.2.35's
+ *  other files, 2026-12-31), and a runtime may fail to build for one system. null: none has it; an error: GitHub said
+ *  nothing about any of them, which is not the same thing for the person who reads it. */
+export async function newestWith(version: string, name: string, head: Head = httpHead): Promise<string | null> {
+    const [, stem, patch] = /^(\d+\.\d+\.)(\d+)/.exec(version) || [];
+    const before = [1, 2, 3].map((n) => Number(patch) - n).filter((n) => n >= 0).map((n) => `v${stem}${n}`);
+    let answered = false; let why: unknown = null;
+    for (const tag of [`v${version}`, 'latest', ...before]) {
+        try { const url = await releaseAssetUrl(tag, name, head); if (url) return url; answered = true; } catch (e) { why = e; }
+    }
+    if (!answered) throw why;
+    return null;
+}
+
 type Get = (url: string) => Promise<{ status: number; body: string }>;
 type Download = (url: string, dest: string, onBytes?: (recv: number, total: number) => void) => Promise<void>;
 

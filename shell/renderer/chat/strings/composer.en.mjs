@@ -13,6 +13,10 @@ registerStrings('composer', {
   preparing: 'Preparing…',
   removePart: 'Remove',
   partMenu: 'Options',
+  // While LOL Vibe's coding agent works (SPEAK_WHILE_IT_WORKS_PLAN).
+  tell: 'Tell it',
+  tellTitle: 'The agent reads it at its next step, without stopping (Enter)',
+  tellWordsOnly: 'Only words can be told while it works: the picture stays here for your next message.',
 
   // controller (app/controller.mjs) — local notes that never reach the farm
   keyMissingNote: 'Password needed — click the connection pill in the top bar and enter it on the farm’s card.',

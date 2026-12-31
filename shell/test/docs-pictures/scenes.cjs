@@ -146,6 +146,14 @@ const scenes = {
         await c.shoot([[1, await tab(c, 'changes')], [2, await tab(c, 'history')], [3, await c.at('.chat-proj-go-back')], [4, await tab(c, 'code')]], { all: true });
     },
     async plan(c) { await project(c, 'Exposition'); await c.shoot([[1, await c.at('.chat-plan-first')], [2, await c.at('.chat-proj-keep')]], { min: [600, 330] }); },
+    // Said while the agent works, so the picture is taken then. The page must have followed it: that is the check.
+    async 'tell-it'(c) {
+        await newProject(c, 'Planètes'); await say(c, 'Fais index.html : les huit planètes dans un tableau, avec leur taille et leur distance au Soleil.'); await c.w.until(() => { const b = document.querySelector('#chat-tell'); return b && b.getBoundingClientRect().width > 0 && 1; }, 60000); await c.sleep(1500);
+        await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.w.click('#chat-tell'); await c.w.until(() => document.querySelector('.chat-told-one') && 1, 5000); await c.sleep(300);
+        await c.shoot([[2, await c.at('#chat-input')], [3, await c.at('#chat-tell')], [4, await c.at('.chat-told-one')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] }); await replied(c);
+        const page = await c.w.ev(async () => (await fetch(`${window.LolChat.debug.project.state().serveUrl}index.html`)).text()); if (/<table/i.test(page) || !/Neptune/.test(page)) throw new Error('the page did not follow the sentence');
+        const mark = await c.w.ev(() => [...document.querySelectorAll('.chat-told-mark')].map((x) => x.textContent).join()); if (mark !== 'read') throw new Error('its mark: ' + mark);
+    },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-chip[data-type="image"]')], [3, await c.at('#chat-input')]], { min: [600, 330] }); await clear(c); await c.w.ev(() => { for (const b of document.querySelectorAll('.chat-chip[data-type="image"] button')) b.click(); });

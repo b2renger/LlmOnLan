@@ -67,7 +67,8 @@ registerStrings('parts', {
   previewStopHint: 'Stop the live sketch and show its picture again.',
   previewLiveStarting: 'Going live…',
   previewLiveNote: 'Live: the mouse and keys go to the sketch — Esc gives them back. Ctrl+Enter runs your edits.',
-  previewLiveStalled: 'The live sketch stopped answering, so it was stopped. Fix the code and press ▶ Live again.',
+  // Every closed page runs in one process, so a loop in one stops the others, and nothing says which it was.
+  previewLiveStalled: 'This sketch was stopped: it, or something running beside it, stopped answering. Press ▶ Live to start it again. If it stops again, look for a loop in its code.',
   previewLiveUnavailable: 'The sandbox could not start, so this sketch cannot go live.',
   previewRunCode: 'Run code',
   previewRunCodeHint: 'Draw the code as it is now (Ctrl+Enter in the code)',

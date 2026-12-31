@@ -15,6 +15,10 @@ registerStrings('agent', {
   stepOk: '→ {name} {target} ✓',
   stepFailed: '→ {name} {target} ✗ {error}',
   cut: '→ This reply was longer than the model may write at once: its last step was not done.',
+  // "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): where, among its steps, the agent read what the person wrote; and what goes before
+  // the next message when it never did.
+  heard: '← It has read what you wrote meanwhile.',
+  toldBefore: '(Said while you were working, and not read then: {text})',
   stepChanges: '({n} change)',
   stepChangesMany: '({n} changes)',
 
