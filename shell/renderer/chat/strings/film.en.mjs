@@ -102,6 +102,14 @@ registerStrings('film', {
   cqBusy: 'Another shot is being made by ComfyQ. LlmOnLan asks for one at a time, for the machines are everybody’s.',
   cqSilent: 'ComfyQ did not answer in time: the job may have been booked all the same. Look at its queue before you ask again. ({why})',
   cqLeft: 'LlmOnLan does not wait for it any more, but ComfyQ did not confirm that it stopped: {why}',
+  // ---- a person's notes on the film's pictures
+  annotate: 'Annotate', tipAnnotate: 'Stops the film here: mark its picture and write what to change in this shot',
+  noteWhere: 'Shot {n}, “{name}”, at {s} s', noteBefore: 'One picture earlier (left arrow)', noteAfter: 'One picture later (right arrow)',
+  notePlaceholder: 'What to change in this shot, for example: the door is too small', noteKeep: 'Keep this note', noteOff: 'Take this note back',
+  noteToMake: 'This shot is not made yet: change its sentence in the list.', noteBrought: 'Somebody brought this shot as a file: the agent cannot correct it.', noteBusy: 'The agent is at work: keep this note when it has finished.',
+  noteNoPicture: 'The film gave no picture of this moment. Try again when it plays.', noteFailed: 'This note was not kept: {why}.', noteComfyq: 'Kept with the shot. ComfyQ is told when you press Another picture.',
+  fix1: 'Correct this shot', fix: 'Correct these {n} shots', tipFix: 'The agent gets your notes, and the pictures you marked, for these shots only. The others stay as they are.',
+  noteBlind: 'This chat’s model does not see pictures: it gets your words, the moment and the place in words, not the marks.',
   // ---- the look: the farm's model sees small pictures of the film
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',
   lookStop: 'Stop looking',

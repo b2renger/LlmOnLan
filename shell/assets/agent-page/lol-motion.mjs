@@ -403,7 +403,7 @@ export async function film(o) {
 
   const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip,
     /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
-  const ui = player(api, sound, !!o.bare); /** @type {any} */ (api).go = ui.go;
+  const ui = player(api, sound, !!o.bare); Object.assign(api, { go: ui.go, still: ui.still });
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty
   api.checked = check().then(ui.done);
   /** @type {any} */ (window).lolFilm = api;
@@ -498,6 +498,11 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
     show,
     /** A moment asked for from outside: LOL Motion's list of shots. */
     go(/** @type {number} */ t) { if (going) return; pause(); T = clamp(t, 0, f.seconds); bar.value = String(T); sheet(false); void draw(); },
+    /** The film stops, on the picture it shows or `by` pictures further from `at`: for a person who marks it. @param {number} by @param {number} [at] @returns {Promise<{at: number, url: string}|null>} null while the .mp4 is made */
+    async still(by, at) {
+      if (going) return null; pause(); T = clamp((Math.round((at === undefined ? T : at) * f.fps) + by) / f.fps, 0, f.seconds - 1 / f.fps); bar.value = String(T); sheet(false);
+      const here = T; shown += 1; show(await f.at(here)); return { at: here, url: stage.toDataURL('image/jpeg', 0.9) };
+    },
     faults() { const ul = $('ul'); ul.hidden = false; ul.replaceChildren(...f.faults.map((/** @type {string} */ s) => { const li = document.createElement('li'); li.textContent = s; return li; })); },
     strip() {
       $('.strip').replaceChildren(...f.strip.map((/** @type {any} */ x) => {
