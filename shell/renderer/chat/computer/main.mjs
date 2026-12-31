@@ -32,6 +32,7 @@ import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
 import { buildComputerLayout } from './layout.mjs';
 import { spine } from './boot.mjs';
+import { storeOpened } from './docstore.mjs';
 import { computeVisible, runnerExecuting } from './visible.mjs';
 import '../strings/computer.en.mjs';
 // K7 (addendum KG): the flight recorder installs NOW, at module evaluation — before the spine and
@@ -265,7 +266,7 @@ async function mount() {
   LolComputer.migration = (async () => {
     const repo = app.repo;
     if (!repo) return skipped('no-repo');
-    await repo.ready;
+    await storeOpened(repo);   // the host and the library start after this: never on an empty stand-in
     if (repo.mode !== 'idb') return skipped('memory');
     const mod = loaded.get('migrate');
     if (!mod || typeof mod.migrateGraphsV1 !== 'function') return skipped('no-migrate');

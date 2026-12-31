@@ -642,8 +642,11 @@ async function main() {
             });
             const doors = await ev(`({ hook: typeof (window.lol && window.lol.onAppQuitting), save: typeof (window.LolChat && window.LolChat.app && window.LolChat.app.controller && window.LolChat.app.controller.saveStreaming) })`).catch((e) => String(e));
             log(`A5: before the quit, the preload's hook door ${doors && doors.hook}, the controller's save ${doors && doors.save}`);
+            // Words typed just before the quit: a draft keeps itself after half a second (app/drafts.mjs), so only the quit's own
+            // save (bridge.mjs saveAtQuit) can have kept these.
+            const draft = 'words typed just before the quit';
             const quitAt = Date.now();
-            await ev('window.lol.relaunch()').catch(() => null);   // the page may go before it answers
+            await ev(`(() => { const i = document.getElementById('chat-input'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(i, ${JSON.stringify(draft)}); i.dispatchEvent(new Event('input', { bubbles: true })); window.lol.relaunch(); return true; })()`).catch(() => null);   // the page may go before it answers
             await sleep(1000);   // the save's line comes before the page goes
             try { offQuit(); } catch { /* closed */ }
             try { cdp.close(); } catch { /* closed by the quit */ }
@@ -683,6 +686,9 @@ async function main() {
             else if (mid.streaming && !(cutReply.len > 0)) result.errors.push(`A5: the reply the quit cut kept no words (${mid.len} characters on screen at the quit): no Continue offered`);
             if (mid.streaming && !quitLines.some((l) => /the reply on its way saved/.test(l))) result.errors.push(`A5: the quit did not save the reply on its way (the page said: ${JSON.stringify(quitLines)})`);
             log(`A5: a reply streaming at the quit: ${mid.len} characters before, ${cutReply ? `${cutReply.status}, ${cutReply.len} kept` : 'gone'} after the reopen; the quit's save: ${quitLines.join(' | ') || 'not heard'}`);
+            const draftKept = await ev(`window.LolChat.app.repo.getThread(${JSON.stringify(mid.thread)}).then((t) => (t && t.draft) || '')`);
+            if (draftKept !== draft) result.errors.push(`A5: the words typed just before the quit are ${JSON.stringify(draftKept)} after the reopen`);
+            log(`A5: the words typed just before the quit: ${draftKept === draft ? 'kept' : 'LOST'}`);
             const tempLeft = await ev(`(async () => { const repo = window.LolChat.app.repo; const th = await repo.getThread(${JSON.stringify(tempThread)}); const all = await repo.listThreads(); let hits = 0; for (const t of all) { const path = await repo.getPath(t.id); for (const m of path) if (String(m.content || '').includes(${JSON.stringify(tempWord)})) hits++; } return { thread: !!th, listed: all.some((t) => t.id === ${JSON.stringify(tempThread)}), hits, threads: all.length }; })()`);
             result.relaunch_temporary = tempLeft;
             if (tempLeft.thread || tempLeft.listed || tempLeft.hits) result.errors.push(`A5: the temporary chat is still there after the reopen: ${JSON.stringify(tempLeft)}`);

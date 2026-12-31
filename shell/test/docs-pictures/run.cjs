@@ -3,7 +3,8 @@
 // (scenes.cjs), so they are taken again at a release instead of going out of date (DOCUMENTATION_PLAN).
 //   node test/docs-pictures/run.cjs --farm <self port, or host:port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
-// pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open.
+// pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open; --attach --stop closes it.
+// --senses <folder>: the files of src/main/senses.ts, by their names there, for the picture of a Watch box.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
 const { connect } = require('../chat-harness/cdp.js');
@@ -20,6 +21,7 @@ async function start() {
     fs.writeFileSync(path.join(ud, 'shell-settings.json'), JSON.stringify({ autoUpdate: false, launchAtLogin: false, autoScan: false, theme: 'light', manualPeers: [`${host}:${farm}`], selectedFarmId: snap.id, knownFarms: { [snap.id]: host } }));
     const env = { ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199', LOL_FED_HTTP_PORT: farm }; delete env.ELECTRON_RUN_AS_NODE; delete env.LOL_ENDPOINT;
     if (!env.LOL_DSH_DIR) env.LOL_DSH_DIR = path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
+    if (arg('senses')) fs.cpSync(arg('senses'), path.join(ud, 'senses'), { recursive: true });
     // Open WebUI: the released one (its folder holds launcher.py). An unpacked client runs "<command> serve" from its logs
     // folder, so the command is that Python, and "serve" a file there that does what launcher.py does.
     const box = path.resolve(arg('sidecar')); fs.mkdirSync(path.join(ud, 'logs')); env.LOL_SIDECAR_CMD = path.join(box, 'python', process.platform === 'win32' ? 'python.exe' : 'bin/python3');
@@ -45,6 +47,7 @@ const WHERE = (s, x) => {
 /** A page of the client: the window, Open WebUI's, or the Docs' own window. */
 async function page(match, type = 'page') {
     const cdp = type === 'page' ? await connect({ port: CDP, match, timeoutMs: 60000 }) : await guest(match, type);
+    if (type === 'page') await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });      // the screen of the computer may sleep: the page would count as hidden, and LlmOnLan rests its panels then
     const ev = async (fn, ...args) => {
         const r = await cdp.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true, userGesture: true });
         if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
@@ -110,7 +113,7 @@ async function guest(match, type) {
             const bytes = Buffer.from(got, 'base64'); fs.writeFileSync(path.join(OUT, `${id}.webp`), bytes); console.log(`${id}  ${cut[2]}x${cut[3]}  ${Math.round(bytes.length / 1024)} KB`);
             await w.ev(() => document.getElementById('docs-rings')?.remove());
         };
-        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : S.order;
+        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : has('stop') ? [] : S.order;
         const say = (await import('file://' + path.join(SHELL, 'renderer', 'docs', 'tutorials.mjs').replace(/\\/g, '/'))).TUTORIALS;
         const view = async (v) => { await w.click(`.viewseg-btn[data-view="${v}"]`); await sleep(400); };
         for (const id of ids) {

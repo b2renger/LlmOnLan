@@ -86,8 +86,20 @@
   `shell/src/main/index.ts` `getClientId`). The last two lines: the owner's yes 2026-12-03 (review M3).
 - While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them. — the owner's yes
   2026-12-30 19:21 (LOL_MOTION_PLAN, question 5; since v0.2.37).
+- Your pictures, clips and voice in a film: the names of your files go to the farm's model. The files do not, but it looks at small pictures of the shots, and your photos are seen in them. — the owner's yes
+  2026-12-31 17:48 (so since v0.2.37).
+- LOL Motion: when a person presses the button that corrects the shots of their film, the picture they marked, the words they wrote, the moment and the place of the mark, and the shot's sentence go to the farm's model. The words then stay with the shot, in the film's history, so they go with a Push. For a shot made by ComfyQ, the farm's model writes them again in English, and the ComfyQ machine gets that. The picture stays in the film's folder until the shot is corrected, and the agent's copy of it stays in LlmOnLan's data folder on this computer for 30 days. — the owner's yes
+  2026-12-31 12:23 (FILM_CRAFT_PLAN step 1), these words 2026-12-31 17:48 (since v0.2.38; **not released yet**).
+- When you give a film a Blender file of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things, groups and cameras in the scene, their sizes, what moves and when, how many lamps there are, whether there is a sky, and small pictures of the shot go to the farm's model. The file itself does not leave this computer. The film keeps its copy of your file, and the list of the names in it, on this computer until you delete them. Neither goes with a Push; the names a shot uses do, in that shot's program. LlmOnLan also remembers the file's name, but not where it is. — the owner's yes
+  2026-12-31 14:40 (MOTION_APPS_PLAN step 3, way A), these words 2026-12-31 17:48 (since v0.2.38; **not released yet**).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
+- The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes
+  2026-12-31 15:53 (AGENT_COMMANDS_PLAN step 1; since v0.2.38; **not released yet**).
+- What you changed by hand in a project of LOL Vibe or LOL Motion is recorded in its history when you send the next message, so it goes with a Push. The long answers that the agent gets from its tools are kept whole on this computer until LlmOnLan closes. — the owner's yes
+  2026-12-31 17:48 (since v0.2.38; **not released yet**).
+- A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph. What is found, never a picture, goes to the farm's model only if you wire the box into one that asks it, such as an Instruction: every ten seconds at most. — the owner's yes 2026-12-31 12:23 (COMPUTER_SENSES_PLAN), the last sentence 2026-12-31 17:48 (since v0.2.38; **not released yet**).
+- The first time a person presses Start on a Watch box for each kind of thing (a hand, a body, a face, objects), LlmOnLan downloads what it needs, 15 to 45 MB, and keeps it on this computer. It comes from LlmOnLan's own page on GitHub, and each file is checked. Nothing about the person or the pictures is sent. — the owner's yes 2026-12-31 12:23 (the same plan), these words 2026-12-31 17:48 (since v0.2.38; **not released yet**).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
   armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs; a Home box also reads the home's forecasts, its calendar's events and the past values of its devices — and what a model read can leave with its other
@@ -124,8 +136,8 @@
   from text through the same switch sends only your request. Finding the
   machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
   address its operator added.
-- When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it. — the owner's yes
-  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8; since v0.2.37).
+- When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you book it (since v0.2.37), or the agent you asked does (since v0.2.38). While the job waits or runs, the start of what ComfyQ is told shows on its queue and to this network. — the owner's yes
+  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8), the dates and the last sentence 2026-12-31 17:48.
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,
@@ -191,6 +203,7 @@
   DATA_DIR.
 - **Open WebUI's own *Share* button** can open openwebui.com, where a person may publish a chat by their own choice (this line,
   the Home box's and blender-mcp's: the owner's yes 2026-12-30 13:40; they say what was already so).
+- A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph.
 - **Never sent anywhere:** a document's text for indexing to anyone but the farm in use (its document search, on the host the chat goes
   to: an advertised address cannot point elsewhere, `discovery.ts` `onHost`), a Computer Sound box's recording unless its Listen switch is on, and telemetry
   (off).

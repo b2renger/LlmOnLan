@@ -32,7 +32,7 @@ export function clock(ms) {
 const TOOL_WORD = {
   write: 'render.liveToolWrite', edit: 'render.liveToolEdit', read: 'render.liveToolRead', look: 'render.liveToolLook',
   search: 'render.liveToolSearch', goal: 'render.liveToolGoal', computer: 'render.liveToolComputer',
-  run: 'render.liveToolRun',
+  run: 'render.liveToolRun', files: 'render.liveToolFiles',
 };
 
 /**
@@ -48,6 +48,7 @@ export function toolWords(name, target) {
   let kind = null;
   if (/^computer:/.test(n)) kind = 'computer';
   else if (n === 'run') kind = 'run';                // LlmOnLan's own tool: the agent's code, in a closed window
+  else if (/^(files|make folder|move|copy|delete)$/.test(n)) kind = 'files';   // LlmOnLan's own tool too (agentFiles.ts filesStep)
   else if (/goal/.test(n)) kind = 'goal';            // before "create": dsh's create_goal sets a goal, writes no file
   else if (/read_image|screenshot/.test(n)) kind = 'look';
   else if (/^(write|create)/.test(n)) kind = 'write';

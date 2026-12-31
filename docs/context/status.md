@@ -6,6 +6,16 @@
 ## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.73`
 
 > **On `main`, not released:**
+> - client: **a person's notes on a film's pictures** ([FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md) step 1): draw on the picture, write what to change, and one press corrects every shot that has a note;
+> - client: the films' style **Matter and light** (step 3): solid things, shadows, a camera that places itself. *Not checked: a Mac's graphics chip; a person's opinion of a film made in the app;*
+> - client: in every style of a film, simple people with no face, and a menu of fifteen typefaces that come with LlmOnLan;
+> - client: **a shot of the person's own Blender file** ([client.md](client.md)): Blender draws it from a copy, their file is never written. Run whole on this computer's Blender 5.1.1, on the processor. *Not checked: a Mac, Linux, the graphics card through LlmOnLan;*
+> - client: what a film's own check finds goes back to the agent by itself, twice at most; and the agent asks ComfyQ for a shot's first picture when the person's own words name ComfyQ;
+> - client: in LOL Vibe, what a person changed by hand is kept in the project's history before the agent's reply or a *Go back* writes over it.
+> - client: LOL Computer's **Where is it?** and **Watch** ([COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 1 to 3): a box around each thing named in a picture; hands, a body, a face, objects through this computer's camera. Its files are published ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1)). *Not checked: a real camera, a real person, a slow laptop;*
+> - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; four presses of LOL Motion that could vanish without a word now act, or say why;
+> - client: **the agent looks after the files of a project** ([AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 1): it lists, moves, renames, copies and deletes inside the project, and History keeps the version before. 30 jobs of 30 right with Qwen4;
+> - client: a Blender shot's program is read before it runs, and one that asks for more than drawing waits for a yes.
 
 > **Farm app farm-v0.0.73, released 2026-12-31 (2026-12-31 12:23).** What an operator gets:
 > - **Get started** on top of the panel: General (Mistral 5 Nano), Code (Muse Glimmer 1.5), Fast (Qwen4 35B-A3B); the farm picks the engine for the computer, sets it up, downloads, and switches when nobody is connected;

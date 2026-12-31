@@ -21,9 +21,13 @@ if (process.env.LOL_HARNESS_MIC_WAV) app.commandLine.appendSwitch('use-file-for-
 // On a Mac the audio service's sandbox refuses that file ("Failed to read … as input to the fake device"), the microphone
 // is silent and a Converse waits for ever: there, and only there, that one service runs without its sandbox.
 if (process.platform === 'darwin') app.commandLine.appendSwitch('disable-features', 'AudioServiceSandbox');
+// Watch (COMPUTER_SENSES_PLAN): the fake camera plays a film instead of its test pattern (chat-harness/camera-fixture.js).
+if (process.env.LOL_HARNESS_CAMERA) app.commandLine.appendSwitch('use-file-for-fake-video-capture', process.env.LOL_HARNESS_CAMERA);
 // Nothing a scenario plays reaches the box's speakers (a Converse answer is seconds of sound): the page still
 // decodes, plays and measures it, nobody near the machine hears it.
 if (process.env.LOL_HARNESS_MUTE === '1') app.commandLine.appendSwitch('mute-audio');
+// A run that must leave the graphics card alone (a farm is serving on it): everything on the processor.
+if (process.env.LOL_HARNESS_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('disable-gpu'); }
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -189,6 +193,26 @@ function wireIo() {
     return true;
 }
 
+// The Watch box's files (COMPUTER_SENSES_PLAN), the REAL senses.js in this run's own folder. It never asks our release:
+// a scenario names its file server and its files' sums in <userData>/senses.json {base, files}. Without that file every
+// name is unknown.
+function wireSenses() {
+    const SENSES_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'senses.js');
+    if (!fs.existsSync(SENSES_BUILD)) return false;
+    const { createSenses } = require(SENSES_BUILD);
+    let seen = '';
+    let api = null;
+    const now = () => {
+        let text = '{"base":"http://127.0.0.1:9/","files":{}}';
+        try { text = fs.readFileSync(path.join(tmpDir(), 'senses.json'), 'utf8'); } catch { /* no scenario asked */ }
+        if (text !== seen) { seen = text; api = createSenses({ dir: path.join(tmpDir(), 'senses'), fetch, ...JSON.parse(text) }); }
+        return api;
+    };
+    ipcMain.handle('lol:senses:missing', (_e, names) => now().missing(names));
+    ipcMain.handle('lol:senses:read', (e, name) => now().read(name, (got) => e.sender.send('lol:senses:progress', name, got)));
+    return true;
+}
+
 // docs/HOME_ASSISTANT.md (2026-10-09): the Computer's Home boxes, over the REAL homeAssistant.js and outputs.js. A
 // scenario links a home by writing <userData>/home-link.json {url, token} (re-read whenever it changes: a relink, as in
 // Preferences), and stands in for the person's click on main's native "Allow home commands" dialog with
@@ -300,9 +324,21 @@ async function wireShots() {
         fetch: (url, init) => { if (new URL(String(url)).hostname !== '127.0.0.1') throw new Error(`the harness asks no other computer: ${url}`); return fetch(url, init); } });
     // And Blender (step 7): the REAL blenderShots.js, over a stand-in of the program that reads what it was given and says Blender's lines. A program
     // that says "# fault …" is stopped by its check, one that says "# error …" cannot run (the first of the two); `hold` keeps it at work.
-    const bl = { on: false, here: true, hold: false, runs: [], ended: 0 };
+    // `file`: what the person picks in the system's window (none here), for a shot that starts from it; `weighs`: what it would weigh with its pictures.
+    const bl = { on: false, here: true, hold: false, runs: [], ended: 0, file: null, weighs: 0, brought: [] };
+    const bring = (dir, line) => {
+        const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.brought.push(job); let dead = false;
+        const over = (async () => {
+            while (bl.hold && !dead) await new Promise((r) => setTimeout(r, 30)); if (dead) { bl.ended += 1; return null; }
+            if (job.most && bl.weighs > job.most) { line(`SHOT ${JSON.stringify({ heavy: bl.weighs })}`); return 4; }
+            fs.writeFileSync(path.join(dir, 'out.blend'), `a copy of ${fs.readFileSync(job.theirs, 'utf8')}`);
+            line(`SHOT ${JSON.stringify({ missing: ['wood.png'], programs: ['rig_ui.py'], drivers: 2, things: [{ id: 'chair', name: 'Chair', size: [0.5, 0.5, 1], parts: [{ id: 'leg-1', name: 'Leg.1', size: [0.1, 0.1, 0.5] }] }], cameras: [{ id: 'close', name: 'Close', on: true }], groups: [], lamps: 1, sky: false })}`); return 0;
+        })();
+        return { over, kill: () => { dead = true; } };
+    };
     const run = (_exe, args, line) => {
-        const dir = args[args.length - 1]; const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
+        const dir = args[args.length - 1]; if (args.some((a) => a.endsWith('bring.py'))) return bring(dir, line);
+        const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
         const over = (async () => {
             const [, kind, why] = /# (fault|error) (.*)/.exec(scene) || []; if (kind === 'error') { line(`SHOT ${JSON.stringify({ error: why })}`); return 4; }
             const faults = why ? [why] : []; line(`SHOT ${JSON.stringify({ faults, frames: 50 })}`); if (faults.length && job.strict) return 4;
@@ -315,6 +351,8 @@ async function wireShots() {
     const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
     const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
     installShotJobs(jobs, maker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    const { createOwnBlend, installOwnBlend } = built('ownBlend.js');
+    installOwnBlend(createOwnBlend({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'film-blends.json'), bring: blender.bring, pick: async () => bl.file }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     ipcMain.handle('harness:blender-shots', (_e, now) => { Object.assign(bl, now || {}); return bl; });
     ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
     app.on('will-quit', () => { jobs.end(); blender.end(); q.close(); farm.close(); });
@@ -418,7 +456,7 @@ function wireWindow() {
     return true;
 }
 
-function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWindow) {
+function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWindow, hasSenses) {
     // The same session the shell gives its main window (see the client-session block above).
     const chatSession = clientDir ? session.fromPath(clientDir, { cache: false }) : session.defaultSession;
     clientFacts.sessionPath = chatSession.getStoragePath();
@@ -434,7 +472,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
             preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegrationInSubFrames: true,   // as the app's window: the preload strips WebRTC from every other frame
             session: chatSession,
-            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1'].filter(Boolean),
+            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1', hasSenses && '--lol-senses=1'].filter(Boolean),
         },
     });
     // As the app's window (src/main/index.ts): no WebRTC route out of this page or any frame in it.
@@ -547,11 +585,13 @@ ipcMain.handle('harness:window', (_e, op) => {
     return { visible: w.isVisible(), minimized: w.isMinimized(), focused: w.isFocused() };
 });
 
+ipcMain.handle('harness:memory', () => Math.round(app.getAppMetrics().reduce((sum, p) => sum + (p.memory.privateBytes || p.memory.workingSetSize), 0) / 1000));
+
 app.whenReady().then(() => {
     writeJson(path.join(tmpDir(), 'window-opens.json'), windowOpens);
     writeJson(path.join(tmpDir(), 'downloads.json'), downloads);
     writeJson(path.join(tmpDir(), 'shell-calls.json'), shellCalls);
-    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome(), wireWindow());
+    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome(), wireWindow(), wireSenses());
 });
 
 // Nothing here should ever reach the system browser.

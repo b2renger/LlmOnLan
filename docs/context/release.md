@@ -30,9 +30,9 @@ mac/win/linux from **GitHub Releases**, no paid certificates (ad‑hoc mac signi
 
 Release flow (in `shell/`):
 - **The Docs' pictures, when a screen they show has changed** (since v0.2.34): `node test/docs-pictures/run.cjs --farm <a scratch farm's /lol/self port> --sidecar <the released sidecar, unpacked>` starts the client from the sources on a profile of
-  its own, does what each tutorial says by real clicks and takes its picture, with a ring on what is pressed. `--only id,id` for some, `--keep` then `--attach` to go on in the same client. A button that is not there fails its
-  scene: this is also the test of the tutorials. The farm is a scratch one named *The school farm*, on a real model (the films, pages and graphs in the pictures are really made); nothing is booked on ComfyQ. Needs `LOL_DSH_DIR` (the coding agent's
-  runtime) and `ELECTRON_RUN_AS_NODE` unset. **Look at each picture:** addresses, machine names and paths of the test are replaced by the script, and a new one may not be.
+  its own, does what each tutorial says by real clicks and takes its picture, with a ring on what is pressed. `--only id,id` for some, `--keep` then `--attach` to go on in the same client. The client opens off the screen and never comes to the front. A button that is not there fails its
+  scene: this is also the test of the tutorials. The farm is a scratch one named *The school farm*, on a real model (the films, pages and graphs in the pictures are really made); nothing is booked on ComfyQ (48 and 55 need the stand-in, `comfyq.cjs` beside the script). 53 needs EffectCraft and AniCraft on the computer, 56 and 61 Blender 5 (61's own file is made there, by `chair.py`). The film's scenes work on the film that the scene `film` made: give them in their order, `film` first. Needs `LOL_DSH_DIR` (the coding agent's
+  runtime) and `ELECTRON_RUN_AS_NODE` unset. The cards of LOL Motion's styles (`renderer/assets/motion`) are drawn by the film library: again when its people or its styles change, `npx electron test/docs-pictures/styles.cjs`, **before** the scene `film`, whose picture shows them. **Look at each picture:** addresses, machine names and paths of the test are replaced by the script, and a new one may not be.
 - **Before the tag, the release check** (TEST_AUTOMATION_PLAN step 3, since 2026-12-05): `npm run pack`, then
   `REH_SIDECAR=<the released sidecar, unpacked> node test/release-check/run.js --farm <a scratch farm's /lol/self port>`:
   the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private
@@ -53,7 +53,8 @@ Release flow (in `shell/`):
   (before any 1 s checkpoint; 3 s until 2026-12-10): one start, no restart, ready again in a time noted, a chat answers
   (archive B2), and the cut reply kept with its words, marked interrupted, and the page's own line that the quit saved
   it (*"[lolchat] quit: the reply on its way saved, N characters"*, heard over the debug port; archive A5's first line;
-  a temporary chat made before the quit is gone after it). Then the
+  a temporary chat made before the quit is gone after it; words typed in the composer just before the quit are there
+  after it). Then the
   client's main process killed while a reply streams, and opened again: the reply kept, interrupted (A5's kill line). `--key <password>` runs it all on a farm with a password, the client seeded as a person
   who typed it once, the relaunch included (archive D4); both since 2026-12-07 and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
@@ -168,6 +169,22 @@ Checked so far:
   changed (about 1 s), and installed whole (38 s);
 - `releaseSum` with its own getter against v0.2.31's two Windows archives: `null` (404) in 0.2–0.3 s;
 - all on 2026-12-25.
+
+**A release that holds files, not the app, is a prerelease, always.** This repository's releases also carry the Farm app (`farm-v*`) and the farm's own llama.cpp builds (`llamacpp-*`). The client's updater asks GitHub
+for `/releases/latest`, the newest release that is **not** a prerelease: if one of the others were it, every client would look for `latest.yml` there and find a 404 (it happened on 2026-08-28, with
+`llamacpp-b10670`). Both workflows therefore make theirs with `--prerelease` (`release-farm.yml`, `build-llamacpp-arm64.yml`). The Watch box's files (`senses-1`, published 2026-12-31 at 12:31 with the owner's yes of 12:23, COMPUTER_SENSES_PLAN) were
+made the same way, by hand, once, from a folder holding the nine files of `shell/src/main/senses.ts` under their names there, with their licences and notices:
+
+```sh
+gh release create senses-1 -R b2renger/LlmOnLan --prerelease --latest=false --title "What the Watch box needs (senses-1)" --notes "Models and engines the client downloads by itself. Not an app." <folder>/*
+gh api repos/b2renger/LlmOnLan/releases/latest --jq .tag_name     # must still be the client's own v…
+gh api repos/b2renger/LlmOnLan/releases/tags/senses-1 --jq '.assets[] | [.name, .size, .digest] | @tsv'     # sizes and sums: those of senses.ts
+```
+
+**Beside the nine files, in the same release, what their licences ask for:** the texts of Apache 2.0 (MediaPipe 0.10.35, its three models, LibreYOLO26) and of MIT (the ONNX runtime 1.31.1); LibreYOLO's `NOTICE`; Microsoft's `ThirdPartyNotices.txt` of that version; and
+two lines in the notes: *"LibreYOLO26n.onnx was exported by us from the authors' LibreYOLO26n.pt"*, and where the source of Eigen (MPL 2.0, inside both engines) is: https://gitlab.com/libeigen/eigen.
+
+Its tag begins neither with `v` nor `farm-v`, so it starts no build. A file that changes is a new tag (`senses-2`) and a new client: a client that is out there asks for the old one, so a `senses-*` release is never edited or deleted.
 
 **The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit
 suite and the whole client harness on `macos-latest`, and keeps the logs, the pictures and `failed.txt` for seven days (`gh run download <id> -R b2renger/LlmOnLan`). It builds no installer. The

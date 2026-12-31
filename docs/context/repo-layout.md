@@ -13,11 +13,12 @@ LlmOnLan/
                          #   in DATA_DIR/lol-client), updater, mcpoSupervisor,
                          #   farmSelect (pure farm choice), clientMode.ts; projects/projectsPath/debugLog = the Computer's;
                          #   studio + projectGit (the IDE's agent and history), mcp + comfyqPrompts + homeAssistant +
-                         #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
+                         #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial + senses (the Computer's doors;
+                         #   senses: what a Watch box downloads),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
                          #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph),
-                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots (one made by ComfyQ, or drawn by Blender)
+                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
@@ -31,7 +32,7 @@ LlmOnLan/
         graph/           #     engine + canvas: model, topo, runner, bind, undo, serialize, canvas.mjs,
                          #     wires, palette, parts/ (one file per box type)
         sandbox/         #     host.mjs (the ONLY iframe maker), runner.html (opaque-origin guest,
-                         #     lol.orbit), protocol.mjs, lib/ (vendored three / p5 / matter / d3)
+                         #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
                          #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
                          #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs)
@@ -42,13 +43,16 @@ LlmOnLan/
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal),
                          #   on-electron.js (tests on Electron's Node), safe-storage.js, mock-dsh.mjs (the agent's stand-in)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
-                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, devices; one SKILL.md each,
+                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, motion-matter, devices; one SKILL.md each,
                          #   test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop; lol-computer.mjs, a page runs a graph; lol-motion.mjs, a film made of code, with
-                         #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, and lol-scene.mjs, its shots in 3D; lol-mediabunny.mjs,
+                         #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, lol-scene.mjs, its shots in 3D, and lol-stage.mjs with
+                         #   lol-matter.mjs and lol-figures.mjs, its shots with matter and light, fifteen lol-<name>.ttf, the films' letters (their licences: lol-letters.LICENSE.txt); lol-mediabunny.mjs,
                          #   Mediabunny 1.66.8, unmodified, MPL-2.0, its licence beside it), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), sculta-0.6.0/ (sculta's web engine, unmodified, MIT, and our
                          #   solid.mjs; copied into a project's vendor/sculta/; sculta-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel),
+                         #   blender-shot/ (what Blender runs for a film's shot: shot.py and lol3d.py, the words of a scene and the check; bring.py and
+                         #   theirs.py, a copy of the person's own .blend; src/main/blenderShots.ts and ownBlend.ts),
                          #   agent-run/ (node-like.js: what stands for Node when the agent runs its code; src/main/runProgram.ts)
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,
                          #   gen-comfyq-prompts.cjs (ComfyQ's workflow bundles → src/main/comfyqPrompts.json)

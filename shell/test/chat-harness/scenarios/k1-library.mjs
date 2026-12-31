@@ -225,15 +225,64 @@ export default [
             h.eq(await lib(h, 'width'), 520, 'nor across the whole window');
 
             await lib(h, 'setWidth', 300);
-            // The width is written beside the drag, in under a millisecond; a page gone in that same turn loses it (GitHub's Mac,
-            // 2026-12-31), which no hand can do. What is judged is what comes back once it is written.
+            // The store writes one thing after another, and a reload does not wait for the queue as a quit does (saveAtQuit): with
+            // each write 2 to 4 ms slower, 300 and 520 are both lost and 180 comes back (GitHub's Mac, 2026-12-31).
+            const stored = () => h.eval(() => window.LolComputer.app.repo.kvGet('computer:sideWidth', 0));
             await h.waitFor(async () => ((await window.LolComputer.app.repo.kvGet('computer:sideWidth', 0)) === 300 ? true : null));
             await h.reload();
             await ready(h);
-            h.eq(await lib(h, 'width'), 300, 'the width came back');
+            h.eq([await lib(h, 'width'), await stored()], [300, 300], 'the width came back [on screen, in the store]');
             const px = await h.eval(() => getComputedStyle(document.getElementById('lolcomputer'))
                 .getPropertyValue('--comp-side-w').trim());
             h.eq(px, '300px', 'and the sheet is reading it');
+        },
+    },
+
+    {
+        // A database slower than 3 s leaves an empty memory in its place until it opens (state/repo.mjs, mode 'memory'). The
+        // Computer took that for a first launch: a blank graph, marked as the last one open, the person's missing from the
+        // list, and the blank one again at the next start (2026-12-31). A lesson's progress was written over the same way.
+        name: 'k1-library-a-database-that-opens-late-still-gives-the-person-their-graphs',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        run: async (/** @type {any} */ h) => {
+            const now = () => h.eval(() => {
+                const d = window.LolComputer.debug;
+                return { open: d.computer.doc().title, parts: d.computer.doc().parts.length, list: d.library.list().map((/** @type {any} */ r) => r.title).sort() };
+            });
+            const late = async () => {
+                await h.reload({ flags: { idbOpenDelayMs: 8000 } });   // 5 s in 'memory': a slow computer gets there in time
+                await h.view('computer');
+                await h.waitFor(() => (window.LolComputer && window.LolComputer.app && window.LolComputer.app.repo.mode === 'memory' ? true : null), { timeout: 10000 });
+            };
+            const lessons = () => h.eval(() => window.LolComputer.app.tutorial.lessons().filter((/** @type {any} */ l) => l.progress.done).map((/** @type {any} */ l) => l.id));
+            await h.fresh();
+            await ready(h);
+            await h.eval(() => window.LolComputer.app.repo.kvSet('computer:tutorial', { 'l01-hello-farm': { step: 0, ticks: [], doneAt: 5, forkedDocId: null } }));
+            await lib(h, 'create', 'Mine');
+            await h.computer.place('note', 40, 40);
+            await h.eval(() => window.LolComputer.app.host.store.flush());
+
+            await late();
+            await ready(h);
+            const mine = { open: 'Mine', parts: 1, list: ['', 'Mine'] };
+            h.eq(await now(), mine, 'their graph is open and their list is whole once the database is');
+            h.eq(await lessons(), ['l01-hello-farm'], 'and the lesson they finished is still finished');
+            await h.reload({ flags: {} });
+            await ready(h);
+            h.eq(await now(), mine, 'and at the next start');
+
+            // A lesson clicked while the database is still opening: it opens when it can, and takes nothing away.
+            await late();
+            await h.computer.tutorial.openLesson('l02-wires');
+            await h.waitFor(() => { const a = window.LolComputer.app.tutorial.active(); return a && a.lessonId === 'l02-wires' ? true : null; }, { timeout: 15000 });
+            h.eq(await lessons(), ['l01-hello-farm'], 'the finished lesson is still finished');
+            await h.eval(() => window.LolComputer.app.repo.flush());
+            await h.reload({ flags: {} });
+            await ready(h);
+            h.eq(await lessons(), ['l01-hello-farm'], 'and at the next start');
+            h.eq((await now()).list.length, 3, 'their two graphs and the lesson\'s, nothing blank added');
         },
     },
 

@@ -90,12 +90,6 @@ export function tube(q, a, b) {
   const cap = (/** @type {number[]} */ m, /** @type {number} */ w, /** @type {number} */ from) => Array.from({ length: 7 }, (_, i) => { const d = from + Math.PI * (i + 1) / 8; return [m[0] + w / 2 * Math.cos(d), m[1] + w / 2 * Math.sin(d)]; });
   return [{ p: [...r, ...cap(c[n - 1], b, dir(n - 1) - Math.PI / 2), ...l.reverse(), ...cap(c[0], a, dir(0) + Math.PI / 2)], z: true }];
 }
-/** Where the elbow or the knee goes, between two ends. @param {number[]} a @param {number[]} b @param {number} l1 @param {number} l2 @param {number} side */
-export function joint(a, b, l1, l2, side) {
-  const dx = b[0] - a[0]; const dy = b[1] - a[1]; const d = clamp(Math.hypot(dx, dy), 1, l1 + l2 - 0.5); const h = Math.atan2(dy, dx);
-  const g = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)); const k = h + g * side;
-  return { mid: [a[0] + l1 * Math.cos(k), a[1] + l1 * Math.sin(k)], end: [a[0] + d * Math.cos(h), a[1] + d * Math.sin(h)] };
-}
 /** One outline becomes another: both read as the same number of points. @param {Shape} a @param {Shape} b @param {number} p @returns {Shape} */
 export function morph(a, b, p) {
   const N = 160; const even = (/** @type {Shape} */ s) => { const q = [...s[0].p, s[0].p[0]]; const L = [0]; for (let i = 1; i < q.length; i += 1) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); /** @type {number[][]} */ const r = []; let j = 0; for (let i = 0; i < N; i += 1) { const w = L[L.length - 1] * i / N; while (L[j + 1] < w) j += 1; const f = (w - L[j]) / (L[j + 1] - L[j] || 1); r.push([mix(q[j][0], q[j + 1][0], f), mix(q[j][1], q[j + 1][1], f)]); }

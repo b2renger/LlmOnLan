@@ -24,7 +24,10 @@
   hands on the copy it holds, so a template's made-up reading never drives a real device) (*bring*); Instruction (+ "Write a p5.js/three.js/SVG/HTML"
   and "Describe a picture" presets, plus "Write code" — a model writes a Code box's program into its **code**
   port — and "Write a Laya question" — a model writes Classify's question + options into its **question**
-  port), **Classify** (the farm's Laya, or its vLLM's model when it serves Qwen3.6 or Qwen3.8, the status line naming
+  port — and **"Where is it?"** (2026-12-30, [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) step 1, not released yet: ONE picture and a
+  few words in; the model answers in `graph/found.mjs` `FOUND_SCHEMA`, its sides named and out of 1000, by rules that ride the system message
+  (`planFor`); out comes `{count, found: [{what, x, y, w, h}]}` in parts of the picture, 0 to 1, and the box shows the picture with the boxes
+  drawn on it; an Instruction holding exactly that schema IS the preset; two pictures are refused, an empty list is an answer)), **Classify** (the farm's Laya, or its vLLM's model when it serves Qwen3.6 or Qwen3.8, the status line naming
   which, 2026-11-27: one multiple-choice question per item,
   with a confidence; unsure below its *Sure above* (0.6 by default, 0.3–0.95); at most the farm's
   `classify.maxItems` a run (200 by default, and from a farm of farm-v0.0.56 or older, which does not advertise it), refused before
@@ -53,7 +56,30 @@
   leaving the Computer (`EV.COMPUTER_SHOWN`) or hiding the window ENDS it and closes the microphone. Its events go to
   whatever Preview is ▶ Live — the face — as `lol.on(type|'*', fn)` / `lol.voice` in the sketch (sandbox `event` command,
   the live handle's `send`); one generation per answered turn on the Cap (`mostGenerations` = turns at most); the value is
-  the transcript with each turn's timings, never sound), Split, Filter, Collect,
+  the transcript with each turn's timings, never sound), **Watch** (*bring*; 2026-12-30,
+  [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 2 and 3, not released yet): this computer's camera, looked at on this
+  computer: hands, a body, a face (MediaPipe **pinned at 0.10.35**: from 1.0.0 it sends use figures to Google; its face
+  "blendshapes", what emotions are read from, are never asked for) or 80 everyday objects (LibreYOLO26's smallest, on the ONNX runtime).
+  **● Start** opens the camera, and only a person's own click on THAT box does (`isTrusted`; Run all, ▶, a Trigger, MCP and a
+  script's click never do); the files come first, then the model, and the camera last. ■ Stop, leaving the Computer, a hidden window,
+  another graph, the box deleted, a camera unplugged and any error close it, also while it is still opening. One picture at a time goes
+  from the camera to a closed page of the app and is dropped (`graph/eye.mjs`, the one more guest; `sandbox/eye.js`, what runs in its worker, on
+  the graphics card or, without one, the processor): every way out of that worker and that page is closed and counted, and the box stops at the first try.
+  The objects' model alone, when it is on the graphics card, runs in the closed page itself: a worker made by a page without an origin has no
+  `navigator.gpu` (measured 2026-12-31); the worker still prepares the picture and reads the answer, since a ▶ Live sketch shares the page's thread. A card that
+  refuses is said on the box when it is slow, and always with its reason in the state's tooltip. That page goes with the guests' common process (below): the
+  box stops, says so, and the camera is closed in the same moment; a loop in another window is noticed by its own watchdog, 2 to 4 s after it began. A look
+  over 20 s stops the box and nothing beside it. Out:
+  `{job, count, found: [{what, side?, number?, x, y, w, h, points?}]}`, the shape of "Where is it?" with MediaPipe's own point names, as parts of
+  the picture, mirrored unless *Like a mirror* is off (`graph/watch.mjs`; a hand's `side` is the model's guess). A ▶ Live sketch hears every
+  picture (`lol.on('watch', …)`, with every point in `dots`; the preset **Follow my hand**); the boxes after it run about twice a second, as **quiet**
+  runs (`runner.mjs` `live`: no journal row, no run bar, no log line; any other run waits for the one going), or, when one of them asks the farm or the web, as ordinary runs, one
+  each 10 s and 60 an hour at most. An object keeps its **number** (`graph/follow.mjs`: position first, then its colours, in memory until Stop): two
+  things of one colour can swap, another light can lose one, and a person has no colours kept, so one who leaves is a new number. The engines and models (15 to 43 MB
+  a job) are downloaded at the first Start from the project's own GitHub release, `src/main/senses.ts` (one address, a size and a sum for each file, checked at
+  each reading, kept in `<userData>/senses`); without a network the box says so. A model whose line is taken out of that
+  file is *not available*: its job says it in one sentence, Start stays grey, and the other jobs work (made for the face's, should it have to stay out). Tests: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
+  as the camera) and `k56-watch-real` (the real ones, from a folder given as `LOL_SENSES_DIR`), Split, Filter, Collect,
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;
   its drawing lives in memory, so a box that is *Done* draws again from what its graph holds when that graph is opened again: `recalled`, no model asked;
@@ -112,7 +138,9 @@
   keeps its result, and its next run boots a new guest; a guest with nothing in hand counts no stall. The page asks main
   by the app's one synchronous message, so `answerEndGuest` always answers: in v0.2.35 an error in there (a dead frame's
   name) stopped the whole window. A request that runs out of time in a guest that still answers its pings (a Code box that
-  waits for something that never comes) is no loop: only its own frame goes, and what runs beside it goes on. Since 2026-12-10 the rebuild's first
+  waits for something that never comes) is no loop: only its own frame goes, and what runs beside it goes on. A model that a **Watch** box
+  opens on the graphics card holds that thread too (260 ms on a fast workstation): its request says so (`holds`), and
+  while it is in hand the watchdogs of that page wait 10 s without a sign in place of two pings (LOL Vibe's page in its own window does not know, and keeps its two). Since 2026-12-10 the rebuild's first
   boot, which can time out while the stuck guest's process is still going, is tried once more inside the same boot, so
   a draw waiting on it runs instead of saying *could not start* (review n° 30, the rebuild race)
   **WebRTC out** (2026-11-06, v0.2.16; its CSP never governed WebRTC, and Chromium ignores `webrtc 'block'` here: a guest sent UDP and a TURN TCP connection to an address it chose, and an `<iframe srcdoc>` is a fresh realm): the window has `nodeIntegrationInSubFrames`, so `src/preload/index.ts` runs in every frame before its scripts, gives the `lol` door to the main frame alone (`process.isMainFrame === true`) and strips `RTC*` from every other; `setWebRTCIPHandlingPolicy` is the backstop for UDP; harness `c3-sandbox-webrtc`. **One road is still open** (found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a page's `<link rel="dns-prefetch">` has a name looked up, which its content policy does not stop. Plus at most one **Live** guest that gets the mouse and keys (`lol.orbit(camera)` is the first-party
@@ -128,7 +156,8 @@
   `voice.*`, never sound); its words and the last 8 turns to the model like an Instruction's prompt; each sentence of the
   answer to the farm's Kokoro (or this computer's voice, which sends nothing); the transcript stays the box's value in
   DATA_DIR; a **Speak** box's text to the farm's Kokoro when it uses the farm voice
-  (its own-computer voice, `speechSynthesis`, sends nothing); a **Fetch** box (2026-09-27) sends ONE GET to the address a person
+  (its own-computer voice, `speechSynthesis`, sends nothing); a **Watch** box sends nothing: its pictures stay between the camera and a closed page of the app,
+  and only points, boxes and numbers go on ([privacy.md](privacy.md)), its Record log included (**Mark bug** takes no picture of the window while its camera is on); a **Fetch** box (2026-09-27) sends ONE GET to the address a person
   typed — run in main (`src/main/io.ts`): http(s), never loopback/link-local/farm ports, ≤ 1 MB text, keeps
   its last copy offline; an **Open data** box sends GETs to www.data.gouv.fr and tabular-api.data.gouv.fr only,
   derived from the dataset link a person pasted (nothing from the graph), each through the same `io.ts`; an **Agent** box's prompts (its task, a sketch of its inputs and
@@ -139,7 +168,8 @@
   outputs are armed and home commands are allowed. Where data lives: all of it in DATA_DIR — graphs and their
   files in the renderer's IndexedDB (`lol-chat` → `graphs`, `attachments`), which is the main window's
   session at `<DATA_DIR>/lol-client`, and File-box outputs in `<DATA_DIR>/LOL Studio Projects/` (one
-  project per graph); a data-folder move carries both. The opt-in **Record log** writes `%APPDATA%\LlmOnLan\logs\computer\*.jsonl`
+  project per graph); a data-folder move carries both. A database slower than 3 s to open is waited for
+  (`docstore.mjs storeOpened`): until then no graph is open, and nothing is written in its place. The opt-in **Record log** writes `%APPDATA%\LlmOnLan\logs\computer\*.jsonl`
   (25 MB per file; 15 recordings kept + up to 30 with a marked bug; keys redacted; `src/main/debugLog.ts`,
   [docs/COMPUTER_DEBUG_LOG.md](../../docs/COMPUTER_DEBUG_LOG.md)). Learn shelf: the tour, lessons 1–14 (5 = code counts,
   the model names; 6 = a loop that stops; 7 listen and speak, 8 a picture to a model, 9 act on the world, 10 hear the

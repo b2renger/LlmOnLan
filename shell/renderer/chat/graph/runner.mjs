@@ -251,8 +251,12 @@ export function createRunner(o) {
     } catch { return null; }
   }
 
-  /** @param {any} ev */
-  function emit(ev) {
+  /** A Watch box's own run (`opts.live`, up to two a second): each of its events says `quiet`, so nothing that tells a person
+   * about a run tells them about this one. */
+  let quiet = false;
+  /** @param {any} raw */
+  function emit(raw) {
+    const ev = quiet ? { ...raw, quiet: true } : raw;
     for (const fn of Array.from(listeners)) {
       try { fn(ev); } catch (err) { console.error('[lolchat] graph run listener threw', err); }
     }
@@ -381,6 +385,7 @@ export function createRunner(o) {
     const startedWall = Date.now();
     const controller = new AbortController();
     ac = controller;
+    quiet = opts.live === true;
     ownerDocId = typeof session.docId === 'function' ? session.docId() : null;
     const signal = controller.signal;
     const cache = opts.cache !== false;
@@ -518,7 +523,8 @@ export function createRunner(o) {
 
     const graphId = typeof session.docId === 'function' ? String(session.docId() || '') : '';
     const repo = app && app.repo;
-    const journal = graphId && repo && typeof repo.kvSet === 'function'
+    // A quiet run leaves no row: the journal is for the runs a person resumes.
+    const journal = !quiet && graphId && repo && typeof repo.kvSet === 'function'
       ? createJournal({ repo, graphId, now }) : null;
     /** @type {any} */ let J = NO_JOURNAL;
 
@@ -567,7 +573,7 @@ export function createRunner(o) {
           return { held: stillHeld, heldBy: stillHeld.length ? heldBy.slice() : [] };
         })(),
       });
-      last = report;
+      if (!quiet) last = report;
       ac = null;
       ownerDocId = null;
       inFlight = 0;
@@ -575,6 +581,7 @@ export function createRunner(o) {
       progress = null;
       try { J.close(report); } catch (err) { console.error('[lolchat] journal close threw', err); }
       emit({ type: 'done', report });
+      quiet = false;
       return report;
     };
 
@@ -1291,6 +1298,8 @@ export function createRunner(o) {
       }
     },
     running: () => !!ac,
+    /** Is what runs a Watch box's own run, which no bar and no button shows? */
+    quiet: () => !!ac && quiet,
     /** §2.3: is an activation in flight RIGHT NOW? False while the run is merely parked on a
      * Dialog, a Confirm or a Timer — which is what lets a hidden Computer stop holding a farm
      * seat and suspend its guest while nobody answers the question. */

@@ -1016,13 +1016,23 @@ function createHelpers(ctx) {
             /** @param {string|{x:number,y:number}} target @param {{at?: {x:number,y:number}}} [o] */
             async point(target, o = {}) {
                 if (target && typeof target === 'object') return { x: target.x, y: target.y };
-                return evalFn((sel, at) => {
-                    const el = document.querySelector(sel);
-                    if (!el) throw new Error('input: no element for ' + sel);
-                    el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                    const r = el.getBoundingClientRect();
-                    // A person cannot press what is not shown: without this the press lands on 0,0 and the test goes on.
-                    if (!r.width && !r.height) throw new Error('input: ' + sel + ' is there but not shown');
+                return evalFn(async (sel, at) => {
+                    const look = () => {
+                        const el = document.querySelector(sel);
+                        if (!el) throw new Error('input: no element for ' + sel);
+                        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                        const q = el.getBoundingClientRect();
+                        // A person cannot press what is not shown: without this the press lands on 0,0 and the test goes on.
+                        if (!q.width && !q.height) throw new Error('input: ' + sel + ' is there but not shown');
+                        return q;
+                    };
+                    // Where it stays, not where it passes: the press before this one may still move it (a button 175 px away, 4 runs of 6: 2026-12-31).
+                    let r = look();
+                    for (let i = 0; i < 20; i += 1) {
+                        await new Promise((done) => setTimeout(done, 25));
+                        const n = look(); const still = n.left === r.left && n.top === r.top && n.width === r.width && n.height === r.height;
+                        r = n; if (still) break;
+                    }
                     return at ? { x: r.left + at.x, y: r.top + at.y } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
                 }, target, o.at || null);
             },

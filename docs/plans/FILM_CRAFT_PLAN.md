@@ -26,6 +26,9 @@ Two things to keep in mind:
 
 ## Step 1. Annotate each shot
 
+**Built 2026-12-31**, for the client after v0.2.37 (the owner's yes to its privacy sentence, 12:23). As written below, with three precisions: the film stops at the press and steps one picture at a time with the arrows; a note that was followed becomes one more
+line of the shot's `changes`, and its picture is deleted then; the marked pictures are not in the film's history. Harness `k51-k`. How it works: [client.md](../context/client.md), LOL Motion.
+
 Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has the tool already (`projects/annotate.mjs`: a frame, an arrow, a circle, a free line, a comment); LOL Motion uses it on the film.
 
 - **Annotate** stops the film where it is. The person draws on the picture and writes what to change. The note belongs to **that shot, at that moment**: *Shot 2, at 1.4 s: the door is too small.*
@@ -33,7 +36,7 @@ Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has th
 - The agent gets the marked picture, the moment and the words, for those shots only; the other files are put back if it moves them, as with *Redo*.
 - **The notes stay with the film,** in its folder. The look (the farm's model that checks the film) reads them after the shot's sentence, so that it never asks for what a person has just had changed.
 - A shot made by ComfyQ or Blender, or a film brought by somebody, has no drawing to correct: for ComfyQ the note becomes part of what the next picture is told; for Blender it goes to the agent with its program; for a brought film the button says so.
-- *Privacy:* the same road as *Annotate* today (a marked picture goes to the farm's model when the person presses), but [privacy.md](../context/privacy.md) names LOL Vibe only. **Not released before the owner's yes to a line of its own** (asked 2026-12-31).
+- *Privacy:* the same road as *Annotate* today (a marked picture goes to the farm's model when the person presses), but [privacy.md](../context/privacy.md) names LOL Vibe only. It has a line of its own since the owner's yes (2026-12-31, 12:23).
 - *Done when:* on a film of five shots, three notes on two shots come back corrected in one press, and the three other shots are the same files as before.
 
 ## Step 2. The ceiling, before anything is promised
@@ -65,10 +68,12 @@ Size **L**, in small releases.
 **Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes (the gate is written in step 2).
 - **The camera places itself.** The model says what a shot shows, how near and from which side; the program finds the place from which every word can be read, holds the thing close first, then makes room for its word.
 - **Known things are figures:** a person (who walks, points, thinks), a school, a robot, a tree, a lamp, a laptop and others, given by their name; any other thing is drawn by the model in a few paths, and the program gives it its volume.
+- **People are simple** (the owner, 2026-12-31, 12:23: *"the characters are bad though they should be simpler"*; built 13:05): a ball with a cap of hair, one turned body, plain legs, no face; the hair goes lower behind, so one sees where they look; seated, they bring their own seat. In this style only: the flat styles keep their person.
 - **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
 - **What goes back to the model, in a sentence:** a thing too small, a word hidden or without the time to be read, a nearly black picture, feet in the ground, a shot that does not say how it leaves.
 - **Costs, on the RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle; 20 ms at worst), 50 to 130 ms for the relief of a figure, once each.
-- **Left in it:** the check says nothing of a word too small or too pale to be read (solid letters under a thin tall thing were: they are now as large as it is tall); the rule that keeps two things of different matter from melting together.
+- **A word too small or too pale: closed, no check needed** (2026-12-31). In 45 films written by the farm's model, 247 words: the smallest has capitals of 64 pixels on a picture of 1080 (the line at the bottom has 36), and the palest six, drawn, have a contrast of 4.3 or more and are read at once.
+- **Left in it:** the rule that keeps two things of different matter from melting together.
 
 ### Movement: the twelve principles, by construction
 
@@ -97,9 +102,18 @@ One WebGL2 context for the whole film, after the 2D drawing. A few named words t
 Rules: every picture comes from the moment `t` alone, in any order; without a graphics card the film plays with the plain drawing and says so; the grain never hides a still shot from the check; the time to make the .mp4 is measured for each word (the neon style already takes 150 s
 for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
+### The place
+
+**Built on the branch, 2026-12-31, 14:01** (the owner, 12:23: *"we can still go further"*). What was still poor was the empty room round each thing: a bare cream or black studio, the same in every shot. The library now builds a place from the film's own colours, inside the ground's own formula: the light of a window by day or by moonlight, a large disc or an arch behind the thing, a colour on the walls, a little dust in the light.
+It changes at each shot, never the same twice running. The words on the wall rise letter by letter. No film's text changes, and a shot may ask with `set: 'window' | 'disc' | 'arch' | 'plain'`. A word is as easy to read on the shape as on the bare wall: the shape's colour moves away from the ink until it is (a unit check). **Not measured yet:** what it costs on a graphics card, and on a Mac.
+
 ### Letters
 
-Real typefaces that come with LlmOnLan. **Three choices for each kind of letters** (the owner, 2026-12-31 14:40), all under the SIL Open Font License, each file as its maker published it, its licence beside it. The menu groups them by kind.
+Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. A person changes it with the menu **Letters**, beside the colours. Solid letters are set wider apart: they grew into each other.
+
+**Fifteen since 2026-12-31** (the owner, 14:40: *"we probably need more openfonts - 3 choices for each family of fonts is good"*), by the five kinds Google Fonts sorts letters into: plain (Bricolage Grotesque, Outfit, Archivo), with serifs (Fraunces, Instrument Serif, Young Serif), for one or two big words (Syne, Unbounded, Anton), by hand (Caveat Brush, Gochi Hand, Patrick Hand), typed (Courier Prime, Space Mono, JetBrains Mono). All under the SIL Open Font License 1.1, unchanged, with every French letter, 3.7 MB in all. The menu works in **every** style, and its first entry gives a style its own letters back.
+
+**Simple people in every style** (the same answer): the detailed person, with a face and shoes, is gone from the library; the seven flat styles draw the simple one. A film made before shows them the next time it is opened; its saved `.mp4` does not change.
 
 ## Step 4. Think the film out before drawing it
 
@@ -131,7 +145,7 @@ at the pictures, from 79.0 to 72.5. Another subject and a larger model than ours
 Music, and cuts on its beat: LOL_MOTION_PLAN step 9. fframes' films owe it a lot.
 
 **A trial, 2026-12-31, in a scratch folder only:** a sound computed from the film itself, with no file and so no licence. The tempo (92 to 128 beats a minute) whose beats fall nearest the cuts, a chord for each shot, a note for each word, a hit when a thing lands, a breath of air at each cut. Two to three seconds of work for 12 to 20 seconds of film. Of five films,
-three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RMS -17 to -19 dB, no click, a quarter of the energy under 120 Hz), **never heard by whoever built it: the owner's ear decides** (the page of 05:44). The other way is ComfyQ's music cards, which a film can already use as a file. Not built into LlmOnLan before the owner's answer.
+three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RMS -17 to -19 dB, no click, a quarter of the energy under 120 Hz), never heard by whoever built it. **The owner, 2026-12-31 12:23: *"No sound."* The films stay silent, and this step is closed.** The other way is ComfyQ's music cards, which a film can already use as a file. Not built into LlmOnLan before the owner's answer.
 
 ## How we'll know
 
@@ -140,10 +154,12 @@ three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RM
 - **The owner's eye decides.** The model's own opinion of a film is written down, never used as the score.
 - What each step costs: seconds and tokens for a film, and the .mp4's time, on a Mac too. A class of 30 shares one farm: a film that thinks four times longer has to be worth it.
 
-## Answered by the owner
+## The owner's answers (2026-12-31, 12:23)
 
-- **The people are the simple ones, with legs (A), in every style** (2026-12-31 14:40).
-- **No sound** (2026-12-31 12:23).
-
-1. **May LlmOnLan carry two or three open typefaces?** (Yes, 2026-12-31 12:23; three for each kind of letters, 14:40.) Today the films use the computer's own letters, so a film made on Windows doesn't look the same on a Mac, and titles are the most visible part of the gap. *Recommended: yes, typefaces under the SIL Open Font License, their licence shipped beside
-   them; the names and the sizes will be shown first.* Default without an answer: the computer's letters, as today.
+- **The direction: yes, and further.** *"Yes this is the direction but we can still go further, the characters are bad though they should be simpler."* So the next work on the library is the **characters**: fewer parts, one clear outline, no face that tries to be a face. Shown beside today's before it goes in.
+- **The style goes into LOL Motion** beside the others, once a MacBook plays it.
+- **No sound.** Read as: the films stay silent, the computed sound included.
+- **Typefaces: yes,** two or three with a free licence, their licence beside them. Names, sizes and samples are shown to the owner first.
+- **The notes on a film's shots: yes,** with their sentence.
+- **New: *"we should be able to use tools from appcraft or even blender from this lol motion tab"*.** A plan of its own: [MOTION_APPS_PLAN](MOTION_APPS_PLAN.md).
+- **14:40, on the pages shown:** the people are the simple ones, with legs (A), in every style; three typefaces for each kind of letters. Both built the same afternoon, on the branch.

@@ -190,19 +190,25 @@ const ENTER = {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H); put(o, mix(1.35, 1, q), soft(clamp(q * 1.6 - 0.3))); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i += 1) put(u, mix(1, 3.4, q ** 1.6) * (1 + i * 0.03 * q), (1 - clamp(q * 1.5)) / 5); g.globalCompositeOperation = 'source-over';
   },
 };
+// Matter and light: its shots say what is there and lol-stage.mjs draws it; what else a film of this style shows (a title over a clip) is drawn flat.
+STYLES.matiere = { ...STYLES.affiche, font: '"LOL letters", "Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif', weight: 800, space: -0.03, lead: 0.98, enter: 'cut',
+  palettes: { studio: { ground: '#efe9de', ink: '#16130f', a: '#e4502e', b: '#2a6f93', c: '#f0b32f', d: '#3f8f5a', white: '#f7f2e8' }, soir: { ground: '#262a4d', ink: '#10122a', letters: '#f6efe4', pale: '#3a3f6b', a: '#ff6a48', b: '#6f7bf0', c: '#ffbd6b', d: '#27998c', white: '#f6efe4' } },
+  finish() {} };
 /** @type {any} */ let spare = null; const sheetOf = (/** @type {number} */ w, /** @type {number} */ h) => { if (!spare || spare.c.width !== w || spare.c.height !== h) spare = sheet(w, h); return spare; };
 
 // ---- the kit: what a shot draws with ---------------------------------------------------------------------------------------
 
 const SKINS = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIRS = ['#2b1a20', '#6a3a22', '#c88a3a', '#8b8790'];
 export const STYLE_NAMES = Object.keys(STYLES);
+/** Typefaces for one or two big words: a sentence keeps the style's own. */ const BIG = ['syne', 'unbounded', 'anton'];
 
 /**
  * A style ready to draw with. Everything is in the picture's own pixels: 0, 0 is its top left corner.
- * @param {string} name affiche, papier, riso, carnet, argile, neon @param {{palette?: string, colors?: Record<string, string>}} [o]
+ * @param {string} name affiche, papier, riso, carnet, argile, bd, neon, matiere @param {{palette?: string, letters?: string, colors?: Record<string, string>}} [o] letters: the typeface lol-film.mjs has loaded, in place of the style's own
  */
 export function style(name, o = {}) {
-  const S = STYLES[name]; if (!S) throw new Error(`style('${name}')? ${STYLE_NAMES.join(', ')}.`);
+  let S = STYLES[name]; if (!S) throw new Error(`style('${name}')? ${STYLE_NAMES.join(', ')}.`);
+  if (o.letters) { const face = (/** @type {string} */ own) => `"LOL letters", ${own}`; S = { ...S, font: face(S.font), text: BIG.includes(o.letters) ? S.text : face(S.text) }; }
   const pal = S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
   const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...o.colors }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
   const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqy][\d.]/.test(x) ? 'q1' : x; };

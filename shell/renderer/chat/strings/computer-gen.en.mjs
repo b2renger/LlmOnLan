@@ -171,6 +171,21 @@ registerStrings('parts', {
     '```',
   ].join('\n'),
 
+  // COMPUTER_SENSES_PLAN step 1: the "Where is it?" Instruction, whose instruction is only what to look for.
+  genSystemWhere: [
+    'You find things in ONE picture. The instruction names what to look for, in any language.',
+    'Answer with one entry for each of them that you can see, even when it is partly hidden or cut by the edge. Two things are two entries, never one box around both.',
+    'left, top, right and bottom are the sides of the tightest box around the whole thing, as whole numbers from 0 to 1000: left and right count across the picture from its left edge, top and bottom count down from its top edge.',
+    'what is a short name for that one thing, in the words of the instruction.',
+    'When the picture shows none, answer with an empty list. Never add a thing that was not asked for.',
+  ].join('\n'),
+  errWhereNoPicture: 'Wire a picture into this box: an Image box, or a box that draws one.',
+  errWhereOnePicture: 'This box looks at one picture at a time, and {n} arrived. Keep one arrow, or give each picture a box of its own.',
+  whereNone: 'Not in the picture.',
+  whereOne: '1 found',
+  whereMany: '{n} found',
+  whereAlt: 'The picture, with a box around each thing found',
+
   // ---- a guest error, said in the words of the fix (A8, graph/unfence.mjs explainGuestError) --
   genErrP5Function: '{name} is a p5 function: call it inside setup() or draw(), not at the top of the sketch.',
   genErrP5Value: '{name} is a p5 value: use it inside setup() or draw(), not at the top of the sketch.',

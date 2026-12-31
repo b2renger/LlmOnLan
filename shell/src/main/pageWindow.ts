@@ -106,7 +106,7 @@ export function endGuest(main: Frame, name: string, runnerUrl: string, kill: (pi
 /**
  * The whole of 'window-end-guest', the app's one synchronous message. The page stands still until `returnValue` is set, so
  * whatever goes wrong it is set, to false (2026-12-31, harness k12-sandbox-a-loop-in-live-leaves-the-other-closed-page-in-order:
- * an error in here froze the window for good).
+ * an error in here froze the window for twenty seconds or more).
  */
 export function answerEndGuest(e: { sender: { mainFrame: Frame }; returnValue: unknown }, name: unknown, runnerUrl: () => string): void {
     let ended = false;

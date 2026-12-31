@@ -81,6 +81,8 @@ import { conversePart } from './converse.mjs';
 import { sendPart } from './send.mjs';
 // P3a-2: what a board says over USB, coming into a graph.
 import { receivePart } from './receive.mjs';
+// COMPUTER_SENSES_PLAN (2026-12-30): the camera, looked at on this computer.
+import { watchPart } from './watch.mjs';
 // P3b: a box that starts runs by itself (a message on the farm's bus, a schedule), only while armed.
 import { triggerPart } from './trigger.mjs';
 // docs/HOME_ASSISTANT.md (2026-10-09): the Home Assistant a person linked — read the devices they picked, switch one.
@@ -114,7 +116,7 @@ const LEGACY = [fromThread, toThread, render];
  * `spec.order`, so this array is the reading order and `order` is the drawn one.
  * @returns {PartSpec[]} */
 export function partSpecs() {
-  return [textPart, instruction, classifyPart, tracePart, agentPart, conversePart, splitPart, repeat, filter, code, collect, preview, speakPart, sendPart, receivePart, triggerPart, file, image,
+  return [textPart, instruction, classifyPart, tracePart, agentPart, conversePart, watchPart, splitPart, repeat, filter, code, collect, preview, speakPart, sendPart, receivePart, triggerPart, file, image,
     documentPart, audioPart, fetchPart, openDataPart, homeReadPart, homeCommandPart,
     button, condition, confirm, dialog, toggle, timer,
     sticky, section, title];
@@ -179,6 +181,7 @@ function partMeta() {
     trace: { group: 'think', order: 255, glyph: '▣→', desc: t('palette.descTrace') },
     agent: { group: 'think', order: 260, glyph: '⟳', desc: t('palette.descAgent') },
     converse: { group: 'think', order: 270, glyph: '◖))', desc: t('palette.descConverse') },
+    watch: { group: 'bring', order: 26, glyph: '◉', desc: t('palette.descWatch') },
     split: { group: 'think', order: 300, glyph: '⋔', desc: t('palette.descSplit') },
     filter: { group: 'think', order: 310, glyph: '▽', desc: t('palette.descFilter') },
     collect: { group: 'think', order: 320, glyph: '⊕', desc: t('palette.descCollect') },
@@ -211,7 +214,7 @@ function kwOf(type) {
 /** Each plain part's search-words key (strings/palette.en.mjs). */
 const KW = {
   note: 'palette.kwNote', image: 'palette.kwImage', file: 'palette.kwFile',
-  document: 'palette.kwDocument', audio: 'palette.kwAudio', fetch: 'palette.kwFetch', opendata: 'palette.kwOpenData', classify: 'palette.kwClassify', trace: 'palette.kwTrace', agent: 'palette.kwAgent', converse: 'palette.kwConverse', speak: 'palette.kwSpeak', send: 'palette.kwSend', receive: 'palette.kwReceive', trigger: 'palette.kwTrigger',
+  document: 'palette.kwDocument', audio: 'palette.kwAudio', fetch: 'palette.kwFetch', opendata: 'palette.kwOpenData', classify: 'palette.kwClassify', trace: 'palette.kwTrace', agent: 'palette.kwAgent', converse: 'palette.kwConverse', watch: 'palette.kwWatch', speak: 'palette.kwSpeak', send: 'palette.kwSend', receive: 'palette.kwReceive', trigger: 'palette.kwTrigger',
   home: 'palette.kwHome', 'home-command': 'palette.kwHomeCommand',
   ask: 'palette.kwAsk', split: 'palette.kwSplit', filter: 'palette.kwFilter',
   collect: 'palette.kwCollect', repeat: 'palette.kwRepeat',

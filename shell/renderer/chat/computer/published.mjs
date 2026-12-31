@@ -30,6 +30,7 @@ import { partById, patchPart } from '../graph/model.mjs';
 import { openCamera } from '../graph/parts/capture.mjs';
 import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, NAME_MAX, namedTools, publishOf, resultOf, slug, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
 import { outcomeText } from './runbar.mjs';
+import { storeOpened } from './docstore.mjs';
 import '../strings/publish.en.mjs';
 
 /** Open WebUI stops listening to a tool after 300 s, and eight thinking boxes on a shared farm take longer. So a call is
@@ -185,7 +186,7 @@ export function install(app) {
 
   // ---- a project's page (step 3) ------------------------------------------------------------------
   /** @type {Record<string, {project: string, created: number, name: string}[]>} */ let pages = {};
-  const pagesRead = app.repo.ready.then(() => app.repo.kvGet(PAGES_KEY, {})).then((/** @type {any} */ v) => { pages = v && typeof v === 'object' ? v : {}; }).catch(() => {});
+  const pagesRead = storeOpened(app.repo).then(() => app.repo.kvGet(PAGES_KEY, {})).then((/** @type {any} */ v) => { pages = v && typeof v === 'object' ? v : {}; }).catch(() => {});
   const keepPages = (/** @type {string} */ id, /** @type {any[]} */ list) => {
     if (list.length) pages[id] = list; else delete pages[id];
     void Promise.resolve(app.repo.kvSet(PAGES_KEY, pages)).catch((err) => console.warn('[lolcomputer] the pages allowed could not be kept', err));
@@ -464,7 +465,7 @@ export function install(app) {
   // The library once, at the start; after that each change says itself.
   void (async () => {
     try {
-      await app.repo.ready;
+      await storeOpened(app.repo);
       for (const row of await session.store.list()) if (row.settings && row.settings.publish && row.id !== session.docId()) note(row);
     } catch (err) { console.warn('[lolcomputer] the published graphs could not be read', err); }
     push();

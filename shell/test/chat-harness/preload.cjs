@@ -34,6 +34,12 @@ if (process.argv.includes('--lol-io=1')) api.io = {
     armed: () => ipcRenderer.invoke('lol:io:armed'),
     panic: () => ipcRenderer.invoke('lol:io:panic'),
 };
+// The Watch box's files, the SAME shape as shell/src/preload/index.ts, present only when main.cjs wired senses.js.
+if (process.argv.includes('--lol-senses=1')) api.senses = {
+    missing: (names) => ipcRenderer.invoke('lol:senses:missing', names),
+    read: (name) => ipcRenderer.invoke('lol:senses:read', name),
+    onProgress: (fn) => { ipcRenderer.on('lol:senses:progress', (_e, name, got) => fn(name, got)); },
+};
 // The Computer's Home boxes (docs/HOME_ASSISTANT.md): the four methods of shell/src/preload/index.ts's `home` the
 // Computer uses (Preferences' link/check/arm/disarm/onState are the shell's own page, not under test here).
 if (process.argv.includes('--lol-home=1')) api.home = {
@@ -80,6 +86,9 @@ if (process.argv.includes('--lol-studio=1')) api.shots = {
     make: (projectId, shotId, maker, ask) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
     stop: (projectId, shotId) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
     took: (projectId, shotId) => ipcRenderer.invoke('lol:shots:took', projectId, shotId),
+    scenes: (projectId) => ipcRenderer.invoke('lol:shots:scenes', projectId),
+    scene: (projectId, yes) => ipcRenderer.invoke('lol:shots:scene', projectId, yes),
+    sceneStop: (projectId) => ipcRenderer.invoke('lol:shots:sceneStop', projectId),
     onEvent: (fn) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
 };
 // The Computer's MCP door, the SAME shape as shell/src/preload/index.ts. No MCP server runs here (a scenario calls a tool
@@ -111,6 +120,8 @@ if (process.isMainFrame === true) {
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),
         windowHide: () => ipcRenderer.invoke('harness:window', 'hide'),
+        // What all of the client's processes hold, in MB (k56: the closed page, where the models live, is not in the page's own count).
+        memory: () => ipcRenderer.invoke('harness:memory'),
     });
 } else {
     contextBridge.executeInMainWorld({

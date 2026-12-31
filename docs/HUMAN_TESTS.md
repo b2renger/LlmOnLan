@@ -28,7 +28,7 @@ The open tests. What each needs is under its name; the header above says what is
 - **53, by hand:** do EffectCraft's and AniCraft's windows open on the shot, and does a save (Ctrl+S or Cmd+S) come back into the film within about five seconds? No session has opened them this way.
 - **54, 3D:** does it play smoothly on your M1?
 - **55, ComfyQ:** does the picture look like the film? No real machine has made a shot yet. Close LlmOnLan while a clip waits, open it two minutes later: the clip is in the film, booked once.
-- **56, Blender:** no Blender window opens, the line counts the pictures; after **Stop**, Blender is gone from the Task Manager.
+- **56, Blender:** no Blender window opens, the line counts the pictures; after **Stop**, Blender is gone from the Task Manager (on a Mac, the Activity Monitor).
 - **A long script** of several pages in the first box: nothing is cut, and the list follows it to its end.
 *Walked by the session on Windows, by real clicks, for the pictures* (DEVLOG 2026-12-30); on a Mac, by nobody yet. Not done to the end there: a picture, a video or a sound really made by ComfyQ (8, 9, 11, 32, 48: no job was booked), a voice (10, 43: no microphone), a push to GitHub (34), and a phone that opens a shared page (28).
 - [ ] Done · Works: · Found:
@@ -52,7 +52,7 @@ The open tests. What each needs is under its name; the header above says what is
    on Windows the apps answer without it, on a Mac I don't know. Tell me the words you see.*
 
 **C. A film (4 min).** The tab **LOL Motion**. If it offers to install the coding agent, accept (about 120 MB, once). Write *"Une étudiante arrive pour son premier jour dans notre école de design : elle hésite devant la porte, puis elle entre."*,
-choose *Cut paper* and 20 seconds, **Make the film**. After two to five minutes the shots are in the list: **Play**. Then open one shot, write *"En gros plan sur son visage, avec une écharpe jaune."* in *What to change*, **Redo this shot**: that shot alone changes. **Make the film (.mp4)**, then **Save**.
+choose *Cut paper* and 20 seconds, **Make the film**. After two to five minutes the shots are in the list: **Play**. Then open one shot, write *"Plus près d’elle, avec une écharpe jaune."* in *What to change*, **Redo this shot**: that shot alone changes. **Make the film (.mp4)**, then **Save**.
 
 **D. An object to print (2 min).** A new project chat: *"Un pot à crayons hexagonal de 10 cm de haut, avec trois compartiments, à imprimer en 3D."* It turns in the Preview when you
 drag it; its button saves an STL that your slicer opens.
@@ -265,6 +265,22 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   farm comes up and nothing else closed when the Farm app opened (farm.log may name numbers "left alone").
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).
+
+### With the client's release after v0.2.37: notes on a film, its new style, a camera, by their tutorials
+*They join T18 when it is out:* **57 to 62** (61 needs Blender 5 and a model of yours; 59 needs a camera, and the internet the first time: 15 to 45 MB; it needs no farm).
+What only you can say, on the way:
+- **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
+- **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
+- **59, a hand, a body, an object:**
+  - the camera's light goes on only after **● Start**, and is off within a second of **■ Stop**, of another tab, of another graph; coming back never turns it on;
+  - the drawing follows the tip of your first finger, and the box says how many pictures a second;
+  - *Look for: **Objects***, two cups of different colours, one taken away and put back elsewhere, eight times: the same number each time, or nearly (8 of 10 on our drawn film; nobody has tried with a real camera);
+  - ten minutes on *Hands*, on the battery: at the end, no less than four fifths of the first number, and the laptop still usable.
+- **60, matter and light:** does it play smoothly on your M1? Are the people simple enough? Would you show the film to somebody?
+- **61, a Blender file of yours:** is it your model, whole and in its colours? Is your own file unchanged? Did the agent take the right thing by its name?
+- **62, the files of a project:** on your Mac, with twenty photos of yours in a project with a page, its first sentence. Expected: a folder `photos`, the names in order, the page that still shows them all, and a line for each photo in the steps. Then **History**, the version before, **Go back to this version**: every photo is back under its old name. Open two of them. Did the agent do more than you asked?
+- **Two tutorials have a new step:** 52, its step 2 (the film checks itself and corrects what it finds, before the farm looks), and 55, its step 6 (you name ComfyQ in the chat: the picture is asked for by itself, once, and never a clip).
+- **In every style,** people are now simple figures with no face, and a third menu above the film changes the letters: do you like both, in the seven older styles too?
 
 ### With farm-v0.0.73, when somebody has the computer for it
 

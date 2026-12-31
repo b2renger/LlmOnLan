@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
+
+Thirteen tutorials of LOL Motion and tutorial 62 have a new picture, taken from the client itself with the farm's Qwen4 as the agent (`test/docs-pictures/`): a film made for them, its shots redone, noted, drawn in Blender. ComfyQ is a stand-in in them, and Blender draws them small and on the processor.
+
+- **Faults of the client that the pictures showed, corrected with their tests:**
+  - *A scarf asked for one shot was drawn by hand, across the eyes.* The people are described in `look.mjs`, which the agent may not write when it redoes one shot. `k.put(g, noor, { scarf: 'c' })` does it, and the guide did not say so: it does now. Asked again on a new film, the agent used it.
+  - *The agent asked for a Blender file it already had:* the list it read was older than the one LlmOnLan had just written. The message says so now (`askShots`).
+- **Two faults found by the work beside it, corrected here because v0.2.38 has them:** in a Blender shot *straight* and *jump* were eased like the rest (Blender ignores the person's setting for keys that a program puts: the key itself says it now); a shot opened in AniCraft lay under the drawing shifted by half a picture (AniCraft places a picture by its corner).
+- **Not a fault, and it cost half an hour:** the scenes stood still because this computer's screen was asleep. The page counted as hidden, and LlmOnLan rests its panels on a page nobody sees. The picture runner now asks the page to count as seen.
+- **Memory:** ComfyQ's test, four lanes at once, took the free commit from 120 GB to 5.9 GB in some minutes, at 18:40. Ours stopped, and it closed two lanes. The picture run now has a watch that closes its client under 12 GB.
+
 ## 2026-12-31 (16:07-18:10), by day: **the chat that shows where to click, tried on real windows**
 
 COMPUTER_USE_PLAN step 0. cua-driver 0.91.0 from a test folder, on an empty Chrome, Blender and Windows Settings; the farm's Qwen4 answers. The figures: [the research](research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*; [the owner's page](reports/2026-12-31-1811-the-window-trial.html).
@@ -47,6 +58,37 @@ answers, even a sum:** 426 letters for 17 × 23 as it comes, 151 with thinking s
 - **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
 - **Not checked:** the script on a person's Mac, with a real farm.
 
+## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
+
+AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sentence. What it does and what it refuses: [client.md](context/client.md) ▸ *The agent looks after the files*; what was decided on the way: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-1-as-it-is-written).
+
+- **Built:** `src/main/agentFiles.ts` (the tool and its walls), the plugin in `studio.ts` (`askTool` writes `run` and `files` from one text), the channel between LlmOnLan and its agent open at every start, the words of the steps, tutorial 62, the scenario of its picture. The fence of the file tools does not see this tool, so each wall was taken out of the
+  build in turn, again after the merge below: 31 changes, 30 turn a test red. The last one is one of the two checks that refuse `..`: they cover each other, and it is red when both are out.
+- **Run, on this Windows computer, 16:14 to 16:27:** the types; the units of the agent, History, the studio, the live line on Node 26 and on Electron's Node, **with the real dsh 0.1.7-rc.2** (a scripted model: list, folder, two moves, a delete and a refused one in one answer; a plan that only lists; step 0's list of 150 files too); the harness's `k58` with real clicks, and `k24`, `k32`, `k37`, `k53`, `k54` beside it.
+- **Found on the way, in History:** *Go back* wrote the files that come back, then took away those that go. After `A.JPG` was renamed `a.jpg`, one file on Windows and on a Mac, it took away the picture it had just written. It takes away first now.
+- **Found on the way, on `next`:** a reply stopped as it starts, then sent again at once, could say *“The coding agent is already working”* (4 times of 12 on the code before): the two wrote *You: before this reply* together. `next` had met it too: its repair is the one kept (one version at a time, and the Stop is asked first), 0 of 30.
+- **Seen once, not settled:** `k51-f` was red in the group, right after `k51-p` (5 drawings counted for 3), and green alone, 4 times of 4. Read in `test/chat-harness/main.cjs`: the stand-in of Blender never empties its list between two scenarios (`bl.runs`). The pair was not run again.
+- **Found when it was read again:** a file that `.gitignore` names could be moved or copied, and enter History under its new name, then a **Push**. It stays where it is, and so does `.gitignore`.
+- **Red, as it should be:** `docs.test.mjs` until the picture of tutorial 62 is taken. **Red, and to repair on `next`:** `own-blend`'s *Stop, at any moment* when `blender-shots` ran before it in the same run (green alone, 8 of 8): that one leaves its folders `lol-blender-<pid>-…` in the temporary folder, and the other finds them.
+- **Merged with `next` (16:57-17:41).** A version and an act of the tool now take turns: a version made in the middle of a move held a folder half moved. `next` keeps some files out of History whatever `.gitignore` says (a film's copy of a Blender file and its list): the tool refuses to delete, move or copy them, also when an older version has them. While a merge begun with git is open there is no version, so the tool only lists. *Go back* writes
+  the lists of what is ignored, takes away what goes, then writes what comes back. Run after it: the units of the agent, History, the studio, the live line, the hand work, the Blender files, the film and its panel, the shots of ComfyQ and Blender, on Node 26 and on Electron's Node, with the real dsh; the lint, clean. Not run again: the harness.
+- **With the farm's model** (Qwen4 on spark-59f9, the real agent, `docs/spike/runs/agent-commands/files_ten_jobs.cjs`), ten requests a person would type, three times: **30 right of 30**, 3 to 29 s each. List, find, rename four photos and correct the page, set aside the pictures a film does not use, make a folder, delete one (its picture came back by *Go back*), two that must
+  be refused (`.git`; a file outside the project), two that do not need the tool. When refused, the agent tried one to four ways, was refused each time, and said so. Six jobs that ran between 17:28 and 17:30 are not counted and were run again: the farm was being updated (17:28:52 to 17:29:33). One of them had ended in *Connection error*; the five others were right. Beside these ten, the first sentence of tutorial 62
+  on twenty photos whose names do not follow their dates, in French and in English: right both times, about 30 s, twenty moves in one reply. So a list of moves in one call is not needed.
+- **Not run:** a Mac, LOL Motion's own scenarios as a whole, the scene of the picture, other models than Qwen4.
+
+## 2026-12-31 (16:08-16:29), by day: **the review's findings on a Blender shot's program and on a painted print, mended** (branch `review2-look`, not on `main`)
+
+- **A shot's program could reach the system without a question.** `scene.py` ran in the same names as `lol3d.py`, whose `os` came with them, and `onlyDraws` did not look for it, in v0.2.37 too. Now `shot.py` gives the program names of its own (the words, `bpy`, `math`), and `onlyDraws` refuses `os.` and the other ways round that were found: another name for a module, another
+  spelling, a string whose end is hidden, a thing named by a string, Blender's own classes, a node that reads a file, a driver. So a program's own `H`, `SECONDS` or `size` changes no word any more.
+- **Fewer questions for nothing:** a comment, what a label says and the numbers of numpy ask nothing. Of the 278 different programs that the models wrote in the trials, 7 waited for a yes, 3 do now (a font's file, a `getattr`, `bpy.app.handlers`).
+- **A painter that moves the pen and does not put it back** made the words measured after it too large or too small, also when it failed: the pen is saved and put back round it.
+- **Said in the skills, not built:** a painted print sees what is drawn by `g` alone (no second canvas, no `Path2D`); a request that says to write no other file gets no `theirs`.
+- **For the release note:** a person seated on a chair now brings a stool of their own; in an older film with a chair behind them, both are seen. `seat: false` takes the stool away.
+- **Run:** the units `film`, `blender-shots`, `lol-cells`, `lol-stage`, `lol-motion`, `skills`, `own-blend`, `film-panel`, the chat's lint; each new test fails on the code before. 40,000 random programs compared with what Python itself reads: no name hidden from `onlyDraws`.
+- **Not run:** a real Blender with the names of its own (the 278 programs ran on stand-ins, with the same end as before), the whole test suite, a real canvas.
+
+
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 
 Two agents, each its research, its trials and its plan; no code of the app changed. The pages for the owner: [the window](reports/2026-12-31-1536-the-chat-uses-a-window-the-plan.html), [the commands](reports/2026-12-31-1536-agents-files-and-commands-the-plan.html).
@@ -58,6 +100,66 @@ Two agents, each its research, its trials and its plan; no code of the app chang
 - **Found on the way, in what people use:** a list of more than 100 files is saved where our fence refuses the agent to read it; *Go back* in History wrote over what a person had changed beside LlmOnLan since the last version (corrected on `next`, not run yet). The first one's repair is written out at the end of the plan: about eight lines in `studio.ts`, and four tests.
 - **Not run:** anything on a Mac; cua-driver itself; ten whole jobs by command (two ended, right). The scripts: `docs/spike/runs/{computer-use,agent-commands}`.
 
+## 2026-12-31 (14:57-15:24), by day: **a film's shot drawn from the person's own Blender file** (branch `motion-own-blend`, not on `main`)
+
+MOTION_APPS_PLAN step 3, way A, approved by the owner at 14:40 with its privacy sentence. What it does: [client.md](context/client.md) ▸ *A shot of the person's own Blender file*.
+
+- **What the real Blender 5.1.1 says, on the processor** (files made for this: a chair with a picture, a picture that is not there, a linked plant with its own picture, a script that registers itself, a driver in Python, a node that writes files; then a hard one: a skeleton at a hundredth of its size, a hat on a bone, grass by geometry nodes,
+  a hidden wall, a camera called by a marker, names with accents and quotes). Brought in 2.7 s. With the first folder moved away, both are drawn from the copy: a turn around the chair, and five shots of the hard one, looked at by eye. The script did not run, the driver did not, the node wrote nothing; the file's sum and date did not change.
+- **Found there:** Blender's own *pack* packs all it can and then fails if one picture is missing, so what is missing is counted afterwards; a driver in Python that is refused is computed as 0, which can flatten a thing, so the person is told that there are some.
+- **Ours to decide, so written down:** the list for the agent also says what moves and when, the cameras' names, the groups, and how many lamps: more than *names and sizes*, never a picture nor a text of the file. The names of its missing pictures and of its programs are told to the person only.
+- **Checked:** the types and the lint, both at 15:19, before the last lines of the panel. **Written and not run yet** (the computer's memory was full, so nothing of ours was started): the units `own-blend.test.mjs`, the harness `k51-o`, the copy made by the client's own code on the real Blender, a real Blender killed half way, the heavy file on the real one.
+- **Two checks of `docs.test.mjs` fail on this branch, as they should:** tutorial 61 follows 59 (60 is being written on `next`), and its picture is to be taken.
+- **Not checked:** EEVEE on the graphics card, a Mac, Linux, and what the farm's model makes of the list.
+
+## 2026-12-31 (14:57-15:21), by day: **what v0.2.38 brings, read by somebody who wanted it to fail** (branch `next`, not on `main`)
+
+An agent read the whole difference with v0.2.37 and proved each finding: 5 medium, 8 low. In the film library, corrected now, each with its unit (`lol-cells.test.mjs`, which fails four times out of four on the code before):
+
+- **A drawing painted on a box stood on black** wherever it left the box bare: a canvas with a sketch, in a film of the farm's model, was a black board. The box's colour now goes behind what is painted, even after the painter clears its canvas.
+- **A drawing that moves stood still, and two boxes painted by one helper showed the same word.** A print was known by the text of its function; it is known by what it paints. Each of the six prints has its own canvas, so one that moves goes to the card alone.
+- **The ninth different figure of a picture took the body of another, and the seventh print the place of another,** without a word. The check says it, with what to do; the skill gives the two numbers. Twelve people of three kinds are still twelve people.
+- **After eight solid words in a film, two new ones in one shot were the same word.**
+- **After a long film on a slow card, the next one kept its shorter blur** until the page was opened again.
+- `computer.md` said that the files of the Watch box were not on GitHub yet: they are, since 12:31.
+
+The others are in what follows ComfyQ's and Blender's jobs, and are being corrected on their own branch. **Not run:** the pictures themselves with these corrections, on a card; the units ran in plain Node, not in Electron's, because Windows' memory was full (another session's work).
+
+## 2026-12-31 (14:46-15:06), by day: **simple people in every style, and fifteen typefaces** (branch `next`, not on `main`)
+
+The owner, 14:40: *"People A, we probably need more openfonts - 3 choices for each family of fonts is good"*, and yes to simple people in the seven other styles.
+
+- **The detailed person is gone from the library** (its face, its hair, elbows, shoes): one `person` for the eight styles. Drawn flat it breathes and nods. The skill `motion` says the colour of the hair in place of heads of hair, and that a seated person brings a seat.
+- **Fifteen typefaces, three of each kind**: plain, with serifs, one or two big words, by hand, typed. Files unchanged from google/fonts, SIL Open Font License 1.1, one licence text and fifteen notices, 3.7 MB in all. *Playwrite France* was tried and dropped: its accents were cut and it was too thin once solid.
+- **The menu Letters works in every style**, and its first entry gives a style its own letters back. In a flat film, Syne, Unbounded and Anton are given to the titles only: a sentence in them runs out of its place.
+- **The seven flat films of the farm's model, drawn again without a line changed:** none gained a fault from the new people. The person was declared 200 wide and is 260: with the true width, *La nouvelle élève* has two faults, words over heads, that were there to be seen before too and that the check did not say. In the 15 typefaces, 105 checks: faults on that film, and in Syne and Unbounded on one other (a wide word over a plane).
+- **A film made before shows the simple people the next time it is opened.** Its saved `.mp4` does not change. A thing drawn by hand at the old face's place (a scarf) sits a little higher.
+- **Words too small or too pale, a gap filed in the plan: measured, and closed without code.** 247 words of 45 films: capitals of 64 pixels at least on a picture of 1080; the palest six drawn on the processor have a contrast of 4.3 to 6 and are read at once.
+- **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is still tutorial 60's picture, to be taken); lint 0. The harness's step on the letters (`k51-j`) is extended to a flat style and **not run**: it waits for the graphics card.
+
+## 2026-12-31 (14:33-14:46), by day: **a note on a shot is not a moment to begin** (branch `next`, not on `main`)
+
+Read while going through what v0.2.38 brings, then measured on spark-59f9 (Qwen4): the same film, one note at 1.6 s, *"la bouteille doit être bleue"*, each answer run and the bottle's colour read before and after that second.
+
+- **With the first words (*"1.6 s after it starts"*), 5 answers of 9 kept the bottle green and turned it blue at 1.6 s.** The model took the second where the person stopped the film for the second when the change begins.
+- **With the new ones (*"seen at 1.6 s"*, and one sentence that says what that second is), 10 of 10 are blue all along.** And a note that is about that moment (*"ici, la bouteille doit sauter"*) still jumps there: 4 of 4, a fifth request never answered and was stopped.
+- What stays in a shot's `changes` after the correction says *Seen at* too.
+- **Checked:** the film's units, 33 passed. The harness's two lines follow; that run waits for the graphics card.
+
+## 2026-12-31 (13:22-14:33), by day: **a place for each shot of the films** (branch `next`, not on `main`)
+
+The owner, 12:23: *"Yes this is the direction but we can still go further"*. On the bench, the films' weakest point had become the empty room round the thing.
+
+- **Each shot of *Matter and light* stands in a place** made of the film's colours: a window's light (by day, or moonlight in a dark shot), a disc or an arch behind the thing, washes of colour on the walls, dust in the light (`placesOf`, `placeOf`, `dust` in `lol-stage.mjs`; `panes`, `panel`, `washes` in the ground's formula of `lol-matter.mjs`). The skill gained one sentence, on `set`.
+- **Words on the wall rise letter by letter,** 0.78 s in all, painted again in the same texture.
+- **Drawn on the processor, at a quarter of the size: 18 films the farm's model had written, without a line changed,** among them one upright and one square. No shape hides its subject. One fault was found by the new unit check and not by eye: on a red wall the disc came out orange, and the cream word on it was harder to read than on the bare wall. The shape's colour now moves away from the ink until the word reads as well.
+- **Two of my explanations were wrong and are out:** a word cut at its first letter was the shot leaving, not the word arriving; a grey *le jour* was the small preview, it is as black as before at full size.
+- **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is the check of tutorial 60, whose picture is still to be taken); lint 0.
+- **Three new films by the farm's model with the new instructions** (spark-59f9, Qwen4, nobody on it; about 4 to 5 minutes each, 29,000 to 34,000 tokens): a museum at night, a tea, a bottle recycled. The model asked for a place itself once, an arch for a furnace. The check finds no fault in the tea nor in the first version of the bottle, and one real one in the museum (windows shut inside the front). The tea needed three answers: two came without code.
+- **Coloured glass has its colour.** It was tinted by the length of the light's path in metres, so a green bottle of 34 cm was colourless; and a drawn figure never gave its colour to the glass at all. Now its first path does, and the hue passes at any size. Four older films with glass drawn again: no harm.
+- **A false alarm of my bench, not of LOL Motion:** *"gives two different pictures for the same moment"* came from the small bench changing its picture's size after the page's own check had begun. The same moment drawn twice is the same to the bit. It cost the model two rounds for nothing in this trial.
+- **Not run:** the cost on the graphics card and on a Mac, and these films made inside LOL Motion: when the card is free.
+
 ## 2026-12-31 (13:22-13:38), by day: **farm v0.0.73 as it would be packed, and how spark-2cb5 leaves its hand-made engine**
 
 - **The Farm app packed from `main`, checked with the client people have** (v0.2.37, unpacked from its published installer), off the graphics card: the engine was spark-59f9's, document search ran on the processor. The release check passes, with the hostile environment: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.
@@ -66,6 +168,17 @@ Two agents, each its research, its trials and its plan; no code of the app chang
 - **The grey buttons say it now:** *"This farm answers with a server it did not start. Press Serve with Ollama first, in Ollama's section: this works then."* Before, the general refusal of the engine's settings, which did not say that these buttons work afterwards.
 - **Checked:** `PRESETS_FAKE=hand` (new) and `PRESETS_FAKE=1` of `docs/spike/runs/closed-farm/presets.mjs`, all three serve in both; `npm test` 396 passed.
 - **Not checked:** the same on Linux, with the real Glimmer: that is the update of spark-2cb5. The packed app is to be made and checked again on the release's own commit.
+
+## 2026-12-31 (12:31-13:21), by day: **simpler people in the films, their letters, and the camera's files on GitHub** (branch `next`, not on `main`)
+
+The owner's answers of 12:23: *"the characters are bad though they should be simpler. No sound. Yes to typeface"*, and yes to publishing the Watch box's nine files with their two privacy sentences.
+
+- **The people of *Matter and light* are a ball, a cap of hair, one body and plain legs** (`simple` in `lol-subjects.mjs`, `908aa2fd`). The old ones had a face, six hairstyles, elbows, knees and shoes: many small parts, each able to look wrong, and too small to read in a film. A seated person brings their own stool, because the model wrote seated people with nothing under them.
+- **Five films the farm's model had written were drawn again, without a line changed:** all hold, nobody floats, nobody sits on air ([the page](reports/2026-12-31-1317-the-simpler-people-are-in-the-films.html)). The seven flat styles keep their people: tried there, clay blurs the hairline and a pointing hand is lost. The owner is asked.
+- **Three open typefaces come with LlmOnLan** (Bricolage Grotesque, Fraunces, Syne), and a menu **Letters** beside *Style* and *Colours* picks one (`82857976`). It shows only in *Matter and light*, and writes `"letters"` in `film.json`. A film that names none keeps the pictures it has already drawn.
+- **The Watch box's files are published** ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1), 12:31). The client's own download code, in Electron, got the nine files (71,551,014 bytes) in 9.3 s, their sums right; asked again, it read them from the disk. With those files and no local copy, `k56` passes 4 of 4 on the processor (`LOL_SENSES_DIR=release`, `4d33dd61`).
+- **Checked:** 2,375 unit tests passed, 0 failed, 1 skipped, on the merge of `main` before the menu; the films' own after it (33, 0 failed); lint 0. The check of tutorial 60 fails, as it should, until its picture is taken.
+- **Not run:** the menu in the client driven for real (written into `k51-j`), the picture of tutorial 60, and the whole harness on `next`: they draw on the graphics card, which another session has until its sweep ends.
 
 ## 2026-12-31 (13:14), **client v0.2.37 published**
 
@@ -167,6 +280,18 @@ FILM_CRAFT_PLAN step 3, first part, and step 4 tried. The owner's words of 01:50
 - **"Still too small" of a clock that had just been doubled**: two cures tried on the look, both taken out. New words lost the true remarks (`f19003de`). The heights the film's page measures (`53248f11`, `3204feef`) showed no gain in 112 looks, and every height beside every old wish did harm. The table is in RESULTS; the look asks as it did in v0.2.37.
 - **Ten sentences in 3D, looked at one by one** (`45464199`, `a3e8ddbe`, `90eccc20`): a turn asked at the very end was already done from the first picture; a hop or a fall beside its place is said by the check; the check no longer calls a planet, or a car on its wheels, *hanging above the ground*. That false remark had made the agent spoil a car. A check that is wrong costs more than one that is silent.
 
+## 2026-12-31 (03:13-06:33), by night: **a person's notes on a film's shots, shots in 3D looked at one by one, and a save refused until LlmOnLan was closed** (branch `motion-looks-at-its-film`)
+
+- **The seven pictures of the tutorials** (`25893f7c`) in the real client. Three faults of the scenes: fields found by their rank, rings measured before the list had scrolled, a shot already open that the film did not show. `run.cjs --attach --stop` alone now closes the client.
+- **The look saw the shot before** (`3c8923f5`): in a shot shorter than 2.7 s its first picture fell in the passage. Seen on a shot of one second, where the farm's model said "a beach with a parasol instead of the crane".
+- **The agent asks ComfyQ for a picture by itself**, when the person's own words named ComfyQ: one at a time, never twice, never a clip. A **Stop** pressed while the job is being asked for takes it back as soon as it has a name.
+- **Annotate** (FILM_CRAFT_PLAN step 1): the film stops at the press, the person marks its picture; one press corrects the marked shots. A note that was followed becomes one more line of the shot's `changes`, and its picture goes. The note keeps the marks' place in words: seen in the real try, *a chair here* meant nothing once the picture was gone (`4b0c2f59`).
+- **"Still too small" of a clock that had just been doubled**: two cures tried on the look, both taken out. New words lost the true remarks (`f19003de`). The heights the film's page measures (`53248f11`, `3204feef`) showed no gain in 112 looks, and every height beside every old wish did harm. The table is in RESULTS; the look asks as it did in v0.2.37.
+- **Ten sentences in 3D, looked at one by one** (`45464199`, `a3e8ddbe`, `90eccc20`): a turn asked at the very end was already done from the first picture; a hop or a fall beside its place is said by the check; the check no longer calls a planet, or a car on its wheels, *hanging above the ground*. That false remark had made the agent spoil a car. A check that is wrong costs more than one that is silent.
+- **A scenario pressed while the film was sending its own fault to the agent** (`k51-d`, since the page's faults go back by themselves): the press was lost once in four runs; it waits now.
+- **A save refused until LlmOnLan was closed, on Windows, in every version so far** (`studio.ts` ▸ `fileServer`, and `mcp.ts`; now `util.ts` ▸ `sendFile`): when a project's page went away while a file was being sent to it, `createReadStream(…).pipe(res)` never closed that file, and Windows refuses to replace a file somebody holds. A film's list, or a file of a LOL Vibe project whose Preview was reloaded at the wrong moment, then said *the file is open in another program* at every save. Found behind two failures that looked like flakes: `k51-e` once in 35 runs, `k51-a` once in about ten (a name written in the list never reached film.json). The unit in `studio.test.mjs` hangs up 40 times on a small file and on a big one: it fails on the old code at the first of the two. That it is the cause of those two failures is very likely, not proven: they were too rare to be made at will.
+- **The scene of a tutorial's picture** took the film for finished between the look's answer and the agent's correction: `madeFilm` now asks twice.
+
 ## 2026-12-31 (04:25-04:36), by night: **a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures**
 
 (on `main`; for client v0.2.37, not released)
@@ -235,6 +360,19 @@ FILM_CRAFT_PLAN step 3, first part, and step 4 tried. The owner's words of 01:50
 - **Found on the way:** `vllm-lifecycle.js` (a fake vLLM, run by hand) could not start since 2026-12-18: its two fake models were marked blind, and the farm drops blind models. Repaired; 182 checks pass (02:55).
   - On `main` after the merge: the farm 396 passed (02:59).
 
+## 2026-12-31 (01:52-02:18), by night: **Watch closes the camera at once when a page beside it hangs, and looks for objects on the graphics card** (branch `computer-senses`)
+
+Branch `computer-senses`, `2f287d2e`, `b6367572` (and `1047a578`, a test). The numbers: RESULTS ▸ *LOL Computer finds and follows*.
+
+- **The camera** stayed open 14 to 16.5 s after the closed page was ended: nobody told the box, which waited for its own time limits. The closed page now tells whoever holds the camera in the very task in which it is ended (`eye.mjs` `onEnded`), and its watchdog looks every 2 s instead of every 10.
+- **Objects on the graphics card:** a run on the RTX PRO 6000 showed hands, body and face at 30 pictures a second and objects at 5, on the processor, without a word. A worker made by a page without an origin is no secure context, so it has no `navigator.gpu`; the page has. The model runs in the page, its input is prepared and its answer read in the worker, because a ▶ Live sketch draws on the page's thread. Whatever the page asks of the network is closed and counted there too.
+- **The fallback speaks:** the box's state says in its tooltip *On the graphics card* or *On the processor*, and why; when it is slow, the note says it too. `LOL_WATCH_CARD=1` makes k56 fail when it is not the card.
+
+- **On the card it holds** (RTX PRO 6000, 01:56, half a minute): objects 30 to 31 pictures a second on the card, about 270 MiB of its memory, the ▶ Live sketch's thread held 260 ms while the model got ready and 11 ms at most while it watched.
+- **A model that gets ready no longer ends the sketch beside it:** those 260 ms would be more than a second on a slow laptop, where two missed pings ended the sketch and the Watch box with it. The request says that it may hold the thread (`holds`), and the page's watchdogs then wait 10 s without a sign. In the harness a model that holds it 4 s leaves the sketch running; one that never opens is ended after 9.9 s, and the camera was never opened. Without the pause the first of the two fails.
+
+**Tests:** unit suite 2274 passed, 0 failed, 1 skipped, and `watch` (9) after the last change; harness k54, k55 (eleven, five of them new), the four k12 of the freeze, k11-live (seven), k56 hands and objects on the processor. **Not run:** ten minutes of hands on a card; a slow laptop. Ten minutes of objects on the card (2026-12-31, 02:08 to 02:18): 30 to 31 pictures a second, but for one reading of 17 while a film was written on the same card; the memory is a sawtooth between 1322 and 1761 MB whose low point did not move (1322 MB in the first half, 1324 in the second), and the sketch's thread was held 16 ms at most. That run was marked failed by a check that compared the first reading with the last, two moments of the tooth; it compares the lowest of each half now, with the same limit of 200 MB, and the ten minutes' own readings are its unit test. **Known limits:** LOL Vibe's page in its own window does not know that a model is getting ready and keeps its two pings; a sketch that really loops while one gets ready is ended after about 10 s in place of 2.
+
 ## 2026-12-31 (00:55-01:44), by night: **on `main` for the next releases: three models to start a farm, and LOL Vibe's agent runs what it writes**
 
 **2026-12-31, 00:55 to 01:37: three models to get a farm started, and the computer picks the engine** (branch `first-setup`, STARTING_PRESETS_PLAN step 1, read and merged `e021ca04`; not released; stand-ins only, no graphics card, no model downloaded)
@@ -276,6 +414,29 @@ FILM_CRAFT_PLAN step 3, first part, and step 4 tried. The owner's words of 01:50
 - **v0.2.35 checked, before its tag:** on Windows, the whole harness on the code of the release (463 scenarios: 457 passed; the 6 others, run while another client was open on this computer, then passed 3 times of 3 alone), 2,239 unit tests, the lint, and the release check on the package itself (first start, two farms, a chat, a PDF, the coding agent and its fence, the Computer, the five tabs, the 50 tutorials with their 50 pictures, a quit and a kill during a reply, a damaged database repaired). On a hosted Mac (run 52858623203, `78d09696`): 2,238 unit tests, and 454 of 464 scenarios. Of its 10 failures, 9 were seen on that Mac before, and one is a test that read two moments (`k6-shots-a-pdf-with-too-many-pages`), corrected since and not run there again.
 - **Found at the last check of v0.2.35, and cured before it:** Stop, pressed between the message leaving the box and the request leaving the client, did nothing (`controller.stop()` had no reply to abort yet), and the reply was written whole. `k53` failed on it on the hosted Mac (run 52853705292), whose preparation is slower; reproduced on Windows with a preparation of 1.5 s. Now the reply ends there and the farm is asked nothing. Tests: `p1-stop-while-the-request-is-prepared`, and a unit test for Stop and for a chat deleted in that moment.
 - **`npm run pack` could not empty `shell/dist`:** VS Code itself holds `app.asar` open there (it opens an archive it sees). Packed with `-c.directories.output=<scratch>` instead, as nights before.
+
+## 2026-12-31 (23:42 the day before to 00:16), by night: **LOL Computer finds things in a picture, and follows hands, a body, a face and objects through the camera (COMPUTER_SENSES_PLAN steps 1 to 3)** (branch `computer-senses`)
+
+Branch `computer-senses` (`342d616e`, `ba4fa924`, `11743c88`, `a97bada0`, `2329dbd5`, `c5f86c6e`), for the release after v0.2.35.
+
+- **"Where is it?"**: a preset of the Instruction box. The rules ask the farm's model for sides out of 1000; `graph/found.mjs` turns them into parts of the picture, and the box draws them on it. No new model, no new route.
+- **Watch**: a new box. ● Start gets the files, loads the model in a closed page of the app (one more guest of `sandbox/host.mjs`; `sandbox/eye.js` runs in a worker there), and opens the camera **last**. A ▶ Live sketch hears every picture (`lol.on('watch', …)`), the boxes
+  wired after it get a value about twice a second, or every 10 s and 60 an hour when one of them asks the farm. The camera closes at ■ Stop, when the Computer is left, the window hidden, the graph changed, the box deleted, the camera unplugged, and at any error, also while it is still opening.
+- **Nothing leaves:** the worker's ways out (fetch, XMLHttpRequest, WebSocket, importScripts of an address…) are closed and counted, and the box stops at the first try. MediaPipe is held at 0.10.35 by the sums of its files, in two copies (`senses.ts` and its test): from 1.0.0 it sends use figures to Google.
+- **The same one again:** `graph/follow.mjs`, position first, then colours (a small histogram, in memory until Stop). No DINOv2: not approved for download.
+- **The files** (72 MB in all, 15 to 43 a job) are downloaded at the first Start from one address, checked by size and sum at each reading (`src/main/senses.ts`). That release did not exist yet: the owner said yes on 2026-12-31 at 12:23, and `senses-1` was published at 12:31.
+
+**Found on the way, and corrected:**
+- a graphics card imitated in software was taken for one: hands at 7 pictures a second; asked with `failIfMajorPerformanceCaveat`, the box uses the processor: 26;
+- `video.currentTime` moves between two pictures of a camera, so the loop believed it saw 497 a second; it follows `requestVideoFrameCallback` now;
+- waiting for the *next* picture after each look halved a model slightly slower than the camera (15 in place of 26); a picture that came meanwhile is taken at once;
+- a thief: a cup of another colour put where the first had stood took its number; the colours now decide when they differ enough;
+- **the follower counted in pictures**: scored at five a second, it kept the cup's number; at 15 to 50 a second, a graphics card's speed, on the same film, 2 or 3 times of 10. It counts in time now (10 of 10 at rest, 8 of 10 strict, at each speed from 4 to 50), and the test runs five speeds;
+- the long run read the memory of the page alone, where the models are not; it reads that of all the client's processes now;
+
+**Tests:** unit `senses` (5), `watch` (7), `follow` (9), `found` (6); harness `k54-where-is-it`, `k55-watch` (6, a stand-in model and Chromium's fake camera playing a film), `k56-watch-real` (the real engines, on the processor, drawings of ours; it needs the nine files, `LOL_SENSES_DIR`, and says NOT CHECKED without them).
+
+**Not checked at that time:** a real camera, a real person, a real photo; the graphics card inside the closed page; ten minutes. (What came after: the next entry.)
 
 ## 2026-12-30 (22:20-23:31), by day: **client v0.2.35's three features: ComfyQ from the chat, the chat names the tab, a word to the agent**
 
@@ -14019,7 +14180,6 @@ small card, no NVIDIA) in HUMAN_TESTS.md; whether speech to text should be on by
 search (it stays off); whether OWUI's 2 s end-of-phrase is good enough in the studio (it cannot be tuned without a
 voice mode of LOL's own).
 
-
 ## 2026-10-09 (14:36) — Release client v0.2.10 and Farm app farm-v0.0.44: document search on the farm, the home on the Computer
 
 The owner asked at 12:00 for a release to start the human tests on (docs/HUMAN_TESTS.md). Done:
@@ -14157,7 +14317,6 @@ only; no code changed.
   refused by the projects API but not by the agent's fence (read from the code, not tested); the vLLM button's "about
   35 GB" may read higher with document search on; whether the ★ tests run on a local build or a pre-release tag.
 - **Checks:** no control character in any doc (the farm test's rule, run by hand); every old open item has one place.
-
 
 ## 2026-10-09 (10:31) — Owner decisions: document search stays on by default; ggml-org's arm64 build to be tried on a Spark; releases wait
 
@@ -14372,7 +14531,6 @@ the ones the farm fetches. It fails with the pin, the CUDA tag or the workflow p
 
 **Not done:** the merge (it runs `build-llamacpp-arm64`), a farm release, the Spark tarball on a real Spark, and
 the farm's embeddings service itself (another branch).
-
 
 ## 2026-10-08 (14:05) — The clean-state run on the PRO 6000 begins; the vLLM card opened out of sight
 
@@ -15354,6 +15512,7 @@ scratch profile and data folder, against the non-beaconing mock farm, Open WebUI
   client over CDP; no committed test drives the real `app.js` webview.
 - **Not done:** a boot log in the packaged client. The owner's installed client is v0.2.7 and still runs Open
   WebUI 0.10.2, downloaded 2026-07-01: the engine only updates from About ▸ Check for chat-engine update.
+
 ## 2026-10-07 (18:14) — The capacity explorer on the farm, with usage scenarios
 
 The owner asked for the explorer to be on the farm, for operators to go through, with usage scenarios ("RAG with 5
@@ -15386,6 +15545,7 @@ people: what hardware, what model, what context"; "vibe-code a three.js XR app w
   copy. Shell unchanged: build, chat-unit 1834/0, unit 29, lint 0. Headless-Chrome screenshots of the page served
   by the farm's own HTTP server on a scratch port (a PRO 6000 farm, light and dark; a GB10 farm), and of the single
   file offline.
+
 ## 2026-10-07 (17:48) — The studio's PRO 6000 farm now serves vLLM: 48 people at 64k instead of 2
 
 The owner gave the go ("we can switch to vllm now"). It was done with `docs/archive/PRO6000_VLLM_SWITCH.md`, while the

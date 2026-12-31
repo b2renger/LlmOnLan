@@ -88,8 +88,9 @@ Nano's files don't work on the graphics card with ONNX Runtime Web 1.31.1. So Li
 ## 3. Bodies, hands, faces
 
 - **MediaPipe Tasks** (Google): body (33 points), hands, face mesh. Code Apache; the model cards say Apache. Made for the
-  browser. The gesture recogniser's card was not read. Google never answered a public question on whether others may host
-  the face model.
+  browser. The gesture recogniser's card was not read. ~~Google never answered a public question on whether others may host
+  the face model.~~ Corrected 2026-12-30: a collaborator of the project did, on 2026-10-05: *"Our source and the models (unless otherwise noted) are licensed under
+  Apache2"* ([#6355](https://github.com/google-ai-edge/mediapipe/issues/6355)), and the face model's own page now says Apache 2.0.
 - **More detail, on a graphics card:** RTMW (whole body), ViTPose, NVIDIA's GEM-X (whole body in 3D, Apache code). Weights'
   licences not all read. SAM 3D Body and Sapiens2 have their own licences.
 

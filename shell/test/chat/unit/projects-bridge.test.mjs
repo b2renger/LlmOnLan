@@ -9,8 +9,15 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createMemoryProjects, validateRel as memValidateRel } from '../../../renderer/chat/projects/memory.mjs';
-import { createProjects, renderNotice, install, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
+import { createProjects, renderNotice, install, saveAtQuit, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
+import { createApp } from '../../../renderer/chat/core/app.mjs';
+import { EV } from '../../../renderer/chat/core/events.mjs';
+import { openRepoSync } from '../../../renderer/chat/state/repo.mjs';
+import { createMemoryBackend } from '../../../renderer/chat/state/backend-memory.mjs';
+import { install as installDrafts } from '../../../renderer/chat/app/drafts.mjs';
+import { createStudioWriter } from '../../../renderer/chat/app/studio-state.mjs';
+import { createDocStore } from '../../../renderer/chat/computer/docstore.mjs';
 import { ACCEPTED, REJECTED, WRONG_LIST } from '../fixtures/project-paths.mjs';
 
 const require = createRequire(import.meta.url);
@@ -226,24 +233,55 @@ export default (test) => {
     assert.equal(typeof app.projects.renderNotice, 'function');
     for (const op of OPS) assert.equal(typeof app.projects[op], 'function', `app.projects.${op}`);
   });
-  test('the quit hook (archive A5): only the app with a controller registers one, so the Computer\'s install cannot hide the chat\'s', async () => {
-    // Night n° 31: the page holds two apps (chat/main.mjs, computer/main.mjs) that both install this bridge; with one hook
-    // in the preload, the Computer's (no controller, set last) replaced the chat's and a quit saved nothing.
+  test('the quit hook (archive A5): the chat and the Computer each register theirs, and each saves its own', async () => {
+    // Night n° 31: the page holds two apps (chat/main.mjs, computer/main.mjs) that both install this bridge; the preload keeps
+    // and runs every hook (shell-main.test.mjs), so neither hides the other.
     const saved = globalThis.window;
     /** @type {Function[]} */ const hooks = [];
     try {
       globalThis.window = /** @type {any} */ ({ lol: { onAppQuitting: (/** @type {Function} */ fn) => hooks.push(fn) } });
-      let saves = 0;
-      const chatApp = /** @type {any} */ ({ controller: { saveStreaming: async () => { saves++; } } });
-      install(chatApp);
-      const computerApp = /** @type {any} */ ({});
-      install(computerApp);
-      assert.equal(hooks.length, 1, 'one hook: the chat\'s; the Computer has nothing to save');
+      /** @type {string[]} */ const done = [];
+      install(/** @type {any} */ ({ controller: { saveStreaming: async () => { done.push('the reply'); } }, drafts: { flush: () => { throw new Error('a writer that throws'); } } }));
+      install(/** @type {any} */ ({ host: { store: { flush: async () => { done.push('the graph'); } } }, repo: { flush: async () => { done.push('the store'); } } }));
+      assert.equal(hooks.length, 2);
       await hooks[0]();
-      assert.equal(saves, 1, 'and it is the chat controller\'s save');
+      assert.deepEqual(done, ['the reply'], 'a writer that throws keeps nothing from the others');
+      await hooks[1]();
+      assert.deepEqual(done, ['the reply', 'the graph', 'the store'], 'the store last: what the writers gave it is in');
     } finally {
       if (saved === undefined) delete globalThis.window; else globalThis.window = saved;
     }
+  });
+
+  test('a quit at once after a change keeps it: a draft, a chat\'s settings, a box moved, code typed (each waits up to 500 ms for a pause)', async () => {
+    const app = /** @type {any} */ (createApp({ root: null, els: /** @type {any} */ ({}) }));
+    app.repo = openRepoSync({ openPersistent: () => createMemoryBackend({ kind: 'idb' }), bus: app.bus, now: app.now, newId: app.newId });
+    await app.repo.ready;
+    app.composer = { getDraft: () => ({ text: 'half a sent', parts: [] }), setText: () => {}, on: () => () => {} };
+    installDrafts(app);
+    const thread = await app.repo.createThread({ title: 'A chat' });
+    app.state.threadId = thread.id;
+    const settings = createStudioWriter({ save: (id, studio) => app.repo.updateThread(id, { studio }, { silent: true }) });
+    app.work = { flush: () => settings.flush() };
+    const store = createDocStore({ app, specs: new Map() });
+    app.host = { store };
+    const graph = (/** @type {number} */ x) => ({ id: 'g', title: 'A graph', parts: [{ id: 'a', type: 'note', x, y: 0, w: 200, h: 100, settings: {} }], wires: [], settings: {}, view: {} });
+    let typed = true;   // the code editor's own pause: what it holds goes to the graph, then the graph to the store
+    app.drawer = { flush: () => { if (typed) { typed = false; store.put(graph(900)); } } };
+
+    app.bus.emit(EV.DRAFT_CHANGE, { text: 'half a sent', parts: [] });
+    settings.put(thread.id, { projectId: 'p7' });
+    store.put(graph(300));
+    app.repo.kvSet('computer:sideWidth', 300);
+    await saveAtQuit(app);           // Cmd+Q on a Mac: no question, and the page goes as soon as this answers
+
+    // Read from the store itself, at once: none of the three timers has fired.
+    const kept = await app.repo.getThread(thread.id);
+    assert.equal(kept.draft, 'half a sent');
+    assert.equal(kept.studio.projectId, 'p7');
+    assert.equal((await app.repo.getGraph('g')).parts[0].x, 900);
+    assert.equal(await app.repo.kvGet('computer:sideWidth', 0), 300);
+    store.destroy();
   });
 
   test('windowDoor (D-C7): the asking window brought forward by main; true only when main says so, null outside the app', async () => {

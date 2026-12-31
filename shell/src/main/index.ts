@@ -4,7 +4,7 @@
 // sidecar (pointed at the farm via config-bridge), and loads it in a <webview>.
 // Discovery (M3) and full Preferences (M4) layer onto this skeleton.
 
-import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, WebContents } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, WebContents, net } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -31,12 +31,14 @@ import { configureSerial, registerSerialIpc, grantRequest } from './serial';
 import { pageGraphs } from './pageGraphs';
 import { startMcpServer, pageCaller, publishedTools, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COMFYQ_MCP_PATH } from './mcp';
 import { createHome, withHome, armingText } from './homeAssistant';
+import { createSenses } from './senses';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
+import { createOwnBlend, installOwnBlend } from './ownBlend';
 import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
@@ -915,6 +917,15 @@ function registerIpc(): void {
         makers: { comfyq: comfyqMaker, blender },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
     }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    // A film's own copy of a Blender file of the person's, picked in this window and nowhere else (ownBlend.ts).
+    installOwnBlend(createOwnBlend({
+        folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        memory: path.join(app.getPath('userData'), 'film-blends.json'), bring: blender.bring,
+        pick: async () => {
+            if (!win || win.isDestroyed()) return null; const title = 'Choose the Blender file this shot starts from';      // a Mac shows no title, but the message
+            const r = await dialog.showOpenDialog(win, { title, message: title, properties: ['openFile'], filters: [{ name: 'Blender files', extensions: ['blend'] }] }); return r.canceled ? null : r.filePaths[0] || null;
+        },
+    }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {
@@ -1072,6 +1083,11 @@ function registerIpc(): void {
     ipcMain.handle('lol:io:arm', (_e, on: unknown) => armOutputs(on === true));
     ipcMain.handle('lol:io:armed', () => outputsArmed());
     ipcMain.handle('lol:io:panic', () => panicOutputs());
+    // The Watch box's engines and models (senses.ts): by name, from our own release, their sums checked. Electron's fetch: a
+    // school's proxy is the system's.
+    const senses = createSenses({ dir: path.join(app.getPath('userData'), 'senses'), fetch: (u, init) => net.fetch(u, init) });
+    ipcMain.handle('lol:senses:missing', (_e, names: unknown) => senses.missing(names));
+    ipcMain.handle('lol:senses:read', (e, name: unknown) => senses.read(name, (got) => { if (!e.sender.isDestroyed()) e.sender.send('lol:senses:progress', name, got); }));
     // ---- /LOL Studio ----
 
     // Home Assistant (homeAssistant.ts): the page links, checks and asks to allow commands; the token never comes back
