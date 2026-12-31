@@ -43,6 +43,17 @@ function cloneDoc(row) {
 }
 
 /**
+ * The person's own store, open (or given up for good). `repo.ready` is not that: a database slower than 3 s leaves an empty
+ * memory in its place (mode 'memory') until it opens, and what is written there goes over the person's afterwards. Read as
+ * theirs, it gave them a blank graph, marked as the last one open, with their own missing from the list (2026-12-31).
+ * @param {any} repo
+ */
+export async function storeOpened(repo) {
+  await repo.ready;
+  while (repo.mode === 'memory') await new Promise((r) => setTimeout(r, 50));
+}
+
+/**
  * @param {{app: any, specs: Map<string, any>, debounceMs?: number}} o
  * @returns {any}
  */
