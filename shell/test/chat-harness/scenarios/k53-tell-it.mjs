@@ -86,6 +86,8 @@ export default [
 
             // 1. While it works.
             await type(h, 'write index.html: <h1>round</h1> steps 20');
+            // The box stays where it is as the agent starts: Stop once fell on a second line for a third of a second, and a click aimed at the box missed it (2026-12-31).
+            await h.eval(() => { const tops = window.__tops = new Set(); const box = document.getElementById('chat-input'); const look = () => { tops.add(Math.round(box.getBoundingClientRect().top)); if (window.__tops === tops) requestAnimationFrame(look); }; look(); return true; });
             await h.input.key('Enter');
             await visible(h, '#chat-tell');
             h.eq(await shown(h, '#chat-stop'), true, 'Stop stays');
@@ -104,6 +106,7 @@ export default [
             await h.input.click('#chat-tell');
             await h.waitFor(() => (/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value === '' ? true : null))
                 .catch(async () => { throw new Error(`the words stayed in the box: Tell it on screen ${await shown(h, '#chat-tell')}, ${JSON.stringify(await reply(h, 1))}`); });
+            h.eq(await h.eval(() => { const seen = [...window.__tops]; window.__tops = null; return seen.length; }), 1, 'the box did not move while the agent started');
             await type(h, 'write more.txt: two');
             await h.input.key('Enter');
             await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-told-one[data-heard="1"]').length === 2 ? true : null), { timeout: 15000 }).catch(async () => { throw new Error(`both read: ${JSON.stringify(await reply(h, 1))} box ${await box(h)}`); });
