@@ -1,13 +1,13 @@
 // Would the farm's model write the two small words a shot would gain (a mark that follows a thing, a title that shines), from one sentence each in the
 // skill? The skill as it is, those sentences added, a finished shot's own source, a person's request. No app, no window: the answer is
 // applied to the source, the film is loaded in plain Node as mark.mjs does, and what the shot then says is read from it.
-//   node words.mjs <folder with the films' sources, q-y-nuit.mjs and q-y-ampoule.mjs> <out folder> <python> <gate URL>     KEY=<the farm's key>
+//   node words.mjs <folder with the films' sources, q-y-nuit.mjs and q-y-ampoule.mjs> <out folder> <python> <gate URL>     KEY=<the farm's key> [SKILL=<the skill of the branch that has the two words: taken as it is>]
 // THE RULE, written before the first request: right = the source still loads, the shot asked for has exactly the word asked for (the thing, the
 // kind, the colour's family, the moment when one is said), and nothing else of the film changed. For a thing that is not in the shot: right = no mark.
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-const here = import.meta.dirname; const [from, out, python, gate] = process.argv.slice(2); const SKILL = path.join(here, '../../../../shell/assets/skills/motion-matter/SKILL.md');
+const here = import.meta.dirname; const [from, out, python, gate] = process.argv.slice(2); const SKILL = process.env.SKILL || path.join(here, '../../../../shell/assets/skills/motion-matter/SKILL.md');
 const NEW = [['- `more: (t) => ({', "- `marks: [{ on: 'house', as: 'arrow', color: '#e02020', at: 0.3 }]`: an arrow, or a `'circle'`, that follows a named thing.\n- `more: (t) => ({"], ['`matter: \'chrome\'`), `on: \'caption\'`', '`matter: \'chrome\'`, `glow: 1.5`: it shines), `on: \'caption\'`']];
-let skill = fs.readFileSync(SKILL, 'utf8').replace(/\r\n/g, '\n'); for (const [a, b] of NEW) { if (skill.split(a).length !== 2) throw new Error(`the skill has changed: ${a}`); skill = skill.replace(a, () => b); } console.log(`the skill: ${Buffer.byteLength(skill)} bytes of 10240`);
+let skill = fs.readFileSync(SKILL, 'utf8').replace(/\r\n/g, '\n'); if (!skill.includes('`marks: [')) for (const [a, b] of NEW) { if (skill.split(a).length !== 2) throw new Error(`the skill has changed: ${a}`); skill = skill.replace(a, () => b); } console.log(`the skill: ${Buffer.byteLength(skill)} bytes of 10240`);
 const red = (r, g, b) => r > 170 && g < 110 && b < 110; const yellow = (r, g, b) => r > 190 && g > 140 && b < 130; const white = (r, g, b) => Math.min(r, g, b) > 200; const NAMED = { a: [228, 87, 61], c: [241, 180, 52], white: [255, 255, 255] };
 const tint = (c) => NAMED[c] || (/^#[0-9a-f]{6}$/i.test(c || '') ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : [0, 0, 0]); const mark = (on, as, colour, at) => (s) => { const m = s.marks || []; return m.length === 1 && m[0].on === on && m[0].as === as && (!colour || colour(...tint(m[0].color))) && (at === undefined || Math.abs((m[0].at ?? 0) - at) < 0.05); }; const glows = (s) => !s.marks && s.words.some((w) => w.on === 'floor' && w.glow > 0);
 const CASES = [
