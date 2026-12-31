@@ -277,7 +277,7 @@ export function handLength(s, said) {
 
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean, sizes?: Record<string, Record<string, number>>} | null} sizes: the height of each subject, by shot */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
@@ -295,7 +295,6 @@ export function heard(data) {
   if (Number.isFinite(m.at)) out.at = m.at;
   if (Array.isArray(m.faults)) out.faults = m.faults.slice(0, 40).map(text);
   if (m.checked === true) out.checked = true;
-  if (m.sizes && typeof m.sizes === 'object') out.sizes = Object.fromEntries(Object.entries(m.sizes).filter(([id, o]) => ID.test(id) && o && typeof o === 'object').slice(0, MAX_SHOTS * 2).map(([id, o]) => [id, Object.fromEntries(Object.entries(o).filter(([n, h]) => /^[\p{L}\w -]{1,40}$/u.test(n) && Number.isFinite(h)).slice(0, 24).map(([n, h]) => [n, Math.round(h)]))]));
   if (Number.isFinite(m.seconds)) out.seconds = m.seconds;
   return out;
 }
@@ -331,22 +330,13 @@ export function momentsOf(shots, ids) {
 
 export const LOOK_SCHEMA = Object.freeze({ type: 'object', properties: { faults: { type: 'array', maxItems: 8, items: { type: 'object', properties: { picture: { type: 'integer' }, what: { type: 'string' } }, required: ['picture', 'what'], additionalProperties: false } } }, required: ['faults'], additionalProperties: false });
 
-/** “Twice as big” is a size: the look guessed it from the new picture alone, and once said “still too small” of a clock that had just been doubled (2026-12-31). So the page's own measures go with the shot: only what those last words moved, for its older “twice as big” was followed long ago.
- *  @param {any} film @param {any} s @param {{was: Record<string, Record<string, number>>, is: Record<string, Record<string, number>>}} sizes before the person's last words were followed, and now */
-function measured(film, s, sizes) {
-  const was = sizes.was[s.id]; const is = sizes.is[s.id]; if (!was || !is) return '';
-  const moved = Object.entries(is).filter(([n, h]) => !was[n] || Math.abs(h - was[n]) > was[n] * 0.1).map(([n, h]) => (was[n] ? `${n} ${was[n]} before, ${h} now` : `${n} ${h}, the shot had none of its own before`));
-  return moved.length ? `\n  Measured by the film's page since the person's last words, heights for a picture ${Number(film.height) || 1080} high: ${moved.join('; ')}.` : '';
-}
-
-/** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells @param {string[]} [said] what the person wrote in the chat for these pictures: it is in no line of the list
- *  @param {{was: Record<string, Record<string, number>>, is: Record<string, Record<string, number>>}} [sizes] what the page measured */
-export function askLook(film, cells, said = [], sizes = { was: {}, is: {} }) {
+/** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells @param {string[]} [said] what the person wrote in the chat for these pictures: it is in no line of the list */
+export function askLook(film, cells, said = []) {
   const of = film.shots.map((/** @type {any} */ s) => ({ s, ns: cells.filter((c) => c.id === s.id).map((c) => c.n) })).filter((/** @type {any} */ x) => x.ns.length); const room = Math.max(300, Math.floor(16000 / of.length));
   return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
 
 The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
-${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${measured(film, x.s, sizes)}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
+${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
 
 A fault is something a person who watches the film would find wrong at once:
 - something or somebody the shot must show, after what the person asked since, is not there, is something else, or is far too small to be noticed;

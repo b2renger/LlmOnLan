@@ -141,7 +141,8 @@ export default [
 
             // 6. THE JOURNAL (§7.3). Every one of those runs is on the record, newest last, with
             //    the mode it ran in — which is what "show me what just happened" reads.
-            const rows = await h.computer.journal();
+            let rows = await h.computer.journal();
+            for (let i = 0; i < 25 && !rows.length; i++) { await new Promise((r) => setTimeout(r, 200)); rows = await h.computer.journal(); }   // written a moment after the run, later on a slow disk
             h.eq(rows.length > 0, true, 'the runs were journalled');
             h.eq(rows.length <= 5, true, 'and never more than five are kept');
             const lastRow = rows[rows.length - 1];

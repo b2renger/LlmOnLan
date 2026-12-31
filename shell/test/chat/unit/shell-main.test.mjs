@@ -2138,7 +2138,8 @@ export default (test) => {
       const tick = () => { const t = performance.now(); longest = Math.max(longest, t - last); last = t; if (spin) setImmediate(tick); };
       setImmediate(tick);
       const out = await ask(30_000).finally(() => { spin = false; });
-      assert.ok(longest < 100, `the main thread was held ${longest.toFixed(0)} ms at most (limit 100)`);
+      // 0.8 s when it is read there. 106 ms were seen on a busy Mac of GitHub, for nothing of ours (2026-12-31): 300 tells the two apart.
+      assert.ok(longest < 300, `the main thread was held ${longest.toFixed(0)} ms at most (limit 300)`);
       assert.ok(out.some((o) => /The current stable version is Quill 7\.2\.1/.test(o.snippet)), 'the other page was read, in the worker');
       // A worker that has not answered in time: the engines' own snippets, as when no page could be read.
       const late = await ask(1);

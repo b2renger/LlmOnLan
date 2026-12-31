@@ -14,7 +14,7 @@
 
 import * as http from 'http';
 import * as crypto from 'crypto';
-import * as fs from 'fs';
+import { sendFile } from './util';
 import { IMAGES_PATH } from './comfyqImages';
 import { APPS_PATH, APPS_FILES, CHAT_HEADER, type AppsFace } from './appsDoor';
 
@@ -145,9 +145,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             if (!hit) return send(404, { error: 'not found' });
             // ponytail: the whole file, no byte ranges (a browser plays it; seeking may not); ranges if it matters.
             res.writeHead(200, { 'content-type': hit.mime, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; media-src 'self'; img-src 'self'" });
-            const rs = fs.createReadStream(hit.file);
-            rs.on('error', () => res.destroy());
-            rs.pipe(res);
+            sendFile(res, hit.file);
             return;
         }
         // Said in words a model passes on (2026-12-23: Qwen4, the ComfyQ tool off in its chat, found this address in older
