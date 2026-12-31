@@ -379,7 +379,20 @@ function wireStudio() {
         const n = require('child_process').spawnSync(String(process.env.LOL_HARNESS_NODE), q.argv, { cwd: dir, encoding: 'utf8', timeout: 20000, env: { ...process.env, NO_COLOR: '1' } });
         return { node: { code: n.status, out: n.stdout, err: n.stderr }, ours: await programs.run({ files: q.files, others: [], argv: q.argv }) };
     });
+    // "Let the agent run commands": the client's own wall (build/main/agentCommand.js), which on Windows comes with the agent's runtime. Where it is not (GitHub,
+    // whose Windows is an administrator; a Mac, until it was tried there), nothing is run and the scenario sees the question alone.
+    const command = require(path.join(__dirname, '..', '..', 'build', 'main', 'agentCommand.js'));
+    const dshDir = process.env.LOL_DSH_DIR || path.join(__dirname, '..', '..', 'dsh', 'build', 'dsh-runtime');
+    const agentRt = { node: path.join(dshDir, 'node', 'node.exe'), bin: path.join(dshDir, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js') };
+    const realWall = process.platform === 'win32' && !process.env.CI && fs.existsSync(agentRt.node) && fs.existsSync(agentRt.bin);
+    let noWall = '';
+    ipcMain.handle('harness:command-wall', (_e, why) => { noWall = String(why || ''); return realWall; });
+    const wall = {
+        down: async (_rt, dir, beside) => noWall || (realWall ? command.wallDown(agentRt, dir, beside) : null),
+        run: (_rt, dir, words, o) => (realWall ? command.runCommand(agentRt, dir, words, o) : Promise.resolve({ ended: 'done', code: 0, out: 'nothing was run here\n', ms: 10 })),
+    };
     const make = () => factory({
+        wall,
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
@@ -415,6 +428,10 @@ function wireStudio() {
     });
     ipcMain.handle('lol:studio:tell', (_e, o) => (o && typeof o === 'object' ? studio.tell(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:stop', () => studio.stop());
+    ipcMain.handle('lol:studio:answer', (_e, o) => studio.answer({ turnId: String(o.turnId), id: String(o.id), say: String(o.say) }));
+    ipcMain.handle('lol:studio:can-command', (_e, id) => studio.canCommand(String(id)));
+    ipcMain.handle('lol:studio:commands', () => studio.commands());
+    ipcMain.handle('lol:studio:commands-off', (_e, id) => studio.commandsOff(String(id)));
     ipcMain.handle('lol:studio:skills', () => studio.skills());
     ipcMain.handle('lol:studio:skill-switch', (_e, name, on) => (typeof name === 'string' && typeof on === 'boolean' ? studio.switchSkill(name, on) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:skills-open', () => ({ ok: true }));   // the harness opens no folder on screen

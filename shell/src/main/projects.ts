@@ -68,6 +68,8 @@ const RENAME_BACKOFF_MS = 50;
 const KINDS: ProjectKind[] = ['canvas', 'dom', 'three', 'p5', 'svg', 'board', 'film'];
 const POLICIES: EditPolicy[] = ['auto', 'whole', 'anchored'];
 const META_FILE = 'project.json';
+/** Folder → what LlmOnLan last wrote in its project.json: a command that runs meanwhile may not have the last word (studio.ts ▸ commandFor). */
+export const metaWritten = new Map<string, string>();
 /** Not counted in a project's size: a film's shots as other programs hold them and give them back (handWork.ts), drawn again from what the project keeps;
  *  and its copy of the person's Blender file (ownBlend.ts), which they were asked about when it is heavy. */
 const NOT_COUNTED = /^(shots\/[^/]+\/(shot\.mp4|effect\.mp4|over\.webp)|refs\/blender\/[^/]+\.blend)$/;
@@ -288,6 +290,7 @@ export function createProjectsApi(opts: {
         const dir = projectDir(rootDir, meta.id);
         const body = JSON.stringify({ v: 1, ...meta }, null, 2);
         const r = await atomicWrite(path.join(dir, META_FILE), Buffer.from(body, 'utf8'));
+        if (r.ok) metaWritten.set(dir, body);
         return r.ok ? null : r;
     }
 

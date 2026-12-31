@@ -989,10 +989,11 @@ function registerIpc(): void {
         if (o.computer !== undefined && typeof o.computer !== 'boolean') return badStudio;
         if (o.vision !== undefined && typeof o.vision !== 'boolean') return badStudio;
         if (o.run !== undefined && typeof o.run !== 'boolean') return badStudio;
+        if (o.commands !== undefined && typeof o.commands !== 'boolean') return badStudio;
         // DROP_TO_MESSAGE_PLAN: at most 4 pictures, PNG/JPEG/WebP/GIF in base64 (studio.ts checkPictures).
         const images = checkPictures(o.images);
         if (!images) return badStudio;
-        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, plan: o.plan === true, vision: o.vision === true, images });
+        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, commands: o.commands === true, plan: o.plan === true, vision: o.vision === true, images });
     });
     // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
     ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {
@@ -1006,6 +1007,11 @@ function registerIpc(): void {
         return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
+    // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the person's answer to the one on the screen, by its number; can one run here; the list.
+    ipcMain.handle('lol:studio:answer', (_e, o: unknown) => (isObj(o) && isStr(o.turnId) && isStr(o.id) && isStr(o.say) ? studio().answer({ turnId: o.turnId, id: o.id, say: o.say }) : badStudio));
+    ipcMain.handle('lol:studio:can-command', (_e, id: unknown) => (isStr(id) ? studio().canCommand(id) : badStudio));
+    ipcMain.handle('lol:studio:commands', () => studio().commands());
+    ipcMain.handle('lol:studio:commands-off', (_e, id: unknown) => (isStr(id) ? studio().commandsOff(id) : badStudio));
     // SKILL_SWITCH_PLAN: the skills, a switch by name (never a path: studio.ts moveSkill checks it), the folder opened.
     ipcMain.handle('lol:studio:skills', () => studio().skills());
     ipcMain.handle('lol:studio:skill-switch', (_e, name: unknown, on: unknown) => (isStr(name) && typeof on === 'boolean' ? studio().switchSkill(name, on) : badStudio));

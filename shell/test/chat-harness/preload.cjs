@@ -54,6 +54,10 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     prompt: (o) => ipcRenderer.invoke('lol:studio:prompt', o),
     tell: (o) => ipcRenderer.invoke('lol:studio:tell', o),
     stop: () => ipcRenderer.invoke('lol:studio:stop'),
+    answer: (o) => ipcRenderer.invoke('lol:studio:answer', o),
+    canCommand: (projectId) => ipcRenderer.invoke('lol:studio:can-command', projectId),
+    commands: () => ipcRenderer.invoke('lol:studio:commands'),
+    commandsOff: (projectId) => ipcRenderer.invoke('lol:studio:commands-off', projectId),
     status: () => ipcRenderer.invoke('lol:studio:status'),
     serve: (projectId) => ipcRenderer.invoke('lol:studio:serve', projectId),
     share: (projectId, on) => ipcRenderer.invoke('lol:studio:share', projectId, on),
@@ -113,6 +117,7 @@ if (process.isMainFrame === true) {
         blenderShots: (now) => ipcRenderer.invoke('harness:blender-shots', now),
         noAgent: (how) => ipcRenderer.invoke('harness:no-agent', how),
         runWalls: () => ipcRenderer.invoke('harness:run-walls'),
+        commandWall: (why) => ipcRenderer.invoke('harness:command-wall', why),
         runBoth: (q) => ipcRenderer.invoke('harness:run-both', q),
         // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).
         pageWindow: (op, arg) => ipcRenderer.invoke('harness:page-window', op, arg),

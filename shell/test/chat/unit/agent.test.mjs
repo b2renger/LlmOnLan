@@ -3,7 +3,7 @@
 // answer, a step log and the edits; a turn ends as done, stopped, refused or "ran out of room" — never a silent
 // "done" with nothing in it; the recap keeps the newest turns; a model is trusted with edits only when measured.
 import assert from 'node:assert/strict';
-import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
+import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
 import { profileFor, pickEditor } from '../../../renderer/chat/projects/models.mjs';
 
 const REC = {
@@ -168,6 +168,29 @@ export default (test) => {
     old.abort();
   });
 
+  test('agent: a command — the question, the answer by its number, what became of it; at the end of the reply none still waits', async () => {
+    const door = { ...fakeDoor(), said: /** @type {any[]} */ ([]), answer: async (/** @type {any} */ o) => { door.said.push(o); return { ok: true }; } };
+    const turn = startAgentTurn({ projectId: 'p', threadId: 't', model: 'm', text: 'x', commands: true, door });
+    const s = turn.state;
+    applyRecord(s, { kind: 'command', id: 'a', state: 'asked', command: 'npm test', why: 'to see', project: 'My page' });
+    assert.deepEqual(s.commands, [{ id: 'a', state: 'asked', command: 'npm test', why: 'to see', project: 'My page' }]);
+    assert.deepEqual(await turn.answer('a', 'yes'), { ok: true });
+    assert.deepEqual(door.said, [{ turnId: turn.turnId, id: 'a', say: 'yes' }]);
+    assert.equal(s.commands[0].state, 'asked', 'main says what became of it, not the click');
+    applyRecord(s, { kind: 'command', id: 'a', state: 'running' });
+    applyRecord(s, { kind: 'command', id: 'a', state: 'done', ok: true, how: 'It ran in 2 s.', printed: '3 pass' });
+    assert.deepEqual(s.commands, [{ id: 'a', state: 'done', command: 'npm test', why: 'to see', project: 'My page', ok: true, how: 'It ran in 2 s.', printed: '3 pass' }], 'one command, one card');
+    applyRecord(s, { kind: 'command', id: 'b', state: 'running', command: 'npm start' });
+    applyRecord(s, { kind: 'command', id: 'c', state: 'asked', command: 'npm run x' });
+    turn.abort();
+    await turn.done;
+    assert.deepEqual(s.commands.map((c) => [c.state, c.how]), [['done', 'It ran in 2 s.'], ['done', 'It was stopped.'], ['no', 'Not run: the reply was stopped.']]);
+    assert.equal((await turn.answer('c', 'yes')).ok, false, 'after the end nothing is answered'); assert.equal(door.said.length, 1);
+    // A reply without a word: a command may have changed files, so it never says that nothing changed.
+    const quiet = emptyTurn(); quiet.calls = { 1: { name: 'command', target: 'npm test' } }; quiet.commands = [s.commands[0]];
+    resultOf(quiet, { reason: 'completed' }); assert.match(quiet.content, /What its commands did/);
+  });
+
   test('agent: a sentence never read goes with the next message, once; one read is history, in its place', () => {
     const path = [
       { role: 'user', content: 'a page' },
@@ -254,6 +277,19 @@ export default (test) => {
     turnRun.abort();
     await turnRun.done;
     setRunCode('p-one', false);
+
+    // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the same.
+    assert.equal(runCommands('p-one'), false, 'off by default');
+    assert.equal(doorRun.prompts[0].commands, undefined, 'and not a part of the other switch');
+    setRunCommands('p-one', true);
+    assert.equal(runCommands('p-two'), false, 'per project');
+    const doorCmd = fakeDoor();
+    const turnCmd = startAgentTurn({ projectId: 'p-one', threadId: 't', model: 'm', text: 'x', commands: runCommands('p-one'), door: doorCmd });
+    await Promise.resolve();
+    assert.equal(doorCmd.prompts[0].commands, true);
+    turnCmd.abort();
+    await turnCmd.done;
+    setRunCommands('p-one', false);
 
     // "Plan first" (STUDENT_PLAN_MODE_PLAN): a switch per chat, beside the message box (2026-11-21), carried the same way.
     assert.equal(planFirst('t-one'), false, 'off by default');

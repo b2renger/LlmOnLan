@@ -7,7 +7,7 @@
 //     carries the renderer's recap, and the files on disk are the real state.
 //   - Stop = kill the process tree (the SDK has no cancel either).
 //   - Nothing leaves but the farm's /v1: the patch turns off every DeepSeek cloud row, web fetch/search, the
-//     shell, jobs, goals, subagents and workflows; the env turns telemetry off and hands dsh no other secret.
+//     shell (a command of the agent is run by LlmOnLan, after a yes: agentCommand.ts), jobs, goals, subagents and workflows; the env turns telemetry off and hands dsh no other secret.
 //   - Preview: one static server per project on 127.0.0.1 (a Host check against DNS rebinding), GET only, the
 //     project folder only.
 import { spawn, execFile, ChildProcess } from 'node:child_process';
@@ -20,10 +20,12 @@ import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
+import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, wallDown, type CommandNote } from './agentCommand';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
-    AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging,
+    AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
 } from './projectGit';
+import { metaWritten } from './projects';
 import type { PageCheck } from './pageCheck';
 import { projectFiles, runArgv, runWords, type RunRequest, type RunResult } from './runProgram';
 import { PAGE_GRAPHS_PATH } from './pageGraphs';
@@ -47,7 +49,9 @@ export type StudioRecord =
     | { kind: 'goal'; phase: string; rounds: number; max: number | null; objective: string; blocked: string }
     | { kind: 'round'; n: number }
     // "Tell it": the sentence (by its id) is in the request the model gets now.
-    | { kind: 'heard'; id: string };
+    | { kind: 'heard'; id: string }
+    // "Let the agent run commands": what it asks (the words of plainly: nothing hidden), then the answer, or how it ended. `printed` is what the model gets too.
+    | { kind: 'command'; id: string; state: 'asked' | 'running' | 'no' | 'done'; command?: string; why?: string; project?: string; ok?: boolean; how?: string; printed?: string };
 
 /** "Keep going until done": at most this many rounds, whatever the model asks for (a round is a whole agent turn).
  *  ponytail: a constant; a per-project setting if people need longer loops. */
@@ -277,7 +281,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -296,6 +300,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     if (o.filesPlugin) inserts.push('    - id: lol-files', `      name: ${q(pathToFileURL(o.filesPlugin).href)}`);
     // "Let the agent run its code" (a person's switch): the tool `run`, a plugin of ours too (RUN_JS).
     if (o.runPlugin) inserts.push('    - id: lol-run', `      name: ${q(pathToFileURL(o.runPlugin).href)}`);
+    // "Let the agent run commands" (a person's switch): the tool `command` (COMMAND_JS), which only asks. dsh's own shell tools stay off.
+    if (o.commandPlugin) inserts.push('    - id: lol-command', `      name: ${q(pathToFileURL(o.commandPlugin).href)}`);
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
     // Its bearer is read from the runtime's env (LOL_MCP_TOKEN, runtimeEnv), never written into this file (it lives in
     // the data folder). Devices stay a dry run: no MCP tool arms the outputs (mcp.ts).
@@ -421,6 +427,7 @@ export function projectEvent(ev: any, dir: string): StudioRecord | null {
             if (name === 'files') { const s = filesStep(args, (p) => relPath(p, dir)); return { kind: 'call', callId: String(d.callId || ''), name: s.name, target: clip(s.target, 160) }; }
             const target = args.file_path != null ? relPath(args.file_path, dir)
                 : name === 'run' ? runTarget(args, dir)
+                : name === 'command' ? clip(plainly(String(args.command || '').trim().split('\n')[0]), 120)
                 : args.pattern != null ? clip(String(args.pattern), 120)
                     : args.name != null ? clip(String(args.name), 120)
                         // "Use the Computer": a graph's title, or the kind of box
@@ -497,6 +504,12 @@ export async function sandboxBlocked(runtime: StudioRuntime, dir: string, platfo
         + '(Preferences ▸ Data location), then send again.';
 }
 
+/** A project of LOL Motion: its folder holds the list of a film, or its settings say so. */
+function isFilm(dir: string): boolean {
+    if (fs.existsSync(path.join(dir, 'film.json'))) return true;
+    try { return JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8')).kind === 'film'; } catch { return false; }
+}
+
 /** Where the runtime is: LOL_DSH_DIR (dev) or <userData>/dsh-runtime, with its own Node (or LOL_DSH_NODE). */
 export function resolveRuntime(env: NodeJS.ProcessEnv, userData: string): StudioRuntime | null {
     // Absolute: the check below runs from this process's folder, the spawn from the project's.
@@ -544,6 +557,9 @@ interface Rt {
     child: ChildProcess; key: string; buf: string; stderr: string; dead: boolean;
     /** Started with "Let the agent run its code" on: only then has it the tool, and only then is a run answered. */
     run: boolean;
+    /** The same for "Let the agent run commands". */
+    commands: boolean;
+    runtime: StudioRuntime;
     next: number; pending: Map<number, (m: any) => void>; sessions: Map<string, string>;
 }
 interface Turn {
@@ -560,7 +576,22 @@ interface Turn {
     over: AbortController;
     /** The project before the reply is in History: without it, the tool `files` changes nothing. */
     kept: boolean;
+    /** The version the last command of this turn made: the page is checked for it when the end of the turn has nothing new to record. */
+    oid: string | null;
+    /** A command that got its yes, until it is over: ends it when dsh gives the call up. */
+    command: AbortController | null;
 }
+/** "Let the agent run commands": the question on the screen. One at a time. */
+type Answer = 'yes' | 'no' | 'newer' | 'left' | 'off' | 'stopped';
+interface Asked { id: string; callId: string; turnId: string; say: (a: Answer) => void }
+/** No yes, no run. For the person (the card, the list), and for the agent. */
+const NOT_RUN: Record<Exclude<Answer, 'yes'>, { how: string; told: string }> = {
+    no: { how: 'You said no.', told: 'The person said no: the command was not run. Do not ask for the same thing in other words. Go on without it, or tell them what you need it for.' },
+    newer: { how: 'Not run: the agent asked for another one before you answered.', told: 'You asked for another command before the person answered this one, so it was not run. Ask for one at a time.' },
+    left: { how: 'Not run: you left the project before you answered.', told: 'The person left the project before they answered: the command was not run.' },
+    off: { how: 'Not run: you switched the commands off.', told: 'The person switched the commands off: the command was not run, and none will be. Go on without them.' },
+    stopped: { how: 'Not run: the reply was stopped.', told: 'It was stopped.' },
+};
 /** After an idle with the goal still active, dsh starts the next round at once; this long without one means it
  *  disarmed the goal (a max-tokens end, an error) and the reply is over. */
 const ROUND_WAIT_MS = 30000;
@@ -597,6 +628,8 @@ export interface StudioDeps {
     /** VIBE_RUN_PLAN: one program of the project in the closed window (runProgram.ts; main gives it Electron). Absent: the
      *  agent has no such tool, whatever the switch says. */
     runProgram?: (q: RunRequest, signal: AbortSignal) => Promise<RunResult>;
+    /** Tests with a stand-in for dsh, which has no wall: what agentCommand.ts answers. Never set by main. */
+    wall?: { down: typeof wallDown; run: typeof runCommand };
 }
 
 export function createStudio(deps: StudioDeps) {
@@ -606,6 +639,9 @@ export function createStudio(deps: StudioDeps) {
     // runtime's kill, the sandbox check: no turn and no runtime to stop yet) starts no turn once its runtime is up.
     let stops = 0;
     let starting: Promise<void> | null = null;   // a runtime start in flight (prompt: one at a time)
+    let asked: Asked | null = null;              // the command that waits for a person's answer
+    const wall = deps.wall || { down: wallDown, run: runCommand };
+    const commandsFile = () => path.join(deps.dataDir(), 'lol-studio', 'commands.jsonl');
     const servers = new Map<string, { server: http.Server; url: string }>();
     const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
     // A project's listeners start and stop one at a time (review 2026-11-29 L7). Each call read its map, awaited a
@@ -663,7 +699,8 @@ export function createStudio(deps: StudioDeps) {
         const first = t.prompt.split('\n').map((l) => l.trim()).find(Boolean) || 'a reply';
         void recorded(t.dir, () => commitAll(t.dir, `Agent${how}: ${first}`, AGENT))
             .catch((e) => { console.warn('[studio] could not record the reply in the project history:', (e as Error).message); return null; })
-            .then((oid) => {
+            .then((last) => {
+                const oid = last || t.oid;
                 deps.emit({ turnId: t.id, done: error ? { reason, error } : { reason } });
                 // VIBE_PAGE_ERRORS_PLAN: a turn that changed files has its page run once, hidden; never a plan (it writes
                 // nothing) nor a turn the person stopped.
@@ -803,8 +840,11 @@ export function createStudio(deps: StudioDeps) {
 
     /** A tool of ours (askTool) asks by the runtime's own channel, and is answered there. */
     async function toolFor(r: Rt, m: any): Promise<void> {
-        if (!m || typeof m.id !== 'string' || (m.lol !== 'run' && m.lol !== 'files')) return;
-        const a = m.lol === 'run' ? await runFor(r, m.args) : await filesFor(m.args);
+        if (!m || typeof m.id !== 'string') return;
+        // dsh gave the call up: a question still on the screen is a No, and what runs ends.
+        if (m.lol === 'dropped') { const q = asked; if (q && q.callId === m.id) q.say('stopped'); else if (m.id.startsWith('command-')) turn?.command?.abort(); return; }
+        if (m.lol !== 'run' && m.lol !== 'files' && m.lol !== 'command') return;
+        const a = m.lol === 'run' ? await runFor(r, m.args) : m.lol === 'command' ? await commandFor(r, m.id, m.args) : await filesFor(m.args);
         if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ });
     }
 
@@ -827,6 +867,85 @@ export function createStudio(deps: StudioDeps) {
         const not = t.plan ? 'planning: nothing is changed until the person approves the plan.'
             : t.kept ? '' : 'LlmOnLan could not write the project\'s history before this reply, so nothing is moved or deleted in it. Tell the person.';
         return recorded(t.dir, () => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted }));
+    }
+
+    /** "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the question and the run are this one function, and nothing else runs a command. The
+     *  page only sends back an answer with the number of the question (api.answer). The question waits outside the line of versions, so a Save or a
+     *  Push is not held; the run is an act in it: a version of what was there, the command, a version of what it changed. */
+    async function commandFor(r: Rt, callId: string, args: unknown): Promise<{ ok: boolean; text: string }> {
+        const no = (text: string) => ({ ok: false, text });
+        const t = turn;
+        if (!r.commands || !t || t.over.signal.aborted) return no('The person has not let the agent run commands.');
+        if (t.plan) return no('planning: nothing is run until the person approves the plan.');
+        if (!t.kept) return no('LlmOnLan could not write the project\'s history before this reply, so no command is run in it. Tell the person.');
+        const c = readCommand(args);
+        if ('no' in c) return no(c.no);
+        if (t.command) return no('Another command still runs. Ask again when it has ended: one at a time.');
+        asked?.say('newer');
+        const id = randomBytes(8).toString('hex');
+        const command = plainly(c.command);
+        const show = (rec: Partial<Extract<StudioRecord, { kind: 'command' }>>) => deps.emit({ turnId: t.id, rec: { kind: 'command', id, state: 'done', ...rec } });
+        const note = (n: Partial<CommandNote>) => noteCommand(commandsFile(), { id, ...n });
+        const answer = await new Promise<Answer>((ok) => {
+            const mine: Asked = { id, callId, turnId: t.id, say: (a) => { if (asked === mine) asked = null; ok(a); } };
+            asked = mine;
+            t.over.signal.addEventListener('abort', () => mine.say('stopped'), { once: true });
+            show({ state: 'asked', command, why: plainly(c.why), project: nameOf(t.projectId) });
+        });
+        const entry = { at: Date.now(), project: t.projectId, command };
+        if (answer !== 'yes' || turn !== t) {
+            const { how, told } = NOT_RUN[answer === 'yes' ? 'stopped' : answer];
+            try { note({ ...entry, answer: 'no', how }); } catch (e) { console.warn('[studio] the list of the commands:', (e as Error).message); }
+            show({ state: 'no', how });
+            return no(told);
+        }
+        const mine = t.command = new AbortController();
+        t.over.signal.addEventListener('abort', () => mine.abort(), { once: true });
+        show({ state: 'running' });
+        return recorded(t.dir, async () => {
+            const meta = path.join(t.dir, 'project.json');
+            let was = '';
+            try {
+                keepOut(t.dir);
+                await commitAll(t.dir, 'Agent: before a command', AGENT, 'project.json', true);
+                metaWritten.delete(t.dir);
+                try { was = fs.readFileSync(meta, 'utf8'); } catch { /* a project without one */ }
+                note({ ...entry, answer: 'yes', how: 'LlmOnLan closed before it ended.' });   // it stays so if that happens
+            } catch (e) {
+                const how = `It was not run: LlmOnLan could not first keep what is in the project (${(e as Error).message}).`;
+                show({ ok: false, how });
+                return no(`${how} Tell the person.`);
+            }
+            let words: ReturnType<typeof commandWords>;
+            try { words = commandWords(await wall.run(r.runtime, t.dir, c.command, { signal: mine.signal, env: deps.env })); } catch (e) {
+                const how = `It was not run: ${(e as Error).message}.`;
+                words = { ok: false, how, printed: '', text: `${how} Tell the person.` };
+            }
+            // project.json is out of its reach, but for the moment after LlmOnLan itself wrote it (a new file: agentCommand.ts ▸ label).
+            const right = metaWritten.get(t.dir) ?? was;
+            try { if (right && fs.readFileSync(meta, 'utf8') !== right) fs.writeFileSync(meta, right); } catch { fs.writeFileSync(meta, right); }
+            let after = '';
+            try { t.oid = await commitAll(t.dir, `Agent ran: ${command.replace(/⏎/g, ' ')}`.slice(0, 160), AGENT, 'project.json') || t.oid; } catch (e) {
+                after = ` LlmOnLan could not record what it changed in the project's history (${(e as Error).message}).`;
+            }
+            try { note({ how: words.how + after }); } catch (e) { console.warn('[studio] the list of the commands:', (e as Error).message); }
+            show({ ok: words.ok, how: words.how + after, printed: words.printed });
+            return { ok: words.ok, text: words.text + after };
+        }).finally(() => { t.command = null; });
+    }
+
+    /** A project's name, for the card and the list of the commands. */
+    function nameOf(id: string): string {
+        try { return String(JSON.parse(fs.readFileSync(path.join(projectDir(deps.projectsRoot(), id), 'project.json'), 'utf8')).name || id); } catch { return id; }
+    }
+
+    /** Why no command can run in this project, for the person, or null. Its history is begun if it has none: a command may not begin one. */
+    async function noCommands(dir: string, runtime: StudioRuntime): Promise<string | null> {
+        if (isFilm(dir)) return 'The agent runs commands in the projects of LOL Vibe only, not in a film.';
+        try { if (!fs.existsSync(path.join(dir, '.git', 'config'))) await recorded(dir, () => commitAll(dir, 'You: before this reply', PERSON, 'project.json')); } catch (e) {
+            return `The agent cannot run commands in this project: its history could not be written (${(e as Error).message}).`;
+        }
+        return wall.down(runtime, dir, path.join(deps.dataDir(), 'lol-studio'));
     }
 
     function call(r: Rt, method: string, params: unknown, ms: number): Promise<any> {
@@ -855,7 +974,7 @@ export function createStudio(deps: StudioDeps) {
         if (deps.seedSkills && fs.existsSync(deps.seedSkills)) seedSkills(deps.seedSkills, dir, path.join(deps.dataDir(), 'lol-studio', 'skills-seeded.json'));
     }
 
-    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean }): Promise<Rt | StudioErr> {
+    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
         const home = homeOf();
         try {
             seed();
@@ -873,11 +992,13 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(filesPlugin, FILES_JS);
             const runPlugin = path.join(home, 'lol-run.mjs');
             if (o.run) fs.writeFileSync(runPlugin, RUN_JS); else fs.rmSync(runPlugin, { force: true });
+            const commandPlugin = path.join(home, 'lol-command.mjs');
+            if (o.commands) fs.writeFileSync(commandPlugin, COMMAND_JS); else fs.rmSync(commandPlugin, { force: true });
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -885,6 +1006,8 @@ export function createStudio(deps: StudioDeps) {
         }
         const blocked = await sandboxBlocked(o.runtime, o.dir);
         if (blocked) return err('E_START', blocked);
+        const shut = o.commands ? await noCommands(o.dir, o.runtime) : null;
+        if (shut) return err('E_START', `${shut} Switch off “Let the agent run commands” in the project's ⋯ menu, then send again.`);
         const child = spawn(o.runtime.node, [o.runtime.bin, '--profile', 'sdk'], {
             cwd: o.dir,
             env: runtimeEnv(deps.env || process.env, { home, key: o.farm.key || 'sk-lol-lan', mcpToken: o.computer ? o.computer.token : undefined }),
@@ -893,7 +1016,7 @@ export function createStudio(deps: StudioDeps) {
             windowsHide: true,
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
-        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map() };
+        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime };
         child.stdout!.setEncoding('utf8');
         child.stdout!.on('data', (d: string) => {
             r.buf += d;
@@ -928,7 +1051,7 @@ export function createStudio(deps: StudioDeps) {
 
     const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
-        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; run?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
+        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
             const idv = validateId(o.projectId);
             if (!idv.ok || !o.threadId || !o.text) return err('E_ARGS', 'bad arguments');
@@ -963,12 +1086,14 @@ export function createStudio(deps: StudioDeps) {
             const vision = o.vision === true;
             // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
             const run = o.run === true && !!deps.runProgram;
-            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run]);
+            // "Let the agent run commands": the same, and never in a film, whatever the page says.
+            const commands = o.commands === true && !isFilm(dir);
+            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
             if (!rt || rt.dead || rt.key !== key) {
                 if (goals && maxTokens < GOAL_MAX_TOKENS) {
                     console.info(`[studio] keep going on a ${agentWindow(farm.ctxPerSlot)}-token window: each reply may write ${maxTokens} tokens, not ${GOAL_MAX_TOKENS}, so the agent can still compact`);
                 }
-                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision, run }); })();
+                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision, run, commands }); })();
                 starting = go.then(() => undefined, () => undefined);
                 let started: Rt | StudioErr;
                 try { started = await go; } finally { starting = null; }
@@ -1005,7 +1130,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept, oid: null, command: null };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {
@@ -1030,6 +1155,37 @@ export function createStudio(deps: StudioDeps) {
                 return err('E_RUNTIME', `The coding agent could not be told: ${(e as Error).message}`);
             }
             turn.told.push({ id: o.id, text: o.text, heard: false });
+            return { ok: true };
+        },
+
+        /** A person's answer to the command on the screen, by its number: an old card, or one of another reply, answers nothing. Anything but 'yes' is a No. */
+        answer(o: { turnId: string; id: string; say: string }): { ok: true } | StudioErr {
+            if (!asked || !turn || asked.turnId !== o.turnId || turn.id !== o.turnId || asked.id !== o.id) return err('E_IDLE', 'That command no longer waits for an answer.');
+            asked.say(o.say === 'yes' ? 'yes' : o.say === 'left' ? 'left' : 'no');
+            return { ok: true };
+        },
+
+        /** The switch asks first: can a command be kept inside this project, on this computer? `why`: the sentence that says why not. */
+        async canCommand(projectId: string): Promise<{ ok: true; why: string | null } | StudioErr> {
+            const d = dirOf(projectId);
+            if ('ok' in d) return d;
+            const runtime = deps.runtime();
+            if (!runtime) return { ok: true, why: 'The coding agent is not installed on this computer yet: install it first.' };
+            return { ok: true, why: await noCommands(d.dir, runtime) };
+        },
+
+        /** "Commands run": every one asked, the newest first, with its project's name. Kept on this computer only. */
+        commands(): { ok: true; file: string; commands: CommandNote[] } {
+            const all = readCommands(commandsFile());
+            const names = new Map([...new Set(all.map((n) => n.project))].map((id) => [id, nameOf(id)]));
+            return { ok: true, file: commandsFile(), commands: all.map((n) => ({ ...n, project: names.get(n.project)! })) };
+        },
+
+        /** The switch goes off: a command that waits is a No, one that runs ends, and the agent at work gets no other. The next message starts it without the tool. */
+        commandsOff(projectId: string): { ok: true } {
+            if (!rt || !rt.commands || (turn && turn.projectId !== projectId)) return { ok: true };
+            rt.commands = false; rt.key = '';
+            asked?.say('off'); turn?.command?.abort();
             return { ok: true };
         },
 
@@ -1396,7 +1552,7 @@ export function apply(ctx) {
  * channel between the two processes and waits for the answer (toolFor above). What went wrong is an error of the tool, so
  * the step log never shows it as done. dsh checks no argument of a tool registered this way: the side that answers does.
  */
-const askTool = (about: string, tool: { name: string; description: string; parameters: object; timeoutMs: number }): string => `// LlmOnLan: ${about} (a dsh plugin).
+const askTool = (about: string, tool: { name: string; description: string; parameters: object; timeoutMs?: number }): string => `// LlmOnLan: ${about} (a dsh plugin).
 const tool = ${JSON.stringify(tool)};
 const waiting = new Map();
 let n = 0;
@@ -1419,7 +1575,7 @@ export function apply(ctx) {
         const id = tool.name + '-' + (++n);
         waiting.set(id, { ok, no });
         const signal = exec && exec.signal;
-        if (signal) signal.addEventListener('abort', () => { if (waiting.delete(id)) no(new Error('It was stopped.')); }, { once: true });
+        if (signal) signal.addEventListener('abort', () => { if (waiting.delete(id)) { if (process.connected) process.send({ lol: 'dropped', id }); no(new Error('It was stopped.')); } }, { once: true });
         process.send({ lol: tool.name, id, args });
       });
     },
@@ -1457,6 +1613,17 @@ export const RUN_JS = askTool('the tool "run" of the coding agent, there only wh
     code: { type: 'string', description: 'A few lines of JavaScript to try; print with console.log' },
   } },
   timeoutMs: 120000,
+});
+
+/** "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): loaded only when a person switched it on. It runs nothing: commandFor asks the person, and
+ *  agentCommand.ts runs it. No time limit of dsh's: a person may take an hour to answer. */
+export const COMMAND_JS = askTool('the tool "command" of the coding agent, there only while a person lets it run commands', {
+    name: 'command',
+    description: commandAbout(),
+    parameters: { type: 'object', additionalProperties: false, required: ['command', 'why'], properties: {
+        command: { type: 'string', description: 'The whole command, as the shell takes it' },
+        why: { type: 'string', description: 'What it is for, in a few words of the person\'s language: they read it before they say yes' },
+    } },
 });
 
 /**

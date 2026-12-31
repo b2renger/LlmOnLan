@@ -6,7 +6,7 @@
  * subscribes to FARM_CHANGE/FARM_TICK (§3.8 - that is exactly why a 4-second farm refresh cannot
  * disturb a scroll position, an open reasoning block or a text selection), and never talks to the
  * network. Its inputs are messages; its outputs are DOM and two bus events it emits on click
- * (BRANCH_SWITCH) plus whatever a registered MESSAGE_ACTION does.
+ * (BRANCH_SWITCH, and COMMAND_ANSWER from the card of a command) plus whatever a registered MESSAGE_ACTION does.
  *
  * Rows are KEYED by message id. A row whose (updatedAt, status, content length, reasoning length,
  * sibling position) is unchanged is not touched at all, so node identity - and with it the
@@ -97,6 +97,7 @@ export function createThreadView(app, el) {
   /** @type {number[]} */ const paints = [];          // ring-buffered: see pushPaint()
   /** @type {Map<string, {position: number, count: number}>|null} */ let lastSiblings = null;
   /** @type {Set<string>} */ let outside = new Set();
+  /** What each command printed, by its number: in memory, never with the chat (projects/agent.mjs emptyTurn). @type {Map<string, string>} */ const printed = new Map();
   let follow = true;
   let atBottom = true;
   let streaming = 0;
@@ -302,7 +303,87 @@ export function createThreadView(app, el) {
       one.append(words, mark);
       return one;
     }));
-    if (row.body.nextSibling !== row.toldEl) row.node.insertBefore(row.toldEl, row.body.nextSibling);
+    const above = row.cmdEl || row.body;
+    if (above.nextSibling !== row.toldEl) row.node.insertBefore(row.toldEl, above.nextSibling);
+  }
+
+  /**
+   * "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): each command the agent asked for, under the reply: the question, then what became of it.
+   * A card is built once for each state and then left alone, so no redraw moves a button under a click.
+   * @param {any} row @param {any[]|null|undefined} list projects/agent.mjs emptyTurn().commands @param {boolean} live the reply is still written
+   */
+  function setCommands(row, list, live) {
+    const ids = (list || []).map((x) => x.id);
+    if (row.cmdEl && (!ids.length || [...row.cmds.keys()].some((id) => !ids.includes(id)))) { row.cmdEl.remove(); row.cmdEl = null; }
+    if (!list || !ids.length) return;
+    if (!row.cmdEl) {
+      row.cmdEl = div('chat-cmds');
+      row.cmdEl.setAttribute('role', 'group');
+      row.cmdEl.setAttribute('aria-label', t('render.cmdLabel'));
+      row.cmds = new Map();
+    }
+    for (const x of list) {
+      if (typeof x.printed === 'string') printed.set(x.id, x.printed);
+      const open = live && (x.state === 'asked' || x.state === 'running');
+      const key = `${x.state}|${open}`;
+      const had = row.cmds.get(x.id);
+      if (had && had.key === key) continue;
+      const node = commandCard(x, open, live);
+      if (had) {
+        const held = had.node.contains(document.activeElement);
+        had.node.replaceWith(node);
+        if (held) { node.tabIndex = -1; node.focus({ preventScroll: true }); }   // the button pressed is gone: the keyboard stays here
+      } else row.cmdEl.append(node);
+      row.cmds.set(x.id, { key, node });
+      if (open && x.state === 'asked' && els.live) els.live.textContent = t('render.cmdAnnounce');
+    }
+    if (row.body.nextSibling !== row.cmdEl) row.node.insertBefore(row.cmdEl, row.body.nextSibling);
+  }
+
+  /**
+   * One command. The words come from the agent, by main (agentCommand.ts plainly: nothing hidden in them), and are only ever text here.
+   * @param {any} x @param {boolean} open it waits for an answer, or runs @param {boolean} live
+   */
+  function commandCard(x, open, live) {
+    const add = (/** @type {string} */ tag, /** @type {string} */ cls, /** @type {string} */ text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+    const command = String(x.command || '');
+    const lines = command.split('\n').length;
+    const about = [add('pre', 'chat-cmd-text', command), add('div', 'chat-cmd-why', x.why ? t('render.cmdWhy', { why: x.why }) : t('render.cmdNoWhy'))];
+    if (open) {
+      const card = div('chat-cmd');
+      card.setAttribute('data-state', x.state);
+      card.setAttribute('role', 'group');
+      const head = add('div', 'chat-cmd-head', t('render.cmdAsks', { project: x.project || '…' }));
+      card.setAttribute('aria-label', head.textContent || '');
+      card.append(head, ...(lines > 5 ? [add('div', 'chat-cmd-note', t('render.cmdLines', { n: lines }))] : []), ...about);
+      if (x.state === 'running') { card.append(add('div', 'chat-cmd-note', t('render.cmdRunning'))); return card; }
+      const row = div('chat-cmd-btns');
+      const buttons = [['yes', 'btn-accent', t('render.cmdYes')], ['no', 'btn-ghost', t('render.cmdNo')]].map(([say, cls, label]) => {
+        const b = /** @type {HTMLButtonElement} */ (add('button', cls, label));
+        b.type = 'button';
+        b.setAttribute('data-say', say);
+        b.disabled = true;
+        b.addEventListener('click', () => { for (const o of buttons) o.disabled = true; app.bus.emit(app.EV.COMMAND_ANSWER, { id: x.id, say }); });
+        return b;
+      });
+      // Not at once: the card comes by itself, maybe under a click meant for what was there.
+      setTimeout(() => { for (const b of buttons) b.disabled = false; }, 1000);
+      row.append(...buttons);
+      card.append(add('div', 'chat-cmd-note', t('render.cmdWall')), row);
+      return card;
+    }
+    const d = document.createElement('details');
+    d.className = 'chat-cmd';
+    d.setAttribute('data-state', x.state);
+    if (x.state === 'done') d.setAttribute('data-ok', x.ok ? '1' : '0');
+    const how = x.state === 'asked' ? t('render.cmdClosedAsking') : x.state === 'running' ? t('render.cmdClosed') : String(x.how || '');
+    const s = document.createElement('summary');
+    s.append(add('code', 'chat-cmd-first', command.split('\n')[0]), add('span', 'chat-cmd-how', how));
+    d.append(s, ...about);
+    const out = printed.get(x.id);
+    if (out) { const p = add('pre', 'chat-cmd-out', out); p.tabIndex = 0; p.setAttribute('aria-label', t('render.cmdPrinted')); d.append(add('div', 'chat-cmd-why', t('render.cmdPrinted')), p); }
+    d.open = live && x.state === 'done';
+    return d;
   }
 
   /**
@@ -494,6 +575,7 @@ export function createThreadView(app, el) {
     // VIBE_PAGE_ERRORS_PLAN: what the page did when it ran, after a LOL Vibe reply (projects/agent.mjs pageNote).
     if (!note && msg.status === 'done' && msg.pageErrors && msg.pageErrors.note) note = msg.pageErrors.note;
     setNote(row, note);
+    setCommands(row, msg.commands, msg.status === 'streaming');
     setTold(row, msg.told, msg.status === 'streaming');
 
     // stats (§3.4: only for a finished message that has them)
@@ -528,6 +610,7 @@ export function createThreadView(app, el) {
       // stay put, and without this the cached row would keep the first sentence for ever.
       msg.error && msg.error.message ? msg.error.message : '',
       (msg.told || []).map((/** @type {any} */ x) => `${x.id}${x.heard ? '+' : '-'}`).join(' '),
+      (msg.commands || []).map((/** @type {any} */ x) => `${x.id}${x.state}`).join(' '),
     ].join('|');
   };
 
@@ -867,6 +950,14 @@ export function createThreadView(app, el) {
       const row = rows.get(id);
       if (!row) return;
       setTold(row, told, live);
+      if (follow) scrollToBottom();
+    },
+
+    /** The commands of a reply on its way. @param {string} id @param {any[]} list @param {boolean} live */
+    commands(id, list, live) {
+      const row = rows.get(id);
+      if (!row) return;
+      setCommands(row, list, live);
       if (follow) scrollToBottom();
     },
 

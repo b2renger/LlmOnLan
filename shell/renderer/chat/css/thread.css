@@ -184,6 +184,24 @@
 #lolchat .chat-told-mark { margin-top: 3px; text-align: right; font-size: 12px; color: var(--grey); }
 #lolchat .chat-told-one[data-heard='0'] .chat-told-text { border-style: dashed; }
 
+/* "Let the agent run commands": the question under the reply (whole: it never scrolls inside), then one line for each that is over. */
+#lolchat .chat-cmds { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+#lolchat .chat-cmd { border: 1px solid var(--border); border-radius: 12px; padding: 10px 13px; background: var(--surface-2); }
+#lolchat .chat-cmd[data-state='asked'] { border-color: var(--amber); }
+#lolchat .chat-cmd-head { font-weight: 600; margin-bottom: 8px; }
+#lolchat .chat-cmd-text, #lolchat .chat-cmd-out {
+  margin: 0; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere;
+  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+}
+#lolchat .chat-cmd-out { max-height: 220px; overflow: auto; }
+#lolchat .chat-cmd-why, #lolchat .chat-cmd-note { margin: 8px 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+#lolchat .chat-cmd-btns { display: flex; gap: 8px; }
+#lolchat .chat-cmd summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+#lolchat .chat-cmd-first { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+#lolchat .chat-cmd-how { font-size: 12px; color: var(--grey); }
+#lolchat .chat-cmd[open] summary { margin-bottom: 8px; }
+#lolchat .chat-cmd[data-ok='0'] .chat-cmd-how { color: var(--amber); }
+
 /* The live line says it now: the bare caret and the waiting note's breathing edge would say it twice. */
 #lolchat .chat-msg:has(.chat-liveline) .chat-body::after { content: none; }
 

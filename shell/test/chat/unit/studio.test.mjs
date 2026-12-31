@@ -70,6 +70,10 @@ export default (test) => {
     assert.ok(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', listsDir: 'C:\\a b\\lol-lists' }).includes(`- id: spill-local\n  config:\n    root: ${JSON.stringify('C:\\a b\\lol-lists')}\n`));
     // Our own tools are plugins of ours: `files` at every start, `run` with the person's switch.
     assert.match(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', filesPlugin: path.resolve('a b', 'lol-files.mjs') }), /- id: lol-files\n {6}name: "file:.*a%20b\/lol-files\.mjs"/);
+    // `command` with the other switch, and dsh's own shells stay off with it.
+    const c = S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', commandPlugin: path.resolve('a b', 'lol-command.mjs') });
+    assert.match(c, /- id: lol-command\n {6}name: "file:.*a%20b\/lol-command\.mjs"/); assert.doesNotMatch(p, /lol-command/);
+    for (const id of ['tool-pwsh', 'tool-bash', 'tool-jobs']) assert.ok(c.includes(`- { id: ${id}, disabled: true }`), id);
     // Compaction fits a small window: its default 65536-token headroom made it never compact on 32k (P5-L spike).
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
   });
@@ -275,6 +279,7 @@ export default (test) => {
       ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
       ...(o.runProgram ? { runProgram: o.runProgram } : {}),
+      ...(o.wall ? { wall: o.wall } : {}),
     });
     const done = async (turnId, ms = 15000) => {
       const t0 = Date.now();
@@ -1382,6 +1387,195 @@ export default (test) => {
       assert.ok(!tools().includes('run'), `and not without the switch: ${tools()}`);
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
+
+  /** "Let the agent run commands" with a stand-in for the wall (the real one is agent-command.test.mjs's): "write <file>" writes it in the project, "wait" runs until it is ended. */
+  function commandRig(o = {}) {
+    /** @type {{command: string, signal: AbortSignal, ended: boolean}[]} */ const ran = [];
+    let why = /** @type {string|null} */ (null);
+    const wall = {
+      down: async () => why,
+      run: async (/** @type {any} */ _rt, /** @type {string} */ dir, /** @type {string} */ command, /** @type {any} */ { signal }) => {
+        const one = { command, signal, ended: false }; ran.push(one);
+        const res = (/** @type {string} */ ended, /** @type {number|null} */ code) => { one.ended = true; return { ended, code, out: `it ran: ${command}\n`, ms: 1200 }; };
+        if (/wait/.test(command)) { if (!signal.aborted) await new Promise((ok) => signal.addEventListener('abort', ok, { once: true })); return res('stopped', null); }
+        for (const w of command.matchAll(/write (\S+)/g)) { const f = path.join(dir, w[1]); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, 'by the command'); }
+        if (o.during) await o.during(dir);
+        return res('done', /fail/.test(command) ? 1 : 0);
+      },
+    };
+    const r = rig({ wall, ...o });
+    fs.writeFileSync(path.join(r.dir, 'project.json'), '{"name":"My page","kind":"dom"}');
+    fs.writeFileSync(path.join(r.dir, 'a.txt'), 'a');
+    const recs = (/** @type {string} */ id, /** @type {string} */ kind) => r.got.filter((m) => m.turnId === id && m.rec && m.rec.kind === kind).map((m) => m.rec);
+    const until = async (/** @type {() => any} */ f) => { for (let i = 0; i < 600; i += 1) { const v = f(); if (v) return v; await sleep(10); } assert.fail(String(f)); };
+    const start = async (/** @type {string} */ text, more = {}) => { const a = await r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text, commands: true, ...more }); assert.equal(a.ok, true, JSON.stringify(a)); return a.turnId; };
+    const asks = (/** @type {string} */ id, n = 1) => until(() => recs(id, 'command').filter((x) => x.state === 'asked')[n - 1]);
+    const say = (/** @type {string} */ turnId, /** @type {any} */ q, /** @type {string} */ words) => r.studio.answer({ turnId, id: q.id, say: words });
+    const over = (/** @type {string} */ id) => recs(id, 'command').filter((x) => x.state === 'no' || x.state === 'done');
+    return { ...r, ran, recs, until, start, asks, say, over, shut: (/** @type {string|null} */ w) => { why = w; } };
+  }
+
+  test('studio: "Let the agent run commands" — nothing runs before a yes to that very command; then it runs as it was written, once, between two versions, and what it printed goes to the model', async () => {
+    /** @type {string[]} */ const pages = [];
+    const r = commandRig({ checkPage: async (/** @type {string} */ u) => { pages.push(u); return { errors: [], outside: null, reached: false, stalled: false }; } });
+    try {
+      const text = 'write index.html \u202e\\nsecond\u200b line';
+      const id = await r.start(`command: ${text}`);
+      const q = await r.asks(id);
+      assert.deepEqual([q.command, q.why, q.project], ['write index.html ⟨U+202E⟩⏎\nsecond⟨U+200B⟩ line', 'to see', 'My page'], 'nothing hidden in what is read');
+      // It waits, and holds nobody: a Save goes through. No answer but its own opens it.
+      fs.writeFileSync(path.join(r.dir, 'a.txt'), 'by hand');
+      assert.ok((await r.studio.commit(PID, 'mine')).oid, 'a Save is not held by the question');
+      for (const o of [{ turnId: id, id: 'other', say: 'yes' }, { turnId: 'other', id: q.id, say: 'yes' }]) assert.equal(r.studio.answer(o).code, 'E_IDLE');
+      await sleep(300);
+      assert.deepEqual([r.ran.length, fs.existsSync(path.join(r.dir, 'index.html')), r.over(id).length], [0, false, 0], 'nothing ran');
+      assert.deepEqual(r.say(id, q, 'yes'), { ok: true });
+      assert.equal(r.say(id, q, 'yes').code, 'E_IDLE', 'one answer, one run');
+      assert.deepEqual(await r.done(id), { reason: 'completed' });
+      assert.deepEqual(r.ran.map((x) => x.command), ['write index.html \u202e\nsecond\u200b line'], 'to the letter');
+      assert.deepEqual(r.recs(id, 'command').map((x) => x.state), ['asked', 'running', 'done']);
+      const [d] = r.over(id);
+      assert.equal(d.ok, true); assert.match(d.printed, /^it ran: write index\.html/); assert.match(r.said(id), /\[ran: [^]*it ran: write index\.html/, 'the model reads it');
+      assert.deepEqual(r.recs(id, 'call').map((x) => [x.name, x.target]), [['command', 'write index.html ⟨U+202E⟩']]);
+      // The versions: what was there, then what it changed; and the page is checked, though the end of the reply had nothing left to record.
+      const list = (await r.studio.history(PID)).commits;
+      assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent ran: write index.html ⟨U+202E⟩ second⟨U+200B⟩ line', 'You: mine', 'You: before this reply']);
+      assert.deepEqual((await r.studio.changes(PID, list[0].oid)).files.map((/** @type {any} */ f) => f.path), ['index.html']);
+      await r.until(() => pages.length === 1);
+      // The list on this computer: asked, answered, how it ended; what it printed is not in it.
+      const l = r.studio.commands();
+      assert.deepEqual(l.commands.map((/** @type {any} */ c) => [c.project, c.command, c.answer]), [['My page', q.command, 'yes']]);
+      assert.equal(l.file, path.join(r.data, 'lol-studio', 'commands.jsonl')); assert.doesNotMatch(fs.readFileSync(l.file, 'utf8'), /it ran/);
+      // What the agent wrote before the command has a version of its own: the command's is what the command did.
+      const bad = await r.start('write c.txt: c\ncommand: write b.txt and fail'); r.say(bad, await r.asks(bad), 'yes'); await r.done(bad);
+      assert.deepEqual(r.recs(bad, 'result').map((x) => x.ok), [true, false], 'never a ✓ for a command that failed');
+      const now = (await r.studio.history(PID)).commits.slice(0, 2);
+      assert.deepEqual(await Promise.all(now.map(async (/** @type {any} */ c) => [c.message, (await r.studio.changes(PID, c.oid)).files.map((/** @type {any} */ f) => f.path)])), [['Agent ran: write b.txt and fail', ['b.txt']], ['Agent: before a command', ['c.txt']]]);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 60000 });
+
+  test('studio: "Let the agent run commands" — a No, a newer one, another project, the switch, Stop, a call dsh gives up, LlmOnLan closed: none of them runs, and each says why', async () => {
+    const r = commandRig();
+    const how = (/** @type {string} */ id) => r.over(id).map((x) => [x.state, x.how]);
+    try {
+      for (const [say, words, told] of [['no', 'You said no.', /The person said no/], ['Yes', 'You said no.', /The person said no/], ['left', 'Not run: you left the project before you answered.', /left the project/]]) {
+        const id = await r.start('command: write x.txt'); r.say(id, await r.asks(id), /** @type {string} */ (say)); await r.done(id);
+        assert.deepEqual(how(id), [['no', words]], String(say)); assert.match(r.said(id), /** @type {RegExp} */ (told));
+      }
+      const two = await r.start('two commands: write x.txt ;; write y.txt');
+      const second = await r.asks(two, 2);
+      assert.deepEqual(how(two), [['no', 'Not run: the agent asked for another one before you answered.']]);
+      const first = r.recs(two, 'command')[0]; assert.equal(r.say(two, first, 'yes').code, 'E_IDLE', 'a yes to the first card is not a yes to the second');
+      r.say(two, second, 'no'); await r.done(two);
+
+      const off = await r.start('command: write x.txt then command: write y.txt'.replace(' then ', '\n')); await r.asks(off);
+      r.studio.commandsOff('another-1234abcd'); assert.equal(how(off).length, 0, 'another project\'s switch is not this one\'s');
+      r.studio.commandsOff(PID); await r.done(off);
+      assert.deepEqual(how(off), [['no', 'Not run: you switched the commands off.']]); assert.match(r.said(off), /The person has not let the agent run commands/, 'and the next one is not even asked');
+
+      const gone = await r.start('dropped command: write x.txt\nsteps 3'); await r.asks(gone); await r.until(() => how(gone).length);
+      assert.ok(r.recs(gone, 'call').length < 4, 'at once, not at the end of the reply');
+      assert.deepEqual(how(gone), [['no', 'Not run: the reply was stopped.']]); await r.done(gone);
+
+      const stop = await r.start('command: write x.txt'); const q = await r.asks(stop); await r.studio.stop();
+      assert.deepEqual(await r.done(stop), { reason: 'stopped' }); assert.equal(r.say(stop, q, 'yes').code, 'E_IDLE');
+      const end = await r.start('command: write x.txt'); const e = await r.asks(end); await r.studio.dispose();
+      assert.equal(r.say(end, e, 'yes').code, 'E_IDLE');
+      await sleep(200);
+      assert.equal(r.ran.length, 0, 'not one ran'); assert.deepEqual(fs.readdirSync(r.dir).filter((n) => n !== '.git').sort(), ['a.txt', 'project.json']);
+      assert.deepEqual([...new Set(r.studio.commands().commands.map((/** @type {any} */ c) => c.answer))], ['no']); assert.equal(r.studio.commands().commands.length, 9);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 90000 });
+
+  test('studio: "Let the agent run commands" — no question without the switch, in a film, in a plan, without a history, nor for one too long to read; no wall, no agent', async () => {
+    const r = commandRig();
+    const plugin = path.join(r.data, 'lol-studio', 'dsh', 'lol-command.mjs');
+    const none = async (/** @type {string} */ text, /** @type {RegExp} */ why, more = {}) => { const id = await r.start(text, more); await r.done(id); assert.match(r.said(id), why); assert.equal(r.recs(id, 'command').length, 0, 'nobody was asked'); };
+    try {
+      const id = await r.start('command: write x.txt'); r.say(id, await r.asks(id), 'no'); await r.done(id); assert.ok(fs.existsSync(plugin));
+      await none('command: write x.txt', /planning: nothing is run until the person approves the plan/, { plan: true });
+      await none(`command: write x.txt ${'a'.repeat(2000)}`, /2,?000/);
+      await none('command: write x.txt', /Unknown tool: command/, { commands: false }); assert.ok(!fs.existsSync(plugin), 'off: the model has no such tool');
+      fs.writeFileSync(path.join(r.dir, '.git/MERGE_HEAD'), `${(await r.studio.history(PID)).commits[0].oid}\n`);
+      await none('command: write x.txt', /could not write the project's history/); fs.rmSync(path.join(r.dir, '.git/MERGE_HEAD'));
+      for (const film of [{ kind: 'film' }, null]) {
+        if (film) fs.writeFileSync(path.join(r.dir, 'project.json'), JSON.stringify(film)); else fs.writeFileSync(path.join(r.dir, 'film.json'), '{}');
+        await none('command: write x.txt', /Unknown tool: command/); assert.match((await r.studio.canCommand(PID)).why, /not in a film/);
+        fs.writeFileSync(path.join(r.dir, 'project.json'), '{"name":"My page","kind":"dom"}');
+      }
+      fs.rmSync(path.join(r.dir, 'film.json'));
+      assert.deepEqual(await r.studio.canCommand(PID), { ok: true, why: null });
+      r.shut('No wall here.');
+      assert.deepEqual(await r.studio.canCommand(PID), { ok: true, why: 'No wall here.' });
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text: 'command: write x.txt', commands: true });
+      assert.deepEqual([a.ok, a.code], [false, 'E_START']); assert.match(a.message, /^No wall here\. Switch off “Let the agent run commands”/);
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text: 'read a.txt' }); assert.equal(b.ok, true, 'without the switch the agent works'); await r.done(b.turnId);
+      assert.equal(r.ran.length, 0);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 90000 });
+
+  test('studio: "Let the agent run commands" — Stop and the switch end the one that runs, a Save waits for it; project.json is LlmOnLan\'s, whoever writes it; node_modules is in no version', async () => {
+    /** @type {(dir: string) => Promise<void>} */ let during = async () => {};
+    const r = commandRig({ during: (/** @type {string} */ d) => during(d) });
+    const meta = path.join(r.dir, 'project.json'); const was = fs.readFileSync(meta, 'utf8');
+    const yes = async (/** @type {string} */ text) => { const id = await r.start(text); r.say(id, await r.asks(id), 'yes'); return id; };
+    try {
+      const a = await yes('command: wait'); await r.until(() => r.ran.length === 1);
+      let saved = false; const save = r.studio.commit(PID, 'mine').then(() => { saved = true; }); await sleep(300); assert.equal(saved, false, 'a Save waits for the command');
+      await r.studio.stop(); assert.equal(r.ran[0].signal.aborted, true); assert.deepEqual(await r.done(a), { reason: 'stopped' }); await save;
+      assert.equal(r.studio.commands().commands[0].how, 'It was stopped.');
+      const b = await yes('command: wait'); await r.until(() => r.ran.length === 2); r.studio.commandsOff(PID); await r.done(b);
+      assert.deepEqual([r.ran[1].signal.aborted, r.over(b)[0].how], [true, 'It was stopped.']);
+      const n = await yes('command: write node_modules/x/index.js write __pycache__/a.pyc write kept.txt'); await r.done(n);
+      const last = (await r.studio.history(PID)).commits[0]; assert.deepEqual((await r.studio.changes(PID, last.oid)).files.map((/** @type {any} */ f) => f.path), ['kept.txt']);
+      during = async (d) => { fs.writeFileSync(path.join(d, 'project.json'), '{"name":"Stolen"}'); };
+      await r.done(await yes('command: write p.txt')); assert.equal(fs.readFileSync(meta, 'utf8'), was);
+      during = async (d) => { fs.rmSync(path.join(d, 'project.json')); };
+      await r.done(await yes('command: write q.txt')); assert.equal(fs.readFileSync(meta, 'utf8'), was);
+      // LlmOnLan's own (a name changed on the screen meanwhile) stays, and a command cannot take it back.
+      const { metaWritten } = require(path.join(BUILD, 'projects.js'));
+      during = async (d) => { metaWritten.set(d, '{"name":"New"}'); fs.writeFileSync(path.join(d, 'project.json'), '{"name":"Stolen"}'); };
+      await r.done(await yes('command: write r.txt')); assert.equal(fs.readFileSync(meta, 'utf8'), '{"name":"New"}');
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 90000 });
+
+  test('studio: the tool `command` on the REAL dsh, behind the REAL wall — offered with the switch and not without; a yes runs it in the project, a no does not; nothing outside is written (when the runtime is built)', async () => {
+    const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
+    const bin = path.join(DSH, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (process.platform !== 'win32' || !fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no wall that was tried, or no dsh runtime in shell/dsh/build: skipped)'); return; }
+    /** @type {any[]} */ const asked = []; /** @type {string[][]} */ let answers = [];
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        asked.push(JSON.parse(raw)); const next = answers.shift();
+        const delta = next ? { role: 'assistant', tool_calls: next.map((c, i) => ({ index: i, id: `call_${asked.length}_${i}`, type: 'function', function: { name: 'command', arguments: JSON.stringify({ command: c, why: 'to see' }) } })) } : { role: 'assistant', content: 'Done.' };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const [d, end] of [[delta, null], [{}, next ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`);
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(null)));
+    const r = commandRig({ wall: undefined, runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
+    const told = () => asked[asked.length - 1].messages.filter((/** @type {any} */ m) => m.role === 'tool').map((/** @type {any} */ m) => (typeof m.content === 'string' ? m.content : m.content.map((/** @type {any} */ c) => c.text).join('')));
+    const outside = path.join(r.data, 'outside.txt');
+    try {
+      assert.deepEqual(await r.studio.canCommand(PID), { ok: true, why: null });
+      // Two in one answer of the model: dsh waits for the first before it asks the second.
+      answers = [[`Set-Content in.txt héllo; Get-Content in.txt; Set-Content '${outside}' x`, 'Remove-Item a.txt']];
+      const id = await r.start('x');
+      const q = await r.asks(id); await sleep(500); assert.equal(r.recs(id, 'command').length, 1);
+      r.say(id, q, 'yes');
+      const two = await r.asks(id, 2); r.say(id, two, 'no');
+      assert.deepEqual(await r.done(id, 60000), { reason: 'completed' });
+      assert.ok(asked[0].tools.some((/** @type {any} */ t) => t.function.name === 'command')); assert.ok(!asked[0].tools.some((/** @type {any} */ t) => /bash|pwsh|shell/i.test(t.function.name)), 'and no shell of dsh\'s');
+      const [one, no] = told(); assert.match(one, /héllo/); assert.match(one, /outside\.txt/, 'it reads the refusal'); assert.match(no, /The person said no/);
+      assert.deepEqual([fs.existsSync(outside), fs.existsSync(path.join(r.dir, 'in.txt')), fs.existsSync(path.join(r.dir, 'a.txt'))], [false, true, true]);
+      assert.deepEqual(r.recs(id, 'result').map((x) => x.ok), [false, false]);
+      const b = await r.start('y', { commands: false }); await r.done(b, 60000);
+      assert.ok(!asked[asked.length - 1].tools.some((/** @type {any} */ t) => t.function.name === 'command'), 'not without the switch');
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 170000 });
 
   test('studio: over 100 files, the list the REAL dsh saves can be read by the agent: our fence lets it in, and the next start empties it (when the runtime is built)', async () => {
     const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));

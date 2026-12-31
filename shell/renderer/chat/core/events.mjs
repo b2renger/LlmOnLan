@@ -34,6 +34,7 @@ export const EV = Object.freeze({
   STORE_ERROR: 'store:error',         // {op, error}
   STORE_SAVED: 'store:saved',         // a write landed after a failed one: repo.writeFailed is null again
   BRANCH_SWITCH: 'branch:switch',     // {messageId, dir: -1|1}
+  COMMAND_ANSWER: 'command:answer',   // {id, say: 'yes'|'no'}: from the card of a command (render/thread-view.mjs)
   REQUEST_PREVIEW: 'request:preview', // {request: RequestDraft}
 });
 

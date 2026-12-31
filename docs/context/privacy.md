@@ -94,6 +94,8 @@
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes
   2026-12-31 15:53 (AGENT_COMMANDS_PLAN step 1; **not released yet**).
+- With "Let the agent run commands" on (LOL Vibe, off by default, per project), the agent can ask to run a command on the person's computer. Nothing runs before the person says yes to that command. LlmOnLan keeps a command from changing files outside the project's folder and the temporary folders (on Windows, a file outside that also has a name in the project can still be changed), but it can read any file the person's account can read, and it can use the internet: a command that is allowed can send files anywhere. What it prints goes to the farm's model with the conversation; the farm keeps nothing, and the agent's copy stays in LlmOnLan's data folder on this computer for 30 days. The list of the commands stays on this computer. — the owner's yes
+  2026-12-31 15:53 (AGENT_COMMANDS_PLAN step 2; **not released yet**).
 - A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph. — the owner's yes 2026-12-31 12:23 (COMPUTER_SENSES_PLAN; in the version after v0.2.37).
 - The first time a person presses Start on a Watch box, LlmOnLan downloads what that box needs (15 to 45 MB, the programs and the models that find hands, bodies, faces or objects) from its own page on GitHub, and checks each file. Nothing about the person or the pictures is sent. — the owner's yes 2026-12-31 12:23 (the same plan).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
@@ -180,7 +182,7 @@
   turned on (by a person in Preferences, or by a farm that recommends them to a client whose person never chose): PyPI
   gives only mcpo, and what the two need to run (pip installs them, and upgrades itself, in `<userData>/mcp-tools`);
   blender-mcp comes inside the app. The coding agent itself talks only to the farm's
-  `/v1` (its cloud, web and telemetry rows are off; checked with a netstat watch, 2026-09-28) — and, with **Use the
+  `/v1` (a command the person allows can reach anything) (its cloud, web and telemetry rows are off; checked with a netstat watch, 2026-09-28) — and, with **Use the
   Computer** on, to the Computer's MCP server on 127.0.0.1 (this machine). **The panel's Set up Basalt** (a Blackwell
   farm, the operator's click; since farm-v0.0.66, BASALT_SPARK_PLAN): Basalt's release from GitHub, its nine Python
   packages from PyPI, and a Qwen4 pack from Hugging Face, each at a pinned version and checked; nothing about a person.
