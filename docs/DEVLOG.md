@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:30-23:35), by night: **LOL Vibe: how full the agent's memory is, and Compact now** (branch `vibe-context`, not released)
+
+The owner, 22:28: *"in lol vibe we should have a way to manage context and compact"*. Plan and choices: [VIBE_CONTEXT_PLAN](plans/VIBE_CONTEXT_PLAN.md); how it works: [client](context/client.md) ▸ *The agent's memory*.
+
+- **dsh did it already, and told nobody.** Its meter, its `compactNow` and its own compaction were there. A plugin of ours says what they do. dsh is not changed, and LlmOnLan asks the farm nothing more.
+- **What a person gets:** a ring beside **Send**, its card, **Compact now** and `/compact`, a line in the chat each time with the figures and the summary, and an empty memory on the same files. The same in LOL Motion.
+- **Not seen yet: a farm's real model.** No request of this work reached one (the Spark was in use, then the quiet time began). What to look at first: LlmOnLan gives the summary 4,096 tokens at most (`buildPatch`, since v0.2.5), thinking included. Qwen4 thinks long: if it meets that limit, **Compact now** says that the summary was too long, and dsh's own compaction fails too, as it would in v0.2.38, where nothing says so.
+- **Three faults seen in the pictures, not by the units:** the chat's part of the bar had the grey of the instructions; after a restart the ring was missing until one typed; dsh's own messages (its skills, the folder, the date) were counted as the chat.
+- **Checked:** `agent-memory` (9 units, one with the real dsh and a scripted model: 11,587 to 2,058 tokens by hand, 21,154 to 11,498 by itself), studio 88, agent 68, controller 47, bridge 45; the harness: `k65` (2), and 25 of its neighbours (k24, k35, k39, k51, k53, k58, k59, p2); one failed, k24, whose check still wanted no ring in a project chat: corrected, and passed at 23:24. **Not run:** the whole suite, the client in one piece with Open WebUI, a Mac.
+
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 
 MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.
