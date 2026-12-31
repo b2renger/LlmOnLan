@@ -408,4 +408,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Wire the Watch box into a **Code** box or a **Condition**: it gets what is seen about twice a second.'],
     fail: [['Nothing is found', 'More light, a plain background, and the whole hand in the picture.'], ['It could not reach the internet', 'Only the first **● Start** needs it. Connect, and press it again.'], ['A cup came back with another number', 'It is known by its colours: in another light, or beside a cup just like it, it can be taken for another one.'], ['It is slow', 'Objects ask the most of a computer, hands and faces much less.']],
     leaves: 'Nothing. The pictures are analysed on this computer and are neither sent nor kept. **■ Stop**, or leaving the Computer, closes the camera. It follows shapes: it does not know who a person is.' },
+  { n: 60, id: 'film-matter', group: 'motion', tab: 'motion', title: 'A film with matter and light',
+    what: 'Solid things of clay, lacquer, glass and metal on a small stage, with real shadows and a camera that finds its own place. For a title, an announcement, an idea told with objects.',
+    steps: [['In **LOL Motion**, choose the style **Matter and light**. Then name things one can see, and what they become.', { fr: 'Une ampoule s’allume dans la nuit. Elle devient un soleil, qui se pose sur le toit de notre école.', en: 'A light bulb comes on in the night. It becomes a sun, which settles on the roof of our school.' }],
+      'In **Colours**, **Studio** is a light ground, **Evening** a dark one. Press **Make the film**.',
+      'Few words read best: one to three a shot. When a thing hides a word, the shot says **to look at**, and the agent moves it.',
+      '**Letters**, above the film, changes the typeface of the whole film at once. There are fifteen, by kind: plain, with serifs, for one or two big words, by hand, typed. They work in every style.',
+      'To correct a shot, write in **What to change** what one should see: “the lamp stands on the table, in glass”.'],
+    fail: [['It plays in jerks', 'This style asks the most of the graphics card. The saved film is smooth all the same (tutorial 21).'], ['The people have no face', 'It is meant: they are simple figures, and what they do tells the story. Say it: “she waves”, “he sits at the desk”.'], ['“This window cannot draw matter and light”', 'The graphics card is off, or too old for it. Choose another style: the film is drawn again at once.']],
+    leaves: 'Your sentence and the film’s files go to the farm’s model, as for any film. The film is drawn on this computer, and its typefaces come with LlmOnLan.' },
 ]));

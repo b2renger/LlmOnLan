@@ -126,6 +126,12 @@ const scenes = {
         await madeFilm(c); await note(3, [0.45, 0.09, 0.93, 0.6], 'Écris « Bienvenue » sur le tableau.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.sleep(900); await shot(c, 3); await note(5, [0.565, 0.12, 0.69, 0.31], c.words[0]);
         await rings(c, [[1, '.film-annotate'], [2, '.film-noting textarea'], [3, '.film-noting .chat-proj-annot-send'], [3, '.film-note-line'], [5, '.film-fix']]); await c.w.click('.film-noting button', 'Cancel'); await c.sleep(500); await c.w.click('.film-note-off'); await c.sleep(500);
     },
+    /** A film of its own, by the farm's model: look at its shots first (--keep), then choose here the one that shows the style best. */
+    async 'film-matter'(c) {
+        await films(c); await c.w.click('.film-about'); await c.w.type(c.words[0]); await c.w.click('.film-styles [data-id="matiere"]'); await choose(c, '.film-colours', 'soir'); await c.w.click('.film-make');
+        await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); await madeFilm(c); await shot(c, 1);
+        await rings(c, [[1, '.film-style-now'], [2, '.film-colour-now'], [4, '.film-letters-now'], [5, '.film-change']]);
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
