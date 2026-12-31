@@ -316,6 +316,8 @@ export default [
 
             await startRun(h, {});
             await h.waitFor(() => (window.LolComputer.debug.computer.waits().length ? true : null), { timeout: 30000 });
+            // The matched Confirm parks before the two other Conditions have asked the model: the last box comes after them.
+            await h.waitFor((id) => { const p = window.LolComputer.debug.computer.state().parts.find((/** @type {any} */ x) => x.id === id); return p && p.state !== 'queued' && p.state !== 'running' ? true : null; }, { timeout: 30000, args: [other] });
             const live = await parts(h);
             h.eq(live[branches.yes.confirm].state, 'waiting', 'the matched branch reached its Confirm and parked');
             h.eq(live[branches.no.confirm].state, 'stale', 'a barred branch goes STALE, never error (§4.5)');

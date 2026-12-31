@@ -114,6 +114,10 @@ export default [
             h.eq(done.ok, true, `the old file imports: ${JSON.stringify(done.errors)}`);
             h.eq(done.errors, [], 'with nothing dropped');
             await judge('saved-before-r1', LEGACY.length);
+            // A Mac's letters are wider than Windows', so a sentence there can take a line more: the same boxes in a wider face.
+            await h.eval(() => { const s = document.createElement('style'); s.id = 'k9-wide'; s.textContent = '#lolcomputer * { font-family: Verdana !important }'; document.head.append(s); return true; });
+            await judge('saved-before-r1-in-wider-letters', LEGACY.length);
+            await h.eval(() => { /** @type {any} */ (document.getElementById('k9-wide')).remove(); return true; });
 
             // …and its Instruction after a run that was cut off: the seed line and the cut chip.
             const ask = await h.eval(() => {

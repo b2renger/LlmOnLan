@@ -225,6 +225,9 @@ export default [
             h.eq(await lib(h, 'width'), 520, 'nor across the whole window');
 
             await lib(h, 'setWidth', 300);
+            // The width is written beside the drag, in under a millisecond; a page gone in that same turn loses it (GitHub's Mac,
+            // 2026-12-31), which no hand can do. What is judged is what comes back once it is written.
+            await h.waitFor(async () => ((await window.LolComputer.app.repo.kvGet('computer:sideWidth', 0)) === 300 ? true : null));
             await h.reload();
             await ready(h);
             h.eq(await lib(h, 'width'), 300, 'the width came back');

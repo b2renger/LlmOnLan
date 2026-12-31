@@ -8,6 +8,7 @@
 //   node shell/test/chat-harness/run.js --phase perf     # perf group: 3 runs each, median judged
 //   node shell/test/chat-harness/run.js --strict         # no fakes: a failed import fails the run
 //   node shell/test/chat-harness/run.js --show           # visible via showInactive() (no focus steal)
+//   node shell/test/chat-harness/run.js --reduced-motion # as for a person whose system asks for less motion (GitHub's Mac)
 //   node shell/test/chat-harness/run.js --keep           # leave mock + electron up
 //   node shell/test/chat-harness/run.js --slot 2         # every port +20*2 (parallel builders)
 //
@@ -99,6 +100,7 @@ function parseArgs(argv) {
         else if (arg === '--shots') a.shots = path.resolve(value());
         else if (arg === '--strict') a.strict = true;
         else if (arg === '--show') a.show = true;
+        else if (arg === '--reduced-motion') a.reduced = true;
         else if (arg === '--keep') a.keep = true;
         else if (arg === '--no-mock') a.noMock = true;
         else if (arg === '--real-farm') { a.realFarm = true; a.noMock = true; }
@@ -335,6 +337,7 @@ async function main() {
             `--query=${initialQuery}`,
         ];
         if (args.show) electronArgs.push('--show');
+        if (args.reduced) electronArgs.push('--force-prefers-reduced-motion');
         /** @type {string[]} */ const consoleErrors = [];
         const electron = spawn(electronBin, electronArgs, { env, stdio: ['ignore', 'pipe', 'pipe'] });
         children.push(electron);
@@ -360,6 +363,10 @@ async function main() {
         // consumer for its frames, which puts the compositor back on the display cadence: 61/s,
         // every run. It is kept deliberately tiny (64x64 jpeg q10) and every frame is acked, because
         // Chromium stops producing after a couple of unacked frames.
+        // That pump can stall in the middle of a run (2026-12-31: one client of four, no frame for minutes, scenarios of half a second
+        // taking up to a minute, four failed for it). Focus emulation asks the same window for its frames by another way, without showing
+        // it: on that very client, 0 frames a second before and 60 after. Never Page.bringToFront: it puts the window on the screen.
+        try { await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch { /* the pump below is enough most days */ }
         try {
             cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
             await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64, maxHeight: 64, everyNthFrame: 1 });

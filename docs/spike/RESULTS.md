@@ -3966,3 +3966,97 @@ Then the words that say when a card starts from a file were moved up in the tool
 - **A song "of mine" in another style** sends the model looking for the words in the person's chats and notes first; it then makes a new song on the same line, and says so.
 - **One request is one job:** the double booking came once in 64, the model having corrected its own lyrics after the song was made; the tool's text now says to read them again before, and none came in the 24 that followed.
 - **Limits:** one model; no real job of each kind.
+
+## LOL Motion: its look, a long script, and what a work done by hand can name (2026-12-30 23:29 to 2026-12-31 02:26)
+
+### LOL Motion's look at its film: with and without thinking (2026-12-30, 23:29 to 23:34, spark-59f9, Qwen4 on Basalt, model name "assistant")
+
+Eleven films the farm's model made before (f01 to f06, two draws of five of them), each on one numbered sheet of 9 or 10 pictures, 426 px on
+their long side. One question for each film, with the client's own words (`askLook`), three at once, one draw. Then **each remark was judged against
+the sheet by one pair of eyes (the builder's), knowing which way it came from**: true = a person who watches the film would see that fault. Half a
+point when the place is right and the fault badly said.
+
+| | Remarks | True | Time for a film | Tokens written |
+|---|---|---|---|---|
+| Without thinking | 33 | about 8.5 (26 %) | 1.6 to 7.0 s | 58 to 231 |
+| With thinking | 13 | about 10 (77 %) | 45 to 105 s | 2,846 to 6,185 |
+
+- Without thinking it invents faults on good films: four remarks on f05-new and three on f05-a, none true. Each one would send the agent to draw a good shot again.
+- With thinking it says nothing of three films (f03-a, f04-a, f04-new). One of the three has a fault it missed (f03-a: "20 h, dans la cour" on the red tower).
+- What it still misses with thinking: faces under the word "Bienvenue" (f01-a), two people one inside the other for four pictures (f01-new), a tiny
+  person in place of the drop of water (f02-new). So a film it finds nothing in may still have faults.
+- Not measured here: whether the correction makes the film better. That is the second half (five new films, before and after), queued.
+
+Decision taken from it: the look thinks (commit 4d039299).
+
+**What one look costs the farm** (from the runs above and the five films below; no new run):
+
+| | |
+|---|---|
+| Sent, for one film's sheet and the question | 1,503 to 2,226 tokens (11 looks) |
+| Written, its thinking included | 2,846 to 6,185 tokens, 4,436 in the middle (11 looks); it may write 16,384 at most |
+| Time, spark-59f9, Qwen4 on Basalt | 45 to 105 s with three looks at once (11 looks); 68 to 92 s inside a film's making (8 looks, another bench on the same Spark) |
+| The agent's correction after it | 92 to 452 s a turn (7 turns, the same Spark, shared) |
+
+- Twice a film at most, and a film of more than 12 pictures sends two or three sheets.
+- It goes as `background` in the client: one at a time for each computer, only when the farm has a free seat or this computer already holds one, and any message of the person stops it. **On the farm it has no lower rank**: once sent, it is a
+  request like the others. So a class of 30 that all make films at once adds up to 60 looks, each the size of a long answer; the seat gate holds them to the farm's seats as it does every request. **Not measured with a class.**
+- While the farm is full nothing is drawn or sent (harness `k51-b`: three ticks of the farm, no picture, no request).
+
+Written 23:37.
+
+### Does the look make a film better? (2026-12-30 23:56 to 2026-12-31 00:16, spark-59f9, Qwen4 on Basalt, thinking look, two corrections at most)
+
+Five new films (f01 to f05 of `docs/spike/ide/tasks`), the client's own words and rules (`IDE_LOOK=1`). Every shot the look had corrected was drawn before the first look and after the last correction, four pictures each, the two in an order
+drawn at random and written in a file opened after the judgement. One pair of eyes. No time is given: another bench ran on the same Spark.
+
+| Film | Shots corrected | Before and after |
+|---|---|---|
+| f01 school | 01, 03 | 01 a little worse (the notebook asked "under the arm" is now a white card floating in front); 03 better (a table instead of a black panel, the text no longer on the faces) |
+| f02 water | none | **no film**: 0 shots when the bench's 20 minutes ended, long thinking and no text written; nothing to do with the look |
+| f03 concert | 01, 02, 03 | 01 the same (the stars of ink asked for are still not there after two corrections); 02 better (trumpets held, not on the ground; the drum in front of its player); 03 better (the big note whole) |
+| f04 bicycles | 05 | a little better (bicycles still there at the end); they overlap in both |
+| f05 robot | 03 | better (the robot whole, the watering can in its hand) |
+
+**7 shots corrected: 5 better, 1 the same, 1 a little worse.** 13 remarks in 7 looks; the last look of f04 found nothing. In f01 the page's own check still said "the text passes on a person" for two shots after the two corrections: the look's message carries only
+what the look found, and the check's faults wait for *Try to fix the errors*, as before. The pictures: the session's scratch folder.
+
+### A script of 20,073 characters, whole, in the real client (2026-12-31, 02:04 to 02:26, spark-59f9, Qwen4 on Basalt)
+
+*Le phare de carton*, a script written for this test (the session's scratch folder: an intention, five characters described, fifteen scenes with their seconds, their words on screen and what must not be done), pasted in the box of LOL Motion as a person does.
+The client was a copy of commit 67f02967.
+
+- **It arrives whole**: `subject.md` is the script, character for character; the list has its fifteen scenes, in order, with the script's own seconds (62 in all, the script asks for about a minute) and its one fade among cuts.
+- **The film follows it** (32 moments looked at, 15 at 426 px and 17 at 640 px wide, one pair of eyes, the builder's): the same characters all along, in the same clothes; shots 1, 11 and 14 are the same frame, by day, in the evening and at night, as the script asks; the tower falls floor by
+  floor; at the end they are seen from behind, at the foot of the lighthouse, with the script's last words.
+- **The look** ran twice: 5 remarks, then 4, on five shots. Behind each of the nine the agent found a real fault in its own drawing (its account is in `chat.json`: a tower 42 px above the table, hands of a pale skin on a white page, a title of 84 px across the lighthouse...). I saw the
+  shots after the corrections only, so I can't say "better" by eye. After them the tower stands on the table, the last shot is seen from behind, the match is held; still weak: Nour's hands (shot 3), the heads over the drawing (shot 4).
+- The page's own check kept one fault to the end, *"Concours :" goes over "ismael"* (shot 2): the look's message carries only what the look found.
+- Twice the agent's reply told the person to use *Planche → Annotate → Send to the agent*: that button is in the *Project* tab, not beside the film.
+
+**The faults, for the storyboard's list** (*unsaid*: neither the check nor the look said it):
+
+| Fault | Where |
+|---|---|
+| **A thing far too small to be noticed**: the dog Biscuit, one of the script's characters, is about 20 px high in a picture of 640; its one action (it brings the pencil, shot 9) can't be seen | nearly every shot; *unsaid* |
+| **The same thing twice**: the set `atelier` has a clock of its own, whose hands turn, and the agent hung another one that says the script's hour | shots 4, 6, 8; *unsaid* |
+| **A head or the subject cut by the edge**: Ismaël on his stool; the old man's face, cut by the right edge | shots 6 and 10; *unsaid* |
+| **An object over a face**: the drawing is held up in front of Ismaël instead of lying on the table under the three heads | shot 4; said twice, not cured |
+| **A close shot with little drawn in it**: an arm is a straight line, a hand a dot | shots 3 and 10; said twice for shot 3 |
+| **A ground that isn't what the scene asks**: "a screen almost entirely very dark blue" is the same mid teal as every night of the film, so the small flame has no dark around it | shot 13; *unsaid* |
+| **Pale letters with a pale edge**, hard to read on the teal | shots 13 and 15 (*Prête ?*, *On recommence demain ?*); *unsaid* |
+| **Words that touch or pass the edge of their own paper** | shot 2, the poster; *unsaid* |
+| **The same distance nearly all along**: ten shots of fifteen show whole persons in the lower half, under an empty upper half | the film; *unsaid* |
+| Text cut by the edge of the picture; dark opening | not in this film: it opens on a light picture with its title whole |
+
+The pictures, the film and the client's window at the end were kept in the session's scratch folder.
+
+### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
+
+- **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
+- **EffectCraft guards the first three only**: a footage of a stored project whose address is another computer's is marked missing (`footage/doc_path.rs`). A colour table's address is read as it is: `\\server\share\a.cube` there would make Windows sign in to that server. So handWork takes every text that is not a person's words for an address.
+- **`.anicraft`** (JSON). Pictures and sounds are inside. One key names an outside file: `layers[].video.path`, a reference film to trace over. The export (`webp`) does not read it: a drawing with a film that does not exist, and one on `//127.0.0.1/…`, are both written in 0.02 s without a word. AniCraft's window does read it.
+- **Scripts.** EffectCraft's expressions run in its own JavaScript engine (boa) with an object model of the project: no file and no network function found in `crates/expr`; 5 s at most for one evaluation. AniCraft's scripts are never run by a render or by this export ("Rendering and the other exports never run scripts"); where they run (Test Movie, the canvas export), `navigateToURL`, `fscommand` and `ExternalInterface` are ignored.
+- **The rule built** (`handWork.ts` ▸ `reach`): network address: never drawn, never opened from LlmOnLan; all inside the film's folder: drawn; elsewhere on this computer: only what the work named while the person had it open from LlmOnLan (`<userData>/hand-work.json`). A 3D model, an `.ocio` or any file type not known to be whole counts as elsewhere, even in the folder. A link or a junction on the way counts as elsewhere and is not followed; nothing is written through one.
+- **Left, said:** while the window is open, what is written in the work is taken as the person's, whoever wrote it. On a Mac, where we do not know when the app closes, that lasts until LlmOnLan is closed. Not tried on a Mac or on Linux.
+- With the real EffectCraft command line: a work made, saved, drawn; the film's folder copied elsewhere: drawn there by itself, on its own shot.

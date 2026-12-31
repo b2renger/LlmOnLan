@@ -24,7 +24,7 @@ import * as os from 'os';
 import { spawn, ChildProcess } from 'child_process';
 import { randomBytes } from 'crypto';
 import {
-    farmRoot, farmConfigFile, lolEntry, bundledFarmSource,
+    farmRoot, farmConfigFile, lolEntry, bundledFarmSource, farmModule,
     bundledPython, bundledOllamaBin, pythonDir, ollamaDir, runtimeInstalled,
 } from './paths';
 import { loadSettings, updateSettings } from './store';
@@ -419,9 +419,6 @@ function runLolInstall(onLine: (line: string) => void): Promise<void> {
 
 // --- the first screen: what suits this computer ------------------------------
 
-// The farm this app ships, read before it is copied: its scan of the computer, its table of models, its disk functions.
-const farmModule = (name: string): any => require(path.join(bundledFarmSource(), 'src', `${name}.js`));
-
 // What the farm's programs take besides the models, in GB: to download, and on the disk while they unpack. Read on
 // 2026-12-30: Ollama 1.7 zipped and 2.3 unpacked (0.2 on a Mac), Python, LiteLLM, web search and document reading 1.2 on
 // the disk; with an NVIDIA card, document search's llama.cpp and model 1.4 more. Nothing once they are there.
@@ -450,6 +447,7 @@ function diskOf(dir: string): number | null {
 // where the panel's Get started offers a stronger one next, with Basalt or Strata (starts.js), or, for a setup
 // run again on a farm that has its config, that farm's own model, whose settings stay. Nothing leaves the computer.
 export async function scanSetup(): Promise<SetupScan> {
+    // The farm this app ships, read before it is copied: its scan of the computer, its table of models, its disk functions.
     const first = farmModule('firstModel');
     const storage = farmModule('storage');
     const hw = { ...(await farmModule('systemInfo').detectHardware()), platform: process.platform, arch: process.arch };

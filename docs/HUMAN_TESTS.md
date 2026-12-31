@@ -250,6 +250,17 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).
 
+### With the client's release after v0.2.36: LOL Motion, by its tutorials
+
+**Tutorials 51 to 56, as they are written** (T18's way: the number, and *works* or what you saw). They are the steps; nobody but a session has walked them. 53 needs EffectCraft and AniCraft, 55 a ComfyQ machine that answers through your VPN, 56 Blender 5 with *Preferences ▸ Blender* on.
+What only you can say, on the way:
+- **52, the look:** is the shot better after its correction than before? In our test five of seven were, one was worse.
+- **53, by hand:** do EffectCraft's and AniCraft's windows open on the shot, and does a save (Ctrl+S or Cmd+S) come back into the film within about five seconds? No session has opened them this way.
+- **54, 3D:** does it play smoothly on your M1?
+- **55, ComfyQ:** does the picture look like the film? No real machine has made a shot yet. Close LlmOnLan while a clip waits, open it two minutes later: the clip is in the film, booked once.
+- **56, Blender:** no Blender window opens, the line counts the pictures; after **Stop**, Blender is gone from the Task Manager.
+- **A long script** of several pages in the first box: nothing is cut, and the list follows it to its end.
+
 ### With the farm's release after v0.0.72: Get started, the first screen, Strata
 
 **Get started on a real card** (the new Farm app on this computer or on a Spark, with nobody else connected; 10 minutes of yours, and the download)
@@ -258,6 +269,10 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 3. **Apply** with a client open. Expected: people keep chatting during the download; at its end the button says **Switch now**, and how many people are connected.
 4. **Switch now**. Expected: nobody can chat for a minute or two, then the model answers in the client, and its card says *in use*.
 5. The same with every client closed (a place is held 15 minutes after the last message). Expected: it switches by itself.
+
+**A Spark's farm that stops badly gives its card back** (the new Farm app on a Spark on Basalt, nobody connected; 10 minutes, most of it the model's load)
+1. The farm serves. In a terminal on the Spark: `pkill -9 -f 'lol.js up'`. Expected: the Farm app starts it again by itself; after the model's load, a chat gets an answer. `nvidia-smi` shows one Basalt, not two.
+2. Press **Stop** while the model loads. Expected: in about half a minute, `nvidia-smi` shows no Basalt.
 
 **The first screen, on a computer with an NVIDIA Blackwell card, or an NVIDIA card and 64 GB of memory on Windows**
 - Expected: *A small model to start with*, Gemma 4 E4B, about 10 GB. When the farm is up, the panel opens on Get started.

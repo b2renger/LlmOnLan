@@ -94,7 +94,10 @@ export const fromThread = /** @type {any} */ ({
   order: 110,
   label: t('parts.fromThreadLabel'),
   thinks: false,
-  size: { w: 250, h: 160 },
+  // Its red sentence takes four lines in a Mac's letters, three in Windows': the box holds four, and an older, shorter one
+  // is raised when it opens (k9-fit).
+  size: { w: 250, h: 180 },
+  minH: 180,
   inputs: [],
   output: 'text',
   defaults: () => ({ source: 'lastAnswer', messageId: '' }),

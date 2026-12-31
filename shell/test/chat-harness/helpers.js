@@ -265,7 +265,7 @@ function createHelpers(ctx) {
         return true;
     }, text);
 
-    const waitReply = (opts = {}) => waitFor(() => {
+    const replyDone = (opts = {}) => waitFor(() => {
         const msgs = Array.prototype.slice.call(document.querySelectorAll('.chat-msg.assistant'));
         const last = msgs[msgs.length - 1];
         if (!last) return null;
@@ -281,6 +281,13 @@ function createHelpers(ctx) {
             status: last.getAttribute('data-status'),
         };
     }, { timeout: opts.timeout || 30000 });
+    const waitReply = async (opts = {}) => {
+        const reply = await replyDone(opts);
+        // The reply says done, then the chat is read once more, and only then is the next message taken: a slow Mac sent in
+        // between and was refused (2026-12-31). A scenario that holds the slot on purpose goes on after 2 s.
+        await waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null), { timeout: 2000 }).catch(() => null);
+        return reply;
+    };
 
     /** files: [{name, mime, base64}] to a real DataTransfer of File objects. */
     const transfer = (kind) => (sel, files) => evalFn((s, fs2, k2) => {

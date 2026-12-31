@@ -29,6 +29,7 @@ stub('electron', { app: { getVersion: () => '0.0.0-test', getPath: () => farmDir
 stub('paths', {
     farmRoot: () => farmDir, lolEntry: () => path.join(farmDir, 'bin', 'lol.js'),
     bundledPython: () => 'python', pythonDir: () => farmDir, ollamaDir: () => farmDir,
+    farmModule: (name) => require(path.join(__dirname, '..', '..', 'farm', 'src', `${name}.js`)),
 });
 const logged = [];   // what the supervisor writes to farm.log
 const FARM_LOG_STUB = { appendFarmLog: (t) => { logged.push(String(t)); } };
@@ -168,51 +169,41 @@ test('the share toggle in index.ts keeps the engine; Quit and Stop do not; Quit 
     assert.ok(/stopping: 'Stopping…'/.test(ui) && /toggle\.disabled = transient\(s\.status\)/.test(ui) && /status === 'stopping'/.test(ui), 'the window says it and Start/Stop waits');
 });
 
-test('reapStaleFarm kills what the runtime file records, only while it is still the farm\'s program, and never runs `lol down`', async () => {
+test('reapStaleFarm ends all the runtime file records, the engine too, only while it is still the farm\'s program, and never runs `lol down`', async () => {
     delete require.cache[path.join(BUILD, 'farmProcess.js')];
-    const realExecFile = childProcess.execFile;
-    let execs = 0;
-    childProcess.execFile = (...a) => { execs++; return realExecFile(...a); };
     try {
-        const { reapStaleFarm, commandLines } = require(path.join(BUILD, 'farmProcess.js'));
+        const { reapStaleFarm } = require(path.join(BUILD, 'farmProcess.js'));
         const rt = path.join(farmDir, '.lol-runtime.json');
-        // Review n° 30 (2026-12-08): a restart or a logout runs no quit handler, the record outlives it, and Windows gives
-        // its numbers to other programs; the reap tree-killed whatever held them. Each number's command line now decides.
+        // The rule is the farm's own (farm/src/proc.js, its tests in the farm's suite); here, that this app uses it. Review
+        // n° 30 (2026-12-08): Windows gives a recorded number to another program, and the reap tree-killed whatever held it.
         const farm = farmDir.toUpperCase();   // as a command line may spell it: another case, backslashes
         const own = (exe) => `"${farm}\\${exe}" --port 1`;
-        const lines = new Map([
-            [501, own('.venv\\Scripts\\litellm.exe')],            // LiteLLM, from the farm's venv: killed
-            [502, '"C:\\Program Files\\Editor\\editor.exe" notes.txt'],   // a person's program holding a recorded number: left
-            [503, null],                                          // a number whose program cannot be read: left
-            [504, own('.searxng\\venv\\Scripts\\python.exe -m searx.webapp')],   // SearXNG: killed
-            [505, `${farm}-old\\.venv\\python.exe`],              // a folder whose name only begins like the farm's: left
-            [601, 'C:\\WINDOWS\\system32\\cmd.exe /d /s /c "ollama serve"'],   // the farm's Ollama, through cmd.exe: killed
-            [602, '"C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama app.exe"'],   // the Ollama app's tray: left
-        ]);
+        const T = Date.now() - 3600000;
+        const lines = {
+            501: own('.venv\\Scripts\\litellm.exe'),            // LiteLLM, from the farm's venv: ended
+            502: '"C:\\Program Files\\Editor\\editor.exe" notes.txt',   // a person's program holding a recorded number: left
+            505: `${farm}-old\\.venv\\python.exe`,              // a folder whose name only begins like the farm's: left
+            506: own('.svg\\gate.js'),                          // the SVG tracer: ended (this app's own list had neither it nor Basalt, 2026-12-31)
+            507: '"F:\\Models\\basalt-v0\\bin\\basalt.exe" serve x.basalt',   // Basalt, from the folder the config names: ended
+            508: own('.stt\\python.exe'),                       // begun after the record was written, its number given again: left
+            601: 'C:\\WINDOWS\\system32\\cmd.exe /d /s /c "ollama serve"',   // the farm's Ollama, through cmd.exe: ended
+            602: '"C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama app.exe"',   // the Ollama app's tray: left
+        };
+        const run = (cmd, args, opts, cb) => cb(null, Object.entries(lines).map(([n, c]) => `${n}\t${n === '508' ? T + 1800000 : T - 1000}\t${c}`).join('\r\n'));
+        fs.writeFileSync(path.join(farmDir, 'lol.config.json'), JSON.stringify({ external: { basalt: { root: 'F:/Models/basalt-v0' } } }));
         fs.writeFileSync(rt, JSON.stringify({
-            litellmPid: 501, searxngPid: 502, kokoroPid: null, extractPid: 503, classifyPid: 504, sttPid: 505, busPid: 777,
-            embedPid: null, llamacppPid: null, ollamaPids: [601, 602],
-            vllm: { platform: 'win32', distro: 'Ubuntu', root: '/home/me/lol-vllm', port: 8100 },
+            litellmPid: 501, searxngPid: 502, kokoroPid: null, sttPid: 508, classifyPid: 505, busPid: 777, svgPid: 506, basaltPid: 507, ollamaPids: [601, 602],
+            vllm: { platform: 'win32', distro: 'Ubuntu', root: '/home/me/lol-vllm', port: 8100 }, savedAt: T,
         }));
-        calls.length = 0;
-        await reapStaleFarm(farmDir, { linesOf: async () => lines, alive: (p) => p !== 777 });
-        assert.deepEqual(calls.filter((c) => c[0] === 'killTree').map((c) => c[1]).sort(), [501, 504, 601], 'the farm\'s own programs, and only them');
-        assert.ok(!calls.some((c) => c[0] === 'lolDown' || c[0] === 'spawn') && execs === 0, 'no `lol down`, nothing spawned');
+        calls.length = 0; logged.length = 0; const ended = [];
+        await reapStaleFarm(farmDir, { platform: 'win32', run, alive: (p) => p !== 777, kill: async (p) => { ended.push(p); } });
+        assert.deepEqual(ended.sort(), [501, 506, 507, 601], 'the farm\'s own programs, and only them');
+        const said = logged.join('');
+        assert.ok([502, 505, 508, 602].every((p) => said.includes(String(p))) && !/50[167]|601|777/.test(said) && /are other programs now: left alone/.test(said), `the log names those left alone: ${said}`);
+        assert.ok(!calls.some((c) => c[0] === 'lolDown' || c[0] === 'spawn'), 'no `lol down`, nothing started');
         assert.ok(!fs.existsSync(rt), 'the stale record is dropped');
-        // The reader: PowerShell's lines on Windows (a number with no command line is unreadable), /proc on Linux.
-        const ps = await commandLines([11, 12, 13], 'win32', (cmd, args, opts, cb) => { cb(null, `11\t"C:\\farm\\x.exe" -a\r\n12\t\r\n`); });
-        assert.deepEqual([...ps], [[11, '"C:\\farm\\x.exe" -a'], [12, null], [13, null]]);
-        // Asked to write UTF-8 into the pipe: a farm under C:\Users\Élève keeps its own programs (night n° 49: the line
-        // undone, no test failed; farm/src/proc.js's twin has the same check in the farm suite).
-        let seen = null;
-        const enc = await commandLines([31], 'win32', (cmd, args, opts, cb) => { seen = { args, opts }; cb(null, '31\t"C:\\Users\\Élève\\LlmOnLan\\farm\\.venv\\Scripts\\litellm.exe"\r\n'); });
-        assert.match(seen.args[seen.args.length - 1], /^\[Console\]::OutputEncoding = \[Text\.Encoding\]::UTF8; /, 'PowerShell writes UTF-8');
-        assert.equal(seen.opts.encoding, 'utf8');
-        assert.match(enc.get(31), /Élève/);
-        const lx = await commandLines([21], 'linux', undefined, () => '/home/a/farm/.venv/bin/python\0-m\0searx.webapp\0');
-        assert.equal(lx.get(21), '/home/a/farm/.venv/bin/python -m searx.webapp');
     } finally {
-        childProcess.execFile = realExecFile;
+        fs.rmSync(path.join(farmDir, 'lol.config.json'), { force: true });
         // The stub back (review 2026-11-19): left real, every later supervisor ran the real `lol down` and reap, and
         // the last test hung in it.
         stub('farmProcess', FARM_PROCESS_STUB);

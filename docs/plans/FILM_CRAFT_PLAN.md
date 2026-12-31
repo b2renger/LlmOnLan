@@ -33,13 +33,21 @@ Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has th
 - The agent gets the marked picture, the moment and the words, for those shots only; the other files are put back if it moves them, as with *Redo*.
 - **The notes stay with the film,** in its folder. The look (the farm's model that checks the film) reads them after the shot's sentence, so that it never asks for what a person has just had changed.
 - A shot made by ComfyQ or Blender, or a film brought by somebody, has no drawing to correct: for ComfyQ the note becomes part of what the next picture is told; for Blender it goes to the agent with its program; for a brought film the button says so.
-- *Privacy:* nothing new. A marked picture goes to the farm's model when the person presses, as with *Annotate* today.
+- *Privacy:* the same road as *Annotate* today (a marked picture goes to the farm's model when the person presses), but [privacy.md](../context/privacy.md) names LOL Vibe only. **Not released before the owner's yes to a line of its own** (asked 2026-12-31).
 - *Done when:* on a film of five shots, three notes on two shots come back corrected in one press, and the three other shots are the same files as before.
 
 ## Step 2. The ceiling, before anything is promised
 
 Size **S**. One film of 15 to 20 seconds written by the session (not by the farm's model) with the first new words of the library, in a scratch folder. **If this one is not near fframes, no instruction will bring the farm's model there.** The owner sees it beside today's film
 of the same sentence, and says whether that is the direction. *Done when:* the owner has seen it.
+
+**Made 2026-12-31, 02:01 to 02:14; the owner's eye is awaited** ([the page, with the films](../reports/2026-12-31-0228-a-test-film-with-matter-and-light.html)). One WebGL2 program draws lists of simple forms (balls, boxes, tubes, rings, discs, cones, solid letters) that melt into one another, in a studio of soft lights; the
+moment `t` alone decides each picture; `lol-motion.mjs` is unchanged. Five shots, 18.1 s, one thing that leads from the first to the last. The picture changes by 6.2 (today's film 3.8; *Shader Mode* 4.6, *Made of Motion* 8.1). 13 to 21 ms a picture at 1920 x 1080 on the RTX PRO 6000, the .mp4 in 24.4 s with 8 sub-moments of blur;
+on a processor alone 270 to 510 ms at a quarter of the size. **Not measured on a Mac's graphics chip.**
+
+**Then the farm's own model** (Qwen4-35B-A3B, thinking, no picture shown to it) wrote three films from a 6 KB page and one sentence of the eight: all three play at the first try (136 to 156 s, 32,000 to 37,000 tokens each, three at once). The matter and the light come with the library. What is wrong is the filming: an opening nearly black,
+a word cut by the edge or hidden, a print stretched, dark on dark, letters mirrored in the floor, a wind turbine nobody recognises, an end that does not live. So the order of what follows: **first what code can settle** (the camera frames what must be read, a print keeps its proportions, no mirror unless asked; then the checks sent back:
+darkness, cut or hidden words, contrast), **then the storyboard** (step 4).
 
 ## Step 3. The craft, in the library
 

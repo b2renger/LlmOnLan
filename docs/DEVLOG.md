@@ -9,6 +9,38 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (00:20-03:16), by night: **LOL Motion's shots by other hands, and a film that is looked at**
+
+(branch `motion-looks-at-its-film`, merged on `main` at 03:05, 03:14 and 03:16: `3a1c635e`, `874bd014`, `cea18349`; [LOL_MOTION_PLAN](plans/LOL_MOTION_PLAN.md) steps 4, 6, 7, 7a and the look; not released; figures in RESULTS ▸ *LOL Motion: its look*)
+
+- **The look** (`film-panel.mjs` ▸ `look`, `film.mjs` ▸ `momentsOf`, `askLook`, `askMend`): twelve small pictures a sheet, the chat's model with thinking, twice at most; a remark becomes a message to the agent for those shots alone. Without thinking three remarks in four were wrong. It draws nothing while the farm is full.
+- **What a person asked to change was lost to it:** the look read the shot's sentence only, so after "close on her face" it could call the missing door a fault, and the agent undid the change. Reproduced by `k51-i`, cured by keeping each change in the shot's line of `film.json` (`"changes"`), stronger than the sentence, for the agent, the look and the correction.
+- **By hand:** `handWork.ts`. A save in EffectCraft or AniCraft is enough. A work that names a file elsewhere on the computer, or on the network, is not drawn until the person has opened it from LlmOnLan.
+- **3D in our window:** `lol-scene.mjs`, the skill `motion-3d`. **ComfyQ:** `comfyqShots.ts` and `shotJobs.ts`, one job at a time for the computer, written down as soon as it is booked. **Blender:** `blenderShots.ts`, no window; `scene.py` runs at once only when this LlmOnLan's agent has just written it and it only draws, else a window asks.
+- **Long texts** (the owner, 01:21): 60,000 characters for a film's subject, 20,000 for a shot. The coding agent's reader cut a line at 2,000 characters, and `film.json` has one line a shot: a film's folder now gives it 40,000. A sentence that comes back cut is the person's again; `subject.md` keeps the subject whole.
+- **The coding agent that was not there** (the owner, 01:21: *"it says the agent is not available on this machine"*): **Make the film** offers to install it, where it is missed.
+- **Found by looking, not by the tests:** `projects.read` refused `.py`, so Blender's shot never started and said nothing; after a No the button stayed at *Stop*; the look saw the shot before when a shot was shorter than 2.7 s (its first picture fell in the passage).
+- **The tutorials' seven pictures** in the real client, the farm's own model on spark-59f9; ComfyQ is the stand-in, Blender the real one on two threads of the processor.
+- **Tests:** units under Electron on `3a1c635e`: 2,304 passed, 1 skipped, and one that waited for these pictures; lint 315 files, 0.
+- **Not checked:** the windows of EffectCraft and AniCraft, a real ComfyQ machine, Blender's EEVEE through the client, a Mac, Linux, the look with a class.
+
+## 2026-12-31 (01:45-02:59), by night: **a farm that stops gives the graphics card back**
+
+**2026-12-31, 01:45 to 02:57: however a farm ends, its engine ends with it** (branch `first-setup`, `29d159d1`, `939d6e38`, `9d9f1c70`; read and merged on `main` at 02:59; the filed fault; not released; stand-ins only, no graphics card, no Spark)
+
+- **What was wrong, on Linux (the Sparks):** when LiteLLM died by itself, or `lol up` got SIGTERM or was killed, Basalt went on and kept the card (llama-server too, but for SIGTERM once the farm served). The next `lol up` ended Basalt only if the farm had served once; the Farm app's clean-up never did, and it threw away the record that named it. Reproduced in WSL with stand-ins.
+- **On Windows it was less:** Windows ends Basalt with `lol up` (checked on stand-ins, and read in Basalt 0.10.0's own code). What stayed: its key file.
+- **On both:** a farm that could not start (its port taken) hung, with Basalt on the card; `lol down` while the model loaded did nothing.
+- **Why:** five hand-written lists of what to stop, each missing something (Basalt in four of them), and no record before the farm served.
+- **The repair, in one place:** `stopEngines` in `up.js`, for every way a farm ends; the record (`.lol-runtime.json`) names the engine from the moment it runs; `endRecorded` in `proc.js` ends whatever a record names, for `lol up` and for the Farm app, whose own copy of that code is gone.
+- **A farm never ends a program it did not start:** the path as before, and now the start time too (a program that began after the record was written is not the one recorded).
+- On Linux a stop waits until the engine has left the card (Basalt: up to 20 s, by its code), 30 s at most.
+- `lol up` typed again while the first loads its model is refused; the first keeps its engine.
+- Strata did not have the fault.
+- **Tests:** five new ones start a real `lol up` on stand-ins (`farm/test/fake-farm.js`): all red on the old code in WSL, three of them tried and red on Windows too; green now on both. The farm 393 passed, 3 skipped (02:57); the Farm app 16 + 6 + 3 (02:30). With the real LiteLLM on Windows: 15 ways of ending or restarting a farm, all as expected (02:18; four of them again on the last code, 02:29).
+- **Found on the way:** `vllm-lifecycle.js` (a fake vLLM, run by hand) could not start since 2026-12-18: its two fake models were marked blind, and the farm drops blind models. Repaired; 182 checks pass (02:55).
+  - On `main` after the merge: the farm 396 passed (02:59).
+
 ## 2026-12-31 (00:55-01:44), by night: **on `main` for the next releases: three models to start a farm, and LOL Vibe's agent runs what it writes**
 
 **2026-12-31, 00:55 to 01:37: three models to get a farm started, and the computer picks the engine** (branch `first-setup`, STARTING_PRESETS_PLAN step 1, read and merged `e021ca04`; not released; stand-ins only, no graphics card, no model downloaded)
