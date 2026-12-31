@@ -1,6 +1,6 @@
 # VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
 
-**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), **built 2026-12-30 on the branch `vibe-run`, not released** ([What was built](#what-was-built-step-2)); step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), **built 2026-12-30 on the branch `vibe-run`, not released** ([What was built](#what-was-built-step-2)); [measured](#does-it-help-measured-and-not-proven-step-2-31-december): the agent uses it and repairs what it sees, but is not right more often on our tasks; step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
 Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
 This plan says what it is, what it was measured to bring, and what it risks.
 
@@ -93,6 +93,28 @@ So with the Node we ship, a program could send the project's files away.
 **A wall that falls is seen, twice.** The walls cover each other, so the attempts alone would not tell: with one of the three network walls taken out (the policy, the cancelled requests, the dead proxy) nothing gets out still; with two, one road of 14 in one of the three pairs; with the three, 12. So each wall is also asked for by itself, in the unit test `run-program`: 25 were taken out one at a time (these three, the permissions, the sandbox, the emptied store, what is taken from the page and the worker, the closing of the window…), and the test went red 25 times.
 **Not on a Mac yet**: `k54` is in the harness that the *Mac check* runs. It must be green there before this ships.
 **A limit kept on purpose:** two ES modules that import each other are refused, in a sentence that says so.
+
+## Does it help? Measured, and not proven (step 2, 31 December)
+
+The bench of the tables above, LOL Vibe's own agent on both sides, the product's window for the side that runs. Qwen4 on Basalt, spark-59f9, 00:06 to 01:34, four at once beside other work, so right or wrong only and no times. Eight tasks once; four of them twice more, chosen before the first result as those that Pi's table shows neither always right nor nearly never. Four runs cut by the bench's own limit of 20 minutes (t27 and t34, both sides) are not counted; t27 was run again with 40.
+
+| Task | Switch off | Switch on |
+|---|---|---|
+| t27-svg-bounds | 0 of 1 (2 paths right of 26) | 0 of 1 (25 of 26) |
+| t28-oklch | 2 of 3 | 3 of 3 |
+| t29-gcode | 3 of 3 | 1 of 3 |
+| t30-midi | 2 of 3 | 3 of 3 |
+| t31-tween-bugs | 1 of 1 | 1 of 1 |
+| t32-split-sim | 1 of 1 | 1 of 1 |
+| t33-turtle | 0 of 1 (54 programs right of 56) | 1 of 1 |
+| t34-sheet | 1 of 2 | 0 of 2 (39 and 38 sheets right of 40) |
+| **All** | **10 of 15** | **10 of 15** |
+
+- **No gain can be claimed: 10 of 15 on both sides.** The switch won t28, t30 and t33 and lost t29 (twice) and t34. In the tables above the same tasks move as much by chance.
+- **What running caught.** Without it, two programs left did not work at all, one of them on the simplest path (t27: 2 right of 26; t30: 7 of 22). With it the agent saw its errors and repaired them: t30 (three times of three) and t33 went from failed tests to right.
+- **What it did not catch.** On t29 the pen moved without being lifted, twice. The fault was in the output the agent had asked for; it read it, and answered that all the rules were checked. A run shows what a program does, not that it is what was asked.
+- **The window was never the reason.** The agent used it in all 15: 86 programs, of which 27 failed, each for an error of its own. No part of Node was missing.
+- **One thing corrected from it:** the agent deleted its own trial file in a run and believed the project rid of it. It is now told that the project still has it.
 
 ## What it risks, and what keeps it small
 

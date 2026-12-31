@@ -290,7 +290,7 @@
   leads nowhere, WebRTC, WebTransport and print closed, every permission refused. The project's text files go in as a list
   (`projectFiles`, never through a link, never `.git`), so a program has no disk. 10 seconds by a clock (`RUN_MS`), 600 MB
   (`RUN_MEMORY_MB`, the window's memory read ten times a second), 64 KB of words (`RUN_WORDS`), one program at a time; the
-  window is ended after each, and what the program wrote in its list is dropped. **What stands for Node**
+  window is ended after each, and what the program wrote or deleted in its list is dropped, which the agent is told. **What stands for Node**
   (`assets/agent-run/node-like.js`): `console`, `assert`, `node:test`, `path`, `fs` on that list, `util`, `events`, `Buffer`, `process`,
   timers, `require` and `import`; a part it has not is said in one sentence, as is a page's `document` or a request. A program that
   went wrong is an error of the tool: ✗ in the step log. *Plan first* lets it run (it changes nothing). Tests: `run-program.test.mjs`,
