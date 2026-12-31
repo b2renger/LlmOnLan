@@ -84,7 +84,7 @@ const hereKey = (projectId) => `film-here:${projectId}`;
 /** As a turn of LOL Motion begins: the shots its film already gives to ComfyQ. @type {Map<string, Promise<string[]|null>>} */ const hadComfyq = new Map();
 /** The shots whose picture the agent asked for, by chat. The panel books them, one at a time; one that fails, is refused or stopped, a stopped agent, or a ComfyQ that is gone, empties the line. @type {Map<string, string[]>} */ const toBook = new Map();
 /** As a turn begins, by chat: the shots of its film with words a person typed. The agent may write the list again without them. @type {Map<string, Promise<any[]|null>>} */ const typedThen = new Map();
-/** As a turn begins, by chat: the film's list, with the person's own colours. The agent may write it again without them. @type {Map<string, Promise<any>>} */ const listThen = new Map();
+/** As a turn begins, by chat: the film's list, with the person's own colours, charts and cards, and its files. The agent may write it again without them. @type {Map<string, Promise<{film: any, paths: string[]}|null>>} */ const listThen = new Map();
 /** Blender's shots to draw, by film. @type {Map<string, Map<string, {n: number, asked: boolean}>>} */ const inLine = new Map();
 
 /** @param {any} app */
@@ -101,7 +101,7 @@ export function install(app) {
   });
 
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = filmOf(app, id).then((of) => onlyList(app, of)).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = listOf(app, id).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
@@ -114,7 +114,7 @@ export function install(app) {
     const had = hadComfyq.get(id); hadComfyq.delete(id); if (m.status !== 'done') toBook.delete(id);
     const gives = !!had && !ids.length && files.some((f) => /(^|[\\/])film\.json$/.test(f));
     if (!g && !scenes.length && !gives && !typed) return;
-    ending.set(id, (async () => { if (g) await putBack(app, g); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepColours(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
+    ending.set(id, (async () => { if (g) await putBack(app, g); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
   });
 
   // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
@@ -227,11 +227,11 @@ async function keepWords(app, m, typed, g) {
   const say = [g ? backNote.get(of) : '', back.length ? t('film.wordsBack', { words: words(back) }) : '', gone.length ? t('film.wordsGone', { words: words(gone) }) : ''].filter(Boolean); if (say.length) backNote.set(of, say.join(' '));
 }
 
-/** The person's own colours, when the agent wrote the list again without them. It took another palette of the same style: that is what it was asked, and they go. @param {any} app @param {any} m the agent's reply @param {any} had the list as the turn began */
-async function keepColours(app, m, had) {
-  const own = ownColours(had); const of = own ? await filmOf(app, m.threadId) : ''; const now = of && await onlyList(app, of);
-  if (!now || ownColours(now) || (now.style === had.style && now.palette !== had.palette)) return;
-  const w = await app.projects.write(of, 'film.json', filmText({ ...now, colors: own })); const door = getDoor(); if (w && w.ok && door) await door.commit(of, 'film.json');
+/** What the person set, when the agent wrote the list again without it, wherever they are by now: their charts, the forms of the cards, their notes (withHands), and their own colours. It took another palette of the same style: that is what it was asked, and the colours go. @param {any} app @param {any} m the agent's reply @param {{film: any, paths: string[]}|null} was as the turn began */
+async function keepOwn(app, m, was) {
+  const l = was && await listOf(app, m.threadId); if (!was || !l) return; const of = await filmOf(app, m.threadId); const had = was.film; const own = ownColours(had);
+  let now = withHands(l.film, l.paths, had, was.paths); if (own && !ownColours(now) && (now.style !== had.style || now.palette === had.palette)) now = { ...now, colors: own };
+  if (now === l.film) return; const w = await app.projects.write(of, 'film.json', filmText(now)); const door = getDoor(); if (w && w.ok && door) await door.commit(of, 'film.json');
 }
 
 /** @param {HTMLElement} host @param {any} app */

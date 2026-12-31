@@ -43,10 +43,10 @@ export default (/** @type {any} */ test) => {
         host, files, sent, tick: () => tell(EV.FARM_TICK, {}), told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
         line: () => host.querySelector('.film-why').textContent, click: async (/** @type {string} */ sel) => { host.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); },
         choose: async (/** @type {string} */ sel, /** @type {string} */ v) => { const s = host.querySelector(sel); s.value = v; s.dispatchEvent({ type: 'change' }); await tick(); },
-        /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}, changes = [{ path: 'film.json' }]) => {
-          const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); tell(EV.STREAM_START, { message, first }); await Promise.all(first); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
+        /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}, changes = [{ path: 'film.json' }], middle = async () => {}) => {
+          const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); tell(EV.STREAM_START, { message, first }); await Promise.all(first); await middle(); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
-        }, meanwhile: /** @type {string[]} */ ([]),
+        }, meanwhile: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
       };
       await body(l); panel.destroy();
     } finally { [g.document, g.window] = was; }
@@ -63,6 +63,14 @@ export default (/** @type {any} */ test) => {
     for (const more of [{ comfyq: { card: 'moving_title' } }, { comfyq: { card: 'Moving title', fields: { prompt: 'Hello' } } }, { comfyq: 'Moving title' }, { card: 'Moving title' }, { comfyq: { title: 'Moving title' } }, { comfyq: { card: { id: 'moving_title' } } }]) assert.deepEqual(await turn(more), [], JSON.stringify(more));
     // In line already as an ordinary picture, then given to a card before its turn came.
     await open([shot('01-a')], [], async (l) => { main.path = [{ role: 'user', content: 'Make shot 1 with ComfyQ' }]; await l.turn([shot('01-a', { maker: 'comfyq' })]); assert.deepEqual(main.made, [], 'it waits for the look'); await l.turn([shot('01-a', { maker: 'comfyq', comfyq: { card: 'moving_title' } })], {}, []); l.tick(); await tick(30); assert.deepEqual(main.made, []); });
+  });
+
+  test('film panel: a list that the agent wrote again without what the person set has it back, also when the panel is gone: a chart, the form of a card, its table, a note', async () => {
+    const chart = { table: 'table-1', kind: 'bars', names: 'Mois', values: 'Vis', title: '' }; const comfyq = { card: 'moving_rows', title: 'Moving rows', table: 'table-1' }; const had = [shot('01-a', { chart }), shot('02-b', { maker: 'comfyq', comfyq }), shot('03-c', { notes: [{ at: 1, what: 'plus grand' }] })];
+    const again = [shot('01-a'), shot('02-b', { maker: 'comfyq', comfyq: { card: 'Moving rows' } }), shot('03-c')];
+    for (const gone of [false, true]) await open(had, [], async (l) => { await l.turn(again, {}, undefined, async () => { if (gone) l.close(); }); const [a, b, c] = l.list(); assert.deepEqual([a.chart, b.comfyq, (c.notes || []).length], [chart, comfyq, 1], gone ? 'the panel is gone' : 'the panel is there'); });
+    // A shot that the agent drew in the chart's place stays drawn.
+    await open(had, [], async (l) => { await l.turn(again, { 'shots/01-a/shot.mjs': 'export default () => ({ draw() {} })' }, undefined, async () => l.close()); assert.equal(l.list()[0].chart, undefined); });
   });
 
   test('film panel: a shot given back to the agent by the menu takes its job out of ComfyQ\'s line: no line and no Stop would show it any more', async () => open([mine], [job], async (l) => {
