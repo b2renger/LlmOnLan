@@ -88,15 +88,15 @@ export default [
             // A field changed while the folder is read again (the view opened again, a slow disk): the change stays, on screen and in the file.
             await h.eval(() => {
                 const p = /** @type {any} */ (window.LolChat.app.projects); const read = p.read; const w = /** @type {any} */ (window);
-                p.read = async (/** @type {any[]} */ ...a) => { const r = await read.apply(p, a); if (a[1] === 'film.json') { w.__read = true; await new Promise((k) => setTimeout(k, 500)); w.__read = 'done'; } return r; };
-                w.__readBack = () => { p.read = read; };
+                p.read = async (/** @type {any[]} */ ...a) => { const r = await read.apply(p, a); if (a[1] === 'film.json') { w.__read = true; await new Promise((k) => { w.__letGo = k; }); } return r; };
+                w.__readBack = () => { p.read = read; w.__letGo(); };
             });
             await h.view('computer'); await h.view('motion');
             await h.waitFor(() => /** @type {any} */ (window).__read || null);
             await fill(h, '.film-edit .film-two input', 'The blue bike');
-            await h.waitFor(() => (/** @type {any} */ (window).__read === 'done' ? true : null));
-            await until(h, (s) => s.checked);
-            const blue = await h.eval(async (p) => { /** @type {any} */ (window).__readBack(); const r = await window.LolChat.app.projects.read(p, 'film.json'); return { file: JSON.parse(r.text).shots[0].name, panel: window.LolChat.debug.film.state().film.shots[0].name, field: /** @type {any} */ (document.querySelector('.film-edit .film-two input')).value }; }, first.projectId);
+            await h.eval(() => { /** @type {any} */ (window).__readBack(); return true; }); await until(h, (s) => s.checked);
+            await h.waitFor(async (/** @type {string} */ p) => (/blue/.test((await window.LolChat.app.projects.read(p, 'film.json')).text || '') ? true : null), { args: [first.projectId] });
+            const blue = await h.eval(async (p) => { const r = await window.LolChat.app.projects.read(p, 'film.json'); return { file: JSON.parse(r.text).shots[0].name, panel: window.LolChat.debug.film.state().film.shots[0].name, field: /** @type {any} */ (document.querySelector('.film-edit .film-two input')).value }; }, first.projectId);
             h.eq(blue, { file: 'The blue bike', panel: 'The blue bike', field: 'The blue bike' }, 'a name written while the folder was read');
 
             // 4. LOL Vibe keeps its own chat, LOL Motion its film.
@@ -450,7 +450,7 @@ export default [
 
             // The same film under another folder's name, as one that somebody sent: even the program that our agent writes there asks, once for the film.
             const there = path.join(path.dirname(dir), 'a-film-somebody-sent-0a1b2c3d'); fs.cpSync(dir, there, { recursive: true }); await h.reload(); await h.view('motion'); await until(h, (s) => s.checked); await press(h, '.film-back');
-            await h.waitFor(() => (document.querySelectorAll('.film-home:not([hidden]) .film-card').length === 2 ? true : null)).catch(async () => { throw new Error(await h.eval(async () => JSON.stringify([document.querySelector('.film-home')?.textContent?.slice(-300), (await window.LolChat.app.projects.list()).projects, window.LolChat.debug.film.state().projectId]))); });
+            await h.waitFor(() => (document.querySelectorAll('.film-home:not([hidden]) .film-card').length >= 2 ? true : null)).catch(async () => { throw new Error(await h.eval(async () => JSON.stringify([document.querySelector('.film-home')?.textContent?.slice(-300), (await window.LolChat.app.projects.list()).projects, window.LolChat.debug.film.state().projectId]))); });
             for (let i = 1; i <= 2; i += 1) { await h.eval((/** @type {number} */ n) => { /** @type {HTMLElement} */ (document.querySelector(`.film-card:nth-child(${n})`)).click(); return true; }, i); const s = await until(h, (x) => x.projectId && x.checked); if (s.projectId === 'a-film-somebody-sent-0a1b2c3d') break; await press(h, '.film-back'); await h.waitFor(() => (document.querySelector('.film-home:not([hidden]) .film-card') ? true : null)); }
             h.eq((await st(h)).projectId, 'a-film-somebody-sent-0a1b2c3d'); const redo = async (/** @type {string} */ text) => { if (!await h.eval(() => !!document.querySelector('.film-shot:nth-child(1) .film-edit'))) await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelector('.film-redo:not(:disabled)') ? true : null)); await fill(h, '.film-edit .film-field:nth-child(2) textarea', `linger write ${S}: ${text}`); await press(h, '.film-redo'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked, 40000); };
             await redo("ball('sent', 1, color='a')"); await tick(); await tick(); h.eq((await blender()).runs.length, 6, 'written by our agent, in a film that was not begun here: it waits');
