@@ -191,7 +191,7 @@ const ENTER = {
   },
 };
 // Matter and light: its shots say what is there and lol-stage.mjs draws it; what else a film of this style shows (a title over a clip) is drawn flat.
-STYLES.matiere = { ...STYLES.affiche, font: '"Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif', weight: 800, space: -0.03, lead: 0.98, enter: 'cut',
+STYLES.matiere = { ...STYLES.affiche, font: '"LOL letters", "Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif', weight: 800, space: -0.03, lead: 0.98, enter: 'cut',
   palettes: { studio: { ground: '#efe9de', ink: '#16130f', a: '#e4502e', b: '#2a6f93', c: '#f0b32f', d: '#3f8f5a', white: '#f7f2e8' }, soir: { ground: '#262a4d', ink: '#10122a', letters: '#f6efe4', pale: '#3a3f6b', a: '#ff6a48', b: '#6f7bf0', c: '#ffbd6b', d: '#27998c', white: '#f6efe4' } },
   finish() {} };
 /** @type {any} */ let spare = null; const sheetOf = (/** @type {number} */ w, /** @type {number} */ h) => { if (!spare || spare.c.width !== w || spare.c.height !== h) spare = sheet(w, h); return spare; };

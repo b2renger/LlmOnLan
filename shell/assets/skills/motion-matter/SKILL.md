@@ -52,6 +52,9 @@ export default (k) => ({
 });
 ```
 
+`film.json` may name its `"letters"`: `"bricolage"` (without it, and for most films), `"fraunces"` (a tale, a book, a museum), `"syne"` (very wide:
+one or two big words). They come with LlmOnLan: no other typeface.
+
 `things(t, seconds)` gives **everything that is there at the second `t`** of the shot, from `t` alone: any moment may be asked, in any
 order. No `Math.random()`, no variable that grows. A turn, a size, a place is always a number.
 
@@ -95,8 +98,9 @@ at `y = b`.
 - `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it (a canvas of w x h).
 - `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
   Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
-  shows its thickness. Names: person (`pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours; `who: 1`,
-  `2`…: somebody else, one each; `face: -1`: looks left; `'walk'` with an `at` that moves: the feet hold the ground), cat, bird, fish,
+  shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours;
+  `who: 1`, `2`…: somebody else, one each; `face: -1`: looks left; `'walk'` with an `at` that moves: the feet hold the ground; `'sit'` and `'type'` bring
+  their own seat: no chair, or `seat: false` on something you made), cat, bird, fish,
   tree, plant, flower, mountain, cloud, sun, moon, drop, house, school, building, lamp, bulb, desk, chair, shelf, board, book, pencil,
   palette, laptop, computer, phone, camera, robot, gear, loupe, lock, flask, globe, clock, calendar, envelope, bubble, chart, pin, star,
   heart, trophy, note, mug, bread, ball, bike, bus, car, boat, plane, rocket.

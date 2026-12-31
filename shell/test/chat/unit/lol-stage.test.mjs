@@ -38,6 +38,23 @@ export default (test) => {
     for (const shape of SHAPES) assert.deepEqual(said([{ ...shot, seconds: 3.4 }, ...film().slice(1)], shape), [[], []], shape.join(' x '));
   });
 
+  test('lol-subjects: a person with a volume draws every pose the skill names, and sits on a seat of their own', async () => {
+    const { SUBJECTS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const md = fs.readFileSync(path.join(ASSETS, 'skills', 'motion-matter', 'SKILL.md'), 'utf8');
+    const drawn = (/** @type {any} */ o) => { /** @type {any[]} */ const all = []; const g = { save() {}, restore() {}, scale() {}, translate() {}, rotate() {} }; const k = { volume: true, shape: (/** @type {any} */ _g, /** @type {any} */ s, /** @type {string} */ c, /** @type {any} */ x) => all.push({ s, c, x }) }; SUBJECTS.person.draw(k, g, o); return all; };
+    const poses = (/`pose`: ([^;]+);/.exec(md) || ['', ''])[1].split(', '); assert.equal(poses.length, 9);
+    for (const pose of poses) for (const face of [1, -1]) for (const { s } of drawn({ pose, face, t: 0.3, who: 2 })) assert.doesNotMatch(JSON.stringify(s), /null|NaN/, pose);
+    const n = drawn({ pose: 'stand' }).length; for (const pose of ['sit', 'type']) { assert.equal(drawn({ pose }).length, n + 1, `${pose}: a seat`); assert.equal(drawn({ pose, seat: false }).length, n, `${pose}: no seat`); }
+    assert.equal(drawn({ pose: 'sit', top: 'c' }).filter((x) => x.c === 'c').length, 3, 'a body and two arms: the seat takes another colour');
+  });
+
+  test('lol-film: the letters it may name are those that come with LlmOnLan, with their licence, and the skill says them', () => {
+    const at = path.join(ASSETS, 'agent-page'); const named = JSON.parse((/const LETTERS = (\[[^\]]+\])/.exec(fs.readFileSync(path.join(at, 'lol-film.mjs'), 'utf8')) || ['', '[]'])[1].replace(/'/g, '"'));
+    const files = fs.readdirSync(at).filter((f) => f.endsWith('.ttf')); assert.deepEqual(files, named.map((/** @type {string} */ n) => `lol-${n}.ttf`).sort());
+    const licence = fs.readFileSync(path.join(at, 'lol-letters.LICENSE.txt'), 'utf8'); const md = fs.readFileSync(path.join(ASSETS, 'skills', 'motion-matter', 'SKILL.md'), 'utf8');
+    for (const f of files) { assert.equal(fs.readFileSync(path.join(at, f)).readUInt32BE(0), 0x00010000, `${f}: a TrueType file`); assert.ok(licence.includes(`${f} is `), `${f}: its licence`); assert.ok(md.includes(`\`"${f.slice(4, -4)}"\``), `${f}: in the skill`); }
+    assert.equal(licence.split('SIL OPEN FONT LICENSE Version 1.1').length - 1, files.length);
+  });
+
   test('lol-stage: a film with nothing wrong has no fault, and a line without things is left as it is', async () => {
     await ready();
     for (const shape of SHAPES) assert.deepEqual(said(film(), shape), [[], []], shape.join(' x '));

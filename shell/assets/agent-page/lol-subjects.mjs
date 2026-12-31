@@ -13,11 +13,32 @@ function limb(k, g, l, a, b, c) {
 }
 
 /**
+ * A person with a volume (the style `matiere`; the owner, 2026-12-31: "the characters are bad, they should be simpler"): a ball with a cap of
+ * hair, one turned body, two plain legs, an arm that is one curve. No face, no elbow, no shoe: the gesture says it. Seated, it brings its seat.
+ */
+function simple(k, g, o) {
+  const who = o.who ?? 0; const pick = (list, n) => list[Math.floor(rand(who * 7.7 + n) * list.length) % list.length];
+  o = { top: pick(['a', 'b', 'c', 'd', 'white'], 2), legs: pick(['ink', 'ink', 'b', 'c'], 3), skin: `skin${Math.floor(rand(who * 3.1 + 4) * 4)}`, hairColor: `hair${Math.floor(rand(who * 5.3 + 5) * 4)}`, ...o }; if (o.legs === o.top) o.legs = 'ink';
+  const t = (o.t ?? 0) + who * 0.7; const pose = o.pose || 'stand'; const walk = pose === 'walk'; const sit = pose === 'sit' || pose === 'type'; const side = walk || sit || pose === 'point' || pose === 'hold';
+  const step = walk ? (o.t ?? 0) * 5.2 : 0; const y = sit ? 58 : walk ? -Math.abs(Math.sin(step)) * 8 : 0; const turned = { turned: true }; g.save(); g.scale(o.face === -1 ? -1 : 1, 1);
+  const arm = ([a, c, b]) => { k.shape(g, tube(Array.from({ length: 9 }, (_, i) => { const u = i / 8; const v = 1 - u; return [v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1] + y]; }), 38, 30), o.top); k.shape(g, circle(b[0], b[1] + y, 22), o.skin); };   // from the shoulder, by the point it leans towards, to the hand
+  const L = [-58, -392]; const R = [58, -392]; const rest = (s) => [[s * 58, -392], [s * 116, -330], [s * 108, -222]]; const w = Math.cos(step) * 104;
+  const A = { walk: [[[-12, -392], [-12 + w * 0.3, -300], [-8 + w, -226]], [[14, -392], [14 - w * 0.3, -300], [10 - w, -226]]], wave: [rest(-1), [R, [176, -400], [164 + Math.sin(t * 9) * 26, -556]]], point: [rest(-1), [R, [130, -390], [236, -410 + Math.sin(t * 2) * 4]]], think: [rest(-1), [R, [188, -330], [66, -470 + Math.sin(t * 2) * 2]]],
+    cheer: [[L, [-150, -420], [-146, -590 + Math.sin(t * 8) * 14]], [R, [150, -420], [146, -590 + Math.sin(t * 8 + 1) * 14]]], sit: [[[-20, -392], [20, -250], [96, -240]], [[34, -388], [44, -262], [104, -236]]], type: [[[-10, -388], [30, -270], [150 + Math.sin(t * 17) * 5, -304]], [[40, -388], [60, -280], [166 + Math.sin(t * 15 + 2) * 5, -300]]], hold: [[[-20, -388], [20, -270], [146, -320]], [[44, -388], [70, -280], [150, -318]]] }[pose] || [rest(-1), rest(1)];
+  if (o.hand) A[1] = [R, [(R[0] + o.hand[0]) / 2 + 30, (R[1] + o.hand[1] - y) / 2 + 30], [o.hand[0], o.hand[1] - y]];
+  arm(A[0]); if (sit && o.seat !== false) k.shape(g, path('M0 -126 C52 -126 80 -122 80 -100 L74 -14 C73 -3 64 0 52 0 L-52 0 C-64 0 -73 -3 -74 -14 L-80 -100 C-80 -122 -52 -126 0 -126 Z'), o.seat || (o.top === 'c' ? 'd' : 'c'), turned);
+  for (const s of [-1, 1]) { if (sit) { k.shape(g, tube([[s * 20, -152], [70 + s * 14, -148], [96 + s * 14, -128], [102 + s * 14, -23]], 54, 46), o.legs); continue; } const a = step + (s > 0 ? 0 : Math.PI); k.shape(g, tube([[s * (walk ? 14 : 34), -214 + y], walk ? [Math.cos(a) * 92, -23 - Math.max(0, Math.sin(a)) * 46] : [s * 38, -23]], 56, 46), o.legs); }
+  g.save(); g.translate(0, y); k.shape(g, path('M0 -444 C52 -444 71 -412 75 -368 L86 -236 C88 -192 48 -178 0 -178 C-48 -178 -88 -192 -86 -236 L-75 -368 C-71 -412 -52 -444 0 -444 Z'), o.top, turned); k.shape(g, circle(0, -532, 84), o.skin, turned);
+  g.translate(0, -532); if (side) g.rotate(-0.24); k.shape(g, path('M-86 2 C-86 -52 -46 -86 0 -86 C46 -86 86 -52 86 2 C66 -24 34 -40 -4 -38 C-40 -36 -66 -20 -86 2 Z'), o.hairColor, { painted: true }); g.restore(); arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
+}
+
+/**
  * Somebody. 632 high standing, facing right (turn them with `face: -1`).
  * pose: stand, walk, wave, point, think, cheer, sit, type, hold. hair: court, long, chignon, boucles, bob, casquette. t moves them.
  * @param {any} k @param {CanvasRenderingContext2D} g @param {any} [o]
  */
 function person(k, g, o = {}) {
+  if (k.volume) { simple(k, g, o); return; }
   const who = o.who ?? 0; const pick = (/** @type {any[]} */ list, /** @type {number} */ n) => list[Math.floor(rand(who * 7.7 + n) * list.length) % list.length];
   o = { hair: pick(['court', 'long', 'chignon', 'boucles', 'bob', 'casquette'], 1), top: pick(['a', 'b', 'c', 'd', 'white'], 2), legs: pick(['ink', 'ink', 'b', 'c'], 3), skin: `skin${Math.floor(rand(who * 3.1 + 4) * 4)}`, hairColor: `hair${Math.floor(rand(who * 5.3 + 5) * 4)}`, shift: who * 0.7, ...o };
   if (o.legs === o.top) o.legs = 'ink';

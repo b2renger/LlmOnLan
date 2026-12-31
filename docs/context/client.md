@@ -315,7 +315,7 @@
   day): a person's per-project switch that adds the Computer's MCP server to the agent's profile (an `mcp-client` row;
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
-  the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs`, `/lol-motion.mjs` and `/lol-mediabunny.mjs` too) and `/lol-farm.json`
+  the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs`, `/lol-motion.mjs` and `/lol-mediabunny.mjs` too, and the films' letters, `lol-*.ttf`) and `/lol-farm.json`
   (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
   request under `/vendor/sculta/` does the same with sculta 0.6.0 (below), and the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,

@@ -4,7 +4,7 @@
 // next shot are worked out here, from the moment `t` alone; and so is what is wrong with it, without looking at the picture.
 import { within, clock, MAX, KIND, MATTER, tones, tone, whole, sound, group, matter, STUDIO, cut, print, wall, quat, qrot, lin, norm, cross, mix, out, into, both, spring, breathe, clamp } from './lol-matter.mjs';
 export { group, melt, out, into, both, spring, wind, fall, squash, breathe, mix } from './lol-matter.mjs';
-const FACE = '"Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+const FACE = '"LOL letters", "Segoe UI Variable Display", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
 const hex = (c) => `#${c.map((v) => Math.round(clamp(v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')).join('')}`;
 const lum = (c) => { const [r, g, b] = lin(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const toward = (a, b, p) => { const x = lin(a); const y = lin(b); return hex(x.map((v, i) => mix(v, y[i], p))); };
@@ -22,8 +22,8 @@ function studioOf(ground = 'day', mirror = 0) {
 // ---------------------------------------------------------------- words
 const pen = document.createElement('canvas').getContext('2d');
 const font = (size, weight = 800) => `${weight} ${size}px ${FACE}`;
-const line = (g, text, x, y, size, weight = 800) => { g.font = font(size, weight); g.letterSpacing = `${-0.03 * size}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, x - 0.015 * size, y); };
-const measure = (text, weight = 800) => { pen.font = font(200, weight); pen.letterSpacing = '-6px'; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
+const line = (g, text, x, y, size, weight = 800, gap = -0.03) => { g.font = font(size, weight); g.letterSpacing = `${gap * size}px`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, x + gap / 2 * size, y); };
+const measure = (text, weight = 800, gap = -0.03) => { pen.font = font(200, weight); pen.letterSpacing = `${gap * 200}px`; pen.textAlign = 'center'; const m = pen.measureText(text); return { w: m.width / 200, up: m.actualBoundingBoxAscent / 200, down: Math.max(0, m.actualBoundingBoxDescent / 200) }; };
 /** A text in n rows of about the same length. */
 const rowsOf = (text, n) => { const words = String(text).split(/\s+/).filter(Boolean); const all = words.join(' ').length; const rows = [[]]; for (const x of words) { const last = rows[rows.length - 1]; if (last.length && rows.length < n && [...last, x].join(' ').length > all / n * 1.15) rows.push([x]); else last.push(x); } return rows.map((r) => r.join(' ')); };
 const LEAD = 0.98;
@@ -33,10 +33,11 @@ export function wallWord(text, n) {
   const id = `${n} ${text}`; let r = onWall.get(id); if (r) return r; const rows = rowsOf(text, n); const ms = rows.map((x) => measure(x)); const w = Math.max(...ms.map((m) => m.w)); const { up } = ms[0]; const { down } = ms[ms.length - 1]; const high = up + down + (rows.length - 1) * LEAD; const size = Math.min(1960 / w, 940 / high); const top = 512 - high * size / 2; const base = top + up * size; let there = false;
   r = { rows: rows.length, em: size / 1024, wide: w * size / 2048, top: top / 1024, low: 1 - top / 1024, name: `say:${id}`, /** The heights where the bodies of its letters are, from the top of its ink, down to the line they stand on. */ lines: rows.flatMap((_, i) => [up * 0.2, up - Math.min(0.42, up * 0.8), up - 0.24, up - 0.05].map((y) => (i * LEAD + y) / high)), show() { if (!there) wall(r.name, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base + i * LEAD * size, size))); there = true; return r.name; } }; r.aspect = r.wide * 2 / (r.low - r.top); onWall.set(id, r); return r;
 }
+const APART = 0.06;   // solid letters have a round edge: set as close as printed ones, they grow into each other
 /** A word in solid letters that stand on the ground, in n rows; one whose last row has a tail (g, p, j) is written in capitals, so that nothing sinks. */
 function solidWord(text, n = 1) {
-  const id = `${n} ${text}`; let r = solid.get(id); if (r) return r; let rows = rowsOf(text, n); if (measure(rows[rows.length - 1]).down > 0.03) rows = rows.map((x) => x.toLocaleUpperCase()); const w = Math.max(...rows.map((x) => measure(x).w)); const high = measure(rows[0]).up + (rows.length - 1) * LEAD; const size = Math.min(166 / high, 1000 / w); const base = 128 + high * size / 2; const cell = solid.size % 8;
-  for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base - (rows.length - 1 - i) * LEAD * size, size))); r = { cell, half: w * size / 256, up: high * size / 128, rows: rows.length }; solid.set(id, r); return r;
+  const id = `${n} ${text}`; let r = solid.get(id); if (r) return r; let rows = rowsOf(text, n); if (measure(rows[rows.length - 1]).down > 0.03) rows = rows.map((x) => x.toLocaleUpperCase()); const w = Math.max(...rows.map((x) => measure(x, 800, APART).w)); const high = measure(rows[0]).up + (rows.length - 1) * LEAD; const size = Math.min(166 / high, 1000 / w); const base = 128 + high * size / 2; const cell = solid.size % 8;
+  for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base - (rows.length - 1 - i) * LEAD * size, size, 800, APART))); r = { cell, half: w * size / 256, up: high * size / 128, rows: rows.length }; solid.set(id, r); return r;
 }
 /** The cell of what is printed on a box: a painter, or a sentence that is set for it. */
 function printCell(f) {

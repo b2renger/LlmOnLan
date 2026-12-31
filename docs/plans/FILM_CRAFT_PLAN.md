@@ -64,6 +64,7 @@ Size **L**, in small releases.
 **Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes and one timing on an Apple graphics chip.
 - **The camera places itself.** The model says what a shot shows, how near and from which side; the program finds the place from which every word can be read, holds the thing close first, then makes room for its word.
 - **Known things are figures:** a person (who walks, points, thinks), a school, a robot, a tree, a lamp, a laptop and others, given by their name; any other thing is drawn by the model in a few paths, and the program gives it its volume.
+- **People are simple** (the owner, 2026-12-31, 12:23: *"the characters are bad though they should be simpler"*; built 13:05): a ball with a cap of hair, one turned body, plain legs, no face; the hair goes lower behind, so one sees where they look; seated, they bring their own seat. In this style only: the flat styles keep their person.
 - **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
 - **What goes back to the model, in a sentence:** a thing too small, a word hidden or without the time to be read, a nearly black picture, feet in the ground, a shot that does not say how it leaves.
 - **Costs, on the RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle; 20 ms at worst), 50 to 130 ms for the relief of a figure, once each.
@@ -98,7 +99,7 @@ for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
 ### Letters
 
-Two or three real typefaces. **This one waits for the owner** (the question below).
+Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. Solid letters are set wider apart: they grew into each other.
 
 ## Step 4. Think the film out before drawing it
 
