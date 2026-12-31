@@ -4231,7 +4231,9 @@ Same script, same rule, same judge. Two things changed: the two drawings had the
 - **Told what is wrong, the model corrected nothing: 0 of the 5 that were wrong.** It does no harm to the good ones (3 of 3). So this look at the picture is not built.
 - **The drawings failed by us:** 0 of 2 became 2 of 2 once the model saw the shot and the guide was in place.
 - **On a chequer at this size, the see-through logo looked right to me.** The measure had seen it. An eye alone is not enough for transparency.
-- **What the film's own library offers for the three that fail** (`black`, `glow`, `picture(…, { cut: true })`) and for the two drawings (`marks`): the model asked in one sentence, on two finished films, wrote **7 of 8** right, in 3 to 48 s (`words.mjs`: the arrow, the circle, a word that shines, a dog that is not there, a ground). The wrong one is the red arrow on the house: its edit names a text that is not in the file. The fade and the cut-out were not among the eight.
+- **What the film's own library offers for the three that fail** (`black`, `glow`, `picture(…, { cut: true })`) and for the two drawings (`marks`): the model asked in one sentence, on two finished films, wrote **7 of 8** right, in 3 to 48 s (`words.mjs`: the arrow, the circle, a word that shines, a dog that is not there, a ground). The wrong one is the red arrow on the house: its edit names a text that is not in the file.
+- **The fade and the cut-out, asked the same way** (22:15 to 22:17, `endings.mjs`, the skill of `next-239`, a real last shot made by this model and a shot with a logo): eight sentences, three times each, **23 right of 24**, 1 to 19 s. Five ask for one of the two, one for the fade with the white of the logo kept, two sound like them and are not (*écris le titre en noir*, *agrandis le logo*). The miss is again an edit that quotes the file wrongly.
+  Asked in one message with the whole file in it: in the client the agent opens the files itself, not tried there.
 - One evening, the model of one farm, requests of ours.
 
 ## LOL Computer finds and follows: a photo, a hand, a cup (2026-12-30, 22:40 to 2026-12-31, 02:18)
