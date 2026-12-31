@@ -121,6 +121,13 @@ const scenes = {
         await madeFilm(c); await note(3, [0.035, 0.05, 0.3, 0.21], 'Écris « Bonjour ! », plus grand.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.w.until(() => !window.LolChat.debug.film.state().noting && 1, 30000); await shot(c, 3); await note(1, [0.85, 0.51, 0.93, 0.655], c.words[0]);
         await rings(c, [[1, '.film-annotate'], [2, '.film-noting textarea'], [3, '.film-noting .chat-proj-annot-send'], [3, '.film-note-line'], [5, '.film-fix']]); await c.w.click('.film-noting button', 'Cancel'); await c.sleep(500); await c.w.click('.film-note-off'); await c.sleep(500);
     },
+    /** The first shot that has a word on its picture; the line of figures nobody wrote, when this film has one. A word is typed over, then typed back: the film of the scenes after it is the same. */
+    async 'film-words'(c) {
+        await madeFilm(c); const n = await c.w.ev(() => window.LolChat.debug.film.state().film.shots.length); let at = 0; for (let k = 1; k <= n && !at; k += 1) { await shot(c, k); await c.sleep(600); if (await c.w.ev(() => !!document.querySelector('.film-words .film-word:not(.is-number)'))) at = k; } if (!at) throw new Error('no shot has a word in a field');
+        const word = '.film-words .film-word:not(.is-number)'; const was = await c.w.ev((q) => document.querySelector(q).value, word); const put = async (v) => { await c.w.click(word); await c.w.ev((q) => document.querySelector(q).select(), word); await c.w.type(v); await c.w.click('.film-words .chat-proj-note, .film-words'); await c.sleep(1500); };
+        await put(was + ' !'); await madeFilm(c); await shot(c, at);
+        await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : []), [4, '.film-redo']]); await put(was); await madeFilm(c);
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
