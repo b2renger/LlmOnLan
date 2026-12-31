@@ -148,6 +148,14 @@
   - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
+- **The farm's Strata engine, and the Farm app's first screen** (built on `main` 2026-12-31, **not released: these two sentences wait for
+  the owner's yes, and no farm is released with either before it**):
+  - "**The farm's Strata engine** (a few people): it listens on this computer only, keeps no conversation on the disk and sends nothing out
+    (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted;
+    what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again."
+  - "The panel's **Set up Strata** (the operator's click): Strata's two programs from GitHub, its model from Hugging Face, each at a fixed
+    version and checked. The Farm app's first screen reads at most 64 MB of the model's file from Ollama's registry when it opens, to say
+    how long the download takes."
 - **Beyond the farm (no user content):** GitHub, for the app update check and the chat-engine (sidecar)
   download/update check, and the IDE's coding-agent runtime when a person clicks Install; huggingface.co, until
   MiniLM and whisper-base are cached (then `HF_HUB_OFFLINE=1`): Open WebUI's downloads and, while MiniLM is not on

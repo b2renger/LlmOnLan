@@ -21,8 +21,8 @@ You set up the farm once per GPU box, and everyone else just installs the client
 
 | What | Size |
 |---|---|
-| `gemma4:26b` — the model everyone gets: documents, pictures and a little code, for GPUs of 24 GB and above (also drives OCR) | ~19 GB |
-| `gemma4:12b` — the `preinstall` model that reads scanned pages beside vLLM (never offered to people) | ~8 GB |
+| The model everyone gets: documents, pictures and a little code (it also reads scanned pages). Route B: `gemma4:26b`, for GPUs of 24 GB and above. Route A: the one its first screen picks for the computer (since 2026-12-30, not released yet): `gemma4:e4b` 6.6 GB, `gemma4:12b` 8 GB, `gemma4:26b` 19 GB or `qwen4:35b-a3b` 37 GB | ~19 GB |
+| `gemma4:12b` — the `preinstall` model that reads scanned pages beside vLLM (never offered to people). Route A leaves it out on a computer that gets the 12B or the E4B | ~8 GB |
 | LiteLLM / SearXNG / OCR venvs | ~1 GB |
 | *With an NVIDIA GPU (Windows x64, DGX Spark):* document search — llama.cpp's build (with its CUDA runtime) and EmbeddingGemma 2 | ~1.2 GB |
 | **Total, one time** | **~28 GB (~29 GB with an NVIDIA GPU), 30–75 min** on a normal office line (the school's gave about 6 MB/s on 2026-11-10) |
@@ -33,8 +33,8 @@ Everything is cached afterwards.
 
 **Want to skip the ~8 GB reader?** `gemma4:12b` only reads scanned pages while vLLM (or llama.cpp, while the Ollama
 default is the shipped one) serves; a farm that only ever serves Ollama reads them with its own model. Removing it means
-scaffolding the config *before* installing, which only Route B can do (Route A writes its config and installs in one
-unattended pass):
+scaffolding the config *before* installing, which only Route B can do (Route A leaves it out by itself where the chosen
+model is the 12B or the E4B):
 
 ```bash
 cd farm && npm install
@@ -51,7 +51,7 @@ Download the newest **`farm-v…`** build from **[the releases page](https://git
 > the big "Latest" box — scroll to the newest entry tagged `farm-v…`.
 
 - **Windows + NVIDIA** — `LlmOnLan-Farm-Setup-<version>.exe`
-- **macOS Apple Silicon** (32 GB or more: the farm's model, Gemma 4 26B, takes about 20 GB; the wizard warns below 32 GB and still installs) — `LlmOnLan-Farm-<version>-arm64.dmg`
+- **macOS Apple Silicon** (the wizard picks a model for its memory: Gemma 4 E4B, the 12B from 18 GB, the 26B from 36 GB, Qwen4 35B from 72 GB) — `LlmOnLan-Farm-<version>-arm64.dmg`
 - **NVIDIA DGX Spark / Linux arm64** — `LlmOnLan-Farm-<version>-arm64.AppImage`
 - **Linux x64** — no Farm app build: use Route B (the `lol` CLI).
 
@@ -62,8 +62,9 @@ Run it and follow the wizard; leave the window open — that *is* the farm. Full
 ⚙ **Settings** ▸ **Share compute with the network** (the farm restarts by itself). Turn on **Launch at login**
 there too, so the farm starts again when someone logs in after the computer restarts.
 
-> **The first run downloads ~28 GB, ~29 GB with an NVIDIA GPU** (see the table above) **plus its own Python/Ollama runtime**. The screen
-> narrates each step and shows download percentages. On a slow line the screen can say the farm stopped making
+> **The first screen looks at the computer and says which model suits it, what there is to download and how long it takes
+> here** (from about 9 GB with no card to about 48 GB on a card of 48 GB or more); press **Install**, or choose another model. The screen
+> then narrates each step and shows download percentages. On a slow line the screen can say the farm stopped making
 > progress while it is still downloading: wait (see [Known rough edges](#known-rough-edges-v1)). Pressing the
 > wizard's **Retry**, **Start the farm** or the top bar's **Start** at that moment stops the farm's run, and a
 > model download it was making can start over from zero.

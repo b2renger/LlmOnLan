@@ -3699,6 +3699,43 @@ Every text asked with the script below is in the table.
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
 - Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
 
+### The same on Ollama: Qwen4 gains, Gemma 4 does not need it (2026-12-30 23:29 to 2026-12-31 00:46)
+
+The same script, Ollama 0.40.21, thinking off, two places, 108 texts a side for each line, beside the live farm on the PRO 6000. "Calmer" is temperature 0.7, top_p 0.8, a presence penalty of 1.
+
+| Model | As served: refused in 1,000 | Calmer | Texts with at least one | Foreign letters |
+|---|---|---|---|---|
+| Qwen4 35B-A3B, Ollama asked directly | 10.5 | **5.5** | 77, then 56 | 13, then 6 |
+| Qwen4 35B-A3B, **through a whole farm** (seat gate, LiteLLM, Ollama) | 11.3 | **7.2** | 84, then 61 | 25, then 6 |
+| Gemma 4 E4B | 1.6 | 0.7 | 19, then 8 | 0 |
+| Gemma 4 12B | 0.8 | 1.0 | 12, then 12 | 0 |
+| Gemma 4 26B | 0.9 | 1.0 | 12, then 14 | 0 |
+
+- **Decided:** the seat gate gives Qwen4 on Ollama the calmer settings too. Gemma 4 keeps Ollama's.
+- **LiteLLM drops `presence_penalty` on its way to Ollama** (its `ollama_chat` does not list it), so the gate alone would have sent two settings of three. The route now names it (`allowed_openai_params`). Seen at Ollama's door for the 216 requests of the second line: 108 with the
+  three settings, 108 with the temperature the request named and nothing else.
+- Files: the texts in `results/french-ollama-2026-12-31/`.
+
+## The models of a first setup on Ollama (2026-12-30 23:29 to 2026-12-31 00:25)
+
+**Why:** the Farm app's first screen picks a model for the computer in front of it. **How:** `runs/first_setup_models.mjs`, Ollama 0.40.21, thinking off, the RTX PRO 6000 beside the live farm (nobody connected); for the 12B, the card held to 12 GB.
+
+| | Gemma 4 E4B (6.6 GB) | Gemma 4 12B (8 GB) | Gemma 4 26B | Qwen4 35B-A3B |
+|---|---|---|---|---|
+| Context for each of two people | 16,384 | 32,768 | 16,384 | 16,384 |
+| Graphics memory taken | 5,658 MiB | 11,030 MiB, all on the card | 19,900 MiB | 23,775 MiB |
+| One person, tokens a second, two tries | 257, 261 | 179, 181 | 212, 221 | 88, 96 |
+| The 28 questions | 27 (code 9 of 10) | 27 (exact answers 6 of 7) | not run | not run (27 of 28 before, thinking or not) |
+| Reads a screenshot | yes | yes | not run | not run |
+
+- **Qwen4 on Ollama holds up to 34 GB of Windows' memory commit** beside the card: its server keeps the last conversations in memory, up to 8 GB more than at its start. Two hundred requests took it there and it stayed.
+- **Not measured:** their speed on a small card, on a Mac, or on a processor alone.
+
+## Mistral 5 Nano asked not to think (2026-12-31 00:53, spark-2cb5, Basalt 0.9.0)
+
+Open WebUI asks for each chat's title with thinking off. Nano reasons all the same: eight titles of eight came back whole, in **2.0 to 3.9 s** and 70 to 142 tokens, 200 to 490 letters of them reasoning. Qwen4 on the other Spark: 0.4 to 0.6 s, 11 to 18 tokens, no reasoning. So Nano serves the
+chat's small calls, five times slower; nothing comes back empty.
+
 ## Following an object in 6DOF, on films drawn by Blender (2026-12-30, 15:45-15:49)
 
 **Why:** the owner asked for tracking like BundleSDF's (2026-12-29 19:46), and said go on 2026-12-30. A drawn film gives the true place of the object in every picture, so the error is measured, not judged. **How:** Metric6D, with the

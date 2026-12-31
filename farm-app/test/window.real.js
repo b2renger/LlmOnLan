@@ -5,8 +5,8 @@
 //
 // The unpacked app with its own --user-data-dir (its own settings, data and single-instance lock: the Farm app this
 // computer runs is never reached), its update check off. A profile never set up opens the welcome screen and waits for
-// its button: nothing is downloaded, nothing started. Checked: that screen alone, its words against the installer's
-// model, the Electron it runs, no child process but Electron's own; then it is stopped by its process tree.
+// its button: nothing is installed, nothing started (it reads this computer, and a few seconds of one model file to
+// tell the time a download takes). Checked: that screen alone, its models against the farm's own table, the Electron it runs, no child process but Electron's own; then it is stopped by its process tree.
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -44,9 +44,10 @@ const others = () => {   // processes the app started that are not Electron's ow
         seen = await ev(`({ screens: [...document.querySelectorAll('main.screen')].filter((m) => !m.classList.contains('hidden')).map((m) => m.id),
             h1: (document.querySelector('#screen-welcome h1') || {}).textContent,
             button: (document.getElementById('btn-setup') || {}).textContent,
-            list: [...document.querySelectorAll('#screen-welcome .feature-list li')].map((li) => li.textContent.replace(/\\s+/g, ' ').trim()),
+            list: [...document.querySelectorAll('#pick-computer, #pick-name, #pick-line, #pick-size, #pick-warning')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim()),
+            offered: [...document.querySelectorAll('#pick-list input')].map((e) => e.value),
             electron: (navigator.userAgent.match(/Electron\\/([\\d.]+)/) || [])[1] })`);
-        if (seen.screens.length) break;
+        if (seen.offered.length) break;
         await sleep(250);
     }
     // J20 step 3: the drawer's version and its Check for updates (GitHub's release feed, read only). A build with
@@ -59,12 +60,10 @@ const others = () => {   // processes the app started that are not Electron's ow
     await sleep(2000);   // anything it would start on its own, given the time to start
     const started = others();
     assert.deepEqual(seen.screens, ['screen-welcome'], 'a profile never set up shows the welcome screen alone');
-    assert.equal(seen.button, 'Set up this farm');
-    // Its words name the model the installer pulls first (installer.ts MODEL_ID).
-    const installer = fs.readFileSync(path.join(__dirname, '..', 'build', 'main', 'installer.js'), 'utf8');
-    const model = (installer.match(/const MODEL_ID = '([^']+)'/) || [])[1];
-    assert.equal(model, 'gemma4:26b', `the installer pulls ${model}`);
-    assert.ok(seen.list.some((l) => /Gemma 4 26B/.test(l)), `the welcome names Gemma 4 26B: ${JSON.stringify(seen.list)}`);
+    assert.equal(seen.button, 'Install');
+    // It offers the first setup's own table (farm/src/firstModel.js), the model that suits this computer first.
+    const hw = await require('../../farm/src/systemInfo').detectHardware();
+    assert.deepEqual(seen.offered, require('../../farm/src/firstModel').firstChoices(hw).choices.map((c) => c.id), JSON.stringify(seen.list));
     const pkgElectron = require(path.join(__dirname, '..', 'node_modules', 'electron', 'package.json')).version;
     assert.equal(seen.electron, pkgElectron, 'the window runs the Electron the app pins');
     assert.deepEqual(started, [], 'nothing started before the button');

@@ -12,7 +12,9 @@ contextBridge.exposeInMainWorld('farm', {
     onFarmState: (cb: (s: unknown) => void) => ipcRenderer.on('farm-state', (_e, s) => cb(s)),
 
     // First-run setup wizard.
-    startSetup: () => ipcRenderer.invoke('start-setup'),
+    scanSetup: () => ipcRenderer.invoke('scan-setup'),
+    measureDownload: () => ipcRenderer.invoke('measure-download'),
+    startSetup: (modelId?: string) => ipcRenderer.invoke('start-setup', modelId),
     onSetupProgress: (cb: (p: unknown) => void) => ipcRenderer.on('setup-progress', (_e, p) => cb(p)),
 
     // Running-screen controls.
