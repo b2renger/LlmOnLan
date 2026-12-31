@@ -89,18 +89,42 @@
       </div>
       <div class="prefs-split">
       <nav class="prefs-nav" id="prefs-nav" aria-label="Preferences">
+        <button data-page="servers">Servers</button>
         <span class="prefs-group">Tools for the chat</span>
         <button data-page="apps">Creative apps</button>
         <button data-page="home">Home Assistant</button>
-        <span class="prefs-group">Server</span>
-        <button data-page="connection">Connection</button>
         <span class="prefs-group">This computer</span>
         <button data-page="data">Data location</button>
-        <button data-page="startup">Startup &amp; updates</button>
         <button data-page="usage">Usage report</button>
-        <button data-page="about">About</button>
+        <button data-page="about">About &amp; updates</button>
       </nav>
       <div class="modal-body prefs-pages" id="prefs-pages">
+
+        <!-- Servers: first of the list (the owner, 2026-12-31) -->
+        <section class="pref-sec" data-page="servers">
+          <h3>Servers</h3>
+          <p class="pref-hint">Servers are found automatically. On a network that blocks the search, add one by its address, or set the range to search.</p>
+          <div class="pref-row">
+            <form class="add-form" id="pref-add-form" style="flex:1">
+              <input id="pref-add-host" type="text" placeholder="Add by address — e.g. 10.10.16.5" spellcheck="false" />
+              <button class="btn-primary-sm" type="submit">Add</button>
+            </form>
+          </div>
+          <div class="peerchips" id="pref-chips"></div>
+          <div class="pref-row">
+            <label class="scan-toggle"><input type="checkbox" id="pref-auto-scan" /> Auto-search the subnet</label>
+            <button class="btn-ghost" id="pref-rescan">Rescan now</button>
+          </div>
+          <div class="range-row">
+            <span class="pref-label">Search range</span>
+            <input class="in-base" id="range-base" placeholder="10.10" spellcheck="false" />
+            <span class="dotsep">.</span>
+            <input class="in-oct" id="range-t0" /><span class="to">–</span><input class="in-oct" id="range-t1" />
+            <span class="dotsep">.</span>
+            <input class="in-oct" id="range-f0" /><span class="to">–</span><input class="in-oct" id="range-f1" />
+            <button class="btn-ghost" id="range-apply">Apply</button>
+          </div>
+        </section>
 
         <!-- Creative apps: the editors the chat works in while they are open, then the ones it starts itself -->
         <section class="pref-sec" data-page="apps">
@@ -207,32 +231,6 @@
           </details>
         </section>
 
-        <!-- Connection -->
-        <section class="pref-sec" data-page="connection">
-          <h3>Connection</h3>
-          <p class="pref-hint">Servers are found automatically. On a network that blocks the search, add one by its address, or set the range to search.</p>
-          <div class="pref-row">
-            <form class="add-form" id="pref-add-form" style="flex:1">
-              <input id="pref-add-host" type="text" placeholder="Add by address — e.g. 10.10.16.5" spellcheck="false" />
-              <button class="btn-primary-sm" type="submit">Add</button>
-            </form>
-          </div>
-          <div class="peerchips" id="pref-chips"></div>
-          <div class="pref-row">
-            <label class="scan-toggle"><input type="checkbox" id="pref-auto-scan" /> Auto-search the subnet</label>
-            <button class="btn-ghost" id="pref-rescan">Rescan now</button>
-          </div>
-          <div class="range-row">
-            <span class="pref-label">Search range</span>
-            <input class="in-base" id="range-base" placeholder="10.10" spellcheck="false" />
-            <span class="dotsep">.</span>
-            <input class="in-oct" id="range-t0" /><span class="to">–</span><input class="in-oct" id="range-t1" />
-            <span class="dotsep">.</span>
-            <input class="in-oct" id="range-f0" /><span class="to">–</span><input class="in-oct" id="range-f1" />
-            <button class="btn-ghost" id="range-apply">Apply</button>
-          </div>
-        </section>
-
         <!-- Data location -->
         <section class="pref-sec" data-page="data">
           <h3>Data location</h3>
@@ -256,21 +254,6 @@
           </details>
         </section>
 
-        <!-- Startup & updates -->
-        <section class="pref-sec" data-page="startup">
-          <h3>Startup &amp; updates</h3>
-          <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-launch" /> Launch at login</label></div>
-          <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-autoupdate" /> Install app updates automatically</label></div>
-          <div class="pref-row">
-            <button class="btn-ghost" id="check-app-update">Check for app updates</button>
-            <span class="pref-hint" id="app-update-status"></span>
-          </div>
-          <div class="pref-row hidden" id="app-restart-row">
-            <button class="btn-primary-sm" id="app-update-restart">Restart &amp; install update</button>
-          </div>
-          <p class="pref-hint">Closing the window closes everything: the chat engine stops, and your seat on the server frees once it has been idle a while. Reopening takes a moment while the engine restarts.</p>
-        </section>
-
         <!-- Usage report (docs/plans/INSIGHTS_PLAN.md §6.5) -->
         <section class="pref-sec" data-page="usage">
           <h3>Usage report</h3>
@@ -281,12 +264,22 @@
           </div>
         </section>
 
-        <!-- About -->
+        <!-- About & updates: one page, with the start (the owner, 2026-12-31) -->
         <section class="pref-sec" data-page="about">
-          <h3>About</h3>
+          <h3>About &amp; updates</h3>
           <div class="about-grid">
             <span>LlmOnLan (app)</span><span class="ver" id="ver-shell">—</span>
             <span>Open WebUI (chat engine)</span><span class="ver" id="ver-owui">—</span>
+          </div>
+          <p class="pref-hint">Chat experience <a href="#" id="owui-link">powered by Open WebUI</a>.</p>
+
+          <h4>Updates</h4>
+          <div class="pref-row">
+            <button class="btn-ghost" id="check-app-update">Check for app updates</button>
+            <span class="pref-hint" id="app-update-status"></span>
+          </div>
+          <div class="pref-row hidden" id="app-restart-row">
+            <button class="btn-primary-sm" id="app-update-restart">Restart &amp; install update</button>
           </div>
           <div class="pref-row">
             <button class="btn-ghost" id="check-owui-update">Check for chat-engine update</button>
@@ -295,7 +288,11 @@
           <div class="pref-row hidden" id="owui-restart-row">
             <button class="btn-primary-sm" id="owui-update-restart">Restart to apply</button>
           </div>
-          <p class="pref-hint">Chat experience <a href="#" id="owui-link">powered by Open WebUI</a>.</p>
+          <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-autoupdate" /> Install app updates automatically</label></div>
+
+          <h4>Startup</h4>
+          <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-launch" /> Launch at login</label></div>
+          <p class="pref-hint">Closing the window closes everything: the chat engine stops, and your seat on the server frees once it has been idle a while. Reopening takes a moment while the engine restarts.</p>
         </section>
 
       </div>

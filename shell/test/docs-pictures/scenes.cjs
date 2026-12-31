@@ -37,7 +37,7 @@ const scenes = {
     // ---- First steps
     async connect(c) { await fresh(c); const pill = await c.at('#status'); await c.w.click('#status'); await c.sleep(700); await c.shoot([[1, pill], [2, await c.at('#farm-list .farm.active')], [3, await c.at('#add-host')], [5, await c.at('.farm-auto')]]); await c.w.click('#status'); },
     async tabs(c) { await fresh(c); await c.shoot(await Promise.all(['owui', 'motion', 'chat', 'computer', 'docs'].map(async (v, i) => [i + 1, await c.at('#view-' + v)])), { crop: [508, 0, 760, 260] }); },
-    async settings(c) { await fresh(c); const gear = await c.at('#settings-btn'); const sun = await c.at('#theme-toggle'); await prefs(c, 'Data location'); await c.shoot([[1, gear], [2, await c.at('#change-folder')], [3, await c.at('#prefs-nav button', 'Startup')], [4, sun]], { all: true }); await shut(c); },
+    async settings(c) { await fresh(c); const gear = await c.at('#settings-btn'); const sun = await c.at('#theme-toggle'); await prefs(c, 'Data location'); await c.shoot([[1, gear], [2, await c.at('#change-folder')], [3, await c.at('#prefs-nav button', 'About')], [4, sun]], { all: true }); await shut(c); },
     // ---- LOL Chat
     async ask(c) { const o = await fresh(c); await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#chat-input')], [5, await c.oat('[aria-label="New Chat"]')]], { all: true }); },
     async document(c) {

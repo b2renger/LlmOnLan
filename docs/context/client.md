@@ -444,8 +444,10 @@ config‑bridge (the only module that knows OWUI's env surface; the renderer's `
 touches in the contract table), and the shell config store (a hand-rolled `userData/shell-settings.json`,
 `store.ts`). The renderer hosts the chrome, the webview, the settings UI, LOL Vibe and the Computer.
 
-**Preferences panel** (LOL‑owned, ComfyQ‑styled), sections (data location · connection · **assistant
-tools** · **Home Assistant** · startup & updates · **usage report** · about):
+**Preferences panel** (LOL‑owned, ComfyQ‑styled), one page a subject, in the owner's order (2026-12-31: the servers first,
+*About* and *Startup & updates* on one page): servers · creative apps · Home Assistant · data location · usage report · about & updates:
+- **Servers** (the page Preferences open on) — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
+  "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Data location** — show the current `DATA_DIR` (everything: OWUI's data, LOL Vibe's history, the
   Computer's graphs, media and projects); "Change folder…" (Electron `dialog.showOpenDialog`). The panel
   asks first and says the app restarts: **move** copies OWUI's data now (the sidecar stopped), saves
@@ -456,8 +458,6 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   2026-11-05, v0.2.16). A folder link inside a project is carried over as a link, and what it points to is never touched:
   the old folder is removed by `removeTree.ts`, never by a recursive `fs.rmSync`, which in Electron goes through such a
   link and deletes what is behind it (2026-12-30, released in v0.2.33; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
-- **Connection** — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
-  "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Creative apps** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
   `TOOL_SERVER_CONNECTIONS`, since 2026-11-27), a "Test connection" button (the local helper, and what answers on the
   Blender port: Lab's MCP extension, the community add-on, something else or nothing: `util.ts` `probeBlender`), and the
@@ -518,16 +518,15 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   the person for, switch on the tool in the chat (Qwen4 had asked the owner for *"an access token"*).
 - **Home Assistant** (2026-09-30) — address + long-lived token → **Link** (tested before anything is kept), **Test
   connection**, **Forget**, and **Allow commands…** / **Stop commands** (main's native dialog lists the devices).
-- **Startup & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs
-  only on "Restart & install", 2026-11-05, v0.2.16); "Check for app updates"
-  → "Restart & install update"; a close-means-close note. There is no update channel.
 - **Usage report** (2026-11-12, v0.2.18; `docs/plans/INSIGHTS_PLAN.md` §6.5) — what the app counts, in plain
   words, and **Save a usage report…**: the day-by-day counts as JSON (`chat/core/usage.mjs` `report`, built from its
   frozen lists, never copied from storage; the box types it may name come from the Computer's parts registry, read when
   the button is pressed, so counts stored before a restart still show), saved through `ui/transfer.mjs` `download`. Nothing is sent.
-- **About** — the app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
+- **About & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs
+  only on "Restart & install", 2026-11-05, v0.2.16); "Check for app updates" → "Restart & install update"; a
+  close-means-close note; there is no update channel. The app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
   applied on relaunch; only a newer Open WebUI, or the same one rebuilt with a higher `BUNDLE_REV`, never an older one,
-  checked again where the download starts: `sidecarManager.ts` `offerBundle`, the owner 2026-12-10), and explicit "powered by Open WebUI" attribution + link (Preferences ▸ About).
+  checked again where the download starts: `sidecarManager.ts` `offerBundle`, the owner 2026-12-10), and explicit "powered by Open WebUI" attribution + link.
 
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat

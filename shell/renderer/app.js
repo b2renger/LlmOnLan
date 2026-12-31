@@ -222,7 +222,7 @@ function showPrefPage(id) {
   $('prefs-pages').scrollTop = 0;
 }
 $('prefs-nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showPrefPage(b.dataset.page); });
-showPrefPage('apps');
+showPrefPage('servers');
 prefs.close.addEventListener('click', closePrefs);
 prefs.backdrop.addEventListener('click', (e) => { if (e.target === prefs.backdrop) closePrefs(); });
 
