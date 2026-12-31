@@ -241,7 +241,8 @@ export default [
             const ids = await build(h);
 
             await h.click('#lolcomputer .comp-run-all');
-            await h.waitFor(() => (window.LolComputer.debug.computer.running() ? true : null));
+            // The bar is painted just after the run has begun.
+            await h.waitFor(() => (window.LolComputer.debug.computer.running() && document.querySelector('#lolcomputer .comp-run-stop:not(.hidden)') ? true : null));
             const during = await bar(h);
             h.eq(during.stopShown, true, 'Stop takes Run all\'s place while a run is in flight');
             h.eq(during.runShown, false, 'so the bar never offers two ways to think about one run');

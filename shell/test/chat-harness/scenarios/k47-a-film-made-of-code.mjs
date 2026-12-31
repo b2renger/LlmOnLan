@@ -78,7 +78,7 @@ await f.checked;
 parent.postMessage({ k47: { styles: { drawn, wrong: wrong.slice(0, 12), alike, faults: f.faults, grounds: f.shots.map((s) => [...s.grounds].join(' + ')) } } }, '*');
 </script></body></html>`.replace(/\n/g, ' ');
 
-const said = (/** @type {any} */ h, /** @type {string} */ key) => h.waitFor((k) => { const m = /** @type {any} */ (window).__k47.find((/** @type {any} */ x) => k in x); return m || null; }, { timeout: 40000, args: [key] });
+const said = (/** @type {any} */ h, /** @type {string} */ key) => h.waitFor((k) => { const m = /** @type {any} */ (window).__k47.find((/** @type {any} */ x) => k in x); return m || null; }, { timeout: 150000, args: [key] });      // GitHub's Mac draws with no graphics card: 40 s were not enough for every subject in every style
 /** The last reply, once its page was checked; `told`: and once what the check found is written under it, which is a moment later. */
 const row = (/** @type {any} */ h, /** @type {number} */ n, told = false) => h.waitFor((k, wants) => {
     const all = [...document.querySelectorAll('#lolchat .chat-msg.assistant')]; const r = all[all.length - 1];
@@ -155,7 +155,7 @@ export default [
     {
         name: 'k47-b-every-subject-in-every-style-and-what-the-check-hears-in-a-styled-film',
         needsMock: true,
-        timeoutMs: 150000,
+        timeoutMs: 240000,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
             await project(h);
