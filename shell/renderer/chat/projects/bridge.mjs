@@ -349,14 +349,30 @@ export function quitDoor() {
   return { onQuitting: (fn) => root.onAppQuitting(fn) };
 }
 
+/**
+ * What this page would lose at a quit, written now. The LOL Vibe reply on its way (archive A5), and what waits up to 500 ms
+ * for a pause: a draft, a chat's settings, the code being typed, the open graph. Then the store's queue. A quit can be
+ * faster than that pause: Cmd+Q on a Mac asks nothing, and with no Open WebUI running there is nothing to stop first.
+ * The chat and the Computer each call it with their own app, which holds only some of these. @param {any} app
+ */
+export async function saveAtQuit(app) {
+  const { controller, drafts, work, page, drawer, host, repo } = app;
+  await Promise.allSettled([
+    async () => controller && controller.saveStreaming && controller.saveStreaming(),
+    async () => drafts && drafts.flush(),
+    async () => work && work.flush && work.flush(),
+    async () => page && page.flush && page.flush(),
+    async () => { try { if (drawer && drawer.flush) drawer.flush(); } finally { if (host) await host.store.flush(); } },
+  ].map((save) => save()));
+  if (repo && repo.flush) await repo.flush();
+}
+
 /** @param {any} app */
 export function install(app) {
   app.projects = createProjects(door());
   app.projects.renderNotice = (/** @type {HTMLElement} */ host) => renderNotice(host, app.projects);
-  // A quit saves the LOL Vibe reply on its way (archive A5). Only the chat's app has a controller (components exist
-  // before features install); the Computer installs this bridge too (computer/main.mjs) and has nothing to save.
   const quit = quitDoor();
-  if (quit && app.controller && typeof app.controller.saveStreaming === 'function') quit.onQuitting(() => app.controller.saveStreaming());
+  if (quit) quit.onQuitting(() => saveAtQuit(app));
 }
 
 /** A film's shots changed by hand in EffectCraft or AniCraft (src/main/handWork.ts), or null on a build without it. */
