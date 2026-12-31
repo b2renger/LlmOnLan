@@ -65,6 +65,8 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 // just written it, or at a press; and one that was not written here (a film from somebody else, a program changed by another way)
 // never without a yes. What was allowed is kept word for word, in LlmOnLan's data and not in the film's folder.
 const sceneKey = (/** @type {string} */ projectId, /** @type {string} */ id) => `film-scene:${projectId}:${id}`;
+/** Written there when *Make the film* begins a film here, or at the yes of a person: never in the film's folder, which somebody may have sent. Its texts tell the agent what to write, so without this mark even the agent's own program asks. @param {string} projectId */
+const hereKey = (projectId) => `film-here:${projectId}`;
 /** As a turn of LOL Motion begins: the shots of its film whose program was not allowed. The agent may change such a one: it stays somebody else's. @type {Map<string, Promise<Set<string>|null>>} */ const strangers = new Map();
 /** Blender's shots to draw, by film. @type {Map<string, Map<string, {n: number, asked: boolean}>>} */ const inLine = new Map();
 
@@ -125,11 +127,11 @@ async function unknownScenes(app, threadId) {
   for (const s of scenesOf(r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [])) { const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || await app.repo.kvGet(sceneKey(of, s), null) !== f.text) out.add(s); }
   return out;
 }
-/** What the agent has just written for Blender is allowed, and in line. @param {any} app @param {string} threadId @param {string[]} scenes @param {Set<string>|null} strange @param {Map<string, number>} [tries] */
+/** What the agent has just written for Blender is allowed, and in line when the film was begun here. @param {any} app @param {string} threadId @param {string[]} scenes @param {Set<string>|null} strange @param {Map<string, number>} [tries] */
 async function written(app, threadId, scenes, strange, tries) {
   const of = await filmOf(app, threadId); if (!of || !strange) return;
-  const line = inLine.get(of) || new Map(); inLine.set(of, line);
-  for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
+  const line = inLine.get(of) || new Map(); inLine.set(of, line); const here = await app.repo.kvGet(hereKey(of), false);
+  for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); if (here) line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
 }
 
 /** The other files of the film, as they were before the turn. @param {any} app @param {{projectId: string, files: Map<string, string>}} g */
@@ -279,7 +281,7 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(newFilm({ lang, format, style, palette: colours.value }))]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
@@ -507,9 +509,10 @@ function createPanel(host, app) {
   async function render(s, how, line) {
     const of = projectId; const id = s.id; const here = () => projectId === of && !busy && !!film;
     const f = await app.projects.read(of, sourceOf(s)); if (!f || !f.ok || !here()) return false;
-    if (await app.repo.kvGet(sceneKey(of, id), null) !== f.text) {
-      if (!how.asked || !await app.dialogs.confirm({ title: t('film.blTrustTitle', { name: s.name || id }), body: t('film.blTrustBody'), ok: t('film.blTrustOk'), danger: true, focus: 'cancel' })) return false;
-      await app.repo.kvSet(sceneKey(of, id), f.text);
+    const begun = await app.repo.kvGet(hereKey(of), false);
+    if (!begun || await app.repo.kvGet(sceneKey(of, id), null) !== f.text) {
+      if (!how.asked || !await app.dialogs.confirm({ title: t('film.blTrustTitle', { name: s.name || id }), body: begun ? t('film.blTrustBody') : t('film.blFilmBody'), ok: t('film.blTrustOk'), danger: true, focus: 'cancel' })) return false;
+      await app.repo.kvSet(sceneKey(of, id), f.text); await app.repo.kvSet(hereKey(of), true);
     }
     const { style: styled } = await import('../../../assets/agent-page/lol-styles.mjs'); if (!here()) return false;
     const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette }); const now = film.shots.find((/** @type {any} */ x) => x.id === id) || s;

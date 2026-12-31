@@ -237,7 +237,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    - **Its *Done when* is not measured:** 8 right out of 10, twice, and the time of a first draft, need the graphics card. The bench is ready to run (its text is with this session's notes). Until then the figures are the experiment's: 8, then 7.
    - **Its size and its limit:** Blender draws 1280 pixels on the long side, for a film of 1920 (the shot is a little softer than the drawn ones), and a shot that takes more than 20 minutes is stopped.
    - **The program runs with the person's rights**, only while Preferences ▸ Blender is on. Opening a film runs nothing. It runs at once when this LlmOnLan's agent has just written it and it only draws (`onlyDraws`; 367 of 372 scenes the farm's model wrote for the experiment pass it, and the
-     five others ask for Blender's handlers or a hidden import); any other program asks first. The limit that stays, a received film's texts that steer the agent, is in [client](../context/client.md).
+     five others ask for Blender's handlers or a hidden import); any other program asks first, and a film that was not begun here asks once ([client](../context/client.md)).
    - *Left out:* the quick grey draft and *Open in Blender*, cloth and liquids (physika), a title drawn over the shot. *Not checked:* EEVEE through this door, a Mac, Linux.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
