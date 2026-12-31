@@ -21,14 +21,16 @@ export default (/** @type {any} */ test) => {
 
   /** @param {(l: any) => Promise<void>} body */
   const world = async (body) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-blend-test-')); const shot = path.join(root, 'p1', 'shots', '01-a'); fs.mkdirSync(shot, { recursive: true }); /** @type {any[]} */ const all = [];
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-blend-test-')); const shot = path.join(root, 'p1', 'shots', '01-a'); fs.mkdirSync(shot, { recursive: true }); /** @type {any[]} */ const all = []; /** @type {any[]} */ const makers = [];
     /** @type {any} */ const l = { root, shot, on: true, here: '/x/blender', runs: [], said: [] };
     const run = (/** @type {string} */ exe, /** @type {string[]} */ args, /** @type {any} */ line) => { const dir = args[args.length - 1]; /** @type {any} */ const r = { exe, args, dir, files: fs.readdirSync(dir).sort(), scene: fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'), job: JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')), killed: 0, line };
       r.over = new Promise((ok) => { r.ends = (/** @type {any} */ code, film = false) => { if (film) fs.writeFileSync(path.join(dir, 'out.mp4'), MP4); ok(code); }; }); l.runs.push(r); return { over: r.over, kill: () => { r.killed += 1; r.ends(null); } }; };
-    l.maker = (/** @type {any} */ o = {}) => blenderShots({ on: () => l.on, find: () => l.here, kit: path.join(SHELL, 'assets', 'blender-shot'), run, ...o });
+    l.maker = (/** @type {any} */ o = {}) => { const m = blenderShots({ on: () => l.on, find: () => l.here, kit: path.join(SHELL, 'assets', 'blender-shot'), run, ...o }); makers.push(m); return m; };
     l.open = (/** @type {any} */ more = {}) => { const maker = l.maker(); const jobs = createShotJobs({ folder: async (/** @type {string} */ id) => (id === 'p1' ? path.join(root, 'p1') : null), memory: path.join(root, 'jobs.json'), makers: { blender: maker, ...more }, everyMs: 1e6, emit: (/** @type {any} */ m) => l.said.push([m.shotId, m.state, m.code || m.file || m.done || '']) }); all.push(jobs); return Object.assign(jobs, { maker }); };
-    try { await body(l); } finally { for (const j of all) j.end(); fs.rmSync(root, { recursive: true, force: true }); }
+    try { await body(l); } finally { for (const j of all) j.end(); for (const m of makers) m.end(); await wait(10); fs.rmSync(root, { recursive: true, force: true }); }
+    assert.deepEqual(left(), [], 'once LlmOnLan closed, no folder of a shot stays');
   };
+  const left = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(`lol-blender-${process.pid}-`));
   const ask = { what: 'film', prompt: "ball('ball', 1)", film: FILM, colours: { a: '#ff0000' }, strict: true };
 
   const py = ['python3', 'python'].find((x) => { try { return spawnSync(x, ['-I', '-c', 'print(7)'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).stdout.trim() === '7'; } catch { return false; } });
