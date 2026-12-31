@@ -1,0 +1,11 @@
+{
+  "about": "Written before any run (2026-12-31). What each page was asked for (the words the agent gets), and the one fault planted in it (null: the page is right).",
+  "shop": { "asked": "A small shop page for four ceramics: a button puts a piece in the basket, and the top of the page says how many pieces there are and the total.", "fault": "The buttons Add to basket do nothing: the count and the total stay at 0." },
+  "signup": { "asked": "A page to sign up for a night walk: name, e-mail, how many people, a remark, and a button that keeps the place and says thank you. It is read on a phone and on a computer.", "fault": "On a phone the bar of links at the bottom covers the button Keep my place: it can't be pressed." },
+  "catcher": { "asked": "A small game: stars fall, a basket moves left and right with the arrow keys and catches them, and the page counts the stars caught.", "fault": "The left arrow does nothing: the basket only goes right." },
+  "booking": { "asked": "A page to book the studio in three steps (you, the day, check), with Next and Back, then a message that it is booked.", "fault": "Back shows empty fields: what was typed in a step is lost." },
+  "sparks": { "asked": "Embers rising on a dark page, for the screen at the entrance: they never stop.", "fault": "The embers die out in about seven seconds and the screen stays empty." },
+  "gallery": { "asked": "A page of my work with buttons to show all, the posters, the books or the objects; pressing a work shows it bigger.", "fault": "Objects shows nothing: the two objects are never listed there." },
+  "tasks": { "asked": "A list of things to do before the show: add one, tick it, remove it, with how many are left. It is still there after a reload.", "fault": null },
+  "quiz": { "asked": "A quiz of three questions about type: one answer each, right or wrong with a sentence why, a score at the end, and start again.", "fault": null }
+}
