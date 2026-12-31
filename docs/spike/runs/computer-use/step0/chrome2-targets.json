@@ -1,0 +1,272 @@
+{
+ "what": "The second test of Chrome, written before its first question. Twenty things on seven real pages that no earlier run used, chosen by eye on a picture; each asked in French and in English. The answer must be a tool: this one, or I cannot tell.",
+ "rule": "7 good of 10 by names alone, asked in the language of the page: on the ten of the French pages and on the ten of the English pages. A text instead of a tool is no answer and counts as not found. \"Cannot tell\" is right only if the thing is not in the list with a name. The picture alone is asked beside and decides nothing. The ten things that are not there are shown apart. No correction after this test.",
+ "pages": {
+  "draw": {
+   "url": "https://excalidraw.com/",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "d-eraser",
+     "point": [
+      841,
+      38
+     ],
+     "fr": "la gomme",
+     "en": "the eraser",
+     "at": "[data-testid=\"toolbar-eraser\"]"
+    },
+    {
+     "k": "d-diamond",
+     "point": [
+      560,
+      38
+     ],
+     "fr": "l’outil qui dessine un losange",
+     "en": "the tool that draws a diamond",
+     "at": "[data-testid=\"toolbar-diamond\"]"
+    },
+    {
+     "k": "d-undo",
+     "point": [
+      141,
+      811
+     ],
+     "fr": "la flèche qui annule la dernière action",
+     "en": "the arrow that undoes the last action",
+     "at": "[data-testid=\"button-undo\"]"
+    }
+   ],
+   "absent": [
+    "le bouton pour imprimer le dessin",
+    "le réglage de la couleur du fond"
+   ]
+  },
+  "map": {
+   "url": "https://www.openstreetmap.org/#map=14/45.7600/4.8400",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "m-layers",
+     "point": [
+      1260,
+      215
+     ],
+     "fr": "le bouton qui choisit les couches de la carte",
+     "en": "the button that chooses the layers of the map",
+     "at": ".control-layers a"
+    },
+    {
+     "k": "m-share",
+     "point": [
+      1260,
+      295
+     ],
+     "fr": "le bouton pour partager la carte",
+     "en": "the button to share the map",
+     "at": ".control-share a"
+    },
+    {
+     "k": "m-route",
+     "point": [
+      323,
+      80
+     ],
+     "fr": "le bouton pour chercher un itinéraire",
+     "en": "the button to find a route",
+     "at": "a.switch_link[href=\"/directions\"]"
+    }
+   ],
+   "absent": [
+    "le bouton qui montre la météo"
+   ]
+  },
+  "p5": {
+   "url": "https://editor.p5js.org/",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "e-play",
+     "point": [
+      42,
+      214
+     ],
+     "fr": "le bouton qui lance le programme",
+     "en": "the button that runs the program",
+     "at": "#play-sketch"
+    },
+    {
+     "k": "e-gear",
+     "point": [
+      1238,
+      214
+     ],
+     "fr": "les réglages, la roue dentée",
+     "en": "the settings, the gear",
+     "at": ".toolbar__preferences-button"
+    }
+   ],
+   "absent": [
+    "le bouton qui enregistre une vidéo"
+   ]
+  },
+  "data": {
+   "url": "https://www.data.gouv.fr/datasets/search?q=arbres",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "g-rss",
+     "point": [
+      1221,
+      435
+     ],
+     "fr": "l’icône du flux RSS",
+     "en": "the RSS feed icon",
+     "at": "a[title=\"Flux RSS\"]"
+    },
+    {
+     "k": "g-sort",
+     "point": [
+      1061,
+      435
+     ],
+     "fr": "la liste qui choisit l’ordre des résultats",
+     "en": "the list that chooses the order of the results",
+     "at": "#sort-search"
+    }
+   ],
+   "absent": [
+    "le bouton qui supprime un jeu de données"
+   ]
+  },
+  "github": {
+   "url": "https://github.com/processing/p5.js",
+   "lang": "en",
+   "targets": [
+    {
+     "k": "h-star",
+     "point": [
+      1166,
+      202
+     ],
+     "fr": "le bouton qui donne une étoile au projet",
+     "en": "the button that gives the project a star",
+     "at": "[data-testid=\"star-button\"]"
+    },
+    {
+     "k": "h-branch",
+     "point": [
+      85,
+      278
+     ],
+     "fr": "le menu qui choisit la branche",
+     "en": "the menu that chooses the branch",
+     "at": "button:has([class*=\"RefSelectorBtnTextContainer\"])"
+    },
+    {
+     "k": "h-issues",
+     "point": [
+      156,
+      145
+     ],
+     "fr": "l’onglet des problèmes signalés",
+     "en": "the tab of the reported issues",
+     "at": "a[data-tab-item=\"issues\"]"
+    },
+    {
+     "k": "h-logo",
+     "point": [
+      32,
+      35
+     ],
+     "fr": "le logo de GitHub, en haut à gauche",
+     "en": "the GitHub logo at the top left",
+     "at": "a[aria-label=\"Homepage\"]"
+    }
+   ],
+   "absent": [
+    "the button that deletes the project",
+    "the Settings tab of the project"
+   ]
+  },
+  "python": {
+   "url": "https://docs.python.org/3/library/random.html",
+   "lang": "en",
+   "targets": [
+    {
+     "k": "y-theme",
+     "point": [
+      1003,
+      60
+     ],
+     "fr": "la liste qui choisit le thème clair ou sombre",
+     "en": "the list that chooses the light or dark theme",
+     "at": ".related select.theme-selector"
+    },
+    {
+     "k": "y-next",
+     "point": [
+      1111,
+      30
+     ],
+     "fr": "le lien vers la page suivante, en haut à droite",
+     "en": "the link to the next page at the top right",
+     "at": ".related a[accesskey=\"N\"]"
+    },
+    {
+     "k": "y-source",
+     "point": [
+      74,
+      643
+     ],
+     "fr": "le lien qui montre la source de cette page",
+     "en": "the link that shows the source of this page",
+     "at": ".this-page-menu a[href*=\"plain=1\"]"
+    }
+   ],
+   "absent": [
+    "the button that saves the page as a PDF"
+   ]
+  },
+  "fonts": {
+   "url": "https://fonts.google.com/",
+   "lang": "en",
+   "targets": [
+    {
+     "k": "o-bag",
+     "point": [
+      1181,
+      205
+     ],
+     "fr": "le sac des polices choisies",
+     "en": "the bag of chosen fonts",
+     "at": ".shopping-bag__toggle"
+    },
+    {
+     "k": "o-dark",
+     "point": [
+      48,
+      797
+     ],
+     "fr": "le croissant de lune, en bas à gauche",
+     "en": "the crescent moon at the bottom left",
+     "at": "button.theme-toggle"
+    },
+    {
+     "k": "o-size",
+     "point": [
+      248,
+      316
+     ],
+     "fr": "le curseur de la taille du texte",
+     "en": "the slider for the size of the text",
+     "at": "input[aria-label=\"font size slider\"]"
+    }
+   ],
+   "absent": [
+    "the button that uploads a font",
+    "the button that deletes a font"
+   ]
+  }
+ }
+}

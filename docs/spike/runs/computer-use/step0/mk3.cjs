@@ -1,0 +1,13 @@
+// The third set: written from the pictures of out/peek2-*.png before any list of names was seen (2026-12-31, 17:40). Writes chrome3-targets.json.
+const fs = require('fs'); const at = fs.existsSync(__dirname + '/chrome3-at.json') ? JSON.parse(fs.readFileSync(__dirname + '/chrome3-at.json', 'utf8')) : {};
+const P = (url, lang, targets, absent) => ({ url, lang, targets: targets.map(([k, x, y, words]) => ({ k, point: [x, y], [lang]: words, at: at[k] || 'html' })), absent });
+fs.writeFileSync(__dirname + '/chrome3-targets.json', JSON.stringify({
+    what: 'For the rule "press only when the names and the picture agree", an idea seen on test 2’s own answers and tried here on new things: ten that are there and ten that are not, on four real pages no earlier run used, asked in the language of the page.',
+    agree: 'The point given from the picture falls inside the rectangle of the thing given from the names. "Cannot tell", or no answer, in either: they do not agree.',
+    count: 'Of the ten that are there: right things kept, right things lost. Of all twenty: wrong things named, and how many of them are stopped. One run, no correction.',
+    pages: {
+        three: P('https://threejs.org/editor/', 'fr', [['t-rotate', 465, 770, 'l’outil qui fait tourner l’objet'], ['t-fog', 1135, 375, 'la liste du brouillard'], ['t-play', 308, 827, 'le bouton qui lance l’animation']], ['la liste des polices de caractères', 'le bouton du micro', 'le bouton qui envoie la scène par e-mail']),
+        calc: P('https://www.desmos.com/calculator?lang=fr', 'fr', [['c-out', 1256, 148, 'le bouton qui éloigne le graphique, le moins'], ['c-hide', 391, 70, 'la double flèche qui cache la liste'], ['c-share', 1137, 21, 'l’icône pour partager le graphique']], ['la corbeille', 'le curseur du volume']),
+        mdn: P('https://developer.mozilla.org/en-US/docs/Web/CSS/color', 'en', [['n-theme', 1054, 173, 'the button that changes the theme'], ['n-filter', 130, 215, 'the field that filters the list on the left']], ['the shopping cart', 'the print button']),
+        arxiv: P('https://arxiv.org/search/advanced', 'en', [['x-add', 422, 326, 'the button that adds another search term'], ['x-excl', 310, 586, 'the round button that leaves out cross-listed papers']], ['the dark mode button', 'the button that saves the search', 'the button that deletes an account']),
+    } }, null, 1)); const T = JSON.parse(fs.readFileSync(__dirname + '/chrome3-targets.json')); const l = Object.values(T.pages); console.log(l.flatMap((p) => p.targets).length, l.flatMap((p) => p.absent).length, l.flatMap((p) => p.targets).filter((x) => x.at === 'html').map((x) => x.k).join(' ') || 'all have a place');
