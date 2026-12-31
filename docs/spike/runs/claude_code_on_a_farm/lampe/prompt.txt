@@ -1,0 +1,6 @@
+Je débute avec Arduino. Écris-moi le croquis d'une lampe d'ambiance pour une carte Uno :
+- un potentiomètre sur A0 règle la luminosité d'une LED branchée sur la broche 9 ;
+- un bouton entre la broche 2 et la masse, sans résistance à ajouter, allume et éteint la lampe (un appui = un changement, même si le bouton rebondit ou si on le garde enfoncé) ;
+- la lampe est éteinte au démarrage ;
+- deux fois par seconde, le moniteur série (9600 bauds) affiche la luminosité de la lampe en %, 0 % quand elle est éteinte.
+N'utilise pas delay(). Mets le croquis dans lampe/lampe.ino et explique le câblage dans CABLAGE.md, simplement, pour des étudiants en design.

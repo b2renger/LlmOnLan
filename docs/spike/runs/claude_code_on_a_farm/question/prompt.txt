@@ -1,0 +1,6 @@
+Une classe de 30 étudiants se connecte à un serveur dont voici le code, et certains voient un message d'erreur au lieu d'une réponse. Sans rien modifier, réponds en français, en quelques lignes :
+1. quel fichier et quelle fonction décident si une personne a une place ;
+2. quel code HTTP et quel code d'erreur (le champ "code") reçoit une personne refusée parce que tout est pris ;
+3. par défaut, au bout de combien de temps sans rien demander une place est rendue, et quel réglage de la configuration change cette durée ;
+4. comment le serveur reconnaît une même personne d'une demande à l'autre.
+Donne pour chaque point le fichier et la ligne.
