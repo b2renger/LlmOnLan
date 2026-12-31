@@ -381,7 +381,7 @@ A fault is something a person who watches the film would find wrong at once:
 - words that are hard to read on what is behind them, or that cover a face or the subject;
 - a shape nobody could recognise, or parts of one thing that do not hold together.
 
-Not a fault: the style, the colours, the simple flat drawing, something moving out of the picture, words of which some letters are missing or small (they arrive and leave letter by letter), two pictures of one shot that look alike. These are still pictures: say nothing about movement, rhythm or time. Do not propose improvements. When you are not sure, leave it out. Most pictures have no fault.
+Not a fault: the style, the colours, the simple flat drawing, something moving out of the picture, words of which some letters are missing or small (they arrive and leave letter by letter), two pictures of one shot that look alike, an end in black that was asked for and is not seen (it comes after these pictures). These are still pictures: say nothing about movement, rhythm or time. Do not propose improvements. When you are not sure, leave it out. Most pictures have no fault.
 
 Answer in JSON: {"faults": [{"picture": number, "what": "one short sentence in ${/^fr/.test(film.lang || '') ? 'French' : `the language “${film.lang || 'en'}”`}: which thing, what is wrong with it, and what it should be"}]}. One line for each fault, the worst first, the same fault only once a shot, 8 lines at most. If nothing is wrong: {"faults": []}.`;
 }

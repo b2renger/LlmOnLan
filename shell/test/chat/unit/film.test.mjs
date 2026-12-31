@@ -113,7 +113,7 @@ export default (/** @type {any} */ test) => {
 
   test('look: the model is told what each picture must show, and nothing of its answer is taken as it comes', () => {
     const cells = momentsOf(film.shots.map((s, i) => ({ id: s.id, name: s.name, start: i * 4, seconds: s.seconds, state: 'made' }))).flat();
-    const words = askLook(film, cells); assert.match(words, /- “Le départ” \(pictures 1, 2, 3\): Lina part à vélo\./); assert.match(words, /in French/); assert.match(words, /say nothing about movement/);
+    const words = askLook(film, cells); assert.match(words, /- “Le départ” \(pictures 1, 2, 3\): Lina part à vélo\./); assert.match(words, /in French/); assert.match(words, /say nothing about movement/); assert.match(words, /Not a fault: .*an end in black that was asked for and is not seen/, 'the sheets are drawn without it (lol-motion.mjs, hands)');
     assert.match(askLook({ ...film, lang: 'en' }, cells), /the language “en”/);
     assert.deepEqual(readLook({ faults: [{ picture: 4, what: '  Elle  flotte.\n' }, { picture: 99, what: 'x' }, { picture: 'a' }, null, { picture: 1, what: '' }] }, cells), [{ id: cells[3].id, in: cells[3].in, what: 'Elle flotte.' }]);
     assert.deepEqual([readLook(null, cells), readLook({ faults: 'no' }, cells)], [[], []]); assert.ok(LOOK_SCHEMA.properties.faults.maxItems <= 8);
