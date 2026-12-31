@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presentation Timer</title>
+<style>
+  :root {
+    --bg: #101418;
+    --panel: #1a2027;
+    --text: #f2f5f7;
+    --muted: #8b98a5;
+    --accent: #34c77b;      /* green = plenty of time */
+    --warn: #f5a623;        /* amber */
+    --danger: #ff4d4f;      /* red = last minute */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- Setup screen ---------- */
+  #setup {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 40px;
+  }
+  #setup h1 { font-size: 42px; font-weight: 600; }
+  #setup p { color: var(--muted); font-size: 20px; }
+  #names {
+    width: min(720px, 90vw);
+    height: 220px;
+    background: var(--panel);
+    border: 1px solid #2b343d;
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 26px;
+    padding: 20px 24px;
+    resize: none;
+    line-height: 1.7;
+  }
+  #names:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .duration-row { display: flex; align-items: center; gap: 12px; font-size: 22px; color: var(--muted); }
+  #minutes {
+    width: 90px;
+    background: var(--panel);
+    border: 1px solid #2b343d;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 24px;
+    padding: 8px 12px;
+    text-align: center;
+  }
+
+  /* ---------- Buttons ---------- */
+  button {
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 600;
+    padding: 16px 42px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform .08s ease, filter .15s ease;
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; cursor: default; filter: none; }
+  .btn-primary { background: var(--accent); color: #06130c; }
+  .btn-neutral { background: #2b343d; color: var(--text); }
+  .btn-next    { background: #3b82f6; color: #fff; }
+
+  /* ---------- Timer screen ---------- */
+  #timerScreen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2vh;
+    padding: 3vh 4vw;
+  }
+  body.running #setup { display: none; }
+  body.running #timerScreen { display: flex; }
+
+  #speakerName {
+    font-size: clamp(48px, 8vw, 120px);
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-align: center;
+  }
+  #speakerCount { color: var(--muted); font-size: clamp(18px, 2.4vw, 32px); }
+
+  #clock {
+    font-size: clamp(90px, 16vw, 240px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  #clock.warning { color: var(--warn); }
+  #clock.danger  { color: var(--danger); animation: pulse 1s ease-in-out infinite; }
+  #clock.overtime { color: var(--danger); animation: none; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* progress bar */
+  #barWrap {
+    width: min(1600px, 92vw);
+    height: clamp(18px, 3vh, 34px);
+    background: #232b33;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #bar {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width .2s linear, background-color .3s;
+  }
+  #bar.warning { background: var(--warn); }
+  #bar.danger  { background: var(--danger); }
+
+  #controls { display: flex; gap: 24px; margin-top: 1vh; }
+
+  /* done overlay */
+  #doneOverlay {
+    position: fixed; inset: 0;
+    background: rgba(255, 77, 79, .18);
+    display: none;
+    align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  body.timeUp #doneOverlay { display: flex; }
+  #doneOverlay span {
+    font-size: clamp(60px, 10vw, 160px);
+    font-weight: 800;
+    color: var(--danger);
+    background: rgba(16,20,24,.75);
+    padding: 2vh 5vw;
+    border-radius: 24px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <h1>Presentation Timer</h1>
+    <p>One name per line. Each person gets the time you set below.</p>
+    <textarea id="names" spellcheck="false" placeholder="Alice Martin&#10;Bob Chen&#10;Sofia Ruiz"></textarea>
+    <div class="duration-row">
+      <label for="minutes">Minutes per person:</label>
+      <input id="minutes" type="number" min="1" max="120" value="5">
+    </div>
+    <button class="btn-primary" id="startBtn">Start presentation</button>
+  </section>
+
+  <!-- TIMER -->
+  <section id="timerScreen">
+    <div id="speakerName">—</div>
+    <div id="speakerCount"></div>
+    <div id="clock">5:00</div>
+    <div id="barWrap"><div id="bar"></div></div>
+    <div id="controls">
+      <button class="btn-neutral" id="pauseBtn">Pause</button>
+      <button class="btn-next" id="nextBtn">Next person ▸</button>
+    </div>
+  </section>
+
+  <div id="doneOverlay"><span>TIME'S UP</span></div>
+
+<script>
+(function () {
+  const namesEl   = document.getElementById('names');
+  const minutesEl = document.getElementById('minutes');
+  const startBtn  = document.getElementById('startBtn');
+  const pauseBtn  = document.getElementById('pauseBtn');
+  const nextBtn   = document.getElementById('nextBtn');
+  const nameOut   = document.getElementById('speakerName');
+  const countOut  = document.getElementById('speakerCount');
+  const clockEl   = document.getElementById('clock');
+  const bar       = document.getElementById('bar');
+
+  let speakers = [];
+  let idx = 0;
+  let totalMs = 5 * 60 * 1000;
+  let remainingMs = totalMs;
+  let lastTick = null;
+  let rafId = null;
+  let running = false;
+  let timeUp = false;
+
+  function fmt(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.9);
+    } catch (e) { /* audio not available */ }
+  }
+
+  function render() {
+    const secLeft = remainingMs / 1000;
+    clockEl.textContent = remainingMs <= 0 ? '0:00' : fmt(remainingMs);
+
+    // bar shows fraction of the speaker's time left
+    const frac = Math.max(0, Math.min(1, remainingMs / totalMs));
+    bar.style.width = (frac * 100) + '%';
+
+    const danger = secLeft <= 60 && secLeft > 0;
+    const warning = !danger && secLeft <= 120 && secLeft > 0;
+
+    clockEl.className = remainingMs <= 0 ? 'overtime' : (danger ? 'danger' : warning ? 'warning' : '');
+    bar.className     = danger ? 'danger' : warning ? 'warning' : '';
+  }
+
+  function tick(ts) {
+    if (!running) return;
+    if (lastTick !== null) {
+      remainingMs -= ts - lastTick;
+      if (remainingMs <= 0 && !timeUp) {
+        remainingMs = 0;
+        timeUp = true;
+        document.body.classList.add('timeUp');
+        beep();
+        pauseBtn.textContent = 'Resume';
+      }
+    }
+    lastTick = ts;
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function setRunning(on) {
+    running = on;
+    document.body.classList.toggle('running', true);
+    pauseBtn.textContent = on ? 'Pause' : 'Resume';
+    if (on) {
+      lastTick = null;
+      rafId = requestAnimationFrame(tick);
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      lastTick = null;
+    }
+  }
+
+  function loadSpeaker(i) {
+    idx = i;
+    nameOut.textContent = speakers[idx] || '—';
+    countOut.textContent = (idx + 1) + ' of ' + speakers.length;
+    totalMs = remainingMs = parseFloat(minutesEl.value || 5) * 60 * 1000;
+    timeUp = false;
+    document.body.classList.remove('timeUp');
+    render();
+  }
+
+  startBtn.addEventListener('click', () => {
+    speakers = namesEl.value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!speakers.length) { namesEl.focus(); return; }
+    loadSpeaker(0);
+    setRunning(true);
+  });
+
+  pauseBtn.addEventListener('click', () => setRunning(!running));
+
+  nextBtn.addEventListener('click', () => {
+    if (idx + 1 < speakers.length) {
+      loadSpeaker(idx + 1);
+      setRunning(true);
+    } else {
+      // last speaker: stop and offer to go back to setup
+      setRunning(false);
+      if (confirm('That was the last person. Go back to the list?')) {
+        document.body.classList.remove('running', 'timeUp');
+        namesEl.focus();
+      } else {
+        nextBtn.disabled = true;
+        nameOut.textContent += '  ✔ done';
+      }
+    }
+  });
+
+  // Keyboard shortcuts for the operator: Space = pause/resume, N or → = next
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('running')) return;
+    if (e.code === 'Space') { e.preventDefault(); setRunning(!running); }
+    else if (e.key === 'n' || e.key === 'ArrowRight') nextBtn.click();
+  });
+
+  // Keep the bar honest when switching tabs (rAF pauses there) — also update on visibility
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && running) lastTick = null;
+  });
+})();
+</script>
+</body>
+</html>

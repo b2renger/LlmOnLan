@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before the show</title>
+<style>
+  body { margin: 0; background: #f3f0ff; color: #221c3a; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 520px; margin: 40px auto; padding: 0 20px; }
+  form { display: flex; gap: 8px; }
+  input[type=text] { flex: 1; min-width: 0; padding: 10px; font: inherit; border: 1px solid #b7abdf; border-radius: 8px; }
+  button { font: inherit; padding: 10px 14px; border: 0; border-radius: 8px; background: #5a3fc0; color: #fff; cursor: pointer; }
+  button:disabled { background: #b9b1d6; cursor: default; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ddd5f7; }
+  li label { flex: 1; }
+  li.done label { text-decoration: line-through; color: #7d739e; }
+  li button { background: none; color: #a02050; padding: 6px 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Before the show</h1>
+  <form id="add"><input type="text" id="what" aria-label="Something to do" placeholder="Hang the lights"><button disabled>Add</button></form>
+  <ul id="list"></ul>
+  <p id="left" role="status"></p>
+</main>
+<script src="tasks.js"></script>
+</body>
+</html>

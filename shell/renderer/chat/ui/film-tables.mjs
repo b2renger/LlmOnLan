@@ -29,6 +29,7 @@ const maker = (doc) => (/** @type {string} */ tag, cls = '', /** @type {string} 
 /** @param {any} make @param {string} words @param {string} cls @param {() => void} fn */
 const button = (make, words, cls, fn) => { const b = make('button', `chat-proj-btn ${cls}`, words); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
+/** A table as a person knows it: its number, and the name of its file when it has one. @param {{id: string, name: string}} x */ export const tableLabel = (x) => { const n = t('film.tableNo', { n: x.id.slice(6) }); return x.name ? `${n}, ${x.name}` : n; };
 /** Lines that a person left in a text: they are not offered again. In memory only. @type {Set<string>} */ const left = new Set();
 /** What shows the tables of a film. @type {Set<() => void>} */ const hears = new Set();
 
@@ -131,8 +132,8 @@ function offerFor(app, o) {
 /** A field of the page. Its new text is told as if it had been typed there, then left. @param {any} box */
 const inBox = (box) => ({ text: () => String(box.value || ''), set: (/** @type {string} */ s) => { box.value = s; box.dispatchEvent(new Event('input', { bubbles: true })); box.dispatchEvent(new Event('change', { bubbles: true })); } });
 
-/** The tables in the film's panel: the button, those the film has, and the offer of its fields. @param {any} app @param {any} doc @param {() => string} film the open film, '' at the start */
-export function createTables(app, doc, film) {
+/** The tables in the film's panel: the button, those the film has, and the offer of its fields. @param {any} app @param {any} doc @param {() => string} film the open film, '' at the start @param {() => void} [changed] one came, or went */
+export function createTables(app, doc, film, changed = () => {}) {
   const make = maker(doc); const el = make('div', 'film-tables'); el.hidden = !tablesDoor(); const list = make('ul', 'film-table-list'); const hint = make('p', 'chat-proj-note', t('film.tableHint'));
   /** Said yes to before the film is made: kept with it, as it is made. @type {{id: string, table: any}[]} */ let pending = [];
   const open = button(make, t('film.tableGive'), 'film-table-give', () => { void give(app, film(), pending); }); open.title = t('film.tipTable'); el.append(open, list, hint);
@@ -140,10 +141,11 @@ export function createTables(app, doc, film) {
   async function paint() {
     if (!tablesDoor()) return; const of = film(); const l = of ? await tablesOf(of) : pending.map((p) => ({ id: p.id, name: p.table.name, columns: p.table.columns, rows: p.table.rows.length })); if (of !== film()) return; shown = l; hint.hidden = !l.length;
     list.replaceChildren(...l.map((x) => {
-      const li = make('li'); const label = t('film.tableNo', { n: x.id.slice(6) }); const span = make('span', '', t('film.tableRow', { count: x.rows, name: x.name ? `${label}, ${x.name}` : label, columns: x.columns.map((/** @type {any} */ c) => c.name).join(', '), n: plain(x.rows) })); span.title = span.textContent;
+      const li = make('li'); const label = t('film.tableNo', { n: x.id.slice(6) }); const span = make('span', '', t('film.tableRow', { count: x.rows, name: tableLabel(x), columns: x.columns.map((/** @type {any} */ c) => c.name).join(', '), n: plain(x.rows) })); span.title = span.textContent;
       const out = button(make, '×', 'film-table-out', () => { void app.dialogs.confirm({ title: t('film.tableOutTitle', { name: label }), body: t('film.tableOutBody'), ok: t('film.tableOutOk') }).then(async (/** @type {boolean} */ yes) => { if (!yes) return; const door = tablesDoor(); if (of && door) { const w = await door.remove(of, x.id).catch(() => null); if (!w || !w.ok) app.dialogs.toast(t('film.tableNotOut', { why: String((w && w.code) || '?') })); } else pending = pending.filter((p) => p.id !== x.id); void paint(); }); });
       out.setAttribute('aria-label', t('film.tableOut', { name: label })); out.title = out.getAttribute('aria-label'); li.append(span, out); return li;
     }));
+    changed();
   }
   const hear = () => { void paint(); }; hears.add(hear);
   return {

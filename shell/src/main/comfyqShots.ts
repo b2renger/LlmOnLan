@@ -1,6 +1,8 @@
 // A film's shot made by ComfyQ (LOL_MOTION_PLAN step 6): a picture first, then a clip that starts on it. What a booking takes is read
 // from ComfyQ's own list and guides (its docs/mcp.md): a card is chosen by its kind and by what it asks for, never by its name, which
 // is that machine's business and changes. shotJobs.ts keeps and follows the job.
+// Or a ready-made card that the person picked (MOTION_IDEAS_PLAN step 5): a title, a chart, a move in a picture. It is told what their form shows
+// (projects/film-cards.mjs makes the form from the card's guide), and this file adds nothing to that.
 import * as fs from 'fs';
 import * as path from 'path';
 import { Refused, boxOf, filesOf, type Direct } from './comfyqOwn';
@@ -36,6 +38,24 @@ export function settingsFor(guide: any, film: { width: number; height: number; s
     const long = number(/^(duration|length)\b/i); if (long) out[long.key] = near(Math.ceil(film.seconds), long);
     return out;
 }
+/** A card that makes a whole shot by itself. `card`: its id without its machine, for several may have it. `pictures`, `table`: what it works from. */
+export interface Made extends Card { does: string; what: What; pictures: boolean; table: boolean }
+/** What a card must be given, from `needs` when it says so, else from the words of `give` ("a picture (Your picture), then a prompt"). Null: something a film has not. */
+function needsOf(c: any): { pictures: boolean; table: boolean } | null {
+    if (Array.isArray(c.needs)) return c.needs.every((n: unknown) => n === 'picture' || n === 'table') ? { pictures: c.needs.includes('picture'), table: c.needs.includes('table') } : null;
+    const give = String(c.give || ''); if (/(?:^|, then )a (?:video|sound|3D model|picture with a painted area)\b/.test(give)) return null;
+    return { pictures: /(?:^|, then )a picture\b/.test(give), table: /(?:^|, then )text \([^)]*\btable\b/i.test(give) };
+}
+/** PURE: the ready-made cards served now, each once, on the machine that is free, else the quickest: those of the kind "motion graphics" that return a film or a picture, and work from words, pictures or a table. */
+export function madeCards(list: any): (Made & { at: string })[] {
+    const cut = (v: unknown, most = 80) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, most); const out = new Map<string, Made & { at: string }>();
+    const all = (Array.isArray(list && list.cards) ? list.cards : []).filter((c: any) => c && c.card && /^motion[- ]graphics\b/i.test(String(c.kind || '')));
+    for (const c of all.sort((a: any, b: any) => Number(b.queue === 'free') - Number(a.queue === 'free') || secondsOf(a.typical) - secondsOf(b.typical))) {
+        const id = String(c.card).split('@')[0]; const needs = needsOf(c); const gives = String(c.returns || c.kind); const what: What | null = /\bvideo\b/i.test(gives) ? 'clip' : /\b(picture|image)\b/i.test(gives) ? 'picture' : null;
+        if (needs && what && !out.has(id)) out.set(id, { card: id, at: String(c.card), title: cut(c.title), does: cut(c.does, 300), typical: cut(c.typical), queue: cut(c.queue), machine: cut(c.machine), what, ...needs });
+    }
+    return [...out.values()];
+}
 const KIND: Record<What, string> = { picture: 'image', clip: 'video' };
 const OPENS: Record<What, RegExp> = { picture: /\.(png|jpe?g|webp)$/i, clip: /\.(mp4|webm)$/i };
 
@@ -52,14 +72,38 @@ async function prepared(d: Direct, ask: ShotAsk): Promise<Record<string, unknown
     return { card: c.card, prompt: ask.prompt, settings: settingsFor(guide, ask.film), ...(ask.from ? { files } : {}), wait_seconds: 0 };
 }
 
-export function comfyqShots(direct: () => Direct | null): Maker & { cards: () => Promise<{ picture: Card | null; clip: Card | null }> } {
+/** The card, where it is served now, and its guide. */
+async function cardNow(d: Direct, id: string): Promise<{ made: Made & { at: string }; guide: any }> {
+    const made = madeCards(await d.tool('comfyq_list_cards', {})).find((c) => c.card === id); if (!made) throw new Refused('no ComfyQ machine has this card open now', 'E_NOCARD');
+    return { made, guide: await d.tool('comfyq_card_guide', { card: made.at }) };
+}
+/** What the booking of a ready-made card says: what the form shows, its words as the prompt when the card has one, and its pictures, sent to its machine. A field the card has not any more is named, and nothing is sent. */
+async function preparedCard(d: Direct, ask: ShotAsk): Promise<Record<string, unknown>> {
+    const c = ask.card!; const { made, guide } = await cardNow(d, c.id); if (made.what !== ask.what) throw new Refused('this card does not make that any more', 'E_NOCARD');
+    const inputs: any[] = (Array.isArray(guide.inputs) ? guide.inputs : []).filter((i: any) => i && i.key); const pictures = filesOf(guide).filter((i) => i.type === 'picture'); const prompt = inputs.find((i) => i.isThePrompt);
+    const lost = [...Object.keys(c.settings), ...(c.table ? [c.table.key] : [])].filter((k) => !inputs.some((i) => i.key === k && !i.file)).concat(Object.keys(c.files).filter((k) => !pictures.some((i) => i.key === k)));
+    if (lost.length) throw new Refused(lost.join(', '), 'E_LOST');
+    if (c.table && prompt && prompt.key === c.table.key) throw new Refused('this card would show the start of the table on its queue', 'E_SHOWN');
+    const files: Record<string, string> = {}; const m = Object.keys(c.files).length ? await d.machineOf(made.at) : null;
+    for (const [key, from] of Object.entries(c.files)) {
+        if (!m) throw new Refused('the machine of that card does not answer');
+        const fitted = await d.fit(fs.readFileSync(from), path.extname(from).slice(1).toLowerCase(), boxOf(pictures.find((i) => i.key === key)!)); if (!fitted) throw new Refused('that picture cannot be read on this computer');
+        files[key] = await d.send(m.address, fitted.bytes, fitted.ext);
+    }
+    const settings: Record<string, unknown> = { ...c.settings, ...(c.table ? { [c.table.key]: c.table.text } : {}) }; const words = prompt ? String(settings[prompt.key] ?? '').trim() : ''; if (prompt) delete settings[prompt.key];
+    return { card: made.at, ...(words ? { prompt: words } : {}), settings, ...(m ? { files } : {}), wait_seconds: 0 };
+}
+
+export function comfyqShots(direct: () => Direct | null): Maker & { cards: () => Promise<{ picture: Card | null; clip: Card | null; made: Made[] }>; guide: (id: string) => Promise<unknown> } {
     const at = (): Direct => { const d = direct(); if (!d) throw new Error('ComfyQ cannot be reached from this computer now'); return d; };
     const done = async (ref: string, what: What) => { const s = await at().tool('comfyq_job', { job: ref }); return (Array.isArray(s.results) ? s.results : []).find((r: any) => r && r.link && r.kind === KIND[what] && OPENS[what].test(String(r.file))); };
     return {
-        async cards() { const list = await at().tool('comfyq_list_cards', {}); return { picture: cardFor(list, 'picture'), clip: cardFor(list, 'clip') }; },
+        async cards() { const list = await at().tool('comfyq_list_cards', {}); return { picture: cardFor(list, 'picture'), clip: cardFor(list, 'clip'), made: madeCards(list).map(({ at: _at, ...c }) => c) }; },
+        /** A card's guide, for the form: what it is, and its inputs. */
+        async guide(id) { const { made: { at: _at, ...made }, guide } = await cardNow(at(), id); return { ...made, about: String(guide.about || guide.summary || '').slice(0, 3000), inputs: (Array.isArray(guide.inputs) ? guide.inputs : []).slice(0, 60) }; },
         async start(ask: ShotAsk) {
             let d: Direct; let given: Record<string, unknown>;
-            try { d = at(); given = await prepared(d, ask); } catch (e) { throw e instanceof Refused ? e : new Refused(String((e as Error).message || e)); }      // nothing is booked yet: it can be asked again
+            try { d = at(); given = await (ask.card ? preparedCard : prepared)(d, ask); } catch (e) { throw e instanceof Refused ? e : new Refused(String((e as Error).message || e)); }      // nothing is booked yet: it can be asked again
             const job = await d.tool('comfyq_generate', given);
             if (!job.job) throw new Error('ComfyQ gave no job'); return String(job.job);
         },

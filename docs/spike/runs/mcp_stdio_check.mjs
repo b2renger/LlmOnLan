@@ -2,8 +2,11 @@
 // behind a farm's gate; the model calls them until it answers. Prints each call, writes the whole run beside the result.
 //   node docs/spike/runs/mcp_stdio_check.mjs <task.json> <out folder> [gate URL, default http://127.0.0.1:4780/v1]
 // task.json: {"server": ["C:/…/photocraft-cli.exe", "mcp", "--headless", …], "ask": "what a person writes",
-//   "picture": "a file sent with the request, optional", "tools": ["only these", …] (optional), "steps": 30,
-//   "inside": "C:/one/folder" (optional: a call that names a path anywhere else is refused, for a server with no fence)}
+//   "picture": "a file sent with the request, or a list of them, optional", "tools": ["only these", …] (optional), "steps": 30,
+//   "inside": "C:/one/folder" (optional: a call that names a path anywhere else is refused, for a server with no fence),
+//   "about": "what the model is told beside the server's own words" (optional), "seconds": 480 (optional: stopped after that),
+//   "after": "another run's messages.json" (optional: the same talk goes on, with "ask" as the next thing said to the model)}
+// KEY in the environment: the farm's key.
 // A picture a tool gives back is shown to the model as Open WebUI shows it: a user message that holds it.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -40,12 +43,15 @@ try {
     const tools = all.map((t) => ({ type: 'function', function: { name: t.name, description: t.description || '', parameters: t.inputSchema || { type: 'object', properties: {} } } }));
     console.log(`${at()} ${hello.serverInfo.name} ${hello.serverInfo.version}: ${tools.length} tools, ${JSON.stringify(tools).length} characters`);
     const pic = (f) => ({ type: 'image_url', image_url: { url: `data:image/png;base64,${fs.readFileSync(f).toString('base64')}` } });
-    const messages = [{ role: 'system', content: String(hello.instructions || '') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, pic(task.picture)] : task.ask }];
+    const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: task.ask }, ...[task.picture].flat().map(pic)] : task.ask }];
+    if (task.after) messages.splice(0, 1, ...JSON.parse(fs.readFileSync(task.after, 'utf8')));
+    run.messages = messages;
     for (let step = 0; step < (task.steps || 30); step++) {
-        const asked = Date.now();
-        const r = await fetch(`${gate}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'assistant', messages, tools, max_tokens: 8192 }) });
-        const j = await r.json(); run.waits.push((Date.now() - asked) / 1000);
-        if (!j.choices) throw new Error(`the model: HTTP ${r.status} ${JSON.stringify(j).slice(0, 400)}`);
+        const asked = Date.now(); const left = task.seconds ? task.seconds * 1000 - (asked - t0) : 3e5; if (left <= 0) throw new Error(`out of time: ${task.seconds} s`);
+        let r; let j;      // `farm` in the result: the model did not answer, and it is not the model's doing
+        try { r = await fetch(`${gate}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(left), headers: { 'content-type': 'application/json', ...(process.env.KEY ? { authorization: `Bearer ${process.env.KEY}` } : {}) }, body: JSON.stringify({ model: 'assistant', messages, tools, max_tokens: 8192 }) }); j = await r.json(); } catch (e) { run.farm = e.name !== 'TimeoutError'; throw e; }
+        run.waits.push((Date.now() - asked) / 1000);
+        if (!j.choices) { run.farm = r.status === 429 || r.status >= 500; throw new Error(`the model: HTTP ${r.status} ${JSON.stringify(j).slice(0, 400)}`); }
         const m = j.choices[0].message; const u = j.usage || {};
         run.tokens.in += u.prompt_tokens || 0; run.tokens.out += u.completion_tokens || 0; run.tokens.largest = Math.max(run.tokens.largest, u.prompt_tokens || 0);
         messages.push({ role: 'assistant', content: m.content || '', ...(m.tool_calls ? { tool_calls: m.tool_calls } : {}) });
@@ -65,6 +71,9 @@ try {
     }
 } catch (e) { run.error = e.message; console.log(`${at()} stopped: ${e.message}; ${err.slice(-300)}`); }
 run.seconds = Math.round((Date.now() - t0) / 1000);
+if (run.messages) { fs.writeFileSync(path.join(out, 'messages.json'), JSON.stringify(run.messages)); delete run.messages; }
 fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(run, null, 1));
 console.log(`${at()} ${run.answer == null ? 'NO ANSWER' : 'answered'}; ${run.calls.length} calls, ${run.calls.filter((c) => c.bad).length} refused; ${run.tokens.out} tokens written, ${run.tokens.largest} in the largest request\n${String(run.answer || '').slice(0, 700)}`);
+// The server ends by itself when nobody speaks to it: one that has started programs of its own ends them too.
+p.stdin.end(); await new Promise((r) => { if (gone) r(); else { p.on('close', r); setTimeout(r, 5000); } });
 p.kill(); process.exit(run.answer == null ? 1 : 0);

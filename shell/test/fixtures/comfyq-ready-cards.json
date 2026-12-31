@@ -1,0 +1,357 @@
+{
+ "about": "Three of ComfyQ’s ready-made cards (its kind \"motion graphics\") as its own server/mcp/local.js writes their guides, 2026-12-31, and a fourth in the list only, which needs a video. The times are ours.",
+ "list": [
+  {
+   "card": "video_code2video_words_in_motion@101270db",
+   "machine": "Studio 1",
+   "title": "Make animated typography from your own words",
+   "model": "Code2Video · words in motion",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "does": "Type a few short lines and get animated typography: every word spelled as you typed it, as large as the picture allows.",
+   "give": "a prompt",
+   "typical": "about 20 s",
+   "queue": "free"
+  },
+  {
+   "card": "video_code2video_chart_from_table@101270db",
+   "machine": "Studio 1",
+   "title": "Turn a table into an animated chart",
+   "model": "Code2Video · animated chart from a table",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "does": "Paste a table from a spreadsheet and get a short film of its chart, every figure exact. No AI model draws it, so nothing is invented.",
+   "give": "a prompt, then text (Your table: the first line names the columns)",
+   "typical": "about 25 s",
+   "queue": "free"
+  },
+  {
+   "card": "video_code2video_camera_move_in_picture@101270db",
+   "machine": "Studio 1",
+   "title": "Move a camera slowly through a still picture",
+   "model": "Code2Video + Depth Anything 3 · slow camera move in a still picture",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "does": "Give a photo, a drawing or a rendering and get a film of a slow camera move in it: near things move more than far ones. No AI model redraws your picture.",
+   "give": "a picture (Your picture)",
+   "typical": "about 40 s",
+   "queue": "free"
+  },
+  {
+   "card": "video_edit_code2video_words_behind_person@101270db",
+   "machine": "Studio 1",
+   "title": "Put large words behind and in front of a person in a clip",
+   "model": "Code2Video + SAM 3.1 · large words behind and in front of a person, in a clip",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "does": "Type a title: some of its words stand behind the person of your clip, in very large letters, and others pass in front.",
+   "give": "a video (Your clip (best when the camera does not move)), then a prompt, then text (What stands between them, in English (person, chair, car…))",
+   "typical": "about 32 s",
+   "queue": "free"
+  }
+ ],
+ "guides": {
+  "video_code2video_words_in_motion@101270db": {
+   "card": "video_code2video_words_in_motion@101270db",
+   "title": "Make animated typography from your own words",
+   "model": "Code2Video · words in motion",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "summary": "Type a few short lines and get animated typography: every word spelled as you typed it, as large as the picture allows.",
+   "typical": "about 20 s",
+   "promptGuides": [],
+   "askFor": [
+    "1. Your words, one line for each moment (*between stars* = second colour): what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "prompt",
+     "label": "Your words, one line for each moment (*between stars* = second colour)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "style",
+     "label": "Movement",
+     "type": "choice",
+     "default": "slam",
+     "choices": [
+      "slam (Each line lands)",
+      "build up (The lines stay and make a poster)",
+      "letter by letter (Letter by letter)",
+      "typed (Typed on a keyboard)",
+      "repeat (Rows that slide)"
+     ]
+    },
+    {
+     "key": "each",
+     "label": "Seconds for each line",
+     "type": "number",
+     "default": 1.2,
+     "min": 0.3,
+     "max": 20,
+     "step": 0.1
+    },
+    {
+     "key": "hold",
+     "label": "Extra seconds on the last one",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 20,
+     "step": 0.1
+    },
+    {
+     "key": "flip",
+     "label": "Every second line on the second colour",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "choice",
+     "default": "wide 1920 x 1080",
+     "choices": [
+      "wide 1920 x 1080 (Wide, 1920 × 1080)",
+      "tall 1080 x 1920 (Tall, for a phone, 1080 × 1920)",
+      "square 1080 x 1080 (Square, 1080 × 1080)"
+     ]
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "default": "#12161f"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "default": "#ffffff"
+    },
+    {
+     "key": "accent",
+     "label": "Second colour",
+     "type": "text",
+     "default": "#ff5a36"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "choice",
+     "default": "Inter",
+     "choices": [
+      "Inter",
+      "Montserrat",
+      "Nunito",
+      "Bebas Neue",
+      "EB Garamond",
+      "JetBrains Mono",
+      "Kaushan Script"
+     ]
+    },
+    {
+     "key": "weight",
+     "label": "Boldness (400 = regular, 900 = boldest)",
+     "type": "number",
+     "default": 800,
+     "min": 100,
+     "max": 900,
+     "step": 100
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Each **line** you type is one moment of the film. The letters are made as large as they can be, and a long line is broken into several.\n\n**A second colour.** Put stars around the words that matter: `Make it *move*`.\n\n**Five movements:**\n\n- *Each line lands*: one line after another, with a hit.\n- *The lines stay and make a poster*: for an announcement, a date, a place.\n- *Letter by letter*: a softer rise.\n- *Typed on a keyboard*: with a cursor. JetBrains Mono suits it.\n- *Rows that slide*: the line repeated from edge to edge; the film ends where it began, so it can loop.\n\n*Every second line on the second colour* swaps the background from one line to the next. It does nothing in the poster.\n\n**Rhythm.** Below half a second a line, people see the words more than they read them. To cut on a music, divide 60 by its beats per minute: 120 beats give 0.5 second.\n\nThe film has no sound. When a line is too long for one moment, the job stops and says so. Drawn by **Code2Video** from code: there is no AI model in this card."
+  },
+  "video_code2video_chart_from_table@101270db": {
+   "card": "video_code2video_chart_from_table@101270db",
+   "title": "Turn a table into an animated chart",
+   "model": "Code2Video · animated chart from a table",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "summary": "Paste a table from a spreadsheet and get a short film of its chart, every figure exact. No AI model draws it, so nothing is invented.",
+   "typical": "about 25 s",
+   "promptGuides": [],
+   "askFor": [
+    "1. Title (leave empty for none): what to make, in words",
+    "2. Your table: the first line names the columns: text, passed in “settings” as table. Without it the card runs its own sample (the “default” below); \"\" leaves it empty."
+   ],
+   "inputs": [
+    {
+     "key": "prompt",
+     "label": "Title (leave empty for none)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "table",
+     "label": "Your table: the first line names the columns",
+     "type": "text",
+     "default": "Field;2025;2026\nScenography;42;48\nInterior design;61;66\nIndustrial design;38;35\nTransportation;27;31\nUX/UI;52;64\nGraphic and motion;58;71"
+    },
+    {
+     "key": "chart",
+     "label": "Kind of chart",
+     "type": "choice",
+     "default": "auto",
+     "choices": [
+      "auto (Automatic)",
+      "columns (Columns)",
+      "rows (Rows)",
+      "line (Line)",
+      "donut (Donut)"
+     ]
+    },
+    {
+     "key": "unit",
+     "label": "Unit written after each number (%, h, kg…)",
+     "type": "text"
+    },
+    {
+     "key": "source",
+     "label": "Source, in small letters at the foot",
+     "type": "text"
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "choice",
+     "default": "wide 1920 x 1080",
+     "choices": [
+      "wide 1920 x 1080 (Wide, 1920 × 1080)",
+      "tall 1080 x 1920 (Tall, for a phone, 1080 × 1920)",
+      "square 1080 x 1080 (Square, 1080 × 1080)"
+     ]
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "default": 6,
+     "min": 2,
+     "max": 60,
+     "step": 1
+    },
+    {
+     "key": "ground",
+     "label": "Background colour",
+     "type": "text",
+     "default": "#ffffff"
+    },
+    {
+     "key": "ink",
+     "label": "Colour of the words",
+     "type": "text",
+     "default": "#1a1a1a"
+    },
+    {
+     "key": "accent",
+     "label": "Main colour",
+     "type": "text",
+     "default": "#257de0"
+    },
+    {
+     "key": "font",
+     "label": "Typeface",
+     "type": "choice",
+     "default": "Inter",
+     "choices": [
+      "Inter",
+      "Montserrat",
+      "Nunito",
+      "Bebas Neue",
+      "EB Garamond",
+      "JetBrains Mono",
+      "Kaushan Script"
+     ]
+    },
+    {
+     "key": "numbers",
+     "label": "How the numbers are written",
+     "type": "choice",
+     "default": "auto",
+     "choices": [
+      "auto (Work it out)",
+      "1 234,5 (1 234,5 (French))",
+      "1,234.5 (1,234.5 (English))"
+     ]
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Paste a table and choose a size: the chart is laid out for you, with its title, its names, its figures and its source, and its bars grow in at the start.\n\n**The table.** One line per item: its name, then its numbers. The **first line names the columns**. Paste it from Excel, Numbers or Google Sheets, or type it with `;` between the cells. French numbers (`1 234,5`) and English ones (`1,234.5`) both work. If a number such as `3,125` can be read two ways, the job stops and asks you to choose. An empty cell stays empty: it is never drawn as zero.\n\n**The kind of chart.** *Automatic* takes columns, or rows when the names are long, or a line for a long table. A **donut** shows up to 6 parts of a whole, from one column of numbers.\n\n**Colours** are written `#rrggbb`. You give the first one; the next columns take colours that stay apart, also for colour-blind people.\n\nWhen something does not fit or cannot be read, the job stops with the line and the reason. The film has no sound. It is drawn by **Code2Video** from code: there is no AI model in this card."
+  },
+  "video_code2video_camera_move_in_picture@101270db": {
+   "card": "video_code2video_camera_move_in_picture@101270db",
+   "title": "Move a camera slowly through a still picture",
+   "model": "Code2Video + Depth Anything 3 · slow camera move in a still picture",
+   "kind": "motion graphics video (titles, charts, maps, subtitles, screens)",
+   "summary": "Give a photo, a drawing or a rendering and get a film of a slow camera move in it: near things move more than far ones. No AI model redraws your picture.",
+   "typical": "about 40 s",
+   "promptGuides": [],
+   "askFor": [
+    "1. Your picture: a picture, fitting inside 2048×2048 pixels"
+   ],
+   "inputs": [
+    {
+     "key": "source_image",
+     "label": "Your picture",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "2048×2048"
+    },
+    {
+     "key": "move",
+     "label": "Camera",
+     "type": "choice",
+     "default": "closer",
+     "choices": [
+      "closer (Goes closer)",
+      "back (Goes back)",
+      "to the right (To the right)",
+      "to the left (To the left)",
+      "up (Up)",
+      "down (Down)",
+      "closer and to the right (Closer and to the right)",
+      "closer and to the left (Closer and to the left)"
+     ]
+    },
+    {
+     "key": "strength",
+     "label": "Strength",
+     "type": "choice",
+     "default": "medium",
+     "choices": [
+      "gentle (Gentle)",
+      "medium (Medium)",
+      "strong (Strong)"
+     ]
+    },
+    {
+     "key": "seconds",
+     "label": "Length (seconds)",
+     "type": "number",
+     "default": 6,
+     "min": 2,
+     "max": 30,
+     "step": 0.5
+    },
+    {
+     "key": "loop",
+     "label": "There and back, to play as a loop",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "shape",
+     "label": "Size of the film",
+     "type": "choice",
+     "default": "as the picture",
+     "choices": [
+      "as the picture (As the picture)",
+      "wide 1920 x 1080 (Wide, 1920 × 1080)",
+      "tall 1080 x 1920 (Tall, for a phone, 1080 × 1920)",
+      "square 1080 x 1080 (Square, 1080 × 1080)"
+     ]
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Your picture is measured for depth (Depth Anything 3), cut into planes from far to near, and a camera moves through them. Every pixel is your picture's own: nothing is invented, so a face, a logo or a drawing stays exactly what it was.\n\n**What works best.** A picture with something near, something in the middle and something far: a landscape, a room, a street, a set model. A flat picture, or one object on a plain background, gives almost no depth to move through.\n\n**Strength.** *Gentle* is right for a portrait or a picture with thin things in front (grass, branches, railings). *Strong* shows the depth more, but what a near object uncovers is filled with the colours around it, and that can be seen beside its edges.\n\n*There and back* ends exactly where it began, to play as a loop on a screen.\n\nFor a camera that turns round things or shows what the picture does not, use a card that makes a video from a picture instead: those invent the missing parts."
+  }
+ }
+}

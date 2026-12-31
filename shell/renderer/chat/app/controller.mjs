@@ -557,8 +557,9 @@ export function createController(app) {
         }
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
+        /** What the agent is told after the message, and that no text of the chat keeps: put there by whoever is in `first`. @type {string[]} */ const also = [];
         starting = true;
-        app.bus.emit(EV.STREAM_START, { message: target, first });
+        app.bus.emit(EV.STREAM_START, { message: target, first, also });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
           try { obs.onStart(target, app); } catch (err) { console.warn(`[lolchat] observer "${obs.id}" onStart threw`, err); }
@@ -712,7 +713,7 @@ export function createController(app) {
           const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
-            text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')),
+            text: [missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')), ...also].join('\n\n'),
             images,
             recap: agentMod.buildRecap(path.slice(0, -1), subject),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know

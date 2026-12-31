@@ -14,6 +14,7 @@ import * as path from 'path';
 import { randomBytes } from 'crypto';
 import { projectDir, validateId } from './projectsPath';
 import { removeTree } from './removeTree';
+import { tableText } from './shotJobs';
 
 export interface Column { name: string; kind: 'names' | 'date' | 'number' | 'share'; unit: string }
 type Cell = string | number | null;
@@ -56,6 +57,8 @@ export function createTables(deps: TablesDeps) {
             const at = path.join(dir, `${id}.json`); const near = `${at}.${randomBytes(4).toString('hex')}.tmp`;
             try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(near, text); fs.renameSync(near, at); return { ok: true }; } catch (e) { return { ok: false, code: String((e as NodeJS.ErrnoException).code || 'E_IO') }; } finally { fs.rmSync(near, { force: true }); }
         },
+        /** The whole table, for a ComfyQ card and nobody else: main asks for it at the moment the person presses Book (shotJobs.ts ▸ given), and the page has no call for it. */
+        async text(projectId: string, id: string): Promise<string | null> { const dir = folder(projectId); const t = dir && ID.test(id) ? read(dir, id) : null; return t && tableText(t); },
         remove(projectId: unknown, id: unknown): { ok: true } | Refusal {
             const dir = folder(projectId); if (!dir || typeof id !== 'string' || !ID.test(id)) return { ok: false, code: 'E_ARGS' };
             try { fs.rmSync(path.join(dir, `${id}.json`), { force: true }); return { ok: true }; } catch (e) { return { ok: false, code: String((e as NodeJS.ErrnoException).code || 'E_IO') }; }

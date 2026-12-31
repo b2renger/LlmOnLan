@@ -1621,7 +1621,7 @@ async function run(args) {
         if (r.ok) setEngineUp(true);
         return r.ok ? { ok: true, message: 'Strata serves again.' } : { ok: false, error: r.message };
     }
-    // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', parallel, vision},
+    // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', contextLength, parallel, vision},
     // {action: 'remove'}. Settings restart it once when it serves; ones that do not start are put back.
     function strataAction(body) {
         const ex = config.external; const b = body && typeof body === 'object' ? body : {};
@@ -1633,10 +1633,10 @@ async function run(args) {
             return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
-            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.maxSeatsFor(hw)) return { ok: false, error: `People at once: 1 to ${strataMod.maxSeatsFor(hw)} on this computer.` };
-            if (typeof b.vision !== 'boolean') return { ok: false, error: 'Pictures: on or off.' };
-            const want = { parallel: b.parallel, vision: b.vision }; const before = { parallel: ex.parallel, vision: ex.vision };
-            if (want.parallel === before.parallel && want.vision === before.vision) return { ok: true, already: true, message: 'Strata already has these settings.' };
+            const p = strataMod.settingsPatch(b, ex, hw);
+            if (p.error) return { ok: false, error: p.error };
+            if (p.same) return { ok: true, already: true, message: 'Strata already has these settings.' };
+            const want = p.patch; const before = { contextLength: ex.contextLength, parallel: ex.parallel, vision: ex.vision };
             return runJob('engine', 'Applying Strata\'s settings', async (progress) => {
                 Object.assign(ex, want);
                 const warn = persist('external', want);
@@ -1652,7 +1652,7 @@ async function run(args) {
                 }
                 setEngineUp(true);
                 if (!(await restartProxy())) return { ok: false, error: 'Strata restarted, but the proxy did not come back: see the farm log.' };
-                return { ok: true, message: `Strata restarted: ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}${warn || ''}.` };
+                return { ok: true, message: `Strata restarted: ${strataMod.sizeText(want.contextLength)} tokens each, ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}${warn || ''}.` };
             });
         }
         if (b.action === 'remove') {
@@ -3104,6 +3104,7 @@ async function run(args) {
                 port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
                 starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw), bootError: strataState.bootError,
                 contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.maxSeatsFor(hw), vision: !!config.external.vision,
+                windows: strataMod.WINDOWS, room: { ...strataMod.ROOM, vramGb: hw.vramGb, ramGb: hw.ramGb },
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
                 && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {

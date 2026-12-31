@@ -918,9 +918,9 @@ function registerIpc(): void {
     installShotJobs(createShotJobs({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
-        makers: { comfyq: comfyqMaker, blender },
+        makers: { comfyq: comfyqMaker, blender }, tables: { of: async (id) => tables.of(id), text: tables.text },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
-    }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    }), comfyqMaker.cards, comfyqMaker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's own copy of a Blender file or a 3D model of the person's, picked in this window and nowhere else (ownBlend.ts).
     installOwnBlend(createOwnBlend({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },

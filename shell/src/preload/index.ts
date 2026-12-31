@@ -214,6 +214,9 @@ expose('lol', {
     // a clip starts on. main chooses the card, books it as LlmOnLan and follows the job.
     shots: {
         cards: () => ipcRenderer.invoke('lol:shots:cards'),
+        // A ready-made card of ComfyQ: its guide by the card's id, and the tables this film was given (their names only: main reads a table when a card is booked).
+        guide: (card: string) => ipcRenderer.invoke('lol:shots:guide', card),
+        tables: (projectId: string) => ipcRenderer.invoke('lol:shots:tables', projectId),
         blender: () => ipcRenderer.invoke('lol:shots:blender'),
         of: (projectId: string) => ipcRenderer.invoke('lol:shots:of', projectId),
         make: (projectId: string, shotId: string, maker: string, ask: unknown) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),

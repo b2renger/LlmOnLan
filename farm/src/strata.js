@@ -52,7 +52,11 @@ const DOWNLOAD_BYTES = CONTROL.bytes + ENGINE.bytes + FILES.reduce((n, f) => n +
 const UNPACKED_BYTES = 8e9;
 
 const MAX_SEATS = 8;           // the owner's plan: eight requests at once at most (its own ceiling is 16)
-const WINDOW = 32768;          // the only window tried
+const WINDOW = 32768;          // each person's context after the setup
+// What the panel offers: up to what the model reads (its max_position_embeddings). The size is the operator's choice (the owner, 2026-12-31: *"we can
+// only warn"*): nothing here refuses one for the memory it takes.
+const WINDOWS = [8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576];
+const sizeText = (n) => (n % 1048576 === 0 ? `${n / 1048576}M` : n % 1024 === 0 ? `${n / 1024}k` : String(n));
 const PORT = 8782;             // 127.0.0.1 only; Basalt's is 8781
 const NEEDS = { vramGb: 8, ramGb: 60, driver: '580.65', computeCap: 7.5 };   // 60: a computer sold with 64 GB says 63 or 64
 
@@ -86,6 +90,20 @@ const seatsFor = (hw) => (Number(hw && hw.vramGb) >= 24 ? 4 : 2);
 /** PURE: the most people at once on this card. With eight on one of 8 or 10 GB, too little is left for Strata to read a question in: it
  *  takes 1.5 GB more, past the card's end, and the last person waited 50 s for a word; 14 s on 12 GB, which holds them (2026-12-31). */
 const maxSeatsFor = (hw) => (Number(hw && hw.vramGb) < 12 ? 4 : MAX_SEATS);
+
+/**
+ * PURE: the panel's Apply → {patch} (contextLength, parallel, vision) | {same: true} | {error}. `ex` = config.external. A size nobody offers but the
+ * file holds is kept.
+ */
+function settingsPatch(body, ex, hw) {
+    const b = body && typeof body === 'object' ? body : {};
+    const ctx = b.contextLength === undefined ? ex.contextLength : b.contextLength;
+    if (!WINDOWS.includes(ctx) && ctx !== ex.contextLength) return { error: `Context per person: ${WINDOWS.map(sizeText).join(', ')} tokens. The model reads no more.` };
+    if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > maxSeatsFor(hw)) return { error: `People at once: 1 to ${maxSeatsFor(hw)} on this computer.` };
+    if (typeof b.vision !== 'boolean') return { error: 'Pictures: on or off.' };
+    if (ctx === ex.contextLength && b.parallel === ex.parallel && b.vision === !!ex.vision) return { same: true };
+    return { patch: { contextLength: ctx, parallel: b.parallel, vision: b.vision } };
+}
 
 /** PURE: the `external` block the setup saves, switched off. */
 const blockFor = (hw, root) => ({
@@ -132,6 +150,12 @@ function cardPlan({ vision, parallel }, vramGb, pluginsGib = 0) {
     const reader = !vision ? 'off' : Number(vramGb) >= 23 ? 'gpu' : 'cpu';
     return { reader, reserveMib: Math.round(pluginsGib * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0) };
 }
+
+/** What a full context takes, in GiB for 1,024 tokens (measured 2026-12-31, docs/spike/RESULTS.md): on the card, 14.6 MiB for the first, from the start, and 13 for
+ *  each other as it grows (11.4 for the conversation itself, the rest beside it), taken as 14; and 16.6 MiB of ordinary memory, for the copy that spares reading it all
+ *  again at the next question. `modelGib`: the least the model leaves itself on a card (set for one person, the engine puts part of a context
+ *  that does not fit in ordinary memory, and works). The panel warns with them, and nothing refuses. */
+const ROOM = { cardGib: 0.0137, ramGib: 0.0162, modelGib: 6.5 };
 
 /** PURE: Strata serves on a card with no room beside it: it takes 6.5 GB at the least, whatever it is told to leave (6.8 with people on it, 2026-12-31), and
  *  document search 1.2 more. An 8 GB card also shows the screen, so document search then runs on the processor (up.js, embed.js). */
@@ -315,6 +339,6 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
 }
 
 module.exports = {
-    VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
+    VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

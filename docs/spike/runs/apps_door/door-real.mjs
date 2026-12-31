@@ -1,10 +1,15 @@
 // The client's own door (shell/build/main/appsDoor.js, or DOOR=…) as a stdio MCP server, for mcp_stdio_check.mjs.
-//   node door-real.mjs <root folder> [files to give through ask_for_file…]     LIST=on|off (suggest)
+//   node door-real.mjs <root folder> [files to give through ask_for_file…]
+//   ONLY=effectcraft,anicraft: these alone are switched on, and nothing else is named ("let the chat suggest" off).
+//   NEVER=<a pattern>: a call whose arguments hold it is refused.
+//   STANDIN=<a program for node>: it takes the place of every app, given the app's id and then its usual arguments.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import readline from 'node:readline';
 const require = createRequire(import.meta.url); const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
-const { makeAppsDoor } = require(process.env.DOOR || path.join(here, '../../../../shell/build/main/appsDoor.js'));
+const { makeAppsDoor, APPS } = require(process.env.DOOR || path.join(here, '../../../../shell/build/main/appsDoor.js'));
 const [root, ...files] = process.argv.slice(2); fs.mkdirSync(root, { recursive: true });
-const door = makeAppsDoor({ root: () => root, on: () => true, suggest: () => true, pick: async () => files, secret: 'x'.repeat(32), base: 'http://127.0.0.1:1' });
+const only = (process.env.ONLY || '').split(',').filter(Boolean); const standin = process.env.STANDIN; const never = process.env.NEVER && new RegExp(process.env.NEVER, 'i');
+const door = makeAppsDoor({ root: () => root, on: (id) => !only.length || only.includes(id), suggest: () => !only.length, askFile: async (_folder, _o, keep) => keep(files), secret: 'x'.repeat(32), base: 'http://127.0.0.1:1',
+  rows: APPS.map((r) => ({ ...r, ...(never && !r.never ? { never } : {}), ...(standin && r.args ? { args: (f) => [standin, r.id, ...r.args(f)] } : {}) })), ...(standin ? { find: () => process.execPath } : {}) });
 const face = door.face('one-chat');
 const say = (o) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...o }) + '\n');
 const rl = readline.createInterface({ input: process.stdin });

@@ -18,7 +18,7 @@ const FILM = 'visiteurs-abcd1234'; const TABLE = { name: 'MARK-FILE.csv', column
 const get = (/** @type {string} */ base, /** @type {string} */ at, host = '') => new Promise((ok, no) => { const u = new URL(base); const req = http.request({ host: '127.0.0.1', port: u.port, path: at, headers: { host: host || u.host } }, (res) => { let body = ''; res.setEncoding('utf8'); res.on('data', (d) => { body += d; }); res.on('end', () => ok({ status: res.statusCode || 0, body })); }); req.on('error', no); req.end(); });
 
 export default (/** @type {any} */ test) => {
-  const { createTables, sound } = built('tables.js');
+  const { createTables, installTables, sound } = built('tables.js');
   /** A data folder with a film in it. @param {(l: any) => Promise<void> | void} body */
   const world = async (body) => {
     const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-tables-test-')); const root = path.join(data, 'LOL Studio Projects'); const film = path.join(root, FILM); fs.mkdirSync(film, { recursive: true });
@@ -69,6 +69,12 @@ export default (/** @type {any} */ test) => {
       // What this build does today, and the merge has to know: the film's own page library is not on the network, so a film that is shared there does not play.
       assert.deepEqual([(await here('/lol-film.mjs')).status, (await there('/lol-film.mjs')).status], [200, 404]);
     } finally { await studio.dispose(); }
+  }));
+
+  test('tables: a ComfyQ card gets the whole table, from main and not by a call of the page', async () => world(async (l) => {
+    l.tables.add(FILM, 'table-1', TABLE); l.charts(); assert.equal(await l.tables.text(FILM, 'table-1'), 'Élève\tMois\tVis\nMARK-PUPIL\tjanvier\t212\nTom\tfévrier\t', 'whole, whatever the charts show');
+    assert.deepEqual([await l.tables.text(FILM, 'table-2'), await l.tables.text(FILM, '../table-1'), await l.tables.text('nowhere-abcd1234', 'table-1')], [null, null, null]);
+    const doors = /** @type {string[]} */ ([]); installTables(l.tables, (/** @type {string} */ c) => { doors.push(c); }); assert.deepEqual(doors, ['lol:tables:of', 'lol:tables:add', 'lol:tables:remove']);
   }));
 
   test('tables: the agent’s tools do not reach them, and it writes no program that asks for one', async () => world((l) => {

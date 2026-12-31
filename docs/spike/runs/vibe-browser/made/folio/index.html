@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio — works drawn in code</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="#top">FOLIO<span class="brand-dot">.</span></a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <nav class="site-nav" id="siteNav">
+      <a href="#works">Works</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>Twelve works,<br />drawn in code.</h1>
+      <p class="hero-sub">Every piece on this page is generated at runtime — no images, just geometry. Filter by year, or open one big.</p>
+    </section>
+
+    <section class="works-section" id="works">
+      <div class="filters" id="filters" role="group" aria-label="Filter works by year"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="about" id="about">
+      <h2>About</h2>
+      <p>I make things with math and patience. Seeded randomness, recursive subdivision, sine fields — each work below is a small program rendered to SVG the moment you arrive.</p>
+    </section>
+
+    <footer class="contact" id="contact">
+      <h2>Contact</h2>
+      <p><a href="mailto:hello@folio.example">hello@folio.example</a></p>
+      <p class="fineprint">© 2026 — drawn in code, rendered in your browser.</p>
+    </footer>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Artwork viewer" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Close (Escape)">✕</button>
+    <button class="lb-arrow lb-prev" id="lbPrev" aria-label="Previous work (left arrow)">‹</button>
+    <figure class="lb-figure">
+      <div class="lb-art" id="lbArt"></div>
+      <figcaption class="lb-caption">
+        <span class="lb-title" id="lbTitle"></span>
+        <span class="lb-year" id="lbYear"></span>
+        <span class="lb-desc" id="lbDesc"></span>
+      </figcaption>
+    </figure>
+    <button class="lb-arrow lb-next" id="lbNext" aria-label="Next work (right arrow)">›</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

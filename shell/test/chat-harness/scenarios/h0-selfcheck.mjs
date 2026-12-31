@@ -89,7 +89,7 @@ export default [
             h.eq(shape.hand, ['apps', 'watch', 'base', 'open', 'onEvent'], 'window.lol.hand is not the real preload method set');
             // A film's shot made by ComfyQ (2026-12-31): the same, with a sentence; main chooses the card, books it and follows the job.
             // `scenes`, `scene`, `sceneStop`: the person's own Blender file, chosen in the system's own dialog; its path is never told.
-            h.eq(shape.shots, ['cards', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent'], 'window.lol.shots is not the real preload method set');
+            h.eq(shape.shots, ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent'], 'window.lol.shots is not the real preload method set');
             // The tables a person gave to a film (2026-12-31): the rows go in, and nothing gives them back to the page.
             h.eq(shape.tables, ['of', 'add', 'remove'], 'window.lol.tables is not the real preload method set');
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
