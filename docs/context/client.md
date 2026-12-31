@@ -231,7 +231,11 @@
   released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)), and **motion** (since 2026-12-29, not
   released yet; `assets/skills/motion`, LlmOnLan's own, some rules of movement learned from cinetic, MIT: a film made of code,
   **Films** below; harness `k47`), and **solid** (since 2026-12-30, released in v0.2.33; `assets/skills/solid`, LlmOnLan's own, the
-  language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`). Every bundled `SKILL.md` is at most 10 KB, named
+  language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`), and
+  **webxr-quest** (since 2026-12-31, not released yet; `assets/skills/webxr-quest`, LlmOnLan's own: a page that opens in a Meta Quest headset, in the real room or
+  in a virtual one, on the same three.js r187 with a button of its own, no file added to the bundle; hands and controllers, hit test, anchors, planes, and real
+  furniture that hides the scene, which r187 does by itself with `depth-sensing` in `gpu-optimized`; on a screen the page is an ordinary 3D scene; a headset opens it only from an
+  address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git): a version at the end of each reply that changed files, at each Save, and, since
@@ -361,7 +365,13 @@
   ends off. A page that goes away in the middle leaves no file open (`util.ts` ▸ `sendFile`, 2026-12-31, v0.2.37; until then
   Windows refused every later save of that file until LlmOnLan was closed). The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
   the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2; v0.2.25): a page that shows one of those
-  pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
+  pictures shows it on this computer only.
+  **A headset and the LAN share** (the skill `webxr-quest`): WebXR needs a trusted address, and the share is plain `http`. The owner's way
+  (2026-12-08): the headset's browser is told to trust it, `chrome://flags` ▸ *Insecure origins treated as secure*. That field takes whole addresses
+  only, **with their port** (Chromium's `flags_state.cc` and `is_potentially_trustworthy.cc`), and the share's **port is a new one each time it is switched on**
+  (`share()` gives `fileServer` no port to prefer, unlike the Preview): the flag is to be typed again then. The second way, a cable: `adb reverse tcp:<port>
+  tcp:<port>` to the **Preview's** port, which is kept from one day to the next; the same number on both sides, because the server answers only to its own
+  port. The share never copies `vendor/three/` into the project: the Preview or the page check has done it before. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 111–135 MB as v0.2.28 ships them, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
   the **Computer** (next bullet). **LOL Vibe was named LOL Chat until 2026-09-27** (owner): only what a person

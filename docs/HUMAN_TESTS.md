@@ -289,6 +289,17 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   *Only you can say:* is the line **On screen, and not in what you wrote** a help, or noise?
 - **65, a model that turns** (needs Blender on that computer, and Preferences ▸ Blender on). A shot **3D, by Blender**, **A 3D file of mine…**, a `.glb` of yours, and the tutorial's sentence. Expected: in a few minutes the object turns once, whole, on a ground of the film's colour, and the end joins the beginning.
   *Only you can say:* is the light good enough to show the object to somebody else?
+- **71, a scene for your Quest 3** (10 minutes; your Mac, the Quest 3, both on your home Wi-Fi; a farm for step 1 only). Nobody has seen this page in a headset yet: a program played the headset here.
+  1. LOL Vibe, a new project, the tutorial's French sentence (**Copy**). Expected, in the **Preview**: an orange ball that goes back and forth, and a line that says there is no headset here. The mouse turns the scene. If your VPN keeps your Mac away from your own Wi-Fi, turn it off now: the farm has finished.
+  2. **Share on the LAN**, and leave it on until the end (its number changes each time). If macOS asks, allow the incoming connections. The panel gives one address or several: take the one of your Wi-Fi (System Settings ▸ Wi-Fi ▸ Details), not the VPN's.
+  3. In the Quest's browser, type that address, with `http://` and the number. Expected: the same scene in the window, and a sentence that gives this address and says to trust it.
+  4. In the Quest's browser: `chrome://flags`, search `insecure`, type the address in the field of *Insecure origins treated as secure*, press beside the field, *Enabled*, then *Relaunch* at the bottom. Open the address again. Expected: the sentence is gone, there is a button to enter in mixed reality.
+  5. Press it, and allow what it asks (the spatial data). Expected: your room in colour, and the ball going left and right, about 2 metres in front of you, at the height of a seat. It is behind you? Hold the Meta button of the right controller.
+  6. Put a chair between you and the ball, about 1 metre away. Expected: the ball goes out of sight behind the chair, and comes back on the other side. The edges are rough: that is the headset's depth.
+  7. Leave with the menu button of the left controller (three lines). Expected: the page says whether the depth was on. Write that line down if the ball stayed in front of the chair.
+  8. At the end, take the address out of `chrome://flags`, and **Stop sharing**.
+  *Only you can say:* did the page open, at which step did it stop if not? Do you see your room, and does the ball feel as if it were in it? **Does it pass behind the chair?** Is step 4 something a teacher could do alone?
+  *Step 4 has no such field, or changes nothing:* tell me the version of the browser (its menu ▸ Settings ▸ About). The second way is a cable and developer mode: [the guide](LOLVIBE_IDE_GUIDE.md) ▸ *A scene for a headset*.
 
 ### With farm-v0.0.74, when somebody has the computer for it
 

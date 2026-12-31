@@ -9,7 +9,7 @@
 (() => {
     const seen = { asked: [], errors: [], frames: 0, ended: 0, hasXr: true };
     window.__xr = seen;
-    const mode = (process.argv.find((a) => a.startsWith('--xr-standin=')) || '=yes').split('=')[1];   // yes | refuse (the person says no) | none (a computer without WebXR)
+    const mode = (process.argv.find((a) => a.startsWith('--xr-standin=')) || '=yes').split('=')[1];   // yes | nodepth (it gives no depth) | refuse (the person says no) | none (a computer without WebXR)
     if (mode === 'none') { try { Object.defineProperty(Navigator.prototype, 'xr', { value: undefined, configurable: true }); } catch { /* it was not there */ } seen.hasXr = false; return; }
     const KNOWN = ['viewer', 'local', 'local-floor', 'bounded-floor', 'unbounded', 'hand-tracking', 'depth-sensing', 'hit-test', 'anchors', 'plane-detection', 'layers', 'light-estimation'];
     const bad = (name, text) => new DOMException(text, name);
@@ -94,7 +94,7 @@
         seen.asked.push(row);
         if (!row.click) throw bad('SecurityError', 'no click');
         if (mode === 'refuse') throw bad('NotAllowedError', 'the person said no');
-        const can = (f) => KNOWN.includes(f) && (f !== 'depth-sensing' || (kind === 'immersive-ar' && !!init.depthSensing && Array.isArray(init.depthSensing.usagePreference) && Array.isArray(init.depthSensing.dataFormatPreference)));
+        const can = (f) => KNOWN.includes(f) && (f !== 'depth-sensing' || (mode !== 'nodepth' && kind === 'immersive-ar' && !!init.depthSensing && Array.isArray(init.depthSensing.usagePreference) && Array.isArray(init.depthSensing.dataFormatPreference)));
         const no = row.required.find((f) => !can(f)); if (no) throw bad('NotSupportedError', `required and not there: ${no}`);
         return (seen.session = new Session(kind, ['viewer', 'local', ...new Set([...row.required, ...row.optional].filter(can))]));
     };

@@ -253,6 +253,31 @@ Text in 3D and a few other three.js extras are not there: the agent builds the s
 (The skill is adapted from three.js's own instructions for language models and from
 [threejs-skills](https://github.com/CloudAI-X/threejs-skills), both MIT.)
 
+### A scene for a headset (webxr-quest)
+
+*Not released yet.* Say *headset*, *Quest*, *VR* or *mixed reality*: *"une scène en réalité mixte pour le Quest 3, où une balle
+va et vient devant moi et passe derrière les vrais meubles"*, *"a VR room with five cubes on a table, that I can pick up with my
+hands"*. The agent writes `index.html`: on a screen, a 3D scene to turn with the mouse; in the browser of a Meta Quest headset,
+the same scene with a button to enter it, in your room or in a virtual one.
+
+The headset is on the same Wi-Fi as this computer:
+1. Look at the page in the **Preview** first (LlmOnLan then puts three.js in the project), and press **Share on the LAN**. Leave
+   it on until you have finished.
+2. In the headset's browser, type the address the panel shows, with `http://` and the number at the end. The page opens, and says
+   that the address must be trusted: headsets open a scene only from an address with a certificate (`https`), or from one you
+   have vouched for.
+3. To vouch for it: open `chrome://flags` in the headset's browser, search for `insecure`, type the same address in the field of
+   *Insecure origins treated as secure*, choose *Enabled*, then *Relaunch*.
+4. Open the address again, press the button, and allow the spatial data: without it nothing hides behind the real furniture.
+
+**The number at the end is new each time you press Share on the LAN**, so step 3 is to be done again then. Vouch only for your own
+computer's address, and take it out of the field when you have finished.
+
+**With a cable instead,** for somebody who develops for the Quest (developer mode on, Android's `adb` on this computer): press **Open
+in browser**, read the number in its address (`http://127.0.0.1:52144/`), run `adb reverse tcp:52144 tcp:52144`, and open
+`http://localhost:52144` in the headset. The same number on both sides. No sharing and no flag, and this number stays the same from
+one day to the next.
+
 ### Slides (slides)
 
 *Since v0.2.29.* Ask for a presentation: *"un diaporama de 6 diapositives sur le cycle de l'eau pour

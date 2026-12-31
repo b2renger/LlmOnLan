@@ -4,6 +4,7 @@
 //   headset  with xr-standin.js: each button of the page is pressed with a real click until one asks for a session; what it asks
 //            for, both eyes drawn, the far things hidden behind the "real" wall on the left of the view (three.js's own depth
 //            code), pinches, and the way back to the screen;
+//   nodepth  the same session without the headset's depth, to compare;
 //   refused  the person says no: the page says something in words, and draws on.
 //   env -u ELECTRON_RUN_AS_NODE [IDE_NO_GPU=1] [XR_PICTURES=<dir>] shell/node_modules/electron/dist/electron.exe docs/spike/ide/pictures/xr-check.js <dir> [...]
 // One JSON line a folder. What it cannot prove is written at the head of xr-standin.js.
@@ -42,10 +43,10 @@ async function press(p, want) {
     }
     return null;
 }
-/** What three.js put in the picture, eye by eye: how many points of a colour that is not the clear one, left and right of the
- *  middle of the view, read from the canvas just after a frame. */
-const READ = `new Promise((ok) => { const c = document.querySelector('canvas'); const gl = c.getContext('webgl2'); const s = __xr.session; const was = s.requestAnimationFrame.bind(s);
-  s.requestAnimationFrame = (f) => was((t, fr) => { f(t, fr); if (ok) { const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const b = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); const n = [0, 0, 0, 0]; for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (b[(y * w + x) * 4 + 3] > 8) n[Math.min(3, Math.floor(x / (w / 4)))] += 1; const k = ok; ok = null; k({ w, h, leftEye: [n[0], n[1]], rightEye: [n[2], n[3]] }); } }); setTimeout(() => ok && ok(null), 3000); })`;
+/** What three.js put in the picture: how many points are drawn (not see-through) left and right of the middle of the view, for each
+ *  eye; the most of any frame in `ms` milliseconds, so that a thing which moves has been on both sides. In VR everything is drawn. */
+const READ = (ms) => `new Promise((ok) => { const most = [0, 0, 0, 0]; let frames = 0; setTimeout(() => { s.requestAnimationFrame = was; ok({ frames, leftEye: most.slice(0, 2), rightEye: most.slice(2) }); }, ${ms}); const c = document.querySelector('canvas'); const gl = c.getContext('webgl2'); const s = __xr.session; const was = s.requestAnimationFrame.bind(s);
+  s.requestAnimationFrame = (f) => was((t, fr) => { f(t, fr); { frames += 1; const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const b = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); const n = [0, 0, 0, 0]; for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (b[(y * w + x) * 4 + 3] > 8) n[Math.min(3, Math.floor(x / (w / 4)))] += 1; n.forEach((v, i) => { most[i] = Math.max(most[i], v); }); } }); })`;
 
 app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-check\.js$/.test(a) && a !== '.')) {
@@ -56,7 +57,7 @@ app.whenReady().then(async () => {
             const b = await open(url, 'yes', dir); const got = await press(b, process.env.XR_MODE || '');
             row.headset = { pressed: got };
             if (got) {
-                await wait(600); row.headset.eyes = await b.run(READ); await b.shot('headset');
+                await wait(600); row.headset.eyes = await b.run(READ(7000)); await b.shot('headset');
                 row.headset.features = await b.run('__xr.session && __xr.session.enabledFeatures');
                 await b.run('["selectstart", "select", "selectend"].forEach((t) => { __xr.session.press(0, t); __xr.session.press(1, t); })'); await wait(400);
                 row.headset.frames = await b.run('__xr.frames');
@@ -65,6 +66,8 @@ app.whenReady().then(async () => {
                 row.headset.after = { colours: await b.shot('after'), says: await b.run(WORDS) };
             }
             row.headset.errors = [...b.errors, ...await b.run('__xr.errors.slice(0, 3)')]; b.win.destroy();
+            // The same without the headset's depth: what is behind the wall is then drawn on it. This is what shows that it was hidden, not absent.
+            if (got && got.asked.mode === 'immersive-ar') { const d = await open(url, 'nodepth', dir); if (await press(d, 'immersive-ar')) { await wait(600); row.nodepth = { eyes: await d.run(READ(7000)), features: await d.run('__xr.session.enabledFeatures') }; await d.shot('nodepth'); } d.win.destroy(); }
             const c = await open(url, 'refuse', dir); const no = await press(c); await wait(300);
             row.refused = { asked: !!no, says: await c.run(WORDS), errors: c.errors, colours: await c.shot('refused') }; c.win.destroy();
         } catch (e) { row.stopped = String((e && e.message) || e); for (const w of BrowserWindow.getAllWindows()) w.destroy(); }
