@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (11:14-12:21), by day: **four presses of LOL Motion that vanished without a word** (branch `next`)
+
+`k51-f`, the scenario of Blender's shots, had run out of time once (then passed 18 times), and nobody knew why. The code was read with one question: what can be asked for, skipped, and never asked for again? Four answers, each forced in the real client before it was cured.
+
+- **A press refused without a word (also in v0.2.36).** A turn goes on when another chat is opened. *Redo this shot*, *Make the missing shots*, *Correct*, and LOL Vibe's *Go ahead* and *Try to fix the errors* returned early then. They say why now: the agent is at work in another chat, a message waits for a place, or the model is answering something else.
+- **A picture asked of ComfyQ, dropped.** The farm's model writes what ComfyQ is told for a few seconds. With another sentence meanwhile, the press vanished. It starts again on the new one now.
+- **The agent's own Blender program passed for a stranger's.** As a turn begins, LOL Motion lists the programs already in the film: one that was there and not allowed is somebody else's, and never runs by itself. Nothing made the agent wait for that list. The start of a turn now carries what must be read first (`first`, in `core/events.mjs`), and the agent starts after it.
+- **A *Draw with Blender* pressed as the agent starts was lost.** It goes back in line now, and is drawn when the agent has finished.
+- **Three cases that do not exist, thrown away with their cures:** the agent starting while ComfyQ's sentence is being written (that model holds the farm's place, so the agent is refused), the film left meanwhile (the panel that closes finishes the booking), and another film opened while one is being made, locked (only by a way no person has: LOL Motion hides the list of chats). The scenario said so each time; the last one only once it walked by *Other films*, as a person does.
+- **Not proven:** that the stranger's case is what stopped `k51-f` that day; its message had been cut.
+- **The last three are in v0.2.37's candidate, not in v0.2.36** (which has no shots by ComfyQ or Blender). The candidate stays as it was tested.
+- **Two faults of the tests.** `k53`'s scenario on a film failed 4 times of 6 in a fresh client: the place of a button was measured while its row was still moving, and the press went 175 px away. The harness now presses where a target stays: 8 of 8. And `k51-p` left Blender switched on for `k51-f`, which failed when both ran in the same client: `k51-f` sets its own start now.
+- **`k25`, the drag that moves nothing, is still without a cause.** Tried and wrong: that Chromium drops a press on a frame that has just moved.
+- **Checked:** with the two cures of Blender's shots (`da9693e1`), 490 scenarios of 490 (472 in one run, the others a client each after the memory guard cut a part, and `k51-f` for the leak above); with the last two (`next` as it stands), 2,319 unit tests, lint 0, and 10 of the 19 scenarios they touch: the other 9 were cut at 12 GB of free memory, and are to run again, as is the whole harness, before `next` is merged.
+
 ## 2026-12-31 (10:28-11:13), by day: **the evening with this computer's farm closed is ready**
 
 Farm v0.0.73 waits for a real card twice: Strata behind a real farm, and one press of General, Code and Fast. Both scripts lived in the session's scratch folder. They are now in `docs/spike/runs/closed-farm/`, with [one page](plans/EVENING_FARM_CLOSED.md) for the order, the commands and what to look at. The owner closes the Farm app and says so; the rest is the session's.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The evening with your farm closed is ready, and four presses no longer vanish</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 12:21 · <a href="index.html">all the reports</a></p>
+<h1>The evening with your farm closed is ready, and four presses no longer vanish</h1>
+<p class="lead">Farm v0.0.73 needs one evening with this computer's farm closed: the whole of it is now one page and two scripts, tried without the card. And in LOL Motion, four things you or the agent asked for could vanish without a word. Each was reproduced in the real client, then cured, for v0.2.38.</p>
+</header>
+<main>
+<h2>The evening</h2>
+<p>Your part is to close the Farm app on an evening when nobody uses it (not Saturday 2 January), and to write here that it is closed. The session does the rest: Strata on this card held to small sizes, then <em>General</em>, <em>Code</em> and <em>Fast</em>, one press each. <a href="../plans/EVENING_FARM_CLOSED.md">The page of that evening</a>.</p>
+<p>Trying the scripts without a card found two faults in them, now corrected:</p>
+<ul>
+<li>the presets' folder lacked the farm's own mark, so the first real press would have been refused;</li>
+<li>the proof that Strata keeps no conversation looked for the <em>words</em> of the chat. An engine keeps a conversation as numbers, so that search could never have found one. The script now compares every file before and after. With a kept conversation put there on purpose, the words' search says "none" and the comparison finds it.</li>
+</ul>
+<p>What this doesn't say yet: nothing here has run on the real card with the real models. That is what the evening is for.</p>
+
+<h2>What vanished in LOL Motion</h2>
+<table>
+<tr><th>What you do</th><th>What happened</th><th>In v0.2.38</th><th>Which versions have it</th></tr>
+<tr><td>Press <em>Redo this shot</em> or <em>Make the missing shots</em>, or LOL Vibe's <em>Go ahead</em> or <em>Try to fix the errors</em>, while the agent works in another film or in LOL Vibe</td><td>Nothing, and nothing was said.</td><td>It says why, and when to press again.</td><td><strong>v0.2.36, the one people have</strong>, and v0.2.37</td></tr>
+<tr><td>Ask ComfyQ for a picture or a clip, then change its sentence in the next few seconds</td><td>The request was dropped, because the farm's model was still writing what ComfyQ is told.</td><td>It starts again on the new sentence.</td><td>v0.2.37</td></tr>
+<tr><td>Press <em>Draw with Blender</em> just as the agent starts</td><td>The request was dropped.</td><td>Blender draws the shot when the agent has finished.</td><td>v0.2.37</td></tr>
+<tr><td>Let the agent write a Blender shot, on a slow disk</td><td>LOL Motion could take the agent's own program for somebody else's, and wait for you to press.</td><td>The agent starts once LOL Motion has listed what was there before it.</td><td>v0.2.37</td></tr>
+</table>
+<p>I left v0.2.37 as it was tested, since it waits only for your yes.</p>
+
+<h2>Checked</h2>
+<ul>
+<li>Three new scenarios in the real client cover the four rows, each seen to fail without its cure. LOL Vibe's two buttons share one new check, which has no scenario of its own.</li>
+<li>With the cures of Blender's two rows: 490 scenarios of 490, 0 failed (472 in one run, the others a client each).</li>
+<li>With the last two cures, the first two rows: 2,319 unit tests, 0 failed, and 10 of the 19 scenarios they touch. The other 9 are still to run again: beside the farm, Windows had no memory left for one more client.</li>
+<li>Not proven: that the last row is what stopped a test of ours once, on 31 December. Its message had been cut.</li>
+</ul>
+</main>
+</body>
+</html>

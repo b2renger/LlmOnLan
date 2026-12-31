@@ -44,7 +44,7 @@ touch $S/evening/presets/stop
 
 **Strata** (`strata.log`):
 1. `the very first start: ok`, and in how many seconds.
-2. `the words of the chat on the disk: none`, while it serves and after. **Anything else stops the release of Strata.**
+2. `the words of the chat on the disk: none`, while it serves and after, **and** the line under it, `new or changed since the first start`: read each file it names, for an engine keeps a conversation as numbers, not as words. Its own logs, settings and pictures' files are expected; a kept conversation is not. **Anything else stops the release of Strata.**
 3. `in its folder of pictures`: while it serves, one `.sve` file and no `.img`; after the stop, nothing.
 4. `held to 7 GB`: what an 8 GB card has left beside a screen. If it doesn't start, or is far slower, `NEEDS.vramGb` in `farm/src/strata.js` goes up.
 5. `8 places` on 8 GB: nobody has tried it. If it doesn't start, the number of people needs a ceiling by card size.
