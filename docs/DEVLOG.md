@@ -9,6 +9,43 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
+
+MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.
+
+- **The two drawings pass** (2 of 2, were 0 of 2), now that the model sees the shot and AniCraft's guide is in its place (v0.2.38).
+- **The facts change nothing:** a fade that ends at 15 of 255, a frame of light around a title, a logo that is see-through. Each was told, each was kept or "corrected" into the same thing. The look at the picture after an app's change is not built.
+- **My eye passed the logo and my measure did not.** The measure was right: 80 % opaque looks solid on a small chequer.
+- **LOL Motion's own words,** asked in one sentence: 7 of 8 right.
+- `turntable.mjs`, the eleventh request, stopped on its first line. Removed: the turntable built since has its own bench (`docs/spike/runs/turntable`, on `next-239`).
+
+## 2026-12-31 (22:06), **client v0.2.38 published**
+
+(what is in it was written down as it was built, in the entries of 2026-12-31 below)
+
+- **What a person gets:** notes drawn on a film's picture, corrected with one press; the style *Matter and light*; simple people in every style, with a scarf or a hat; fifteen typefaces; a shot from the person's own Blender file; LOL Computer's *Where is it?* and *Watch*; the agents put a project's files in order, and *History* brings them back; six tutorials more (57 to 62).
+- **Corrected:** the program of a Blender shot could do more than draw without asking (it is read more strictly, and asks); what a person changes by hand is kept in the history before the agent or *Go back* writes over it; five presses of LOL Motion that could vanish without a word; LOL Motion that could look idle, its buttons active, for the whole of a reply on a slow computer (GitHub's Mac found it in the last hour, a fault older than v0.2.38); *Go back* that wrote through a link; the last half second of typing at a quit; a list of more than 100 files in LOL Vibe; `'straight'` and `'jump'` in a Blender shot, which were eased; a shot opened in AniCraft, which lay half a picture too low and too far right.
+- **Checked:** 2,440 unit tests of the client under Electron, 0 failed, 1 skipped; the client driven for real in its test windows, 512 scenarios of 512 (2026-12-31, ended 21:08); lint 0; the release check on a client packed from `main` with farm-v0.0.74's own files, in a hostile environment: passed (21:13), with a chat, a document read by the new farm, the coding agent in its fence, a program it ran, five tabs, eight film styles, 62 tutorials with 62 pictures, two quits in the middle of work and a database repaired; on a Mac rented from GitHub (run 53029055832): 2,439 unit tests, 0 failed, 2 skipped, and 512 scenarios of 512, all at the first try. **That Mac said no twice before:** five Watch and LOL Motion checks (four took a slow Mac for a broken one, one was a real fault), then one time in ten a LOL Motion that looked idle during a reply (a real fault, older than this version); repaired, that check then passed 24 times of 24 there (run 53029910483). The published files, downloaded again: the 7 installers are the files their update lists describe (both kinds of Mac are in the Mac list), the 10 archives of the chat engine and the coding agent have the digest of their own list, and the app inside the Windows installer and the Apple Silicon Mac package is the tag's code, file by file (475 files, `package.json` apart, which the packer rewrites).
+- **Known, said on its page:** a `.blend` that points at a picture or a library of another computer makes Windows sign in there when it is opened, as in Blender itself. To close in v0.2.39.
+- **Not in it:** commands in LOL Vibe, the words of a film in fields, the turntable: for v0.2.39.
+
+## 2026-12-31 (21:44), by day: **the wall of the agent's commands, read again and tried by three more doors** (for v0.2.39)
+
+Its page for the owner: [the agent can run a command, after your yes](reports/2026-12-31-2144-commands-in-lol-vibe.html). `agentCommand.ts`, `commandFor` and the card were read by a second eye: no fault found. Tried behind the wall and, as a control, without it (each works there): **WSL** (*access denied*), **the task scheduler** (its program and PowerShell: no task made), and **the network's paths**: neither this computer's own share nor `\\wsl.localhost` opens, not even to read, which are two different drivers of Windows. So a school's network drive should be out of reach; no real one was tried. A test more on `next-239` (`01964846`). **Expected open, not tried:** a stick in FAT or exFAT. The page asks the owner for one more sentence in the privacy page.
+
+## 2026-12-31 (21:35), **farm-v0.0.74 published**: the operator sets Strata's context
+
+- **Why:** the owner, 19:41: *"The farm operator should always be able to set the context size he wants, we can only warn about gpu and ram usage for many connection."* Until now Strata had 32,768 tokens for each person, and no other choice in the panel.
+- **What it brings:** *Context per person* in the Strata section, from 8k to 1M (all the model reads), beside *People at once* and *Pictures*, with one *Apply*. Under the menu, before the press, the panel says what full contexts take of the card and of the computer's memory for that many people. **It never refuses a size for its memory;** a start that fails puts the settings before back. Any size written by hand in `lol.config.json` is kept.
+- **The rule on the other engines, read in the code:** Ollama, llama.cpp and Basalt never refuse a size for its memory: they try, and go back when it does not start. vLLM's page refuses one case, a single conversation larger than the memory given to it, because vLLM itself does not start then; it says how many GB are needed. No engine goes past what its model reads.
+- **Also in it:** a farm that switches from the operator's own server to a model of the list no longer keeps that server's name (found on spark-2cb5 on 2026-12-31).
+- **Checked:** farm tests 398 and the Farm app's own tests. **The real Strata behind a real farm,** on this computer's PRO 6000 held to a true 8 GB: 128k for one person and for two, 1M started, and what each takes of the card and of the memory read from the running engine ([RESULTS](spike/RESULTS.md)). **The button,** pressed by mouse in the panel on a stand-in farm: the size is written, Strata starts again, the page says what it takes; a start that fails puts the settings before back; a size written by hand is kept (38 checks). **The packed Farm app's files** with the client of v0.2.38 packed here: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply. **The published files:** the four installers are the files their lists describe, and the farm's code inside the Windows and Mac ones is `main`'s.
+- **Not checked:** a real card of 8 or 12 GB (the PRO 6000 held to that size); 1M on a small card; a computer with 64 GB of memory; a text longer than 232,656 tokens; the panel's button pressed while people are connected.
+- **What the measures changed** ([RESULTS](spike/RESULTS.md) ▸ *Strata with a longer context for each person*):
+  - The first draft of the panel said memory is taken only as a chat grows. Wrong: with two places or more, one whole context is reserved at the start.
+  - **Set for one person, Strata reads a long text seven times faster on 8 GB** (13 s against 88 for 128,000 tokens). The panel says it on a card under 12 GB.
+  - Two sets of figures given to the owner in the chat were wrong, at 19:38 (1.4 GB for 128K: it is 1.8) and at 19:55 (*48 against 77* tokens a second: it is 37 against 49). Corrected in the chat at 20:05 for the second, and in the page of this release for both.
+
 ## 2026-12-31 (21:15-21:51), by day: **the page check sees a page move** (branch `page-check-frames`, from `next-239`, not on `main`)
 
 Found by the trial of a browser for LOL Vibe's agent (branch `vibe-browser`, step 0 of its plan). A bug a run reproduces, so approved in advance.

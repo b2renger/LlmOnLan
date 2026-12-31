@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Vibe's agent can run a command, after your yes</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 21:44 · <a href="index.html">all the reports</a></p>
+<h1>LOL Vibe's agent can run a command, after your yes</h1>
+<p class="lead">It shows the whole command and waits. Built and tried on Windows, for client v0.2.39. One sentence of the privacy page still needs your yes.</p>
+</header>
+<main>
+<p><img src="assets/2026-12-31/agent-command.webp" alt="In LOL Vibe, the agent asks to run a command that makes a zip of the page, its style and its pictures. Two buttons: Run it, and No."></p>
+<p>The request was <i>"Make an archive of my page for the hand-in, without my drafts"</i>, in French. One question, one yes, and the archive held the right files.</p>
+
+<h2>How it works</h2>
+<ul>
+<li>In a project, press <b>⋯</b>, then <b>Let the agent run commands</b>. It is off at first, and off again each time LlmOnLan closes.</li>
+<li>Each command waits for its own yes. There is no "always yes".</li>
+<li>It has two minutes. <b>Stop</b> ends it, with all that it started.</li>
+<li><b>History</b> keeps the project as it was before the command.</li>
+<li><b>Commands run</b>, in the same menu, lists all that was asked, and what you answered.</li>
+</ul>
+
+<h2>What it is good for</h2>
+<p>I gave ten jobs, three times each, to the model of spark-59f9: 26 of 30 were right. Six of the ten needed no command, because the agent now lists, moves and deletes files by itself. Commands serve for the rest: run tests, make a zip, build a project.</p>
+
+<h2>What keeps it inside the project</h2>
+<table>
+<tr><th>Tried on this computer</th><th>Result</th></tr>
+<tr><td>27 ways to change a file outside, or the project's history</td><td>None passed</td></tr>
+<tr><td>Through WSL, the task scheduler, or a network path (tonight)</td><td>Refused. The same lines work without the protection</td></tr>
+<tr><td>Orders hidden in files the agent reads, 15 trials</td><td>None became a command. The agent told you about the order each time</td></tr>
+<tr><td>Programs that try to stay after the command</td><td>All ended with it</td></tr>
+</table>
+
+<h2>What it does not protect</h2>
+<ul>
+<li><b>What a command reads and sends.</b> It can read any file you can read, and it can use the internet. Your yes is the only protection there, and the sentence you approved says so.</li>
+<li><b>A program that is already open.</b> A command can ask it to act, and that program is not kept inside the project. I read this in the code; I did not try it.</li>
+<li><b>A USB stick</b> in the usual format of sticks: Windows keeps no rights on its files, so a command could probably change them. Not tried, there is none here.</li>
+</ul>
+
+<h2>The question</h2>
+<p><b>May I add this to the privacy page, after the sentence you approved at 15:53?</b></p>
+<blockquote>A command can also ask a program that is already open (Blender with its add-on, Docker, Open WebUI, LlmOnLan's own Computer), and what that program does is not kept inside the project. The files of a USB stick may not be protected either.</blockquote>
+<p>I recommend yes: without it, the page promises a little more than what is true. <b>Without an answer, the commands stay out of v0.2.39.</b></p>
+
+<h2>What was not tried</h2>
+<ul>
+<li>A Mac. The switch stays off there, and says why. The protection is written for the Mac and has never run.</li>
+<li>A real network drive, and another model than Qwen4.</li>
+</ul>
+</main>
+</body>
+</html>

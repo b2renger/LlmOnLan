@@ -6,7 +6,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.37** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.73** (2026-12-31). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
+**Released:** client **v0.2.38** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.74** (2026-12-31). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
 are still to run, on these releases; T12 is the client's test on your other machines. A computer whose chat engine was
 0.14.0 keeps it until you click *Check for chat-engine update*. A test here never needs a file of one computer: what it needs is published first (the owner, 2026-12-30).
 Write what you saw under a test. After a test, put back any farm
@@ -17,12 +17,26 @@ setting you changed.
 The open tests. What each needs is under its name; the header above says what is released.
 
 ### T18 The tutorials, one by one (2 to 5 min each, in any order, a few a day)
-*Needs:* LlmOnLan v0.2.37 and a farm. On your Mac by VPN: `10.10.16.84` (T17, part A). **New in v0.2.37: 51 to 56** (53 needs EffectCraft and AniCraft, 55 a ComfyQ machine, 56 Blender 5 with *Preferences ▸ Blender* on). New in v0.2.35: 48, 49 and 50 (48 needs a ComfyQ machine that answers through your VPN).
+*Needs:* LlmOnLan v0.2.38 and a farm. On your Mac by VPN: `10.10.16.84` (T17, part A). **New in v0.2.38: 57 to 62** (61 needs Blender 5 and a model of yours; 59 needs a camera, and the internet the first time: 15 to 45 MB; it needs no farm). New in the version before: 51 to 56 (53 needs EffectCraft and AniCraft, 55 a ComfyQ machine, 56 Blender 5 with *Preferences ▸ Blender* on). New in v0.2.35: 48, 49 and 50 (48 needs a ComfyQ machine that answers through your VPN).
 1. Open the tab **Docs**. *Open in a window* puts it beside the app and keeps it in front.
 2. Do a tutorial as it is written, with its sentence (**Copy**).
 3. Tell me its number and *works*, or what you saw: *"8 works. 12: no such button."* Also when a sentence is not clear, or a picture is not the right one.
 
 *Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32, 48, 55 if no ComfyQ machine answers through your VPN.
+**In 57 to 62,** what only you can say:
+- **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
+- **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
+- **59, a hand, a body, an object:**
+  - the camera's light goes on only after **● Start**, and is off within a second of **■ Stop**, of another tab, of another graph; coming back never turns it on;
+  - the drawing follows the tip of your first finger, and the box says how many pictures a second;
+  - *Look for: **Objects***, two cups of different colours, one taken away and put back elsewhere, eight times: the same number each time, or nearly (8 of 10 on our drawn film; nobody has tried with a real camera);
+  - ten minutes on *Hands*, on the battery: at the end, no less than four fifths of the first number, and the laptop still usable.
+- **60, matter and light:** does it play smoothly on your M1? Are the people simple enough? Would you show the film to somebody?
+- **61, a Blender file of yours:** is it your model, whole and in its colours? Is your own file unchanged? Did the agent take the right thing by its name?
+- **62, the files of a project:** on your Mac, with twenty photos of yours in a project with a page, its first sentence. Expected: a folder `photos`, the names in order, the page that still shows them all, and a line for each photo in the steps. Then **History**, the version before, **Go back to this version**: every photo is back under its old name. Open two of them. Did the agent do more than you asked?
+- **Two tutorials have a new step:** 52, its step 2 (the film checks itself and corrects what it finds, before the farm looks), and 55, its step 6 (you name ComfyQ in the chat: the picture is asked for by itself, once, and never a clip).
+- **In every style,** people are now simple figures with no face, and a third menu above the film changes the letters: do you like both, in the seven older styles too?
+
 **In 51 to 56,** what only you can say:
 - **52, the look:** is the shot better after its correction than before? In our test five of seven were, one was worse.
 - **53, by hand:** do EffectCraft's and AniCraft's windows open on the shot, and does a save (Ctrl+S or Cmd+S) come back into the film within about five seconds? No session has opened them this way.
@@ -37,8 +51,8 @@ The open tests. What each needs is under its name; the header above says what is
 *Needs:* your Mac with LlmOnLan and the VPN connected. Nothing from the PRO 6000's disk. Any one of parts B to F can be done alone.
 
 **A. The update and the farm (3 min).**
-1. Open LlmOnLan. It fetches **v0.2.37** by itself, or press *Preferences ▸ About & updates ▸ **Check for app updates*** (before v0.2.37: *Startup & updates*), then **Restart & install update**.
-   *About* says 0.2.37. If it doesn't update: `LlmOnLan-0.2.37-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
+1. Open LlmOnLan. It fetches **v0.2.38** by itself, or press *Preferences ▸ About & updates ▸ **Check for app updates*** (before v0.2.37: *Startup & updates*), then **Restart & install update**.
+   *About* says 0.2.38. If it doesn't update: `LlmOnLan-0.2.38-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
    try to open it once, then *System Settings ▸ Privacy & Security ▸ **Open Anyway***.
 2. A farm doesn't announce itself through a VPN, so its address is typed once: *Preferences ▸ Servers ▸ Add by address*: **`10.10.16.84`** ▸ **Add**, then
    choose it. (It is the Spark that serves Qwen4. The PRO 6000's farm, `10.10.17.145`, answers once its Farm app is open.) The pill at the top turns green with its name, and a chat answers.
@@ -78,7 +92,7 @@ session on Windows with these kinds of sentences* (DEVLOG 2026-12-30): a film in
 
 What only you can say: is it better than Nano for code, and is its French good enough? To go back to Nano, tell me: its file and its engine are still on the Spark.
 
-### T14 The PRO 6000's farm on farm-v0.0.73: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
+### T14 The PRO 6000's farm on farm-v0.0.74: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
 
 **Part F, first (3 min, the PRO 6000, a quiet hour),** on the released **farm-v0.0.72** (2026-12-30). It is
 farm-v0.0.71 with a repair (a chat could be told that the model server was not answering when it was) and *Plan capacity*'s measured figure for this card, and it holds what
@@ -114,8 +128,8 @@ released. **Left for you:**
 - part B: the pill on your Mac;
 - part D: what still feels heavy in LOL Vibe, and whatever felt hidden (it was T11).
 
-*Needs:* the released client **v0.2.37** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
-*About* says 0.2.37. Your farm; a phone or a second computer on the same network for step 3.
+*Needs:* the released client **v0.2.38** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
+*About* says 0.2.38. Your farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. three.js is now in the project, under `vendor/three/` (put
    there by LlmOnLan the first time the Preview opened the page): **Files ▾** lists it once the page has loaded.
@@ -140,7 +154,7 @@ computer's client (F fills the screen with the slide; your keyboard's Esc leaves
 the deck look, and the share on a phone.
 
 **Part B, the pill on your Mac (1 min):** the fix for *"the pill says No server orange, but
-I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.37. Open it on the office Wi-Fi.
+I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.38. Open it on the office Wi-Fi.
 1. The pill at the top names the PRO 6000's farm (not *No server*) within a few seconds.
 2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 of 48 seats in use* while you chat (the PRO 6000's 48).
 *Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
@@ -155,7 +169,7 @@ seen by the session on 2026-12-23. Only you can say what still feels heavy, and 
 - [ ] Done · Found:
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
-*Needs:* the released client **v0.2.37** (2026-12-31). Since v0.2.31 it has the review of 2026-12-24: a picture job
+*Needs:* the released client **v0.2.38** (2026-12-31). Since v0.2.31 it has the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
 delete, *Go ahead* and *Try to fix* stay the agent's with Generate on, an upload the farm turns away is tried again,
@@ -173,20 +187,20 @@ ComfyQ's AN-A6000 up. (Yours to delete, left by a failed engine download of 2026
 session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:
 
-### T12 v0.2.37 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
+### T12 v0.2.38 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
 *Needs:* a computer whose chat engine is still v0.14.0 (installed as v0.2.30 or before), with chats you know (one with a
 regenerated answer, one with a file), and one computer with no LlmOnLan, both on the office network with the PRO 6000's
 farm. **One way:** once Open WebUI 0.14.3 has opened a data folder, 0.14.0 cannot open it again. The client keeps a copy
 of the old database beside it (`webui.db.before-owui-0.14.3`), but nothing puts it back by itself.
-1. **The update:** the app updates itself to v0.2.37 (or *Preferences ▸ About & updates ▸ Check for app updates*; before v0.2.37, *Startup & updates*). After its
-   restart, *About* says v0.2.37 and the chat engine still says **v0.14.0**: the app never changes it by itself.
+1. **The update:** the app updates itself to v0.2.38 (or *Preferences ▸ About & updates ▸ Check for app updates*; before v0.2.37, *Startup & updates*). After its
+   restart, *About* says v0.2.38 and the chat engine still says **v0.14.0**: the app never changes it by itself.
 2. *About ▸ **Check for chat-engine update***: *v0.14.3 available — downloading…*, then **Restart to apply**. Wait for
    Open WebUI (longer this once: it converts the folder). Open your three old chats and ask a new question.
 3. **The new things:**
    - T16 (a photo edited through **+ ▸ Image**);
    - on a computer with Twinmotion or Unreal 5.9, its switch in *Preferences ▸ Creative apps* and **Test
      connection**.
-4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.37-windows-x64.exe` (or the Mac
+4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.38-windows-x64.exe` (or the Mac
    or Linux one). It downloads Open WebUI 0.14.3 by itself; then a chat answers.
 
 *Expect:* 1–4 as written; every old chat there with its branches and file. Say which machine, which system, and how
@@ -266,26 +280,18 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).
 
-### With the client's release after v0.2.37: notes on a film, its new style, a camera, by their tutorials
-*They join T18 when it is out:* **57 to 62** (61 needs Blender 5 and a model of yours; 59 needs a camera, and the internet the first time: 15 to 45 MB; it needs no farm).
-What only you can say, on the way:
-- **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
-- **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
-- **59, a hand, a body, an object:**
-  - the camera's light goes on only after **● Start**, and is off within a second of **■ Stop**, of another tab, of another graph; coming back never turns it on;
-  - the drawing follows the tip of your first finger, and the box says how many pictures a second;
-  - *Look for: **Objects***, two cups of different colours, one taken away and put back elsewhere, eight times: the same number each time, or nearly (8 of 10 on our drawn film; nobody has tried with a real camera);
-  - ten minutes on *Hands*, on the battery: at the end, no less than four fifths of the first number, and the laptop still usable.
-- **60, matter and light:** does it play smoothly on your M1? Are the people simple enough? Would you show the film to somebody?
-- **61, a Blender file of yours:** is it your model, whole and in its colours? Is your own file unchanged? Did the agent take the right thing by its name?
-- **62, the files of a project:** on your Mac, with twenty photos of yours in a project with a page, its first sentence. Expected: a folder `photos`, the names in order, the page that still shows them all, and a line for each photo in the steps. Then **History**, the version before, **Go back to this version**: every photo is back under its old name. Open two of them. Did the agent do more than you asked?
-- **63, a command of the agent** (with the version after v0.2.38). **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
+### With the client's release after v0.2.38, by their tutorials
+*They join T18 when it is out.* What only you can say, on the way:
+- **63, a command of the agent**. **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
   Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: before a command*. Ask it again and say **No**: it goes on without it, or says it cannot.
   *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
-- **Two tutorials have a new step:** 52, its step 2 (the film checks itself and corrects what it finds, before the farm looks), and 55, its step 6 (you name ComfyQ in the chat: the picture is asked for by itself, once, and never a clip).
-- **In every style,** people are now simple figures with no face, and a third menu above the film changes the letters: do you like both, in the seven older styles too?
 
-### With farm-v0.0.73, when somebody has the computer for it
+### With farm-v0.0.74, when somebody has the computer for it
+
+**Strata with a long context, on a real card of 8 or 12 GB** (10 minutes once Strata serves)
+1. The panel, **Strata**: *Context per person* 128k, *People at once* 1, **Apply**. Expected: it serves again within two minutes.
+2. In LOL Chat, paste a long document (a hundred pages) and ask for one detail of its first page. Expected: the first word within half a minute, and the right detail.
+3. The same with 2 people. Expected: slower, a minute or two, and the panel had said so.
 
 **Get started on a real card** (the new Farm app on this computer or on a Spark, with nobody else connected; 10 minutes of yours, and the download)
 1. Open the panel. Expected: **Get started** on top, three models. On this computer: General for 32 people, Code for 48, Fast for 48. On a Spark: 4, 1 or 2, 16. A model that is there already says *Already on this computer*.

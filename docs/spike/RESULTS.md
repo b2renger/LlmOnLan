@@ -3455,6 +3455,33 @@ imitated inside the big one: Strata gets the settings the farm would give it the
 - After *Serve with Ollama*: no process of its own left, the card given back.
 - **Not tried:** a real card of 8 or 12 GB, a computer with 64 GB of memory or a slower processor, a card of 24 GB as the farm now sets it, a day of use.
 
+# Strata with a longer context for each person (RTX PRO 6000 held to a small card's size, the farm closed, 2026-12-31 19:45-20:34, by day)
+
+**Why:** the owner, 2026-12-31 19:41: the operator sets the context they want on any engine, the farm warns and never refuses. **What:** Strata 0.1.97, Qwen4 35B Balanced, pictures on, thinking off, started with the farm's own `cardPlan`.
+The text is made of numbered lines of words; its first line holds a code, asked for at its end (**found every time**). The scripts: `docs/spike/runs/strata-context/` and `docs/spike/runs/closed-farm/strata.mjs`.
+
+| The card has | Context each | Places | Start | Text read | First word | Then, tokens a second | The most it took |
+|---|---|---|---|---|---|---|---|
+| 8 GB | 128K | **1** | 50 s | 128,112 tokens | **12.6 s** | 45 | 6.2 GB |
+| 8 GB | 128K | **2** | 55 s | 128,112 | **87.5 s** | 50 | 6.6 GB |
+| 8 GB | 128K | 2 | 62 s | 113,248 | 78.6 s | 37 | not known (1) |
+| 8 GB | 128K | 2, two texts at once | | 113,248 each | 78.5 and 163.5 s | 12 and 18 | not known (1) |
+| 8 GB | 256K | 1 | 52 s | 128,112 | 13.7 s | 42 | about 8.1 GB (2) |
+| 12 GB | 128K | 1 | 51 s | 128,112 | 10.8 s | 173 | 10.8 GB |
+| 12 GB | 128K | 2 | 52 s | 113,248 | 28.9 s | 68 | 9.1 GB |
+| 12 GB | 128K | 2, two texts at once | | 113,248 each | 29.5 and 63.3 s | 15 and 40 | 11.6 GB |
+
+Started and asked a short question only: 12 GB with 256K for 2 (10.4 GB); 24 GB with 256K for 4 (19.7 GB) and with 1M for 2 (23.3 GB). 1M on a card of 8 or 12 GB starts here, and **takes more than the card has** (13.7 GB and about 22). Whether it starts on a real one is not known.
+(1) Another program gave memory back during that run, so the card's reading is not Strata's alone. (2) 8.8 were read, and another program had taken 0.7 more by the end. Behind the farm, alone, the same setting read twice the text inside 8,137 MiB of 8,192.
+
+- **What a context takes:** about 14 MiB of the card and 16.6 MiB of the computer's memory for 1,024 tokens: 1.8 and 2.1 GB for 128K, 14 and 17 GB for 1M. With two places or more, one whole context is reserved as it starts, and the others grow as they fill.
+- **The room comes from the model's own share,** so it stays inside a small card and every answer slows down, short ones too: prose on 8 GB with two places, each setting twice in the order 32K, 128K, 128K, 32K, three answers each: **49 tokens a second at 32K, 37 at 128K** (the middle of six); two at once 27 and 21 each.
+- **One place is another machine.** Strata's log says *auto KV-spill* and *KV streaming*: what the card cannot hold goes to ordinary memory, and the same text is read seven times faster on 8 GB. With two places it does not do it. Why is not known; its maker may be asked.
+- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit. **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
+- **Not tried:** a real small card; a computer with a slower processor or 64 GB of memory; a text longer than 232,656 tokens; more than two long texts at once.
+- **Two mistakes of these measures, for the next time.** *Count from 1 to 80* is a bad question for a speed: it gave 34 to 77 tokens a second at the same setting, and I first read a drop from 77 to 48 in it. And on Windows a program sees only its own memory on the card:
+  what to leave free is counted from the whole card, not from what is free. The first farm run held "8 GB" to 15.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
@@ -4158,6 +4185,54 @@ MOTION_APPS_PLAN step 1a: the requests that the ArtCraft apps failed in step 0, 
 - **The rule built** (`handWork.ts` ▸ `reach`): network address: never drawn, never opened from LlmOnLan; all inside the film's folder: drawn; elsewhere on this computer: only what the work named while the person had it open from LlmOnLan (`<userData>/hand-work.json`). A 3D model, an `.ocio` or any file type not known to be whole counts as elsewhere, even in the folder. A link or a junction on the way counts as elsewhere and is not followed; nothing is written through one.
 - **Left, said:** while the window is open, what is written in the work is taken as the person's, whoever wrote it. On a Mac, where we do not know when the app closes, that lasts until LlmOnLan is closed. Not tried on a Mac or on Linux.
 - With the real EffectCraft command line: a work made, saved, drawn; the film's folder copied elsewhere: drawn there by itself, on its own shot.
+
+### Ten requests on finished shots, through the ArtCraft apps (2026-12-31, 17:48 to 18:05, spark-59f9, farm-v0.0.73, Qwen4 on Basalt)
+
+MOTION_APPS_PLAN step 0, on commit `6911ba9e`. The client's own code makes the work and draws it again, its own door gives the app's tools to the model, held to the shot's folder; one request at a time, one try each, no window, the drawing on the processor. The rule was
+written before the first run (`runs/motion-apps/step0.mjs`): good = done as asked, by eye, **and** the rest untouched, by measure. One judge, who wrote the script. [Figures](results/motion-apps-2026-12-31/rows.json).
+
+| Request | App | What was called, in the end | Good | What is on the disk | Seconds | Calls (refused) | Tokens written |
+|---|---|---|---|---|---|---|---|
+| *Fais briller le titre « la nuit », avec une lueur douce autour des lettres.* | EffectCraft | The layer copied, a rectangular mask on it, made an adjustment layer, Glow | **no** | The letters shine, but burnt to white with a thin hard edge; and the glow is a rectangle that never moves, so [the house lights up](results/motion-apps-2026-12-31/lueur-house.webp) for the first second, before the title is there | 87 | 46 (11) | 7,872 |
+| *Ajoute la date « 31 décembre 2026 » en petit, en haut à gauche, pendant tout le plan.* | EffectCraft | `layer.newText`, looked at, moved | yes | As asked, from the first picture to the last | 29 | 19 (1) | 2,417 |
+| *Passe ce plan en noir et blanc.* | EffectCraft | Black & White | yes | As asked | 10 | 8 (0) | 924 |
+| *Fais un zoom lent vers le volcan, du début à la fin du plan.* | EffectCraft | Keys on the scale (100 to 165) and the position | yes | 100 to 165 % at an even speed; the title in front of the volcano is cut on both sides. The least sure yes | 61 | 15 (1) | 6,017 |
+| *Termine le plan par un fondu au noir d'une demi-seconde.* | EffectCraft | Keys on the opacity, at 2.6 s and 3.1 s | **no** | Half a second, nothing changed before it, but [the last picture is not black](results/motion-apps-2026-12-31/fondu.webp): 7 % of its light, the title can be read. The last key is one picture after the end. By the letter of the rule; a lenient eye says yes | 22 | 16 (4) | 2,091 |
+| *Ajoute un léger grain de pellicule sur tout le plan.* | EffectCraft | Add Grain, *Fine 35mm*, 0.7 | yes | As asked | 16 | 11 (0) | 1,181 |
+| *Dessine une flèche rouge qui montre la maison.* | AniCraft | `draw.path` twice, saved once; the rest went in 31 looks and about 20 moves of the guide | **no** | Out of time. Saved at 253 s: [an arrow that crosses the roof and points at the sky](results/motion-apps-2026-12-31/fleche.webp) | 480 | 110 (11) | 47,117 |
+| *Entoure l'ampoule d'un cercle jaune qui se trace tout seul en une seconde environ, puis qui reste.* | AniCraft | `element.pick` 31 times, the door's `find_tools` again and again | **no** | Nothing: 120 steps, not one drawn line | 225 | 121 (16) | 24,082 |
+| *Détoure ce logo : enlève le fond blanc autour.* | PhotoCraft | *Color to Alpha*, white | **no** | White became transparency everywhere (*Color to Alpha*): the white inside is gone, [the green and the orange are half see-through](results/motion-apps-2026-12-31/logo.webp). It answers that the cut-out is clean | 17 | 10 (0) | 1,410 |
+| *Recadre cette photo en 16:9 en gardant la montagne et la route, puis rends-la un peu plus chaude et plus contrastée.* | PhotoCraft | Crop 640 x 360, a photo filter, contrast 20 | yes | As asked; the contrast is up by 4 %, hardly seen | 17 | 14 (0) | 1,508 |
+
+**5 good of 10** (EffectCraft 4 of 6, PhotoCraft 1 of 2, AniCraft 0 of 2); 6 with a lenient eye on the fade. The rule said: under 7, ready-made changes in place of the free tools.
+
+- **The two drawings failed on our side as well.** The model drew over a shot it could not see: AniCraft's picture of a frame is *"exactly as exported"*, so it leaves the guide out. And the guide itself was in the wrong place: LlmOnLan put the shot's top left corner in the middle of the stage, in v0.2.37 too, so [a person saw a quarter of the shot](results/motion-apps-2026-12-31/guide-before-after.webp). The second is corrected (93ea68d5), proved with AniCraft's command line and never looked at in its window. **The two again with the guide put right and the shot shown to the model (`--sees`): not run yet.** They count apart, but they say whether the drawings fail by the model or by us. In the circle, 31 calls of 121 felt for the shot point by point, and 51 asked the door for its tools again.
+- **"All is well", and it was not.** The model said *done* for the glow, the fade and the logo. Our measure said yes for the glow (the place it allowed takes in the house) and for the fade (a mean, on a dark shot). The eye decided.
+- **What it stumbles on in EffectCraft:** the tools and the commands are two lists, and it calls one by the way of the other (`command_run` with `get_comp`: 11 of the 17 refusals). The door's answer names the right way, and it goes on.
+- It called `ask_for_file` five times without a reason (once for the logo, once for the photo, three times for the circle): in the client, each is a file window on the person's screen.
+- **The same five changes ready-made** (date, black and white, zoom, fade, grain: steps written by hand, through EffectCraft's own command line, `runs/motion-apps/ready.mjs`): 5 of 5 by eye and by measure, 0.6 to 1.0 s for the change and 1.9 to 4.6 s for the drawing. The fade ends on black there. The first try of the date was wrong: half of it was out of the picture. Not tried: the model choosing the words, the place and the amounts of a ready-made change.
+- The graphics card was never touched: three apps proved one by one before, then watched during the run (2,670 looks). `ready.mjs` and the proof of the guide ran without that watch (EffectCraft's own log says *Software Rendering*; for AniCraft nothing says it). At least 47.9 GB of memory stayed free.
+- **The turntable by Blender,** an eleventh request, was written and never run. Its script is gone: the turntable built since has its own bench.
+- **What ten tries, once each, do not say:** 5 and 7 of 10 are the same figure within chance. The ten requests are ours, not a person's.
+
+### The same requests, with what was missing (2026-12-31, 21:38 to 22:00, spark-59f9, farm-v0.0.73, Qwen4 on Basalt)
+
+Same script, same rule, same judge. Two things changed: the two drawings had the guide in its right place and the shot shown to the model (`--sees`); for the others, LlmOnLan read the finished picture and told the model what is there, as facts, once (`--facts`: *"the last picture is darker: its lights are at 15 of 255, they were at 234. If that is what the person asked for, change nothing. If it is not, correct it."*).
+
+| Request | Tries | Good | What is on the disk | Seconds |
+|---|---|---|---|---|
+| The red arrow on the house (AniCraft) | 1 | **1** | [It points at the roof](results/motion-apps-2026-12-31/fleche-2.webp). The camera hardly moves in this shot: an arrow drawn over a moving one stays still | 32 |
+| The yellow circle around the bulb (AniCraft) | 1 | **1** | [It draws itself, then stays](results/motion-apps-2026-12-31/cercle-2.webp) | 112 |
+| The title that shines (EffectCraft) | 2 | **1** | Once right, already before the facts were told. Once [a frame of light around the title, bright at its corners, and the girl glows red](results/motion-apps-2026-12-31/lueur-2.webp): kept, *"that is what was asked"* | 69, 149 |
+| The fade to black (EffectCraft) | 2 | **0** | The same last picture as the first time, 15 of 255. Told so, twice: *"nothing to correct"* | 24, 24 |
+| The logo (PhotoCraft) | 2 | **0** | The white inside is gone and the whole mark is 20 % see-through. It says it has corrected it; the second time, no answer in 8 minutes | 94, 501 |
+| The date, black and white, the photo | 1 each | **3** | As the first time. Told the facts, it changes nothing: right | 23, 14, 43 |
+
+- **Told what is wrong, the model corrected nothing: 0 of the 5 that were wrong.** It does no harm to the good ones (3 of 3). So this look at the picture is not built.
+- **The drawings failed by us:** 0 of 2 became 2 of 2 once the model saw the shot and the guide was in place.
+- **On a chequer at this size, the see-through logo looked right to me.** The measure had seen it. An eye alone is not enough for transparency.
+- **What the film's own library offers for the three that fail** (`black`, `glow`, `picture(…, { cut: true })`) and for the two drawings (`marks`): the model asked in one sentence, on two finished films, wrote **7 of 8** right, in 3 to 48 s (`words.mjs`: the arrow, the circle, a word that shines, a dog that is not there, a ground). The wrong one is the red arrow on the house: its edit names a text that is not in the file. The fade and the cut-out were not among the eight.
+- One evening, the model of one farm, requests of ours.
 
 ## LOL Computer finds and follows: a photo, a hand, a cup (2026-12-30, 22:40 to 2026-12-31, 02:18)
 

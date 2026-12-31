@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Tide, the show</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="frame">
+    <p class="when">14 to 28 March, every day from 11 to 19</p>
+    <h1>Low Tide</h1>
+    <p class="who">Twelve graduates of the design school show what the sea leaves behind.</p>
+    <p class="do"><button id="see" type="button">See the works</button><button id="book" type="button" class="quiet">Hours and place</button></p>
+  </div>
+  <canvas id="tide" aria-hidden="true"></canvas>
+</header>
+<main id="works">
+  <h2>The works</h2>
+  <ul class="grid" id="list"></ul>
+</main>
+<footer><p>Free entry. The rooms are on one floor, without steps.</p></footer>
+<dialog id="place">
+  <h2>Hours and place</h2>
+  <p>Every day from 11 to 19, until 21 on Thursday.</p>
+  <p>The old rope factory, 3 Quay Street, second gate.</p>
+  <button type="button" id="shut">Close</button>
+</dialog>
+<script src="tide.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

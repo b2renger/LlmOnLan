@@ -711,8 +711,11 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
   10 more to stay free. The farm keeps serving meanwhile; an interrupted download starts that file over.
 - **Serve with Strata** starts it: about a minute, a few more the very first time (it prepares the model). A start that fails
   puts the engine before it back, and says why.
-- **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
-  Settings that do not start are put back. Each person has 32,768 tokens: no other window was tried.
+- **Context per person** (*since farm-v0.0.74*; 8k to 1M tokens, 1M being all the model reads; 32k at first), **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
+  Settings that do not start are put back. **The context is your choice: the farm warns, it never refuses.** Under the menu, before you press Apply, it says what full contexts take for that many people:
+  about 1.8 GB of the graphics card and 2 GB of the computer's memory for each 128k. A long one slows every answer on a small card, even short ones: 37 tokens a second in place of 49, with 128k in place of 32k on 8 GB, for two people.
+  **For long documents on a small card, set *People at once* to 1:** a text of 128,000 tokens is read in 13 seconds on 8 GB (14 with 256k), and in a minute and a half when Strata is set for two. For one person, it keeps in the computer's memory
+  what the card cannot hold. On 12 GB set for two, 113,000 tokens take half a minute, and two people can do it at once. All measured on a big card held to a small one's size; 1M was not tried inside a card of 8 or 12 GB.
 - **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
 - **Remove Strata**, while another engine serves, deletes what the setup made, and only that: a file of yours in the folder
   stays, and the message says which folder.
