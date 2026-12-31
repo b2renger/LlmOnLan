@@ -3111,8 +3111,38 @@ export default (test) => {
     main.framesInSubtree.splice(1, 0, dead);
     assert.equal(end('lol-guest-2'), 22, 'past a dead frame, the one asked for');
     assert.equal(end('lol-guest-9'), 0);
-    Object.defineProperty(main, 'framesInSubtree', { get() { throw new Error('gone'); } });
-    assert.equal(end('lol-guest-2'), 0, 'never an error: the page is waiting for the answer');
+  });
+
+  test('window-end-guest always answers: the page stands still until it does', () => {
+    const { answerEndGuest } = require(path.join(BUILD, 'pageWindow.js'));
+    const runner = 'file:///C:/app/renderer/chat/sandbox/runner.html';
+    const said = [];
+    const was = console.error;
+    console.error = (...a) => said.push(a);
+    try {
+      const main = { detached: false, name: '', url: 'file:///C:/app/renderer/index.html', osProcessId: 10, framesInSubtree: [] };
+      const errors = [
+        { get mainFrame() { throw new Error('the window is gone'); } },
+        { mainFrame: { ...main, get framesInSubtree() { throw new Error('Render frame was disposed before WebFrameMain could be accessed'); } } },
+        { mainFrame: { ...main, framesInSubtree: [{ detached: false, get name() { throw new Error('disposed'); } }] } },
+      ];
+      for (const sender of errors) {
+        const e = { sender, returnValue: undefined };
+        answerEndGuest(e, 'lol-guest-1', () => runner);
+        assert.equal(e.returnValue, false);
+      }
+      const e = { sender: { mainFrame: main }, returnValue: undefined };
+      answerEndGuest(e, undefined, () => { throw new Error('no path'); });
+      assert.equal(e.returnValue, false);
+      assert.equal(said.length, 4, 'and each error is written down');
+      answerEndGuest(e, 'lol-guest-1', () => runner);
+      assert.equal(e.returnValue, false, 'no such guest');
+      assert.equal(said.length, 4);
+    } finally { console.error = was; }
+    // The app and the harness answer it with the same words, so a scenario drives the app's own.
+    const line = "ipcMain.on('window-end-guest', (e, name) => answerEndGuest(e, name, runnerUrl));";
+    assert.ok(indexSrc().includes(line));
+    assert.ok(fs.readFileSync(path.join(SHELL, 'test', 'chat-harness', 'main.cjs'), 'utf8').includes(line));
   });
 
   test('VIBE_PAGE_PLAN 2: the page window messages go where they belong, from whom they may come', () => {
