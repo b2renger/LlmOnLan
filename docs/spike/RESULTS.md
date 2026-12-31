@@ -3455,6 +3455,33 @@ imitated inside the big one: Strata gets the settings the farm would give it the
 - After *Serve with Ollama*: no process of its own left, the card given back.
 - **Not tried:** a real card of 8 or 12 GB, a computer with 64 GB of memory or a slower processor, a card of 24 GB as the farm now sets it, a day of use.
 
+# Strata with a longer context for each person (RTX PRO 6000 held to a small card's size, the farm closed, 2026-12-31 19:45-20:34, by day)
+
+**Why:** the owner, 2026-12-31 19:41: the operator sets the context they want on any engine, the farm warns and never refuses. **What:** Strata 0.1.97, Qwen4 35B Balanced, pictures on, thinking off, started with the farm's own `cardPlan`.
+The text is made of numbered lines of words; its first line holds a code, asked for at its end (**found every time**). The scripts: `docs/spike/runs/strata-context/` and `docs/spike/runs/closed-farm/strata.mjs`.
+
+| The card has | Context each | Places | Start | Text read | First word | Then, tokens a second | The most it took |
+|---|---|---|---|---|---|---|---|
+| 8 GB | 128K | **1** | 50 s | 128,112 tokens | **12.6 s** | 45 | 6.2 GB |
+| 8 GB | 128K | **2** | 55 s | 128,112 | **87.5 s** | 50 | 6.6 GB |
+| 8 GB | 128K | 2 | 62 s | 113,248 | 78.6 s | 37 | not known (1) |
+| 8 GB | 128K | 2, two texts at once | | 113,248 each | 78.5 and 163.5 s | 12 and 18 | not known (1) |
+| 8 GB | 256K | 1 | 52 s | 128,112 | 13.7 s | 42 | about 8.1 GB (2) |
+| 12 GB | 128K | 1 | 51 s | 128,112 | 10.8 s | 173 | 10.8 GB |
+| 12 GB | 128K | 2 | 52 s | 113,248 | 28.9 s | 68 | 9.1 GB |
+| 12 GB | 128K | 2, two texts at once | | 113,248 each | 29.5 and 63.3 s | 15 and 40 | 11.6 GB |
+
+Started and asked a short question only: 12 GB with 256K for 2 (10.4 GB); 24 GB with 256K for 4 (19.7 GB) and with 1M for 2 (23.3 GB). 1M on a card of 8 or 12 GB starts here, and **takes more than the card has** (13.7 GB and about 22). Whether it starts on a real one is not known.
+(1) Another program gave memory back during that run, so the card's reading is not Strata's alone. (2) 8.8 were read, and another program had taken 0.7 more by the end. Behind the farm, alone, the same setting read twice the text inside 8,137 MiB of 8,192.
+
+- **What a context takes:** about 14 MiB of the card and 16.6 MiB of the computer's memory for 1,024 tokens: 1.8 and 2.1 GB for 128K, 14 and 17 GB for 1M. With two places or more, one whole context is reserved as it starts, and the others grow as they fill.
+- **The room comes from the model's own share,** so it stays inside a small card and every answer slows down, short ones too: prose on 8 GB with two places, each setting twice in the order 32K, 128K, 128K, 32K, three answers each: **49 tokens a second at 32K, 37 at 128K** (the middle of six); two at once 27 and 21 each.
+- **One place is another machine.** Strata's log says *auto KV-spill* and *KV streaming*: what the card cannot hold goes to ordinary memory, and the same text is read seven times faster on 8 GB. With two places it does not do it. Why is not known; its maker may be asked.
+- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit. **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
+- **Not tried:** a real small card; a computer with a slower processor or 64 GB of memory; a text longer than 232,656 tokens; more than two long texts at once.
+- **Two mistakes of these measures, for the next time.** *Count from 1 to 80* is a bad question for a speed: it gave 34 to 77 tokens a second at the same setting, and I first read a drop from 77 to 48 in it. And on Windows a program sees only its own memory on the card:
+  what to leave free is counted from the whole card, not from what is free. The first farm run held "8 GB" to 15.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
