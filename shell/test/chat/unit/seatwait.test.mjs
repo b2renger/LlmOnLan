@@ -495,6 +495,7 @@ export default (test) => {
     // second used to see "scheduled, not due yet" (a 'wait' verdict) and clear it, so the resend
     // never fired at all — p2-seat-wait caught it 4 runs out of 5.
     const { app, farm } = await makeWorld({ flags: { seatJitterMs: 5000 } });
+    app.rng = () => 0.5;            // drawn at random, a wait of a few ms was due before the second event (2026-12-31)
     const calls = stubFetch((n) => (n === 0 ? seatsFullResponse() : sseOk('at last')));
     try {
       await app.controller.send({ text: 'hello farm', parts: [], model: 'assistant' });
@@ -522,6 +523,7 @@ export default (test) => {
   test('a seat this computer holds (mine) on a full farm: the twin events schedule a resend and keep it', async () => {
     // This computer's Open WebUI took the seat that freed: the farm is full again, but the gate admits our IP.
     const { app, farm } = await makeWorld({ flags: { seatJitterMs: 5000 } });
+    app.rng = () => 0.5;            // drawn at random, a wait of a few ms was due before the second event (2026-12-31)
     const calls = stubFetch((n) => (n === 0 ? seatsFullResponse() : sseOk('at last')));
     try {
       await app.controller.send({ text: 'hello farm', parts: [], model: 'assistant' });
