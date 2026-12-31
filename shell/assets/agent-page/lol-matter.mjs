@@ -196,7 +196,7 @@ vec4 look(vec2 px){ vec2 u=(px-.5*res)/res.y; vec3 rd=normalize(ahead*lens+right
     skip=0; said=true; if(k==0) rf=x; else { g=x; if(h>0.){ if(k==1) ti=h; else seen=true; } } }
   if(!hit) return vec4(mix(c,rf,clamp(fr,0.,1.)),dist);
   c=surf(p,n,rd,m,rf,true); if(m.clear<=.01) return vec4(c,dist);
-  vec3 thick=exp(-(min(s,ti)*1.1+1.8*smoothstep(1.,.5,m.clear))*(1.-m.c));
+  vec3 thick=exp(-(min(s,ti)*1.1+1.8*smoothstep(1.,.5,m.clear))*(1.-m.c))*mix(vec3(1.),m.c/max(max(m.c.r,max(m.c.g,m.c.b)),.001),.62*smoothstep(.5,1.,m.clear));   // green glass is green, however thin
   if(!seen) for(int k=0;k<3;k++){ vec3 v=refract(i,nn,1.42+float(k)*.03); said=dot(v,v)>=.01; if(!said) v=reflect(i,nn); float tb; vec3 b=back(q+v*.02,v,false,tb); said=true; g[k]=mix(b,env(v,.05),v.z>0.?1.:.12)[k]; }
   return vec4(c+g*thick*m.clear*(1.-pow(clamp(1.+dot(rd,n),0.,1.),4.)),dist); }
 void main(){ vec4 s=vec4(0.); for(int i=0;i<aa;i++){ vec2 j=aa==1?jit:fract(vec2(.5)+vec2(.7548777,.5698403)*float(i))-.5+jit; s+=look(gl_FragCoord.xy+j); } O=s/float(aa); }`;
@@ -260,7 +260,7 @@ export function matter(g, o) {
   const P = G.main; gl.useProgram(P.p); const u = (n, ...v) => gl[`uniform${v.length}f`](P.at(n), ...v); const ui = (n, v) => gl.uniform1i(P.at(n), v);
   const RS = []; const DIM = []; let LIT = 0; let CUTM = 0; let CLR = 0; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length); const busy = new Set();
   for (let i = 0; i < n; i += 1) {
-    const f = { ...MATTER[forms[i].matter || (forms[i].name === 'person' ? 'clay' : 'lacquer')], ...forms[i] }; if (f.clear && f.glow > 1) f.clear *= clamp(2 - f.glow);   /* glass that shines is a lamp: it is seen through another glass */ const k = i * V * 4; const q = f.q || quat(f.turn || [0, 0, 0]); const rgb = f.rgb || lin(f.color || '#cccccc'); const sz = whole(f);
+    const f = { ...MATTER[forms[i].matter || (forms[i].name === 'person' ? 'clay' : 'lacquer')], ...forms[i] }; if (f.clear && f.glow > 1) f.clear *= clamp(2 - f.glow);   /* glass that shines is a lamp: it is seen through another glass */ const k = i * V * 4; const q = f.q || quat(f.turn || [0, 0, 0]); const rgb = f.rgb || lin(f.color || (f.clear && f.draw && f.draw[0] && f.draw[0][1]) || '#cccccc'); const sz = whole(f);
     d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, melds(f), f.kind === 'figure' ? cellOf(f.fig, busy) : f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.kind === 'figure' ? (f.metal || f.clear ? 0 : 1) : f.bend || 0, f.kind === 'figure' ? f.fig.asp : f.corner || (f.press ? f.press[0] : 0), f.kind === 'figure' ? f.fig.axis : f.press ? f.press[1] : 0], k);
     const R = f.kind === 'cut' ? Math.hypot(sz[1] * (f.half || 4), sz[1], sz[2]) : f.kind === 'ring' ? sz[0] + sz[2] : f.kind === 'tube' ? sz[0] + sz[1] : f.kind === 'ball' ? Math.max(...sz) : Math.hypot(sz[0], sz[1], sz[2]) + Math.abs(f.bend || 0) * 4 * sz[1] * sz[1];
     const lit = f.glow || 0; const thin = f.kind === 'ring' || f.kind === 'cut' || f.kind === 'figure' ? sz[2] : f.kind === 'tube' ? sz[0] : Math.min(...sz); if (lit >= 1) LIT |= 1 << i; DIM.push(clamp((lit - 0.1) / 0.9) * thin * 1.4); if (f.kind === 'cut') CUTM |= 1 << i; if (f.clear > 0.01) CLR |= 1 << i;

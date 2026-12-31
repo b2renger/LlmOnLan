@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-31 (13:22-14:01), by day: **a place for each shot of the films** (branch `next`, not on `main`)
+## 2026-12-31 (13:22-14:33), by day: **a place for each shot of the films** (branch `next`, not on `main`)
 
 The owner, 12:23: *"Yes this is the direction but we can still go further"*. On the bench, the films' weakest point had become the empty room round the thing.
 
@@ -18,7 +18,10 @@ The owner, 12:23: *"Yes this is the direction but we can still go further"*. On 
 - **Drawn on the processor, at a quarter of the size: 18 films the farm's model had written, without a line changed,** among them one upright and one square. No shape hides its subject. One fault was found by the new unit check and not by eye: on a red wall the disc came out orange, and the cream word on it was harder to read than on the bare wall. The shape's colour now moves away from the ink until the word reads as well.
 - **Two of my explanations were wrong and are out:** a word cut at its first letter was the shot leaving, not the word arriving; a grey *le jour* was the small preview, it is as black as before at full size.
 - **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is the check of tutorial 60, whose picture is still to be taken); lint 0.
-- **Not run:** the cost on the graphics card and on a Mac, and a film written by the model with the new sentence: when the card is free.
+- **Three new films by the farm's model with the new instructions** (spark-59f9, Qwen4, nobody on it; about 4 to 5 minutes each, 29,000 to 34,000 tokens): a museum at night, a tea, a bottle recycled. The model asked for a place itself once, an arch for a furnace. The check finds no fault in the tea nor in the first version of the bottle, and one real one in the museum (windows shut inside the front). The tea needed three answers: two came without code.
+- **Coloured glass has its colour.** It was tinted by the length of the light's path in metres, so a green bottle of 34 cm was colourless; and a drawn figure never gave its colour to the glass at all. Now its first path does, and the hue passes at any size. Four older films with glass drawn again: no harm.
+- **A false alarm of my bench, not of LOL Motion:** *"gives two different pictures for the same moment"* came from the small bench changing its picture's size after the page's own check had begun. The same moment drawn twice is the same to the bit. It cost the model three rounds for nothing in this trial.
+- **Not run:** the cost on the graphics card and on a Mac, and these films made inside LOL Motion: when the card is free.
 
 ## 2026-12-31 (13:22-13:38), by day: **farm v0.0.73 as it would be packed, and how spark-2cb5 leaves its hand-made engine**
 
