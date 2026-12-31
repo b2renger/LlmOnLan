@@ -102,7 +102,7 @@ async function load(line, k, i, name, lang) {
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
   const its = s.chart ? 'film.json, "chart"' : `shots/${s.id}/${s.file || 'shot.mjs'}`; const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (${its}) : ${why}` : `Shot “${name}” (${its}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
-  if (s.chart && typeof s.chart === 'object') { const c = await charted(s, k, i, name, lang).catch(() => { const why = FR ? 'Le graphique n\'a pas pu être dessiné.' : 'The chart could not be drawn.'; return { ...base, seconds: base.seconds || 5, ...card(name, why, true), own: () => '', state: 'made', why }; }); return c.broken ? wrong(c.broken) : c; }
+  if (s.chart && typeof s.chart === 'object') { /** @type {any} */ const c = await charted(s, k, i, name, lang).catch(() => { const why = FR ? 'Le graphique n\'a pas pu être dessiné.' : 'The chart could not be drawn.'; return { ...base, seconds: base.seconds || 5, ...card(name, why, true), own: () => '', state: 'made', why }; }); return c.broken ? wrong(c.broken) : c; }
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
   const theirs = s.maker === 'comfyq' || s.maker === 'blender';
