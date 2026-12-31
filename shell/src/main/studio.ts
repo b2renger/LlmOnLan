@@ -613,11 +613,15 @@ export function createStudio(deps: StudioDeps) {
         void tail.then(() => { if (turns.get(id) === tail) turns.delete(id); });
         return p;
     };
+    /** One version at a time in a project: two made at once took the same parent, and one was in no history (2026-12-31). In a line of its own: the Preview never waits for it. */
+    const recorded = <T>(dir: string, fn: () => Promise<T>): Promise<T> => inTurn(`history ${dir}`, fn);
 
     const homeOf = () => path.join(deps.dataDir(), 'lol-studio', 'dsh');
     const toldDir = () => path.join(homeOf(), TOLD_DIR);
     /** No sentence waits for the agent any more: it is given another way, or its turn is over. */
     const emptyTold = (): void => { try { removeTree(toldDir()); } catch { /* the plugin gives only its own session's */ } };
+    /** The long answers dsh saved for the agent (LISTS_DIR). One that another program holds stays until the next time: its name is random, and it holds up nothing. */
+    const emptyLists = (): void => { try { removeTree(path.join(homeOf(), LISTS_DIR)); } catch (e) { console.warn('[studio] a long answer is still held:', (e as Error).message); } };
     let pruned = false;   // the old session logs, once per start (pruneSessions)
 
     /** Agent pages (IDE_PLAN §5 option A): what the Preview's server adds to a project — the loop library, and where
@@ -651,7 +655,7 @@ export function createStudio(deps: StudioDeps) {
         if (t.told.length) emptyTold();
         const how = reason === 'completed' ? '' : ` (${reason})`;
         const first = t.prompt.split('\n').map((l) => l.trim()).find(Boolean) || 'a reply';
-        void commitAll(t.dir, `Agent${how}: ${first}`, AGENT)
+        void recorded(t.dir, () => commitAll(t.dir, `Agent${how}: ${first}`, AGENT))
             .catch((e) => { console.warn('[studio] could not record the reply in the project history:', (e as Error).message); return null; })
             .then((oid) => {
                 deps.emit({ turnId: t.id, done: error ? { reason, error } : { reason } });
@@ -699,6 +703,8 @@ export function createStudio(deps: StudioDeps) {
         const host = new URL(now).host;
         const token = deps.tokens ? await deps.tokens.get(host) : null;
         try {
+            // In the line with the others; the network is not: a Send never waits for it.
+            await recorded(d.dir, () => commitAll(d.dir, `You: before ${how}ing`, PERSON, '', true));
             await (how === 'push' ? push(d.dir, token) : pull(d.dir, token));
             return { ok: true };
         } catch (e) {
@@ -846,9 +852,8 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
-            const lists = path.join(home, LISTS_DIR);
-            removeTree(lists);   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: lists, hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -947,12 +952,13 @@ export function createStudio(deps: StudioDeps) {
             }
             // What the person changed since the last commit (a picture redrawn, a shot saved in EffectCraft) is a version of
             // its own: the agent may write over it, and its reply's commit would hold only what it became (2026-12-31).
-            await commitAll(dir, 'You: before this reply', PERSON, 'project.json').catch((e) => console.warn('[studio] could not record the project before the reply:', (e as Error).message));
+            await recorded(dir, () => commitAll(dir, 'You: before this reply', PERSON, 'project.json')).catch((e) => console.warn('[studio] could not record the project before the reply:', (e as Error).message));
             // Stopped while it started, or while that was recorded: the person's Stop wins (the runtime, if it came up, stays idle for the next
             // Send). Said before the other: a Send after that Stop may have its turn by now.
             if (stops !== stopsAtSend) return err('E_STOPPED', 'Stopped before the coding agent began.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
-            const r = rt!;
+            const r = rt;      // it may have stopped while that was recorded (by itself, for a skill switched on or off), or be another project's by now
+            if (!r || r.key !== key) return err('E_START', 'The coding agent stopped before it began: send your message again.');
             let sessionId = r.sessions.get(o.threadId);
             const fresh = !sessionId;
             if (!sessionId) {
@@ -1106,7 +1112,7 @@ export function createStudio(deps: StudioDeps) {
         async commit(projectId: string, message: string): Promise<{ ok: true; oid: string | null } | StudioErr> {
             const d = dirOf(projectId);
             if ('ok' in d) return d;
-            return { ok: true, oid: await commitAll(d.dir, `You: ${String(message || 'a change').slice(0, 160)}`, PERSON) };
+            return { ok: true, oid: await recorded(d.dir, () => commitAll(d.dir, `You: ${String(message || 'a change').slice(0, 160)}`, PERSON)) };
         },
         /** Put the files back as they were at `oid`, as a new commit. Never while the agent is working. */
         async restore(projectId: string, oid: string): Promise<{ ok: true; oid: string | null } | StudioErr> {
@@ -1114,7 +1120,7 @@ export function createStudio(deps: StudioDeps) {
             if ('ok' in d) return d;
             if (!OID_RE.test(String(oid))) return err('E_ARGS', 'bad arguments');
             if (turn && turn.dir === d.dir) return err('E_BUSY', 'The coding agent is working in this project. Stop it first.');
-            try { return { ok: true, oid: await restore(d.dir, oid) }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
+            try { return { ok: true, oid: await recorded(d.dir, () => restore(d.dir, oid)) }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
         },
 
         // ---- the project's remote: push and pull (owner: GitHub, not a priority; any HTTPS git server) ----
@@ -1158,7 +1164,8 @@ export function createStudio(deps: StudioDeps) {
             if (checking) { checking.abort(); checking = null; }
             finish('stopped');
             await stopRuntime();
-            await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest
+            emptyLists();
+            await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest; and the version of the last reply
             for (const s of servers.values()) s.server.close();
             servers.clear();
             for (const s of shared.values()) s.server.close();
@@ -1170,7 +1177,7 @@ export function createStudio(deps: StudioDeps) {
 
 export type Studio = ReturnType<typeof createStudio>;
 
-/** The long answers dsh saves for the agent to read again, beside the fence; emptied at each start of the agent. */
+/** The long answers dsh saves for the agent to read again, beside the fence; emptied at each start of the agent, and when LlmOnLan closes. */
 const LISTS_DIR = 'lol-lists';
 
 /**
@@ -1230,9 +1237,9 @@ process.stdin.on('end', () => {
   for (const p of [args.file_path, args.path]) {
     if (typeof p === 'string' && p && !inside(p) && !listed(p)) deny('only files inside this project can be read or changed (' + p + ' is outside).');
   }
-  // A Blender file of the person's stays on this computer (ownBlend.ts): the model gets the list beside it, never the file.
+  // A Blender file of the person's stays on this computer (ownBlend.ts): the model gets the list beside it, never the file, nor its copy half made.
   for (const p of [args.file_path, args.path]) {
-    if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().endsWith('.blend')) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
+    if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().match(/\\.blend(\\.[0-9a-f]{8}\\.tmp)?$/)) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
   }
   // The project's history and its settings are LlmOnLan's: .git/config holds the remote a person's Push sends to (with
   // the token kept for its host), project.json the project's settings. Read them, never change them.
