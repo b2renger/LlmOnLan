@@ -54,6 +54,8 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     prompt: (o) => ipcRenderer.invoke('lol:studio:prompt', o),
     tell: (o) => ipcRenderer.invoke('lol:studio:tell', o),
     stop: () => ipcRenderer.invoke('lol:studio:stop'),
+    compact: (threadId) => ipcRenderer.invoke('lol:studio:compact', threadId),
+    compactStop: () => ipcRenderer.invoke('lol:studio:compact-stop'),
     answer: (o) => ipcRenderer.invoke('lol:studio:answer', o),
     canCommand: (projectId) => ipcRenderer.invoke('lol:studio:can-command', projectId),
     commands: () => ipcRenderer.invoke('lol:studio:commands'),

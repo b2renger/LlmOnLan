@@ -304,3 +304,12 @@
 @media (hover: none) {
   #lolchat .chat-actions { opacity: 1; }
 }
+
+/* The agent's memory was compacted (VIBE_CONTEXT_PLAN): a quiet line under the reply, that opens on what the agent goes on from. */
+#lolchat .chat-compacted { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#lolchat .chat-compacted-one { border: 1px solid var(--border); border-radius: 12px; padding: 8px 13px; background: var(--surface-2); font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+#lolchat .chat-compacted-one summary { cursor: pointer; list-style-position: inside; }
+#lolchat .chat-compacted-one summary:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; border-radius: 4px; }
+#lolchat .chat-compacted-open { color: var(--text); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+#lolchat .chat-compacted-about { margin: 8px 0; color: var(--grey); }
+#lolchat .chat-compacted-text { max-height: 320px; overflow: auto; font-size: 13px; color: var(--text); }

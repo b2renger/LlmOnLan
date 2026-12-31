@@ -22,6 +22,15 @@ MOTION_IDEAS_PLAN step 4, approved by the owner at 17:48. How it works, and what
 - **Not known:** how it plays on a real graphics card (nothing of ours was on it this evening); a Mac. The farm's real model made its three films with a stand-in for the tables of step 3, before the merge; the harness has the real ones.
 - **Corrected on the way:** the button that leaves the contact sheet of a film showed the code of a function in place of *Back to the film* (`back` was twice in the words of `lol-motion.mjs`). A table that comes or goes changes the menus of a shot at once, and the charts are drawn again; the first way of doing it rebuilt the shot's fields, and a sentence being written there was lost when a table pasted after it was made one (`k61-a` has it). Where the accent of a palette can hardly be read on its ground (*carnet*, *argile*, the blue *papier*), the big figure has the colour of the letters.
 
+## 2026-12-31 (23:21), by day: **a film shared on the network was an empty page** (branch `next-239`, for v0.2.39)
+
+Found by two builders while they read the share for tables and colours. **Share on the LAN** is in LOL Vibe; LOL Motion has no button for it.
+
+- **The fault:** a film's page is one line that loads `/lol-film.mjs`. The share left out every file that LlmOnLan adds to a project, because one of them says where the farm is. Another computer got 404, and an empty page.
+- **Corrected** (`sharedExtras`, `studio.ts`): the share serves what draws a film and its letters. It still refuses `lol-farm.json`, `lol-agent.mjs` and `lol-computer.mjs`: a shared page calls neither the farm nor the Computer.
+- **The check:** the share's own test asks for `lol-film.mjs`, all that it imports and every typeface. Red without the repair, green with it. **Not run:** a real film opened from a second computer.
+- **Tutorials 66 and 67** are in the Docs tab (a chart from your own table; a title by a ComfyQ card). Their pictures, and the one of 68, are not taken yet: one test of the Docs tab stays red until then.
+
 ## 2026-12-31 (22:12-23:13), by day: **a film in a person's own colours** (branch `motion-colours`, from `next-239`, not on `main`)
 
 MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what does not follow: [client.md](context/client.md) ▸ *A person's own colours*.
@@ -34,6 +43,26 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 - **Seen in passing, not touched:** the network share of a project gives no `lol-*.mjs` (`studio.ts`, on purpose, with its test), and a film's page is one line that loads one: a film shared from LOL Vibe should show nothing on another computer. Read in the code, not tried; LOL Motion has no button to share one.
 - **Not run:** `k59` (the words of a shot, whose first line at the start of a reply this work shares): the test window was never free before the evening's calm. The scene of tutorial 68: read by Node only. *Matter and light* in the dark set was looked at, not checked by the film's page.
 - **Not checked:** Blender's EEVEE and the graphics card; the farm's model told of the five colours; a Mac; the system's own colour window, which the harness cannot show. **Not good enough yet:** the fourth colour comes from the second, so a tree is not always green; the red of a title in *Neon* turns towards pink.
+
+## 2026-12-31 (22:11-23:11), by day: **six ready-made films, whose every word is a field**
+
+MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a project in 20 s, a recipe, a workshop's rules, a thank-you: under the form of LOL Motion, *Or start from one of ours, and change its words*. One press copies the film into a project of the person's own, with a first version in its History. No agent, no model.
+
+- **Ordinary films** (`assets/films/<id>`): 30 shots, 14 to 20 s, silent, five of our styles (*matter and light* twice). No new engine: the page, the fields, the check and *Redo this shot* are those of any film.
+- **English on disk, French beside** (`fr.json`): the French words go in by the same function as the fields, on a computer in French. One set of shots to keep, 30 short lines more.
+- **What a longer word did.** With French words and with another subject (`ready-other.json`), the first drawings had titles cut, one text on another, words on the cake. The library wrote a long text on more lines and never looked at its height: `k.title` and `k.text` now take a `height`, and write smaller until it all fits. The films use it, nothing else changes: a text with no `height` is drawn as before.
+- **Seen by the coordinator, corrected:** the dates (13 March, 1 April to 30 June 2027); rule 1 shows safety glasses, rule 2 a tail with its tie; the letters far from the gear; the bubble off the heads; the works whole at the end of the camera's move; a round cake where there was a loaf. **Seen by me on the French sheets:** the wrong words on the jars (a field's order is the order in the file), two names of three on a dark plate, a title on the light.
+- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; the letters taken wide, then narrow; with the `height`s taken out of four shots it fails on their three films); the page's own check, with the real letters: 0 fault for the six in English and in French, and for the four flat ones about another subject; `k64` in the real client; lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
+- **To know:** the fields change the words, not the pictures: the glasses and the hair of rules 1 and 2, the cake and the clock at 35 minutes, the project's lamp stay until *Redo this shot*. Wide format only.
+
+## 2026-12-31 (23:10), by day: **a film waits for the computer's 3D when it has stopped** (branch `film-rests`, for v0.2.39)
+
+- **Seen on GitHub's Mac** (mac-check 53038431050, 21:20 UTC): `k51-d` and `k51-j` were refused WebGL about 40 and 145 seconds after the graphics device was lost and its program ended; 3D was back later in the same run. For LOL Motion each was a fault of the shot, sent to the agent, which can only make it worse.
+- **Why, read in the source of Chromium 156 and not reproduced here:** each graphics context lost by accident counts against the page's host for two minutes, and all our films share 127.0.0.1. Two losses within that time block it. Killing the graphics program twice on this computer did not block it: WebGL 2 was still given three seconds after. So the words of the refusal come from the source (`webgl_rendering_context_base.cc`), and the test plays them.
+- **Now:** the shot says there is nothing to change in it; the film's page asks again every five seconds and loads itself anew; LOL Motion says it on its line; the agent is asked for nothing. A 3D picture whose context is lost is not drawn black into a film being made: it stops with the same words. Chromium's protection stays as it is.
+- **The page check too** (found on `k66`'s picture): the reply beside the film listed the refusal as four errors, with *Try to fix the errors*. With Chromium's words among a page's errors, the page is not checked, in LOL Motion and in LOL Vibe: one line says why, and there is no button (`no3d`, `pageCheck.ts`).
+- **Run:** `k66` at 23:23, green in 18 s: the refusal played for nine seconds, the line shown, nothing asked of the agent, the film back whole. All the units: 2,548 passed, 1 skipped. **Not seen:** Chromium refusing by itself on a real accident.
+
 
 ## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
 

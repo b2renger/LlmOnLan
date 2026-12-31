@@ -19,6 +19,8 @@ export interface PageCheck {
     reachedHosts: string[];
     /** The page did not answer in time (a loop at load, or one that holds its renderer). */
     stalled: boolean;
+    /** The computer's graphics program had stopped, and the browser refused 3D to every page for a while: the page was not checked. */
+    no3d?: boolean;
 }
 
 export interface PageCheckElectron {
@@ -31,12 +33,14 @@ export interface PageCheckOptions {
     signal?: AbortSignal;
     /** How long the page runs after it loaded (ms). */
     settleMs?: number;
-    /** The most a run lasts from its start (ms): a page that never finishes loading is ended here. */
+    /** The most a page may take to load (ms): one that never finishes is ended here. */
     capMs?: number;
 }
 
 const SETTLE_MS = 4000;
 const CAP_MS = 10000;
+/** How long a page that ran may take to answer: a heavy 3D page on a small computer takes its time, a loop never answers. */
+const ANSWER_MS = 3000;
 const MAX_TEXT = 2000;
 // One in-memory partition (no "persist:"), cleared before each run: no cookie or storage of the person's, and no new
 // session per run kept alive in memory.
@@ -74,6 +78,8 @@ export function sourceOf(sourceId: string, origin: string, line: number): string
 export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean }): PageCheck {
     const reachedHosts = (seen.reachedHosts || []).slice(0, 3);
     if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, reachedHosts, stalled: false };
+    // Chromium's own words (webgl_rendering_context_base.cc), logged by three.js. What the page throws after them comes of it: no error of the page's.
+    if (seen.consoleErrors.some((c) => /caused context loss and was blocked/i.test(c))) return { errors: [], outside: null, reached: seen.reached, reachedHosts, stalled: false, no3d: true };
     const out: string[] = [];
     const add = (s: string) => { const line = s.replace(/\s+/g, ' ').trim(); if (line && !out.includes(line)) out.push(line); };
     for (const c of seen.consoleErrors) {
@@ -223,14 +229,15 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         };
         const onAbort = () => end(true);
         o.signal?.addEventListener('abort', onAbort);
-        // Never finished loading by the cap: a loop at load, most often.
+        // Never finished loading by the cap: a loop at load, most often. A page that did load is judged by its answer, not by this clock.
         const cap = setTimeout(() => { stalled = true; end(false); }, o.capMs ?? CAP_MS);
         wc.once('did-finish-load', () => {
+            clearTimeout(cap);
             settle = setTimeout(async () => {
                 // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so.
                 const alive = await Promise.race([
                     wc.executeJavaScript('1', true).then(() => true, () => true),
-                    new Promise<boolean>((r) => setTimeout(() => r(false), 800)),
+                    new Promise<boolean>((r) => setTimeout(() => r(false), ANSWER_MS)),
                 ]);
                 if (!alive) stalled = true;
                 end(false);

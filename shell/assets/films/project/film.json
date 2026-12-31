@@ -1,0 +1,8 @@
+{ "title": "A project in twenty seconds", "lang": "en", "width": 1920, "height": 1080, "style": "matiere", "palette": "soir", "letters": "outfit", "look": true, "shots": [
+  { "id": "01-idea", "name": "The idea", "seconds": 3, "ask": "Among grey balls, one falls, bounces and lights up: it is the idea." },
+  { "id": "02-drawing", "name": "The drawing", "seconds": 3.4, "ask": "On a large sheet, a pencil draws the shape of the thing." },
+  { "id": "03-parts", "name": "The parts", "seconds": 3.4, "ask": "The parts of the thing arrive from all sides and join." },
+  { "id": "04-works", "name": "It works", "seconds": 3.2, "ask": "From very near, the thing comes to life: its middle shines." },
+  { "id": "05-use", "name": "What it is for", "seconds": 3.4, "ask": "Somebody has the thing beside them, at home." },
+  { "id": "06-name", "name": "Its name", "seconds": 3.6, "ask": "The thing turns slowly on a floor that reflects it, over its name." }
+] }

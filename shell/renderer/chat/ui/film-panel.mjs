@@ -17,6 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
+import { readyRow } from './film-ready.mjs';
 import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
 import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
@@ -253,7 +254,7 @@ function createPanel(host, app) {
   /** @type {string[]} */ let paths = [];
   /** @type {HTMLIFrameElement|null} */ let frame = null; let reloads = 0; let mountedAt = 0;
   /** What the page said: its shots by id, and what it found. @type {Map<string, any>} */ let said = new Map();
-  /** @type {string[]} */ let faults = []; let checked = false;
+  /** @type {string[]} */ let faults = []; let checked = false; /** The film's page waits for the computer's 3D (lol-shapes.mjs ▸ rests): it is not checked, and nothing is asked of the agent. */ let rests = false;
   /** @type {Map<string, string>} */ const pictures = new Map();
   /** The fields of the picked shot, written down. @type {any} */ let kept = null;
   /** @type {Map<string, {li: HTMLElement, img: HTMLImageElement, state: HTMLElement, why: HTMLElement, keep: any}>} */ let rows = new Map();
@@ -301,7 +302,9 @@ function createPanel(host, app) {
   const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
   form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, filmTables.el, styles, line, newOwn.el, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
-  home.append(form, mineTitle, mine);
+  // The ready-made films, between the form and the person's own films (ui/film-ready.mjs).
+  const ready = readyRow({ app, door, doc, lang: () => String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase(), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
+  home.append(form, ready, mineTitle, mine);
 
   // ---- a film ---------------------------------------------------------------------------------------------------------------
   const main = make('div', 'film-main');
@@ -1040,7 +1043,7 @@ function createPanel(host, app) {
     const due = notedIn(film); fix.hidden = !due.length || busy; fix.textContent = due.length === 1 ? t('film.fix1') : t('film.fix', { n: due.length }); blind.hidden = fix.hidden || seesPictures(app.farm, chatModel());
     stopLook.hidden = !looking; annotate.disabled = busy || !frame || !!noting; paintNote();
     if (busy) say(t('film.busy'));
-    else say([refused, wrongIn(film), backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
+    else say([refused, rests ? t('film.rests') : '', wrongIn(film), backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
   }
 
   /** The last write of the list: the next one, and a message to the agent, wait for it. @type {Promise<any>} */ let writing = Promise.resolve();
@@ -1100,7 +1103,7 @@ function createPanel(host, app) {
   letterSel.addEventListener('change', () => { if (film) void save({ ...film, letters: letterSel.value || undefined }, true); });
 
   // ---- the film, playing --------------------------------------------------------------------------------------------------------
-  function unmount() { endLook(); if (waited) waited.done(null); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
+  function unmount() { endLook(); if (waited) waited.done(null); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; rests = false; }
   function mount() {
     unmount(); void seeWords();
     if (!visible || !serveUrl || !film || !film.shots.length || !paths.includes('index.html')) { paintStates(); return; }
@@ -1119,7 +1122,8 @@ function createPanel(host, app) {
       if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
     }
     if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
-    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); void rebase(); }
+    if (m.rests) { rests = true; checked = false; paintStates(); }
+    if (m.checked) { checked = true; rests = false; faults = m.faults || []; paintStates(); void look(); void rebase(); }
     if (m.shot) { const f = drawn.get(m.shot.n); drawn.delete(m.shot.n); if (f) f(m.shot); }
     if (m.sheet && looking) looking.sheet(m.sheet);
     if (m.still && waited && waited.n === m.still.n) waited.done(m.still);
@@ -1250,6 +1254,6 @@ function createPanel(host, app) {
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
     destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

@@ -1,0 +1,7 @@
+{ "title": "An exhibition", "lang": "en", "width": 1920, "height": 1080, "style": "matiere", "palette": "studio", "letters": "syne", "look": true, "shots": [
+  { "id": "01-ball", "name": "The title", "seconds": 3.2, "ask": "In the dark, a ball of chrome rolls through a large ring and stops in its light." },
+  { "id": "02-room", "name": "The works", "seconds": 3.6, "ask": "Three plinths rise from the ground, each with a shape on it." },
+  { "id": "03-picture", "name": "The picture", "seconds": 3.4, "ask": "A visitor stops before a large picture, and the camera comes closer." },
+  { "id": "04-dates", "name": "The dates", "seconds": 3.4, "ask": "A light goes down behind blocks of coloured glass, and each of them takes fire." },
+  { "id": "05-opening", "name": "The opening", "seconds": 3.8, "ask": "The visitors are there among the shapes, and the evening may begin." }
+] }

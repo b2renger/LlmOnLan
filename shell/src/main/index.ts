@@ -1012,6 +1012,9 @@ function registerIpc(): void {
         return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
+    // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; and the person's Stop of that alone.
+    ipcMain.handle('lol:studio:compact', (_e, threadId: unknown) => (isStr(threadId) && threadId.length <= 200 ? studio().compact(threadId) : badStudio));
+    ipcMain.handle('lol:studio:compact-stop', () => studio().compactStop());
     // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the person's answer to the one on the screen, by its number; can one run here; the list.
     ipcMain.handle('lol:studio:answer', (_e, o: unknown) => (isObj(o) && isStr(o.turnId) && isStr(o.id) && isStr(o.say) ? studio().answer({ turnId: o.turnId, id: o.id, say: o.say }) : badStudio));
     ipcMain.handle('lol:studio:can-command', (_e, id: unknown) => (isStr(id) ? studio().canCommand(id) : badStudio));

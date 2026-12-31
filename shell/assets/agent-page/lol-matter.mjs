@@ -4,6 +4,7 @@
 // shadows, then the lens (what is out of focus, what shines). Everything is a function of the moment asked for, in any order.
 // The films of LOL Motion do not call it: they say what is there, and lol-stage.mjs places the camera, the words and the light.
 import { figure, relief, topOf, CELL } from './lol-figures.mjs';
+import { refusal } from './lol-shapes.mjs';
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, p) => a + (b - a) * p;
 
@@ -216,7 +217,7 @@ const sizeFor = (W, H) => (pace.want === 'draft' ? 0.5 : pace.want === 'play' ? 
 const blind = () => (/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'cette fenêtre ne sait pas dessiner la matière et la lumière (WebGL 2) : prends un autre style, puis refais ce plan.' : 'this window cannot draw matter and light (WebGL 2): take another style, then make this shot again.');
 let G = null;
 function gpu() {
-  if (G) return G; const c = document.createElement('canvas'); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw new Error(blind());
+  if (G) return G; const c = document.createElement('canvas'); const refused = refusal(c); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw refused() || new Error(blind());
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error(blind());
   const make = (fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; return { p, at: (n) => (u[n] === undefined ? (u[n] = gl.getUniformLocation(p, n)) : u[n]) }; };
   c.addEventListener('webglcontextlost', () => { G = null; placed.length = 0; cutsNew = true; prints.forEach((_, k) => printsNew.add(k)); for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew

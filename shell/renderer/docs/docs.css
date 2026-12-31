@@ -36,6 +36,7 @@
 .docs-steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); text-align: center; line-height: 22px; font-size: 12.5px; font-weight: 600; }
 .docs-say { display: grid; gap: 6px; margin-top: 8px; }
 .docs-say-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 8px 8px 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.docs-say-row p { white-space: pre-line; }   /* a table to paste keeps its lines (tutorial 66) */
 .docs-lang { padding-top: 2px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .docs-copy { padding: 2px 10px; font-size: 12.5px; }
 .docs-go { margin-top: 4px; }

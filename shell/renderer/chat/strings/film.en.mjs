@@ -29,6 +29,9 @@ registerStrings('film', {
   makeInstall: 'Install the agent, then make the film',
   tipInstall: 'The coding agent makes the film, and it is not on this computer yet: about 120 MB from GitHub, once. The film starts when it is there.',
   films: 'Your films',
+  // ---- the ready-made films (ui/film-ready.mjs)
+  ready: 'Or start from one of ours, and change its words', tipReady: 'A finished film becomes one of yours. No agent, no wait: open a shot, and type your own words.',
+  ready_open: 'An open day', ready_exhibition: 'An exhibition', ready_project: 'A project in 20 s', ready_recipe: 'A recipe', ready_workshop: 'A workshop’s rules', ready_thanks: 'A thank-you',
   gone: 'This film’s folder is not there any more.',
   noApp: 'This window has no coding agent: open LlmOnLan itself.',
   failed: 'The film was not made: {why}',
@@ -156,6 +159,7 @@ registerStrings('film', {
   tipRedoChart: 'The agent changes this chart as you say. It does not see the rows of your table',
   noteChart: 'Your note is kept: its words and its place. The picture is not, because your table can be read on it and the farm’s model never sees it.',
   // ---- the look: the farm's model sees small pictures of the film
+  rests: 'The 3D of this computer has stopped for a few minutes. Nothing is wrong with your film: it comes back by itself.',
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',
   lookStop: 'Stop looking',
   tipLookStop: 'The film stays as it is',

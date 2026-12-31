@@ -74,8 +74,8 @@ export default (/** @type {any} */ test) => {
       const shared = await there(at); assert.deepEqual(JSON.parse(shared.body), { id: 'table-1', name: '', columns: TABLE.columns.slice(1), rows: [['janvier', 212], ['février', null]] }); assert.ok(!/MARK-/.test(shared.body));
       l.charts({ table: 'table-1', kind: 'bars', names: 'Élève', values: 'Vis' }); assert.deepEqual([JSON.parse((await here(at)).body).rows[0], JSON.parse((await there(at)).body).rows[0]], [['MARK-PUPIL', null, 212], ['MARK-PUPIL', 212]], 'the list as it is now, at each request');
       fs.writeFileSync(path.join(l.film, 'film.json'), '{ half'); assert.equal((await there(at)).status, 404); assert.deepEqual([(await here('/lol-table/table-9.json')).status, (await here('/lol-table/..%2Ftable-1.json')).status, (await here('/index.html')).status], [404, 404, 200]);
-      // What this build does today, and the merge has to know: the film's own page library is not on the network, so a film that is shared there does not play.
-      assert.deepEqual([(await here('/lol-film.mjs')).status, (await there('/lol-film.mjs')).status], [200, 404]);
+      // The film's own page library is on the network too, so a film that is shared there plays; what calls the farm is not.
+      assert.deepEqual([(await here('/lol-film.mjs')).status, (await there('/lol-film.mjs')).status, (await there('/lol-agent.mjs')).status], [200, 200, 404]);
     } finally { await studio.dispose(); }
   }));
 

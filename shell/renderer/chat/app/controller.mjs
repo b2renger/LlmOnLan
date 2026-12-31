@@ -656,6 +656,15 @@ export function createController(app) {
         const keepCommands = (/** @type {any} */ state) => {
           if (state && state.commands && state.commands.length) target.commands = state.commands.map((/** @type {any} */ { printed: _not, ...c }) => c); else delete target.commands;
         };
+        // Its memory filled up and was compacted meanwhile (VIBE_CONTEXT_PLAN): the figures are kept with the reply, the summary is not.
+        const keepCompacted = (/** @type {any} */ state) => {
+          if (state && state.compacted && state.compacted.length) target.compacted = state.compacted.map((/** @type {any} */ { summary: _not, ...c }) => c); else delete target.compacted;
+        };
+        const showCompacted = (/** @type {any} */ state) => {
+          if (!agentMod || !state || !state.compacted || state.compacted.length === (target.compacted || []).length) return;
+          keepCompacted(state);
+          if (app.view && typeof app.view.compacted === 'function') app.view.compacted(target.id, state.compacted);
+        };
         let askedFor = '';
         const showCommands = (/** @type {any} */ state) => {
           if (!agentMod || !state || !state.commands || !state.commands.length) return;
@@ -671,6 +680,7 @@ export function createController(app) {
           lastState = state;
           showTold(state);
           showCommands(state);
+          showCompacted(state);
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
           if (agentMod) {
@@ -797,6 +807,7 @@ export function createController(app) {
           target.changes = generation.state.changes.slice(0, 50);
           target.created = generation.state.created.slice(0, 50);
           keepCommands(generation.state);
+          keepCompacted(generation.state);
           // "Plan first": a plan's reply carries Go ahead and Change the plan (ui/project-panel.mjs); a redo without it does not.
           if (planned) target.planning = true; else delete target.planning;
           // A redo starts with no page note: this turn's check, if any, brings its own.

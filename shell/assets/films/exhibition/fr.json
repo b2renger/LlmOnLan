@@ -1,0 +1,7 @@
+{ "title": "Une exposition", "shots": {
+  "01-ball": { "name": "Le titre", "ask": "Dans le noir, une boule de chrome roule à travers un grand anneau et s’arrête dans sa lumière.", "words": ["Formes de lumière"] },
+  "02-room": { "name": "Les œuvres", "ask": "Trois socles sortent du sol, chacun avec une forme posée dessus.", "words": ["Vingt œuvres, dix artistes"] },
+  "03-picture": { "name": "Le tableau", "ask": "Un visiteur s’arrête devant un grand tableau, et la caméra s’en approche.", "words": ["Approchez-vous"] },
+  "04-dates": { "name": "Les dates", "ask": "Une lumière passe derrière des blocs de verre coloré, et chacun s’allume.", "words": ["Du 1er avril au 30 juin"] },
+  "05-opening": { "name": "Le vernissage", "ask": "Les visiteurs sont là, parmi les formes, et la soirée peut commencer.", "words": ["Bienvenue", "Jeudi 1er avril, 18 h · Grande galerie"] }
+} }
