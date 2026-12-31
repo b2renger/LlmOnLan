@@ -72,7 +72,8 @@ Size **L**, in small releases.
 - **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
 - **What goes back to the model, in a sentence:** a thing too small, a word hidden or without the time to be read, a nearly black picture, feet in the ground, a shot that does not say how it leaves.
 - **Costs, on the RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle; 20 ms at worst), 50 to 130 ms for the relief of a figure, once each.
-- **Left in it:** the check says nothing of a word too small or too pale to be read (solid letters under a thin tall thing were: they are now as large as it is tall); the rule that keeps two things of different matter from melting together.
+- **A word too small or too pale: closed, no check needed** (2026-12-31). In 45 films written by the farm's model, 247 words: the smallest has capitals of 64 pixels on a picture of 1080 (the line at the bottom has 36), and the palest six, drawn, have a contrast of 4.3 or more and are read at once.
+- **Left in it:** the rule that keeps two things of different matter from melting together.
 
 ### Movement: the twelve principles, by construction
 

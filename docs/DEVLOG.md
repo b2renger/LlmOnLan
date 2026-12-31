@@ -18,6 +18,7 @@ The owner, 14:40: *"People A, we probably need more openfonts - 3 choices for ea
 - **The menu Letters works in every style**, and its first entry gives a style its own letters back. In a flat film, Syne, Unbounded and Anton are given to the titles only: a sentence in them runs out of its place.
 - **The seven flat films of the farm's model, drawn again without a line changed:** none gained a fault from the new people. The person was declared 200 wide and is 260: with the true width, *La nouvelle élève* has two faults, words over heads, that were there to be seen before too and that the check did not say. In the 15 typefaces, 105 checks: faults on that film, and in Syne and Unbounded on one other (a wide word over a plane).
 - **A film made before shows the simple people the next time it is opened.** Its saved `.mp4` does not change. A thing drawn by hand at the old face's place (a scarf) sits a little higher.
+- **Words too small or too pale, a gap filed in the plan: measured, and closed without code.** 247 words of 45 films: capitals of 64 pixels at least on a picture of 1080; the palest six drawn on the processor have a contrast of 4.3 to 6 and are read at once.
 - **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is still tutorial 60's picture, to be taken); lint 0. The harness's step on the letters (`k51-j`) is extended to a flat style and **not run**: it waits for the graphics card.
 
 ## 2026-12-31 (14:33-14:46), by day: **a note on a shot is not a moment to begin** (branch `next`, not on `main`)
