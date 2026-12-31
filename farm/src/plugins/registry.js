@@ -179,7 +179,7 @@ const DESCRIPTORS = [
         installed: (c) => embed.ready(c),
         enabled: (c) => !!(c.embed && c.embed.enabled === true),
         port: (c) => c.embed.port,
-        makeCtx: (c, rt) => ({ key: rt.pluginKey('embed', farmPassword(c)) }),
+        makeCtx: (c, rt) => ({ key: rt.pluginKey('embed', farmPassword(c)), fillsCard: () => !!(rt.fillsCard && rt.fillsCard(c)) }),
         ensure: (c, ctx, progress) => embed.ensureEmbed(c, progress || undefined),
         spawn: (c, ctx) => embed.spawnEmbed(c, ctx),
         stepMessage: (c) => `Document search: preparing ${embed.MODEL.id} on llama-server (port ${c.embed.port}) — a first start downloads llama.cpp and the model …`,

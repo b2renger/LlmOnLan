@@ -1,0 +1,139 @@
+{
+ "what": "For the rule \"press only when the names and the picture agree\", an idea seen on test 2’s own answers and tried here on new things: ten that are there and ten that are not, on four real pages no earlier run used, asked in the language of the page.",
+ "agree": "The point given from the picture falls inside the rectangle of the thing given from the names. \"Cannot tell\", or no answer, in either: they do not agree.",
+ "count": "Of the ten that are there: right things kept, right things lost. Of all twenty: wrong things named, and how many of them are stopped. One run, no correction.",
+ "pages": {
+  "three": {
+   "url": "https://threejs.org/editor/",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "t-rotate",
+     "point": [
+      465,
+      770
+     ],
+     "fr": "l’outil qui fait tourner l’objet",
+     "at": "#toolbar button:has(img[src*=\"rotate\"])"
+    },
+    {
+     "k": "t-fog",
+     "point": [
+      1135,
+      375
+     ],
+     "fr": "la liste du brouillard",
+     "at": "select:has(option[value=\"Fog\"])"
+    },
+    {
+     "k": "t-play",
+     "point": [
+      308,
+      827
+     ],
+     "fr": "le bouton qui lance l’animation",
+     "at": "button:has(path[d^=\"M3 1.5v9\"])"
+    }
+   ],
+   "absent": [
+    "la liste des polices de caractères",
+    "le bouton du micro",
+    "le bouton qui envoie la scène par e-mail"
+   ]
+  },
+  "calc": {
+   "url": "https://www.desmos.com/calculator?lang=fr",
+   "lang": "fr",
+   "targets": [
+    {
+     "k": "c-out",
+     "point": [
+      1256,
+      148
+     ],
+     "fr": "le bouton qui éloigne le graphique, le moins",
+     "at": "[aria-label=\"Dézoomer\"]"
+    },
+    {
+     "k": "c-hide",
+     "point": [
+      391,
+      70
+     ],
+     "fr": "la double flèche qui cache la liste",
+     "at": ".dcg-action-hideexpressions"
+    },
+    {
+     "k": "c-share",
+     "point": [
+      1137,
+      21
+     ],
+     "fr": "l’icône pour partager le graphique",
+     "at": "[aria-label=\"Partage le graphique\"]"
+    }
+   ],
+   "absent": [
+    "la corbeille",
+    "le curseur du volume"
+   ]
+  },
+  "mdn": {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/color",
+   "lang": "en",
+   "targets": [
+    {
+     "k": "n-theme",
+     "point": [
+      1054,
+      173
+     ],
+     "en": "the button that changes the theme",
+     "at": "mdn-color-theme"
+    },
+    {
+     "k": "n-filter",
+     "point": [
+      130,
+      215
+     ],
+     "en": "the field that filters the list on the left",
+     "at": "mdn-sidebar-filter"
+    }
+   ],
+   "absent": [
+    "the shopping cart",
+    "the print button"
+   ]
+  },
+  "arxiv": {
+   "url": "https://arxiv.org/search/advanced",
+   "lang": "en",
+   "targets": [
+    {
+     "k": "x-add",
+     "point": [
+      422,
+      326
+     ],
+     "en": "the button that adds another search term",
+     "at": "button[data-toggle=\"fieldset-add-row\"]"
+    },
+    {
+     "k": "x-excl",
+     "point": [
+      310,
+      586
+     ],
+     "en": "the round button that leaves out cross-listed papers",
+     "at": "#classification-include_cross_list-1"
+    }
+   ],
+   "absent": [
+    "the dark mode button",
+    "the button that saves the search",
+    "the button that deletes an account"
+   ]
+  }
+ }
+}

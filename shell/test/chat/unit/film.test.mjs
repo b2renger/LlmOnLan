@@ -64,12 +64,12 @@ export default (/** @type {any} */ test) => {
 
   test('film: the agent is asked for one shot by its file, or for the ones that are missing', () => {
     const one = askShots(film, ['02-pont'], { change: 'plus de vent', made: true });
-    assert.match(one, /^Redo one shot of the film, and write no other file:\n- shot 2 of 3, “Le pont”, 3 seconds, in shots\/02-pont\/shot\.mjs: Elle passe le pont\.\nWhat to change: plus de vent$/);
+    assert.match(one, /^Redo one shot of the film, and write no other file:\n- shot 2 of 3, “Le pont”, 3 seconds, in shots\/02-pont\/shot\.mjs: Elle passe le pont\.\nWhat to change: plus de vent\nfilm\.json already says all this/);
     assert.match(askShots(setShot(film, '02-pont', { maker: '3d' }), ['01-depart', '02-pont']), /\n- shot 1 of 3, “[^”]*”, [\d.]+ seconds, in shots\/[^\n]*\n- shot 2 of 3, “[^”]*”, [\d.]+ seconds, in 3D \(the motion-3d skill\), in shots\/02-pont\/shot\.mjs/);
     assert.ok(!filmText(setShot(setShot(film, '02-pont', { maker: '3d' }), '02-pont', { maker: undefined })).includes('maker'), 'drawn again: the line says nothing');
     // The style of matter and light has a skill of its own: each shot the agent draws names it, and a shot by other hands does not.
     const lit = { ...setShot(film, '02-pont', { maker: '3d' }), style: 'matiere' }; assert.match(askShots(lit, ['01-depart', '02-pont']), /\n- shot 1 of 3, [^\n]*with matter and light \(the motion-matter skill\), [^\n]*\n- shot 2 of 3, [^\n]*in 3D \(the motion-3d skill\), /); assert.doesNotMatch(askShots(film, ['01-depart']), /motion-matter/);
-    assert.match(askShots(film, ['01-depart']), /^Make one shot/); assert.match(askShots(film, ['01-depart', '02-pont']), /^Make these 2 shots[^\n]*\n- shot 1[^\n]*\n- shot 2[^\n]*$/);
+    assert.match(askShots(film, ['01-depart']), /^Make one shot/); assert.match(askShots(film, ['01-depart', '02-pont']), /^Make these 2 shots[^\n]*\n- shot 1[^\n]*\n- shot 2[^\n]*\nfilm\.json already [^\n]+$/);
     assert.match(askFilm('Un film sur l’eau', 20), /^Un film sur l’eau\n\n.*about 20 seconds unless I said another length.*the language of my words/);
   });
 
@@ -131,8 +131,8 @@ export default (/** @type {any} */ test) => {
     const cells = [{ n: 1, id: '01-depart', in: 1 }, { n: 2, id: '02-pont', in: 1 }];
     assert.match(askLook(one, cells, ['Plus de neige.']), /- “Le pont” \(picture 2\): [^\n]+\n  Then the person asked for this, each line newer and stronger than what is above it:\n  - Il neige\.\n  - En gros plan sur son visage\.\nThe person's last words to whoever drew it, the newest and strongest of all:\n- Plus de neige\.\n\nA fault/);
     assert.ok(!/person asked for this|last words/.test(askLook(film, cells)), 'nothing asked, nothing said');
-    const redo = askShots(one, ['02-pont'], { made: true }); assert.match(redo, /\n  - Il neige\.\n  - En gros plan sur son visage\.$/, 'a redo without words keeps to them');
-    const more = askShots(one, ['02-pont'], { made: true, change: 'En gros plan  sur son visage.' }); assert.match(more, /it:\n  - Il neige\.\nWhat to change: En gros plan {2}sur son visage\.$/, 'the new one is said once');
+    const redo = askShots(one, ['02-pont'], { made: true }); assert.match(redo, /\n  - Il neige\.\n  - En gros plan sur son visage\.\nfilm\.json already [^\n]+$/, 'a redo without words keeps to them');
+    const more = askShots(one, ['02-pont'], { made: true, change: 'En gros plan  sur son visage.' }); assert.match(more, /it:\n  - Il neige\.\nWhat to change: En gros plan {2}sur son visage\.\nfilm\.json already [^\n]+$/, 'the new one is said once');
     assert.match(askMend(one, [{ id: '02-pont', in: 1, what: 'x' }, { id: '02-pont', in: 2, what: 'y' }]), /: y\nWhat the person asked to change in “Le pont” stays:\n- Il neige\.\n- En gros plan sur son visage\.\nLeave a shot/);
     const long = keepChanges(['a'.repeat(15000), 'b'.repeat(15000), 'c']).changes; assert.deepEqual((long || []).map((x) => x[0]), ['b', 'c'], 'the oldest go'); assert.equal(keepChanges([' ']).changes, undefined);
     // The agent wrote the list again: the person's words come back, and are not touched by hand's own way in.
@@ -248,9 +248,9 @@ export default (/** @type {any} */ test) => {
 
     const msg = askShots(noted, ['02-pont'], { made: true, pictures: [pic(1), pic(2)] });
     assert.match(msg, /^Correct this shot of the film: do what the person's notes say, change nothing else in it, and write no other file:\n- shot 2 of 3/);
-    assert.match(msg, /open it with read_image, the red marks show where\. The second is where they stopped the film to point at it, not when a change begins: [^\n]*:\n  - seen at 0\.4 s, bottom left, refs\/annotations\/20261231-024001\.jpg: the bike is too small\n  - seen at 1\.2 s, refs\/annotations\/20261231-024002\.jpg: she looks away$/);
+    assert.match(msg, /open it with read_image, the red marks show where\. The second is where they stopped the film to point at it, not when a change begins: [^\n]*:\n  - seen at 0\.4 s, bottom left, refs\/annotations\/20261231-024001\.jpg: the bike is too small\n  - seen at 1\.2 s, refs\/annotations\/20261231-024002\.jpg: she looks away\nfilm\.json already [^\n]+$/);
     const blind = askShots(noted, ['02-pont'], { made: true, pictures: [] }); assert.ok(/- seen at 0\.4 s, bottom left: the bike is too small/.test(blind) && !/refs|read_image|red marks/.test(blind), blind);
-    assert.match(askShots(noted, ['02-pont'], { made: true, change: 'by night' }), /^Redo one shot[\s\S]*the bike is too small[\s\S]*What to change: by night$/, 'a redo tells them too');
+    assert.match(askShots(noted, ['02-pont'], { made: true, change: 'by night' }), /^Redo one shot[\s\S]*the bike is too small[\s\S]*What to change: by night\nfilm\.json already [^\n]+$/, 'a redo tells them too');
 
     const after = followed(noted, [{ ...two[0], id: '02-pont' }]);
     assert.deepEqual([after.shots[1].changes, notesOf(after.shots[1]).map((n) => n.what), after.shots[0]], [['Seen at 0.4 s, bottom left: the bike is too small'], ['she looks away'], film.shots[0]]);

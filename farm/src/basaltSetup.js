@@ -96,7 +96,8 @@ const runsModel = (root, model) => versionAtMost(model.minVersion, versionOf(roo
  * PURE: the `external` settings that serve `model` on this card with the release at `root` and the pack at `packPath`:
  * the model's own window, its seats for this kind of card, Qwen's presence penalty only for Qwen4, the n-gram table's
  * reading (`pleIo`) only for a pack that has one (from RAM on a card, from the disk on a Spark), its KV format (null:
- * Basalt's own). Pictures on: the library lists only models whose pictures were confirmed (DECISIONS 2026-12-18).
+ * Basalt's own). `model` and `label` are cleared: what an operator wrote there names the server that was routed to before, and clients would go on
+ * reading its name (spark-2cb5, 2026-12-31: Glimmer served as "Mistral 5 Nano"). Pictures on: the library lists only models whose pictures were confirmed (DECISIONS 2026-12-18).
  */
 function modelBlock(model, hw, root, packPath, port = 8781) {
     const e = model.engine; const k = kindOf(hw);
@@ -105,6 +106,7 @@ function modelBlock(model, hw, root, packPath, port = 8781) {
         contextLength: e.window,
         presencePenalty: e.presencePenalty,
         vision: !!e.vision,
+        model: null, label: null,
         basalt: { root, pack: packPath, port, kv: e.kv, pleIo: e.ple ? (k === 'unified' ? 'direct' : 'ram') : null, cudaBin: null },
     };
 }

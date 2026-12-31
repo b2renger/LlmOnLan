@@ -1,0 +1,43 @@
+# COMPUTER_USE_PLAN step 0, the owner's own trial on a Mac: the script they will paste in Terminal, run here first with a stand-in farm (2026-12-31).
+# It proves that the script starts, checks and stops cua-driver, and reads the names of System Settings; it says nothing of the model. To be removed with the trial.
+# Three macOS (`xcode-27` is macOS 27), two languages, and Settings opened by the script or already open on the Accessibility page, as on a person's Mac that has just given the permission.
+name: mac-trial
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['docs/spike/mac-trial/**', '.github/workflows/mac-trial.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, xcode-27]
+        lang: [en-US, fr-FR]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; sw_vers; defaults write -g AppleLanguages -array ${{ matrix.lang }}; bad=0
+          for page in none privacy; do
+            echo "=========== Settings open before: $page"; K="$RUNNER_TEMP/keep-$page"; mkdir -p "$K"; killall "System Settings" 2>/dev/null; sleep 2
+            if [ $page = privacy ]; then open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; sleep 6; fi
+            node docs/spike/mac-trial/farm.cjs > "$RUNNER_TEMP/farm.log" & F=$!; sleep 2
+            # "q" answers the question of the permission, if GitHub's Mac has not given it: the script then stops and says so.
+            printf '127.0.0.1:%s\nsecret\nq\n' "$(head -1 "$RUNNER_TEMP/farm.log")" | LOL_TRIAL_KEEP="$K" bash docs/spike/mac-trial/trial.sh 2>&1 | tee "$RUNNER_TEMP/out.log" || true
+            echo "== what the farm was sent"; tail -n +2 "$RUNNER_TEMP/farm.log" | head -60; kill $F
+            echo "== left"; ls "$TMPDIR" | grep lol-trial || echo nothing
+            grep -q '^right: 10' "$RUNNER_TEMP/out.log" || bad=1
+            # The list on the right of the Accessibility page: the apps that have the permission. Never sent.
+            grep -E '"(bash|ankarund|hosted-compute-agent|sshd[^"]*|Terminal)"' "$RUNNER_TEMP/farm.log" && { echo "SENT THE NAME OF AN APP"; bad=1; }
+          done
+          screencapture -x "$RUNNER_TEMP/keep-privacy/screen.png" || true; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "seen-${{ matrix.os }}-${{ matrix.lang }}", path: "${{ runner.temp }}/keep-*", retention-days: 3 }

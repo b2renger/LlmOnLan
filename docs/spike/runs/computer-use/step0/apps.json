@@ -1,0 +1,93 @@
+{
+ "blender": {
+  "file": "STEP0/out/blender-own.png",
+  "offset": [
+   9,
+   38
+  ],
+  "ask": [
+   [
+    "le bouton qui lance l’animation",
+    604,
+    892,
+    22,
+    22
+   ],
+   [
+    "l’outil qui déplace un objet, dans la barre de gauche",
+    14,
+    200,
+    46,
+    41
+   ],
+   [
+    "l’onglet Shading, en haut",
+    768,
+    4,
+    66,
+    24
+   ],
+   [
+    "le menu qui ajoute un objet",
+    317,
+    36,
+    38,
+    24
+   ],
+   [
+    "l’œil de l’objet Cube dans la liste",
+    1538,
+    144,
+    22,
+    21
+   ],
+   [
+    "la case de la rotation Y",
+    1451,
+    476,
+    76,
+    22
+   ],
+   [
+    "la clé à molette des modificateurs",
+    1323,
+    559,
+    25,
+    25
+   ],
+   [
+    "l’outil de mesure, l’équerre",
+    14,
+    421,
+    46,
+    41
+   ],
+   [
+    "la main qui fait glisser la vue",
+    1269,
+    255,
+    32,
+    32
+   ],
+   [
+    "la boule rouge X, en haut à droite de la vue",
+    1254,
+    163,
+    25,
+    25
+   ]
+  ],
+  "absent": [
+   "le bouton du micro",
+   "la corbeille",
+   "le curseur du volume",
+   "le bouton pour partager en ligne",
+   "le bouton qui imprime",
+   "la gomme",
+   "l’outil texte, la lettre T",
+   "le choix de la police",
+   "la météo",
+   "le bouton qui envoie par e-mail"
+  ]
+ }
+}

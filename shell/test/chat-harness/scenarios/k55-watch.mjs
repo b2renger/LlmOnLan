@@ -247,7 +247,8 @@ export default [
                 const id = await h.computer.place('watch', 40, 40);
                 await h.input.click(at(id, '.graph-converse-start'));
                 await h.waitFor((s) => (/pictures a second/.test(document.querySelector(s).textContent) ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-state')] });
-                await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 40000, args: [at(id, '.graph-converse-note')] });
+                // Not any note: on a computer at work, « slow at this » comes first.
+                await h.waitFor((s) => (document.querySelector(s).textContent === window.LolComputer.app.t('parts.errWatchLate') ? true : null), { timeout: 40000, args: [at(id, '.graph-converse-note')] });
                 const f = await face(h, id);
                 h.eq({ state: f.state, note: f.note }, { state: 'Stopped', note: await h.eval(() => window.LolComputer.app.t('parts.errWatchLate')) }, 'the box says so');
                 await isOff(h, id, 'a look that takes too long');

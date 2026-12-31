@@ -47,6 +47,7 @@ const WHERE = (s, x) => {
 /** A page of the client: the window, Open WebUI's, or the Docs' own window. */
 async function page(match, type = 'page') {
     const cdp = type === 'page' ? await connect({ port: CDP, match, timeoutMs: 60000 }) : await guest(match, type);
+    if (type === 'page') await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });      // the screen of the computer may sleep: the page would count as hidden, and LlmOnLan rests its panels then
     const ev = async (fn, ...args) => {
         const r = await cdp.send('Runtime.evaluate', { expression: `(${fn})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true, userGesture: true });
         if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
