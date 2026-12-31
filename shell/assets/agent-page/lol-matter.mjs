@@ -135,7 +135,7 @@ float form(int i, vec3 p){
   vec2 w=vec2(d2*s, abs(l.z)-b.z)+b.w; return (min(max(w.x,w.y),0.)+length(max(w,0.))-b.w)*.8;
 }
 float sm(float a,float b,float k){ if(k<=0.) return min(a,b); float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*h*k*(1./6.); }
-// Which forms a ray, a cone round it, or the neighbourhood of a point can meet: a bit each. Each step measures those alone: the same picture, the heaviest in half the time (2026-12-31).
+// Which forms a ray, a cone round it, or the neighbourhood of a point can meet: a bit each. Each step measures those alone: half the time for the heaviest pictures (2026-12-31).
 int on=-1;
 void along(vec3 o,vec3 d,float cone){ on=0; for(int i=0;i<N;i++){ vec3 a=F[i*${V}].xyz-o; float b=max(dot(a,d),0.); float r=RAD[i]+soft+.03+cone*(b+RAD[i]); a-=d*b; if(dot(a,a)<r*r) on|=1<<i; } }
 void near(vec3 p,float far){ on=0; for(int i=0;i<N;i++){ vec3 a=F[i*${V}].xyz-p; float r=RAD[i]+soft+far; if(dot(a,a)<r*r) on|=1<<i; } }
