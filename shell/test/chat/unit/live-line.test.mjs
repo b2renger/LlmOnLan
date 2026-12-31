@@ -22,6 +22,8 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(toolWords('create_goal', ''), { text: 'Setting its goal', file: null });
     assert.deepEqual(toolWords('Computer: run_graph', 'Quiz'), { text: 'Using the Computer', file: null });
     assert.deepEqual(toolWords('run', 'tests'), { text: 'Running its code', file: null });
+    for (const n of ['move', 'copy', 'delete', 'make folder']) assert.deepEqual(toolWords(n, 'a.jpg → photos/a.jpg'), { text: 'Arranging the files', file: null });
+    assert.deepEqual(toolWords('list', 'the project'), { text: 'Searching the project', file: null });
     assert.deepEqual(toolWords('something_new', 'x'), { text: 'Using something_new', file: null });
     assert.deepEqual(toolWords('write', ''), { text: 'Writing', file: null });
   });

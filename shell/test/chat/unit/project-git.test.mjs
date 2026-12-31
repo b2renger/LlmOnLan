@@ -97,6 +97,20 @@ export default (test) => {
     await G.restore(dir, mine.oid); assert.equal(fs.readFileSync(file, 'utf8'), 'an hour by hand', 'and it comes back');
   });
 
+  test('project git: going back after a file changed only its capitals keeps it (one file on Windows and on a Mac)', async () => {
+    const dir = tmp('case'); const names = () => fs.readdirSync(dir).filter((n) => n !== '.git');
+    fs.writeFileSync(path.join(dir, 'A.JPG'), 'picture'); const v1 = await G.commitAll(dir, 'You: first', G.PERSON);
+    fs.renameSync(path.join(dir, 'A.JPG'), path.join(dir, 'a.jpg')); await G.commitAll(dir, 'Agent: small letters', G.AGENT);
+    await G.restore(dir, v1); assert.deepEqual(names(), ['A.JPG']); assert.equal(fs.readFileSync(path.join(dir, 'A.JPG'), 'utf8'), 'picture');
+  });
+
+  test('project git: what History would lose is named, by content and not by name', async () => {
+    const dir = tmp('lost'); const put = (n, body) => fs.writeFileSync(path.join(dir, n), body);
+    put('.gitignore', '*.key\n'); put('a.txt', 'A'); put('my.key', 'K'); await G.commitAll(dir, 'You: first', G.PERSON);
+    put('copy.txt', 'A'); put('new.txt', 'N');
+    assert.deepEqual(await G.notInHistory(dir, ['a.txt', 'copy.txt', 'new.txt', 'my.key']), ['new.txt', 'my.key']);
+  });
+
   /** `file` is held by another program while `fn` runs, as Windows says it: no read of it answers. */
   const held = async (file, fn) => {
     const was = [fs.readFileSync, fs.promises.readFile]; const busy = (f) => { if (path.resolve(String(f)) === path.resolve(file)) throw Object.assign(new Error(`EBUSY: resource busy or locked, open '${f}'`), { code: 'EBUSY' }); };

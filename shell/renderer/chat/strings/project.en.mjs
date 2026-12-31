@@ -138,7 +138,7 @@ registerStrings('project', {
   binary: 'Not a text file: the Preview shows it.',
   binaryOther: 'Not a text file, so it cannot be shown here. Open folder shows it on this computer.',
   noIndex: 'There is no {page} yet. Ask the agent to make one.',
-  noChanges: 'The agent\'s last reply changed nothing.',
+  noChanges: 'The agent\'s last reply wrote in no file. What it moved, copied or deleted is in its steps and in History.',
   newFile: 'New file: {path}',
   modelGood: '{model} is good at editing code.',
   modelWeak: '{model} is weak at editing code: it often runs out of room before it finishes. If the farm serves Qwen4, Gemma 4 26B or qwen3.8, pick one in the model menu at the top of the chat.',

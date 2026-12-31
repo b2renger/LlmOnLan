@@ -63,6 +63,14 @@ const HERE_ONLY = /^refs\/blender\/(?:[^/]+\.blend|scene-\d{1,3}\.md)$/i;
 /** The lines that LlmOnLan itself writes in a film's .gitignore (handWork.ts ▸ unkept, film-panel.mjs ▸ the notes). */
 const OUR_LINES = /^(?:shots\/[^/]+\/(?:shot\.mp4|effect\.mp4|over\.webp)|refs\/annotations\/|refs\/blender\/(?:\*\.blend|scene-\[0-9\]\*\.md))$/;
 
+/** Throws while another program holds .gitignore: it would count as "nothing is ignored", and the films would go in. */
+function ignoreAnswers(dir: string): void {
+    try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+}
+
+/** A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end. So none is made. */
+export const merging = (dir: string): boolean => fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'));
+
 /**
  * Stage everything (new, changed, deleted) and commit. Returns the new commit's oid, or null when nothing changed.
  * A change is decided by CONTENT (each file hashed as a git blob, compared with the last commit): the status
@@ -74,13 +82,11 @@ const OUR_LINES = /^(?:shots\/[^/]+\/(?:shot\.mp4|effect\.mp4|over\.webp)|refs\/
  */
 export async function commitAll(dir: string, message: string, author = PERSON, ours = '', whole = false): Promise<string | null> {
     await ensureRepo(dir);
-    // A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end.
-    if (fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'))) {
+    if (merging(dir)) {
         if (whole) throw new Error('a merge begun with git in this folder is not finished: finish it there first');
         return null;
     }
-    // Held, it would count as "nothing is ignored", and the films would go in.
-    try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+    ignoreAnswers(dir);
     const head = await headOids(dir);
     const add: string[] = [];
     const remove: string[] = [];
@@ -98,6 +104,23 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     for (const filepath of remove) await git.remove({ fs, dir, filepath });
     const msg = String(message || 'Save').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Save';
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
+}
+
+/** Those of these files whose content the last version holds under no name: deleted, they would be lost (agentFiles.ts).
+ *  A name of HERE_ONLY that an old version still has does not count: Go back leaves that file as it is. */
+export async function notInHistory(dir: string, rels: string[]): Promise<string[]> {
+    const kept = new Set([...(await headOids(dir))].filter(([rel]) => !HERE_ONLY.test(rel)).map(([, oid]) => oid));
+    const lost: string[] = [];
+    for (const rel of rels) if (!kept.has((await git.hashBlob({ object: fs.readFileSync(path.join(dir, rel)) })).oid)) lost.push(rel);
+    return lost;
+}
+
+/** The first of these files that stays out of every version, by .gitignore or by HERE_ONLY, or '' (agentFiles.ts: it is neither moved nor copied). */
+export async function leftOut(dir: string, rels: string[]): Promise<string> {
+    ignoreAnswers(dir);
+    const head = await headOids(dir);
+    for (const rel of rels) if (HERE_ONLY.test(rel) || !head.has(rel) && await git.isIgnored({ fs, dir, filepath: rel })) return rel;
+    return '';
 }
 
 /** The newest commits first ([] before the first one). */
@@ -199,6 +222,7 @@ export async function pull(dir: string, token: string | null, record = true): Pr
  * Make the project's files what they were at `oid` — tracked files only, so a file never committed is left alone —
  * and record that as a new commit. Returns the new oid, or null when the files already match. What changed since the
  * last commit (a work saved in a program beside LlmOnLan) is recorded first: it was overwritten, and in no version (2026-12-31).
+ * What goes goes before what comes back: A.JPG renamed a.jpg is one file on Windows and on a Mac, written then taken away.
  * What is ignored is neither taken in nor taken off the disk: a version from before LlmOnLan wrote a line in .gitignore gets that line, else the
  * films and the pictures of the notes went in the history there, and off the disk at the next Go back (2026-12-31).
  */
@@ -212,17 +236,20 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
     const then = Buffer.from(target.get('.gitignore') || []).toString('utf8');
     const lost = now.split(/\r?\n/).filter((l) => OUR_LINES.test(l) && !then.split(/\r?\n/).includes(l));
     if (lost.length) target.set('.gitignore', Buffer.from(`${then}${then && !then.endsWith('\n') ? '\n' : ''}${lost.join('\n')}\n`));
-    for (const [rel, bytes] of target) {
+    const write = (rel: string, bytes: Uint8Array): void => {
         const abs = inside(dir, rel);
-        if (!abs || HERE_ONLY.test(rel)) continue;
+        if (!abs || HERE_ONLY.test(rel)) return;
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, bytes);
-    }
+    };
+    // The lists of what is ignored first: they say what stays on the disk.
+    for (const [rel, bytes] of target) if (/(^|\/)\.gitignore$/.test(rel)) write(rel, bytes);
     for (const rel of tracked.keys()) {
         if (target.has(rel) || HERE_ONLY.test(rel)) continue;
         if (await git.isIgnored({ fs, dir, filepath: rel })) { await git.remove({ fs, dir, filepath: rel }); continue; }
         const abs = inside(dir, rel);
         if (abs) fs.rmSync(abs, { force: true });
     }
+    for (const [rel, bytes] of target) write(rel, bytes);
     return commitAll(dir, `Back to: ${label}`, PERSON);
 }
