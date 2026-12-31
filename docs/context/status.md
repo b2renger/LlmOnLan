@@ -7,6 +7,7 @@
 
 > **On `main`, not released (2026-12-31):**
 > - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);
+> - farm: **however a farm ends, its engine ends with it** (LiteLLM's death, a signal, a start that gives up, a kill): on a Spark, Basalt kept the graphics card and the next start found it taken. Tested with stand-ins on Windows and in WSL; not on a Spark, not with the real Basalt.
 > - client: Preferences with the servers first, and *About & updates* on one page; **Let the agent run its code** ([VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md)), a switch of each LOL Vibe project, off by default. Checked on Windows only.
 
 > **Client v0.2.36, released 2026-12-31 (the owner's word of 2026-12-31 01:00: published once every check passes).** v0.2.35, published the same night (00:33), and two repairs of LOL Computer and LOL Vibe's pages, nothing else:

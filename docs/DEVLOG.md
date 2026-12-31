@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (01:45-02:59), by night: **a farm that stops gives the graphics card back**
+
+**2026-12-31, 01:45 to 02:57: however a farm ends, its engine ends with it** (branch `first-setup`, `29d159d1`, `939d6e38`, `9d9f1c70`; read and merged on `main` at 02:59; the filed fault; not released; stand-ins only, no graphics card, no Spark)
+
+- **What was wrong, on Linux (the Sparks):** when LiteLLM died by itself, or `lol up` got SIGTERM or was killed, Basalt went on and kept the card (llama-server too, but for SIGTERM once the farm served). The next `lol up` ended Basalt only if the farm had served once; the Farm app's clean-up never did, and it threw away the record that named it. Reproduced in WSL with stand-ins.
+- **On Windows it was less:** Windows ends Basalt with `lol up` (checked on stand-ins, and read in Basalt 0.10.0's own code). What stayed: its key file.
+- **On both:** a farm that could not start (its port taken) hung, with Basalt on the card; `lol down` while the model loaded did nothing.
+- **Why:** five hand-written lists of what to stop, each missing something (Basalt in four of them), and no record before the farm served.
+- **The repair, in one place:** `stopEngines` in `up.js`, for every way a farm ends; the record (`.lol-runtime.json`) names the engine from the moment it runs; `endRecorded` in `proc.js` ends whatever a record names, for `lol up` and for the Farm app, whose own copy of that code is gone.
+- **A farm never ends a program it did not start:** the path as before, and now the start time too (a program that began after the record was written is not the one recorded).
+- On Linux a stop waits until the engine has left the card (Basalt: up to 20 s, by its code), 30 s at most.
+- `lol up` typed again while the first loads its model is refused; the first keeps its engine.
+- Strata did not have the fault.
+- **Tests:** five new ones start a real `lol up` on stand-ins (`farm/test/fake-farm.js`): all red on the old code in WSL, three of them tried and red on Windows too; green now on both. The farm 393 passed, 3 skipped (02:57); the Farm app 16 + 6 + 3 (02:30). With the real LiteLLM on Windows: 15 ways of ending or restarting a farm, all as expected (02:18; four of them again on the last code, 02:29).
+- **Found on the way:** `vllm-lifecycle.js` (a fake vLLM, run by hand) could not start since 2026-12-18: its two fake models were marked blind, and the farm drops blind models. Repaired; 182 checks pass (02:55).
+  - On `main` after the merge: the farm 396 passed (02:59).
+
 ## 2026-12-31 (00:55-01:44), by night: **on `main` for the next releases: three models to start a farm, and LOL Vibe's agent runs what it writes**
 
 **2026-12-31, 00:55 to 01:37: three models to get a farm started, and the computer picks the engine** (branch `first-setup`, STARTING_PRESETS_PLAN step 1, read and merged `e021ca04`; not released; stand-ins only, no graphics card, no model downloaded)

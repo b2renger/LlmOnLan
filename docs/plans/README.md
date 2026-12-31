@@ -94,7 +94,8 @@ file stays the whole list.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: built, on `main`. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
    3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
-   5. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).
+   5. ~~LiteLLM dies or `lol up` is killed, and Basalt keeps the graphics card (Linux)~~: repaired 2026-12-31, on `main`; ten minutes on a Spark are in HUMAN_TESTS.
+   6. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).
 
 **Also from the night of 2026-12-30:**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.

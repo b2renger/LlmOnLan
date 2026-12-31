@@ -259,6 +259,10 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 4. **Switch now**. Expected: nobody can chat for a minute or two, then the model answers in the client, and its card says *in use*.
 5. The same with every client closed (a place is held 15 minutes after the last message). Expected: it switches by itself.
 
+**A Spark's farm that stops badly gives its card back** (the new Farm app on a Spark on Basalt, nobody connected; 10 minutes, most of it the model's load)
+1. The farm serves. In a terminal on the Spark: `pkill -9 -f 'lol.js up'`. Expected: the Farm app starts it again by itself; after the model's load, a chat gets an answer. `nvidia-smi` shows one Basalt, not two.
+2. Press **Stop** while the model loads. Expected: in about half a minute, `nvidia-smi` shows no Basalt.
+
 **The first screen, on a computer with an NVIDIA Blackwell card, or an NVIDIA card and 64 GB of memory on Windows**
 - Expected: *A small model to start with*, Gemma 4 E4B, about 10 GB. When the farm is up, the panel opens on Get started.
 
