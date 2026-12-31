@@ -21,6 +21,9 @@ const inside = (dir: string, rel: string) => {
     return abs.startsWith(path.resolve(dir) + path.sep) ? abs : null;
 };
 
+/** A link, or a Windows junction. What it leads to is not the project's: it is in no version, and nothing is written or taken away through it. */
+const isLink = (abs: string): boolean => { try { return fs.lstatSync(abs).isSymbolicLink(); } catch { return false; } };
+
 async function ensureRepo(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) await git.init({ fs, dir, defaultBranch: 'main' });
 }
@@ -94,6 +97,7 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (HERE_ONLY.test(filepath)) continue;
         // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk.
         if (work === 0 || (stage === 0 && head.has(filepath) && await git.isIgnored({ fs, dir, filepath }))) { if (head.has(filepath)) remove.push(filepath); continue; }
+        if (isLink(path.join(dir, filepath))) continue;
         let object: Buffer;
         try { object = fs.readFileSync(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
         const { oid } = await git.hashBlob({ object });
@@ -247,6 +251,11 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
     const then = Buffer.from(target.get('.gitignore') || []).toString('utf8');
     const lost = now.split(/\r?\n/).filter((l) => OUR_LINES.test(l) && !then.split(/\r?\n/).includes(l));
     if (lost.length) target.set('.gitignore', Buffer.from(`${then}${then && !then.endsWith('\n') ? '\n' : ''}${lost.join('\n')}\n`));
+    for (const rel of new Set([...target.keys(), ...tracked.keys()])) {
+        if (HERE_ONLY.test(rel)) continue;
+        const link = rel.split('/').map((_, i, a) => a.slice(0, i + 1).join('/')).find((p) => isLink(path.join(dir, p)));
+        if (link) throw new Error(`“${link}” is a link to another place, and going back would write there: delete that link first`);
+    }
     const write = (rel: string, bytes: Uint8Array): void => {
         const abs = inside(dir, rel);
         if (!abs || HERE_ONLY.test(rel)) return;

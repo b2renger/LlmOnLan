@@ -139,9 +139,11 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 
 **Kept out of History from the first command on:** `node_modules`, `.venv`, `venv`, `__pycache__`. With 3,000 files in `node_modules`, a version took 20 s; without them, 0.1 s.
 
-**What the wall does not hold, beside the two names on Windows:** a program that was already open and takes orders. A command has the network, so it can ask one that listens on this computer: Blender with its add-on, Docker, Open WebUI. That program is not behind the wall. The line *"a command the person allows can reach anything"* covers it; the card does not say it.
+**What the wall does not hold, beside the two names on Windows:** a program that was already open and takes orders. A command has the network, so it can ask one that listens on this computer: Blender with its add-on, Docker, Open WebUI, and LlmOnLan's own Computer, whose key is in a settings file that a command can read. That program is not behind the wall. The line *"a command the person allows can reach anything"* covers it; the card does not say it.
 
-**Not known:** a network drive, or a stick in FAT or exFAT, which have no Windows rights; a task left to Windows' scheduler; Windows in developer mode, where a command may be able to make a link (LlmOnLan's own writers do not follow one: looked at).
+**Not known:** a network drive, or a stick in FAT or exFAT, which have no Windows rights; a task left to Windows' scheduler; Windows in developer mode, where a command may be able to make a link (a version leaves links out, and **Go back** stops before it writes through one; the other writers do not follow one: looked at).
+
+**Read by a second reader (2026-12-31), and mended:** the switch turned off while the agent started did nothing for that reply; the name of a version held the command, so a **Push** sent it; a junction in the project stopped every command and every **Go back**; the start of a long command could be above the screen when its buttons came, with nothing beside them to say so; an error after the run left the agent waiting for ever; the agent's own process could have started a `taskkill.exe` left in the project.
 
 ## Step 0, written out
 

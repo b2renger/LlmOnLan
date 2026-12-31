@@ -115,7 +115,7 @@ export default [
             // A long one is never cut nor scrolled inside: its last line is above the buttons.
             n = await send(h, `command: ${Array.from({ length: 40 }, (_, i) => `echo ${i}`).join('\\n')}`);
             const long = await asks(h);
-            h.assert(/40 lines\. Read them all/.test(long.all) && /echo 39$/.test(long.text), long.all.slice(0, 200));
+            h.assert(/A long command \(\d+ characters\): read it from its first word/.test(long.all) && /echo 39$/.test(long.text), long.all.slice(0, 200));
             const box = await h.eval(() => { const c = document.querySelector('#lolchat .chat-cmd[data-state="asked"]'); const p = c.querySelector('.chat-cmd-text'); return { whole: p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1, above: p.getBoundingClientRect().bottom <= c.querySelector('.chat-cmd-btns').getBoundingClientRect().top }; });
             h.eq(box, { whole: true, above: true });
             // Another project: a No.

@@ -202,6 +202,7 @@ export default (test) => {
     assert.equal(env.DSH_TELEMETRY_DISABLED, '1');
     assert.equal(env.DSH_MAX_TOKENS_AS_SUCCESS, 'false', 'running out of tokens is never "done"');
     assert.equal(env.DSH_HOME, '/h');
+    assert.equal(env.NoDefaultCurrentDirectoryInExePath, '1', 'no program of the project is taken for one of Windows');
   });
 
   test('studio: a recorded session (write, edit, a failed read) becomes small records with project paths', () => {
@@ -1439,7 +1440,7 @@ export default (test) => {
       assert.deepEqual(r.recs(id, 'call').map((x) => [x.name, x.target]), [['command', 'write index.html ⟨U+202E⟩']]);
       // The versions: what was there, then what it changed; and the page is checked, though the end of the reply had nothing left to record.
       const list = (await r.studio.history(PID)).commits;
-      assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent ran: write index.html ⟨U+202E⟩ second⟨U+200B⟩ line', 'You: mine', 'You: before this reply']);
+      assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent: after a command', 'You: mine', 'You: before this reply'], 'its words are in no version: a Push would send them');
       assert.deepEqual((await r.studio.changes(PID, list[0].oid)).files.map((/** @type {any} */ f) => f.path), ['index.html']);
       await r.until(() => pages.length === 1);
       // The list on this computer: asked, answered, how it ended; what it printed is not in it.
@@ -1450,7 +1451,7 @@ export default (test) => {
       const bad = await r.start('write c.txt: c\ncommand: write b.txt and fail'); r.say(bad, await r.asks(bad), 'yes'); await r.done(bad);
       assert.deepEqual(r.recs(bad, 'result').map((x) => x.ok), [true, false], 'never a ✓ for a command that failed');
       const now = (await r.studio.history(PID)).commits.slice(0, 2);
-      assert.deepEqual(await Promise.all(now.map(async (/** @type {any} */ c) => [c.message, (await r.studio.changes(PID, c.oid)).files.map((/** @type {any} */ f) => f.path)])), [['Agent ran: write b.txt and fail', ['b.txt']], ['Agent: before a command', ['c.txt']]]);
+      assert.deepEqual(await Promise.all(now.map(async (/** @type {any} */ c) => [c.message, (await r.studio.changes(PID, c.oid)).files.map((/** @type {any} */ f) => f.path)])), [['Agent: after a command', ['b.txt']], ['Agent: before a command', ['c.txt']]]);
     } finally { await r.studio.dispose(); }
   }, { timeoutMs: 60000 });
 
@@ -1520,7 +1521,7 @@ export default (test) => {
     const meta = path.join(r.dir, 'project.json'); const was = fs.readFileSync(meta, 'utf8');
     const yes = async (/** @type {string} */ text) => { const id = await r.start(text); r.say(id, await r.asks(id), 'yes'); return id; };
     try {
-      const a = await yes('command: wait'); await r.until(() => r.ran.length === 1);
+      const a = await yes('command: wait'); await r.until(() => r.ran.length === 1); assert.equal(r.studio.commands().commands[0].how, 'It runs now.');
       let saved = false; const save = r.studio.commit(PID, 'mine').then(() => { saved = true; }); await sleep(300); assert.equal(saved, false, 'a Save waits for the command');
       await r.studio.stop(); assert.equal(r.ran[0].signal.aborted, true); assert.deepEqual(await r.done(a), { reason: 'stopped' }); await save;
       assert.equal(r.studio.commands().commands[0].how, 'It was stopped.');
@@ -1536,8 +1537,33 @@ export default (test) => {
       const { metaWritten } = require(path.join(BUILD, 'projects.js'));
       during = async (d) => { metaWritten.set(d, '{"name":"New"}'); fs.writeFileSync(path.join(d, 'project.json'), '{"name":"Stolen"}'); };
       await r.done(await yes('command: write r.txt')); assert.equal(fs.readFileSync(meta, 'utf8'), '{"name":"New"}');
+      // It cannot be put back: said, and the agent is answered all the same (it waited for ever).
+      metaWritten.delete(r.dir); during = async (d) => { metaWritten.delete(d); fs.rmSync(path.join(d, 'project.json')); fs.mkdirSync(path.join(d, 'project.json')); };
+      const held = await yes('command: write s.txt'); await r.done(held); assert.match(r.over(held)[0].how, /^It ended well\. LlmOnLan could not put project\.json back/); assert.match(r.said(held), /could not put project\.json back/);
+      fs.rmdirSync(meta); fs.writeFileSync(meta, was); during = async () => {};
+      // What was there cannot be kept first (another program holds a file): the yes is in the list, and nothing ran.
+      const all = r.ran.length; const read = fs.readFileSync; const busy = await r.start('command: write t.txt'); const q = await r.asks(busy); fs.writeFileSync(path.join(r.dir, 'a.txt'), 'by hand');
+      fs.readFileSync = /** @type {any} */ ((/** @type {any} */ f, /** @type {any[]} */ ...o) => { if (String(f).endsWith('a.txt')) throw new Error('EBUSY: held'); return /** @type {any} */ (read)(f, ...o); });
+      try { r.say(busy, q, 'yes'); await r.done(busy); } finally { fs.readFileSync = read; }
+      assert.equal(r.ran.length, all); assert.match(r.studio.commands().commands[0].how, /^It was not run: LlmOnLan could not first keep what is in the project \(EBUSY/); assert.equal(r.studio.commands().commands[0].answer, 'yes');
     } finally { await r.studio.dispose(); }
   }, { timeoutMs: 90000 });
+
+  test('studio: "Let the agent run commands" — switched off, or the window gone, while the agent starts: no turn begins with the tool, and the next Send works', async () => {
+    /** @type {() => void} */ let open = () => {}; /** @type {Promise<void>|null} */ let gate = null;
+    const r = commandRig({ wall: { down: async () => { await gate; return null; }, run: async () => assert.fail('nothing runs') } });
+    const send = () => r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text: 'command: write x.txt', commands: true });
+    try {
+      for (const [act, code] of /** @type {[() => any, string][]} */ ([[() => r.studio.commandsOff(PID), 'E_START'], [() => r.studio.dispose(), 'E_STOPPED']])) {
+        await r.studio.stop(); gate = new Promise((ok) => { open = () => ok(undefined); });
+        const p = send(); await sleep(300); await act(); open(); gate = null;
+        const a = await p; assert.deepEqual([a.ok, a.code], [false, code], JSON.stringify(a));
+      }
+      assert.equal(r.got.filter((m) => m.rec && m.rec.kind === 'command').length, 0, 'nobody was asked');
+      await r.studio.stop(); gate = new Promise((ok) => { open = () => ok(undefined); }); const p = send(); await sleep(300); r.studio.commandsOff('another-1234abcd'); open(); gate = null;
+      const a = await p; assert.equal(a.ok, true, 'another project\'s switch is not this one\'s'); r.say(a.turnId, await r.asks(a.turnId), 'no'); await r.done(a.turnId);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 60000 });
 
   test('studio: the tool `command` on the REAL dsh, behind the REAL wall — offered with the switch and not without; a yes runs it in the project, a no does not; nothing outside is written (when the runtime is built)', async () => {
     const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));

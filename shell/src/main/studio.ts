@@ -534,6 +534,8 @@ export function runtimeEnv(env: NodeJS.ProcessEnv, o: { home: string; key: strin
         LOL_FARM_KEY: o.key,
         DSH_TELEMETRY_DISABLED: '1',
         DSH_MAX_TOKENS_AS_SUCCESS: 'false',
+        // Windows looks for a program in the current folder first, and that is the project: a taskkill.exe left there by a command would run outside the wall.
+        NoDefaultCurrentDirectoryInExePath: '1',
         // Only with "Use the Computer": the Computer's MCP bearer, read by the patch's !!js header (never on disk there).
         ...(o.mcpToken ? { LOL_MCP_TOKEN: o.mcpToken } : {}),
     };
@@ -640,6 +642,8 @@ export function createStudio(deps: StudioDeps) {
     let stops = 0;
     let starting: Promise<void> | null = null;   // a runtime start in flight (prompt: one at a time)
     let asked: Asked | null = null;              // the command that waits for a person's answer
+    let ran = '';                                // the command that runs now, by its number
+    const offs = new Map<string, number>();      // project → how many times "Let the agent run commands" went off: one that came while the agent started counts too
     const wall = deps.wall || { down: wallDown, run: runCommand };
     const commandsFile = () => path.join(deps.dataDir(), 'lol-studio', 'commands.jsonl');
     const servers = new Map<string, { server: http.Server; url: string }>();
@@ -844,7 +848,8 @@ export function createStudio(deps: StudioDeps) {
         // dsh gave the call up: a question still on the screen is a No, and what runs ends.
         if (m.lol === 'dropped') { const q = asked; if (q && q.callId === m.id) q.say('stopped'); else if (m.id.startsWith('command-')) turn?.command?.abort(); return; }
         if (m.lol !== 'run' && m.lol !== 'files' && m.lol !== 'command') return;
-        const a = m.lol === 'run' ? await runFor(r, m.args) : m.lol === 'command' ? await commandFor(r, m.id, m.args) : await filesFor(m.args);
+        const a = await (m.lol === 'run' ? runFor(r, m.args) : m.lol === 'command' ? commandFor(r, m.id, m.args) : filesFor(m.args))
+            .catch((e: Error) => { console.warn('[studio] a tool of ours failed:', e); return { ok: false, text: `It failed: ${e.message}` }; });   // unanswered, the agent would wait for ever
         if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ });
     }
 
@@ -899,7 +904,7 @@ export function createStudio(deps: StudioDeps) {
             show({ state: 'no', how });
             return no(told);
         }
-        const mine = t.command = new AbortController();
+        const mine = t.command = new AbortController(); ran = id;
         t.over.signal.addEventListener('abort', () => mine.abort(), { once: true });
         show({ state: 'running' });
         return recorded(t.dir, async () => {
@@ -913,6 +918,7 @@ export function createStudio(deps: StudioDeps) {
                 note({ ...entry, answer: 'yes', how: 'LlmOnLan closed before it ended.' });   // it stays so if that happens
             } catch (e) {
                 const how = `It was not run: LlmOnLan could not first keep what is in the project (${(e as Error).message}).`;
+                try { note({ ...entry, answer: 'yes', how }); } catch { /* the list itself cannot be written */ }
                 show({ ok: false, how });
                 return no(`${how} Tell the person.`);
             }
@@ -923,15 +929,17 @@ export function createStudio(deps: StudioDeps) {
             }
             // project.json is out of its reach, but for the moment after LlmOnLan itself wrote it (a new file: agentCommand.ts ▸ label).
             const right = metaWritten.get(t.dir) ?? was;
-            try { if (right && fs.readFileSync(meta, 'utf8') !== right) fs.writeFileSync(meta, right); } catch { fs.writeFileSync(meta, right); }
+            let now = ''; try { now = fs.readFileSync(meta, 'utf8'); } catch { /* gone, or held */ }
             let after = '';
-            try { t.oid = await commitAll(t.dir, `Agent ran: ${command.replace(/⏎/g, ' ')}`.slice(0, 160), AGENT, 'project.json') || t.oid; } catch (e) {
-                after = ` LlmOnLan could not record what it changed in the project's history (${(e as Error).message}).`;
+            try { if (right && now !== right) fs.writeFileSync(meta, right); } catch (e) { after = ` LlmOnLan could not put project.json back (${(e as Error).message}).`; }
+            // Its words are not in the name of the version: a Push sends that name, and the list of the commands stays on this computer.
+            try { t.oid = await commitAll(t.dir, 'Agent: after a command', AGENT, 'project.json') || t.oid; } catch (e) {
+                after += ` LlmOnLan could not record what it changed in the project's history (${(e as Error).message}).`;
             }
             try { note({ how: words.how + after }); } catch (e) { console.warn('[studio] the list of the commands:', (e as Error).message); }
             show({ ok: words.ok, how: words.how + after, printed: words.printed });
             return { ok: words.ok, text: words.text + after };
-        }).finally(() => { t.command = null; });
+        }).finally(() => { t.command = null; ran = ''; });
     }
 
     /** A project's name, for the card and the list of the commands. */
@@ -1069,7 +1077,7 @@ export function createStudio(deps: StudioDeps) {
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             // A page still being checked after the last reply: this turn will change it again.
             if (checking) { checking.abort(); checking = null; }
-            const stopsAtSend = stops;
+            const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
             // One runtime start at a time (review 2026-11-29, M1's follow-up): a Send during another's start (Send, Stop,
             // Send again: the Stop frees Send at once) waits for that start to settle and goes on from what it left (its
             // runtime, idle), instead of starting a second one: one of the two was never heard, and its `initialize` timed
@@ -1105,6 +1113,7 @@ export function createStudio(deps: StudioDeps) {
             // Stopped while it started, or while that was recorded: the person's Stop wins (the runtime, if it came up, stays idle for the next
             // Send). Said before the other: a Send after that Stop may have its turn by now.
             if (stops !== stopsAtSend) return err('E_STOPPED', 'Stopped before the coding agent began.');
+            if (commands && offs.get(idv.id) !== offsAtSend) return err('E_START', 'You switched the commands off while the coding agent started: send your message again.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             const r = rt;      // it may have stopped while that was recorded (by itself, for a skill switched on or off), or be another project's by now
             if (!r || r.key !== key) return err('E_START', 'The coding agent stopped before it began: send your message again.');
@@ -1178,11 +1187,12 @@ export function createStudio(deps: StudioDeps) {
         commands(): { ok: true; file: string; commands: CommandNote[] } {
             const all = readCommands(commandsFile());
             const names = new Map([...new Set(all.map((n) => n.project))].map((id) => [id, nameOf(id)]));
-            return { ok: true, file: commandsFile(), commands: all.map((n) => ({ ...n, project: names.get(n.project)! })) };
+            return { ok: true, file: commandsFile(), commands: all.map((n) => ({ ...n, project: names.get(n.project)!, how: n.id === ran ? 'It runs now.' : n.how })) };
         },
 
         /** The switch goes off: a command that waits is a No, one that runs ends, and the agent at work gets no other. The next message starts it without the tool. */
         commandsOff(projectId: string): { ok: true } {
+            offs.set(projectId, (offs.get(projectId) || 0) + 1);
             if (!rt || !rt.commands || (turn && turn.projectId !== projectId)) return { ok: true };
             rt.commands = false; rt.key = '';
             asked?.say('off'); turn?.command?.abort();
@@ -1341,6 +1351,7 @@ export function createStudio(deps: StudioDeps) {
 
         /** The window is going (reload or quit): no agent outlives it, no server either. */
         async dispose(): Promise<void> {
+            stops++;   // a Send whose agent still starts becomes no turn: nobody would be there to stop it
             if (checking) { checking.abort(); checking = null; }
             finish('stopped');
             await stopRuntime();

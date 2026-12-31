@@ -43,7 +43,8 @@ export function readCommand(a: unknown): { command: string; why: string } | { no
     if (!command) return { no: 'There is no command to run: give it in `command`.' };
     if (command.length > COMMAND_MAX) return { no: `This command has ${command.length} characters. Over ${COMMAND_MAX} the person is not asked: they could not read it. Write a script in the project with write, then ask to run it.` };
     if (command.includes('\0')) return { no: 'A command cannot hold a zero character.' };
-    return { command, why: (typeof o.why === 'string' ? o.why : '').replace(/\s+/g, ' ').trim().slice(0, 300) };
+    const why = (typeof o.why === 'string' ? o.why : '').replace(/\s+/g, ' ').trim();
+    return { command, why: why.length > 300 ? `${why.slice(0, 300)}…` : why };
 }
 
 /** The shell by its exact name: told only "Windows", the farm's model wrote commands for the old one (AGENT_COMMANDS_2026-12-31 §6). */
@@ -131,7 +132,7 @@ async function elevated(): Promise<boolean> {
  */
 export async function wallDown(rt: StudioRuntime, dir: string, beside: string, o: { tried?: string[]; elevated?: () => Promise<boolean> } = {}): Promise<string | null> {
     if (!(o.tried || TRIED).includes(process.platform)) return `The agent cannot run commands on ${process.platform === 'darwin' ? 'a Mac' : 'Linux'} yet: what keeps a command inside the project has not been tried there.`;
-    if (await (o.elevated || elevated)()) return 'The agent cannot run commands while LlmOnLan runs as administrator: close it, then open it as usual.';
+    if (await (o.elevated || elevated)()) return 'The agent cannot run commands while LlmOnLan runs as administrator: close it, then open it as usual. If you read this again, Windows opens every program as administrator for this account.';
     const why = 'The agent cannot run commands in this project: LlmOnLan could not set up what keeps a command from changing other files of this computer';
     if (process.platform === 'win32' && !fs.existsSync(runnerOf(rt))) return `${why} (a part of the coding agent is missing: install it again).`;
     const outside = path.join(beside, `wall-${Date.now().toString(36)}`);

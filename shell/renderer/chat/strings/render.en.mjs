@@ -50,7 +50,7 @@ registerStrings('render', {
   // "Let the agent run commands": the question under the reply, then what became of it. The two sentences of the wall are the ones the owner approved.
   cmdLabel: 'Commands of the agent',
   cmdAsks: 'The agent asks to run a command in {project}',
-  cmdLines: '{n} lines. Read them all before you answer.',
+  cmdLong: 'A long command ({n} characters): read it from its first word before you answer.',
   cmdWhy: 'What it says it is for: {why}',
   cmdNoWhy: 'It does not say what it is for.',
   cmdWall: 'It can read any file of yours and use the internet. LlmOnLan keeps it from changing files outside this project.',

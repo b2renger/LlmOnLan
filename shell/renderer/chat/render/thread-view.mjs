@@ -355,7 +355,7 @@ export function createThreadView(app, el) {
       card.setAttribute('role', 'group');
       const head = add('div', 'chat-cmd-head', t('render.cmdAsks', { project: x.project || '…' }));
       card.setAttribute('aria-label', head.textContent || '');
-      card.append(head, ...(lines > 5 ? [add('div', 'chat-cmd-note', t('render.cmdLines', { n: lines }))] : []), ...about);
+      card.append(head, ...about);
       if (x.state === 'running') { card.append(add('div', 'chat-cmd-note', t('render.cmdRunning'))); return card; }
       const row = div('chat-cmd-btns');
       const buttons = [['yes', 'btn-accent', t('render.cmdYes')], ['no', 'btn-ghost', t('render.cmdNo')]].map(([say, cls, label]) => {
@@ -369,6 +369,8 @@ export function createThreadView(app, el) {
       // Not at once: the card comes by itself, maybe under a click meant for what was there.
       setTimeout(() => { for (const b of buttons) b.disabled = false; }, 1000);
       row.append(...buttons);
+      // Beside the buttons: the view follows the end of the chat, and the start of a long command may be above it.
+      if (command.length > 400 || lines > 5) card.append(add('div', 'chat-cmd-note chat-cmd-long', t('render.cmdLong', { n: command.length })));
       card.append(add('div', 'chat-cmd-note', t('render.cmdWall')), row);
       return card;
     }

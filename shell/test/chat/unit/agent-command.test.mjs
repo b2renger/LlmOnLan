@@ -64,7 +64,7 @@ export default (/** @type {any} */ test) => {
       assert.equal(C.plainly(`dir${c}x`), `dir⟨U+${code}⟩x`, code);
     }
     assert.equal(C.plainly('Get-ChildItem "été ça" | % { $_.Name } # 日本 👍'), 'Get-ChildItem "été ça" | % { $_.Name } # 日本 👍', 'what can be read stays as it is');
-    assert.deepEqual(C.readCommand({ command: ' dir \n', why: 'to\n  see' }), { command: 'dir', why: 'to see' });
+    assert.deepEqual(C.readCommand({ command: ' dir \n', why: 'to\n  see' }), { command: 'dir', why: 'to see' }); assert.equal(C.readCommand({ command: 'dir', why: 'y'.repeat(400) }).why, `${'y'.repeat(300)}…`, 'cut, and it says so');
     assert.ok('command' in C.readCommand({ command: 'x'.repeat(2000) }));
     for (const bad of [null, {}, { command: '  ' }, { command: 7 }, { command: 'x'.repeat(2001) }, { command: 'a\0b' }]) assert.ok('no' in C.readCommand(bad), JSON.stringify(bad)?.slice(0, 40));
     assert.match(C.commandAbout('win32'), /Windows PowerShell 5\.1/);
