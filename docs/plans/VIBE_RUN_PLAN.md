@@ -144,3 +144,7 @@ that is not Anthropic's was not read.
 3. **Should the docs say how to point a coding tool at a farm?** The farm already lets one through (above). A page
    for the lab's own computers would name the one setting and its limits. *Recommended: yes, once you have read that
    tool's terms; until then it stays a measuring tool of the sessions.*
+   **Asked by the owner on 2026-12-31 (18:40, *"Can we use one of the farm agent with claude code extension in vs code ?"*), answered at 18:43: yes, in the chat, with the settings.** Run that evening with the
+   extension's own program (2.1.358, headless, not its panel), the settings in the project's `.claude/settings.local.json` and no sign-in: a function with its tests, written and run, right on both farms
+   (Qwen4 on spark-59f9 in 25 s, Muse Glimmer 1.5 on spark-2cb5 in 31 s). `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is needed: it takes an unknown model's window for 1,000,000 tokens. Anthropic's
+   [page on gateways](https://code.claude.com/docs/en/llm-gateway.md) says that it *"doesn't support routing Claude Code to non-Claude models through any gateway"*; its terms were not read. A page in our docs is still a question.
