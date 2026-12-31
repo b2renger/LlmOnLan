@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (23:10), by day: **a film waits for the computer's 3D when it has stopped** (branch `film-rests`, for v0.2.39)
+
+- **Seen on GitHub's Mac** (mac-check 53038431050, 21:20 UTC): `k51-d` and `k51-j` were refused WebGL about 40 and 145 seconds after the graphics device was lost and its program ended; 3D was back later in the same run. For LOL Motion each was a fault of the shot, sent to the agent, which can only make it worse.
+- **Why, read in the source of Chromium 156 and not reproduced here:** each graphics context lost by accident counts against the page's host for two minutes, and all our films share 127.0.0.1. Two losses within that time block it. Killing the graphics program twice on this computer did not block it: WebGL 2 was still given three seconds after. So the words of the refusal come from the source (`webgl_rendering_context_base.cc`), and the test plays them.
+- **Now:** the shot says there is nothing to change in it; the film's page asks again every five seconds and loads itself anew; LOL Motion says it on its line; the agent is asked for nothing. A 3D picture whose context is lost is not drawn black into a film being made: it stops with the same words. Chromium's protection stays as it is.
+- **Run:** `k66` at 23:23, green in 18 s: the refusal played for nine seconds, the line shown, nothing asked of the agent, the film back whole. All the units: 2,548 passed, 1 skipped. **Not seen:** Chromium refusing by itself on a real accident.
+
 ## 2026-12-31 (22:49), by day: **a Word document's tables were read at its end** (branch `next-239`, for the next farm)
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.

@@ -10,6 +10,8 @@
 // Blender first (docs/spike/runs/motion/lol3d.py), then for three.js; what they are worth is in docs/spike/RESULTS.md.
 // three.js is the project's own copy, vendor/three/ (src/main/studio.ts puts it there the first time a page asks).
 
+import { refusal, rests } from './lol-shapes.mjs';
+
 const FR = typeof document !== 'undefined' && /^fr/i.test(document.documentElement.lang || navigator.language || '');
 const say = FR ? {
   none3d: 'cette fenêtre ne sait pas dessiner en 3D (WebGL) : fais ce plan en dessin.', line: (n) => `, ligne ${n}`,
@@ -152,7 +154,7 @@ export function stage(THREE, SECONDS, aspect = 16 / 9, hex = null, FPS = 25) {
 /** One for every 3D shot of the page: a browser gives a page few of them. */ let gl = null;
 function renderer(THREE) {
   if (gl) return gl;
-  try { gl = new THREE.WebGLRenderer({ antialias: true }); } catch { throw new Error(say.none3d); }
+  const canvas = document.createElement('canvas'); const refused = refusal(canvas); try { gl = new THREE.WebGLRenderer({ antialias: true, canvas }); } catch { throw refused() || new Error(say.none3d); }
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NeutralToneMapping;
   return gl;
 }
@@ -170,7 +172,7 @@ export function space(build, { over = null } = {}) {
     })();
     return made;
   };
-  const picture = (S, w, h) => { const c = gl.domElement; if (c.width !== w || c.height !== h) gl.setSize(w, h, false); gl.render(S.scene, S.camera); return c; };
+  const picture = (S, w, h) => { if (gl.getContext().isContextLost()) throw rests(); const c = gl.domElement; if (c.width !== w || c.height !== h) gl.setSize(w, h, false); gl.render(S.scene, S.camera); return c; };
   return {
     async draw(g, t, s) {
       const S = await scene(s); S.pose(Math.min(t, s.seconds)); g.drawImage(picture(S, s.width, s.height), 0, 0);
