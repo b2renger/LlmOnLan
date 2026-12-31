@@ -742,6 +742,11 @@ async function run(args) {
         log.err(`Farm already running (LiteLLM pid ${recorded.litellmPid}, ${recorded.endpoint}). Run \`lol down\` first.`);
         return 1;
     }
+    // One that still loads its model, or still stops, has no LiteLLM: ending its engine as a dead run's would break both.
+    if (existing && existing.up) {
+        log.err(`This farm is already starting or stopping (process ${existing.up}). Wait a little, or run \`lol down\` first.`);
+        return 1;
+    }
     if (existing) {
         // Stale run (its LiteLLM is gone). Reap any of ITS children that outlived it, its engine first of all: a crash or
         // hard-kill of the previous `lol up` can orphan them still holding their ports and the graphics card, which THIS
@@ -990,7 +995,7 @@ async function run(args) {
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         await stopEngines();
         if (vllmEarly) { bootAborted = true; jobs.cancel('job'); await stopVllmProcess(); releaseBoot(); }
-        if (bootRecorded) clearRuntime();
+        dropRecord();
     };
     // Every engine the farm runs, but vLLM, which may outlive it (D4). The one place for all the ways a farm ends: a start
     // that gives up, Ctrl-C or SIGTERM, LiteLLM's death. Left running, an engine keeps the graphics card, and the next
@@ -1004,13 +1009,22 @@ async function run(args) {
 
     let child = null;   // LiteLLM. A `let` so the admin control API can bounce it in place (restartProxy)
     let llamacppChild = null;
-    // The record (.lol-runtime.json) while the farm still starts: its engine, from the moment it runs, for a model loads for
-    // minutes, then LiteLLM. So `lol down` finds them, and the next start does if this one is killed. Step 6 puts its own here.
-    let bootRecorded = false;
-    let recordRuntime = () => {
-        bootRecorded = true;
-        writeRuntime({ litellmPid: child && child.pid, llamacppPid: llamacppChild && llamacppChild.pid, basaltPid: basaltChild && basaltChild.pid, strata: config.external.enabled ? config.external.strata : null, startedAt: Date.now() });
+    // The record (.lol-runtime.json), with this process in it (`up`). Never written back once `lol down` (another shell, the
+    // Farm app's Quit) removed it, or another farm wrote its own: that is how this farm learns it was asked to stop
+    // (downAsked, onProxyExit, restartProxy). A proxy bounce in the middle of a `lol down` used to write it again, and the
+    // farm then lived on and restarted the vLLM `lol down` stopped.
+    let wroteRecord = false;
+    const recordMine = () => (readRuntime() || {}).up === process.pid;
+    const saveRecord = (state) => {
+        if (wroteRecord && !recordMine()) return;
+        wroteRecord = true;
+        writeRuntime({ up: process.pid, ...state });
     };
+    // Last, once all it names has ended: a farm killed while its engine still ends leaves it for the next one.
+    const dropRecord = () => { if (recordMine()) clearRuntime(); };
+    // While the farm still starts: its engine, from the moment it runs, for a model loads for minutes, then LiteLLM. So `lol
+    // down` finds them, and the next start does if this one is killed. Step 6 puts the whole of it here.
+    let recordRuntime = () => saveRecord({ litellmPid: child && child.pid, llamacppPid: llamacppChild && llamacppChild.pid, basaltPid: basaltChild && basaltChild.pid, strata: config.external.enabled ? config.external.strata : null, startedAt: Date.now() });
     // Asked to stop while it still starts. Step 7 puts the whole of it here, once there is more to stop.
     let shutdown = async (sig) => {
         if (stopping) return;
@@ -2092,8 +2106,8 @@ async function run(args) {
     // not a crash to restart (a restarted vLLM would outlive the Quit), so the farm stops as it was asked.
     let vllmDownRunning = false;
     const downAsked = () => {
-        if (readRuntime()) return false;
-        log.info('The runtime file of this farm is gone: `lol down` ran, so the farm stops too.');
+        if (!wroteRecord || recordMine()) return false;
+        log.info('The runtime file of this farm is gone (`lol down`, or the Farm app took over): this farm stops too.');
         shutdown('lol down');
         return true;
     };
@@ -2215,7 +2229,7 @@ async function run(args) {
         }
     }
     // A signal, or a `lol down` (it ended the engine and took the record), while the engine started: this start ends here.
-    if (stopping || (bootRecorded && downAsked())) return 0;
+    if (stopping || downAsked()) return 0;
 
     // 2c. Ollama-engine context: with llama.cpp serving, no local Ollama is routed,
     //     so sizing would probe (and load a model) for nothing. When Ollama IS the
@@ -2709,16 +2723,7 @@ async function run(args) {
     //    otherwise `lol down` from another shell would kill the stale (old) pid and
     //    leave the bounced LiteLLM running.
     const startedAt = Date.now();
-    // Never written back once `lol down` (another shell, the Farm app's Quit) removed it: that removal is how this
-    // farm learns it was asked to stop (onProxyExit, onVllmDown, restartProxy). A proxy bounce in the middle of a
-    // `lol down` used to write it again, and the farm then lived on and restarted the vLLM `lol down` stopped.
-    let runtimeWritten = false;
-    const writeRuntimeState = () => {
-        if (runtimeWritten && !readRuntime()) return;
-        runtimeWritten = true;
-        writeRuntimeFile();
-    };
-    const writeRuntimeFile = () => writeRuntime({
+    const writeRuntimeState = () => saveRecord({
         litellmPid: child.pid,
         searxngPid: svcById.websearch.pid,
         kokoroPid: svcById.tts.pid,
@@ -2743,7 +2748,7 @@ async function run(args) {
         startedAt,
         host: os.hostname(),
     });
-    if (stopping || (bootRecorded && downAsked())) return 0;   // as above: the farm was stopped while it started
+    if (stopping || downAsked()) return 0;   // as above: the farm was stopped while it started
     writeRuntimeState();
     recordRuntime = writeRuntimeState;   // a late plugin (Classify, speech to text, the bus) records itself when up
 
@@ -2783,7 +2788,7 @@ async function run(args) {
             }
             if (vllmDl()) await vllmMod.stopInstall(vllmTarget);
         }
-        clearRuntime();
+        dropRecord();
         log.ok('Farm stopped.');
         process.exit(0);
     };
@@ -2803,12 +2808,13 @@ async function run(args) {
         try { if (seatGateServer) seatGateServer.close(); } catch { /* already closed */ }
         // If the runtime file is already gone, `lol down` (another shell) cleared
         // it before killing us — an intentional stop, so exit quietly.
-        const intentional = !readRuntime();
+        const intentional = !recordMine();
         if (intentional) { log.plain(''); log.ok('Farm stopped (via `lol down`).'); }
-        else { log.err(`LiteLLM exited unexpectedly (code ${code}). Shutting down the farm.`); clearRuntime(); }
+        else { log.err(`LiteLLM exited unexpectedly (code ${code}). Shutting down the farm.`); }
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         await stopEngines();
         for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);   // as above (H1's rule)
+        dropRecord();
         process.exit(intentional ? 0 : (code || 1));
     };
     // Bind the exit handler capturing the SPECIFIC child instance (`c`), so onProxyExit's
@@ -2850,12 +2856,12 @@ async function run(args) {
                 // `lol down` from another shell during the restart: it cleared the runtime file and killed this
                 // LiteLLM, and onProxyExit stayed quiet (a restart). Stop as it asked, instead of living on with no
                 // proxy and holding the farm's ports (found by the vLLM lifecycle test).
-                if (!readRuntime()) { restartingProxy = false; shutdown('lol down'); }
+                if (!recordMine()) { restartingProxy = false; shutdown('lol down'); }
                 return false;
             }
             // `lol down` ran during the bounce and killed the LiteLLM it had read (the old one): the new one is not
             // recorded anywhere (writeRuntimeState does not write the file back), so stop as it asked.
-            if (!readRuntime()) { restartingProxy = false; shutdown('lol down'); return false; }
+            if (!recordMine()) { restartingProxy = false; shutdown('lol down'); return false; }
             if (liveReady) liveHealth.proxyUp = true;   // it answers now: no stale "down" from a probe before the bounce
             return true;
         } finally {

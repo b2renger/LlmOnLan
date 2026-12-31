@@ -88,6 +88,7 @@ async function isOllamaProcess(pid, opts) {
     const c = (await commandLines([pid], opts)).get(pid);
     return c == null ? isAlive(pid) : isOllamaServe(c);
 }
+const isLolUp = (c) => /\blol(\.js)?["']?\s+(up|serve)\b/.test(c);
 const isOllamaServe = (c) => /ollama/i.test(c) && /\bserve\b/i.test(c);
 
 // ---- is a recorded pid still this farm's? --------------------------------------------------------------------------
@@ -160,7 +161,7 @@ async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ..
     if (!rt || typeof rt !== 'object') return { rt, strangers: [], unsure: false };
     const keys = Object.keys(rt).filter((k) => /Pid$/.test(k) && Number.isInteger(rt[k]) && rt[k] > 0);
     const ollama = Array.isArray(rt.ollamaPids) ? rt.ollamaPids.filter((p) => Number.isInteger(p) && p > 0) : [];
-    const lines = await commandLines([...keys.map((k) => rt[k]), ...ollama], opts);
+    const lines = await commandLines([...keys.map((k) => rt[k]), ...ollama, rt.up], opts);
     const unsure = !!lines.failed;
     const forms = new Set();
     for (const d of [root, ...dirs].filter((x) => typeof x === 'string' && x.trim())) {
@@ -177,6 +178,8 @@ async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ..
         return false;
     };
     for (const k of keys) if (!keep(rt[k], inFarm)) out[k] = null;
+    // `up`: the `lol up` that wrote it, while it runs. Never this process: a container gives each run the same number.
+    if (rt.up && (rt.up === process.pid || !keep(rt.up, isLolUp))) out.up = null;
     if (Array.isArray(rt.ollamaPids)) out.ollamaPids = ollama.filter((p) => keep(p, isOllamaServe));
     return { rt: out, strangers, unsure };
 }

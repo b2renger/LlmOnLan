@@ -204,11 +204,13 @@
     - **However the farm ends, its engine ends** (2026-12-31; llama.cpp and Strata too). `up.js` `stopEngines` is the one
       place, for Ctrl-C, SIGTERM, LiteLLM's death and a start that gives up. `.lol-runtime.json` names the engine from the
       moment it runs, not only once the farm serves (`recordRuntime`): `lol down` while a model loads ends the engine and
-      that start. A farm that was killed could end nothing: the next `lol up`, or the Farm app when it opens
-      (`reapStaleFarm`), ends what the record names (`proc.js` `endRecorded`: every `…Pid` in it, so a new service needs no
-      list). On Windows Basalt ends with `lol up` by itself; on Linux (a Spark) nothing else ends it, and it kept the card.
-      There `killTree` waits until an engine is gone (Basalt takes up to 20 s to leave the card), 30 s at most, then
-      SIGKILL. The test starts a real `lol up` on stand-ins (`farm/test/fake-farm.js`).
+      that start. The record holds `lol up` itself too (`up`): a second `lol up` meanwhile is refused, and a farm whose record
+      is gone or another's stops (`recordMine`). It is dropped last (`dropRecord`). A farm that was killed could end
+      nothing: the next `lol up`, or the Farm app when it opens (`reapStaleFarm`), ends what the record names (`proc.js`
+      `endRecorded`: every `…Pid` in it, so a new service needs no list). On Windows Basalt ends with `lol up` by itself;
+      on Linux (a Spark) nothing else ends it, and it kept the card. There `killTree` waits until an engine is gone
+      (Basalt takes up to 20 s to leave the card), 30 s at most, then SIGKILL. The test starts a real `lol up` on
+      stand-ins (`farm/test/fake-farm.js`).
     - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
       command line), `--totals-file none`, `--max-running` = `external.parallel`, kept to 1–64 (`basalt.js`; Basalt's own default is 1), never
       `--debug` or a conversation-cache folder (privacy.md).

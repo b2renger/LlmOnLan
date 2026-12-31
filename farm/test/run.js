@@ -8067,9 +8067,9 @@ test('free memory is read until it stops rising, before a start sizes against it
 
 test('`lol down` during a proxy bounce or a vLLM stop: the farm stops as asked, never restarts vLLM nor writes its runtime file back (review 2026-10-07)', () => {
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
-    assert.ok(upSrc.includes('if (runtimeWritten && !readRuntime()) return;'), 'writeRuntimeState never writes it back');
+    assert.ok(upSrc.includes('if (wroteRecord && !recordMine()) return;'), 'saveRecord never writes it back');
     assert.ok(/function onVllmDown\(why, detail = null\) \{\s+if \(stopping \|\| vllmDownRunning \|\| engineOf\(config\) !== 'vllm'\) return;\s+if \(downAsked\(\)\) return;/.test(upSrc), 'a vLLM that stops after `lol down` is not restarted');
-    assert.ok(upSrc.includes("if (!readRuntime()) { restartingProxy = false; shutdown('lol down'); return false; }"), 'a bounce that lands after `lol down` stops the farm');
+    assert.ok(upSrc.includes("if (!recordMine()) { restartingProxy = false; shutdown('lol down'); return false; }"), 'a bounce that lands after `lol down` stops the farm');
     // ...and the Apply that bounced it, going back to the previous settings, never starts a vLLM (or loads Ollama) on
     // the farm's way out: it would outlive the farm.
     assert.ok(/async function startVllm\([\s\S]{0,450}?if \(quitting\(\)\) return quitting\(\);\s+const dl = jobs\.downloading\(\);/.test(upSrc), 'no start while the farm stops');
@@ -9706,12 +9706,17 @@ test('a recorded process number is killed only while this farm\'s program holds 
     const dated = await p.ownRuntime({ ...rec, savedAt: T }, w);
     assert.deepEqual([dated.rt.litellmPid, dated.rt.basaltPid, dated.rt.sttPid, dated.rt.ollamaPids, dated.strangers], [801, null, 804, [], [802, 803]]);
     assert.equal((await p.ownRuntime(rec, w)).rt.basaltPid, 802);
+    // `up`, the `lol up` that wrote it: kept while it runs, however it was typed; another program, or this very process, is not it.
+    const ups = { 811: `"C:\\node.exe" "${farm}${path.sep}bin${path.sep}lol.js" up --no-pick`, 812: 'node bin/lol.js up', 813: 'node /usr/bin/lol serve', 814: 'node lol.js down', [process.pid]: 'node bin/lol.js up' };
+    const upRun = (cmd, args, opts, cb) => cb(null, Object.entries(ups).map(([n, c]) => `${n}\t${T - 5000}\t${c}`).join('\r\n'));
+    const kept = []; for (const up of Object.keys(ups).map(Number)) kept.push((await p.ownRuntime({ up, savedAt: T }, { ...w, run: upRun })).rt.up);
+    assert.deepEqual(kept.sort(), [811, 812, 813, null, null]);
     // This computer's own reader tells when a program began.
     const me = (await p.commandLines([process.pid])).started.get(process.pid);
     assert.ok(Math.abs(me - (Date.now() - process.uptime() * 1000)) < 5000, `began ${me}`);
     // Whatever it recorded is ended, the next engine or plugin without a line here: one list (two had each forgotten some).
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
-    const names = [...upSrc.slice(upSrc.indexOf('const writeRuntimeFile = ')).split('});')[0].matchAll(/(\w+Pid):/g)].map((m) => m[1]);
+    const names = [...upSrc.slice(upSrc.indexOf('const writeRuntimeState = ')).split('});')[0].matchAll(/(\w+Pid):/g)].map((m) => m[1]);
     assert.ok(names.includes('basaltPid') && names.includes('svgPid') && names.length >= 11, names.join());
     const ended = []; await p.endRecorded({ ...Object.fromEntries(names.map((n, i) => [n, 900 + i])), kokoroPid: null, ollamaPids: [990], vllm: { root: '/x' }, proxyPort: 4000 }, { kill: async (n) => { ended.push(n); } });
     assert.deepEqual(ended, [...names.map((n, i) => 900 + i).filter((n, i) => names[i] !== 'kokoroPid'), 990]);
@@ -11128,7 +11133,7 @@ test('llama.cpp the same: LiteLLM dies, and no llama-server is left', () => ends
     await ended(c); await gone(r.llamacppPid, 'llama-server ends');
 }, { llamacpp: true }));
 
-test('the farm is killed: the next one, or the Farm app, ends the Basalt of the last run before it starts its own', () => endsWith(async ({ f, isAlive, up, serving, ended, gone }) => {
+test('the farm is killed: the next one, or the Farm app, ends the Basalt of the last run before it starts its own', () => endsWith(async ({ f, isAlive, until, up, serving, ended, gone }) => {
     f.set({ stop: 3000 });
     const c = up(); const r = await serving(c);
     c.kill('SIGKILL'); await ended(c);
@@ -11138,6 +11143,12 @@ test('the farm is killed: the next one, or the Farm app, ends the Basalt of the 
     assert.deepEqual(strangers, [], 'both still this farm\'s');
     await p.endRecorded(rt);
     assert.ok(!isAlive(r.basaltPid) && !isAlive(r.litellmPid), 'gone when it returns, however long Basalt takes: the card is free for the next');
+    if (process.platform === 'win32') return;   // Windows ends Basalt at once
+    // Killed while it ends its Basalt: the record still names it.
+    const c2 = up(); const r2 = await serving(c2);
+    process.kill(r2.litellmPid, 'SIGKILL'); await until('it stops', () => /exited unexpectedly/.test(c2.text()));
+    c2.kill('SIGKILL'); await ended(c2);
+    assert.ok(isAlive(r2.basaltPid) && f.record() && f.record().basaltPid === r2.basaltPid, 'in the record until it has ended');
 }));
 
 test('the farm still starts, Basalt loads its model for minutes: a signal, `lol down` or a kill leaves no Basalt', () => endsWith(async ({ f, up, loading, serving, ended, gone }) => {
@@ -11150,6 +11161,9 @@ test('the farm still starts, Basalt loads its model for minutes: a signal, `lol 
     const d = f.lol('down'); await ended(d); await gone(pid); await ended(c);
     assert.ok(!/Starting LiteLLM/.test(c.text()), 'lol down: the same');
     c = up(); pid = await loading();
+    // `lol up` typed again meanwhile: refused, and the first keeps its Basalt.
+    const two = up(); await ended(two);
+    assert.ok(two.exitCode === 1 && /already starting/.test(two.text()) && f.record().basaltPid === pid, two.text().slice(-600));
     c.kill('SIGKILL'); await ended(c);
     f.set({ load: 100 });
     c = up(); await gone(pid); const r = await serving(c);
