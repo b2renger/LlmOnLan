@@ -165,7 +165,7 @@
   app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
   off moves the folder to `skills.off` and `seedSkills` skips a bundled one there, the agent stops when idle so each
-  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents (its own JavaScript only by a person's switch, *Let the agent run its code* below), no DeepSeek cloud row,
+  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents (its own JavaScript only by a person's switch, *Let the agent run its code* below; the files by our own tool, *The agent looks after the files*), no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
@@ -235,8 +235,8 @@
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git): a version at the end of each reply that changed files, at each Save, and, since
   2026-12-31 (on `next`), of what a person changed beside LlmOnLan (a shot saved in EffectCraft) **before** a reply or a *Go back*
-  writes over it. One version at a time in a project (`recorded` in `studio.ts`). A file that another program holds waits for the next version, and the rest is recorded; *Go back*, Push and Pull stop on it before they write or send anything. What
-  `.gitignore` leaves out is neither taken in nor taken off the disk by a *Go back*: LlmOnLan's own lines there are kept, whatever the version says. While a merge that the person began with their own git is not finished (`.git/MERGE_HEAD`) there is no version, so no check of the page after a reply either, and *Go back*, Push and Pull say why; **Share on the LAN** and **GitHub push/pull** are a person's clicks.
+  writes over it. One version at a time in a project (`recorded` in `studio.ts`), and no act of the agent's tool `files` while one is made. A file that another program holds waits for the next version, and the rest is recorded; *Go back*, Push and Pull stop on it before they write or send anything. What
+  `.gitignore` leaves out is neither taken in nor taken off the disk by a *Go back*: LlmOnLan's own lines there are kept, whatever the version says. It takes away what goes before it writes what comes back: `A.JPG` renamed `a.jpg` is one file on Windows and on a Mac. While a merge that the person began with their own git is not finished (`.git/MERGE_HEAD`) there is no version, so no check of the page after a reply either, and *Go back*, Push and Pull say why; **Share on the LAN** and **GitHub push/pull** are a person's clicks.
   **Solid objects** (owner 2026-12-30, [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 7b, released in v0.2.33): `assets/sculta-0.6.0` holds
   sculta's web engine, unmodified (WebAssembly whose list of imports is empty: it can reach neither the disk nor the network), and our
   `solid.mjs`. `solid(program, { pieces })` builds a program written in sculta's language, gives three.js the object and saves it as
@@ -282,6 +282,17 @@
   when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
   loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
   on the real model, `docs/spike/runs/tell_bench.js`.
+  **The agent looks after the files** (built 2026-12-31 on the branch `agent-files`, not released; [AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md)
+  step 1), in LOL Vibe and in LOL Motion, with no switch and no question: one more tool, `files`: list (folders, sizes, dates), make a folder, move
+  or rename, copy, delete, one act a call. A dsh plugin of ours (`studio.ts` `FILES_JS`, written as `lol-files.mjs` at every start), which does nothing: it asks
+  main by the `ipc` channel between the two processes (open at every start since this tool: no port, no key; before, only with *Let the agent run its code*),
+  and `src/main/agentFiles.ts` does it. **The fence does not see this tool: that file's checks are the only wall.** Refused: outside the project, by a link or `..`;
+  a folder that holds a link; `.git` and `project.json`; a `.blend`; a name already taken (looked at again at the moment of the rename); a name that Windows or a Mac
+  does not take. What stays out of History, by `.gitignore` or whatever it says (`HERE_ONLY` in `projectGit.ts`: a film's copy of a Blender file and its list), is neither deleted (it could not come back), moved nor copied (under another name it would enter History, then a **Push**), and `.gitignore` itself stays; a delete is refused when the last version holds no such content; what was made or changed in the reply gets a version first (*Agent: before
+  deleting …*), so the person finds everything in History. In a film (`film.json`), also its texts, `shots/`, `refs/annotations/`, and a file that `film.json`, `look.mjs` or a
+  shot's program names: *Redo this shot* puts the texts back, not the pictures. *Plan first*, a reply whose *You: before this reply* failed, and a project with an unfinished git merge (no version is made then), only list. Stop ends a long copy. An act takes its turn in
+  the project's line of versions (`recorded`): it waits while one is made, and the reply's own waits for the last act. Each act is a line of the steps (`→ move a.jpg → photos/01.jpg ✓`), never one of the reply's `changes` or `created`: a program in those passes for one the agent wrote, and a film would give it to Blender.
+  Tests: `agent-files.test.mjs` (each act and each refusal), the studio's (the mock, and the real dsh), the harness's `k58`.
   **Let the agent run its code** (built 2026-12-30, v0.2.37; [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md) step 2): a person's
   switch per project, in the panel's **⋯**, off by default, forgotten at restart (`projects/agent.mjs` `runCode`). On, the agent has
   one more tool, `run`: a JavaScript file of the project with its arguments, the project's tests, or a few lines to try. It is a dsh
@@ -437,7 +448,7 @@
   `src/main/shotJobs.ts` (`lol.shots`, channels `lol:shots:*`) writes each job in `<userData>/shot-jobs.json` as soon as it is booked and asks where it is every 4 s, also after a restart; **one at a time for the computer**, and one maker at a time for a shot: a shot that is given to another maker, or taken off the list, has its job stopped there, or why it failed forgotten (the panel, as soon as the list says so: `astray`; main, when the new maker begins), and a maker that does not confirm it is told under the film; a **Stop** pressed while the job is being asked for takes it out as soon as it has a name (`E_STOPPED`), and a film opened again meanwhile shows it (`booking`); a booking that got no answer is never sent
   again; a job is over when the panel has put its file in the list, which waits for the agent to finish. Not built: the same reference pictures for several shots, a clip between two pictures, a clip's own sound, titles over such a shot. Harness `k51-l` (who books) and `k51-e` (the real
   main modules over `test/comfyq-standin.cjs`, on loopback), units `comfyq-shots.test.mjs`, `film.test.mjs`, `film-panel.test.mjs` (the panel on the runner's small DOM).
-  **The Docs** (2026-12-30, v0.2.34; DOCUMENTATION_PLAN): `renderer/docs/`: the numbered tutorials (56 in v0.2.37, 61 on `next`) as data (`tutorials.mjs`), one picture each (`img/`), drawn by `docs.mjs` in the tab **and** in a window of its own (*Open in a window*: `window.html`,
+  **The Docs** (2026-12-30, v0.2.34; DOCUMENTATION_PLAN): `renderer/docs/`: the numbered tutorials (56 in v0.2.37, 61 on `next`, 62 with *Put the files of a project in order*) as data (`tutorials.mjs`), one picture each (`img/`), drawn by `docs.mjs` in the tab **and** in a window of its own (*Open in a window*: `window.html`,
   `src/main/docsWindow.ts`), which stays in front so a tutorial can be followed beside the app. No farm, no Open WebUI and no network needed. In the texts `**Name**` is a button of ours and must be written in the app (`docs.test.mjs` looks for it),
   `__Name__` a button of Open WebUI or another program. The pictures are taken by real clicks in the real client, never by hand: `shell/test/docs-pictures` (how, in [release.md](release.md)). The owner validates the tutorials by their number, so adding one in the middle renumbers the rest: say so.
   **Styles and subjects** (2026-12-30, step 1b), three more files of the same folder: `lol-styles.mjs` (eight styles of two palettes each: `affiche`,

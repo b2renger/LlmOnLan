@@ -68,6 +68,8 @@ export default (test) => {
     // A list over 100 files is saved in a file: where the fence lets the agent read it, not in the temporary folder.
     assert.ok(!p.includes('spill-local'));
     assert.ok(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', listsDir: 'C:\\a b\\lol-lists' }).includes(`- id: spill-local\n  config:\n    root: ${JSON.stringify('C:\\a b\\lol-lists')}\n`));
+    // Our own tools are plugins of ours: `files` at every start, `run` with the person's switch.
+    assert.match(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s', filesPlugin: path.resolve('a b', 'lol-files.mjs') }), /- id: lol-files\n {6}name: "file:.*a%20b\/lol-files\.mjs"/);
     // Compaction fits a small window: its default 65536-token headroom made it never compact on 32k (P5-L spike).
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
   });
@@ -1129,9 +1131,9 @@ export default (test) => {
       assert.ok(!fs.existsSync(path.join(r.dir, 'plan.txt')), 'the real runtime ran the fence, which saw the marker: no file');
       assert.match(toolResults[0] || '', /planning: nothing is changed/, `the model was told why: ${toolResults[0]}`);
       // Every tool the runtime offers is one we know: the file tools the fence covers, and tools that change no file
-      // (todo_write keeps its list in dsh's session log; skill reads a skill; exit_plan_mode is dsh's own plan mode, which
+      // (files is ours, and checks its paths and "Plan first" itself: agentFiles.ts; todo_write keeps its list in dsh's session log; skill reads a skill; exit_plan_mode is dsh's own plan mode, which
       // fails closed without a review channel). A dsh pin that adds a tool fails here, so someone looks at it first.
-      const KNOWN = ['edit', 'exit_plan_mode', 'glob', 'grep', 'read', 'read_image', 'skill', 'todo_write', 'write'];
+      const KNOWN = ['edit', 'exit_plan_mode', 'files', 'glob', 'grep', 'read', 'read_image', 'skill', 'todo_write', 'write'];
       assert.deepEqual([...offered].filter((n) => !KNOWN.includes(n)), [], `a tool the fence was not checked against: ${[...offered].sort().join(' ')}`);
       // dsh's own plan mode is off: LOL Vibe never enters it (Plan first is its own), and models called exit_plan_mode
       // in vain, a refused step each time (Qwen3.6 in 4 tasks of 7, 2026-11-21).
@@ -1238,6 +1240,108 @@ export default (test) => {
       assert.match(n.said(a.turnId), /Unknown tool: run/);
     } finally { await n.studio.dispose(); }
   });
+
+  test('studio: the tool `files` — each act a line of the step log and a part of the reply\'s one version; "Plan first" lists and changes nothing; nor does a reply whose history could not be written; after Stop nothing moves', async () => {
+    const r = rig();
+    const at = (/** @type {string} */ rel) => path.join(r.dir, rel);
+    const ask = async (/** @type {string} */ text, more = {}) => { const a = await r.studio.prompt({ projectId: PID, threadId: 'f', model: 'm', text, ...more }); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId); const recs = r.got.filter((m) => m.turnId === a.turnId && m.rec).map((m) => m.rec); return { said: r.said(a.turnId), calls: recs.filter((x) => x.kind === 'call').map((x) => `${x.name} ${x.target}`), results: recs.filter((x) => x.kind === 'result') }; };
+    const versions = async () => (await r.studio.history(PID)).commits.map((/** @type {any} */ c) => c.message);
+    try {
+      fs.writeFileSync(at('a.jpg'), 'A'); fs.writeFileSync(at('b.jpg'), 'B');
+      const one = await ask('files list; files folder photos; files move a.jpg to photos/1.jpg; files copy photos/1.jpg to copy.jpg; files delete b.jpg; files delete ../x');
+      assert.deepEqual(one.calls, ['list the project', 'make folder photos', 'move a.jpg → photos/1.jpg', 'copy photos/1.jpg → copy.jpg', 'delete b.jpg', 'delete ../x']);
+      assert.deepEqual(one.results.map((x) => x.ok), [true, true, true, true, true, false]);
+      assert.match(one.results[5].error, /only files inside this project/);
+      for (const x of one.results) assert.deepEqual([x.created, x.diffs], [false, []], 'never among the files the agent wrote: a program there goes to Blender in a film');
+      assert.match(one.said, /The project: 2 files, 2 B\./);
+      assert.deepEqual(fs.readdirSync(r.dir).filter((n) => n !== '.git').sort(), ['copy.jpg', 'photos']);
+      assert.deepEqual(await versions(), ['Agent: files list; files folder photos; files move a.jpg to photos/1.jpg; files copy photos/1.jpg to copy.jpg; files delete b.jpg; files delete ../x', 'You: before this reply'], 'one version for the reply, after the last act');
+
+      const plan = await ask('files list; files move copy.jpg to c.jpg', { plan: true });
+      assert.deepEqual(plan.results.map((x) => x.ok), [true, false]); assert.match(plan.results[1].error, /planning: nothing is changed until the person approves the plan/);
+      assert.ok(fs.existsSync(at('copy.jpg')));
+
+      // The history cannot be written: what moves or goes could not come back.
+      fs.renameSync(at('.git'), path.join(r.data, 'git-aside')); fs.writeFileSync(at('.git'), 'not a history');
+      const lost = await ask('files list; files delete copy.jpg; files folder x');
+      assert.deepEqual(lost.results.map((x) => x.ok), [true, false, false]); assert.match(lost.results[1].error, /could not write the project's history/);
+      assert.ok(fs.existsSync(at('copy.jpg'))); assert.ok(!fs.existsSync(at('x')));
+      fs.rmSync(at('.git')); fs.renameSync(path.join(r.data, 'git-aside'), at('.git'));
+      // A merge that the person began with git: no version is made before the reply nor after it, and Go back refuses.
+      fs.writeFileSync(at('.git/MERGE_HEAD'), `${(await r.studio.history(PID)).commits[0].oid}\n`);
+      const open = await ask('files list; files move copy.jpg to c.jpg; files folder x'); fs.rmSync(at('.git/MERGE_HEAD'));
+      assert.deepEqual(open.results.map((x) => x.ok), [true, false, false]); assert.match(open.results[1].error, /could not write the project's history/); assert.ok(fs.existsSync(at('copy.jpg')) && !fs.existsSync(at('x')));
+
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'f', model: 'm', text: 'steps 3 then files move copy.jpg to c.jpg' });
+      await r.studio.stop(); assert.deepEqual(await r.done(a.turnId), { reason: 'stopped' });
+      const left = fs.readdirSync(r.dir).sort(); await sleep(300); assert.deepEqual(fs.readdirSync(r.dir).sort(), left, 'nothing after the end');
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: the tool `files` waits while a version is made, and the version of the reply waits for its last act', async () => {
+    const r = rig(); const at = (/** @type {string} */ rel) => path.join(r.dir, rel); const { readdir: was, copyFile } = fs.promises; let go = () => {}; let end = () => {}; const versions = async () => (await r.studio.history(PID)).commits;
+    const until = async (/** @type {() => boolean} */ f) => { for (let i = 0; i < 400 && !f(); i += 1) await sleep(10); assert.ok(f(), String(f)); };
+    try {
+      fs.writeFileSync(at('a.jpg'), 'A');
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'line', model: 'm', text: 'steps 2 then files move a.jpg to b.jpg; files delete b.jpg' }); assert.equal(a.ok, true, JSON.stringify(a));
+      // A Save that is long to make: its list of the files waits.
+      const gate = new Promise((ok) => { go = () => ok(null); }); let asked = false;
+      /** @type {any} */ (fs.promises).readdir = async (/** @type {any[]} */ ...o) => { asked = true; await gate; return /** @type {any} */ (was)(...o); };
+      fs.writeFileSync(at('note.txt'), 'by hand'); const save = r.studio.commit(PID, 'note.txt'); await until(() => asked);
+      const seen = (/** @type {string} */ kind) => r.got.filter((m) => m.turnId === a.turnId && m.rec && m.rec.kind === kind);
+      await until(() => seen('call').some((m) => m.rec.name === 'move')); await sleep(200);
+      assert.ok(fs.existsSync(at('a.jpg')) && !fs.existsSync(at('b.jpg')), 'not while it is made');
+      go(); fs.promises.readdir = was; await r.done(a.turnId);
+      const list = await versions(); assert.deepEqual(list.map((/** @type {any} */ c) => c.message), ['Agent: steps 2 then files move a.jpg to b.jpg; files delete b.jpg', 'You: note.txt', 'You: before this reply']);
+      assert.deepEqual([list[1].oid, fs.readdirSync(r.dir).filter((n) => n !== '.git')], [(await save).oid, ['note.txt']]);
+
+      // Stopped in the middle of a long copy: the reply is over once the copy is, and its version has it.
+      const long = new Promise((ok) => { end = () => ok(null); }); let copies = false; /** @type {any} */ (fs.promises).copyFile = async (/** @type {any[]} */ ...o) => { copies = true; await long; return /** @type {any} */ (copyFile)(...o); };
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'line', model: 'm', text: 'files copy note.txt to copy.txt' }); assert.equal(b.ok, true, JSON.stringify(b)); await until(() => copies);
+      await r.studio.stop(); await sleep(300); assert.ok(!r.got.some((m) => m.turnId === b.turnId && m.done), 'not over while it copies');
+      end(); assert.deepEqual(await r.done(b.turnId), { reason: 'stopped' }); assert.deepEqual((await r.studio.changes(PID, (await versions())[0].oid)).files.map((/** @type {any} */ f) => f.path), ['copy.txt']);
+    } finally { fs.promises.readdir = was; fs.promises.copyFile = copyFile; go(); end(); await r.studio.dispose(); }
+  });
+
+  test('studio: the tool `files` on the REAL dsh — always offered, several calls in one answer done in their order; its answers and its refusals reach the model; a planning turn only lists (when the runtime is built)', async () => {
+    const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
+    const bin = path.join(DSH, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
+    const text = (/** @type {any} */ m) => (typeof m.content === 'string' ? m.content : m.content.map((/** @type {any} */ c) => c.text).join(''));
+    /** @type {any[]} */ const asked = [];
+    // Each answer of the model: the calls it makes together. What it says after them: "Done."
+    /** @type {any[][]} */ let answers = [];
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        asked.push(JSON.parse(raw)); const next = answers.shift();
+        const delta = next ? { role: 'assistant', tool_calls: next.map((a, i) => ({ index: i, id: `call_${asked.length}_${i}`, type: 'function', function: { name: 'files', arguments: JSON.stringify(a) } })) } : { role: 'assistant', content: 'Done.' };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const [d, end] of [[delta, null], [{}, next ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`);
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
+    for (const n of ['a.jpg', 'b.jpg', 'old.txt']) fs.writeFileSync(path.join(r.dir, n), n);
+    const told = () => asked[asked.length - 1].messages.filter((/** @type {any} */ m) => m.role === 'tool').map(text);
+    try {
+      answers = [[{ action: 'list' }], [{ action: 'folder', path: 'photos' }, { action: 'move', path: 'a.jpg', to: 'photos/1.jpg' }, { action: 'move', path: path.join(r.dir, 'b.jpg'), to: 'photos/2.jpg' }, { action: 'delete', path: 'old.txt' }, { action: 'delete', path: '.git' }]];
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-files', model: 'm', text: 'x' });
+      assert.equal(a.ok, true, JSON.stringify(a)); assert.deepEqual(await r.done(a.turnId, 60000), { reason: 'completed' });
+      assert.ok(asked[0].tools.some((/** @type {any} */ t) => t.function.name === 'files'), 'offered without a switch');
+      const got = told(); assert.equal(got.length, 6);
+      assert.match(got[0], /^The project: 3 files/); assert.deepEqual(got.slice(1, 5), ['Made the folder photos.', 'Moved a.jpg to photos/1.jpg.', 'Moved b.jpg to photos/2.jpg.', 'Deleted old.txt. The person finds it again in History.']); assert.match(got[5], /history \(\.git\)/);
+      assert.deepEqual(fs.readdirSync(path.join(r.dir, 'photos')), ['1.jpg', '2.jpg']); assert.ok(!fs.existsSync(path.join(r.dir, 'old.txt')));
+      assert.deepEqual(r.got.filter((m) => m.rec && m.rec.kind === 'result').map((m) => m.rec.ok), [true, true, true, true, true, false]);
+
+      answers = [[{ action: 'list', path: 'photos' }, { action: 'delete', path: 'photos' }]];
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'real-files', model: 'm', text: 'y', plan: true });
+      assert.deepEqual(await r.done(b.turnId, 60000), { reason: 'completed' });
+      const then = told().slice(-2); assert.match(then[0], /^photos\/: 2 files/); assert.match(then[1], /planning: nothing is changed/); assert.ok(fs.existsSync(path.join(r.dir, 'photos', '1.jpg')));
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 150000 });
 
   test('studio: the tool `run` on the REAL dsh — offered with the switch and not without; its answer and its error reach the model; a planning turn may run (when the runtime is built)', async () => {
     const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
