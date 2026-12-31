@@ -83,7 +83,9 @@ home; a farm is shared.
 - **When:** after 20 seconds without a question, and when Strata stops.
 - **The trap:** the engine has a switch, `--conversation-spill-mib 0`. Given the usual way (`strata launch --set conversation-spill-mib=0`), Strata drops it with a warning and starts all the same, because the
   engine's own help doesn't list it. So a farm would believe it had turned it off.
-- **Why today's version is fine:** its server never asks for it, and its engine writes nothing unless told where. Read in the sources of 0.2.45, 0.2.46 and 0.2.47; the real run of 2026-12-30 left no such folder.
+- **Why today's version is fine, and by how little:** its server never asks for it, but its engine turns the disk on **by itself** when the prepared model sits directly in a folder named `packs`. Qwen4's sits three
+  folders further down (`data/packs/qwen4-35b-a3b/main/balanced-…/pack`), so it doesn't. Read in the sources of 0.2.45, 0.2.46 and 0.2.47; the real run of 2026-12-30 left no such folder. **Never move or rename
+  those folders,** and read this again for another model than Qwen4 (the presets' Nano and Glimmer).
 
 **What a move needs:** a way to give the switch that reaches the engine for sure (the `user_args` of the settings file Strata writes for the model is the one to try, or a later version that lists the switch);
 a start that is refused if the engine's log says `SSD tier in`; then step 3's proof, a search of the whole disk place for the words of a chat, after 30 seconds without a question and after a stop. It needs an
