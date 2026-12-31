@@ -1435,7 +1435,7 @@ process.stdin.on('end', () => {
     if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().match(/\\.blend(\\.[0-9a-f]{8}\\.tmp)?$/)) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
   }
   // A table of the person's (tables.ts) is drawn by LlmOnLan from the film's list. A program that asked for it would put its rows in a picture or an error, which go to the model.
-  if ((name === 'write' || name === 'edit') && /lol-table\\//i.test(JSON.stringify(args))) deny('a program never reads a table of the person: a chart is a line of film.json ("chart"), and LlmOnLan draws it.');
+  if ((name === 'write' || name === 'edit') && /lol-table\\/|lol-studio[\\\\/]+tables/i.test(JSON.stringify(args))) deny('a program never reads a table of the person: a chart is a line of film.json ("chart"), and LlmOnLan draws it.');
   // The project's history and its settings are LlmOnLan's: .git/config holds the remote a person's Push sends to (with
   // the token kept for its host), project.json the project's settings. Read them, never change them.
   if (input.tool_name === 'write' || input.tool_name === 'edit') {

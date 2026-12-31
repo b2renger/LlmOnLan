@@ -109,6 +109,7 @@ export default (/** @type {any} */ test) => {
     const cutOut = (/** @type {string} */ x) => { const t = tableIn(x); return t && [t.text, without(x, t)]; };
     assert.deepEqual(cutOut('Un film sur nos visiteurs :\n\nMois;Vis\njanvier;1\nfévrier;2\n\nEn bleu.'), ['Mois;Vis\njanvier;1\nfévrier;2', 'Un film sur nos visiteurs :\nEn bleu.']);
     assert.deepEqual(cutOut('Ville\tn\nLyon\t3'), ['Ville\tn\nLyon\t3', '']); assert.deepEqual(cutOut('Month,n\nJan,12\n\nFeb,13'), ['Month,n\nJan,12\n\nFeb,13', '']); assert.deepEqual(cutOut('"a, b";1\n"c";2\nd;3')?.[0], '"a, b";1\n"c";2\nd;3');
+    const two = 'Un film.\na;1\nb;2\nc;3\npuis\nx\t1\ny\t2'; assert.deepEqual([tableIn(two)?.text, tableIn(two, new Set(['x\t1\ny\t2']))?.text, tableIn(two, new Set(['x\t1\ny\t2', 'a;1\nb;2\nc;3']))], ['x\t1\ny\t2', 'a;1\nb;2\nc;3', null], 'one that was left in the text does not hide another');
     assert.ok(tableIn('Dupont;Léa;TS2\nMartin;Tom;TS2\nPetit;Zoé;TS1'), 'a list of pupils, with no figure'); assert.ok(tableIn('1,2,3\n4,5,6\n7,8,9'));
     for (const no of ['', 'Une phrase, avec une virgule.\nUne autre, aussi.\nEt une, encore.', 'farine 1,5 kg\nsucre 0,5 kg\nlait 2,5 L', 'Le ciel est, par-dessus le toit,\nSi bleu, si calme !\nUn arbre, par-dessus le toit,\nBerce sa palme.', 'Il pleure ;\nil rit ;\nil dort ;', 'a;1\nb;2', '- un vélo\n- un chat\n- un pont', 'Plan 1. La rue, la nuit.\nPlan 2. Le pont, 8 h du soir.\nPlan 3. La fin, au matin.']) assert.equal(tableIn(no), null, no);
   });

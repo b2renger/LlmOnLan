@@ -176,9 +176,13 @@ export function idFor(film, have, columns) {
 // ---- a table pasted in a sentence ----------------------------------------------------------------------------------------------------
 
 /** The lines of a text that are a table: tabs on two lines, “;” on three, or “,” on three when half of them hold a number. A poem, a list of things and a script are none.
- *  @param {string} text @returns {{start: number, end: number, text: string} | null} */
-export function tableIn(text) {
-  const src = String(text || ''); /** @type {{from: number, to: number, line: string}[]} */ const lines = []; let from = 0;
+ *  @param {string} text @param {Set<string>} [left] those that stay in it: they are passed over @returns {{start: number, end: number, text: string} | null} */
+export function tableIn(text, left) {
+  const t = firstIn(String(text || '')); return t && left && left.has(t.text) ? tableIn(`${text.slice(0, t.start)}${'x'.repeat(t.end - t.start)}${text.slice(t.end)}`, left) : t;
+}
+/** @param {string} src @returns {{start: number, end: number, text: string} | null} */
+function firstIn(src) {
+  /** @type {{from: number, to: number, line: string}[]} */ const lines = []; let from = 0;
   for (const line of src.split('\n')) { lines.push({ from, to: from + line.length, line }); from += line.length + 1; }
   const parts = (/** @type {string} */ line, /** @type {string} */ sep) => { const l = line.replace(/"(?:[^"]|"")*"/g, 'q'); return sep === ',' && (l.match(/,/g) || []).length === 1 ? l.split(/(?<!\d),|,(?!\d)/) : l.split(sep); };      // 1,5 kg is one number
   for (const [sep, least] of /** @type {[string, number][]} */ ([['\t', 2], [';', 3], [',', 3]])) {

@@ -7,7 +7,7 @@
 // one is kept. The film's own small server gives it to the film's page (`page`, below; studio.ts ▸ fileServer).
 //
 // It goes with its film. LlmOnLan has no button that deletes a film: a person deletes its folder, so the tables of a folder that is gone go when
-// LlmOnLan starts and each time the films are listed (`sweep`).
+// LlmOnLan starts and each time the films are listed (`sweep`). A film that is only hidden (projects.ts ▸ forget) keeps its folder, and its tables.
 // Nothing here says what is in a table: not in the log, nor in an answer. JSON.parse's own errors quote the text.
 import * as fs from 'fs';
 import * as path from 'path';
@@ -60,10 +60,10 @@ export function createTables(deps: TablesDeps) {
             const dir = folder(projectId); if (!dir || typeof id !== 'string' || !ID.test(id)) return { ok: false, code: 'E_ARGS' };
             try { fs.rmSync(path.join(dir, `${id}.json`), { force: true }); return { ok: true }; } catch (e) { return { ok: false, code: String((e as NodeJS.ErrnoException).code || 'E_IO') }; }
         },
-        /** The tables of a film whose folder is gone, or that LlmOnLan does not show any more (`gone`): deleted. Not when the films cannot be listed. */
-        sweep(gone?: string): void {
-            let films: string[] = []; try { films = fs.readdirSync(deps.projectsRoot()); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return; /* the whole folder was deleted: these stand in the same data folder, so it is there */ }
-            for (const id of names(base())) if (id === gone || !films.includes(id)) try { removeTree(path.join(base(), id)); } catch (e) { console.warn('[tables] the tables of a deleted film are still held:', (e as NodeJS.ErrnoException).code || 'E_IO'); }
+        /** The tables of a film whose folder is gone: deleted. Never when the films cannot be listed, their folder missing included: it may be renamed, or on its way back, and a later listing finds what is really gone. */
+        sweep(): void {
+            let films: string[]; try { films = fs.readdirSync(deps.projectsRoot()); } catch { return; }
+            for (const id of names(base())) if (!films.includes(id)) try { removeTree(path.join(base(), id)); } catch (e) { console.warn('[tables] the tables of a deleted film are still held:', (e as NodeJS.ErrnoException).code || 'E_IO'); }
         },
         /** What the film's page gets, or null: a table that is not here. The cells of a column that no chart of the film names are left out here already (empty, the columns keep their
          *  places): a program that the agent wrote runs in that page too, and what it would draw is looked at by the farm's model. On the network, only the columns that the charts

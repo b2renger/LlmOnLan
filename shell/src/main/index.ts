@@ -886,7 +886,7 @@ function registerIpc(): void {
     ipcMain.handle('lol:projects:meta', (_e, id: unknown) => (isStr(id) ? projects().meta(id) : badArgs));
     ipcMain.handle('lol:projects:update', (_e, id: unknown, patch: unknown) => (
         isStr(id) && isObj(patch) ? projects().update(id, patch as never) : badArgs));
-    ipcMain.handle('lol:projects:forget', (_e, id: unknown) => { if (!isStr(id)) return badArgs; tables.sweep(id); return projects().forget(id); });
+    ipcMain.handle('lol:projects:forget', (_e, id: unknown) => (isStr(id) ? projects().forget(id) : badArgs));
     ipcMain.handle('lol:projects:listFiles', (_e, id: unknown) => (isStr(id) ? projects().listFiles(id) : badArgs));
     ipcMain.handle('lol:projects:read', (_e, id: unknown, rel: unknown) => (
         isStr(id) && isStr(rel) ? projects().read(id, rel) : badArgs));
