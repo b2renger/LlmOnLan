@@ -227,3 +227,23 @@ Source: the repository at commit `fa158a33`, v0.6.0, 30 December 2026.
 - **Long tasks stay hard for open models.** On OSWorld V2, where a task is all or nothing, Agent-S gives 21.3 % as the best
   open result, with Qwen3.8-27B. The same company says that its paid service reaches 73 %; we did not check how it was
   counted. So for us: short tasks in one window, not *"do my morning"*.
+
+## Step 0: cua-driver 0.91.0 on real windows (2026-12-31, on Windows, with Qwen4 on spark-59f9)
+
+The owner's rule: under 7 right of 10 in three of the five apps, stop. Every target was written down before the first
+question. *By names*: the model chooses in the list cua-driver reads. *From a picture*: it gives a point.
+
+| | By names | From a picture | Not there: it said so |
+|---|---|---|---|
+| Chrome, first test (it could answer with a sentence) | 4 of 10 on real pages, 7 of 10 on invented ones | 19 of 20 | not asked |
+| Chrome, second test (it must choose, or say it cannot tell) | **10 of 10** French, **9 of 10** English | 20 of 20 | **1 of 10** |
+| Windows Settings, in French | **9 of 10** | 8 of 10 | 5 of 10 by names, 4 of 10 from the picture |
+| Blender 5.1.1 | **0 of 10**: only the title bar has names | 7 of 10 | 2 of 10 |
+| Unreal, Twinmotion | not run: the memory was ComfyQ's | | |
+
+- **It does not know when a thing is not there.** Trusting an answer only when the names and the picture agree keeps 10 right of 10 in Chrome and 7 of 9 in Settings, and stops 4 wrong of 6 in each. One it let through was a cross that deletes a line: enough to show, not to press.
+- **A list cut at 2,000 items** lost the one real thing it missed in Chrome (1 page of 20 is longer); at 5,000 the page is read whole, in 1.5 s.
+- **Opening a page of Windows Settings can write.** Without a switch pressed, *Pointeur de souris et interaction tactile* wrote `CursorColor` under `HKCU\Software\Microsoft\Accessibility`. The pointer in use did not change.
+- **Presses in the background** landed 20 times of 20, then 18 of 20: one button was greyed out, one press went to the one wrong choice.
+- The scripts: [`docs/spike/runs/computer-use/step0`](../spike/runs/computer-use/step0).
+- **Not checked:** a person's own Chrome, a Mac with the farm's model (the owner's trial), a picture of Blender taken by Windows, real use.

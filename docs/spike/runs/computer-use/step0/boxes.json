@@ -1,0 +1,4 @@
+{ "r-p1": { "box": [865, 5, 24, 24], "words": "the Reddit icon at the top right" },
+  "r-p2": { "box": [899, 6, 22, 22], "words": "the X icon at the top right" },
+  "r-p3": { "box": [929, 5, 24, 24], "words": "the Facebook icon at the top right" },
+  "r-p4": { "box": [441, 756, 45, 80], "words": "the Figma file icon at the bottom" } }
