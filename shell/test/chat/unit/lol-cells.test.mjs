@@ -37,6 +37,8 @@ export default (test) => {
   test('lol-cells: one helper given two words makes two prints, and a print that moves is painted again', () => as(() => {
     const poster = (word) => (g) => { g.fillText(word, 0, 0); }; const [two] = film([{ things: () => ({ left: box(poster('SOUPE'), 0), right: box(poster('PAIN'), 2) }) }]);
     const at = cells(two, 1.5, 1); assert.equal(new Set(at).size, 2); assert.deepEqual(words(), ['SOUPE', 'PAIN']); cells(two, 1.6, 1); assert.deepEqual([words(), uploads], [[], 0], 'what does not move is painted once');
+    const sky = (c) => (g) => { const all = g.createLinearGradient(0, 0, 0, 9); all.addColorStop(0, c); g.fillStyle = all; g.fillRect(0, 0, 9, 9); }; const photo = (src) => (g) => { g.drawImage({ src }, 0, 0); };
+    for (const [a, b] of [[sky('#112'), sky('#fa8')], [photo('a.png'), photo('b.png')]]) { const [pair] = film([{ things: () => ({ left: box(a, 0), right: box(b, 2) }) }]); assert.equal(new Set(cells(pair, 1.5, 1)).size, 2, 'two skies, or two photos'); }
     const [clock] = film([{ things: (t) => ({ clock: box((g) => { g.fillText(`t=${t.toFixed(1)}`, 0, 0); }, 0) }) }]); cells(clock, 0.5, 1); cells(clock, 2.5, 1); assert.deepEqual(words(), ['t=2.5']); assert.equal(uploads, 1, 'it alone goes to the card');
   }));
 
