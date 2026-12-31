@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (03:57-04:10), by night: **Stop as a chat begins to wait, and a film with nothing in it**
+
+(`9353506d`, `26e0ac45`, `b5234824`, on `main`; for client v0.2.37, not released)
+
+- **GitHub's Mac, third run** (52887337699, on `5d8dc053`): the unit suite passes there; 474 scenarios of 482 pass. The nine of the run before pass, and eight others failed. Each one was read.
+- **One was a real fault, on every system:** Stop pressed as a chat begins to wait for a seat left *Waiting for a seat* on screen for ever, with nothing behind it. The end of a generation reads the chat again (`refreshView`); that copy, older than the Stop, was painted last. A read that a write overtook is
+  read again, three times at most. Reproduced on Windows with a slow store: `p2-seat-wait-stopped-while-the-chat-is-read-again` fails without it.
+- **Seven were tests that looked a moment too early** (the farm's snapshot, the run bar, a template's framing, the add menu, a tick box painted just after its state, a look of 0.4 s) or gave 40 s to a machine that draws with no graphics card. They wait now for what a person would see.
+- **A film with nothing in it.** The first films made by the real client, the real coding agent and the farm's own model (Qwen4) in the new style: the second one wrote its five shots and showed none, because its list said `"file": "shots/01-note/shot.mjs"`, and `file` is for what somebody else made. Its own program named there is now
+  no such file, and the shot's own folder in front of a name is dropped, in the page and in the panel (`k51-a`, units). The instructions already said to leave that field alone: a rule the model can forget belongs in the code.
+
 ## 2026-12-31 (03:05-03:34), by night: **what failed on GitHub's Mac, and a test window that stopped drawing**
 
 (`428fc9fd`, merged on `main` at `078be73e`; `5d8dc053`; for client v0.2.37, not released)
