@@ -748,19 +748,24 @@ function createPanel(host, app) {
   /** The chat's model, which writes the film. */
   const chatModel = () => { const caps = app.farm && app.farm.get ? app.farm.get() : null; return (app.picker && app.picker.value && app.picker.value()) || (caps && caps.defaultModel) || ''; };
   /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
+  /** The requests the person made with the panel: one that the film was preparing by itself gives way to them. */ let wished = 0;
   async function ask(ids, change, found) {
     if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return false;
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
+    if (!found) wished += 1; const wish = wished;
     await writing;
     const its = change && film.shots.find((/** @type {any} */ x) => x.id === ids[0]);
     if (its && !await save(setShot(film, its.id, /** @type {any} */ (keepChanges([...changesOf(its), change]))), false, true)) return false;      // kept with the shot: the look reads it, and so does the next redo
     const page = await app.projects.read(projectId, 'index.html');
     const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
     for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
-    guards.set(thread.id, { projectId, files, ids, notes: found ? [] : film.shots.filter((/** @type {any} */ x) => ids.includes(x.id)).flatMap((/** @type {any} */ x) => notesOf(x).map((n) => ({ ...n, id: x.id, source: sourceOf(x) }))) });
-    backNote.delete(projectId); if (found) mending.set(thread.id, found.then);
+    if (busy || wish !== wished || !thread || app.controller.isStreaming()) return false;      // another request left while this one was being written
+    const id = thread.id; const guard = { projectId, files, ids, notes: found ? [] : film.shots.filter((/** @type {any} */ x) => ids.includes(x.id)).flatMap((/** @type {any} */ x) => notesOf(x).map((n) => ({ ...n, id: x.id, source: sourceOf(x) }))) };
+    guards.set(id, guard); backNote.delete(projectId); if (found) mending.set(id, found.then);
     const one = ids.length === 1 && film.shots.find((/** @type {any} */ x) => x.id === ids[0]); const made = !!one && paths.includes(sourceOf(one));
-    void app.controller.send({ threadId: thread.id, text: found ? found.text : askShots(film, ids, { change, made, pictures: seesPictures(app.farm, chatModel()) ? paths : [] }) });
+    const text = found ? found.text : askShots(film, ids, { change, made, pictures: seesPictures(app.farm, chatModel()) ? paths : [] });
+    busy = true; paint();      // from now, not from the first word: a second press would be lost
+    void Promise.resolve(app.controller.send({ threadId: id, text })).catch(() => {}).then(() => { if (guards.get(id) !== guard || app.controller.isStreaming()) return; guards.delete(id); if (thread && thread.id === id) { busy = false; paint(); } });      // it never left
     return true;
   }
 
