@@ -13,7 +13,7 @@
 > - client: what a film's own check finds goes back to the agent by itself, twice at most; and the agent asks ComfyQ for a shot's first picture when the person's own words name ComfyQ;
 > - client: in LOL Vibe, what a person changed by hand is kept in the project's history before the agent's reply or a *Go back* writes over it.
 > - client: LOL Computer's **Where is it?** and **Watch** ([COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 1 to 3): a box around each thing named in a picture; hands, a body, a face, objects through this computer's camera. Its files are published ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1)). *Not checked: a real camera, a real person, a slow laptop;*
-> - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; four presses of LOL Motion that could vanish without a word now act, or say why;
+> - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; five presses of LOL Motion that could vanish without a word now act, or say why; on a slow computer it no longer looks idle while the agent works on a film;
 > - client: **the agent looks after the files of a project** ([AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 1): it lists, moves, renames, copies and deletes inside the project, and History keeps the version before. 30 jobs of 30 right with Qwen4;
 > - client: a Blender shot's program is read before it runs, and one that asks for more than drawing waits for a yes.
 
