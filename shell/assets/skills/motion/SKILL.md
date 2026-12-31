@@ -11,7 +11,7 @@ license: MIT
 
 # A film made of code
 
-LlmOnLan's own skill (some rules from cinetic, by Leonxlnx) and library: **styles**,
+LlmOnLan's own (some rules from cinetic, by Leonxlnx): **styles**,
 **subjects** already drawn, **places** with depth, a camera. You write the list of shots and **one file a shot**: no player,
 no canvas, no button.
 
@@ -143,14 +143,14 @@ export default async (k) => {
   return { draw(g, t) { /* … */ } };
 };
 // in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })  // no w: it fills the picture
-// in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds is its length
+// in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds, its length
 // k.put(g, logo, { x: 960, size: 400 })  an SVG becomes a subject
 // picture('refs/logo.png', { cut: true }): without its plain ground, for k.photo
 ```
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
-- **A shot in 3D** (a mechanism): `"maker": "3d"` in its line of the list, then read the `motion-3d`
+- **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
   skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: LlmOnLan books a picture, the person a clip.
 
 ## 7. When you have written it
