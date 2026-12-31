@@ -37,12 +37,26 @@ export default (/** @type {any} */ test) => {
   (py ? test : test.skip)('blender: a program is given the words, not what they are made with, and its own W or SECONDS moves no camera (the real shot.py, by Python alone)', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-shot-test-')); const kit = path.join(SHELL, 'assets', 'blender-shot'); for (const f of ['shot.py', 'lol3d.py']) fs.copyFileSync(path.join(kit, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, 'job.json'), '{"width": 1280, "height": 720, "fps": 25, "seconds": 4}');
     // Blender's own modules are stand-ins: scene.py runs, and then shot.py finds no thing in the scene and says so
-    const run = (/** @type {string} */ scene) => { fs.writeFileSync(path.join(dir, 'scene.py'), scene); const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', "import sys\nfrom unittest.mock import MagicMock\nfor m in ('bpy', 'mathutils', 'bpy_extras', 'bpy_extras.object_utils'): sys.modules[m] = MagicMock()\np = sys.argv[1]; sys.argv = ['shot.py', '--', p]; exec(compile(open(p + '/shot.py', encoding='utf-8').read(), 'shot.py', 'exec'), {'__name__': '__main__'})", dir], { encoding: 'utf8', timeout: 9000, windowsHide: true }); return `${r.stdout}${r.stderr}`; };
+    const run = (/** @type {string} */ scene) => { fs.writeFileSync(path.join(dir, 'scene.py'), scene); const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', "import sys\nfrom unittest.mock import MagicMock\nfor m in ('bpy', 'mathutils', 'bpy_extras', 'bpy_extras.anim_utils', 'bpy_extras.object_utils'): sys.modules[m] = MagicMock()\np = sys.argv[1]; sys.argv = ['shot.py', '--', p]; exec(compile(open(p + '/shot.py', encoding='utf-8').read(), 'shot.py', 'exec'), {'__name__': '__main__'})", dir], { encoding: 'utf8', timeout: 9000, windowsHide: true }); return `${r.stdout}${r.stderr}`; };
     try {
       for (const name of ['os', 're', '_open', 'look_for_faults']) assert.match(run(`print('HAS IT', ${name})`), new RegExp(`^SHOT \\{"error": "NameError: name '${name}' is not defined`), name);
       assert.match(run("W, H, FPS, LAST, SECONDS = 1, 1, 1, 2, 1\nlight = 3\nprint(math.pi > 3, _f(1), _f(99), _rgb('#ffffff'), SECONDS)"), /^True 26 100 \(1\.0, 1\.0, 1\.0\) 1\r?\nSHOT \{"error": "[^"]*the scene has no thing/, 'a word reads the film\'s numbers, and has its own modules');
       assert.match(run("box('a', 3)"), /TypeError: 'int' object is not subscriptable, line 1 of scene\.py: box\('a', 3\)\. The function is box\(name, size, foot=/, 'an error still names the word');
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  (py ? test : test.skip)('blender: a key says how the thing goes on from it: Blender eases every key that a program puts, so \'straight\' and \'jump\' are written on the key itself, and on no other', () => {
+    const code = `import sys
+from types import SimpleNamespace as N
+from unittest.mock import MagicMock
+for m in ('bpy', 'mathutils', 'bpy_extras', 'bpy_extras.anim_utils', 'bpy_extras.object_utils'): sys.modules[m] = MagicMock()
+n = {'FPS': 10, 'LAST': 50, 'SECONDS': 5, 'W': 16, 'H': 9, 'COLOURS': {}}; exec(compile(open(sys.argv[1], encoding='utf-8').read(), 'lol3d.py', 'exec'), n)
+key = lambda f: N(co=(float(f), 0), interpolation='BEZIER'); curves = [N(data_path=p, keyframe_points=[key(1), key(11)]) for p in ('location', 'scale', 'inputs[3].default_value')]
+n['action_get_channelbag_for_slot'] = lambda a, slot: N(fcurves=curves); d = N(animation_data=N(action=1, action_slot=2)); d.id_data = d; d.keyframe_insert = lambda **k: None
+n['_key'](d, 'location', 1, 'straight'); s = N(id_data=d, keyframe_insert=d.keyframe_insert, path_from_id=lambda w: 'inputs[3].' + w); n['_key'](s, 'default_value', 0, 'jump')
+print([[k.interpolation for k in c.keyframe_points] for c in curves])`;
+    const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', code, path.join(SHELL, 'assets', 'blender-shot', 'lol3d.py')], { encoding: 'utf8', timeout: 9000, windowsHide: true });
+    assert.equal(`${r.stdout}${r.stderr}`.trim(), "[['BEZIER', 'LINEAR'], ['BEZIER', 'BEZIER'], ['CONSTANT', 'BEZIER']]");
   });
 
   test('blender: the film\'s shape, 1280 on its long side, in even numbers; a small film stays small', () => {

@@ -4,6 +4,7 @@
 # From docs/spike/runs/motion/lol3d.py, where it was measured. shot.py gives SECONDS, FPS, LAST, W, H, COLOURS and engine().
 import bpy, math, os, re
 from mathutils import Vector, Matrix
+from bpy_extras.anim_utils import action_get_channelbag_for_slot
 from bpy_extras.object_utils import world_to_camera_view
 _S = {'subject': [], 'fly': False, 'ground': None}
 _HOW = {'smooth': 'BEZIER', 'straight': 'LINEAR', 'jump': 'CONSTANT'}
@@ -87,7 +88,14 @@ def group(name, parts, foot=(0, 0, 0)):
     h.location = foot; _up(); return h
 def ground(color='#8d8d92', z=0.0):
     o = box('ground', (400, 400, .1), (0, 0, z - .1), color, rough=.9); _S['ground'] = o; return o
-def _key(o, what, t, how): bpy.context.preferences.edit.keyframe_new_interpolation_type = _HOW[how]; o.keyframe_insert(data_path=what, frame=_f(t))
+def _put(o, what, f, how):
+    """A key at this picture, and how the thing goes from it to the next. Blender's own setting for new keys is the window's: a key put by a program is always eased."""
+    o.keyframe_insert(data_path=what, frame=f); d = o.id_data; a = d.animation_data; path = what if o == d else o.path_from_id(what)
+    for c in action_get_channelbag_for_slot(a.action, a.action_slot).fcurves:
+        if c.data_path == path:
+            for k in c.keyframe_points:
+                if k.co[0] == f: k.interpolation = _HOW[how]
+def _key(o, what, t, how): _put(o, what, _f(t), how)
 def move(ob, keys, how='smooth'):
     if len(keys) == 1:
         if keys[0][0] <= 0 and not ob.animation_data: ob.location = keys[0][1]; _up(); return ob
@@ -143,11 +151,11 @@ def glow(ob, strength=4):
     return ob
 def dim(ob, keys, how='smooth'):
     if ob.type == 'LIGHT':
-        for t, v in keys: ob.data.energy = ob['full'] * v; bpy.context.preferences.edit.keyframe_new_interpolation_type = _HOW[how]; ob.data.keyframe_insert('energy', frame=_f(t))
+        for t, v in keys: ob.data.energy = ob['full'] * v; _key(ob.data, 'energy', t, how)
     else:
         for o in _meshes([ob]):
             s = next(n for n in o.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']; full = s.default_value or 4
-            for t, v in keys: s.default_value = full * v; bpy.context.preferences.edit.keyframe_new_interpolation_type = _HOW[how]; s.keyframe_insert('default_value', frame=_f(t))
+            for t, v in keys: s.default_value = full * v; _key(s, 'default_value', t, how)
     return ob
 def _meshes(obs): return [o for h in obs for o in ([h] if h.type == 'MESH' else []) + [c for c in h.children_recursive if c.type == 'MESH']]
 def _corners(obs): return [o.matrix_world @ Vector(c) for o in _meshes(obs) for c in o.bound_box if max(abs(x) for x in o.matrix_world.to_scale()) > .01]
