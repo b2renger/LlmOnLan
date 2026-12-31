@@ -44,6 +44,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
+  plain: (/** @type {string} */ f) => `cut: true enlève un fond uni, et celui de ${f} ne l'est pas : montre l'image entière, ou demande une image sur fond uni.`,
 } : {
   play: 'Play', pause: 'Pause', time: 'Moment of the film', sheet: 'Contact sheet', back: 'Back to the film', make: 'Make the film (.mp4)', stop: 'Stop',
   making: (/** @type {number} */ i, /** @type {number} */ n) => `Picture ${i} of ${n}. Stay on this page.`, save: (/** @type {string} */ mb) => `Save the film (${mb} MB)`,
@@ -64,6 +65,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
+  plain: (/** @type {string} */ f) => `cut: true takes away a plain ground, and the one of ${f} is not: show the whole picture, or ask for one on a plain ground.`,
 };
 const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',') : t.toFixed(1)} s`;
 
@@ -85,12 +87,34 @@ const bytes = async (/** @type {string} */ file) => {
   if (!r || !r.ok) throw new Error(say.gone(file));
   return r.blob();
 };
-/** A picture of the project (PNG, JPEG, WebP, SVG): `const photo = await picture('refs/photo.jpg')`, before film(). @param {string} file @returns {Promise<HTMLImageElement>} */
-export async function picture(file) {
+/**
+ * The plain ground round a logo or a drawing is taken away, from its edges only: a white closed inside it stays. The rim keeps the colour of the mark, seen through as much as
+ * the ground was in it: no pale edge. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
+ * @param {Uint8ClampedArray} px the picture, RGBA @param {number} w @param {number} h
+ */
+export function cutOut(px, w, h) {
+  const n = w * h; const edge = [...Array.from({ length: w }, (_, x) => [x, n - 1 - x]), ...Array.from({ length: h }, (_, y) => [y * w, y * w + w - 1])].flat(); const was = px.slice();
+  const ground = [0, 1, 2].map((j) => edge.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
+  const plain = (/** @type {number} */ i) => was[i * 4 + 3] < 8 || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
+  const out = new Uint8Array(n); const todo = from; for (const i of from) out[i] = 1;
+  while (todo.length) { const i = /** @type {number} */ (todo.pop()); const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !out[j] && plain(j)) { out[j] = 1; todo.push(j); } }
+  /** The points round this one, four away at most, nearest first. */ const round = (/** @type {number} */ i) => SQUARE.filter(([a, b]) => i % w + a >= 0 && i % w + a < w && i + b * w >= 0 && i + b * w < n).map(([a, b]) => i + a + b * w);
+  /** Is there a point of the ground (1) or of the mark (0) that near? */ const near = (/** @type {number} */ i, /** @type {number} */ r, /** @type {number} */ v) => { const x = i % w; const y = (i - x) / w; for (let b = Math.max(0, y - r); b <= Math.min(h - 1, y + r); b += 1) for (let a = Math.max(0, x - r); a <= Math.min(w - 1, x + r); a += 1) if (out[a + b * w] === v) return true; return false; };
+  for (let i = 0; i < n; i += 1) {
+    if (out[i] && !near(i, 1, 0)) { px[i * 4 + 3] = 0; continue; } if (!out[i] && !near(i, 2, 1)) continue;
+    const mark = round(i).filter((j) => !out[j]); const own = mark.find((j) => !near(j, 2, 1)) ?? mark.reduce((a, b) => (sum(b) > sum(a) ? b : a), mark[0]);   // a line too thin to have an inside: its strongest point
+    const a = Math.min(1, sum(i) / Math.max(1, sum(own))); if (a < 1) { for (const j of [0, 1, 2]) px[i * 4 + j] = was[own * 4 + j]; px[i * 4 + 3] = Math.round(a * was[i * 4 + 3]); }
+  }
+  return true;
+}
+const SQUARE = Array.from({ length: 81 }, (_, i) => [i % 9 - 4, Math.floor(i / 9) - 4]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+/** A picture of the project (PNG, JPEG, WebP, SVG): `const photo = await picture('refs/photo.jpg')`, before film(). `cut`: without the plain ground round it, for a logo. @param {string} file @param {{cut?: boolean}} [o] @returns {Promise<any>} */
+export async function picture(file, o = {}) {
   const img = new Image();
   img.src = URL.createObjectURL(await bytes(file));
-  await img.decode();
-  return img;
+  await img.decode(); if (!o.cut) return img;
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = /** @type {G} */ (c.getContext('2d', { willReadFrequently: true })); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
+  if (!cutOut(d.data, c.width, c.height)) throw new Error(say.plain(file)); g.putImageData(d, 0, 0); return Object.assign(c, { lolCut: true });
 }
 
 const bunny = () => import(/** @type {any} */ ('/lol-mediabunny.mjs'));

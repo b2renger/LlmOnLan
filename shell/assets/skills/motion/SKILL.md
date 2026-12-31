@@ -130,7 +130,7 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
   over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
 - **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart), then hold. Words stay whole for 1.5 s.
 - **Never empty at `t = 0`:** the place and its main subject are there.
-- End on the thing to remember, for 2 s, still.
+- End on the thing to remember, 2 s, still.
 
 ## 6. What the project holds
 
@@ -145,16 +145,17 @@ export default async (k) => {
 // in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })  // no w: it fills the picture
 // in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds is its length
 // k.put(g, logo, { x: 960, size: 400 })  an SVG becomes a subject
+// picture('refs/logo.png', { cut: true }): without its plain ground, for k.photo
 ```
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
-- **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
+- **A shot in 3D** (a mechanism): `"maker": "3d"` in its line of the list, then read the `motion-3d`
   skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: LlmOnLan books a picture, the person a clip.
 
 ## 7. When you have written it
 
 **You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong (a still shot, a text cut or hard to read): fix those shots.
+- LlmOnLan runs the page and says what is wrong: fix those shots.
 - To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).

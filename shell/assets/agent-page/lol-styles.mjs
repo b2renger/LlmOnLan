@@ -258,6 +258,7 @@ export function style(name, o = {}) {
     photo(/** @type {G} */ g, /** @type {any} */ src, /** @type {any} */ x = {}) {
       const W = g.canvas.width; const H = g.canvas.height; const w = x.w || W; const h = x.h || (x.w ? x.w * 0.62 : H); const full = !x.w; const p = x.show ?? 1; if (p <= 0) return;
       const sw = src.naturalWidth || src.videoWidth || src.width; const sh = src.naturalHeight || src.videoHeight || src.height; const z = Math.min(sw / w, sh / h) / Math.max(1, x.zoom || 1);
+      if (src.lolCut) { const b = x.w || Math.min(W, H) * 0.6; const u = b * sh / sw; k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? 0, show: p }, () => g.drawImage(src, -b / 2, -u / 2, b, u)); return; }   // a logo cut out: whole, in its own colours, on no card
       const image = (/** @type {string} */ filter) => { g.save(); g.filter = x.plain ? 'none' : filter; g.drawImage(src, (sw - w * z) / 2, (sh - h * z) / 2, w * z, h * z, -w / 2, -h / 2, w, h); g.restore(); };
       const wash = (/** @type {GlobalCompositeOperation} */ how, /** @type {any} */ col, a = 1) => { if (x.plain) return; g.save(); g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); g.restore(); };
       k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? (full ? 0 : S.how === 'pieces' ? -0.035 : S.how === 'hand' ? 0.025 : 0), show: full ? 1 : p }, () => {
