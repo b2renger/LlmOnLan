@@ -91,6 +91,11 @@ licensed for research and evaluation only. We can learn with it. We can't hand i
 - **Step 3, objects and *the same one again***: built, by position, then by colour (DINOv2 is not approved for download). On a drawn film the follower had never been tuned on, a red cup
   left ten times and had its number again at each of the ten returns; in two of them the hand bringing another cup carried that number for one or two pictures, so **8 of 10** by the strict count
   (`follow` test). The same at every speed from 4 to 50 pictures a second, on boxes drawn between the film's own pictures (corrected 2026-12-31: it had been scored at five only, and kept 2 or 3 of 10 at a graphics card's speed). [The film and what it loses](../spike/results/watch-cups-2026-12-30/README.md).
+- **On a graphics card** (2026-12-31, the RTX PRO 6000, half a minute each, our drawings as the camera): hands, body and face hold the camera's 30 pictures a second. Objects had
+  used the processor, 5 a second, without a word: the worker of a closed page has no `navigator.gpu`, the page itself has. The objects' model runs in the page now, and the box says which one it uses
+  and why. **Not run on a card yet.**
+- **The camera when something beside it hangs** (2026-12-31, the released client's new `endGuest` ends every closed page at once): it stayed open 14 to 16.5 s after such an end, now 3 to 4 ms, or about
+  half a second when the loop is in another window (`k55-watch`, a stand-in model and Chromium's fake camera). A look over 20 s stops the box alone, and the sketch beside it goes on.
 - **Not built:** a video file as the source, several bodies at once, outlines, *Find…* with your words live (OWLv2). *Follow my hand* is the only ready sketch: the three graphs are step 5.
 - **To publish with it, the owner's decision:** a GitHub release `senses-1` holding nine files (names, sizes and sums in `shell/src/main/senses.ts`), made the way
   [release.md](../context/release.md) says (▸ *A release that holds files, not the app*). Or eight of the nine fetched from their makers, held to the same sums; only our ONNX copy of LibreYOLO26 would be ours to publish.
