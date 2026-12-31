@@ -36,7 +36,7 @@ const LIST = (/** @type {any} */ chart, /** @type {any} */ more = {}) => ({ titl
 const begin = async (/** @type {any} */ h, /** @type {any} */ table, /** @type {any} */ chart) => {
     await h.fresh(); await h.view('motion');
     await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
-    await fill(h, '.film-about', 'write film.json: {"title":"Visites","lang":"fr","shots":[]}'); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.film); h.eq(await give(h, table), true); await h.eval(() => { window.LolChat.app.picker.set('mock-code', { byUser: true }); return true; });      // the thread of the film has a model of its own
+    await fill(h, '.film-about', 'write film.json: {"title":"Visites","lang":"fr","shots":[]}'); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.film); if (typeof table === 'string') { await press(h, '.film-table-give'); await h.waitFor(() => document.querySelector('.film-table-paste') || null); await fill(h, '.film-table-paste', table); await press(h, '.chat-dialog-ok'); await until(h, (s) => s.tables.length === 1); } else h.eq(await give(h, table), true); await h.eval(() => { window.LolChat.app.picker.set('mock-code', { byUser: true }); return true; });      // the thread of the film has a model of its own
     await say(h, `write film.json: ${JSON.stringify(LIST(chart))}\nalso write shots/01-a/shot.mjs: ${SQUARE(200)}\nalso write shots/03-c/shot.mjs: ${SQUARE(900)}`);
     return until(h, (s) => !s.busy && s.checked && s.film && s.film.shots.length === 3);
 };
@@ -48,7 +48,7 @@ export default [
         timeoutMs: 180000,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
-            const table = { id: 'table-1', name: 'Visites', columns: [{ name: 'Mois', kind: 'names' }, { name: 'Visiteurs', kind: 'number' }, { name: 'Part', kind: 'share', unit: '%' }], rows: [['janvier', 212, 20], ['février', null, 12], ['mars', 1204, 51], ['avril', 380, 17]] };
+            const table = 'Mois;Visiteurs;Part\njanvier;212;20 %\nfévrier;;12 %\nmars;1204;51 %\navril;380;17 %';      // given in the box, as a person does
             // The agent wrote the columns with other capitals: LOL Motion puts the exact names, and says what is empty.
             const made = await begin(h, table, { table: 'table-1', kind: 'bars', names: 'mois', values: 'VISITEURS', title: 'Le mois le plus fort : {top}' });
             await until(h, (s) => s.film.shots[1].chart.names === 'Mois' && s.checked && s.pictures.includes('02-b')); const now = await st(h); h.eq([now.states, now.faults, now.film.shots[1].chart], [[['01-a', 'made'], ['02-b', 'made'], ['03-c', 'made']], [], { table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: 'Le mois le plus fort : {top}' }], made.projectId);
@@ -76,6 +76,10 @@ export default [
             h.assert(/“Les visites”, in film\.json: .*Entrées.*“Mois”, “Visiteurs”, “Part”/.test((await faults())[0]), (await faults())[0]);
             const u = (await users(h)).length; await say(h, `write film.json: ${JSON.stringify(LIST({ table: 'table-4', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }))}`); await until(h, (s) => !s.busy && s.checked && !s.owed && s.film.shots[1].chart.table === 'table-4'); await h.sleep(800);
             h.assert(/pas sur cet ordinateur|not on this computer/.test(await why(h, 2)), await why(h, 2)); h.eq([(await users(h)).length, (await st(h)).states[1]], [u + 1, ['02-b', 'made']], 'the agent has nothing to correct'); await h.sleep(400); await h.screenshot('k61-no-table');
+
+            // The person takes the table away, in the panel: the menus and the chart know it at once.
+            await say(h, `write film.json: ${JSON.stringify(LIST({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }))}`); await until(h, (s) => !s.busy && s.checked && !s.owed && s.film.shots[1].chart.table === 'table-1'); await h.waitFor(() => (/pas sur cet ordinateur|not on this computer/.test(document.querySelector('.film-shot:nth-child(2) .film-why')?.textContent || '') ? null : true));
+            const loads = (await st(h)).reloads; await press(h, '.film-table-out'); await press(h, '.chat-dialog-ok'); await until(h, (s) => s.tables.length === 0 && s.checked); h.assert((await st(h)).reloads > loads, 'drawn again'); await h.waitFor(() => (/pas sur cet ordinateur|not on this computer/.test(document.querySelector('.film-shot:nth-child(2) .film-why')?.textContent || '') ? true : null));
         },
     },
     {
