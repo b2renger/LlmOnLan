@@ -6,7 +6,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.37** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.72** (2026-12-30). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
+**Released:** client **v0.2.37** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.73** (2026-12-31). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
 are still to run, on these releases; T12 is the client's test on your other machines. A computer whose chat engine was
 0.14.0 keeps it until you click *Check for chat-engine update*. A test here never needs a file of one computer: what it needs is published first (the owner, 2026-12-30).
 Write what you saw under a test. After a test, put back any farm
@@ -69,7 +69,16 @@ phare au bord de la mer"*, then *"maintenant, le même phare de nuit"*: the seco
 session on Windows with these kinds of sentences* (DEVLOG 2026-12-30): a film in LOL Motion in 97 s in the client, 75 s to 8 min 44 s on the bench; the graph and its page in 53 to 60 s; nine objects of ten right at the first answer, the tenth after one *Try to fix the errors*; the picture changed at once in 11 chats of 12.
 - [ ] Done · Found: 2026-12-31 (01:53), the owner: **EffectCraft, Blender and ComfyQ from the chat work** (parts B and F, and Blender beside them), and **LOL Motion works** (part C) *"even if it didn't held up to what I was hoping for"*: [FILM_CRAFT_PLAN](plans/FILM_CRAFT_PLAN.md). Which computer, they did not say. Still to run: A (the update), D (an object to print), E (a page in front of a graph).
 
-### T14 The PRO 6000's farm on farm-v0.0.72: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
+### T19 Muse Glimmer on spark-2cb5, in place of Mistral 5 Nano (10 min, from your Mac by VPN)
+
+**Ready** (2026-12-31 17:43: it serves, and answered five questions). Glimmer there: 1 or 2 people at once, and not people under 18 (its licence).
+1. *Preferences ▸ Servers*, choose spark-2cb5 (by VPN: `10.10.16.218`). Expected: the farm's model is Muse Glimmer 1.5.
+2. In **LOL Vibe**, ask for something you have already asked of Nano: a page, a sketch, a small game. Then ask for one change.
+3. In **LOL Chat**, a question in French, and a picture to describe.
+
+What only you can say: is it better than Nano for code, and is its French good enough? To go back to Nano, tell me: its file and its engine are still on the Spark.
+
+### T14 The PRO 6000's farm on farm-v0.0.73: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
 
 **Part F, first (3 min, the PRO 6000, a quiet hour),** on the released **farm-v0.0.72** (2026-12-30). It is
 farm-v0.0.71 with a repair (a chat could be told that the model server was not answering when it was) and *Plan capacity*'s measured figure for this card, and it holds what
@@ -276,7 +285,7 @@ What only you can say, on the way:
 - **Two tutorials have a new step:** 52, its step 2 (the film checks itself and corrects what it finds, before the farm looks), and 55, its step 6 (you name ComfyQ in the chat: the picture is asked for by itself, once, and never a clip).
 - **In every style,** people are now simple figures with no face, and a third menu above the film changes the letters: do you like both, in the seven older styles too?
 
-### With the farm's release after v0.0.72: Get started, the first screen, Strata
+### With farm-v0.0.73, when somebody has the computer for it
 
 **Get started on a real card** (the new Farm app on this computer or on a Spark, with nobody else connected; 10 minutes of yours, and the download)
 1. Open the panel. Expected: **Get started** on top, three models. On this computer: General for 32 people, Code for 48, Fast for 48. On a Spark: 4, 1 or 2, 16. A model that is there already says *Already on this computer*.

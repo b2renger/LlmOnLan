@@ -972,7 +972,7 @@ async function run(args) {
     // public. While it runs, vLLM's Automatic memory finds it already taken (embedReserveGib).
     const services = makeServices();
     const svcById = Object.fromEntries(services.map((s) => [s.id, s]));
-    const pluginRuntime = { log, pluginKey, resolveOcrModel: (c) => resolveOcrModel(c, ocrInstalled), isLocalHost, reachable: oll.reachable };
+    const pluginRuntime = { log, pluginKey, resolveOcrModel: (c) => resolveOcrModel(c, ocrInstalled), isLocalHost, reachable: oll.reachable, fillsCard: (c) => strataMod.fillsCard(c, hw) };
     for (const svc of services) {
         if (!svc.enabled(config) || !svc.isEarly(config)) continue;
         const res = await svc.start(config, pluginRuntime);
@@ -980,7 +980,7 @@ async function run(args) {
     }
     // What vLLM's Automatic memory keeps for Document search: its share while it is on but not running yet (a toggle
     // from the panel, a start that is still downloading), nothing once its memory is taken.
-    const embedReserveGib = () => (svcById.embed.enabled(config) && !svcById.embed.up ? embedMod.RESERVE_GIB : 0);
+    const embedReserveGib = () => (svcById.embed.enabled(config) && !svcById.embed.up && !strataMod.fillsCard(config, hw) ? embedMod.RESERVE_GIB : 0);
     // The same for speech to text on the GPU (stt.js reserveGib).
     const sttReserveGib = () => (!svcById.stt.up ? sttMod.reserveGib(config) : 0);
     // And the SVG tracer's vLLM (svg.js reserveGib): it starts once the farm is public, into the room left here.
@@ -1540,13 +1540,18 @@ async function run(args) {
         progress('starting Strata (its first start prepares the model: a few minutes)', null);
         Object.assign(strataState, { up: false, starting: true, bootError: null });
         recordRuntime();
+        // Document search leaves a small card first. At a boot it is there already (config says Strata). ponytail: it goes back to the card at the farm's
+        // next start, not when another engine takes over.
+        if (strataMod.fillsCard(config, hw) && svcById.embed.up && !svcById.embed.ctx.onCpu) {
+            progress('moving document search from the card to the processor', null);
+            await svcById.embed.stop();
+            await bringUp(svcById.embed);
+        }
         // The plugins' share of the card, as for Basalt. Document reading's 9 GB only on a card that has them to give: on a
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
         const plugins = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
             + embedReserveGib() + sttReserveGib() + svgReserveGib();
-        // A number of ours takes the place of the 1.25 GB Strata keeps free by itself on Windows (its wddm_reserve_floor_mib;
-        // less on a card under 16 GB): so that too, or none at all.
-        const r = await strataMod.start(ex, { reserveMib: plugins ? plugins * 1024 + 1280 : 0, onLine: (l) => progress(`Strata: ${l}`, null) });
+        const r = await strataMod.start(ex, { ...strataMod.cardPlan(ex, hw.vramGb, plugins), onLine: (l) => progress(`Strata: ${l}`, null) });
         strataState.starting = false;
         if (!r.ok) return r;
         strataState.up = true;
@@ -1628,7 +1633,7 @@ async function run(args) {
             return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
-            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.MAX_SEATS) return { ok: false, error: `People at once: 1 to ${strataMod.MAX_SEATS}.` };
+            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.maxSeatsFor(hw)) return { ok: false, error: `People at once: 1 to ${strataMod.maxSeatsFor(hw)} on this computer.` };
             if (typeof b.vision !== 'boolean') return { ok: false, error: 'Pictures: on or off.' };
             const want = { parallel: b.parallel, vision: b.vision }; const before = { parallel: ex.parallel, vision: ex.vision };
             if (want.parallel === before.parallel && want.vision === before.vision) return { ok: true, already: true, message: 'Strata already has these settings.' };
@@ -3098,7 +3103,7 @@ async function run(args) {
             strata: config.external.strata ? {
                 port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
                 starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw), bootError: strataState.bootError,
-                contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.MAX_SEATS, vision: !!config.external.vision,
+                contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.maxSeatsFor(hw), vision: !!config.external.vision,
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
                 && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {
