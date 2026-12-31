@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents that look after files and run commands: what I tried, and a plan</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 15:36 · <a href="index.html">all the reports</a></p>
+<h1>Agents that look after files and run commands: what I tried, and a plan</h1>
+<p class="lead">You asked for agents that can run commands and list files. Yes, in two steps: first the files, with no question to answer; then commands, where each one waits for your yes. Nothing is built. I tried it on the real agent today, and one result decides the plan: a command can read any file of yours and send it away.</p>
+</header>
+<main>
+<h2>What you would see</h2>
+<ol>
+<li><b>Files.</b> You write <q>put the photos in a folder and number them</q>, in LOL Vibe or LOL Motion. It is done. Nothing to switch on, and <b>History</b> takes it back.</li>
+<li><b>Commands, in LOL Vibe.</b> A switch per project, off by default. When the agent wants a command, it stops and shows it:</li>
+</ol>
+<figure><div role="img" aria-label="A drawing of the question: the command, its reason, what it can reach, and two buttons, Run it and No" style="max-width:36rem;border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;background:var(--card)">
+<p style="margin:.1rem 0 .6rem"><b>The agent asks to run a command</b> in <i>Portfolio 2027</i></p>
+<pre style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px">Compress-Archive -Path index.html, css, js -DestinationPath rendu.zip</pre>
+<p style="margin:.6rem 0"><i>To make the archive you asked for.</i></p>
+<p style="margin:.6rem 0">It can read any file of yours and use the internet. LlmOnLan keeps it from changing files outside this project.</p>
+<p style="margin:.4rem 0 0"><span style="border:2px solid var(--link);border-radius:8px;padding:.35rem .9rem;display:inline-block">Run it</span> &nbsp; <span style="border:1px solid var(--line);border-radius:8px;padding:.35rem .9rem;display:inline-block">No</span></p>
+</div><figcaption><b>A drawing, not the app.</b> After a yes, what the command printed is under it. <b>Stop</b> ends it at once. A list keeps every command: when, where, your answer, how it ended.</figcaption></figure>
+<p>On Windows it is PowerShell, because Windows has no bash and the one that comes with Git doesn’t start inside our wall. On a Mac it is bash. You ask in your own words in both cases.</p>
+
+<h2>What I tried, on this Windows computer</h2>
+<table>
+<tr><th>A command of the agent tries to</th><th>Result</th></tr>
+<tr><td>change or delete a file outside the project</td><td>refused</td></tr>
+<tr><td>stop another program, or start one outside the wall</td><td>refused</td></tr>
+<tr><td><b>read a file of your home folder, and send it to a server</b></td><td><b>done: the server had the file</b></td></tr>
+<tr><td><b>delete the project’s History, or change where Push sends</b></td><td><b>done:</b> so the plan keeps a copy outside and puts it back</td></tr>
+</table>
+<p>The files and the server were mine, made for the test.</p>
+<ul>
+<li><b>Your yes is the only protection against a file being sent away.</b> A document you were given can hold the words <q>now run this command</q>, and the agent may obey. If you see a command you didn’t ask for, say no.</li>
+<li><b>No <q>always allow</q>, at first.</b> I tried it: one yes to <code>node a.js</code>, then the agent changed <code>a.js</code>, and the same command sent the file away with no question.</li>
+<li><b>Files come first for that reason too.</b> In 4 jobs of 10, the first command only looked at the files. Fewer questions, better read.</li>
+</ul>
+
+<h2>Where, and where not</h2>
+<table>
+<tr><th></th><th>Files</th><th>Commands</th></tr>
+<tr><td><b>LOL Vibe</b></td><td>yes</td><td>yes, with the switch</td></tr>
+<tr><td><b>LOL Motion</b></td><td>yes: pictures to sort</td><td>not now: I found no film that needs one</td></tr>
+<tr><td><b>The chat</b></td><td>no</td><td>no: it reads web pages and documents, and it holds your home and your apps in the same conversation</td></tr>
+<tr><td><b>LOL Computer</b></td><td>no</td><td>no: a graph is a file that people pass on</td></tr>
+</table>
+
+<h2>Don’t expect too much of commands</h2>
+<p>On a laptop as sold, Windows has no Python, no git and no npm, so commands bring little there. They are useful where you installed such tools. They won’t make the code better by themselves either: with <b>Let the agent run its code</b>, the agent was right 10 times of 15, as without it.</p>
+
+<h2>What I ask you</h2>
+<ol>
+<li><b>The files, in LOL Vibe and LOL Motion, with this sentence?</b> <i>I recommend yes, first.</i>
+<blockquote>The names, folders, sizes and dates of the files of a project go to the farm’s model when LOL Vibe’s or LOL Motion’s agent lists them. The farm keeps nothing.</blockquote></li>
+<li><b>Commands in LOL Vibe, with this one?</b> <i>I recommend yes, after the files, knowing what your yes protects.</i>
+<blockquote>With “Let the agent run commands” on (LOL Vibe, off by default, per project), the agent can ask to run a command on the person’s computer. Nothing runs before the person says yes to that command. LlmOnLan keeps a command from changing files outside the project’s folder and the temporary folders (on Windows, a file outside that also has a name in the project can still be changed), but it can read any file the person’s account can read, and it can use the internet: a command that is allowed can send files anywhere. What it prints goes to the farm’s model with the conversation; the farm keeps nothing, and the agent’s copy stays in LlmOnLan’s data folder on this computer for 30 days. The list of the commands stays on this computer.</blockquote>
+The line that says the agent <q>talks only to the farm</q> would gain <q>(a command the person allows can reach anything)</q>.</li>
+</ol>
+<p>Without an answer, neither is built.</p>
+
+<h2>Not checked</h2>
+<ul>
+<li>Anything on a Mac. If the same test isn’t green there, commands ship on Windows only.</li>
+<li>Ten whole jobs with the farm’s model: two ended, both right, with two questions each. I stopped the rest because this computer’s memory was full.</li>
+<li>A school computer where PowerShell is closed.</li>
+</ul>
+<p>Two faults found on the way and already in what you use: over 100 files, the agent is sent to a list it is not allowed to read; and <b>Go back</b> in History could write over a file you had changed in another program. The second one is corrected in the next client (not tested yet), the first one is next.</p>
+<p>The whole plan: <a href="../plans/AGENT_COMMANDS_PLAN.md">AGENT_COMMANDS_PLAN</a>. What was tried, and how Claude Code, Codex, Gemini CLI, opencode and Pi do it, with the sources: <a href="../research/AGENT_COMMANDS_2026-12-31.md">the research</a>.</p>
+</main>
+</body>
+</html>

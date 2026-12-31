@@ -1,0 +1,27 @@
+// Counts: is the point inside the target's box? One reading (grid or pixels) for a whole arm, chosen on all its answers together, never per target.
+const fs = require('fs'); const truth = JSON.parse(fs.readFileSync('truth.json')); const trees = JSON.parse(fs.readFileSync('trees.json'));
+const med = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
+function point(o) { // {x,y}, a list with one, {"x":[x,y],"y":[x,y]} (a point given twice), or a box
+    let t = o.call ? o.call[0]?.[1] : (o.said.match(/[[{][\s\S]*[\]}]/) || [''])[0]; let v; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch { v = null; }
+    if (Array.isArray(v) && v.length && typeof v[0] === 'object') v = v[0];
+    if (Array.isArray(v)) v = v.length === 4 ? { x: (v[0] + v[2]) / 2, y: (v[1] + v[3]) / 2 } : { x: v[0], y: v[1] };
+    if (v && !('x' in v) && !Array.isArray(v)) { const q = v.point_2d || v.point || v.bbox_2d; if (Array.isArray(q)) v = q.length === 4 ? { x: (q[0] + q[2]) / 2, y: (q[1] + q[3]) / 2 } : { x: q[0], y: q[1] }; }
+    if (!v) { const q = /"point(?:_2d)?":\s*\[?\s*(\d+)\s*,\s*(\d+)/.exec(o.said); if (q) v = { x: +q[1], y: +q[2] }; }
+    if (!v) { const n = (o.said.match(/-?\d+(\.\d+)?/g) || []).map(Number); v = n.length === 2 ? { x: n[0], y: n[1] } : null; }
+    if (v && Array.isArray(v.x)) v = v.x.length === 2 ? { x: v.x[0], y: v.x[1] } : { x: v.x[0], y: Array.isArray(v.y) ? v.y[0] : v.y };
+    return v && Number.isFinite(+v.x) && Number.isFinite(+v.y) ? { x: +v.x, y: +v.y } : null; }
+const fit = (p) => { const n = p.length, mx = p.reduce((a, q) => a + q[0], 0) / n, my = p.reduce((a, q) => a + q[1], 0) / n; const b = p.reduce((a, q) => a + (q[0] - mx) * (q[1] - my), 0) / p.reduce((a, q) => a + (q[0] - mx) ** 2, 0); return [b.toFixed(3), (my - b * mx).toFixed(1)]; };
+const rows = [];
+for (const arm of ['free', 'grid', 'pixels', 'tool', 'tool1366', 'toolpx', 'toolpx1366', 'warm', 'think0', 'chat', 'chat-said']) { if (!fs.existsSync(`answers/${arm}.json`)) continue; const as = JSON.parse(fs.readFileSync(`answers/${arm}.json`));
+    const read = (o, how) => { const p = point(o); const T = truth[`${o.page}-${o.theme}-${o.size === 1366 ? 1920 : o.size}`]; const b = T.boxes[o.t]; if (!p) return { o, none: true }; const [w, h] = o.size === 1366 && how === 'pixels' ? [1366, 768] : [T.w, T.h];
+        const x = how === 'grid' ? p.x / 1000 * T.w : p.x * T.w / w, y = how === 'grid' ? p.y / 1000 * T.h : p.y * T.h / h; const dx = Math.max(b.x - x, 0, x - b.x - b.w), dy = Math.max(b.y - y, 0, y - b.y - b.h);
+        return { o, x, y, b, in: dx === 0 && dy === 0, off: Math.hypot(dx, dy), centre: Math.hypot(x - b.x - b.w / 2, y - b.y - b.h / 2), raw: p, T }; };
+    const both = ['grid', 'pixels'].map((how) => [how, as.map((o) => read(o, how))]); both.sort((a, b) => b[1].filter((r) => r.in).length - a[1].filter((r) => r.in).length); const [how, rs] = both[0];
+    const ok = (f) => { const l = rs.filter(f); return `${l.filter((r) => r.in).length}/${l.length}`; }; const got = rs.filter((r) => !r.none);
+    rows.push({ arm, reading: how, in: ok(() => true), other: `${both[1][1].filter((r) => r.in).length}`, ...Object.fromEntries([...new Set(as.map((o) => o.size))].map((s) => [`${s}`, ok((r) => r.o.size === s)])), light: ok((r) => r.o.theme === 'light'), dark: ok((r) => r.o.theme === 'dark'), centre: med(got.map((r) => r.centre)).toFixed(1), s: med(as.map((o) => o.s)).toFixed(2), prompt: med(as.map((o) => o.usage?.prompt_tokens || 0)), out: med(as.map((o) => o.usage?.completion_tokens || 0)) });
+    if (process.argv.includes('-v')) { const kinds = {}; for (const r of rs) { (kinds[r.o.kind] ||= [0, 0])[1]++; if (r.in) kinds[r.o.kind][0]++; } console.log('\n' + arm, how, JSON.stringify(kinds), 'x', fit(got.map((r) => [r.x, r.b.x + r.b.w / 2])), 'y', fit(got.map((r) => [r.y, r.b.y + r.b.h / 2])));
+        for (const r of rs.filter((r) => !r.in)) console.log('  miss', r.o.t, r.o.size, r.o.theme, r.none ? `no point: ${r.o.said.slice(0, 120)} ${r.o.finish}` : `said ${r.raw.x},${r.raw.y} -> ${r.x.toFixed(0)},${r.y.toFixed(0)}; box ${[r.b.x, r.b.y, r.b.w, r.b.h].map((n) => n.toFixed(0))}; ${r.off.toFixed(0)} px outside`); } }
+console.table(rows);
+for (const arm of ['tree', 'tree-picture', 'chat-tree', 'chat-tree-picture']) { if (!fs.existsSync(`answers/${arm}.json`)) continue; const as = JSON.parse(fs.readFileSync(`answers/${arm}.json`)); let right = 0, said = 0, wrong = [], nameless = [0, 0]; 
+    for (const o of as) { const list = trees[`${o.page}-1280`]; const at = list.findIndex((r) => r.t === o.t); let n = null; try { n = JSON.parse(o.call?.[0]?.[1] || 'null')?.element; } catch {} const mute = at >= 0 && !list[at].name; if (mute || at < 0) nameless[1]++; const good = n != null && n - 1 === at; if (good) { right++; if (mute) nameless[0]++; } else if (n == null) { said++; wrong.push([o.t, 'did not click', at < 0 ? 'NOT IN THE TREE' : mute ? 'no name' : '', o.said.slice(0, 140)]); } else wrong.push([o.t, `clicked ${n}: ${list[n - 1]?.role} "${list[n - 1]?.name}"`, at < 0 ? 'NOT IN THE TREE' : mute ? 'no name' : `should be ${at + 1}`]); }
+    console.log(`\n${arm}: ${right}/${as.length} right, ${said} refused, elements without a name: ${nameless.join('/')}; median ${med(as.map((o) => o.s)).toFixed(2)} s, ${med(as.map((o) => o.usage?.prompt_tokens || 0))} tokens in`); for (const w of wrong) console.log('  ', w.join(' | ')); }

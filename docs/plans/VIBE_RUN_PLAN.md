@@ -71,7 +71,7 @@ So with the Node we ship, a program could send the project's files away.
    to it as a list, no disk, no network, no other program, 10 seconds at most, its words cut to a few thousand characters. It has a small part of Node (`assert`, `node:test`, `path`, reading and writing that list; what it writes is not kept). A program that asks for more is told so in one sentence. Off by default, a switch in the project panel
    (*"Let the agent run its code"*), with the sentence that says what that means. Before it ships: the same attempts on the Mac, and a program that fills the memory. **M**.
 3. **Python**: a design school's scripts are often Python (Blender, data). The person's own Python has no such wall, so it would have to be a Python made for the browser (Pyodide): a download of its own, to study. After 2.
-4. **Not proposed: a general shell.** `git`, `npm install`, `curl`: each reaches the network or the whole disk. The
+4. **Not proposed: a general shell** (the owner asked for one on 2026-12-31: [AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md) takes this line's place). `git`, `npm install`, `curl`: each reaches the network or the whole disk. The
    lab can have that today with another tool (below), on a computer chosen for it.
 
 ## What was built (step 2)

@@ -75,6 +75,10 @@ file stays the whole list.
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
       film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both built the same day, on the branch `next`.
       Then **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md)** (approved the same minute): the ArtCraft apps and a person's own Blender file, by words, on a film's shots. Step 0, a measure on the card, comes first.
+      Then, approved on 2026-12-31 (15:53):
+      **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)**, step 0 (a list of more than 100 files, a fault that ships today; written on `next`), step 1 (files, in LOL Vibe and LOL Motion, no question to answer), step 2 (commands in LOL Vibe, each after the person's yes);
+      **[COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md) step 0**, the trial of cua-driver on Chrome, Blender, Twinmotion and Unreal: its figures decide the rest, which comes back to the owner;
+      **the ideas of [ComfyUI-Code2Video](../research/CODE2VIDEO_2026-12-31.md) for LOL Motion, and its cards on ComfyQ for a shot** (the ComfyQ session makes the cards): a plan first.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
