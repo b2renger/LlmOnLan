@@ -1271,6 +1271,9 @@ Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-pe
   says why. A file downloaded whole stays, for the next try.
 - Its plugins stay as they are. The settings are the model's own (`basalt.json` `engine`): a window or a number of people changed by hand
   in the Basalt section goes back to them when a start switches the model.
+- **A farm that points at a server started by hand** (`external` in `lol.config.json`): the three are grey until another engine serves. Press
+  *Serve with Ollama* in Ollama's section, then the start. That server keeps running and keeps its part of the card: stop it yourself if the new
+  model needs the place. Never empty `external.baseUrl` by hand: the farm refuses the file, and does not start.
 - A farm with Strata cannot get Basalt, nor the reverse: they use the same place, and the button says to remove the other first.
 - **`start`** in `lol.config.json` = `{ id, engine }`: the start chosen, remembered beside `preset`, the use. A farm before this key
   refuses a file that has it.

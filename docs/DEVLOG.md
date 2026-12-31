@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (13:22-13:38), by day: **farm v0.0.73 as it would be packed, and how spark-2cb5 leaves its hand-made engine**
+
+- **The Farm app packed from `main`, checked with the client people have** (v0.2.37, unpacked from its published installer), off the graphics card: the engine was spark-59f9's, document search ran on the processor. The release check passes, with the hostile environment: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.
+- **A first run failed, by the test's own script:** Git Bash turned robocopy's `/E` into a drive's path, so nothing was copied, and the farm set up its document reader and its document search from nothing, 655 MB of downloads included. It did so without a fault, but later than the check asked for a PDF. The second run waited for *Document search up*.
+- **The step nobody had tried:** spark-2cb5's farm points at a Basalt started by hand, and on such a farm the three starts are grey. The plan was to empty `external.baseUrl` in the settings file: **the farm refuses that file and does not start.** From the panel it works: *Serve with Ollama*, then **Code**. The recipe is in [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md) ▸ *Then the release, and the two Sparks*.
+- **The grey buttons say it now:** *"This farm answers with a server it did not start. Press Serve with Ollama first, in Ollama's section: this works then."* Before, the general refusal of the engine's settings, which did not say that these buttons work afterwards.
+- **Checked:** `PRESETS_FAKE=hand` (new) and `PRESETS_FAKE=1` of `docs/spike/runs/closed-farm/presets.mjs`, all three serve in both; `npm test` 396 passed.
+- **Not checked:** the same on Linux, with the real Glimmer: that is the update of spark-2cb5. The packed app is to be made and checked again on the release's own commit.
+
 ## 2026-12-31 (13:14), **client v0.2.37 published**
 
 (what is in it was written down as it was built: *LOL Motion's shots by other hands, and a film that is looked at*; *on `main` for the next releases*; *what failed on GitHub's Mac, and a test window that stopped drawing*; *Stop as a chat begins to wait, and a film with nothing in it*; *a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures*)

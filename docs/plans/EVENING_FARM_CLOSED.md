@@ -1,6 +1,6 @@
 # EVENING_FARM_CLOSED: what needs this computer's farm closed, in order
 
-Farm v0.0.73 waits for two things: the owner's yes to its two privacy sentences, and one evening with the farm of this computer (AN-A6000PRO) closed. This page is that evening. Everything is ready in the repository.
+Farm v0.0.73 waits for two things: the owner's yes to its privacy sentence on Strata (the one on downloads was approved on 2026-12-31, 12:23), and one evening with the farm of this computer (AN-A6000PRO) closed (it is closed since 2026-12-31, 12:28; the card is another session's until its sweep ends). This page is that evening. Everything is ready in the repository.
 
 **Why closed:** beside the farm people use, about 15 GB of Windows' memory are left. Strata's run asks for 55 before it starts, and the presets' for 100: they load models of 19 to 62 GB.
 
@@ -54,6 +54,18 @@ touch $S/evening/presets/stop
 
 **After:** the card and the memory are back, nothing of ours is left running, `F:/lol-evening` is gone. The figures go to [RESULTS](../spike/RESULTS.md), the state to [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) and [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md).
 
+## Then the release, and the two Sparks
+
+The owner, 2026-12-31: *"Tell me when we are ready to push new farm to the sparks. I would like to test glimmer instead of nano mistral."* With the runs passed and the sentence on Strata approved: farm v0.0.73 is published, the owner is told, then the Sparks, one at a time, when nobody is connected (`usage.clients` in `/lol/self`).
+
+1. **spark-59f9** (Qwen4 on the farm's own Basalt 0.10.0): the new app, and nothing else. It must serve Qwen4 again by itself.
+2. **spark-2cb5** (Mistral 5 Nano on a Basalt 0.9.0 started by hand, which the farm only points at): the new app first; the farm serves Nano as before. Then stop the hand-made service (`systemctl --user stop lol-m5-basalt`): it holds about 60 of the 121 GB, and Glimmer needs the place. Then, in the panel, **switch to Ollama**, and in *Get started* press **Code**. Glimmer's file is on it already, checked (19.3 GB); Basalt 0.10.0 is downloaded by the press.
+   - **Don't clear `external.baseUrl` in the settings file:** the file is refused then, and the farm does not start. The switch in the panel writes `external.enabled: false` and leaves the address, which is right.
+   - **To go back to Nano:** start the service again, put `external.enabled` back to `true`, restart the farm. Its file and its Basalt stay where they are.
+   - Glimmer on a DGX Spark is for 1 or 2 people, and not for people under 18 (its licence).
+
+Rehearsed with stand-ins on 2026-12-31, 13:36, on Windows (`PRESETS_FAKE=hand`): a farm that points at a server started by hand, the three buttons grey, *Serve with Ollama*, then the three pressed, each with an answer. Not rehearsed on Linux, nor with the real Glimmer.
+
 ## What was tried without the card
 
-Both scripts have a stand-in mode, which needs no card, no model and no download: `C_STRATA_FAKE=1`, and `PRESETS_FAKE=1` (or `PRESETS_FAKE=refused`, where a download is refused). Run on 2026-12-31, all of them: the two good ways end with exit code 0, and each fault put there on purpose is said and ends with 1. `C_STRATA_FAKE=spill` puts a kept conversation on the disk: the search for the words of the chat doesn't see it, the comparison of the files does.
+Both scripts have a stand-in mode, which needs no card, no model and no download: `C_STRATA_FAKE=1`, and `PRESETS_FAKE=1` (or `PRESETS_FAKE=refused`, where a download is refused, or `PRESETS_FAKE=hand`, where the farm points at a server started by hand). Run on 2026-12-31, all of them: the two good ways end with exit code 0, and each fault put there on purpose is said and ends with 1. `C_STRATA_FAKE=spill` puts a kept conversation on the disk: the search for the words of the chat doesn't see it, the comparison of the files does.
