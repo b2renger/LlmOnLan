@@ -34,7 +34,7 @@ const requireReal = async (/** @type {any} */ h) => {
         const app = window.LolChat.app;
         if (!app.work) throw new Error('ui/workbench.mjs loaded but installed nothing (app.work is missing)');
         // P5 (docs/plans/IDE_PLAN.md) added setStudio: a panel binding the open thread to its project.
-        const want = ['open', 'close', 'current', 'width', 'panels', 'request', 'on', 'setStudio'];
+        const want = ['open', 'close', 'current', 'width', 'panels', 'request', 'on', 'setStudio', 'flush'];
         const got = Object.keys(app.work).sort();
         if (got.join(',') !== want.slice().sort().join(',')) {
             throw new Error(`app.work must be exactly ${want.join('/')}, got ${got.join('/')}`);

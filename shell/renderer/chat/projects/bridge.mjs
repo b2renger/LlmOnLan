@@ -116,6 +116,21 @@ export function ioDoor() {
 }
 
 /**
+ * What a Watch box needs to see (src/main/senses.ts): its engines and models, by name, checked by main. null on a shell
+ * without it. `missing` is null when one of the files is not in this version. @returns {null | {missing(names: string[]): Promise<number|null>, read(name: string): Promise<any>, onProgress(fn: (name: string, got: number) => void): void}}
+ */
+export function sensesDoor() {
+  const api = preloadProp('senses', ['missing', 'read', 'onProgress']);
+  if (!api) return null;
+  return {
+    missing: (names) => Promise.resolve().then(() => api.missing(names)).then((n) => (n === null ? null : Number(n) || 0), () => 0),
+    read: (name) => Promise.resolve().then(() => api.read(name))
+      .then((r) => (r && typeof r === 'object' ? r : { ok: false, code: 'E_NET' }), (e) => ({ ok: false, code: 'E_DISK', message: String(e && e.message ? e.message : e) })),
+    onProgress: (fn) => api.onProgress(fn),
+  };
+}
+
+/**
  * The outputs door (ecosystem plan v2 §3.5): the Send box and the run bar's arm/panic control reach
  * the ONE choke point in main (src/main/outputs.ts) through here. null on a shell without it.
  * @returns {null | {send(req: any): Promise<any>, arm(on: boolean): Promise<boolean>, armed(): Promise<boolean>, panic(): Promise<any>}}
@@ -349,17 +364,34 @@ export function quitDoor() {
   return { onQuitting: (fn) => root.onAppQuitting(fn) };
 }
 
+/**
+ * What this page would lose at a quit, written now. The LOL Vibe reply on its way (archive A5), and what waits up to 500 ms
+ * for a pause: a draft, a chat's settings, the code being typed, the open graph. Then the store's queue. A quit can be
+ * faster than that pause: Cmd+Q on a Mac asks nothing, and stopping Open WebUI does not always give the page that long (a
+ * real client lost a draft so, 2026-12-31: the release check's A5).
+ * The chat and the Computer each call it with their own app, which holds only some of these. @param {any} app
+ */
+export async function saveAtQuit(app) {
+  const { controller, drafts, work, page, drawer, host, repo } = app;
+  await Promise.allSettled([
+    async () => controller && controller.saveStreaming && controller.saveStreaming(),
+    async () => drafts && drafts.flush(),
+    async () => work && work.flush && work.flush(),
+    async () => page && page.flush && page.flush(),
+    async () => { try { if (drawer && drawer.flush) drawer.flush(); } finally { if (host) await host.store.flush(); } },
+  ].map((save) => save()));
+  if (repo && repo.flush) await repo.flush();
+}
+
 /** @param {any} app */
 export function install(app) {
   app.projects = createProjects(door());
   app.projects.renderNotice = (/** @type {HTMLElement} */ host) => renderNotice(host, app.projects);
-  // A quit saves the LOL Vibe reply on its way (archive A5). Only the chat's app has a controller (components exist
-  // before features install); the Computer installs this bridge too (computer/main.mjs) and has nothing to save.
   const quit = quitDoor();
-  if (quit && app.controller && typeof app.controller.saveStreaming === 'function') quit.onQuitting(() => app.controller.saveStreaming());
+  if (quit) quit.onQuitting(() => saveAtQuit(app));
 }
 
 /** A film's shots changed by hand in EffectCraft or AniCraft (src/main/handWork.ts), or null on a build without it. */
 export function handDoor() { return preloadProp('hand', ['apps', 'watch', 'base', 'open', 'onEvent']); }
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
-export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'onEvent']); }
+export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }

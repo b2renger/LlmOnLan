@@ -706,6 +706,8 @@ export function install(app) {
       if (live) safe(`${liveId}.onThread()`, () => live.onThread(ctx()));
       return next;
     },
+    /** The settings still waiting for a pause, written now (a quit: projects/bridge.mjs saveAtQuit). */
+    flush: () => writer.flush(),
     /** @param {(s: any) => void} fn */
     on: (fn) => {
       if (typeof fn !== 'function') return () => { };

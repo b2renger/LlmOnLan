@@ -28,11 +28,12 @@ import { estimateText } from '../../ctx/tokens.mjs';
 import '../../strings/computer-gen.en.mjs';
 import { budgetFor, trustedBudget } from '../../ctx/budget.mjs';
 import { t } from '../../core/i18n.mjs';
-import { partFail, pickerRow, setPicked, failFromAsk } from './common.mjs';
+import { partFail, pickerRow, setPicked, failFromAsk, itemsOf, foundColours } from './common.mjs';
 // K5 kickoff (addendum KE-3): an Instruction placed as "Write an SVG" (etc.) answers in CODE. The
 // answer is unwrapped from a markdown fence and stamped with the facets its kind declares, ONCE,
 // here — so it lands clean in an SVG box, and a Preview in `auto` knows how to draw it.
 import { codeValue, CODE_KINDS } from '../unfence.mjs';
+import { FOUND_SCHEMA, foundOf, foundIn, drawFound } from '../found.mjs';
 import { presetTitle } from './creative.mjs';
 import { trySketch } from './preview.mjs';
 // K6 kickoff (addendum KF-3): the line that says what THIS box's model can take, as far as the
@@ -54,6 +55,9 @@ export const LIST_SCHEMA = {
 };
 
 const SHAPES = ['text', 'list', 'json'];
+
+/** Is this Instruction the "Where is it?" preset? @param {any} settings */
+const isWhere = (settings) => !!settings && settings.shape === 'json' && settings.schema === FOUND_SCHEMA;
 
 /** @param {any} app @returns {any} the live FarmCaps, or null. Exported for the verdicts' clamp
  * (critic S2-4: condition.mjs, filter.mjs). */
@@ -423,14 +427,54 @@ export const instruction = /** @type {any} */ ({
     }
     paintCaps();
 
-    host.replaceChildren(area, fields, cutChip, fixedChip, capsLine, schema, inlineWrap, strip, chips);
+    // "Where is it?" (COMPUTER_SENSES_PLAN step 1): the picture that was looked at, with a box around each thing found.
+    const seen = document.createElement('div');
+    seen.className = 'graph-ins-found';
+    seen.hidden = true;
+    const seenLine = document.createElement('p');
+    seenLine.className = 'graph-ins-hint';
+    seenLine.setAttribute('role', 'status');
+    const seenPicture = document.createElement('canvas');
+    seenPicture.setAttribute('role', 'img');
+    seenPicture.setAttribute('aria-label', t('parts.whereAlt'));
+    seen.append(seenLine, seenPicture);
+    /** @type {any} */ let seenValue = null;
+    /** Drawn once for each answer: a new picture upstream makes this box stale, which hides the old boxes with it.
+     * @param {any} p */
+    async function paintSeen(p) {
+      const value = isWhere(p.settings) && p.state === 'done' && isValue(p.value) ? p.value : null;
+      if (value === seenValue) return;
+      seenValue = value;
+      seen.hidden = true;
+      // A list of pictures ran once for each: the first one is shown, as the word count above is the first one's.
+      const first = /** @type {any} */ (itemsOf(value)[0]);
+      const found = first ? foundIn(first.data) : null;
+      if (!found) return;
+      seenLine.textContent = found.length === 0 ? t('parts.whereNone')
+        : (found.length === 1 ? t('parts.whereOne') : t('parts.whereMany', { n: found.length }));
+      const picture = new Image();
+      picture.src = planNow(ctx.app, p).assembled.images[0] || '';
+      try { await picture.decode(); } catch { return; }          // the picture has gone: the answer is still in the value
+      if (seenValue !== value) return;                           // a newer answer came while this one was decoded
+      const k = Math.min(1, 1024 / Math.max(picture.naturalWidth, picture.naturalHeight));
+      seenPicture.width = Math.round(picture.naturalWidth * k);
+      seenPicture.height = Math.round(picture.naturalHeight * k);
+      const g = seenPicture.getContext('2d');
+      if (!g) return;
+      g.drawImage(picture, 0, 0, seenPicture.width, seenPicture.height);
+      drawFound(g, seenPicture.width, seenPicture.height, found, foundColours(seenPicture));
+      seen.hidden = false;
+    }
+
+    host.replaceChildren(area, fields, cutChip, fixedChip, capsLine, schema, inlineWrap, strip, chips, seen);
 
     /** @type {string} */ let sig = '';
 
     /** The schema box exists only for the shape that uses one; the strip and the chips follow the
      * document, and only when something they depend on actually moved. @param {any} p */
     function paint(p) {
-      schema.hidden = String(p.settings.shape || 'text') !== 'json';
+      // "Where is it?" has an answer shape of its own, which is not the person's to fill in.
+      schema.hidden = String(p.settings.shape || 'text') !== 'json' || isWhere(p.settings);
       inlineBox.checked = p.settings.inlineVars === true;
       const next = stripSig(ctx.app, p);
       if (next === sig) return;
@@ -488,6 +532,7 @@ export const instruction = /** @type {any} */ ({
 
     paint(part);
     paintRun(part);
+    void paintSeen(part);
     markSeed();
 
     return {
@@ -508,6 +553,7 @@ export const instruction = /** @type {any} */ ({
         paint(next);
         // After paint(): the cut chip quotes the plan paint() just read (critic S1-3).
         paintRun(next);
+        void paintSeen(next);
       },
       destroy() {
         for (const off of capsOffs.splice(0)) { try { off(); } catch { /* already gone */ } }
@@ -532,6 +578,9 @@ export const instruction = /** @type {any} */ ({
     // the model it is serving. A silent text-only fallback would answer about an image nobody
     // sent — the quiet loss this project bans.
     const images = plan.assembled.images;
+    if (isWhere(settings) && images.length !== 1) {
+      throw partFail(images.length ? t('parts.errWhereOnePicture', { n: images.length }) : t('parts.errWhereNoPicture'), 'part');
+    }
     // Both names are asked, because both are in play: a farm advertises `supports_vision` against
     // the model GROUP it publishes (the alias a reader picks), while the capability table is also
     // seeded against the UNDERLYING model behind it. Either saying "no" is the farm saying no.
@@ -642,7 +691,7 @@ export const instruction = /** @type {any} */ ({
       if (cutOff(res) && !res.thought) throw partFail(t('parts.errCutOffData', { n: maxTokens }), 'part');
       throw failed(res);
     }
-    const value = valueOf('json', res.value);
+    const value = valueOf('json', isWhere(settings) ? foundOf(res.value) : res.value);
     if (!isValue(value)) throw partFail(t('parts.errNoValue'), 'part');
     return value;
   },

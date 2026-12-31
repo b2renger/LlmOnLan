@@ -4,10 +4,10 @@ The desktop client. It supervises a bundled, **unmodified** Open WebUI sidecar, 
 discovered LAN farm through OWUI's public config surface, keeps all data on the machine, and wraps
 it in ComfyQ‑styled chrome (topbar · connection screen · preferences).
 
-The main area has **three surfaces**, switched in the topbar: **Open WebUI** (RAG, documents, web
+The main area has a tab for each surface, switched in the topbar: **Open WebUI** (RAG, documents, web
 search, voice), **LOL Vibe** (named LOL Chat until 2026-09-27; the code keeps the old name: `renderer/chat/`,
 entry `chat/main.mjs`) — straight to the farm's OpenAI endpoint, tok/s + TTFT per reply, a message tree,
-seat-aware sending, a context meter; no RAG or document uploads (pictures can go with a message), tools only in its IDE (the Project panel's coding agent), and **Generate** asks ComfyQ; history in IndexedDB `lol-chat`, in the data folder — and the **Computer** (`renderer/chat/computer/`). The app
+seat-aware sending, a context meter; no RAG or document uploads (pictures can go with a message), tools only in its IDE (the Project panel's coding agent), and **Generate** asks ComfyQ; history in IndexedDB `lol-chat`, in the data folder — the **Computer** (`renderer/chat/computer/`), **LOL Motion** (`renderer/chat/ui/film-panel.mjs`) and the **Docs** (`renderer/docs/`). The app
 remembers the last surface (`localStorage['lol:view']`). Which surfaces ship is one constant —
 `src/main/clientMode.ts` `OWUI_ENABLED` (with a matching `NO_OWUI` in `renderer/app.js`; flip both) —
 so an OWUI-free build is a boolean flip, not a fork.
@@ -51,6 +51,12 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
   pageCheck.ts / capture.ts  the hidden run of a project's page after a reply; the picture Annotate marks
   pageWindow.ts   a page from LOL Vibe in a window of its own
   pageGraphs.ts   a project's page running a graph of the Computer
+  runProgram.ts   "Let the agent run its code": one program of the agent, in a closed hidden window with no network
+  shotJobs.ts     a film's shot made by another program, written down and followed: comfyqShots.ts (a ComfyQ machine),
+                  blenderShots.ts (this computer's Blender, no window), ownBlend.ts (the copy of a person's own .blend)
+  handWork.ts     a film's shot opened in EffectCraft or AniCraft, and what comes back
+  senses.ts       the files a Watch box needs to see, downloaded once for each kind of thing
+  docsWindow.ts   the Docs in a window of their own
 src/preload/index.ts            contextBridge `window.lol` API (no Node in the renderer)
 renderer/                       index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
   chat/                         LOL Vibe: main.mjs + app/ core/ ctx/ design/ net/ projects/ render/ state/ ui/ strings/ css/

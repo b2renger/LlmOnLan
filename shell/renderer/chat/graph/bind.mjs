@@ -23,6 +23,7 @@
 import { partById, wiresInto } from './model.mjs';
 import { isValue, itemsOf } from './values.mjs';
 import { CODE_KINDS } from './unfence.mjs';
+import { FOUND_SCHEMA } from './found.mjs';
 import { t } from '../core/i18n.mjs';
 // Critic S1-3: the answer's room is sized against the same window the prompt is cut from. Both
 // modules are PURE (chat-lint PURE_MODULES), so this file stays loadable in Node.
@@ -816,7 +817,8 @@ export function planFor(o) {
   // message — so the person's editable instruction does not have to carry them — and it is set
   // HERE, in the one assembly, so the Sent tab shows exactly what goes on the wire.
   const codeKind = codeKindOf(settings);
-  const system = codeKind ? `${SYSTEM}\n\n${codeSystem(codeKind)}` : SYSTEM;
+  const rules = codeKind ? codeSystem(codeKind) : (shape === 'json' && settings.schema === FOUND_SCHEMA ? t('parts.genSystemWhere') : '');
+  const system = rules ? `${SYSTEM}\n\n${rules}` : SYSTEM;
   const ceiling = maxTokensOf(settings);
   const window = Number(/** @type {any} */ (given).window) > 0 ? Math.floor(Number(/** @type {any} */ (given).window)) : 0;
   /** @type {any} */ let budget = given;
@@ -839,7 +841,7 @@ export function planFor(o) {
   } else {
     assembled = assemblePrompt(params, instruction, { budget: given.chars, inline });
   }
-  const sent = codeKind ? { ...assembled, system } : assembled;
+  const sent = rules ? { ...assembled, system } : assembled;
   return {
     bind,
     fan: fan ? { n: fan.n, index: 0 } : null,

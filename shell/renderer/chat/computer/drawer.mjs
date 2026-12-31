@@ -309,6 +309,7 @@ export function install(app) {
     const session = {
       partId,
       returnTo,
+      flush: ed.flush,
       end() {
         if (!ed.alive()) return;
         ed.end();
@@ -412,6 +413,8 @@ export function install(app) {
     // K-8: the code editor, and which part it is editing ('' when none is open).
     editCode,
     editing: () => (edit ? edit.partId : ''),
+    /** The code typed and not yet given to its box, given now (a quit: projects/bridge.mjs saveAtQuit). */
+    flush: () => { if (edit) edit.flush(); },
   };
   app.drawer = api;
 }

@@ -2,7 +2,7 @@
 // A stand-in for DeepSeek Harness's SDK runtime (`dsh --profile sdk`), for the IDE's unit tests and the harness: the
 // same wire (JSON-RPC 2.0, one message per line on stdio) and the same event shapes as the recorded sessions in
 // test/chat/fixtures/dsh/, with a scripted "model" that reads the prompt:
-//   "write <file>: <text>"             → a `write` tool call that really creates the file (in cwd)
+//   "write <file>: <text>"             → a `write` tool call that really creates the file (in cwd); "also write <file>: <text>", further on: one more
 //   "replace <old> with <new> in <file>" → an `edit` tool call that really edits it, with meta.diffs
 //   "read <file>"                      → a `read` call (a missing file is an isError result)
 //   "slow"                             → the turn waits 60 s before it answers (for Stop)
@@ -19,6 +19,8 @@
 //   "goal-stall"                       → create_goal, a normal end, and no round ever comes (a disarmed goal)
 //   "run file <f> [with <args>]", "run the tests", "run code: <a line>" → the tool `run` of LlmOnLan's plugin (DSH_HOME/lol-run.mjs,
 //                                        loaded as dsh does when the profile patch names it), its real answer the result
+//   "files <action> <path> [to <path>]" → the tool `files` of LlmOnLan's plugin (DSH_HOME/lol-files.mjs), the same way; several
+//                                        in one prompt, one step each; "files list" is the whole project
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
 // Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
 // user/message, and what it asks (write, replace) is done there. A plugin of its own cannot be asked after the last step.
@@ -53,18 +55,22 @@ async function heard(sessionId, step) {
   for (const m of messages) event(sessionId, 'user/message', m);
   for (const m of messages) { said.push(m.content[0].text); await act(sessionId, step, m.content[0].text); }
 }
-/** LlmOnLan's tool `run`, registered by its plugin when the patch loads it, or null: as on the real dsh, there is then no
- *  such tool. */
-let runTool = null; let runAsked = false;
-async function runPlugin() {
-  if (runAsked) return runTool; runAsked = true;
-  const home = process.env.DSH_HOME || '';
-  const patch = home ? fs.readFileSync(path.join(home, 'profiles', 'sdk', 'cordis.patch.yml'), 'utf8') : '';
-  if (/id: lol-run/.test(patch)) (await import(pathToFileURL(path.join(home, 'lol-run.mjs')).href)).apply({ tools: { register: (def) => { runTool = def; } } });
-  return runTool;
+/** LlmOnLan's own tools (`run`, `files`), each registered by its plugin when the patch loads it: as on the real dsh, there is
+ *  otherwise no such tool. */
+const ourTools = new Map();
+async function ourTool(name, args) {
+  if (!ourTools.has(name)) {
+    const home = process.env.DSH_HOME || '';
+    const patch = home ? fs.readFileSync(path.join(home, 'profiles', 'sdk', 'cordis.patch.yml'), 'utf8') : '';
+    ourTools.set(name, null);
+    if (patch.includes(`id: lol-${name}\n`)) (await import(pathToFileURL(path.join(home, `lol-${name}.mjs`)).href)).apply({ tools: { register: (def) => { ourTools.set(name, def); } } });
+  }
+  const def = ourTools.get(name);
+  if (!def) throw new Error(`Unknown tool: ${name}`);
+  return { text: def.output.render(args, await def.execute(args, { signal: new AbortController().signal }))[0].text };
 }
 
-/** What was said during this turn, for the final answer; and what each run answered. */
+/** What was said during this turn, for the final answer; and what each of our tools answered. */
 let said = []; let ran = [];
 
 async function tool(sessionId, step, name, args, run) {
@@ -79,7 +85,7 @@ async function tool(sessionId, step, name, args, run) {
   const refused = fenced(name, args);
   if (refused) out = { isError: true, text: refused };
   else try { out = await run(); } catch (e) { out = { isError: true, text: `Error: ${e.message}` }; }
-  if (name === 'run') ran.push(out.text);
+  if (name === 'run' || name === 'files') ran.push(out.text);
   event(sessionId, 'tool/result', {
     turn: 1, step,
     message: { role: 'tool', source: { kind: 'tool', callId }, toolCallId: callId, content: [{ type: 'text', text: out.text }], isError: !!out.isError },
@@ -201,8 +207,8 @@ const asksNow = (text) => text.split(/\nNow:\n+/).pop();
 
 /** The file tools a request asks for, one step each → the next step's number. */
 async function act(sessionId, step, text) {
-  const w = /write (\S+): ([^\n]+)/.exec(text);
-  if (w) {
+  const first = /write (\S+): ([^\n]+)/.exec(text);
+  for (const w of first ? [first, ...text.matchAll(/also write (\S+): ([^\n]+)/g)] : []) {
     await tool(sessionId, step++, 'write', { file_path: w[1], content: w[2] }, () => {
       fs.mkdirSync(path.dirname(path.resolve(w[1])), { recursive: true });   // dsh's write makes the folders too
       fs.writeFileSync(path.resolve(w[1]), w[2]);
@@ -222,12 +228,11 @@ async function act(sessionId, step, text) {
   const rf = /run file (\S+)(?: with ([^\n]+))?/.exec(text); const rc = /run code: ([^\n]+)/.exec(text);
   if (rf || rc || /run the tests/.test(text)) {
     const args = rc ? { code: rc[1] } : rf ? { file: rf[1], ...(rf[2] ? { args: rf[2].split(' ') } : {}) } : { tests: true };
-    await tool(sessionId, step++, 'run', args, async () => {
-      const def = await runPlugin();
-      if (!def) throw new Error('Unknown tool: run');
-      const said = await def.execute(args, { signal: new AbortController().signal });
-      return { text: def.output.render(args, said)[0].text };
-    });
+    await tool(sessionId, step++, 'run', args, () => ourTool('run', args));
+  }
+  for (const f of text.matchAll(/\bfiles (list|folder|move|copy|delete)(?: ([^\s;]+)(?: to ([^\s;]+))?)?/g)) {
+    const args = { action: f[1], ...(f[2] ? { path: f[2] } : {}), ...(f[3] ? { to: f[3] } : {}) };
+    await tool(sessionId, step++, 'files', args, () => ourTool('files', args));
   }
   const rd = /read (\S+)/.exec(text);
   if (rd) {

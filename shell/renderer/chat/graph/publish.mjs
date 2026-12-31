@@ -11,8 +11,8 @@ import { partById, wiresInto } from './model.mjs';
 import { handed } from './person-only.mjs';
 import { textOf } from './parts/common.mjs';
 
-/** Boxes that wait for a person or a device: with one of them a call from a chat would hang. */
-export const WAITS = Object.freeze(['button', 'confirm', 'dialog', 'converse', 'receive', 'trigger']);
+/** Boxes that wait for a person or a device: with one of them a call from a chat would hang (a Watch box: have nothing to say). */
+export const WAITS = Object.freeze(['button', 'confirm', 'dialog', 'converse', 'watch', 'receive', 'trigger']);
 /** What goes to the farm with each message of a chat, so it is short. */
 export const NAME_MAX = 60;
 export const WHAT_MAX = 300;

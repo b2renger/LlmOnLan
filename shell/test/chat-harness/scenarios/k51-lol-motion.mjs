@@ -44,7 +44,7 @@ export default [
                 const seen = (/** @type {string} */ s) => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none' && /** @type {HTMLElement} */ (e).offsetWidth > 0; };
                 return { side: seen('#lolchat .chat-side'), chat: seen('#lolchat .chat-main'), styles: document.querySelectorAll('.film-styles .film-pick').length, pictures: [...document.querySelectorAll('.film-styles img')].every((i) => /** @type {any} */ (i).naturalWidth > 0), wide: document.documentElement.scrollWidth <= innerWidth };
             });
-            h.eq(start, { side: false, chat: false, styles: 7, pictures: true, wide: true }, 'the start of a film, alone on the screen');
+            h.eq(start, { side: false, chat: false, styles: 8, pictures: true, wide: true }, 'the start of a film, alone on the screen');
             await h.screenshot('k51-new-film');
 
             // 1. The mock agent writes the list the sentence carries.
@@ -57,7 +57,7 @@ export default [
             h.eq([first.faults, 'file' in first.film.shots[0]], [[], false], 'its own program is no file of somebody else');
             h.eq(first.states, [['01-town', 'todo'], ['02-bike', 'todo']], 'two shots, neither made');
             const asked = await h.eval(() => document.querySelector('#lolchat .chat-msg.user').textContent);
-            h.assert(/A new film of LOL Motion, about 20 seconds\. film\.json is ready/.test(asked), asked);
+            h.assert(/A new film of LOL Motion, about 20 seconds unless I said another length\. film\.json is ready/.test(asked), asked);
             const kept = await h.eval(async (p) => { const a = window.LolChat.app; const m = await a.projects.meta(p); const i = await a.projects.read(p, 'index.html'); const t = await a.repo.getThread(a.state.threadId); return { kind: m.project.kind, index: i.text, panel: t.studio.panel, bound: t.studio.projectId === p }; }, first.projectId);
             h.assert(kept.kind === 'film' && kept.bound && kept.panel === 'film' && /src="\/lol-film\.mjs"/.test(kept.index), JSON.stringify(kept));
             h.assert(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-main')).offsetWidth >= 300), 'the agent is beside the film');
@@ -128,6 +128,49 @@ export default [
             await h.screenshot('k51-your-films');
             await press(h, '.film-card');
             await until(h, (s) => s.projectId && s.checked);
+        },
+    },
+    {
+        // What the film's own page finds goes back to the agent by itself, before any picture is looked at, twice at most (2026-12-31: a real film kept a line nobody could read,
+        // because only the look's remarks were sent).
+        name: 'k51-m-what-the-film-finds-by-itself-goes-back-to-the-agent-twice-at-most',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            const say = (/** @type {string} */ text) => h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text);
+            const told = () => h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((x) => x.textContent || '').filter((x) => /The film checked itself/.test(x)));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            // The shot stops with an error whose words are the correction: the mock agent writes it, and the shot is drawn.
+            await say(`write shots/01-town/shot.mjs: export default () => { throw new Error(${JSON.stringify(`write shots/01-town/shot.mjs: ${SHOT}`)}); };`);
+            const mended = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'made', 40000); const one = await told();
+            h.eq(one.length, 1, JSON.stringify(one)); h.assert(/shot 1 of 2, “The town”, in shots\/01-town\/shot\.mjs: write shots/.test(one[0]), one[0]); h.eq(mended.faults, []);
+            // The same fault each time: twice, then the person has it.
+            await say('write shots/01-town/shot.mjs: export default () => { throw new Error("no way"); };');
+            const left = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'broken', 60000); await h.sleep(1200);
+            h.eq([(await told()).length, left.states[0]], [3, ['01-town', 'broken']], 'twice, and no more'); h.eq((await st(h)).busy, false);
+        },
+    },
+    {
+        // A person who presses "Redo" as the film finds a fault: the film is already writing its own request to the agent, and theirs was lost without a word (2026-12-31).
+        name: 'k51-n-a-redo-pressed-as-a-fault-is-found-is-the-one-that-leaves',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', 'write shots/01-town/shot.mjs: export default () => { throw new Error("no way"); };');
+            // In the page, at the very moment the shot says it is broken.
+            await h.eval((/** @type {string} */ text) => { const w = /** @type {any} */ (window); w.__pressed = 0; const o = new MutationObserver(() => { const s = w.LolChat.debug.film.state(); if (s.busy || !s.checked || s.states[0][1] !== 'broken') return; o.disconnect(); const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (b.disabled) { w.__pressed = -1; return; } e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); w.__pressed = 1; }); o.observe(/** @type {any} */ (document.querySelector('#lolchat')), { subtree: true, childList: true, attributes: true, characterData: true }); return true; }, `write shots/01-town/shot.mjs: ${SHOT}`);
+            await press(h, '.film-redo'); await h.waitFor(() => /** @type {any} */ (window).__pressed || null, { timeout: 25000 }); h.eq(await h.eval(() => /** @type {any} */ (window).__pressed), 1, 'the button could be pressed');
+            const done = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'made'); h.eq(done.faults, []);
+            const said = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((x) => x.textContent || '')); h.eq([said.length, said.filter((/** @type {string} */ x) => /The film checked itself/.test(x)).length], [3, 0], JSON.stringify(said).slice(0, 600));
         },
     },
     {
@@ -333,10 +376,12 @@ export default [
             h.assert(await share(334) > 0.02, `and in the pink of “neon”: ${await share(334)}`);
 
             // What is wrong, said in words: a thing hung in the air, a word that does not exist and its line, a window without 3D.
+            /** The film sends such a fault to the agent by itself, twice (k51-m): a press meanwhile would be lost. */
+            const sent = async (/** @type {number} */ n) => { await h.waitFor((/** @type {number} */ x) => ([...document.querySelectorAll('#lolchat .chat-msg.user')].filter((m) => /The film checked itself/.test(m.textContent || '')).length === x ? true : null), { timeout: 30000, args: [n] }); await until(h, (s) => !s.busy && s.checked && !s.owed); };
             await redo(shot("w.ground('ground'); const b = w.box('box', [1, 1, 2], { foot: [0, 0, 1], color: 'a' }); w.move(b, [[0, [0, 0, 1]], [2, [1, 0, 1]]]); w.camera([b]);"));
-            const hung = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/"box" ?: (placed at half its height|posé à la moitié de sa hauteur)/.test(hung.faults[0]), JSON.stringify(hung.faults));
+            const hung = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/"box" ?: (placed at half its height|posé à la moitié de sa hauteur)/.test(hung.faults[0]), JSON.stringify(hung.faults)); await sent(2);
             await redo(shot("w.cube('box');"));
-            const none = await until(h, (s) => !s.busy && s.checked && /cube/.test(s.faults[0] || '')); h.assert(/w\.cube is not a function, (line|ligne) 1/.test(none.faults[0]), JSON.stringify(none.faults));
+            const none = await until(h, (s) => !s.busy && s.checked && /cube/.test(s.faults[0] || '')); h.assert(/w\.cube is not a function, (line|ligne) 1/.test(none.faults[0]), JSON.stringify(none.faults)); await sent(4);
             await redo(`const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; ${shot(FALLS).replace(/^(import.*?;) /, '$1 ')}`.replace(/^(const real.*?)(import .*?;) /, '$2 $1'));
             const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/(this window cannot draw in 3D|cette fenêtre ne sait pas dessiner en 3D) \(WebGL\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
             h.eq(flat.states[1][1], 'todo', 'the other shots are as they were');
@@ -402,6 +447,178 @@ export default [
             // Taken from ComfyQ, and back: what it made is still there. The agent is told of the shots that wait for it only.
             await fill(h, '.film-maker', ''); await until(h, (s) => !s.film.shots[0].maker && !s.film.shots[0].file && s.states[0][1] === 'todo'); h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the 2 missing shots');
             await fill(h, '.film-maker', 'comfyq'); await until(h, (s) => s.checked && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made');
+
+            // What a person marks on it goes to ComfyQ, in words, at their next press; there is nothing in it for the agent.
+            const were = await told(); await press(h, '.film-annotate'); await until(h, (s) => s.noting && s.noting.id === '01-town'); await fill(h, '.film-noting textarea', 'a boat on the sea'); await press(h, '.film-noting .chat-proj-annot-send'); await until(h, (s) => !s.noting && (s.film.shots[0].notes || []).length === 1);
+            h.eq(await h.eval(() => /** @type {any} */ (document.querySelector('.film-fix')).hidden), true); await comfyq(null); await press(h, '.film-cq-picture'); const sea = await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-3.png');
+            const last = JSON.stringify((await h.mock.log()).filter((/** @type {any} */ r) => /Write what an image model is told/.test(JSON.stringify(r.body || ''))).pop().body); h.assert(/Seen at [\d.]+ s: a boat on the sea/.test(last) && !/data:image/.test(last), last);
+            h.eq([await told() - were, sea.film.shots[0].notes, sea.film.shots[0].changes.length, fs.readdirSync(path.join(dir, 'refs', 'annotations'))], [1, undefined, 1, []]);
+        },
+    },
+    {
+        // FILM_CRAFT_PLAN step 1 (the owner, 2026-12-31): notes on the film's own pictures, several on several shots, then one press; the other shots are the same files as before.
+        name: 'k51-k-a-person-marks-the-films-pictures-and-one-press-corrects-those-shots-only',
+        needsMock: true,
+        timeoutMs: 150000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const robot = (/** @type {number} */ x) => `export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: ${x} + t * 200, size: 400 }); } });`; const file = (/** @type {number} */ n) => `shots/0${n}-x/shot.mjs`;
+            const asks = ['Lina walks.', `She finds a bike. write ${file(2)}: ${robot(300)}`, 'It rains.', `She rides. also write ${file(4)}: ${robot(900)}`, 'Home.'];
+            const list = JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: asks.map((ask, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: ask.replace(/write /, 'w_rite ') })) });
+            const read = (/** @type {string} */ rel) => h.eval(async (/** @type {string} */ p) => { const r = await window.LolChat.app.projects.read(window.LolChat.debug.film.state().projectId, p); return r.ok ? r.text : null; }, rel);
+            const write = (/** @type {string} */ rel, /** @type {string} */ text) => h.eval(async (/** @type {string} */ p, /** @type {string} */ x) => (await window.LolChat.app.projects.write(window.LolChat.debug.film.state().projectId, p, x)).ok, rel, text);
+            const pictures = () => h.eval(async () => (await window.LolChat.app.projects.listFiles(window.LolChat.debug.film.state().projectId)).files.map((/** @type {any} */ f) => f.path).filter((/** @type {string} */ p) => p.startsWith('refs/annotations/')));
+            const again = async () => { await h.view('computer'); await h.view('motion'); await until(h, (s) => s.film && s.checked && !s.busy); };
+            const noting = (/** @type {(n: any) => any} */ ok) => h.waitFor((/** @type {string} */ src) => { const n = window.LolChat.debug.film.state().noting; return n && (0, eval)(src)(n) ? n : null; }, { args: [String(ok)] });
+            const annotate = async (/** @type {number} */ n) => { if (!await h.eval((/** @type {number} */ k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) await press(h, `.film-shot:nth-child(${n}) .film-shot-head`); await new Promise((r) => setTimeout(r, 400)); await press(h, '.film-annotate'); return noting((x) => x.id); };
+            const draw = () => h.eval(() => { const c = /** @type {HTMLCanvasElement} */ (document.querySelector('.film-noting .chat-proj-annot-layer')); const r = c.getBoundingClientRect(); const ev = (/** @type {string} */ type, /** @type {number} */ x, /** @type {number} */ y) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x * r.width, clientY: r.top + y * r.height, pointerId: 1 })); ev('pointerdown', 0.25, 0.25); ev('pointermove', 0.5, 0.5); ev('pointerup', 0.5, 0.5); return [Math.round(r.width), Math.round(r.height)]; });
+            const keep = async (/** @type {string} */ words) => { await fill(h, '.film-noting textarea', words); await press(h, '.film-noting .chat-proj-annot-send'); await until(h, (s) => !s.noting); };
+            await h.fresh(); await h.view('motion'); await h.mock.state({ codeReply: '{"faults": []}' }); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            await h.eval(() => { const a = window.LolChat.app; const cap = a.farm.cap; const w = /** @type {any} */ (window); w.__sees = 'yes'; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? w.__sees : cap(id, n)); a.picker.set('mock-code', { byUser: true }); return true; });
+            await fill(h, '.film-about', `write film.json: ${list}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.film && s.film.shots.length === 5);
+            for (let i = 1; i <= 5; i += 1) h.assert(await write(file(i), SHOT.replace('900 + t', `${900 + i} + t`)), file(i)); await write('film.json', list.replace(/w_rite /g, 'write ')); await again(); await until(h, (s) => !s.owed && !s.looking && s.states.every((/** @type {any} */ x) => x[1] === 'made'));
+
+            // The film stops where it is; one picture further, one back; a note without words is not kept; the mark is on the picture that is kept, where it was drawn.
+            const first = await annotate(2); h.eq([first.id, first.at], ['02-x', 0.9]);
+            const key = (/** @type {string} */ k) => h.eval((/** @type {string} */ x) => { document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: x, bubbles: true })); return true; }, k);
+            await key('ArrowRight'); await noting((n) => n.at > 0.9); await press(h, '.film-note-after'); const on = await noting((n) => n.at > 0.95); await key('ArrowLeft'); await noting((n) => n.at < 0.95); h.assert(on.at < 1.05, JSON.stringify(on));
+            const size = await draw(); h.assert(Math.abs(size[0] / size[1] - 16 / 9) < 0.02 && size[0] > 200, `the film's shape: ${size}`); await press(h, '.film-noting .chat-proj-annot-send'); h.eq((await st(h)).film.shots[1].notes, undefined, 'no words, no note'); await h.screenshot('k51-k-annotate');
+            await keep('the door is too small'); const one = (await st(h)).film.shots[1].notes; h.eq([one.length, one[0].what, one[0].at > 0.9 && one[0].at < 0.95, await pictures()], [1, 'the door is too small', true, [one[0].picture]]); h.assert(/^refs\/annotations\/$/m.test(await read('.gitignore') || ''), 'the picture is not in the saved versions');
+            const px = await h.eval(async (/** @type {string} */ rel) => { const r = await window.LolChat.app.projects.readBinary(window.LolChat.debug.film.state().projectId, rel); const img = new Image(); img.src = `data:image/jpeg;base64,${r.base64}`; await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(img, 0, 0); const red = (/** @type {number} */ x, /** @type {number} */ y) => { const d = g.getImageData(Math.round(x * c.width) - 4, Math.round(y * c.height) - 4, 9, 9).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 180 && d[i + 1] < 90 && d[i + 2] < 120) n += 1; return n; }; return { w: c.width, h: c.height, edge: red(0.25, 0.4), top: red(0.4, 0.25), inside: red(0.375, 0.375) }; }, one[0].picture);
+            h.assert(px.w === 1536 && px.h === 864 && px.edge > 8 && px.top > 8 && px.inside === 0, JSON.stringify(px));
+
+            // Two more on two shots, and one taken back with its picture.
+            await annotate(4); await draw(); await keep('she looks the other way'); await annotate(4); await keep('a cloud'); await annotate(4); await keep('and a hat'); h.eq((await pictures()).length, 4);
+            await press(h, '.film-shot:nth-child(4) .film-note-line:nth-child(2) .film-note-off'); await until(h, (s) => s.film.shots[3].notes.length === 2); await h.waitFor(async () => ((await window.LolChat.app.projects.listFiles(window.LolChat.debug.film.state().projectId)).files.filter((/** @type {any} */ f) => f.path.startsWith('refs/annotations/')).length === 3 ? true : null));
+            await h.waitFor(() => ([...document.querySelectorAll('.film-note-pic')].every((/** @type {any} */ i) => i.naturalWidth > 0) ? true : null)); await h.screenshot('k51-k-notes'); h.eq(await h.eval(() => [document.querySelectorAll('.film-note-pic').length, document.querySelector('.film-fix')?.textContent, document.querySelector('.film-shot:nth-child(4) .film-redo')?.textContent]), [3, 'Correct these 2 shots', 'Correct this shot']);
+
+            // One press: a message with the shots, the moments, the pictures and the words; the three other shots are the same files.
+            const was = await Promise.all([1, 3, 5].map((i) => read(file(i)))); const marked = await pictures(); await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed, 40000);
+            const msg = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || ''); h.assert(/^Correct these 2 shots of the film/.test(msg.trim()) && ['the door is too small', 'she looks the other way', 'and a hat', ...marked].every((x) => msg.includes(x)) && !/a cloud/.test(msg), msg);
+            h.eq(await Promise.all([1, 3, 5].map((i) => read(file(i)))), was, 'the other shots'); h.assert(/robot/.test(await read(file(2)) || '') && /robot/.test(await read(file(4)) || ''), 'the two shots');
+            const end = await st(h); h.eq([end.film.shots.map((/** @type {any} */ s) => [s.notes, (s.changes || []).map((/** @type {string} */ x) => x.replace(/^Seen at [\d.]+ s/, 'At'))]), await pictures()], [[[undefined, []], [undefined, ['At, middle: the door is too small']], [undefined, []], [undefined, ['At, middle: she looks the other way', 'At: and a hat']], [undefined, []]], []], 'followed: they stay as what was asked, and the pictures are gone');
+
+            // A stopped agent leaves the note; so does one that did not touch the shot.
+            await annotate(1); await keep('more light. linger'); await press(h, '.film-redo'); await until(h, (s) => s.busy); await h.eval(() => { window.LolChat.app.controller.stop(); return true; }); await until(h, (s) => !s.busy && s.checked); h.eq([(await st(h)).film.shots[0].notes.length, (await pictures()).length], [1, 1], 'stopped');
+            await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed); h.eq((await st(h)).film.shots[0].notes.length, 1, 'nothing written');
+
+            // A model that sees no pictures gets the words and the moment. A shot that is somebody's file, or not made yet, cannot be noted, and says so.
+            await h.eval(() => { /** @type {any} */ (window).__sees = 'no'; return true; }); await again(); h.eq(await h.eval(() => /** @type {any} */ (document.querySelector('.film-blind')).hidden), false); await press(h, '.film-fix'); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked);
+            const plain = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || ''); h.assert(/more light/.test(plain) && !/refs\/annotations|read_image/.test(plain), plain);
+            const now = JSON.parse(await read('film.json') || '{}'); now.shots[2].file = 'mine.png'; await h.eval(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; return (await window.LolChat.app.projects.writeBinary(window.LolChat.debug.film.state().projectId, 'shots/03-x/mine.png', c.toDataURL('image/png').split(',')[1])).ok; }); now.shots.push({ id: '06-x', name: 'Later', seconds: 2, ask: 'Night.' }); await write('film.json', JSON.stringify(now)); await again();
+            for (const [n, why] of /** @type {[number, RegExp][]} */ ([[3, /Somebody brought this shot/], [6, /not made yet/]])) { await annotate(n); const s = await h.eval(() => [document.querySelector('.film-note-why')?.textContent, /** @type {any} */ (document.querySelector('.film-noting .chat-proj-annot-send')).disabled]); h.assert(why.test(s[0]) && s[1] === true, JSON.stringify(s)); await press(h, '.film-noting .chat-proj-annot-cancel'); await until(h, (x) => !x.noting); }
+        },
+    },
+    {
+        // The coordinator's rule of 2026-12-31: a picture may be booked by the agent, when the person's own words asked for ComfyQ; never a clip, never two at once, never again after a refusal or a stop.
+        name: 'k51-l-the-agent-asks-comfyq-for-a-picture-only-when-the-person-asked-for-comfyq',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const before = (await comfyq(undefined)).length;      // the stand-in keeps the calls of the scenarios before this one
+            const calls = async (/** @type {string} */ name) => (await comfyq(undefined)).slice(before).filter((/** @type {any} */ c) => c.name === name).length;
+            const tick = async () => { for (let i = 0; i < 3; i += 1) { await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await new Promise((r) => setTimeout(r, 150)); } };
+            const line = (/** @type {number} */ n) => h.eval((/** @type {number} */ k) => document.querySelector(`.film-shot:nth-child(${k}) .film-why`)?.textContent || '', n);
+            const list = (/** @type {number} */ n, /** @type {number[]} */ by) => JSON.stringify({ title: 'Lina', lang: 'en', width: 1920, height: 1080, style: 'papier', palette: 'mer', shots: Array.from({ length: n }, (_, i) => ({ id: `0${i + 1}-x`, name: `Shot ${i + 1}`, seconds: 2, ask: `Lina walks, ${i + 1}.`, ...(by.includes(i + 1) ? { maker: 'comfyq' } : {}) })) });
+            const say = async (/** @type {string} */ text) => { const n = await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return document.querySelectorAll('#lolchat .chat-msg.assistant').length; }, text); await h.waitFor((/** @type {number} */ k) => (document.querySelectorAll('#lolchat .chat-msg.assistant').length > k ? true : null), { args: [n] }); };
+            await h.fresh(); await h.view('motion'); await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper. Lina walks."}' });
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present && (window.LolChat.app.farm.get().comfyq || {}).models > 0 ? true : null)); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+
+            // The person's words name it: the first pictures of the two shots, one after the other, and no clip.
+            await comfyq({ status: 'scheduled', ahead: 1, estimatedStart: 'in about 1 min' }); await fill(h, '.film-about', `A film made with ComfyQ. linger. write film.json: ${list(2, [1, 2])}`); await press(h, '.film-make'); await until(h, (s) => s.busy); await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));
+            await until(h, (s) => !s.busy && s.jobs.length === 1 && s.jobs[0][0] === '01-x' && s.jobs[0][1] === 'waiting' && s.states[1][1] === 'busy', 40000); await tick();
+            h.eq([await calls('comfyq_generate'), await line(2)], [1, 'You asked for ComfyQ: LlmOnLan asks it for this picture next.'], 'one at a time'); await h.screenshot('k51-l-in-line');
+            await comfyq(null); await until(h, (s) => !s.jobs.length && s.film.shots.every((/** @type {any} */ x) => x.file === 'picture-1.png'), 40000); await tick(); h.eq([await calls('comfyq_generate'), await calls('upload')], [2, 0], 'a picture each, no clip');
+
+            // The agent gives it another shot by itself: nobody asked, nothing is booked.
+            await say(`Another shot, please. write film.json: ${list(3, [1, 2, 3]).replace(/"comfyq"/g, '"comfy\\u0071"')}`); await until(h, (s) => !s.busy && s.film.shots.length === 3 && s.film.shots[2].maker === 'comfyq'); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[2][1]], [2, 'todo']);
+
+            // A machine that takes no job: said on its line, not asked again, nor what stood behind it.
+            await comfyq({ refuse: 'The queue is full.' }); await say(`Two more by ComfyQ. write film.json: ${list(5, [1, 2, 3, 4, 5])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '04-x' && j[1] === 'failed')); await tick();
+            h.eq([await calls('comfyq_generate'), (await st(h)).states[4][1]], [3, 'todo']); h.assert(/The queue is full/.test(await line(4)), await line(4));
+
+            // A person's Stop on the first takes it out, and the second is not asked for.
+            await comfyq({ status: 'scheduled', ahead: 1 }); await say(`Two more by ComfyQ. write film.json: ${list(7, [1, 2, 3, 4, 5, 6, 7])}`); await until(h, (s) => !s.busy && s.jobs.some((/** @type {any} */ j) => j[0] === '06-x' && j[1] === 'waiting') && s.states[6][1] === 'busy');
+            await press(h, '.film-shot:nth-child(6) .film-shot-head'); await h.waitFor(() => document.querySelector('.film-cq-stop') || null); await press(h, '.film-cq-stop'); await until(h, (s) => !s.jobs.some((/** @type {any} */ j) => j[0] === '06-x') && s.states[6][1] === 'todo'); await tick(); h.eq([await calls('comfyq_generate'), await calls('comfyq_cancel')], [4, 1]);
+
+            // A stopped agent, then a farm that has no ComfyQ any more: nothing.
+            await say(`linger. Another by ComfyQ. write film.json: ${list(8, [1, 2, 3, 4, 5, 6, 7, 8])}`); await until(h, (s) => s.busy); await h.waitFor(async () => /08-x/.test((await window.LolChat.app.projects.read(window.LolChat.debug.film.state().projectId, 'film.json')).text) || null); await h.eval(() => { window.LolChat.app.controller.stop(); return true; });
+            await until(h, (s) => !s.busy && s.film.shots.length === 8); await tick(); h.eq(await calls('comfyq_generate'), 4, 'the agent was stopped');
+            await h.eval(() => { const f = window.LolChat.app.farm; const get = f.get.bind(f); f.get = () => ({ ...get(), comfyq: null }); return true; }); await say(`Another by ComfyQ. write film.json: ${list(9, [1, 2, 3, 4, 5, 6, 7, 8, 9])}`);
+            await until(h, (s) => !s.busy && s.film.shots.length === 9); await tick(); h.eq([await calls('comfyq_generate'), (await st(h)).states[8][1]], [4, 'todo'], 'no ComfyQ here now');
+        },
+    },
+    {
+        // The list of the programs that were in the film before a turn came after the agent's first write: its own program passed for a stranger's, and the shot was never drawn, without a word (2026-12-31).
+        name: 'k51-p-a-slow-list-of-the-film-does-not-make-a-stranger-of-its-own-agent',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const S = 'shots/01-town/scene.py';
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => window.lolHarness.blenderShots({ on: true })); await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; });
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null));
+            await h.eval((/** @type {number} */ ms) => { const p = window.LolChat.app.projects; const was = p.listFiles.bind(p); window.__late = 0; p.listFiles = async (...a) => { if (/unknownScenes/.test(String(new Error().stack))) { window.__late += 1; await new Promise((r) => setTimeout(r, ms)); } return was(...a); }; return true; }, 1500);
+            await fill(h, '.film-maker', 'blender'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write ${S}: ball('ball', 1, color='a')`); await press(h, '.film-redo');
+            const s = await until(h, (x) => !x.busy && x.checked && !x.jobs.length && x.film.shots[0].file === 'shot.mp4', 12000); h.eq([await h.eval(() => window.__late), s.states[0][1]], [1, 'made']);
+
+            // Draw it in Blender, pressed as the agent starts on something else: Blender draws it when the agent has finished. It was taken out of the line, and never drawn.
+            await h.eval(() => { const p = window.LolChat.app.projects; const was = p.read.bind(p); p.read = async (...x) => { if (/\brender\b/.test(String(new Error().stack)) && /scene\.py$/.test(x[1])) await new Promise((r) => setTimeout(r, 500)); return was(...x); }; return true; });
+            const runs = async () => (await h.eval(() => window.lolHarness.blenderShots({}))).runs.length; const had = await runs(); await h.waitFor(() => (document.querySelector('.film-bl-draw:not(:disabled)') ? true : null)); await press(h, '.film-bl-draw');
+            await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'linger' }); return true; }); await until(h, (x) => x.busy); h.eq(await runs(), had, 'not while the agent works');
+            await until(h, (x) => !x.busy && x.checked && !x.jobs.length); for (let i = 0; i < 40 && await runs() === had; i += 1) await new Promise((r) => setTimeout(r, 100)); h.eq(await runs(), had + 1, 'drawn after it'); await until(h, (x) => x.checked && !x.jobs.length && x.states[0][1] === 'made');
+        },
+    },
+    {
+        // *Make the picture*, pressed, then something that comes while the farm's model writes what ComfyQ is told:
+        // another sentence used to make the press vanish, without a word. (The agent cannot start then: that model holds the farm's place. A redo pressed then says so.)
+        name: 'k51-q-a-picture-asked-of-comfyq-is-not-lost-when-its-sentence-changes',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const before = (await comfyq(undefined)).length; const calls = async () => (await comfyq(undefined)).slice(before).filter((/** @type {any} */ c) => c.name === 'comfyq_generate').length;
+            const ready = () => h.waitFor(() => (document.querySelector('.film-cq-picture:not(:disabled)') ? true : null));
+            const writing = () => until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'writing'));
+            await h.fresh(); await h.view('motion'); await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper. Lina walks."}' }); await comfyq(null);
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && (window.LolChat.app.farm.get().comfyq || {}).models > 0 ? true : null));
+            // The name is written so that the person's words do not hold it: else the first picture is asked for by itself (k51-l).
+            await fill(h, '.film-about', `write film.json: ${LIST.replace('"ask":"Lina walks."', '"ask":"Lina walks.","maker":"comfy\\u0071"')}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true })); await press(h, '.film-shot:nth-child(1) .film-shot-head');
+            await h.eval(() => { const a = window.LolChat.app.ask; const was = a.json.bind(a); window.__wrote = 0; a.json = async (/** @type {any[]} */ ...x) => { window.__wrote += 1; const r = await was(...x); await new Promise((ok) => setTimeout(ok, 900)); return r; }; return true; });
+
+            // A redo of the other shot, while that model writes: it does not leave, and says why.
+            await ready(); await press(h, '.film-cq-picture'); await writing(); await press(h, '.film-shot:nth-child(2) .film-shot-head'); await press(h, '.film-redo');
+            h.eq([(await until(h, (s) => s.says)).says, await calls()], ['The model is answering something else right now — try again when it finishes.', 0]);
+            await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-1.png'); h.eq(await calls(), 1); await press(h, '.film-shot:nth-child(1) .film-shot-head');
+
+            // Another sentence while the model writes: the picture is of the new one.
+            await fill(h, '.film-shot:nth-child(1) .film-ask', 'Lina runs.'); await ready(); await press(h, '.film-cq-picture'); await writing(); await fill(h, '.film-shot:nth-child(1) .film-ask', 'Lina sleeps.');
+            const two = await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-2.png'); h.eq([two.film.shots[0].comfyq.picture.of, await calls()], ['Lina sleeps.', 2]);
+        },
+    },
+    {
+        // A turn goes on when another chat is opened, and the farm answers one at a time: a press on *Make the shot again* then did nothing, and said nothing.
+        name: 'k51-r-a-redo-pressed-while-the-agent-works-in-another-film-is-answered',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const WORDS = 'The agent is at work in another chat. Press again when it has finished, or stop it there.'; const home = async () => { await press(h, '.film-back'); await until(h, (s) => !s.projectId); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null)); };
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const one = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await home(); await fill(h, '.film-about', 'linger. A second film.'); await press(h, '.film-make'); await until(h, (s) => s.projectId && s.busy);
+
+            await home(); await h.waitFor((/** @type {string} */ name) => { const b = [...document.querySelectorAll('.film-card')].find((x) => x.textContent.includes(name)); if (!b) return null; /** @type {HTMLElement} */ (b).click(); return true; }, { args: ['Lina'] }); await until(h, (s) => s.film && s.film.shots.length === 2 && !s.busy); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-redo');
+            h.eq(await h.eval(() => window.LolChat.app.controller.isStreaming()), true, 'the other film is still being made'); const s = await until(h, (x) => /another chat/.test(x.says)); h.eq([s.says, s.busy, s.projectId], [WORDS, false, one.projectId]); await h.screenshot('k51-r-elsewhere');
+
+            // When it has finished, the same press leaves.
+            await h.waitFor(() => (window.LolChat.app.controller.isStreaming() ? null : true)); await fill(h, '.film-shot:nth-child(1) .film-ask', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo'); await until(h, (x) => x.busy); const done = await until(h, (x) => !x.busy && x.checked && x.states[0][1] === 'made'); h.eq(/another chat/.test(done.says), false);
         },
     },
     {
@@ -420,7 +637,7 @@ export default [
             const asked = () => h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
             const says = (/** @type {RegExp} */ re) => h.waitFor((/** @type {string} */ x) => (new RegExp(x).test(document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '') ? true : null), { args: [re.source] }).catch(async () => { throw new Error(`the line says “${await line()}”, not ${re}`); });
             const S = 'shots/01-town/scene.py'; const DIALOG = 'dialog.chat-dialog[open]';
-            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await blender({ on: false, hold: false, runs: [], ended: 0 }); await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
             await press(h, '.film-shot:nth-child(1) .film-shot-head'); h.eq(await makers(), ['The film’s style, drawn', '3D, in this window'], 'Blender is off in Preferences: it is not offered');
             await blender({ on: true }); await tick(); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null)); h.eq((await makers())[2], '3D, by Blender');
@@ -463,6 +680,71 @@ export default [
 
             // Switched off in Preferences: the film stays, and nothing more is drawn.
             await blender({ on: false }); await tick(); await h.waitFor(() => (document.querySelector('.film-bl-draw:disabled') ? true : null)); h.eq((await st(h)).states[0][1], 'made');
+        },
+    },
+    {
+        // MOTION_APPS_PLAN step 3 (2026-12-31): the shot turns around the person's own model. What they pick is read once; the film keeps a copy and
+        // its list; nothing of where their file was goes to the page, the film's texts or the agent.
+        name: 'k51-o-a-shot-starts-from-the-persons-own-blender-file',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const blender = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.blenderShots(n), now || {}); const DIALOG = 'dialog.chat-dialog[open]'; const FROM = 'refs/blender/scene-1.md'; const PICK = '.film-bl-pick:not(:disabled)';
+            const says = () => h.eval(() => document.querySelector('.film-bl-says')?.textContent || ''); const said = (/** @type {RegExp} */ re) => h.waitFor((/** @type {string} */ x) => (new RegExp(x).test(document.querySelector('.film-bl-says')?.textContent || '') ? true : null), { args: [re.source] }).catch(async () => { throw new Error(`it says “${await says()}”, not ${re}`); });
+            const line = (/** @type {number} */ n, /** @type {RegExp} */ re) => h.waitFor((/** @type {number} */ i, /** @type {string} */ x) => (new RegExp(x).test(document.querySelector(`.film-shot:nth-child(${i}) .film-why`)?.textContent || '') ? true : null), { args: [n, re.source] }).catch(async () => { throw new Error(`the line of shot ${n} never says ${re}: ${JSON.stringify(await st(h)).slice(0, 700)}`); });
+            const starts = () => h.eval(() => { const e = /** @type {any} */ (document.querySelector('.film-bl-from')); return [e.value, [...e.options].map((o) => o.textContent)]; });
+            const wrote = (/** @type {string} */ id, /** @type {string} */ words) => fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/${id}/scene.py: ${words}`);
+            await blender({ on: true, hold: false, file: null, weighs: 0, runs: [], brought: [], ended: 0 }); await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const { projectId } = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; }); await press(h, '.film-shot:nth-child(1) .film-shot-head'); await h.waitFor(() => (document.querySelectorAll('.film-maker option').length === 3 ? true : null));
+            const film = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.path(p)).path, projectId); const has = () => { try { return fs.readdirSync(path.join(film, 'refs', 'blender')).sort(); } catch { return []; } };
+            const theirs = path.join(film, '..', '..', 'The person things'); fs.mkdirSync(theirs, { recursive: true }); const mine = path.join(theirs, 'Secret chair.blend'); fs.writeFileSync(mine, 'BLENDER one'); fs.writeFileSync(path.join(theirs, 'notes.txt'), 'x');
+
+            // No file, a file that is not Blender's, then a heavy one: it is said before the copy, and a no is a no.
+            await fill(h, '.film-maker', 'blender'); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await starts(), await says()], [['', ['An empty scene']], '']);
+            await press(h, PICK); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await says(), has()], ['', []]);
+            await blender({ file: path.join(theirs, 'notes.txt') }); await press(h, PICK); await said(/^“notes\.txt” is not a Blender file\.$/); h.eq((await blender()).brought.length, 0);
+            await blender({ file: mine, weighs: 734003200 }); await press(h, PICK); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await h.screenshot('k51-o-a-heavy-file');
+            h.assert(/“Secret chair\.blend” is heavy: 734 MB/.test(await h.eval((/** @type {string} */ d) => document.querySelector(d)?.textContent || '', DIALOG))); await press(h, `${DIALOG} .chat-dialog-cancel`); h.eq([has(), (await blender()).brought.length], [[], 1]);
+            // Chromium tells a dialog's closing at its next picture: a script presses again before, a person cannot. The No would then have been heard after the second question, and taken for its answer.
+            await h.waitFor(() => (document.querySelector('dialog.chat-dialog') ? null : true));
+            await press(h, PICK); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await press(h, `${DIALOG} .chat-dialog-ok`);
+            await said(/^Not found on this computer, or impossible to copy, so the shot is drawn without: wood\.png\. This file has programs of its own \(rig_ui\.py, drivers: 2\), and LlmOnLan never runs them/);
+            h.eq([await starts(), has(), (await blender()).brought.map((/** @type {any} */ b) => b.most), (await st(h)).film.shots[0].blender], [[FROM, ['An empty scene', 'Secret chair.blend']], ['scene-1.blend', 'scene-1.md'], [5e8, 5e8, 0], { from: FROM }]); h.eq((await st(h)).states[0][1], 'todo'); h.eq(await h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || ''), '', 'it has its copy'); await h.screenshot('k51-o-the-shot-starts-from-it');
+
+            // The agent is sent to the list, and Blender opens the film's copy.
+            await wrote('01-town', "camera([theirs('chair')], 'three-quarter', orbit=120)"); await press(h, '.film-redo'); await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.states[0][1] === 'made', 40000);
+            const one = await blender(); h.eq([one.runs.length, one.runs[0].job.theirs, (await st(h)).film.shots[0].blender], [1, path.join(film, 'refs', 'blender', 'scene-1.blend'), { from: FROM, as: '1920x1080 papier/mer 2' }]);
+            const chat = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg')].map((m) => m.textContent || '').join('\n')); h.assert(/in Blender, starting from the person's own scene \(read refs\/blender\/scene-1\.md first/.test(chat), chat.slice(-600));
+
+            // Another shot from the same file: the copy is there already.
+            await press(h, '.film-shot:nth-child(2) .film-shot-head'); await fill(h, '.film-maker', 'blender'); await h.waitFor(() => (document.querySelectorAll('.film-bl-from:not(:disabled) option').length === 2 ? true : null)); await fill(h, '.film-bl-from', FROM); await until(h, (s) => (s.film.shots[1].blender || {}).from === 'refs/blender/scene-1.md');
+            await wrote('02-bike', "camera([theirs()], 'front')"); await press(h, '.film-redo'); await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.states[1][1] === 'made', 40000); const two = await blender(); h.eq([two.brought.length, two.runs.length, two.runs[1].job.theirs, has()], [3, 2, one.runs[0].job.theirs, ['scene-1.blend', 'scene-1.md']]);
+
+            // Nothing of where it was, nor its name, in the film's folder (its history too) and in what the agent was told.
+            const texts = []; const walk = (/** @type {string} */ d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== '.git') walk(p); } else if (!/\.(mp4|blend|png|webp|ttf)$/.test(e.name)) texts.push(fs.readFileSync(p, 'utf8')); } }; walk(film);
+            const told = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg')].map((m) => m.textContent || '').join('\n')); for (const no of ['Secret', 'person things', 'wood.png', 'rig_ui']) h.assert(![...texts, told].some((x) => x.includes(no)), `${no} is told`);
+            h.assert(/^refs\/blender\/\*\.blend$/m.test(fs.readFileSync(path.join(film, '.gitignore'), 'utf8')), 'the copy is out of the history');
+
+            // The same file, changed since: one copy, the new one, and both shots say that they are to draw again.
+            fs.writeFileSync(mine, 'BLENDER two'); await blender({ weighs: 0 }); await press(h, PICK); await line(1, /or its Blender file: press Draw it again in Blender\.$/); await line(2, /or its Blender file/); h.eq([has(), fs.readFileSync(path.join(film, 'refs', 'blender', 'scene-1.blend'), 'utf8')], [['scene-1.blend', 'scene-1.md'], 'a copy of BLENDER two']);
+            await press(h, '.film-bl-draw:not(:disabled)'); await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[1].blender.as === '1920x1080 papier/mer 2'); h.eq((await st(h)).film.shots[0].blender.as, 'older');
+
+            // Stop while Blender reads another one: the film stays as it was.
+            const other = path.join(theirs, 'Lamp.blend'); fs.writeFileSync(other, 'BLENDER lamp'); const ended = (await blender({ hold: true, file: other })).ended; await press(h, PICK); await said(/^Choose your file\./); await h.waitFor(() => (document.querySelector('.film-bl-from:disabled') ? true : null)); await press(h, '.film-bl-nopick');
+            await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([(await blender({ hold: false })).ended, has(), (await starts())[0]], [ended + 1, ['scene-1.blend', 'scene-1.md'], FROM]);
+
+            // The agent begins while Blender reads: the list is not written under it, but after it.
+            await blender({ hold: true }); await press(h, PICK); await said(/^Choose your file\./); await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'linger' }); return true; }); await until(h, (s) => s.busy); await blender({ hold: false });
+            for (let i = 0; i < 80 && !has().includes('scene-2.md'); i += 1) await new Promise((r) => setTimeout(r, 50)); const mid = await st(h); if (mid.busy) { h.eq(mid.film.shots[1].blender.from, FROM); await said(/^The film has its copy\. The shot starts from it as soon as the agent has finished\.$/); h.eq(await h.eval(() => !!document.querySelector('.film-bl-nopick')), false, 'nothing is left to stop'); } await until(h, (s) => !s.busy && s.checked && s.film.shots[1].blender.from === 'refs/blender/scene-2.md'); h.eq(has(), ['scene-1.blend', 'scene-1.md', 'scene-2.blend', 'scene-2.md']);
+
+            // An empty scene again: what was written for the chair goes, and the shot is to make.
+            await fill(h, '.film-bl-from', ''); await until(h, (s) => s.film.shots[1].blender === undefined && s.film.shots[1].file === undefined && s.states[1][1] === 'todo'); await h.waitFor(() => (document.querySelector('.film-bl-draw') ? null : true)); h.eq(fs.existsSync(path.join(film, 'shots', '02-bike', 'scene.py')), false);
+
+            // A film that comes back without its copy, as one from another computer: it says which file to choose, and draws nothing.
+            fs.rmSync(path.join(film, 'refs', 'blender', 'scene-1.blend')); const drawn = (await blender()).runs.length; await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-bl-draw:not(:disabled)'); await line(1, /^The film has no copy of its Blender file on this computer/); h.eq((await blender()).runs.length, drawn);
+            h.eq([fs.readFileSync(mine, 'utf8'), fs.readdirSync(theirs).sort()], ['BLENDER two', ['Lamp.blend', 'Secret chair.blend', 'notes.txt']], 'theirs is as it was');
         },
     },
     {
@@ -558,6 +840,62 @@ export default [
             await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'Make the end longer.' }); return true; });
             const said = await h.waitFor(() => { const all = [...document.querySelectorAll('#lolchat .chat-msg.assistant')]; const m = all[1]; return m && m.getAttribute('data-status') === 'done' ? m.textContent : null; });
             h.assert(/Earlier in this conversation/.test(said) && /whole in subject\.md, in their own words/.test(said) && said.includes('Make the end longer.') && !said.includes('THE END'), said.slice(0, 600));
+        },
+    },
+    {
+        // FILM_CRAFT_PLAN: a film with matter and light. A shot says what is in it and what must be read; the library places the camera and the
+        // words, here for a phone, and the check says in words what cannot be read, without looking at the picture.
+        name: 'k51-j-a-film-with-matter-and-light-places-its-camera-and-says-what-cannot-be-read',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const list = JSON.stringify({ title: 'Seed', lang: 'en', width: 1080, height: 1920, style: 'matiere', palette: 'soir', shots: [{ id: '01-town', name: 'The seed', seconds: 2.4, ask: 'A seed swells.' }, { id: '02-bike', name: 'The bud', seconds: 2.4, ask: 'It opens.' }] });
+            const shot = (/** @type {string} */ things, words = "[{ say: 'grow', on: 'wall', at: 0.2 }]", more = '') => `import { spring } from '/lol-stage.mjs'; export default (k) => ({ ground: 'night', size: 'close', from: 'front', leave: 'up', see: 'seed', words: ${words}, things: (t) => ({ seed: [{ kind: 'ball', at: [0, 0.5, 0], size: [0.4 + 0.2 * spring(t, 0.2, 1, 0.4), 0.5, 0.4], color: 'a' }]${things} })${more} });`;
+            const redo = (/** @type {string} */ code) => h.waitFor((/** @type {string} */ text) => { const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (!e || !b || b.disabled) return null; e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); return true; }, { timeout: 25000, args: [`write shots/01-town/shot.mjs: ${code}`] });      // (a fault sends the film to the agent by itself: it waits for that turn)
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await press(h, '.film-styles [data-id="matiere"]'); await fill(h, '.film-colours', 'soir'); await press(h, '.film-formats [data-id="tall"]');
+            await fill(h, '.film-about', `write film.json: ${list}`); await press(h, '.film-make');
+            const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            h.eq([first.film.style, first.film.palette, first.film.width, first.film.height], ['matiere', 'soir', 1080, 1920]);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await redo(shot(''));
+            const made = await until(h, (s) => !s.busy && s.checked && s.pictures.includes('01-town') && !['todo', 'busy'].includes(s.states[0][1]));
+            h.eq([made.states[0], made.faults], [['01-town', 'made'], []]);
+            h.assert(/shot 1 of 2, “The seed”, 2\.4 seconds, with matter and light \(the motion-matter skill\), in shots\/01-town\/shot\.mjs/.test(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || '')), 'the agent is told which skill');
+            /** How much of the shot's picture in the list is coral (the evening's a), and how much is as light as its word. */
+            const seen = () => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 90; c.height = 160; const g = /** @type {any} */ (c.getContext('2d')); const k = Math.min(90 / i.width, 160 / i.height); g.drawImage(i, 0, 0, i.width * k, i.height * k); const d = g.getImageData(0, 0, 90, 160).data; let coral = 0; let light = 0; for (let j = 0; j < d.length; j += 4) { const [r, v, b] = [d[j], d[j + 1], d[j + 2]]; if (r > 90 && r > v * 1.5 && r > b * 1.4) coral += 1; if (Math.min(r, v, b) > 150) light += 1; } return { coral: coral / 14400, light: light / 14400, shape: i.width / i.height }; });
+            const look = await seen(); h.assert(look.coral > 0.03 && look.light > 0.004, `a coral seed and its word: ${JSON.stringify(look)}`);
+            await h.screenshot('k51-j-matter');
+            // Its typeface, by the menu: written in the list, and the word is drawn in it. Nothing is asked of the agent.
+            const menu = () => h.eval(() => { const e = /** @type {any} */ (document.querySelector('.film-letters-now')); return [e.hidden, e.value, [...e.options].map((o) => o.textContent)]; });
+            const letters = await menu(); h.eq([letters[0], letters[1], letters[2].length, letters[2][0]], [false, '', 16, 'The style’s own letters']); const seenAs = (/** @type {any} */ h_) => h_.eval(() => /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src); const was = await seenAs(h); const asks = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length);
+            await fill(h, '.film-letters-now', 'syne'); await until(h, (s) => s.film.letters === 'syne' && s.checked && s.pictures.includes('01-town'));
+            await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [was] }); await h.screenshot('k51-j-syne');
+            h.eq([await menu().then((m) => m[1]), await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length)], ['syne', asks]);
+
+            // What cannot be read, a word that does not exist: said in words, and only there; in the computer's language, French or English.
+            await redo(shot(", wall: { kind: 'box', at: [0, 2, 0.9], size: [6, 4, 0.05], color: 'b' }"));
+            const hid = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/“grow” can be read for .* a thing hides it for|« grow » se lit pendant .* quelque chose le cache pendant/.test(hid.faults[0]) && hid.states[1][1] === 'todo', JSON.stringify(hid.faults));
+            // What stands in glass is seen through it: until 2026-12-31 only the empty room was drawn there. (Asked of a shot in fault, so that the picture read is the new one.)
+            await redo(shot(", bell: { kind: 'ball', at: [0, 0.55, 0], size: [0.85, 0.85, 0.85], color: 'ground', matter: 'glass' }", '[]'));
+            await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made'); const inside = await h.waitFor(() => (/** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb'))?.src ? true : null)).then(seen); h.assert(inside.coral > 0.02, `the seed in its glass bell: ${JSON.stringify(inside)}`); await h.screenshot('k51-j-glass');
+            // A round thing is round from every side, and the check says when something is shut inside it: a globe turned a quarter was a coin until 2026-12-31.
+            await redo(shot(", world: { kind: 'figure', name: 'globe', at: [0, -0.3, 0], high: 1.6, turn: [0, 90, 0], color: 'a', t: 0 }", '[]', ", see: 'world'").replace(/size: \[0\.4 .*?, 0\.5, 0\.4\]/, 'size: [0.2, 0.2, 0.2]'));
+            const kept = await until(h, (s) => !s.busy && s.checked && /world/.test(s.faults[0] || '')); h.assert(/“seed” is shut inside “world”|« seed » est enfermé dans « world »/.test(kept.faults[0]), JSON.stringify(kept.faults));
+            const round = await h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; const X = [1e9, 0]; const Y = [1e9, 0]; for (let y = 0; y < c.height; y += 1) for (let x = 0; x < c.width; x += 1) { const j = (y * c.width + x) * 4; if (d[j] > 90 && d[j] > d[j + 1] * 1.5 && d[j] > d[j + 2] * 1.4) { X[0] = Math.min(X[0], x); X[1] = Math.max(X[1], x); Y[0] = Math.min(Y[0], y); Y[1] = Math.max(Y[1], y); } } return (X[1] - X[0]) / (Y[1] - Y[0]); });
+            await h.screenshot('k51-j-round'); h.assert(round > 0.8 && round < 1.25, `a globe seen from its side: ${round.toFixed(2)} times as wide as high`);
+            await redo(shot('', "[]", ", see: 'cat'"));
+            const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" (names nothing in things|ne nomme rien de things) \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
+            // Another style, with no word to the agent: the same shot, in the other film's colours.
+            await redo(shot('')); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
+            await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too'); h.eq((await menu()).slice(0, 2), [false, 'syne'], 'its typeface stays');
+            // The seven flat styles take a typeface too, and give their own back.
+            const clays = [await seenAs(h)]; for (const face of ['anton', '']) { await fill(h, '.film-letters-now', face); await until(h, face ? (s) => s.film.letters === 'anton' && s.checked && s.pictures.length === 2 : (s) => !s.film.letters && s.checked && s.pictures.length === 2); await h.waitFor((/** @type {string} */ src) => { const i = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')); return i && i.src && i.src !== src ? true : null; }, { args: [clays[clays.length - 1]] }); clays.push(await seenAs(h)); }
+            h.eq(new Set(clays).size, 3, 'three typefaces, three pictures'); await h.screenshot('k51-j-clay');
+            // A window without WebGL 2 says so.
+            await redo(shot('').replace(/^(import.*?;) /, "$1 const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; "));
+            const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/this window cannot draw matter and light \(WebGL 2\): take another style|cette fenêtre ne sait pas dessiner la matière et la lumière \(WebGL 2\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
         },
     },
 ];

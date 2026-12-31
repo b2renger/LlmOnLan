@@ -11,12 +11,13 @@ async function standIn(/** @type {{picture: Buffer, film: Buffer}} */ { picture,
     const servers = ALL.list.machines.map(() => http.createServer()); await Promise.all(servers.map((s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(null)))));
     const hosts = servers.map((s) => `127.0.0.1:${/** @type {any} */ (s.address()).port}`);
     const q = makeStandIn(picture, { hosts: Object.fromEntries(ALL.list.machines.map((m, i) => [m.machine, hosts[i]])), made: { png: picture, mp4: film } });
-    /** `now`: where every job is (null: done). `calls`: the tools asked for, and the files received. */
+    /** `now`: where every job is (null: done; { refuse: 'why' }: it takes no job). `calls`: the tools asked for, and the files received. */
     const me = { hosts, calls: /** @type {any[]} */ ([]), now: /** @type {any} */ (null), close: () => { for (const s of servers) { s.closeAllConnections(); s.close(); } } };
     const said = (/** @type {any} */ o) => ({ content: [{ type: 'text', text: JSON.stringify(o) }] });
     /** @param {any} r */ const answer = (r) => {
         const { name, arguments: a = {} } = r.params; me.calls.push({ name, a });
         if (name === 'comfyq_cancel') { me.now = { status: 'cancelled', reason: 'cancelled' }; return said({ job: a.job, status: 'cancelled' }); }
+        if (name === 'comfyq_generate' && me.now && me.now.refuse) return { isError: true, content: [{ type: 'text', text: me.now.refuse }] };
         if (name === 'comfyq_generate') { const out = q.mcp(r); return out.isError ? out : said({ job: JSON.parse(out.content[0].text).job, status: 'scheduled', ahead: 0 }); }
         return name === 'comfyq_job' && me.now ? said({ job: a.job, ...me.now }) : q.mcp(r);
     };

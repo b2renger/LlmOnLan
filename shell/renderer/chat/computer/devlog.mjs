@@ -293,7 +293,8 @@ export function installDevlog(o = {}) {
     await flush();
     /** @type {string|null} */ let png = null;
     try {
-      const res = await door.mark();
+      // No picture of the window while a Watch box has the camera on: what it shows is never kept (docs/context/privacy.md).
+      const res = doc && doc.querySelector('[data-watching]') ? null : await door.mark();
       png = res && res.ok ? res.png || null : null;
     } catch { png = null; }
     const dbg = app && app.host && app.host.debug;
@@ -669,7 +670,7 @@ export function installDevlog(o = {}) {
         return d && Array.isArray(d.parts) ? d.parts.find((/** @type {any} */ p) => p.id === id) : null;
       };
       runner.on((/** @type {any} */ ev) => {
-        if (!ev || !ev.type) return;
+        if (!ev || !ev.type || ev.quiet) return;
         switch (ev.type) {
           case 'start': {
             runnerActive = true;

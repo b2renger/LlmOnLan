@@ -54,6 +54,8 @@ export const TIMEOUTS = Object.freeze({
   run: 5000,
   compute: 5000,
   ping: 1000,
+  // In place of two pings, while a guest of the page gets a model ready on the thread they all share (host.mjs `holds`).
+  hold: 10000,
   snapshot: 5000,
   hideGrace: 10000,
   // The gap before a rebuild's boot is tried once more, when the first boot after a stall failed (host.mjs, review n° 30).

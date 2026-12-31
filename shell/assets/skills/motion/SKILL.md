@@ -4,28 +4,28 @@ description: >
   Make a FILM out of code: a short motion design video (a title, an animated data film, a presentation, a trailer,
   credits, a story with characters) that the page plays and saves as an .mp4. Use when the user asks for a video, a film,
   a clip, an animation to export, an animated title, motion design, an mp4. En français : un film, une vidéo, un
-  générique, un titre animé, une bande-annonce, du motion design, animer des données, exporter en mp4. Not for a web page
+  générique, un titre animé, une bande-annonce, du motion design, animer des données. Not for a web page
   with a few animations, an interactive scene (threejs), a moving background (shader-art) or slides.
 license: MIT
 ---
 
 # A film made of code
 
-LlmOnLan's own skill (some rules of movement learned from cinetic, by Leonxlnx). LlmOnLan serves a library: **styles**,
+LlmOnLan's own skill (some rules from cinetic, by Leonxlnx) and library: **styles**,
 **subjects** already drawn, **places** with depth, a camera. You write the list of shots and **one file a shot**: no player,
 no canvas, no button.
 
 ## 1. Before any code
 
-- **One idea**, in one sentence: what a person will remember.
+- **One idea**, in one sentence: what a person remembers.
 - **One style** (section 2): the one the person names, else the one their subject calls for. The whole film keeps it.
 - **A list of shots**, 3 to 6 for 10 to 30 seconds. For each: its seconds, **who or what is on screen**, in what place, what
-  it does, its words (6 at most, often none). Tell a story: something happens to somebody or to something.
-- Ask for nothing: choose, write, then say in two lines what you chose.
+  it does, its words (6 at most, often none). Something happens to somebody or something.
+- Ask nothing: choose, write, then say in two lines what you chose.
 
 ## 2. The styles: `style(name, { palette })`
 
-| name | what it looks like | palettes | good for |
+| name | its look | palettes | good for |
 |---|---|---|---|
 | `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a message, a school |
 | `papier` | cut paper in layers, real shadows, stop motion | `terre` `mer` | a story, nature, children |
@@ -34,23 +34,26 @@ no canvas, no button.
 | `argile` | soft, round, 3D clay | `bonbon` `menthe` | a product, an app, a welcome |
 | `bd` | comic strip, black outlines, dots, slammed letters | `pop` `nuit` | humour, action, sport |
 | `neon` | tubes of light in the night | `ville` `foret` | technology, games, a concert |
+| `matiere` | solid clay, glass, metal, studio light | `studio` `soir` | an object, how a thing works, an opening |
+
+**`matiere`:** read the `motion-matter` skill first: it replaces parts 4 and 5, and what a shot's file holds.
 
 ## 3. The files
 
-`index.html` is this line, whole, and nothing else (already there? never touch it):
+`index.html`, this line and nothing else (already there? never touch it):
 
 ```html
 <!doctype html><html lang="fr"><meta charset="utf-8"><title>Film</title><body><script type="module" src="/lol-film.mjs"></script></body></html>
 ```
 
-`film.json`, the list. `ask` is what happens, one sentence the person will read and change.
+`film.json`, the list. `ask` is what happens, one sentence the person reads and changes.
 
 ```json
 { "title": "Lina", "lang": "fr", "width": 1920, "height": 1080, "style": "papier", "palette": "mer", "shots": [
   { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina traverse la ville à pied, un lundi matin." } ] }
 ```
 
-`look.mjs`, what several shots share: `export const lina = { hair: 'long', top: 'a', legs: 'b', skin: 'skin2' };`
+`look.mjs`, what several shots share: `export const lina = { hairColor: 'hair1', top: 'a', legs: 'b', skin: 'skin2' };`
 
 `shots/01-depart/shot.mjs`, one shot; `k` is the film's style, given to you:
 
@@ -72,26 +75,27 @@ export default (k) => ({
 ```
 
 - **A new film:** `film.json` (already there? keep its `width`, `height`, `style`, `palette`), then `look.mjs`, then every shot.
-- **One shot to redo:** write that shot's file only. The rest is put back if you change it.
-- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. An older film with its shots in `index.html`: change it there.
+- **One shot to redo:** its file only: the rest is put back.
+- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. A film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
-`{ seconds, width, height }`. Any moment may be asked, in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
-variable that grows. The ground, the grain and the passages are the style's: do not draw them.
+`{ seconds, width, height }`. Moments come in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
+variable that grows. Ground, grain and passages are the style's: do not draw them.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
-- Pixels: 1920 × 1080; 1080 × 1920 for a phone, 1080 × 1080 for a square.
+- Pixels: 1920 × 1080, 1080 × 1920 (a phone) or 1080 × 1080.
 - Beside `draw`, when needed: `enter: 'cut'` (else the style's own passage), `sound`.
+- Other letters, when asked: `"letters"` in `film.json` (names: `motion-matter` skill, section 2).
 
 ## 4. What you can put
 
 `k.put(g, 'name', { x, y, size, show, turn, color })`: `x` its middle, `y` its foot, **both from the top left corner** (`y: 300` is in the sky;
 leave `y` out: it stands on the floor of the place), `size` its height in pixels, `show` 0 to 1 makes it arrive, `turn` in radians. Subjects move by themselves.
 
-- **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `hair` (`court long chignon boucles bob casquette`),
-  `top`, `legs`, `skin` (`skin0` to `skin3`), `face: -1` to look left (who walks to the left needs it). `who: 5` gives somebody else each number. `crowd` with `n`,
-  `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
+- **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `top`, `legs`,
+  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `scarf`, `hat`: a colour; for one shot, in its `put`: `scarf: 'c'`. `face: -1`: looks, walks left. Seated, on a stool
+  (`seat: false`: none). `who: 5` gives somebody else each number. `crowd` with `n`, `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
   trophy lamp shelf note cat chart pin drop fish bird flower car bread ball. (`plane` is paper, `note` music, `bubble` speech.)
@@ -103,7 +107,7 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
 - **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, big letters, `y` their top, `\n` breaks the line; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
 
-**What is not in the list, draw it** in the same style, from its outline, standing on 0, 0 and about 300 high:
+**What is not in the list, draw it** in the same style, from its outline, standing on 0, 0, about 300 high:
 
 ```js
 const kite = (k, g, o) => {
@@ -123,13 +127,13 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
   the right and comes in on the left.
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
   over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
-- **Arrive, then stay.** 0.4 to 0.9 seconds to arrive, one after the other (0.15 apart), then hold. Words stay whole for 1.5 seconds.
-- **Never an empty picture at `t = 0`:** the place and its main subject are there.
-- End on the thing to remember, for 2 seconds, still.
+- **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart), then hold. Words stay whole for 1.5 s.
+- **Never empty at `t = 0`:** the place and its main subject are there.
+- End on the thing to remember, for 2 s, still.
 
 ## 6. What the project holds
 
-Only files that are in the project (look; never invent one). Load them before the first picture:
+Only files of the project (look; never invent one), loaded first:
 
 ```js
 // add picture, clip, drawing to the import line
@@ -137,20 +141,19 @@ export default async (k) => {
   const photo = await picture('refs/photo.jpg'), sea = await clip('refs/vague.mp4'), logo = await drawing('refs/logo.svg');
   return { draw(g, t) { /* … */ } };
 };
-// in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })   // no w: it fills the picture
-// in an async draw: k.photo(g, await sea.at(t))                         a clip; sea.seconds is its length
-// k.put(g, logo, { x: 960, size: 400 })                                 an SVG becomes a subject
+// in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })  // no w: it fills the picture
+// in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds is its length
+// k.put(g, logo, { x: 960, size: 400 })  an SVG becomes a subject
 ```
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
 - **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
-  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: the person books it.
+  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: LlmOnLan books a picture, the person a clip.
 
 ## 7. When you have written it
 
 **You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong (an empty shot, one that does not move, a text cut, hidden or hard to read). If errors
-  come back to you, fix those shots.
-- To show it to you, the person presses **Planche** (Contact sheet) in the page, then **Annotate** and **Send to the agent**.
-- Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**). The .mp4 is their file; the page needs LlmOnLan.
+- LlmOnLan runs the page and says what is wrong (a still shot, a text cut or hard to read): fix those shots.
+- To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
+- Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).

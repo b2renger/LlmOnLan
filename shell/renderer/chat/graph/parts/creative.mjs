@@ -26,6 +26,7 @@
 
 import { t } from '../../core/i18n.mjs';
 import '../../strings/parts-creative.en.mjs';
+import { FOUND_SCHEMA } from '../found.mjs';
 
 /** @typedef {import('../../core/types.mjs').PartPreset} PartPreset */
 
@@ -35,8 +36,12 @@ export const CREATIVE_PRESET_IDS = Object.freeze([
   'p5', 'three', 'svg', 'html', 'markdown', 'graph',
   'write-p5', 'write-three', 'write-svg', 'write-html',
   'describe-image', 'write-code', 'write-laya',
+  // docs/plans/COMPUTER_SENSES_PLAN.md step 1.
+  'where-is-it',
   // docs/archive/plans/COMPUTER_VOICE_PLAN.md (2026-10-12): a p5 face for a Converse box (§4's sketch, grown).
   'voice-face',
+  // docs/plans/COMPUTER_SENSES_PLAN.md step 2: a p5 sketch that listens to a Watch box.
+  'follow-hand',
 ]);
 
 /** The answer shape of "Write a Laya question": what a Classify box's `question` port reads. */
@@ -191,6 +196,46 @@ export const STARTER = Object.freeze({
     '  text(said.slice(0, 60), width / 2, height - 16);',
     '}',
   ].join('\n'),
+  // docs/plans/COMPUTER_SENSES_PLAN.md step 2: what a Watch box sees, in a sketch. It draws with the tip of the first
+  // finger; with any other thing to look for, with the middle of the first thing found.
+  'follow-hand': [
+    '// Draw with your finger. Press Live on this box, then Start on a Watch box.',
+    "// lol.on('watch', ...) hears what the camera sees, picture after picture.",
+    '// Every place is a part of the picture, 0 to 1: times width, times height.',
+    'let trail = [];',
+    'let size = 14;',
+    '',
+    "lol.on('watch', (e) => {",
+    '  const f = e.found[0];             // the first thing found, if there is one',
+    '  if (!f) return;',
+    '  const p = f.points || {};',
+    '  const tip = p.index_finger_tip || { x: f.x + f.w / 2, y: f.y + f.h / 2 };',
+    '  trail.push(tip);',
+    '  if (trail.length > 60) trail.shift();',
+    '  if (p.thumb_tip && p.index_finger_tip) {',
+    '    // thumb and finger apart: a thick line; pinched: a thin one',
+    '    size = 4 + 120 * dist(p.thumb_tip.x, p.thumb_tip.y, tip.x, tip.y);',
+    '  }',
+    '});',
+    '',
+    'function setup() {',
+    '  createCanvas(400, 300);',
+    '  textAlign(CENTER, CENTER);',
+    '}',
+    '',
+    'function draw() {',
+    '  background(24, 24, 27);',
+    '  noStroke();',
+    '  trail.forEach((p, i) => {',
+    '    fill(16, 185, 129, map(i, 0, trail.length, 20, 255));',
+    '    circle(p.x * width, p.y * height, size);',
+    '  });',
+    '  if (!trail.length) {',
+    '    fill(161, 161, 170);',
+    "    text('Show me your hand', width / 2, height / 2);",
+    '  }',
+    '}',
+  ].join('\n'),
   markdown: [
     '# A markdown view',
     '',
@@ -321,6 +366,14 @@ export function creativePresets() {
       settings: { instruction: t('parts.writeLayaAsk'), shape: 'json', schema: LAYA_QUESTION_SCHEMA }, match: { schema: LAYA_QUESTION_SCHEMA },
     },
     {
+      // COMPUTER_SENSES_PLAN step 1: a picture and a few words in, boxes out. It matches on its answer shape, so any
+      // words keep the title; the rules about the boxes ride the system message (graph/bind.mjs planFor).
+      id: 'where-is-it', type: 'ask', group: 'think', order: 247, glyph: '⌖',
+      label: t('parts.whereLabel'), title: t('parts.whereLabel'), desc: t('parts.whereDesc'),
+      keywords: ['find', 'locate', 'detect', 'object', 'box', 'bounding box', 'count', 'how many', 'vision', 'picture', 'image', 'photo'],
+      settings: { instruction: t('parts.whereAsk'), shape: 'json', schema: FOUND_SCHEMA }, match: { schema: FOUND_SCHEMA }, size: { w: 380, h: 480 },
+    },
+    {
       // docs/archive/plans/COMPUTER_VOICE_PLAN.md: a p5 sketch that is a Converse box's face. It matches on its own code
       // (edit it and it is a plain p5.js sketch, as describe-image does with its question); a box
       // matching two presets takes the one with more keys (presetOf).
@@ -329,6 +382,13 @@ export function creativePresets() {
       keywords: ['voice', 'face', 'conversation', 'converse', 'avatar', 'bot', 'character', 'p5js', 'lol.on'],
       settings: { mode: 'p5', source: /** @type {any} */ (STARTER)['voice-face'], w: 400, h: 300, locked: false },
       match: { mode: 'p5', source: /** @type {any} */ (STARTER)['voice-face'] }, size: { w: 380, h: 520 },
+    },
+    {
+      id: 'follow-hand', type: 'preview', group: 'show', order: 816, glyph: '◉',
+      label: t('parts.creativeFollowLabel'), title: t('parts.creativeFollowLabel'), desc: t('parts.creativeFollowDesc'),
+      keywords: ['hand', 'finger', 'body', 'follow', 'watch', 'camera', 'gesture', 'p5js', 'lol.on'],
+      settings: { mode: 'p5', source: /** @type {any} */ (STARTER)['follow-hand'], w: 400, h: 300, locked: false },
+      match: { mode: 'p5', source: /** @type {any} */ (STARTER)['follow-hand'] }, size: { w: 380, h: 520 },
     },
   ].map((p) => /** @type {PartPreset} */ (/** @type {any} */ (p)));
 }

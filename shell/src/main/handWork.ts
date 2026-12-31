@@ -105,10 +105,11 @@ export function unkept(film: string, lines: string[]): void {
     const f = path.join(film, '.gitignore'); if (!straight(film, f)) return; let had = ''; try { had = fs.readFileSync(f, 'utf8'); } catch { /* none yet */ }
     const more = lines.filter((l) => !had.split(/\r?\n/).includes(l)); if (more.length) fs.writeFileSync(f, `${had}${had && !had.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);
 }
-/** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment. */
-export async function put(from: string, to: string): Promise<void> {
+/** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment; it is not put there any more when `wanted` says so meanwhile. */
+export async function put(from: string, to: string, wanted = () => true): Promise<void> {
     const near = `${to}.handwork.tmp`; fs.rmSync(near, { force: true }); fs.copyFileSync(from, near, fs.constants.COPYFILE_EXCL);
     for (let left = 20; ; left--) {
+        if (!wanted()) { fs.rmSync(near, { force: true }); return; }
         try { fs.renameSync(near, to); return; } catch (e) { if (left <= 0) { fs.rmSync(near, { force: true }); throw e; } await new Promise((r) => setTimeout(r, 250)); }
     }
 }
@@ -121,13 +122,14 @@ export function relinked(text: string, dir: string): string {
         return parts.length > 1 && parts[parts.length - 1] === 'shot.mp4' && parts[parts.length - 2] === path.basename(dir) && path.resolve(at) !== path.resolve(dir, 'shot.mp4') ? `${key}"shot.mp4"` : all;
     });
 }
-/** PURE: the steps that put the shot's pictures under the drawing, on a locked layer that no export shows. `old`: the guide there already. */
+/** PURE: the steps that put the shot's pictures under the drawing, on a locked layer that no export shows. `old`: the guide there already.
+ *  x and y are where the picture's top left corner goes: AniCraft places an imported picture by that corner, whatever its scale. */
 export function guideSteps(files: string[], film: HandFilm, scale: number, old: { layer: number; bitmaps: number[] } | null): Array<{ cmd: string; params: Record<string, unknown> }> {
     const step = (cmd: string, params: Record<string, unknown>) => ({ cmd, params });
     return [
         ...(old ? [step('layer.select', { layer: old.layer }), step('layer.toggle_lock', { layer: old.layer, on: false }), ...(old.bitmaps.length ? [step('library.delete', { items: old.bitmaps.map((bitmap) => ({ bitmap })), confirm: true })] : [])] : [step('layer.rename', { name: GUIDE })]),
         step('timeline.insert_blank_keyframe', { frame: 0, count: files.length, advance: false }),
-        ...files.flatMap((f, i) => [step('timeline.goto', { frame: i }), step('file.import', { path: f, layer: 'active' }), step('element.set_transform', { sx: scale, sy: scale, x: film.width / 2, y: film.height / 2 })]),
+        ...files.flatMap((f, i) => [step('timeline.goto', { frame: i }), step('file.import', { path: f, layer: 'active' }), step('element.set_transform', { sx: scale, sy: scale, x: 0, y: 0 })]),
         step('layer.set_properties', { type: 'guide', locked: true }),
         ...(old ? [] : [step('layer.new', { name: 'My drawing' })]),
         step('timeline.goto', { frame: 0 }),

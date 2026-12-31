@@ -90,6 +90,18 @@ function endProcess(name) {
   for (const lost of others) lost();
 }
 
+/**
+ * A model that gets ready may hold the thread the guests share: 260 ms on a fast workstation (2026-12-31, graph/eye.mjs on the
+ * graphics card), so more than a second on a slow laptop, where two pings would have a sketch that did nothing wrong ended.
+ * The request says so (`holds`). While it is in hand, and one ping longer for the late answers, the watchdogs of this page
+ * wait T.hold without a sign in place of two pings: a guest that hangs meanwhile is still ended, a few seconds later.
+ * ponytail: this page's watchdogs only; LOL Vibe's page in its own window keeps its two pings.
+ */
+let holding = 0;
+let heldUntil = 0;
+/** @param {number} missed @param {{ping: number, hold: number}} T */
+const tooLong = (missed, T) => missed >= (holding || Date.now() < heldUntil ? Math.max(2, Math.ceil(T.hold / T.ping)) : 2);
+
 /** A failure shaped like the guest's own, so a caller has ONE error shape to show. */
 const fail = (/** @type {string} */ message) => ({ message, stack: '', line: 0, col: 0 });
 
@@ -291,7 +303,7 @@ export function createSandbox(o = {}) {
     pingTimer = setInterval(() => {
       if (!frame) return;
       missed++;
-      if (missed >= 2 && state !== 'stalled') {
+      if (tooLong(missed, T) && state !== 'stalled') {
         // Nothing asked of this guest, and others beside it: as likely their loop as its own. The process ends all the
         // same, but it is no stall of a box: no notice, and no step towards the pause.
         if (!waiting.size && up.size > 1) { destroyFrame('ping'); return; }
@@ -618,7 +630,7 @@ export function createSandbox(o = {}) {
       lping = setInterval(() => {
         if (!lframe) return;
         lmissed++;
-        if (lmissed >= 2) { end('stalled'); return; }
+        if (tooLong(lmissed, T)) { end('stalled'); return; }
         lpost('ping', { seq: ++lseq });
       }, T.ping);
     }
@@ -750,7 +762,8 @@ export function createSandbox(o = {}) {
 
     /** Deterministic JavaScript that RETURNS a value (the `Code` part). The value crosses as a
      * JSON STRING so the host can cap the bytes before it parses anything.
-     * @param {{code: string, inputs?: object, timeoutMs?: number, signal?: AbortSignal, rearm?: boolean}} req
+     * @param {{code: string, inputs?: object, timeoutMs?: number, signal?: AbortSignal, rearm?: boolean, holds?: boolean}} req
+     *   `holds`: it may hold the guests' thread for seconds (tooLong)
      * @returns {Promise<{ok: boolean, ms: number, json: string|null, error: any}>} */
     async compute(req) {
       rearmIfAllowed(req);
@@ -760,7 +773,9 @@ export function createSandbox(o = {}) {
       setState('running');
       await ensureLibs(libsFor('compute', String(req.code || '')));
       const g = gen;
+      if (req.holds) holding++;
       const out = await ask('compute', { code: String(req.code || ''), inputs: req.inputs || {} }, req.timeoutMs || T.compute, req.signal);
+      if (req.holds) { holding--; heldUntil = Date.now() + T.ping; }
       if (out && out.timeout && gen === g) await onStall('compute-timeout');
       else if (state !== 'disabled' && state !== 'booting') setState(frame ? 'ready' : 'idle');
       return { ok: !!out.ok, ms: out.ms || 0, json: out.json === undefined ? null : out.json, error: out.error || null, ...(out && out.timeout ? { timeout: true } : {}) };

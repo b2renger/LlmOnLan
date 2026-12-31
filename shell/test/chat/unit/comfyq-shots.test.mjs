@@ -19,7 +19,7 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10])
 
 export default (/** @type {any} */ test) => {
   const { createShotJobs, installShotJobs } = require(path.join(BUILD, 'shotJobs.js')); const { comfyqShots, cardFor, settingsFor } = require(path.join(BUILD, 'comfyqShots.js'));
-  const { makeComfyqOwn } = require(path.join(BUILD, 'comfyqOwn.js')); const { standIn } = require(path.join(HERE, '..', '..', 'comfyq-standin.cjs'));
+  const { makeComfyqOwn, Refused } = require(path.join(BUILD, 'comfyqOwn.js')); const { standIn } = require(path.join(HERE, '..', '..', 'comfyq-standin.cjs'));
 
   /** @param {(l: any) => Promise<void>} body @param {any} [o] */
   const world = async (body, o = {}) => {
@@ -86,6 +86,65 @@ export default (/** @type {any} */ test) => {
     const c = l.q.calls.find((/** @type {any} */ x) => x.name === 'comfyq_cancel'); assert.equal(c.a.name, 'LlmOnLan'); assert.deepEqual(jobs.of('p1'), []); await l.settle(jobs); assert.deepEqual(l.files(), []);
     l.q.now = { status: 'scheduled', ahead: 1 }; await jobs.make('p1', '01-a', 'comfyq', picture); l.off = true; assert.equal((await jobs.stop('p1', '01-a')).code, 'E_LEFT'); assert.deepEqual(jobs.of('p1'), []);
     const n = l.booked().length; assert.equal((await jobs.make('p1', '01-a', 'comfyq', picture)).code, 'E_REFUSED', 'nothing was booked: it can be asked again'); l.off = false; l.q.now = null; assert.equal(l.booked().length, n);
+  }));
+
+  test('shots: a Stop pressed while the job is being asked for holds: it is taken out as soon as it has a name', async () => world(async (l) => {
+    /** @type {(v: string) => void} */ let named = () => {}; /** @type {string[]} */ const stopped = []; const maker = { start: () => new Promise((r) => { named = r; }), look: async () => ({ state: 'made' }), take: async () => ({ ext: 'png', bytes: PNG }), stop: async (/** @type {string} */ r) => { stopped.push(r); } };
+    /** @type {any[]} */ const said = []; const jobs = createShotJobs({ folder: async () => path.join(l.root, 'p1'), emit: (/** @type {any} */ m) => said.push(m), memory: path.join(l.root, 'other.json'), makers: { comfyq: maker }, everyMs: 5 });
+    const asked = jobs.make('p1', '01-a', 'comfyq', picture); await new Promise((r) => setTimeout(r, 20)); assert.deepEqual(await jobs.stop('p1', '01-a'), { ok: true }); named('job-1');
+    assert.equal((await asked).code, 'E_STOPPED'); assert.deepEqual([stopped, jobs.of('p1'), said], [['job-1'], [], []]);
+    const next = jobs.make('p1', '01-a', 'comfyq', picture); await new Promise((r) => setTimeout(r, 20)); named('job-2'); assert.deepEqual(await next, { ok: true }, 'the next one is not held back'); jobs.end();
+  }));
+
+  // The review of v0.2.38: two makers that only note what they are told, and what the film hears.
+  const film3d = { what: 'film', prompt: 'import lol3d', film: FILM }; const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms)); let nth = 0;
+  /** @param {any} l @param {{comfyq?: any, blender?: any, everyMs?: number}} [x] */
+  const two = (l, x = {}) => {
+    /** @type {string[]} */ const told = []; /** @type {any[]} */ const said = []; nth += 1; const memory = path.join(l.root, `two-${nth}.json`);
+    const maker = (/** @type {string} */ name, /** @type {any} */ y) => ({ start: async () => { told.push(`${name} start`); return `${name}-1`; }, look: async () => ({ state: 'waiting' }), take: async () => ({ ext: name === 'blender' ? 'mp4' : 'png', bytes: name === 'blender' ? MP4 : PNG }), stop: async (/** @type {string} */ ref) => { told.push(`stop ${ref}`); }, ...y });
+    const jobs = createShotJobs({ folder: async () => path.join(l.root, 'p1'), emit: (/** @type {any} */ m) => said.push([m.maker, m.state, m.code || m.file || '']), memory, makers: { comfyq: maker('comfyq', x.comfyq), blender: maker('blender', x.blender) }, everyMs: x.everyMs || 1e6 });
+    return { jobs, told, said, memory, now: () => jobs.of('p1').map((/** @type {any} */ j) => [j.shotId, j.maker, j.what, j.state]) };
+  };
+  /** The disk refuses to put a file in its place, `times` times: what an antivirus or a program that plays it does. @param {string} name @param {number} times @param {() => Promise<void>} body */
+  const held = async (name, times, body) => { const real = fs.renameSync; let left = times; fs.renameSync = (from, to) => { if (String(to).endsWith(name) && left > 0) { left -= 1; throw Object.assign(new Error('EPERM'), { code: 'EPERM' }); } return real(from, to); }; try { await body(); assert.equal(left, 0, 'the disk refused'); } finally { fs.renameSync = real; } };
+
+  test('shots: a shot that goes to another maker leaves nothing at the first one: its job is stopped there, and a stop that is refused is said', async () => world(async (l) => {
+    const a = two(l); await a.jobs.make('p1', '01-a', 'comfyq', picture); await tick(); assert.deepEqual(await a.jobs.make('p1', '01-a', 'blender', film3d), { ok: true });
+    assert.deepEqual(a.told, ['comfyq start', 'stop comfyq-1', 'blender start']); assert.deepEqual(a.now(), [['01-a', 'blender', 'film', 'waiting']]); a.jobs.end();
+    // ComfyQ is off: Blender does not wait for it, and the person reads that it did not confirm.
+    const b = two(l, { comfyq: { stop: async () => { await tick(40); throw new Error('off'); } } }); await b.jobs.make('p1', '01-a', 'comfyq', picture); await tick(); assert.deepEqual(await b.jobs.make('p1', '01-a', 'blender', film3d), { ok: true });
+    assert.equal(b.said.some((x) => x[1] === 'failed'), false, 'Blender has begun before ComfyQ answers'); await tick(80); assert.deepEqual(b.said.filter((x) => x[1] === 'failed'), [['comfyq', 'failed', 'E_LEFT']]); assert.deepEqual(b.now(), [['01-a', 'blender', 'film', 'waiting']]); b.jobs.end();
+    // Still being asked for: out as soon as it has a name, and a Stop meanwhile is for the shot's maker of now.
+    let named = (/** @type {string} */ _) => {}; const c = two(l, { comfyq: { start: () => new Promise((r) => { named = r; }) } }); const asked = c.jobs.make('p1', '01-a', 'comfyq', picture); await tick(); assert.deepEqual(await c.jobs.make('p1', '01-a', 'blender', film3d), { ok: true });
+    assert.deepEqual(await c.jobs.stop('p1', '01-a'), { ok: true }); assert.deepEqual(c.told, ['blender start', 'stop blender-1']); named('comfyq-1'); assert.equal((await asked).code, 'E_STOPPED'); assert.deepEqual(c.told.slice(2), ['stop comfyq-1']); assert.deepEqual(c.now(), []); c.jobs.end();
+  }));
+
+  test('shots: a Stop, then a refusal: nothing was booked and nothing failed; no answer at all is said, for the job may be under way', async () => world(async (l) => {
+    for (const [e, code, heard] of [[new Refused('no card'), 'E_STOPPED', []], [new Error('timeout'), 'E_SILENT', [['comfyq', 'failed', 'E_SILENT']]]]) {
+      let end = (/** @type {any} */ _) => {}; const w = two(l, { comfyq: { start: () => new Promise((_r, no) => { end = no; }) } }); const asked = w.jobs.make('p1', '01-a', 'comfyq', picture); await tick();
+      assert.deepEqual(await w.jobs.stop('p1', '01-a'), { ok: true }); end(e); assert.equal((await asked).code, code); assert.deepEqual(w.said, heard); w.jobs.end();
+    }
+  }));
+
+  test('shots: a film opened again while its picture is being asked for shows it, with its Stop, and hears what came of it', async () => world(async (l) => {
+    let end = (/** @type {any} */ _) => {}; const w = two(l, { comfyq: { start: () => new Promise((_r, no) => { end = no; }) } }); const asked = w.jobs.make('p1', '01-a', 'comfyq', picture); await tick();
+    assert.deepEqual(w.now(), [['01-a', 'comfyq', 'picture', 'booking']]); assert.deepEqual(w.jobs.of('p2'), [], 'the other films show nothing');
+    end(new Refused('no card')); assert.equal((await asked).code, 'E_REFUSED'); assert.deepEqual(w.said, [['comfyq', 'failed', 'E_REFUSED']]); assert.deepEqual(w.now(), []);
+    const again = w.jobs.make('p1', '01-a', 'comfyq', picture); await tick(); await w.jobs.stop('p1', '01-a'); assert.deepEqual(w.now(), [], 'stopped: not shown any more'); end(new Refused('no card')); await again; w.jobs.end();
+  }));
+
+  test('shots: a Stop while a program holds the shot\'s file: the shot stays as it was, and nothing is said to be made', async () => world(async (l) => {
+    fs.writeFileSync(l.at('shot.mp4'), 'the one before');
+    await held('shot.mp4', 1, async () => {
+      const w = two(l, { blender: { look: async () => ({ state: 'made' }) } }); await w.jobs.make('p1', '01-a', 'blender', film3d); await tick(60); assert.deepEqual(await w.jobs.stop('p1', '01-a'), { ok: true }); await tick(350);
+      assert.equal(fs.readFileSync(l.at('shot.mp4'), 'utf8'), 'the one before'); assert.deepEqual(l.files(), ['shot.mp4']); assert.equal(w.said.some((x) => x[1] === 'made'), false); assert.deepEqual(w.now(), []); w.jobs.end();
+    });
+  }));
+
+  test('shots: the file of the jobs, held for an instant, fails no booking and hides no picture; it is written again', async () => world(async (l) => {
+    let state = 'waiting'; const w = two(l, { comfyq: { look: async () => ({ state }) }, everyMs: 20 }); const name = path.basename(w.memory);
+    await held(name, 1, async () => { assert.deepEqual(await w.jobs.make('p1', '01-a', 'comfyq', picture), { ok: true }); await tick(80); }); assert.deepEqual(JSON.parse(fs.readFileSync(w.memory, 'utf8')).map((/** @type {any} */ j) => j.ref), ['comfyq-1'], 'a restart finds it');
+    await held(name, 1, async () => { state = 'made'; await tick(120); }); assert.deepEqual(w.said.at(-1), ['comfyq', 'made', 'picture-1.png']); assert.equal(JSON.parse(fs.readFileSync(w.memory, 'utf8'))[0].file, 'picture-1.png'); w.jobs.end();
   }));
 
   test('shots: an answer that never comes after a booking is not asked for again', async () => world(async (l) => {

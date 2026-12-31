@@ -1,7 +1,8 @@
 # COMPUTER_SENSES_PLAN: the Computer sees and hears, live
 
 **Status: step 0 approved by the owner, 2026-12-30 (*"Vision: a yes to measure it … => Yes"*), and measured on this computer;
-and on a MacBook M1. Steps 1 to 3 approved by the owner, 2026-12-30 (22:33, *"Yes to all"*: LOL Computer finds and follows objects, bodies and hands), being built. Steps 4 and later: proposed.** The asks: *"object detections with bounding
+and on a MacBook M1. Steps 1 to 3 approved by the owner, 2026-12-30 (22:33, *"Yes to all"*: LOL Computer finds and follows objects, bodies and hands), built the same night on the branch `computer-senses`, not released: see
+*What was built*. Steps 4 and later: proposed.** The asks: *"object detections with bounding
 boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
 in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Teaching
@@ -79,6 +80,31 @@ question 2 of the teaching plan.
 
 **Why (6) is an experiment and not a feature:** Metric6D is eight days old, and a part of it (nvdiffrast), like BundleSDF, is
 licensed for research and evaluation only. We can learn with it. We can't hand it out.
+
+## What was built (2026-12-30, steps 1 to 3)
+
+- **Step 1, "Where is it?"**: done. A preset of the Instruction box. Twenty pictures checked by eye (ten we drew, ten of this repository, no photo of a person): of 41 things
+  to find, 37 boxed rightly, one box too large, three people side by side taken as one; nothing invented where there was none.
+  [The pictures and the table](../spike/results/where-is-it-2026-12-30/README.md). They are drawings, not your photos: that check is still yours.
+- **Step 2, Watch: hands, body, face**: built. Stop and everything else that must turn the camera off do, and no picture leaves, with a control where a model that tries is stopped (`k55-watch`). The real
+  MediaPipe 0.10.35 follows a drawn hand, body and face in the app's own closed page (`k56-watch-real`). **Not held yet:** ten minutes at the laptop's speed; no real camera and no real person were tried.
+- **Step 3, objects and *the same one again***: built, by position, then by colour (DINOv2 is not approved for download). On a drawn film the follower had never been tuned on, a red cup
+  left ten times and had its number again at each of the ten returns; in two of them the hand bringing another cup carried that number for one or two pictures, so **8 of 10** by the strict count
+  (`follow` test). The same at every speed from 4 to 50 pictures a second, on boxes drawn between the film's own pictures (corrected 2026-12-31: it had been scored at five only, and kept 2 or 3 of 10 at a graphics card's speed). [The film and what it loses](../spike/results/watch-cups-2026-12-30/README.md).
+- **On a graphics card** (2026-12-31, the RTX PRO 6000, half a minute each, our drawings as the camera): hands, body and face hold the camera's 30 pictures a second. Objects had
+  used the processor, 5 a second, without a word: the worker of a closed page has no `navigator.gpu`, the page itself has. The objects' model runs in the page now, and the box says which one it uses
+  and why: 30 to 31 a second for half a minute, about 270 MiB of the card. It opens on the thread a ▶ Live sketch draws on (260 ms there, more on a slow laptop), so the watchdogs wait up to 10 s
+  while it does. Ten minutes of objects on the card (2026-12-31, 02:08 to 02:18): 30 to 31 pictures a second, but for one reading of 17 while a film was written on the same card; the memory is a sawtooth between 1322 and 1761 MB whose low point did not move (1322 MB in the first half, 1324 in the second). **Ten minutes of hands: not run yet.**
+- **The camera when something beside it hangs** (2026-12-31, the released client's new `endGuest` ends every closed page at once): it stayed open 14 to 16.5 s after such an end, now 3 to 4 ms, or about
+  half a second when the loop is in another window (`k55-watch`, a stand-in model and Chromium's fake camera). A look over 20 s stops the box alone, and the sketch beside it goes on.
+- **Not built:** a video file as the source, several bodies at once, outlines, *Find…* with your words live (OWLv2). *Follow my hand* is the only ready sketch: the three graphs are step 5.
+- **Published, 2026-12-31 12:31** (the owner's yes, 12:23): the GitHub release `senses-1` holds nine files and their licences (names, sizes and sums in `shell/src/main/senses.ts`), made the way
+  [release.md](../context/release.md) says (▸ *A release that holds files, not the app*). Or eight of the nine fetched from their makers, held to the same sums; only our ONNX copy of LibreYOLO26 would be ours to publish.
+- **The licences allow it** (each page read 2026-12-30): Apache 2.0 for MediaPipe, its three models and LibreYOLO26, MIT for the ONNX runtime; each wants its licence text beside the
+  file, Apache its NOTICE too. A collaborator of MediaPipe's project, asked about the face model: *"Our source and the models (unless otherwise noted) are licensed under Apache2"*
+  ([#6355](https://github.com/google-ai-edge/mediapipe/issues/6355), 2026-10-05). A question about one small geometry file inside that model has no answer yet.
+- **Without the face model:** take its line out of `senses.ts`. *A face* then says it is not available and the rest works. Lost: the 478 points of a face (a mask, an eye that opens, a mouth that
+  draws). *A body* still gives the nose, the eyes, the ears and the corners of the mouth.
 
 ## Choices
 

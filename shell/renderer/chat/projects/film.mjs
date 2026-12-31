@@ -3,20 +3,29 @@
 //
 // A film is a project folder of kind 'film': film.json (the list of shots), look.mjs (what several shots share),
 // shots/<id>/shot.mjs (one file a shot), and an index.html of one line that loads assets/agent-page/lol-film.mjs, which
-// nobody edits. ui/film-panel.mjs shows and changes the list; the coding agent writes the shots (skills/motion, part 8).
+// nobody edits. ui/film-panel.mjs shows and changes the list; the coding agent writes the shots (skills/motion).
 
 import { hash } from '../core/ids.mjs';
 
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
   affiche: ['rouge', 'nuit'], papier: ['terre', 'mer'], riso: ['rose', 'menthe'], carnet: ['encre', 'tableau'],
-  argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'],
+  argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'], matiere: ['studio', 'soir'],
 });
+/** The typefaces that come with LlmOnLan, three of each kind (the owner, 2026-12-31): assets/agent-page/lol-<name>.ttf, and the name its maker gave it. film.json's "letters"; without it, a style's own, which is the first one for matter and light. */
+export const TYPEFACES = Object.freeze({
+  plain: { bricolage: 'Bricolage Grotesque', outfit: 'Outfit', archivo: 'Archivo' },
+  serif: { fraunces: 'Fraunces', instrument: 'Instrument Serif', young: 'Young Serif' },
+  big: { syne: 'Syne', unbounded: 'Unbounded', anton: 'Anton' },
+  hand: { brush: 'Caveat Brush', gochi: 'Gochi Hand', patrick: 'Patrick Hand' },
+  typed: { courier: 'Courier Prime', space: 'Space Mono', jetbrains: 'JetBrains Mono' },
+});
+export const LETTERS = Object.freeze(Object.values(TYPEFACES).flatMap((kind) => Object.keys(kind)));
 /** @type {Readonly<Record<string, [number, number]>>} */
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);
 export const MAX_SHOTS = 40;
-/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'blender': the agent writes scene.py, and the person's Blender draws it (below). 'comfyq': a machine of the school, at a person's press (below). */
+/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). 'blender': the agent writes scene.py, and the person's Blender draws it (below). 'comfyq': a machine of the school (below). */
 export const MAKERS = Object.freeze(['3d', 'blender', 'comfyq']);
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
@@ -58,6 +67,8 @@ export function newFilm(o) {
 export const fileOf = (s) => `shots/${s.id}/${s.file || 'shot.mjs'}`;
 /** What the agent writes for a shot: Blender's program, or the shot's own file. @param {any} s */
 export const sourceOf = (s) => (s.maker === 'blender' ? `shots/${s.id}/scene.py` : fileOf(s));
+/** The person's own Blender scene that a shot starts from: the list of what is in it (src/main/ownBlend.ts), or '' for an empty scene. @param {any} s @returns {string} */
+export const ownScene = (s) => { const from = s.maker === 'blender' && s.blender && s.blender.from; return /^refs\/blender\/scene-\d{1,3}\.md$/.test(String(from)) ? from : ''; };
 
 /** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number, maker?: string}} patch */
 export function setShot(film, id, patch) {
@@ -86,9 +97,9 @@ export function addShot(film, o, paths = []) {
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
 /** @param {string} about @param {number} seconds */
-export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
+export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
-const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
+const how = (/** @type {any} */ s, /** @type {any} */ film) => (!s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
 export const toDraw = (film, paths) => film.shots.filter((/** @type {any} */ s) => !s.file && s.maker !== 'comfyq' && !paths.includes(sourceOf(s))).map((/** @type {any} */ s) => s.id);
 
@@ -97,7 +108,7 @@ export const MOST = Object.freeze({ about: 60000, shot: 20000 });
 /** The first of these shots, as many as their sentences leave room for in one message: the others are still to make, at another press. @param {any} film @param {string[]} ids @returns {string[]} */
 export function atOnce(film, ids) {
   let room = MOST.about; const out = [];
-  for (const id of ids) { const s = film.shots.find((/** @type {any} */ x) => x.id === id) || {}; room -= String(s.ask || '').length + changesOf(s).join('').length + 200; if (out.length && room < 0) break; out.push(id); }
+  for (const id of ids) { const s = film.shots.find((/** @type {any} */ x) => x.id === id) || {}; room -= String(s.ask || '').length + changesOf(s).join('').length + notesOf(s).map((n) => n.what).join('').length + 200; if (out.length && room < 0) break; out.push(id); }
   return out;
 }
 /** A long sentence of a shot where only its beginning is needed. @param {any} v @param {number} most */
@@ -116,26 +127,52 @@ export function keepChanges(list) {
 /** Said after a shot's sentence, to the agent and to the look. @param {any} s @param {string} [but] the one that is said apart @param {number} [most] */
 const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter((x) => x !== but); return l.length ? `\n  Then the person asked for this, each line newer and stronger than what is above it:\n${l.map((x) => `  - ${brief(x, most)}`).join('\n')}` : ''; };
 
-/** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
+// ---- a person's notes on the film's pictures (FILM_CRAFT_PLAN step 1) -----------------------------------------------------------
+// They stand in the shot's line until the agent has corrected it: "notes": [{ "at": 1.4, "what": "the door is too small", "where": "bottom left", "picture": "refs/annotations/….jpg" }],
+// `at` in seconds from the shot's start, the picture being the film at that moment with the person's marks on it, `where` their place in words (annotate.mjs ▸ placesOf): it stays when the picture is gone, so "a chair here" keeps its meaning.
+
+/** @typedef {{at: number, what: string, where?: string, picture?: string}} Note */
+/** @param {any} s @returns {Note[]} */
+export const notesOf = (s) => (Array.isArray(s.notes) ? s.notes : []).filter((/** @type {any} */ n) => n && typeof n.what === 'string' && n.what.trim() && Number.isFinite(n.at)).map((/** @type {any} */ n) => ({ at: n.at, what: n.what.replace(/\s+/g, ' ').trim(), ...(/^(?:(?:top|bottom|left|right|middle|and) ?)+$/.test(String(n.where)) ? { where: String(n.where) } : {}), ...(/^refs\/annotations\/[\w-][\w.-]{0,80}\.jpg$/.test(String(n.picture)) ? { picture: String(n.picture) } : {}) }));
+/** What a note becomes among the shot's changes: when the shot was corrected, or at once for a shot that ComfyQ makes. @param {Note} n */
+export const noteLine = (n) => `Seen at ${n.at} s${n.where ? `, ${n.where}` : ''}: ${n.what}`;
+const isNote = (/** @type {Note} */ a, /** @type {Note} */ b) => a.at === b.at && a.what === b.what && a.picture === b.picture;
+/** The notes a shot has left. @param {any} s @param {Note[]} gone @returns {{notes: Note[]|undefined}} */
+export function withoutNotes(s, gone) { const left = notesOf(s).filter((n) => !gone.some((g) => isNote(g, n))); return { notes: left.length ? left : undefined }; }
+/** The shots with a note the agent can work from: not a film that somebody brought, nor ComfyQ's. @param {any} film @returns {string[]} */
+export const notedIn = (film) => film.shots.filter((/** @type {any} */ s) => notesOf(s).length && s.maker !== 'comfyq' && (!s.file || s.maker)).map((/** @type {any} */ s) => s.id);
+/** Those notes were followed: each is now a line of what the person asked for that shot. @param {any} film @param {(Note & {id: string})[]} done */
+export const followed = (film, done) => ({ ...film, shots: film.shots.map((/** @type {any} */ s) => { const mine = notesOf(s).filter((n) => done.some((d) => d.id === s.id && isNote(d, n))); return mine.length ? { ...s, ...withoutNotes(s, mine), ...keepChanges([...changesOf(s), ...mine.map(noteLine)]) } : s; }) });
+/** @param {any} s @param {string[]} pictures the marked pictures the agent may open: none when its model sees no picture */
+const noted = (s, pictures) => { const l = notesOf(s); const has = (/** @type {Note} */ n) => !!n.picture && pictures.includes(n.picture); return l.length ? `\n  The person's notes on it${l.some(has) ? ', each with a picture of the film at that moment: open it with read_image, the red marks show where' : ''}. The second is where they stopped the film to point at it, not when a change begins: what they ask holds for the whole shot, unless their words are about that moment:\n${l.map((n) => `  - seen at ${n.at} s${n.where ? `, ${n.where}` : ''}${has(n) ? `, ${n.picture}` : ''}: ${n.what}`).join('\n')}` : ''; };
+
+/** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean, pictures?: string[]}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}`;
-  const head = rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
-  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${noted(s, o.pictures || [])}`;
+  const head = !o.change && rows.every((/** @type {any} */ s) => notesOf(s).length) ? `Correct ${rows.length > 1 ? `these ${rows.length} shots` : 'this shot'} of the film: do what the person's notes say, change nothing else in ${rows.length > 1 ? 'them' : 'it'}, and write no other file:` : rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
+  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.`;
 }
 
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
 export function guarded(paths, film, ids) {
   const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(sourceOf));
-  return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p)) && !mine.has(p));
+  return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p) || /^refs\/blender\/[^/]+\.md$/.test(p)) && !mine.has(p));
 }
 
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
 export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)], film)}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   const asked = [...new Set(found.map((f) => f.id))].filter((id) => at(id) >= 0 && changesOf(film.shots[at(id)]).length).map((id) => `What the person asked to change in “${film.shots[at(id)].name || id}” stays:\n${changesOf(film.shots[at(id)]).map((x) => `- ${x}`).join('\n')}\n`).join('');
   return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}Leave a shot as it is when what is said of it is not a mistake.`;
+}
+
+/** What the film's own page found in the shots just drawn, to the agent that wrote them: it is certain, and no picture is needed for it. @param {any} film @param {{id: string, what: string}[]} found */
+export function askFaults(film, found) {
+  const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}: ${f.what.replace(/^(Shot “.*?”|Plan « .*? »)\s*(\([^)]*\))?\s*:\s*/, '')}`; });
+  return `The film checked itself as it played. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct. @param {any} film @param {string[]} files */
@@ -159,8 +196,10 @@ export function withHands(film, paths, was, had) {
   let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
     if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && !n.changes && b.changes) { n = { ...n, changes: b.changes }; moved = true; }
+    const lost = had && b && !n.notes ? notesOf(b).filter((x) => !changesOf(n).includes(noteLine(x))) : []; if (lost.length) { n = { ...n, notes: lost }; moved = true; }
     if (THEIRS.includes(n.maker) && n.file && !paths.includes(fileOf(n))) { const { file, ...rest } = n; n = rest; moved = true; }
     for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: (before.get(s.id) || {})[h.key] !== false }; moved = true; } return n; });
   return moved ? { ...film, shots } : film;
@@ -168,28 +207,52 @@ export function withHands(film, paths, was, had) {
 
 // ---- a shot drawn by Blender (LOL_MOTION_PLAN step 7) --------------------------------------------------------------------------
 // The agent writes shots/<id>/scene.py; src/main/blenderShots.ts has the person's Blender draw it into shot.mp4. The line says so once it is
-// there: "maker": "blender", "file": "shot.mp4", "blender": { "as": what of the film it was drawn for }.
+// there: "maker": "blender", "file": "shot.mp4", "blender": { "as": what of the film it was drawn for }. A shot that starts from the person's own
+// Blender file says so there too: "from": "refs/blender/scene-1.md", the list of what is in the film's copy of it (src/main/ownBlend.ts).
 
 /** Blender's film is for this size, these colours and this length: another film, or another length, and it is to draw again. @param {any} film @param {any} s */
 export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
 /** @param {string[]} files what a turn changed @returns {string[]} the shots whose program is among them */
 export const scenesOf = (files) => [...new Set(files.map((f) => (/(?:^|\/)shots\/([^/]+)\/scene\.py$/.exec(f.replace(/\\/g, '/')) || [])[1]).filter(Boolean))];
+/** An f-string whose end is sure: what its braces hold has no brace, no `#`, and no quote but whole ones. */ const PLAIN_F = /^(?:[^{}]|\{\{|\}\}|\{(?:[^{}"'\\#\n]|'[^'"{}\\#\n]*'|"[^'"{}\\#\n]*")+\})*$/;
+/** A program as Python reads it: no comment, its joined lines joined, its letters in their plain form (Python takes a wide or a slanted `os` for `os`). Twice: with what its strings say, and without, but for an f-string, which holds code.
+ *  Null when the end of a string is not sure: what looks like a comment there may be a part of the program. @param {string} text @returns {[string, string]|null} */
+function asPython(text) {
+  const src = text.replace(/\r\n?/g, '\n'); let sure = true;
+  const read = (/** @type {boolean} */ said) => src.replace(/#[^\n]*|(?<!\w)(\w*)(?:("""|''')((?:\\[\s\S]|(?!\2)[^\\])*)\2|(["'])((?:\\[\s\S]|(?!\4)[^\\\n])*)\4)|["']/g, (all, kind, _long, long, _short, short) => {
+    if (all[0] === '#') return ''; const f = /^(?:[ft]r?|r[ft])$/i.test(kind);
+    if (kind === undefined || (f && !PLAIN_F.test(long ?? short))) sure = false; return said || f ? all : `${kind}''`;
+  }).replace(/\\\n/g, ' ').normalize('NFKC');
+  const both = /** @type {[string, string]} */ ([read(true), read(false)]); return sure ? both : null;
+}
+/** What a program may import, and in no other way. */ const NAME = '[A-Za-z]\\w*(?:\\s+as\\s+[A-Za-z]\\w*)?'; const KNOWN = '(?:bmesh|math|cmath|random|mathutils|itertools|functools|colorsys)(?:\\.[A-Za-z]\\w*)*'; const ONE = `(?:bpy|(?:${KNOWN}|numpy)(?:[ \\t]+as[ \\t]+[A-Za-z]\\w*)?)`;
+const IMPORT = new RegExp(`(^|[;:])\\s*(?:import[ \\t]+${ONE}(?:[ \\t]*,[ \\t]*${ONE})*|from[ \\t]+${KNOWN}[ \\t]+import[ \\t]*(?:\\*|${NAME}(?:[ \\t]*,[ \\t]*${NAME})*|\\(\\s*${NAME}(?:\\s*,\\s*${NAME})*\\s*,?\\s*\\)))[ \\t]*(?=;|\\n|$)`, 'gm');
+/** The numbers of numpy: it also reads and writes files. */ const NUMBERS = /^\s*\.\s*(?:array|asarray|zeros|ones|full|eye|arange|linspace|meshgrid|sin|cos|tan|arcsin|arccos|arctan|arctan2|hypot|sqrt|exp|log|power|abs|sign|min|max|minimum|maximum|clip|floor|ceil|round|interp|pi|e|radians|degrees|deg2rad|rad2deg|dot|cross|sum|mean|cumsum|diff|where|concatenate|stack|vstack|hstack|column_stack|float32|float64|int32|int64|linalg\s*\.\s*(?:norm|inv|det)|random\s*\.\s*(?:seed|rand|randn|randint|random|uniform|normal|choice|default_rng))\b/;
+/** What no drawing needs: the names that open, run or look a thing up by its name, also when they are only handed over; what reads or writes a file, holds a program, runs one later, or knows the person's clipboard; an attribute that begins with `_`, or that a string names; a frame of the
+ *  program that runs this one; a `case`, which takes an attribute without a point; `bpy` under another name, or its ways to the disk and to other programs (Blender's own classes among them: some run a text or open an address); an operator that is not one of making and moving things. */
+const NOT_DRAWN = [/(?<![\w.])(?:open|exec|eval|compile|globals|locals|vars|getattr|setattr|delattr|input|breakpoint)\b(?!\s*=[^=])/, /\b(?:open|exec|eval|compile)\s*\(/, /\b_?(?:os|sys)\s*\./, /\bfilepath|directory\b|\bsave_mode\b|\bfiles\s*=/, /\.\s*(?:libraries|handlers|timers|texts|drivers|driver_add|expression|clipboard|base_path)\b/,
+  /\.\s*(?:_|(?:(?:load|save|read|write|dump|unpack|export|debug)(?:_\w+)?|\w+_export|tofile|as_module|from_string|path_resolve|bl_rna\w*|rna_type|format|format_map|new_image|new_movie|new_sound)\b(?!\s*=[^=]))/, /\b(?:gi|cr|ag|tb)_\w|\bf_(?:back|globals|locals|builtins)\b/, /^\s*case\b(?!\s*(?:[-+*/]?=|[.,:]))/m, /\bbpy\b(?!\s*\.\s*(?:context|data|ops)\b)/,
+  /\bbpy\s*\.\s*ops\b(?!\s*\.\s*(?:mesh|object|curve|curves|surface|transform|armature|pose|constraint|mball|lattice|rigidbody|particle|uv|anim|graph)\s*\.\s*(?!\w*(?:save|load|open|import|export|file|image|volume|bake))\w)/];
 /** A program that only draws, as the skill asks: no file, no network, no other module, nothing that hides one. Blender would run any of it, with the person's rights, so what does not look so waits for a person's yes even when
  *  the agent wrote it: a film somebody sent may have told the agent what to write. This reads words, it is no wall: the wall is that nothing runs while Preferences ▸ Blender is off. @param {string} text */
-export const onlyDraws = (text) => !/\b(?:open|exec|eval|compile|globals|locals|vars|getattr|setattr|input|breakpoint)\s*\(|__|\bfilepath\b|\blibraries\b|\bhandlers\b|\btimers\b|\bbpy\s*\.\s*(?:app|utils|path|ops\s*\.\s*(?:wm|script|text|image|sound|preferences|extensions|export_\w+|import_\w+))\b/.test(text)
-  && [...text.matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+)?import\b[ \t]*(.*)$/gm)].every((m) => (m[1] || m[2]).split(',').every((x) => /^\s*(?:lol3d|bpy|bmesh|math|cmath|random|mathutils|itertools|functools|colorsys)(?:\.\w+)*\s*(?:as\s+\w+\s*)?(?:#.*)?$/.test(x)))
-  && !/[;:][ \t]*(?:from[ \t]+[\w.]+[ \t]+)?import\b/.test(text);
+export function onlyDraws(text) {
+  const read = asPython(text); if (!read) return false; const code = read[1].replace(IMPORT, '$1');
+  if (/\bimport\b/.test(code) || /__|OutputFile|NodeImport|NodeScript|(["'])(?:\w*filepath\w*|\w*directory|save_mode|libraries|handlers|timers)\1/.test(read[0].replace(/\b__import__\((["'])math(?:utils)?\1\)|\b__(?:name|main)__\b/g, ''))) return false;
+  const arrays = new Set([...read[1].matchAll(/\bnumpy\b(?:\s+as\s+(\w+))?/g)].flatMap((m) => ['numpy', m[1] || 'numpy']));
+  return !NOT_DRAWN.some((x) => x.test(code)) && [...arrays].every((a) => code.split(new RegExp(`\\b${a}\\b`)).slice(1).every((after) => NUMBERS.test(after)));
+}
 /** The times what Blender's check found goes back to the agent, before the shot is drawn as it is. */
 export const MENDS = 2;
 /** What Blender said of programs it could not run, or whose shot its check stopped, asked of the agent. @param {any} film @param {{id: string, why: string}[]} found */
 export function askRepair(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}${ownScene(s) ? ` (it starts from the person's own scene: ${ownScene(s)})` : ''}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
   return `Blender did not draw this. Correct what it says, in these files only, with the motion-3d skill (its part on Blender), and change nothing else:\n${lines.join('\n')}`;
 }
 
 // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6) ---------------------------------------------------------------------------
-// A picture first, then a clip that starts on the picture kept. src/main/shotJobs.ts books and follows the job, at a person's press only,
+// A picture first, then a clip that starts on the picture kept. src/main/shotJobs.ts books and follows the job: at a person's press, or, for a
+// shot's first picture only, by itself when their own words named ComfyQ (wantsComfyq),
 // and puts what comes beside the others: picture-1.png, picture-2.png, clip-1.mp4. The line says which one the film shows, what ComfyQ was
 // told, and for which sentence: "maker": "comfyq", "file": "clip-1.mp4", "comfyq": { "from": "picture-2.png", "picture": { "of", "text" }, "clip": { "of", "text" } }.
 
@@ -201,7 +264,7 @@ export function keptPicture(s, paths) { const all = takesOf(paths, s.id).filter(
 /** The shot shows this take; a picture shown is the picture kept. @param {any} s @param {string} file */
 export const showTake = (s, file) => ({ maker: 'comfyq', file: file || undefined, comfyq: { ...(s.comfyq || {}), ...(file.startsWith('picture-') ? { from: file } : {}) } });
 /** The sentence, as the words written for it name it: a long one by its beginning and its mark, not a second time in the list. @param {any} s */
-const askOf = (s) => { const x = String(s.ask || ''); return x.length > 600 ? `${brief(x, 600)} ${hash(x)}` : x; };
+const askOf = (s) => { const x = [String(s.ask || ''), ...changesOf(s)].join('\n'); return x.length > 600 ? `${brief(x, 600)} ${hash(x)}` : x; };
 /** What ComfyQ is told of this shot, when it was written for the sentence it has now. @param {any} s @param {'picture'|'clip'} what @returns {string} */
 export function toldOf(s, what) { const x = (s.comfyq || {})[what]; return x && x.of === askOf(s) && typeof x.text === 'string' ? x.text.slice(0, 4000).trim() : ''; }
 /** @param {any} s @param {'picture'|'clip'} what @param {string} text */
@@ -215,22 +278,31 @@ export const LOOK_WORDS = Object.freeze({
   carnet: { is: 'a page of a sketchbook, drawn by hand', encre: 'dark blue ink lines and light washes of orange, blue and yellow, on white paper', tableau: 'white and pastel chalk on a dark green blackboard' },
   argile: { is: 'clay figures on a small clay set, as in a stop-motion film, in soft studio light', bonbon: 'salmon pink, light blue and yellow on pale pink', menthe: 'orange, sea blue and yellow on pale mint green' },
   bd: { is: 'a comic strip panel: thick black outlines, flat colours, printed dots', pop: 'red, bright blue and yellow on pale yellow', nuit: 'a royal blue night with red, light blue, yellow and violet' },
+  matiere: { is: 'a small studio set photographed close: solid coloured objects of clay, lacquer, glass and metal on a plain coloured ground, soft light and long shadows', studio: 'vermilion, blue, warm yellow and green on a pale warm ground', soir: 'coral, violet blue, amber and sea green on a dusk blue ground' },
   neon: { is: 'glowing neon lines in the dark', ville: 'pink, cyan and violet light on a night blue ground', foret: 'mint green, orange and blue light on a dark green ground' },
 });
 
 export const TOLD_SCHEMA = Object.freeze({ type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false });
+/** Whether the person asked for ComfyQ: in what they wrote since the agent last changed a file, this turn's message and what they told it meanwhile included. No text of ours around their words names it. @param {any[]} path the chat, up to and with the agent's reply */
+export function wantsComfyq(path) {
+  for (let i = path.length - 1; i >= 0; i -= 1) {
+    const m = path[i]; if (m.role !== 'user' && i < path.length - 1 && ((m.changes || []).length || (m.created || []).length)) return false;
+    if ((m.role === 'user' ? [m.content] : (m.told || []).map((/** @type {any} */ x) => x.text)).some((/** @type {any} */ w) => /comfy\s?q/i.test(String(w || '')))) return true;
+  }
+  return false;
+}
 /** What the farm's model is asked, to write what ComfyQ is told. The rules are those of ComfyQ's guides for FLUX.3 and LTX 2.5. @param {any} film @param {any} s @param {'picture'|'clip'} what */
 export function askTold(film, s, what) {
   const look = LOOK_WORDS[film.style] || LOOK_WORDS.affiche; const kin = film.shots.filter((/** @type {any} */ o) => o.id !== s.id && o.comfyq && toldOf(o, 'picture')).slice(-3); const old = (s.comfyq || {})[what];
-  const head = `A short film${film.title ? `, “${film.title}”` : ''}, shot by shot:\n${film.shots.map((/** @type {any} */ o, /** @type {number} */ i) => `${i + 1}. ${brief(o.ask, 300) || o.name || o.id}`).join('\n')}\n\nThe shot to make now, number ${film.shots.findIndex((/** @type {any} */ o) => o.id === s.id) + 1}: ${s.ask || s.name || s.id}\n\n`;
-  const again = old && old.text ? `\n\nWhat was written before, for the sentence “${old.of}”: ${old.text}\nKeep from it all that the new sentence does not change.` : '';
+  const head = `A short film${film.title ? `, “${film.title}”` : ''}, shot by shot:\n${film.shots.map((/** @type {any} */ o, /** @type {number} */ i) => `${i + 1}. ${brief(o.ask, 300) || o.name || o.id}`).join('\n')}\n\nThe shot to make now, number ${film.shots.findIndex((/** @type {any} */ o) => o.id === s.id) + 1}: ${s.ask || s.name || s.id}${since(s)}\n\n`;
+  const again = old && old.text ? `\n\nWhat was written before, for the sentence “${old.of}”: ${old.text}\nKeep from it all that the sentence of now, and what the person asked since, do not change.` : '';
   const end = '\n\nAnswer in JSON: {"text": "…"}.';
   if (what === 'clip') return `${head}A video model gets one picture of this shot and continues it for ${Math.max(1, Math.ceil(Number(s.seconds) || 3))} seconds. The picture was made from these words: ${toldOf(s, 'picture') || s.ask || s.name}\n\nWrite what the video model is told. In English, one paragraph of 30 to 80 words, in the present tense: what moves, in the order it happens, calm enough for that length; then what the camera does. Do not describe again what the picture shows. No cut, nobody new, no words on the picture.${again}${end}`;
   return `${head}Write what an image model is told to make one still picture of this shot. In English, one paragraph of 40 to 90 words, whole sentences. Begin with the medium, which is the look of the whole film: ${look.is}, ${look[film.palette] || ''}. Then who or what is there and what they do, where they stand in the picture, the place, the light, and where the camera is. Say what is there, never what is not. No words and no letters in the picture, unless the shot's sentence asks for them: then in "quotes".${kin.length ? `\n\nOther shots of this film were made from these words. The same person, place or thing is described in the same words here:\n${kin.map((/** @type {any} */ o) => `- ${toldOf(o, 'picture')}`).join('\n')}` : ''}${again}${end}`;
 }
 
 /** What a shot's own pictures come from: when it changes, its film is made again for the program that holds it. @param {any} film @param {any} s @param {string[]} texts of its file and of look.mjs */
-export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...texts]));
+export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...(film.letters ? [film.letters] : []), ...texts]));
 
 /** A work that does not last as long as its shot. @param {any} s @param {any} said the page's line @returns {{app: string, is: number, shot: number} | null} */
 export function handLength(s, said) {
@@ -241,7 +313,7 @@ export function handLength(s, said) {
 
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, still?: {n: number, at: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
@@ -250,6 +322,7 @@ export function heard(data) {
   if (Array.isArray(m.shots)) out.shots = m.shots.slice(0, MAX_SHOTS * 2).map((/** @type {any} */ s) => ({ id: text(s && s.id), name: text(s && s.name), start: Number(s && s.start) || 0, seconds: Number(s && s.seconds) || 0, state: ['made', 'broken'].includes(s && s.state) ? s.state : 'todo', why: text(s && s.why), lasts: { effect: Number(s && s.lasts && s.lasts.effect) || 0, over: Number(s && s.lasts && s.lasts.over) || 0 } }));
   if (m.picture && ID.test(String(m.picture.id)) && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(m.picture.url)) && m.picture.url.length < 400000) out.picture = { id: String(m.picture.id), url: String(m.picture.url) };
   if (m.sheet && Number.isInteger(m.sheet.n) && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.sheet.url)) && m.sheet.url.length < 3000000) out.sheet = { n: m.sheet.n, url: String(m.sheet.url) };
+  if (m.still && Number.isInteger(m.still.n) && Number.isFinite(m.still.at)) out.still = { n: m.still.n, at: m.still.at, url: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.still.url)) && m.still.url.length < 8000000 ? String(m.still.url) : '' };
   // One shot as an .mp4, or as PNG pictures: files, by their first bytes.
   if (m.shot && Number.isInteger(m.shot.n)) {
     const files = Array.isArray(m.shot.files) ? m.shot.files.slice(0, 720) : []; const kind = (/** @type {any} */ b) => { if (!(b instanceof ArrayBuffer) || b.byteLength < 24) return ''; const d = new DataView(b); return d.getUint32(0) === 0x89504e47 ? 'png' : d.getUint32(4) === 0x66747970 ? 'mp4' : ''; };
