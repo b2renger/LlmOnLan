@@ -261,6 +261,9 @@ export default [
                 return path.join(' < ');
             }, at);
             h.eq(under, 'the live frame', 'the drag starts on the live graph, not on something over it');
+            // A press the page itself hears did not reach the graph's own frame (a third full run saw 0 %, 2026-12-31; twelve
+            // events sent all at once move the drawing all the same, so their speed is not the cause).
+            await h.eval(() => { window.__k25 = 0; document.addEventListener('pointerdown', () => { window.__k25 += 1; }, { capture: true, once: true }); });
             await h.input.drag(at, { x: at.x + 80, y: at.y + 50 }, { steps: 12 });
             // The drawing moves on the simulation's next frames: look until it has, up to 5 s, rather than once after a
             // fixed 700 ms (one full run photographed it unmoved, 0 %: DEVLOG 2026-11-17).
@@ -269,7 +272,8 @@ export default [
                 await h.eval(() => new Promise((done) => setTimeout(done, 500)));
                 moved = await differ(h, before, await liveShot(h));
             }
-            h.assert(moved > 0.005, `a drag on a node moved the drawing: ${(moved * 100).toFixed(2)} % of the pixels changed`);
+            const heard = moved > 0.005 ? 0 : await h.eval(() => window.__k25);
+            h.assert(moved > 0.005, `a drag on a node moved the drawing: ${(moved * 100).toFixed(2)} % of the pixels changed; the press went to ${heard ? 'the page around it' : 'the graph’s own frame'}`);
             h.eq(await h.eval(() => window.LolComputer.debug.computer.view()), v0, 'and the canvas did not pan or zoom');
             await h.screenshot('k25-graph-preview-live');
             await h.input.click(sel(a.id, '.graph-preview-live'));

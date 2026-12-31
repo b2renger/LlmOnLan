@@ -14,7 +14,7 @@ const V1_KEY = 'lol.chat.threads.v1';
 
 /** Seed the v1 history key exactly as v0.1.45 would have left it. */
 const seedV1 = (/** @type {any} */ h, /** @type {any} */ payload) =>
-    h.eval((key, text) => { localStorage.setItem(key, text); return localStorage.getItem(key).length; },
+    h.eval(async (key, text) => { await window.LolChat?.migration; localStorage.setItem(key, text); return localStorage.getItem(key).length; },
         V1_KEY, JSON.stringify(payload));
 
 /** The rows of the sidebar, in screen order. */
