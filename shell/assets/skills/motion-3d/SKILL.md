@@ -65,6 +65,7 @@ follows it when the person changes the style. `'#rrggbb'` for what has its own c
   right, a book that falls to the right; positive tips the top to the right) or `'forward'` (a drawbridge, a lid; positive tips the top
   towards the front). `still`, the point that does not move: `'middle'`, `'base'`, or `[x, y, z]`, the hinge, the nail, the middle of the
   other thing.
+  A round thing that turns shows nothing of it: give it a mark on its side, or an arm that points one way.
 - `w.drop(thing, start, end, height)`: falls from that height to the place where it stands, and rebounds a little.
 - `w.hop(thing, [its own place, then the feet of its landings, in order], start, end, height)`: bounces from point to point.
 

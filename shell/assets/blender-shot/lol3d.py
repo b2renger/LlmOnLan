@@ -244,8 +244,8 @@ def look_for_faults(out):
         for k, v in list(hidden.items())[:3]:
             if len(v) > n // 2: bad.append(f'"{k}" is hidden behind "{v[0][1]}" most of the time: look from another side (front sees a row along X whole, right sees a row along Y whole)')
     s.frame_set(1); _up(); all_ = {o.name: _corners([o]) for o in s.objects if o.get('tall') is not None and o is not _S['ground']}
-    half = [k for k, c in all_.items() if c and (h := s.objects[k])['tall'] > .05 and abs((z := min(p.z for p in c)) - h['tall'] / 2 - (_S['ground'].location.z + .1 if _S['ground'] else 0)) < .02 * h['tall']
-        and not any(j != k and d and abs(max(p.z for p in d) - z) < .03 and all(min(p[i] for p in c) <= max(p[i] for p in d) and max(p[i] for p in c) >= min(p[i] for p in d) for i in (0, 1)) for j, d in all_.items())]
+    half = [k for k, c in all_.items() if _S['ground'] and c and (h := s.objects[k])['tall'] > .05 and abs((z := min(p.z for p in c)) - h['tall'] / 2 - (gz := _S['ground'].location.z + .1)) < .02 * h['tall']
+        and not any(j != k and d and (abs((up := max(p.z for p in d)) - z) < .03 or min(p.z for p in d) - gz < .03 and up >= z) and all(min(p[i] for p in c) <= max(p[i] for p in d) and max(p[i] for p in c) >= min(p[i] for p in d) for i in (0, 1)) for j, d in all_.items())]
     if half: bad.append(', '.join(f'"{k}"' for k in half[:5]) + ': placed at half its height, so it hangs above the ground. foot is the middle of the UNDERSIDE, where the thing stands: not its centre')
     none = [f for f, w in small if not w]; big = max(max(AX) - min(AX), max(AY) - min(AY)) if AX else 0
     if len(none) > 2: bad.append(f'nothing of the subject is in the picture at {", ".join(when(f) for f in none)}')

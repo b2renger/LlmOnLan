@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>, sizes?: Record<string, number>}} Shot: `sizes`, the height in pixels of each subject at its largest, as the check saw them; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -282,7 +282,7 @@ export async function film(o) {
       const who = say.shot(s.name); const had = s.grounds.size;
       /** @type {Uint8ClampedArray|null} */ let first = null; /** @type {Uint8ClampedArray|null} */ let before = null; /** @type {any[]} */ let read = [];
       let most = -1; let empty = true; let broke = false; let firstT = 0; let beforeT = 0;
-      /** @type {Set<string>} */ const told = new Set(); /** @type {Map<string, {n: number, in: boolean, h: number}>} */ const put = new Map();   // each subject: how often it was put, whether it was ever in the picture, its greatest height
+      /** @type {Set<string>} */ const told = new Set(); /** @type {Map<string, {n: number, in: boolean}>} */ const put = new Map();   // each subject: how often it was put, and whether it was ever in the picture
       for (let k = 0; k < n && !broke; k += 1) {
         const t = s.start + s.seconds * (k + 0.5) / n;
         await alone(async () => {
@@ -298,7 +298,7 @@ export async function film(o) {
           if (!first) { first = px; firstT = t; }
           words(who, t, read, seen, told, s);
           /** @type {Record<string, number>} */ const nth = {};
-          for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false, h: 0 }; p.n += 1; p.h = Math.max(p.h, Math.round(b.h)); p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
+          for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false }; p.n += 1; p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
           before = px; beforeT = t; read = seen; if (s.hand) await seek(t);
           const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * H / W);
           /** @type {G} */ (c.getContext('2d')).drawImage(work.c, 0, 0, c.width, c.height);
@@ -310,7 +310,6 @@ export async function film(o) {
       await alone(async () => { hands = 0; await seek(firstT); hands = 2; if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
       // What a shot knows of itself and its picture does not show: lol-scene.mjs, a thing cut, hidden or in the air.
       if (s.check) await alone(async () => { try { for (const x of await s.check(of(s))) fault(`${who}${FR ? ' : ' : ': '}${x}`); } catch (e) { fault(`${who}${FR ? ' : ' : ': '}${String((e && /** @type {any} */ (e).message) || e)}`); } });
-      s.sizes = Object.fromEntries([...put].map(([id, p]) => [id.replace(/ 1$/, ''), p.h]));
       for (const [id, p] of put) if (p.n > 1 && !p.in) fault(`${who}${FR ? ' : ' : ': '}${say.away(id.replace(/ \d+$/, ''))}`);
       if (empty) fault(`${who} ${say.blank}`);
       else if (most >= 0 && most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
@@ -402,7 +401,7 @@ export async function film(o) {
     return c;
   }
 
-  const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip, sizes: () => shots.map((s) => s.sizes || {}),
+  const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip,
     /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
   const ui = player(api, sound, !!o.bare); Object.assign(api, { go: ui.go, still: ui.still });
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty
