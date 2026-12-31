@@ -1,19 +1,57 @@
 # blender -b --factory-startup --disable-autoexec --python-exit-code 3 -P bring.py -- <folder>
-# The film's own copy of a Blender file the person picked (src/main/ownBlend.ts): read once where it is, and never written. What it links to and
-# the pictures it uses go into the copy, its programs do not; so the copy needs nothing else, and the shot can be drawn again any day.
+# The film's own copy of a Blender file or a 3D model (.glb, .gltf, .obj) the person picked (src/main/ownBlend.ts): read once where it is, and never
+# written. What it links to and the pictures it uses go into the copy, its programs do not; so the copy needs nothing else, and the shot can be drawn
+# again any day. A model is read into an empty scene, by the importers that come with Blender: from there on it is a Blender file like another.
 # What happened, one line: SHOT {…}: `heavy`, its weight, when it is over job.most and nobody has said yes (nothing is written then); else
 # what the person is told (missing, programs, drivers) and the list the agent gets (things, cameras, lamps…).
-import bpy, json, os, sys, time
+import bpy, json, mmap, os, re, sys, time, urllib.parse
 here = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); at = lambda f: os.path.join(here, f); read = lambda f: open(at(f), encoding='utf-8').read(); job = json.loads(read('job.json')); FPS = 25
 def said(**o): print('SHOT ' + json.dumps(o), flush=True)
 def leave(**o): said(**o); sys.exit(4)
 N = {'__name__': '__main__', 'SECONDS': 1, 'FPS': FPS, 'LAST': FPS, 'W': 16, 'H': 9, 'COLOURS': {}}
 for f in ('lol3d.py', 'theirs.py'): exec(compile(read(f), f, 'exec'), N)
-try: programs, drivers = N['_open'](job['theirs'])
+file = job['theirs']; short = lambda p: p.replace('\\', '/').split('/')[-1]; size_of = lambda l: sum(os.path.getsize(p) for p in set(l) if os.path.isfile(p)); too = lambda w: job.get('most') and w > job['most']
+def needs():
+    """The files a model names, read as text before Blender looks for them: (those of this computer, those of another one). Only to ask whether a file of
+    another computer is there, Windows signs in on it: a model from anywhere would choose who hears of this person."""
+    near, away = [file], []; home = os.path.dirname(file); drive = lambda p: os.path.splitdrive(os.path.normpath(p))[0]
+    def one(name): p = os.path.join(home, name); (away if drive(p)[:2] == '\\\\' and drive(p) != drive(file) else near).append(p)
+    if kind == '.obj':      # its importer drops quotes, joins a line that ends in \\ to the next, and reads the .mtl of the same name unasked: so any word that starts as such an address counts
+        def words(path):
+            if not os.path.getsize(path): return []
+            with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
+                for m in re.finditer(rb'(?:^|[\0-\x20"])([\\/]{2}[^\\/\s"][^\r\n"]*)', d):
+                    if d[d.rfind(b'\n', 0, m.start(1)) + 1:][:1] != b'#': one(os.fsdecode(m[1]))
+                return [re.sub(rb'\\\r?\n', b' ', m[1]).decode('utf-8', 'replace').strip().strip('"') for m in re.finditer(rb'(?m)^[ \t]*mtllib((?:.*\\\r?\n)*.*)$', d)]
+        for l in dict.fromkeys([*words(file), short(file)[:-4] + '.mtl']):
+            if os.path.splitdrive(l)[0][:2] not in ('\\\\', '//') and os.path.isfile(os.path.join(home, l)): near.append(os.path.join(home, l)); words(near[-1])
+    else:
+        with open(file, 'rb') as f: d = f.read(20); f.seek(0); g = json.loads(f.read(20 + int.from_bytes(d[12:16], 'little'))[20:] if d[:4] == b'glTF' else f.read())
+        for x in [*g.get('images', []), *g.get('buffers', [])]:
+            if x.get('uri') and not x['uri'].startswith('data:'): one(urllib.parse.unquote(x['uri']))
+    return near, away
+def plaster(o):
+    """A thing without a colour is drawn in the colours it was scanned with, when it has some, else in a pale plaster."""
+    N['_paint'](o, '#d8d4cb', rough=.6); had = o.data.color_attributes.active_color
+    if had: t = o.data.materials[0].node_tree; v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = had.name; t.links.new(v.outputs[0], next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
+    return not had
+kind = os.path.splitext(file)[1].lower(); sides = [file]; bare = False
+try:
+    if kind == '.blend': programs, drivers = N['_open'](file)
+    else:
+        try: sides, away = needs()
+        except OSError as e: leave(error=f'{short(e.filename or file)} could not be read: {e.strerror}')
+        except (ValueError, TypeError, AttributeError) as e: leave(error=f'it is broken, or not a model: {e}')
+        if away: leave(error=f'it looks for "{short(away[0])}" on another computer, and that is not followed: put it beside the model')
+        if too(size_of(sides)): leave(heavy=size_of(sides))
+        bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
+        if kind == '.obj': bpy.ops.wm.obj_import(filepath=file)
+        else: bpy.ops.import_scene.gltf(filepath=file, disable_bone_shape=True)
+        dull = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; bare = any([plaster(o) for o in dull]); programs, drivers = N['_clean']()
+        if not any(True for _ in N['_seenBy']()): leave(error='there is no thing in it to draw')
 except RuntimeError as e: leave(error=str(e).strip().splitlines()[-1])
-s = bpy.context.scene; outside = lambda: set(bpy.utils.blend_paths(absolute=True, packed=False, local=False)); short = lambda p: p.replace('\\', '/').split('/')[-1]
-weight = sum(os.path.getsize(p) for p in {job['theirs'], *outside()} if os.path.isfile(p))
-if job.get('most') and weight > job['most']: leave(heavy=weight)
+s = bpy.context.scene; outside = lambda: set(bpy.utils.blend_paths(absolute=True, packed=False, local=False)); weight = size_of([*sides, *outside()])
+if too(weight): leave(heavy=weight)
 lost = {short(l.filepath) for l in bpy.data.libraries if not os.path.isfile(bpy.path.abspath(l.filepath))}
 if bpy.data.libraries: bpy.ops.object.make_local(type='ALL')
 linked = {i.library for i in bpy.data.user_map() if i.library}
@@ -22,7 +60,7 @@ for l in list(bpy.data.libraries):
     else: bpy.data.libraries.remove(l)
 try: bpy.ops.file.pack_all()
 except RuntimeError: pass      # it stops at none of them, and says the last one that is not there: they are counted below
-lost |= set(N['_shut']())
+lost |= set(N['_shut']()) | {short(p) for p in sides if not os.path.isfile(p)}
 
 # ---- the list: a name for each thing that a program can write, its size, what moves
 ids = set(); objects = list(s.objects)
@@ -57,5 +95,5 @@ for n in tops[:40]:
 sky = bool(s.world and s.world.node_tree and any(n.type in ('TEX_ENVIRONMENT', 'TEX_SKY') for n in s.world.node_tree.nodes))
 groups = [{'id': N['_slug'](c.name), 'name': c.name, 'n': n} for c in s.collection.children_recursive for n in [sum(o.name in first for o in c.all_objects)] if n > 1][:12]
 bpy.ops.wm.save_as_mainfile(filepath=at('out.blend'), copy=True, compress=True, relative_remap=False)
-said(missing=sorted(lost), programs=programs, drivers=drivers, weight=weight, things=things, more=max(0, len(tops) - 40), groups=groups, lamps=len(N['_LAMPS']), sky=sky,
+said(missing=sorted(lost), programs=programs, drivers=drivers, weight=weight, things=things, more=max(0, len(tops) - 40), groups=groups, model=kind != '.blend', bare=bare, lamps=len(N['_LAMPS']), sky=sky,
     cameras=[{'id': o[N['_ID']], 'name': o.name, **({'on': True} if o == s.camera else {}), **({'moves': True} if o.animation_data or o.parent else {})} for o in objects if o.type == 'CAMERA'][:12])

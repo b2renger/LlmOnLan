@@ -8,7 +8,9 @@ def _slug(name): return re.sub('[^a-z0-9]+', '-', unicodedata.normalize('NFKD', 
 def _open(path):
     """The file as a shot may use it. None of its own programs runs, nothing in it writes a file or reads one of this disk, and what is seen is what is drawn.
     Done each time, not only on the copy we made: a film can come from somebody else. Gives what was put aside: its programs, and the names of the files it looks for."""
-    bpy.ops.wm.open_mainfile(filepath=path, load_ui=False, use_scripts=False); s = bpy.context.scene; r = s.render; _up()
+    bpy.ops.wm.open_mainfile(filepath=path, load_ui=False, use_scripts=False); return _clean()
+def _clean():
+    s = bpy.context.scene; r = s.render; _up()
     asks = [t.name for t in bpy.data.texts if t.use_module]
     for t in list(bpy.data.texts): bpy.data.texts.remove(t)
     drivers = sum(d.driver.type == 'SCRIPTED' and not d.driver.is_valid for i in bpy.data.user_map() for x in (i, getattr(i, 'node_tree', None)) if x and getattr(x, 'animation_data', None) for d in x.animation_data.drivers)

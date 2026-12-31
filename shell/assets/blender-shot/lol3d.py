@@ -186,6 +186,36 @@ def fly(keys, how='smooth', lens=30):
     o = _cam(lens); e = _handle('camera target', keys[0][2]); k = o.constraints.new('TRACK_TO'); k.target = e; k.track_axis = 'TRACK_NEGATIVE_Z'; k.up_axis = 'UP_Y'; _S['fly'] = True
     for t, eye, toward in keys: o.location = eye; _key(o, 'location', t, how); e.location = toward; _key(e, 'location', t, how)
     return o
+_AXES = {'Z': (0, 0, 1), '-Z': (0, 0, -1), 'Y': (0, 1, 0), '-Y': (0, -1, 0), 'X': (1, 0, 0), '-X': (-1, 0, 0)}
+def turntable(*things, up='Z', turn=360, start=-30, ground='ground', view=(0, 14), fill=.62, lens=70):
+    """A thing shown for itself: it stands on a ground that rises behind it, in the soft light of a studio, and turns once at one speed before a still
+    camera that holds it whole. Its last picture leads to its first. What is not given is not shown. up: which side of it is its top, when it lies."""
+    if up not in _AXES: raise ValueError(f"up is one of {', '.join(_AXES)}, the side of the thing that is its top, not {up!r}")
+    s = bpy.context.scene; obs = [q for p in things for q in (p if isinstance(p, (list, tuple)) else [p])]; _up()
+    if not obs: raise ValueError('turntable(thing): give it what turns')
+    kept = {o.name for h in obs for o in (h, *h.children_recursive)} | {o.name for o in _meshes(obs)}
+    for o in s.objects:
+        if o.name not in kept and o.type != 'CAMERA': o.hide_render = o.hide_viewport = True
+    # Whatever its size, a screw or a house, it is made one step wide: the light, the ground and the camera are then the same for all.
+    way = Vector(_AXES[up]).rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4(); c = [way @ p for p in _seen(obs, 5)]
+    if not c: raise ValueError('there is nothing to see in what turns')
+    lo, hi = (Vector([f(p[i] for p in c) for i in range(3)]) for f in (min, max)); wide = max(math.hypot(hi.x - lo.x, hi.y - lo.y), hi.z - lo.z) or 1
+    whole = [o for o in s.objects if not o.parent and o.type != 'CAMERA']; held = _handle('turntable held', (0, 0, 0)); table = _handle('turntable', (0, 0, 0)); held.parent = table
+    for o in whole: o.parent = held; o.matrix_parent_inverse = Matrix.Identity(4)      # all of it, seen or not: a mirror, a skeleton or a cutter that stayed behind would pull the thing apart
+    held.matrix_basis = Matrix.Scale(1 / wide, 4) @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)) @ way
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+    for f, a in ((1, start), (LAST + 1, start + turn)): table.rotation_euler = (0, 0, math.radians(a)); table.keyframe_insert(data_path='rotation_euler', frame=f)      # the picture after the last is the first one
+    s.frame_set(1); far, r, n = 4.5, 2.5, 24; back = [(-14, 0), *((far - r + r * math.sin(math.pi / 2 * i / n), r - r * math.cos(math.pi / 2 * i / n)) for i in range(n + 1)), (far, 16)]
+    g = _shape('ground', [(x, y, z + .1) for y, z in back for x in (-20, 20)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(back) - 1)], (0, 0, -.1), ground, smooth=True, rough=.8); _S['ground'] = g
+    # The room: bright above and dim around, which is what a shiny thing shows; then three wide soft lamps.
+    w = bpy.data.worlds.new('studio'); w.use_nodes = True; s.world = w; t = w.node_tree; b = next(x for x in t.nodes if x.type == 'BACKGROUND'); m = {k: t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'SeparateXYZ', 'ValToRGB')}
+    t.links.new(m['TexCoord'].outputs['Generated'], m['SeparateXYZ'].inputs[0]); t.links.new(m['SeparateXYZ'].outputs['Z'], m['ValToRGB'].inputs[0]); t.links.new(m['ValToRGB'].outputs[0], b.inputs[0]); b.inputs[1].default_value = .45
+    for e, v in zip(m['ValToRGB'].color_ramp.elements, ((0, .3), (.7, 1.6))): e.position, e.color = v[0], (v[1], v[1], v[1], 1)
+    for name, at, size, watts in (('key', (-4, -5, 5.5), (2.2, 2.2), 550), ('fill', (4.6, -4, 2.2), (1.6, 4), 75), ('rim', (1.2, 2, 3.2), (3.2, .8), 60)):
+        l = bpy.data.lights.new(name, 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = size; l.energy = watts; o = _link(bpy.data.objects.new(name, l)); o.location = at; o.rotation_euler = (Vector((0, 0, .4)) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
+    s.display_settings.display_device = 'sRGB'; v = s.view_settings; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure, v.gamma, v.use_curve_mapping, v.use_white_balance = 0, 1, False, False      # made to show products: a colour stays the one it was given, whatever the file asked for
+    e = s.eevee; e.taa_render_samples, e.use_shadows, e.use_raytracing, e.ray_tracing_method, e.use_fast_gi = 64, True, True, 'SCREEN', True
+    camera(obs, view, fill=fill, lens=lens); return table
 def report():
     """What is odd in the shot, in words, and nothing when nothing is: a model told of what is right changes it."""
     s = bpy.context.scene; g = _S['ground']; gz = g.location.z + .1 if g else None; things = [o for o in s.objects if o.parent is None and _meshes([o]) and o is not g]; N = 7; was = {}; out = []
