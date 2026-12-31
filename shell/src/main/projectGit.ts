@@ -21,8 +21,10 @@ const inside = (dir: string, rel: string) => {
     return abs.startsWith(path.resolve(dir) + path.sep) ? abs : null;
 };
 
-/** A link, or a Windows junction. What it leads to is not the project's: it is in no version, and nothing is written or taken away through it. */
+/** A link, or a Windows junction. What it leads to is not the project's: nothing is written or taken away through it (restore). */
 const isLink = (abs: string): boolean => { try { return fs.lstatSync(abs).isSymbolicLink(); } catch { return false; } };
+/** One that leads to a folder, or nowhere: it has nothing to read, so it is in no version. */
+const emptyLink = (abs: string): boolean => { try { return isLink(abs) && !fs.statSync(abs, { throwIfNoEntry: false })?.isFile(); } catch { return true; } };
 
 async function ensureRepo(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) await git.init({ fs, dir, defaultBranch: 'main' });
@@ -81,7 +83,7 @@ export const merging = (dir: string): boolean => fs.existsSync(path.join(dir, '.
  * the agent does that) read as unchanged. The status matrix only lists the files (it honours .gitignore).
  * `ours`: a file that makes no version when it alone changed (LlmOnLan's own settings of the project).
  * `whole`: everything or an error, for what writes over the files next (Go back, Pull) or sends them (Push). Else a file that cannot be read (another
- * program holds it) waits for the next version, and the rest is recorded.
+ * program holds it) waits for the next version, and the rest is recorded. A link to a folder is in no version, `whole` or not.
  */
 export async function commitAll(dir: string, message: string, author = PERSON, ours = '', whole = false): Promise<string | null> {
     await ensureRepo(dir);
@@ -97,7 +99,7 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (HERE_ONLY.test(filepath)) continue;
         // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk.
         if (work === 0 || (stage === 0 && head.has(filepath) && await git.isIgnored({ fs, dir, filepath }))) { if (head.has(filepath)) remove.push(filepath); continue; }
-        if (isLink(path.join(dir, filepath))) continue;
+        if (emptyLink(path.join(dir, filepath))) continue;
         let object: Buffer;
         try { object = fs.readFileSync(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
         const { oid } = await git.hashBlob({ object });

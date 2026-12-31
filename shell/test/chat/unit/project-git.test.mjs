@@ -114,7 +114,11 @@ export default (test) => {
     fs.rmSync(at('build'), { recursive: true }); fs.symlinkSync(away, at('build'), 'junction'); fs.writeFileSync(at('b.txt'), 'B3');
     await assert.rejects(G.restore(dir, v1), /“build” is a link to another place/);
     assert.deepEqual([fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), fs.readFileSync(at('b.txt'), 'utf8')], ['not of the project', 'B3'], 'nothing was written, there or here');
-    fs.unlinkSync(at('build')); fs.unlinkSync(at('latest')); await G.restore(dir, v1); assert.equal(fs.readFileSync(at('build/a.txt'), 'utf8'), 'A1');
+    fs.unlinkSync(at('build')); fs.unlinkSync(at('latest'));
+    fs.symlinkSync(path.join(away, 'never there'), at('broken'), 'junction'); await G.restore(dir, v1); assert.equal(fs.readFileSync(at('build/a.txt'), 'utf8'), 'A1'); fs.unlinkSync(at('broken'));
+    // A link to a file: the other place's file keeps its words (going back wrote the link's own path in it).
+    try { fs.rmSync(at('b.txt')); fs.symlinkSync(path.join(away, 'a.txt'), at('b.txt'), 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
+    await assert.rejects(G.restore(dir, v1), /“b\.txt” is a link/); assert.equal(fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), 'not of the project');
   });
 
   test('project git: what History would lose is named, by content and not by name', async () => {

@@ -118,6 +118,7 @@ export default [
             h.assert(/A long command \(\d+ characters\): read it from its first word/.test(long.all) && /echo 39$/.test(long.text), long.all.slice(0, 200));
             const box = await h.eval(() => { const c = document.querySelector('#lolchat .chat-cmd[data-state="asked"]'); const p = c.querySelector('.chat-cmd-text'); return { whole: p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1, above: p.getBoundingClientRect().bottom <= c.querySelector('.chat-cmd-btns').getBoundingClientRect().top }; });
             h.eq(box, { whole: true, above: true });
+            await h.screenshot('k59-long');
             // Another project: a No.
             const first = await h.eval(() => window.LolChat.app.state.threadId);
             await h.eval(() => { document.getElementById('chat-new').click(); return true; });
@@ -143,8 +144,8 @@ export default [
             await visible(h, '#lolchat .chat-proj-cmd-list-btn');
             await h.input.click('#lolchat .chat-proj-cmd-list-btn');
             const list = await h.waitFor(() => { const b = document.querySelector('#lolchat .chat-proj-cmd-box'); const l = [...b.querySelectorAll('li')].map((x) => x.textContent); return l.length ? { note: b.querySelector('p').textContent, l } : null; }, { timeout: 15000 });
-            h.eq(list.l.length, 6, JSON.stringify(list.l));
-            h.assert(/commands\.jsonl/.test(list.note) && /switched the commands off/.test(list.l[0]) && /made\.txt/.test(list.l[5]) && /You said no\./.test(list.l[5]), JSON.stringify(list).slice(0, 600));
+            h.eq(list.l.length, 5, JSON.stringify(list.l));      // the No, the yes, the one left, the Stop, the switch: what the agent has no tool for is not asked
+            h.assert(/commands\.jsonl/.test(list.note) && /switched the commands off/.test(list.l[0]) && /made\.txt/.test(list.l[4]) && /You said no\./.test(list.l[4]), JSON.stringify(list).slice(0, 600));
             await h.screenshot('k59-list');
 
             // LlmOnLan closed while one waited: the card is there without its buttons.
