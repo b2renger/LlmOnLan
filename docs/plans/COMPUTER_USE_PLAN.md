@@ -6,19 +6,36 @@
 
 - **In our own app, we do not need cua.** LlmOnLan knows its own buttons. Each step of a tutorial gets a button, **Show me**: the app opens the right tab and draws a ring around the real button. It works the same on Windows and on a Mac, downloads nothing and sends nothing. **This goes first.**
 - **LOL Chat is the exception.** Its page is Open WebUI, which we never reach into. There, the tutorial's picture shows the place.
-- **In the system's settings, we use cua.** You ask, the settings open, a ring shows the entry. **You** click. Windows first, then the Mac, after your trial.
+- **In the system's settings, we use cua.** You ask, the settings open, a ring shows the entry. **You** click. Windows first, then the Mac. **This part is not good enough yet:** for things that are not there, it still shows too many wrong rings.
 - **It never presses.** You have approved no press, so there is none in this plan.
 
-## What step 0 measured (2026-12-31)
+## What is measured (2026-12-31)
 
 | Ten things to find, by the names of the buttons | Right | Your rule: 7 of 10 |
 |---|---|---|
 | Chrome (second test) | 10 of 10 French pages, 9 of 10 English | passes |
 | **Windows Settings, in French** | **9 of 10** | **passes** |
+| System Settings, on your Mac, in French | 6 of 10 | does not pass yet: see below |
 | Blender | 0 of 10: it gives no names | does not pass |
 | Unreal, Twinmotion | not run | not known |
 
-When a thing is **not** in the settings, it says so only 5 times of 10. [The page](../reports/2026-12-31-1811-the-window-trial.html) · [the figures](../research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*.
+[The page of the trial](../reports/2026-12-31-1811-the-window-trial.html) · [all the figures](../research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0* and *Asked a better way*.
+
+**What your run on the Mac proves (18:48):** reading works on a real Mac. 30 names in about a second, the list whole, one row taken out before anything was sent; no connection seen, no file written, nothing left running, the folder deleted.
+
+**What it does not prove:** that the answers are good enough. Three of the four misses say *"it did not choose"*. We think that this was our fault: the model often writes its choice in a sentence, and our script read only presses. Asked a better way, Qwen4 finds 9 of 10 on a French list rebuilt from your text, and 9 of 10 on the English list of GitHub's Mac. **Neither is your list, so your 7 of 10 is still to be passed on your Mac.** The script is corrected; it runs again at step 5. You have nothing to run now. The ring, and the pages after the first, were not tried on a Mac.
+
+**The better way.** Step 0 asked the model to press one name of the list, or to press *"I cannot tell"*. Now it fills in a small form: the reason in a few words, then the number, 0 for *"not there"*. I asked again, on the list and the picture kept from step 0, both ways, to both models of the farm. To the ten things of step 0, and its ten that are not there, I added twenty of each, written before they were asked.
+
+| Windows Settings, first page, in French | Qwen4, step 0's way | **Qwen4, the form** | Glimmer, step 0's way | **Glimmer, the form** |
+|---|---|---|---|---|
+| 30 things that are there: a right ring | 25 | **27** | 6 | **21** |
+| the same: a wrong ring | 5 | **3** | 0 | **3** |
+| 30 things that are not there: a wrong ring | 20 | **12** | 0 | **4** |
+
+- **The form finds more, with both models.** With step 0's way, Glimmer says *"I cannot tell"* nearly every time.
+- **It does not solve the other problem.** Asked for the radio, Qwen4 still shows *Son*; asked to learn a language, *Heure et langue*.
+- **The result depends on the farm's model.** And ten questions are few: when one line was taken out of the list, Glimmer went from 10 right to 7 on the same ten.
 
 ## 1. Our own app: a ring for the tutorials
 
@@ -56,17 +73,20 @@ Of these 184:
 
 *"Where do I change the voice?"* Today the search answers **Nothing found**: it wants every word to be in the tutorial. Short searches often work (*print in 3D*, *move my data*); whole sentences do not. It works on this computer alone, and sends nothing.
 
-I wrote twenty questions as a teacher asks them, ten in French and ten in English, and then ran them once (I had tried fourteen others on the search before):
+I wrote twenty questions as a teacher asks them, ten in French and ten in English, before I ran them (I had tried fourteen others on the search before). Then five that no tutorial answers, for the model only (*"how do I change my password"*).
 
-| | The right tutorial comes first |
-|---|---|
-| The search of today | **0 of 20** |
-| A better search, without a model | 7 of 20 (in the first three: 11) |
-| The farm's model | **not measured yet** |
+| | The right tutorial comes first | No tutorial: it says so |
+|---|---|---|
+| The search of today | **0 of 20** | |
+| A better search, without a model | 7 of 20 (in the first three: 11) | |
+| The farm's model, with the titles and their first line | 17 of 20 (Qwen4), 18 of 20 (Glimmer) | 5 of 5 |
+| **The farm's model, with the whole text of the tutorials** | **20 of 20, both models** | **5 of 5, both models** |
 
-The tutorials are in English and many questions are in French: this is work for a model. It would get the question and the text of the tutorials (24,000 characters), and give back a tutorial and a step, or *"no tutorial for that"*. Then **Show me** does the rest. It sends something new, so it needs sentence A.
+The bar I had written in this plan before was 16 of 20, and 4 of 5: it passes. An answer takes about 1.5 seconds with Qwen4, and 4 with Glimmer. The model gets the question and the text of the tutorials (30,000 characters), and gives back a tutorial, or *"no tutorial for that"*. Then **Show me** does the rest. It sends something new, so it needs sentence A.
 
-If you say no to this, or if the trial fails, the Docs get a smaller field for step 4 alone: *"What do you look for in the settings?"*
+**Not measured yet:** the right *step* of the tutorial. If step 3 finds that it is wrong too often, the Docs open the tutorial at its top.
+
+If you say no to this, the Docs get a smaller field for step 4 alone: *"What do you look for in the settings?"*
 
 ## 2. LOL Chat: its page is Open WebUI
 
@@ -92,17 +112,22 @@ And in practice: the program to download and, on a Mac, the permission, only to 
 1. In the Docs you ask: *"Où est-ce que j'allume l'éclairage nocturne ?"* No tutorial says it, so the Docs propose **Show me in Windows Settings**.
 2. The first time, a page says what is read and what is downloaded (sentence B). You press **Install (27 MB)**, once.
 3. Windows Settings opens. A bar says: *"LlmOnLan reads this window. Stop."*
-4. A ring appears around **Écran**: *"I think it is here."* You click. The page changes, LlmOnLan reads it again, and the ring goes to **Éclairage nocturne**. In the trial, one answer took a little over a second.
+4. A ring appears around **Écran**: *"I think it is here."* You click. The page changes, LlmOnLan reads it again, and the ring goes to **Éclairage nocturne**. One answer takes about two seconds with Qwen4, and four with Glimmer.
 5. **Stop**, or closing the settings, ends it.
 
 **Which window?** You have none to choose: LlmOnLan opens the settings, and reads that window and no other.
 
-**When the thing is not there:** the model is asked twice, once with the names and once with a picture of the window. The ring comes only when both agree. If not, it says: *"I'm not sure. Try the search box of the settings."* With the trial's figures:
+**When the thing is not there:** the model is asked twice, once with the names and once with a picture of the window. The ring comes only when both agree. If not, it says: *"I'm not sure. Try the search box of the settings."* With the form, on the 30 things that are there and the 30 that are not:
 
-| | Without this rule | With it |
-|---|---|---|
-| Ten things that are there: a right ring | 9 | 7 |
-| Ten things that are not there: a wrong ring | 5 | 2 |
+| | Qwen4 alone | Qwen4, with this rule | Glimmer alone | Glimmer, with this rule |
+|---|---|---|---|---|
+| Things that are there: a right ring | 27 | **24** | 21 | **20** |
+| the same: a wrong ring | 3 | **1** | 3 | **1** |
+| Things that are not there: a wrong ring | 12 | **7** | 4 | **4** |
+
+On the ten and ten of step 0 alone, Qwen4 with this rule: 8 right rings (7 with step 0's way), and 4 wrong ones for things that are not there (2 with step 0's way).
+
+**So the bar of step 4 is not passed today.** It is 7 right rings of 10 or more, and 2 wrong of 10 or fewer for things that are not there; for thirty, that is 21 and 6. Qwen4 finds enough (24), but shows 7 wrong rings: one too many, and 4 of them on the first ten questions. Glimmer finds 20, one too few, and shows 4 wrong rings. I leave the bar where it is: step 4 begins with a trial, without product code, that must pass it.
 
 **These figures are for the first ring only,** on the first page. The rings after it, down to the setting itself (*Éclairage nocturne* above), are not measured: in the trial I counted the right page as arrived, and the model chose only among the entries I allowed. Step 4 measures the last ring.
 
@@ -112,9 +137,9 @@ And in practice: the program to download and, on a Mac, the permission, only to 
 
 - macOS asks you to allow **CuaDriver** in *Privacy & Security ▸ Accessibility*. That permission is wide: with it, the program could read and press in every app. LlmOnLan starts it with [a list of what it may do](https://github.com/trycua/cua/blob/cua-driver-rs-v0.91.0/docs/content/docs/cua-driver/guides/permissions.mdx): read System Settings, and nothing else. Pressing is not on the list.
 - CuaDriver stays an app of its own, signed by its maker. Inside LlmOnLan, which has no paid signature, the permission would be lost at each update.
-- **The second check, with a picture, needs a second permission** (*Screen Recording*). With the names alone, expect what the first column above says: about 5 wrong rings of 10 for things that are not there, not 2. And if that permission is given to LlmOnLan, it is lost at each update. With your Mac's figures, you choose: one permission, or two.
+- **The second check, with a picture, needs a second permission** (*Screen Recording*). With the names alone, expect what the columns *alone* say above: with Qwen4, about 4 wrong rings of 10 for things that are not there. And if that permission is given to LlmOnLan, it is lost at each update. With your Mac's figures, you choose: one permission, or two. An idea to try first at step 5, because it needs no picture: ask twice by the names, in the two ways, and trust only the same answer (I saw it in the answers afterwards: good with Qwen4, bad with Glimmer).
 - **Two promises are not checked on a Mac.** Its Mac version does not mark the password fields: our code must take them out. And its usage reports could come back on when it starts as an app of its own. Step 5 checks both before sentence B is used there.
-- All this is read in its code and its documentation, not run. Your trial comes before.
+- These points are read in its code and its documentation, not run. Your trial ran the program from Terminal, with Terminal's own permission: reading works, and that is all it says.
 
 **The program:** cua-driver 0.91.0, free (MIT). On Windows 27 MB to download, 71 MB on the disk; on a Mac 62 MB to download. It is not put in our installer: most people will never ask for it. It is fetched at the first use, at one fixed version, and its fingerprint is checked. Its usage reports are on by default: we switch them off before its first start. **On Windows it never takes the picture:** LlmOnLan does, because when cua-driver cannot, it copies what is on the screen at that place, whatever it is.
 
@@ -144,11 +169,11 @@ They replace the two at the end of the trial's page. **The ring of a tutorial se
 |---|---|---|---|---|
 | **1** | **Show me**, on the 32 steps that need nothing open | **S** | question 1 | In the real client, each of the 32 puts its ring on the right thing, from the tab and from the Docs window, in light and in dark; it goes with a press or with Escape; no request leaves. You try five of them on your Mac. |
 | **2** | The 136 others; the picture for LOL Chat | **M** | questions 1 and 2 | The same, with a film, a project and a graph open. With nothing open, each says what to open first. |
-| **3** | A question in the Docs | **S** | question 3 | First a trial without any product code. **The right tutorial for 16 of the 20 questions or more; if not, we stop** and keep the better search, on this computer. Then: for five questions with no tutorial, it says so at least four times. |
-| **4** | Windows Settings | **M** | question 4; the field for the question (step 3, or the smaller one) | The trial's twenty questions, again, in the real client. For the ten things that are there, **the last ring is on the setting itself 7 times or more**; for the ten that are not, 2 wrong rings or fewer. The ring is in its place on a second screen and with text at 150%. Stop ends it in a second. A password field is in neither the text nor the picture we send. The same on an English Windows. |
-| **5** | System Settings, on the Mac | **M** | your trial, 7 of 10 or more | The same twenty, on your Mac: 7 right rings of 10 or more; for the wrong ones, the number you accept with one permission, or 2 with two. A password field is not sent. No usage report leaves. The permission is still there after an update of LlmOnLan. |
+| **3** | A question in the Docs | **S** | question 3 | The trial is done and passed (20 of 20, 5 of 5). In the real client: the same 25 questions, 16 of 20 or more and 4 of 5 or more, on both models. **The ring is on the right step for 14 of the 20 or more; if not, no step:** the tutorial opens at its top. |
+| **4** | Windows Settings | **M** | question 4; the field for the question (step 3, or the smaller one) | **First a trial, without product code: 7 right rings of 10 or more, and 2 wrong of 10 or fewer for things that are not there, on both models. If not, we stop, and I bring you the lighter way** (the links, at the end of section 3). Then, in the real client, the same with the last ring, on the setting itself. The ring is in its place on a second screen and with text at 150%. Stop ends it in a second. A password field is in neither the text nor the picture we send. The same on an English Windows. |
+| **5** | System Settings, on the Mac | **M** | step 4; then your trial again, with the corrected script: 7 of 10 or more | The same questions, on your Mac: 7 right rings of 10 or more; for the wrong ones, the number you accept with one permission, or 2 with two. A password field is not sent. No usage report leaves. The permission is still there after an update of LlmOnLan. |
 
-The tests: 1 and 2, a unit test that looks for each button in the code, and the pictures' script, which presses **Show me** and compares the ring with the place it finds by itself. 3, the [twenty questions](../spike/runs/show-and-tell/questions.json). 4, the [bench of step 0](../spike/runs/computer-use/step0).
+The tests: 1 and 2, a unit test that looks for each button in the code, and the pictures' script, which presses **Show me** and compares the ring with the place it finds by itself. 3, the [questions](../spike/runs/show-and-tell/questions.json) and [their script](../spike/runs/show-and-tell/docs-ask.mjs). 4, the [bench of step 0](../spike/runs/computer-use/step0) and [the two ways of asking](../spike/runs/show-and-tell/ask.cjs).
 
 ## Not in it
 
@@ -158,13 +183,13 @@ Any press by the program · other windows than the settings · Blender, Unreal, 
 
 1. **The ring in our own app, steps 1 and 2: do we build it?** *I recommend yes, first. It downloads nothing and sends nothing.*
 2. **In LOL Chat: the tutorial's picture only, or may cua read our own window?** *I recommend the picture only.*
-3. **A question in the Docs goes to the farm's model, with sentence A?** *I recommend yes; the trial of the twenty questions comes before any code.*
-4. **The system's settings with cua, with sentence B: Windows first, then your Mac after your trial?** *I recommend yes, after steps 1 to 3. On the Mac, one or two permissions is a choice for later, with your figures.*
+3. **A question in the Docs goes to the farm's model, with sentence A?** *I recommend yes: it found the right tutorial 20 times of 20.*
+4. **The system's settings with cua, with sentence B: Windows first, then your Mac?** *I recommend yes, after steps 1 to 3, and only if its trial passes the bar: today it shows too many wrong rings. On the Mac, one or two permissions is a choice for later, with your figures.*
 
 **Without an answer, nothing is built.**
 
 ## Not checked
 
-The ring itself, in the live app: the places are read in the code. The farm's model on the twenty questions. A ring drawn over Windows Settings: the trial found the places and drew them on pictures. An English Windows. Anything of cua on a Mac with the farm's model.
+The ring itself, in the live app: the places are read in the code. The right step of a tutorial, chosen by the model. A ring drawn over Windows Settings: the trial found the places and drew them on pictures. The rings after the first. An English Windows. On a Mac: the ring, the pages after the first, CuaDriver with its own permission, and the better way of asking on your own list.
 
 Counts and scripts: [show-and-tell](../spike/runs/show-and-tell). The first version of this plan, wider (any window, then presses), is in git at `e3769570`.

@@ -247,3 +247,53 @@ question. *By names*: the model chooses in the list cua-driver reads. *From a pi
 - **Presses in the background** landed 20 times of 20, then 18 of 20: one button was greyed out, one press went to the one wrong choice.
 - The scripts: [`docs/spike/runs/computer-use/step0`](../spike/runs/computer-use/step0).
 - **Not checked:** a person's own Chrome, a Mac with the farm's model (the owner's trial), a picture of Blender taken by Windows, real use.
+
+## Asked a better way (2026-12-31, evening; no window)
+
+The owner's run on a Mac (18:48, macOS 27.2.1, French): 30 names read in about 1 s, the list whole, 1 taken out; 6 right of 10, 1 wrong, 3
+*"it did not choose"*. With thinking off, Qwen4 often writes the call as text (*"Click on element 27."*), and the script read tool calls only. So two
+ways were compared on what step 0 had kept. **tool**: `tool_choice: required`, `click(element)` or `cannot_tell`, as in step 0's second test. **form**: no tool,
+`response_format: json_schema` with a reason (160 characters at most), then the number, 0 for *not there*. Temperature 0, thinking off, one request at a
+time, three runs. The words were fixed before the first question (`ask.cjs`, sha256 `f007f81d…`).
+
+**Windows Settings**, the page *Système* in French: its 61 named things and its picture. Step 0's ten and ten, then twenty and twenty more
+([`settings-more.json`](../spike/runs/show-and-tell/settings-more.json)), written after step 0's results and before they were asked. *Agree*: the picture's point falls in the rectangle of the named thing.
+
+| | Qwen4, tool | Qwen4, form | Glimmer, tool | Glimmer, form |
+|---|---|---|---|---|
+| There: right, step 0's ten / the twenty more | 9 / 16 | 9 / 18 | 1 / 5 | 7 / 14 |
+| There: another thing named | 1 / 4 | 1 / 2 | 0 / 0 | 0 / 3 |
+| Not there: a thing named | 5 / 15 | 4 / 8 | 0 / 0 | 2 / 2 |
+| *Agree*: right kept | 7 / 14 | 8 / 16 | 1 / 4 | 7 / 13 |
+| *Agree*: a wrong one kept, there | 0 / 3 | 0 / 1 | 0 / 0 | 0 / 1 |
+| *Agree*: a wrong one kept, not there | 2 / 6 | 4 / 3 | 0 / 0 | 2 / 2 |
+| Right from the picture alone | 8 / 16 | 9 / 17 | 5 / 7 | 9 / 16 |
+
+- **The form finds more with both models; it does not cure the guesses.** Qwen4 names *Son* for the radio, *Heure et langue* to learn a language, *Applications* to book a room.
+- **The rule "agree" is worth less with the form:** 27 right become 24, 12 wrong become 7 (Qwen4); 21 become 20, 4 stay 4 (Glimmer).
+- **Three runs at temperature 0 are not three measurements.** The real spread shows elsewhere: a first run, whose list had one line more, gave Glimmer 10 right of step 0's ten instead of 7, and Qwen4 3 wrong of the ten not there instead of 4.
+- Glimmer often copies *"few words"* from the question as its reason. The words were not changed for it.
+- Seen in the answers afterwards, so an idea and no result: trust a name only when both ways give the same one. No picture needed. Qwen4: 24 right of 30, 5 wrong of the 30 not there. Glimmer: 6 right of 30.
+
+**Chrome.** The lists of names of the eleven real pages of tests 2 and 3 were not kept, only their pictures: names could not be asked again without a window. What could be:
+
+| | Qwen4, tool | Qwen4, form | Glimmer, tool | Glimmer, form |
+|---|---|---|---|---|
+| The first test's nine pages, by names: 43 things in the list | 38 | 37 | 29 | 34 |
+| 18 things of another page: it says *not there* | 7 | 17 | 18 | 17 |
+| Eleven real pages, by the picture: 30 things | 30 | 28 | 29 | 29 |
+| 20 things that are not on them: it says *not there* | 5 | 15 | 19 | 14 |
+
+*Agree* is not given for these: only the middle of each thing was kept, not its rectangle.
+
+**Which tutorial answers this question?** ([`docs-ask.mjs`](../spike/runs/show-and-tell/docs-ask.mjs), the form, 62 tutorials, 20 questions and 5 that none answers, three runs alike.)
+
+| | Right of 20 | *None* of 5 | Seconds |
+|---|---|---|---|
+| Qwen4, titles and first lines (8,000 characters) | 17 | 5 | 0.7 to 1.1 |
+| Qwen4, the whole text (30,000) | **20** | 5 | 1.4 to 1.6 |
+| Glimmer, titles and first lines | 18 | 5 | 1.7 to 2.2 |
+| Glimmer, the whole text | **20** | 5 | 3.7 |
+
+**System Settings of a Mac.** The corrected `trial.sh` run whole on Windows with stand-ins for the Mac's programs: 10 of 10 against the stand-in farm, which proves the script and nothing of the model. Its own
+question, on the list read on GitHub's Mac (macOS in English, 28 names), three runs alike: Qwen4 9 of 10 (it says *General* for the web browser), Glimmer 8 of 10. On a French list rebuilt from the owner's text and Apple's usual names, one run: Qwen4 9 of 10, Glimmer 6. **Not run on a Mac since the correction.**
