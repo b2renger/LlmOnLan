@@ -1,6 +1,6 @@
 # VIBE_BROWSER_PLAN: LOL Vibe's agent opens the page it made, uses it and looks at it
 
-**Status: proposed, 2026-12-31. It waits for the owner.** Asked the same day at 18:34 (*"Playwright mcp is probably a good fit for lol
+**Status: proposed, 2026-12-31. It waits for the owner** ([its page, four questions](../reports/2026-12-31-2152-lol-vibe-tries-its-pages.html)); step 0, a repair, is done. Asked the same day at 18:34 (*"Playwright mcp is probably a good fit for lol
 vibe"*). Tried in a test folder with the farm's model, on Windows only: [PLAYWRIGHT_2026-12-31](../research/PLAYWRIGHT_2026-12-31.md).
 Nothing is built. Sizes: **S** (a repair of today), **S** (a night of measuring), **M**, **S**.
 
@@ -104,7 +104,7 @@ the agent takes by itself. This one is needed before step 2 is built. It is your
 
 | | What | Size | Done when |
 |---|---|---|---|
-| **0** | **A fault of today, found on the way.** The page check sees 8 frames in 3.5 seconds instead of 200, so it misses an error that comes later in a game. It must draw in memory | S | In the real client, with its graphics card on (we measured without it), a page that fails in its hundredth frame is reported, and the check takes no longer |
+| **0** | **Done, 2026-12-31 (on `next-239`, for v0.2.39).** A fault of today, found on the way: the page check gave a page that draws 7 frames in 3.5 seconds instead of 210, so it missed an error that comes later in a game (a page that only counts was never slowed). It draws in memory now | S | In the client, with its graphics card on: a ball that disappears after 2.5 s is reported (0 of 3 before, 4 of 4 after), and the check takes no longer. **Left:** an ordinary laptop, and one with no graphics card, where a heavy 3D page took 40 s of processor in those 4 s |
 | **1** | **Measure, before building.** Twenty requests like those of a class. Three ways: the agent as today, the agent told to read its page again, the agent with our window. The trial's scripts do it, one night on a Spark, no product code. It begins with the five pages above and **drag** in our window | S | The faults that are left in each page, judged without knowing which way, and the time, are on a page for you. **The rule, written before:** we build the window if, of the twenty pages, at least four fewer are left with a fault than after reading. If not, we only make the agent read again. The number four is ours: change it if you wish |
 | **2** | The tool, its window, its switch, its lines in the chat | M | The trial's scripts reach the nine faults through the shipped code. The thirteen ways out are closed. **Stop** leaves no window. Two projects at the same moment wait for each other. The reading keeps every word of twenty real pages. The drawing page and a page with a question can be tried |
 | **3** | On a Mac: the same scripts, then your test. In a class: ten checks at once, how long? | S | The same results on an M1, and the time of ten checks on the page |
