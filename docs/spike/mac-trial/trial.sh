@@ -4,7 +4,9 @@
 # asks your farm's model ten questions with that list, prints one block of text to send back, then stops cua-driver and deletes the folder.
 # What leaves this Mac: the names in the list on the left of that window, to the farm whose address you type. The rows with your name, your Apple account or an e-mail address, and the notices at its top, are taken out first. cua-driver's own reports are switched off.
 set -u
-V=0.91.0; say() { printf '\n%s\n' "$*"; }; die() { printf '\nStopped: %s\n' "$*"; exit 1; }
+V=0.91.0; HAD=yes; ACCESS=; say() { printf '\n%s\n' "$*"; }; die() { printf '\nStopped: %s\n' "$*"; back; exit 1; }
+# However it ends: a permission given for the trial is to be taken back.
+back() { [ "$HAD" = no ] && [ "${ACCESS%% *}" = yes ] || return 0; say "Last thing: take the permission back. In the window that opens, turn $APP's switch off, then select $APP and press - (or leave it on if you start this again now)."; open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; }
 [ "$(uname -s)" = Darwin ] || die "this is for a Mac."
 case "$(uname -m)" in
   arm64) A=arm64; SUM=d4883304525f52c88004ff75c900b687dd32fea55a570285c52da6aba5d9c53e;;
@@ -73,8 +75,16 @@ function names(p, me) {
   });
   return { rows: out, hidden: hidden, unread: unread, win: w, cut: cut || unread > 0, error: out.length < 10 ? 'only ' + out.length + ' names in the list on the left' : '' };
 }
+// What was seen, for a stop: shapes, counts and places, never a name.
+function seen(p) {
+  var r = answer(p, 9), s = r && r.structuredContent || {}, E = s.elements || [], w = JSON.parse(file(p + '.win')), n = {}, box = function (f) { return f ? [f.x, f.y, f.w, f.h].map(Math.round).join(',') : '-'; };
+  E.concat(s.observations || []).forEach(function (e) { n[e.role] = (n[e.role] || 0) + 1; });
+  var lists = E.filter(function (l) { return /^AX(Outline|Table|List|Browser|Grid|ScrollArea|SplitGroup|Window|Sheet)$/.test(l.role); }).slice(0, 14).map(function (l) {
+    var kids = E.filter(function (e) { return e.parent_index === l.element_index; }), rows = kids.filter(function (e) { return e.role === 'AXRow'; }).length; return l.role + (l.subrole ? '/' + l.subrole : '') + ' [' + box(l.frame) + '] ' + kids.length + ' in it, ' + rows + ' rows'; });
+  return 'window ' + [w.x, w.y, w.width, w.height].map(Math.round).join(',') + '; ' + E.length + ' elements, ' + (s.observations || []).length + ' texts' + (s.elements_complete === false ? ', not complete' : '') + '; ' + Object.keys(n).sort().map(function (k) { return k + ' ' + n[k]; }).join(', ') + '; ' + (lists.join(' | ') || 'no list at all');
+}
 function run(a) {
-  var c = a[0];
+  var c = a[0]; if (c === 'seen') return seen(a[1]);
   if (c === 'model') { var ids = JSON.parse(file(a[1])).data.map(function (m) { return m.id; }); return ids.indexOf('assistant') >= 0 ? 'assistant' : ids[0]; }
   if (c === 'access') { var r = answer(a[1], 2), s = r && r.structuredContent || {}; return s.accessibility === true ? 'yes ' + (s.accessibility_scope || '') : 'no'; }
   if (c === 'window') { var l = (answer(a[1], 3) || {}).structuredContent || {}; var w = (l.windows || []).filter(function (x) { return x.bounds && x.bounds.width > 400 && x.bounds.height > 300; }).sort(function (x, y) { return (y.is_on_screen === true) - (x.is_on_screen === true) || y.bounds.height - x.bounds.height; })[0]; return w ? w.pid + ' ' + w.window_id + ' ' + JSON.stringify(w.bounds) : ''; }
@@ -115,7 +125,7 @@ answered() { n=0; while [ $n -lt 300 ]; do grep -Eq "\"id\": ?$1[,}]" "$D/out" &
 call() { printf '{"jsonrpc":"2.0","id":%s,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$1" "$2" "$3" >&3; answered "$1" || die "no answer from cua-driver ($2): $(tail -c 300 "$D/err")"; }
 
 say "3 of 4. The permission. macOS lets a program read the names in another app's window only if you allow it."
-drive; call 2 check_permissions '{}'; ACCESS="$(core access "$D/out")"; HAD=yes
+drive; call 2 check_permissions '{}'; ACCESS="$(core access "$D/out")"
 while [ "${ACCESS%% *}" != yes ]; do
   HAD=no; open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
   echo "In the window that opened (Privacy & Security > Accessibility / Confidentialité et sécurité > Accessibilité):"; echo "  press +, choose $APP (it is in Applications > Utilities), and turn its switch on. If macOS offers to choose apps, choose only System Settings / Réglages Système."
@@ -136,7 +146,9 @@ Y
 drive; T0=$(date +%s)
 call 9 get_window_state "{\"pid\":$P,\"window_id\":$I,\"tree_format\":\"elements\",\"full_output\":true,\"include_screenshot\":false,\"max_elements\":4000,\"timeout_ms\":20000}"; T1=$(date +%s); cp "$D/out" "$D/tree"
 ME="$(id -F 2>/dev/null || true)"; LINE="$(core names "$D/tree" "$ME")"
-[ "${LINE%% *}" = ok ] || die "the list on the left of System Settings cannot be told apart from the rest (${LINE#* }). Nothing was sent to the farm. Please send this line back."
+[ -n "${LOL_TRIAL_KEEP:-}" ] && cp "$D/tree" "$D/tree.win" "$LOL_TRIAL_KEEP/" # GitHub's Mac only
+[ "${LINE%% *}" = ok ] || die "the list on the left of System Settings cannot be told apart from the rest (${LINE#* }). Nothing was sent to the farm. Please send back these lines (shapes and counts, no names):
+macOS $(sw_vers -productVersion), $A, $(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | tr -d ' ",'), cua-driver $V: $(core seen "$D/tree")"
 LINE="${LINE#* }"; echo "Read: $LINE"
 case "$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p)" in *fr*) L=fr;; *) L=en;; esac; : > "$D/answers"
 i=0; while [ $i -lt 10 ]; do core ask "$D/tree" "$ME" $i $L "$MODEL" > "$D/q"; curl -sS -m 90 -K "$D/curl" -d @"$D/q" "http://$FARM/v1/chat/completions" -o "$D/a" || echo '{}' > "$D/a"; core judge "$D/tree" "$ME" $i $L "$D/a" | tee -a "$D/answers"; i=$((i + 1)); done
@@ -155,4 +167,4 @@ its connections to the network when we looked, once: ${NET:-?}; files it wrote: 
 R
 )"
 printf '\n%s\n' "$REPORT"; printf '%s\n' "$REPORT" | pbcopy 2>/dev/null && say "It is on your clipboard already: paste it in the chat."
-if [ "$HAD" = no ]; then say "Last thing: take the permission back. In the window that opens, turn $APP's switch off, then select $APP and press -."; open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"; fi
+back
