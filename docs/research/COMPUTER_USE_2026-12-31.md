@@ -271,7 +271,7 @@ time, three runs. The words were fixed before the first question (`ask.cjs`, sha
 
 - **The form finds more with both models; it does not cure the guesses.** Qwen4 names *Son* for the radio, *Heure et langue* to learn a language, *Applications* to book a room.
 - **The rule "agree" is worth less with the form:** 27 right become 24, 12 wrong become 7 (Qwen4); 21 become 20, 4 stay 4 (Glimmer).
-- **Three runs at temperature 0 are not three measurements.** The real spread shows elsewhere: a first run, whose list had one line more, gave Glimmer 10 right of step 0's ten instead of 7, and Qwen4 3 wrong of the ten not there instead of 4.
+- **The three runs gave the same counts everywhere: at temperature 0 they are not three measurements.** The real spread shows elsewhere: a first run, whose list had one line more, gave Glimmer 10 right of step 0's ten instead of 7, and Qwen4 3 wrong of the ten not there instead of 4.
 - Glimmer often copies *"few words"* from the question as its reason. The words were not changed for it.
 - Seen in the answers afterwards, so an idea and no result: trust a name only when both ways give the same one. No picture needed. Qwen4: 24 right of 30, 5 wrong of the 30 not there. Glimmer: 6 right of 30.
 
