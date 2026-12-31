@@ -10,9 +10,9 @@
 </head>
 <body>
 <header>
-<p class="when">Session 51, by night. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 07:28</p>
+<p class="when">Session 51, by night and in the morning. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 12:21</p>
 <h1>v0.2.37 is ready, and the farm’s own model now writes films with matter and light</h1>
-<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight: the program finds no fault in the eight test films, and to my eye two of them are still weak. Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-0728.html">the sum-up</a>.</p>
+<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight, and since 07:36 most of the faults my eye still found are gone (<a href="../reports/2026-12-31-1039-the-same-films-better-drawn.html">before and after</a>). Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-1221.html">the sum-up</a>.</p>
 <nav><a href="#release">Release ready</a> <a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
@@ -39,6 +39,15 @@
 <p class="proof">Checked by: the eight sentences of FILM_CRAFT_PLAN, twice each, on a bench; four films made in LOL Motion itself (2 min 18 s to 3 min 30 s, no fault found by the program); 2,328 unit tests; LOL Motion’s 15 scenarios. On the branch <code>film-matter</code>, not on <code>main</code>.</p>
 </article>
 
+<article id="done-films-2">
+<h3>The same films, better drawn (07:36 to 10:40)</h3>
+<p>Twelve films the model had written were frozen, and only the program that films them changed. Glass is seen through, round things are round, what shines throws no dark shadow, no picture is empty, no movement runs backwards. Then four new sentences: a volcano, day and night, a light bulb, a workshop’s notice.</p>
+<figure><img src="../reports/assets/2026-12-31/film4-pair-globe.jpg" alt="A turning Earth, a flat coin on the left, a ball on the right"><figcaption>The same film at the same moment: before, and now.</figcaption></figure>
+<figure><video src="../reports/assets/2026-12-31/film4-blender.mp4" poster="../reports/assets/2026-12-31/film4-blender.webp" controls preload="none"></video><figcaption>« Annonce l’atelier Blender de jeudi à 18 h, salle 204, en 10 secondes. »</figcaption></figure>
+<p><b>Partly met.</b> Two aims are missed: the heaviest picture costs the card more in five films of sixteen (by half for the light bulb, seen through its glass from very near), and no film was made in LOL Motion itself with the new program. The usual picture is lighter in all sixteen. <a href="../reports/2026-12-31-1039-the-same-films-better-drawn.html">The page</a>.</p>
+<p class="proof">Checked by: the twelve films, 1.6 s of empty pictures to 0; 2,343 unit tests, 0 failed; LOL Motion’s 14 scenarios of 14. Branch <code>film-matter</code>, <code>8c8c93d8</code>, on this computer only.</p>
+</article>
+
 <article id="done-farms">
 <h3>The three farms are on v0.0.72, and a farm that stops gives the card back</h3>
 <p>Your three farms were updated with their settings kept. On <code>main</code>, for farm v0.0.73: however a farm ends, its engine ends with it (on a Spark, Basalt kept the graphics card), <b>Set up Basalt</b> works again, and <b>Get started</b> offers General, Code and Fast.</p>
@@ -56,16 +65,23 @@
 <p>The notes on a film’s shots, better checks on 3D shots, and a quit that keeps the last half second of what you were changing.</p>
 <figure><img src="../../shell/renderer/docs/img/film-look.webp" alt="LOL Motion: a message says what the farm's model saw in a shot, and the shot is drawn again" width="1280" height="720"><figcaption>The look, in v0.2.37: the agent is told what is wrong and draws the shot again.</figcaption></figure>
 <p>Tried and taken out: giving the look the measured height of each thing, so that it stops calling <i>too small</i> what was just made bigger; 112 looks showed no gain. The 3D shots written by the farm’s model were right 6 and 8 times of 10, then 10 and 7 after corrections: the plan asks for 8 twice in a row on one version, which is not reached.</p>
-<p class="proof">Checked by: 2,318 unit tests, 0 failed; 488 scenarios of 488 in the real client (07:16 to 07:23). A run before it had one failure, and it was a small real flaw: the message box jumped as the agent started, and a click could miss it. Cured. Not run yet on GitHub’s Mac. Branch <code>next</code>, <code>044c9c34</code>, on this computer only.</p>
+<p class="proof">Checked by: 488 scenarios of 488 in the real client (07:16 to 07:23), then, with the new films merged in, 490 scenarios of 490 (10:42 to 11:09) and 2,343 unit tests, 0 failed. Two small real flaws were found on the way and cured: the message box jumped as the agent started, and a click could miss it; a <i>Redo</i> pressed as the film found a fault by itself was lost. After that run, presses that did nothing and said nothing (see <a href="#found">Found</a>): with the cures of Blender’s two, 490 scenarios of 490 (472 in one run, the others a client each); with the last two cures, 2,319 unit tests and 10 of the 19 scenarios they touch. The other 9 are to run again: Windows had no memory left for one more client. Not run yet on GitHub’s Mac. ComfyQ’s list on this branch is today’s: 87 cards that take a prompt. Branch <code>next</code>, <code>b70800cd</code>, on this computer only.</p>
+</article>
+
+<article id="done-evening">
+<h3>The evening with the farm closed is ready</h3>
+<p>Farm v0.0.73 needs one evening with this computer’s farm closed. <a href="../plans/EVENING_FARM_CLOSED.md">One page</a> says what you do (close the Farm app, tell me) and what I run: Strata behind a real farm, then one press of General, Code and Fast. The three models are on this computer already.</p>
+<p>Two faults of my own scripts came out while trying them without the card. The first button would have failed: the test folder lacked the mark a farm puts on its model folder. And the proof for the privacy sentence on Strata looked for the <i>words</i> of a chat on the disk, where an engine keeps a conversation as numbers. It now also compares every file of the folder before the chats, after 35 quiet seconds, and after the stop.</p>
+<p class="proof">Checked by: both scripts run with stand-ins for the engines, the good way and with a fault put there on purpose (a refused download, a conversation left on the disk): each fault is said. Not run on a card yet.</p>
 </article>
 </section>
 
 <section id="questions">
 <h2>To answer</h2>
-<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-0728.html#questions">the sum-up</a>:</p>
+<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-1221.html#questions">the sum-up</a>:</p>
 <article id="q1"><h3>1. Do I publish client v0.2.37, with the sentence on the code the agent runs?</h3><dl><dt>Recommended</dt><dd>Yes.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
-<article id="q2"><h3>2. Are the new films the direction: the style, the computed sound, two or three open typefaces?</h3><dl><dt>Recommended</dt><dd>Yes to the three.</dd><dt>If no answer</dt><dd>The films are improved on their branch, and nothing goes in.</dd></dl></article>
-<article id="q3"><h3>3. Do I publish farm v0.0.73, with the sentence on Get started’s downloads?</h3><dl><dt>Recommended</dt><dd>Yes to that sentence now; the release after one real run of Strata, an evening with this computer’s farm closed. The sentence on what Strata keeps comes back once its new version is read.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
+<article id="q2"><h3>2. Are the new films the direction: the style, the computed sound, two or three open typefaces?</h3><dl><dt>Recommended</dt><dd>Yes to the three.</dd><dt>If no answer</dt><dd>Nothing goes in; the work goes on with the rest of v0.2.38.</dd></dl></article>
+<article id="q3"><h3>3. Do I publish farm v0.0.73, with its two sentences (what Strata keeps, what the set-up downloads)?</h3><dl><dt>Recommended</dt><dd>Yes to both; the release after one real run of Strata, an evening with this computer’s farm closed, which must prove the first sentence.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
 <article id="q4"><h3>4. May the notes on a film’s shots go out, with their sentence, and may LOL Vibe’s line be corrected with the same words?</h3><dl><dt>Recommended</dt><dd>Yes to both.</dd><dt>If no answer</dt><dd>v0.2.38 goes without the notes.</dd></dl></article>
 <article id="q5"><h3>5. May nine files by Google, Microsoft and LibreYOLO be published on our GitHub, for LOL Computer’s camera, with its two sentences?</h3><dl><dt>Recommended</dt><dd>Yes, as a prerelease of its own, with their licences.</dd><dt>If no answer</dt><dd>The Computer’s camera waits.</dd></dl></article>
 </section>
@@ -78,8 +94,8 @@
 </article>
 <h3>Then, in order</h3>
 <ol id="queue">
-<li>FILM_CRAFT_PLAN: the films made light enough for a MacBook M1 (the first step is done; then half-size shadows, a shader made for the forms a film uses, the size of the .mp4), measured on GitHub’s Mac with a real film and then on the owner’s; then letters, sound, a bowl with a hollow.</li>
-<li>STARTING_PRESETS_PLAN step 2, an evening with the farm closed: Strata’s pin moved to 0.2.47, each button once on a real card, and Strata’s real run.</li>
+<li>FILM_CRAFT_PLAN, after the owner’s word on the films: one made in LOL Motion itself with the new program, the farm closed or its memory free; the light bulb’s heaviest picture; words too small or too pale said by the check; then letters and sound.</li>
+<li>EVENING_FARM_CLOSED, when the owner has closed the farm: Strata’s real run at 0.2.46, each preset once on a real card. Then STARTING_PRESETS_PLAN step 2.</li>
 <li>Session 55, about 4 January, is a review.</li>
 </ol>
 </section>
@@ -88,14 +104,17 @@
 <h2>Details</h2>
 <h3>Not done, and why</h3>
 <ul id="not-done">
+<li>A film made in LOL Motion itself with the new film program: tried twice, and my own guard closed the client each time, when Windows had less than 12 GB of memory left to give. The live farm runs on this computer. I had set the floor at 15 GB, and lowered it once after measuring.</li>
 <li>In v0.2.37, not tried for real: a shot made by a real ComfyQ machine (a stand-in answered), a person drawing in EffectCraft’s or AniCraft’s window, Blender’s usual renderer from LlmOnLan (tested on the processor, with another), and the download of the coding agent on a real Mac.</li>
 <li>Strata’s real run and the three presets on a real card: they need a free card.</li>
-<li>The full watch of Qwen4 and of new models: a short look only (<code>docs/research/TOOL_UPDATES_2026-12-31.md</code>). Strata 0.2.47 is out, and our pin should move to it before Strata’s real run.</li>
+<li>The full watch of Qwen4 and of new models: a short look only (<code>docs/research/TOOL_UPDATES_2026-12-31.md</code>). Strata 0.2.47 is out and our pin does not move: it keeps conversations on the disk by default.</li>
 </ul>
 <h3>Found</h3>
 <ul id="found">
 <li>A page that went away while a file was being served left that file open, and Windows then refused every save of it: in the versions people have, repaired in v0.2.37. It probably explains <code>k51-e</code> (ComfyQ’s shot), which failed about once in 35 runs; not proven.</li>
-<li>Without a known cause: <code>k51-f</code> (Blender’s shot), once in about twenty; <code>k25</code>, a drag on a graph’s preview that moved nothing in one whole run of tonight. Both pass alone, and a next failure says more.</li>
+<li>A press that did nothing and said nothing. <i>Redo this shot</i>, <i>Make the missing shots</i>, and LOL Vibe’s <i>Go ahead</i> and <i>Try to fix the errors</i>, pressed while the agent works in another chat: <b>the version people have does this too</b>. Repaired on <code>next</code>: it says that the agent is at work in another chat. And a picture asked of ComfyQ was dropped when its sentence was changed in the few seconds after: it starts again on the new sentence now. That one is in v0.2.37.</li>
+<li>Two ways a shot of Blender’s stayed undrawn without a word: the agent’s own program could pass for a stranger’s on a slow computer, and a <i>Draw with Blender</i> pressed as the agent starts was lost. Both forced in the real client, then repaired on <code>next</code>. They are in v0.2.37, where the shot waits for a press. They may explain <code>k51-f</code>, which failed once, then passed 18 times; not proven.</li>
+<li>Without a known cause: <code>k25</code>, a drag on a graph’s preview that moved nothing in one whole run of tonight. It passes alone; one more explanation was tried today, and is wrong.</li>
 <li>Our own <code>turn()</code> in a 3D shot drew nothing when it was asked in the last 0.6 s: in v0.2.37, repaired on <code>next</code>.</li>
 <li>A key of spark-59f9’s document reader was printed once in this session’s record (30 December, 23:06). That farm gives it to any computer of its network. Left as it is.</li>
 <li>Folders of a helper’s tests remain in the scratch and temporary folders: its deletion was refused, and I did not override it.</li>
@@ -103,7 +122,7 @@
 <h3>The class rehearsal</h3>
 <p>Two clients, two farms, three minutes (<code>docs/spike/results/rehearsal-2026-12-310515-2c.json</code>, on <code>main</code>): no farm move, no <i>keeps exiting</i>, no message heard from outside. Ready after 16.3 and 30.3 s, first answers after 17.7 and 20.6 s. The night before: 30.5 and 45.7 s, then 31.2 and 35.3 s.</p>
 <h3>The run</h3>
-<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>9ed551eb</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
+<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>3d28b19a</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
 </section>
 
 </main>
