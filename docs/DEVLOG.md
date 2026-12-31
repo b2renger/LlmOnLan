@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (00:13): **v0.2.39 read by four fresh readers before its release; the texts first**
+
+- Each piece was read and tested on its own branch. Four readers who wrote none of it read the joined code (`8325a8af`), each a part, while the computer had to stay calm: nothing ran but small Node programs.
+- **What is written against what is built:** no severe finding. Corrected: the agent's memory is also emptied by a message in another project (the card, tutorial 70, `client.md` and the owner's test 70 did not say it); *Use these colours* is not there for a new film, *Make the film* takes them (68); a line that is the total of a table is left out of the chart, the note said the opposite; tests 63, 69 and 70 and the Strata test expected things that do not happen.
+- **For the owner, before the release:** the card where a person says *Run it* promises that a command changes no file outside the project, without the exceptions the switch's own text gives.
+
 ## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
 
 The owner, 22:28: *"You should continue testing and improving the mcp."* The table, whose fault each failure is, and the limits: [RESULTS](spike/RESULTS.md) ▸ *Our tool servers, asked eighteen new things*; the requests and their rules, written before the first run: `docs/spike/runs/mcp-round/requests.md`.

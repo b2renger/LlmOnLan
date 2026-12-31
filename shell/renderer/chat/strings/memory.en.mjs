@@ -23,7 +23,7 @@ registerStrings('memory', {
   auto: 'When it reaches {at}, it compacts by itself: it sums up what was said and done, and goes on from the summary. The rest of the {window} is kept free for its replies.',
   never: 'This model reads too little at once for the agent to compact its memory by itself: start a new chat when it gets lost.',
   safe: 'The chat you see stays whole, and your files are not touched.',
-  empty: 'Nothing for now: the agent was stopped, or its model or one of its switches was changed, or LlmOnLan was closed. Your next message goes with a short reminder of this chat, and the project’s files hold the work.',
+  empty: 'Nothing for now: the agent was stopped, its model or one of its switches was changed, it worked in another project, or LlmOnLan was closed. Your next message goes with a short reminder of this chat, and the project’s files hold the work.',
   now: 'Compact now',
   tipNow: 'Sum up what it remembers, to make room. The same as writing /compact in the message box.',
   working: 'Compacting…',
