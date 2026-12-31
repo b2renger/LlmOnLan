@@ -63,6 +63,18 @@ registerStrings('film', {
   notFilm: 'This chat’s project is not a film.',
   chatEmptyTitle: 'Talk to the agent about the film.',
   chatEmptyDetail: 'Ask for a change to the whole film here. For one shot, open it in the list and press Redo: the others then stay as they are.',
+  // ---- the words of a shot, in fields (projects/film-words.mjs)
+  words: 'Words on screen', wordOf: 'Word {n} on screen',
+  tipWords: 'Change it, then leave the field: the film shows it at once. The agent is not asked, and your words stay when it draws this shot again.',
+  wordsNone: 'No words on screen in this shot.',
+  wordsMore: 'This shot has other words, worked out by its program: write in What to change what they must be.',
+  wordsAway: 'The words of this shot are worked out by its program, so they cannot be changed here: write in What to change what they must be.',
+  wordsBlender: 'The words of this shot are in its Blender program, so they cannot be changed here: write in What to change what they must be.',
+  wordsFile: 'This shot is a picture or a clip: the words in it cannot be changed here.',
+  wordNumber: 'Not kept: a number is needed here, like 120 or 12.5.', wordMoved: 'Not changed: the shot’s file is no longer the one shown here. Look at the field, then type it again.', wordNotKept: 'Not changed: {why}',
+  wordsBack: 'The agent had written the first words again. Yours were put back: {words}.',
+  wordsGone: 'The agent drew the shot again without your words, and where they go is not sure: {words}. If you still want them, type them again under Words on screen.',
+  unsaid: 'On screen, and not in what you wrote:', unsaidOne: '{what} (shot {n})', tipUnsaid: 'This is in none of your words, so the agent may have invented it. Press to see it, and correct it if it is wrong.',
   // ---- a shot changed by hand
   openIn: 'Open in',
   tipEffect: 'Effects, light, colour, titles, masks, speed, on this shot. Save there, and the film changes. A Redo keeps your work.',
