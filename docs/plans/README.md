@@ -5,7 +5,7 @@ of the plans now in [../archive/plans/](../archive/plans/) are here, one line ea
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
 **What *unreleased* means below (2026-12-30):** an item marked *unreleased* or *not released yet* and built before 2026-12-30 19:30 has shipped since,
-at the latest in client **v0.2.37** and Farm app **farm-v0.0.74** (2026-12-31 and 2026-12-31). What each release holds: [status](../context/status.md).
+at the latest in client **v0.2.38** and Farm app **farm-v0.0.74** (2026-12-31 and 2026-12-31). What each release holds: [status](../context/status.md).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
@@ -73,10 +73,10 @@ file stays the whole list.
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
-      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both built the same day, on the branch `next`.
+      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both **released in v0.2.38**, with the notes on the shots and the style *Matter and light*.
       Then **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md)** (approved the same minute): the ArtCraft apps and a person's own Blender file, by words, on a film's shots. Step 0, a measure on the card, comes first.
       Then, approved on 2026-12-31 (15:53):
-      **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)**, step 0 (a list of more than 100 files, a fault that ships today; written on `next`), step 1 (files, in LOL Vibe and LOL Motion, no question to answer; built on the branch `agent-files`, its ten jobs with the farm's model right three times of three; a Mac to try), step 2 (commands in LOL Vibe, each after the person's yes);
+      **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)**, step 0 (a list of more than 100 files, **released in v0.2.38**), step 1 (files, in LOL Vibe and LOL Motion, no question to answer; **released in v0.2.38**, its ten jobs with the farm's model right three times of three; a Mac to try), step 2 (commands in LOL Vibe, each after the person's yes);
       **[COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md) step 0**, the trial of cua-driver on Chrome, Blender, Twinmotion and Unreal: its figures decide the rest. The owner chose on 2026-12-31 (18:34): cua for the system's settings, *show and tell* in our own app for the tutorials, and Playwright MCP for LOL Vibe's agent ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)). **Show and tell is written** (four questions to the owner, 2026-12-31); LOL Vibe's browser is written and tried ([its page](../reports/2026-12-31-2152-lol-vibe-tries-its-pages.html), four questions; it recommends a window of our own); nothing is built before the owner has read them;
       **the ideas of [ComfyUI-Code2Video](../research/CODE2VIDEO_2026-12-31.md) for LOL Motion, and its cards on ComfyQ for a shot** (the ComfyQ session makes the cards): the plan is [MOTION_IDEAS_PLAN](MOTION_IDEAS_PLAN.md), **approved by the owner 2026-12-31 17:48, for client v0.2.39**: the words in fields and the turntable are built, on the branch `next-239`; then the charts, ComfyQ's cards, the smaller ones.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.

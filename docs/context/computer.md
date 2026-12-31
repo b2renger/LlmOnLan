@@ -24,7 +24,7 @@
   hands on the copy it holds, so a template's made-up reading never drives a real device) (*bring*); Instruction (+ "Write a p5.js/three.js/SVG/HTML"
   and "Describe a picture" presets, plus "Write code" — a model writes a Code box's program into its **code**
   port — and "Write a Laya question" — a model writes Classify's question + options into its **question**
-  port — and **"Where is it?"** (2026-12-30, [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) step 1, not released yet: ONE picture and a
+  port — and **"Where is it?"** (2026-12-30, [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) step 1, released in v0.2.38: ONE picture and a
   few words in; the model answers in `graph/found.mjs` `FOUND_SCHEMA`, its sides named and out of 1000, by rules that ride the system message
   (`planFor`); out comes `{count, found: [{what, x, y, w, h}]}` in parts of the picture, 0 to 1, and the box shows the picture with the boxes
   drawn on it; an Instruction holding exactly that schema IS the preset; two pictures are refused, an empty list is an answer)), **Classify** (the farm's Laya, or its vLLM's model when it serves Qwen3.6 or Qwen3.8, the status line naming
@@ -57,7 +57,7 @@
   whatever Preview is ▶ Live — the face — as `lol.on(type|'*', fn)` / `lol.voice` in the sketch (sandbox `event` command,
   the live handle's `send`); one generation per answered turn on the Cap (`mostGenerations` = turns at most); the value is
   the transcript with each turn's timings, never sound), **Watch** (*bring*; 2026-12-30,
-  [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 2 and 3, not released yet): this computer's camera, looked at on this
+  [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 2 and 3, released in v0.2.38): this computer's camera, looked at on this
   computer: hands, a body, a face (MediaPipe **pinned at 0.10.35**: from 1.0.0 it sends use figures to Google; its face
   "blendshapes", what emotions are read from, are never asked for) or 80 everyday objects (LibreYOLO26's smallest, on the ONNX runtime).
   **● Start** opens the camera, and only a person's own click on THAT box does (`isTrusted`; Run all, ▶, a Trigger, MCP and a
