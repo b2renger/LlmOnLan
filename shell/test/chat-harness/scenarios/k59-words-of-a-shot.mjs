@@ -5,7 +5,8 @@
 // screen and in nothing they wrote is said under the film. The reader of the programs and what a text may hold are unit tests
 // (film-words.test.mjs, film-panel.test.mjs).
 
-const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/];
+const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/, /^Plan « /];
+/** The film says it in the language of the computer. */ const CUT = /is cut by the edge of the picture|est coupé par le bord de l'image/;
 
 const st = (/** @type {any} */ h) => h.eval(() => { const d = window.LolChat.debug.film; return d ? d.state() : null; });
 const until = (/** @type {any} */ h, /** @type {(s: any) => any} */ ok, timeout = 25000) => h.waitFor((/** @type {string} */ src) => {
@@ -63,14 +64,18 @@ export default [
             h.eq(await file(h, 'shots/01-town/shot.mjs'), shot('Open at 9:00, “for all”', 'Lina'), 'that text, and nothing else of the file');
             const now = await until(h, (s) => s.film.shots[0].typed); h.eq([now.film.shots[0].typed.map((/** @type {any} */ x) => x.now), now.faults], [['Open at 9:00, “for all”'], []]);
             h.eq(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .film-unsaid')).hidden), true, 'their own word is not said to be invented');
-            await h.waitFor(() => (document.querySelector('.film-shot:nth-child(1).is-now') ? true : null), { timeout: 5000 });
             await h.sleep(400); await h.screenshot('k59-shown');
             const log = await h.waitFor(async (/** @type {number} */ n) => { const c = (await window.lol.studio.history(window.LolChat.debug.film.state().projectId)).commits.map((/** @type {any} */ x) => x.message); return c.length > n ? c : null; }, { args: [before[1]] });
             h.eq([log.length - before[1], log[0]], [1, 'You: Words on screen: shots/01-town/shot.mjs']);
 
+            // In the second shot: the film stops on that one, not at its beginning.
+            await press(h, '.film-shot:nth-child(2) .film-shot-head'); await h.eval(() => { const w = /** @type {any} */ (window); w.addEventListener('message', (/** @type {any} */ e) => { const m = e.data && (e.data.lolFilm || e.data.lolMotion); if (m && m.at != null) w.__at = m.at; }); return true; });
+            await typeOver(h, WORD(1), 'Le vélo'); await h.waitFor(() => (Math.abs(/** @type {any} */ (window).__at - 3.5) < 0.05 ? true : null), { timeout: 5000 }).catch(async () => { throw new Error(`the film is at ${await h.eval(() => /** @type {any} */ (window).__at)} s`); });
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); h.eq(await fields(h), ['Open at 9:00, “for all”', 'Lina']);
+
             // Too long for where it stands: the film finds it by itself, and says it to the person alone.
             await typeOver(h, WORD(2), 'Lina and Marguerite');
-            const cut = await until(h, (s) => s.checked && s.faults.length); h.assert(/“Lina and Marguerite” is cut by the edge of the picture/.test(cut.faults.join()), JSON.stringify(cut.faults)); await h.sleep(1200);
+            const cut = await until(h, (s) => s.checked && s.faults.length); h.assert(CUT.test(cut.faults.join()) && /Lina and Marguerite/.test(cut.faults.join()), JSON.stringify(cut.faults)); await h.sleep(1200);
             h.eq([(await users(h)).length, (await h.mock.log({})).filter((/** @type {any} */ x) => x.method === 'POST').length, cut.states[0]], [before[0], before[2], ['01-town', 'fault']], 'nothing was asked of the agent, nor of the farm');
             await typeOver(h, WORD(2), 'Léa'); h.eq((await st(h)).faults, [], 'and the check runs again');
 
@@ -89,8 +94,8 @@ export default [
             // Back in History, by the History tab, to the film as the agent first made it: its fields are those of that version.
             await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.input.click('#lolchat .chat-proj-tab-history');
             const row = await h.waitFor(() => { const l = window.LolChat.debug.project.state().history; const i = l.findIndex((/** @type {string} */ x) => /^You: Words on screen/.test(x)); return i < 0 ? null : l.map((/** @type {string} */ x) => /Words on screen/.test(x)).lastIndexOf(true) + 2; }, { timeout: 20000 });
-            await h.input.click(`#lolchat .chat-proj-commit-row:nth-child(${row}) .chat-proj-commit`); await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-go-back') ? true : null)); await h.input.click('#lolchat .chat-proj-go-back');
-            await h.waitFor((/** @type {number} */ n) => (window.LolChat.debug.project.state().history.length > n ? true : null), { timeout: 20000, args: [after.length] });
+            await h.input.click(`#lolchat .chat-proj-commit-row:nth-child(${row}) .chat-proj-commit`); const n = await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-go-back') ? window.LolChat.debug.project.state().history.length : null)); await h.input.click('#lolchat .chat-proj-go-back');
+            await h.waitFor((/** @type {number} */ x) => (window.LolChat.debug.project.state().history.length > x ? true : null), { timeout: 20000, args: [n] });
             await h.eval(() => { window.LolChat.app.work.open('film'); return true; }); await until(h, (s) => s.checked && !s.film.shots[0].typed && s.film.style === 'papier');
             await h.waitFor(() => (document.querySelector('#lolchat .film-word') ? true : null)).catch(() => press(h, '.film-shot:nth-child(1) .film-shot-head'));
             h.eq([await file(h, 'shots/01-town/shot.mjs'), await fields(h)], [shot(OPEN, 'Lina'), ['Open at 8h30', 'Lina']]);
@@ -106,17 +111,20 @@ export default [
         async run(/** @type {any} */ h) {
             await h.fresh(); await h.view('motion');
             await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
-            // A model that sees pictures, on a farm whose every seat is taken: the look is owed.
-            await h.eval(() => { const a = window.LolChat.app; const w = /** @type {any} */ (window); const cap = a.farm.cap; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? 'yes' : cap.call(a.farm, id, n)); a.picker.set('mock-code', { byUser: true }); const g = a.gov; w.__may = g.canStart; g.canStart = (/** @type {string} */ k) => k !== 'background' && w.__may.call(g, k); return true; });
-            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }) });
-            await fill(h, '.film-about', `write film.json: ${LIST}\nalso write shots/01-town/shot.mjs: ${shot('Lina', 'Red')}\nalso write shots/02-bike/shot.mjs: export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: 500 + t * 200, size: 400 }); } });`); await press(h, '.film-make');
-            await until(h, (s) => s.projectId && !s.busy && s.checked && s.owed && s.states.every((/** @type {any} */ x) => x[1] === 'made'), 40000);
-            await press(h, '.film-shot:nth-child(1) .film-shot-head'); const n = (await users(h)).length;
-            await typeOver(h, WORD(2), 'Red bicycles for everybody'); const cut = await until(h, (s) => s.checked && s.faults.length); h.assert(/is cut by the edge/.test(cut.faults.join()), JSON.stringify(cut.faults));
-            // A seat again: the shot changed by hand is not looked at; the other one is, and only it is written about.
+            // A model that sees pictures, on a farm whose every seat is taken: what the film found in the second shot, and the look, have still to be sent. (Its error is its correction: the mock agent writes it.)
+            const ROBOT = "export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: 500 + t * 200, size: 400 }); } });";
+            await h.eval(() => { const a = window.LolChat.app; const w = /** @type {any} */ (window); const cap = a.farm.cap; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? 'yes' : cap.call(a.farm, id, n)); const g = a.gov; w.__may = g.canStart; g.canStart = (/** @type {string} */ k) => k !== 'background' && w.__may.call(g, k); return true; });
+            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'The robot has no feet' }] }) });
+            await fill(h, '.film-about', `write film.json: ${LIST}\nalso write shots/01-town/shot.mjs: ${shot('Lina', 'Red')}\nalso write shots/02-bike/shot.mjs: export default () => { throw new Error(${JSON.stringify(`write shots/02-bike/shot.mjs: ${ROBOT}`)}); };`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.owed && s.states.join() === '01-town,made,02-bike,broken', 40000);
+            await h.eval(() => { window.LolChat.app.picker.set('mock-code', { byUser: true }); return true; }); await press(h, '.film-shot:nth-child(1) .film-shot-head'); const n = (await users(h)).length;
+            await typeOver(h, WORD(2), 'Red bicycles for everybody'); const cut = await until(h, (s) => s.checked && s.states[0][1] === 'fault'); h.assert(CUT.test(cut.faults.join()), JSON.stringify(cut.faults));
+            // A seat again: the other shot is corrected, then looked at. The one changed by hand is in neither, before that correction and after it.
             await h.eval(() => { const a = window.LolChat.app; a.gov.canStart = /** @type {any} */ (window).__may; a.bus.emit('farm:tick', { caps: a.farm.get(), now: Date.now() }); return true; });
-            await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 60000); const sent = (await users(h)).slice(n);
-            h.assert(sent.every((/** @type {string} */ x) => !/is cut by the edge|shots\/01-town/.test(x)), JSON.stringify(sent).slice(0, 900));
+            await h.waitFor((/** @type {number} */ x) => ([...document.querySelectorAll('#lolchat .chat-msg.user')].length > x ? true : null), { timeout: 30000, args: [n] }).catch(async () => { throw new Error(`no look: ${JSON.stringify(await st(h).then((/** @type {any} */ x) => ({ owed: x.owed, looking: x.looking, look: x.look, busy: x.busy, states: x.states, jobs: x.jobs })))} ${JSON.stringify((await h.mock.log({ model: 'mock-code' })).length)}`); });
+            await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 60000); await h.sleep(1500); const last = await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 60000); const sent = (await users(h)).slice(n);
+            h.eq(sent.map((/** @type {string} */ x) => (/^The film checked itself/.test(x) ? 'checked' : /^The farm's model looked/.test(x) ? 'looked' : x)), ['checked', 'looked'], JSON.stringify(sent).slice(0, 900)); h.eq([last.states.join(), last.film.shots[0].typed.length], ['01-town,fault,02-bike,made', 1], 'still said to the person');
+            h.assert(sent.every((/** @type {string} */ x) => !CUT.test(x) && !/shots\/01-town/.test(x)), JSON.stringify(sent).slice(0, 900));
             // A shot with no words on screen, and one that is somebody's clip.
             await press(h, '.film-shot:nth-child(2) .film-shot-head'); h.eq(await h.eval(() => /** @type {any} */ (document.querySelector('.film-edit .film-words')).textContent), 'No words on screen in this shot.');
         },

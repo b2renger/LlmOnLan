@@ -425,7 +425,7 @@ function createPanel(host, app) {
 
   // ---- the words of a shot, in fields (MOTION_IDEAS_PLAN step 1): a change is one text of its program, at its place, and the film is loaded again. Nothing is asked of the agent -------
   /** What the program of each drawn shot shows, read each time the film is loaded; null: no program. @type {Map<string, {words: any[], more: number}|null>} */ let texts = new Map(); let reads = 0;
-  /** The shots whose words were changed by hand since the agent's last turn: what the check finds there now is said to the person, and is not sent to the agent by itself. @type {Set<string>} */ const byHandNow = new Set();
+  /** The shots whose words were changed by hand since a person last asked the agent for something: what the check finds there now is said to the person, and is not sent to the agent by itself, nor after a correction of another shot. @type {Set<string>} */ const byHandNow = new Set();
   /** The shot the film stops on once it is loaded again. */ let stopOn = '';
   /** What is on screen and in nothing they wrote: under the film, for them alone. */ const unsaid = make('p', 'chat-proj-note film-unsaid'); unsaid.hidden = true; stage.append(unsaid);
   /** Where most words are whole: they come first, and some leave before the end. @param {string} id */
@@ -1049,7 +1049,7 @@ function createPanel(host, app) {
   }
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
-    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; byHandNow.clear(); unsaid.hidden = true; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
+    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; if (!mending.has(thread.id)) byHandNow.clear(); unsaid.hidden = true; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
     app.bus.on(EV.FARM_TICK, () => { void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;

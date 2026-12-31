@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (17:55-19:55), by day: **the words of a shot, in fields** (branch `motion-words`, not on `main`)
+
+MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.md](context/client.md) ▸ *The words of a shot, in fields*. Nothing new is asked of the model, and nothing new leaves the computer.
+
+- **Built:** `projects/film-words.mjs` (reads the texts of a shot's program, writes one back as data, keeps a person's words through the agent's turns, finds the figures nobody wrote; no DOM), its fields and its line in `ui/film-panel.mjs`, what the agent is told in `projects/film.mjs`, tutorial 64. A shot declares nothing: the guide of the agent has no byte more, and older films have their fields too.
+- **The reader, on real files:** 394 different programs of shots, from our trial films: none unreadable, 1,045 texts found; each one changed to a text made to break it (quotes, backslashes, `${`, `</script>`, line breaks, marks of direction, an emoji) and put back gives the same file, byte for byte. 36 texts are worked out by their program and have no field, 33 of them in three trial files that write on the canvas by themselves.
+- **The line under the film, on 134 of those films with the sentences that asked for them:** 12 have a remark (*8h30*, *2025*, *220°*, *300 ml*…), all true when read by hand, none false. It looks at figures only.
+- **Tests:** units `film-words` (9), `film-panel` (4 more), `film`; harness `k59` and `k59-b` with real keys, the real page and the real History, the agent and the farm's model being stand-ins. Each wall was taken out in turn: 44 in the units, 3 in the harness; each turns a test red. LOL Motion's own scenarios after it (`k51`, 18 of them): 17 green; `k51-j` is red by a fault of the test (its wait reads a variable, `face`, that the page does not have), which this branch does not touch; `next` has its repair.
+- **Found by the harness:** a word cut by the edge was the person's business only until the agent's next turn, whichever it was. When the film sent another shot to be corrected by itself, the turn after it sent the changed shot too. It stays out until the person asks the agent for something.
+- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
+- **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
+- **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness.
+
 ## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
 
 AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sentence. What it does and what it refuses: [client.md](context/client.md) ▸ *The agent looks after the files*; what was decided on the way: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-1-as-it-is-written).
