@@ -243,6 +243,10 @@ export const envProxy = (env: NodeJS.ProcessEnv = process.env): boolean =>
 // 24k ≈ a 60-80 KB document with room to answer — matrix-verified on the 16k farm,
 // where a 41k-token attachment errored in full mode and answered in retrieval mode.
 export const FULL_CONTEXT_MIN_CTX = 24576;
+// On a farm below that, a file still goes whole up to this many characters (three pages, about 2,400 tokens), and is searched above.
+// Open WebUI's own limit, since 0.13.1, is 50,000: 12,000 tokens or more for one file, on a farm that has 8,000 or 16,000 for everything
+// (docs/spike/runs/owui_small_farm_check.sh shows it). One figure for every small farm, so moving between two of them restarts nothing.
+export const SMALL_FARM_WHOLE_FILE = '8000';
 
 // Build the environment Open WebUI is launched with. This is the whole coupling.
 // The Computer's MCP server (src/main/mcp.ts): set once at boot, before the first sidecar spawn, and the
@@ -365,6 +369,7 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
         // Needs a model context that fits a document — which is exactly what the
         // farm's advertised contextPerSlot tells us, hence the adaptive gate above.
         RAG_FULL_CONTEXT: fullContext ? 'true' : 'false',
+        ...(fullContext ? {} : { FULL_TEXT_THRESHOLD: SMALL_FARM_WHOLE_FILE }),
         // The whole document goes at the end of the SYSTEM message, the same bytes every turn, instead of before the
         // newest question, where it moves each turn and the farm reads all of it again (CONTEXT_128K_PLAN step 3, owner
         // 2026-11-20: a ~100k-token document's 2nd and 3rd questions answered in 0.13-0.15 s instead of 5.3 s on

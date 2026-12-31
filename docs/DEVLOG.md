@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)
+
+Found by the study of WeKnora, reading Open WebUI beside it. Proved on the real Open WebUI 0.14.3 of our client (22:43 to 22:44, no model, no card).
+
+- **The fault:** on a farm with less than 24,576 tokens for each person, LlmOnLan asks Open WebUI to search a document instead of sending all of it. Since 0.13.1 Open WebUI sends any file of up to 50,000 characters whole all the same. A document of 39,000 characters: **40,624 characters** went with the first question. That is about 10,000 tokens (four characters each), more than a farm of 8,000 has for everything.
+- **Corrected:** `FULL_TEXT_THRESHOLD=8000`, on those farms only. The same document: **10,175 characters**. A page or three still go whole.
+- **Which farms:** none of the school's three (131,072 and more). A farm made with a small card is one.
+- **The check:** `docs/spike/runs/owui_small_farm_check.sh`, to run again at each new Open WebUI (INTEGRATION_BRIEF), and one unit.
+
 ## 2026-12-31 (21:39-22:24), by day: **a shot of a film made by a ready-made card of ComfyQ** (branch `motion-cards`, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 5, approved by the owner at 17:48 with its sentence of the privacy page. How it works: [client.md](context/client.md) ▸ *A shot made by a ready-made card of ComfyQ*. **Nothing was booked on a real machine.**
