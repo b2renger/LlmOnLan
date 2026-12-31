@@ -206,12 +206,14 @@ export function style(name, o = {}) {
   const pal = S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
   const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...o.colors }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
   const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqy][\d.]/.test(x) ? 'q1' : x; };
+  /** A colour as '#rrggbb', whatever its name: two inks one over the other are the colour they make on the paper. For what draws elsewhere than on the canvas (lol-scene.mjs). */
+  const hex = (/** @type {string} */ x) => { const v = colour(x); if (!S.inks || /^#/.test(v)) return v; return inksOf(v, inks).reduce((/** @type {string} */ on, /** @type {any} */ [ink, tint]) => { const w = blend('#ffffff', inks[ink], tint); return `#${[1, 3, 5].map((i) => Math.round(parseInt(on.slice(i, i + 2), 16) * parseInt(w.slice(i, i + 2), 16) / 255).toString(16).padStart(2, '0')).join('')}`; }, c.ground); };
   /** Wholly outside the picture: a camera that travels leaves most of a place behind it. */
   const away = (/** @type {G} */ g, /** @type {Shape} */ s, more = 0) => { const b = bounds(s); const m = g.getTransform(); const r = (Math.abs(m.a * b.w) + Math.abs(m.c * b.h)) / 2; const d = (Math.abs(m.b * b.w) + Math.abs(m.d * b.h)) / 2; const x = m.a * (b.x + b.w / 2) + m.c * (b.y + b.h / 2) + m.e; const y = m.b * (b.x + b.w / 2) + m.d * (b.y + b.h / 2) + m.f; const e = 70 + more * scaleOf(g); return x + r < -e || y + d < -e || x - r > g.canvas.width + e || y - d > g.canvas.height + e; };
   const opts = (/** @type {any} */ x) => ({ ...x, c, inks, seed: x.seed ?? (count += 1), boil: steady ? 0 : Math.floor(now * 8) % 3 * 17 });
   const known = (/** @type {any} */ list, /** @type {string} */ n) => { if (!list[n]) throw new Error(`'${n}' ? ${Object.keys(list).join(', ')}.`); return list[n]; };
   const k = {
-    name, colors: c, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
+    name, colors: c, hex, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
     /** Called by film() around each picture. */
     begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
     finish(/** @type {G} */ g, /** @type {number} */ T) { g.resetTransform(); g.globalAlpha = 1; S.finish(g, c, Math.floor(T * 12)); },
@@ -291,6 +293,15 @@ export async function drawing(file, o = {}) {
 
 /** Two colours too close to read one on the other (the web's contrast, under 2.4). @param {string} a @param {number[][]|null} b what is behind, in 8 pieces: two unreadable ones are enough @param {boolean} [over] an ink printed over it */
 function near(a, b, over = false) { if (!b) return false; const l = (/** @type {number[]} */ v) => { const [r, g, d] = v.map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * d; }; return b.filter((s) => { const [p, q] = [l(over ? rgb(a).map((v, i) => v * s[i] / 255) : rgb(a)), l(s)]; return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) < 2.4; }).length > 1; }
+/** How well one colour is read on another, the web's own measure: 1 the same, 21 black on white. @param {string} a @param {string} b */
+const contrast = (a, b) => { const [p, q] = [a, b].map((x) => { const [r, g, d] = rgb(x).map((v) => { const y = v / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * d; }); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
+/** The ground a style puts behind words that the check of the film found hard to read (lol-motion.mjs `grounds`): its lightest or its darkest colour, the one these letters are read on. */
+function ground(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {string} */ ink, /** @type {{x: number, y: number, w: number, h: number}} */ b, /** @type {number} */ size, /** @type {number} */ p, /** @type {any} */ opts) {
+  const col = [c.white, c.ground, c.ink, c.pale, S.inks && opts({ seed: 1 }).inks.q].filter((v) => /^#/.test(v)).reduce((best, v) => (contrast(ink, v) > contrast(ink, best) ? v : best)); const round = S.how === 'pop' ? b.h / 2.4 : S.how === 'flicker' ? size * 0.2 : 0;
+  g.save(); g.globalAlpha = p; const q = box(b.x, b.y, b.w, b.h, round);
+  if (S.how === 'flicker') { trace(g, q); g.fillStyle = glass(col, 0.78); g.fill(); } else if (S.inks || S.how === 'hand') { trace(g, S.how === 'hand' ? shaky(q, size * 0.04, size, 1) : q); g.fillStyle = col; g.fill(); } else S.shape(g, q, col, opts({ depth: 0.5, flat: true, seed: 1 }));
+  g.restore();
+}
 /** Words, letter by letter. Returns where they are. */
 function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {any} */ colour, /** @type {string} */ text, /** @type {any} */ o, /** @type {number} */ now, /** @type {any} */ opts) {
   const W = g.canvas.width; const H = g.canvas.height; const align = o.align || 'left'; const x = o.x ?? (align === 'left' ? W * 0.07 : align === 'right' ? W * 0.93 : W / 2); const room = o.width || (align === 'left' ? W * 0.95 - x : align === 'right' ? x - W * 0.05 : 2 * Math.min(x, W - x) - W * 0.08);
@@ -298,6 +309,8 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
   const set = () => { g.font = `${o.weight} ${size}px ${o.font}`; g.letterSpacing = `${(o.space || 0) * size}px`; }; set(); const long = (/** @type {string} */ l) => g.measureText(l).width;
   let rows = lines(text, 1e9, long); if (Math.max(...rows.map(long)) > room * 1.3) rows = lines(text, room, long); const wide = Math.max(...rows.map(long)); if (wide > room) { size *= room / wide; set(); }   // a little too long: smaller; much too long: more lines
   /** @type {any} */ (g).lolQuiet = true; const high = rows.length * size * o.lead; const top = o.y ?? (H - high) / 2; const show = o.show ?? 1; const gone = o.gone ?? 0; const total = rows.join('').length; const inks = opts({}).inks; let col = o.color === undefined ? (o.dark ? c.white || c.ground : c.letters) : colour(o.color) || c.ground; if (inks && o.how !== 'print' && !/^#/.test(col)) col = inks[col[0]]; const shown = /^#/.test(col) ? col : inks ? inks[col[0]] : c.letters; const behind = /** @type {any} */ (g).lolBehind; let i = 0; let left = 1e9; let right = -1e9;
+  const put = /** @type {any} */ (g).lolGround; const block = text.replace(/\d+(?:[.,]\d+)?/g, '#');   // a number that counts up keeps one ground
+  if (put && put(block) && show > 0 && gone < 1) { const w = Math.max(...rows.map(long)); ground(g, S, c, o.how === 'slam' && o.color === undefined ? c.c : shown, { x: (align === 'left' ? x : align === 'right' ? x - w : x - w / 2) - size * 0.24, y: top - size * 0.1, w: w + size * 0.48, h: high + size * 0.22 }, size, clamp(show * 3) * clamp((1 - gone) * 3), opts); }
   rows.forEach((l, n) => {
     const w = g.measureText(l).width; const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2; const y = top + n * size * o.lead + size * 0.82; left = Math.min(left, x0); right = Math.max(right, x0 + w);
     const words = l; const from = i; const faint = behind && show >= 1 && gone <= 0 && w > 0 ? near(shown, behind(x0, y - size * 0.75, w, size * 0.95), o.how === 'print' && !/^#/.test(col)) && (o.how !== 'slam' || near(c.line, behind(x0, y - size * 0.75, w, size * 0.95))) : false; g.save();
@@ -321,7 +334,7 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
       g.restore();
     }); }
     g.restore();
-    const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint);
+    const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint, block);
   });
   g.restore(); /** @type {any} */ (g).lolQuiet = false; return { top, bottom: top + high, left, right, size };
 }

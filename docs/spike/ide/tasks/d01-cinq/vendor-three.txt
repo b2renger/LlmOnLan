@@ -1,0 +1,1 @@
+The Preview copies three.js into the project when a 3D shot's page asks for it.

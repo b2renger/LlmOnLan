@@ -66,6 +66,22 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };
+if (process.argv.includes('--lol-studio=1')) api.hand = {
+    apps: () => ipcRenderer.invoke('lol:hand:apps'),
+    watch: (projectId) => ipcRenderer.invoke('lol:hand:watch', projectId),
+    base: (projectId, shotId, film) => ipcRenderer.invoke('lol:hand:base', projectId, shotId, film),
+    open: (projectId, shotId, app, film, pictures) => ipcRenderer.invoke('lol:hand:open', projectId, shotId, app, film, pictures),
+    onEvent: (fn) => { ipcRenderer.on('lol:hand:event', (_e, msg) => fn(msg)); },
+};
+if (process.argv.includes('--lol-studio=1')) api.shots = {
+    cards: () => ipcRenderer.invoke('lol:shots:cards'),
+    blender: () => ipcRenderer.invoke('lol:shots:blender'),
+    of: (projectId) => ipcRenderer.invoke('lol:shots:of', projectId),
+    make: (projectId, shotId, maker, ask) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
+    stop: (projectId, shotId) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
+    took: (projectId, shotId) => ipcRenderer.invoke('lol:shots:took', projectId, shotId),
+    onEvent: (fn) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
+};
 // The Computer's MCP door, the SAME shape as shell/src/preload/index.ts. No MCP server runs here (a scenario calls a tool
 // through LolComputer.debug.mcp), so onCall never fires; onPage and pageLine carry a project's page (main.cjs's pageRuns).
 if (process.argv.includes('--lol-studio=1')) api.mcp = {
@@ -84,6 +100,9 @@ if (process.isMainFrame === true) {
     // The harness's own door, apart from window.lol (whose keys h0 holds to the shell's): a studio restart in place.
     contextBridge.exposeInMainWorld('lolHarness', {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
+        comfyq: (now) => ipcRenderer.invoke('harness:comfyq', now),
+        blenderShots: (now) => ipcRenderer.invoke('harness:blender-shots', now),
+        noAgent: (how) => ipcRenderer.invoke('harness:no-agent', how),
         runWalls: () => ipcRenderer.invoke('harness:run-walls'),
         runBoth: (q) => ipcRenderer.invoke('harness:run-both', q),
         // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).

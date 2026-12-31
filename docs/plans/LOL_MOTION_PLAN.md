@@ -214,13 +214,36 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. **The shot list as a file**, the project's folders as above, and *Redo* on one shot, still inside LOL Vibe. Size **M**. *Done when:* changing one sentence remakes one shot, and the others are the same files as before.
 3. **The tabs' names and order**, in one piece with the help, the lessons and the tests. Size **S**. After v0.2.33.
 4. **Open in EffectCraft, draw over in AniCraft.** Size **M**. *Done when:* on a computer with both apps, a person opens a shot from the list, changes it, saves, and sees it changed in the film; then *Redo* keeps their work.
+   - **As built** (2026-12-30, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot changed by hand*): the two buttons in each made shot, a switch for each work, and `src/main/handWork.ts`, which draws a work again
+     when it is newer than what it gives.
+   - **Tried with the two real command lines**, no window opened (EffectCraft 0.27.0, AniCraft 0.3.0, Windows): the project made in 0.4 s; a save in EffectCraft is in the film's folder 1.4 s later; a drawing 0.24 s later; the shot replaced: drawn again under the
+     same project, whose file did not move; AniCraft's guide replaced, the person's layer and its export the same to the byte. In the client's test (`k51-c`) the two command lines are stand-ins that give files the real ones made.
+   - **A work somebody else made** (review of 2026-12-31): it is drawn by itself only when all it names is in the film's folder; a file from elsewhere on this computer waits until the person opened that work from here; an address of the network is refused.
+     An `.ecproj`'s expressions run in EffectCraft's own JavaScript, which has the project and no file nor network (read in its source, v0.27.0); an `.anicraft`'s scripts are not run by its export, and their calls to the outside are refused.
+   - *Not checked:* the two programs' own windows (a person must: HUMAN_TESTS), a Mac (EffectCraft's command line is a separate download there), Linux. *Not built:* the agent changing a work by words, Blender and LOL Vibe in *Open in* (steps 7 and 7a).
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
+   - **As built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot made by ComfyQ*): **Made with** ▸ *A picture or a clip, by ComfyQ*. A picture first; each picture asked for is kept, and the
+     person chooses the one in the film; then the film's own slow camera over it, or a clip that starts on it. The words ComfyQ is told are written by the farm's model from the shot's sentence and the film's look, and the person can change them. The wait is on the
+     shot's line, and the job goes on when the app is closed (`shotJobs.ts`, `comfyqShots.ts`; a job is never booked twice after a restart).
+   - **Only a person books.** The agent can write `"maker": "comfyq"` in the list, and that books nothing: the person presses *Make the picture*. privacy.md's sentence also allows the agent the person asked: a question for the owner (*recommended: the person's press only*).
+   - *Held by:* `k51-e` and `comfyq-shots.test.mjs`, on a stand-in of ComfyQ. **Never tried on a real ComfyQ machine**: a person must (HUMAN_TESTS).
+   - *Left out:* the same reference pictures for the shots of one film, a clip between two pictures, the rough Blender animation made real, the clip's own sound, a title over a shot of ComfyQ's. One job at a time for each computer: the machines are the whole school's.
 7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
+   - **7 as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot drawn by Blender*): the agent writes `scene.py` with the words of `lol3d.py`; Blender runs it without a window, checks it, draws it; what is wrong goes back
+     to the agent twice at most. Harness `k51-f` on a stand-in, units `blender-shots.test.mjs`, and the real Blender 5.1.1 on this computer's processor: four small films of ten pictures (one of them tall, two from scenes the farm's model had written), and a program with an error.
+   - **Its *Done when* is not measured:** 8 right out of 10, twice, and the time of a first draft, need the graphics card. The bench is ready to run (its text is with this session's notes). Until then the figures are the experiment's: 8, then 7.
+   - **Its size and its limit:** Blender draws 1280 pixels on the long side, for a film of 1920 (the shot is a little softer than the drawn ones), and a shot that takes more than 20 minutes is stopped.
+   - **The program runs with the person's rights**, only while Preferences ▸ Blender is on. Opening a film runs nothing. It runs at once when this LlmOnLan's agent has just written it and it only draws (`onlyDraws`; 367 of 372 scenes the farm's model wrote for the experiment pass it, and the
+     five others ask for Blender's handlers or a hidden import); any other program asks first, and a film that was not begun here asks once ([client](../context/client.md)).
+   - *Left out:* the quick grey draft and *Open in Blender*, cloth and liquids (physika), a title drawn over the shot. *Not checked:* EEVEE through this door, a Mac, Linux.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
+   - **7a as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot in 3D*): **Made with** in the shot's fields, the page's words in `assets/agent-page/lol-scene.mjs` (from `lol3d.js`), the skill `motion-3d`.
+     It is a shot like the others: the film's colours and title, the same check, the same look, the same .mp4. Harness `k51-d`, units `lol-scene.test.mjs`.
+   - *Left out:* `solid(…)`, a thing of sculta's in a film: sculta's web version asks for its parts by bare names, which the film's one-line page does not resolve. *Not checked:* a Mac, Linux; on Windows it draws without a graphics card too (slower).
    **7b. sculta comes with LlmOnLan** (your yes: 2026-12-30 17:39): its web version 0.6.0, unmodified, copied into a project's `vendor/sculta/` the first time a page asks for it, as three.js is; a guide that LOL Vibe's agent reads when it is asked for a solid object or a part to print;
    later a word of 7a's library (`solid(…)`) so that a film's shot can hold one. Its programs for Windows and the Mac are never shipped. Size **S**. *Done when:* the farm's model, asked for ten objects in LOL Vibe, makes a page where each turns and can be saved for a 3D printer, and at least 6 of 10 are right to the eye.
    **LOL Vibe's part is built and holds this** (2026-12-30: 9 of 10, the ten saved as closed files; [SCULTA](../research/SCULTA_2026-12-30.md), part 5), released in v0.2.33. The word for films comes with 7a.
@@ -233,9 +256,24 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 - **A class of 30** making films at once has not been measured. The pictures are made on each person's computer; the
   model and ComfyQ are shared, and ComfyQ makes one job at a time per machine.
 - **Blender:** students run it themselves or borrow a school machine (your answer, 19:46).
-- **Privacy:** nothing of the film goes to the farm's model by itself. The page check sends words, and only when the person presses *Try to fix the
-  errors*; the contact sheet goes when they press *Annotate* and *Send to the agent*, which privacy.md already covers. (The first version of this plan
-  said the check already sent pictures: it does not.) Each new maker follows its own rules.
+- **Privacy:** in LOL Motion, small pictures of the film go to the farm's model by themselves after the agent has drawn shots (*The look*, below; the sentence is in
+  [privacy.md](../context/privacy.md)). In LOL Vibe nothing of a film does. The page check sends words, and only when the person presses *Try to fix the errors*; the contact sheet
+  goes when they press *Annotate* and *Send to the agent*, which privacy.md already covers. Each new maker follows its own rules.
+
+## The look, as built
+
+*(2026-12-30, on the branch `motion-looks-at-its-film`, not released; question 5's yes. How it works: [client](../context/client.md), *The look*.)*
+
+- **When the agent has drawn shots**, the farm's model gets small numbered pictures of those shots, two for each, on one sheet of twelve at most. What it finds goes to the agent as a message one can read in the chat, for those shots alone. Twice at most.
+  A line under the film says that it looks, **Stop looking** ends it, and the film plays meanwhile.
+- **It thinks first, and that takes 45 to 105 s.** On eleven films already made, each remark judged by one pair of eyes that knew which way it came from: without thinking about 8.5 of 33 were true (2 to 7 s), and it found faults in good films; with
+  thinking about 10 of 13.
+- **Does it make a film better? Mostly.** Five new films asked of the farm's model on 2026-12-31, each shot it corrected shown before and after in an order drawn at random, judged by one pair of eyes: of 7 shots corrected in four films, **5 better, 1 the same,
+  1 a little worse** (a table where there was none, trumpets in the hands and not on the ground, a robot seen whole; and a notebook that floats in front of the person who was to carry it). The fifth film was never made: the agent had written no shot when the
+  bench's 20 minutes ended, before any look. Seven shots are few: it is a sign, not a proof.
+- **What it misses, thinking too:** faces under a big word, two people one inside the other, a tiny person where a drop of water was asked. A film it finds nothing in can still have faults.
+- **It never judges movement**, nor what a person did by hand. A model that sees no pictures is not asked, and nothing is said.
+- **Words hard to read:** the film's style now puts a ground behind a text that stands on a colour too near its own (`ground()`, in every style), and the shot is looked at again. *Known gap:* in the two-ink print, a title in one ink on a ground of the same ink is not seen by the check.
 
 ## Questions
 
@@ -243,11 +281,11 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. ~~A real brief for the third film.~~ The default was taken: a 30 s presentation of LlmOnLan for the school's teachers.
 3. ~~Would you show one of the three to a class?~~ Not these: *"pretty basic"* (2026-12-30). Step 1b.
 4. **Would you show one of the films of step 1b?** If not, what is missing: the drawing, the movement, the sound, the writing?
-5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
+5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Built 2026-12-30 (*The look, as built*). Before, it got the check's words and no picture, unless a person sent one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
-7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
-8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence for privacy.md, to write in with step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
+7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project. Built 2026-12-31 (step 7).
+8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence, in privacy.md since step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
    from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*
 9. ~~May the 3D shots be made in our own window first, so that nobody needs Blender?~~ **Yes** (2026-12-30 17:39): step 7a. Blender then serves for a better light, cloth and liquids, where it is installed.
 10. ~~May sculta come with LlmOnLan?~~ **Yes** (2026-12-30 17:39: *"we should bundle sculta"*): step 7b.

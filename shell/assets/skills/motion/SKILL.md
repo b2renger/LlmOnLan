@@ -72,8 +72,8 @@ export default (k) => ({
 ```
 
 - **A new film:** `film.json` (already there? keep its `width`, `height`, `style`, `palette`), then `look.mjs`, then every shot.
-- **One shot to redo:** write that shot's file only. The list, `look.mjs` and the other shots are put back if you change them.
-- A shot with a `"file"` is a film or a picture made elsewhere: leave it. An older film with its shots in `index.html`: change it there.
+- **One shot to redo:** write that shot's file only. The rest is put back if you change it.
+- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. An older film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. Any moment may be asked, in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
@@ -144,8 +144,8 @@ export default async (k) => {
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
-- **three.js in a shot:** one renderer, made above `export`, no animation loop; in `draw`, set everything from `t`, render, then
-  `g.drawImage(renderer.domElement, 0, 0, s.width, s.height)`.
+- **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
+  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: the person books it.
 
 ## 7. When you have written it
 

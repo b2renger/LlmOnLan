@@ -68,6 +68,8 @@ const RENAME_BACKOFF_MS = 50;
 const KINDS: ProjectKind[] = ['canvas', 'dom', 'three', 'p5', 'svg', 'board', 'film'];
 const POLICIES: EditPolicy[] = ['auto', 'whole', 'anchored'];
 const META_FILE = 'project.json';
+/** A film's shots as other programs hold them and give them back (handWork.ts): drawn again from what the project keeps, so not counted in its size. */
+const DRAWN_AGAIN = /^shots\/[^/]+\/(shot\.mp4|effect\.mp4|over\.webp)$/;
 const TEMP_RE = /\.[a-z0-9]{6,}\.tmp$/i;
 
 const MIME: Record<string, string> = {
@@ -254,7 +256,7 @@ export function createProjectsApi(opts: {
         let files = 0; let bytes = 0;
         for (const f of await walk(dir)) {
             if (isTemp(f.rel) || isMeta(f.rel)) continue;
-            files += 1; bytes += f.size;
+            files += 1; if (!DRAWN_AGAIN.test(f.rel)) bytes += f.size;
             byRel.set(f.rel, f.size);
         }
         return { files, bytes, byRel };

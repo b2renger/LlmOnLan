@@ -83,6 +83,8 @@
   never logs a request body, `farm/src/pysvc/classify_server.py`); presence heartbeats (`POST /lol/client-ping` every
   10 s: a random id made once per install and kept in the app's settings, hostname, platform, version, idle seconds;
   `shell/src/main/index.ts` `getClientId`). The last two lines: the owner's yes 2026-12-03 (review M3).
+- While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them. — the owner's yes
+  2026-12-30 19:21 (LOL_MOTION_PLAN, question 5; not released yet).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
   armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs; a Home box also reads the home's forecasts, its calendar's events and the past values of its devices — and what a model read can leave with its other
@@ -119,6 +121,8 @@
   from text through the same switch sends only your request. Finding the
   machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
   address its operator added.
+- When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it. — the owner's yes
+  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8; not released yet).
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,

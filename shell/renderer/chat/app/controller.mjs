@@ -671,13 +671,14 @@ export function createController(app) {
           // DROP_TO_MESSAGE_PLAN: the pictures sent with the message go to the agent as dsh's own picture blocks.
           const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
           if (agentMod.useComputer(projectId) && app.gov) app.gov.lend(holder);   // its agent waits for the graphs it runs
+          const of = path.length > 1 && app.projects ? await app.projects.meta(projectId) : null; const subject = !!(of && of.ok && of.project.kind === 'film' && (await app.projects.read(projectId, 'subject.md')).ok);
           // "Tell it": a sentence the agent never read (it was stopped, or failed) goes before this message, once.
           const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
             text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')),
             images,
-            recap: agentMod.buildRecap(path.slice(0, -1)),
+            recap: agentMod.buildRecap(path.slice(0, -1), subject),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
             // gets the farm's own reply limit.
             maxTokens: modelsMod.profileFor((info && info.underlying) || model, c.replyTokens, info).maxTokens,

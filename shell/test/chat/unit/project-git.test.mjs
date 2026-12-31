@@ -50,6 +50,21 @@ export default (test) => {
     assert.deepEqual(await G.history(tmp('empty')), [], 'no repository yet: no history');
   });
 
+  test('project git: a save in the middle of a commit does not lose the commit, and its temporary file is never in it', async () => {
+    const dir = tmp('save');
+    for (let i = 0; i < 12; i++) fs.writeFileSync(path.join(dir, `a${i}.txt`), 'x\n');
+    let going = true; let n = 0;
+    const saves = (async () => {     // what projects.ts does at each save: name.<random>.tmp, then a rename
+      while (going) { const t = path.join(dir, `film.json.${(n + 1e11).toString(36)}.tmp`); await fs.promises.writeFile(t, `{"n":${n++}}`); for (;;) { try { await fs.promises.rename(t, path.join(dir, 'film.json')); break; } catch { await new Promise((r) => setTimeout(r, 5)); } } }
+    })();
+    fs.writeFileSync(path.join(dir, 'notes.abcdef.tmp'), 'a person\'s own\n');
+    const made = [];
+    try { for (let i = 0; i < 25; i++) { fs.writeFileSync(path.join(dir, 'b.txt'), `${i}\n`); made.push(await G.commitAll(dir, `v${i}`)); } } finally { going = false; await saves; }
+    assert.equal(made.filter(Boolean).length, 25);
+    const seen = []; for (const oid of made) seen.push(...(await G.changes(dir, oid)).map((f) => f.path).filter((f) => f.endsWith('.tmp')));
+    assert.deepEqual(seen, ['notes.abcdef.tmp'], 'a file of a person\'s with a name close to it is a file like the others');
+  });
+
   test('project git: going back is a new commit — tracked files as they were, a never-committed file untouched', async () => {
     const dir = tmp('back');
     fs.writeFileSync(path.join(dir, 'a.txt'), 'A1');
