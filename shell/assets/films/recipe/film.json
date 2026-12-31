@@ -1,0 +1,7 @@
+{ "title": "A recipe", "lang": "en", "width": 1920, "height": 1080, "style": "papier", "palette": "terre", "letters": "young", "look": true, "shots": [
+  { "id": "01-dish", "name": "The dish", "seconds": 3.2, "ask": "A covered dish smokes on the table, and the camera comes nearer." },
+  { "id": "02-things", "name": "What it takes", "seconds": 3.6, "ask": "Four jars land on the shelf one after the other, each with its label." },
+  { "id": "03-mix", "name": "The bowl", "seconds": 3.4, "ask": "From very near: a spoon goes round in the bowl while things fall in it." },
+  { "id": "04-wait", "name": "The time", "seconds": 3.4, "ask": "A large dial fills up as the time passes." },
+  { "id": "05-serve", "name": "It is ready", "seconds": 3.6, "ask": "The cover rises, the steam comes out, and everybody may eat." }
+] }

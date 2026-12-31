@@ -51,6 +51,7 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-shape.is-square { width: 13px; height: 13px; }
 .film-make { margin-left: auto; padding: 8px 18px; font-size: 14px; }
 .film-mine-title { margin: 8px auto; font-size: 13px; }
+.film-ready { padding-bottom: 14px; } .film-ready-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; } .film-ready-row .film-pick { flex-direction: column; align-items: stretch; text-align: center; gap: 4px; } .film-ready-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; display: block; }
 .film-mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding-bottom: 28px; }
 .film-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; white-space: normal; }
 .film-card img, .film-nocover { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 5px; background: var(--bg); }

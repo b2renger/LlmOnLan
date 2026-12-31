@@ -1,0 +1,6 @@
+{ "title": "Thank you", "lang": "en", "width": 1920, "height": 1080, "style": "argile", "palette": "bonbon", "letters": "outfit", "look": true, "shots": [
+  { "id": "01-letter", "name": "The letter", "seconds": 3.4, "ask": "An envelope lands softly, opens, and hearts come out of it." },
+  { "id": "02-people", "name": "The people", "seconds": 3.8, "ask": "The camera goes along a row of people who greet us." },
+  { "id": "03-names", "name": "The names", "seconds": 3.8, "ask": "Three balloons rise, each with a name." },
+  { "id": "04-end", "name": "The last word", "seconds": 3.4, "ask": "A large heart beats among falling balls of colour." }
+] }

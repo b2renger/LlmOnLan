@@ -1,0 +1,7 @@
+{ "title": "Une recette", "shots": {
+  "01-dish": { "name": "Le plat", "ask": "Un plat couvert fume sur la table, et la caméra s’en approche.", "words": ["Gâteau aux pommes", "pour six personnes"] },
+  "02-things": { "name": "Ce qu’il faut", "ask": "Quatre bocaux se posent sur l’étagère l’un après l’autre, chacun avec son étiquette.", "words": ["Il faut", "Farine\n250 g", "Sucre\n120 g", "Beurre\n100 g", "Fruits\n4 pommes"] },
+  "03-mix": { "name": "Le saladier", "ask": "De tout près : une cuillère tourne dans le saladier pendant que des choses y tombent.", "words": ["Mélanger\ndoucement", "deux minutes"] },
+  "04-wait": { "name": "Le temps", "ask": "Un grand cadran se remplit pendant que le temps passe.", "words": ["35 minutes", "à 180 °C"] },
+  "05-serve": { "name": "C’est prêt", "ask": "Le couvercle se lève, la vapeur sort, et tout le monde peut manger.", "words": ["À table !"] }
+} }
