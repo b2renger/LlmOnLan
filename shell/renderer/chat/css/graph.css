@@ -1227,3 +1227,7 @@
 :is(#lolchat, #lolcomputer) .graph-ins-fields > .graph-part-field + .graph-part-field { flex: 0 1 auto; }
 :is(#lolchat, #lolcomputer) .graph-ins-fields > .graph-ins-seed { flex: 1 1 100%; }
 :is(#lolchat, #lolcomputer) .graph-ins-chips:empty { display: none; }
+/* "Where is it?": the picture takes what the box has left, and grows with it. */
+:is(#lolchat, #lolcomputer) .graph-ins-found { flex: 6 1 0; min-height: 120px; display: flex; flex-direction: column; gap: 4px; }
+:is(#lolchat, #lolcomputer) .graph-ins-found[hidden] { display: none; }
+:is(#lolchat, #lolcomputer) .graph-ins-found canvas { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }

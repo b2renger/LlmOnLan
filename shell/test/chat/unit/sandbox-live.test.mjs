@@ -25,7 +25,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RUNNER = path.join(HERE, '..', '..', '..', 'renderer', 'chat', 'sandbox', 'runner.html');
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-const FAST = { boot: 200, run: 120, compute: 120, ping: 25, snapshot: 120, hideGrace: 60 };
+const FAST = { boot: 200, run: 120, compute: 120, ping: 25, hold: 250, snapshot: 120, hideGrace: 60 };
 
 /** A scripted world, as in sandbox-host.test.mjs, plus mounts of our own and frame styles. */
 function world(reply) {
@@ -95,12 +95,24 @@ const setup = (reply = politeGuest, timeouts = FAST) => {
 };
 
 /** The app's side of it: every guest runs in ONE process. `stuck` is a loop in one of them: none answers, until main ends
- * the process (the preload's appWindow.endGuest) and every frame of that moment is dead. @param {(o: any) => Promise<void>} fn */
+ * the process (the preload's appWindow.endGuest) and every frame of that moment is dead. The code `hold 150` holds the thread
+ * for 150 ms, then answers, as do the pings that came meanwhile. @param {(o: any) => Promise<void>} fn */
 async function oneProcess(fn, timeouts = FAST) {
   const p = { stuck: false, asked: [], dead: new Set(), up: [] };
   const w = setup((msg, frame) => {
-    if (p.stuck || p.dead.has(frame)) return null;
+    if (p.dead.has(frame)) return null;
+    if (p.late) { p.late.push([msg, frame]); return null; }
+    if (p.stuck) return null;
     if (msg.cmd === 'compute') {
+      const hold = /hold (\d+)/.exec(msg.code);
+      if (hold) {
+        p.late = [[{ ...msg, code: 'return 7;' }, frame]];
+        setTimeout(() => {
+          const late = p.late; p.late = null;
+          for (const [m, f] of late) if (!p.dead.has(f)) for (const a of (m.cmd === 'compute' ? [{ v: 1, tok: m.tok, kind: 'computed', id: m.id, ok: true, ms: 1, json: '7', error: null }] : politeGuest(m) || [])) w.win.deliver(a, f.contentWindow);
+        }, Number(hold[1]));
+        return null;
+      }
       if (/while/.test(msg.code)) { p.stuck = true; return null; }
       if (/never/.test(msg.code)) return null;
       return [{ v: 1, tok: msg.tok, kind: 'computed', id: msg.id, ok: true, ms: 1, json: '7', error: null }];
@@ -112,7 +124,7 @@ async function oneProcess(fn, timeouts = FAST) {
     p.asked.push(name);
     if (!w.frames.some((f) => f.name === name && f.parentNode && !p.dead.has(f))) return false;
     for (const f of w.frames) p.dead.add(f);
-    p.stuck = false;
+    p.stuck = false; if (p.late) p.late = [];
     return true;
   } } } } });
   try { await fn({ ...w, p }); } finally {
@@ -340,6 +352,37 @@ export default (test) => {
       assert.equal(slow.state(), 'stalled');
       assert.deepEqual(p.asked, []);
       assert.equal(sb.state(), 'ready');
+    });
+  });
+
+  test('a model that gets ready may hold the guests\' thread: a Live sketch beside it goes on; without a word, or for too long, it ends', async () => {
+    // `holds` in the request: five pings are missed, and nobody ends anything. Once it is over, a loop is found at two pings again.
+    await oneProcess(async ({ sb, mount, p }) => {
+      const h = sb.live({ mount: mount('box'), mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+      await h.ready;
+      assert.equal((await sb.compute({ code: 'hold 150', timeoutMs: 1000, holds: true })).json, '7');
+      await tick(4 * FAST.ping);
+      assert.deepEqual([h.state(), p.asked.length], ['running', 0]);
+      p.stuck = true;
+      await tick(3 * FAST.ping + 15);
+      assert.deepEqual([h.state(), p.asked.length], ['stalled', 1], 'a loop after it does not have that patience');
+    });
+    // The control: the same silence from a request that said nothing.
+    await oneProcess(async ({ sb, mount, p }) => {
+      const h = sb.live({ mount: mount('box'), mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+      await h.ready;
+      assert.equal((await sb.compute({ code: 'hold 150', timeoutMs: 1000 })).ok, false);
+      assert.deepEqual([h.state(), p.asked.length], ['stalled', 1]);
+    });
+    // Bounded: a page that hangs while it says it gets ready is ended at T.hold, long before its own time-out.
+    await oneProcess(async ({ sb, mount, p }) => {
+      const h = sb.live({ mount: mount('box'), mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+      await h.ready;
+      const t0 = Date.now();
+      assert.equal((await sb.compute({ code: 'while (true) {}', timeoutMs: 5000, holds: true })).ok, false);
+      const took = Date.now() - t0;
+      assert.ok(took > 150 && took < 1000, `ended after ${took} ms`);
+      assert.deepEqual([h.state(), p.asked.length], ['stalled', 1]);
     });
   });
 

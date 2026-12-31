@@ -830,7 +830,8 @@ function handleCompletion({ model, res, body, store }) {
     }
 
     if (id === 'mock-vision-echo') {
-        const lines = visionEchoLines(body);
+        // `state.jsonReply` stands in for what a model that sees would say ("Where is it?"), as codeReply does for code.
+        const lines = typeof store.state.jsonReply === 'string' ? [store.state.jsonReply] : visionEchoLines(body);
         streamContent(id, res, store, body, lines.map((l, i) => (i === lines.length - 1 ? l : `${l}\n`)), { finish: 'stop' });
         return true;
     }

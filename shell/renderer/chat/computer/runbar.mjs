@@ -552,7 +552,7 @@ export function install(app) {
   function paintNow() {
     refreshCap();
     const r = runner();
-    const running = !!(r && typeof r.running === 'function' && r.running());
+    const running = !!(r && typeof r.running === 'function' && r.running()) && !(r.quiet && r.quiet());
     runBtn.classList.toggle('hidden', running);
     stopBtn.classList.toggle('hidden', !running);
     runBtn.disabled = !r;
@@ -677,6 +677,7 @@ export function install(app) {
   if (r0 && typeof r0.on === 'function') {
     offs.push(r0.on((/** @type {any} */ ev) => {
       const type = ev && ev.type;
+      if (ev && ev.quiet) return;
       // The grey arrives WHILE the run happens, not after it: a reader watching a Condition choose
       // one of three branches has to see the other two go grey at the moment it chooses. The run's
       // own `barred` events say exactly that, and the report confirms it at the end.

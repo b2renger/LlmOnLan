@@ -231,6 +231,26 @@ const scenes = {
         await c.shoot([[1, await c.at('.graph-part')], [2, await c.at('.graph-part:nth-of-type(2)')], [4, await c.at('.comp-run-all')]], { all: true });
     },
     async 'share-graph'(c) { await computer(c); const card = await c.at('.comp-card'); await c.w.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: card[0] + 100, y: card[1] + 20 }); await c.sleep(300); const ex = await c.at('.comp-card button', 'Export…'); await c.w.click('.comp-card button', 'Export…'); await c.sleep(400); await c.shoot([[1, ex], [1, await c.at('.comp-export-opt')], [2, await c.at('.comp-side button', 'Import…')]], { crop: [0, 52, 760, 420] }); await c.w.key('Escape', 'Escape', 27); },
+    async where(c) {
+        await computer(c); await newGraph(c); await add(c, 'Image'); await dropIn(c, '.graph-part', `${c.files}/tasses.jpg`); await add(c, 'Where is it?'); await wire(c, 0, 1);
+        await c.w.click('.graph-ins-instruction'); await c.w.ev(() => /** @type {any} */ (document.activeElement).select()); await c.w.type(c.words[0]); await run(c); await c.w.until(() => { const e = document.querySelector('.graph-ins-found'); return e && !e.hidden && 1; }); await c.w.click('.graph-tidy'); await c.sleep(400); await c.w.click('.graph-fit'); await c.sleep(900);
+        await c.shoot([[1, await c.at('.graph-part', 'Image')], [2, await c.at('.graph-port[data-dir="out"]')], [3, await c.at('.graph-ins-instruction')], [4, await c.at('.comp-run-all')], [4, await c.at('.graph-ins-found')]], { all: true });
+    },
+    // The camera is a hand we drew, going round on a canvas: nobody is on this picture. The model is the real one, on the processor.
+    async watch(c) {
+        await computer(c); await newGraph(c); await add(c, 'Watch'); await add(c, 'Follow my hand (p5.js sketch)'); await c.w.click('.graph-fit'); await c.sleep(900);
+        await c.w.ev(async (b64) => {
+            const w = /** @type {any} */ (window); w.__lolChatTestFlags = { ...w.__lolChatTestFlags, eyeOnCpu: true };
+            const img = new Image(); img.src = `data:image/jpeg;base64,${b64}`; await img.decode();
+            const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const g = /** @type {any} */ (cv.getContext('2d')); let n = 0;
+            setInterval(() => { n += 1; g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 640, 480); g.drawImage(img, 110 * Math.sin(n / 9), 45 * Math.sin(n / 4.5), 640, 480); }, 66);
+            navigator.mediaDevices.getUserMedia = async () => cv.captureStream();
+        }, require('fs').readFileSync(`${c.files}/drawn-hand.jpg`).toString('base64'));
+        await c.w.click('.graph-preview-live'); await c.sleep(1500); await c.w.click('.graph-watch .graph-converse-start');
+        await c.w.until(() => { const e = /** @type {any} */ (document.querySelector('.graph-watch-picture')); return e && !e.hidden && 1; }, 60000); await c.sleep(6000);
+        await c.shoot([[1, await c.at('.graph-part', 'Watch')], [2, await c.at('.graph-preview-live')], [3, await c.at('.graph-converse-mic')], [5, await c.at('.graph-watch .graph-converse-end')], [5, await c.at('.graph-watch select')]], { all: true });
+        await c.w.click('.graph-watch .graph-converse-end');
+    },
 };
 async function computer(c) { await c.view('computer'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.until(() => document.querySelector('.comp-learn') && 1, 20000); await c.sleep(300); if (!await c.w.ev(() => !!document.querySelector('.comp-lesson') && document.querySelector('.comp-lesson').getBoundingClientRect().width > 0)) await c.w.click('.comp-learn'); }
 /** Closer to a box, as the wheel does with Ctrl. */
@@ -238,6 +258,11 @@ async function near(c, sel, text, turns) { const [x, y, w, h] = await c.at(sel, 
 const newGraph = async (c) => { await c.w.click('.comp-side button', 'New'); await c.sleep(600); };
 /** A box from the menu of the canvas. */
 const add = async (c, name) => { await c.w.click('.graph-add'); await c.sleep(300); await c.w.type(name); await c.sleep(300); await c.w.click('.graph-add-item .graph-add-name', name); await c.sleep(500); };
+/** A picture dropped from a folder on this thing. */
+async function dropIn(c, sel, file) {
+    await c.w.ev((s, b64, name) => { const f = new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], name, { type: 'image/jpeg' }); const dt = new DataTransfer(); dt.items.add(f); const at = document.querySelector(s + ' .graph-image-empty') || document.querySelector(s); for (const t of ['dragenter', 'dragover', 'drop']) at.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt })); }, sel, require('fs').readFileSync(file).toString('base64'), require('path').basename(file));
+    await c.sleep(900);
+}
 /** Words in a box of this kind, the last added. */
 const write1 = async (c, kind, text) => { const sel = kind === 'Text' ? '.graph-text textarea, .graph-text-edit, .graph-part textarea' : '.graph-ins-instruction'; await c.w.click(sel); await c.w.type(text); await c.w.ev(() => /** @type {any} */ (document.activeElement).blur()); await c.sleep(300); };
 /** A wire, dragged from the n-th box's way out to the m-th's way in. */

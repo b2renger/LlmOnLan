@@ -203,3 +203,10 @@ export function slicer(ms = 8) {
     at = Date.now();
   };
 }
+
+/** The colours of what is drawn over a picture (graph/found.mjs), from the page's tokens: green, because the accent is a grey
+ * that a picture hides. @param {Element} el @returns {{line: string, ink: string}} */
+export function foundColours(el) {
+  const cs = getComputedStyle(el);
+  return { line: cs.getPropertyValue('--green').trim(), ink: cs.getPropertyValue('--on-accent').trim() };
+}

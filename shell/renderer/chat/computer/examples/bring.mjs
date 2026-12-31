@@ -2,6 +2,7 @@
 // Box examples — the "Bring in" group (computer/examples/index.mjs says how an example becomes a graph).
 
 import { STUDIO } from '../templates/home-readings.mjs';
+import { STARTER } from '../../graph/parts/creative.mjs';
 
 const view = { mode: 'markdown' };
 
@@ -76,6 +77,26 @@ export const BRING = [
       { id: 'e_ask', type: 'ask', x: 380, y: 0, w: 340, h: 300, settings: { instruction: 'Answer the question asked in the recording, in two sentences.' } },
     ],
     wires: [{ from: 'e_snd', to: 'e_ask', port: 'in', label: 'recording' }],
+  },
+  {
+    key: 'watch',
+    title: 'Watch',
+    what: 'Looks through this computer\'s camera and follows hands, a body, a face or objects. ● Start opens the camera, ■ Stop closes it. Everything is worked out on this computer: no picture is sent or kept, only points, boxes and numbers go on.',
+    inputs: [],
+    output: 'JSON: count, and found, a list. Each has its box (x, y, w, h) and, for a hand, a body or a face, named points (index_finger_tip, left_wrist, nose_tip…). All are parts of the picture, from 0 to 1.',
+    howto: [
+      'Press ▶ Live on the sketch, then ● Start here and allow the camera. Draw in the air with one finger; bring the thumb close to it for a thinner line. The first Start downloads what it needs, once.',
+      'A sketch that is ▶ Live hears every picture, with no wire: lol.on(\'watch\', (e) => …). A box on a wire gets a value about twice a second; one that asks the farm, every 10 seconds at most.',
+      'Change Look for (■ Stop first): the same sketch follows a face or a cup. Good light and a plain background help. Which hand it is (side) is a guess, wrong at times in the first pictures.',
+      'Objects have a number, cup 1, cup 2, and one that leaves and comes back keeps its own: it is known by its colours. Two cups of one colour can swap numbers; a person who leaves is a new one.',
+      'It follows shapes and places. It does not know who a person is or what they feel: do not use it to judge people.',
+    ],
+    parts: [
+      { id: 'e_watch', type: 'watch', x: 0, y: 0, w: 340, h: 480, settings: {} },
+      { id: 'e_draw', type: 'preview', x: 400, y: 0, w: 380, h: 520, settings: { mode: 'p5', source: STARTER['follow-hand'], w: 400, h: 300, locked: false } },
+      { id: 'e_code', type: 'code', x: 0, y: 540, w: 340, h: 220, settings: { code: 'const seen = inputs.in[0] || { count: 0 };\nreturn seen.count + " in the picture";', about: 'Says how many are seen.', folded: false } },
+    ],
+    wires: [{ from: 'e_watch', to: 'e_code', port: 'in' }],
   },
   {
     key: 'file',

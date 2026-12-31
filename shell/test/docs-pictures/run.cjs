@@ -4,6 +4,7 @@
 //   node test/docs-pictures/run.cjs --farm <self port, or host:port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
 // pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open; --attach --stop closes it.
+// --senses <folder>: the files of src/main/senses.ts, by their names there, for the picture of a Watch box.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
 const { connect } = require('../chat-harness/cdp.js');
@@ -20,6 +21,7 @@ async function start() {
     fs.writeFileSync(path.join(ud, 'shell-settings.json'), JSON.stringify({ autoUpdate: false, launchAtLogin: false, autoScan: false, theme: 'light', manualPeers: [`${host}:${farm}`], selectedFarmId: snap.id, knownFarms: { [snap.id]: host } }));
     const env = { ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199', LOL_FED_HTTP_PORT: farm }; delete env.ELECTRON_RUN_AS_NODE; delete env.LOL_ENDPOINT;
     if (!env.LOL_DSH_DIR) env.LOL_DSH_DIR = path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
+    if (arg('senses')) fs.cpSync(arg('senses'), path.join(ud, 'senses'), { recursive: true });
     // Open WebUI: the released one (its folder holds launcher.py). An unpacked client runs "<command> serve" from its logs
     // folder, so the command is that Python, and "serve" a file there that does what launcher.py does.
     const box = path.resolve(arg('sidecar')); fs.mkdirSync(path.join(ud, 'logs')); env.LOL_SIDECAR_CMD = path.join(box, 'python', process.platform === 'win32' ? 'python.exe' : 'bin/python3');

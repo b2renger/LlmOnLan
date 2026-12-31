@@ -30,6 +30,11 @@ export const SHOW = [
     'lol.on(\'user.level\', fn) gives your voice 0..1, \'bot.level\' the bot\'s, \'bot.sentence\' what it says; lol.on(\'*\', fn) every event, with e.state.',
     'Without Live it draws the head at rest, as a picture.',
   ]),
+  drawing('follow-hand', 'Follow my hand (p5.js sketch)', 'A p5.js sketch that listens to a Watch box with lol.on(\'watch\', ...): it draws with the tip of your finger. Its code is yours to change.', [
+    'Press ▶ Live on this box, then ● Start on a Watch box (its own example has both). One box is Live at a time.',
+    'e.found is the list of what is seen. A hand has points: f.points.index_finger_tip.x and .y, thumb_tip, wrist… Each is a part of the picture from 0 to 1: multiply by width and height.',
+    'A point that is out of the picture is missing: test for it, as the sketch does with p.thumb_tip.',
+  ]),
   drawing('three', 'three.js scene', 'A three.js scene (r160) drawn in the sandbox. It shows a picture of its first frame; ▶ Live runs it, and lol.orbit(camera) lets you drag the camera.', [
     'Press ▶ on the box to draw it, then ▶ Live and drag to turn around the cube. Build the scene with THREE: a scene, a camera, a renderer, lights and meshes.',
     'Call lol.orbit(camera) right after making the camera, for a camera you can drag in Live.',

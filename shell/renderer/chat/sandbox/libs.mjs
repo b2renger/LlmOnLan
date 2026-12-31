@@ -107,6 +107,11 @@ export async function loadLibs(names, o = {}) {
   return out;
 }
 
+/** What runs inside the closed page for a Watch box (./eye.js), as text. @returns {Promise<string>} */
+export async function eyeText() {
+  return (await fetch(new URL('./eye.js', import.meta.url).href)).text();
+}
+
 /** Which of the declared libraries are actually present in this build, with the pin and the size —
  * meant for the About section and for a scenario that must skip when nothing is vendored. Nothing calls it
  * yet (lib/README.md: the About sections do not list the libraries).

@@ -90,6 +90,8 @@
   2026-12-31 12:23 (FILM_CRAFT_PLAN step 1; in the version after v0.2.37).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
+- A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph. — the owner's yes 2026-12-31 12:23 (COMPUTER_SENSES_PLAN; in the version after v0.2.37).
+- The first time a person presses Start on a Watch box, LlmOnLan downloads what that box needs (15 to 45 MB, the programs and the models that find hands, bodies, faces or objects) from its own page on GitHub, and checks each file. Nothing about the person or the pictures is sent. — the owner's yes 2026-12-31 12:23 (the same plan).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
   armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs; a Home box also reads the home's forecasts, its calendar's events and the past values of its devices — and what a model read can leave with its other
@@ -194,6 +196,7 @@
   DATA_DIR.
 - **Open WebUI's own *Share* button** can open openwebui.com, where a person may publish a chat by their own choice (this line,
   the Home box's and blender-mcp's: the owner's yes 2026-12-30 13:40; they say what was already so).
+- A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph.
 - **Never sent anywhere:** a document's text for indexing to anyone but the farm in use (its document search, on the host the chat goes
   to: an advertised address cannot point elsewhere, `discovery.ts` `onHost`), a Computer Sound box's recording unless its Listen switch is on, and telemetry
   (off).
