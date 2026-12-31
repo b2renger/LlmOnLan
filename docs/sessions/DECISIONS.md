@@ -11,6 +11,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (19:41), by day; recorded at 19:41.** *"yes, publish client v0.2.38, add a way to change context size in strata. The farm operator should always be able to set the context size he wants, we can only warn about gpu and ram usage for many connection. When you have done this release a small update to the farm this is an iportant feature. Then continue with what's planed."* So:
+  - (1) **Client v0.2.38 is published.**
+  - (2) **The context size is the operator's, on every engine:** the farm never refuses a size for the memory it would take, it warns (graphics memory and ordinary memory, for that many people). Strata gets the setting first. This overturns STRATA_ENGINE_PLAN step 4's *only the sizes that passed*.
+  - (3) **A small Farm app release follows as soon as that is built and tested,** farm-v0.0.74: its go is given here.
+  - (4) Then the plan goes on as it stands.
+- **2026-12-31, the chat (19:30), by day; recorded at 19:41.** *"Can we use one of the farm model with claude code extension in vs code ? can you investigate this with an agent and write me a report in html ?"* An agent is on it; its page comes back in the chat.
 - **2026-12-31, the chat (18:34), by day; recorded at 18:37.** The answer to the page of the window trial (18:11): *"Playwright mcp is probably a good fit for lol vibe. We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials."* So:
   - (1) **Playwright MCP is for LOL Vibe:** its agent opens, uses and looks at the pages it makes. A plan with its trial comes first ([VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md)); this is taken as the yes to try the official package in a test folder, not as a yes to ship it.
   - (2) **cua-driver stays, for the system's settings:** it shows where to click. It is not taken as a yes to press anything, nor as a yes to its privacy sentences: they come back, written for this narrower use.
