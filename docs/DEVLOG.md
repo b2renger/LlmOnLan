@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
+
+Thirteen tutorials of LOL Motion and tutorial 62 have a new picture, taken from the client itself with the farm's Qwen4 as the agent (`test/docs-pictures/`): a film made for them, its shots redone, noted, drawn in Blender. ComfyQ is a stand-in in them, and Blender draws them small and on the processor.
+
+- **Faults of the client that the pictures showed, corrected with their tests:**
+  - *A scarf asked for one shot was drawn by hand, across the eyes.* The people are described in `look.mjs`, which the agent may not write when it redoes one shot. `k.put(g, noor, { scarf: 'c' })` does it, and the guide did not say so: it does now. Asked again on a new film, the agent used it.
+  - *The agent asked for a Blender file it already had:* the list it read was older than the one LlmOnLan had just written. The message says so now (`askShots`).
+- **Two faults found by the work beside it, corrected here because v0.2.38 has them:** in a Blender shot *straight* and *jump* were eased like the rest (Blender ignores the person's setting for keys that a program puts: the key itself says it now); a shot opened in AniCraft lay under the drawing shifted by half a picture (AniCraft places a picture by its corner).
+- **Not a fault, and it cost half an hour:** the scenes stood still because this computer's screen was asleep. The page counted as hidden, and LlmOnLan rests its panels on a page nobody sees. The picture runner now asks the page to count as seen.
+- **Memory:** ComfyQ's test, four lanes at once, took the free commit from 120 GB to 5.9 GB in some minutes, at 18:40. Ours stopped, and it closed two lanes. The picture run now has a watch that closes its client under 12 GB.
+
 ## 2026-12-31 (16:07-18:10), by day: **the chat that shows where to click, tried on real windows**
 
 COMPUTER_USE_PLAN step 0. cua-driver 0.91.0 from a test folder, on an empty Chrome, Blender and Windows Settings; the farm's Qwen4 answers. The figures: [the research](research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*; [the owner's page](reports/2026-12-31-1811-the-window-trial.html).
