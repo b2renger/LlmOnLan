@@ -105,6 +105,7 @@ export default (test) => {
     assert.doesNotMatch(r, /turn 0 /, 'the oldest is dropped');
     assert.match(r, /Now:$/);
     assert.match(buildRecap([{ role: 'user', content: 'make a cube' }, { role: 'assistant', content: 'Done.' }]), /Person: make a cube\nYou: Done\./);
+    assert.doesNotMatch(r, /subject\.md/); assert.match(buildRecap(path, true), /^Earlier in this conversation[^\n]*\n\([^\n]*whole in subject\.md[^\n]*\)\n/, 'a film: its subject is a file, whatever the budget kept');
   });
 
   test('agent: a turn asks main with its own id, paints each record, and ends with a result', async () => {

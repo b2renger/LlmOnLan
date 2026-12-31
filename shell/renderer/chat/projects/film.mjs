@@ -80,7 +80,7 @@ export function addShot(film, o, paths = []) {
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
 /** @param {string} about @param {number} seconds */
-export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot.)`;
+export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot. subject.md has these same words, for later: do not read it now, do not change it.)`;
 
 const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
@@ -107,10 +107,10 @@ export function askShots(film, ids, o = {}) {
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }
 
-/** What is not the agent's to touch while it makes those shots: every text of the film but their files. @param {string[]} paths @param {any} film @param {string[]} ids */
+/** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
 export function guarded(paths, film, ids) {
   const mine = new Set(film.shots.filter((/** @type {any} */ s) => ids.includes(s.id)).map(sourceOf));
-  return paths.filter((p) => (p === 'film.json' || p === 'look.mjs' || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p)) && !mine.has(p));
+  return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p)) && !mine.has(p));
 }
 
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */

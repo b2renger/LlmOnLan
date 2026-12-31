@@ -16,9 +16,10 @@ const RECAP_MAX = 6000;   // characters of earlier turns a fresh agent session s
 /**
  * The recap a fresh agent session starts with: the thread before this prompt, newest kept, each turn clipped.
  * @param {Array<{role: string, content?: string}>} path the thread's messages BEFORE the new prompt
+ * @param {boolean} [subject] a film whose folder has its subject whole, in the person's words (subject.md): the recap names it
  * @returns {string} '' when there is nothing earlier
  */
-export function buildRecap(path) {
+export function buildRecap(path, subject = false) {
   const lines = [];
   let room = RECAP_MAX;
   for (let i = path.length - 1; i >= 0 && room > 0; i--) {
@@ -31,7 +32,7 @@ export function buildRecap(path) {
     lines.unshift(line);
     room -= line.length;
   }
-  return lines.length ? [t('agent.recapHead'), ...lines, '', t('agent.recapNow')].join('\n') : '';
+  return lines.length ? [t('agent.recapHead'), ...(subject ? [t('agent.recapSubject')] : []), ...lines, '', t('agent.recapNow')].join('\n') : '';
 }
 
 /** A fresh turn's state. */

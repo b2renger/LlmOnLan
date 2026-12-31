@@ -483,4 +483,24 @@ export default [
             const n = (await heard()).length; await press(h, '.film-redo'); await new Promise((r) => setTimeout(r, 300)); h.eq([(await heard()).length, (await st(h)).film.shots[0].ask.length], [n, 19000], 'neither sent nor saved');
         },
     },
+    {
+        // A long subject outlives the agent that read it: it is a file of the film's folder, which the agent's turns do not change, and the recap of
+        // an agent started again (LlmOnLan closed and opened) names it, where the chat's own first message is cut at 1,200 characters.
+        name: 'k51-h-a-long-subject-is-kept-in-the-films-folder-and-named-to-an-agent-started-again',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const words = `write subject.md: ${'Lina opens a window, and somebody waves. '.repeat(480)}THE END`; const kept = (/** @type {string} */ p) => h.eval(async (/** @type {string} */ id) => (await window.LolChat.app.projects.read(id, 'subject.md')).text, p);
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', words); await press(h, '.film-make'); const made = await until(h, (s) => s.projectId && !s.busy && s.film && s.paths.includes('subject.md') && s.back);
+            h.eq([await kept(made.projectId) === `${words}\n`, made.back], [true, 'Put back as they were, for the agent had changed them too: subject.md'], 'the person\'s words, though the agent wrote in it');
+
+            h.eq(await h.eval(() => /** @type {any} */ (window).lolHarness.restartStudio()), true, 'the studio restarted'); await h.reload(); await h.view('motion'); await until(h, (s) => s.film); h.eq(await kept(made.projectId) === `${words}\n`, true);
+            // The mock's answer quotes all that the agent was given.
+            await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'Make the end longer.' }); return true; });
+            const said = await h.waitFor(() => { const all = [...document.querySelectorAll('#lolchat .chat-msg.assistant')]; const m = all[1]; return m && m.getAttribute('data-status') === 'done' ? m.textContent : null; });
+            h.assert(/Earlier in this conversation/.test(said) && /whole in subject\.md, in their own words/.test(said) && said.includes('Make the end longer.') && !said.includes('THE END'), said.slice(0, 600));
+        },
+    },
 ];

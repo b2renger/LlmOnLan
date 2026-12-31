@@ -275,7 +275,8 @@ function createPanel(host, app) {
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
       const id = made.project.id; const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
-      const files = new Map([['index.html', indexHtml(lang)]]);
+      // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
+      const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(newFilm({ lang, format, style, palette: colours.value }))]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
       const th = await openFilm(id, name);
       guards.set(th.id, { projectId: id, files, ids: [] });

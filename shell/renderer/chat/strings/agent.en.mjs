@@ -6,6 +6,7 @@ import { registerStrings } from '../core/i18n.mjs';
 registerStrings('agent', {
   // The recap a fresh agent session starts with (the thread is the durable history; the files are the state).
   recapHead: 'Earlier in this conversation (the project\'s files already hold the result):',
+  recapSubject: '(What the person asked for at the start is whole in subject.md, in their own words, however long. Read it before you change the film; never write in it.)',
   recapPerson: 'Person: {text}',
   recapYou: 'You: {text}',
   recapNow: 'Now:',

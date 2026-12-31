@@ -155,7 +155,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   // ---- LOL Motion -----------------------------------------------------------------------------------------------------------
   { n: 17, id: 'film', group: 'motion', tab: 'motion', title: 'Make a film from one sentence',
     what: 'A short film drawn by code: characters, places, titles, in one of seven styles. Count three to ten minutes for a film of 20 seconds.',
-    steps: [['Open **LOL Motion** and say what the film is about. One sentence is enough; you can also paste a whole script (60,000 characters at most, some twenty pages).', { fr: 'Une étudiante arrive pour la première fois dans notre école de design et se fait des amis.', en: 'A student comes to our design school for the first time and makes friends.' }],
+    steps: [['Open **LOL Motion** and say what the film is about. One sentence is enough; you can also paste a whole script (60,000 characters at most, some twenty pages). Your words are kept whole in the film’s folder, in __subject.md__.', { fr: 'Une étudiante arrive pour la première fois dans notre école de design et se fait des amis.', en: 'A student comes to our design school for the first time and makes friends.' }],
       'Choose a style, its colours, a format and a length.', 'Press **Make the film**. The list of shots comes first, on the left; then the shots, one by one.', 'When it has finished, press Play under the picture.',
       'Something is wrong? A shot says **to look at**, and why. Make it again (tutorial 18).'],
     fail: [['It asks to install the coding agent', 'Press the button: 120 MB, once.'], ['“This model has not been tried”', 'Films were tried with Qwen4. Another model may do well, or not.']],
