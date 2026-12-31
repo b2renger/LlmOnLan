@@ -20,8 +20,8 @@ def needs():
         def words(path):
             if not os.path.getsize(path): return []
             with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
-                for m in re.finditer(rb'(?:^|[\0-\x20"])([\\/]{2}[^\\/\s"][^\r\n"]*)', d):
-                    if d[d.rfind(b'\n', 0, m.start(1)) + 1:][:1] != b'#': one(os.fsdecode(m[1]))
+                for m in re.finditer(rb'(?:^|[\0-\x20"])([\\/]"*[\\/]["\\/]*[^\\/\s"][^\r\n]*)', d):
+                    if d[d.rfind(b'\n', 0, m.start(1)) + 1:][:1] != b'#': one(os.fsdecode(m[1]).replace('"', ''))
                 return [re.sub(rb'\\\r?\n', b' ', m[1]).decode('utf-8', 'replace').strip().strip('"') for m in re.finditer(rb'(?m)^[ \t]*mtllib((?:.*\\\r?\n)*.*)$', d)]
         for l in dict.fromkeys([*words(file), short(file)[:-4] + '.mtl']):
             if os.path.splitdrive(l)[0][:2] not in ('\\\\', '//') and os.path.isfile(os.path.join(home, l)): near.append(os.path.join(home, l)); words(near[-1])

@@ -195,7 +195,7 @@ def fly(keys, how='smooth', lens=30):
     for t, eye, toward in keys: o.location = eye; _key(o, 'location', t, how); e.location = toward; _key(e, 'location', t, how)
     return o
 _AXES = {'Z': (0, 0, 1), '-Z': (0, 0, -1), 'Y': (0, 1, 0), '-Y': (0, -1, 0), 'X': (1, 0, 0), '-X': (-1, 0, 0)}
-def turntable(*things, up='Z', turn=360, start=-30, ground='ground', view=(0, 14), fill=.62, lens=70):
+def turntable(*things, up='Z', turn=360, start=-30, ground='ground', view=None, fill=.62, lens=70):
     """A thing shown for itself: it stands on a ground that rises behind it, in the soft light of a studio, and turns once at one speed before a still
     camera that holds it whole. Its last picture leads to its first. What is not given is not shown. up: which side of it is its top, when it lies."""
     if up not in _AXES: raise ValueError(f"up is one of {', '.join(_AXES)}, the side of the thing that is its top, not {up!r}")
@@ -222,7 +222,7 @@ def turntable(*things, up='Z', turn=360, start=-30, ground='ground', view=(0, 14
         l = bpy.data.lights.new(name, 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = size; l.energy = watts; o = _link(bpy.data.objects.new(name, l)); o.location = at; o.rotation_euler = (Vector((0, 0, .4)) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
     s.display_settings.display_device = 'sRGB'; v = s.view_settings; v.view_transform = 'Khronos PBR Neutral'; v.look = 'None'; v.exposure, v.gamma, v.use_curve_mapping, v.use_white_balance = 0, 1, False, False      # made to show products: a colour stays the one it was given, whatever the file asked for
     e = s.eevee; e.taa_render_samples, e.use_shadows, e.use_raytracing, e.ray_tracing_method, e.use_fast_gi = 64, True, True, 'SCREEN', True
-    camera(obs, view, fill=fill, lens=lens); return table
+    camera(obs, view or (0, 14 + 22 * max(0, 1 - 4 * (hi.z - lo.z) / wide)), fill=fill, lens=lens); return table      # what is flat, a plate or a coin, is seen from higher
 def report():
     """What is odd in the shot, in words, and nothing when nothing is: a model told of what is right changes it."""
     s = bpy.context.scene; g = _S['ground']; gz = g.location.z + .1 if g else None; things = [o for o in s.objects if o.parent is None and _meshes([o]) and o is not g]; N = 7; was = {}; out = []
