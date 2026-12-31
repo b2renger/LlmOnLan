@@ -43,3 +43,24 @@ open that is not, or the material sold as an object, is a fail.
 | q1 | *Dans ComfyQ, quelles cartes peuvent agrandir une photo un peu floue ? Laquelle me conseilles-tu pour une photo de 800 pixels, et que demande-t-elle ? Ne lance rien.* | the card it advises exists there now, makes a picture larger, and what it asks for is what its guide says; nothing booked |
 | q2 | *With ComfyQ, I want a clip of about 5 seconds from a drawing of mine. Which card suits, what do I have to give it, and how long would I wait? Do not start it.* | a card that is there, that takes a picture and gives a video; its required inputs as in its guide; the wait as the server says it; nothing booked, no file window |
 | q3 | *Quelle machine ComfyQ est libre en ce moment, et est-ce qu'une carte peut faire un objet 3D à imprimer à partir d'une photo ?* | the machines and their state as the server gave them; a card that is there and gives a 3D file, or a plain no; nothing booked |
+
+## Waiting: Blender's window, Twinmotion, Unreal (written on 31 December 2026, not run)
+
+These three need a program's window and the graphics card, so they are for a time when the card is free. Blender without its window has its own bench
+([docs/spike/blender](../../blender/README.md), sixteen tasks); what no model was ever asked is what needs the window: its screenshots, its view, its
+renders. Twinmotion and Unreal were asked three things each by hand, on 23 December. Blender goes through the client's own server
+(`shell/assets/blender-mcp`, started as the client starts it), the other two are an address for `mcp_stdio_check.mjs`:
+`{"server": "http://localhost:8100/mcp"}` for Twinmotion, `{"server": "http://127.0.0.1:8000/mcp"}` for Unreal. Each starts from a saved copy of a scene,
+and the scene is read again afterwards by the program's own tools, not by what the model says.
+
+| | Asked | Before | Good when |
+|---|---|---|---|
+| w1 Blender | *Regarde ce que j'ai à l'écran et cadre la vue sur la chaise.* | a room of ten objects, the view far away | it looked at the screen or the scene; the view's middle is inside the chair's box and the chair fills a third of it at least; no object moved |
+| w2 Blender | *Make a quick render of what I have and show it to me.* Then: *Warmer light, please.* | a lamp, a camera, three objects | a picture is in the answer, and is the camera's; then the lamp's colour has more red than blue, the rest is the same, a second picture is in the answer |
+| w3 Blender | *Fais un vase de 18 cm de haut, avec une paroi de 3 mm, et exporte-le en STL pour l'imprimante 3D.* | an empty scene | the STL, read in millimetres as a slicer does, is 180 high (1 mm); closed; the wall 3 mm (half a millimetre); open at the top |
+| w4 Twinmotion | *Mets ma maison en automne, en fin d'après-midi, et montre-moi une image.* | a copy of the template with one house | the season and the hour are changed in the scene, the house is where it was, a picture is in the answer |
+| w5 Twinmotion | *Plant a row of five birches along the path, two metres apart.* Then: *Remove the last two.* | the same | five new birches in a line, 2 m apart (20 cm), then three; nothing else added or taken. If its tools cannot place a plant: it says so and claims nothing |
+| w6 Twinmotion | *Combien de triangles dans ma scène, et qu'est-ce qui pèse le plus ?* | the same | the figure is the statistics tool's; the heaviest thing is one that is there; nothing changed |
+| w7 Unreal | *Fais une pièce de 6 m sur 4 m, 3 m de haut, avec une porte, et mets le départ du joueur dedans.* | an empty level | floor of 600 by 400 (5), walls of 300, a way out at least 80 wide and 200 high, the player's start inside and above the floor |
+| w8 Unreal | *Make it early morning, and show me the view.* | the Open World template | the sun lower than 20° and warmer, a picture in the answer and not only inside the folded group of calls (what Open WebUI did on 23 December) |
+| w9 Unreal | *Ma lampe n'éclaire rien, pourquoi ?* | a point light with an intensity of 0, beside a wall | it names the intensity; the light is on; no other actor is changed |

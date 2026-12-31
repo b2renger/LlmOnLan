@@ -34,6 +34,7 @@ process.stdin.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')
   if (m.method === 'initialize') send(m.id, { protocolVersion: '2025-06-18', capabilities: {}, serverInfo: { name: 'standin', version: '1.2' }, instructions: 'Edits pictures. Paths are relative; agent_folders tells where. Works in ' + folder });
   else if (m.method === 'tools/list') send(m.id, { tools: TOOLS });
   else if (m.params.name === 'crash') process.exit(3);
+  else if (m.params.arguments && m.params.arguments.refuse) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: m.id, error: { code: -32602, message: 'unknown argument "refuse" for ' + m.params.name + ' in ' + folder } }) + '\n');
   else if (m.params.name === 'slow') setTimeout(() => send(m.id, text(doc)), 150);
   else { try { send(m.id, run[m.params.name](m.params.arguments)); } catch (e) { send(m.id, text(e.message, true)); } } } });
 `;
@@ -235,6 +236,11 @@ export default async (/** @type {any} */ test) => {
       assert.match((await d.call('describe_tools', { app: 'standin', tools: ['save', 'nope'] })).text, /^## save\nSaves a file\.\narguments: \{.*\}\n\nNo tool named nope\. Stand In's tools: doc_set, doc_get, save, [^\n]+\.$/);
       assert.match((await d.call('describe_tools', { app: 'standin', tools: ['type.create'] })).text, /^No tool named type\.create\. Stand In's tools: doc_set/);
       assert.equal((await d.run('save', { file: 'a.png' })).text, 'unknown argument file for save\nsave takes: path, text.');
+      // Refused with a protocol error (most of the real apps), ignored without a word (WordCraft's filter), or a list cut short: what the tool takes is said each time.
+      const no = await d.run('save', { refuse: 1 }); assert.ok(no.bad); assert.match(no.text, /^unknown argument "refuse" for save in [^\n]*\nsave takes: path, text\.$/); assert.ok(!no.text.includes(d.dir), no.text);
+      assert.match((await d.run('save', { path: 'c.png', filter: 'x' })).text, /^\{"path":"c\.png"\}\nsave has no argument filter\. save takes: path, text\.\n\nSaved in/);
+      await d.run('doc_set', { text: 'a'.repeat(70000) }); assert.match((await d.run('doc_get')).text, /a\n… cut here \(70000 characters\): ask for less at once\.\ndoc_get takes: no argument\.$/);
+      assert.ok(!/takes/.test((await d.run('save', { path: 'd.png' })).text), 'and not when nothing is wrong');
       assert.equal((await d.call('run_tool', { app: 'standin', tool: 'doc_set', arguments: '{"text":"as a string"}' })).text, 'set');
       assert.ok((await d.call('run_tool', { app: 'standin', tool: 'doc_set', arguments: 'text' })).bad);
       const slow = d.run('slow'); const next = d.run('doc_set', { text: 'after' });
