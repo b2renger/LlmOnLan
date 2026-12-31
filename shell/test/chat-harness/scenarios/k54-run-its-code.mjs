@@ -28,7 +28,9 @@ const ask = async (/** @type {any} */ h, /** @type {string} */ text, /** @type {
         return { status: r.getAttribute('data-status'), text: q('.chat-body'), log: q('.chat-reasoning') };
     }, n);
 };
-/** Programs whose words and end must be the same in the window as in Node: [what it covers, files, what follows `node`]. */
+/** Programs whose words and end must be the same in the window as in Node: [what it covers, files, what follows `node`].
+ *  The Node is this computer's: 22 on the Mac check, 26 here. So the older name of an option, and the reporter always named
+ *  (22 writes TAP to a pipe). */
 const BOTH = [
     ['how values are written', {}, ['-e', `class P { constructor() { this.a = 1; } } const o = { s: "it's", n: null, u: undefined, f() {}, g: (a) => a, d: new Date(0), r: /x/g, 'a-b': [1, 2, { c: { d: { e: 1 } } }], neg: -0, big: 10n, sy: Symbol('q') }; o.self = o;
         console.log(o); console.log([undefined, null, 'a', ['b'], []], new Map([['k', { v: 1 }]]), new Set([1, 'two']), new P(), Object.create(null), new Uint8Array([1, 2]), [new P()], {}, NaN, -0, 'plain');
@@ -42,7 +44,7 @@ const BOTH = [
         test('one', () => { seen.push(1); }); test('waits', async () => { await new Promise((r) => setTimeout(r, 5)); seen.push(2); });
         describe('a suite', () => { beforeEach(() => seen.push('s')); it('in it', () => { seen.push(3); }); it('wrong', () => { assert.deepStrictEqual({ a: 1 }, { a: 2 }); }); describe('deeper', () => { it('down', () => { seen.push(4); }); }); });
         test.skip('skipped', () => { seen.push('never'); }); test('todo', { todo: true }, () => { throw new Error('not yet'); }); test('with done', (t, done) => { setTimeout(done, 1); });
-        test('parent', async (t) => { await t.test('child', () => { seen.push(5); }); }); test('last', () => { console.log(seen.join('')); });` }, ['--test', '--test-isolation=none', '--test-reporter=spec']],
+        test('parent', async (t) => { await t.test('child', () => { seen.push(5); }); }); test('last', () => { console.log(seen.join('')); });` }, ['--test', '--experimental-test-isolation=none', '--test-reporter=spec']],
     ['assert: what throws, and its code', {}, ['-e', `const a = require('node:assert'); const t = (f) => { try { f(); console.log('passes'); } catch (e) { console.log(e.name, e.code); } };
         t(() => a(0)); t(() => a.ok(1)); t(() => a.equal(1, '1')); t(() => a.strictEqual(1, '1')); t(() => a.deepEqual({ a: 1 }, { a: '1' })); t(() => a.deepStrictEqual({ a: 1 }, { a: '1' })); t(() => a.deepStrictEqual([1, [2, { x: new Set([1]) }]], [1, [2, { x: new Set([1]) }]])); t(() => a.deepStrictEqual(new Map([[1, 2]]), new Map([[1, 3]]))); t(() => a.notDeepStrictEqual([1], [1])); t(() => a.deepStrictEqual(NaN, NaN)); t(() => a.deepStrictEqual(-0, 0)); t(() => a.deepStrictEqual([1, , 3], [1, undefined, 3])); t(() => a.deepStrictEqual(new Date(1), new Date(2)));
         t(() => a.throws(() => { throw new TypeError('no way'); }, TypeError)); t(() => a.throws(() => { throw new TypeError('no way'); }, /other/)); t(() => a.throws(() => {})); t(() => a.throws(() => { throw new Error('m'); }, { message: 'm' })); t(() => a.throws(() => { throw new Error('m'); }, RangeError)); t(() => a.doesNotThrow(() => {})); t(() => a.match('abc', /b/)); t(() => a.doesNotMatch('abc', /b/)); t(() => a.fail('x')); t(() => a.strict.equal(1, '1')); t(() => a.ifError(null));
@@ -51,7 +53,7 @@ const BOTH = [
     ['the end: exitCode', {}, ['-e', "process.exitCode = 4; setTimeout(() => console.log('late'), 10)"]],
     ['an error nobody caught', { 'a.js': "function f() {\n  throw new RangeError('too far');\n}\nconsole.log('before');\nf();\n" }, ['a.js']],
     ['a promise nobody caught', {}, ['-e', "setTimeout(() => console.log('never'), 100); Promise.reject(new Error('lost'))"]],
-    ['a test file that ends badly, beside a good one', { 'good.test.js': "require('node:test')('good', () => {});", 'bad.test.js': "throw new Error('at the top');" }, ['--test']],
+    ['a test file that ends badly, beside a good one', { 'good.test.js': "require('node:test')('good', () => {});", 'bad.test.js': "throw new Error('at the top');" }, ['--test', '--test-reporter=spec']],
     ['fs on the project\'s files', { 'in/a.txt': 'one\ntwo', 'in/deep/b.txt': 'b' }, ['-e', `const fs = require('fs'), p = require('path').posix; const c = (f) => { try { return f(); } catch (e) { return e.code; } };
         console.log(fs.readFileSync('in/a.txt', 'utf8').split('\\n'), fs.readFileSync('in/a.txt').toString('hex'), fs.readdirSync('in'), fs.readdirSync('in', { withFileTypes: true }).map((d) => [d.name, d.isDirectory()]), fs.statSync('in/a.txt').size, fs.existsSync('in/none'), fs.existsSync('in/deep'));
         console.log(c(() => fs.readFileSync('none.txt')), c(() => fs.writeFileSync('no/where.txt', '')), c(() => fs.mkdirSync('in')), c(() => fs.readdirSync('none')), c(() => fs.readFileSync('in')) !== undefined);
@@ -124,9 +126,16 @@ export default [
             for (const [what, files, argv] of BOTH) {
                 const { node, ours } = await both(files, argv);
                 h.assert(node.out || node.err, `Node itself ran "${what}": ${JSON.stringify(node)}`);
-                // The report of a failed test is written otherwise; which tests passed, and the end, are not.
-                const words = (/** @type {string} */ t) => (argv[0] === '--test' ? (t.split('failing tests:')[0].match(/^\s*[\u2714\u2716\uFE63\u26A0\u25B6].*$|^[a-zA-Z0-9]+$/gm) || []).filter((l) => !/\.test\.js/.test(l) && l.trim() !== '\u2716').map((l) => flat(l.replace(/ #.*$/, ''))).join('|') : flat(t));
-                if (node.code !== ours.code || words(node.out) !== words(ours.out)) wrong.push(`${what}\n  node ${node.code}: ${JSON.stringify(words(node.out))} ${JSON.stringify(node.err.slice(0, 300))}\n  ours ${ours.ended} ${ours.code}: ${JSON.stringify(words(ours.out))} ${JSON.stringify(ours.err.slice(0, 300))}`);
+                // The report of a failed test is written otherwise; which tests passed, and the end, are not. What the program
+                // prints comes after the marks: its place among them is the reporter's delay (Node 22: earlier than 24 and 26).
+                const words = (/** @type {string} */ t) => {
+                    if (argv[0] !== '--test') return flat(t);
+                    const lines = (t.split('failing tests:')[0].match(/^\s*[\u2714\u2716\uFE63\u26A0\u25B6].*$|^[a-zA-Z0-9]+$/gm) || []).filter((l) => !/\.test\.js/.test(l) && l.trim() !== '\u2716').map((l) => flat(l.replace(/ #.*$/, '')));
+                    const mark = (/** @type {string} */ l) => /^[\u2714\u2716\uFE63\u26A0\u25B6]/.test(l);
+                    return [...lines.filter(mark), ...lines.filter((l) => !mark(l))].join('|');
+                };
+                const said = words(node.out).replace('\u2716todo', '\u26A0todo');   // Node 22 marks a failed todo as a failure; 24 and 26 do not, nor may ours
+                if (node.code !== ours.code || said !== words(ours.out)) wrong.push(`${what}\n  node ${node.code}: ${JSON.stringify(said)} ${JSON.stringify(node.err.slice(0, 300))}\n  ours ${ours.ended} ${ours.code}: ${JSON.stringify(words(ours.out))} ${JSON.stringify(ours.err.slice(0, 300))}`);
             }
             h.eq(wrong, [], `the same words and the same end:\n${wrong.join('\n')}`);
             h.note(`${BOTH.length} programs, the same in Node`);
