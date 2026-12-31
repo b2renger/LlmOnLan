@@ -136,6 +136,9 @@ const long = {
             h.note(`${job}: ${told.where} ${told.note}`);
             console.log(`k56 ${job}: ${told.where} ${told.note}`);
             if (process.env.LOL_WATCH_CARD === '1') h.eq(told.where, 'On the graphics card.', 'LOL_WATCH_CARD=1');
+            // The memory climbs while the first pictures settle, on the graphics card's side above all: 1111 MB at 8 s, then 1454,
+            // 1384 and 1422 (RTX PRO 6000, 2026-12-31). The minutes, and the limits, are counted from 30 seconds on.
+            await new Promise((r) => setTimeout(r, 30000));
             /** @type {{fps: number, mb: number}[]} */ const rows = [];
             const t0 = Date.now();
             while (Date.now() - t0 < minutes * 60000) {

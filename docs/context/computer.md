@@ -138,7 +138,9 @@
   keeps its result, and its next run boots a new guest; a guest with nothing in hand counts no stall. The page asks main
   by the app's one synchronous message, so `answerEndGuest` always answers: in v0.2.35 an error in there (a dead frame's
   name) stopped the whole window. A request that runs out of time in a guest that still answers its pings (a Code box that
-  waits for something that never comes) is no loop: only its own frame goes, and what runs beside it goes on. Since 2026-12-10 the rebuild's first
+  waits for something that never comes) is no loop: only its own frame goes, and what runs beside it goes on. A model that a **Watch** box
+  opens on the graphics card holds that thread too (260 ms on a fast workstation): its request says so (`holds`), and
+  while it is in hand the watchdogs of that page wait 10 s without a sign in place of two pings (LOL Vibe's page in its own window does not know, and keeps its two). Since 2026-12-10 the rebuild's first
   boot, which can time out while the stuck guest's process is still going, is tried once more inside the same boot, so
   a draw waiting on it runs instead of saying *could not start* (review n° 30, the rebuild race)
   **WebRTC out** (2026-11-06, v0.2.16; its CSP never governed WebRTC, and Chromium ignores `webrtc 'block'` here: a guest sent UDP and a TURN TCP connection to an address it chose, and an `<iframe srcdoc>` is a fresh realm): the window has `nodeIntegrationInSubFrames`, so `src/preload/index.ts` runs in every frame before its scripts, gives the `lol` door to the main frame alone (`process.isMainFrame === true`) and strips `RTC*` from every other; `setWebRTCIPHandlingPolicy` is the backstop for UDP; harness `c3-sandbox-webrtc`. **One road is still open** (found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a page's `<link rel="dns-prefetch">` has a name looked up, which its content policy does not stop. Plus at most one **Live** guest that gets the mouse and keys (`lol.orbit(camera)` is the first-party

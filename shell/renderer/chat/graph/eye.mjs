@@ -35,12 +35,13 @@ export function openEye(o = {}) {
   mount.className = 'sandbox-mount';
   doc.body.appendChild(mount);
   // More patient than a sketch's own watchdog (1000): a sketch that starts beside it holds their common thread for a second.
+  // The other way round, `holds` below: a model that gets ready holds it too.
   const box = createSandbox({ doc, timeouts: { ping: 2000, boot: 20000 } });
   box.mount(mount);
   box.on((/** @type {any} */ ev) => { if (ev.type === 'gone' && (ev.why === 'ping' || ev.why === 'process') && o.onEnded) o.onEnded(); });
-  /** @param {string} code @param {object} inputs @param {number} timeoutMs */
-  const ask = async (code, inputs, timeoutMs) => {
-    const r = await box.compute({ code, inputs, timeoutMs });
+  /** @param {string} code @param {object} inputs @param {number} timeoutMs @param {boolean} [holds] */
+  const ask = async (code, inputs, timeoutMs, holds) => {
+    const r = await box.compute({ code, inputs, timeoutMs, holds });
     if (!r.ok) return { error: (r.error && r.error.message) || 'the closed page did not answer', timeout: !!(/** @type {any} */ (r).timeout) };
     return JSON.parse(r.json || '{}');
   };
@@ -52,7 +53,7 @@ export function openEye(o = {}) {
       const open = objects
         ? { job, cpu: !!o.cpu, engine: files[0], wasm: files[1], model: files[2] }
         : { job, cpu: !!o.cpu, wasm: files[2], model: files[3] };
-      return ask(`${eye}\nreturn eyePage(inputs);`, { text: eye, library, open }, LOAD_MS);
+      return ask(`${eye}\nreturn eyePage(inputs);`, { text: eye, library, open }, LOAD_MS, true);
     },
     see: (frame, at) => ask('return window.lolEye(inputs);', { frame, at }, SEE_MS),
     close() { box.destroy(); mount.remove(); },

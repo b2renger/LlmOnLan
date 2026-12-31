@@ -36,8 +36,9 @@ exports.HandLandmarker = { createFromOptions: async function (set, o) {
 const OBJECTS = ['onnxruntime-web-1.31.1.mjs', 'onnxruntime-web-1.31.1.wasm', 'LibreYOLO26n.onnx'];
 /** An "ONNX Runtime" whose model calls the bright square a cup. As the real one, it has the graphics card in a page only (a
  * worker of a page without an origin is given none), and it refuses to be in the wrong one of the two.
- * @param {boolean} card this computer has one @param {string} third a line run at the third picture */
-const ort = (card, third) => `
+ * @param {boolean} card this computer has one @param {string} third a line run at the third picture @param {string} opens a
+ * line run while the model is opened */
+const ort = (card, third, opens) => `
 export const env = { wasm: {}, webgpu: {} };
 export class Tensor { constructor(type, data, dims) { this.data = data; this.dims = dims; } async getData() { return this.data; } }
 let n = 0;
@@ -46,6 +47,7 @@ export const InferenceSession = { async create(model, o) {
   if (onCard !== page) throw new Error('the model was opened in the wrong place: ' + (page ? 'page' : 'worker'));
   if (onCard && !${card}) throw new Error('WebGPU is not supported here');
   if (!env.wasm.wasmBinary.length || !model.length) throw new Error('the files were not handed over');
+  ${opens}
   return { inputNames: ['images'], async run(feeds) {
     if (++n === 3) { ${third} }
     const d = feeds.images.data;
@@ -58,7 +60,7 @@ export const InferenceSession = { async create(model, o) {
 } };`;
 
 /** The scenario's own file server, and the list with its sums that the real senses.ts reads. A `slow` server sends the
- * model in pieces. @param {any} h @param {{third?: string, slow?: boolean, wrong?: boolean, down?: boolean, objects?: 'card'|'no card'}} [o] `objects`: the
+ * model in pieces. @param {any} h @param {{third?: string, slow?: boolean, wrong?: boolean, down?: boolean, objects?: 'card'|'no card', opens?: string}} [o] `objects`: the
  * objects' three files, on a computer with a graphics card or without, in place of the hands' four. */
 async function serve(h, o = {}) {
     /** @type {Record<string, Buffer>} */ const files = {
@@ -66,7 +68,7 @@ async function serve(h, o = {}) {
         [NAMES[1]]: Buffer.from('var ModuleFactory = async function () { return {}; };'),
         [NAMES[2]]: Buffer.from('not really wasm'),
         [NAMES[3]]: Buffer.alloc(400000, 7),
-        [OBJECTS[0]]: Buffer.from(ort(o.objects === 'card', o.objects ? o.third || '' : '')),
+        [OBJECTS[0]]: Buffer.from(ort(o.objects === 'card', o.objects ? o.third || '' : '', o.opens || '')),
         [OBJECTS[1]]: Buffer.from('not really wasm'),
         [OBJECTS[2]]: Buffer.from('not really a model'),
     };
@@ -255,6 +257,52 @@ export default [
                 h.eq({ state: b.state, same: b.same }, { state: 'running', same: true }, 'the sketch is the same one, running');
                 h.assert(b.last > a.last && a.last > 60, `and it goes on drawing: picture ${a.last}, then ${b.last}`);
             } finally { srv.close(); }
+        },
+    },
+    {
+        // Opened in the closed page, a model holds the thread a ▶ Live sketch draws on (260 ms on a fast workstation's card): the
+        // sketch's watchdog waits longer meanwhile, and not for ever (sandbox/host.mjs `holds`).
+        name: 'k55-watch-a-model-slow-to-open-leaves-the-live-sketch-and-one-that-hangs-is-ended',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const start = async (/** @type {string} */ opens) => {
+                const srv = await serve(h, { objects: 'card', opens });
+                await open(h);
+                await goLive(h, 'let was = 0, worst = 0; function setup() { createCanvas(200, 150); } function draw() { const n = performance.now(); if (was && n - was > worst) { worst = n - was; console.log(Math.round(worst)); } was = n; }');
+                await h.eval(() => { /** @type {any} */ (window).__live = window.LolComputer.app.host.session.sandboxNow().liveNow(); return true; });
+                const id = await h.computer.place('watch', 40, 40);
+                await h.computer.set(id, { job: 'objects' });
+                await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
+                await h.input.click(at(id, '.graph-converse-start'));
+                return { srv, id };
+            };
+            const sketch = () => h.eval(() => { const l = /** @type {any} */ (window).__live; return { state: l.state(), held: Math.max(0, ...l.logs().map((/** @type {any} */ x) => Number(x.text))) }; });
+            const slow = await start('{ const until = Date.now() + 4000; while (Date.now() < until) {} }');
+            try {
+                await on(h, slow.id);
+                const s = await sketch();
+                h.note(`the sketch's thread was held ${s.held} ms, and it is ${s.state}`);
+                h.assert(s.held > 3500, `the model did hold the sketch: ${s.held} ms`);
+                h.eq(s.state, 'running', 'the sketch is the same one, running');
+                h.eq(await h.eval((b) => document.querySelector(b).dataset.watching, at(slow.id, '[data-watching]')), 'gpu', 'the box watches, on the card');
+                await h.input.click(at(slow.id, '.graph-converse-end'));
+                await sleep(300);
+                await isOff(h, slow.id, 'Stop');
+            } finally { slow.srv.close(); }
+            const stuck = await start('while (true) {}');
+            const t0 = Date.now();
+            try {
+                await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(stuck.id, '.graph-converse-note')] });
+                const took = Date.now() - t0;
+                h.note(`a model that never opens: ended after ${took} ms`);
+                h.assert(took > 5000 && took < 15000, `ended in time: ${took} ms`);
+                const f = await face(h, stuck.id);
+                h.eq({ state: f.state, note: f.note, light: f.light }, { state: 'Stopped', note: await h.eval(() => window.LolComputer.app.t('parts.errWatchEnded')), light: false }, 'and the box says why');
+                h.eq(await tracks(h), [], 'the camera was never opened');
+                h.eq([await guests(h), (await sketch()).state], [0, 'stalled'], 'the closed page is gone, and the sketch says it was stopped');
+            } finally { stuck.srv.close(); }
         },
     },
     {

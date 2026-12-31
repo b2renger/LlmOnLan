@@ -156,6 +156,7 @@ export default (test) => {
     assert.equal(TIMEOUTS.boot, 3000);
     assert.equal(TIMEOUTS.run, 5000);
     assert.equal(TIMEOUTS.ping, 1000);
+    assert.equal(TIMEOUTS.hold, 10000);
     assert.equal(TIMEOUTS.hideGrace, 10000);
     assert.equal(LIMITS.maxLogs, 200);
     assert.equal(LIMITS.maxErrors, 20);
