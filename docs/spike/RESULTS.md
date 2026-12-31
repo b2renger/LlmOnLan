@@ -4282,7 +4282,7 @@ the real door in front of the real apps (no window, a watch on the graphics card
 | c2 | | a second branch, the rest untouched | 1 of 1, 26 s, 6 | 1 of 1, 38 s, 7 |
 | c3 | | run it, read it, say what waits for a Button | 1 of 1, 20 s, 4 | 1 of 1, 19 s, 5 |
 | c4 | | repair a graph (a wrong name, a missing arrow) | 1 of 1, 19 s, 6 | 1 of 1, 22 s, 5 |
-| c5 | | publish it as a tool, then use it | **2 of 4**, 50 s, 6 | **3 of 3**, 34 s, 7 |
+| c5 | | publish it as a tool, then use it | 1 of 1, 50 s, 6; with repairs 1 to 3 only, **1 of 3** | with repair 4, **3 of 3**, 34 s, 7 |
 | c6 | | a tip for each material, all on one page | 3 of 3, 68 s, **33** (then 16, 21) | 3 of 3, 43 s, **15** (then 16, 14) |
 | c7 | | five colours drawn from a list, with their codes | 1 of 1, 36 s, 8 | 1 of 1, 33 s, 7 |
 | d1 | PdfCraft | take a page out, write BROUILLON across the others | 1 of 1, 20 s, 17 | 1 of 1, 19 s, 14 |
@@ -4292,14 +4292,14 @@ the real door in front of the real apps (no window, a watch on the graphics card
 | d5 | PhotoCraft | a square in black and white under 300 KB, then the colour back and a name | 1 of 1, 49 s, 21 | 1 of 1, 53 s, 19 |
 | d6 | GridCraft | a column of means, sorted, with a chart | 1 of 1, 25 s, 15 | 1 of 1, 35 s, 17 |
 | d7 | PhotoCraft | a cup cut out, on yellow | **0 of 3**, 36 s, 18 | not run: nothing changed for it |
-| d8 | WordCraft | notes made into a report, DOCX and PDF | **2 of 3**, 103 s, 30 | **3 of 3**, 72 s, 24 |
+| d8 | WordCraft | notes made into a report, DOCX and PDF | **2 of 3**, 103 s, 30 | **3 of 3** as shipped, 72 s, 24; 4 of 6 with the variant told below |
 | q1 | ComfyQ | which card enlarges a blurred photo | 1 of 1, **on the edge**, 19 s | not run: nothing changed for it |
 | q2 | | five seconds of film from a drawing, and how long the wait | 1 of 1, 10 s | not run |
 | q3 | | which machine is free, and a 3D object from a photo | 1 of 1, 7 s | not run |
 
-Seconds and calls are those of the first try in each column. "New code" is the client with the repairs below (c5's came last, and its three tries are on it); a request that they could touch was run once more, to see that nothing broke. Nothing did.
+Seconds and calls are those of the first try in each column. "New code" is the client with repairs 1 to 3 below; a request that they could touch was run once more, to see that nothing broke. All passed but c5: it had passed once on the old code and passed 1 of 3 with these repairs. The runs that failed called no tool that they change, so chance is the likely reason, but one old run cannot rule the repairs out. Repair 4 is for it.
 
-**First try on the old code: 14 of 18** (LOL Computer 7 of 7, ComfyQ 3 of 3 with one on the edge, the apps 4 of 8). c5, which passed at the first try, failed at two of the three next ones on the same words: one try says little.
+**First try on the old code: 14 of 18** (LOL Computer 7 of 7, ComfyQ 3 of 3 with one on the edge, the apps 4 of 8).
 Nothing was booked at ComfyQ, no file of the person's was changed, no file window was opened for nothing. **q1 is on the edge:** the card it advises (*picture edit*, FLUX.3 Klein) is there and its number of steps is read right, but no card there is made to enlarge and it never says so plainly;
 it adds that a larger working size "peut… donner un agrandissement plus propre", which the guide does not say.
 
@@ -4318,12 +4318,12 @@ it adds that a larger working size "peut… donner un agrandissement plus propre
 
 ### The repairs
 
-1. **A refusal says what the tool takes** (`appsDoor.ts`), also when the app answers it as a protocol error, which most do; an argument that the tool does not have is said even when the app ignores it; a list that is cut says how to ask for less.
-   Refusals: 56 in 18 runs on the old code, 32 of them with none of our words; 40 in 19 runs on the new, 15 with none. Those left are mostly one step inside a batch.
+1. **A refusal for an unknown or a missing argument says what the tool takes** (`appsDoor.ts`), also when the app answers it as a protocol error, which most do; an argument that the tool does not have is said even when the app ignores it (never seen in the new runs: its unit only proves it); a list that is cut says what to give to get less (seen in three runs).
+   Refusals: 56 in 18 runs on the old code, 32 of them with none of our words; 40 in 19 runs on the new, 15 with none. Those left are the app's own words: mostly one step inside a batch, a wrong type, a parameter of one command.
 2. **Three recipes, one row corrected** (`appsDoor.ts`): VectorCraft (a real size: a document in millimetres), SoundCraft (a crossfade; no MP3: say so, give a WAV), WordCraft (a report). One for PhotoCraft's cut-out was written, helped nothing and was taken out.
 3. **LOL Computer says a setting that a box does not have**, does not keep it, and names those it has; `list_box_types` names them before (`mcp-tools.mjs`, `mcp.ts`); *Collect*'s words say that two arrows come one list after the other, not in pairs.
-   In c6's three runs the model tried 13 such settings on the old code, 1 on the new.
-4. **`list_graphs` says who publishes the open graph, and where**, and that a call's inputs stand in for the words in the boxes for that call only (`mcp-tools.mjs`). In one old run the model had emptied the person's own box for that; in the three new ones the box is as it was.
+   In c6's three runs the model tried 7 such settings on the old code, 1 on the new.
+4. **`list_graphs` says who publishes the open graph, and where**, and that a call's inputs stand in for the words in the boxes for that call only (`mcp-tools.mjs`; not for a graph that takes a picture, which is no tool of a chat). In one old run the model had emptied the person's own text box for that; in the three new ones that box is as it was (in one, the model emptied the sample text of the view, which nobody asked).
 
 Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe is proved by its runs only.
 
@@ -4334,6 +4334,6 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - **d2, once in three:** the second size was 120 by 40 instead of 120 by 60, announced as 120 by 60. The model's error: it did not look.
 - **No MP3.** FilmCraft makes one from the same folder (by hand: import, sequence, export; the crossfade right), but it takes 26 MB of the graphics card as it starts, so it was kept out of the round.
 - d1, d2, d3, d5, d7 and d8 were looked at as pictures; d6's chart was read in the file (its cells are the right ones), never seen in a spreadsheet program.
-- The judge was corrected once: c1's five titles were counted as six because the model had asked for one sentence after them. Same answers, judged again.
+- The judge was corrected once: c1's five titles were counted as six because the model had asked for one sentence after them. Judged again on the same answers: ten and ten; the five on the model's own first run, since the one with our word was not kept.
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.

@@ -50,13 +50,16 @@ export default (test) => {
   }));
 
   test('list_graphs says who publishes the open graph, and nothing of it once it is published', () => withGraph(async (tool) => {
-    const row = { id: 'g1', name: 'graph_first', what: '', inputs: [], outputs: [] };
+    const row = { id: 'g1', name: 'graph_first', what: '', inputs: /** @type {any[]} */ ([]), outputs: [] };
     const app = { published: { has: () => false, tools: () => /** @type {any[]} */ ([]), proposed: () => /** @type {any} */ (row) } };
     /** @type {any} */ (globalThis).window.LolComputer.app = app;
     const [open, other] = JSON.parse((await tool('list_graphs')).text);
     assert.equal(open.ifPublished.run, 'first');
     assert.match(open.publishing, /person.*press Publish, turn Published on/);
+    assert.match(open.publishing, /Then it is a tool/);
     assert.equal(other.publishing, undefined);
+    row.inputs = [{ name: 'photo', kind: 'picture' }];
+    assert.match(JSON.parse((await tool('list_graphs')).text)[0].publishing, /Tell them so\.$/, 'a graph that takes a picture is no tool of a chat');
     Object.assign(app.published, { tools: () => [row], proposed: () => null });
     const [done] = JSON.parse((await tool('list_graphs')).text);
     assert.deepEqual([done.published.run, done.publishing], ['first', undefined]);
