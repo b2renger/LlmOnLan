@@ -33,11 +33,15 @@ const give = (/** @type {any} */ h, /** @type {any} */ table) => h.eval(async (/
 /** A shot in one colour that no chart has. */
 const SQUARE = (/** @type {number} */ x) => `export default () => ({ draw(g, t) { g.fillStyle = '#12b04a'; g.fillRect(${x} + t * 200, 300, 400, 400); } });`;
 const LIST = (/** @type {any} */ chart, /** @type {any} */ more = {}) => ({ title: 'Visites', lang: 'fr', width: 1920, height: 1080, style: 'affiche', palette: 'rouge', ...more, shots: [{ id: '01-a', name: 'La porte', seconds: 2, ask: 'Une porte.' }, { id: '02-b', name: 'Les visites', seconds: 4, ask: 'Le mois le plus fort.', chart }, { id: '03-c', name: 'Fin', seconds: 0.8, ask: 'Au revoir.' }] });
-const begin = async (/** @type {any} */ h, /** @type {any} */ table, /** @type {any} */ chart) => {
+/** In each picture, how many points are red, blue and green: the chart's best bar, its other bars, the other shots. */
+const coloursOf = (/** @type {any} */ h, /** @type {string[]} */ images) => h.eval(async (/** @type {string[]} */ l) => Promise.all(l.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; const seen = [0, 0, 0]; for (let j = 0; j < d.length; j += 4) { const [a, b, x] = [d[j], d[j + 1], d[j + 2]]; if (a > 150 && b < 110 && x < 110) seen[0] += 1; if (x > a + 40 && x > b + 20) seen[1] += 1; if (b > a + 60 && b > x + 40) seen[2] += 1; } return seen; })), images);
+/** The pictures that were sent to the farm. */
+const sent = async (/** @type {any} */ h) => (await h.mock.log({})).filter((/** @type {any} */ x) => x.method === 'POST').flatMap((/** @type {any} */ p) => [...JSON.stringify(p.body || {}).matchAll(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g)].map((m) => m[0]));
+const begin = async (/** @type {any} */ h, /** @type {any} */ table, /** @type {any} */ chart, last = SQUARE(900), seconds = 0.8) => {
     await h.fresh(); await h.view('motion');
     await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
     await fill(h, '.film-about', 'write film.json: {"title":"Visites","lang":"fr","shots":[]}'); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.film); if (typeof table === 'string') { await press(h, '.film-table-give'); await h.waitFor(() => document.querySelector('.film-table-paste') || null); await fill(h, '.film-table-paste', table); await press(h, '.chat-dialog-ok'); await until(h, (s) => s.tables.length === 1); } else h.eq(await give(h, table), true); await h.eval(() => { window.LolChat.app.picker.set('mock-code', { byUser: true }); return true; });      // the thread of the film has a model of its own
-    await say(h, `write film.json: ${JSON.stringify(LIST(chart))}\nalso write shots/01-a/shot.mjs: ${SQUARE(200)}\nalso write shots/03-c/shot.mjs: ${SQUARE(900)}`);
+    const list = LIST(chart); list.shots[2].seconds = seconds; await say(h, `write film.json: ${JSON.stringify(list)}\nalso write shots/01-a/shot.mjs: ${SQUARE(200)}\nalso write shots/03-c/shot.mjs: ${last}`);
     return until(h, (s) => !s.busy && s.checked && s.film && s.film.shots.length === 3);
 };
 
@@ -115,10 +119,23 @@ export default [
             const posts = (await h.mock.log({})).filter((/** @type {any} */ x) => x.method === 'POST'); const images = posts.flatMap((/** @type {any} */ p) => [...JSON.stringify(p.body || {}).matchAll(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g)].map((m) => m[0])); h.assert(posts.length >= 4 && images.length >= 4, `${posts.length} requests, ${images.length} pictures: the looks were sent`);
             h.eq(posts.filter((/** @type {any} */ p) => leaks(JSON.stringify(p))).length, 0, 'the requests to the farm');
             const chats = await h.eval(async () => { const r = window.LolChat.app.repo; const out = []; for (const t of await r.listThreads()) for (const m of await r.getPath(t.id)) out.push(JSON.stringify(m)); return out; }); h.assert(chats.length > 12 && chats.some((/** @type {string} */ x) => /table-1: 4 rows/.test(x)), `the mock agent answers with all it was told: ${chats.length}`); h.eq(chats.filter(leaks), [], 'what the agent was told, and what was kept');
-            const reds = await h.eval(async (/** @type {string[]} */ l) => Promise.all(l.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; const seen = [0, 0, 0]; for (let j = 0; j < d.length; j += 4) { const [a, b, x] = [d[j], d[j + 1], d[j + 2]]; if (a > 150 && b < 110 && x < 110) seen[0] += 1; if (x > a + 40 && x > b + 20) seen[1] += 1; if (b > a + 60 && b > x + 40) seen[2] += 1; } return seen; })), images);
+            const reds = await coloursOf(h, images);
             h.eq([reds.filter((/** @type {number[]} */ x) => x[0] > 20 || x[1] > 20), reds.every((/** @type {number[]} */ x) => x[2] > 100)], [[], true], `red and blue are the chart's, green the other shots': ${JSON.stringify(reds)}`);
             const dir = path.join(h.tmpDir, 'projects', id); const files = /** @type {string[]} */ (fs.readdirSync(dir, { recursive: true })).map(String).map((f) => f.split(path.sep).join('/')).filter((f) => !/^(\.git\/|lol-table)/.test(f));
             h.assert(files.includes('film.json'), files.join()); h.eq(files.filter((f) => fs.statSync(path.join(dir, f)).isFile() && leaks(fs.readFileSync(path.join(dir, f), 'latin1'))), [], 'the film\'s folder'); h.eq(files.filter((f) => /\.(mp4|png)$/.test(f)), [], 'no film of a shot'); h.assert(files.filter((f) => /^refs\/annotations\/.*jpg$/.test(f)).length <= 1, 'only the picture of the drawn shot');
+        },
+    },
+    {
+        // A passage as long as the shot that comes in: each picture of that shot still has the chart under it. Red without `veiled` in lol-motion.mjs (tried 2026-12-31).
+        name: 'k61-c-the-look-does-not-show-a-chart-under-the-next-shot',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.eval(() => { const a = window.LolChat.app; const cap = a.farm.cap; a.farm.cap = (/** @type {string} */ id, /** @type {string} */ n) => (n === 'vision' ? 'yes' : cap.call(a.farm, id, n)); return true; }); await h.mock.state({ codeReply: JSON.stringify({ faults: [] }) });
+            await begin({ ...h, fresh: async () => {} }, 'Mois;Visiteurs\njanvier;21200\nfévrier;918273\nmars;312040', { table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }, SQUARE(500).replace('({ draw', "({ enter: 'tear', fade: 2, draw"), 2);
+            await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking && /nothing to correct/.test(s.look), 60000); const images = await sent(h); const seen = await coloursOf(h, images);
+            h.assert(images.length > 0 && seen.every((/** @type {number[]} */ x) => x[2] > 100), `the look was sent: ${JSON.stringify(seen)}`); h.eq(seen.filter((/** @type {number[]} */ x) => x[0] > 20 || x[1] > 20), [], 'red and blue are the chart\'s');
         },
     },
 ];
