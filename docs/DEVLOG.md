@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (14:57-15:24), by day: **a film's shot drawn from the person's own Blender file** (branch `motion-own-blend`, not on `main`)
+
+MOTION_APPS_PLAN step 3, way A, approved by the owner at 14:40 with its privacy sentence. What it does: [client.md](context/client.md) ▸ *A shot of the person's own Blender file*.
+
+- **What the real Blender 5.1.1 says, on the processor** (files made for this: a chair with a picture, a picture that is not there, a linked plant with its own picture, a script that registers itself, a driver in Python, a node that writes files; then a hard one: a skeleton at a hundredth of its size, a hat on a bone, grass by geometry nodes,
+  a hidden wall, a camera called by a marker, names with accents and quotes). Brought in 2.7 s. With the first folder moved away, both are drawn from the copy: a turn around the chair, and five shots of the hard one, looked at by eye. The script did not run, the driver did not, the node wrote nothing; the file's sum and date did not change.
+- **Found there:** Blender's own *pack* packs all it can and then fails if one picture is missing, so what is missing is counted afterwards; a driver in Python that is refused is computed as 0, which can flatten a thing, so the person is told that there are some.
+- **Ours to decide, so written down:** the list for the agent also says what moves and when, the cameras' names, the groups, and how many lamps: more than *names and sizes*, never a picture nor a text of the file. The names of its missing pictures and of its programs are told to the person only.
+- **Checked:** the types and the lint, both at 15:19, before the last lines of the panel. **Written and not run yet** (the computer's memory was full, so nothing of ours was started): the units `own-blend.test.mjs`, the harness `k51-o`, the copy made by the client's own code on the real Blender, a real Blender killed half way, the heavy file on the real one.
+- **Two checks of `docs.test.mjs` fail on this branch, as they should:** tutorial 61 follows 59 (60 is being written on `next`), and its picture is to be taken.
+- **Not checked:** EEVEE on the graphics card, a Mac, Linux, and what the farm's model makes of the list.
+
 ## 2026-12-31 (14:57-15:21), by day: **what v0.2.38 brings, read by somebody who wanted it to fail** (branch `next`, not on `main`)
 
 An agent read the whole difference with v0.2.37 and proved each finding: 5 medium, 8 low. In the film library, corrected now, each with its unit (`lol-cells.test.mjs`, which fails four times out of four on the code before):

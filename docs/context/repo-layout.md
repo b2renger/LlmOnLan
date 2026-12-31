@@ -18,7 +18,7 @@ LlmOnLan/
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
                          #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph),
-                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots (one made by ComfyQ, or drawn by Blender)
+                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);

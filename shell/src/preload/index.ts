@@ -219,6 +219,10 @@ expose('lol', {
         make: (projectId: string, shotId: string, maker: string, ask: unknown) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
         stop: (projectId: string, shotId: string) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
         took: (projectId: string, shotId: string) => ipcRenderer.invoke('lol:shots:took', projectId, shotId),
+        // A film's own copies of the person's Blender files (src/main/ownBlend.ts): the file is picked in main's window, and its address stays there.
+        scenes: (projectId: string) => ipcRenderer.invoke('lol:shots:scenes', projectId),
+        scene: (projectId: string, yes: boolean) => ipcRenderer.invoke('lol:shots:scene', projectId, yes),
+        sceneStop: (projectId: string) => ipcRenderer.invoke('lol:shots:sceneStop', projectId),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
     },
     // The IDE's coding agent (src/main/studio.ts): a prompt names a project id, a thread and a model — never a path

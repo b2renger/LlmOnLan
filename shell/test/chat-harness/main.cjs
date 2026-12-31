@@ -324,9 +324,21 @@ async function wireShots() {
         fetch: (url, init) => { if (new URL(String(url)).hostname !== '127.0.0.1') throw new Error(`the harness asks no other computer: ${url}`); return fetch(url, init); } });
     // And Blender (step 7): the REAL blenderShots.js, over a stand-in of the program that reads what it was given and says Blender's lines. A program
     // that says "# fault …" is stopped by its check, one that says "# error …" cannot run (the first of the two); `hold` keeps it at work.
-    const bl = { on: false, here: true, hold: false, runs: [], ended: 0 };
+    // `file`: what the person picks in the system's window (none here), for a shot that starts from it; `weighs`: what it would weigh with its pictures.
+    const bl = { on: false, here: true, hold: false, runs: [], ended: 0, file: null, weighs: 0, brought: [] };
+    const bring = (dir, line) => {
+        const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.brought.push(job); let dead = false;
+        const over = (async () => {
+            while (bl.hold && !dead) await new Promise((r) => setTimeout(r, 30)); if (dead) { bl.ended += 1; return null; }
+            if (job.most && bl.weighs > job.most) { line(`SHOT ${JSON.stringify({ heavy: bl.weighs })}`); return 4; }
+            fs.writeFileSync(path.join(dir, 'out.blend'), `a copy of ${fs.readFileSync(job.theirs, 'utf8')}`);
+            line(`SHOT ${JSON.stringify({ missing: ['wood.png'], programs: ['rig_ui.py'], drivers: 2, things: [{ id: 'chair', name: 'Chair', size: [0.5, 0.5, 1], parts: [{ id: 'leg-1', name: 'Leg.1', size: [0.1, 0.1, 0.5] }] }], cameras: [{ id: 'close', name: 'Close', on: true }], groups: [], lamps: 1, sky: false })}`); return 0;
+        })();
+        return { over, kill: () => { dead = true; } };
+    };
     const run = (_exe, args, line) => {
-        const dir = args[args.length - 1]; const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
+        const dir = args[args.length - 1]; if (args.some((a) => a.endsWith('bring.py'))) return bring(dir, line);
+        const scene = fs.readFileSync(path.join(dir, 'scene.py'), 'utf8'); const job = JSON.parse(fs.readFileSync(path.join(dir, 'job.json'), 'utf8')); bl.runs.push({ scene, job, args: args.slice(0, -3) }); let dead = false;
         const over = (async () => {
             const [, kind, why] = /# (fault|error) (.*)/.exec(scene) || []; if (kind === 'error') { line(`SHOT ${JSON.stringify({ error: why })}`); return 4; }
             const faults = why ? [why] : []; line(`SHOT ${JSON.stringify({ faults, frames: 50 })}`); if (faults.length && job.strict) return 4;
@@ -339,6 +351,8 @@ async function wireShots() {
     const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
     const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
     installShotJobs(jobs, maker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    const { createOwnBlend, installOwnBlend } = built('ownBlend.js');
+    installOwnBlend(createOwnBlend({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'film-blends.json'), bring: blender.bring, pick: async () => bl.file }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     ipcMain.handle('harness:blender-shots', (_e, now) => { Object.assign(bl, now || {}); return bl; });
     ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
     app.on('will-quit', () => { jobs.end(); blender.end(); q.close(); farm.close(); });

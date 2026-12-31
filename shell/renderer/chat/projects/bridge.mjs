@@ -394,4 +394,4 @@ export function install(app) {
 /** A film's shots changed by hand in EffectCraft or AniCraft (src/main/handWork.ts), or null on a build without it. */
 export function handDoor() { return preloadProp('hand', ['apps', 'watch', 'base', 'open', 'onEvent']); }
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
-export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'onEvent']); }
+export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }
