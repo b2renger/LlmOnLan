@@ -285,6 +285,10 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - **63, a command of the agent**. **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
   Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: before a command*. Ask it again and say **No**: it goes on without it, or says it cannot.
   *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
+- **64, words in fields** (your Mac, no farm needed once a film is there). Open a film, click a shot, and type over a word under **Words on screen**. Expected: the film stops on that shot with the new word, in a second or two; the word is still there after a change of style.
+  *Only you can say:* is the line **On screen, and not in what you wrote** a help, or noise?
+- **65, a model that turns** (needs Blender on that computer, and Preferences ▸ Blender on). A shot **3D, by Blender**, **A 3D file of mine…**, a `.glb` of yours, and the tutorial's sentence. Expected: in a few minutes the object turns once, whole, on a ground of the film's colour, and the end joins the beginning.
+  *Only you can say:* is the light good enough to show the object to somebody else?
 
 ### With farm-v0.0.74, when somebody has the computer for it
 
