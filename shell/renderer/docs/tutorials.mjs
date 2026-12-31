@@ -436,4 +436,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'To read first what it would do, turn on **Plan first**: it looks at the files, and moves nothing.'],
     fail: [['A step says that the name is taken', 'Nothing is ever written over. Ask for another name, or say which of the two to delete.'], ['It leaves a file where it is', 'The project’s __.gitignore__ keeps that one out of **History**: deleted, it could not come back; moved, it would enter it. Do it yourself, with **Open folder**.'], ['A Blender file did not move', 'It stays where you put it. In **LOL Motion**, so do the shots and the pictures that the film uses: the agent puts the other files in order.']],
     leaves: 'The names, folders, sizes and dates of the project’s files go to the farm’s model when the agent lists them. The farm keeps nothing.' },
+  { n: 64, id: 'film-words', group: 'motion', tab: 'motion', title: 'Correct a word of the film yourself',
+    what: 'A name, a date or an hour on the screen is wrong: type over it. The film shows the right one at once. No agent, no wait.',
+    steps: ['Click a shot in the list. Under **Words on screen**, each text of the shot has its field.',
+      'Type over the word, then click beside the field. The film is loaded again, and stops on this shot.',
+      'Under the film, the line **On screen, and not in what you wrote** gives the hours, dates and figures that you never wrote: the agent may have invented them. Press one to go to its field.',
+      'Your words stay when the agent draws the shot again, and when you change the style.',
+      'To have the first word back, type it again. Or open **History**, click the version before, then **Go back to this version**.'],
+    fail: [['A word on the screen has no field', 'The shot’s program works it out, as for a number that counts up. Say what it must be in **What to change**, then press **Redo this shot**.'], ['The shot says “to look at”', 'Your word is too long for its place, and the edge of the picture cuts it. Choose a shorter one, or ask for more room in **What to change**. Nothing goes to the agent before you press.'], ['The film still shows the old word', 'You changed this shot in EffectCraft (tutorial 53). Your word shows once EffectCraft has drawn the shot again: it does so by itself, on a computer that has it.'], ['A figure under the film is right', 'The line only says that you did not write it. If it is right, there is nothing to do.'], ['The shot was made by Blender or ComfyQ, or is a clip of yours', 'The words are in its picture: they have no field here.']],
+    leaves: 'Nothing, when you change a word. If you ask the agent for this shot later, your words go to the farm’s model with the rest of the film.' },
 ]));

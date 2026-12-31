@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (17:55-20:01), by day: **the words of a shot, in fields** (branch `motion-words`, not on `main`)
+
+MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.md](context/client.md) ▸ *The words of a shot, in fields*. Nothing new is asked of the model, and nothing new leaves the computer.
+
+- **Built:** `projects/film-words.mjs` (reads the texts of a shot's program, writes one back as data, keeps a person's words through the agent's turns, finds the figures nobody wrote; no DOM), its fields and its line in `ui/film-panel.mjs`, what the agent is told in `projects/film.mjs`, tutorial 64. A shot declares nothing: the guide of the agent has no byte more, and older films have their fields too.
+- **The reader, on real files:** 394 different programs of shots, from our trial films: none unreadable, 1,045 texts found; each one changed to a text made to break it (quotes, backslashes, `${`, `</script>`, line breaks, marks of direction, an emoji) and put back gives the same file, byte for byte. 36 texts are worked out by their program and have no field, 33 of them in three trial files that write on the canvas by themselves.
+- **The line under the film, on 134 of those films with the sentences that asked for them:** 12 have a remark (*8h30*, *2025*, *220°*, *300 ml*…), all true when read by hand, none false. It looks at figures only.
+- **Tests:** units `film-words` (9), `film-panel` (4 more), `film`; harness `k59` and `k59-b` with real keys, the real page and the real History, the agent and the farm's model being stand-ins. Each wall was taken out in turn: 50 in the units, 3 in the harness; each turns a test red. LOL Motion's own scenarios after it (`k51`, 18 of them): 17 green; `k51-j` is red by a fault of the test (its wait reads a variable, `face`, that the page does not have), which this branch does not touch; `next` has its repair.
+- **Found by the harness:** a word cut by the edge was the person's business only until the agent's next turn, whichever it was. When the film sent another shot to be corrected by itself, the turn after it sent the changed shot too. It stays out until the person asks the agent for something.
+- **Found when it was read again:** a word of which only the capitals or the line breaks had been corrected (*lina* to *Lina*) was lost at the agent's next drawing, and nothing was said: the first word passed for theirs. And a shot that plays as EffectCraft made it shows the new word only once EffectCraft has drawn it again: its fields say so.
+- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
+- **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
+- **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
+
 ## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
 
 507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
@@ -67,6 +81,7 @@ answers, even a sum:** 426 letters for 17 × 23 as it comes, 151 with thinking s
 - **[MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md):** what we borrow from ComfyUI-Code2Video (ideas, no code: its licence is GPL-3.0), and ComfyQ's cards inside LOL Motion. It waits for the owner. The 3D turntable is LOL Motion's, on the person's own computer (the owner, about 16:05).
 - **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
 - **Not checked:** the script on a person's Mac, with a real farm.
+
 
 ## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
 
