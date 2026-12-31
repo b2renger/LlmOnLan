@@ -51,7 +51,7 @@ follows it when the person changes the style. `'#rrggbb'` for what has its own c
 - `w.rod(name, a, b, radius, color, { end: other_radius })`: a bar from the point `a` to the point `b`.
 - `w.extrude(name, [[x, y], …], height, o)`: a flat outline, its points in order around it, given a thickness upwards: a gear, a star.
 - `w.text(name, 'WORD', height, o)`: standing letters that face the front, in one piece. `w.letters('WORD', height, o)`: the list of its
-  letters, one by one, already side by side.
+  letters, one by one, already side by side. The `foot` of both is the middle of the word, not its first letter.
 - `w.group(name, [parts], { foot })`: several parts as one thing, moved and turned together; `foot` is its hinge or its foot.
 - `w.ground(color)`: the floor. `w.adopt(mesh, { color })`: a mesh you made with `w.THREE`, for what these words lack.
 
@@ -66,7 +66,7 @@ follows it when the person changes the style. `'#rrggbb'` for what has its own c
   towards the front). `still`, the point that does not move: `'middle'`, `'base'`, or `[x, y, z]`, the hinge, the nail, the middle of the
   other thing.
 - `w.drop(thing, start, end, height)`: falls from that height to the place where it stands, and rebounds a little.
-- `w.hop(thing, [the feet of its landings, in order], start, end, height)`: bounces from point to point.
+- `w.hop(thing, [its own place, then the feet of its landings, in order], start, end, height)`: bounces from point to point.
 
 ## Light
 
@@ -81,7 +81,7 @@ picture, from the first moment to the last, **with their movements**. Give it th
 ground nor the walls.
 
 - `view`: `'front'`, `'three-quarter'`, `'left-three-quarter'`, `'back'`, `'above'`, `'top'`, `'low'`, or `'left'` and `'right'`, which see a row or
-  a journey from left to right end on, and so do not show it.
+  a journey from left to right end on, and so do not show it. For what flies or rises, `'low'`: the others see the ground behind it, not the sky.
 - `orbit: degrees` turns around them; `push: [1.6, 1]` comes nearer; `slide: 0.5` passes in front, from left to right. A still camera is
   right when things move much.
 - Or `w.fly([[t, eye, toward], …])`: a camera that travels through a place. Keep it away from the walls.

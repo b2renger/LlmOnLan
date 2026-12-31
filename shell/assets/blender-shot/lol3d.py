@@ -108,7 +108,7 @@ def turn(ob, keys, way='around', about='middle', how='smooth'):
     else: p = Vector(about)
     pv = _handle(ob.name + ' turn', p); kids = [k for k in ob.children]; _hang(pv, ob)
     for k in kids: _hang(k, pv)
-    if len(keys) == 1: keys = [(keys[0][0], 0), (min(SECONDS, keys[0][0] + .6), keys[0][1])]
+    if len(keys) == 1: keys = [(0, 0), keys[0]] if keys[0][0] + .6 > SECONDS else [(keys[0][0], 0), (keys[0][0] + .6, keys[0][1])]   # one key near the end: it turns until then
     i = 'XYZ'.index(axis); base = pv.rotation_euler.copy()
     for t, d in keys: r = base.copy(); r[i] += math.radians(d); pv.rotation_euler = r; _key(pv, 'rotation_euler', t, how)
     return ob
