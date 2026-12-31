@@ -26,7 +26,7 @@ MOTION_IDEAS_PLAN step 2, approved by the owner at 17:48 with its privacy senten
 - **Time, on the processor of this computer** (Ryzen 9 9950X3D), one picture of 1280×720 by Cycles with 24 rays: 22 s on 2 threads, 14 s on 4, 7 s on 8. A turn of 8 s is 240 pictures. So Cycles on a processor is not for people. A school laptop, a MacBook M1 and EEVEE: **not measured**.
 - **With the farm's model:** not asked yet: `ten_sentences.cjs` waits for its turn.
 - **Run:** whole units 2436 passed, 2 red, 1 skipped (19:00, before the merge of `next`); after it own-blend, blender-shots, film, skills, docs: 84 passed, 2 red; lint 0; types clean; `models.cjs` whole, 24 files (19:18). The clicks in the client (k51-f, k51-o, k51-p): not run yet.
-- **Red until the merge:** `docs.test.mjs` (tutorials 63 and 64 are on other branches, the pictures of 62 and 65 are not taken).
+- **Red until the merge:** `docs.test.mjs` (tutorials 63 and 64 are on other branches, the picture of 65 is not taken).
 - **Not run:** a graphics card, a Mac, the scene of the picture of tutorial 65, a person's own model from a 3D program other than Blender.
 
 ## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
