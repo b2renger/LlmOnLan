@@ -24,12 +24,13 @@ class Matrix {
   rotate(/** @type {number} */ d) { const r = d * Math.PI / 180; return this.multiply(new Matrix([Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0])); }
   scale(/** @type {number} */ x, y = x) { return this.multiply(new Matrix([x, 0, 0, y, 0, 0])); }
 }
+/** How wide the letters are: each film is read with wide ones and with narrow ones, since a title that is shrunk to its width when they are wide can be too high when they are not. */ let thin = 1;
 /** A canvas that draws nothing: it measures letters as a bold sans serif does, about, and knows where its camera is. */
 function canvas() {
   /** @type {any} */ const c = { width: 1, height: 1, getContext: () => g, toDataURL: () => '', transferToImageBitmap: () => c }; let m = new Matrix(); /** @type {Matrix[]} */ const kept = [];
   /** @type {any} */ const own = { canvas: c, font: '', globalAlpha: 1, save() { kept.push(m); }, restore() { m = kept.pop() || m; }, reset() { m = new Matrix(); }, resetTransform() { m = new Matrix(); }, getTransform: () => m,
     setTransform(/** @type {any} */ ...a) { m = typeof a[0] === 'object' ? a[0] : new Matrix(a); }, translate(/** @type {number} */ x, /** @type {number} */ y) { m = m.multiply(new Matrix([1, 0, 0, 1, x, y])); }, scale(/** @type {number} */ x, /** @type {number} */ y) { m = m.scale(x, y); }, rotate(/** @type {number} */ r) { m = m.rotate(r * 180 / Math.PI); },
-    measureText: (/** @type {string} */ s) => { const px = (Number((/(\d+(\.\d+)?)px/.exec(own.font) || [])[1]) || 10); const w = s.length * px * (/anton/i.test(own.font) ? 0.46 : 0.56); return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: px * 0.73, actualBoundingBoxDescent: /[gjpqyç,]/.test(s) ? px * 0.2 : 0 }; },
+    measureText: (/** @type {string} */ s) => { const px = (Number((/(\d+(\.\d+)?)px/.exec(own.font) || [])[1]) || 10); const w = s.length * px * (/anton/i.test(own.font) ? 0.46 : 0.56) * thin; return { width: w, actualBoundingBoxLeft: 0, actualBoundingBoxRight: w, actualBoundingBoxAscent: px * 0.73, actualBoundingBoxDescent: /[gjpqyç,]/.test(s) ? px * 0.2 : 0 }; },
     getImageData: (/** @type {number} */ _x, /** @type {number} */ _y, /** @type {number} */ w, /** @type {number} */ h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), createImageData: (/** @type {number} */ w, /** @type {number} */ h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
     createPattern: () => ({ setTransform() {} }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) };
   const g = new Proxy(own, { get: (o, k) => (k in o ? o[k] : /^lol/.test(String(k)) ? undefined : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
@@ -103,9 +104,9 @@ export default (/** @type {any} */ test) => {
     }
   });
 
-  for (const id of READY) test(`ready films: ${id} plays whole, and every word of it can be read, in English, in French and about something else`, () => drawn(async () => {
+  for (const id of READY) test(`ready films: ${id} plays whole, and every word of it can be read, in English, in French and about something else`, () => drawn(async () => { for (thin of [1, 0.78]) {
     for (const lang of ['en', 'fr']) assert.deepEqual(await faults((await readyFilm(id, lang, read)).files), [], lang);
     const { files } = await readyFilm(id, 'en', read); for (const [s, l] of Object.entries(OTHER[id])) files.set(`shots/${s}/shot.mjs`, withWords(String(files.get(`shots/${s}/shot.mjs`)), /** @type {string[]} */ (l)));
     assert.deepEqual(await faults(files), [], 'another subject');
-  }), { timeoutMs: 60000 });
+  } }), { timeoutMs: 60000 });
 };
