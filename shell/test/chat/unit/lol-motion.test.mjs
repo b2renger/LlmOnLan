@@ -77,7 +77,7 @@ export default async (/** @type {any} */ test) => {
     for (const w of ['Planche', 'Contact sheet', 'Fabriquer le film', 'Enregistrer']) assert.ok(md.includes(w) && lib.includes(w), w);
   });
 
-  test('motion, the skill: it names every style, palette, subject, place, pose and head of hair the library has, and no other', async () => {
+  test('motion, the skill: it names every style, palette, subject, place and pose the library has, and no other', async () => {
     const { SUBJECTS, SETS } = await import('../../../assets/agent-page/lol-subjects.mjs');
     const { STYLES } = await import('../../../assets/agent-page/lol-styles.mjs');
     const md = skill();
@@ -88,7 +88,8 @@ export default async (/** @type {any} */ test) => {
     const places = ((md.match(/\*\*Places,\*\*([\s\S]*?)- \*\*Colours/) || [])[1].match(/`(\w+)`/g) || []).map((x) => x.replace(/`/g, '')).filter((x) => x !== 'x');
     assert.deepEqual(places.sort(), Object.keys(SETS).sort());
     const drawn = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-subjects.mjs'), 'utf8');
-    for (const list of [/`pose` \(`([^`]+)`/, /`hair` \(`([^`]+)`/]) for (const w of ((md.match(list) || [])[1] || '?').split(' ')) assert.ok(new RegExp(`\\b${w}\\b`).test(drawn), `${w} is not drawn`);
+    const poses = ((md.match(/`pose` \(`([^`]+)`/) || [])[1] || '').split(' '); assert.equal(poses.length, 9); for (const w of poses) assert.ok(new RegExp(`\\b${w}\\b`).test(drawn), `${w} is not drawn`);
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); for (const [n, last] of /** @type {[string, number][]} */ ([['skin', 3], ['hair', 3]])) { assert.match(md, new RegExp(`\`${n}0\` to \`${n}${last}\``)); assert.equal(style('affiche').colors[`${n}s`].length, last + 1); }
   });
 
   test('lol-mediabunny.mjs is Mediabunny 1.66.8 as published (MPL-2.0), its licence beside it', () => {

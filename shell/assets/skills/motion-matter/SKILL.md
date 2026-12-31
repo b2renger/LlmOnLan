@@ -52,8 +52,8 @@ export default (k) => ({
 });
 ```
 
-`film.json` may name its `"letters"`: `"bricolage"` (without it, and for most films), `"fraunces"` (a tale, a book, a museum), `"syne"` (very wide:
-one or two big words). They come with LlmOnLan: no other typeface.
+`film.json` may name its `"letters"`: plain, `bricolage` (without it) `outfit` `archivo`; a tale, a book, a museum, `fraunces` `instrument` `young`;
+one or two big words, `syne` `unbounded` `anton`; by hand, `brush` `gochi` `patrick`; typed, `courier` `space` `jetbrains`. No other typeface.
 
 `things(t, seconds)` gives **everything that is there at the second `t`** of the shot, from `t` alone: any moment may be asked, in any
 order. No `Math.random()`, no variable that grows. A turn, a size, a place is always a number.

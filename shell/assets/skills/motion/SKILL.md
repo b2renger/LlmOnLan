@@ -4,14 +4,14 @@ description: >
   Make a FILM out of code: a short motion design video (a title, an animated data film, a presentation, a trailer,
   credits, a story with characters) that the page plays and saves as an .mp4. Use when the user asks for a video, a film,
   a clip, an animation to export, an animated title, motion design, an mp4. En français : un film, une vidéo, un
-  générique, un titre animé, une bande-annonce, du motion design, animer des données, exporter en mp4. Not for a web page
+  générique, un titre animé, une bande-annonce, du motion design, animer des données. Not for a web page
   with a few animations, an interactive scene (threejs), a moving background (shader-art) or slides.
 license: MIT
 ---
 
 # A film made of code
 
-LlmOnLan's own skill (some rules of movement from cinetic, by Leonxlnx) and library: **styles**,
+LlmOnLan's own skill (some rules from cinetic, by Leonxlnx) and library: **styles**,
 **subjects** already drawn, **places** with depth, a camera. You write the list of shots and **one file a shot**: no player,
 no canvas, no button.
 
@@ -53,7 +53,7 @@ no canvas, no button.
   { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina traverse la ville à pied, un lundi matin." } ] }
 ```
 
-`look.mjs`, what several shots share: `export const lina = { hair: 'long', top: 'a', legs: 'b', skin: 'skin2' };`
+`look.mjs`, what several shots share: `export const lina = { hairColor: 'hair1', top: 'a', legs: 'b', skin: 'skin2' };`
 
 `shots/01-depart/shot.mjs`, one shot; `k` is the film's style, given to you:
 
@@ -75,8 +75,8 @@ export default (k) => ({
 ```
 
 - **A new film:** `film.json` (already there? keep its `width`, `height`, `style`, `palette`), then `look.mjs`, then every shot.
-- **One shot to redo:** write that shot's file only. The rest is put back if you change it.
-- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. An older film with its shots in `index.html`: change it there.
+- **One shot to redo:** its file only: the rest is put back.
+- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. A film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. Moments are asked in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
@@ -84,17 +84,18 @@ variable that grows. The ground, the grain and the passages are the style's: do 
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
-- Pixels: 1920 × 1080; 1080 × 1920 for a phone, 1080 × 1080 for a square.
+- Pixels: 1920 × 1080, 1080 × 1920 (a phone) or 1080 × 1080.
 - Beside `draw`, when needed: `enter: 'cut'` (else the style's own passage), `sound`.
+- Other letters, when asked: `"letters"` in `film.json`; their names are in the `motion-matter` skill, section 2.
 
 ## 4. What you can put
 
 `k.put(g, 'name', { x, y, size, show, turn, color })`: `x` its middle, `y` its foot, **both from the top left corner** (`y: 300` is in the sky;
 leave `y` out: it stands on the floor of the place), `size` its height in pixels, `show` 0 to 1 makes it arrive, `turn` in radians. Subjects move by themselves.
 
-- **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `hair` (`court long chignon boucles bob casquette`),
-  `top`, `legs`, `skin` (`skin0` to `skin3`), `face: -1` to look left (who walks to the left needs it). `who: 5` gives somebody else each number. `crowd` with `n`,
-  `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
+- **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `top`, `legs`,
+  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `face: -1` to look left (who walks to the left needs it). Seated, on a stool
+  (`seat: false`: none). `who: 5` gives somebody else each number. `crowd` with `n`, `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
   trophy lamp shelf note cat chart pin drop fish bird flower car bread ball. (`plane` is paper, `note` music, `bubble` speech.)
@@ -127,12 +128,12 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
   over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
 - **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart), then hold. Words stay whole for 1.5 s.
-- **Never an empty picture at `t = 0`:** the place and its main subject are there.
+- **Never empty at `t = 0`:** the place and its main subject are there.
 - End on the thing to remember, for 2 s, still.
 
 ## 6. What the project holds
 
-Only files that are in the project (look; never invent one), loaded before the first picture:
+Only files of the project (look; never invent one), loaded first:
 
 ```js
 // add picture, clip, drawing to the import line
@@ -153,7 +154,6 @@ export default async (k) => {
 ## 7. When you have written it
 
 **You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong (an empty or still shot, a text cut, hidden or hard to read):
-  fix those shots.
+- LlmOnLan runs the page and says what is wrong (a still shot, a text cut or hard to read): fix those shots.
 - To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).

@@ -200,13 +200,15 @@ STYLES.matiere = { ...STYLES.affiche, font: '"LOL letters", "Segoe UI Variable D
 
 const SKINS = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIRS = ['#2b1a20', '#6a3a22', '#c88a3a', '#8b8790'];
 export const STYLE_NAMES = Object.keys(STYLES);
+/** Typefaces for one or two big words: a sentence keeps the style's own. */ const BIG = ['syne', 'unbounded', 'anton'];
 
 /**
  * A style ready to draw with. Everything is in the picture's own pixels: 0, 0 is its top left corner.
- * @param {string} name affiche, papier, riso, carnet, argile, bd, neon, matiere @param {{palette?: string, colors?: Record<string, string>}} [o]
+ * @param {string} name affiche, papier, riso, carnet, argile, bd, neon, matiere @param {{palette?: string, letters?: string, colors?: Record<string, string>}} [o] letters: the typeface lol-film.mjs has loaded, in place of the style's own
  */
 export function style(name, o = {}) {
-  const S = STYLES[name]; if (!S) throw new Error(`style('${name}')? ${STYLE_NAMES.join(', ')}.`);
+  let S = STYLES[name]; if (!S) throw new Error(`style('${name}')? ${STYLE_NAMES.join(', ')}.`);
+  if (o.letters) { const face = (/** @type {string} */ own) => `"LOL letters", ${own}`; S = { ...S, font: face(S.font), text: BIG.includes(o.letters) ? S.text : face(S.text) }; }
   const pal = S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
   const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...o.colors }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
   const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqy][\d.]/.test(x) ? 'q1' : x; };

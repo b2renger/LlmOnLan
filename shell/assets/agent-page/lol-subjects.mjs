@@ -1,26 +1,18 @@
 // lol-subjects.mjs — what LlmOnLan's films show, as outlines only (lol-shapes.mjs): the style (lol-styles.mjs) decides how they are made.
 // Each stands on (0, 0), the middle of its foot; h and w are its own size. `holds`: words may be written on it.
-import { TAU, clamp, mix, rand, path, circle, box, poly, tube, joint } from './lol-shapes.mjs';
-
-/** Where the elbow or the knee goes. @param {number[]} a @param {number[]} b @param {number} l1 @param {number} l2 @param {number} side */
-const bend = (a, b, l1, l2, side) => { const j = joint(a, b, l1, l2, side); return [a, j.mid, j.end]; };
-
-/** An arm or a leg; folded tight, it is two pieces, as a sleeve is. @param {any} k @param {any} g @param {number[][]} l @param {number} a @param {number} b @param {string} c */
-function limb(k, g, l, a, b, c) {
-  const [p, q, r] = l; const u = [p[0] - q[0], p[1] - q[1]]; const v = [r[0] - q[0], r[1] - q[1]]; const cos = (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1])) || 1);
-  if (cos < 0.05) { k.shape(g, tube(l, a, b), c); return; }
-  const m = mix(a, b, 0.5); k.shape(g, tube([p, q], a, m), c); k.shape(g, tube([q, r], m, b), c);
-}
+import { TAU, clamp, mix, rand, path, circle, box, poly, tube } from './lol-shapes.mjs';
 
 /**
- * A person with a volume (the style `matiere`; the owner, 2026-12-31: "the characters are bad, they should be simpler"): a ball with a cap of
- * hair, one turned body, two plain legs, an arm that is one curve. No face, no elbow, no shoe: the gesture says it. Seated, it brings its seat.
+ * Somebody, in every style (the owner, 2026-12-31: "the characters are bad, they should be simpler"): a ball with a cap of hair, one turned body,
+ * two plain legs, an arm that is one curve. No face, no elbow, no shoe: the gesture says it. 616 high standing, facing right (turn them with `face: -1`).
+ * pose: stand, walk, wave, point, think, cheer, sit, type, hold; seated, they bring their seat (`seat: false`: there is one already). t moves them.
+ * @param {any} k @param {any} g @param {any} [o]
  */
-function simple(k, g, o) {
+function person(k, g, o = {}) {
   const who = o.who ?? 0; const pick = (list, n) => list[Math.floor(rand(who * 7.7 + n) * list.length) % list.length];
   o = { top: pick(['a', 'b', 'c', 'd', 'white'], 2), legs: pick(['ink', 'ink', 'b', 'c'], 3), skin: `skin${Math.floor(rand(who * 3.1 + 4) * 4)}`, hairColor: `hair${Math.floor(rand(who * 5.3 + 5) * 4)}`, ...o }; if (o.legs === o.top) o.legs = 'ink';
   const t = (o.t ?? 0) + who * 0.7; const pose = o.pose || 'stand'; const walk = pose === 'walk'; const sit = pose === 'sit' || pose === 'type'; const side = walk || sit || pose === 'point' || pose === 'hold';
-  const step = walk ? (o.t ?? 0) * 5.2 : 0; const y = sit ? 58 : walk ? -Math.abs(Math.sin(step)) * 8 : 0; const turned = { turned: true }; g.save(); g.scale(o.face === -1 ? -1 : 1, 1);
+  const step = walk ? (o.t ?? 0) * 5.2 : 0; const live = k.volume || walk ? 0 : 1; /** Drawn flat, who stands still breathes; with a volume the camera moves, and a pose is drawn once. */ const breath = live * Math.sin(t * 2.1) * 3; const y = (sit ? 58 : walk ? -Math.abs(Math.sin(step)) * 8 : 0) + breath; const turned = { turned: true }; g.save(); g.scale(o.face === -1 ? -1 : 1, 1);
   const arm = ([a, c, b]) => { k.shape(g, tube(Array.from({ length: 9 }, (_, i) => { const u = i / 8; const v = 1 - u; return [v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1] + y]; }), 38, 30), o.top); k.shape(g, circle(b[0], b[1] + y, 22), o.skin); };   // from the shoulder, by the point it leans towards, to the hand
   const L = [-58, -392]; const R = [58, -392]; const rest = (s) => [[s * 58, -392], [s * 116, -330], [s * 108, -222]]; const w = Math.cos(step) * 104;
   const A = { walk: [[[-12, -392], [-12 + w * 0.3, -300], [-8 + w, -226]], [[14, -392], [14 - w * 0.3, -300], [10 - w, -226]]], wave: [rest(-1), [R, [176, -400], [164 + Math.sin(t * 9) * 26, -556]]], point: [rest(-1), [R, [130, -390], [236, -410 + Math.sin(t * 2) * 4]]], think: [rest(-1), [R, [188, -330], [66, -470 + Math.sin(t * 2) * 2]]],
@@ -29,52 +21,7 @@ function simple(k, g, o) {
   arm(A[0]); if (sit && o.seat !== false) k.shape(g, path('M0 -126 C52 -126 80 -122 80 -100 L74 -14 C73 -3 64 0 52 0 L-52 0 C-64 0 -73 -3 -74 -14 L-80 -100 C-80 -122 -52 -126 0 -126 Z'), o.seat || (o.top === 'c' ? 'd' : 'c'), turned);
   for (const s of [-1, 1]) { if (sit) { k.shape(g, tube([[s * 20, -152], [70 + s * 14, -148], [96 + s * 14, -128], [102 + s * 14, -23]], 54, 46), o.legs); continue; } const a = step + (s > 0 ? 0 : Math.PI); k.shape(g, tube([[s * (walk ? 14 : 34), -214 + y], walk ? [Math.cos(a) * 92, -23 - Math.max(0, Math.sin(a)) * 46] : [s * 38, -23]], 56, 46), o.legs); }
   g.save(); g.translate(0, y); k.shape(g, path('M0 -444 C52 -444 71 -412 75 -368 L86 -236 C88 -192 48 -178 0 -178 C-48 -178 -88 -192 -86 -236 L-75 -368 C-71 -412 -52 -444 0 -444 Z'), o.top, turned); k.shape(g, circle(0, -532, 84), o.skin, turned);
-  g.translate(0, -532); if (side) g.rotate(-0.24); k.shape(g, path('M-86 2 C-86 -52 -46 -86 0 -86 C46 -86 86 -52 86 2 C66 -24 34 -40 -4 -38 C-40 -36 -66 -20 -86 2 Z'), o.hairColor, { painted: true }); g.restore(); arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
-}
-
-/**
- * Somebody. 632 high standing, facing right (turn them with `face: -1`).
- * pose: stand, walk, wave, point, think, cheer, sit, type, hold. hair: court, long, chignon, boucles, bob, casquette. t moves them.
- * @param {any} k @param {CanvasRenderingContext2D} g @param {any} [o]
- */
-function person(k, g, o = {}) {
-  if (k.volume) { simple(k, g, o); return; }
-  const who = o.who ?? 0; const pick = (/** @type {any[]} */ list, /** @type {number} */ n) => list[Math.floor(rand(who * 7.7 + n) * list.length) % list.length];
-  o = { hair: pick(['court', 'long', 'chignon', 'boucles', 'bob', 'casquette'], 1), top: pick(['a', 'b', 'c', 'd', 'white'], 2), legs: pick(['ink', 'ink', 'b', 'c'], 3), skin: `skin${Math.floor(rand(who * 3.1 + 4) * 4)}`, hairColor: `hair${Math.floor(rand(who * 5.3 + 5) * 4)}`, shift: who * 0.7, ...o };
-  if (o.legs === o.top) o.legs = 'ink';
-  const t = (o.t ?? 0) + (o.shift ?? 0); const pose = o.pose || 'stand'; const sit = pose === 'sit' || pose === 'type';
-  const top = o.top || 'a'; const legs = o.legs || 'ink'; const skin = o.skin || 'skin'; const hair = o.hairColor || 'hair'; const shoe = o.shoes || 'c';
-  const breath = Math.sin(t * 2.1) * 2.5; const step = pose === 'walk' ? t * 5.2 : 0;
-  const hip = [0, sit ? -178 : -276 + (pose === 'walk' ? 8 : 0) + (pose === 'walk' ? -Math.abs(Math.sin(step)) * 9 : 0)];
-  const chest = [hip[0] + (sit ? 16 : pose === 'walk' ? 14 : 4), hip[1] - 172 + breath];
-  const at = (/** @type {number} */ x, /** @type {number} */ y) => [chest[0] + x, chest[1] + y];
-  const foot = (/** @type {number} */ s) => { if (sit) return [128 + s * 16, -14]; if (pose !== 'walk') return [s * 34 + 4, -14]; const a = step + (s > 0 ? 0 : Math.PI); return [Math.cos(a) * 92, -14 - Math.max(0, Math.sin(a)) * 46]; };
-  const leg = (/** @type {number} */ s) => { const f = foot(s); const l = bend([hip[0] + s * 17, hip[1] + 8], f, 128, 126, -1); limb(k, g, l, 62, 38, legs); const [x, y] = l[2]; k.shape(g, path(`M${x - 24} ${y - 14} L${x + 20} ${y - 14} C${x + 44} ${y - 10} ${x + 62} ${y - 4} ${x + 62} ${y + 14} L${x - 24} ${y + 14} Z`), shoe); };
-  const swing = Math.cos(step) * 70;
-  /** @type {Record<string, [number[], number[], number, number]>} hand behind, hand in front (from the chest), and which way each elbow bends */
-  const H = { stand: [[-46, 218], [48, 214], 1, 1], walk: [[swing + 14, 196 - Math.abs(swing) * 0.35], [14 - swing, 196 - Math.abs(swing) * 0.35], 1, 1], wave: [[-46, 218], [128 + Math.sin(t * 9) * 26, -150], 1, 1], point: [[-46, 218], [196, -34 + Math.sin(t * 2) * 4], 1, 1], think: [[70, 128], [62, -36 + Math.sin(t * 2) * 2], 1, 1],
-    cheer: [[-120, -170 + Math.sin(t * 8) * 16], [128, -178 + Math.sin(t * 8 + 1) * 16], 1, -1], sit: [[88, 132], [104, 138], -1, 1], type: [[150 + Math.sin(t * 17) * 5, 92 + Math.max(0, Math.sin(t * 13)) * -7], [172 + Math.sin(t * 15 + 2) * 5, 96 + Math.max(0, Math.sin(t * 11 + 2)) * -7], -1, 1], hold: [[120, 40], [136, 52], -1, 1] };
-  const h = H[pose] || H.stand; const reach = o.hand ? [o.hand[0] - chest[0], o.hand[1] - chest[1]] : h[1];
-  const arm = (/** @type {number[]} */ from, /** @type {number[]} */ to, /** @type {number} */ side, /** @type {string} */ c) => { const l = bend(at(from[0], from[1]), at(to[0], to[1]), 104, 100, side); k.shape(g, circle(l[2][0] + (l[2][0] - l[1][0]) * 0.13, l[2][1] + (l[2][1] - l[1][1]) * 0.13, 20), skin); limb(k, g, l, 54, 34, c); };
-  g.save(); g.scale(o.face === -1 ? -1 : 1, 1);
-  arm([-30, 18], h[0], h[2], top); leg(-1); leg(1);
-  const [cx, cy] = chest; const [hx, hy] = hip; const back = -46; const front = 52;
-  const nod = pose === 'think' ? 0.14 : pose === 'cheer' ? -0.16 : sit ? 0.1 : Math.sin(t * 1.3) * 0.03; const nx = cx + 6; const ny = cy - 16;
-  k.shape(g, tube([[nx - 2, ny + 24], [nx + 2, ny - 8], [nx + 6, ny - 34]], 40, 34), skin);
-  k.shape(g, path(`M${cx + back} ${cy + 14} C${cx + back + 4} ${cy - 16} ${cx - 14} ${cy - 22} ${cx + 6} ${cy - 22} C${cx + 34} ${cy - 20} ${cx + front + 4} ${cy - 8} ${cx + front} ${cy + 26} C${cx + front + 4} ${cy + 80} ${hx + 46} ${hy - 50} ${hx + 48} ${hy + 22} L${hx - 46} ${hy + 22} C${hx - 48} ${hy - 50} ${cx + back - 8} ${cy + 80} ${cx + back} ${cy + 14} Z`), top);
-  // the head, on its neck
-  g.save(); g.translate(nx + 6, ny - 38); g.rotate(nod); const cut = o.hair || 'court';
-  if (cut === 'long') k.shape(g, path('M-50 -70 C-70 -10 -66 50 -56 78 L10 78 L30 -60 Z'), hair);
-  if (cut === 'chignon') k.shape(g, circle(-48, -108, 30), hair);
-  if (cut === 'bob') k.shape(g, path('M-54 -74 C-64 -30 -58 6 -48 20 L6 20 L24 -60 Z'), hair);
-  k.shape(g, path('M-38 -56 C-40 -96 -18 -112 8 -112 C36 -112 48 -92 48 -66 C48 -30 36 4 6 6 C-22 6 -38 -22 -38 -56 Z'), skin);
-  if (cut === 'boucles') { for (const [x, y, r] of [[-40, -66, 27], [-46, -98, 29], [-24, -124, 31], [8, -130, 31], [36, -114, 25]]) k.shape(g, circle(x, y, r), hair, { flat: true, depth: 0.3 }); } else k.shape(g, path(cut === 'casquette' ? 'M-46 -80 C-46 -126 -14 -134 10 -132 C40 -130 50 -108 50 -88 L88 -82 C92 -78 90 -72 84 -72 L-44 -74 Z' : 'M-46 -42 C-60 -96 -34 -132 8 -132 C44 -132 58 -108 52 -86 C36 -80 6 -84 -10 -92 C-14 -74 -20 -66 -28 -62 C-30 -50 -34 -44 -46 -42 Z'), cut === 'casquette' ? (o.cap || 'b') : hair);
-  const blink = (t * 0.37 + (o.shift || 0)) % 1 > 0.965; const dark = o.eyes || 'line';
-  for (const x of [18, 38]) if (blink) k.line(g, poly([[x - 5, -54], [x + 5, -54]], false), dark, 4); else k.shape(g, circle(x, -55, 4.8, 6.6), dark, { solid: true });
-  k.line(g, path(pose === 'cheer' || pose === 'wave' ? 'M14 -30 Q28 -12 40 -31' : 'M20 -29 Q30 -21 39 -30'), dark, 4.5);
-  g.restore();
-  arm([32, 22], reach, o.hand ? (o.elbow ?? 1) : h[3], top);
-  g.restore();
+  g.translate(0, -532); g.rotate((side ? -0.24 : 0) + live * Math.sin(t * 1.3) * 0.03); k.shape(g, path('M-86 2 C-86 -52 -46 -86 0 -86 C46 -86 86 -52 86 2 C66 -24 34 -40 -4 -38 C-40 -36 -66 -20 -86 2 Z'), o.hairColor, { painted: true }); g.restore(); arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
 }
 
 /** The things. Each: draw(k, g, o); o.t moves it when it can move. @type {Record<string, {h: number, w: number, holds?: boolean, draw: (k: any, g: any, o: any) => void}>} */
@@ -140,7 +87,7 @@ function crowd(/** @type {any} */ k, /** @type {any} */ g, /** @type {any} */ o)
   for (let i = 0; i < n; i += 1) { const r = Math.floor(i / per); const p = clamp((o.p ?? 1) * (1 + n * 0.12) - i * 0.12); if (p <= 0) continue; const s = 1 + r * 0.09; const x = -w / 2 + gap * (i % per + 0.5 + (r % 2 ? 0.25 : -0.25));
     k.at(g, { x, y: (r - rows + 1) * 108, scale: s, show: p }, () => person(k, g, { who: i * 1.7 + (o.who || 1), pose: ['stand', 'wave', 'stand', 'think', 'cheer', 'stand', 'point'][Math.floor(rand(i + 31) * 7)], face: x > 0 ? -1 : 1, ...(o.pose ? { pose: o.pose } : {}), t: o.t })); }
 }
-Object.assign(SUBJECTS, { person: { h: (/** @type {any} */ o) => (o.pose === 'sit' || o.pose === 'type' ? 533 : 632), w: 200, draw: person }, crowd: { h: (/** @type {any} */ o) => 664 + (rowsOf(o) - 1) * 108, w: (/** @type {any} */ o) => o.w || 1500, size: 520, draw: crowd } });
+Object.assign(SUBJECTS, { person: { h: (/** @type {any} */ o) => (o.pose === 'sit' || o.pose === 'type' ? 558 : 616), w: 260, draw: person }, crowd: { h: (/** @type {any} */ o) => 664 + (rowsOf(o) - 1) * 108, w: (/** @type {any} */ o) => o.w || 1500, size: 520, draw: crowd } });
 
 /** The places: several planes that slide on one another when the camera moves. Everything is in the picture's own pixels. `front` goes over the
  * subjects. @type {Record<string, {floor: number, dark?: boolean, draw: (k: any, g: any, cam: any, o: any) => void, front?: (k: any, g: any, cam: any, o: any) => void}>} */

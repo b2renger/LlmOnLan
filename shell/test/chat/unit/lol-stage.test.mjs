@@ -51,8 +51,8 @@ export default (test) => {
     const at = path.join(ASSETS, 'agent-page'); const named = JSON.parse((/const LETTERS = (\[[^\]]+\])/.exec(fs.readFileSync(path.join(at, 'lol-film.mjs'), 'utf8')) || ['', '[]'])[1].replace(/'/g, '"'));
     const files = fs.readdirSync(at).filter((f) => f.endsWith('.ttf')); assert.deepEqual(files, named.map((/** @type {string} */ n) => `lol-${n}.ttf`).sort());
     const licence = fs.readFileSync(path.join(at, 'lol-letters.LICENSE.txt'), 'utf8'); const md = fs.readFileSync(path.join(ASSETS, 'skills', 'motion-matter', 'SKILL.md'), 'utf8');
-    for (const f of files) { assert.equal(fs.readFileSync(path.join(at, f)).readUInt32BE(0), 0x00010000, `${f}: a TrueType file`); assert.ok(licence.includes(`${f} is `), `${f}: its licence`); assert.ok(md.includes(`\`"${f.slice(4, -4)}"\``), `${f}: in the skill`); }
-    assert.equal(licence.split('SIL OPEN FONT LICENSE Version 1.1').length - 1, files.length);
+    for (const f of files) { assert.equal(fs.readFileSync(path.join(at, f)).readUInt32BE(0), 0x00010000, `${f}: a TrueType file`); assert.ok(licence.includes(`${f} is `), `${f}: its licence`); assert.ok(md.includes(`\`${f.slice(4, -4)}\``), `${f}: in the skill`); }
+    assert.equal(licence.split('SIL OPEN FONT LICENSE Version 1.1').length - 1, 1, 'its text once'); assert.equal((licence.match(/^lol-\S+\.ttf is .+\r?\nCopyright /gm) || []).length, files.length, 'and each maker\'s notice');
   });
 
   test('lol-stage: a film with nothing wrong has no fault, and a line without things is left as it is', async () => {

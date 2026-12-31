@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed } from '../projects/film.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
@@ -42,7 +42,7 @@ const heldWhy = (m, app_) => { const says = String((m && (m.why || m.message)) |
 /** @type {any} */ let shots = null; /** @type {Set<(m: any) => void>} */ const shotsHear = new Set();
 /** @type {Record<string, string>} */ const STYLE_NAME = { affiche: 'film.style_affiche', papier: 'film.style_papier', riso: 'film.style_riso', carnet: 'film.style_carnet', argile: 'film.style_argile', bd: 'film.style_bd', neon: 'film.style_neon', matiere: 'film.style_matiere' };
 /** @type {Record<string, string>} */ const PALETTE_NAME = { rouge: 'film.pal_rouge', nuit: 'film.pal_nuit', terre: 'film.pal_terre', mer: 'film.pal_mer', rose: 'film.pal_rose', menthe: 'film.pal_menthe', encre: 'film.pal_encre', tableau: 'film.pal_tableau', bonbon: 'film.pal_bonbon', pop: 'film.pal_pop', ville: 'film.pal_ville', foret: 'film.pal_foret', studio: 'film.pal_studio', soir: 'film.pal_soir' };
-/** @type {Record<string, string>} */ const LETTERS_NAME = { bricolage: 'film.letters_bricolage', fraunces: 'film.letters_fraunces', syne: 'film.letters_syne' };
+/** @type {Record<string, string>} */ const KIND_NAME = { plain: 'film.letters_plain', serif: 'film.letters_serif', big: 'film.letters_big', hand: 'film.letters_hand', typed: 'film.letters_typed' };
 /** @type {Record<string, string>} */ const FORMAT_NAME = { wide: 'film.format_wide', tall: 'film.format_tall', square: 'film.format_square' };
 /** @type {Record<string, string>} */ const STATE_NAME = { todo: 'film.state_todo', made: 'film.state_made', fault: 'film.state_fault', broken: 'film.state_broken', busy: 'film.state_busy' };
 /** @type {Record<string, string>} */ const IDEAS = { water: 'film.idea1', concert: 'film.idea2', robot: 'film.idea3' };
@@ -249,7 +249,8 @@ function createPanel(host, app) {
   const nameEl = make('strong', 'film-name'); const count = make('span', 'chat-proj-note film-count');
   const styleSel = choice(t('film.style'), Object.keys(STYLES).map((id) => [id, t(/** @type {any} */ (STYLE_NAME[id]))]), 'film-style-now'); styleSel.title = t('film.tipStyle');
   const colourSel = choice(t('film.colours'), [], 'film-colour-now'); colourSel.title = t('film.tipStyle');
-  const letterSel = choice(t('film.letters'), LETTERS.map((id) => [id, t(/** @type {any} */ (LETTERS_NAME[id]))]), 'film-letters-now'); letterSel.title = t('film.tipLetters');
+  const letterSel = choice(t('film.letters'), [['', t('film.letters_own')]], 'film-letters-now'); letterSel.title = t('film.tipLetters');
+  for (const [kind, faces] of Object.entries(TYPEFACES)) { const group = make('optgroup'); group.label = t(/** @type {any} */ (KIND_NAME[kind])); for (const [id, name] of Object.entries(faces)) { const o = make('option', '', name); o.value = id; group.append(o); } letterSel.append(group); }
   bar.append(button(t('film.other'), 'film-back', () => { void toHome(); }, t('film.tipOther')), nameEl, count, styleSel, colourSel, letterSel, button(t('film.folder'), 'film-folder', () => { if (projectId) void app.projects.reveal(projectId); }, t('film.tipFolder')));
   const list = make('ol', 'film-list');
   const rest = button('', 'film-rest', () => { if (film) void ask(atOnce(film, toDraw(film, paths))); });
@@ -335,8 +336,7 @@ function createPanel(host, app) {
     if (!projectId) return;
     nameEl.textContent = nameEl.title = (film && film.title) || projectName;
     count.textContent = film && film.shots.length ? t('film.shots', { n: film.shots.length, s: Math.round(total() * 10) / 10 }) : '';
-    if (film) { styleSel.value = film.style in STYLES ? film.style : 'affiche'; paintColours(colourSel, styleSel.value, film.palette); letterSel.value = LETTERS.includes(film.letters) ? film.letters : LETTERS[0]; }
-    letterSel.hidden = styleSel.value !== 'matiere';      // the other styles have letters of their own
+    if (film) { styleSel.value = film.style in STYLES ? film.style : 'affiche'; paintColours(colourSel, styleSel.value, film.palette); letterSel.value = LETTERS.includes(film.letters) ? film.letters : ''; }
     for (const el of [styleSel, colourSel, letterSel, add, rest]) /** @type {any} */ (el).disabled = busy || !film;
     if (!film) { list.replaceChildren(); rows = new Map(); say(filmWhy); return; }
     rows = new Map();
@@ -777,7 +777,7 @@ function createPanel(host, app) {
 
   styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true); });
   colourSel.addEventListener('change', () => { if (film) void save({ ...film, palette: colourSel.value }, true); });
-  letterSel.addEventListener('change', () => { if (film) void save({ ...film, letters: letterSel.value }, true); });
+  letterSel.addEventListener('change', () => { if (film) void save({ ...film, letters: letterSel.value || undefined }, true); });
 
   // ---- the film, playing --------------------------------------------------------------------------------------------------------
   function unmount() { endLook(); if (waited) waited.done(null); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }

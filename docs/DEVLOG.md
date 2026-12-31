@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (14:46-15:06), by day: **simple people in every style, and fifteen typefaces** (branch `next`, not on `main`)
+
+The owner, 14:40: *"People A, we probably need more openfonts - 3 choices for each family of fonts is good"*, and yes to simple people in the seven other styles.
+
+- **The detailed person is gone from the library** (its face, its hair, elbows, shoes): one `person` for the eight styles. Drawn flat it breathes and nods. The skill `motion` says the colour of the hair in place of heads of hair, and that a seated person brings a seat.
+- **Fifteen typefaces, three of each kind**: plain, with serifs, one or two big words, by hand, typed. Files unchanged from google/fonts, SIL Open Font License 1.1, one licence text and fifteen notices, 3.7 MB in all. *Playwrite France* was tried and dropped: its accents were cut and it was too thin once solid.
+- **The menu Letters works in every style**, and its first entry gives a style its own letters back. In a flat film, Syne, Unbounded and Anton are given to the titles only: a sentence in them runs out of its place.
+- **The seven flat films of the farm's model, drawn again without a line changed:** none gained a fault from the new people. The person was declared 200 wide and is 260: with the true width, *La nouvelle élève* has two faults, words over heads, that were there to be seen before too and that the check did not say. In the 15 typefaces, 105 checks: faults on that film, and in Syne and Unbounded on one other (a wide word over a plane).
+- **A film made before shows the simple people the next time it is opened.** Its saved `.mp4` does not change. A thing drawn by hand at the old face's place (a scarf) sits a little higher.
+- **Checked:** the client's units, 2,376 passed, 1 failed, 1 skipped (the failure is still tutorial 60's picture, to be taken); lint 0. The harness's step on the letters (`k51-j`) is extended to a flat style and **not run**: it waits for the graphics card.
+
 ## 2026-12-31 (14:33-14:46), by day: **a note on a shot is not a moment to begin** (branch `next`, not on `main`)
 
 Read while going through what v0.2.38 brings, then measured on spark-59f9 (Qwen4): the same film, one note at 1.6 s, *"la bouteille doit être bleue"*, each answer run and the bottle's colour read before and after that second.

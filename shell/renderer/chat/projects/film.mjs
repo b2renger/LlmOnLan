@@ -12,8 +12,15 @@ export const STYLES = Object.freeze({
   affiche: ['rouge', 'nuit'], papier: ['terre', 'mer'], riso: ['rose', 'menthe'], carnet: ['encre', 'tableau'],
   argile: ['bonbon', 'menthe'], bd: ['pop', 'nuit'], neon: ['ville', 'foret'], matiere: ['studio', 'soir'],
 });
-/** The typefaces of a film with matter and light: assets/agent-page/lol-<name>.ttf, the first one being the default. film.json's "letters". */
-export const LETTERS = Object.freeze(['bricolage', 'fraunces', 'syne']);
+/** The typefaces that come with LlmOnLan, three of each kind (the owner, 2026-12-31): assets/agent-page/lol-<name>.ttf, and the name its maker gave it. film.json's "letters"; without it, a style's own, which is the first one for matter and light. */
+export const TYPEFACES = Object.freeze({
+  plain: { bricolage: 'Bricolage Grotesque', outfit: 'Outfit', archivo: 'Archivo' },
+  serif: { fraunces: 'Fraunces', instrument: 'Instrument Serif', young: 'Young Serif' },
+  big: { syne: 'Syne', unbounded: 'Unbounded', anton: 'Anton' },
+  hand: { brush: 'Caveat Brush', gochi: 'Gochi Hand', patrick: 'Patrick Hand' },
+  typed: { courier: 'Courier Prime', space: 'Space Mono', jetbrains: 'JetBrains Mono' },
+});
+export const LETTERS = Object.freeze(Object.values(TYPEFACES).flatMap((kind) => Object.keys(kind)));
 /** @type {Readonly<Record<string, [number, number]>>} */
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);

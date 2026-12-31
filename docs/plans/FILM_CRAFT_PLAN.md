@@ -108,7 +108,11 @@ It changes at each shot, never the same twice running. The words on the wall ris
 
 ### Letters
 
-Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. A person changes it with the menu **Letters**, beside the colours, which only this style has. Solid letters are set wider apart: they grew into each other.
+Two or three real typefaces (the owner, 2026-12-31, 12:23: yes, shown first). **Built on the branch, 2026-12-31, 13:05, with the recommended ones, while the owner looks at them** ([the page](../reports/2026-12-31-1252-simpler-characters-and-letters-for-the-films.html)): Bricolage Grotesque for most films, Fraunces for a tale, Syne for one or two big words, 0.9 MB in all, SIL Open Font License 1.1, the files unchanged. `film.json` names one in `"letters"`; a film is then the same on every computer. A person changes it with the menu **Letters**, beside the colours. Solid letters are set wider apart: they grew into each other.
+
+**Fifteen since 2026-12-31** (the owner, 14:40: *"we probably need more openfonts - 3 choices for each family of fonts is good"*), by the five kinds Google Fonts sorts letters into: plain (Bricolage Grotesque, Outfit, Archivo), with serifs (Fraunces, Instrument Serif, Young Serif), for one or two big words (Syne, Unbounded, Anton), by hand (Caveat Brush, Gochi Hand, Patrick Hand), typed (Courier Prime, Space Mono, JetBrains Mono). All under the SIL Open Font License 1.1, unchanged, with every French letter, 3.7 MB in all. The menu works in **every** style, and its first entry gives a style its own letters back.
+
+**Simple people in every style** (the same answer): the detailed person, with a face and shoes, is gone from the library; the seven flat styles draw the simple one. A film made before shows them the next time it is opened; its saved `.mp4` does not change.
 
 ## Step 4. Think the film out before drawing it
 

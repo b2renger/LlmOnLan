@@ -50,8 +50,8 @@ async function brought(at, s, goes = 0) {
   const c = await clip(at); return { still: true, seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
 }
 
-const LETTERS = ['bricolage', 'fraunces', 'syne'];
-/** The letters of a film with matter and light: they come with LlmOnLan (lol-letters.LICENSE.txt), so the film is the same on every computer. "letters" in the list names them. */
+const LETTERS = ['bricolage', 'outfit', 'archivo', 'fraunces', 'instrument', 'young', 'syne', 'unbounded', 'anton', 'brush', 'gochi', 'patrick', 'courier', 'space', 'jetbrains'];
+/** The letters "letters" names in the list: they come with LlmOnLan (lol-letters.LICENSE.txt), so the film is the same on every computer. A film with matter and light always has them, another one when they are asked. */
 async function letters(name = 'bricolage') {
   if (!LETTERS.includes(name)) { say(`film.json: "letters": ${LETTERS.map((x) => `"${x}"`).join(FR ? ' ou ' : ' or ')}.`); name = 'bricolage'; }
   try { document.fonts.add(await new FontFace('LOL letters', `url(/lol-${name}.ttf)`, { weight: '400 800' }).load()); } catch { /* the computer's own letters */ }
@@ -109,12 +109,12 @@ async function start() {
   const r = await fetch('film.json'); if (!r.ok) throw new Error(FR ? 'film.json n\'est pas dans le projet.' : 'film.json is not in the project.');
   /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
   const rows = Array.isArray(list.shots) ? list.shots.filter((/** @type {any} */ s) => s && typeof s === 'object') : [];
-  let k; try { k = style(list.style || 'affiche', list.palette ? { palette: list.palette } : {}); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
   let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
-  if (list.style === 'matiere') await letters(list.letters);
+  if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex });
   const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
   if (parent === window) return;
