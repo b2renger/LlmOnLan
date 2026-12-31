@@ -112,6 +112,10 @@ const PROJECTS_OPS = [
     'write', 'writeBinary', 'remove', 'reveal', 'open', 'path',
 ];
 
+/** @type {null | (() => void)} the tables of films that are gone (build/main/tables.js) */
+let sweepTables = null;
+/** Main's own store of the films' tables, one for the page, the films' server and the cards (build/main/tables.js). @type {any} */
+let theTables = null; const filmTables = () => (theTables = theTables || require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects') }));
 function wireProjects() {
     let factory = null;
     try {
@@ -135,6 +139,7 @@ function wireProjects() {
     for (const op of PROJECTS_OPS) {
         ipcMain.handle(`lol:projects:${op}`, async (_e, ...args) => {
             if (typeof api[op] !== 'function') return { ok: false, code: 'E_IO', message: `no such op ${op}` };
+            if (op === 'list' && sweepTables) sweepTables();
             return api[op](...args);
         });
     }
@@ -348,10 +353,8 @@ async function wireShots() {
         return { over, kill: () => { dead = true; } };
     };
     const blender = built('blenderShots.js').blenderShots({ on: () => bl.on, find: () => (bl.here ? 'stand-in' : null), kit: path.join(__dirname, '..', '..', 'assets', 'blender-shot'), run });
-    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs, tableText } = built('shotJobs.js');
-    // The tables of every film here, until they are read from where the film's tables are kept (main's own tables).
-    const FILM_TABLES = [{ id: 'table-1', name: 'visiteurs.csv', columns: [{ name: 'Mois' }, { name: 'Visiteurs' }], rows: [['janvier', 120], ['février', 340], ['mars', 98.5]] }];
-    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, tables: { of: async () => FILM_TABLES.map(({ id, name }) => ({ id, name })), text: async (_id, id) => { const x = FILM_TABLES.find((y) => y.id === id); return x ? tableText(x) : null; } }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, tables: { of: async (id) => filmTables().of(id), text: (id, table) => filmTables().text(id, table) }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
     installShotJobs(jobs, maker.cards, maker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     const { createOwnBlend, installOwnBlend } = built('ownBlend.js');
     installOwnBlend(createOwnBlend({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'film-blends.json'), bring: blender.bring, pick: async () => bl.file }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
@@ -393,8 +396,12 @@ function wireStudio() {
         down: async (_rt, dir, beside) => noWall || (realWall ? command.wallDown(agentRt, dir, beside) : null),
         run: (_rt, dir, words, o) => (realWall ? command.runCommand(agentRt, dir, words, o) : Promise.resolve({ ended: 'done', code: 0, out: 'nothing was run here\n', ms: 10 })),
     };
+    const tables = filmTables();
+    require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    sweepTables = () => tables.sweep();      // as src/main/index.ts, each time the films are listed
     const make = () => factory({
         wall,
+        tables,
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),

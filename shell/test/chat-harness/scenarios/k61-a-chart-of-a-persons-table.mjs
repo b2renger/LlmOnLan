@@ -28,8 +28,7 @@ const pick = async (/** @type {any} */ h, /** @type {number} */ n) => { if (!awa
 /** The table, as the person's yes would keep it. */
 const give = (/** @type {any} */ h, /** @type {any} */ table) => h.eval(async (/** @type {any} */ x) => {
     const id = window.LolChat.debug.film.state().projectId; const lol = /** @type {any} */ (window).lol; const { id: name, ...rest } = x;
-    if (lol.tables) return (await lol.tables.add(id, name, { ...rest, columns: rest.columns.map((/** @type {any} */ c) => ({ unit: '', ...c })) })).ok;
-    return (await window.LolChat.app.projects.write(id, `lol-table/${name}.json`, JSON.stringify(x))).ok;      // until motion-tables is merged
+    return (await lol.tables.add(id, name, { ...rest, columns: rest.columns.map((/** @type {any} */ c) => ({ unit: '', ...c })) })).ok;
 }, table);
 /** A shot in one colour that no chart has. */
 const SQUARE = (/** @type {number} */ x) => `export default () => ({ draw(g, t) { g.fillStyle = '#12b04a'; g.fillRect(${x} + t * 200, 300, 400, 400); } });`;

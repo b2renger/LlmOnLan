@@ -624,6 +624,8 @@ export interface StudioDeps {
     threeLib?: string;
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
+    /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
+    tables?: { page(projectId: string, id: string, lan: boolean): string | null };
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -1249,7 +1251,7 @@ export function createStudio(deps: StudioDeps) {
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
                 const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); return agentPageExtras(rel); };
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)));
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
@@ -1278,7 +1280,7 @@ export function createStudio(deps: StudioDeps) {
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
                 if (had) return { ok: true as const, urls: had.urls() };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, undefined, undefined, true);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, undefined, undefined, true, undefined, deps.tables);
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
                 shared.set(idv.id, { server, urls });
                 return { ok: true as const, urls: urls() };
@@ -1432,6 +1434,8 @@ process.stdin.on('end', () => {
   for (const p of [args.file_path, args.path]) {
     if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().match(/\\.blend(\\.[0-9a-f]{8}\\.tmp)?$/)) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
   }
+  // A table of the person's (tables.ts) is drawn by LlmOnLan from the film's list. A program that asked for it would put its rows in a picture or an error, which go to the model.
+  if ((name === 'write' || name === 'edit') && /lol-table\\/|lol-studio[\\\\/]+tables/i.test(JSON.stringify(args))) deny('a program never reads a table of the person: a chart is a line of film.json ("chart"), and LlmOnLan draws it.');
   // The project's history and its settings are LlmOnLan's: .git/config holds the remote a person's Push sends to (with
   // the token kept for its host), project.json the project's settings. Read them, never change them.
   if (input.tool_name === 'write' || input.tool_name === 'edit') {
@@ -1830,10 +1834,11 @@ export function lanAddresses(): string[] {
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
  * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
+ * `tables`: a film's tables, at /lol-table/<id>.json (tables.ts), on both.
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
     extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
-    asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void): Promise<{ server: http.Server; port: number }> {
+    asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void, tables?: StudioDeps['tables']): Promise<{ server: http.Server; port: number }> {
     let port = 0;
     const server = http.createServer((req, res) => {
         const named = String(req.headers.host || '');
@@ -1845,6 +1850,13 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         let rel = '';
         try { rel = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
         if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+        // A table is answered here or not at all: a file that the agent wrote under that name would pass for the person's figures.
+        if (/^lol-table(?:\/|$)/i.test(rel)) {
+            const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan) : null;
+            if (!table) { res.writeHead(404).end(); return; }
+            res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+            res.end(req.method === 'HEAD' ? undefined : table); return;
+        }
         // Agent pages (the Preview's server only — never the LAN share's): the loop library and where the farm is.
         const extra = extras ? extras(rel) : null;
         if (extra) {

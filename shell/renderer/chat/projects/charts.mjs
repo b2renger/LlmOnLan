@@ -1,5 +1,5 @@
 // @ts-check
-// The charts of a film, as lines of its list (MOTION_IDEAS_PLAN step 4). PURE but for tablesOf, which asks the main process.
+// The charts of a film, as lines of its list (MOTION_IDEAS_PLAN step 4). PURE.
 //
 // A chart is a shot with no program: "chart": { "table": "table-1", "kind": "bars", "names": "Mois", "values": "Visiteurs", "title": "Le mois le plus fort : {top}" }.
 // assets/agent-page/lol-chart.mjs draws it from the table that the person gave, on this computer. Here are its line, its menus, and what the agent is told.
@@ -13,7 +13,6 @@
 //   LOL Vibe's Annotate           ui/project-panel.mjs ▸ toggleAnnotate: refused for a film that has a chart
 //   a clip that a ComfyQ card made of a table: its rows can be read there too, so the film's page treats it as a chart (lol-film.mjs ▸ `own`)
 import { tableLine } from './tables.mjs';
-import { tablesDoor } from './bridge.mjs';
 
 /** @typedef {{id: string, name?: string, columns: {name: string, kind: string, unit?: string}[], rows: number}} Table a table as its columns: never a row */
 export const KINDS = Object.freeze(['bars', 'line', 'number']);
@@ -54,14 +53,4 @@ export function aboutTables(tables) {
 ${tables.map((x) => `- ${tableLine(x)}`).join('\n')}
 To show it, a shot is only a line of film.json, with "chart" and no program (write no shot.mjs for it): ${JSON.stringify({ id: '03-chart', name: '…', seconds: 5, ask: '…', chart: { ...c, title: '…: {top}' } })}
 "kind": "bars" compares, "line" follows dates or months, "number" is one big figure (with "show": "max", "min", "total", "mean" or "last"). "names" and "values": two columns of the table, letter for letter. "title": one short sentence in the film's language that says what to see. What the table holds goes in it as a word in braces, which LlmOnLan fills: {top} and {low}, the names of the largest and the smallest; {first}, {last}; {max}, {min}, {total}, {mean}, {count}. Never write a figure, a name or a result of the table yourself, in any shot or sentence: you have not seen it. A chart fills its shot; one chart says one thing.)`;
-}
-
-/** The film's tables, as their columns. @param {any} projects @param {string} id @returns {Promise<Table[]>} */
-export async function tablesOf(projects, id) {
-  try {
-    const door = tablesDoor(); if (door) { const l = await door.of(id); return Array.isArray(l) ? l : []; }
-    // STAND-IN until motion-tables is merged (then these three lines go): a table is a file of the project, lol-table/table-1.json.
-    const r = await projects.listFiles(id); const at = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path).filter((/** @type {string} */ p) => /^lol-table\/table-\d+\.json$/.test(p)) : [];
-    return (await Promise.all(at.map(async (/** @type {string} */ p) => { const f = await projects.read(id, p); const t = JSON.parse(f.text); return { id: t.id, name: t.name, columns: t.columns, rows: t.rows.length }; }))).filter(Boolean);
-  } catch { return []; }
 }

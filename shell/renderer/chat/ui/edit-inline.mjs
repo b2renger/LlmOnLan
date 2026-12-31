@@ -95,9 +95,10 @@ export function openEdit(app, msg) {
     row.removeAttribute('data-editing');
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (app.filmTables && await app.filmTables.stops(input)) return;      // in a film's chat: the lines of a table do not go in silence
     const text = String(input.value || '');
-    if (!text.trim()) return;
+    if (!text.trim() || closed) return;
     close();
     if (app.branching && typeof app.branching.editUser === 'function') {
       void Promise.resolve(app.branching.editUser(msg, text))
@@ -105,7 +106,7 @@ export function openEdit(app, msg) {
     }
   };
 
-  save.addEventListener('click', submit);
+  save.addEventListener('click', () => { void submit(); });
   cancel.addEventListener('click', () => close());
   input.addEventListener('keydown', (/** @type {any} */ e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -114,7 +115,7 @@ export function openEdit(app, msg) {
       // composer" and start a second edit); the guard is deliberate, and ui/layout.mjs is the only
       // module chat-lint forbids it in.
       e.stopPropagation();
-      submit();
+      void submit();
       return;
     }
     if (e.key === 'Escape') {

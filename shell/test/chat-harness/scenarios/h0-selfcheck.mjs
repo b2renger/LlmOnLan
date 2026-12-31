@@ -77,18 +77,21 @@ export default [
                 mcp: window.lol && window.lol.mcp ? Object.keys(window.lol.mcp) : null,
                 hand: window.lol && window.lol.hand ? Object.keys(window.lol.hand) : null,
                 shots: window.lol && window.lol.shots ? Object.keys(window.lol.shots) : null,
+                tables: window.lol && window.lol.tables ? Object.keys(window.lol.tables) : null,
                 appWindow: window.lol && window.lol.appWindow ? Object.keys(window.lol.appWindow) : null,
             }));
             // P5 (docs/plans/IDE_PLAN.md): ONE more additive property, `studio` (the IDE's coding agent) — a prompt names a
             // project, a thread and a model, never a path, a URL or a password.
             // D-C7 (2026-12-02): ONE more, `appWindow` — `forward()`, the asking window brought forward, nothing read back.
-            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'senses', 'home', 'studio', 'hand', 'shots', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
+            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'senses', 'home', 'studio', 'hand', 'tables', 'shots', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
             // The Computer's MCP door (2026-12-29): a chat's or a page's call comes in, its answer goes out.
             // A film's shot changed by hand in EffectCraft or AniCraft (2026-12-30): a project's and a shot's name go in, never a path.
             h.eq(shape.hand, ['apps', 'watch', 'base', 'open', 'onEvent'], 'window.lol.hand is not the real preload method set');
             // A film's shot made by ComfyQ (2026-12-31): the same, with a sentence; main chooses the card, books it and follows the job.
             // `scenes`, `scene`, `sceneStop`: the person's own Blender file, chosen in the system's own dialog; its path is never told.
             h.eq(shape.shots, ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent'], 'window.lol.shots is not the real preload method set');
+            // The tables a person gave to a film (2026-12-31): the rows go in, and nothing gives them back to the page.
+            h.eq(shape.tables, ['of', 'add', 'remove'], 'window.lol.tables is not the real preload method set');
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
             // endGuest (2026-12-30): the name of one of this page's own sandbox frames, true or false back.
             h.eq(shape.appWindow, ['forward', 'endGuest'], 'window.lol.appWindow is not the real preload method set');

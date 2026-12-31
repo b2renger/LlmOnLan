@@ -94,6 +94,8 @@
   2026-12-31 14:40 (MOTION_APPS_PLAN step 3, way A), these words 2026-12-31 17:48 (since v0.2.38).
 - When you give a film a Blender file or a 3D model of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things in it, their sizes and small pictures of the shot go to the farm's model. The file itself does not leave this computer. — the owner's yes
   2026-12-31 17:48 (MOTION_IDEAS_PLAN step 2; **not released yet**).
+- When you give a film a table, LlmOnLan keeps it in its data folder on this computer and draws the charts here. The names of its columns, the kind of each and the number of rows go to the farm's model, which chooses the chart. The rows do not. If you share the film on the network, whoever opens it receives the figures its charts show. — the owner's yes
+  2026-12-31 17:48 (MOTION_IDEAS_PLAN steps 3 and 4; since v0.2.39; **not released yet**).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes
