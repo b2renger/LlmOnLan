@@ -109,6 +109,8 @@ export function keepChanges(list) {
 }
 /** Said after a shot's sentence, to the agent and to the look. @param {any} s @param {string} [but] the one that is said apart @param {number} [most] */
 const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter((x) => x !== but); return l.length ? `\n  Then the person asked for this, each line newer and stronger than what is above it:\n${l.map((x) => `  - ${brief(x, most)}`).join('\n')}` : ''; };
+/** To the look only: “too small, twice as big” was said of the picture before, and the look took it for a fault of the new one, so the agent did it a second time (2026-12-31, a clock). */
+const BEFORE = '\n  It was said of the pictures before these, which were drawn again after it: a line that names a fault does not say that the fault is still there.';
 
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
 export function askShots(film, ids, o = {}) {
@@ -301,7 +303,7 @@ export function askLook(film, cells, said = []) {
   return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
 
 The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
-${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
+${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${changesOf(x.s).length ? BEFORE : ''}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all, written before these pictures were drawn:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
 
 A fault is something a person who watches the film would find wrong at once:
 - something or somebody the shot must show, after what the person asked since, is not there, is something else, or is far too small to be noticed;
