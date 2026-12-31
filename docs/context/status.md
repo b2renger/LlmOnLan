@@ -3,19 +3,29 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.73`
 
 > **On `main`, not released:**
 > - client: **a person's notes on a film's pictures** ([FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md) step 1): draw on the picture, write what to change, and one press corrects every shot that has a note;
 > - client: the films' style **Matter and light** (step 3): solid things, shadows, a camera that places itself. *Not checked: a Mac's graphics chip; a person's opinion of a film made in the app;*
 > - client: in every style of a film, simple people with no face, and a menu of fifteen typefaces that come with LlmOnLan;
-> - client: **a shot of the person's own Blender file** ([client.md](client.md)): Blender draws it from a copy, their file is never written. *Not run yet: its own tests, and the copy made through the client;*
+> - client: **a shot of the person's own Blender file** ([client.md](client.md)): Blender draws it from a copy, their file is never written. Run whole on this computer's Blender 5.1.1, on the processor. *Not checked: a Mac, Linux, the graphics card through LlmOnLan;*
 > - client: what a film's own check finds goes back to the agent by itself, twice at most; and the agent asks ComfyQ for a shot's first picture when the person's own words name ComfyQ;
-> - client: in LOL Vibe, what a person changed by hand is kept in the project's history before the agent's reply or a *Go back* writes over it. *Not run yet;*
+> - client: in LOL Vibe, what a person changed by hand is kept in the project's history before the agent's reply or a *Go back* writes over it.
 > - client: LOL Computer's **Where is it?** and **Watch** ([COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 1 to 3): a box around each thing named in a picture; hands, a body, a face, objects through this computer's camera. Its files are published ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1)). *Not checked: a real camera, a real person, a slow laptop;*
 > - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; four presses of LOL Motion that could vanish without a word now act, or say why;
-> - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);
-> - farm: **however a farm ends, its engine ends with it** (LiteLLM's death, a signal, a start that gives up, a kill): on a Spark, Basalt kept the graphics card and the next start found it taken. Tested with stand-ins on Windows and in WSL; not on a Spark, not with the real Basalt.
+> - client: **the agent looks after the files of a project** ([AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 1): it lists, moves, renames, copies and deletes inside the project, and History keeps the version before. 30 jobs of 30 right with Qwen4;
+> - client: a Blender shot's program is read before it runs, and one that asks for more than drawing waits for a yes.
+
+> **Farm app farm-v0.0.73, released 2026-12-31 (2026-12-31 12:23).** What an operator gets:
+> - **Get started** on top of the panel: General (Mistral 5 Nano), Code (Muse Glimmer 1.5), Fast (Qwen4 35B-A3B); the farm picks the engine for the computer, sets it up, downloads, and switches when nobody is connected;
+> - **Strata**, an engine beside Ollama for a few people on a Windows computer with an NVIDIA card of 8 GB or more and 64 GB of memory;
+> - **the first screen looks at the computer** and picks the model it installs;
+> - Qwen4 answers with calmer settings when it does not think (Basalt, Ollama);
+> - corrected: **Set up Basalt**, which stopped at its last step from farm-v0.0.68 to v0.0.72; **a farm that ends gives the graphics card back**, however it ends (on a Spark, Basalt kept it).
+>
+> **Checked:** farm tests 396 and the Farm app's own tests. **On this computer's PRO 6000, its farm closed, the three models already on its disk:** the three choices of Get started pressed one after the other, each answering in French, reading a picture and calling a tool: General (Basalt v0.10.0 set up from nothing) served 137 s after the press, Code 20 s, Fast 40 s; at the end the card was given back. **On a DGX Spark (spark-2cb5), nobody connected:** *Serve with Ollama*, then Code: Basalt set up from nothing and Muse Glimmer 1.5 serving 38 s after the press (its file was there), five questions right through the farm's door, and the same after a restart of the Farm app. **Found there, in v0.0.73, and corrected in the code for the next one:** a farm whose settings gave a name to a server of the operator's own went on showing that name (*Mistral 5 Nano*) while Glimmer answered; a farm that never had such a line does not have the fault. **Strata behind the farm,** on that card used as a small one: it stays inside a card of 8 GB with 2 and with 4 people, and inside one of 12 GB with 8; on a card under 10 GB document search leaves the card to it; no word of a chat stays on the disk. **A farm that ends badly ends its engine,** with a stand-in for the engine: 15 ways of ending it on Windows with the real LiteLLM, and five tests that are red on the old code, on Windows and in WSL's Linux. **The packed app,** with the client people have (v0.2.37): a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply.
+> **Not checked:** Get started pressed with people connected, with a model it must download, or with Strata as its engine (set up and served in one press); the first screen on a computer that has nothing yet; Strata on a real card of 8 or 12 GB, and on a card of 24 GB as the farm now sets it; a farm that stops badly on a real Spark.
 
 > **Client v0.2.37, released 2026-12-31 (the owner, 2026-12-31, 12:23).** What a person gets:
 > - **LOL Motion looks at its film and corrects it** (the farm's model, small pictures, twice at most), and keeps what a person asked to change in a shot ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md));

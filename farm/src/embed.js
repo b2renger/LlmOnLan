@@ -143,12 +143,16 @@ function argsFor(config) {
     ];
 }
 
-// opts = { key }. `spawnFn` is for tests.
+// opts = { key, fillsCard }: fillsCard() says that the engine leaves no room on the card (Strata on a small one): the
+// processor does it then, told by hiding the card (with no layer on it, a CUDA llama.cpp still takes some). opts.onCpu says where it runs.
+// `spawnFn` is for tests.
 function spawnEmbed(config, opts, spawnFn = spawn) {
     // Only the box's own variables, never a LLAMA_* one: those set llama-server's flags (LLAMA_ARG_LOG_PROMPTS_DIR
     // would write every text to disk).
     const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^LLAMA_/i.test(k)));
     env.LLAMA_API_KEY = opts.key;
+    opts.onCpu = !!(opts.fillsCard && opts.fillsCard());
+    if (opts.onCpu) env.CUDA_VISIBLE_DEVICES = '-1';
     return spawnFn(binFor(config.llamacpp && config.llamacpp.binDir), argsFor(config), {
         windowsHide: true,
         detached: !IS_WIN,

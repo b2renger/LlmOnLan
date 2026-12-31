@@ -94,7 +94,7 @@ variable that grows. The ground, the grain and the passages are the style's: do 
 leave `y` out: it stands on the floor of the place), `size` its height in pixels, `show` 0 to 1 makes it arrive, `turn` in radians. Subjects move by themselves.
 
 - **People:** `person`, or somebody described once as `lina` above, with `pose` (`stand walk wave point think cheer sit type hold`), `top`, `legs`,
-  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `face: -1` to look left (who walks to the left needs it). Seated, on a stool
+  `skin` (`skin0` to `skin3`), `hairColor` (`hair0` to `hair3`), `scarf`, `hat`: a colour; `face: -1`: looks, walks left. Seated, on a stool
   (`seat: false`: none). `who: 5` gives somebody else each number. `crowd` with `n`, `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask

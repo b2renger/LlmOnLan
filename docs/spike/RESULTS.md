@@ -3422,6 +3422,39 @@ twice: `class-bench.mjs`, a new text of about 4,000 tokens, then two follow-ups.
 - **Not tried:** a real student's computer (this one has a strong processor, which counts when part of the model is outside the card), a Mac, AMD, more than 32,768 tokens, our client on it, a week of use.
 - Before each run the card was empty. Physika's baking ran beside Compact's 28 questions and French, which aren't timed.
 
+# Strata behind a real farm, as a small card would run it (RTX PRO 6000, the farm closed, 2026-12-31 16:08-17:14, by day)
+
+**Why:** STRATA_ENGINE_PLAN step 3, the condition of farm-v0.0.73. **What:** a farm of this checkout, *Serve with Strata* from the panel's own route, Qwen4 35B Balanced, 32,768 tokens a person, pictures on, thinking off. A small card is
+imitated inside the big one: Strata gets the settings the farm would give it there, and the whole card is read twice a second. Each figure twice, `class-bench.mjs`: a new text of about 4,000 tokens, then two follow-ups. The script:
+`docs/spike/runs/closed-farm/strata.mjs`.
+
+| The card has | Places | People asking | First word on a new text (the last one's) | Tokens a second for each, once under way | The most it took, MiB |
+|---|---|---|---|---|---|
+| 7 GB (an 8 GB card beside a screen) | 2 | 1 | 3.7 / 3.6 s | 77 / 77 | 6813 of 7168 |
+| 7 GB | 2 | 2 | 8.6 / 8.7 s | 45 / 30 | 6813 of 7168 |
+| 7 GB | 4 | 4 | 20.6 / 21.1 s | 21 / 20 | 6556 of 7168 |
+| 7 GB | 8 | 8 | 51.2 / 48.7 s | 12 / 10 | **8159 of 7168: too much** |
+| 12 GB | 4 | 4 | 5.9 / 6.0 s | 58 / 48 | 11949 of 12288 |
+| 5.5 GB (an 8 GB card beside a screen **and document search**, which leave 5.8) | 2 | 2 | 11.9 / 11.9 s | 28 / 30 | **6789 of 5980: too much** |
+| 5.5 GB | 4 | 4 | 14.1 / 14.3 s | 18 / 18 | **7397 of 5980: too much** |
+| 7.8 GB (a 10 GB card beside both) | 8 | 8 | 48.9 / 49.4 s | 12 / 14 | **8164 of 8028: too much** |
+| 9.8 GB (a 12 GB card beside both) | 8 | 8 | 13.7 / 13.5 s | 16 / 17 | 9693 of 10076 |
+
+- **It serves:** a question, a picture read in 7.6 s (by the processor, as Strata does under 23 GB), a tool called, a sum with thinking. The first start of the day took 167 s, the next ones 50 to 63 s.
+- **What was corrected on the way.** Strata's own spare room is made for one person: its engine goes past what it was told to leave, by 870 MiB with two people, 1,270 with four, 1,810 with eight. The farm now asks it to leave
+  1,280 MiB, and 160 more for each place after the second (`cardPlan`). On a card under 12 GB the panel offers 4 people at most: with 8, too little is left to read a question in, and Strata takes 1.5 GB more.
+- **Strata has a floor, about 6.5 GB,** whatever it is told to leave. A farm with an NVIDIA card also runs document search on it (1.2 GB): on an 8 GB card the two do not fit. So the farm now runs document search on the processor while
+  Strata serves on a card under 10 GB: checked with the real llama-server and a stand-in for Strata, the card
+  has its 1.1 GB back, the farm's key is the same, the vectors are the same (likeness 0.99999 at the least of 91), and 91 pieces of text take 7.8 s instead of 0.5.
+- **Two figures of this afternoon were wrong** and are gone from here: a first table (125 tokens a second on 8 GB) was measured while the card was over its size and other tests ran, and *"6.6 GB while people ask"* was read after the stop.
+  In a third run the reader of pictures was on the card, because this one has 96 GB: a small card would not do that.
+- **What it takes:** about 41 GB of the computer's memory in every case (29 to 34 GB counted against Windows' limit).
+- **It leaves no chat behind.** The words of the chat were searched in every file it writes, as text and as UTF-16, 35 seconds after a question while it served, and after the stop: none, in every run that went to its end. The files it changed were
+  read: its settings, its logs (names, sizes, speeds, no word of a question or an answer), no kept conversation. A picture's numbers (7.6 MB) are in its folder while it serves; the folder is gone after the stop.
+- **It sends nothing out:** it did try `github.com` once, by itself, at a start; the farm starts it with an address that leads nowhere, so the call was refused (its own note, `refused-hosts.json`).
+- After *Serve with Ollama*: no process of its own left, the card given back.
+- **Not tried:** a real card of 8 or 12 GB, a computer with 64 GB of memory or a slower processor, a card of 24 GB as the farm now sets it, a day of use.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
