@@ -1,6 +1,6 @@
 # COMPUTER_USE_PLAN: the chat shows you where to click, then clicks for you, in one window you choose
 
-**Status: proposed, 2026-12-31 (15:32). Nothing is built, installed or started.** Asked today: *"I was wondering if we could integrate something like this [freefall] as OWUI tool so that the chat can control the computer. This one or another that could fit better…"*
+**Status: step 0 approved by the owner, 2026-12-31** (15:53, *"yes to the download, for the apps you should use chrome mainly, blender, twinmotion and unreal"*). **The apps of step 0 are therefore Chrome first, then Blender, Twinmotion and Unreal,** not the five of question 5. Steps 1 to 3 and their sentences come back to the owner with step 0's figures, and with them the rule *no presses in a browser* (question 3), which no longer fits the first app they name. Asked at 14:55: *"I was wondering if we could integrate something like this [freefall] as OWUI tool so that the chat can control the computer. This one or another that could fit better…"*
 
 ## The answer
 

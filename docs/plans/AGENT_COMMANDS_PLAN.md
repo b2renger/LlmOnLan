@@ -1,6 +1,6 @@
 # AGENT_COMMANDS_PLAN: our agents look after files, and run a command when you say yes
 
-**Status: proposed, 2026-12-31. Nothing is built.** Asked today: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
+**Status: approved by the owner, 2026-12-31** (15:53, *"yes to all"*: steps 1 and 2 with their sentences). Step 0 is written on `next`, not run yet. Asked the same day, at 14:55: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
 What it rests on was tried on this Windows computer: [AGENT_COMMANDS_2026-12-31](../research/AGENT_COMMANDS_2026-12-31.md). Nothing was tried on a Mac. Size **S**, then **M**.
 
 **The recommendation: yes, in two steps.** First the files (list, rename, move, copy, delete), with no command line and no question. Then the command line, where **every command waits for your yes**.
