@@ -49,9 +49,20 @@ on a processor alone 270 to 510 ms at a quarter of the size. **Not measured on a
 a word cut by the edge or hidden, a print stretched, dark on dark, letters mirrored in the floor, a wind turbine nobody recognises, an end that does not live. So the order of what follows: **first what code can settle** (the camera frames what must be read, a print keeps its proportions, no mirror unless asked; then the checks sent back:
 darkness, cut or hidden words, contrast), **then the storyboard** (step 4).
 
+**A second page, 2026-12-31, 05:44** ([five films by the farm's model, with sound](../reports/2026-12-31-0544-five-films-by-the-farms-model.html)): the same model and the same sentences, after step 3's first part. The eight films are drawn without a fault left, four at the first try, the others in two or three; the middle of
+the eight is 1 min 9 s and 28,000 tokens. The picture of the design show changes by 5.0 (3.0 at 02:20, 3.8 for LOL Motion's film of today). The weakest are the bread (bowl and dough melt into one shape) and the credits of the Atelier (a word on the floor nobody reads). **Still not measured on a Mac's graphics chip.**
+
 ## Step 3. The craft, in the library
 
 Size **L**, in small releases.
+
+**Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes and one timing on an Apple graphics chip.
+- **The camera places itself.** The model says what a shot shows, how near and from which side; the program finds the place from which every word can be read, holds the thing close first, then makes room for its word.
+- **Known things are figures:** a person (who walks, points, thinks), a school, a robot, a tree, a lamp, a laptop and others, given by their name; any other thing is drawn by the model in a few paths, and the program gives it its volume.
+- **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
+- **What goes back to the model, in a sentence:** a thing too small, a word hidden or without the time to be read, a nearly black picture, feet in the ground, a shot that does not say how it leaves.
+- **Costs, on the RTX PRO 6000:** 7 to 15 ms a picture at 1920 x 1080 (the middle; 20 ms at worst), 50 to 130 ms for the relief of a figure, once each.
+- **Left in it:** a check for a word printed on a thing or on the floor too pale to be read; the rule that keeps two things of different matter from melting together.
 
 ### Movement: the twelve principles, by construction
 
@@ -86,7 +97,19 @@ Two or three real typefaces. **This one waits for the owner** (the question belo
 
 ## Step 4. Think the film out before drawing it
 
-Size **M**. **This is where the measured gain is.** [Code2Video](https://arxiv.org/html/2510.01174v1) (a model that writes teaching films as code, GPT-4.1) took its parts away one by one: without the plan made before the code, the look of the films fell from 79.0 to 38.1 points of 100; without the critic that looks
+Size **M**. **Tried on 2026-12-31 and set aside: with our model it costs twice as much and gives worse films.** The eight sentences, written at once or from a storyboard that a program checks (three tries for the storyboard, three for the film):
+
+| | At once | Storyboard first |
+|---|---|---|
+| Films without a fault left | 8 of 8 | 4 of 8 |
+| Right at the first try | 4 | 2 |
+| Time, the middle of the eight | 1 min 9 s | 2 min 13 s |
+| Tokens, the middle of the eight | 28,000 | 60,000 |
+
+One run of each, one storyboard's form, one model (Qwen4-35B-A3B, thinking). The reason, as far as we can see: it already plans the film while it thinks (45,000 to 91,000 letters of thought), so a list written before is a second plan to obey, and the film gets stiffer. What stays: the first section of the skill asks for the one idea, the thing
+that leads and what each shot hands to the next, **inside its thinking**, and the film's own comment keeps it. A storyboard could still be worth it for a film longer than 20 seconds: not tried. What follows is the plan as it was.
+
+**This is where the measured gain is** in the literature. [Code2Video](https://arxiv.org/html/2510.01174v1) (a model that writes teaching films as code, GPT-4.1) took its parts away one by one: without the plan made before the code, the look of the films fell from 79.0 to 38.1 points of 100; without the critic that looks
 at the pictures, from 79.0 to 72.5. Another subject and a larger model than ours, so it says where to look first, not what we will get. Today one message asks for the list and every shot at once. Instead:
 
 1. **A storyboard**, by the farm's model thinking, with no code: the one idea, what the viewer should feel and when, what travels from shot to shot; then for each shot its distance (far, near, a detail), its ground (light or dark), the one movement to look at, its first and last picture, and what it hands to
@@ -99,7 +122,10 @@ at the pictures, from 79.0 to 72.5. Another subject and a larger model than ours
 
 ## Step 5. Sound
 
-Music, and cuts on its beat: LOL_MOTION_PLAN step 9. fframes' films owe it a lot. Not started here.
+Music, and cuts on its beat: LOL_MOTION_PLAN step 9. fframes' films owe it a lot.
+
+**A trial, 2026-12-31, in a scratch folder only:** a sound computed from the film itself, with no file and so no licence. The tempo (92 to 128 beats a minute) whose beats fall nearest the cuts, a chord for each shot, a note for each word, a hit when a thing lands, a breath of air at each cut. Two to three seconds of work for 12 to 20 seconds of film. Of five films,
+three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RMS -17 to -19 dB, no click, a quarter of the energy under 120 Hz), **never heard by whoever built it: the owner's ear decides** (the page of 05:44). The other way is ComfyQ's music cards, which a film can already use as a file. Not built into LlmOnLan before the owner's answer.
 
 ## How we'll know
 
