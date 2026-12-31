@@ -13,7 +13,7 @@ const KEY = JSON.parse(fs.readFileSync(path.join(__dirname, 'key.json'), 'utf8')
 const asked = page === 'orders' ? 'A page with the opening hours, and a button that shows the holidays.' : KEY[page].asked;
 const TEXT = `You made the page of this project (index.html) for this request:\n"${asked}"\n\n`
     + 'Check it now as the person who asked would use it, on a computer and on a phone (390 pixels wide): does everything that was asked work? '
-    + (arm === 'today' ? 'LlmOnLan ran the page once, for four seconds: __CHECK__ ' : 'You have a browser for this page (the tools whose name starts with mcp__page__): open the page and use it before you answer. ')
+    + (arm === 'today' ? 'LlmOnLan ran the page once, for four seconds: __CHECK__ ' : 'You have a browser for this page (the tools whose name starts with mcp__page__): open the page and use it before you answer. Its address is __URL__ . ')
     + 'Change no file. Say only what really does not work, not what could be nicer.\n'
     + 'End your answer with one line that starts with FAULTS: followed by a JSON list of short sentences, one for each fault, or [] when everything works.';
 (async () => {
@@ -45,7 +45,7 @@ const TEXT = `You made the page of this project (index.html) for this request:\n
     const init = await call('initialize', { cwd: dir, provider: 'lolfarm', model: MODEL, maxTokens: 16384 });
     let ended = init.error ? 'did not start: ' + init.error.message : '';
     t.sent = Date.now();
-    if (!ended) { const p = await call('session/prompt', { sessionId: 's1', contentBlocks: [{ type: 'text', text: TEXT.replace('__CHECK__', process.env.TRIAL_CHECK || 'no error.') }] }); ended = p.error ? 'refused: ' + p.error.message : await Promise.race([done, sleep(480000).then(() => 'over 8 minutes')]); }
+    if (!ended) { const p = await call('session/prompt', { sessionId: 's1', contentBlocks: [{ type: 'text', text: TEXT.replace('__CHECK__', process.env.TRIAL_CHECK || 'no error.').replace('__URL__', srv.url) }] }); ended = p.error ? 'refused: ' + p.error.message : await Promise.race([done, sleep(480000).then(() => 'over 8 minutes')]); }
     const ms = Date.now() - t.sent;
     try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch { /* ended by itself */ }
     await sleep(400); srv.close(); if (elsewhere) elsewhere.close();

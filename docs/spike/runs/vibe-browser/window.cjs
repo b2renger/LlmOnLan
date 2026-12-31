@@ -43,8 +43,9 @@ const READ = `(() => {
     if (inner) {
       const blocks = [...el.children].some((c) => !/^inline/.test(getComputedStyle(c).display));
       if (!blocks || head === 'title ') { const t = cut(el.innerText, 300); if (t) out.push(pad + head + '"' + t + '"'); return; }
-    } else for (const n of el.childNodes) if (n.nodeType === 3 && cut(n.data)) out.push(pad + '"' + cut(n.data, 300) + '"');
+    }
     if (head) out.push(pad + head);
+    for (const n of el.childNodes) if (n.nodeType === 3 && cut(n.data)) out.push(pad + (head ? '  ' : '') + '"' + cut(n.data, 300) + '"');
     for (const c of el.children) walk(c, deep + (head ? 1 : 0));
     if (el.shadowRoot) for (const c of el.shadowRoot.children) walk(c, deep);
   };
@@ -73,6 +74,11 @@ async function open(q) {
         wc.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message.slice(0, 300)); });
         wc.on('render-process-gone', () => errors.push('the page ended'));
         await cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
+        // A window that is never shown draws about once a second (shell/test/chat-harness/run.js): something must take its frames.
+        if (process.env.TRIAL_PUMP !== '0') {
+            wc.debugger.on('message', (_e, method, p) => { if (method === 'Page.screencastFrame') cdp('Page.screencastFrameAck', { sessionId: p.sessionId }).catch(() => {}); });
+            await cdp('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64, maxHeight: 64, everyNthFrame: 1 });
+        }
     }
     await size(q.width);
     const at = new URL(String(q.page || '').replace(/^\/+/, '') || new URL(URL0).pathname, URL0);

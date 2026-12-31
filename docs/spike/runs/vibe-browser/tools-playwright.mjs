@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { spawn } from 'node:child_process';
-const KEEP = (process.env.TRIAL_KEEP || 'browser_navigate,browser_click,browser_type,browser_select_option,browser_press_key,browser_wait_for,browser_snapshot,browser_take_screenshot,browser_resize,browser_console_messages').split(',');
+const KEEP = (process.env.TRIAL_KEEP || 'browser_navigate,browser_click,browser_type,browser_fill_form,browser_select_option,browser_press_key,browser_wait_for,browser_snapshot,browser_take_screenshot,browser_resize,browser_console_messages,browser_evaluate').split(',');
 const DROP = ['filename'];
 const OUT = process.env.TRIAL_OUT, origin = new URL(process.env.TRIAL_URL).origin;
 const work = path.join(OUT, 'pw'); fs.mkdirSync(path.join(work, 'tmp'), { recursive: true });
@@ -35,6 +35,8 @@ readline.createInterface({ input: child.stdout }).on('line', (l) => {
         for (const t of m.result.tools) for (const k of DROP) if (t.inputSchema?.properties) delete t.inputSchema.properties[k];
     }
     if (q && q.method === 'tools/call') {
+        // It saves the page's words in a file of its own and gives the link: the agent may not read there, so it is told how to get them.
+        for (const x of m.result?.content || []) if (x.text) x.text = x.text.replace(/^- \[Snapshot\]\([^)]*\)$/gm, '- Call browser_snapshot to read the page.');
         const c = m.result?.content || []; const text = c.map((x) => x.text || '').join('\n'); const pic = c.find((x) => x.type === 'image');
         fs.appendFileSync(path.join(OUT, 'calls.jsonl'), JSON.stringify({ at: Date.now(), name: q.name, args: q.args, ok: !m.result?.isError && !m.error, ms: Date.now() - q.at, chars: text.length, picture: !!pic, text }) + '\n');
         if (pic) fs.writeFileSync(path.join(OUT, `look-${m.id}.png`), Buffer.from(pic.data, 'base64'));
