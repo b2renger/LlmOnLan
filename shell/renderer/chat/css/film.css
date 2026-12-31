@@ -118,3 +118,14 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-note-row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
 .film-note-row > .film-note { flex: 1; min-width: 0; }
 @media (max-width: 1000px) { .film-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .film-side { grid-row: 2; border-right: none; border-top: 1px solid var(--border); } }
+
+/* ---- a person's own colours: five fields, what is said of them, the buttons (ui/film-colours.mjs) ---- */
+.film-own { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.film-main > .film-own { border-width: 0 0 1px; border-radius: 0; }
+.film-own[hidden], .film-own-says:empty { display: none; }
+.film-own-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.film-own-both { display: flex; align-items: center; gap: 5px; }
+.film-own-pick { width: 34px; height: 30px; flex: none; padding: 2px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+.film-own .film-own-code { width: 9ch; box-sizing: content-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.film-own-code[aria-invalid="true"] { border-color: var(--amber); }
+.film .film-own-says { margin: 0; color: var(--amber); }
