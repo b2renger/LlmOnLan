@@ -44,13 +44,21 @@ export default (/** @type {any} */ test) => {
     fs.mkdirSync(l.at, { recursive: true }); fs.writeFileSync(path.join(l.at, 'table-1.json'), '{"name":"MARK-HALF'); assert.deepEqual([l.tables.of(FILM), l.tables.page(FILM, 'table-1', false)], [[], null], 'a file that is not one: no table, and no word of it');
   }));
 
-  test('tables: they go with their film, once its folder is deleted; not when it is only hidden, nor when the films cannot be listed or their whole folder is away', async () => world(async (l) => {
+  test('tables: they go 30 days after the folder of their film; not when it is only hidden, nor when the films cannot be listed or their whole folder is away', async () => world(async (l) => {
     const other = 'autre-abcd1234'; fs.mkdirSync(path.join(l.root, other)); l.tables.add(FILM, 'table-1', TABLE); l.tables.add(other, 'table-1', TABLE);
-    l.tables.sweep(); assert.equal(l.marked(l.data).length, 2, 'both are there'); fs.rmSync(l.film, { recursive: true }); l.tables.sweep(); assert.deepEqual([l.marked(l.data), fs.existsSync(l.at)], [[path.join('lol-studio', 'tables', other, 'table-1.json')], false]);
+    l.tables.sweep(); assert.equal(l.marked(l.data).length, 2, 'both are there'); fs.renameSync(l.film, `${l.film}.away`); const day = 864e5; const now = Date.now(); l.tables.sweep(now); l.tables.sweep(now + 29 * day); assert.equal(l.marked(l.data).length, 2, 'the film is not found: its tables wait'); fs.renameSync(`${l.film}.away`, l.film); l.tables.sweep(now + 40 * day); assert.equal(l.tables.of(FILM).length, 1, 'back from the bin, with its table');
+    fs.rmSync(l.film, { recursive: true }); l.tables.sweep(now + 50 * day); l.tables.sweep(now + 79 * day); assert.equal(l.marked(l.data).length, 2, 'counted again from the second time'); l.tables.sweep(now + 81 * day); assert.deepEqual([l.marked(l.data), fs.existsSync(l.at)], [[path.join('lol-studio', 'tables', other, 'table-1.json')], false]);
     fs.writeFileSync(path.join(l.data, 'a file'), ''); createTables({ dataDir: () => l.data, projectsRoot: () => path.join(l.data, 'a file') }).sweep(); assert.equal(l.marked(l.data).length, 1, 'no answer is no deletion');
     fs.renameSync(l.root, `${l.root} 2`); l.tables.sweep(); assert.equal(l.marked(l.data).length, 1, 'the folder of the films renamed, or not back yet'); fs.renameSync(`${l.root} 2`, l.root); l.tables.sweep(); assert.equal(l.marked(l.data).length, 1);
     const projects = built('projects.js').createProjectsApi({ rootDir: l.root }); const made = await projects.create({ name: 'Hidden', kind: 'film' }); const id = made.project.id; l.tables.add(id, 'table-1', TABLE); assert.ok((await projects.forget(id)).ok); l.tables.sweep(); assert.equal(l.tables.of(id).length, 1, 'hidden: its folder is there, and so is its table');
-    fs.rmSync(l.root, { recursive: true }); fs.mkdirSync(l.root); l.tables.sweep(); assert.deepEqual(l.marked(l.data), []);
+    fs.rmSync(l.root, { recursive: true }); fs.mkdirSync(l.root); l.tables.sweep(now); l.tables.sweep(now + 31 * day); assert.deepEqual(l.marked(l.data), []);
+  }));
+
+  test('tables: a film whose folder gets another name keeps them; a copy of the folder does not take them', async () => world(async (l) => {
+    let at = 1000; const projects = built('projects.js').createProjectsApi({ rootDir: l.root, now: () => (at += 1) }); const made = async (/** @type {string} */ name) => (await projects.create({ name, kind: 'film' })).project.id; const id = await made('Musée'); const other = await made('Autre'); l.tables.add(id, 'table-1', TABLE);
+    const dir = (/** @type {string} */ x) => path.join(l.root, x); const next = 'expo-abcd1234'; const copy = 'copie-abcd1234'; fs.cpSync(dir(id), dir(copy), { recursive: true }); l.tables.sweep(); assert.deepEqual([id, copy, other].map((x) => l.tables.of(x).length), [1, 0, 0]); fs.rmSync(dir(copy), { recursive: true });
+    fs.renameSync(dir(id), dir(next)); l.tables.sweep(); assert.deepEqual([next, other].map((x) => l.tables.of(x).length), [1, 0], 'they follow it'); assert.equal(await l.tables.text(next, 'table-1') !== null, true); fs.renameSync(dir(next), dir(id)); l.tables.sweep(); assert.equal(l.tables.of(id).length, 1, 'and back');
+    fs.cpSync(dir(id), dir(copy), { recursive: true }); fs.renameSync(dir(id), dir(next)); l.tables.sweep(); assert.deepEqual([next, copy].map((x) => l.tables.of(x).length), [0, 0], 'two that could be it: not guessed'); assert.equal(l.marked(l.data).length, 1, 'and kept'); fs.renameSync(dir(next), dir(id)); l.tables.sweep(); assert.equal(l.tables.of(id).length, 1);
   }));
 
   test('tables: the film’s page gets its table; the network the columns that a chart names, and no name of a file; a file of the project never passes for one', async () => world(async (l) => {

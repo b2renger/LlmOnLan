@@ -101,7 +101,7 @@ export default [
             await h.eval(() => { window.LolChat.app.work.open('film'); return true; }); await until(h, (s) => s.film);
 
             // The film deleted, in the folder of the films: the next time they are listed, nothing of its tables is left.
-            await h.input.click('#lolchat .film-back'); await see(h, '#lolchat .film-about'); await h.eval((/** @type {string} */ p) => window.lol.studio.stop && window.lol.studio.stop(p), id).catch(() => null); fs.rmSync(path.join(h.tmpDir, 'projects', id), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await h.projects.list(); h.eq([kept(), fs.existsSync(path.join(tables, id))], [[], false]);
+            await h.input.click('#lolchat .film-back'); await see(h, '#lolchat .film-about'); await h.eval((/** @type {string} */ p) => window.lol.studio.stop && window.lol.studio.stop(p), id).catch(() => null); fs.rmSync(path.join(h.tmpDir, 'projects', id), { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); await h.projects.list(); const waits = path.join(tables, id, 'gone'); h.eq([kept().length > 0, fs.existsSync(waits)], [true, true], 'the film is not found: its tables wait'); fs.writeFileSync(waits, String(Date.now() - 31 * 864e5)); await h.projects.list(); h.eq([kept(), fs.existsSync(path.join(tables, id))], [[], false], 'and go after 30 days');
         },
     },
     {
