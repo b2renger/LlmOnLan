@@ -10,6 +10,8 @@
 //                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
 //                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
+//   "chart": { … }       or no file at all: a line with a chart is drawn from a table the person gave (lol-chart.mjs). The table is on this computer
+//                        only, its rows go to nobody, and what is wrong with one is said with the names of its columns
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
 //                        over it), when its line says "effect": true, "over": true. The shot under them is still made and made again
 //
@@ -83,13 +85,24 @@ async function byHand(s, name) {
     } };
 }
 
-/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name */
-async function load(line, k, i, name) {
+/** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
+async function charted(s, k, i, name, lang) {
+  const { chartOf, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
+  if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
+  const d = chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
+  return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
+}
+
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang */
+async function load(line, k, i, name, lang) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
   const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
-  const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (shots/${s.id}/${s.file || 'shot.mjs'}) : ${why}` : `Shot “${name}” (shots/${s.id}/${s.file || 'shot.mjs'}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
+  const its = s.chart ? 'film.json, "chart"' : `shots/${s.id}/${s.file || 'shot.mjs'}`; const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (${its}) : ${why}` : `Shot “${name}” (${its}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
+  if (s.chart && typeof s.chart === 'object') { /** @type {any} */ const c = await charted(s, k, i, name, lang).catch(() => { const why = FR ? 'Le graphique n\'a pas pu être dessiné.' : 'The chart could not be drawn.'; return { ...base, seconds: base.seconds || 5, ...card(name, why, true), own: () => '', state: 'made', why }; }); return c.broken ? wrong(c.broken) : c; }
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
   const theirs = s.maker === 'comfyq' || s.maker === 'blender';
@@ -97,7 +110,7 @@ async function load(line, k, i, name) {
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made', ...(s.maker === 'comfyq' && s.comfyq && s.comfyq.table ? { own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : {}) };      // made of the person's table by a card: its rows can be read there
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
@@ -111,9 +124,10 @@ async function start() {
   /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
   const rows = Array.isArray(list.shots) ? list.shots.filter((/** @type {any} */ s) => s && typeof s === 'object') : [];
   let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex });
@@ -124,7 +138,7 @@ async function start() {
   f.heard = (/** @type {number} */ t) => tell({ at: t });
   addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
     const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
-    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '' } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
+    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '', ...(r && f.own(r.at) ? { chart: true } : {}) } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
     const one = m && m.shoot; const i = one ? of.findIndex((/** @type {any} */ s) => s.id === one.id) : -1;
     if (i >= 0) (one.what === 'pictures' ? f.pictures(i, 12) : f.make({ only: i }).then((/** @type {Blob} */ b) => [b])).then((/** @type {Blob[]} */ l) => Promise.all(l.map((b) => b.arrayBuffer()))).then((/** @type {ArrayBuffer[]} */ files) => tell({ shot: { n: one.n, files } }, files), (/** @type {any} */ e) => tell({ shot: { n: one.n, files: [], why: String((e && e.message) || e) } }));
   });

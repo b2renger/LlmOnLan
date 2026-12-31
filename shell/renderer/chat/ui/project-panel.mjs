@@ -16,6 +16,8 @@ import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
 import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
+import { readFilm } from '../projects/film.mjs';
+import { hasChart } from '../projects/charts.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
@@ -984,7 +986,9 @@ function createPanel(host, app) {
     const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
     // The chat as stored now: the model menu may have changed since the panel loaded it.
     const th = thread && app.repo ? await app.repo.getThread(thread.id) : thread;
+    const list = app.projects ? await app.projects.read(projectId, 'film.json') : null; const film = list && list.ok ? readFilm(list.text) : null;
     if (layer || !frame) return;
+    if (film && film.ok && hasChart(film.film)) { toastOf(t('project.annotChart')); return; }
     if (!seesPictures(app.farm, chatModel(th, caps))) { toastOf(t('project.annotBlind')); return; }
     const marks = annotMarks.get(projectId) || [];
     annotMarks.set(projectId, marks);
