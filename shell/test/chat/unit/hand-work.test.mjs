@@ -33,7 +33,7 @@ export default (/** @type {any} */ test) => {
       else if (args.includes('--save')) fs.writeFileSync(after('--save'), fs.readFileSync(args[2], 'utf8'));
       return '{}';
     };
-    const hand = mod.createHandWork({ folder: async (/** @type {string} */ id) => (id === 'p1' ? path.join(root, 'p1') : null), emit: (/** @type {any} */ m) => said.push(`${m.app} ${m.state}${m.code ? ` ${m.code}` : ''}${m.why ? ` ${m.why}` : ''}`), memory: path.join(root, 'hand-work.json'), everyMs: 1e6, run, find: () => (o.away ? null : 'cli'),
+    const hand = mod.createHandWork({ folder: async (/** @type {string} */ id) => (id === 'p1' ? path.join(root, 'p1') : null), emit: (/** @type {any} */ m) => said.push(`${m.app} ${m.state}${m.code ? ` ${m.code}` : ''}${m.why ? ` ${m.why}` : ''}`), memory: path.join(root, 'hand-work.json'), everyMs: 1e6, platform: o.platform || 'win32', run, find: () => (o.away ? null : 'cli'),
       show: () => { const w = new EventEmitter(); windows.push(w); setImmediate(() => w.emit('spawn')); return w; } });
     const at = (/** @type {string} */ f) => path.join(root, 'p1', 'shots', '01-a', f);
     /** Two looks, as two turns of the clock. */ const looks = async () => { await hand.look(); await hand.look(); };
@@ -52,6 +52,17 @@ export default (/** @type {any} */ test) => {
     // The window is open: a second one is refused; closed, it is said.
     assert.equal((await hand.open('p1', '01-a', 'effectcraft', FILM)).code, 'E_OPEN'); windows[0].emit('exit'); assert.equal(said.at(-1), 'effectcraft closed'); assert.equal((await hand.open('p1', '01-a', 'effectcraft', FILM)).ok, true);
     assert.deepEqual(fs.readFileSync(path.join(root, 'p1', '.gitignore'), 'utf8').split('\n'), ['shots/01-a/shot.mp4', 'shots/*/effect.mp4', 'shots/*/over.webp', '']);
+  }));
+
+  test('hand: on a Mac the program runs on without its window: asked again, the file is opened as it is, and what the person left is theirs until they quit', () => world({ platform: 'darwin' }, async ({ hand, at, looks, later, said, ran, windows, root }) => {
+    const other = path.join(root, 'secret.png'); fs.writeFileSync(other, 'x'); const from = (/** @type {string} */ p) => JSON.stringify({ items: { 1: { id: 1, kind: { type: 'Footage', path: p } }, 2: { id: 2, kind: { type: 'Comp' } } } });
+    fs.writeFileSync(at('drawing.anicraft'), 'mine'); assert.equal((await hand.open('p1', '01-a', 'anicraft', FILM, [PNG])).ok, true); const steps = ran.length; const was = fs.readFileSync(at('drawing.anicraft'), 'utf8');
+    assert.equal((await hand.open('p1', '01-a', 'anicraft', FILM, [PNG])).ok, true); assert.equal(windows.length, 2); assert.equal(ran.length, steps, 'nothing is written under the program'); assert.equal(fs.readFileSync(at('drawing.anicraft'), 'utf8'), was);
+    // A save just before the second press is still drawn.
+    later('drawing.anicraft', 5); await hand.open('p1', '01-a', 'anicraft', FILM, [PNG]); await looks(); assert.deepEqual(said, ['anicraft drawing', 'anicraft done']);
+    // The program is quit: what is written afterwards is not the person's.
+    fs.writeFileSync(at('shot.mp4'), MP4); fs.writeFileSync(at('effect.ecproj'), from('shot.mp4')); assert.equal((await hand.open('p1', '01-a', 'effectcraft', FILM)).ok, true); windows.at(-1).emit('exit'); assert.equal(said.at(-1), 'effectcraft closed');
+    fs.writeFileSync(at('effect.ecproj'), from(other)); later('effect.ecproj', 9); await looks(); assert.equal(said.at(-1), `effectcraft failed E_OUTSIDE ${other}`);
   }));
 
   test('hand: a shot made again goes under the work, which is not touched; the drawing over it is not drawn again', () => world({}, async ({ hand, at, looks, later, said }) => {

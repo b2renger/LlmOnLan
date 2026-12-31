@@ -9,11 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (04:25-04:36), by night: **a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures**
+
+(on `main`; for client v0.2.37, not released)
+
+- **Two unit tests failed on GitHub's Mac, and its page said "success"** (runs 52887337699 and 52891252583, 2,302 passed and 2 failed in both). The step gave its log to `tail`, and a pipe ends with the last program's exit code. It is `set -o pipefail` now. The runs before had none: their logs were read again.
+- **What they showed is a real fault, on a Mac only.** There the system opens EffectCraft or AniCraft (`open -a`) and that command ends at once, so LlmOnLan never knew when the person had finished. A work opened once stayed trusted until LlmOnLan was restarted: another file's address put in it later by the agent would have been
+  drawn into the film, which is refused on Windows. And a second press of the button wrote in the file under the open program.
+- **Now** `open -W` stays until the program is quit. Until then the work is the person's; pressing the button again opens the file as it is. Tutorial 53 says to quit AniCraft before asking for the new shot under the drawing.
+- **The tests** say which system they mean (`deps.platform`), so both are run on every computer; a new one holds the Mac's rule. Units 2,306 passed, 0 failed, 1 skipped; lint 0.
+- **Not checked:** the two programs themselves on a Mac, with a person who draws in them.
+
 ## 2026-12-31 (03:57-04:10), by night: **Stop as a chat begins to wait, and a film with nothing in it**
 
 (`9353506d`, `26e0ac45`, `b5234824`, on `main`; for client v0.2.37, not released)
 
-- **GitHub's Mac, third run** (52887337699, on `5d8dc053`): the unit suite passes there; 474 scenarios of 482 pass. The nine of the run before pass, and eight others failed. Each one was read.
+- **GitHub's Mac, third run** (52887337699, on `5d8dc053`): 2 unit tests of 2,306 fail there (first written here as passing: the entry above); 474 scenarios of 482 pass. The nine of the run before pass, and eight others failed. Each one was read.
 - **One was a real fault, on every system:** Stop pressed as a chat begins to wait for a seat left *Waiting for a seat* on screen for ever, with nothing behind it. The end of a generation reads the chat again (`refreshView`); that copy, older than the Stop, was painted last. A read that a write overtook is
   read again, three times at most. Reproduced on Windows with a slow store: `p2-seat-wait-stopped-while-the-chat-is-read-again` fails without it.
 - **Seven were tests that looked a moment too early** (the farm's snapshot, the run bar, a template's framing, the add menu, a tick box painted just after its state, a look of 0.4 s) or gave 40 s to a machine that draws with no graphics card. They wait now for what a person would see.
