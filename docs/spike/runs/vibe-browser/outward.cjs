@@ -2,7 +2,7 @@
 // of this computer only for a minute. Windows. No model.
 const path = require('path'), { execFileSync } = require('child_process'), { serve, hands, WORK, sleep } = require('./lib.cjs');
 const PS = `$all = Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, WorkingSetSize, PrivatePageCount; $ids = @(ROOT); do { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId }).ProcessId | Select-Object -Unique) } while ($ids.Count -gt $n);
-$t = Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.State -ne 'TimeWait' } | ForEach-Object { "$($_.State) $($_.LocalAddress):$($_.LocalPort) > $($_.RemoteAddress):$($_.RemotePort)" };
+$t = Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess -and $_.State -notin 'TimeWait','Bound' } | ForEach-Object { "$($_.State) $($_.LocalAddress):$($_.LocalPort) > $($_.RemoteAddress):$($_.RemotePort)" };
 $u = Get-NetUDPEndpoint -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess } | ForEach-Object { "UDP $($_.LocalAddress):$($_.LocalPort)" };
 $m = $all | Where-Object { $ids -contains $_.ProcessId }; "MEM $([int](($m | Measure-Object PrivatePageCount -Sum).Sum / 1MB)) MB in $($m.Count) processes: $(($m | Group-Object Name | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')"; $t; $u`;
 (async () => {

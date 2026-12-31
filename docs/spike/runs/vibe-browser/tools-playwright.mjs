@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { spawn } from 'node:child_process';
-const KEEP = (process.env.TRIAL_KEEP || 'browser_navigate,browser_click,browser_type,browser_fill_form,browser_select_option,browser_press_key,browser_wait_for,browser_snapshot,browser_take_screenshot,browser_resize,browser_console_messages,browser_evaluate').split(',');
+const KEEP = (process.env.TRIAL_KEEP || 'browser_navigate,browser_click,browser_type,browser_fill_form,browser_select_option,browser_press_key,browser_wait_for,browser_snapshot,browser_take_screenshot,browser_resize,browser_console_messages,browser_handle_dialog,browser_evaluate').split(',');
 const DROP = ['filename'];
 const OUT = process.env.TRIAL_OUT, origin = new URL(process.env.TRIAL_URL).origin;
 const work = path.join(OUT, 'pw'); fs.mkdirSync(path.join(work, 'tmp'), { recursive: true });
@@ -13,6 +13,12 @@ const config = path.join(work, 'config.json');
 fs.writeFileSync(config, JSON.stringify({ browser: { launchOptions: { args: ['--disable-gpu'] } } }));   // nothing on the graphics card
 const args = [process.env.TRIAL_PLAYWRIGHT, '--config', config, '--browser', process.env.TRIAL_BROWSER || 'msedge', '--headless', '--isolated', '--no-webmcp', '--block-service-workers',
     '--codegen', 'none', '--viewport-size', '1280x720', '--console-level', 'error', '--output-dir', path.join(work, 'out'), '--allowed-origins', origin, ...(process.env.TRIAL_MORE ? process.env.TRIAL_MORE.split(' ') : [])];
+// Its list of allowed sites leaves sockets, calls and redirects open (walls.cjs). With TRIAL_CLOSED=1, what we would have to add: a proxy that
+// leads nowhere for all but the project's own address, and a page without the names that go round a proxy.
+if (process.env.TRIAL_CLOSED === '1') {
+    const strip = path.join(work, 'strip.js'); fs.writeFileSync(strip, 'for (const n of Object.getOwnPropertyNames(window)) if (/^(webkit)?RTC|^WebTransport/.test(n)) delete window[n];');
+    args.push('--proxy-server', 'http://127.0.0.1:9', '--proxy-bypass', new URL(origin).host, '--init-script', strip);
+}
 const child = spawn(process.execPath, args, { cwd: work, env: { ...process.env, TEMP: path.join(work, 'tmp'), TMP: path.join(work, 'tmp') }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
 child.stderr.on('data', (d) => fs.appendFileSync(path.join(OUT, 'window.log'), d));
 child.on('exit', (c) => process.exit(c || 0));

@@ -17,7 +17,7 @@ function serve(dir, hook) {
         s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/index.html`, port: s.address().port, close: () => { s.closeAllConnections(); s.close(); } }));
     });
 }
-const envOf = (url, out, more = {}) => ({ TRIAL_URL: url, TRIAL_OUT: out, TRIAL_PLAYWRIGHT: PW, TRIAL_ELECTRON: ELECTRON, LOL_REPO: REPO, ...more });
+const envOf = (url, out, more = {}) => ({ TRIAL_URL: url, TRIAL_OUT: out, TRIAL_PLAYWRIGHT: PW, TRIAL_ELECTRON: ELECTRON, LOL_REPO: REPO, ...(process.env.TRIAL_CLOSED ? { TRIAL_CLOSED: process.env.TRIAL_CLOSED } : {}), ...more });
 const script = (arm) => path.join(__dirname, arm === 'window' ? 'tools-window.mjs' : 'tools-playwright.mjs');
 /** One of the two tool servers, asked by a script (no model). */
 async function hands(arm, url, out, more) {
