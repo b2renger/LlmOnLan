@@ -477,7 +477,7 @@ function createPanel(host, app) {
     const now = shot(); const from = keptPicture(now, paths);
     jobSaid(id, { state: 'booking', what });
     const r = await shots.make(of, id, 'comfyq', { what, prompt: words, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, ...(what === 'clip' ? { from } : {}) });
-    costs.at = 0; if (projectId !== of) return;
+    costs.at = 0; if (projectId !== of || (jobs.get(id) || {}).maker) return;      // main has said more of it since, or it is another maker's shot by now
     if (r && r.code === 'E_STOPPED') jobSaid(id, null);
     else if (r && r.code === 'E_BUSY' && byAgent && thread) { toBook.set(thread.id, [id, ...(toBook.get(thread.id) || [])]); jobSaid(id, null); }      // another film's: asked again at the farm's next tick
     else if (!r || !r.ok) jobSaid(id, { state: 'failed', what, why: String((r && r.message) || '?'), code: r && r.code });
@@ -489,8 +489,19 @@ function createPanel(host, app) {
     const of = projectId; const r = await shots.stop(of, id); if (of !== projectId) return;
     jobSaid(id, r && r.ok ? null : { state: 'failed', why: String((r && r.message) || '?'), code: 'E_LEFT' });
   }
+  /** The words of a job that no line can show, under the film. @param {string} words */
+  const under = (words) => { backNote.set(projectId, words); paintStates(); };
+  /** A job whose shot has another maker by now, or is off the list: no line shows it and no Stop reaches it, so it is stopped here. Not while the agent writes the list. */
+  function astray() {
+    if (busy || !film) return; const of = projectId;
+    for (const [id, j] of jobs) {
+      const s = film.shots.find((/** @type {any} */ x) => x.id === id); if (j.state === 'made' || j.state === 'failed' || (s && s.maker === (j.maker || 'comfyq'))) continue;
+      if (j.ctl) j.ctl.abort(); jobSaid(id, null);
+      if (!j.ctl) void shots.stop(of, id).then((/** @type {any} */ r) => { if (projectId === of && !(r && r.ok)) under(t('film.cqLeft', { why: String((r && r.message) || '?') })); });
+    }
+  }
   /** What came is put in the film: when the list is the panel's, and once. @type {Promise<void>|null} */ let landing = null;
-  const landed = () => { landing = landing || land().finally(() => { landing = null; }); return landing; };
+  const landed = () => { astray(); landing = landing || land().finally(() => { landing = null; }); return landing; };
   async function land() {
     const of = projectId;
     for (const [id, j] of jobs) {      // one that comes meanwhile too
@@ -506,7 +517,9 @@ function createPanel(host, app) {
     }
   }
   const onJob = (/** @type {any} */ m) => {
-    if (!m || m.projectId !== projectId || !film) return; jobSaid(m.shotId, m); if (m.state === 'made') void landed().then(drain).then(bookNext);
+    if (!m || m.projectId !== projectId || !film) return;
+    const its = film.shots.find((/** @type {any} */ x) => x.id === m.shotId); if (m.state === 'failed' && (!its || its.maker !== m.maker)) { if (NOT_BOOKED[m.code]) under(jobWords(m)); return; }      // stopped for another maker: its line is the other one's
+    jobSaid(m.shotId, m); astray(); if (m.state === 'made') void landed().then(drain).then(bookNext);
     if (m.maker !== 'blender' || m.state !== 'failed') return;
     const how = hows.get(m.shotId); if (how && !how.asked && how.n < MENDS && (m.code === 'E_FAULTS' || m.code === 'E_PROGRAM')) wrong.set(m.shotId, { why: m.why, n: how.n });
     void drain();
@@ -740,7 +753,7 @@ function createPanel(host, app) {
     if (door) void door.commit(projectId, 'film.json');
     if (!quiet) paint(); else count.textContent = t('film.shots', { n: film.shots.length, s: Math.round(total() * 10) / 10 });
     if (shown) mount();
-    return true;
+    astray(); return true;
   }
   async function addOne() {
     if (!film) return;

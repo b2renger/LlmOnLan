@@ -105,10 +105,11 @@ export function unkept(film: string, lines: string[]): void {
     const f = path.join(film, '.gitignore'); if (!straight(film, f)) return; let had = ''; try { had = fs.readFileSync(f, 'utf8'); } catch { /* none yet */ }
     const more = lines.filter((l) => !had.split(/\r?\n/).includes(l)); if (more.length) fs.writeFileSync(f, `${had}${had && !had.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);
 }
-/** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment. */
-export async function put(from: string, to: string): Promise<void> {
+/** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment; it is not put there any more when `wanted` says so meanwhile. */
+export async function put(from: string, to: string, wanted = () => true): Promise<void> {
     const near = `${to}.handwork.tmp`; fs.rmSync(near, { force: true }); fs.copyFileSync(from, near, fs.constants.COPYFILE_EXCL);
     for (let left = 20; ; left--) {
+        if (!wanted()) { fs.rmSync(near, { force: true }); return; }
         try { fs.renameSync(near, to); return; } catch (e) { if (left <= 0) { fs.rmSync(near, { force: true }); throw e; } await new Promise((r) => setTimeout(r, 250)); }
     }
 }
