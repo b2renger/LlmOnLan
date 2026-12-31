@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (12:31-13:21), by day: **simpler people in the films, their letters, and the camera's files on GitHub** (branch `next`, not on `main`)
+
+The owner's answers of 12:23: *"the characters are bad though they should be simpler. No sound. Yes to typeface"*, and yes to publishing the Watch box's nine files with their two privacy sentences.
+
+- **The people of *Matter and light* are a ball, a cap of hair, one body and plain legs** (`simple` in `lol-subjects.mjs`, `908aa2fd`). The old ones had a face, six hairstyles, elbows, knees and shoes: many small parts, each able to look wrong, and too small to read in a film. A seated person brings their own stool, because the model wrote seated people with nothing under them.
+- **Five films the farm's model had written were drawn again, without a line changed:** all hold, nobody floats, nobody sits on air ([the page](reports/2026-12-31-1317-the-simpler-people-are-in-the-films.html)). The seven flat styles keep their people: tried there, clay blurs the hairline and a pointing hand is lost. The owner is asked.
+- **Three open typefaces come with LlmOnLan** (Bricolage Grotesque, Fraunces, Syne), and a menu **Letters** beside *Style* and *Colours* picks one (`82857976`). It shows only in *Matter and light*, and writes `"letters"` in `film.json`. A film that names none keeps the pictures it has already drawn.
+- **The Watch box's files are published** ([senses-1](https://github.com/b2renger/LlmOnLan/releases/tag/senses-1), 12:31). The client's own download code, in Electron, got the nine files (71,551,014 bytes) in 9.3 s, their sums right; asked again, it read them from the disk. With those files and no local copy, `k56` passes 4 of 4 on the processor (`LOL_SENSES_DIR=release`, `4d33dd61`).
+- **Checked:** 2,375 unit tests passed, 0 failed, 1 skipped, on the merge of `main` before the menu; the films' own after it (33, 0 failed); lint 0. The check of tutorial 60 fails, as it should, until its picture is taken.
+- **Not run:** the menu in the client driven for real (written into `k51-j`), the picture of tutorial 60, and the whole harness on `next`: they draw on the graphics card, which another session has until its sweep ends.
+
 ## 2026-12-31 (13:14), **client v0.2.37 published**
 
 (what is in it was written down as it was built: *LOL Motion's shots by other hands, and a film that is looked at*; *on `main` for the next releases*; *what failed on GitHub's Mac, and a test window that stopped drawing*; *Stop as a chat begins to wait, and a film with nothing in it*; *a shot in EffectCraft or AniCraft on a Mac, and a check that hid its failures*)
