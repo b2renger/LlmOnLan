@@ -363,6 +363,10 @@ async function main() {
         // consumer for its frames, which puts the compositor back on the display cadence: 61/s,
         // every run. It is kept deliberately tiny (64x64 jpeg q10) and every frame is acked, because
         // Chromium stops producing after a couple of unacked frames.
+        // That pump can stall in the middle of a run (2026-12-31: one client of four, no frame for minutes, scenarios of half a second
+        // taking up to a minute, four failed for it). Focus emulation asks the same window for its frames by another way, without showing
+        // it: on that very client, 0 frames a second before and 60 after. Never Page.bringToFront: it puts the window on the screen.
+        try { await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }); } catch { /* the pump below is enough most days */ }
         try {
             cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); });
             await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 64, maxHeight: 64, everyNthFrame: 1 });
