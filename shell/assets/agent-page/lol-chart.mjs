@@ -1,0 +1,263 @@
+// lol-chart.mjs — a chart in a film of LOL Motion, drawn from the table a person gave (MOTION_IDEAS_PLAN step 4).
+//
+// A chart is a line of film.json, and no program: "chart": { "table": "table-1", "kind": "bars" | "line" | "number", "names": a column,
+// "values": a column of numbers, "title": "Le mois le plus fort : {top}" }. lol-film.mjs reads the table (/lol-table/<id>.json, this computer
+// only) and gives it here. A figure on the picture is a cell of the table, or is worked out from its cells in `chartOf`; no figure is
+// shown on its way to another one. An empty cell is empty: no bar, a hole in a line, and it counts for nothing.
+//
+// THE ROWS NEVER GO TO THE FARM'S MODEL. What this file says in words (`why`, for the agent; `notes`, for the person; `alias`, for what the
+// film's check quotes) names the columns, and never a cell.
+
+import { poly, circle, clamp, mix } from './lol-shapes.mjs';
+
+/** @typedef {CanvasRenderingContext2D} G */
+/** @typedef {{i: number, name: string, v: number|null, t?: number}} Row */
+export const KINDS = ['bars', 'line', 'number'];
+/** What a title may hold in braces: names of rows, then figures. */ export const FILLS = ['top', 'low', 'first', 'last', 'max', 'min', 'total', 'mean', 'count'];
+/** The figure a chart of kind "number" shows, its line's "show". */ export const SHOWS = ['max', 'min', 'total', 'mean', 'last'];
+/** With more names than this, the bars are those of the largest values. */ const MOST = 12; const LARGEST = 10; /** Dates stay in order: thin bars up to this many, then a line. */ const THIN = 60;
+
+const NB = '\u00a0';
+const flat = (/** @type {any} */ s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+// ---- dates, to put them in order ------------------------------------------------------------------------------------------------
+
+const MONTHS = ['janvier janv january jan', 'fevrier fevr fev february feb', 'mars march mar', 'avril avr april apr', 'mai may', 'juin june jun', 'juillet juil july jul', 'aout august aug', 'septembre sept september sep', 'octobre october oct', 'novembre november nov', 'decembre december dec'].map((x) => x.split(' '));
+const month = (/** @type {string} */ w) => MONTHS.findIndex((l) => l.includes(w)) + 1;
+/** @param {string|number} y @param {string|number} m @param {string|number} [d] @param {any} [h] @param {any} [n] */
+const utc = (y, m, d = 1, h = 0, n = 0) => { const year = Number(y) < 100 ? 2000 + Number(y) : Number(y); const t = new Date(Date.UTC(year, Number(m) - 1, Number(d), Number(h || 0), Number(n || 0))); return t.getUTCMonth() === Number(m) - 1 && t.getUTCDate() === Number(d) ? t.getTime() : NaN; };
+/** A date with its year, as a person writes one; NaN for anything else: a month alone has no year, and its table's order is the right one. @param {string} text @param {boolean} dayFirst 12/03 is March */
+export function moment(text, dayFirst = true) {
+  const s = flat(text).replace(/\b1er\b/, '1').replace(/^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|[a-z]+day),? /, ''); /** @type {RegExpExecArray|null} */ let m;
+  if ((m = /^(\d{4})$/.exec(s))) return utc(m[1], 1);
+  if ((m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?(?:[ t](\d{1,2})[:h](\d{2})(?::\d{2}(?:\.\d+)?)?z?)?$/.exec(s))) return utc(m[1], m[2], m[3] || 1, m[4], m[5]);
+  if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?:[ t](\d{1,2})[:h](\d{2})(?::\d{2})?)?$/.exec(s))) return dayFirst ? utc(m[3], m[2], m[1], m[4], m[5]) : utc(m[3], m[1], m[2], m[4], m[5]);
+  if ((m = /^(\d{1,2})[-/.](\d{4})$/.exec(s))) return utc(m[2], m[1]);
+  if ((m = /^(\d{1,2})[ -]([a-z]+)\.?[ -](\d{4}|\d{2})$/.exec(s))) return month(m[2]) ? utc(m[3], month(m[2]), m[1]) : NaN;
+  if ((m = /^([a-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/.exec(s))) return month(m[1]) ? utc(m[3], month(m[1]), m[2]) : NaN;
+  if ((m = /^([a-z]+)\.?[ -](\d{4}|\d{2})$/.exec(s))) return month(m[1]) ? utc(m[2], month(m[1])) : NaN;
+  if ((m = /^[tq]([1-4])[ /-]?(\d{4})$/.exec(s))) return utc(m[2], Number(m[1]) * 3 - 2);
+  if ((m = /^(\d{4})[ /-]?[tq]([1-4])$/.exec(s))) return utc(m[1], Number(m[2]) * 3 - 2);
+  return NaN;
+}
+/** The moments of those names when every one is a date, else null. 03/04: the day first, unless only the other way is possible, or only the other way is in order. @param {string[]} names @returns {number[]|null} */
+export function momentsOf(names) {
+  if (names.length < 2) return null;
+  const order = (/** @type {number[]} */ l) => l.every((t, i) => !i || t >= l[i - 1]) || l.every((t, i) => !i || t <= l[i - 1]);
+  const ways = [true, false].map((first) => names.map((n) => moment(n, first))).filter((l) => l.every(Number.isFinite)); const good = ways.filter(order);
+  return ways.length ? (good.length === 1 ? good[0] : ways[0]) : null;
+}
+
+// ---- figures, as they are written --------------------------------------------------------------------------------------------------
+
+/** How this column's figures are written: as many decimals as its cells have, two at most unless a small one would become 0; the largest amounts shortened (12,3 M). @param {number[]} all @param {string} lang @param {string} unit */
+export function writer(all, lang, unit = '') {
+  const least = Math.min(...all.map(Math.abs).filter((v) => v > 0), Infinity); const decimals = Math.max(0, ...all.map((v) => (/[.](\d+)$/.exec(String(Number(v.toFixed(9)))) || ['', ''])[1].length));
+  const digits = decimals <= 2 ? decimals : Math.min(decimals, Math.max(2, least < 1 ? 1 - Math.floor(Math.log10(least)) : 0)); const huge = all.some((v) => Math.abs(v) >= 1e7); const u = String(unit || '').trim();
+  /** @param {number} v @param {number} [more] decimals of its own: a mean */
+  const write = (v, more = 0) => {
+    const o = huge && Math.abs(v) >= 1e6 ? { notation: /** @type {const} */ ('compact'), maximumSignificantDigits: 3 } : { maximumFractionDigits: Math.min(9, digits + more) }; const n = Math.abs(v); let s;
+    try { s = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang, o).format(n); } catch { s = new Intl.NumberFormat('en-GB', o).format(n); }
+    s = s.replace(/\s/g, NB); const sign = v < 0 && /[1-9]/.test(s) ? '−' : '';
+    if (!u) return sign + s; if (lang === 'en' && /^[$£€¥]$/.test(u)) return `${sign}${u}${s}`; return `${sign}${s}${lang === 'en' && u === '%' ? '' : NB}${u}`;
+  };
+  return Object.assign(write, { digits });
+}
+
+/** What stands on the picture beside the table's own words, in the film's language; nothing in a language this file does not know. */
+const HERE = /** @type {Record<string, any>} */ ({
+  fr: { and: 'et', part: (/** @type {number} */ n, /** @type {number} */ of) => `les ${n} plus grandes valeurs, sur ${of}`, cropped: 'l’échelle ne part pas de zéro', total: 'au total', mean: 'en moyenne', tie: (/** @type {number} */ n) => `${n}${NB}à égalité` },
+  en: { and: 'and', part: (/** @type {number} */ n, /** @type {number} */ of) => `the ${n} largest of ${of}`, cropped: 'the scale does not start at zero', total: 'in total', mean: 'on average', tie: (/** @type {number} */ n) => `${n} tied` },
+}); const ELSE = { and: '+', part: (/** @type {number} */ n, /** @type {number} */ of) => `${n} / ${of}`, cropped: '', total: '', mean: '', tie: (/** @type {number} */ n) => `= ${n}` };
+
+/** What goes wrong or is worth a word, in the language of the page: the columns are named, never a cell. @param {boolean} fr */
+const SAYS = (fr) => (fr ? {
+  kind: `"kind" d'un graphique : "bars", "line" ou "number".`, show: `"show" d'un graphique : ${SHOWS.map((x) => `"${x}"`).join(', ')}.`,
+  none: (/** @type {string} */ c, /** @type {string} */ l) => `le tableau n'a pas de colonne « ${c} ». Ses colonnes : ${l}.`, words: (/** @type {string} */ c, /** @type {string} */ l) => `la colonne « ${c} » ne contient pas de nombres. Celles qui en ont : ${l || 'aucune'}.`,
+  fill: (/** @type {string} */ w) => `le titre du graphique ne connaît pas {${w}}. Entre accolades : ${FILLS.join(', ')}.`, empty: 'Cette colonne du tableau n\'a aucun nombre : rien à dessiner.',
+  part: (/** @type {number} */ n, /** @type {number} */ of) => `${of} lignes, trop pour être lues : le graphique montre les ${n} plus grandes valeurs, et l'image le dit.`, holes: (/** @type {number} */ n) => (n > 1 ? `${n} lignes n'ont pas de nombre : elles restent vides, et ne comptent pas pour zéro.` : 'Une ligne n\'a pas de nombre : elle reste vide, et ne compte pas pour zéro.'),
+  sorted: 'Les dates n\'étaient pas dans l\'ordre : elles y sont remises.', unread: 'Certaines dates n\'ont pas pu être lues : l\'ordre du tableau est gardé.', long: (/** @type {number} */ n) => `${n} dates, trop pour des barres : le graphique est une ligne.`, one: 'Une seule ligne avec un nombre : le graphique montre ce nombre.',
+  twins: 'Une date est là plusieurs fois : chacune de ses lignes est dessinée.', sum: 'La ligne du total n\'est pas dessinée avec les autres.', told: 'Le titre nomme une ligne du tableau. Le titre est lu par le modèle de la ferme : écris plutôt {top}, {low}, {first} ou {last}.', short: (/** @type {number} */ s) => `Il y a beaucoup à lire : ${s} s lui iraient mieux.`,
+  label: (/** @type {number} */ n) => `étiquette ${n} du graphique`, figure: (/** @type {number} */ n) => `nombre ${n} du graphique`, text: 'un texte du graphique', under: 'la ligne sous le titre du graphique',
+} : {
+  kind: 'a chart\'s "kind": "bars", "line" or "number".', show: `a chart's "show": ${SHOWS.map((x) => `"${x}"`).join(', ')}.`,
+  none: (/** @type {string} */ c, /** @type {string} */ l) => `the table has no column “${c}”. Its columns: ${l}.`, words: (/** @type {string} */ c, /** @type {string} */ l) => `the column “${c}” holds no numbers. Those that do: ${l || 'none'}.`,
+  fill: (/** @type {string} */ w) => `the title of a chart does not know {${w}}. In braces: ${FILLS.join(', ')}.`, empty: 'This column of the table has no number at all: there is nothing to draw.',
+  part: (/** @type {number} */ n, /** @type {number} */ of) => `${of} rows, too many to read: the chart shows the ${n} largest values, and the picture says so.`, holes: (/** @type {number} */ n) => (n > 1 ? `${n} rows have no number: they stay empty, and do not count as zero.` : 'One row has no number: it stays empty, and does not count as zero.'),
+  sorted: 'The dates were out of order: the chart puts them in order.', unread: 'Some dates could not be read: the table\'s own order is kept.', long: (/** @type {number} */ n) => `${n} dates, too many for bars: the chart is a line.`, one: 'Only one row has a number: the chart shows that number.',
+  twins: 'A date is there several times: each of its rows is drawn.', sum: 'The row of the total is not drawn with the others.', told: 'The title names a row of the table. The farm\'s model reads the title: write {top}, {low}, {first} or {last} instead.', short: (/** @type {number} */ s) => `There is a lot to read: ${s} s would suit it better.`,
+  label: (/** @type {number} */ n) => `label ${n} of the chart`, figure: (/** @type {number} */ n) => `figure ${n} of the chart`, text: 'a text of the chart', under: 'the line under the chart\'s title',
+});
+
+// ---- from the table to what is drawn ----------------------------------------------------------------------------------------------------
+
+const holds = (/** @type {any} */ c) => c.kind === 'number' || c.kind === 'share';
+
+/**
+ * What a chart shows, all worked out here: PURE, no page. `broken` is a mistake of its line in film.json, for who wrote it; `nothing` is the table's.
+ * @param {any} chart @param {any} table @param {{lang?: string, fr?: boolean, seconds?: number}} [o] lang: the film's; fr: the page speaks French
+ * @returns {any}
+ */
+export function chartOf(chart, table, o = {}) {
+  const lang = /^[a-z]{2}$/.test(String(o.lang)) ? String(o.lang) : 'en'; const say = SAYS(!!o.fr); const here = HERE[lang] || ELSE; const cols = /** @type {any[]} */ (table.columns); const list = (/** @type {any[]} */ l) => l.map((c) => `“${c.name}”`).join(', ');
+  if (!KINDS.includes(chart.kind)) return { broken: say.kind };
+  if (chart.show !== undefined && !SHOWS.includes(chart.show)) return { broken: say.show };
+  // The exact names: the film's server leaves out the cells of a column that no chart names (tables.ts). LOL Motion puts right a name that only differs by a capital (projects/charts.mjs).
+  const column = (/** @type {any} */ name) => cols.findIndex((c) => c.name === name); const vi = column(chart.values); if (vi < 0) return { broken: say.none(String(chart.values || ''), list(cols)) };
+  if (!holds(cols[vi])) return { broken: say.words(cols[vi].name, list(cols.filter(holds))) };
+  const ni = column(chart.names); if (ni < 0 && (chart.names || chart.kind !== 'number')) return { broken: say.none(String(chart.names || ''), list(cols)) };
+  const raw = String(chart.title || '').replace(/\s+/g, ' ').trim().slice(0, 200); const asked = [...raw.matchAll(/\{\s*([\p{L}\w-]*)\s*\}/gu)].map((m) => m[1].toLowerCase()); const odd = asked.find((w) => !FILLS.includes(w)); if (odd !== undefined) return { broken: say.fill(odd.slice(0, 30)) };
+
+  const named = (/** @type {any} */ c) => ( c === null || c === undefined || String(c).trim() === '' ? '–' : typeof c === 'number' ? String(c).replace('.', lang === 'fr' ? ',' : '.') : String(c).replace(/\s+/g, ' ').trim());
+  /** @type {Row[]} */ let rows = table.rows.map((/** @type {any[]} */ r, /** @type {number} */ i) => ({ i, name: named(r[ni]), v: typeof r[vi] === 'number' && Number.isFinite(r[vi]) ? r[vi] : null })); const notes = [];
+  // The total of a table is not one more of its rows: beside it, every bar is a small one, and it would be the largest.
+  const sum = rows.findIndex((r) => r.v !== null && /^(?:grand |sous-)?tota(?:l|ux)\b|^(?:ensemble|somme|sum)$/.test(flat(r.name)));
+  if (sum >= 0 && rows.length > 2) { const others = rows.reduce((n, r, i) => n + (i === sum ? 0 : r.v || 0), 0); if (Math.abs(others - /** @type {number} */ (rows[sum].v)) <= Math.abs(others) * 0.01 + 1e-9) { rows = rows.filter((_, i) => i !== sum); notes.push(say.sum); } }
+  const times = ni < 0 ? null : momentsOf(rows.map((r) => r.name)); if (times) { rows.forEach((r, i) => { r.t = times[i]; }); const was = rows; rows = [...rows].sort((a, b) => /** @type {number} */ (a.t) - /** @type {number} */ (b.t)); if (rows.some((r, i) => r !== was[i])) notes.push(say.sorted); if (new Set(times).size < times.length) notes.push(say.twins); }
+  else if (ni >= 0 && cols[ni].kind === 'date' && rows.some((r) => Number.isFinite(moment(r.name)))) notes.push(say.unread);
+  const has = /** @type {{i: number, name: string, v: number}[]} */ (rows.filter((r) => r.v !== null)); if (!has.length) return { nothing: say.empty };
+  if (has.length < rows.length) notes.push(say.holes(rows.length - has.length));
+
+  const all = has.map((r) => r.v); const max = Math.max(...all); const min = Math.min(...all); const write = writer(all, lang, cols[vi].unit || (cols[vi].kind === 'share' ? '%' : ''));
+  const total = Number(all.reduce((a, b) => a + b, 0).toFixed(Math.max(write.digits, 0))); const mean = all.reduce((a, b) => a + b, 0) / all.length;
+  const brief = (/** @type {string} */ s, most = 48) => (s.length > most ? `${s.slice(0, most - 1).trimEnd()}…` : s);
+  const join = (/** @type {{name: string}[]} */ l) => { const n = [...new Set(l.map((r) => brief(r.name)))]; return n.length > 3 ? here.tie(l.length) : n.length > 1 ? `${n.slice(0, -1).join(', ')} ${here.and} ${n[n.length - 1]}` : n[0]; };
+  const tops = has.filter((r) => r.v === max); const lows = has.filter((r) => r.v === min); /** @type {Record<string, string>} */ const fills = { top: join(tops), low: join(lows), first: brief(has[0].name), last: brief(has[has.length - 1].name), max: write(max), min: write(min), total: write(total), mean: write(mean, 1), count: writer([all.length], lang)(all.length) };
+  const title = raw.replace(/\{\s*([\p{L}\w-]*)\s*\}/gu, (_, w) => fills[w.toLowerCase()]);
+  if (raw && ni >= 0 && rows.some((r) => { const w = flat(r.name); return w.length > 2 && ` ${flat(raw.replace(/\{[^}]*\}/g, '|'))} `.replace(/[^\p{L}\p{N}]+/gu, ' ').includes(` ${w.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `); })) notes.push(say.told);
+
+  let kind = chart.kind; if (kind !== 'number' && has.length === 1) { kind = 'number'; notes.push(say.one); } if (kind === 'bars' && times && rows.length > THIN) { kind = 'line'; notes.push(say.long(rows.length)); }
+  // The one the eye goes to: the one the title speaks of, else the largest. Many at the same height: none.
+  const show = chart.show || ['total', 'mean', 'min', 'last'].find((x) => asked.includes(x)) || 'max'; const about = kind === 'number' ? ({ max: 'top', min: 'low', last: 'last' })[/** @type {string} */ (show)] || '' : ['top', 'max', 'low', 'min', 'last', 'first'].find((x) => asked.includes(x)) || 'top';
+  const pointed = /top|max/.test(about) ? tops : /low|min/.test(about) ? lows : about === 'last' ? [has[has.length - 1]] : about === 'first' ? [has[0]] : []; const focus = new Set(pointed.length > 3 || (pointed.length === has.length && has.length > 1) ? [] : pointed.map((r) => r.i));
+  let shown = rows; let part = ''; if (kind === 'bars' && !times && rows.length > MOST) { shown = [...has].sort((a, b) => b.v - a.v || a.i - b.i).slice(0, LARGEST); for (const r of has) if (focus.has(r.i) && !shown.includes(r)) shown[shown.length - 1] = r; if (shown.length < rows.length) { part = here.part(shown.length, rows.length); notes.push(say.part(shown.length, rows.length)); } }
+  const figure = kind === 'number' ? { text: { max: fills.max, min: fills.min, total: fills.total, mean: fills.mean, last: write(has[has.length - 1].v) }[/** @type {string} */ (show)] || fills.max, of: show === 'total' ? here.total : show === 'mean' ? here.mean : ni < 0 ? '' : show === 'last' ? fills.last : show === 'min' ? fills.low : fills.top } : null;
+  // Bars are lengths: from zero, always. A line may leave zero when it would be flat, and the picture says it.
+  let lo = Math.min(0, min); let hi = Math.max(0, max); let cropped = false; if (kind === 'line' && max > min && (min > 0 || max < 0) && max - min < 0.25 * Math.max(Math.abs(max), Math.abs(min))) { lo = min - (max - min) * 0.35; hi = max + (max - min) * 0.1; cropped = true; } if (hi === lo) hi = 1;
+  const read = kind === 'bars' ? Math.min(shown.length, times && shown.length > MOST ? 4 : 99) : 3; const need = Math.round((2.4 + 0.25 * read + 0.25 * title.split(' ').length) * 2) / 2; if (o.seconds && o.seconds < need - 0.6) notes.push(say.short(need));
+  return { kind, title, raw, under: [cols[vi].name, part, cropped ? here.cropped : ''].filter(Boolean).join(' · '), column: cols[vi].name, rows: shown, all: rows, focus, dated: !!times, lo, hi, cropped, write, figure, show, notes, say, lang, facts: { max, min, total, mean, count: all.length } };
+}
+
+/** What the film's check quotes in place of a text of the chart: never a cell. One it does not know is “a text of the chart”. @param {any} d */
+export function aliasOf(d) {
+  /** @type {Map<string, string>} */ const told = new Map(); const tidy = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim(); let n = 0;
+  if (d.title) told.set(tidy(d.title), d.raw); told.set(tidy(d.under), d.say.under); const names = new Set(d.all.map((/** @type {Row} */ r) => tidy(r.name)));
+  return (/** @type {string} */ s) => { const x = tidy(s); let is = told.get(x); if (!is) { if (d.title && tidy(d.title).includes(x) && !names.has(x)) is = d.raw; else { n += 1; is = names.has(x) ? d.say.label(n) : /\d/.test(x) ? d.say.figure(n) : d.say.text; } told.set(x, /** @type {string} */ (is)); } return is; };
+}
+
+// ---- what is drawn --------------------------------------------------------------------------------------------------------------------
+
+const out = (/** @type {number} */ x) => 1 - (1 - clamp(x)) ** 4; const both = (/** @type {number} */ x) => { const p = clamp(x); return p * p * (3 - 2 * p); };
+/** Some points of a very long line: of each stretch, its first, its lowest, its highest and its last. The shape and its peaks are the table's. @param {Row[]} run */
+function fewer(run) { if (run.length <= 400) return run; const step = run.length / 100; /** @type {Row[]} */ const l = []; for (let a = 0; a < 100; a += 1) { const s = run.slice(Math.floor(a * step), Math.floor((a + 1) * step)); const by = [...s].sort((x, y) => /** @type {number} */ (x.v) - /** @type {number} */ (y.v)); l.push(...s.filter((r) => r === s[0] || r === by[0] || r === by[by.length - 1] || r === s[s.length - 1])); } return l; }
+/** A bar whose end is round and whose foot is flat. `way`: the side it grows to. */
+function bar(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ r, /** @type {'up'|'down'|'left'|'right'} */ way) {
+  const c = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ a) => Array.from({ length: 7 }, (_, i) => [cx + q * Math.cos((a + i * 15) * Math.PI / 180), cy + q * Math.sin((a + i * 15) * Math.PI / 180)]); const q = Math.max(0.01, Math.min(r, w / 2, h / 2)); const X = x + w; const Y = y + h;
+  return poly(way === 'up' ? [...c(x + q, y + q, 180), ...c(X - q, y + q, 270), [X, Y], [x, Y]] : way === 'down' ? [[x, y], [X, y], ...c(X - q, Y - q, 0), ...c(x + q, Y - q, 90)] : way === 'right' ? [[x, y], ...c(X - q, y + q, 270), ...c(X - q, Y - q, 0), [x, Y]] : [...c(x + q, y + q, 180), [X, y], [X, Y], ...c(x + q, Y - q, 90)]);
+}
+
+/** The colours of a chart in a style: what waits, and what matters. */
+function coloursOf(/** @type {any} */ k) {
+  if (k.name === 'riso') return { quiet: 'q.3', wash: 'q.18', line: 'q1', best: 'p1' }; if (k.name === 'neon') return { quiet: 'd', wash: 'd', line: 'b', best: 'a' };
+  const on = (/** @type {string} */ c, /** @type {number} */ p) => { const [a, b] = [k.hex('ground'), k.hex(c)].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))); return `#${a.map((v, i) => Math.round(mix(v, b[i], p)).toString(16).padStart(2, '0')).join('')}`; };
+  return { quiet: on('b', k.name === 'carnet' ? 1 : 0.62), wash: on('b', 0.3), line: 'b', best: 'a' };
+}
+
+/**
+ * The shot of a chart, for a film in a flat style. `first`: no shot before it, so no passage to wait for.
+ * @param {any} d what chartOf gives @param {any} k the style @param {{first?: boolean}} [o]
+ */
+export function flatChart(d, k, o = {}) {
+  /** @type {any} */ let plan = null; const C = coloursOf(k); const { write } = d;
+  return (/** @type {G} */ g, /** @type {number} */ t, /** @type {{seconds: number, width: number, height: number}} */ s) => {
+    const W = s.width; const H = s.height; const u = Math.min(W, H) / 1080; const least = Math.max(H / 43, 27 * u);
+    if (!plan || plan.W !== W || plan.H !== H) plan = layout(g, W, H, u, least);
+    const P = plan; const begin = o.first ? 0.1 : 0.5; /** Everything is in its place at 58 % of the shot, and stays. */ const pace = clamp((s.seconds * 0.58 - begin) / 2.5, 0.4, 1); const at = (/** @type {number} */ x) => begin + x * pace; const p = (/** @type {number} */ from, /** @type {number} */ to) => clamp((t - at(from)) / (at(to) - at(from)));
+    if (d.title) k.title(g, d.title, { ...P.title, show: p(0, 0.75) }); k.text(g, d.under, { ...P.under, show: p(0.3, 0.8) });
+    (d.kind === 'bars' ? drawBars : d.kind === 'line' ? drawLine : drawNumber)(g, P, p, u);
+  };
+
+  function layout(/** @type {G} */ g, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ u, /** @type {number} */ least) {
+    const x0 = W * 0.07; const x1 = W * 0.93; /** How wide a text is at size 100. */ const wide = (/** @type {string} */ x) => { const b = k.text(g, x, { x: 0, y: 0, size: 100, width: 1e6, show: 0 }); return Math.max(1, b.right - b.left); };
+    const big = d.kind === 'number' ? 62 * u : 92 * u; let top = H * 0.075; /** @type {any} */ let title = null;
+    if (d.title) { for (const z of [1, 0.86, 0.74, 0.62, 0.52, 0.44]) { const b = k.title(g, d.title, { x: x0, y: top, size: big * z, width: x1 - x0, show: 0 }); title = { x: x0, y: top, size: big * z, width: x1 - x0 }; if (b.bottom - b.top <= big * z * 2.4) break; } const b = k.title(g, d.title, { ...title, show: 0 }); top = b.bottom + 14 * u; }
+    const small = Math.max(least, 36 * u); const fit = Math.min(1, (x1 - x0) / (wide(d.under) * small / 100)); const under = { x: x0, y: top, size: Math.max(least, small * fit), width: x1 - x0 }; if (small * fit < least) under.size = small; const down = k.text(g, d.under, { ...under, show: 0 }).bottom;
+    return { W, H, title, under, wide, least, x0, x1, y0: down + 50 * u, y1: H * 0.93, .../** @type {any} */ ({ bars: barsPlan, line: linePlan, number: numberPlan })[d.kind](wide, x0, x1, down + 50 * u, H * 0.93, u, least, W, H) };
+  }
+  /** A name as long as its room: a little smaller, then cut in its middle, so that two names with one beginning stay two. */
+  function cut(/** @type {(x: string) => number} */ wide, /** @type {string} */ name, /** @type {number} */ room, /** @type {number} */ size) { if (wide(name) * size / 100 <= room) return name; let n = name.length; for (; n > 4; n -= 1) { const s = `${name.slice(0, Math.ceil(n * 0.6)).trimEnd()}…${name.slice(name.length - Math.floor(n * 0.4) + 1).trimStart()}`; if (wide(s) * size / 100 <= room) return s; } return `${name.slice(0, 3)}…`; }
+
+  function barsPlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least, /** @type {number} */ W) {
+    const n = d.rows.length; const names = d.rows.map((/** @type {Row} */ r) => r.name); const values = d.rows.map((/** @type {Row} */ r) => (r.v === null ? '–' : write(r.v))); const longest = Math.max(...names.map(wide)); const widest = Math.max(...values.map(wide)); const thin = n > MOST;
+    const slot = (x1 - x0) / n; const size = Math.min(46 * u, slot * 0.92 / longest * 100, slot * 1.02 / widest * 100);
+    if (thin || size >= least) {      // standing, in the table's order
+      const z = thin ? Math.max(least, 34 * u) : size; const up = z * (thin ? 2.1 : 2); const low = z * 1.7; const deep = d.lo < 0 ? z * 1.5 : 0; const bottom = y1 - low; const zero = y0 + up + (bottom - deep - y0 - up) * (d.hi / (d.hi - d.lo));
+      return { stand: true, thin, z, slot, zero, unit: (bottom - deep - y0 - up) / (d.hi - d.lo), bottom, names, values, thick: Math.min(slot * (thin ? 0.72 : 0.62), 150 * u) };
+    }
+    const pitch = Math.min((y1 - y0) / n, 150 * u); const z = clamp(pitch * 0.5, least, 44 * u); const room = Math.min((x1 - x0) * (W > 1.2 * y1 ? 0.36 : 0.42), longest * z / 100); const side = widest * z * 1.25 / 100 + 26 * u; const left = x0 + room + 26 * u + (d.lo < 0 ? side : 0);
+    return { stand: false, thin: false, z, pitch, room, names: names.map((/** @type {string} */ x) => cut(wide, x, room, z)), values, unit: (x1 - side - left) / (d.hi - d.lo), zero: left + (x1 - side - left) * (-d.lo / (d.hi - d.lo)), thick: Math.min(pitch * 0.62, 74 * u), top: y0 + Math.max(0, (y1 - y0 - pitch * n) / 3) };
+  }
+  function drawBars(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
+    const n = d.rows.length; const round = (k.name === 'argile' ? 22 : k.name === 'papier' || k.name === 'neon' ? 5 : 8) * u; const gap = Math.min(0.12, 0.9 / n);
+    d.rows.forEach((/** @type {Row} */ r, /** @type {number} */ i) => {
+      const come = out(p(0.45 + i * gap, 1.15 + i * gap)); const best = d.focus.has(r.i); const lit = best ? both(p(1.95, 2.35)) : 0; const long = r.v === null ? 0 : Math.abs(r.v) * P.unit * come; const less = r.v !== null && r.v < 0;
+      const mid = P.stand ? P.x0 + P.slot * (i + 0.5) : P.top + P.pitch * (i + 0.5); const half = P.thick / 2;
+      const [x, y, w, h] = P.stand ? [mid - half, less ? P.zero : P.zero - long, P.thick, long] : [less ? P.zero - long : P.zero, mid - half, long, P.thick]; const shape = bar(x, y, w, h, round, P.stand ? (less ? 'down' : 'up') : less ? 'left' : 'right');
+      if (long > 1.5) { if (lit < 1) k.shape(g, shape, C.quiet, { seed: i + 1, depth: 0.7 }); if (lit > 0) { g.save(); if (lit < 1) { g.beginPath(); if (P.stand) g.rect(x - 60, less ? y - 60 : y + h * (1 - lit) - (lit > 0.98 ? 60 : 0), w + 120, h * lit + 120); else g.rect(less ? x + w * (1 - lit) : x - 60, y - 60, w * lit + 60, h + 120); g.clip(); } k.shape(g, shape, C.best, { seed: i + 1, depth: 0.7 }); g.restore(); } }
+      const value = p(1 + i * gap, 1.3 + i * gap); const z = P.z * (best ? mix(0.86, 1.22, lit) : 0.86);
+      if (P.stand) {
+        const ends = P.thin && !(best || i === 0 || i === n - 1); if (!ends && !(P.thin && !best && [...d.focus].some((f) => Math.abs(d.rows.findIndex((/** @type {Row} */ q) => q.i === f) - i) * P.slot < P.z * 5))) { const w1 = P.thin ? P.z * 7 : P.slot * 1.3; const tx = clamp(mid, P.x0 + (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0), P.x1 - (P.thin ? P.wide(P.names[i]) * P.z / 200 : 0)); k.text(g, P.names[i], { x: tx, y: P.bottom + P.z * 0.45, size: P.z, align: 'center', width: w1, show: value }); }
+        if (!P.thin || best) k.text(g, P.values[i], { x: mid, y: less ? P.zero + long + P.z * 0.25 : P.zero - long - z * 1.32 - P.z * 0.1, size: z, align: 'center', width: P.slot * 1.5 + (P.thin ? P.z * 7 : 0), show: value });
+      } else {
+        k.text(g, P.names[i], { x: P.x0 + P.room, y: mid - P.z * 0.6, size: P.z, align: 'right', width: P.room * 1.05, show: p(0.35 + i * gap, 0.7 + i * gap) });
+        k.text(g, P.values[i], { x: less ? P.zero - long - 20 * u : P.zero + long + 20 * u, y: mid - z * 0.6, size: z, align: less ? 'right' : 'left', width: P.W, show: value });
+      }
+    });
+    const base = p(0.25, 0.7); if (base > 0) k.line(g, P.stand ? poly([[P.x0, P.zero], [P.x1, P.zero]], false) : poly([[P.zero, P.top], [P.zero, P.top + P.pitch * n]], false), 'letters', 5 * u, { show: base, seed: 90 });
+  }
+
+  /** The line's own room: its two ends have their figure beside them, its best point over it. */
+  function linePlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least) {
+    const z = Math.max(least, 38 * u); const has = d.rows.filter((/** @type {Row} */ r) => r.v !== null); const [first, last] = [has[0], has[has.length - 1]]; const n = d.rows.length; const beside = (/** @type {Row} */ r) => (d.focus.has(r.i) ? 0 : wide(write(r.v)) * z * 0.95 / 100 + 30 * u); const a = x0 + Math.max(beside(first), 14 * u); const b = x1 - Math.max(beside(last), 14 * u);
+    const up = z * 3.3; const down = z * 1.9; const top = y0 + up; const bottom = y1 - down - (d.lo < 0 ? z * 1.4 : 0); const at = d.dated && d.rows[n - 1].t > d.rows[0].t ? (/** @type {Row} */ r) => (/** @type {number} */ (r.t) - d.rows[0].t) / (d.rows[n - 1].t - d.rows[0].t) : (/** @type {Row} */ r) => d.rows.indexOf(r) / Math.max(1, n - 1);
+    const X = (/** @type {Row} */ r) => mix(a, b, at(r)); const Y = (/** @type {number} */ v) => bottom - (v - d.lo) / (d.hi - d.lo) * (bottom - top); /** @type {Row[][]} */ const runs = [[]]; for (const r of d.rows) if (r.v === null) runs.push([]); else runs[runs.length - 1].push(r);
+    // The names under the line: all of them when they can be read, else the first and the last.
+    const step = n > 1 ? Math.min(...d.rows.slice(1).map((/** @type {Row} */ r, /** @type {number} */ i) => X(r) - X(d.rows[i]))) : 1e9; const longest = Math.max(...d.rows.map((/** @type {Row} */ r) => wide(r.name))); const every = n <= 14 && longest * z * 0.9 / 100 < step * 0.94;
+    return { z, a, b, X, Y, bottom, foot: y1 - z * 1.25, runs: runs.filter((r) => r.length).map(fewer), first, last, every, zero: d.cropped ? null : Y(0), dots: n <= 24 };
+  }
+  function drawLine(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
+    const go = both(p(0.5, 1.95)); const pen = mix(P.a - 20 * u, P.b + 20 * u, go); const { X, Y, z } = P; const seen = (/** @type {number} */ x) => clamp((pen - x) / (26 * u));
+    if (P.zero !== null) k.line(g, poly([[P.x0, P.zero], [P.x1, P.zero]], false), 'letters', 5 * u, { show: p(0.25, 0.7), seed: 90 });
+    g.save(); g.beginPath(); g.rect(-50, -50, pen + 50, P.H + 100); g.clip();
+    P.runs.forEach((/** @type {Row[]} */ run, /** @type {number} */ i) => {
+      const line = run.map((r) => [X(r), Y(/** @type {number} */ (r.v))]); if (run.length < 2) return;
+      if (P.zero !== null) k.shape(g, poly([[line[0][0], P.zero], ...line, [line[line.length - 1][0], P.zero]]), C.wash, { flat: true, bare: true, depth: 0.5, seed: 20 + i });
+      k.line(g, poly(line, false), C.line, 11 * u, { seed: 40 + i });
+    }); g.restore();
+    for (const run of P.runs) for (const r of run) if ((P.dots || run.length === 1) && seen(X(r)) > 0) k.shape(g, circle(X(r), Y(/** @type {number} */ (r.v)), (run.length === 1 ? 13 : 10) * u * seen(X(r))), C.line, { flat: true, seed: 60 });
+    if (go > 0 && go < 1) { const run = P.runs.find((/** @type {Row[]} */ l) => X(l[0]) <= pen && X(l[l.length - 1]) >= pen); if (run) { const j = run.findIndex((/** @type {Row} */ r) => X(r) >= pen); const [q, r] = [run[Math.max(0, j - 1)], run[j]]; const w = X(r) - X(q); k.shape(g, circle(pen, mix(Y(q.v), Y(r.v), w > 0 ? (pen - X(q)) / w : 1), 15 * u), C.line, { flat: true, seed: 61 }); } }
+    const name = (/** @type {Row} */ r, /** @type {string} */ align) => k.text(g, r.name, { x: align === 'left' ? Math.min(X(r), P.x1) - 14 * u : align === 'right' ? X(r) + 14 * u : X(r), y: P.foot, size: z * 0.9, align, width: P.every ? P.W : (P.x1 - P.x0) * 0.46, show: clamp((pen - X(r)) / (90 * u)) });
+    if (P.every) for (const r of d.rows) name(r, 'center'); else { name(d.rows[0], 'left'); name(d.rows[d.rows.length - 1], 'right'); }
+    for (const [r, align, x] of /** @type {[Row, string, number][]} */ ([[P.first, 'right', X(P.first) - 28 * u], [P.last, 'left', X(P.last) + 28 * u]])) if (!d.focus.has(r.i) && (r !== P.last || P.last !== P.first)) k.text(g, write(r.v), { x, y: Y(/** @type {number} */ (r.v)) - z * 0.58, size: z * 0.95, align, width: P.W, show: clamp((pen - X(r)) / (90 * u)) });
+    // The one that matters, last: its thread to the ground, its point, its figure, its name.
+    const lit = both(p(1.95, 2.35)); if (lit > 0) d.rows.filter((/** @type {Row} */ r) => d.focus.has(r.i)).forEach((/** @type {Row} */ r, /** @type {number} */ i, /** @type {Row[]} */ all) => {
+      const x = X(r); const y = Y(/** @type {number} */ (r.v)); const low = /** @type {number} */ (r.v) === d.facts.min && d.facts.min < d.facts.max; if (P.zero !== null && Math.abs(P.zero - y) > 30 * u) k.line(g, poly([[x, y], [x, P.zero]], false), C.best, 5 * u, { show: lit, seed: 70 });
+      k.shape(g, circle(x, y, 19 * u * lit), C.best, { seed: 71 + i }); if (all.length > 1 && i && Math.abs(x - X(all[i - 1])) < z * 6) return;
+      const v = write(r.v); const big = z * 1.55; const half = Math.max(P.wide(v) * big, P.wide(r.name) * (P.every ? 0 : z * 0.9)) / 200; const tx = clamp(x, P.x0 + half, P.x1 - half); const y2 = low ? y + 30 * u : y - big * 1.24 - 24 * u; k.text(g, v, { x: tx, y: y2, size: big, align: 'center', width: P.W, show: p(2.05, 2.5) });
+      if (!P.every) k.text(g, r.name, { x: tx, y: low ? y2 + big * 1.22 : y2 - z * 1.15, size: z * 0.9, align: 'center', width: P.W * 0.6, show: p(2.05, 2.5) });
+    });
+  }
+
+  function numberPlan(/** @type {(x: string) => number} */ wide, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ u, /** @type {number} */ least, /** @type {number} */ W, /** @type {number} */ H) {
+    void wide; void W; const few = d.all.length > 1; const strip = few ? Math.min((y1 - y0) * 0.27, 260 * u) : 0; const z = Math.max(least, 58 * u); return { few, strip, z, big: Math.min((y1 - y0 - strip - z * 2.2) * 0.86, 460 * u, H * 0.42) };
+  }
+  /** The figure, whose row it is, and all the rows, small, under it: where it stands among them. */
+  function drawNumber(/** @type {G} */ g, /** @type {any} */ P, /** @type {(a: number, b: number) => number} */ p, /** @type {number} */ u) {
+    const { z } = P; const room = P.x1 - P.x0; const probe = k.title(g, d.figure.text, { x: P.x0, y: 0, size: P.big, width: room, show: 0 }); const high = probe.size; const all = high * 1.02 + (d.figure.of ? z * 1.5 : 0); const free = P.y1 - P.y0 - P.strip - (P.few ? z * 0.6 : 0); const y = P.y0 + Math.max(0, (free - all) * 0.4);
+    k.title(g, d.figure.text, { x: P.x0, y, size: high, width: room * 1.01, color: 'a', show: p(0.55, 1.25) }); if (d.figure.of) k.text(g, d.figure.of, { x: P.x0 + 6 * u, y: y + high * 1.02 + z * 0.12, size: z, width: room, show: p(1.1, 1.6) });
+    if (!P.few) return;
+    const n = d.all.length; const lo = Math.min(0, d.facts.min); const hi = Math.max(0, d.facts.max) || (lo < 0 ? 0 : 1); const zero = P.y1 - P.strip * (-lo / (hi - lo)); const slot = room / n; const thick = Math.max(2, Math.min(slot * 0.68, 90 * u));
+    d.all.forEach((/** @type {Row} */ r, /** @type {number} */ i) => { if (r.v === null) return; const come = out(p(1 + 0.7 * i / n, 1.5 + 0.7 * i / n)); const h = Math.abs(r.v) / (hi - lo) * P.strip * come; if (h < 1) return; const best = d.focus.has(r.i) && p(1.95, 2.2) > 0; k.shape(g, bar(P.x0 + slot * (i + 0.5) - thick / 2, r.v < 0 ? zero : zero - h, thick, h, 5 * u, r.v < 0 ? 'down' : 'up'), best ? C.best : C.quiet, { flat: n > 24, depth: 0.5, seed: i + 1 }); });
+    k.line(g, poly([[P.x0, zero], [P.x1, zero]], false), 'letters', 4 * u, { show: p(0.9, 1.4), seed: 90 });
+  }
+}

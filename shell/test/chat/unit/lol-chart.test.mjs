@@ -1,0 +1,74 @@
+// lol-chart.mjs: what a chart of LOL Motion shows is in the table, or worked out from it. The numbers here are counted by hand.
+import assert from 'node:assert/strict';
+import { chartOf, aliasOf, moment, momentsOf, writer, FILLS } from '../../../assets/agent-page/lol-chart.mjs';
+
+const NB = '\u00a0';
+const table = (rows, kind = 'names', unit = '', num = unit === '%' ? 'share' : 'number') => ({ id: 'table-1', name: '', columns: [{ name: 'Mois', kind, unit: '' }, { name: 'Visiteurs', kind: num, unit }], rows });
+const line = (o = {}) => ({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '', ...o });
+const fr = { lang: 'fr', fr: true };
+const year = [['janvier', 212], ['février', null], ['mars', 1204], ['avril', 380]];
+
+export default async (test) => {
+  await test('a chart: its words in braces are filled from the table, as the film\'s language writes them; an empty cell counts for nothing', () => {
+    const d = chartOf(line({ title: 'Le plus fort : {top}, {max}. Le moins : {low}, {min}. {total} en tout, {mean} par mois, sur {count} ; de {first} à { Last }' }), table(year), fr);
+    assert.equal(d.title, `Le plus fort : mars, 1${NB}204. Le moins : janvier, 212. 1${NB}796 en tout, 598,7 par mois, sur 3 ; de janvier à avril`);
+    assert.deepEqual(d.rows.map((r) => r.v), [212, null, 1204, 380], 'the table\'s order, and the hole stays a hole'); assert.deepEqual([...d.focus], [2]); assert.equal(d.lo, 0); assert.equal(d.hi, 1204);
+    assert.match(d.notes.join(' '), /Une ligne n'a pas de nombre/); assert.equal(d.under, 'Visiteurs');
+    assert.equal(chartOf(line({ title: '{max} in {top}' }), table(year), { lang: 'en' }).title, '1,204 in mars');
+    for (const w of FILLS) assert.ok(!/[{}]|undefined|NaN|null/.test(chartOf(line({ title: `{${w}}` }), table(year), fr).title), w);
+  });
+  await test('a chart: what is wrong in its line is said with the columns\' names, and never a cell', () => {
+    const t = table(year); const b = (o) => chartOf(line(o), t, { lang: 'fr' }).broken;
+    assert.match(b({ kind: 'pie' }), /"bars", "line" or "number"/); assert.match(b({ values: 'visiteurs' }), /no column “visiteurs”\. Its columns: “Mois”, “Visiteurs”/); assert.match(b({ values: 'Mois' }), /holds no numbers\. Those that do: “Visiteurs”/); assert.match(b({ names: '' }), /no column/); assert.match(b({ title: 'Le {best}' }), /does not know \{best\}/); assert.match(b({ show: 'all' }), /"show"/);
+    for (const o of [{ kind: 'pie' }, { values: 'x' }, { values: 'Mois' }, { names: 'x' }, { title: '{x}' }]) assert.doesNotMatch(b(o), /janvier|mars|1204|212/);
+    assert.match(chartOf(line(), table([['a', null], ['b', null]]), {}).nothing, /no number at all/);
+    assert.match(chartOf(line({ title: 'Le record de mars' }), t, fr).notes.join(' '), /nomme une ligne du tableau/); assert.doesNotMatch(chartOf(line({ title: 'Une marsouine' }), t, fr).notes.join(' '), /nomme une ligne/);
+  });
+  await test('a chart: one number, its row and its share; the total and the mean are no row\'s', () => {
+    const n = (o, t = table(year)) => chartOf(line({ kind: 'number', ...o }), t, fr);
+    assert.deepEqual(n({}).figure, { text: `1${NB}204`, of: 'mars' }); assert.deepEqual(n({ show: 'min' }).figure, { text: '212', of: 'janvier' }); assert.deepEqual(n({ show: 'last' }).figure, { text: '380', of: 'avril' });
+    assert.deepEqual(n({ show: 'total' }).figure, { text: `1${NB}796`, of: 'au total' }); assert.equal(n({ show: 'total' }).focus.size, 0); assert.deepEqual(n({ title: 'En tout : {total}' }).figure.of, 'au total', 'the title says which one'); assert.deepEqual(n({ show: 'mean' }).figure, { text: '598,7', of: 'en moyenne' });
+    assert.deepEqual(n({ names: undefined }).figure, { text: `1${NB}204`, of: '' });
+    const one = chartOf(line(), table([['a', null], ['b', 7]]), fr); assert.equal(one.kind, 'number', 'one bar alone says nothing'); assert.equal(one.figure.text, '7'); assert.match(one.notes.join(' '), /Une seule ligne/);
+  });
+  await test('a chart: bars start at zero; a negative one goes the other way; equal ones have no best', () => {
+    let d = chartOf(line(), table([['a', -4], ['b', 6], ['c', 0]]), fr); assert.deepEqual([d.lo, d.hi], [-4, 6]); assert.equal(d.write(-4), '−4'); assert.equal(d.write(0), '0');
+    d = chartOf(line(), table([['a', -4], ['b', -6]]), fr); assert.deepEqual([d.lo, d.hi], [-6, 0]); assert.deepEqual([...d.focus], [0]);
+    d = chartOf(line(), table([['a', 0], ['b', 0]]), fr); assert.deepEqual([d.lo, d.hi], [0, 1]); assert.equal(d.focus.size, 0);
+    d = chartOf(line({ title: '{top}' }), table([['a', 5], ['b', 5], ['c', 1]]), fr); assert.equal(d.title, 'a et b'); assert.equal(d.focus.size, 2);
+    d = chartOf(line({ title: '{top}' }), table([['a', 5], ['b', 5], ['c', 5], ['d', 5], ['e', 1]]), fr); assert.equal(d.title, `4${NB}à égalité`); assert.equal(d.focus.size, 0);
+    d = chartOf(line({ title: 'Le plus petit : {low}' }), table(year), fr); assert.deepEqual([...d.focus], [0], 'the eye goes to the one the title speaks of');
+  });
+  await test('a chart: too many names keeps the ten largest and says so, on the picture and to the person; dates stay in order', () => {
+    const many = Array.from({ length: 24 }, (_, i) => [`ville ${i}`, i === 5 ? null : i * 10]); const d = chartOf(line({ title: '{total}' }), table(many), fr);
+    assert.deepEqual(d.rows.map((r) => r.v), [230, 220, 210, 200, 190, 180, 170, 160, 150, 140]); assert.equal(d.under, 'Visiteurs · les 10 plus grandes valeurs, sur 24'); assert.match(d.notes.join(' '), /24 lignes, trop pour être lues/); assert.equal(d.title, `2${NB}710`, 'the total is the table\'s, not the ten\'s');
+    assert.ok(chartOf(line({ title: '{low}' }), table(many), fr).rows.some((r) => r.v === 0), 'the one the title names is there');
+    const days = (n) => Array.from({ length: n }, (_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), i]);
+    assert.equal(chartOf(line(), table(days(24), 'date'), fr).rows.length, 24); const long = chartOf(line(), table(days(200), 'date'), fr); assert.equal(long.kind, 'line'); assert.equal(long.rows.length, 200); assert.match(long.notes.join(' '), /200 dates/);
+    assert.equal(chartOf(line({ kind: 'line' }), table(many), fr).rows.length, 24, 'a line has room for all');
+  });
+  await test('a chart: the row of a total is not one more bar', () => {
+    const d = chartOf(line({ title: '{top} : {max}' }), table([['a', 5], ['b', 7], ['Total', 12]]), fr); assert.equal(d.title, 'b : 7'); assert.equal(d.rows.length, 2); assert.match(d.notes.join(' '), /ligne du total/);
+    assert.equal(chartOf(line(), table([['Total Energies', 5], ['b', 7], ['c', 9]]), fr).rows.length, 3, 'a name that begins so and is no sum stays');
+  });
+  await test('a chart: dates in order, months alone as the table has them', () => {
+    const d = chartOf(line({ kind: 'line', title: '{first} – {last}' }), table([['12/03/2026', 1], ['1/02/2026', 2], ['25/12/2025', 3]], 'date'), fr); assert.equal(d.title, '25/12/2025 – 12/03/2026'); assert.match(d.notes.join(' '), /remises/); assert.ok(d.dated);
+    assert.deepEqual(chartOf(line({ kind: 'line' }), table([['septembre', 1], ['octobre', 2], ['janvier', 3]]), fr).rows.map((r) => r.v), [1, 2, 3], 'a school year');
+    assert.match(chartOf(line({ kind: 'line' }), table([['12/03/2026', 1], ['printemps', 2]], 'date'), fr).notes.join(' '), /ordre du tableau est gardé/);
+    const day = (y, m, x = 1) => Date.UTC(y, m - 1, x); for (const [s, t] of [['2026-03-12', day(2026, 3, 12)], ['12/03/2026', day(2026, 3, 12)], ['12 mars 2026', day(2026, 3, 12)], ['jeudi 12 mars 2026', day(2026, 3, 12)], ['1er août 2026', day(2026, 8)], ['March 12, 2026', day(2026, 3, 12)], ['févr. 2026', day(2026, 2)], ['03/2026', day(2026, 3)], ['2026', day(2026, 1)], ['T3 2026', day(2026, 7)], ['2026 Q2', day(2026, 4)]]) assert.equal(moment(s), t, s);
+    for (const s of ['mars', '12 mars', '31/02/2026', 'lundi', '12/34', 'v2.0']) assert.ok(Number.isNaN(moment(s)), s);
+    assert.deepEqual(momentsOf(['01/31/2026', '02/28/2026']), [day(2026, 1, 31), day(2026, 2, 28)], 'the month first when only that is a date'); assert.deepEqual(momentsOf(['01/02/2026', '01/03/2026', '01/04/2026'].map((x) => x)), [day(2026, 2), day(2026, 3), day(2026, 4)]); assert.deepEqual(momentsOf(['01/02/2026', '01/05/2026', '02/01/2026']), [day(2026, 1, 2), day(2026, 1, 5), day(2026, 2, 1)], 'the way that is in order');
+  });
+  await test('a chart: a line that would be flat leaves zero, and the picture says it', () => {
+    let d = chartOf(line({ kind: 'line' }), table([['a', 1000], ['b', 1010], ['c', 1005]]), fr); assert.ok(d.cropped && d.lo > 990); assert.match(d.under, /ne part pas de zéro/);
+    d = chartOf(line({ kind: 'line' }), table([['a', 10], ['b', 1010]]), fr); assert.equal(d.lo, 0); assert.ok(!d.cropped); d = chartOf(line(), table([['a', 1000], ['b', 1010]]), fr); assert.equal(d.lo, 0, 'never for bars');
+  });
+  await test('a chart: figures as a person writes them', () => {
+    assert.equal(writer([12.5, 7], 'fr', '%')(12.5), `12,5${NB}%`); assert.equal(writer([12.5, 7], 'en', '%')(12.5), '12.5%'); assert.equal(writer([3], 'en', '€')(3), '€3'); assert.equal(writer([3], 'fr', '€')(3), `3${NB}€`); assert.equal(writer([1234.5678], 'fr')(1234.5678), `1${NB}234,57`); assert.equal(writer([0.00042, 0.5], 'en')(0.00042), '0.00042');
+    assert.equal(writer([12345678, 900000], 'fr')(12345678), `12,3${NB}M`); assert.equal(writer([0.1 + 0.2, 1], 'en')(0.1 + 0.2), '0.3'); assert.equal(writer([-0.001, 5], 'en')(-0.001), '−0.001'); assert.equal(writer([1e-9, 5e6], 'en')(5e6), '5,000,000');
+  });
+  await test('a chart: what the film\'s check quotes holds no cell, a name nor a figure', () => {
+    const d = chartOf(line({ title: 'Le mois le plus fort : {top}' }), table(year), {}); const as = aliasOf(d); assert.equal(as('Le mois le plus fort : mars'), 'Le mois le plus fort : {top}'); assert.equal(as('plus fort : mars'), 'Le mois le plus fort : {top}', 'one of its lines');
+    for (const s of ['janvier', 'mars', 'avril', `1${NB}204`, '1 204', '212', 'jan…ier', 'Visiteurs']) assert.doesNotMatch(as(s), /jan|mars|avril|1.?204|212/, s); assert.match(as('mars'), /^label \d+ of the chart$/); assert.equal(as('mars'), as('mars'));
+  });
+};
