@@ -118,12 +118,13 @@ const scenes = {
     async 'film-notes'(c) {
         const m = (type, x, y) => c.w.cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
         const note = async (n, [x0, y0, x1, y1], words) => { await shot(c, n); await c.w.click('.film-annotate'); const [x, y, wd, ht] = await c.at('.film-noting .chat-proj-annot-layer'); await m('mousePressed', x + wd * x0, y + ht * y0); await m('mouseMoved', x + wd * x1, y + ht * y1); await m('mouseReleased', x + wd * x1, y + ht * y1); await c.w.click('.film-noting textarea'); await c.w.type(words); await c.sleep(300); };
-        await madeFilm(c); await note(3, [0.45, 0.09, 0.93, 0.6], 'Écris « Bienvenue » sur le tableau.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.sleep(900); await shot(c, 3); await note(5, [0.565, 0.12, 0.69, 0.31], c.words[0]);
+        await madeFilm(c); await note(3, [0.035, 0.05, 0.3, 0.21], 'Écris « Bonjour ! », plus grand.'); await c.w.click('.film-noting .chat-proj-annot-send'); await c.sleep(900); await shot(c, 3); await note(1, [0.735, 0.49, 0.83, 0.65], c.words[0]);
         await rings(c, [[1, '.film-annotate'], [2, '.film-noting textarea'], [3, '.film-noting .chat-proj-annot-send'], [3, '.film-note-line'], [5, '.film-fix']]); await c.w.click('.film-noting button', 'Cancel'); await c.sleep(500); await c.w.click('.film-note-off'); await c.sleep(500);
     },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
-        await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
+        await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
+        const make = await f.at('button', 'Make the film');      // where it is now: the new button moved it
         await c.shoot([[1, make], [3, save]], { crop: [290, 130, 665, 519] });
     },
     // Not the shot of the scenes in 3D: what is asked here stays with the shot, and would win over their sentence.

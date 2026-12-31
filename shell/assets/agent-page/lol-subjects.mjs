@@ -6,6 +6,7 @@ import { TAU, clamp, mix, rand, path, circle, box, poly, tube } from './lol-shap
  * Somebody, in every style (the owner, 2026-12-31: "the characters are bad, they should be simpler"): a ball with a cap of hair, one turned body,
  * two plain legs, an arm that is one curve. No face, no elbow, no shoe: the gesture says it. 616 high standing, facing right (turn them with `face: -1`).
  * pose: stand, walk, wave, point, think, cheer, sit, type, hold; seated, they bring their seat (`seat: false`: there is one already). t moves them.
+ * scarf, hat: a colour. Theirs, because only this drawing knows where its neck is: the agent drew a scarf across the eyes (2026-12-31).
  * @param {any} k @param {any} g @param {any} [o]
  */
 function person(k, g, o = {}) {
@@ -21,7 +22,9 @@ function person(k, g, o = {}) {
   arm(A[0]); if (sit && o.seat !== false) k.shape(g, path('M0 -126 C52 -126 80 -122 80 -100 L74 -14 C73 -3 64 0 52 0 L-52 0 C-64 0 -73 -3 -74 -14 L-80 -100 C-80 -122 -52 -126 0 -126 Z'), o.seat || (o.top === 'c' ? 'd' : 'c'), turned);
   for (const s of [-1, 1]) { if (sit) { k.shape(g, tube([[s * 20, -152], [70 + s * 14, -148], [96 + s * 14, -128], [102 + s * 14, -23]], 54, 46), o.legs); continue; } const a = step + (s > 0 ? 0 : Math.PI); k.shape(g, tube([[s * (walk ? 14 : 34), -214 + y], walk ? [Math.cos(a) * 92, -23 - Math.max(0, Math.sin(a)) * 46] : [s * 38, -23]], 56, 46), o.legs); }
   g.save(); g.translate(0, y); k.shape(g, path('M0 -444 C52 -444 71 -412 75 -368 L86 -236 C88 -192 48 -178 0 -178 C-48 -178 -88 -192 -86 -236 L-75 -368 C-71 -412 -52 -444 0 -444 Z'), o.top, turned); k.shape(g, circle(0, -532, 84), o.skin, turned);
-  g.translate(0, -532); g.rotate((side ? -0.24 : 0) + live * Math.sin(t * 1.3) * 0.03); k.shape(g, path('M-86 2 C-86 -52 -46 -86 0 -86 C46 -86 86 -52 86 2 C66 -24 34 -40 -4 -38 C-40 -36 -66 -20 -86 2 Z'), o.hairColor, { painted: true }); g.restore(); arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
+  g.translate(0, -532); g.rotate((side ? -0.24 : 0) + live * Math.sin(t * 1.3) * 0.03); k.shape(g, path('M-86 2 C-86 -52 -46 -86 0 -86 C46 -86 86 -52 86 2 C66 -24 34 -40 -4 -38 C-40 -36 -66 -20 -86 2 Z'), o.hairColor, { painted: true }); if (o.hat) k.shape(g, path('M-88 -26 C-90 -92 -50 -122 0 -122 C50 -122 90 -92 88 -26 C88 -18 84 -16 76 -17 C40 -34 -40 -34 -76 -17 C-84 -16 -88 -18 -88 -26 Z'), o.hat, turned); g.restore();
+  if (o.scarf) { const w = live * Math.sin(t * 1.7) * 5; g.save(); g.translate(0, y); k.shape(g, path(`M12 -436 L54 -444 C64 -404 ${66 + w} -372 ${62 + w} -334 L${20 + w} -330 C${26 + w} -368 24 -402 12 -436 Z`), o.scarf); k.shape(g, path('M-66 -474 C-34 -452 34 -452 66 -474 C82 -472 86 -436 72 -426 C36 -402 -36 -402 -72 -426 C-86 -436 -82 -472 -66 -474 Z'), o.scarf, turned); g.restore(); }
+  arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
 }
 
 /** The things. Each: draw(k, g, o); o.t moves it when it can move. @type {Record<string, {h: number, w: number, holds?: boolean, draw: (k: any, g: any, o: any) => void}>} */
