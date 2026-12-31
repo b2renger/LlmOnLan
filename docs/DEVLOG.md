@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
+
+507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
+
+- **A fault of the client (k51-r), seen here too once looked for:** *The agent is at work in another chat* is said under the film when a press is refused, and the next repaint of the panel erased it: at the end of the film's loading on the Mac, at any choice of another shot here. The refusal
+  is kept now until the agent is free (`refused` in `film-panel.mjs`), whatever the film's page says meanwhile.
+- **Four tests of the Watch box (k55), their first run on a Mac.** The Mac of GitHub looks at 4 to 6 pictures a second, so the box says, rightly, that the computer is slow; the tests took the first sentence under the box for the last one, and one counted on twenty pictures in a time. They wait
+  for *Stopped*, and for the twenty. **Two of them had stopped before their walls**: that nothing leaves the closed page was not checked on a Mac until this second run. `LOL_SLOW_EYE=250` makes the stand-in models as slow as that, on any computer.
+- **Taken in since the check had to run again:** *Go back* overwrote the file that a link in the project led to, outside the project, with the link's own words (found by the work on commands, in v0.2.37 too). It refuses now, by the link's name, before it writes (`restore` in `projectGit.ts`), with its test.
+
 ## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
 
 Thirteen tutorials of LOL Motion and tutorial 62 have a new picture, taken from the client itself with the farm's Qwen4 as the agent (`test/docs-pictures/`): a film made for them, its shots redone, noted, drawn in Blender. ComfyQ is a stand-in in them, and Blender draws them small and on the processor.

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your 3D model turns, as in a studio</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 19:16 · <a href="index.html">all the reports</a></p>
+<h1>Your 3D model turns, as in a studio</h1>
+<p class="lead">Give LOL Motion the file of a 3D model and say “the chair turns on itself”: the film shows it whole, on a clean ground of the film’s colour, in a soft light, and the end of the turn joins its beginning. Your own Blender draws it. It is built and tried on this computer, not released: it is for the version after v0.2.38.</p>
+</header>
+<main>
+<h2>What it looks like</h2>
+<figure>
+<video controls muted loop autoplay playsinline preload="metadata" poster="assets/2026-12-31/turntable-chair.webp" src="assets/2026-12-31/turntable-chair.mp4"></video>
+<figcaption>A chair from a <code>.glb</code> file, 6 seconds, playing over and over. The program behind it is one line.</figcaption>
+</figure>
+<figure>
+<img src="assets/2026-12-31/turntable-eight.webp" alt="Eight models on grounds of different colours: a blue vase, a lamp of chrome and brass, a black screw, a brick building, a red chair, a white chair, three small things of which one is bright pink, a blue plate" loading="lazy">
+<figcaption>Eight models made for the trial: a vase, a lamp of chrome and brass, a screw of 3 millimetres, a building of 41 metres, a chair that lies on its side in its file, a chair without colours, three things together, a plate. The bright pink box is one whose picture is missing: Blender paints it so, and the shot says which picture it is.</figcaption>
+</figure>
+<figure>
+<img src="assets/2026-12-31/turntable-before-after.webp" alt="Four models, each twice at the left on a flat grey ground with a hard shadow, and twice at the right on a clear ground in a soft light" loading="lazy">
+<figcaption>The same four models. Left: with the words the agent has in v0.2.38, where the camera goes round and the shadow turns with it. Right: the turntable, where the model turns and the light stays.</figcaption>
+</figure>
+<p><strong>These pictures are not exactly what people will get.</strong> The graphics card was lent to ComfyQ, so the processor drew them with Cycles, Blender’s slow and exact engine. The shots of LOL Motion use EEVEE, its fast one. The light and the ground are the same; shiny things will look different.</p>
+
+<h2>How one uses it</h2>
+<ol>
+<li>On a shot, choose <strong>3D, by Blender</strong>, then <strong>A 3D file of mine…</strong> (it was “A Blender file of mine…”).</li>
+<li>Choose a <code>.glb</code>, a <code>.gltf</code>, an <code>.obj</code> or a <code>.blend</code>. The file is only read: the film keeps a copy.</li>
+<li>Write what turns, and press <strong>Make this shot</strong>. If the model lies on its side, say so.</li>
+</ol>
+
+<h2>What was tried</h2>
+<table>
+<tr><th>Tried</th><th>Result</th></tr>
+<tr><td>12 models, through the client’s code and the real Blender</td><td>All listed in about 2 seconds, and drawn small. The files are as they were.</td></tr>
+<tr><td>5 broken files</td><td>Refused, with the reason in words.</td></tr>
+<tr><td>2 files of about 300 MB</td><td>Read in 14 and 37 seconds, with up to 5 GB of memory.</td></tr>
+<tr><td>The seam of the turn</td><td>The picture that would come after the last is the first one, to the pixel or nearly. Each picture turns by the same angle.</td></tr>
+</table>
+
+<h2>Three faults found on the way</h2>
+<ul>
+<li><strong>Every movement of a Blender shot was softened at both ends,</strong> also when the agent asked for a steady one. It is so in v0.2.37, which people have. Mended, for v0.2.38.</li>
+<li><strong>With a file of yours, the camera could look at the ground in place of the model,</strong> and a part that moved could be left out of the picture. Mended, for v0.2.38, which is the first version with files of yours.</li>
+<li><strong>A model received from somebody could make your computer sign in on theirs.</strong> A 3D file may say that its picture is on another computer, and Windows gives your name there when it looks. LlmOnLan now refuses such a <code>.glb</code>, <code>.gltf</code> or <code>.obj</code> before Blender looks. A <code>.blend</code> file is not checked for this: it is opened as Blender opens it.</li>
+</ul>
+
+<h2>What is not checked</h2>
+<ul>
+<li><strong>How it looks, and how long it takes, with EEVEE on a graphics card.</strong> The script is ready and waits for the card: these four models, the old way and the new one.</li>
+<li><strong>The time on a school laptop and on a MacBook M1.</strong> Nothing was measured there. On the processor alone, one picture of 1280 × 720 takes 7 to 22 seconds here, and a turn of 6 seconds is 180 pictures: a computer without a graphics chip that Blender can use is not for this.</li>
+<li><strong>Whether the agent uses it by itself.</strong> Ten sentences are ready for the farm’s model, and wait for their turn on the Spark.</li>
+<li><strong>The whole path by clicks in the client,</strong> which waits for its turn too, and anything on a Mac.</li>
+<li>A model from another program than Blender, such as SketchUp, Rhino or a scanner.</li>
+</ul>
+
+<h2>To know</h2>
+<ul>
+<li>The privacy page has your sentence of 17:48, word for word, marked “not released yet”.</li>
+<li>Shots drawn by Blender now have 30 pictures a second, as the film, in place of 25. A steady turn needs it, and it is a fifth more to draw.</li>
+<li>Other formats (<code>.fbx</code>, <code>.stl</code>, <code>.usd</code>) are refused, and the message says which ones are taken.</li>
+<li>A model that already moves by itself goes on moving, so the end of its turn may not join the beginning.</li>
+</ul>
+</main>
+</body>
+</html>
