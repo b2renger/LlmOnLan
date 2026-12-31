@@ -697,7 +697,8 @@ function createPanel(host, app) {
   const SCHED_WHY = { text: 'project.schedNoText', thread: 'project.schedNoThread', spec: 'project.schedBadTime' };
 
   async function startSched() {
-    if (!projectId || (app.filmTables && await app.filmTables.stops(schedText))) return;      // in a film's chat: the lines of a table do not go in silence
+    if (!projectId) return;
+    if (schedText.value.trim() && app.filmTables && await app.filmTables.stops(schedText)) return;      // in a film's chat: the lines of a table do not go in silence
     const spec = schedKind.value === 'at' ? { at: schedTime.value } : { every: Number(schedMin.value) };
     // The model the picker shows now: a typed message carries it in its draft, and a scheduled one must too (on a farm
     // known only by its address there is no default to fall back on — the real run on qwen3.8 found it).
