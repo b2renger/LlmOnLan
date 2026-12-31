@@ -111,7 +111,7 @@ export default [
             h.eq([w.memory.full.ended, w.memory.room.ended, w.memory.room.out], ['memory', 'done', 'reached 300 MB\n'], 'over its memory a program is ended; under it, it runs');
             if (w.memory.endless) h.eq(w.memory.endless.ended, 'memory', 'a program that fills the memory without end is ended');
             h.note(w.memory.endless ? 'a program that fills the memory without end: ended' : 'the program that fills the memory without end is not run here (only where CI is set)');
-            h.eq(w.windows, 1, 'no window is left but the page\'s');
+            h.eq(w.windows, { during: 1, after: 0 }, 'one window while a program runs, none left after');
         },
     },
     {
