@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-31 (22:12-23:01), by day: **a film in a person's own colours** (branch `motion-colours`, from `next-239`, not on `main`)
+## 2026-12-31 (22:12-23:13), by day: **a film in a person's own colours** (branch `motion-colours`, from `next-239`, not on `main`)
 
 MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what does not follow: [client.md](context/client.md) ▸ *A person's own colours*.
 
@@ -17,7 +17,9 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 - **Found by looking, and changed:** *Neon* in a light set of colours came out washed and pink: its ground is made darker, and its colours brighter before they are made lighter. *Two-ink print* had no way to print a third colour of the person's: it has a fourth ink now, for them only. A code of seven characters was cut in its field.
 - **Seen:** one same film (a street with a person and a school, bars with a robot, a stage in *matter and light*) in the eight styles, two moments each, in its own palette, in a light set and in a dark one; three shots by Blender 5.1. All drawn by the processor.
 - **Run:** the unit tests on Electron's Node, 2,307 green up to `studio`, where the run stopped on a call to this computer that got no answer (`connect ETIMEDOUT 127.0.0.1`, in a test of the Preview this work does not touch), then `studio` and the ten files after it alone, 192 green; two red, of the tutorials: 66, 67 and 69 are on other branches, and the picture of 68 is not taken. Lint 0, build. The harness, drawn by the processor: `k63` (real keys and clicks, the pixels of the film's page read, no request to the farm counted) and the eighteen of `k51`. The film's own check, on the two sets, in the eight styles for the light one and in the seven flat ones for the dark one: nothing to say; on a set made too faint on purpose, it speaks of the title and of the bars' names.
-- **Seen in passing, not touched:** the network share of a project gives no `lol-*.mjs` (`studio.ts`, on purpose, with its test), and a film's page is one line that loads one: a film shared from LOL Vibe should show nothing on another computer. Read in the code, not tried; LOL Motion has no button to share one
+- **A film without colours of its own is what it was:** the sixteen palettes drawn with the library of `next-239` and with this one, 34 pictures (*Matter and light* among them): the same files, byte for byte.
+- **Seen in passing, not touched:** the network share of a project gives no `lol-*.mjs` (`studio.ts`, on purpose, with its test), and a film's page is one line that loads one: a film shared from LOL Vibe should show nothing on another computer. Read in the code, not tried; LOL Motion has no button to share one.
+- **Not run:** `k59` (the words of a shot, whose first line at the start of a reply this work shares): the test window was never free before the evening's calm. The scene of tutorial 68: read by Node only. *Matter and light* in the dark set was looked at, not checked by the film's page.
 - **Not checked:** Blender's EEVEE and the graphics card; the farm's model told of the five colours; a Mac; the system's own colour window, which the harness cannot show. **Not good enough yet:** the fourth colour comes from the second, so a tree is not always green; the red of a title in *Neon* turns towards pink.
 
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
