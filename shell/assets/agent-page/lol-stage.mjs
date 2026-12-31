@@ -64,6 +64,12 @@ function hides(f, eye, p) {
   let near = -1e9; let far = 1e9; for (let j = 0; j < 3; j += 1) { if (Math.abs(d[j]) < 1e-9) { if (Math.abs(o[j]) > h[j]) return false; continue; } const u = (-h[j] - o[j]) / d[j]; const v = (h[j] - o[j]) / d[j]; near = Math.max(near, Math.min(u, v)); far = Math.min(far, Math.max(u, v)); } return near < far && near > 0 && near < 0.985;
 }
 
+/** Is this whole form shut inside that one? Only in a box, a ball, a tube or a disc one cannot see through. */
+function shut(f, g) {
+  if (f === g || !['box', 'ball', 'tube', 'disc'].includes(g.kind) || g.clear || g.meld || MATTER[g.matter]?.clear) return false; const { h, q, at } = box(g); const back = [-q[0], -q[1], -q[2], q[3]];
+  return corners(f).every((p) => { const [x, y, z] = qrot(back, p.map((v, j) => v - at[j])).map((v, j) => Math.abs(v) / h[j]); return g.kind === 'ball' ? x * x + y * y + z * z < 1 : g.kind === 'box' ? Math.max(x, y, z) < 1 : Math.hypot(x, z) < 1 && y < 1; });
+}
+
 // ---------------------------------------------------------------- the camera
 /** The width of the picture over its height: a page holds one film. */ let WIDE = 16 / 9; const tall = () => WIDE < 1.1; const LENS = { macro: 2.1, close: 1.85, medium: 1.6, wide: 1.35 }; const FILL = { macro: 1.55, close: 0.86, medium: 0.7, wide: 0.62 }; const BLUR = { macro: 0.6, close: 0.42, medium: 0.3, wide: 0.16 };
 const axes = (eye, target) => { const ahead = norm(target.map((x, j) => x - eye[j])); const right = norm(cross(ahead, [0, 1, 0])); return { ahead, right, up: cross(right, ahead) }; };
@@ -157,6 +163,7 @@ const say = FR ? {
   forms: (n) => `${n} formes à la fois, avec les lettres : l'image en tient ${MAX}, les dernières n'y sont pas. Enlève ce qui ne se verrait pas.`,
   bare: (t) => `pendant ${s1(t)} s il n'y a rien dans l'image. Ce dont parle le plan est déjà là quand il commence, et reste jusqu'à sa fin.`,
   sunk: (key, v) => `« ${key} » a les pieds dans le sol pendant ${s1(v)} s : sa place en y est sous 0 (wind passe sous 0 avant de monter).`, tiny: ([key, v]) => `« ${key} », la plus grande chose nommée, ne fait que ${Math.round(v * 100)} % de la hauteur de l'image : see: '${key}', une taille plus proche, ou enlève ce qui oblige la caméra à reculer.`,
+  shut: (key, by, z) => `« ${key} » est enfermé dans « ${by} » pendant tout le plan : personne ne le voit. Sors-le devant (z au-dessus de ${s1(z)}), ou donne à « ${by} » matter: 'glass'.`,
   same: 'il ressemble au plan d\'avant : même fond, même taille, même place dans l\'image. Changes-en deux sur trois.', leave: 'il n\'a pas de leave : la coupe qui le suit est morte.', mute: 'le dernier plan ne dit rien : un nom, une date, un lieu.',
 } : {
   see: (x, all) => `see: ${JSON.stringify(x)} names nothing in things (${all.join(', ')}).`,
@@ -168,6 +175,7 @@ const say = FR ? {
   forms: (n) => `${n} forms at once, letters included: the picture holds ${MAX}, the last ones are not in it. Take out what nobody would miss.`,
   bare: (t) => `for ${s1(t)} s nothing is in the picture. What the shot is about is already there when it starts, and stays until its end.`,
   sunk: (key, v) => `“${key}” has its feet in the ground for ${s1(v)} s: its y is under 0 (wind goes under 0 before it rises).`, tiny: ([key, v]) => `“${key}”, the largest named thing, is only ${Math.round(v * 100)} % of the picture high: see: '${key}', a closer size, or take out what makes the camera stand back.`,
+  shut: (key, by, z) => `“${key}” is shut inside “${by}” for the whole shot: nobody sees it. Bring it out in front (z above ${z.toFixed(1)}), or give “${by}” matter: 'glass'.`,
   same: 'it looks like the shot before it: the same ground, the same size, the same place in the picture. Change two of the three.', leave: 'it has no leave: the cut after it is dead.', mute: 'the last shot says nothing: a name, a date, a place.',
 };
 
@@ -201,9 +209,10 @@ function faults(P, s, before, after, last) {
   const many = P.words.filter((w) => w.on !== 'caption').length; if (many > 2) out_.push(say.many(many));
   let bare = 0; for (let t = 0.2; t < P.S - 0.3; t += step) { const c = P.camera(t); const r = P.things(t); const there = [...(Array.isArray(r) ? [r] : Object.values(r)).map(flat), ...P.stand.filter((x) => t > (x.w.at ?? 0.1) + 0.15).map((x) => [x.f])].some((all) => { const p = all.flatMap(corners).map((q) => seen(c, q)).filter((q) => q[2] > 0.05); if (!p.length) return false; const xs = p.map((q) => clamp(q[0], -WIDE / 2, WIDE / 2)); const ys = p.map((q) => clamp(q[1], -0.5, 0.5)); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) > 0.045; }); if (!there) bare += step; }
   if (bare > 0.45) out_.push(say.bare(bare));
-  const sunk = {}; const tall_ = {}; for (let t = 0.1; t < P.S - 0.1; t += step) { const r = P.things(t); for (const [key, forms] of Array.isArray(r) ? [['things', r]] : Object.entries(r)) { const all = flat(forms).filter((f) => f.kind !== 'cut'); for (const f of all) if (f.kind === 'figure' && f.name === 'person') { const foot = f.at[1] - f.size[1]; if (foot < -0.06 * f.size[1] * 2 && foot > -1.4 * f.size[1]) { sunk[key] = (sunk[key] || 0) + step; break; } } }
+  const sunk = {}; const tall_ = {}; const kept = {}; for (let t = 0.1; t < P.S - 0.1; t += step) { const r = P.things(t); for (const [key, forms] of Array.isArray(r) ? [['things', r]] : Object.entries(r)) { const all = flat(forms).filter((f) => f.kind !== 'cut'); for (const f of all) if (f.kind === 'figure' && f.name === 'person') { const foot = f.at[1] - f.size[1]; if (foot < -0.06 * f.size[1] * 2 && foot > -1.4 * f.size[1]) { sunk[key] = (sunk[key] || 0) + step; break; } } }
+    if (!Array.isArray(r) && !flat(r).some((f) => f.kind === 'cut')) { const by = Object.entries(r).flatMap(([key, forms]) => flat(forms).map((f) => ({ key, f }))); for (const key of Object.keys(r)) { const own = by.filter((x) => x.key === key); if (!own.length || kept[key] === false) continue; const round = own.map((x) => by.find((y) => y.key !== key && shut(x.f, y.f))); kept[key] = round.every(Boolean) && round[0]; } }
     for (const [key, v] of Object.entries(heights(P, t))) tall_[key] = Math.max(tall_[key] || 0, v); }
-  for (const [key, v] of Object.entries(sunk)) if (v > 0.15) out_.push(say.sunk(key, v)); const all = Object.entries(tall_); if (all.length && Math.max(...all.map((x) => x[1])) < 0.28) out_.push(say.tiny(all.sort((a, b) => b[1] - a[1])[0]));
+  for (const [key, v] of Object.entries(sunk)) if (v > 0.15) out_.push(say.sunk(key, v)); for (const [key, v] of Object.entries(kept)) if (v) out_.push(say.shut(key, v.key, inside(corners(v.f)).hi[2])); const all = Object.entries(tall_); if (all.length && Math.max(...all.map((x) => x[1])) < 0.28) out_.push(say.tiny(all.sort((a, b) => b[1] - a[1])[0]));
   if (before && before.things && before.ground === s.ground && (before.size || 'medium') === (s.size || 'medium') && (before.to || before.size || 'medium') === (s.to || s.size || 'medium') && (before.side || 'center') === (s.side || 'center') && (before.from || '') === (s.from || '')) out_.push(say.same);
   if (after && !s.leave) out_.push(say.leave); if (last && !P.words.length) out_.push(say.mute);
   return [...new Set(out_)];

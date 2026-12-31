@@ -64,6 +64,14 @@ export default (test) => {
     assert.match(one({ words, see: 'ball', things: () => ({ ball, wall }) }), /“hello” can be read for .*a thing hides it for/); assert.equal(one({ words }), '');
   });
 
+  // The bread of 2026-12-31, made in LOL Motion: the oven's fire was drawn inside the oven, and the film showed a black box.
+  test('lol-stage: a thing shut inside another for the whole shot is told, with the depth that brings it out', async () => {
+    await ready(); const one = (/** @type {any} */ things) => said(film({ words: [], things }))[0].join(' ');
+    const oven = { kind: 'box', at: [-0.55, 0.62, -0.1], size: [0.5, 0.62, 0.4], round: 0.06, color: 'a' }; const fire = (/** @type {number} */ z) => ({ kind: 'box', at: [-0.55, 0.62, z], size: [0.34, 0.28, 0.015], color: 'c', glow: 2 });
+    assert.match(one(() => ({ oven, fire: fire(0.115) })), /“fire” is shut inside “oven” for the whole shot: nobody sees it\. Bring it out in front \(z above 0\.3\)/);
+    for (const [why, things] of /** @type {[string, any][]} */ ([['in front', () => ({ oven, fire: fire(0.31) })], ['through glass', () => ({ oven: { ...oven, matter: 'glass' }, fire: fire(0.115) })], ['it comes out', (/** @type {number} */ t) => ({ oven, fire: fire(0.115 + 0.2 * Math.min(1, t)) })], ['its own part', () => ({ oven: [oven, fire(0.115)] })]])) assert.doesNotMatch(one(things), /shut inside/, why);
+  });
+
   // Four films of the farm's model, 2026-12-31: letters beside a flat row were tiny, those of a thing on one side were cut by the edge, those of
   // a shot that begins on a detail came before the camera could show them, and a phone's picture kept a phrase on one line, small.
   test('lol-stage: solid letters are whole and large enough, whatever they stand beside, in the three shapes', async () => {
