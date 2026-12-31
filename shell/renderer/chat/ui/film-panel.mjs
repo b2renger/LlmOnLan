@@ -87,6 +87,9 @@ const hereKey = (projectId) => `film-here:${projectId}`;
 /** As a turn begins, by chat: the film's list, with the person's own colours, charts and cards, and its files. The agent may write it again without them. @type {Map<string, Promise<{film: any, paths: string[]}|null>>} */ const listThen = new Map();
 /** Blender's shots to draw, by film. @type {Map<string, Map<string, {n: number, asked: boolean}>>} */ const inLine = new Map();
 
+/** The film a person was preparing when the panel went: the workbench takes it away ten seconds after they look elsewhere. Its tables: ui/film-tables.mjs. */
+const begun = { about: '', style: 'affiche', format: 'wide', length: '20', palette: '', own: /** @type {Record<string, string>|null} */ (null) };
+
 /** @param {any} app */
 export function install(app) {
   installTables(app);
@@ -279,11 +282,11 @@ function createPanel(host, app) {
   const { box: about, note: aboutLong, fits: aboutFits } = roomy('film-about', MOST.about); about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
   const ideas = make('p', 'film-ideas chat-proj-note', t('film.ideas'));
   ideas.append(...Object.keys(IDEAS).map((k) => { const words = t(/** @type {any} */ (IDEAS[k])); return button(words, 'film-idea', () => { about.value = words; aboutFits(); about.focus(); }); }));
-  let style = 'affiche'; let format = 'wide';
+  let { style, format } = begun; about.value = begun.about;
   const colours = choice(t('film.colours'), [], 'film-colours');
   const paintColours = (/** @type {HTMLSelectElement} */ s, /** @type {string} */ of, /** @type {string} */ now) => { s.replaceChildren(...[...(/** @type {any} */ (STYLES)[of] || []).map((/** @type {string} */ p) => [p, t(/** @type {any} */ (PALETTE_NAME[p]))]), ...ownLines(now === OWN)].map(([v, words]) => { const o = make('option', '', words); o.value = v; return o; })); if (now) s.value = now; };
   // Your colours…, for a film to make: its list has them from the start. The palette it had is what Cancel goes back to.
-  let paletteThen = ''; const newOwn = coloursForm(doc, app, { style: () => style, left: () => { paintColours(colours, style, paletteThen); colours.focus(); } });
+  let paletteThen = begun.palette; const newOwn = coloursForm(doc, app, { style: () => style, left: () => { paintColours(colours, style, paletteThen); colours.focus(); } });
   colours.addEventListener('change', async () => { if (colours.value !== EDIT) { if (colours.value !== OWN) { newOwn.close(); paletteThen = colours.value; paintColours(colours, style, paletteThen); } return; } const from = await fiveOf(style, paletteThen); paintColours(colours, style, OWN); void newOwn.show(from); });
   /** Buttons of which one is pressed. @param {string} label @param {string[]} ids @param {(id: string) => any[]} inside @param {(id: string) => void} pick @param {string} now @param {string} cls */
   const group = (label, ids, inside, pick, now, cls) => {
@@ -293,8 +296,8 @@ function createPanel(host, app) {
   };
   const styles = group(t('film.style'), Object.keys(STYLES), (id) => { const img = make('img'); img.src = new URL(`../../assets/motion/${id}.webp`, import.meta.url).href; img.alt = ''; return [img, make('span', '', t(/** @type {any} */ (STYLE_NAME[id])))]; }, (id) => { style = id; paletteThen = ''; paintColours(colours, id, newOwn.open ? OWN : ''); if (newOwn.open) newOwn.tell(); }, style, 'film-styles');
   const formats = group(t('film.format'), Object.keys(FORMATS), (id) => [make('span', `film-shape is-${id}`), make('span', '', t(/** @type {any} */ (FORMAT_NAME[id])))], (id) => { format = id; }, format, 'film-formats');
-  const length = choice(t('film.length'), LENGTHS.map((n) => [String(n), t('film.seconds', { n })]), 'film-length'); length.value = '20';
-  paintColours(colours, style, '');
+  const length = choice(t('film.length'), LENGTHS.map((n) => [String(n), t('film.seconds', { n })]), 'film-length'); length.value = begun.length;
+  paintColours(colours, style, begun.own ? OWN : begun.palette); if (begun.own) newOwn.again(begun.own);
   const go = make('button', 'btn-accent film-make', t('film.make')); go.type = 'submit'; go.title = t('film.tipMake');
   const line = make('div', 'film-line');
   const field = (/** @type {string} */ words, /** @type {HTMLElement[]} */ ...el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), ...el); return l; };
@@ -381,14 +384,14 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
-      const list = newFilm({ lang, format, style, palette: colors ? paletteThen : colours.value, colors }); newOwn.close(); paintColours(colours, style, list.palette);
+      const list = newFilm({ lang, format, style, palette: colors ? paletteThen : colours.value, colors });
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(list)]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
+      settled(); Object.assign(begun, { about: '', own: null }); newOwn.close(); paintColours(colours, style, list.palette); about.value = '';
       const th = await openFilm(id, name);
       guards.set(th.id, { projectId: id, files, ids: [] });
-      about.value = '';
       void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value), list) });
     } catch (e) { homeNote.textContent = t('film.failed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }); }
     go.disabled = false;
@@ -1253,7 +1256,7 @@ function createPanel(host, app) {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
     debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }
