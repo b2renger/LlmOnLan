@@ -207,8 +207,8 @@ export default (/** @type {any} */ test) => {
   });
 
   test('blender: a program that only draws runs by itself; one that names a file, the network, another module or a way round waits for a yes', () => {
-    for (const ok of ["light('day'); ball('open book', 2, color='c')", 'import math\nfrom math import sin, cos\nimport bpy, mathutils\nx = sin(SECONDS)', 'from mathutils import Vector  # a point', 'import random as r', "bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1)); adopt(bpy.context.object, 'a')"]) assert.ok(onlyDraws(ok), ok);
-    for (const no of ['import os', 'import math, os', 'x = 1; import os', 'if x: import os', 'from urllib.request import urlopen', "open('C:/x')", 'exec ("1")', '().__class__', "bpy.ops.wm.save_as_mainfile(check=True)", "img.filepath = 'x'", "bpy.data.libraries.load('x')", 'bpy.app.driver_namespace', '  import socket', 'from . import x', "getattr(bpy, 'ap' + 'p')", 'import importlib']) assert.ok(!onlyDraws(no), no);
+    for (const ok of ["light('day'); ball('open book', 2, color='c')", 'import math\nfrom math import sin, cos\nimport bpy, mathutils\nx = sin(SECONDS)', 'from mathutils import Vector  # a point', 'import random as r', "ball('loaded', 1); saved = 2", "bpy.ops.mesh.primitive_torus_add(location=(0, 0, 1)); adopt(bpy.context.object, 'a')"]) assert.ok(onlyDraws(ok), ok);
+    for (const no of ['import os', 'import math, os', 'x = 1; import os', 'if x: import os', 'from urllib.request import urlopen', "open('C:/x')", 'exec ("1")', '().__class__', "bpy.ops.wm.save_as_mainfile(check=True)", "img.filepath = 'x'", "bpy.data.libraries.load('x')", "tex.image = bpy.data.images.load('C:/x.png')", 'f = bpy.data.fonts.load', "img.filepath_raw = 'x'", "img.save()", "bpy.ops.clip.open(directory='x')", 'bpy.app.driver_namespace', '  import socket', 'from . import x', "getattr(bpy, 'ap' + 'p')", 'import importlib']) assert.ok(!onlyDraws(no), no);
   });
 
   test('long texts: forty shots of 20,000 characters go in messages the agent takes, each shot whole; the other shots, the look and ComfyQ get the beginning only', () => {
