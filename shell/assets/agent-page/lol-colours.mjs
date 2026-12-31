@@ -33,9 +33,9 @@ export function asDrawn(name, five) {
   if (name === 'neon') { now.ground = blend(now.ground, '#000000', 0.55); for (const x of ['a', 'b', 'c']) for (let i = 0; i < 24 && contrast(now[x], now.ground) < 2 * FAINT; i += 1) now[x] = Math.max(...rgb(now[x])) < 255 ? blend('#000000', now[x], 1.12) : blend(now[x], '#ffffff', 0.1); }
   return now;
 }
-/** The pairs of the five that are too close to read in this style: the ink and the background; then a colour that is read on neither of them, or is the background itself. @param {string} name @param {Record<string, string>} five @returns {[string, string][]} */
+/** The pairs of the five that are too close to read in this style: the ink and the background; then a colour that is read on neither of them, or is the background but for a shade. @param {string} name @param {Record<string, string>} five @returns {[string, string][]} */
 export function tooClose(name, five) {
-  const now = asDrawn(name, five); const close = (/** @type {string} */ x, /** @type {string} */ y) => contrast(now[x], now[y]) < FAINT;
+  const now = asDrawn(name, five); const close = (/** @type {string} */ x, /** @type {string} */ y) => contrast(now[x], now[y]) < FAINT; const same = (/** @type {string} */ x) => { const [p, q] = [rgb(now[x]), rgb(now.ground)]; return p.every((v, i) => Math.abs(v - q[i]) < 24); };
   if (close('ink', 'ground')) return [['ink', 'ground']];
-  return FIVE.slice(2).filter((x) => now[x] === now.ground || (close(x, 'ground') && close(x, 'ink'))).map((x) => [x, 'ground']);
+  return FIVE.slice(2).filter((x) => same(x) || (close(x, 'ground') && close(x, 'ink'))).map((x) => [x, 'ground']);
 }
