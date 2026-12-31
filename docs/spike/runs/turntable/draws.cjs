@@ -14,6 +14,11 @@ import time
 if hasattr(r.image_settings, 'media_type'): r.image_settings.media_type = 'IMAGE'
 r.image_settings.file_format = 'PNG'; r.use_file_extension = True
 for name, f in [(f'f{i}', 1 + s.frame_end * i // 4) for i in range(4)] + [('seam-a', 1), ('seam-b', s.frame_end + 1)]: s.frame_set(f); r.filepath = at(name + '.png'); bpy.ops.render.render(write_still=True)
+t = bpy.data.objects.get('turntable')
+if t:
+    a = []
+    for f in range(1, s.frame_end + 2): s.frame_set(f); a.append(t.rotation_euler.z)
+    d = [abs(q - p) * 57.29578 for p, q in zip(a, a[1:])]; print('TURN', round(min(d), 3), round(max(d), 3), flush=True)      # degrees from a picture to the next, the seam too: one speed is twice the same
 sized(); engine(); WAY
 if hasattr(r.image_settings, 'media_type'): r.image_settings.media_type = 'VIDEO'
 r.image_settings.file_format = 'FFMPEG'; v = r.ffmpeg; v.format, v.codec, v.constant_rate_factor, v.audio_codec = 'MPEG4', 'H264', 'HIGH', 'NONE'; r.use_file_extension = False; r.filepath = at('out.mp4'); t0 = time.time()
@@ -34,6 +39,6 @@ for (const name of names.split(',')) for (const [words, scene] of Object.entries
     const dir = path.resolve(out, `${name}-${words}-${way}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); for (const f of ['lol3d.py', 'theirs.py']) fs.copyFileSync(path.join(KIT, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, 'scene.py'), scene);
     const [head] = fs.readFileSync(path.join(KIT, 'shot.py'), 'utf8').split(/^if hasattr\(r\.image_settings/m); fs.writeFileSync(path.join(dir, 'shot.py'), `${head}${way === 'cycles' ? CARD : ''}\n${WAY[way]}\n${STILLS.replace('WAY', WAY[way])}`); const small = way === 'cpu';
     fs.writeFileSync(path.join(dir, 'job.json'), JSON.stringify({ width: small ? 640 : 1280, height: small ? 360 : 720, fps: 30, seconds: Number(secs), strict: false, theirs: path.resolve(models, `${name}.blend`), colours: { ground: '#efe9de', ink: '#16130f', a: '#e4502e', b: '#2a6f93', c: '#f0b32f' }, ...(small ? { cpu: true } : {}) }));
-    const r = spawnSync(blender, ['-b', '--factory-startup', '--disable-autoexec', '--offline-mode', '--python-exit-code', '3', '-P', path.join(dir, 'shot.py'), '--', dir], { encoding: 'utf8', windowsHide: true, maxBuffer: 1e9 }); const said = r.stdout.split(/\r?\n/).filter((l) => /^(TIME|SHOT|CARD) /.test(l)); fs.writeFileSync(path.join(dir, 'log.txt'), r.stdout + r.stderr);
+    const r = spawnSync(blender, ['-b', '--factory-startup', '--disable-autoexec', '--offline-mode', '--python-exit-code', '3', '-P', path.join(dir, 'shot.py'), '--', dir], { encoding: 'utf8', windowsHide: true, maxBuffer: 1e9 }); const said = r.stdout.split(/\r?\n/).filter((l) => /^(TIME|SHOT|CARD|TURN) /.test(l)); fs.writeFileSync(path.join(dir, 'log.txt'), r.stdout + r.stderr);
     console.log(`${name} | ${words} | ${way} | ${said.join(' | ') || `exit ${r.status}`}`);
 }
