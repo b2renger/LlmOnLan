@@ -344,7 +344,7 @@
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
   the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs`, `/lol-motion.mjs` and `/lol-mediabunny.mjs` too, and the films' letters, `lol-*.ttf`) and `/lol-farm.json`
-  (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
+  (the farm's address and default model, never its password). The LAN share serves what draws a film and its letters (since v0.2.39: before, a film shared on the network was an empty page), and never `lol-agent.mjs`, `lol-computer.mjs` or `lol-farm.json`; and, since v0.2.29, the first
   request under `/vendor/sculta/` does the same with sculta 0.6.0 (below), and the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendor`: the

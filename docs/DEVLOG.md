@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (23:21), by day: **a film shared on the network was an empty page** (branch `next-239`, for v0.2.39)
+
+Found by two builders while they read the share for tables and colours. **Share on the LAN** is in LOL Vibe; LOL Motion has no button for it.
+
+- **The fault:** a film's page is one line that loads `/lol-film.mjs`. The share left out every file that LlmOnLan adds to a project, because one of them says where the farm is. Another computer got 404, and an empty page.
+- **Corrected** (`sharedExtras`, `studio.ts`): the share serves what draws a film and its letters. It still refuses `lol-farm.json`, `lol-agent.mjs` and `lol-computer.mjs`: a shared page calls neither the farm nor the Computer.
+- **The check:** the share's own test asks for `lol-film.mjs`, all that it imports and every typeface. Red without the repair, green with it. **Not run:** a real film opened from a second computer.
+- **Tutorials 66 and 67** are in the Docs tab (a chart from your own table; a title by a ComfyQ card). Their pictures, and the one of 68, are not taken yet: one test of the Docs tab stays red until then.
+
 ## 2026-12-31 (22:12-23:13), by day: **a film in a person's own colours** (branch `motion-colours`, from `next-239`, not on `main`)
 
 MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what does not follow: [client.md](context/client.md) ▸ *A person's own colours*.

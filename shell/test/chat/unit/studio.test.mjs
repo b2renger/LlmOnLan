@@ -1825,8 +1825,17 @@ export default (test) => {
       fs.writeFileSync(path.join(data, 'outside.txt'), 'outside the project');
       let linked = true;
       try { fs.symlinkSync(path.join(data, 'outside.txt'), path.join(root, PID, 'leak.txt'), 'file'); } catch { linked = false; }
-      for (const p of ['/.git/config', '/.GIT/config', '/.env', '/lol-farm.json', '/lol-agent.mjs', ...(linked ? ['/leak.txt'] : [])]) {
+      for (const p of ['/.git/config', '/.GIT/config', '/.env', '/lol-farm.json', '/lol-agent.mjs', '/lol-computer.mjs', ...(linked ? ['/leak.txt'] : [])]) {
         assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, path: p })).status, 404, `${p} is not served on the LAN`);
+      }
+      // A film's page is one line that loads what draws it: without these, a shared film was an empty page (2026-12-31).
+      // Every one a film can ask for: lol-film.mjs, then what each imports, and the letters.
+      const lib = path.join(HERE, '..', '..', '..', 'assets', 'agent-page'); const wanted = new Set(['lol-film.mjs']);
+      for (const f of wanted) for (const m of fs.readFileSync(path.join(lib, f), 'utf8').matchAll(/['"]\.?\/(lol-[a-z]+\.mjs)['"]/g)) wanted.add(m[1]);
+      assert.ok(wanted.size > 8, [...wanted].join(' '));
+      for (const f of [...wanted, ...fs.readdirSync(lib).filter((n) => n.endsWith('.ttf'))]) {
+        const got = await get(lanUrl, { host: `192.0.2.10:${port}`, path: `/${f}` });
+        assert.deepEqual([got.status, got.type], [200, f.endsWith('.ttf') ? 'font/ttf' : 'text/javascript; charset=utf-8'], `${f} draws a shared film`);
       }
       if (!linked) console.log('     (no symlink permission on this machine: the link case is checked where links can be made)');
       // The one hidden name the path check lets through (projectsPath.ts ALLOWED_DOTFILE): `.gitignore`, the project's

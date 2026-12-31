@@ -688,6 +688,9 @@ export function createStudio(deps: StudioDeps) {
         }
         return null;
     }
+    /** What the LAN share adds to a project: what draws a film (its page is one line that loads it), and nothing that
+     *  calls the farm or the Computer. Without it, a film shared on the network was an empty page (2026-12-31). */
+    const sharedExtras = (rel: string) => (rel === 'lol-farm.json' || /^lol-(?:agent|computer)\./.test(rel) ? null : agentPageExtras(rel));
     const skillsOf = () => path.join(deps.dataDir(), 'skills');
 
     /** The turn is over: what it changed becomes one commit (projectGit.ts), THEN the page hears it is done — so the
@@ -1280,7 +1283,7 @@ export function createStudio(deps: StudioDeps) {
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
                 if (had) return { ok: true as const, urls: had.urls() };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, undefined, undefined, true, undefined, deps.tables);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, undefined, true, undefined, deps.tables);
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
                 shared.set(idv.id, { server, urls });
                 return { ok: true as const, urls: urls() };
@@ -1857,7 +1860,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
             res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : table); return;
         }
-        // Agent pages (the Preview's server only — never the LAN share's): the loop library and where the farm is.
+        // The files of LlmOnLan that a page loads: agentPageExtras on the Preview, sharedExtras on the LAN share.
         const extra = extras ? extras(rel) : null;
         if (extra) {
             res.writeHead(200, { 'content-type': extra.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
