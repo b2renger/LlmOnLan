@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notes Calendar</title>
+<style>
+  :root {
+    --bg: #f4f5fb;
+    --card: #ffffff;
+    --ink: #23263b;
+    --muted: #8b90a8;
+    --accent: #5b6cff;
+    --accent-soft: #e6e9ff;
+    --mark: #ff7a59;
+    --today: #ffd166;
+    --border: #e3e5f0;
+    --radius: 14px;
+    font-size: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(8px, 3vw, 32px);
+  }
+  .app {
+    width: 100%;
+    max-width: 760px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 40px rgba(35, 38, 59, 0.12);
+    padding: clamp(12px, 3vw, 28px);
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .month-label {
+    font-size: clamp(1.15rem, 4vw, 1.6rem);
+    font-weight: 700;
+    text-align: center;
+    flex: 1;
+    user-select: none;
+  }
+  .nav-btn {
+    background: var(--accent-soft);
+    border: none;
+    color: var(--accent);
+    font-size: 1.3rem;
+    width: clamp(40px, 9vw, 48px);
+    height: clamp(40px, 9vw, 48px);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .nav-btn:hover { background: #d4daff; }
+  .nav-btn:active { transform: scale(.92); }
+  .today-btn {
+    width: auto;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: clamp(.8rem, 2.5vw, .95rem);
+    font-weight: 600;
+  }
+
+  /* ---------- Weekday header ---------- */
+  .weekdays, .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(3px, 1vw, 8px);
+  }
+  .weekdays div {
+    text-align: center;
+    font-size: clamp(.62rem, 2.2vw, .8rem);
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- Day cells ---------- */
+  .grid { margin-bottom: 12px; }
+  .day {
+    position: relative;
+    aspect-ratio: 1 / 1.15;
+    min-height: 34px;
+    border: 1px solid var(--border);
+    border-radius: clamp(6px, 1.8vw, 12px);
+    background: #fafbff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px;
+    transition: border-color .15s, background .15s, transform .08s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day:hover { border-color: var(--accent); background: #fff; }
+  .day:active { transform: scale(.96); }
+  .day.other-month { opacity: .32; }
+  .day.today {
+    border: 2px solid var(--today);
+    background: #fffbef;
+  }
+  .day-num {
+    font-size: clamp(.78rem, 2.6vw, 1rem);
+    font-weight: 600;
+  }
+  .day.today .day-num { color: #b58900; }
+
+  /* Note marker */
+  .dot {
+    width: clamp(6px, 1.6vw, 9px);
+    height: clamp(6px, 1.6vw, 9px);
+    border-radius: 50%;
+    background: var(--mark);
+    box-shadow: 0 0 0 3px rgba(255, 122, 89, .18);
+  }
+
+  /* ---------- Legend / hint ---------- */
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: clamp(.7rem, 2.4vw, .85rem);
+    padding-bottom: 4px;
+  }
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 8px;
+    font-size: clamp(.68rem, 2.3vw, .82rem);
+    color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch {
+    width: 12px; height: 12px; border-radius: 4px; display: inline-block;
+  }
+  .swatch.note-sw { background: var(--mark); border-radius: 50%; }
+  .swatch.today-sw { background: #fffbef; border: 2px solid var(--today); }
+
+  /* ---------- Modal ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 22, 40, .5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 10;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: pop .18s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(.94); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .modal h2 {
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+  }
+  .modal textarea {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font: inherit;
+    font-size: .95rem;
+    color: var(--ink);
+    background: #fafbff;
+  }
+  .modal textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .modal .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .modal button {
+    flex: 1;
+    min-width: 90px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter .15s, transform .08s;
+  }
+  .modal button:active { transform: scale(.97); }
+  .btn-save   { background: var(--accent); color: #fff; }
+  .btn-delete { background: #ffe3dc; color: #c9421f; flex: 0 1 auto !important; }
+  .btn-cancel { background: #eceef6; color: var(--ink); }
+  .btn-save:hover   { filter: brightness(1.08); }
+  .btn-delete:hover { filter: brightness(.97); }
+  .btn-cancel:hover { filter: brightness(.96); }
+
+  @media (max-width: 380px) {
+    .day { aspect-ratio: 1 / 1.3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <button class="nav-btn" id="prevBtn" aria-label="Previous month">&#8249;</button>
+    <div class="month-label" id="monthLabel"></div>
+    <button class="nav-btn today-btn" id="todayBtn" aria-label="Go to today">Today</button>
+    <button class="nav-btn" id="nextBtn" aria-label="Next month">&#8250;</button>
+  </header>
+
+  <div class="weekdays">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <p class="hint">Tap any day to write a note.</p>
+  <div class="legend">
+    <span><i class="swatch note-sw"></i> has a note</span>
+    <span><i class="swatch today-sw"></i> today</span>
+  </div>
+</div>
+
+<!-- Note editor modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <h2 id="noteTitle">Note</h2>
+    <textarea id="noteText" placeholder="Write your note here..."></textarea>
+    <div class="actions">
+      <button class="btn-delete" id="deleteBtn">Delete</button>
+      <button class="btn-cancel" id="cancelBtn">Cancel</button>
+      <button class="btn-save" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "notesCalendar.v1";
+  var MONTHS = ["January","February","March","April","May","June",
+                "July","August","September","October","November","December"];
+
+  var grid        = document.getElementById("grid");
+  var monthLabel  = document.getElementById("monthLabel");
+  var overlay     = document.getElementById("overlay");
+  var noteTitle   = document.getElementById("noteTitle");
+  var noteText    = document.getElementById("noteText");
+  var saveBtn     = document.getElementById("saveBtn");
+  var cancelBtn   = document.getElementById("cancelBtn");
+  var deleteBtn   = document.getElementById("deleteBtn");
+
+  // Current month being displayed: first day of that month
+  var today = new Date();
+  var viewYear  = today.getFullYear();
+  var viewMonth = today.getMonth();
+
+  // Key currently open in the modal, e.g. "2025-4-17"
+  var editingKey = null;
+
+  /* ---------- Persistence (localStorage) ---------- */
+
+  function loadNotes() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveNotes(notes) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    } catch (e) { /* storage unavailable — app still works for this session */ }
+  }
+
+  var notes = loadNotes();
+
+  /* ---------- Helpers ---------- */
+
+  function dayKey(y, m, d) { return y + "-" + m + "-" + d; }
+
+  function longDateText(key) {
+    var p = key.split("-");
+    var dt = new Date(+p[0], +p[1], +p[2]);
+    return MONTHS[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function render() {
+    monthLabel.textContent = MONTHS[viewMonth] + " " + viewYear;
+    grid.innerHTML = "";
+
+    var firstWeekday = new Date(viewYear, viewMonth, 1).getDay();   // 0=Sun
+    var daysInMonth  = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+    var cells = [];
+    var i;
+
+    // Trailing days of previous month
+    for (i = firstWeekday - 1; i >= 0; i--) {
+      var pm = viewMonth - 1, py = viewYear;
+      if (pm < 0) { pm = 11; py--; }
+      cells.push({ y: py, m: pm, d: prevMonthDays - i, other: true });
+    }
+    // Current month days
+    for (i = 1; i <= daysInMonth; i++) {
+      cells.push({ y: viewYear, m: viewMonth, d: i, other: false });
+    }
+    // Leading days of next month to complete the grid (multiple of 7)
+    var tail = (7 - (cells.length % 7)) % 7;
+    for (i = 1; i <= tail; i++) {
+      var nm = viewMonth + 1, ny = viewYear;
+      if (nm > 11) { nm = 0; ny++; }
+      cells.push({ y: ny, m: nm, d: i, other: true });
+    }
+
+    cells.forEach(function (c) {
+      var el = document.createElement("div");
+      el.className = "day" + (c.other ? " other-month" : "");
+
+      var key = dayKey(c.y, c.m, c.d);
+
+      if (!c.other &&
+          c.d === today.getDate() &&
+          c.m === today.getMonth() &&
+          c.y === today.getFullYear()) {
+        el.classList.add("today");
+      }
+
+      var num = document.createElement("span");
+      num.className = "day-num";
+      num.textContent = c.d;
+      el.appendChild(num);
+
+      if (notes[key] && notes[key].trim() !== "") {
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        el.appendChild(dot);
+      }
+
+      el.addEventListener("click", function () { openModal(key); });
+      grid.appendChild(el);
+    });
+  }
+
+  /* ---------- Modal ---------- */
+
+  function openModal(key) {
+    editingKey = key;
+    noteTitle.textContent = longDateText(key);
+    noteText.value = notes[key] || "";
+    deleteBtn.style.display = (notes[key] && notes[key].trim() !== "") ? "" : "none";
+    overlay.classList.add("open");
+    setTimeout(function () { noteText.focus(); }, 60);
+  }
+
+  function closeModal() {
+    overlay.classList.remove("open");
+    editingKey = null;
+    noteText.value = "";
+  }
+
+  saveBtn.addEventListener("click", function () {
+    if (!editingKey) return;
+    var text = noteText.value.trim();
+    if (text === "") {
+      delete notes[editingKey];       // emptying a note removes the marker
+    } else {
+      notes[editingKey] = text;
+    }
+    saveNotes(notes);
+    closeModal();
+    render();
+  });
+
+  deleteBtn.addEventListener("click", function () {
+    if (!editingKey) return;
+    delete notes[editingKey];
+    saveNotes(notes);
+    closeModal();
+    render();
+  });
+
+  cancelBtn.addEventListener("click", closeModal);
+
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closeModal();   // click outside to close
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay.classList.contains("open")) closeModal();
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && overlay.classList.contains("open")) {
+      saveBtn.click();
+    }
+  });
+
+  /* ---------- Navigation ---------- */
+
+  document.getElementById("prevBtn").addEventListener("click", function () {
+    viewMonth--;
+    if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+    render();
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    render();
+  });
+
+  document.getElementById("todayBtn").addEventListener("click", function () {
+    viewYear  = today.getFullYear();
+    viewMonth = today.getMonth();
+    render();
+  });
+
+  // Swipe left/right to change month on touch devices
+  var touchX = null;
+  grid.addEventListener("touchstart", function (e) {
+    touchX = e.touches[0].clientX;
+  }, { passive: true });
+  grid.addEventListener("touchend", function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 60) {
+      document.getElementById(dx > 0 ? "prevBtn" : "nextBtn").click();
+    }
+    touchX = null;
+  }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>

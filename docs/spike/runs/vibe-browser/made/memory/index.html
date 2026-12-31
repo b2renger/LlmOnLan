@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Game</title>
+<style>
+  :root {
+    --bg: #1e2340;
+    --card-back: #3d4778;
+    --card-back-hover: #4b5692;
+    --card-face: #fdf6e3;
+    --text: #f2f4ff;
+    --accent: #ffd166;
+    --matched: #06d6a0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    touch-action: manipulation;
+  }
+  header {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: clamp(1.2rem, 4vw, 1.6rem); letter-spacing: .5px; }
+  .stats { display: flex; align-items: center; gap: 14px; }
+  .moves {
+    background: #2a3057;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(.9rem, 3.5vw, 1.05rem);
+    white-space: nowrap;
+  }
+  .moves b { color: var(--accent); }
+  button {
+    background: var(--accent);
+    color: #26221a;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: clamp(.9rem, 3.5vw, 1rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .1s ease;
+  }
+  button:active { transform: scale(.94); }
+
+  /* Board: 4 x 4 grid of cards, sized to fit both phone and desktop */
+  #board {
+    width: 100%;
+    max-width: 560px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(6px, 2vw, 12px);
+  }
+  .card {
+    aspect-ratio: 3 / 4;
+    perspective: 600px;
+    cursor: pointer;
+  }
+  .inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .35s ease;
+  }
+  .card.flipped .inner,
+  .card.matched .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: clamp(8px, 2vw, 14px);
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .back {
+    background: var(--card-back);
+    border: 2px solid #56619e;
+  }
+  .back svg { width: 45%; height: 45%; opacity: .55; }
+  .front {
+    background: var(--card-face);
+    transform: rotateY(180deg);
+    border: 3px solid transparent;
+  }
+  .card.matched .front {
+    border-color: var(--matched);
+    animation: pop .4s ease;
+  }
+  @keyframes pop {
+    50% { transform: rotateY(180deg) scale(1.08); }
+  }
+  .front svg { width: 62%; height: 62%; }
+
+  /* Win message */
+  #win {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 23, 45, .85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  #win.show { display: flex; }
+  .win-box {
+    background: #2a3057;
+    border: 2px solid var(--matched);
+    border-radius: 18px;
+    padding: 28px 34px;
+    text-align: center;
+    max-width: 90vw;
+    animation: rise .35s ease;
+  }
+  @keyframes rise {
+    from { transform: translateY(20px); opacity: 0; }
+  }
+  .win-box h2 { color: var(--matched); font-size: 1.5rem; margin-bottom: 8px; }
+  .win-box p { margin-bottom: 18px; font-size: 1.05rem; }
+
+  /* Very narrow phones: keep 4 columns but tighten spacing */
+  @media (max-width: 340px) {
+    #board { gap: 5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Memory Game</h1>
+  <div class="stats">
+    <div class="moves">Moves: <b id="moveCount">0</b></div>
+    <button id="restart" type="button">Start again</button>
+  </div>
+</header>
+
+<div id="board" aria-label="Memory card board"></div>
+
+<div id="win" role="dialog" aria-live="polite">
+  <div class="win-box">
+    <h2>You won! 🎉</h2>
+    <p id="winText"></p>
+    <button id="playAgain" type="button">Play again</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Eight drawings, all made in code with SVG shapes.
+  var SYMBOLS = [
+    { name: "heart", color: "#e63946", svg: '<path d="M50 88 C20 62 8 44 14 30 C20 16 40 16 50 34 C60 16 80 16 86 30 C92 44 80 62 50 88 Z" fill="#e63946"/>' },
+    { name: "star", color: "#ffb703", svg: '<path d="M50 8 L61 38 L94 38 L67 57 L77 90 L50 70 L23 90 L33 57 L6 38 L39 38 Z" fill="#ffb703"/>' },
+    { name: "circle", color: "#118ab2", svg: '<circle cx="50" cy="50" r="34" fill="#118ab2"/><circle cx="50" cy="50" r="18" fill="#fdf6e3"/>' },
+    { name: "triangle", color: "#06d6a0", svg: '<path d="M50 12 L90 84 L10 84 Z" fill="#06d6a0"/><path d="M50 42 L70 76 L30 76 Z" fill="#fdf6e3"/>' },
+    { name: "square", color: "#9b5de5", svg: '<rect x="18" y="18" width="64" height="64" rx="8" fill="#9b5de5"/><rect x="34" y="34" width="32" height="32" rx="4" fill="#fdf6e5"/>' },
+    { name: "diamond", color: "#f15bb5", svg: '<path d="M50 8 L88 50 L50 92 L12 50 Z" fill="#f15bb5"/><path d="M50 30 L70 50 L50 70 L30 50 Z" fill="#fdf6e5"/>' },
+    { name: "moon", color: "#8ecae6", svg: '<path d="M62 10 A42 42 0 1 0 62 90 A34 34 0 1 1 62 10 Z" fill="#8ecae6"/><circle cx="72" cy="30" r="5" fill="#ffd166"/>' },
+    { name: "bolt", color: "#fb8500", svg: '<path d="M56 6 L22 54 L44 54 L36 94 L78 40 L54 40 Z" fill="#fb8500"/>' }
+  ];
+
+  var backSvg = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#fdf6e3" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="#fdf6e3"/></svg>';
+
+  var board = document.getElementById("board");
+  var moveCountEl = document.getElementById("moveCount");
+  var restartBtn = document.getElementById("restart");
+  var winOverlay = document.getElementById("win");
+  var winText = document.getElementById("winText");
+  var playAgainBtn = document.getElementById("playAgain");
+
+  var firstCard = null;   // first of the current pair
+  var lockBoard = false;  // true while two cards are being compared
+  var moves = 0;
+  var matchedPairs = 0;
+
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  function makeCard(symbolIndex) {
+    var sym = SYMBOLS[symbolIndex];
+    var card = document.createElement("div");
+    card.className = "card";
+    card.dataset.symbol = symbolIndex;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Face-down card");
+    card.tabIndex = 0;
+    card.innerHTML =
+      '<div class="inner">' +
+        '<div class="face back">' + backSvg + '</div>' +
+        '<div class="face front"><svg viewBox="0 0 100 100" aria-hidden="true">' + sym.svg + '</svg></div>' +
+      '</div>';
+    card.addEventListener("click", onCardClick);
+    return card;
+  }
+
+  function newGame() {
+    firstCard = null;
+    lockBoard = false;
+    moves = 0;
+    matchedPairs = 0;
+    moveCountEl.textContent = "0";
+    winOverlay.classList.remove("show");
+
+    var deck = shuffle(SYMBOLS.map(function (_, i) { return i; })
+                        .concat(SYMBOLS.map(function (_, i) { return i; })));
+    board.innerHTML = "";
+    deck.forEach(function (symIndex) {
+      board.appendChild(makeCard(symIndex));
+    });
+  }
+
+  function onCardClick(e) {
+    var card = e.currentTarget;
+    if (lockBoard) return;
+    if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+    card.classList.add("flipped");
+    card.setAttribute("aria-label", SYMBOLS[card.dataset.symbol].name + " card, face up");
+
+    if (!firstCard) {
+      firstCard = card;
+      return;
+    }
+
+    // Second card of the pair: count one move.
+    moves++;
+    moveCountEl.textContent = String(moves);
+
+    var a = firstCard, b = card;
+    firstCard = null;
+
+    if (a.dataset.symbol === b.dataset.symbol) {
+      a.classList.add("matched");
+      b.classList.add("matched");
+      matchedPairs++;
+      if (matchedPairs === SYMBOLS.length) {
+        setTimeout(showWin, 500);
+      }
+    } else {
+      lockBoard = true;
+      setTimeout(function () {
+        a.classList.remove("flipped");
+        b.classList.remove("flipped");
+        a.setAttribute("aria-label", "Face-down card");
+        b.setAttribute("aria-label", "Face-down card");
+        lockBoard = false;
+      }, 850);
+    }
+  }
+
+  function showWin() {
+    winText.textContent = "You found all eight pairs in " + moves +
+      (moves === 1 ? " move." : " moves.");
+    winOverlay.classList.add("show");
+  }
+
+  restartBtn.addEventListener("click", newGame);
+  playAgainBtn.addEventListener("click", newGame);
+
+  newGame();
+})();
+</script>
+</body>
+</html>
