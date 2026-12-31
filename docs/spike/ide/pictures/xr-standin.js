@@ -41,7 +41,7 @@
                 if (this.over) return;
                 const now = performance.now();
                 if (!this.known) { this.known = true; const e = new Event('inputsourceschange'); Object.assign(e, { session: this, added: this.inputSources, removed: [] }); this.dispatchEvent(e); }
-                seen.frames += 1;
+                seen.frames += 1; empty(this.renderState.baseLayer);
                 try { f(now, frame(this)); } catch (e) { seen.errors.push(`in a frame: ${e.message}`); }
             }, 30);
         }
@@ -49,6 +49,13 @@
         async end() { if (this.over) throw bad('InvalidStateError', 'over'); this.over = true; seen.ended += 1; const e = new Event('end'); e.session = this; this.dispatchEvent(e); }
         /** What a pinch or a trigger sends, for the check. */
         press(i, type) { const e = new Event(type); Object.assign(e, { inputSource: this.inputSources[i], frame: frame(this) }); this.dispatchEvent(e); }
+    }
+    /** A headset gives each frame an empty picture (WebXR, "opaque framebuffer"): three.js counts on it when there is depth, and does not empty it. */
+    function empty(layer) {
+        const gl = layer && layer.gl; if (!gl) return;
+        const [was, colour, mask, deep, cut] = [gl.getParameter(gl.FRAMEBUFFER_BINDING), gl.getParameter(gl.COLOR_CLEAR_VALUE), gl.getParameter(gl.COLOR_WRITEMASK), gl.getParameter(gl.DEPTH_WRITEMASK), gl.isEnabled(gl.SCISSOR_TEST)];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, was); gl.clearColor(...colour); gl.colorMask(...mask); gl.depthMask(deep); if (cut) gl.enable(gl.SCISSOR_TEST);
     }
     // Both eyes at the same place, 1.6 m high, looking straight ahead: what a point of the view shows can then be computed.
     const projection = (near, far) => { const f = 1 / Math.tan(Math.PI / 4); return new Float32Array([f, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]); };
@@ -74,10 +81,11 @@
         getDepthInformation() {
             if (!this.session.enabledFeatures.includes('depth-sensing')) throw bad('InvalidStateError', 'depth-sensing was not asked for');
             const { depthNear: near, depthFar: far } = this.session.renderState;
-            if (!this.texture) {
+            if (this.near !== near || this.far !== far) {   // the page sets near and far after its first frame: the same texture, filled again
+                this.near = near; this.far = far;
                 const gl = this.gl; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const N = 64;
                 const data = new Float32Array(N * N * 2); for (let i = 0; i < data.length; i += 1) data[i] = i % N < N / 2 ? at(1.2) : at(8);   // left half: a wall 1.2 m away; right half: the end of the room
-                const was = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY); this.texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
+                const was = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY); this.texture ||= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
                 for (const p of [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL]) gl.pixelStorei(p, false);
                 gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.R32F, N, N, 2, 0, gl.RED, gl.FLOAT, data);
                 for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.NEAREST);

@@ -21,8 +21,8 @@ const colours = (img) => { const b = img.toBitmap(); const set = new Set(); for 
 
 async function open(url, how, dir) {
     const win = new BrowserWindow({ show: false, width: 960, height: 540, useContentSize: true, webPreferences: { offscreen: true, sandbox: false, contextIsolation: false, nodeIntegration: false, preload: path.join(__dirname, 'xr-standin.js'), additionalArguments: [`--xr-standin=${how}`], partition: `xr-${how}-${Date.now()}`, backgroundThrottling: false } });
-    const errors = []; const outside = [];
-    win.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message.slice(0, 200)); });
+    const errors = []; const outside = [];   // a drawing that the graphics layer refuses is only a warning in the console: it counts, once
+    win.webContents.on('console-message', (e) => { const gl = (e.message.match(/GL_INVALID.*/) || [])[0]; if (e.level === 'error' || (gl && !errors.includes(gl))) errors.push((gl || e.message).slice(0, 200)); });
     win.webContents.session.webRequest.onBeforeRequest((d, cb) => { const out = !/^(http:\/\/127\.0\.0\.1|data:|blob:|devtools:)/.test(d.url); if (out) outside.push(d.url.slice(0, 120)); cb({ cancel: out }); });
     await win.loadURL(url); await wait(1500);
     const run = (code, click = false) => win.webContents.executeJavaScript(code, click);
@@ -48,6 +48,9 @@ async function press(p, want) {
 const READ = (ms) => `new Promise((ok) => { const most = [0, 0, 0, 0]; let frames = 0; setTimeout(() => { s.requestAnimationFrame = was; ok({ frames, leftEye: most.slice(0, 2), rightEye: most.slice(2) }); }, ${ms}); const c = document.querySelector('canvas'); const gl = c.getContext('webgl2'); const s = __xr.session; const was = s.requestAnimationFrame.bind(s);
   s.requestAnimationFrame = (f) => was((t, fr) => { f(t, fr); { frames += 1; const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const b = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); const n = [0, 0, 0, 0]; for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (b[(y * w + x) * 4 + 3] > 8) n[Math.min(3, Math.floor(x / (w / 4)))] += 1; n.forEach((v, i) => { most[i] = Math.max(most[i], v); }); } }); })`;
 
+/** Is what is drawn behind the real wall (left) without depth gone with it, and what is on the right still there? null: nothing went left. */
+const hidden = (on, off) => (['leftEye', 'rightEye'].some((k) => off[k][0] < 50) ? null : ['leftEye', 'rightEye'].every((k) => on[k][0] < off[k][0] * 0.1 && on[k][1] > off[k][1] * 0.8));
+
 app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-check\.js$/.test(a) && a !== '.')) {
         if (!fs.existsSync(path.join(dir, 'index.html'))) { console.log(JSON.stringify({ dir: path.basename(dir), none: true })); continue; }
@@ -67,7 +70,7 @@ app.whenReady().then(async () => {
             }
             row.headset.errors = [...b.errors, ...await b.run('__xr.errors.slice(0, 3)')]; b.win.destroy();
             // The same without the headset's depth: what is behind the wall is then drawn on it. This is what shows that it was hidden, not absent.
-            if (got && got.asked.mode === 'immersive-ar') { const d = await open(url, 'nodepth', dir); if (await press(d, 'immersive-ar')) { await wait(600); row.nodepth = { eyes: await d.run(READ(7000)), features: await d.run('__xr.session.enabledFeatures') }; await d.shot('nodepth'); } d.win.destroy(); }
+            if (got && got.asked.mode === 'immersive-ar') { const d = await open(url, 'nodepth', dir); if (await press(d, 'immersive-ar')) { await wait(600); row.nodepth = { eyes: await d.run(READ(7000)), features: await d.run('__xr.session.enabledFeatures') }; await d.shot('nodepth'); row.hidden = hidden(row.headset.eyes, row.nodepth.eyes); } d.win.destroy(); }
             const c = await open(url, 'refuse', dir); const no = await press(c); await wait(300);
             row.refused = { asked: !!no, says: await c.run(WORDS), errors: c.errors, colours: await c.shot('refused') }; c.win.destroy();
         } catch (e) { row.stopped = String((e && e.message) || e); for (const w of BrowserWindow.getAllWindows()) w.destroy(); }

@@ -85,6 +85,9 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    `three-r187`** (the button is in the page). Its bench: RESULTS ▸ *LOL Vibe's webxr-quest skill*. What the sources say of the open points:
    - **Depth on Quest Browser** is in Meta's release notes (36.2: one *Spatial* permission for depth and planes; 39.0: depth can be started and
      stopped; 146 and 158), and Meta's own SDK asks for it as the skill does (`gpu-optimized`, optional). A Quest 3 or 3S, about 5 metres.
+   - **three.js r187 alone may hide nothing.** Its depth drawing writes no colour, and the WebGL 2 text (*Draw Buffers*) refuses such a drawing unless colour
+     is masked: Chromium 156 refuses it at every frame, with a warning only. People saw r181 hide things on a Quest 3 (three.js issue 32155, October 2025), so
+     whether today's Quest Browser refuses it is not known. The skill's page masks the colour (`colorWrite = false` on r187's own mesh): right in both cases.
    - **The flag** is described for Quest Browser by NVIDIA's CloudXR guide only (*Insecure origins treated as secure*, the address with its port, Relaunch),
      and Meta documents the cable (`adb reverse`). See question 7.
    - **The headset test** is HUMAN_TESTS ▸ 71.

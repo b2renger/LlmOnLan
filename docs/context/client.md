@@ -234,7 +234,8 @@
   language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`), and
   **webxr-quest** (since 2026-12-31, not released yet; `assets/skills/webxr-quest`, LlmOnLan's own: a page that opens in a Meta Quest headset, in the real room or
   in a virtual one, on the same three.js r187 with a button of its own, no file added to the bundle; hands and controllers, hit test, anchors, planes, and real
-  furniture that hides the scene, which r187 does by itself with `depth-sensing` in `gpu-optimized`; on a screen the page is an ordinary 3D scene; a headset opens it only from an
+  furniture that hides the scene, which r187 draws by itself with `depth-sensing` in `gpu-optimized`, plus one line of the page: r187's depth drawing writes no colour, and WebGL 2 refuses
+  that (seen in Chromium 156), so the page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`; on a screen the page is an ordinary 3D scene; a headset opens it only from an
   address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project

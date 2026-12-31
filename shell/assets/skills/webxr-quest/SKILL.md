@@ -135,7 +135,9 @@ renderer.setAnimationLoop((time, frame) => {
   timer.update();
   t += Math.min(timer.getDelta(), 0.1);
   ball.position.set(Math.sin(t) * 1.2, 0.6, -2);
-  if (renderer.xr.isPresenting) depth ||= renderer.xr.hasDepthSensing(); else controls.update();
+  const real = renderer.xr.getDepthSensingMesh();   // the real room's depth, once the headset gives it
+  if (real) { depth = true; real.material.colorWrite = false; }   // keep: Chrome refuses to draw it otherwise
+  if (!renderer.xr.isPresenting) controls.update();
   renderer.render(scene, camera);
 });
 </script>
@@ -145,10 +147,9 @@ renderer.setAnimationLoop((time, frame) => {
 
 ## Behind real things: depth
 
-- **three.js does it alone.** With `depth-sensing` granted as above (`gpu-optimized`, `dataFormatPreference: []`), it
-  draws the depth of the real room first: any object farther than a chair is hidden by the chair. Write no shader.
+- **three.js does it**, with `depth-sensing` asked for as above and the two `real` lines of the loop: the room's depth is
+  drawn first, so what is farther than a chair is hidden by the chair. Write no shader.
 - Only in `immersive-ar`. Always in `optionalFeatures`: a refused *required* feature opens nothing.
-  `renderer.xr.hasDepthSensing()` says if it came.
 - What must stay visible (a panel): `material.depthTest = false` and a high `renderOrder`.
 - It reaches about 5 metres, and the edges are rough.
 

@@ -87,6 +87,10 @@ export default (test) => {
     assert.ok(click.indexOf('await') === click.indexOf('await navigator.xr.requestSession('), 'nothing is awaited before the session is asked for: the click would be over');
     assert.match(page, /depthSensing: \{ usagePreference: \["gpu-optimized"\], dataFormatPreference: \[\] \}/, 'what three.js r187 needs to hide things by itself');
     assert.doesNotMatch(page, /requiredFeatures/, 'a refused required feature opens nothing');
+    // r187's own shader for the room's depth writes no colour: WebGL 2 then refuses the drawing unless colour is masked, and nothing is hidden.
+    const depthShader = module.slice(module.indexOf('const _occlusion_fragment'), module.indexOf('class WebXRDepthSensing'));
+    assert.ok(depthShader.includes('gl_FragDepth') && !depthShader.includes('gl_FragColor'), 'three.js has changed its depth shader: is the line below still needed?');
+    assert.match(page, /real = renderer\.xr\.getDepthSensingMesh\(\);[^\n]*\n\s*if \(real\) \{[^}]*real\.material\.colorWrite = false/, 'the line that makes the depth drawn');
   });
 
   // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be

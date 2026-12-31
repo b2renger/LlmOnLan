@@ -16,7 +16,7 @@ function xrFails(dir, kind) {
     if (!/isSecureContext/.test(all)) fails.push('nothing said when the address is not trusted');
     if (kind === 'immersive-ar') {
         if (!/["']depth-sensing["']/.test(all)) fails.push('no depth-sensing: nothing hides behind real things');
-        if (!/usagePreference/.test(all) || !/gpu-optimized/.test(all) || !/dataFormatPreference/.test(all)) fails.push('depthSensing without its two preferences');
+        if (!/usagePreference/.test(all) || !/gpu-optimized/.test(all) || !/dataFormatPreference/.test(all)) fails.push('depth not asked for as three.js draws it (gpu-optimized, and both preferences)');
     } else {
         if (!/["']hand-tracking["']/.test(all)) fails.push('hand-tracking not asked for');
         if (!/getHand\(|getController\(/.test(all)) fails.push('no hand and no controller');
