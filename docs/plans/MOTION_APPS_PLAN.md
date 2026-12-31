@@ -7,7 +7,7 @@
 - You finish a film. You write under a shot: *"make the title glow"*, or *"draw an arrow that points at the door"*. The agent opens EffectCraft or AniCraft **without a window**, does it on that shot, and the shot in the list is new a few seconds later.
 - You write *"put our logo on the last shot, cut out from its white ground"*. PhotoCraft cuts it out, VectorCraft redraws it if you ask, and the film uses it.
 - You have a scene of your own in Blender. You say *"the second shot turns around my model"*. You pick your file once, and the shot is drawn from it.
-- **Nothing new to learn:** the switches are those of **Preferences ▸ Assistant tools**, already there for the chat. An app that is off is never used: the agent says which switch turns it on.
+- **Nothing new to learn:** the switches are those of **Preferences ▸ Creative apps**, already there for the chat. An app that is off is never used: the agent says which switch turns it on.
 - **By hand and by words work on the same file.** What the agent did, you open with **Open in EffectCraft** and change yourself; what you did, the agent keeps.
 
 ## What exists already (read in the code, 2026-12-31)
