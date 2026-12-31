@@ -18,7 +18,7 @@ LlmOnLan/
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
                          #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph),
-                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file)
+                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file), tables (a film's tables, kept beside the projects)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
@@ -35,7 +35,8 @@ LlmOnLan/
                          #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
                          #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
-                         #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs), film-cards.mjs (the form of a ComfyQ card)
+                         #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs), film-cards.mjs (the form of a ComfyQ card),
+                         #     tables.mjs (a table read; its box: ui/film-tables.mjs)
         design/          #     svg-sanitize.mjs
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),

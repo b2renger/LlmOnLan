@@ -481,7 +481,7 @@ function createPanel(host, app) {
   schedText.rows = 2;
   schedText.placeholder = t('project.schedPlaceholder');
   schedText.setAttribute('aria-label', t('project.schedTextLabel'));
-  const schedStart = button(t('project.schedStart'), 'chat-proj-sched-start', () => startSched(), t('project.tipSchedStart'));
+  const schedStart = button(t('project.schedStart'), 'chat-proj-sched-start', () => { void startSched(); }, t('project.tipSchedStart'));
   const schedStop = button(t('project.schedStop'), 'chat-proj-sched-stop', () => { if (projectId) clearSchedule(projectId); }, t('project.tipSchedStop'));
   const schedNote = make('p', 'chat-proj-note chat-proj-sched-note');
   schedNote.setAttribute('role', 'status');
@@ -696,8 +696,8 @@ function createPanel(host, app) {
   /** Why a schedule could not start (chat-lint rule 5: a literal map). */
   const SCHED_WHY = { text: 'project.schedNoText', thread: 'project.schedNoThread', spec: 'project.schedBadTime' };
 
-  function startSched() {
-    if (!projectId) return;
+  async function startSched() {
+    if (!projectId || (app.filmTables && await app.filmTables.stops(schedText))) return;      // in a film's chat: the lines of a table do not go in silence
     const spec = schedKind.value === 'at' ? { at: schedTime.value } : { every: Number(schedMin.value) };
     // The model the picker shows now: a typed message carries it in its draft, and a scheduled one must too (on a farm
     // known only by its address there is no default to fall back on — the real run on qwen3.8 found it).

@@ -22,6 +22,7 @@ import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped,
 import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor } from '../projects/bridge.mjs';
+import { createTables, tableLabel, install as installTables } from './film-tables.mjs';
 import '../strings/film.en.mjs';
 
 // t() takes a literal or a same-file literal map (lint rule 5).
@@ -82,6 +83,7 @@ const hereKey = (projectId) => `film-here:${projectId}`;
 
 /** @param {any} app */
 export function install(app) {
+  installTables(app);
   app.registry.add(SLOTS.WORKBENCH_PANELS, {
     id: 'film',
     order: 90,          // after the others: Ctrl+1 stays the Project panel's
@@ -246,14 +248,16 @@ function createPanel(host, app) {
   let noAgent = false;
   const agent = installRow(doc, door, (missing) => { noAgent = missing; go.textContent = missing ? t('film.makeInstall') : t('film.make'); go.title = missing ? t('film.tipInstall') : t('film.tipMake'); });
 
+  /** The tables a person gives to the film, and the offer to make one of the lines pasted in a field (ui/film-tables.mjs). */ const filmTables = createTables(app, doc, () => projectId, () => { if (shots) void seeTables(); });
+
   // ---- the start ------------------------------------------------------------------------------------------------------------
   const home = make('div', 'film-home');
   const form = make('form', 'film-new');
-  /** A box as tall as what is in it (film.css), and the line under it that says when that is more than it takes: nothing is cut off, and nothing too long is sent.
+  /** A box as tall as what is in it (film.css), and the line under it that says when that is more than it takes: nothing is cut off, and nothing too long is sent. Nor the lines of a table, before the person has said what to do with them.
    *  @param {string} cls @param {number} most @returns {{box: any, note: HTMLElement, fits: () => boolean}} */
   const roomy = (cls, most) => {
-    const box = make('textarea', cls); const note = make('p', 'chat-proj-note film-long'); note.hidden = true; note.setAttribute('role', 'status');
-    const fits = () => { const n = box.value.trim().length; note.hidden = n <= most; note.textContent = n > most ? t('film.tooLong', { n: n.toLocaleString('en'), most: most.toLocaleString('en') }) : ''; return n <= most; };
+    const box = make('textarea', cls); const note = make('p', 'chat-proj-note film-long'); note.hidden = true; note.setAttribute('role', 'status'); const offer = filmTables.offer(box, note);
+    const fits = () => { const n = box.value.trim().length; note.hidden = n <= most; note.textContent = n > most ? t('film.tooLong', { n: n.toLocaleString('en'), most: most.toLocaleString('en') }) : ''; return !offer.holds() && n <= most; };
     box.addEventListener('input', fits); return { box, note, fits };
   };
   const { box: about, note: aboutLong, fits: aboutFits } = roomy('film-about', MOST.about); about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
@@ -277,7 +281,7 @@ function createPanel(host, app) {
   const field = (/** @type {string} */ words, /** @type {HTMLElement[]} */ ...el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), ...el); return l; };
   line.append(formats, field(t('film.colours'), colours), field(t('film.length'), length), go);
   const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
-  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, styles, line, homeNote);
+  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, filmTables.el, styles, line, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
   home.append(form, mineTitle, mine);
 
@@ -353,7 +357,7 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(newFilm({ lang, format, style, palette: colours.value }))]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
@@ -369,6 +373,7 @@ function createPanel(host, app) {
   const total = () => film.shots.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + (Number(s.seconds) || 0), 0);
   function paint() {
     home.hidden = !!projectId; main.hidden = !projectId;
+    if (projectId && filmTables.el.parentNode !== side) side.append(filmTables.el); else if (!projectId && filmTables.el.parentNode !== form) form.insertBefore(filmTables.el, styles);      // only when it is elsewhere: put again at the same place, a press under way is lost
     if (projectId) main.prepend(agent.el); else form.insertBefore(agent.el, homeNote);      // where the person looks: beside Make the film, or over the film
     if (app.root) app.root.classList.toggle('is-film-start', !projectId);      // no film: no chat beside it either (css/film.css)
     if (!projectId) return;
@@ -620,7 +625,7 @@ function createPanel(host, app) {
   /** One field of a form: what it shows, and what is read in it. @param {any} s @param {any} f @param {boolean} off @returns {{el: any, row: HTMLElement, show: (v: any) => void, read: () => any, was?: any}} */
   function cardField(s, f, off) {
     /** @type {HTMLElement[]} */ let under_ = [];
-    /** @type {any} */ let el; const list_ = f.type === 'picture' ? picturesOf(s) : f.type === 'table' ? tables.map((x) => /** @type {[string, string]} */ ([x.id, x.name])) : f.options.map((/** @type {any} */ o) => [o.value, o.label]);
+    /** @type {any} */ let el; const list_ = f.type === 'picture' ? picturesOf(s) : f.type === 'table' ? tables.map((x) => /** @type {[string, string]} */ ([x.id, tableLabel(x)])) : f.options.map((/** @type {any} */ o) => [o.value, o.label]);
     if (f.type === 'text') { const r = roomy('film-in film-cd-text', MOST_CARD.text); el = r.box; el.rows = 1; under_ = [r.note]; } else if (['choice', 'picture', 'table'].includes(f.type)) el = choice(f.label, f.type === 'choice' ? list_ : [['', f.needed ? t('film.cdChoose') : t('film.cdNone')], ...list_], 'film-in film-cd-one');
     else { el = make('input', f.type === 'switch' ? '' : `film-in film-cd-${f.type}`); el.type = f.type === 'switch' ? 'checkbox' : f.type === 'colour' ? 'color' : 'number'; if (f.type === 'number') for (const k of ['min', 'max', 'step']) if (f[k] !== undefined) el[k] = String(f[k]); }
     el.dataset.key = f.key; el.disabled = off; const pic = f.type === 'picture' ? make('img', 'film-cd-pic') : null; if (pic) { pic.alt = ''; under_.push(pic); }
@@ -923,7 +928,7 @@ function createPanel(host, app) {
   }
   /** @param {string} words */
   async function keepNote(words) {
-    const n = noting; const what = words.replace(/\s+/g, ' ').trim(); if (!n || !film || busy) return; if (!what) { n.layer.comment.focus(); return; }
+    const n = noting; const what = words.replace(/\s+/g, ' ').trim(); if (!n || !film || busy || await app.filmTables.stops(n.layer.comment) || noting !== n) return; if (!what) { n.layer.comment.focus(); return; }
     if (what.length > MOST.shot) { n.why.textContent = t('film.tooLong', { n: what.length.toLocaleString('en'), most: MOST.shot.toLocaleString('en') }); return; }
     const of = projectId; const s = film.shots.find((/** @type {any} */ x) => x.id === n.id); if (!s) return; n.layer.busy(true);
     const c = make('canvas'); const k = Math.min(1, NOTE_EDGE / Math.max(n.img.naturalWidth, n.img.naturalHeight)); c.width = Math.round(n.img.naturalWidth * k); c.height = Math.round(n.img.naturalHeight * k);
@@ -1155,7 +1160,7 @@ function createPanel(host, app) {
       projectName = meta && meta.ok ? meta.project.name : '';
       if (!meta || !meta.ok || meta.project.kind !== 'film') { projectId = ''; homeNote.textContent = meta && !meta.ok ? t('film.gone') : t('film.notFilm'); }
     }
-    if (hand) void hand.watch(visible ? projectId : '');
+    if (hand) void hand.watch(visible ? projectId : ''); void filmTables.paint();
     if (!projectId) { unmount(); paint(); await paintHome(); return; }
     void agent.check();
     busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
@@ -1192,7 +1197,7 @@ function createPanel(host, app) {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

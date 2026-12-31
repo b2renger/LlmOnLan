@@ -306,6 +306,7 @@ export function createComposer(app, els) {
     if (!text) return false;
     lock();
     try {
+      for (const item of app.registry.list(SLOTS.BEFORE_SEND)) if (item.tells && !(await item.run(api.getDraft(), app, { fingerprint: '' }))) return false;      // a gate that looks at these words too
       const r = await app.controller.tell(text);
       if (!r || r.ok !== true) { afterReply = { text, thread: app.state.threadId }; if (r && r.code !== 'E_IDLE' && r.message && app.dialogs) app.dialogs.toast(r.message); sendLeft(); return false; }
       if (kept.length && app.dialogs) app.dialogs.toast(t('composer.tellWordsOnly'));

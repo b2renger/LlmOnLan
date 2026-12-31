@@ -39,6 +39,7 @@ import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
 import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
+import { createTables, installTables } from './tables';
 import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
@@ -875,7 +876,10 @@ function registerIpc(): void {
     const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
     ipcMain.handle('lol:projects:root', () => projects().root());
-    ipcMain.handle('lol:projects:list', () => projects().list());
+    // The tables a person gave to their films (tables.ts), beside the projects: those of a film that is gone go now, and each time the films are listed.
+    const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects') }); tables.sweep();
+    installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    ipcMain.handle('lol:projects:list', () => { tables.sweep(); return projects().list(); });
     ipcMain.handle('lol:projects:create', (_e, input: unknown) => (
         isObj(input) && isStr(input.name) && isStr(input.kind)
             ? projects().create(input as never) : badArgs));
@@ -914,7 +918,7 @@ function registerIpc(): void {
     installShotJobs(createShotJobs({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
-        makers: { comfyq: comfyqMaker, blender },
+        makers: { comfyq: comfyqMaker, blender }, tables: { of: async (id) => tables.of(id), text: tables.text },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
     }), comfyqMaker.cards, comfyqMaker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's own copy of a Blender file or a 3D model of the person's, picked in this window and nowhere else (ownBlend.ts).
@@ -939,6 +943,7 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
+                tables,
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),
