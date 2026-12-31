@@ -17,10 +17,12 @@ Our farm branch pins the launcher of v0.2.46 and the Qwen4 engine of v0.2.45 (`f
 - Long conversations written to the disk when the memory is short, several chats at once smoother.
 - For Mistral 5 Nano: `tool_choice: "none"` obeyed, an extra brace in streamed tool calls gone.
 
-**What to do:** move the pin before Strata's real run (STARTING_PRESETS_PLAN step 2), so that the run is made on what we
-would ship. Two of our own checks must be made again then, not assumed: what it writes on the disk (the sentence that
-waits for the owner's yes describes 0.2.46: a picture deleted once read, 64 pictures kept as numbers; *conversations
-written to the SSD* is new and could make it false), and that its updater stays off.
+**What to do: stay on 0.2.46.** Its source was read the same morning, against 0.2.46's and the 0.2.45 engine's. From
+0.2.47 on, Strata's server asks the engine to keep Qwen4's conversations **on the disk, across restarts**, by default
+(`serve/qwen4_kind.py`, `conversation_spill_args`: *"so Qwen4 chats survive restarts cleanly"*). A farm of ours keeps
+nothing. The version we pin does not ask for it, and its engine then writes none: read in both sources, and no such
+folder was left by the real run of 2026-12-30. What a move needs is in
+[STRATA_ENGINE_PLAN](../plans/STRATA_ENGINE_PLAN.md) ▸ *Moving its pin*.
 
 ## The rest
 
