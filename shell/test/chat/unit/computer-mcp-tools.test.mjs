@@ -56,6 +56,21 @@ export default (test) => {
     for (const a of [{ x: 1e12, y: 0 }, { x: 0, y: -1e9 }, { x: 'left', y: 3 }]) { const [x, y] = await at(a); assert.ok(y === free[1] && x < 1e4, JSON.stringify([a, x, y])); }
   }));
 
+  test('a setting the box does not have is not kept, and the answer names those it has; list_box_types names them before', () => withGraph(async (tool, now) => {
+    const { specMap } = await import('../../../renderer/chat/graph/parts/index.mjs');
+    /** @type {any} */ (globalThis).window.LolComputer.debug.computer.session = () => ({ specs: specMap() });
+    const added = JSON.parse((await tool('add_box', { type: 'collect', settings: { format: 'template', template: '{item}!' } })).text);
+    assert.deepEqual([added.not_settings, added.settings_of_this_box], [['format'], ['mode', 'template', 'separator']]);
+    assert.deepEqual(now().doc.parts.at(-1).settings, { template: '{item}!' });
+    const set = JSON.parse((await tool('set_box', { id: added.id, settings: { mode: 'numbered', join: 1 } })).text);
+    assert.deepEqual([set.settings, set.not_settings], [{ template: '{item}!', mode: 'numbered' }, ['join']]);
+    assert.ok(!('not_settings' in JSON.parse((await tool('set_box', { id: added.id, settings: { mode: 'json' } })).text)), 'and nothing is said when nothing is wrong');
+    const types = JSON.parse((await tool('list_box_types')).text); const of = (t) => types.find((x) => x.type === t).settings;
+    assert.equal(of('collect'), 'mode, template, separator');
+    assert.ok(!/url/.test(of('fetch')), 'what only a person sets is not offered');
+    for (const x of types) assert.equal(typeof x.settings, 'string', x.type);
+  }));
+
   test('rename_graph: the open graph by default, another by its id, never an empty title or an unknown id', () => withGraph(async (tool, now) => {
     assert.deepEqual(JSON.parse((await tool('rename_graph', { title: '  Caption a photo ' })).text), { id: 'g1', title: 'Caption a photo' });
     assert.equal(now().doc.title, 'Caption a photo');

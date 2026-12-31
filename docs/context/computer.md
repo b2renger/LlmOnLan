@@ -185,6 +185,7 @@
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
+  Since 2026-12-31 a setting the box does not have is not kept either: the answer names those it has (`not_settings`, `settings_of_this_box`), and `list_box_types` names them before.
   Since 2026-12-30 (released in v0.2.33) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
