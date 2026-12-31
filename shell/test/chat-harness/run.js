@@ -335,6 +335,7 @@ async function main() {
             `--query=${initialQuery}`,
         ];
         if (args.show) electronArgs.push('--show');
+        /** @type {string[]} */ const consoleErrors = [];
         const electron = spawn(electronBin, electronArgs, { env, stdio: ['ignore', 'pipe', 'pipe'] });
         children.push(electron);
         electron.stdout.on('data', (d) => process.stdout.write(`[electron] ${d}`));
@@ -342,6 +343,9 @@ async function main() {
             const s = String(d);
             if (/DevTools listening|Autofill|GPU stall|dbus|libva|Fontconfig/i.test(s)) return;
             process.stderr.write(`[electron!] ${s}`);
+            // An error of the main process fails the scenario as one of the page does: v0.2.35's freeze went out unseen for
+            // the want of it (2026-12-31).
+            const main = /(?:main process error:|\[window-end-guest\]) (.{0,300})/.exec(s); if (main) consoleErrors.push(`main process: ${main[1]}`);
         });
 
         // 5. cdp
@@ -363,7 +367,6 @@ async function main() {
             console.warn(`[run] frame pump unavailable (${err && err.message}); rAF may throttle to ~1 Hz`);
         }
 
-        /** @type {string[]} */ const consoleErrors = [];
         /** @type {string[]} */ const notes = [];
         cdp.on('Runtime.consoleAPICalled', (p) => {
             if (p.type !== 'error' && p.type !== 'assert') return;
