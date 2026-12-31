@@ -5,24 +5,24 @@ import * as net from 'net';
 import * as http from 'http';
 import { execFile } from 'child_process';
 
-// Find a free localhost TCP port (lets the sidecar bind without collisions).
-export function findFreePort(preferred = 0): Promise<number> {
-    return new Promise((resolve, reject) => {
+// Find a free localhost TCP port (lets the sidecar bind without collisions). The port wanted is asked again for a second
+// before another is given: Open WebUI, just killed, lets go of it up to 30 ms after taskkill has answered (measured
+// 2026-12-31, 2 restarts of 34), and another port is another address for its page, so what the page keeps is out of reach.
+export async function findFreePort(preferred = 0): Promise<number> {
+    const bind = (port: number) => new Promise<number>((resolve, reject) => {
         const srv = net.createServer();
-        srv.on('error', () => {
-            // Preferred port busy → ask the OS for any free one.
-            const s2 = net.createServer();
-            s2.on('error', reject);
-            s2.listen(0, '127.0.0.1', () => {
-                const p = (s2.address() as net.AddressInfo).port;
-                s2.close(() => resolve(p));
-            });
-        });
-        srv.listen(preferred, '127.0.0.1', () => {
+        srv.on('error', reject);
+        srv.listen(port, '127.0.0.1', () => {
             const p = (srv.address() as net.AddressInfo).port;
             srv.close(() => resolve(p));
         });
     });
+    for (const end = Date.now() + 1000; ;) {
+        try { return await bind(preferred); } catch (e) {
+            if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE' || Date.now() >= end) return bind(0);   // any free one
+        }
+        await new Promise((r) => setTimeout(r, 25));
+    }
 }
 
 // Tree-kill a pid + children (uvicorn workers etc.), cross-platform.

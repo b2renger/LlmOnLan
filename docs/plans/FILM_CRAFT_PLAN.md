@@ -1,0 +1,106 @@
+# FILM_CRAFT_PLAN: films that look made by a motion designer
+
+**Status: asked by the owner, 2026-12-31 (01:50):** *"ok in lol motion we should be able to anotate each shot. But we are far from what projects like ffframes showcase. We need a better harness, a better thinking and a better visual outcoume
+(probably with shaders) something more polished and we need to be aware of the 12 principles of ani"* (cut there; read as *animation*). First version, written the same night, before anything is built. It follows
+[LOL_MOTION_PLAN](LOL_MOTION_PLAN.md), whose steps go on. Nothing of it is in client v0.2.37.
+
+## What separates the two
+
+Three films of [fframes](https://fframes.studio) (*Made of Motion*, *Shader Mode*, *Ripple*) and two that LOL Motion's agent made (*Sa première journée*, *Expo Design*), looked at picture by picture on 2026-12-31:
+
+| | fframes | Ours today |
+|---|---|---|
+| **Matter and light** | chrome, glass, thermal colour, embossed paper, ink that spreads: shaders on the graphics card | flat shapes, a shadow, a paper grain |
+| **From one shot to the next** | the heart becomes the next shot's subject, a stroke of ink leads the eye across the cut | a passage laid over the cut (torn paper, a wipe), the same one all along |
+| **Contrast** | a light shot, then a black one; a tiny line of text, then a face that fills half the picture | the same distance, the same ground |
+| **Composition** | changes with each shot | nearly always the title at the top left and one subject on its right |
+| **Letters** | two or three chosen typefaces, small and exact | the computer's own bold letters, large |
+| **Sound** | cut on the music | none |
+
+Two things to keep in mind:
+
+- **We taught the sameness.** The *motion* skill's one example puts the title at `x: 110, y: 80` and its section 5 says it again. The model does what it reads.
+- **Those films are not made from one sentence.** *Made of Motion* adapts an existing film (its README says so), with artwork, typefaces and shaders of its own. fframes gives an agent good rules
+  ([its skill](https://github.com/dmtrKovalenko/fframes/blob/main/skills/fframes-video/SKILL.md), MIT: plan first, sound first, *no slop*), and large models follow them. Ours is a 35-billion model on the school's farm: **what it must know by heart has to be in the
+  library, not in its instructions.** Step 1b of LOL_MOTION_PLAN showed it: the films got better when the drawing moved into the library.
+
+## Step 1. Annotate each shot
+
+Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has the tool already (`projects/annotate.mjs`: a frame, an arrow, a circle, a free line, a comment); LOL Motion uses it on the film.
+
+- **Annotate** stops the film where it is. The person draws on the picture and writes what to change. The note belongs to **that shot, at that moment**: *Shot 2, at 1.4 s: the door is too small.*
+- Several notes on several shots, then **one press**, *Correct these shots*. Each note shows on its shot's line in the list, with its small picture, and can be taken back.
+- The agent gets the marked picture, the moment and the words, for those shots only; the other files are put back if it moves them, as with *Redo*.
+- **The notes stay with the film,** in its folder. The look (the farm's model that checks the film) reads them after the shot's sentence, so that it never asks for what a person has just had changed.
+- A shot made by ComfyQ or Blender, or a film brought by somebody, has no drawing to correct: for ComfyQ the note becomes part of what the next picture is told; for Blender it goes to the agent with its program; for a brought film the button says so.
+- *Privacy:* nothing new. A marked picture goes to the farm's model when the person presses, as with *Annotate* today.
+- *Done when:* on a film of five shots, three notes on two shots come back corrected in one press, and the three other shots are the same files as before.
+
+## Step 2. The ceiling, before anything is promised
+
+Size **S**. One film of 15 to 20 seconds written by the session (not by the farm's model) with the first new words of the library, in a scratch folder. **If this one is not near fframes, no instruction will bring the farm's model there.** The owner sees it beside today's film
+of the same sentence, and says whether that is the direction. *Done when:* the owner has seen it.
+
+## Step 3. The craft, in the library
+
+Size **L**, in small releases.
+
+### Movement: the twelve principles, by construction
+
+The model chooses a verb (*arrive, leave, jump, land, hit, turn, look, hesitate*); the principle is inside it.
+
+| Principle | Who carries it |
+|---|---|
+| Squash and stretch, anticipation, follow through and overlapping action, slow in and slow out, arcs, secondary action | **the verbs**: a jump crouches first, stretches, lands and settles; the volume stays the same; hair and hands arrive a little later than the body; a path is a curve |
+| Staging, timing, exaggeration, appeal | **the storyboard** (step 4): one thing to see at a time, how long, how strong, seen from where |
+| Solid drawing, straight ahead or pose to pose | **the subjects and the styles**; a shot is written from its key poses |
+
+No source we found gives a figure for the twelve principles themselves. The nearest are the rules of interface motion: an arrival under 0.8 s, a departure in three quarters of it, a cascade under 0.5 s in all, a pause of 0.3 to 0.75 s between a big action and its result (HyperFrames), and the curves of Material and Carbon. We start from
+those and correct them by eye.
+
+What code can check, it checks and says to the agent: a movement at constant speed, a thing that starts or stops dead, everything that arrives at the same instant, a picture where nothing lives.
+
+### Matter and light, by shaders
+
+One WebGL2 context for the whole film, after the 2D drawing. A few named words that take the film's palette, never a shader to write:
+
+- **Matters** for a shape, a subject or a title: chrome, glass, embossed paper, ink, thermal, gold leaf, halftone, liquid colour.
+- **Light** over the whole picture: a side light on the paper's relief, a glow, a vignette, depth of field, a real shutter blur.
+- **Passages:** ink that spreads, a ripple from a point, heat, a light leak, and *the thing that becomes the next shot*.
+- Free GLSL stays possible for a person who asks (the `shader-art` skill), and is not the way by default.
+
+Rules: every picture comes from the moment `t` alone, in any order; without a graphics card the film plays with the plain drawing and says so; the grain never hides a still shot from the check; the time to make the .mp4 is measured for each word (the neon style already takes 150 s
+for a film of 12 to 21 s); whatever is adapted keeps its licence.
+
+### Letters
+
+Two or three real typefaces. **This one waits for the owner** (the question below).
+
+## Step 4. Think the film out before drawing it
+
+Size **M**. **This is where the measured gain is.** [Code2Video](https://arxiv.org/html/2510.01174v1) (a model that writes teaching films as code, GPT-4.1) took its parts away one by one: without the plan made before the code, the look of the films fell from 79.0 to 38.1 points of 100; without the critic that looks
+at the pictures, from 79.0 to 72.5. Another subject and a larger model than ours, so it says where to look first, not what we will get. Today one message asks for the list and every shot at once. Instead:
+
+1. **A storyboard**, by the farm's model thinking, with no code: the one idea, what the viewer should feel and when, what travels from shot to shot; then for each shot its distance (far, near, a detail), its ground (light or dark), the one movement to look at, its first and last picture, and what it hands to
+   the next. **How a shot ends decides how the next one begins:** the same way across the picture, the same speed, cut while it moves (a rule of [HyperFrames' skills](https://github.com/heygen-com/hyperframes), Apache-2.0). The person sees it as the list, and can change it before anything is drawn.
+2. **Code reads the storyboard** and gives it back when two neighbours have the same distance, the same side and the same ground, or when a text can't be read in its time.
+3. **Then each shot is written,** with only what it needs: its own line and its two neighbours'.
+4. The motion skill is written again around choosing, with several compositions in place of one, and stays at about 10 KB.
+
+**The look stays what it is:** it finds what is wrong. It isn't asked what would be prettier: when it was let free, three remarks in four were wrong.
+
+## Step 5. Sound
+
+Music, and cuts on its beat: LOL_MOTION_PLAN step 9. fframes' films owe it a lot. Not started here.
+
+## How we'll know
+
+- Eight French sentences, fixed before the first line of code, the same for every try. The baseline is LOL Motion as released in v0.2.37, not older films.
+- One change at a time. The two films side by side, without saying which is which.
+- **The owner's eye decides.** The model's own opinion of a film is written down, never used as the score.
+- What each step costs: seconds and tokens for a film, and the .mp4's time, on a Mac too. A class of 30 shares one farm: a film that thinks four times longer has to be worth it.
+
+## Question for the owner
+
+1. **May LlmOnLan carry two or three open typefaces?** Today the films use the computer's own letters, so a film made on Windows doesn't look the same on a Mac, and titles are the most visible part of the gap. *Recommended: yes, typefaces under the SIL Open Font License, their licence shipped beside
+   them; the names and the sizes will be shown first.* Default without an answer: the computer's letters, as today.

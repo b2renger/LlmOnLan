@@ -2782,6 +2782,18 @@ export default (test) => {
     assert.ok(/CORS_ALLOW_ORIGIN: `\$\{url\};http:\/\/localhost:\$\{this\.port\}`/.test(src), 'the CORS rule names the port it got');
   });
 
+  test('Open WebUI\'s port at a restart: the one just let go is waited for, one that stays busy is replaced', async () => {
+    const { findFreePort } = require(path.join(BUILD, 'util.js'));
+    const net = require('net');
+    const holder = net.createServer();
+    const port = await new Promise((r) => { holder.listen(0, '127.0.0.1', () => r(holder.address().port)); });
+    setTimeout(() => holder.close(), 150);   // Open WebUI, killed, let go of its port a moment after the kill had answered
+    assert.equal(await findFreePort(port), port, 'the same port, so the page keeps its address');
+    const other = net.createServer();
+    await new Promise((r) => { other.listen(port, '127.0.0.1', () => r(null)); });
+    try { const got = await findFreePort(port); assert.ok(got > 0 && got !== port, 'another program holds it: any free one'); } finally { other.close(); }
+  });
+
   test('OWUI\'s one-way migration: the chats are copied once before a new Open WebUI version first starts on a folder', () => {
     const { keepDbBeforeEngine } = require(path.join(BUILD, 'sidecar.js'));
     const d = tempDir('keepdb');

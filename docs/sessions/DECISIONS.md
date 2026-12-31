@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (01:53), by day; recorded at 01:53.** *"Lets continue the work and keep the features and releases coming !"* So the features go on and the releases stay small and frequent. It names no release: each one's go is still asked in one sentence.
+- **2026-12-31, the chat (01:50), by day; recorded at 01:53.** *"ok in lol motion we should be able to anotate each shot. But we are far from what projects like ffframes showcase. We need a better harness, a better thinking and a better visual outcoume (probably with shaders) something more polished and we need to be aware of the 12 principles of ani"* (cut there; read as *animation*). So:
+  - (1) **LOL Motion: a person annotates each shot,** on its picture.
+  - (2) **The films must come nearer to fframes' showcase:** the way the agent works, how it thinks a film out before it writes, the light and the matter (shaders), and the twelve principles of animation. The plan: [FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md).
 - **2026-12-31, the chat (01:21), by day; recorded at 01:39.** *"update the farm here and on the sparks. when I try to use lol motion coding agent it says the agent is not available on this machine. I also notice that the length of the prompt is too limited in lol motion. We need to be able to enter way longer prompts. / continue building the other features while the checks run"*. So:
   - (1) **The three farms go to the released farm-v0.0.72,** closed and started by the session (their settings kept, nobody's reply cut).
   - (2) **LOL Motion takes long prompts:** a whole script, not two sentences.

@@ -11,6 +11,13 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-31 01:53, **the owner**, by their own tests: *"i tested effect craft mcp, blender and comfyQ mcp with success _ aswell as lol motion even if it didn't held up to what I was hoping for."*
+  → 01:53: recorded in HUMAN_TESTS. The films' quality is the note just below.
+
+- 2026-12-31 01:50, **the owner**, on the films LOL Motion makes: *"we are far from what projects like ffframes showcase. We need a better harness, a better thinking and a better visual outcoume (probably with shaders) something more polished and we need to be
+  aware of the 12 principles of ani"*, and *"we should be able to anotate each shot"*.
+  → open: [FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md).
+
 - 2026-12-31 01:21, **the owner**, the client v0.2.35 (on their Mac, as far as GitHub's counters tell): *"when I try to use lol motion coding agent it says the agent is not
   available on this machine. I also notice that the length of the prompt is too limited in lol motion."*
   → 2026-12-31 (01:39): the agent is a separate download that nobody had made there (0 downloads of the Mac's file of v0.2.35, which came 15 minutes after the rest of that release). The
