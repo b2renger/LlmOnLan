@@ -8,17 +8,19 @@ export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, p) => a + (b - a) * p;
 
 // ---------------------------------------------------------------- movement: the twelve principles as verbs
+/** How far from `from` to `to`, 0 to 1. An end that comes before its start would run backwards: it is how long it lasts, as in `spring`. */
+const way = (t, from, to) => clamp((t - from) / (to > from ? to - from : Math.max(to, 0.001)));
 /** 0 before `from`, 1 after `to`; fast then slow, as a thing pushed once. */
-export const out = (t, from, to, n = 3) => 1 - (1 - clamp((t - from) / (to - from))) ** n;
-export const into = (t, from, to, n = 3) => clamp((t - from) / (to - from)) ** n;
-export const both = (t, from, to, n = 3) => { const p = clamp((t - from) / (to - from)); return p < 0.5 ? 0.5 * (2 * p) ** n : 1 - 0.5 * (2 - 2 * p) ** n; };
+export const out = (t, from, to, n = 3) => 1 - (1 - way(t, from, to)) ** n;
+export const into = (t, from, to, n = 3) => way(t, from, to) ** n;
+export const both = (t, from, to, n = 3) => { const p = way(t, from, to); return p < 0.5 ? 0.5 * (2 * p) ** n : 1 - 0.5 * (2 - 2 * p) ** n; };
 /** Goes to 1 and past it, then settles: what is soft or loose. `bounce` 0 to 0.9, `seconds` until it is still. */
 export function spring(t, from, seconds = 0.8, bounce = 0.35) {
   const x = t - from; if (x <= 0) return 0; const z = 1 - bounce; const w = 5.2 / (seconds * Math.max(z, 0.12)); const d = w * Math.sqrt(Math.max(1e-4, 1 - z * z));
   return z >= 0.999 ? 1 - Math.exp(-w * x) * (1 + w * x) : 1 - Math.exp(-z * w * x) * (Math.cos(d * x) + (z * w / d) * Math.sin(d * x));
 }
 /** A step back before the jump: 0, then below 0, then 1. */
-export function wind(t, from, to, back = 0.18, share = 0.4) { const m = from + (to - from) * share; return t < m ? -back * both(t, from, m, 2) : mix(-back, 1, out(t, m, to, 3)); }
+export function wind(t, from, to, back = 0.18, share = 0.4) { if (to <= from) to += from; const m = from + (to - from) * share; return t < m ? -back * both(t, from, m, 2) : mix(-back, 1, out(t, m, to, 3)); }
 /** A thing let go at `from`, `height` above the ground: its height, and how flat (under 1) or long (over 1) it is. `rest`: how much of its speed it keeps. */
 export function fall(t, from, height, { g = 22, rest = 0.42, soft = 0.4 } = {}) {
   let x = t - from; if (x <= 0) return { y: height, tall: 1, hit: 0, v: 0 };
@@ -44,7 +46,8 @@ export const tone = (c) => tones[c] || c;
 export const lin = (c) => { c = String(tone(c)); if (/^#[0-9a-f]{3}$/i.test(c)) c = c.replace(/[0-9a-f]/gi, '$&$&'); if (!/^#[0-9a-f]{6}$/i.test(c)) throw new Error(`color: '${c}' ? '#rrggbb', a, b, c, d, ink, white, ground.`); const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); };
 /** A size given short is completed: a ball by its radius, a tube, a disc or a cone by its radius and its half height. */
 /** A form as it was meant: without a place it is at the middle, a single number of degrees turns it flat to us, a short size is completed. */
-export const sound = (f) => { const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; const T = turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}; if (f.kind === 'figure' && !f.fig) { const fig = figure({ ...f, at }, tones, clock.t); const b = (f.high ?? (f.size ? 2 * whole(f)[1] : 1)) / 2; const up = f.middle ? [0, 0, 0] : qrot(f.q || quat(T.turn || [0, 0, 0]), [0, b, 0]); return { ...f, ...T, fig, at: at.map((x, i) => x + up[i]), size: [b * fig.asp, b, b * Math.max(1, fig.asp) * CELL.PAD * topOf(fig, edt) * (f.thick ?? 1)] }; } return { ...f, at, ...T, size: whole(f) }; };
+/** The figures that are lights: they throw no shadow. */ const SHINES = new Set(['sun', 'moon']);
+export const sound = (f) => { if (SHINES.has(f.name) && f.glow === undefined) f = { ...f, glow: 1 }; const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; const T = turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}; if (f.kind === 'figure' && !f.fig) { const fig = figure({ ...f, at }, tones, clock.t); const b = (f.high ?? (f.size ? 2 * whole(f)[1] : 1)) / 2; const up = f.middle ? [0, 0, 0] : qrot(f.q || quat(T.turn || [0, 0, 0]), [0, b, 0]); return { ...f, ...T, fig, at: at.map((x, i) => x + up[i]), size: [b * fig.asp, b, b * Math.max(1, fig.asp) * CELL.PAD * topOf(fig, edt) * (f.thick ?? 1)] }; } return { ...f, at, ...T, size: whole(f) }; };
 export const whole = (f) => { const [a, b, c] = [].concat(f.size ?? 0.3); return f.kind === 'ring' ? [a, 0, c ?? b ?? a * 0.08] : [a, b ?? a, c ?? a]; };
 export const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6, figure: 7 };
 export const MATTER = {

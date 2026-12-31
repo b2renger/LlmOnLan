@@ -140,6 +140,15 @@ export default (test) => {
     for (const top of [0.6, 0.9, 1.2]) assert.equal(said(film({ see: 'ball', words: [{ say: 'maman', on: 'wall', at: 0.2 }], things: () => ({ ball, low: { kind: 'box', at: [0, top / 2, 0.4], size: [6, top / 2, 0.05], color: 'b' } }) }))[0].join(' '), '', `a low wall of ${top}: the word stands above it`);
   });
 
+  test('lol-matter: a movement whose end is written before its start is as long as that end says, and never runs backwards', async () => {
+    await ready(); // one film in ten of the farm's model: out(t, 0.72, 0.45) for "from 0.72 s, lasting 0.45 s", as spring() has it; a table top left its legs
+    for (const f of [L.out, L.into, L.both, L.wind]) { const v = [0, 0.5, 0.72, 1.17, 3].map((t) => Math.abs(f(t, 0.72, 0.45))); assert.deepEqual(v.slice(0, 3), [0, 0, 0]); assert.ok(v.slice(3).every((x) => Math.abs(x - 1) < 1e-9), `${f.name}: ${v}`); }
+    assert.ok([L.out, L.into, L.both].every((f) => Number.isFinite(f(1, 1, 0)) && Number.isFinite(f(1, 1, 1))), 'a length of nothing is a step, not a hole');
+  });
+  test('lol-matter: the sun and the moon shine, and so throw no shadow, unless the film says how much they glow', async () => {
+    await ready(); const drawn = { kind: 'figure', fig: {}, at: [0, 1, 0], size: [0.5, 0.5, 0.1] };
+    assert.deepEqual(['sun', 'moon', 'tree'].map((name) => M.sound({ ...drawn, name }).glow), [1, 1, undefined]); assert.equal(M.sound({ ...drawn, name: 'sun', glow: 0.3 }).glow, 0.3);
+  });
   test('lol-matter: melt: a colour is one or the other, but for a moment in the middle', async () => {
     await ready(); const at = (/** @type {number} */ p) => L.melt([{ ...ball, color: '#d6533a' }], [{ ...ball, color: '#4c8f5a' }], p)[0]; const red = M.lin('#d6533a'); const green = M.lin('#4c8f5a'); const near = (/** @type {any} */ f, /** @type {number[]} */ c) => (f.rgb || M.lin(f.color)).every((/** @type {number} */ v, /** @type {number} */ i) => Math.abs(v - c[i]) < 1e-6);
     assert.ok([0, 0.1, 0.2].every((p) => near(at(p), red)) && [0.6, 0.8, 1].every((p) => near(at(p), green)), 'two colours half mixed are a grey lump');
