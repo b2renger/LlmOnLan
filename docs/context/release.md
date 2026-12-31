@@ -186,6 +186,8 @@ two lines in the notes: *"LibreYOLO26n.onnx was exported by us from the authors'
 
 Its tag begins neither with `v` nor `farm-v`, so it starts no build. A file that changes is a new tag (`senses-2`) and a new client: a client that is out there asks for the old one, so a `senses-*` release is never edited or deleted.
 
+**One check, many times, on that Mac** (since 2026-12-31; `.github/workflows/mac-one.yml`): write its whole name and how many times in `docs/spike/mac-one/what.txt`, push the backup: about 4 minutes. For a failure that comes one time in several.
+
 **The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit
 suite and the whole client harness on `macos-latest`, and keeps the logs, the pictures and `failed.txt` for seven days (`gh run download <id> -R b2renger/LlmOnLan`). It builds no installer. The
 sessions work on Windows and the owner tests on a Mac: read it before a tag. `.github/workflows/mac-apps.yml` does the same for the creative apps: it installs the
