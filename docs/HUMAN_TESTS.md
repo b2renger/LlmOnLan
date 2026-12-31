@@ -6,7 +6,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.36** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.72** (2026-12-30). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
+**Released:** client **v0.2.37** (Open WebUI 0.14.3, 2026-12-31) and Farm app **farm-v0.0.72** (2026-12-30). **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
 are still to run, on these releases; T12 is the client's test on your other machines. A computer whose chat engine was
 0.14.0 keeps it until you click *Check for chat-engine update*. A test here never needs a file of one computer: what it needs is published first (the owner, 2026-12-30).
 Write what you saw under a test. After a test, put back any farm
@@ -17,12 +17,19 @@ setting you changed.
 The open tests. What each needs is under its name; the header above says what is released.
 
 ### T18 The tutorials, one by one (2 to 5 min each, in any order, a few a day)
-*Needs:* LlmOnLan v0.2.36 and a farm. On your Mac by VPN: `10.10.16.84` (T17, part A). **New in v0.2.35: 48, 49 and 50** (48 needs a ComfyQ machine that answers through your VPN).
+*Needs:* LlmOnLan v0.2.37 and a farm. On your Mac by VPN: `10.10.16.84` (T17, part A). **New in v0.2.37: 51 to 56** (53 needs EffectCraft and AniCraft, 55 a ComfyQ machine, 56 Blender 5 with *Preferences ▸ Blender* on). New in v0.2.35: 48, 49 and 50 (48 needs a ComfyQ machine that answers through your VPN).
 1. Open the tab **Docs**. *Open in a window* puts it beside the app and keeps it in front.
 2. Do a tutorial as it is written, with its sentence (**Copy**).
 3. Tell me its number and *works*, or what you saw: *"8 works. 12: no such button."* Also when a sentence is not clear, or a picture is not the right one.
 
-*Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32, 48 if no ComfyQ machine answers through your VPN.
+*Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32, 48, 55 if no ComfyQ machine answers through your VPN.
+**In 51 to 56,** what only you can say:
+- **52, the look:** is the shot better after its correction than before? In our test five of seven were, one was worse.
+- **53, by hand:** do EffectCraft's and AniCraft's windows open on the shot, and does a save (Ctrl+S or Cmd+S) come back into the film within about five seconds? No session has opened them this way.
+- **54, 3D:** does it play smoothly on your M1?
+- **55, ComfyQ:** does the picture look like the film? No real machine has made a shot yet. Close LlmOnLan while a clip waits, open it two minutes later: the clip is in the film, booked once.
+- **56, Blender:** no Blender window opens, the line counts the pictures; after **Stop**, Blender is gone from the Task Manager.
+- **A long script** of several pages in the first box: nothing is cut, and the list follows it to its end.
 *Walked by the session on Windows, by real clicks, for the pictures* (DEVLOG 2026-12-30); on a Mac, by nobody yet. Not done to the end there: a picture, a video or a sound really made by ComfyQ (8, 9, 11, 32, 48: no job was booked), a voice (10, 43: no microphone), a push to GitHub (34), and a phone that opens a shared page (28).
 - [ ] Done · Works: · Found:
 
@@ -30,10 +37,10 @@ The open tests. What each needs is under its name; the header above says what is
 *Needs:* your Mac with LlmOnLan and the VPN connected. Nothing from the PRO 6000's disk. Any one of parts B to F can be done alone.
 
 **A. The update and the farm (3 min).**
-1. Open LlmOnLan. It fetches **v0.2.36** by itself, or press *Preferences ▸ Startup & updates ▸ **Check for app updates***, then **Restart & install update**.
-   *About* says 0.2.36. If it doesn't update: `LlmOnLan-0.2.36-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
+1. Open LlmOnLan. It fetches **v0.2.37** by itself, or press *Preferences ▸ About & updates ▸ **Check for app updates*** (before v0.2.37: *Startup & updates*), then **Restart & install update**.
+   *About* says 0.2.37. If it doesn't update: `LlmOnLan-0.2.37-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
    try to open it once, then *System Settings ▸ Privacy & Security ▸ **Open Anyway***.
-2. A farm doesn't announce itself through a VPN, so its address is typed once: *Preferences ▸ Connection ▸ Add by address*: **`10.10.16.84`** ▸ **Add**, then
+2. A farm doesn't announce itself through a VPN, so its address is typed once: *Preferences ▸ Servers ▸ Add by address*: **`10.10.16.84`** ▸ **Add**, then
    choose it. (It is the Spark that serves Qwen4. The PRO 6000's farm, `10.10.17.145`, answers once its Farm app is open.) The pill at the top turns green with its name, and a chat answers.
 
 **B. The creative apps (5 min).** With the ArtCraft Launcher on the Mac, install **VectorCraft**, open it once, close it.
@@ -98,8 +105,8 @@ released. **Left for you:**
 - part B: the pill on your Mac;
 - part D: what still feels heavy in LOL Vibe, and whatever felt hidden (it was T11).
 
-*Needs:* the released client **v0.2.36** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
-*About* says 0.2.36. Your farm; a phone or a second computer on the same network for step 3.
+*Needs:* the released client **v0.2.37** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
+*About* says 0.2.37. Your farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. three.js is now in the project, under `vendor/three/` (put
    there by LlmOnLan the first time the Preview opened the page): **Files ▾** lists it once the page has loaded.
@@ -124,7 +131,7 @@ computer's client (F fills the screen with the slide; your keyboard's Esc leaves
 the deck look, and the share on a phone.
 
 **Part B, the pill on your Mac (1 min):** the fix for *"the pill says No server orange, but
-I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.36. Open it on the office Wi-Fi.
+I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.37. Open it on the office Wi-Fi.
 1. The pill at the top names the PRO 6000's farm (not *No server*) within a few seconds.
 2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 of 48 seats in use* while you chat (the PRO 6000's 48).
 *Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
@@ -139,7 +146,7 @@ seen by the session on 2026-12-23. Only you can say what still feels heavy, and 
 - [ ] Done · Found:
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
-*Needs:* the released client **v0.2.36** (2026-12-31). Since v0.2.31 it has the review of 2026-12-24: a picture job
+*Needs:* the released client **v0.2.37** (2026-12-31). Since v0.2.31 it has the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
 delete, *Go ahead* and *Try to fix* stay the agent's with Generate on, an upload the farm turns away is tried again,
@@ -157,20 +164,20 @@ ComfyQ's AN-A6000 up. (Yours to delete, left by a failed engine download of 2026
 session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:
 
-### T12 v0.2.36 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
+### T12 v0.2.37 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
 *Needs:* a computer whose chat engine is still v0.14.0 (installed as v0.2.30 or before), with chats you know (one with a
 regenerated answer, one with a file), and one computer with no LlmOnLan, both on the office network with the PRO 6000's
 farm. **One way:** once Open WebUI 0.14.3 has opened a data folder, 0.14.0 cannot open it again. The client keeps a copy
 of the old database beside it (`webui.db.before-owui-0.14.3`), but nothing puts it back by itself.
-1. **The update:** the app updates itself to v0.2.36 (or *Preferences ▸ Startup & updates ▸ Check for app updates*). After its
-   restart, *About* says v0.2.36 and the chat engine still says **v0.14.0**: the app never changes it by itself.
+1. **The update:** the app updates itself to v0.2.37 (or *Preferences ▸ About & updates ▸ Check for app updates*; before v0.2.37, *Startup & updates*). After its
+   restart, *About* says v0.2.37 and the chat engine still says **v0.14.0**: the app never changes it by itself.
 2. *About ▸ **Check for chat-engine update***: *v0.14.3 available — downloading…*, then **Restart to apply**. Wait for
    Open WebUI (longer this once: it converts the folder). Open your three old chats and ask a new question.
 3. **The new things:**
    - T16 (a photo edited through **+ ▸ Image**);
    - on a computer with Twinmotion or Unreal 5.9, its switch in *Preferences ▸ Creative apps* and **Test
      connection**.
-4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.36-windows-x64.exe` (or the Mac
+4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.37-windows-x64.exe` (or the Mac
    or Linux one). It downloads Open WebUI 0.14.3 by itself; then a chat answers.
 
 *Expect:* 1–4 as written; every old chat there with its branches and file. Say which machine, which system, and how
@@ -249,17 +256,6 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   farm comes up and nothing else closed when the Farm app opened (farm.log may name numbers "left alone").
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).
-
-### With the client's release after v0.2.36: LOL Motion, by its tutorials
-
-**Tutorials 51 to 56, as they are written** (T18's way: the number, and *works* or what you saw). They are the steps; nobody but a session has walked them. 53 needs EffectCraft and AniCraft, 55 a ComfyQ machine that answers through your VPN, 56 Blender 5 with *Preferences ▸ Blender* on.
-What only you can say, on the way:
-- **52, the look:** is the shot better after its correction than before? In our test five of seven were, one was worse.
-- **53, by hand:** do EffectCraft's and AniCraft's windows open on the shot, and does a save (Ctrl+S or Cmd+S) come back into the film within about five seconds? No session has opened them this way.
-- **54, 3D:** does it play smoothly on your M1?
-- **55, ComfyQ:** does the picture look like the film? No real machine has made a shot yet. Close LlmOnLan while a clip waits, open it two minutes later: the clip is in the film, booked once.
-- **56, Blender:** no Blender window opens, the line counts the pictures; after **Stop**, Blender is gone from the Task Manager.
-- **A long script** of several pages in the first box: nothing is cut, and the list follows it to its end.
 
 ### With the farm's release after v0.0.72: Get started, the first screen, Strata
 

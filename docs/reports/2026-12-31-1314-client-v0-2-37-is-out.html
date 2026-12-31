@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v0.2.37 is out, and its files are checked</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 13:14 · <a href="index.html">all the reports</a></p>
+<h1>v0.2.37 is out, and its files are checked</h1>
+<p class="lead">LOL Motion looks at its film and corrects it, a shot can be made by other tools (EffectCraft, AniCraft, 3D, ComfyQ, Blender), a film’s text can be as long as you need, and Preferences starts with the servers.</p>
+</header>
+<main>
+<h2>Start here</h2>
+<ol>
+<li>On your Mac: <b>Preferences ▸ Startup &amp; updates ▸ Check for app updates</b>, then <b>Restart &amp; install update</b>. First install: take <a href="https://github.com/b2renger/LlmOnLan/releases/tag/v0.2.37">LlmOnLan-0.2.37-mac-arm64.dmg</a>.</li>
+<li>With the VPN on, choose the farm <code>10.10.16.84</code>. It is now in <b>Preferences ▸ Servers</b>, the first page.</li>
+<li>Open <b>Docs</b> and do tutorials <b>51 to 56</b>, in any order. Tell me the number and <i>works</i>, or what you saw.</li>
+</ol>
+<h2>What you asked for, and where it is</h2>
+<table>
+<tr><th>You said</th><th>In this version</th></tr>
+<tr><td><i>“About and startup and updates should be on only one tab. We should have the servers at the top.”</i></td><td>Done: <b>Servers</b> is the first page, <b>About &amp; updates</b> is one page.</td></tr>
+<tr><td><i>“It says the agent is not available on this machine.”</i></td><td>Done: <b>Make the film</b> installs the coding agent when it is missing (about 120 MB, once), then goes on.</td></tr>
+<tr><td><i>“The length of the prompt is too limited in LOL Motion.”</i></td><td>Done: 60,000 characters, about thirty pages.</td></tr>
+<tr><td><i>“We would need to be able to edit each element of the list with EffectCraft and AniCraft.”</i></td><td>Done: tutorial 53.</td></tr>
+<tr><td><i>“We need to plan ComfyQ and Blender in LOL Motion.”</i></td><td>Done: tutorials 55 and 56.</td></tr>
+<tr><td><i>“We should be able to annotate each shot.”</i></td><td>Built, with the sentence you approved today: the next version, <b>v0.2.38</b>.</td></tr>
+<tr><td><i>“We are far from what projects like fframes showcase.”</i></td><td>Not in this version. The new style is for v0.2.38, with <a href="2026-12-31-1252-simpler-characters-and-letters-for-the-films.html">simpler characters and three typefaces: to choose</a>.</td></tr>
+</table>
+<h2>What is new</h2>
+<table>
+<tr><th>Tutorial</th><th>What you can do</th></tr>
+<tr><td>51. Let the agent try its code</td><td>In a LOL Vibe project, <b>⋯ ▸ Let the agent run its code</b> (off by default). It runs what it wrote in a closed window and corrects the errors it sees. On our fifteen tasks it did as well with it as without: 10 of 15 both times.</td></tr>
+<tr><td>52. The film is looked at, and corrected</td><td>Nothing to press. After the agent, the farm’s model looks at small pictures of the film, and what is wrong is drawn again.</td></tr>
+<tr><td>53. Change a shot by hand</td><td>Open a shot in EffectCraft or AniCraft, save, and the film changes.</td></tr>
+<tr><td>54. Make a shot in 3D</td><td>Things with volume and light, drawn by the window: nothing to install.</td></tr>
+<tr><td>55. A shot made by ComfyQ</td><td>A picture, then a clip that starts on it. <b>It needs a ComfyQ machine that answers through your VPN.</b></td></tr>
+<tr><td>56. A shot drawn by Blender</td><td>Your computer’s Blender 5 draws it, without opening its window.</td></tr>
+</table>
+<figure><img src="../../shell/renderer/docs/img/film-look.webp" alt="LOL Motion: a message says what the farm's model saw in a shot, and the shot is drawn again" style="max-width:100%"><figcaption>The film was looked at: the agent is told what is wrong, and draws the shot again.</figcaption></figure>
+<figure><img src="../../shell/renderer/docs/img/film-hand.webp" alt="A shot's line with Open in EffectCraft and AniCraft" style="max-width:100%"><figcaption>A shot, with <b>Open in</b> EffectCraft or AniCraft.</figcaption></figure>
+<h2>Also repaired</h2>
+<ul>
+<li><b>On Windows, a file that could no longer be saved.</b> When a project’s page or a film was closed at the wrong moment, LlmOnLan kept its file open, and every later save was refused until you closed LlmOnLan. It was so in the versions before.</li>
+<li><b>A film that stayed empty.</b> When the agent wrote in the list which program draws each shot, nothing was drawn at all.</li>
+<li><b>Stop</b>, pressed just as a chat began to wait for a seat: the chat went on saying <i>waiting</i> for ever. It says <i>stopped</i>.</li>
+<li><b>New chat</b>, pressed at the very end of a reply, no longer brings the old chat back.</li>
+<li>Open WebUI keeps its address when it restarts.</li>
+<li><b>On a Mac only:</b> LlmOnLan now knows when you have quit EffectCraft or AniCraft. Quit the app before you ask for the new shot under your drawing.</li>
+</ul>
+<h2>What was checked</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>The client’s unit tests, under Electron</td><td>2,308 passed, 0 failed, 1 skipped</td></tr>
+<tr><td>The client driven for real in its test windows</td><td>483 scenarios of 483</td></tr>
+<tr><td>The same two, on a Mac rented from GitHub</td><td>2,307 passed, 0 failed, 2 skipped; 483 of 483</td></tr>
+<tr><td>The packed client against two farms</td><td>Passed: a chat, a document read, the coding agent, a program it ran, five tabs, 56 tutorials with 56 pictures, two quits in the middle of work</td></tr>
+<tr><td>The published files</td><td>37 files. The installers for Windows, Mac and Linux are the ones their update lists describe, checked by their sums. GitHub gives v0.2.37 as the latest.</td></tr>
+</table>
+<h2>What nobody has done yet</h2>
+<ul>
+<li>EffectCraft and AniCraft used by a person on a shot, on any computer: only their command lines were run for real.</li>
+<li>A real ComfyQ machine making a shot: a stand-in answered in its place, so that nothing was booked on the machines people use.</li>
+<li>Any of the six tutorials on a person’s Mac: that is your test.</li>
+<li><b>Known fault, corrected in the next version:</b> a press can do nothing, without a word, when the agent is working on another project or starts at that very moment (<b>Redo this shot</b>, <b>Make this shot</b>, a ComfyQ picture whose sentence you change meanwhile, <b>Draw it in Blender</b>). Press again.</li>
+</ul>
+<h2>What comes next</h2>
+<p>Client <b>v0.2.38</b>: your notes on each shot, the films’ new style, and LOL Computer that finds and follows objects, bodies and hands. Farm <b>v0.0.73</b>: three buttons to start a farm (General, Code, Fast) and Strata as an engine. What you find on your Mac in this version comes first.</p>
+</main>
+</body>
+</html>
