@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (03:05-03:34), by night: **what failed on GitHub's Mac, and a test window that stopped drawing**
+
+(`428fc9fd`, merged on `main` at `078be73e`; `5d8dc053`; for client v0.2.37, not released)
+
+- **Seven scenarios still failed on GitHub's Mac.** Four of them had one cause, a small real fault: that Mac asks for less motion, and `base.css` answered with a transition of 0.01 ms on every element. Each change of style was drawn, and read by our own code, as it was before for one to three pictures. It is `transition: none` now.
+- **`k9-fit`, a small real fault:** the two boxes a chat left behind (*From thread*, *To thread*) say in red why they no longer run; in wider letters that takes four lines and the box scrolled by 7 and 9 px. They are 20 px taller, and an older one is raised when it opens.
+- **`k1-library-width`** was the test: it reloaded before the store's queue was written. **`k27-converse`** was the harness: on a Mac, Chromium's closed audio service may not open the file our fake microphone plays; that one is off there, in the harness only.
+- **How it was proven:** by asking Windows for the same conditions (the harness's new `--reduced-motion`; Verdana for `k9-fit`). Before: 5 of 20 failed in the Mac's own words; after: 20 of 20. New scenario: `p0-less-motion-a-change-of-style-is-there-at-once`.
+- **One test client in four became very slow:** in the first whole run of the night, `requestAnimationFrame` gave 0 pictures a second for minutes in one hidden window, while the page said it was visible. The small screencast that keeps a hidden window drawing had stalled. `Emulation.setFocusEmulationEnabled` alone brought it back to about 60 a second, measured on that very client; the harness now uses both.
+- **`Page.bringToFront` is not a way:** it shows the hidden window on the person's screen. Written in the harness.
+- **Tests:** units under Electron on `cfc253b7` 2,305 passed, 0 failed, 1 skipped; lint 0; the whole harness on `5d8dc053`: **482 of 482** (03:27 to 03:34, four clients at once).
+- **The control of *A word to the agent while it works*** (03:13 to 03:15): the same ten jobs with nothing said, 0 of 10 did what the sentence asks, and all ten did what their prompt asked. So the ten that followed it did it because of the sentence.
+
 ## 2026-12-31 (00:20-03:16), by night: **LOL Motion's shots by other hands, and a film that is looked at**
 
 (branch `motion-looks-at-its-film`, merged on `main` at 03:05, 03:14 and 03:16: `3a1c635e`, `874bd014`, `cea18349`; [LOL_MOTION_PLAN](plans/LOL_MOTION_PLAN.md) steps 4, 6, 7, 7a and the look; not released; figures in RESULTS ▸ *LOL Motion: its look*)
