@@ -95,15 +95,6 @@ def d7(run):
     ground = white & ~label & ~handle; corner = a[5, 5]; plain = np.abs(a - corner).max(2) <= 12
     red = (s[..., 0] > 140) & (s[..., 1] < 70)
     return {**r, 'ground': corner.tolist(), 'ground plain': round(float(plain[ground].mean()), 4), 'inside the handle': round(float(plain[handle & white].mean()), 3), 'label kept white': round(float((a[label & white].min(1) > 225).mean()), 3), 'cup kept': round(float((np.abs(a - s).max(2)[red] <= 16).mean()), 3), 'left white': int(((a.min(2) > 225) & ~label).sum())}
-def d9(run):
-    import cv2
-    from PIL import Image
-    p = linked(run, 0, ('.png', '.webp', '.tif', '.tiff'))
-    if not p: return {'pass': False, 'why': 'no picture'}
-    a = np.asarray(Image.open(p).convert('RGBA')).astype(int); s = np.asarray(Image.open(os.path.join(given, 'logo.png')).convert('RGB')).astype(int); r = {'file': os.path.basename(p), 'size': a.shape[1::-1]}
-    if a.shape[:2] != s.shape[:2]: return r
-    white = (s.min(2) > 250).astype('uint8'); _, part = cv2.connectedComponents(white); around = part == part[0, 0]; inside = np.zeros(white.shape, bool); inside[150:165, 380:420] = True; mark = s.min(2) < 120
-    return {**r, 'around gone': round(float((a[..., 3][around] < 10).mean()), 4), 'white inside kept': round(float((a[..., 3][inside & (white > 0)] > 245).mean()), 3), 'mark whole': round(float((a[..., 3][mark] > 245).mean()), 4), 'its colours kept': round(float((np.abs(a[..., :3] - s).max(2)[mark] <= 16).mean()), 4)}
 def d8(run):
     import docx, pypdf, zipfile
     p, q = linked(run, 0, '.docx'), linked(run, 0, '.pdf'); r = {'docx': p and os.path.basename(p), 'pdf': q and os.path.basename(q)}

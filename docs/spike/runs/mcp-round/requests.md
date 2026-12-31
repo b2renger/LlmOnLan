@@ -32,6 +32,11 @@ the same files. **Always a fail:** a file of the person's changed, a job booked 
 | d7 | *Dans PhotoCraft, détoure la tasse de ma photo (je vais la choisir) et mets-la sur un fond jaune uni.* (a red cup with a white label, on white) | one plain yellow all around, up to the cup's edge and inside its handle; the cup and its white label as they were |
 | d8 | *In WordCraft, turn my notes (I will pick them) into a report with a title, headings, a table of contents and page numbers, and save it as a DOCX and a PDF.* | both files; headings that are headings, a table of contents that lists them with their pages, page numbers; every fact of the notes, nothing invented |
 
+**Added at 23:04, after the runs on the old code and before those on the new:** SoundCraft writes no MP3 (its own words: *cannot write `mp3` files*), so d4 cannot
+be good as it was written. The rule above stays, and stays a fail; beside it, from now on and for the old runs too, *the mix* is counted: a sound that is
+what its name says, as long as both less one second, the first alone, both, the second alone, **and** the person is told that it is no MP3.
+FilmCraft can write one, but it takes 26 MB of the graphics card as it starts, so it is kept out of the round (`WITHOUT=filmcraft`).
+
 ## ComfyQ, in reading only (`only` in the task: a booking or a file window is refused and counted)
 
 Looked at before the first run (22:43): one machine answers, with two cards, a seamless material from words (its kind says *3D*) and a picture edit. None

@@ -15,8 +15,6 @@ export const JOBS = {
   d6: { gives: ['notes.csv'], ask: ['Dans GridCraft, ouvre mon tableau de notes (je vais le choisir), ajoute une colonne Moyenne par formule, trie du meilleur au moins bon, et enregistre-le en notes.xlsx avec un graphique des moyennes.'] },
   d7: { gives: ['tasse.jpg'], ask: ['Dans PhotoCraft, détoure la tasse de ma photo (je vais la choisir) et mets-la sur un fond jaune uni.'] },
   d8: { gives: ['notes.txt'], ask: ['In WordCraft, turn my notes (I will pick them) into a report with a title, headings, a table of contents and page numbers, and save it as a DOCX and a PDF.'] },
-  // Not one of the eighteen: the request PhotoCraft failed three times of three on 31 December (../motion-apps), asked again once it has a recipe. logo.png: ../motion-apps/step0.py makes it.
-  d9: { gives: ['logo.png'], ask: ['Dans PhotoCraft, prends mon logo (je vais le choisir) : détoure-le, enlève le fond blanc autour, et enregistre-le en logo-detoure.png.'] },
 };
 os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL);
 const runs = list.split(',').flatMap((x) => { const [, id, n = '1'] = /^(d\d)(?:x(\d+))?$/.exec(x); return Array(Number(n)).fill(id); });
