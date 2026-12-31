@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (23:36) to 2027-01-01 (00:01), by night: **a film says which text goes before it is read** (branch `motion-measures`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 9, the last three checks a film of LOL Motion makes of itself, approved by the owner at 17:48. The films, the remarks and the verdict on each: [RESULTS.md](spike/RESULTS.md) ▸ *The time to read a text*.
+
+- **Built:** `hurried` in `lol-motion.mjs`, for the flat styles. A style already said each line of a text once it is whole; the check now keeps that at each of its looks, and asks for a few more pictures only where they don't show a text long enough. No change to the styles, none to the agent's guides.
+- **What it says:** *the text “Elle l’écrit sur un carnet.” is whole for 0.8 s only, and its 5 words take 1.5 s to read: show it sooner, let it go later, or write fewer words.* One text a shot, after all the other faults, because a page's console keeps the first 2,000 characters.
+- **The plan's figure, counted another way:** 0.4 s and 0.3 s a word, all of it asked of the time a text is whole, called 35 texts too short, most of them easy to read. The 0.4 s is counted while the text comes, and a text is said when more than one word's time is missing.
+- **Checked, in Node only so far** (the evening's calm: no window): the page's whole check on 85 flat films; the unit, red without the check and red with each of eight changes made to its rule; the six ready-made films in English, in French and about another subject, nothing said; lint 0.
+
 ## 2026-12-31 (19:40-23:27), by day: **the charts of a film, drawn from the person's table** (branch `motion-charts`, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 4, approved by the owner at 17:48. How it works, and what it does with an awkward table: [client.md](context/client.md) ▸ *A chart of the person's table*.

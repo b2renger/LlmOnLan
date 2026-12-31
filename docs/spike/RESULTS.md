@@ -4176,6 +4176,25 @@ MOTION_APPS_PLAN step 1a: the requests that the ArtCraft apps failed in step 0, 
 | `marks`, an arrow and a circle | On the house at 0.5 s, at 1 s and at the end, while the camera moves; the circle draws itself, then stays round the lamp, over the letters in front |
 | `cut: true` on the logo of step 0 | By step 0's own measure: ground gone 100 %, mark whole 100 %, the white inside kept 100 %, colours within 0.03; 44 ms for 800 x 600. The white closed inside the letter A stays |
 
+### The time to read a text, asked of 85 flat films (2026-12-31, 23:36 to 2027-01-01, 00:00, this computer, in Node: a canvas that measures letters and draws nothing)
+
+MOTION_IDEAS_PLAN step 9, the first of its three measures. The page's own check (`film()`), whole, on every film in a flat style that this session's folders hold: 85 films, 385 shots. 58 are the farm's model's (44 without their near-copies), 23 were made by us for tests, 4 are ready-made ones of ours (the other two are in *matter and light*). Three more would not load. Judged on the film by one judge, who wrote the check. The yardstick is not ours: Netflix's French subtitles stay under 17 characters a second for adults, 13 for children.
+
+| Film, shot | The text | Whole for, of what it takes | Verdict |
+|---|---|---|---|
+| chart-1, *Le livre* | Et les livres restent. | 0.8 s of 1.2 | true, about 20 characters a second |
+| f03-concert, *Le tambour* (and its two near-copies) | … ce samedi, la fanfare joue. | 1.0 s of 1.5 | true, 21 |
+| e-concert, *La cour endormie* | la cour du lycée s’allume | 0.9 s of 1.5 | true, over 18, and another text comes with it |
+| e-lune, *La fenêtre* | Ce soir, elle regarde la Lune. | 1.1 s of 1.8 | true, 19 |
+| e-lune, *Le rêve* | Elle l’écrit sur un carnet. | 0.8 s of 1.5 | true, over 20, and another text comes with it |
+| e-pain2, *La recette* | …et beaucoup de patience. | 0.7 s of 1.2 | true, over 22 |
+| e-pain, *La pâte* | La pâte se lève avant la ville. | 1.7 s of 2.1 | on the line: about 16, right for an adult, fast for a child |
+
+**9 remarks, 7 without the near-copies: 6 true, 1 on the line, none false: kept.** All seven are in films the model wrote. The six ready-made films: nothing, in English, in French and about another subject (`film-ready.test.mjs`).
+
+- **The first way of counting was wrong.** With the 0.4 s asked of the time a text is whole, 35 texts were too short, and most of them read well: a title that takes half a second to come is seen while it comes. The 0.4 s is counted there now.
+- **What it costs:** 6,044 pictures drawn by the check in place of 5,692 (+6 %); none more for 58 films of 85, 40 more for the worst.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
