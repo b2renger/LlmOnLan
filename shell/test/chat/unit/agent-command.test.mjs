@@ -29,6 +29,9 @@ export default (/** @type {any} */ test) => {
   const real = (/** @type {string} */ name, /** @type {() => Promise<void>} */ fn) => test(name, async () => { if (!can) { console.log('     (no wall to try on this computer: skipped)'); return; } await fn(); }, { timeoutMs: 170000 });
 
   /** @type {string[]} */ const made = [];
+  /** The commands' temporary folders: one killed with LlmOnLan leaves its own. */
+  const temps = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-command-'));
+  const old = temps();
   /** A project with a history, and a folder beside it that is nobody's to change. */
   const project = () => {
     const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lol-cmd-')));
@@ -104,11 +107,11 @@ export default (/** @type {any} */ test) => {
 
   real('command: it runs in the project — it writes there, its accents come out whole, its error is an error, and it leaves nothing in the temporary folder', async () => {
     const { dir } = project();
-    const before = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-command-'));
+    const before = temps();
     const r = await C.runCommand(rt, dir, WIN ? 'Set-Content b.txt "été ça €"; Get-Content b.txt; Set-Content $env:TEMP\\t.txt x; Get-Content $env:TEMP\\t.txt; $env:LOL_FARM_KEY' : 'echo "été ça €" > b.txt; cat b.txt; echo x > $TMPDIR/t.txt; cat $TMPDIR/t.txt; echo $LOL_FARM_KEY', { env: { ...process.env, LOL_FARM_KEY: 'secret' } });
     assert.deepEqual([r.ended, r.code, r.out.trim().replace(/\r/g, '')], ['done', 0, 'été ça €\nx']);
     assert.ok(fs.existsSync(path.join(dir, 'b.txt')));
-    assert.deepEqual(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-command-')), before);
+    assert.deepEqual(temps(), before);
     const bad = await C.runCommand(rt, dir, 'node -e "console.error(\'no\'); process.exit(3)"');
     assert.ok(bad.ended === 'done' && bad.code !== 0 && /no/.test(bad.out), JSON.stringify(bad));
     const typed = await C.runCommand(rt, dir, WIN ? '"' : 'exit 0');   // PowerShell reads the whole of it before it runs any
@@ -214,7 +217,6 @@ export default (/** @type {any} */ test) => {
     real('command: a link it leaves to the project costs nothing — at its end, at its time, at Stop, and when LlmOnLan is killed; in the project it becomes an ordinary one', async () => {
       const { dir } = project();
       const at = (/** @type {string} */ n) => path.join(dir, n);
-      const temps = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-command-'));
       fs.mkdirSync(at('sub')); fs.writeFileSync(at('sub/kept.txt'), 'kept');
       const was = print(dir); const before = temps();
       const links = 'cmd /c mklink /J "$env:TEMP\\all" "$PWD"; cmd /c mklink /J "$env:TEMP\\sub" "$PWD\\sub"; cmd /c mklink /J tmp "$env:TEMP"; Set-Content made ((Get-ChildItem $env:TEMP).Name -join " ")';
@@ -329,5 +331,5 @@ export default (/** @type {any} */ test) => {
     assert.ok(!fs.existsSync(path.join(dir, 'b.txt')));
   });
 
-  test('command: cleanup', () => { for (const d of made) removeTree(d); });
+  test('command: cleanup', () => { for (const d of [...made, ...temps().filter((n) => !old.includes(n)).map((n) => path.join(os.tmpdir(), n))]) removeTree(d); });
 };
