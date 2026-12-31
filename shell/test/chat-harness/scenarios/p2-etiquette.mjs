@@ -367,6 +367,32 @@ export default [
 
     // ------------------------------------------------------------------------------------------
     {
+        // GitHub's Mac, 2026-12-31: Stop pressed as the waiting row appears. The chat was being read again at that moment, and
+        // the older copy, painted last, said "waiting" for ever with nothing behind it. The store is slow here on purpose.
+        name: 'p2-seat-wait-stopped-while-the-chat-is-read-again',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await h.fresh({ refreshMs: 500, flags: { seatJitterMs: 200 } });
+            await requireReal(h);
+            await waitForModels(h);
+            await h.mock.state({ capacity: { slots: 2, seatsUsed: 2 } });
+            await waitForSeats(h, 2);
+            await h.eval(() => {
+                const repo = window.LolChat.app.repo; const real = repo.getPath.bind(repo); const w = /** @type {any} */ (window); w.__read = 0;
+                repo.getPath = async (/** @type {any[]} */ ...a) => { const was = await real(...a); if (was.some((/** @type {any} */ m) => m.status === 'waiting')) w.__read += 1; await new Promise((r) => setTimeout(r, 700)); return was; };
+                return true;
+            });
+            await h.submit('anyone free?');
+            await h.waitFor(() => (/** @type {any} */ (window).__read && document.querySelector('.chat-msg.assistant[data-status="waiting"]') ? true : null), { timeout: 20000 });
+            await h.click('#chat-stop');
+            await h.sleep(2500);
+            h.eq((await lastRow(h)).status, 'aborted', 'the row that was stopped says so, whatever was being read');
+        },
+    },
+
+    {
         name: 'p2-seat-wait-cancel',
         needsMock: true,
         timeoutMs: 60000,

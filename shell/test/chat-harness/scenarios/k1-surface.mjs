@@ -233,6 +233,8 @@ export default [
             h.assert(seen.indexOf('change') >= 0, 'FARM_CHANGE reached the Computer’s bus');
             h.assert(seen.indexOf('tick') >= 0, 'and so did FARM_TICK — the wall-clock rules run there');
 
+            // The first change heard may be the one before ours: the snapshot asked for above is the one with four seats.
+            await h.waitFor(() => { const s = window.LolChat.app.farm.get().seats; return s && s.slots === 4 ? true : null; }, { timeout: 15000 });
             const caps = await h.eval(() => {
                 const chat = window.LolChat.app.farm.get();
                 const comp = window.LolComputer.app.farm.get();
