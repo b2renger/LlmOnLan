@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (21:39-22:24), by day: **a shot of a film made by a ready-made card of ComfyQ** (branch `motion-cards`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 5, approved by the owner at 17:48 with its sentence of the privacy page. How it works: [client.md](context/client.md) ▸ *A shot made by a ready-made card of ComfyQ*. **Nothing was booked on a real machine.**
+
+- **Built:** `projects/film-cards.mjs` (a card's guide as a form, what the film gives, what is sent), the form in `film-panel.mjs`, the booking in `shotJobs.ts` and `comfyqShots.ts`, and the cards told to the agent when the person names ComfyQ.
+- **A line with a card is never booked by itself.** The test was red on the code of before: the agent wrote `"comfyq": {"card": …}`, and an ordinary picture was booked. Green now for six ways of writing the line, and its control, a line without a card, still books.
+- **The real cards, not the contract, decided.** Read from the ComfyQ of this computer (one list, two guides) and from its own code (`server/mcp/local.js`) for its twelve cards: no input says a `role` yet, a title card has no length of its own (*seconds for each line*), and a table is a text whose default is somebody else's figures, drawn when it is left out. That default is never shown nor sent.
+- **What the form sends passes ComfyQ's own checks**, run here on its own code with a queue that takes nothing: the eight cards that a film can use of the twelve; the other four need a clip or a 3D model and are not offered.
+- **Filled in by the farm's real model** (Qwen4 on spark-59f9, 22:17-22:18; seven sentences, then ten others): the first question left the choices aside, 13 right of 21. Asked to go through the fields one by one, and told that quoted words are what is read: 20 of 21, and 25 of 30 on the others, 0.2 to 0.7 s each. Of the six wrong ones, four miss a choice that the sentence did say, one puts how the word moves on the screen in words, one colours half a date. The person reads the form before **Book**.
+- **Run on this Windows computer:** all the units of the page (2,495 green, none red, on plain Node, not Electron's); the lint and the types; the harness's `k62` (given by the agent, filled in, corrected, booked, stopped, booked again, a lost input, a chart from a table, a picture, a closed card), and beside it `k51-a`, `e`, `k`, `l`, `q`, both `k59` and three of `h0`. The rest of the harness was not run.
+- **Not known:** a real job; ComfyQ's beacon with such a title; a Mac.
+
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 
 MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.

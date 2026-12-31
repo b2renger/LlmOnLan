@@ -348,13 +348,15 @@ async function wireShots() {
         return { over, kill: () => { dead = true; } };
     };
     const blender = built('blenderShots.js').blenderShots({ on: () => bl.on, find: () => (bl.here ? 'stand-in' : null), kit: path.join(__dirname, '..', '..', 'assets', 'blender-shot'), run });
-    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
-    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
-    installShotJobs(jobs, maker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs, tableText } = built('shotJobs.js');
+    // The tables of every film here, until they are read from where the film's tables are kept (main's own tables).
+    const FILM_TABLES = [{ id: 'table-1', name: 'visiteurs.csv', columns: [{ name: 'Mois' }, { name: 'Visiteurs' }], rows: [['janvier', 120], ['février', 340], ['mars', 98.5]] }];
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, tables: { of: async () => FILM_TABLES.map(({ id, name }) => ({ id, name })), text: async (_id, id) => { const x = FILM_TABLES.find((y) => y.id === id); return x ? tableText(x) : null; } }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    installShotJobs(jobs, maker.cards, maker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     const { createOwnBlend, installOwnBlend } = built('ownBlend.js');
     installOwnBlend(createOwnBlend({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'film-blends.json'), bring: blender.bring, pick: async () => bl.file }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     ipcMain.handle('harness:blender-shots', (_e, now) => { Object.assign(bl, now || {}); return bl; });
-    ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
+    ipcMain.handle('harness:comfyq', (_e, now) => { if (now && (now.ready !== undefined || now.lost)) Object.assign(q, now); else if (now !== undefined) q.now = now; return q.calls; });
     app.on('will-quit', () => { jobs.end(); blender.end(); q.close(); farm.close(); });
 }
 const STUDIO_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'studio.js');

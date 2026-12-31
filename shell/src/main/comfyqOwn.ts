@@ -118,8 +118,8 @@ export const boxOf = (i: FileInput): Box => { const m = /(\d+)\D+(\d+)/.exec(Str
 /** PURE: a result's own name, where one job made several ("…~2-drums_00001_.flac", ComfyQ since 2026-12-30): "2-drums". */
 export const partOf = (file: unknown): string => (/~([\w.-]{1,40}?)_\d+_?\.\w+$/.exec(String(file || '')) || ['', ''])[1];
 
-/** ComfyQ said no: nothing was booked, or taken. */
-export class Refused extends Error { }
+/** ComfyQ said no: nothing was booked, or taken. `code`: for a program of ours that says it in its own words. */
+export class Refused extends Error { constructor(message: string, readonly code = 'E_REFUSED') { super(message); } }
 
 export function makeComfyqOwn(deps: OwnDeps) {
     const f = deps.fetch || fetch;

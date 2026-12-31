@@ -46,13 +46,19 @@ function ownFile(s) {
   const file = s.file.replace(`shots/${s.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, ''); if (file === s.file) return s;
   const { file: _was, ...rest } = s; return file ? { ...rest, file } : rest;
 }
+/** The ready-made card of ComfyQ that a shot is given to, as its line says it: an id, or the title an agent wrote; '' when ComfyQ makes a picture, then a movement. Read wide on purpose: a line with any trace of a card is never booked by itself. @param {any} s @returns {string} */
+export const cardOf = (s) => (s.maker === 'comfyq' ? namedBy(s.comfyq) || namedBy(s.card) : '');
+/** @param {any} v @returns {string} */
+function namedBy(v) { return typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? namedBy(v.card || v.title || v.id || v.name) : v ? String(v) : ''; }
+/** A card that the agent wrote in another place of the line than its own. @param {any} s */
+function ownCard(s) { const card = cardOf(s); if (!card || (s.comfyq && s.comfyq.card === card)) return s; const { card: _was, ...rest } = s; return { ...rest, comfyq: { ...(typeof s.comfyq === 'object' ? s.comfyq : {}), card } }; }
 /** @param {string} text @returns {{ok: true, film: any} | {ok: false, why: string}} */
 export function readFilm(text) {
   try {
     const j = JSON.parse(text);
     if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false, why: 'not a film' };
     // Kept as it is but for the lines that are not shots: what this file does not know, it does not lose.
-    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))).map(ownFile) : [] } };
+    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))).map(ownFile).map(ownCard) : [] } };
   } catch (e) { return { ok: false, why: String(/** @type {any} */ (e).message || e) }; }
 }
 
@@ -116,7 +122,7 @@ export function atOnce(film, ids) {
   return out;
 }
 /** A long sentence of a shot where only its beginning is needed. @param {any} v @param {number} most */
-const brief = (v, most) => { const x = String(v || ''); return x.length > most ? `${x.slice(0, most)}…` : x; };
+export const brief = (v, most) => { const x = String(v || ''); return x.length > most ? `${x.slice(0, most)}…` : x; };
 /** A person's long sentence, come back from the agent with its end cut off: a coding agent reads long lines in part, and wrote the list again. @param {any} now @param {any} was */
 const cutShort = (now, was) => { const k = String(now || '').replace(/\s*(?:…|\.\.\.)?\s*(?:\(line truncated[^)]*\))?\s*$/, ''); return k.length >= 1000 && k.length < String(was || '').length && String(was).startsWith(k); };
 
@@ -129,7 +135,7 @@ export function keepChanges(list) {
   return { changes: out.length ? out : undefined };
 }
 /** Said after a shot's sentence, to the agent and to the look. @param {any} s @param {string} [but] the one that is said apart @param {number} [most] */
-const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter((x) => x !== but); return l.length ? `\n  Then the person asked for this, each line newer and stronger than what is above it:\n${l.map((x) => `  - ${brief(x, most)}`).join('\n')}` : ''; };
+export const since = (s, but = '', most = MOST.shot) => { const l = changesOf(s).filter((x) => x !== but); return l.length ? `\n  Then the person asked for this, each line newer and stronger than what is above it:\n${l.map((x) => `  - ${brief(x, most)}`).join('\n')}` : ''; };
 
 // ---- the words a person typed on the film's pictures (film-words.mjs, MOTION_IDEAS_PLAN step 1) ------------------------------------
 
@@ -219,6 +225,7 @@ export function withHands(film, paths, was, had) {
   let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
     if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (had && b && cardOf(b) && cardOf(n) === cardOf(b) && b.comfyq.of && !(n.comfyq && n.comfyq.of)) { n = { ...n, comfyq: { ...b.comfyq, ...n.comfyq, of: b.comfyq.of, fields: b.comfyq.fields } }; moved = true; }      // what they corrected in its form
     if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && b.byHand && !n.byHand && n.ask === b.ask) { n = { ...n, byHand: true }; moved = true; }
@@ -278,7 +285,7 @@ export function askRepair(film, found) {
 // A picture first, then a clip that starts on the picture kept. src/main/shotJobs.ts books and follows the job: at a person's press, or, for a
 // shot's first picture only, by itself when their own words named ComfyQ (wantsComfyq),
 // and puts what comes beside the others: picture-1.png, picture-2.png, clip-1.mp4. The line says which one the film shows, what ComfyQ was
-// told, and for which sentence: "maker": "comfyq", "file": "clip-1.mp4", "comfyq": { "from": "picture-2.png", "picture": { "of", "text" }, "clip": { "of", "text" } }.
+// told, and for which sentence (a ready-made card, "card", has a form in place of these: film-cards.mjs): "maker": "comfyq", "file": "clip-1.mp4", "comfyq": { "from": "picture-2.png", "picture": { "of", "text" }, "clip": { "of", "text" } }.
 
 const TAKE = /^(picture|clip)-(\d{1,3})\.(png|jpg|webp|mp4|webm)$/;
 /** What ComfyQ made for a shot, in order: its pictures, then its clips. @param {string[]} paths @param {string} id @returns {{file: string, what: 'picture'|'clip', n: number}[]} */
@@ -288,7 +295,7 @@ export function keptPicture(s, paths) { const all = takesOf(paths, s.id).filter(
 /** The shot shows this take; a picture shown is the picture kept. @param {any} s @param {string} file */
 export const showTake = (s, file) => ({ maker: 'comfyq', file: file || undefined, comfyq: { ...(s.comfyq || {}), ...(file.startsWith('picture-') ? { from: file } : {}) } });
 /** The sentence, as the words written for it name it: a long one by its beginning and its mark, not a second time in the list. @param {any} s */
-const askOf = (s) => { const x = [String(s.ask || ''), ...changesOf(s)].join('\n'); return x.length > 600 ? `${brief(x, 600)} ${hash(x)}` : x; };
+export const askOf = (s) => { const x = [String(s.ask || ''), ...changesOf(s)].join('\n'); return x.length > 600 ? `${brief(x, 600)} ${hash(x)}` : x; };
 /** What ComfyQ is told of this shot, when it was written for the sentence it has now. @param {any} s @param {'picture'|'clip'} what @returns {string} */
 export function toldOf(s, what) { const x = (s.comfyq || {})[what]; return x && x.of === askOf(s) && typeof x.text === 'string' ? x.text.slice(0, 4000).trim() : ''; }
 /** @param {any} s @param {'picture'|'clip'} what @param {string} text */
