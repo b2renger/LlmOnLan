@@ -90,13 +90,15 @@ async function byHand(s, name) {
     } };
 }
 
+/** What the tables of the film are asked with, until it is given back (src/main/studio.ts ▸ fileServer). '' for a film without one, and on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || '');
 /** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
 async function charted(s, k, i, name, lang) {
   const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
-  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json?shot=${i}&lang=${lang}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json?shot=${i}&lang=${lang}&key=${KEY}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
   const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
   if (!table || (!table.drawn && (!Array.isArray(table.columns) || !Array.isArray(table.rows)))) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
-  const d = table.drawn ? received(table.drawn, FR) : chartOf(s.chart, table, { lang, fr: FR, seconds });      // `drawn`: this page is on the network, and gets what the chart shows if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
+  // `drawn`: this page is on the network, and gets what the chart shows.
+  const d = table.drawn ? received(table.drawn, FR) : chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
@@ -135,7 +137,10 @@ async function start() {
   const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  // The charts first: the program of a shot is loaded when the page can ask for no table any more.
+  const one = (/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang); const charts = rows.map((/** @type {any} */ s, /** @type {number} */ i) => (s.chart && typeof s.chart === 'object' ? one(s, i) : null));
+  if (KEY) { await Promise.all(charts); await fetch(`/lol-table/read?key=${KEY}`); }
+  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => charts[i] || one(s, i))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });
