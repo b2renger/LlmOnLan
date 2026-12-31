@@ -32,6 +32,7 @@ import { presetOf } from '../../graph/parts/creative.mjs';
 import { LESSONS, TEMPLATES, lessonById, templateById } from './registry.mjs';
 import { exampleByKey, exampleDoc } from '../examples/index.mjs';
 import { advance, tickManual, freshProgress } from './check.mjs';
+import { storeOpened } from '../docstore.mjs';
 import '../../strings/tutorial.en.mjs';
 
 /** @typedef {import('../../core/types.mjs').Lesson} Lesson */
@@ -89,7 +90,7 @@ export function install(app) {
   async function load() {
     const r = repo();
     if (r) {
-      try { await r.ready; } catch { /* the store speaks for itself */ }
+      try { await storeOpened(r); } catch { /* the store speaks for itself */ }
       try {
         const v = await r.kvGet(KV_KEYS.computerTutorial);
         if (v && typeof v === 'object' && !Array.isArray(v)) progress = v;
