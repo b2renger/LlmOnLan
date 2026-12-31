@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -61,7 +61,7 @@ export default (/** @type {any} */ test) => {
     assert.match(askShots(setShot(film, '02-pont', { maker: '3d' }), ['01-depart', '02-pont']), /\n- shot 1 of 3, “[^”]*”, [\d.]+ seconds, in shots\/[^\n]*\n- shot 2 of 3, “[^”]*”, [\d.]+ seconds, in 3D \(the motion-3d skill\), in shots\/02-pont\/shot\.mjs/);
     assert.ok(!filmText(setShot(setShot(film, '02-pont', { maker: '3d' }), '02-pont', { maker: undefined })).includes('maker'), 'drawn again: the line says nothing');
     assert.match(askShots(film, ['01-depart']), /^Make one shot/); assert.match(askShots(film, ['01-depart', '02-pont']), /^Make these 2 shots[^\n]*\n- shot 1[^\n]*\n- shot 2[^\n]*$/);
-    assert.match(askFilm('Un film sur l’eau', 20), /^Un film sur l’eau\n\n.*about 20 seconds/);
+    assert.match(askFilm('Un film sur l’eau', 20), /^Un film sur l’eau\n\n.*about 20 seconds unless I said another length.*the language of my words/);
   });
 
   test('film: while one shot is made, every other text of the film is kept aside; a new file is not', () => {
@@ -228,6 +228,13 @@ export default (/** @type {any} */ test) => {
     assert.equal(wantsComfyq([user('Un film avec ComfyQ'), agent({ created: ['film.json'] }), user('Un autre plan'), agent({ changes: [{ path: 'film.json' }] })]), false, 'what was asked before the last change is over');
     assert.equal(wantsComfyq([user('Un autre plan'), agent({ told: [{ text: 'fait par ComfyQ' }], changes: [{ path: 'film.json' }] })]), true, 'told while it worked');
     assert.equal(wantsComfyq([]), false);
+  });
+
+  test('the page\'s own faults go back to the agent, each with its shot and its file, without the shot\'s name twice', () => {
+    const film = { lang: 'fr', shots: [{ id: '01-a', name: 'La mer' }, { id: '02-b', name: 'Le nuage' }] };
+    const text = askFaults(film, [{ id: '02-b', what: 'Plan « Le nuage » : « le nuage » se lit 0.0 s.' }, { id: '01-a', what: 'Shot “La mer” (shots/01-a/shot.mjs): x is not a function' }, { id: '09-z', what: 'gone' }]);
+    assert.match(text, /^The film checked itself as it played\. Correct these shots, change nothing else in them, and write no other file:\n/);
+    assert.deepEqual(text.split('\n').slice(1), ['- shot 2 of 2, “Le nuage”, in shots/02-b/shot.mjs: « le nuage » se lit 0.0 s.', '- shot 1 of 2, “La mer”, in shots/01-a/shot.mjs: x is not a function']);
   });
 
   test('look: the sheet the page sends is a JPEG of a sensible size, or nothing', () => {
