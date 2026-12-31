@@ -155,6 +155,25 @@ export default [
         },
     },
     {
+        // A person who presses "Redo" as the film finds a fault: the film is already writing its own request to the agent, and theirs was lost without a word (2026-12-31).
+        name: 'k51-n-a-redo-pressed-as-a-fault-is-found-is-the-one-that-leaves',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', 'write shots/01-town/shot.mjs: export default () => { throw new Error("no way"); };');
+            // In the page, at the very moment the shot says it is broken.
+            await h.eval((/** @type {string} */ text) => { const w = /** @type {any} */ (window); w.__pressed = 0; const o = new MutationObserver(() => { const s = w.LolChat.debug.film.state(); if (s.busy || !s.checked || s.states[0][1] !== 'broken') return; o.disconnect(); const e = /** @type {any} */ (document.querySelector('.film-edit .film-field:nth-child(2) textarea')); const b = /** @type {any} */ (document.querySelector('.film-redo')); if (b.disabled) { w.__pressed = -1; return; } e.value = text; e.dispatchEvent(new Event('change', { bubbles: true })); b.click(); w.__pressed = 1; }); o.observe(/** @type {any} */ (document.querySelector('#lolchat')), { subtree: true, childList: true, attributes: true, characterData: true }); return true; }, `write shots/01-town/shot.mjs: ${SHOT}`);
+            await press(h, '.film-redo'); await h.waitFor(() => /** @type {any} */ (window).__pressed || null, { timeout: 25000 }); h.eq(await h.eval(() => /** @type {any} */ (window).__pressed), 1, 'the button could be pressed');
+            const done = await until(h, (s) => !s.busy && s.checked && !s.owed && s.states[0][1] === 'made'); h.eq(done.faults, []);
+            const said = await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].map((x) => x.textContent || '')); h.eq([said.length, said.filter((/** @type {string} */ x) => /The film checked itself/.test(x)).length], [3, 0], JSON.stringify(said).slice(0, 600));
+        },
+    },
+    {
         // The look (2026-12-31): when the film has played, small pictures of the shots just drawn go to the farm's model; what it finds
         // goes to the agent, twice at most. The mock model reads no picture: what is tested is what leaves, when, and what stops it.
         name: 'k51-b-the-farms-model-looks-at-the-film-and-the-agent-corrects-it-twice-at-most',
