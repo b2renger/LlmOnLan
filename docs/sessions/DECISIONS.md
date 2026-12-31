@@ -11,6 +11,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (about 12:28), by day; recorded at 12:47.** *"I gave the green light for the sweep of comfyQ cards in another session and I closed the farm."* So the card is the ComfyQ session's until its sweep ends; LlmOnLan's own work on the card (the closed-farm tests, the long client run) starts after it, with the farm still closed until a session says it is done.
+- **2026-12-31, the chat (about 12:28), by day; recorded at 12:47.** *"Tell me when we are ready to push new farm to the sparks. I would like to test glimmer instead of nano mistral. Tell me when new client is up."* So: once farm v0.0.73 is out, spark-2cb5 serves **Muse Glimmer 1.5** in place of Mistral 5 Nano, and the owner is told at each of the two moments.
 - **2026-12-31, the chat (12:23), by day; recorded at 12:24.** The owner quoted the questions of three pages (the sum-ups of 2026-12-30 19:10 and 2026-12-31 07:28, the five films of 05:44) and answered *"yes to all"* to each, then: *"Yes this is the direction but we can still go further, the characters are bad though they should be simpler. No sound. Yes to typeface"*, *"we should be able to use tools from appcraft or even blender from this lol motion tab"*, *"Very good work ! Continue onto the targets and objectives we fixed."* So:
   - (1) **Client v0.2.37 is published,** with the sentence on *Let the agent run its code* in privacy.md.
   - (2) **The films' new look goes into LOL Motion as a style** beside today's, once it is light enough for a MacBook, and goes further. **The characters are to be simpler.**
