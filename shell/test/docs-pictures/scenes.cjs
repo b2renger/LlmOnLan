@@ -128,6 +128,14 @@ const scenes = {
         await put(was.replace(/[ .!?…]+$/, '') + ' !'); await madeFilm(c); await shot(c, at);
         await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : []), [4, '.film-redo']]); await put(was); await madeFilm(c);
     },
+    /** The film takes five colours, then the form is opened again for the picture: the film behind it is in them. Its palette is put back after: the film of the scenes that follow is the same. */
+    async 'film-colours'(c) {
+        await madeFilm(c); const menu = '.film-main .film-colour-now'; const form = '.film-main .film-own'; const was = await c.w.ev((q) => document.querySelector(q).value, menu);
+        const open = async () => { await choose(c, menu, 'own-edit'); await c.w.until((q) => { const e = document.querySelector(q); return e && !e.hidden && 1; }, 5000, form); };
+        await open(); for (const [x, v] of [['ground', '#f3f6f4'], ['ink', '#14213d'], ['a', '#d7263d'], ['b', '#1b7f79'], ['c', '#f4a300']]) await said(c, `${form} .film-own-code[data-of="${x}"]`, v);
+        await c.w.click(`${form} .film-own-use`); await c.sleep(1500); await madeFilm(c); await open();
+        await rings(c, [[1, menu], [2, `${form} .film-own-code[data-of="ground"]`], [4, `${form} .film-own-use`], [6, `${form} .film-own-last`]]); await c.w.click(`${form} .film-own-cancel`); await choose(c, menu, was); await madeFilm(c);
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);

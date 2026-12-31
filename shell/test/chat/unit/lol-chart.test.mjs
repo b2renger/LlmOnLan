@@ -69,7 +69,7 @@ export default async (test) => {
     d = chartOf(line({ kind: 'line' }), table([['a', 10], ['b', 1010]]), fr); assert.equal(d.lo, 0); assert.ok(!d.cropped); d = chartOf(line(), table([['a', 1000], ['b', 1010]]), fr); assert.equal(d.lo, 0, 'never for bars');
   });
   await test('a chart: the big figure is read on its ground in every style and every palette', async () => {
-    const { style, STYLES, contrast } = await import('../../../assets/agent-page/lol-styles.mjs'); const { figureIn } = await import('../../../assets/agent-page/lol-chart.mjs'); let n = 0;
+    const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const { contrast } = await import('../../../assets/agent-page/lol-colours.mjs'); const { figureIn } = await import('../../../assets/agent-page/lol-chart.mjs'); let n = 0;
     for (const [name, s] of Object.entries(STYLES)) for (const palette of Object.keys(s.palettes)) { const c = style(name, { palette }).colors; const ink = figureIn(c).color ? c.a : c.letters; if (![ink, c.ground].every((x) => /^#/.test(x))) continue; n += 1; assert.ok(contrast(ink, c.ground) >= 2.6, `${name} ${palette}: ${contrast(ink, c.ground).toFixed(2)}`); }
     assert.ok(n >= 12, String(n)); assert.deepEqual(figureIn(style('carnet', { palette: 'encre' }).colors), {});
   });

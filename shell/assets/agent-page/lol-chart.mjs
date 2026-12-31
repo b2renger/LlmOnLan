@@ -9,7 +9,7 @@
 // film's check quotes) names the columns, and never a cell.
 
 import { poly, circle, clamp, mix } from './lol-shapes.mjs';
-import { contrast } from './lol-styles.mjs';
+import { contrast } from './lol-colours.mjs';
 
 /** @typedef {CanvasRenderingContext2D} G */
 /** @typedef {{i: number, name: string, v: number|null, t?: number}} Row */
