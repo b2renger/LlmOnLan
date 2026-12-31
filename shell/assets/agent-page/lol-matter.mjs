@@ -102,9 +102,9 @@ export function cut(cell, paint) {
   for (let y = 0; y < CH; y += 1) for (let x = 0; x < CW; x += 1) { let s = 0; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const j = (y * k + v) * CW * k + x * k + u; s += Math.sqrt(i[j]) - Math.sqrt(o[j]); } CUTS[(cell * CH + y) * CW + x] = s / 4 / k / CH * 2; }
   cutsNew = true;
 }
-/** Up to four printed pictures, for a form's `print`. */
-const PR = 1024; let prints = null; let printsNew = false;
-export function print(cell, paint, wide = 1, high = 1) { const w = Math.round(PR * Math.min(1, wide / high)); const h = Math.round(PR * Math.min(1, high / wide)); if (!prints) { prints = document.createElement('canvas'); prints.width = PR * 2; prints.height = PR * 3; } const g = prints.getContext('2d'); g.save(); g.translate((cell % 2) * PR, Math.floor(cell / 2) * PR); g.beginPath(); g.rect(0, 0, PR, PR); g.clip(); g.scale(PR / w, PR / h); paint(g, w, h); g.restore(); printsNew = true; }
+/** Six printed pictures, for a form's `print`, a canvas each: one that moves is sent to the card alone. */
+const PR = 1024; const prints = []; const printsNew = new Set();
+export function print(cell, paint, wide = 1, high = 1) { const w = Math.round(PR * Math.min(1, wide / high)); const h = Math.round(PR * Math.min(1, high / wide)); const c = prints[cell] || (prints[cell] = document.createElement('canvas')); c.width = c.height = PR; const g = c.getContext('2d'); g.scale(PR / w, PR / h); paint(g, w, h); printsNew.add(cell); }
 /** What is written or drawn on the wall behind, in white on nothing. */
 const walls = {};
 export function wall(name, paint) { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d'); g.fillStyle = '#fff'; paint(g, 2048, 1024); walls[name] = { c, g, tex: null }; }
@@ -219,7 +219,7 @@ function gpu() {
   if (G) return G; const c = document.createElement('canvas'); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw new Error(blind());
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error(blind());
   const make = (fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; return { p, at: (n) => (u[n] === undefined ? (u[n] = gl.getUniformLocation(p, n)) : u[n]) }; };
-  c.addEventListener('webglcontextlost', () => { G = null; placed.length = 0; cutsNew = true; printsNew = !!prints; for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew
+  c.addEventListener('webglcontextlost', () => { G = null; placed.length = 0; cutsNew = true; prints.forEach((_, k) => printsNew.add(k)); for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew
   gl.bindVertexArray(gl.createVertexArray()); G = { c, gl, main: make(FS), down: make(DOWN), blur: make(BLUR), dof: make(DOF), end: make(FINISH), rt: {}, tex: {} };
   const tex = (unit) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; };
   G.tex.figs = tex(8); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, CELL.N * 4, CELL.N * 2, 0, gl.RGBA, gl.FLOAT, null); G.tex.figC = tex(9); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, CELL.PAINT * 4, CELL.PAINT * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -255,7 +255,7 @@ export function matter(g, o) {
   const s = { ...STUDIO.day, ...(typeof o.studio === 'string' ? STUDIO[o.studio] : o.studio) }; const forms = o.forms || [];
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   if (cutsNew) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, G.tex.cuts); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, CW, CH * 8, 0, gl.RED, gl.FLOAT, CUTS); cutsNew = false; }
-  if (printsNew) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, G.tex.prints); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, prints); printsNew = false; }
+  if (printsNew.size) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, G.tex.prints); if (!G.sheet) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PR * 2, PR * 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); G.sheet = true; } for (const k of printsNew) gl.texSubImage2D(gl.TEXTURE_2D, 0, (k % 2) * PR, Math.floor(k / 2) * PR, gl.RGBA, gl.UNSIGNED_BYTE, prints[k]); printsNew.clear(); }
   gl.activeTexture(gl.TEXTURE7); const wl = o.wall && walls[o.wall.name || o.wall]; if (wl && (!wl.tex || wl.old)) { if (wl.tex) gl.bindTexture(gl.TEXTURE_2D, wl.tex); else wl.tex = G.newTex(7); wl.old = false; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, wl.c); } gl.bindTexture(gl.TEXTURE_2D, wl ? wl.tex : G.tex.none);
   const P = G.main; gl.useProgram(P.p); const u = (n, ...v) => gl[`uniform${v.length}f`](P.at(n), ...v); const ui = (n, v) => gl.uniform1i(P.at(n), v);
   const RS = []; const DIM = []; let LIT = 0; let CUTM = 0; let CLR = 0; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length); const busy = new Set();

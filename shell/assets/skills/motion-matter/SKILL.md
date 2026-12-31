@@ -88,7 +88,7 @@ times 0.01 to 0.05, or a few degrees. `mix(a, b, p)`.
 
 ## 5. Forms, in metres: y is up, the ground is y = 0, the camera is towards +z
 
-`{ kind, at: [x, y, z], size: [a, b, c], turn: [degrees x, y, z], color, matter, round, meld, glow }`, 20 at most in a shot. `matter`:
+`{ kind, at: [x, y, z], size: [a, b, c], turn: [degrees x, y, z], color, matter, round, meld, glow }`, 20 at most in a shot, 8 different figures, 6 different prints. `matter`:
 `'lacquer'` `'chrome'` `'brushed'` `'glass'` `'water'` `'clay'` `'rubber'` `'paper'`. `at` is the CENTRE: a box half as high as `b` stands on the ground
 at `y = b`.
 - `ball` [half width, half height, half depth]. `box` the same; `round` softens its edges, `corner` rounds its outline, `bend` curves it.
@@ -96,7 +96,7 @@ at `y = b`.
   faces us. `cone` [radius at the foot, half height, radius at the top]. `ring` [radius, 0, thickness], faces us.
 - `color`: the film's own, `'a'` red or coral, `'b'` blue, `'c'` yellow, `'d'` green, `'ink'`, `'white'`, `'ground'`; a thing its colour makes
   known (a leaf, bread, a brick) takes a `'#rrggbb'`.
-- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it (a canvas of w x h).
+- `print: 'menu'` on a box writes on its front, set for you. For a drawing, `print: (g, w, h) => { … }` paints it on the box's colour (a canvas of w x h).
 - `figure`: a known thing, whole, with its volume and its colours, for one form: `{ kind: 'figure', name: 'bike', at: [x, 0, z], high: 1.2 }`.
   Its `at` is its FOOT, `high` its height; `middle: true` when `at` is its centre (what spins). `color` for its main colour, `turn: [0, 25, 0]`
   shows its thickness. Names: person (no face, the gesture says it: `pose`: stand, walk, wave, point, think, cheer, sit, type, hold; `top`, `legs`: colours;

@@ -27,7 +27,7 @@ const measure = (text, weight = 800, gap = -0.03) => { pen.font = font(200, weig
 /** A text in n rows of about the same length. */
 const rowsOf = (text, n) => { const words = String(text).split(/\s+/).filter(Boolean); const all = words.join(' ').length; const rows = [[]]; for (const x of words) { const last = rows[rows.length - 1]; if (last.length && rows.length < n && [...last, x].join(' ').length > all / n * 1.15) rows.push([x]); else last.push(x); } return rows.map((r) => r.join(' ')); };
 const LEAD = 0.98; const COMES = 0.78;   // a word on the wall is whole after so many seconds
-const onWall = new Map(); const solid = new Map(); const printed = new Map();
+const onWall = new Map(); const solid = new Map(); let cuts = 0; const printed = new Map();
 /** A text on the wall in n rows, as large as its picture allows: where its ink is, in parts of the picture. It is painted when it is first shown. */
 export function wallWord(text, n) {
   const id = `${n} ${text}`; let r = onWall.get(id); if (r) return r; const rows = rowsOf(text, n); const ms = rows.map((x) => measure(x)); const w = Math.max(...ms.map((m) => m.w)); const { up } = ms[0]; const { down } = ms[ms.length - 1]; const high = up + down + (rows.length - 1) * LEAD; const size = Math.min(1960 / w, 940 / high); const top = 512 - high * size / 2; const base = top + up * size; let there = false;
@@ -44,15 +44,20 @@ export function wallWord(text, n) {
 const APART = 0.06;   // solid letters have a round edge: set as close as printed ones, they grow into each other
 /** A word in solid letters that stand on the ground, in n rows; one whose last row has a tail (g, p, j) is written in capitals, so that nothing sinks. */
 function solidWord(text, n = 1) {
-  const id = `${n} ${text}`; let r = solid.get(id); if (r) return r; let rows = rowsOf(text, n); if (measure(rows[rows.length - 1]).down > 0.03) rows = rows.map((x) => x.toLocaleUpperCase()); const w = Math.max(...rows.map((x) => measure(x, 800, APART).w)); const high = measure(rows[0]).up + (rows.length - 1) * LEAD; const size = Math.min(166 / high, 1000 / w); const base = 128 + high * size / 2; const cell = solid.size % 8;
+  const id = `${n} ${text}`; let r = solid.get(id); if (r) return r; let rows = rowsOf(text, n); if (measure(rows[rows.length - 1]).down > 0.03) rows = rows.map((x) => x.toLocaleUpperCase()); const w = Math.max(...rows.map((x) => measure(x, 800, APART).w)); const high = measure(rows[0]).up + (rows.length - 1) * LEAD; const size = Math.min(166 / high, 1000 / w); const base = 128 + high * size / 2; const cell = cuts++ % 8;
   for (const [k, v] of solid) if (v.cell === cell) solid.delete(k); cut(cell, (g, W) => rows.forEach((x, i) => line(g, x, W / 2, base - (rows.length - 1 - i) * LEAD * size, size, 800, APART))); r = { cell, half: w * size / 256, up: high * size / 128, rows: rows.length }; solid.set(id, r); return r;
 }
+/** What a painter paints, as text: one painter at two moments, or one helper given two words, are two prints. ponytail: a gradient's colours are not in it. */
+const asked = (paint, w, h) => { const all = []; paint(new Proxy(pen, { get: (_, k) => (k === 'canvas' ? { width: w, height: h } : typeof pen[k] === 'function' ? (...a) => { all.push([k, a]); return /^(measure|create|get|is)/.test(String(k)) ? pen[k](...a) : undefined; } : pen[k]), set: (_, k, v) => { pen[k] = v; all.push([k, String(v)]); return true; } }), w, h); return JSON.stringify(all); };
+const printKey = (f) => { const [a, b] = whole(f); return `${typeof f.print === 'function' ? asked(f.print, Math.round(1024 * Math.min(1, a / b)), Math.round(1024 * Math.min(1, b / a))) : f.print}|${(a / b).toFixed(2)}|${f.color}|${f.ink || ''}`; };
+/** The most different figures, and the most different prints, that one picture holds. */
+const FIGS = 8; const PRINTS = 6;
 /** The cell of what is printed on a box: a painter, or a sentence that is set for it. */
 function printCell(f) {
-  const [a, b] = whole(f); const key = `${typeof f.print === 'function' ? f.print.toString() : f.print}|${(a / b).toFixed(2)}|${f.color}|${f.ink || ''}`; let c = printed.get(key); if (c !== undefined) { printed.delete(key); printed.set(key, c); return c; }
-  c = printed.size < 6 ? printed.size : printed.values().next().value; for (const [k, v] of printed) if (v === c) printed.delete(k); printed.set(key, c); const ground = tone(f.color || '#f4efe6'); const ink = tone(f.ink || inkOn(ground));
+  const [a, b] = whole(f); const key = printKey(f); let c = printed.get(key); if (c !== undefined) { printed.delete(key); printed.set(key, c); return c; }
+  c = printed.size < PRINTS ? printed.size : printed.values().next().value; for (const [k, v] of printed) if (v === c) printed.delete(k); printed.set(key, c); const ground = tone(f.color || '#f4efe6'); const ink = tone(f.ink || inkOn(ground));
   print(c, (g, w, h) => {
-    if (typeof f.print === 'function') { f.print(g, w, h); return; } g.fillStyle = ground; g.fillRect(0, 0, w, h); g.fillStyle = ink; const words = String(f.print).split(/\s+/); let best = null;
+    if (typeof f.print === 'function') { g.save(); g.fillStyle = g.strokeStyle = ink; f.print(g, w, h); g.restore(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = ground; g.fillRect(0, 0, w, h); return; }   /* what it leaves bare is the box */ g.fillStyle = ground; g.fillRect(0, 0, w, h); g.fillStyle = ink; const words = String(f.print).split(/\s+/); let best = null;
     for (let n = 1; n <= Math.min(4, words.length); n += 1) { const t = rowsOf(f.print, n); const size = Math.min(...t.map((x) => w * 0.84 / measure(x).w), h * 0.84 / t.length); if (!best || size > best.size) best = { size, t }; }
     best.t.forEach((x, i) => line(g, x, w / 2, h / 2 + (i - (best.t.length - 1) / 2) * best.size * 1.02 + best.size * 0.35, best.size));
   }, a, b); return c;
@@ -214,6 +219,7 @@ const say = FR ? {
   number: (f, key, t) => `dans things, une forme ${f.kind} de « ${key} » a une place, une taille ou un angle qui n'est pas un nombre à ${s1(t)} s (at: [${f.at}], size: [${f.size}]). Un verbe donne un nombre pour t : spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `dans things, « ${key} » a ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, qui n'existe pas : ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' Pour une lumière : glow: 2.'}`; },
   forms: (n) => `${n} formes à la fois, avec les lettres : l'image en tient ${MAX}, les dernières n'y sont pas. Enlève ce qui ne se verrait pas.`,
+  figs: (n) => `${n} figures différentes à la fois : l'image en tient ${FIGS}, les suivantes prennent le corps d'une autre. Donne à plusieurs les mêmes who, pose et couleurs, ou enlève-en.`, prints: (n) => `${n} print différents à la fois : l'image en tient ${PRINTS}, les suivants prennent la place d'un autre. Écris-en plusieurs sur une seule boîte, ou enlève-en.`,
   bare: (t) => `pendant ${s1(t)} s il n'y a rien dans l'image. Ce dont parle le plan est déjà là quand il commence, et reste jusqu'à sa fin.`,
   sunk: (key, v) => `« ${key} » a les pieds dans le sol pendant ${s1(v)} s : sa place en y est sous 0 (wind passe sous 0 avant de monter).`, tiny: ([key, v]) => `« ${key} », la plus grande chose nommée, ne fait que ${Math.round(v * 100)} % de la hauteur de l'image : see: '${key}', une taille plus proche, ou enlève ce qui oblige la caméra à reculer.`,
   shut: (key, by, z) => `« ${key} » est enfermé dans « ${by} » pendant tout le plan : personne ne le voit. Sors-le devant (z au-dessus de ${s1(z)}), ou donne à « ${by} » matter: 'glass'.`,
@@ -226,6 +232,7 @@ const say = FR ? {
   number: (f, key, t) => `in things, a ${f.kind} of “${key}” has a place, a size or a turn that is not a number at ${s1(t)} s (at: [${f.at}], size: [${f.size}]). A verb gives one number for t: spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `in things, “${key}” has ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, which does not exist: ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' For a light: glow: 2.'}`; },
   forms: (n) => `${n} forms at once, letters included: the picture holds ${MAX}, the last ones are not in it. Take out what nobody would miss.`,
+  figs: (n) => `${n} different figures at once: the picture holds ${FIGS}, the next ones take the body of another. Give several the same who, pose and colours, or take some out.`, prints: (n) => `${n} different prints at once: the picture holds ${PRINTS}, the next ones take the place of another. Write several of them on one box, or take some out.`,
   bare: (t) => `for ${s1(t)} s nothing is in the picture. What the shot is about is already there when it starts, and stays until its end.`,
   sunk: (key, v) => `“${key}” has its feet in the ground for ${s1(v)} s: its y is under 0 (wind goes under 0 before it rises).`, tiny: ([key, v]) => `“${key}”, the largest named thing, is only ${Math.round(v * 100)} % of the picture high: see: '${key}', a closer size, or take out what makes the camera stand back.`,
   shut: (key, by, z) => `“${key}” is shut inside “${by}” for the whole shot: nobody sees it. Bring it out in front (z above ${z.toFixed(1)}), or give “${by}” matter: 'glass'.`,
@@ -264,6 +271,7 @@ function faults(P, s, before, after, last) {
   for (const { w, f, up: high } of P.stand) count(w, grid(f.at[0], f.at[1], f.at[2] + f.size[2], f.size[0] * 2, high), (w.at ?? 0.1) + 0.3);
   for (const w of P.captions) { const read = P.S - (w.at ?? 0.6) - 0.3; if (read < need(w.say) - 0.05) out_.push(say.line(w.say, read, need(w.say))); }
   const most = Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => flat(P.things(p * P.S)).length)) + P.stand.length; if (most > MAX) out_.push(say.forms(most));
+  const unlike = (of) => Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => new Set(flat(P.things(p * P.S)).map(of).filter(Boolean)).size)); const figs = unlike((f) => f.fig); if (figs > FIGS) out_.push(say.figs(figs)); const prints = unlike((f) => f.kind === 'box' && f.print !== undefined && typeof f.print !== 'number' && printKey(f)); if (prints > PRINTS) out_.push(say.prints(prints));
   const many = P.words.filter((w) => w.on !== 'caption').length; if (many > 2) out_.push(say.many(many));
   let bare = 0; for (let t = Math.max(0.2, P.from); t < P.S - 0.3; t += step) { const c = P.camera(t); const r = P.things(t); const there = [...(Array.isArray(r) ? [r] : Object.values(r)).map(flat), ...P.stand.filter((x) => t > (x.w.at ?? 0.1) + 0.15).map((x) => [x.f])].some((all) => Math.max(...taken(c, all.flatMap(corners))) > 0.045); if (!there) bare += step; }
   if (bare > 0.45) out_.push(say.bare(bare));

@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (14:57-15:21), by day: **what v0.2.38 brings, read by somebody who wanted it to fail** (branch `next`, not on `main`)
+
+An agent read the whole difference with v0.2.37 and proved each finding: 5 medium, 8 low. In the film library, corrected now, each with its unit (`lol-cells.test.mjs`, which fails four times out of four on the code before):
+
+- **A drawing painted on a box stood on black** wherever it left the box bare: a canvas with a sketch, in a film of the farm's model, was a black board. The box's colour now goes behind what is painted, even after the painter clears its canvas.
+- **A drawing that moves stood still, and two boxes painted by one helper showed the same word.** A print was known by the text of its function; it is known by what it paints. Each of the six prints has its own canvas, so one that moves goes to the card alone.
+- **The ninth different figure of a picture took the body of another, and the seventh print the place of another,** without a word. The check says it, with what to do; the skill gives the two numbers. Twelve people of three kinds are still twelve people.
+- **After eight solid words in a film, two new ones in one shot were the same word.**
+- **After a long film on a slow card, the next one kept its shorter blur** until the page was opened again.
+- `computer.md` said that the files of the Watch box were not on GitHub yet: they are, since 12:31.
+
+The others are in what follows ComfyQ's and Blender's jobs, and are being corrected on their own branch. **Not run:** the pictures themselves with these corrections, on a card; the units ran in plain Node, not in Electron's, because Windows' memory was full (another session's work).
+
 ## 2026-12-31 (14:46-15:06), by day: **simple people in every style, and fifteen typefaces** (branch `next`, not on `main`)
 
 The owner, 14:40: *"People A, we probably need more openfonts - 3 choices for each family of fonts is good"*, and yes to simple people in the seven other styles.

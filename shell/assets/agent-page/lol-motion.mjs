@@ -361,12 +361,13 @@ export async function film(o) {
     if (heardIt) out.addAudioTrack(heardIt);
     await out.start();
     return alone(async () => {
+      const all8 = subs;
       try {
         if (heardIt) { await heardIt.add(all); heardIt.close(); }
         if (alone1) { one = alone1; hands = 0; }
         const n = Math.max(1, Math.round((alone1 ? alone1.seconds : total) * fps));
         // A slow graphics card: fewer moments in each picture's blur, so that the film is made in minutes, not in an hour.
-        const p = pace('film'); if (p && p.ms) { const all8 = subs; subs = [8, 4, 1].find((k) => k <= all8 && p.ms * W * H / 1e6 * k * n < 3e5) || 1; }
+        const p = pace('film'); if (p && p.ms) { subs = [8, 4, 1].find((k) => k <= all8 && p.ms * W * H / 1e6 * k * n < 3e5) || 1; }
         for (let i = 0; i < n; i += 1) {
           if (m.signal && m.signal.aborted) throw new DOMException('stopped', 'AbortError');
           await shoot(i / fps);
@@ -375,7 +376,7 @@ export async function film(o) {
         }
         await out.finalize();
         return new Blob([out.target.buffer], { type: 'video/mp4' });
-      } catch (e) { await out.cancel().catch(() => null); throw e; } finally { one = null; hands = 2; }
+      } catch (e) { await out.cancel().catch(() => null); throw e; } finally { one = null; hands = 2; subs = all8; }
     });
   }
   /** One shot's pictures, `rate` a second, without the drawing made over it: what that drawing is made on. @param {number} i @param {number} rate @returns {Promise<Blob[]>} */
