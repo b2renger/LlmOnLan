@@ -60,7 +60,7 @@ phare au bord de la mer"*, then *"maintenant, le même phare de nuit"*: the seco
 
 *Expect:* each as written. **Tell me, for each part, *works* or what you saw**; an odd or English word in an answer is the model, not the app. And whether you would show the film to somebody. *Walked by the
 session on Windows with these kinds of sentences* (DEVLOG 2026-12-30): a film in LOL Motion in 97 s in the client, 75 s to 8 min 44 s on the bench; the graph and its page in 53 to 60 s; nine objects of ten right at the first answer, the tenth after one *Try to fix the errors*; the picture changed at once in 11 chats of 12.
-- [ ] Done · Found:
+- [ ] Done · Found: 2026-12-31 (01:53), the owner: **EffectCraft, Blender and ComfyQ from the chat work** (parts B and F, and Blender beside them), and **LOL Motion works** (part C) *"even if it didn't held up to what I was hoping for"*: [FILM_CRAFT_PLAN](plans/FILM_CRAFT_PLAN.md). Which computer, they did not say. Still to run: A (the update), D (an object to print), E (a page in front of a graph).
 
 ### T14 The PRO 6000's farm on farm-v0.0.72: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
 
