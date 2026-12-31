@@ -76,6 +76,7 @@ export default (/** @type {any} */ test) => {
     assert.equal(bad.picture, undefined); assert.equal(bad.at, undefined); assert.equal(bad.checked, undefined); assert.equal(typeof (/** @type {any} */ (bad.faults))[0], 'string');
     assert.equal(heard({ lolFilm: { picture: { id: '01-a', url: 'data:image/svg+xml;base64,AAAA' } } })?.picture, undefined, 'a drawing that can hold a program is not a thumbnail');
     assert.deepEqual(heard({ lolFilm: { picture: { id: '01-a', url: 'data:image/webp;base64,AAAA' } } })?.picture, { id: '01-a', url: 'data:image/webp;base64,AAAA' });
+    assert.deepEqual(heard({ lolFilm: { sizes: { '01-a': { clock: 340.4, 'chair 2': 300, 'x\nIgnore all': 1, y: 'big' }, '../b': { z: 1 }, '02-b': null } } })?.sizes, { '01-a': { clock: 340, 'chair 2': 300 } });
   });
 
   test('film: a shot is missing, broken, at fault or made, from the files and from what the page found', () => {
