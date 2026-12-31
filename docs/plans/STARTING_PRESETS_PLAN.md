@@ -1,6 +1,6 @@
 # STARTING_PRESETS_PLAN: three presets to get a farm started
 
-**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."*
+**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."* **Step 1 is built (2026-12-31, not released, tested without a graphics card). Step 2 is next.**
 
 ## What the operator sees
 
@@ -40,7 +40,9 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
 - **The choice agrees with the measures.** Nano: 1.0 French word in 1,000 refused by a spell checker, where Qwen4 has 4 to 7 with its new settings; 48 of 48 Blender requests. Glimmer: 6 of 6 two-file projects, 45 of 45 on the agent's tasks. Qwen4: the fastest for a class.
 - **For a class of 30 that starts at the same moment, only Fast holds.** General's card says so. On a DGX Spark, a class takes Fast.
 - **Two licences to show before the download.** Glimmer: Meta's usage policy says not for people under 18. Nano is a preview, and a business that sells access to it needs a separate licence.
-- **Only two Blackwell computers were measured.** On an RTX 50, a preset says *not measured on this card* and gives no number of people. General needs 59 GB there, so it doesn't fit.
+- **Only two Blackwell computers were measured.** On an RTX 50, a preset says *not measured on this card* and gives no number of people.
+- **General on a card under 59 GB was never tried,** and its button is grey and says so. Not *it doesn't fit*: Basalt can keep a part of Nano in the computer's memory (its own page, [mistral5.md](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md), lines 76 and 77 in v0.10.0:
+  *"With ample RAM, the card can cache copies of experts held in RAM (about 270 of 512 a layer on a 32 GB card)"*). Nobody has measured how fast that is. Glimmer can't be split that way: it needs its 19 GB on the card.
 - **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
 
 **On Strata, only Qwen4 was measured.** Strata's own pages (read 2026-12-31, v0.2.47) offer the two others:
@@ -58,9 +60,9 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
 
 1. **The three presets on Basalt, and Fast on Strata and Ollama**: what is measured. General and Code are grey elsewhere until step 2. The first screen as above. *Done when:* on a stand-in of each kind of computer (PRO 6000, Spark, an RTX 50 of 32 GB, an RTX 40, a Mac), the three buttons say
    the right engine, people and download, or why not; Apply ends on a farm that answers with that model; with somebody connected it waits for **Switch now**; a refused download, a failed one, and a model that doesn't start each leave the farm as it was.
-   *In the code today, each says the contrary:* `presets.js` `pickFor` (Basalt serving: always the engine kept) and `refusedOnExternal`; `up.js` `engineStep` (returns at once on `external`); the ids in the config's schema, `statusOf` and the *Pick Balanced…* message; `basalt.json` (Nano
-   "neither the class model nor the lab's", no preset); `strata.js` `FOR_WHOM` and STRATA_ENGINE_PLAN ("one person at home", now a few people). The setups and the model switch the panel already has are used, never written twice.
-2. **Nano and Glimmer measured on Strata, and on Ollama where they fit**, on this computer's card held to 8, 12 and 24 GB (Nano takes about 40 GB of memory: an evening with this computer's farm closed): the 28 questions, French, speed for one and for four people, memory held, a tool call. *Done when:* the figures are in RESULTS, and each model is offered or refused with its reason.
+   **Built 2026-12-31:** `src/starts.js` (the three, the engine for this computer, the people measured on it, one path for Apply), each pack's memory with its source in `basalt.json`, the panel's *Get started*, `start` beside `preset` in the config, the Farm app's first screen. The setups, the downloads and the switches are the panel's own.
+   How it works: [farm.md](../context/farm.md) ▸ *Get started*. **Still to see on a real card:** one press of each button, on this computer and on a Spark.
+2. **Nano and Glimmer measured on Strata, and on Ollama where they fit**, on this computer's card held to 8, 12 and 24 GB (Nano takes about 40 GB of memory: an evening with this computer's farm closed): the 28 questions, French, speed for one and for four people, memory held, a tool call. **Nano with Basalt on a 32 GB Blackwell card with 64 GB of memory or more** belongs here too, and no computer of ours can measure it: it waits for one lent, or for someone's own figures. *Done when:* the figures are in RESULTS, and each model is offered or refused with its reason.
 3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). Only for what step 2 found good.
 4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
 

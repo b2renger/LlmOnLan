@@ -1,5 +1,5 @@
 {
-  "about": "Basalt's models, as the farm offers them and as they were measured. `models`: the library the panel's Basalt section lists (each pack pinned by Hub revision and sha256; the engine's settings for each kind of GPU; what the model is for, in plain words). `rows`: what was measured, one row for a box and a model. presets.js and the capacity page read both. No estimate is made from these rows: the estimator models vLLM's batching, not Basalt's.",
+  "about": "Basalt's models, as the farm offers them and as they were measured. `models`: the library the panel's Basalt section lists (each pack pinned by Hub revision and sha256; the engine's settings for each kind of GPU; what the model is for, in plain words; `start`: its button under Get started, starts.js). A pack's `memory`, in GB: `cardGb`, the graphics memory it takes; `spills`, whether Basalt keeps in the computer's memory what the card lacks (never below `cardGb` here: nobody measured it); `ramGb`, the computer it needs, null where nothing says; `source`, who says so. `rows`: what was measured, one row for a box and a model. presets.js and the capacity page read both. No estimate is made from these rows: the estimator models vLLM's batching, not Basalt's.",
   "rule": "People pass when the first word comes within 5 s for 95 % of them and 90 % of answers are written at 15 tokens a second or more.",
   "rows": [
     {
@@ -110,7 +110,9 @@
       "id": "qwen4-35b-a3b",
       "name": "Qwen4 35B-A3B",
       "maker": "Qwen (Alibaba)",
+      "start": "fast",
       "licence": "Apache-2.0",
+      "terms": null,
       "minVersion": "0.8.0",
       "packs": [
         {
@@ -121,7 +123,8 @@
           "rev": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
           "file": "Qwen4-35B-A3B-MXFP8.basalt",
           "bytes": 61871688510,
-          "sha256": "70435cdeaa6df633b8244d4b0ae115926338e8c713f7007f22d8def74e6b73c6"
+          "sha256": "70435cdeaa6df633b8244d4b0ae115926338e8c713f7007f22d8def74e6b73c6",
+          "memory": { "cardGb": 64, "spills": true, "ramGb": 32, "source": "docs/spike/RESULTS.md, Basalt on the RTX PRO 6000 (2026-12-16): it held 39 to 64 GB of the card. Basalt v0.10.0, docs/models/qwen4-35b-a3b.md: a 96 GB card holds every expert; 11.5 to 13.6 GiB of ordinary memory, and 10.73 more for the n-gram table read from there (both said of its smaller packs)" }
         },
         {
           "id": "qwen4-35b-a3b-nvfp4",
@@ -131,7 +134,8 @@
           "rev": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
           "file": "Qwen4-35B-A3B-NVFP4.basalt",
           "bytes": 34384266513,
-          "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0"
+          "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0",
+          "memory": { "cardGb": 32, "spills": true, "ramGb": 32, "source": "Basalt v0.10.0, docs/models/qwen4-35b-a3b.md: on a 32 GB card every expert is resident; 11.5 to 13.6 GiB of ordinary memory, and 10.73 more for the n-gram table read from there (both said of its smaller packs)" }
         }
       ],
       "engine": {
@@ -156,20 +160,16 @@
           "unified": "16 people once a session is under way on a DGX Spark, 8 when everyone starts together"
         },
         "goodFor": "A class chatting; documents of hundreds of pages (512k tokens a person, up to 1M); pictures; tool calls and Blender (46 of 48 requests, 2.3 s each).",
-        "watch": "Weaker on larger code: 1 of 6 two-file projects by LOL Vibe's agent (5 of 6 with a tool that runs its code). In a long French answer a word in Chinese can slip in.",
-        "presets": [
-          "balanced",
-          "rag",
-          "computer",
-          "vibe"
-        ]
+        "watch": "Weaker on larger code: 1 of 6 two-file projects by LOL Vibe's agent (5 of 6 with a tool that runs its code). In a long French answer a word in Chinese can slip in."
       }
     },
     {
       "id": "muse-glimmer-1.5-30b",
       "name": "Muse Glimmer 1.5 30B",
       "maker": "Meta",
+      "start": "code",
       "licence": "Apache-2.0, with Meta's usage policy",
+      "terms": "Not for people under 18: Meta's usage policy says so.",
       "minVersion": "0.10.0",
       "packs": [
         {
@@ -180,7 +180,8 @@
           "rev": "cc9927ff66a17699b784c3840ca2537e61a841d3",
           "file": "Muse-Glimmer-1.5-30B-NVFP4.basalt",
           "bytes": 19307681408,
-          "sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"
+          "sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e",
+          "memory": { "cardGb": 19, "spills": false, "ramGb": null, "source": "Basalt v0.10.0, docs/models/museglimmer.md: 14.6 GiB of weights on the card, 1.74 for its drafter, 1.7 for one conversation of 262,144 tokens at int8 and 156 MiB of rings, 18.2 in all, and its buffers; measured there on one RTX 5090; one card only, nothing of it in ordinary memory" }
         }
       ],
       "engine": {
@@ -204,17 +205,16 @@
           "unified": "1 or 2 coders on a DGX Spark"
         },
         "goodFor": "A coding lab: 6 of 6 two-file projects and the three real bugs by LOL Vibe's agent; 18 of 18 lab tasks with a tool that runs its code; 26 of 26 everyday design tasks; clean French.",
-        "watch": "A class gets half Qwen4's speed. Meta's usage policy: not for people under 18. Needs Basalt 0.10.0 or later.",
-        "presets": [
-          "vibe"
-        ]
+        "watch": "A class gets half Qwen4's speed. Meta's usage policy: not for people under 18. Needs Basalt 0.10.0 or later."
       }
     },
     {
       "id": "mistral-5-nano",
       "name": "Mistral 5 Nano (preview)",
       "maker": "Mistral AI",
+      "start": "general",
       "licence": "Mistral 5 Ecosystem Open-Weight License",
+      "terms": "A preview, under Mistral's own licence: a business that sells access to it needs a separate one.",
       "minVersion": "0.9.0",
       "packs": [
         {
@@ -225,7 +225,8 @@
           "rev": "3a5683425369909fd2b9cb48fb8793567c6e156b",
           "file": "Mistral-5-Nano-Preview-MXFP4.basalt",
           "bytes": 59214119810,
-          "sha256": "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200"
+          "sha256": "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200",
+          "memory": { "cardGb": 59, "spills": true, "ramGb": 64, "source": "docs/spike/RESULTS.md, Mistral 5 Nano on the RTX PRO 6000 (2026-12-19): 55 to 59 GB of the card and 47.7 GB of ordinary memory. Basalt v0.10.0, docs/models/mistral5.md, says a 32 GB card holds about 270 of its 512 experts a layer when the computer has ample memory: nobody measured that here" }
         }
       ],
       "engine": {
@@ -243,14 +244,13 @@
       },
       "hidden": false,
       "recommend": {
-        "headline": "A second opinion, from Mistral: a preview, neither the class model nor the lab's.",
+        "headline": "The general one: chat in clean French, documents, pictures and the tools. A preview, from Mistral.",
         "people": {
           "big": "32 people on an RTX PRO 6000, at under half Qwen4's speed (give it 32 seats, not 64)",
           "unified": "4 people once under way on a DGX Spark, 2 when everyone starts together"
         },
         "goodFor": "Clean French, tool calls, Blender (48 of 48 requests).",
-        "watch": "Qwen4 serves a class twice as fast; Glimmer codes better. A preview. Its licence asks a \"Model as a Service\" business for a separate licence (a school's own farm reads as neither).",
-        "presets": []
+        "watch": "Qwen4 serves a class twice as fast; Glimmer codes better. A preview. Its licence asks a \"Model as a Service\" business for a separate licence (a school's own farm reads as neither)."
       }
     }
   ]

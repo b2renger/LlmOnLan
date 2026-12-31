@@ -79,7 +79,8 @@ LlmOnLan/
                          #   Ollama app's Model location), presets.js, proxy.js, systemInfo.js,
                          #   litellm.js/ollama.js, config.js (every default), configFile.js, commands/ (up/down/install/...),
                          #   identity.js (the farm's id), modelPicker.js, peerListener.js (lol fleet, --coordinator), python.js,
-                         #   basalt.js/basaltSetup.js (the Basalt engine), strata.js (Strata), firstModel.js (the first setup's table), proc.js, net.js, perf.js, log.js
+                         #   basalt.js/basaltSetup.js (the Basalt engine), strata.js (Strata), firstModel.js (the first setup's table),
+                         #   starts.js (Get started: the three models and the engine for this computer), proc.js, net.js, perf.js, log.js
     tools/               #   listen.js (hears the beacon, to check discovery by hand)
     {install,run}.*      #   one-command bootstrap and run (sh, ps1)
     contract/            #   snapshot.schema.json — the beacon / GET /lol/self shape; farm + shell tests check it

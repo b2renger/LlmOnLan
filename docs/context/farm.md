@@ -6,7 +6,7 @@
 - **`farm/`** — the `lol` CLI (verified end-to-end: `lol up` → real `/v1/chat/completions`; status/down;
   beacon + `/lol/self`). **Four engines behind one LiteLLM endpoint, exactly one serving at a time**
   (owner decisions 2026-08-26/27, 09-07, 10-07), resolved by `engineOf` (`litellm.js`: external > vllm > llama.cpp >
-  Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt, or, for one person at home on
+  Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt, or, for a few people on
   Windows with an NVIDIA card, Strata (not released yet):
   - **Ollama — the default.** Serves the `models` catalog, default **`gemma4:26b`** since 2026-11-10 (farm-v0.0.53;
     owner: "documents, describe an image, code a little; GPUs of 24 GB and above"): Gemma 4 26B-A4B Q4_K_M, vision-native
@@ -19,7 +19,9 @@
     or a Spark's shared memory; an AMD or Intel card counts as none) and the screen's sentences; `installer.ts` `scanSetup`
     adds the disk, the download and the farm's own model on a wizard run again, `measureDownload` the time (at most 3 s and
     64 MB of a model file from Ollama's registry, thrown away), `runSetup` refuses a disk too small before any download and
-    writes the chosen model, with `preinstall: []` beside the 12B and the E4B, which read the pages themselves. The CLI's
+    writes the chosen model, with `preinstall: []` beside the 12B and the E4B, which read the pages themselves. **Where Basalt or Strata can run a start**
+    (*Get started*, below; `starts.js` `anyStart`), the first choice is `gemma4:e4b` whatever the card, and the screen says the panel offers a
+    stronger model next; the other models stay under *Choose another model* (2026-12-31). The CLI's
     default is unchanged. `ollama.contextLength:
     'auto'` MEASURES the largest `num_ctx` that stays fully in VRAM: loads the default at 16k and 32k, takes
     the per-token slope from `/api/ps`, aims at min(model native max, VRAM − max(1 GB, 8%)) and verifies with one more
@@ -263,8 +265,8 @@
       so another model of the same Ollama keeps its settings (`litellm.js` `noThinkSampling`, the values in `capacity/basalt.json` `noThink`). LiteLLM's
       `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
       either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
-  - **Strata — in the external slot too, run by the farm, for ONE PERSON at home, never a class** (STRATA_ENGINE_PLAN, the
-    owner 2026-12-30; not released yet; **not run behind the farm on a card yet**, tested with `test/fake-strata.js`).
+  - **Strata — in the external slot too, run by the farm, for A FEW PEOPLE who share its speed, never a class** (STRATA_ENGINE_PLAN, the
+    owner 2026-12-30, *a few* since 2026-12-31; not released yet; **not run behind the farm on a card yet**, tested with `test/fake-strata.js`).
     - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
       `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
       snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
@@ -342,8 +344,8 @@
     LiteLLM it has, trying again at the next launch; farm-v0.0.54).
   - **Admin panel** at `http://<box>:41997/lol/admin` (bearer = `admin.token`, or a per-run token printed by
     `lol up`; the Farm app pins one; a wrong token waits 400 ms before its 401, as a wrong password does on
-    `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): the **Presets** card on
-    top (2026-10-27, below), the Serving card (what
+    `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): **Get started** on top (2026-12-31, below, not
+    released yet), then the presets, headed **By use** (2026-10-27, below), the Serving card (what
     serves, people at once, connected; the engine's warnings), then **one collapsible section per engine** in a fixed
     order — Ollama, llama.cpp, vLLM, and **Basalt** on a Blackwell farm (set up or not), else **External** only while configured; **Strata** (not released yet)
     between llama.cpp and vLLM on Windows with an NVIDIA card, unless Basalt or a developer's server has the slot — each holding everything about its engine;
@@ -423,13 +425,33 @@
     (`scenarios.js`; the GeForce cards count as one-person boxes; the model served now comes first when it covers; a card
     that prefers people counts a lead under 10 % as a tie the better model wins, `morePeople`, 2026-10-27; the class card
     prefers people, owner 2026-11-09; the coding card counts LOL Vibe's own agent runs as evidence, `CODING`).
-  - **Presets** (owner 2026-10-27, `src/presets.js` + `up.js` `makePresets`, the panel's Presets card; branches `presets`
+  - **Get started** (STARTING_PRESETS_PLAN step 1, approved by the owner 2026-12-31; not released yet; **tested with stand-ins, never on a real card**):
+    three models, each for a use, and the computer chooses the engine. **General** = Mistral 5 Nano, **Code** = Muse Glimmer 1.5 30B,
+    **Fast** = Qwen4 35B-A3B (`capacity/basalt.json`: `start` marks each, `memory` says what a pack needs with its source, `terms` its licence's limit).
+    - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model,
+      else Basalt (a Blackwell card, the pack fits beside what the plugins keep, enough ordinary memory), else Strata, else Ollama from 48 GB. Only
+      Fast runs outside Basalt: General and Code are grey there until step 2 measures them. *Does not fit* is said only where nothing of the model can stay
+      in the computer's memory (Glimmer); Nano on a card under 59 GB says *not tried on a card this size*. Never another model under that name.
+    - **People** (`peopleOf`): `basalt.json`'s rows for this very card, else *not measured on this card*. A big card that is not a Blackwell
+      sends a class to *By use* (`classHint`).
+    - **Apply** (`makeStarts`, wired in `up.js`) uses the panel's own setups, downloads and switches: what is missing in the download slot (kind
+      `start`), the farm serving, then the switch as a job. By itself only when nobody is connected (the clients on the beacon and the seats held, a
+      seat for 15 minutes after its last request); else **Ready**, and **Switch now**. A ready start is forgotten at a farm restart; its files are not.
+    - **A model that does not start**: the engine's own way back (`basaltAgain`, `strataAgain`, `serveOnOllama`'s undo) restores the settings
+      and the model of before, and the job says why. On Ollama the model is loaded once before the switch counts. A farm on an older Basalt gets the pinned
+      release with the model, and goes back to its own if that one fails.
+    - **Scanned pages** are still read by Ollama's default beside Basalt or Strata: the E4B on a farm that began with it (`resolveOcrModel`), nothing
+      more to download.
+    - `start: {id, engine}` in the config, beside `preset`, and `POST /lol/admin/start` (`dryRun`, `now`).
+    - Checks: `npm test` (`starts:`, `Get started`), and a real `lol up` with a stand-in Basalt, Strata and Ollama for a PRO 6000, a Spark, an RTX 5090, an
+      RTX 4070, a big Mac, a small one, and a farm on Basalt v0.8.0.
+  - **Presets**, headed *By use* in the panel since 2026-12-31 (owner 2026-10-27, `src/presets.js` + `up.js` `makePresets`; branches `presets`
     and `presets-users`, released in farm-v0.0.50): one per session — **Balanced** (the default, the farm as it ships:
     vLLM's shipped model and context (the card's best vLLM pick when that one is not in the list or does not fit) where
     vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`, made the
     default IN PLACE OF the old one and downloaded first when missing, its context measured inside the job; 2026-11-10,
     farm-v0.0.53: until then Ollama's default, whatever it was; since 2026-12-30, not released yet, a farm whose default is
-    the model the first setup picks for its card keeps it), so a farm serving llama.cpp switches to Ollama; the
+    the one `firstModel.js`'s table gives its card keeps it, and under 24 GB the 12B or the E4B too), so a farm serving llama.cpp switches to Ollama; the
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09
@@ -602,6 +624,7 @@ default, which froze them, an old `vllm.version` among them):
   "embed": { "enabled": "auto", "port": 8894 },  // document search: 'auto' = on with an NVIDIA GPU
   "storage": { "dir": null, "ollama": null },   // one folder for the farm's models (the panel's Model storage)
   "preset": null,                                // the panel's preset, { id, applied } (Presets)
+  "start": null,                                 // the panel's start, { id, engine } (Get started)
   "admin": { "token": null }                     // null = a fresh token per `lol up`, printed in the banner
 }
 ```

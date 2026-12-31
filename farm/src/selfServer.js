@@ -18,7 +18,7 @@
 //   POST /lol/admin/basalt-model → a model of Basalt's library: {id, action: download (a download job) | serve (a job)} (token)
 //   POST /lol/admin/basalt-update → Basalt's release the farm pins, beside the old one: a download job (token)
 //   POST /lol/admin/basalt-settings → each person's window, people at once, pictures: one restart of Basalt (token)
-//   POST /lol/admin/strata-setup → set Strata up, for one person at home: a download job (token)
+//   POST /lol/admin/strata-setup → set Strata up, for a few people: a download job (token)
 //   POST /lol/admin/strata → {action: start | settings (parallel, vision) | remove}: a job (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
@@ -44,6 +44,7 @@
 //   POST /lol/admin/storage/move-in → move .gguf models found elsewhere into the farm's folder, {gguf: [{path}]} (token)
 //   POST /lol/admin/vllm/wsl-move → Windows: move WSL's Linux disk, {folder, dryRun?} (token)
 //   POST /lol/admin/preset        → a preset (presets.js): {id, dryRun?} — what it would change, or Apply it as one job (token)
+//   POST /lol/admin/start         → Get started (starts.js): {id, dryRun?} — what it takes, or Apply (a download, then the switch); {id, now: true} — Switch now (token)
 //   (vLLM's model, context, memory and people at once go through /lol/admin/apply, with dryRun.)
 //   POST /lol/admin/plugin/<id>/enable|disable → turn a farm plugin on or off, kept for the next start (token)
 //   POST /lol/admin/plugin/recommend → recommend a client plugin, {id,on} (token)
@@ -380,6 +381,7 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                     '/lol/admin/vllm/wsl-move': (b) => control.wslMove(b),
                     // A preset: its dry run (what changes, what restarts, what to download first), or Apply.
                     '/lol/admin/preset': (b) => (b.dryRun ? control.presetDryRun(b.id) : control.presetApply(b.id)),
+                    '/lol/admin/start': (b) => (b.dryRun ? control.startDryRun(b.id) : b.now ? control.startNow(b.id) : control.startApply(b.id)),
                 };
                 if (method === 'POST' && POSTS[pathOnly]) {
                     const body = await readJson(req);

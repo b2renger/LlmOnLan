@@ -26,7 +26,8 @@ export interface SetupChoice {
 }
 export interface SetupScan {
     computer: string;         // this computer in one line
-    choices: SetupChoice[];   // the one that suits it first
+    choices: SetupChoice[];   // the one that suits it first, or the smallest (`small`)
+    small: boolean;           // Basalt or Strata can run a stronger one here: the panel offers it next, under Get started
     kept: boolean;            // the first one is this farm's own model, from before
     chosen: string;           // the id shown first: choices[0]'s, or the model of a setup that did not finish
 }

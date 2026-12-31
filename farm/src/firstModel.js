@@ -2,11 +2,11 @@
 // and the sentences the setup screen shows. The Farm app requires this file from the farm it ships, before anything is
 // installed: no dependency. Every model here reads pictures; one that cannot is never picked. `gb`: what Ollama's
 // registry said on 2026-12-30. `check`: the 28 questions of our quality check on Ollama, thinking off (docs/spike/RESULTS.md),
-// null until we have run them; the 12B's and the E4B's: 2026-12-30, on the RTX PRO 6000.
+// null until we have run them; Qwen4's and the 26B's: 2026-12-04; the 12B's and the E4B's: 2026-12-30; on the RTX PRO 6000.
 // Why 12 and not 10 for the 12B: held to 12 GB, with 2 places of 32,768 tokens, it takes 11.0 GB (2026-12-30). A Mac of
 // 16 GB counts for 10: it gets the E4B, 5.7 GB with 2 places of 16,384, and the same 27 of 28.
 const MODELS = [   // the biggest first; `from`: the graphics memory, in GB, a model is picked from
-    { id: 'qwen4:35b-a3b', name: 'Qwen4 35B', gb: 37, from: 48, check: 28 },
+    { id: 'qwen4:35b-a3b', name: 'Qwen4 35B', gb: 37, from: 48, check: 27 },
     { id: 'gemma4:26b', name: 'Gemma 4 26B', gb: 18.7, from: 24, check: 28 },
     { id: 'gemma4:12b', name: 'Gemma 4 12B', gb: 8, from: 12, check: 27 },
     { id: 'gemma4:e4b', name: 'Gemma 4 E4B', gb: 6.6, from: 0, check: 27 },
@@ -41,11 +41,20 @@ function lineFor(m, picked, kind) {
     return `${slow} ${checked(m)}`;
 }
 
+// The same where Basalt or Strata can run one of the panel's three starts (starts.js anyStart; STARTING_PRESETS_PLAN, the
+// owner 2026-12-31): the smallest first, for the panel offers a bigger one next. The others stay to be chosen.
+const SMALLEST = MODELS[MODELS.length - 1];
+function lineToStart(m, suits, kind) {
+    if (m === SMALLEST) return `The smallest of the four, to start quickly. It reads pictures. ${checked(m)} This computer can run a stronger one, with an engine made for its card: the farm's panel offers it next, under Get started.`;
+    return MODELS.indexOf(m) < MODELS.indexOf(suits) ? lineFor(m, suits, kind) : `It fits in this ${kind === 'card' ? "card's" : "computer's"} memory. ${checked(m)}`;
+}
+
 // The setup screen's choices, the picked one first. `hw`: systemInfo.js detectHardware's, plus the platform and arch.
-function firstChoices(hw) {
+function firstChoices(hw, { small = false } = {}) {
     const memory = memoryOf(hw);
-    const picked = chooseFirstModel(hw);
-    const row = (m) => ({ id: m.id, name: m.name, gb: m.gb, reader: readerFor(m), line: lineFor(m, picked, memory.kind) });
+    const suits = chooseFirstModel(hw);
+    const picked = small ? SMALLEST : suits;
+    const row = (m) => ({ id: m.id, name: m.name, gb: m.gb, reader: readerFor(m), line: (small ? lineToStart : lineFor)(m, suits, memory.kind) });
     return { memory, choices: [picked, ...MODELS.filter((m) => m !== picked)].map(row) };
 }
 

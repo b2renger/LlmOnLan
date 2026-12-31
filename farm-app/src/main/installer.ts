@@ -446,13 +446,15 @@ function diskOf(dir: string): number | null {
     }
 }
 
-// The computer in one line, and the models to choose from: the one that suits it first (firstModel.js), or, for a setup
+// The computer in one line, and the models to choose from: the one that suits it first (firstModel.js), or the smallest
+// where the panel's Get started offers a stronger one next, with Basalt or Strata (starts.js), or, for a setup
 // run again on a farm that has its config, that farm's own model, whose settings stay. Nothing leaves the computer.
 export async function scanSetup(): Promise<SetupScan> {
     const first = farmModule('firstModel');
     const storage = farmModule('storage');
     const hw = { ...(await farmModule('systemInfo').detectHardware()), platform: process.platform, arch: process.arch };
-    let choices: Omit<SetupChoice, 'size' | 'downloadGb' | 'download' | 'short'>[] = first.firstChoices(hw).choices;
+    const small: boolean = farmModule('starts').anyStart(hw);
+    let choices: Omit<SetupChoice, 'size' | 'downloadGb' | 'download' | 'short'>[] = first.firstChoices(hw, { small }).choices;
 
     const text = readFarmConfig();
     let cfg: Record<string, any> = {};
@@ -495,7 +497,7 @@ export async function scanSetup(): Promise<SetupScan> {
     });
     return {
         computer: first.computerText(hw, { cpu: (os.cpus()[0] || {}).model, freeGb: freeStore }),
-        choices: full, kept, chosen: choices.some((c) => c.id === unfinished) ? unfinished! : choices[0].id,
+        choices: full, kept, small, chosen: choices.some((c) => c.id === unfinished) ? unfinished! : choices[0].id,
     };
 }
 
