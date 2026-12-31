@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
+
+MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.
+
+- **The two drawings pass** (2 of 2, were 0 of 2), now that the model sees the shot and AniCraft's guide is in its place (v0.2.38).
+- **The facts change nothing:** a fade that ends at 15 of 255, a frame of light around a title, a logo that is see-through. Each was told, each was kept or "corrected" into the same thing. The look at the picture after an app's change is not built.
+- **My eye passed the logo and my measure did not.** The measure was right: 80 % opaque looks solid on a small chequer.
+- **LOL Motion's own words,** asked in one sentence: 7 of 8 right.
+- `turntable.mjs`, the eleventh request, stopped on its first line. Removed: the turntable built since has its own bench (`docs/spike/runs/turntable`, on `next-239`).
+
 ## 2026-12-31 (22:06), **client v0.2.38 published**
 
 (what is in it was written down as it was built, in the entries of 2026-12-31 below)

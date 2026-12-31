@@ -4200,8 +4200,27 @@ written before the first run (`runs/motion-apps/step0.mjs`): good = done as aske
 - It called `ask_for_file` five times without a reason (once for the logo, once for the photo, three times for the circle): in the client, each is a file window on the person's screen.
 - **The same five changes ready-made** (date, black and white, zoom, fade, grain: steps written by hand, through EffectCraft's own command line, `runs/motion-apps/ready.mjs`): 5 of 5 by eye and by measure, 0.6 to 1.0 s for the change and 1.9 to 4.6 s for the drawing. The fade ends on black there. The first try of the date was wrong: half of it was out of the picture. Not tried: the model choosing the words, the place and the amounts of a ready-made change.
 - The graphics card was never touched: three apps proved one by one before, then watched during the run (2,670 looks). `ready.mjs` and the proof of the guide ran without that watch (EffectCraft's own log says *Software Rendering*; for AniCraft nothing says it). At least 47.9 GB of memory stayed free.
-- **The turntable by Blender (`turntable.mjs`, an eleventh request, counted apart): written, never run.**
+- **The turntable by Blender,** an eleventh request, was written and never run. Its script is gone: the turntable built since has its own bench.
 - **What ten tries, once each, do not say:** 5 and 7 of 10 are the same figure within chance. The ten requests are ours, not a person's.
+
+### The same requests, with what was missing (2026-12-31, 21:38 to 22:00, spark-59f9, farm-v0.0.73, Qwen4 on Basalt)
+
+Same script, same rule, same judge. Two things changed: the two drawings had the guide in its right place and the shot shown to the model (`--sees`); for the others, LlmOnLan read the finished picture and told the model what is there, as facts, once (`--facts`: *"the last picture is darker: its lights are at 15 of 255, they were at 234. If that is what the person asked for, change nothing. If it is not, correct it."*).
+
+| Request | Tries | Good | What is on the disk | Seconds |
+|---|---|---|---|---|
+| The red arrow on the house (AniCraft) | 1 | **1** | [It points at the roof](results/motion-apps-2026-12-31/fleche-2.webp). The camera hardly moves in this shot: an arrow drawn over a moving one stays still | 32 |
+| The yellow circle around the bulb (AniCraft) | 1 | **1** | [It draws itself, then stays](results/motion-apps-2026-12-31/cercle-2.webp) | 112 |
+| The title that shines (EffectCraft) | 2 | **1** | Once right, already before the facts were told. Once [a frame of light around the title, bright at its corners, and the girl glows red](results/motion-apps-2026-12-31/lueur-2.webp): kept, *"that is what was asked"* | 69, 149 |
+| The fade to black (EffectCraft) | 2 | **0** | The same last picture as the first time, 15 of 255. Told so, twice: *"nothing to correct"* | 24, 24 |
+| The logo (PhotoCraft) | 2 | **0** | The white inside is gone and the whole mark is 20 % see-through. It says it has corrected it; the second time, no answer in 8 minutes | 94, 501 |
+| The date, black and white, the photo | 1 each | **3** | As the first time. Told the facts, it changes nothing: right | 23, 14, 43 |
+
+- **Told what is wrong, the model corrected nothing: 0 of the 5 that were wrong.** It does no harm to the good ones (3 of 3). So this look at the picture is not built.
+- **The drawings failed by us:** 0 of 2 became 2 of 2 once the model saw the shot and the guide was in place.
+- **On a chequer at this size, the see-through logo looked right to me.** The measure had seen it. An eye alone is not enough for transparency.
+- **What the film's own library offers for the three that fail** (`black`, `glow`, `picture(…, { cut: true })`) and for the two drawings (`marks`): the model asked in one sentence, on two finished films, wrote **7 of 8** right, in 3 to 48 s (`words.mjs`: the arrow, the circle, a word that shines, a dog that is not there, a ground). The wrong one is the red arrow on the house: its edit names a text that is not in the file. The fade and the cut-out were not among the eight.
+- One evening, the model of one farm, requests of ours.
 
 ## LOL Computer finds and follows: a photo, a hand, a cup (2026-12-30, 22:40 to 2026-12-31, 02:18)
 
