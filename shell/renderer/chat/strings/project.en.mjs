@@ -85,7 +85,7 @@ registerStrings('project', {
   useComputerNote: 'On: the agent can also build and run graphs on the Computer (its boxes, its runs) — e.g. a program that watches something and acts — and read your home when Home Assistant is linked in Preferences. Anything that would reach a device stays a dry run until you arm the outputs, or allow home commands, yourself. It switches off when LlmOnLan closes.',
   runCode: 'Let the agent run its code',
   runCodeOn: 'Let the agent run its code: on',
-  runCodeNote: 'On: the agent can run the JavaScript it writes, and correct it, before it answers. A program runs on this computer in a closed window: it gets a copy of the project’s text files, no network and nothing else of this computer. It is stopped after 10 seconds, and what it writes is not kept. The switch goes off when LlmOnLan closes.',
+  runCodeNote: 'On: the agent can run the JavaScript it writes before it answers, and correct the errors it sees. It does not see them all: check the result. A program runs on this computer in a closed window: it gets a copy of the project’s text files, no network and nothing else of this computer. It is stopped after 10 seconds, and what it writes is not kept. The switch goes off when LlmOnLan closes.',
   schedule: 'Schedule…',
   scheduleOn: 'Schedule: on',
   schedKindLabel: 'How often',
