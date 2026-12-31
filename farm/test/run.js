@@ -3342,6 +3342,12 @@ test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per mod
     const na = s.modelBlock(nano, pro, '/r', '/p/N.basalt');
     assert.deepEqual([na.parallel, na.basalt.kv, na.basalt.pleIo, s.modelBlock(nano, spark, 'r', 'p').parallel], [32, null, null, 4], 'Nano: 32 seats on a PRO 6000, Basalt\'s own KV format');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: { enabled: true, ...na } }), 'a null KV format and no n-gram table pass the config\'s schema');
+    // A farm that was routed to a server of the operator's own, with the name they gave it, then gets a model of the list (setup, switch and start all save this block).
+    const theirs = ConfigSchema.parse({ external: { enabled: true, baseUrl: 'http://127.0.0.1:18301/v1', model: 'nano', label: 'Mistral 5 Nano preview', apiKey: null } });
+    const said = (c) => require('../src/snapshot').servedModels(c).map((m) => m.underlying);
+    assert.deepEqual(said(theirs), ['Mistral 5 Nano preview'], 'their server, by the name they gave it');
+    Object.assign(theirs.external, s.modelBlock(glimmer, spark, '/r', '/p/Muse-Glimmer-1.5-30B-NVFP4.basalt'));
+    assert.deepEqual([said(theirs), theirs.external.model], [['Muse-Glimmer-1.5-30B-NVFP4 · Basalt'], null], 'the model that serves now, not the name of the server before');
     // basaltArgs: --kv and --ple-io only when the model has them.
     const args = b.basaltArgs({ alias: 'assistant', parallel: 32, contextLength: 262144, vision: true, basalt: na.basalt }, 'k');
     assert.ok(!args.includes('--kv') && !args.includes('--ple-io'), args.join(' '));

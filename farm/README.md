@@ -7,7 +7,7 @@ catalog, and the **default** — serving `gemma4:26b` out of the box: documents,
 **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (`llama-server`, one model, fastest for a few people)
 or **[vLLM](https://docs.vllm.ai)** (many people at once on a big NVIDIA GPU, installed and run by the farm), and on
 NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)**; for a few people,
-**[Strata](#strata-run-by-the-farm-a-few-people)** (not released yet) —
+**[Strata](#strata-run-by-the-farm-a-few-people)** (since farm-v0.0.73) —
 **generates** a [LiteLLM](https://docs.litellm.ai) proxy config that fronts it as one OpenAI‑compatible,
 load‑balanced endpoint, runs the proxy, and broadcasts a UDP discovery beacon so clients find it with
 no URL typed. The engine and the model are chosen in the admin panel, which writes them to the config;
@@ -637,7 +637,7 @@ tower; in `dynamic` mode the encoder borrows cache room only while it reads an i
 For Qwen4 in non-thinking replies, `presencePenalty: 1.5` is Qwen's own setting. Without it, the bench's conversations
 looped, and LiteLLM cut the replies (RESULTS ▸ *Basalt on the RTX PRO 6000*).
 
-**A chat without thinking gets calmer settings** (2026-12-30, not released yet): the seat gate adds `temperature` 0.7,
+**A chat without thinking gets calmer settings** (since farm-v0.0.73): the seat gate adds `temperature` 0.7,
 `top_p` 0.8 and `presence_penalty` 1 to a `/v1/chat/completions` request that carries
 `chat_template_kwargs.enable_thinking: false` and names no sampling setting of its own. Only for Qwen4 on Basalt and Ollama's
 `qwen4:35b-a3b`, where it was measured: a spell checker refuses a third to a half fewer of its French words on Ollama, two
@@ -690,7 +690,7 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
 
 ## Strata, run by the farm (a few people)
 
-*Not released yet* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). Tested
+*Since farm-v0.0.73* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). Tested
 with a stand-in, and with the real Strata on a big card used as a small one (RESULTS, 2026-12-31); not on a real small card.
 
 [Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small NVIDIA card: what the card cannot
@@ -1250,7 +1250,7 @@ slot to be free.
 
 ## Get started: three models
 
-*Not released yet* ([STARTING_PRESETS_PLAN](../docs/plans/STARTING_PRESETS_PLAN.md), approved by the owner 2026-12-31). At the top of the panel, three
+*Since farm-v0.0.73* ([STARTING_PRESETS_PLAN](../docs/plans/STARTING_PRESETS_PLAN.md), approved by the owner 2026-12-31). At the top of the panel, three
 models, each for a use. **The farm picks the engine that runs it on this computer:** [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only) on an NVIDIA
 Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-people), for a few people, else Ollama.
 
@@ -1289,7 +1289,7 @@ can run:
 
 | Preset | Picked for (the capacity page's card) | Engine and model | Context each | Plugins on |
 |---|---|---|---|---|
-| **Balanced** (the default) | a class chatting, 30 | the farm as it ships: vLLM's shipped model (Qwen3.6 at 128k since 2026-11-21; the card's best vLLM model if the list lacks it) where vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`), made the default in place of the old one and downloaded first when missing, or the farm's own default where it is the one the first setup picks for this card (`src/firstModel.js`: a 12 GB card keeps its 12B; 2026-12-30, not released yet); a farm serving llama.cpp switches to Ollama | 128k on vLLM, else Automatic | web search, document reading |
+| **Balanced** (the default) | a class chatting, 30 | the farm as it ships: vLLM's shipped model (Qwen3.6 at 128k since 2026-11-21; the card's best vLLM model if the list lacks it) where vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`), made the default in place of the old one and downloaded first when missing, or the farm's own default where it is the one the first setup picks for this card (`src/firstModel.js`: a 12 GB card keeps its 12B; since farm-v0.0.73); a farm serving llama.cpp switches to Ollama | 128k on vLLM, else Automatic | web search, document reading |
 | **Documents** | documents (RAG), 5 | the most people, among models good enough for documents (25/28 or more on every run of the spike's quality check); a lead under 10 % is a tie the better model wins | 64k (Open WebUI reads whole documents from 24k) | web search, document reading |
 | **LOL Vibe** | vibe-coding, 10 | the most people, among models proven with the IDE's coding agent | 64k | web search (document reading off: its 9 GB go to vLLM) |
 | **Computer** | a Computer workshop, 20 | the most people, among models that see pictures and do tools well | 32k | web search, document reading, voice, Classify, speech to text, the message bus |
@@ -1664,8 +1664,8 @@ get *"the farm is busy"*).
 | `POST /lol/admin/basalt-model` | `{ id, action: "download" \| "serve" }` — a model of Basalt's library: download it (checked), or serve it (a job: Basalt restarts on it). |
 | `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start (the state's `basalt.release.running` says what serves until then), the old folder kept. |
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
-| `POST /lol/admin/strata-setup` | Set up Strata on this computer (Windows, an NVIDIA card of 8 GB or more, 64 GB of memory), in the download slot. *Not released yet.* |
-| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Not released yet.* |
+| `POST /lol/admin/strata-setup` | Set up Strata on this computer (Windows, an NVIDIA card of 8 GB or more, 64 GB of memory), in the download slot. *Since farm-v0.0.73.* |
+| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Since farm-v0.0.73.* |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`

@@ -7,7 +7,7 @@
   beacon + `/lol/self`). **Four engines behind one LiteLLM endpoint, exactly one serving at a time**
   (owner decisions 2026-08-26/27, 09-07, 10-07), resolved by `engineOf` (`litellm.js`: external > vllm > llama.cpp >
   Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt, or, for a few people on
-  Windows with an NVIDIA card, Strata (not released yet):
+  Windows with an NVIDIA card, Strata (since farm-v0.0.73):
   - **Ollama — the default.** Serves the `models` catalog, default **`gemma4:26b`** since 2026-11-10 (farm-v0.0.53;
     owner: "documents, describe an image, code a little; GPUs of 24 GB and above"): Gemma 4 26B-A4B Q4_K_M, vision-native
     and also the OCR model, measured on Ollama 0.33.0 at 28/28 on the spike's check with thinking on and off, 14/15 with
@@ -268,7 +268,7 @@
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
       without it, the bench's conversations looped and LiteLLM cut them.
-    - **Calmer settings without thinking** (2026-12-30, not released yet): the seat gate (`seats.js` `withSampling`) adds
+    - **Calmer settings without thinking** (since farm-v0.0.73): the seat gate (`seats.js` `withSampling`) adds
       temperature 0.7, top_p 0.8 and a presence penalty of 1 to a chat request that says `enable_thinking: false` and names
       no sampling. Only for Qwen4 on Basalt, and Ollama's own `qwen4:35b-a3b` (216 texts a side, half of them
       through a whole farm: 10.9 refused words in 1,000 before, 6.3 after; RESULTS ▸ *Qwen4's French*). By the name asked for,
@@ -276,7 +276,7 @@
       `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
       either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
   - **Strata — in the external slot too, run by the farm, for A FEW PEOPLE who share its speed, never a class** (STRATA_ENGINE_PLAN, the
-    owner 2026-12-30, *a few* since 2026-12-31; not released yet; run behind the farm on a big card used as a small one, 2026-12-31; also tested with `test/fake-strata.js`).
+    owner 2026-12-30, *a few* since 2026-12-31; since farm-v0.0.73; run behind the farm on a big card used as a small one, 2026-12-31; also tested with `test/fake-strata.js`).
     - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
       `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
       snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
@@ -318,7 +318,7 @@
     engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; since farm-v0.0.69): a picture, a
     sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
     `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a
-    `file_id` that is an address; and, not released yet, a picture's source that names a `path`, which Strata's server would
+    `file_id` that is an address; and, since farm-v0.0.73, a picture's source that names a `path`, which Strata's server would
     open on this computer) gets a 400 `lol_remote_media` and never reaches an engine or a seat; a body it
     cannot parse (Python's `NaN`), nested over 100 levels, coded (`Content-Encoding`, 415) or over 128 MB (413) does
     not go on either. A body read whole goes on with its length; the reply still streams. Its test:
@@ -354,10 +354,9 @@
     LiteLLM it has, trying again at the next launch; farm-v0.0.54).
   - **Admin panel** at `http://<box>:41997/lol/admin` (bearer = `admin.token`, or a per-run token printed by
     `lol up`; the Farm app pins one; a wrong token waits 400 ms before its 401, as a wrong password does on
-    `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): **Get started** on top (2026-12-31, below, not
-    released yet), then the presets, headed **By use** (2026-10-27, below), the Serving card (what
+    `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): **Get started** on top (since farm-v0.0.73, below), then the presets, headed **By use** (2026-10-27, below), the Serving card (what
     serves, people at once, connected; the engine's warnings), then **one collapsible section per engine** in a fixed
-    order — Ollama, llama.cpp, vLLM, and **Basalt** on a Blackwell farm (set up or not), else **External** only while configured; **Strata** (not released yet)
+    order — Ollama, llama.cpp, vLLM, and **Basalt** on a Blackwell farm (set up or not), else **External** only while configured; **Strata** (since farm-v0.0.73)
     between llama.cpp and vLLM on Windows with an NVIDIA card, unless Basalt or a developer's server has the slot — each holding everything about its engine;
     its line (a `<summary>`) says the state without opening it (serving / standby / starting / stopped / not installed /
     cannot run on this computer, `SUMMARY` in `admin/index.html`) and one fact. The serving one opens by itself, and
@@ -435,7 +434,7 @@
     (`scenarios.js`; the GeForce cards count as one-person boxes; the model served now comes first when it covers; a card
     that prefers people counts a lead under 10 % as a tie the better model wins, `morePeople`, 2026-10-27; the class card
     prefers people, owner 2026-11-09; the coding card counts LOL Vibe's own agent runs as evidence, `CODING`).
-  - **Get started** (STARTING_PRESETS_PLAN step 1, approved by the owner 2026-12-31; not released yet; **tested with stand-ins, never on a real card**):
+  - **Get started** (STARTING_PRESETS_PLAN step 1, approved by the owner 2026-12-31; since farm-v0.0.73; pressed on a real card, the PRO 6000, on 2026-12-31):
     three models, each for a use, and the computer chooses the engine. **General** = Mistral 5 Nano, **Code** = Muse Glimmer 1.5 30B,
     **Fast** = Qwen4 35B-A3B (`capacity/basalt.json`: `start` marks each, `memory` says what a pack needs with its source, `terms` its licence's limit).
     - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model,
@@ -460,7 +459,7 @@
     vLLM's shipped model and context (the card's best vLLM pick when that one is not in the list or does not fit) where
     vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`, made the
     default IN PLACE OF the old one and downloaded first when missing, its context measured inside the job; 2026-11-10,
-    farm-v0.0.53: until then Ollama's default, whatever it was; since 2026-12-30, not released yet, a farm whose default is
+    farm-v0.0.53: until then Ollama's default, whatever it was; since farm-v0.0.73, a farm whose default is
     the one `firstModel.js`'s table gives its card keeps it, and under 24 GB the 12B or the E4B too), so a farm serving llama.cpp switches to Ollama; the
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among

@@ -67,7 +67,7 @@ one of 2026-06 to 2026-08, is archived: [`docs/archive/plans/implementation_plan
 ## Status
 
 **Released — client `v0.2.37` (self‑updating; Open WebUI `0.14.3` on a new install, while a computer that updates
-keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.72` (manual update
+keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.73` (manual update
 check), 2026-12-31 and 2026-12-30.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
 status in [`docs/context/status.md`](docs/context/status.md).
 
@@ -99,7 +99,7 @@ balancing** (least‑loaded selection, `--coordinator` aggregation, `lol fleet`)
 
 *Operating it* — a **farm panel** at `http://<box>:41997/lol/admin` (token printed by `lol up`; the Farm
 app shows it as its own window). It is where the farm is run: **Get started**, three models for three
-uses, the engine picked for this computer (not released yet), **presets** that set it up for a session in one
+uses, the engine picked for this computer (since farm-v0.0.73), **presets** that set it up for a session in one
 go (Balanced, the farm as it ships, or Documents, LOL Vibe, Computer, picked for this box), **switch engine** (Ollama, llama.cpp, vLLM,
 or Basalt on an NVIDIA Blackwell card; the panel installs vLLM and Basalt itself), pick the served `.gguf` from a **model library** you can add any URL to, set the
 **name users see** and the **context window**, choose **how many people it serves at once**, download / offer /
@@ -126,7 +126,7 @@ farm doesn't drift behind the fleet.) On first launch a wizard downloads its own
 the model weights, builds the service venvs, and starts the farm. Its first screen looks at the computer, picks the model
 that suits it and says what there is to download, **from about 9 GB (no graphics card) to about 48 GB (a card of 48 GB or
 more)**, and how long that takes here. Where the panel can offer a stronger model next (an NVIDIA Blackwell card, or an NVIDIA card and 64 GB of memory on
-Windows; not released yet), it installs a small one first, about 10 GB in all (on an NVIDIA box 1.2 GB of it is for document search: llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
+Windows; since farm-v0.0.73), it installs a small one first, about 10 GB in all (on an NVIDIA box 1.2 GB of it is for document search: llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
 ([breakdown](docs/GETTING_STARTED.md#first-run-download-both-routes)); from then on the window IS the farm's
 **admin panel**. **It starts private to that computer**: turn on its Settings ▸ **Share compute with the
 network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon** (the wizard picks a model for its memory), and the
