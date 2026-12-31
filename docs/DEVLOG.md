@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
+
+The owner, 22:28: *"You should continue testing and improving the mcp."* The table, whose fault each failure is, and the limits: [RESULTS](spike/RESULTS.md) ▸ *Our tool servers, asked eighteen new things*; the requests and their rules, written before the first run: `docs/spike/runs/mcp-round/requests.md`.
+
+- **The apps' door** (`appsDoor.ts`): a refusal for an unknown or a missing argument, an argument that the app ignores and a list that is cut all end with what the tool takes. Recipes for VectorCraft (a real size), SoundCraft (a crossfade; it writes no MP3, our own row said that it did), WordCraft (a report). A key tag at its true size: 0 of 3 before, 2 of 3 after.
+- **LOL Computer's tools** (`mcp-tools.mjs`): a setting that a box does not have is said, not kept (the model went round 33 calls on one); `list_graphs` says that a person publishes, and where (1 of 1 on the old code, 1 of 3 with the other repairs, 3 of 3 with this one).
+- **Not better, and said:** the report in WordCraft, 4 of 6 against 2 of 3; the cup cut out in PhotoCraft; an MP3, which no app but FilmCraft writes.
+- **Checked:** 2,482 unit tests of the client under Electron, 0 failed, 1 skipped (23:31 to 23:34), then the door's own file once more after its last line (15 of 15; 14 of 15 on the build of before) and the Computer's tools' file (11 of 11); the harness scenarios of the Computer's tools, of a published graph and of the agent that runs one, 3 of 3; lint 0. Not tried: a chat in Open WebUI.
+- **A mistake of mine:** FilmCraft's command line takes 26 MB of the graphics card as it starts, and I had started it before the watch was on. It is out of the round (`WITHOUT`).
+
 ## 2026-12-31 (22:30-23:35), by night: **LOL Vibe: how full the agent's memory is, and Compact now** (branch `vibe-context`, not released)
 
 The owner, 22:28: *"in lol vibe we should have a way to manage context and compact"*. Plan and choices: [VIBE_CONTEXT_PLAN](plans/VIBE_CONTEXT_PLAN.md); how it works: [client](context/client.md) ▸ *The agent's memory*.

@@ -297,7 +297,7 @@ export const THINK = [
   {
     key: 'collect',
     title: 'Collect',
-    what: 'Joins many values back into one: the answers of a box that ran once per item (after Split or Repeat), or several arrows made into one text or one JSON list.',
+    what: 'Joins many values back into one: the answers of a box that ran once per item (after Split or Repeat), or several arrows made into one text or one JSON list. Two arrows come one list after the other, not in pairs.',
     inputs: [['Items', 'a list, texts or JSON: every arrow, in order']],
     output: 'Text (bullets, numbered, or your template) or JSON (a list).',
     howto: [
