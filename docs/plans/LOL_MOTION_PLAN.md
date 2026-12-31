@@ -1,7 +1,7 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: steps 1, 1b and 7b are released in client v0.2.33 (2026-12-30); the owner asked for the tab at once (19:21: *"the lol motion tab now aswell"*), so steps 2 (the list, with *Redo*), 3 (the tabs' names and their order) and 5 (the window) are built the same evening for v0.2.34. Next: 4 (*Open in EffectCraft / AniCraft*), 1c (people who sit), the agent's own look at its film, then the ComfyQ and Blender makers. Before that: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, every question below is answered but 6 (fonts and music). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
-further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, not released, and shown to nobody yet (the owner, 13:40).**
+**Status: steps 1, 1b and 7b are released in client v0.2.33 (2026-12-30); the owner asked for the tab at once (19:21: *"the lol motion tab now aswell"*), so steps 2 (the list, with *Redo*), 3 (the tabs' names and their order) and 5 (the window) are built the same evening for v0.2.34. Next: 4 (*Open in EffectCraft / AniCraft*), 1c (people who sit), the agent's own look at its film, then the ComfyQ and Blender makers. Before that: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, every question below is answered but 6 (fonts and music). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), released in v0.2.33. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
+further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, released in v0.2.33, and shown to nobody yet (the owner, 13:40).**
 The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
 with blender and artcraft apps"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the projects read are in
@@ -214,7 +214,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. **The shot list as a file**, the project's folders as above, and *Redo* on one shot, still inside LOL Vibe. Size **M**. *Done when:* changing one sentence remakes one shot, and the others are the same files as before.
 3. **The tabs' names and order**, in one piece with the help, the lessons and the tests. Size **S**. After v0.2.33.
 4. **Open in EffectCraft, draw over in AniCraft.** Size **M**. *Done when:* on a computer with both apps, a person opens a shot from the list, changes it, saves, and sees it changed in the film; then *Redo* keeps their work.
-   - **As built** (2026-12-30, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot changed by hand*): the two buttons in each made shot, a switch for each work, and `src/main/handWork.ts`, which draws a work again
+   - **As built** (2026-12-30, on the branch `motion-looks-at-its-film`, released in v0.2.37; [client](../context/client.md), *A shot changed by hand*): the two buttons in each made shot, a switch for each work, and `src/main/handWork.ts`, which draws a work again
      when it is newer than what it gives.
    - **Tried with the two real command lines**, no window opened (EffectCraft 0.27.0, AniCraft 0.3.0, Windows): the project made in 0.4 s; a save in EffectCraft is in the film's folder 1.4 s later; a drawing 0.24 s later; the shot replaced: drawn again under the
      same project, whose file did not move; AniCraft's guide replaced, the person's layer and its export the same to the byte. In the client's test (`k51-c`) the two command lines are stand-ins that give files the real ones made.
@@ -224,7 +224,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
-   - **As built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot made by ComfyQ*): **Made with** ▸ *A picture or a clip, by ComfyQ*. A picture first; each picture asked for is kept, and the
+   - **As built** (2026-12-31, on the branch `motion-looks-at-its-film`, released in v0.2.37; [client](../context/client.md), *A shot made by ComfyQ*): **Made with** ▸ *A picture or a clip, by ComfyQ*. A picture first; each picture asked for is kept, and the
      person chooses the one in the film; then the film's own slow camera over it, or a clip that starts on it. The words ComfyQ is told are written by the farm's model from the shot's sentence and the film's look, and the person can change them. The wait is on the
      shot's line, and the job goes on when the app is closed (`shotJobs.ts`, `comfyqShots.ts`; a job is never booked twice after a restart).
    - **A picture may be booked by the agent, when the person asked for ComfyQ; a clip only by the person** (the session's reading of the owner's yes and of the sentence below: *"once you or the agent you asked books it"*). The agent writes `"maker": "comfyq"` in the list; when the person's own message named ComfyQ,
@@ -233,7 +233,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    - *Left out:* the same reference pictures for the shots of one film, a clip between two pictures, the rough Blender animation made real, the clip's own sound, a title over a shot of ComfyQ's. One job at a time for each computer: the machines are the whole school's.
 7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
-   - **7 as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot drawn by Blender*): the agent writes `scene.py` with the words of `lol3d.py`; Blender runs it without a window, checks it, draws it; what is wrong goes back
+   - **7 as built** (2026-12-31, on the branch `motion-looks-at-its-film`, released in v0.2.37; [client](../context/client.md), *A shot drawn by Blender*): the agent writes `scene.py` with the words of `lol3d.py`; Blender runs it without a window, checks it, draws it; what is wrong goes back
      to the agent twice at most. Harness `k51-f` on a stand-in, units `blender-shots.test.mjs`, and the real Blender 5.1.1 on this computer's processor: four small films of ten pictures (one of them tall, two from scenes the farm's model had written), and a program with an error.
    - **Its *Done when* is not measured:** 8 right out of 10, twice, and the time of a first draft, need the graphics card. The bench is ready to run (its text is with this session's notes). Until then the figures are the experiment's: 8, then 7.
    - **Its size and its limit:** Blender draws 1280 pixels on the long side, for a film of 1920 (the shot is a little softer than the drawn ones), and a shot that takes more than 20 minutes is stopped.
@@ -242,7 +242,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    - *Left out:* the quick grey draft and *Open in Blender*, cloth and liquids (physika), a title drawn over the shot. *Not checked:* EEVEE through this door, a Mac, Linux.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
-   - **7a as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot in 3D*): **Made with** in the shot's fields, the page's words in `assets/agent-page/lol-scene.mjs` (from `lol3d.js`), the skill `motion-3d`.
+   - **7a as built** (2026-12-31, on the branch `motion-looks-at-its-film`, released in v0.2.37; [client](../context/client.md), *A shot in 3D*): **Made with** in the shot's fields, the page's words in `assets/agent-page/lol-scene.mjs` (from `lol3d.js`), the skill `motion-3d`.
      It is a shot like the others: the film's colours and title, the same check, the same look, the same .mp4. Harness `k51-d`, units `lol-scene.test.mjs`.
    - *Ten sentences, by the farm's model (2026-12-31, spark-59f9, five shots a film):* right to the eye 6 and 8 of 10; then the check and the skill were corrected on those faults, and two more rounds gave 10 and 7. Eight of ten **twice in a row on one version is not reached**, and what
      those two found (two false remarks of the check, a platter whose turn nothing showed) is corrected since and not measured again. The judge had written the corrections, and the sentences are the ones they were made on. A first draft of five shots took 152 to 391 s, two films at a time.
@@ -265,7 +265,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 
 ## The look, as built
 
-*(2026-12-30, on the branch `motion-looks-at-its-film`, not released; question 5's yes. How it works: [client](../context/client.md), *The look*.)*
+*(2026-12-30, on the branch `motion-looks-at-its-film`, released in v0.2.37; question 5's yes. How it works: [client](../context/client.md), *The look*.)*
 
 - **When the agent has drawn shots**, the farm's model gets small numbered pictures of those shots, two for each, on one sheet of twelve at most. What it finds goes to the agent as a message one can read in the chat, for those shots alone. Twice at most.
   A line under the film says that it looks, **Stop looking** ends it, and the film plays meanwhile.
