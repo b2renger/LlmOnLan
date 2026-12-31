@@ -201,6 +201,16 @@
       as above. With it, the farm starts `basalt serve` itself (`src/basalt.js` `basaltArgs`), waits for `/health`
       `loaded` (`--health-loading 503`; the gate answers *starting* meanwhile), and stops it at a switch and at
       `lol down` (`basaltPid`, through `ownRuntime` with its root).
+    - **However the farm ends, its engine ends** (2026-12-31; llama.cpp and Strata too). `up.js` `stopEngines` is the one
+      place, for Ctrl-C, SIGTERM, LiteLLM's death and a start that gives up. `.lol-runtime.json` names the engine from the
+      moment it runs, not only once the farm serves (`recordRuntime`): `lol down` while a model loads ends the engine and
+      that start. The record holds `lol up` itself too (`up`): a second `lol up` meanwhile is refused, and a farm whose record
+      is gone or another's stops (`recordMine`). It is dropped last (`dropRecord`). A farm that was killed could end
+      nothing: the next `lol up`, or the Farm app when it opens (`reapStaleFarm`), ends what the record names (`proc.js`
+      `endRecorded`: every `…Pid` in it, so a new service needs no list). On Windows Basalt ends with `lol up` by itself;
+      on Linux (a Spark) nothing else ends it, and it kept the card. There `killTree` waits until an engine is gone
+      (Basalt takes up to 20 s to leave the card), 30 s at most, then SIGKILL. The test starts a real `lol up` on
+      stand-ins (`farm/test/fake-farm.js`).
     - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
       command line), `--totals-file none`, `--max-running` = `external.parallel`, kept to 1–64 (`basalt.js`; Basalt's own default is 1), never
       `--debug` or a conversation-cache folder (privacy.md).
@@ -639,7 +649,7 @@ CLI commands:
 | `lol up` / `serve` | Probe an external engine; ensure Ollama (start a local one if down); pick the Ollama models (prompt / `--model` / `--no-pick`); pull what's missing; start llama-server if enabled (fall back to Ollama on failure); check vLLM if it is the engine (keep a matching one, else queue its start); size the Ollama context; start vLLM as the job "Starting vLLM" (with speech output on: once the farm is public); generate `litellm/config.generated.yaml`; start LiteLLM on loopback + the seat gate on `proxy.port`; start the plugins; start the beacon, `/lol/self` and the admin panel; print the admin token. Foreground. |
 | `lol models ls` / `add <id>` / `rm <id>` / `pull` | Manage the Ollama catalog in `models` (then `lol up --no-pick`). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. |
-| `lol down` / `stop` | Stop the proxy, `llama-server`, the farm's Basalt (and its key file), every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM; ComfyQ's listener ends with `lol up`) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). A recorded process number is stopped only while its command line says it is this farm's program (`proc.js` `ownRuntime`; `lol up`'s clean-up of a dead run and the Farm app's `reapStaleFarm` too): Windows runs no quit handler at a restart or a logout, the runtime file outlives them, and its numbers go to other programs, which are named in the log and left alone (review n° 30, 2026-12-08; since Farm app farm-v0.0.62). |
+| `lol down` / `stop` | Stop the proxy, `llama-server`, the farm's Basalt (and its key file), every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM; ComfyQ's listener ends with `lol up`) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). A recorded process number is stopped only while its command line says it is this farm's program and it was running when the record was written (`savedAt`, 2026-12-31) (`proc.js` `ownRuntime`; `lol up`'s clean-up of a dead run and the Farm app's `reapStaleFarm`, which calls the same code, too): Windows runs no quit handler at a restart or a logout, the runtime file outlives them, and its numbers go to other programs, which are named in the log and left alone (review n° 30, 2026-12-08; since Farm app farm-v0.0.62). |
 | `lol install` / `setup` | One-time, idempotent bootstrap: Ollama, the LiteLLM venv, every `models` + `preinstall` entry, the SearXNG + OCR venvs, document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and (only when `llamacpp.enabled`) the llama.cpp build + weights. Never vLLM: the panel's vLLM section installs it. |
 | `lol fleet` / `lol bench` | Every farm on the LAN; load-test N concurrent chats before a workshop. |
 

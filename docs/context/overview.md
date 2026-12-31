@@ -32,7 +32,7 @@
    `lol down` FIRST (so the vLLM the farm runs stops too), then tree-kill `lol up` as a backstop; the share toggle
    restarts the farm keeping vLLM (`keepEngine`: only `lol up`'s own pid is killed, never its tree); Quit keeps the
    window up ("Stopping the farm…", status `stopping`, Start waits) until `lol down` is done; a crash
-   restart reaps the dead run's recorded pids first (`reapStaleFarm`, which never stops vLLM). Launch at login on
+   restart reaps the dead run's recorded pids first (`reapStaleFarm`, by the farm's own `proc.js`; it never stops vLLM). Launch at login on
    Linux writes an XDG autostart entry for the AppImage (`farm-app/test/supervisor.test.js` checks all of it). An app
    update copies the farm code into userData FILE BY FILE (`copyTree.ts`, 2026-10-08): a file that differs is moved
    aside into `farm/.replaced` (allowed while a running vLLM's bash holds it; cleared at the next refresh), then the
