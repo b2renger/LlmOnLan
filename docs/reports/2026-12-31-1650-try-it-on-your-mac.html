@@ -14,6 +14,9 @@
 <p class="lead">Ready, about ten minutes. The farm's model reads the list on the left of System Settings and says where to go for ten questions. It shows; it presses nothing.</p>
 </header>
 <main>
+<h2>Corrected at 17:55, after your first try</h2>
+<p>It stopped on your Mac because Settings was already open on the page of the permission: the list on the left is built differently there, and I had never met that case. Repaired, and tried again on GitHub’s Macs with macOS 15, 26 and 27, in French and in English, in both cases. <b>Use the new line below.</b> If Terminal’s switch is still on from the first try, the script doesn’t ask again and doesn’t remind you at the end: turn it off yourself, as step 7 says.</p>
+
 <h2>Before</h2>
 <p>The VPN is on. The farm to use is spark-59f9: <b>10.10.16.84</b>, no password. It serves Qwen4.</p>
 
@@ -21,7 +24,7 @@
 <ol>
 <li>Open <b>Terminal</b> (Applications ▸ Utilities).</li>
 <li>Paste this line, then press Enter:
-<pre><code>curl -fsSLo ~/Downloads/lol-trial.sh https://raw.githubusercontent.com/b2renger/LlmOnLan/b0f5bd62109785488df83ab651b534cedf9da5a4/docs/spike/mac-trial/trial.sh &amp;&amp; bash ~/Downloads/lol-trial.sh</code></pre></li>
+<pre><code>curl -fsSLo ~/Downloads/lol-trial.sh https://raw.githubusercontent.com/b2renger/LlmOnLan/3ad09331178ef0f930f6b01fe6f7031fb9ff24f0/docs/spike/mac-trial/trial.sh &amp;&amp; bash ~/Downloads/lol-trial.sh</code></pre></li>
 <li>Type <code>10.10.16.84</code>, press Enter, then Enter again for the password.</li>
 <li><b>The permission.</b> A window opens on <i>Confidentialité et sécurité ▸ Accessibilité</i>. Press <b>+</b>, choose <b>Terminal</b>, turn its switch on. If macOS offers to choose apps, choose only <i>Réglages Système</i>. Go back to Terminal and press Enter.</li>
 <li>System Settings opens. Touch nothing for a minute. You see ten answers, each with the name found and its place in the list.</li>
@@ -40,7 +43,7 @@
 <ul>
 <li>On GitHub's own Mac (macOS 26, in English), three times today. The first two found faults, now corrected: names of the right part were sent, and half the list was missing. The third read the whole list, 28 names, and left nothing behind.</li>
 <li>There, a stand-in answered in place of the farm's model. So this trial is the first with the real model on a Mac.</li>
-<li>Not checked: a Mac in French, a MacBook, an older macOS.</li>
+<li>Not checked: a real MacBook, with your own list of settings.</li>
 </ul>
 
 <h2>What it decides</h2>

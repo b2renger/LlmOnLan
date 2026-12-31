@@ -1,6 +1,6 @@
 # MOTION_IDEAS_PLAN: words you change yourself, charts from your table, an object that turns, and ComfyQ's cards
 
-**Status: waiting for the owner's yes. Nothing is built.** Asked by the owner, 2026-12-31 15:53: *"lol motion should allow an option to use those [cards of ComfyQ] [...] we can borrow ideas from them to actually improve lol motion"*. Later the same day: no outside app in ComfyQ, and the realistic turntable *"should run client side [...] This road is for lol motion not comfyQ"*. Written 2026-12-31 by reading; nothing was run.
+**Status: approved by the owner, 2026-12-31 (17:48, *"yes to all"*): the order, the three sentences, the line for today's queue.** Nothing is built yet. It is for client v0.2.39: v0.2.38 does not wait for it. Asked by the owner, 2026-12-31 15:53: *"lol motion should allow an option to use those [cards of ComfyQ] [...] we can borrow ideas from them to actually improve lol motion"*. Later the same day: no outside app in ComfyQ, and the realistic turntable *"should run client side [...] This road is for lol motion not comfyQ"*. Written 2026-12-31 by reading; nothing was run.
 
 Line numbers: branch `next`, `bd63534c`. **A/** is `shell/assets/agent-page/`, **R/** is `shell/renderer/chat/`, **M/** is `shell/src/main/`. The ideas come from [ComfyUI-Code2Video](../research/CODE2VIDEO_2026-12-31.md) (GPL-3.0): ideas only, no line of its code, not even translated.
 
