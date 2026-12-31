@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Motion: a test film with matter, light and depth</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 02:28 · <a href="index.html">all the reports</a></p>
+<h1>LOL Motion: a test film with matter, light and depth</h1>
+<p class="lead">You said our films are far from fframes. Before building anything, I made one film to see how far LlmOnLan can go. It is on this page beside today’s, with two that the farm’s model wrote with the same new tools. Your eye decides the direction.</p>
+</header>
+<main>
+<h2>The same subject, today and with the new tools</h2>
+<div class="pair">
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film-today.webp" src="assets/2026-12-31/film-today.mp4"></video><figcaption><b>Today.</b> Written by the farm’s model in LOL Motion, from one sentence.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film-test.webp" src="assets/2026-12-31/film-test.mp4"></video><figcaption><b>The test.</b> Written by me, not by the farm’s model: it shows how far the tools can go, not what one sentence gives.</figcaption></figure>
+</div>
+<p>The films of <a href="https://fframes.studio">fframes</a>, to compare. What changes between the two films above:</p>
+<ul>
+<li><b>Matter and light.</b> One program on the graphics card (a shader) draws lacquer, chrome, glass, paper, shadows, reflections and blur.</li>
+<li><b>One thing leads through the film.</b> The red drop becomes the ball, the chair, the lamp, then the dot on the <i>i</i> of <i>mai</i>.</li>
+<li><b>The twelve principles are inside the movements.</b> A fall squashes, a jump crouches first, an arrival goes a little too far and settles. The model asks for <i>fall</i>, and gets the weight with it.</li>
+<li><b>No two shots look alike:</b> dark then light, far then very near, the words on the wall, on a poster, in solid letters.</li>
+</ul>
+<h2>What the farm’s own model makes with them</h2>
+<p>This is the question that counts for a class. I gave Qwen4, on this computer’s farm, a two-page guide of the new tools and one sentence. Three sentences, one try each, nothing corrected: the three films play.</p>
+<div class="pair">
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film-model-expo.webp" src="assets/2026-12-31/film-model-expo.mp4"></video><figcaption>The design show again, by the farm’s model. Written in 2 min 34 s.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film-model-jazz.webp" src="assets/2026-12-31/film-model-jazz.mp4"></video><figcaption>A jazz concert in the school’s yard. Written in 2 min 16 s.</figcaption></figure>
+</div>
+<figure><img src="assets/2026-12-31/film-model-eolienne.webp" alt="Ten pictures of a film on how a wind turbine works" style="max-width:100%"><figcaption>How a wind turbine works: the weakest of the three. Nobody would recognise the turbine.</figcaption></figure>
+<p>The matter and the light are there. <b>What goes wrong is how it is filmed:</b></p>
+<table>
+<tr><th>What is wrong</th><th>Where</th><th>What will correct it</th></tr>
+<tr><td>The first seconds are nearly black</td><td>all three</td><td>a check in the program, sent back to the model</td></tr>
+<tr><td>A word is cut by the edge, or something stands in front of it</td><td><i>design</i>, <i>12 au 16 mai</i></td><td>the camera frames by itself what must be read</td></tr>
+<tr><td>Printed words are stretched</td><td><i>affiches</i>, <i>LA COUR</i></td><td>the print keeps its proportions</td></tr>
+<tr><td>Dark letters on a dark ground, letters mirrored in the floor</td><td><i>20 H</i>, <i>robots</i></td><td>a check of contrast; no mirror unless it is asked for</td></tr>
+<tr><td>An object nobody recognises</td><td>the wind turbine</td><td>ready-made objects, and the model that looks at the film</td></tr>
+<tr><td>The end does not live</td><td>all three</td><td>a storyboard, read by the program before anything is drawn</td></tr>
+</table>
+<h2>Figures</h2>
+<table>
+<tr><th>Measured on this computer</th><th class="num">Today’s film</th><th class="num">The test film</th></tr>
+<tr><td>How much the picture changes (fframes’ two films: 4.6 and 8.1)</td><td class="num">3.8</td><td class="num">6.2</td></tr>
+<tr><td>Time to draw one picture, 1920 × 1080</td><td class="num">not measured</td><td class="num">13 to 21 ms</td></tr>
+<tr><td>Time to make the .mp4 of 18 seconds</td><td class="num">not measured</td><td class="num">24 s</td></tr>
+</table>
+<h2>What is not known yet</h2>
+<ul>
+<li><b>On your Mac.</b> This computer has a very large graphics card. An M1 will be slower: my guess is that the film must play at a smaller size there, and be made at full size. I have no Mac with a graphics card to measure it on, so the film will have to choose its size by itself, and your Mac will tell.</li>
+<li><b>Sound.</b> None of these films has any. fframes’ films owe theirs a lot.</li>
+<li><b>Letters.</b> These are the computer’s own typefaces, so the same film differs between Windows and a Mac.</li>
+<li><b>Nothing of this is in LlmOnLan yet,</b> nor in v0.2.37. It goes in from v0.2.38 on, in small steps, if you like the direction.</li>
+</ul>
+<h2>What I need from you</h2>
+<ol>
+<li><b>Is this the direction?</b> I go on with it unless you say no. The styles of today (flat, paper, comic) stay beside it.</li>
+<li><b>May LlmOnLan carry two or three open typefaces</b> (free licence, shown to you first)? I recommend yes. Without an answer, the films keep the computer’s letters.</li>
+<li><b>Notes on a shot</b> are being built: you draw on the picture, write what to change, and one press corrects those shots. Our privacy page says today that only LOL Vibe sends a marked picture. I need your yes to this sentence before it can go out: <i>“LOL Motion: a marked picture of a shot of the person’s own film, sent with a request to the coding agent when they press the button that corrects the shots (kept only in the film’s folder).”</i> I recommend yes.</li>
+</ol>
+</main>
+</body>
+</html>
