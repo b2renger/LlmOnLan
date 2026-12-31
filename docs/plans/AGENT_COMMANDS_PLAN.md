@@ -1,6 +1,6 @@
 # AGENT_COMMANDS_PLAN: our agents look after files, and run a command when you say yes
 
-**Status: approved by the owner, 2026-12-31** (15:53, *"yes to all"*: steps 1 and 2 with their sentences). Step 0 is written on `next`, not run yet. Asked the same day, at 14:55: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
+**Status: approved by the owner, 2026-12-31** (15:53, *"yes to all"*: steps 1 and 2 with their sentences). Steps 0 and 1 are built, and their tests are green on Windows: step 0 on `next`, step 1 on the branch `agent-files` ([what was decided while writing it](#step-1-as-it-is-written)). Step 1 still needs its ten jobs with the farm's model. Asked the same day, at 14:55: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
 What it rests on was tried on this Windows computer: [AGENT_COMMANDS_2026-12-31](../research/AGENT_COMMANDS_2026-12-31.md). Nothing was tried on a Mac. Size **S**, then **M**.
 
 **The recommendation: yes, in two steps.** First the files (list, rename, move, copy, delete), with no command line and no question. Then the command line, where **every command waits for your yes**.
@@ -109,6 +109,18 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 3. **No *always allow* in the first version?** *Recommended: right, none.*
 4. **No command line in the chat, in LOL Motion and in LOL Computer?** *Recommended: right, none.*
 5. **The study of step 4?** *Recommended: yes, by reading only. I ask again before anything is downloaded.*
+
+## Step 1, as it is written
+
+*Built on 2026-12-31, tested on Windows by programs with a scripted model ([DEVLOG](../DEVLOG.md)). How it works: [client.md](../context/client.md) ▸ The agent looks after the files.*
+
+- **The way in.** The `ipc` channel between LlmOnLan and its agent, two programs of this computer: no port, no key, nobody else can speak on it. It was open only with *Let the agent run its code* on. It is now open at every start, since this tool is always there. It carries two kinds of request: `run` (still refused without the switch) and `files`.
+- **What may be deleted** is what the last version of the project holds, by its content. What the agent made or changed in the same reply gets a version first. So the rule is not a reading of `.gitignore`: it is *would it come back?*
+- **A Blender file is never moved, copied or deleted**, in any project. History does not keep a film's copy of it, and a second copy under another name would enter History, and then a **Push**.
+- **In a film**, *Redo this shot* puts back the texts that changed, not the pictures. So a picture or a sound that the film names stays where it is. A name that a shot's program builds from parts is not seen: that picture can be moved, and the shot then misses it, until *Go back*.
+- **A folder that holds a link, or something refused, is not touched at all:** never half of a move.
+- **One act a call.** The model can make several calls in one answer; they are done in their order. A list of moves in one call is added only if the ten jobs show that it is needed.
+- **Still to do before it is done:** ten jobs with the farm's model, a Mac, and the picture of tutorial 62.
 
 ## Step 0, written out
 

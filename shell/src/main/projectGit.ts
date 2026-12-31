@@ -77,6 +77,14 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
 }
 
+/** Those of these files whose content the last version holds under no name: deleted, they would be lost (agentFiles.ts). */
+export async function notInHistory(dir: string, rels: string[]): Promise<string[]> {
+    const kept = new Set((await headOids(dir)).values());
+    const lost: string[] = [];
+    for (const rel of rels) if (!kept.has((await git.hashBlob({ object: fs.readFileSync(path.join(dir, rel)) })).oid)) lost.push(rel);
+    return lost;
+}
+
 /** The newest commits first ([] before the first one). */
 export async function history(dir: string, depth = 100): Promise<Commit[]> {
     if (!fs.existsSync(path.join(dir, '.git'))) return [];
@@ -176,6 +184,7 @@ export async function pull(dir: string, token: string | null): Promise<void> {
  * Make the project's files what they were at `oid` — tracked files only, so a file never committed is left alone —
  * and record that as a new commit. Returns the new oid, or null when the files already match. What changed since the
  * last commit (a work saved in a program beside LlmOnLan) is recorded first: it was overwritten, and in no version (2026-12-31).
+ * What goes goes before what comes back: A.JPG renamed a.jpg is one file on Windows and on a Mac, written then taken away.
  */
 export async function restore(dir: string, oid: string): Promise<string | null> {
     const { commit } = await git.readCommit({ fs, dir, oid });
@@ -183,16 +192,16 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
     const target = await treeFiles(dir, oid);
     const tracked = await headOids(dir);
     await commitAll(dir, 'You: before going back', PERSON);
+    for (const rel of tracked.keys()) {
+        if (target.has(rel)) continue;
+        const abs = inside(dir, rel);
+        if (abs) fs.rmSync(abs, { force: true });
+    }
     for (const [rel, bytes] of target) {
         const abs = inside(dir, rel);
         if (!abs) continue;
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, bytes);
-    }
-    for (const rel of tracked.keys()) {
-        if (target.has(rel)) continue;
-        const abs = inside(dir, rel);
-        if (abs) fs.rmSync(abs, { force: true });
     }
     return commitAll(dir, `Back to: ${label}`, PERSON);
 }

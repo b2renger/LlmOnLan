@@ -258,7 +258,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   your files on F: (O1b).
 
 ### With the client's release after v0.2.37: notes on a film, its new style, a camera, by their tutorials
-*They join T18 when it is out:* **57 to 61** (61 needs Blender 5 and a model of yours; 59 needs a camera, and the internet the first time: 15 to 45 MB; it needs no farm).
+*They join T18 when it is out:* **57 to 62** (61 needs Blender 5 and a model of yours; 59 needs a camera, and the internet the first time: 15 to 45 MB; it needs no farm).
 What only you can say, on the way:
 - **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
 - **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
@@ -268,6 +268,7 @@ What only you can say, on the way:
   - *Look for: **Objects***, two cups of different colours, one taken away and put back elsewhere, eight times: the same number each time, or nearly (8 of 10 on our drawn film; nobody has tried with a real camera);
   - ten minutes on *Hands*, on the battery: at the end, no less than four fifths of the first number, and the laptop still usable.
 - **60, matter and light:** does it play smoothly on your M1? Are the people simple enough? Would you show the film to somebody?
+- **62, the files of a project:** on your Mac, with twenty photos of yours in a project with a page, its first sentence. Expected: a folder `photos`, the names in order, the page that still shows them all, and a line for each photo in the steps. Then **History**, the version before, **Go back to this version**: every photo is back under its old name. Open two of them. Did the agent do more than you asked?
 
 ### With the farm's release after v0.0.72: Get started, the first screen, Strata
 

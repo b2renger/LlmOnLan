@@ -60,6 +60,9 @@ export function emptyTurn() {
     content: '', reasoning: '', contentDeltas: 0, sawToolCalls: false,
     /** @type {Array<{path: string, oldText: string, newText: string}>} */ changes: [],
     /** @type {string[]} */ created: [],
+    // The tool `files` moved, copied, deleted or made a folder. Its files are never in `changes` nor `created`: a program in
+    // those passes for one the agent wrote, and a film gives it to Blender (ui/film-panel.mjs written).
+    filed: false,
     /** @type {Record<string, {name: string, target: string}>} */ calls: {},
     // The tool call under way, for the live line (VIBE_REDESIGN_PLAN B): set by its call, cleared by its result.
     /** @type {{name: string, target: string}|null} */ current: null,
@@ -95,6 +98,7 @@ export function applyRecord(s, rec) {
       line(t('agent.stepOk', { name: c.name, target: c.target }).trim() + (n === 1 ? ' ' + t('agent.stepChanges', { n }) : n > 1 ? ' ' + t('agent.stepChangesMany', { n }) : ''));
       for (const d of diffs) s.changes.push({ path: String(d.path || ''), oldText: String(d.oldText || ''), newText: String(d.newText || '') });
       if (rec.created && c.target && !s.created.includes(c.target)) s.created.push(c.target);
+      if (/^(move|copy|delete|make folder)$/.test(c.name)) s.filed = true;
     } else {
       line(t('agent.stepFailed', { name: c.name, target: c.target, error: String(rec.error || '').split('\n')[0] }));
     }
@@ -186,7 +190,7 @@ export function resultOf(s, done) {
   // one that changed nothing it says so). No tool call at all (Gemma 4 on Ollama sometimes only thinks, then stops): say
   // it did nothing, and how to go on.
   const changed = s.changes.length > 0 || s.created.length > 0;
-  if (!s.content) s.content = changed ? t('agent.noAnswer') : Object.keys(s.calls).length ? t('agent.noAnswerNoChange') : t('agent.noAction');
+  if (!s.content) s.content = changed ? t('agent.noAnswer') : s.filed ? t('agent.noAnswerFiles') : Object.keys(s.calls).length ? t('agent.noAnswerNoChange') : t('agent.noAction');
   return { status: 'done', abortedBy: null, error: null };
 }
 

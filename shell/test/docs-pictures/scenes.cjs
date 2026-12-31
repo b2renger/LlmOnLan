@@ -173,9 +173,23 @@ const scenes = {
         await newProject(c, 'Couleurs'); await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-run'); await c.sleep(300); await say(c, c.words[0]); await replied(c); await c.sleep(500);
         const log = await c.w.ev(() => document.querySelector('.chat-msg.assistant .chat-reasoning-body').textContent); const runs = log.match(/→ run .*/g) || []; console.log(runs.join('\n')); if (!/✓/.test(runs[runs.length - 1] || '')) throw new Error('no run that went well at the end: ' + runs.join(' | '));
         await c.w.click('.chat-msg.assistant .chat-reasoning summary'); await c.sleep(300);
-        const lines = await c.w.ev(() => { const n = document.querySelector('.chat-msg.assistant .chat-reasoning-body').firstChild; const r = document.createRange(); const all = [...n.data.matchAll(/→ run [^\n]*/g)]; const at = (m) => { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getBoundingClientRect(); }; n.parentElement.scrollIntoView({ block: 'end' }); const d = at(all[all.length - 1]); for (let e = n.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop += d.y - e.getBoundingClientRect().y - e.clientHeight / 2; break; } const q = at(all[all.length - 1]); return [q.x, q.y, q.width, q.height]; });
+        const lines = await stepLine(c, 'run');
         await c.w.click('.chat-proj-more'); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-proj-more')], [1, await c.at('.chat-proj-run')], [3, lines]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+    },
+    // Three photos of a camera and a page that shows them. The agent must have moved them all, and corrected the page: that is the check.
+    async files(c) {
+        await newProject(c, 'Sortie au port'); const read = (n) => require('fs').readFileSync(require('path').join(c.files, n)).toString('base64');
+        await c.w.ev(async (pics) => {
+            const id = window.LolChat.debug.project.state().projectId; const p = window.lol.projects;
+            for (const [n, b] of pics) await p.writeBinary(id, n, b);
+            await p.write(id, 'index.html', `<!doctype html><meta charset="utf-8"><title>Sortie au port</title><h1>Sortie au port</h1>${pics.map(([n]) => `<img src="${n}" width="300">`).join('')}`);
+        }, [['IMG_2041.jpg', read('ponton.jpg')], ['IMG_2044.jpg', read('tasses.jpg')], ['IMG_2052.jpg', read('drawn-cups-1.jpg')]]);
+        await say(c, c.words[0]); await replied(c); await c.sleep(500);
+        const now = await c.w.ev(async () => { const id = window.LolChat.debug.project.state().projectId; const files = (await window.lol.projects.listFiles(id)).files.map((f) => f.path); return { files, page: (await window.lol.projects.read(id, 'index.html')).text }; });
+        const pics = now.files.filter((f) => /\.jpe?g$/i.test(f)); if (pics.length !== 3 || pics.some((f) => !f.startsWith('photos/') || !now.page.includes(f))) throw new Error(`the photos are not in order, or the page does not show them: ${now.files.join(' ')}`);
+        await c.w.click('.chat-msg.assistant .chat-reasoning summary'); await c.sleep(300);
+        await c.shoot([[2, await c.at('#chat-input')], [3, await stepLine(c, 'move')], [4, await tab(c, 'history')], [5, await c.at('.chat-plan-first')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
     },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
@@ -284,6 +298,8 @@ const say = async (c, text) => { await c.w.click('#chat-input'); await c.w.type(
 /** The n-th answer of this chat has ended. */
 const replied = (c, n = 1, ms = 600000) => c.w.until((k) => { const a = document.querySelectorAll('#lolchat .chat-msg.assistant'); return a.length >= k && !document.querySelector('#lolchat .chat-msg.assistant[data-status="streaming"]') && 1; }, ms, n);
 const tab = (c, name) => c.at('.chat-proj-tab-' + name); const tabOpen = async (c, name) => { await c.w.click('.chat-proj-tab-' + name); await c.sleep(300); };
+/** Where the last step of this kind is written in the open steps of the first reply, brought into view. */
+const stepLine = (c, verb) => c.w.ev((v) => { const n = document.querySelector('.chat-msg.assistant .chat-reasoning-body').firstChild; const r = document.createRange(); const all = [...n.data.matchAll(new RegExp(`→ ${v} [^\\n]*`, 'g'))]; const at = (m) => { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); return r.getBoundingClientRect(); }; n.parentElement.scrollIntoView({ block: 'end' }); const d = at(all[all.length - 1]); for (let e = n.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) { e.scrollTop += d.y - e.getBoundingClientRect().y - e.clientHeight / 2; break; } const q = at(all[all.length - 1]); return [q.x, q.y, q.width, q.height]; }, verb);
 /** A new chat with a new project of this name, by the panel's own buttons. */
 async function newProject(c, name) {
     await c.view('chat'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.click('#chat-new'); await c.sleep(500);

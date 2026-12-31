@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
+
+AGENT_COMMANDS_PLAN step 1, approved by the owner at 15:53 with its privacy sentence. What it does and what it refuses: [client.md](context/client.md) ▸ *The agent looks after the files*; what was decided on the way: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-1-as-it-is-written).
+
+- **Built:** `src/main/agentFiles.ts` (the tool and its walls), the plugin in `studio.ts` (`askTool` writes `run` and `files` from one text), the channel between LlmOnLan and its agent open at every start, the words of the steps, tutorial 62, the scenario of its picture. The fence of the file tools does not see this tool, so each wall of `agentFiles.ts` was taken out of the
+  build in turn: a test turns red for each of the 17, and for the new order of *Go back*. Two checks refuse `..` and cover each other: red when both are out.
+- **Run, on this Windows computer, 16:14 to 16:27:** the types; the units of the agent, History, the studio, the live line on Node 26 and on Electron's Node, **with the real dsh 0.1.7-rc.2** (a scripted model: list, folder, two moves, a delete and a refused one in one answer; a plan that only lists; step 0's list of 150 files too); the harness's `k58` with real clicks, and `k24`, `k32`, `k37`, `k53`, `k54` beside it.
+- **Found on the way, in History:** *Go back* wrote the files that come back, then took away those that go. After `A.JPG` was renamed `a.jpg`, one file on Windows and on a Mac, it took away the picture it had just written. It takes away first now.
+- **Found on the way, on `next`:** a reply stopped as it starts, then sent again at once, could say *“The coding agent is already working”* (4 times of 12 on the code before): the two wrote *You: before this reply* together. A stopped one ends before that now: 0 of 30.
+- **Found on the way, in the tests of `next`:** `k51-f` counts the shots Blender drew since the harness opened, so it fails when `k51-p` ran before it in the same window (5 counted for 3), and passes alone (4 of 4). Not corrected here.
+- **Red, as it should be:** `docs.test.mjs` until the picture of tutorial 62 is taken. The lint has one line, in `film-panel.mjs` (571), which was there before.
+- **Not run:** the farm's model (the ten jobs of the plan), a Mac, LOL Motion's own scenarios as a whole, the scene of the picture; the last change of `agentFiles.ts` (the list leaves `project.json` out, as the person's own does) on Electron's Node.
+
 ## 2026-12-31 (14:57-15:33), by day: **two plans from the owner's asks of 14:55: a chat that uses a window, agents that run commands**
 
 Two agents, each its research, its trials and its plan; no code of the app changed. The pages for the owner: [the window](reports/2026-12-31-1536-the-chat-uses-a-window-the-plan.html), [the commands](reports/2026-12-31-1536-agents-files-and-commands-the-plan.html).

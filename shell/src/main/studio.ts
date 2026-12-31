@@ -19,6 +19,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
+import { agentFiles, filesStep } from './agentFiles';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
@@ -276,7 +277,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -291,6 +292,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     }
     // "Tell it": a plugin of ours (TELL_JS), which gives the agent what the person wrote since its last step.
     if (o.tellPlugin) inserts.push('    - id: lol-tell', `      name: ${q(pathToFileURL(o.tellPlugin).href)}`);
+    // The tool `files` (AGENT_COMMANDS_PLAN step 1): list, move, copy, delete, a plugin of ours too (FILES_JS).
+    if (o.filesPlugin) inserts.push('    - id: lol-files', `      name: ${q(pathToFileURL(o.filesPlugin).href)}`);
     // "Let the agent run its code" (a person's switch): the tool `run`, a plugin of ours too (RUN_JS).
     if (o.runPlugin) inserts.push('    - id: lol-run', `      name: ${q(pathToFileURL(o.runPlugin).href)}`);
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
@@ -415,6 +418,7 @@ export function projectEvent(ev: any, dir: string): StudioRecord | null {
             let args: any = {};
             try { args = JSON.parse(d.arguments || '{}') || {}; } catch { /* a garbled call still shows its name */ }
             const name = String(d.name || '').replace(/^mcp__computer__/, 'Computer: ');
+            if (name === 'files') { const s = filesStep(args, (p) => relPath(p, dir)); return { kind: 'call', callId: String(d.callId || ''), name: s.name, target: clip(s.target, 160) }; }
             const target = args.file_path != null ? relPath(args.file_path, dir)
                 : name === 'run' ? runTarget(args, dir)
                 : args.pattern != null ? clip(String(args.pattern), 120)
@@ -554,6 +558,10 @@ interface Turn {
     told: { id: string; text: string; heard: boolean }[];
     /** Ends the programs of this turn that still run, when it is over. */
     over: AbortController;
+    /** The project before the reply is in History: without it, the tool `files` changes nothing. */
+    kept: boolean;
+    /** The last act of the tool `files`: the reply's commit waits for its end. */
+    acting: Promise<unknown>;
 }
 /** After an idle with the goal still active, dsh starts the next round at once; this long without one means it
  *  disarmed the goal (a max-tokens end, an error) and the reply is over. */
@@ -651,7 +659,7 @@ export function createStudio(deps: StudioDeps) {
         if (t.told.length) emptyTold();
         const how = reason === 'completed' ? '' : ` (${reason})`;
         const first = t.prompt.split('\n').map((l) => l.trim()).find(Boolean) || 'a reply';
-        void commitAll(t.dir, `Agent${how}: ${first}`, AGENT)
+        void t.acting.then(() => commitAll(t.dir, `Agent${how}: ${first}`, AGENT))
             .catch((e) => { console.warn('[studio] could not record the reply in the project history:', (e as Error).message); return null; })
             .then((oid) => {
                 deps.emit({ turnId: t.id, done: error ? { reason, error } : { reason } });
@@ -789,16 +797,32 @@ export function createStudio(deps: StudioDeps) {
         return true;
     }
 
-    /** "Let the agent run its code": the tool `run` (RUN_JS) asks by the runtime's own channel, and is answered there. */
-    async function runFor(r: Rt, m: any): Promise<void> {
-        if (!m || m.lol !== 'run' || typeof m.id !== 'string') return;
-        const answer = (a: { ok: boolean; text: string }) => { if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ }); };
+    /** A tool of ours (askTool) asks by the runtime's own channel, and is answered there. */
+    async function toolFor(r: Rt, m: any): Promise<void> {
+        if (!m || typeof m.id !== 'string' || (m.lol !== 'run' && m.lol !== 'files')) return;
+        const a = m.lol === 'run' ? await runFor(r, m.args) : await filesFor(m.args);
+        if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ });
+    }
+
+    /** "Let the agent run its code": the tool `run` (RUN_JS). */
+    async function runFor(r: Rt, args: unknown): Promise<{ ok: boolean; text: string }> {
         const t = turn;
-        if (!r.run || !t || !deps.runProgram) { answer({ ok: false, text: 'The person has not let the agent run its code.' }); return; }
-        const argv = runArgv(m.args, (p) => relPath(p, t.dir));
-        if (!Array.isArray(argv)) { answer({ ok: false, text: argv.why }); return; }
-        try { answer(runWords(await deps.runProgram({ ...projectFiles(t.dir), argv }, t.over.signal))); }
-        catch (e) { answer({ ok: false, text: `The program could not be run: ${(e as Error).message}` }); }
+        if (!r.run || !t || !deps.runProgram) return { ok: false, text: 'The person has not let the agent run its code.' };
+        const argv = runArgv(args, (p) => relPath(p, t.dir));
+        if (!Array.isArray(argv)) return { ok: false, text: argv.why };
+        try { return runWords(await deps.runProgram({ ...projectFiles(t.dir), argv }, t.over.signal)); }
+        catch (e) { return { ok: false, text: `The program could not be run: ${(e as Error).message}` }; }
+    }
+
+    /** The tool `files` (FILES_JS), one act at a time. The fence never sees it: "Plan first" is held here too. */
+    async function filesFor(args: unknown): Promise<{ ok: boolean; text: string }> {
+        const t = turn;
+        if (!t) return { ok: false, text: 'the reply is over.' };
+        const not = t.plan ? 'planning: nothing is changed until the person approves the plan.'
+            : t.kept ? '' : 'LlmOnLan could not write the project\'s history before this reply, so nothing is moved or deleted in it. Tell the person.';
+        const work = t.acting.then(() => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted }));
+        t.acting = work;
+        return work;
     }
 
     function call(r: Rt, method: string, params: unknown, ms: number): Promise<any> {
@@ -841,6 +865,8 @@ export function createStudio(deps: StudioDeps) {
             const check = path.join(home, 'lol-check.mjs');
             const tellPlugin = path.join(home, 'lol-tell.mjs');
             fs.writeFileSync(tellPlugin, TELL_JS);
+            const filesPlugin = path.join(home, 'lol-files.mjs');
+            fs.writeFileSync(filesPlugin, FILES_JS);
             const runPlugin = path.join(home, 'lol-run.mjs');
             if (o.run) fs.writeFileSync(runPlugin, RUN_JS); else fs.rmSync(runPlugin, { force: true });
             fs.writeFileSync(fence, FENCE_JS);
@@ -848,7 +874,7 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             const lists = path.join(home, LISTS_DIR);
             removeTree(lists);   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: lists, hooksConfig: hooks, tellPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: lists, hooksConfig: hooks, tellPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -859,8 +885,8 @@ export function createStudio(deps: StudioDeps) {
         const child = spawn(o.runtime.node, [o.runtime.bin, '--profile', 'sdk'], {
             cwd: o.dir,
             env: runtimeEnv(deps.env || process.env, { home, key: o.farm.key || 'sk-lol-lan', mcpToken: o.computer ? o.computer.token : undefined }),
-            // The fourth, only with "Let the agent run its code": the channel its tool asks by (runFor). No port, no key.
-            stdio: o.run ? ['pipe', 'pipe', 'pipe', 'ipc'] : ['pipe', 'pipe', 'pipe'],
+            // The fourth: the channel our tools ask by (toolFor). No port, no key.
+            stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
             windowsHide: true,
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
@@ -875,7 +901,7 @@ export function createStudio(deps: StudioDeps) {
                 if (line && rt === r) onLine(line);
             }
         });
-        if (o.run) child.on('message', (m) => { if (rt === r) void runFor(r, m); });
+        child.on('message', (m) => { if (rt === r) void toolFor(r, m); });
         child.stderr!.setEncoding('utf8');
         child.stderr!.on('data', (d: string) => { r.stderr = (r.stderr + d).slice(-4000); });
         const exited = new Promise<void>((resolve) => child.on('exit', () => resolve()));
@@ -953,7 +979,7 @@ export function createStudio(deps: StudioDeps) {
             if (early) return early;
             // What the person changed since the last commit (a picture redrawn, a shot saved in EffectCraft) is a version of
             // its own: the agent may write over it, and its reply's commit would hold only what it became (2026-12-31).
-            await commitAll(dir, 'You: before this reply', PERSON, 'project.json').catch((e) => console.warn('[studio] could not record the project before the reply:', (e as Error).message));
+            const kept = await commitAll(dir, 'You: before this reply', PERSON, 'project.json').then(() => true, (e) => { console.warn('[studio] could not record the project before the reply:', (e as Error).message); return false; });
             const late = over();
             if (late) return late;
             const r = rt!;
@@ -979,7 +1005,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController() };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept, acting: Promise.resolve() };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {
@@ -1365,12 +1391,12 @@ export function apply(ctx) {
 `;
 
 /**
- * "Let the agent run its code" (VIBE_RUN_PLAN step 2): the tool `run`, a plugin of dsh loaded only when a person switched
- * it on. It runs nothing itself: it hands the request to LlmOnLan by the channel between the two processes and waits for
- * the answer (runFor above, then runProgram.ts's closed window). A run that went wrong is an error of the tool, so the
- * step log never shows it as done. dsh checks no argument of a tool registered this way: runArgv does.
+ * A tool of ours for the coding agent, as a plugin of dsh. It does nothing itself: it hands the request to LlmOnLan by the
+ * channel between the two processes and waits for the answer (toolFor above). What went wrong is an error of the tool, so
+ * the step log never shows it as done. dsh checks no argument of a tool registered this way: the side that answers does.
  */
-export const RUN_JS = `// LlmOnLan: the tool "run" of the coding agent, there only while a person lets it run its code (a dsh plugin).
+const askTool = (about: string, tool: { name: string; description: string; parameters: object; timeoutMs: number }): string => `// LlmOnLan: ${about} (a dsh plugin).
+const tool = ${JSON.stringify(tool)};
 const waiting = new Map();
 let n = 0;
 process.on('message', (m) => {
@@ -1381,9 +1407,42 @@ process.on('message', (m) => {
 });
 // The agent ends when LlmOnLan closes its input, not when this channel does.
 if (process.channel) process.channel.unref();
-export const name = 'lol-run';
+export const name = 'lol-' + tool.name;
 export const inject = ['tools'];
-export const run = {
+export function apply(ctx) {
+  ctx.tools.register({
+    ...tool,
+    output: { schema: { type: 'string' }, render: (_args, text) => [{ type: 'text', text }] },
+    execute(args, exec) {
+      return new Promise((ok, no) => {
+        const id = tool.name + '-' + (++n);
+        waiting.set(id, { ok, no });
+        const signal = exec && exec.signal;
+        if (signal) signal.addEventListener('abort', () => { if (waiting.delete(id)) no(new Error('It was stopped.')); }, { once: true });
+        process.send({ lol: tool.name, id, args });
+      });
+    },
+  });
+}
+`;
+
+/** The agent looks after the project's files (AGENT_COMMANDS_PLAN step 1): always there; agentFiles.ts does it, and refuses. */
+export const FILES_JS = askTool('the tool "files" of the coding agent', {
+    name: 'files',
+    description: 'The files of this project: list them, make a folder, move or rename, copy, delete. One act a call; for several, make several calls in one answer. '
+        + 'list gives the folders, the sizes and the dates under path (the whole project without path). folder makes path. move (also to rename) and copy take path and to. delete takes path, a file or a whole folder. '
+        + 'A name already taken is never written over. After a move or a rename, correct the files that name it: grep the old name. What is deleted stays in the History of the project, for the person.',
+    parameters: { type: 'object', additionalProperties: false, required: ['action'], properties: {
+        action: { type: 'string', enum: ['list', 'folder', 'move', 'copy', 'delete'], description: 'What to do' },
+        path: { type: 'string', description: 'The file or the folder, from the project folder: photos/a.jpg' },
+        to: { type: 'string', description: 'For move and copy: the new path, or the folder it goes into, ending in /' },
+    } },
+    timeoutMs: 120000,
+});
+
+/** "Let the agent run its code" (VIBE_RUN_PLAN step 2): loaded only when a person switched it on. runArgv reads what it asks,
+ *  runProgram.ts's closed window runs it. */
+export const RUN_JS = askTool('the tool "run" of the coding agent, there only while a person lets it run its code', {
   name: 'run',
   description: 'Run JavaScript of this project as node would, and read what it prints. Use it to check what you wrote before you say it is done, and correct what it shows. '
     + 'Give one of these: tests: true (every test file, like node --test; add file for one of them); file (a .js, .mjs or .cjs file of the project, with its args); '
@@ -1396,20 +1455,8 @@ export const run = {
     args: { type: 'array', items: { type: 'string' }, description: 'What the file gets in process.argv, after its name' },
     code: { type: 'string', description: 'A few lines of JavaScript to try; print with console.log' },
   } },
-  output: { schema: { type: 'string' }, render: (_args, text) => [{ type: 'text', text }] },
   timeoutMs: 120000,
-  execute(args, exec) {
-    return new Promise((ok, no) => {
-      const id = 'run-' + (++n);
-      waiting.set(id, { ok, no });
-      const signal = exec && exec.signal;
-      if (signal) signal.addEventListener('abort', () => { if (waiting.delete(id)) no(new Error('The run was stopped.')); }, { once: true });
-      process.send({ lol: 'run', id, args });
-    });
-  },
-};
-export function apply(ctx) { ctx.tools.register(run); }
-`;
+});
 
 /**
  * The hooks config dsh reads (Claude Code's format): the fence before every file tool. dsh runs a hook command

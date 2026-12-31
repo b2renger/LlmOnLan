@@ -79,6 +79,14 @@ export default (test) => {
     assert.equal(resultOf(reader, { reason: 'completed' }).status, 'done');
     assert.doesNotMatch(reader.content, /Changes tab/, `a turn that only read: ${reader.content}`);
     assert.match(reader.content, /changed no file/);
+    // The tool `files` moved one, and no word: the Changes tab does not show it, the steps do. Its files are never among those the
+    // agent wrote (a film gives Blender only a program of that list).
+    const tidy = emptyTurn();
+    applyRecord(tidy, { kind: 'call', callId: 'f1', name: 'move', target: 'a.py → photos/a.py' });
+    applyRecord(tidy, { kind: 'result', callId: 'f1', ok: true, created: false, diffs: [] });
+    assert.equal(resultOf(tidy, { reason: 'completed' }).status, 'done');
+    assert.match(tidy.content, /what it did with the files/); assert.deepEqual([tidy.changes, tidy.created], [[], []]);
+    assert.equal(tidy.reasoning, '→ move a.py → photos/a.py ✓');
   });
 
   // Multi-user 1.6: dsh no longer retries a 429 by itself (studio.ts), so the seat gate's refusal must become the SAME

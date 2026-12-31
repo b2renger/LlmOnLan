@@ -33,6 +33,7 @@ registerStrings('render', {
   liveToolGoal: 'Setting its goal',
   liveToolComputer: 'Using the Computer',
   liveToolRun: 'Running its code',
+  liveToolFiles: 'Arranging the files',
   liveTool: 'Using {name}',
   liveRound: 'round {n} of {max}',
   liveChecking: 'Checking the page',
