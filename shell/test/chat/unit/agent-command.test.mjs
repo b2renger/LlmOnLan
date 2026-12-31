@@ -212,6 +212,15 @@ export default (/** @type {any} */ test) => {
       assert.equal(fs.readFileSync(path.join(out, 'whole.txt'), 'utf8'), 'whole', 'a name given later');
     });
 
+    // The label of the wall means nothing to another computer, so a school's network drive would be open if Windows let the command reach it.
+    real('command: no path through the network opens, not even to read', async () => {
+      const { dir, out } = project();
+      const p = `\\\\localhost\\${out[0]}$${out.slice(2)}\\whole.txt`;
+      if (!fs.existsSync(p)) { console.log('     (the disks of this computer are not shared: skipped)'); return; }
+      const r = await C.runCommand(rt, dir, `try { [IO.File]::ReadAllText(${q(p)}) } catch { 'shut' }`);
+      assert.equal(r.out.trim(), 'shut');
+    });
+
     // Windows lets a command make a junction to its own project, in a form that Node takes for a plain folder. LlmOnLan's own cleaning then went in, and
     // emptied the project (2026-12-31); on Electron's Node too (test/chat-unit.js runs there in CI).
     real('command: a link it leaves to the project costs nothing — at its end, at its time, at Stop, and when LlmOnLan is killed; in the project it becomes an ordinary one', async () => {
