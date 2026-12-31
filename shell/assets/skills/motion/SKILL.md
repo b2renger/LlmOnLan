@@ -11,7 +11,7 @@ license: MIT
 
 # A film made of code
 
-LlmOnLan's own skill (some rules from cinetic, by Leonxlnx) and library: **styles**,
+LlmOnLan's own (some rules from cinetic, by Leonxlnx): **styles**,
 **subjects** already drawn, **places** with depth, a camera. You write the list of shots and **one file a shot**: no player,
 no canvas, no button.
 
@@ -79,13 +79,14 @@ export default (k) => ({
 - A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. A film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
-`{ seconds, width, height }`. Moments come in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
+`{ seconds, width, height }`. No `Math.random()` (use `rand(i)`), no `Date.now()`, no
 variable that grows. Ground, grain and passages are the style's: do not draw them.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
-- Pixels: 1920 × 1080, 1080 × 1920 (a phone) or 1080 × 1080.
-- Beside `draw`, when needed: `enter: 'cut'` (else the style's own passage), `sound`.
+- Pixels: 1920 × 1080, 1080 × 1920 or 1080 × 1080.
+- Beside `draw` or `things`, when needed: `enter: 'cut'` (else the style's own passage), `sound`, `black: 0.5` (the shot ends in black,
+  over 0.5 s; one with a `"file"`: in its line of the list).
 - Other letters, when asked: `"letters"` in `film.json` (names: `motion-matter` skill, section 2).
 
 ## 4. What you can put
@@ -103,8 +104,8 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   shapes): they come furnished: add no second sun. Two backdrops for a close-up: `cercle` (`x`: where the disc is) and `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
   `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
-  one on the other). For what is brown (bread, wood, fur): `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
-- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, big letters, `y` their top, `\n` breaks the line; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
+  one on the other). For what is brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
+- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, `y` its top; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
 
 **What is not in the list, draw it** in the same style, from its outline, standing on 0, 0, about 300 high:
@@ -121,15 +122,15 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 ## 5. What makes it look made by somebody
 
 - **Change the distance** at each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
-  then a thing alone and huge.
+  then a thing alone, huge.
 - **The camera moves in most shots:** `cam` with `x`, `y` (the point it looks at; the middle is 960, 540), `zoom` 1 to 1.4.
-- **One thing carries the film** from shot to shot: the same person, a paper plane, a ball that becomes the sun. It leaves on
+- **One thing carries the film** from shot to shot: the same person, a paper plane. It leaves on
   the right and comes in on the left.
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
   over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
 - **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart), then hold. Words stay whole for 1.5 s.
 - **Never empty at `t = 0`:** the place and its main subject are there.
-- End on the thing to remember, for 2 s, still.
+- End on the thing to remember, 2 s, still.
 
 ## 6. What the project holds
 
@@ -142,8 +143,9 @@ export default async (k) => {
   return { draw(g, t) { /* … */ } };
 };
 // in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })  // no w: it fills the picture
-// in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds is its length
+// in an async draw: k.photo(g, await sea.at(t))  a clip; sea.seconds, its length
 // k.put(g, logo, { x: 960, size: 400 })  an SVG becomes a subject
+// picture('refs/logo.png', { cut: true }): without its plain ground, for k.photo
 ```
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
@@ -154,6 +156,6 @@ export default async (k) => {
 ## 7. When you have written it
 
 **You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong (a still shot, a text cut or hard to read): fix those shots.
+- LlmOnLan runs the page and says what is wrong: fix those shots.
 - To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).

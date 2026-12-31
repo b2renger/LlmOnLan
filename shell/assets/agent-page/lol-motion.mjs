@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -44,6 +44,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
+  plain: (/** @type {string} */ f) => `cut: true enlève un fond uni, et celui de ${f} ne l'est pas : montre l'image entière, ou demande une image sur fond uni.`,
 } : {
   play: 'Play', pause: 'Pause', time: 'Moment of the film', sheet: 'Contact sheet', back: 'Back to the film', make: 'Make the film (.mp4)', stop: 'Stop',
   making: (/** @type {number} */ i, /** @type {number} */ n) => `Picture ${i} of ${n}. Stay on this page.`, save: (/** @type {string} */ mb) => `Save the film (${mb} MB)`,
@@ -64,6 +65,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
+  plain: (/** @type {string} */ f) => `cut: true takes away a plain ground, and the one of ${f} is not: show the whole picture, or ask for one on a plain ground.`,
 };
 const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',') : t.toFixed(1)} s`;
 
@@ -76,17 +78,43 @@ const EASE = {
 };
 /** How far a movement is, that starts at `from` seconds and ends at `to`: 0 before and 1 after, exactly (a circle refuses a radius of -1e-14). `ease`: linear, in, out, inOut, back. @param {number} t @param {number} from @param {number} to @param {string} [ease] */
 export const prog = (t, from, to, ease = 'out') => (t <= from ? 0 : t >= to ? 1 : (EASE[ease] || EASE.out)((t - from) / (to - from)));
+/** How black a shot that ends in black is at `t`, 0 to 1: all of it a twentieth of a second before its end, so that its last picture is; and it stays so while the next one comes. @param {number} t @param {number} seconds @param {number} black */
+export const blackAt = (t, seconds, black) => (black > 0 ? prog(t, seconds - 0.05 - black, seconds - 0.05, 'linear') : 0);
+/** Black over the whole picture, whatever the shot left behind: a camera, a mask. @param {any} g @param {number} p */
+export function darken(g, p) { if (!p) return; for (let i = 0; i < 40; i += 1) g.restore(); g.resetTransform(); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = p; g.fillStyle = '#000000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 const bytes = async (/** @type {string} */ file) => {
   const r = await fetch(file).catch(() => null);
   if (!r || !r.ok) throw new Error(say.gone(file));
   return r.blob();
 };
-/** A picture of the project (PNG, JPEG, WebP, SVG): `const photo = await picture('refs/photo.jpg')`, before film(). @param {string} file @returns {Promise<HTMLImageElement>} */
-export async function picture(file) {
+/**
+ * The plain ground round a logo or a drawing is taken away, from its edges only: a white closed inside it stays. The rim keeps the colour of the mark, seen through as much as
+ * the ground was in it: no pale edge. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
+ * @param {Uint8ClampedArray} px the picture, RGBA @param {number} w @param {number} h
+ */
+export function cutOut(px, w, h) {
+  const n = w * h; const edge = [...Array.from({ length: w }, (_, x) => [x, n - 1 - x]), ...Array.from({ length: h }, (_, y) => [y * w, y * w + w - 1])].flat(); const was = px.slice();
+  const ground = [0, 1, 2].map((j) => edge.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
+  const plain = (/** @type {number} */ i) => was[i * 4 + 3] < 8 || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
+  const out = new Uint8Array(n); const todo = from; for (const i of from) out[i] = 1;
+  while (todo.length) { const i = /** @type {number} */ (todo.pop()); const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !out[j] && plain(j)) { out[j] = 1; todo.push(j); } }
+  /** The points round this one, four away at most, nearest first. */ const round = (/** @type {number} */ i) => SQUARE.filter(([a, b]) => i % w + a >= 0 && i % w + a < w && i + b * w >= 0 && i + b * w < n).map(([a, b]) => i + a + b * w);
+  /** Is there a point of the ground (1) or of the mark (0) that near? */ const near = (/** @type {number} */ i, /** @type {number} */ r, /** @type {number} */ v) => { const x = i % w; const y = (i - x) / w; for (let b = Math.max(0, y - r); b <= Math.min(h - 1, y + r); b += 1) for (let a = Math.max(0, x - r); a <= Math.min(w - 1, x + r); a += 1) if (out[a + b * w] === v) return true; return false; };
+  for (let i = 0; i < n; i += 1) {
+    if (out[i] && !near(i, 1, 0)) { px[i * 4 + 3] = 0; continue; } if (!out[i] && !near(i, 2, 1)) continue;
+    const mark = round(i).filter((j) => !out[j]); const own = mark.find((j) => !near(j, 2, 1)) ?? mark.reduce((a, b) => (sum(b) > sum(a) ? b : a), mark[0]);   // a line too thin to have an inside: its strongest point
+    const a = Math.min(1, sum(i) / Math.max(1, sum(own))); if (a < 1) { for (const j of [0, 1, 2]) px[i * 4 + j] = was[own * 4 + j]; px[i * 4 + 3] = Math.round(a * was[i * 4 + 3]); }
+  }
+  return true;
+}
+const SQUARE = Array.from({ length: 81 }, (_, i) => [i % 9 - 4, Math.floor(i / 9) - 4]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+/** A picture of the project (PNG, JPEG, WebP, SVG): `const photo = await picture('refs/photo.jpg')`, before film(). `cut`: without the plain ground round it, for a logo. @param {string} file @param {{cut?: boolean}} [o] @returns {Promise<any>} */
+export async function picture(file, o = {}) {
   const img = new Image();
   img.src = URL.createObjectURL(await bytes(file));
-  await img.decode();
-  return img;
+  await img.decode(); if (!o.cut) return img;
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = /** @type {G} */ (c.getContext('2d', { willReadFrequently: true })); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
+  if (!cutOut(d.data, c.width, c.height)) throw new Error(say.plain(file)); g.putImageData(d, 0, 0); return Object.assign(c, { lolCut: true });
 }
 
 const bunny = () => import(/** @type {any} */ ('/lol-mediabunny.mjs'));
@@ -130,10 +158,10 @@ function hear(/** @type {string} */ file) {
 /**
  * The film, its player and its .mp4. A shot's `seconds` may be left out when it has a `sound` (a voice): it then lasts as long as
  * the voice, and a little more. `style`: what style('papier') gives; without one, `draw` paints everything itself on `background`. `enter`: the passage
- * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `sound` on the film: a music, `volume` 0 to 1, `loop: true` so that
+ * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `black`: it ends in black, over so many seconds. `sound` on the film: a music, `volume` 0 to 1, `loop: true` so that
  * it lasts as long as the film, whatever its own length.
  * @param {{title?: string, style?: any, blur?: boolean, width?: number, height?: number, fps?: number, background?: string, sound?: any,
- *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
+ *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, black?: number, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
  */
 export async function film(o) {
   const W = Math.round((o.width || 1920) / 2) * 2; const H = Math.round((o.height || 1080) / 2) * 2;
@@ -151,7 +179,7 @@ export async function film(o) {
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
     const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
-    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -197,15 +225,18 @@ export async function film(o) {
   const work = sheet(); const under = sheet(); const over = sheet();
   let bare = false;   // while the check looks: the ground still, no grain
   /** How much of the work done by hand is drawn: 2 all of it (the film), 1 the effects without the drawing (what a drawing is made over), 0 none of it (what the agent drew). */ let hands = 2;
+  let dark = 0;       // how black the picture just painted is: a shot may end in black
+  const finish = (/** @type {number} */ T) => { if (art) art.finish(work.g, T); darken(work.g, dark); };   // the grain is light: black goes over it too
   /** @type {Shot|null} */ let one = null;   // this shot alone, from its own start: no passage from the shot before, no grain
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
-    to.g.reset(); to.s = s;
+    to.g.reset(); to.s = s; dark = 0;
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s) return;
     const o = of(s);
     if (s.hand && hands) await s.hand(to.g, t, o, () => s.draw(to.g, at, o), hands); else await s.draw(to.g, at, o);
+    if (hands === 2) darken(to.g, dark = blackAt(t, s.seconds, s.black));   // not what a drawing is made over, or it would be there twice
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };
@@ -215,7 +246,7 @@ export async function film(o) {
     if (one) { await paint(work, one, Math.min(T, one.seconds - 1e-6)); return; }
     const now = clamp(T, 0, total - 1e-6);
     const i = shots.findLastIndex((s) => s.start <= now); const s = shots[i]; const t = now - s.start;
-    if (t >= s.fade) { await paint(work, s, t); if (art && !raw) art.finish(work.g, now); return; }
+    if (t >= s.fade) { await paint(work, s, t); if (!raw) finish(now); return; }
     // Each on its own canvas: a transform or a clip one of them leaves behind never touches the other.
     const heard = texts; texts = null; await paint(under, i ? shots[i - 1] : null, i ? shots[i - 1].seconds + t : 0); texts = heard;   // the shot that leaves is not looked at again
     await paint(over, s, t);
@@ -223,7 +254,7 @@ export async function film(o) {
     const pass = typeof s.enter === 'function' ? s.enter : art && art.ENTER[s.enter];
     if (pass) pass(work.g, under.c, over.c, t / s.fade, art ? art.colors : {});
     else { work.g.drawImage(under.c, 0, 0); work.g.globalAlpha = EASE.inOut(t / s.fade); work.g.drawImage(over.c, 0, 0); }
-    if (art && !raw) art.finish(work.g, now);
+    if (!raw) finish(now);
   }
   // Movement blur, for the .mp4: a camera's shutter stays open for half a picture. The moments go forward only: a clip read backwards starts again.
   let subs = (art && art.blur) || 8; const blur = o.blur ?? !!(art && art.blur); /** @type {any} */ let sum = null;
@@ -236,7 +267,7 @@ export async function film(o) {
       if (j === 1 && same(first, look())) break;   // nothing moves: one moment is enough
       sum.globalAlpha = 1 / (j + 1); sum.drawImage(work.c, 0, 0);
     }
-    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (art && !one) art.finish(work.g, T);
+    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (!one) finish(T);
   }
 
   const mix2 = async () => {

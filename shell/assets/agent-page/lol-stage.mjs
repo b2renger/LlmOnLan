@@ -109,6 +109,7 @@ const view = (a) => { const Y = a.yaw * Math.PI / 180; const Q = a.pitch * Math.
 // ---------------------------------------------------------------- a shot
 const flat = (x) => (!x || typeof x !== 'object' ? [] : Array.isArray(x) ? x.flatMap((y) => flat(y)) : x.kind ? [sound(x)] : Object.values(x).flatMap((y) => flat(y)));
 const AWAY = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+/** How much a word shines, as it says. */ const shine = (w) => clamp(Number(w.glow) || 0, 0, 3);
 const need = (text) => Math.max(0.9, 0.35 + 0.055 * String(text).length);
 function plan(s, i, list) {
   const p = planAt(s, i, list); const b = p.big[0]; if (!b) return p;
@@ -121,7 +122,7 @@ function planAt(s, i, list, near = 1) {
   const some = [0.35, 0.6, 0.85].map((p) => things(p * S)); const pick = (r) => { const names = [].concat(s.see || []); if (!names.length || Array.isArray(r)) return flat(r); const got = names.flatMap((n) => flat(r[n])); if (!got.length) throw new Error(say.see(s.see, Object.keys(r))); return got; };
   const main = some.flatMap((r) => pick(r).filter((f) => f.kind !== 'cut').flatMap(corners)).filter((p) => p[1] > -0.6); const all = some.flatMap((r) => flat(r).flatMap(corners)); const body = main.length ? inside(main) : { lo: [-0.6, 0, -0.1], hi: [0.6, 0.8, 0.1], mid: [0, 0.4, 0] };
   // solid letters: before the thing, on the ground, as wide as what is there, or alone
-  const letters = words.filter((w) => w.on === 'floor'); let z = body.hi[2] + 0.28; const step = main.length ? 1.9 : 0; const stand = letters.map((w) => { const rows = tall() ? 2 : 1; const m = solidWord(w.say, rows); const high = body.hi[1] - Math.max(0, body.lo[1]); const tallest = main.length ? m.rows * Math.max(0.34 * high, 0.11 * (body.hi[0] - body.lo[0])) : 9; const wide = w.high ? w.high * 2 * m.half / m.up : main.length ? Math.max(0.5, Math.min(Math.max(1.7 * (body.hi[0] - body.lo[0]), 1.1 * high), tallest * 2 * m.half / m.up)) : 3.4; const half = wide / 2 / m.half; const up = half * m.up; const rise = main.length ? Math.max(0, body.lo[1] - 0.25 * high - up * 1.15) : 0; const f = { kind: 'cut', cell: m.cell, half: m.half, up: m.up, at: [w.x ?? body.mid[0], half * m.up / 2 + rise, w.z ?? (rise ? inside(all).hi[2] + 0.12 : main.length ? z + Math.max(up * step, (up - 0.2 * high) / 0.25) : 0)], size: [m.half * half, half, w.deep ?? Math.min(0.11, up / m.rows * 0.13)], round: Math.min(0.03, up / m.rows * 0.05), matter: w.matter || 'lacquer', rough: w.matter ? undefined : 0.14, color: w.color && ratio(w.color, studio.floor) > 2.6 ? w.color : studio.ink, glow: dark ? 0.4 : 0 }; if (f.rough === undefined) delete f.rough; z += 0.5; return { w, f, up, rows, rise }; });
+  const letters = words.filter((w) => w.on === 'floor'); let z = body.hi[2] + 0.28; const step = main.length ? 1.9 : 0; const stand = letters.map((w) => { const rows = tall() ? 2 : 1; const m = solidWord(w.say, rows); const high = body.hi[1] - Math.max(0, body.lo[1]); const tallest = main.length ? m.rows * Math.max(0.34 * high, 0.11 * (body.hi[0] - body.lo[0])) : 9; const wide = w.high ? w.high * 2 * m.half / m.up : main.length ? Math.max(0.5, Math.min(Math.max(1.7 * (body.hi[0] - body.lo[0]), 1.1 * high), tallest * 2 * m.half / m.up)) : 3.4; const half = wide / 2 / m.half; const up = half * m.up; const rise = main.length ? Math.max(0, body.lo[1] - 0.25 * high - up * 1.15) : 0; const f = { kind: 'cut', cell: m.cell, half: m.half, up: m.up, at: [w.x ?? body.mid[0], half * m.up / 2 + rise, w.z ?? (rise ? inside(all).hi[2] + 0.12 : main.length ? z + Math.max(up * step, (up - 0.2 * high) / 0.25) : 0)], size: [m.half * half, half, w.deep ?? Math.min(0.11, up / m.rows * 0.13)], round: Math.min(0.03, up / m.rows * 0.05), matter: w.matter || 'lacquer', rough: w.matter ? undefined : 0.14, color: w.color && ratio(w.color, studio.floor) > 2.6 ? w.color : studio.ink, glow: w.glow === undefined && dark ? 0.4 : shine(w) }; if (f.rough === undefined) delete f.rough; z += 0.5; return { w, f, up, rows, rise }; });
   const wallZ = Math.min(-1.6, (all.length ? inside(all).lo[2] : 0) - 1.1); const hold = stand.flatMap((x) => corners(x.f)); const a = angles(s.from); if (onIt('caption')) { a.lift = 0.1; a.foot = -0.34; } if (over) a.lift = (a.lift || 0) - 0.17; const room = over ? 0.72 : 1; if (behind) { a.pitch = Math.min(a.pitch, 13); a.yaw = clamp(a.yaw, -34, 34); } if (onIt('floor')) { a.pitch = main.length ? clamp(a.pitch, 13, 18) : Math.min(a.pitch, 15); a.yaw = clamp(a.yaw, -17, 17); } const size = s.size in FILL ? s.size : 'medium'; const to = s.to in FILL ? s.to : size; const points = main.length ? main : hold; const lensOf = (k) => LENS[k]; /** Under its word, a thing takes more of the room it has. */ const grow = over && !tall() ? 1.25 : 1; const fillOf = (k) => (FILL[k] < 0.8 ? Math.min(0.88, FILL[k] * grow) : FILL[k]);
   const one = place(points, a, fillOf(size) * near * (size === to ? 0.94 : 1), side, lensOf(size), size === 'macro' && to !== 'macro' ? [] : hold, room); const two = place(points, { yaw: a.yaw + (s.turn ?? (a.yaw > 0 ? -9 : 9)), pitch: a.pitch, lift: a.lift, foot: a.foot }, fillOf(to) * near * (size === to ? 1.05 : 1), side, lensOf(to), hold, room);
   /** Before its word comes, the thing alone fills the picture; the camera then makes room for the word. */ const told = Math.min(...words.filter((w) => w.on !== 'caption').map((w) => w.at)); let open = null;
@@ -150,7 +151,7 @@ function planAt(s, i, list, near = 1) {
     for (let n = 1; n <= Math.min(3, String(w.say).split(/\s+/).length); n += 1) { const m = wallWord(w.say, n); if (m.rows < n) continue; const { lines } = m;
       for (const k of [1, 0.85, 0.7, 0.58, 0.48, 0.4]) { const wide = Math.min(W * k, H * 0.9 * m.aspect); const high = wide / m.aspect; const em = wide / (2 * m.wide) * m.em / span * [1, 0.72, 0.58][n - 1]; if (best && em <= best.score) continue;
         for (const u of [0.5, 0, 1, 0.25, 0.75]) for (const v of [0.5, 1, 0.75, 0.25, 0]) { const cx = room.x0 + wide / 2 + (W - wide) * u; const cy = room.y0 + high / 2 + (H - high) * v; const by = looks.map((map) => { let hid = 0; for (let a1 = 0; a1 < 42; a1 += 1) { let of = 0; for (const [row, b1] of lines.entries()) { of += hidden(map, cx + wide * 1.09 * ((a1 + 0.5) / 42 - 0.5), cy + high * (0.5 - b1)) * (row % 4 === 3 ? 1.9 : 1);   /* a light on a letter, a star or the moon, is a letter lost: it counts four times */   /* letters whose feet are covered read as a mistake */ } hid += of / lines.length > 0.45 ? of * 2.2 : of; } return hid / (42 * lines.length); }); const share = (by.reduce((x, y) => x + y, 0) / by.length + Math.max(...by)) / 2; const score = em * Math.max(0.02, 1 - Math.max(0, share - 0.025) * 8); if (!best || score > best.score) best = { score, wide, high, cx, cy, share, m }; } } }
-    const { m } = best; const h = best.wide / (2 * m.wide); return { w, at, best, wall: { name: m.name, z: wallZ, high: h, y: best.cy - best.high / 2 - h * (1 - m.low), x: best.cx } };
+    const { m } = best; const h = best.wide / (2 * m.wide); return { w, at, best, wall: { name: m.name, glow: shine(w), z: wallZ, high: h, y: best.cy - best.high / 2 - h * (1 - m.low), x: best.cx } };
   });
   /** The shot starts when there is something to see: what falls or grows into an empty picture is already on its way. Its time is stretched by as much, so that it ends when it should. */
   let from = 0; if (s.sound === undefined) { const there = (t) => { const r = things(t); return Math.min(...taken(camera(t), flat(r).flatMap(corners))) > 0.12 || stand.some((x) => t > x.w.at + 0.15); }; for (let t = 0; t <= 0.6 && t < S / 3; t += 0.05) if (there(t)) { from = t; break; } }
@@ -181,9 +182,9 @@ export function placeOf(P, kind) {
   return o;
 }
 const ROLES = ['a', 'b', 'c', 'd']; const INKS = { a: '#e4573d', b: '#2f6db3', c: '#f1b434', d: '#3f8f5f' };
-/** The light of what shines, when the shot gives no lamp of its own: from the middle of all of it, its colour, stronger when it is larger; less in a studio that is already bright. */
-function lampOf(forms, dark) {
-  const lit = forms.filter((f) => f.glow > 0.4).map((f) => { const [a, b, c] = whole(f); const h = [...box(f).h].sort((x, y) => y - x); return { f, w: Math.min(3, f.glow) * (f.kind === 'ring' ? 12 * a * c : f.kind === 'ball' ? 3 * h[0] * h[1] : f.kind === 'cut' || f.kind === 'figure' ? 1.5 * h[0] * h[1] : 4 * h[0] * h[1]) }; }); const sum = lit.reduce((s, x) => s + x.w, 0); if (sum < 0.01) return {};
+/** The light of what shines, when the shot gives no lamp of its own: from the middle of all of it, its colour, stronger when it is larger; less in a studio that is already bright. A word that shines lights nothing: only its halo is asked for. */
+export function lampOf(forms, dark) {
+  const lit = forms.filter((f) => f.glow > 0.4 && f.kind !== 'cut').map((f) => { const [a, b, c] = whole(f); const h = [...box(f).h].sort((x, y) => y - x); return { f, w: Math.min(3, f.glow) * (f.kind === 'ring' ? 12 * a * c : f.kind === 'ball' ? 3 * h[0] * h[1] : f.kind === 'figure' ? 1.5 * h[0] * h[1] : 4 * h[0] * h[1]) }; }); const sum = lit.reduce((s, x) => s + x.w, 0); if (sum < 0.01) return {};
   const mean = (of) => [0, 1, 2].map((j) => lit.reduce((s, x) => s + of(x.f)[j] * x.w, 0) / sum); const at = mean((f) => f.at); const c = mean((f) => f.rgb || lin(f.color || '#cccccc')); const most = Math.max(...c, 1e-3);
   return { lamp: [at[0], at[1] + 0.12, at[2] + 0.3, Math.min(dark ? 1.8 : 0.35, sum * (dark ? 0.8 : 0.2))], lampColor: hex(c.map((v) => v / most)) };
 }
@@ -196,6 +197,22 @@ function dust(g, P, c, t, focus, dark) {
   }
   g.restore();
 }
+/** Where a named thing is in the picture at t: its middle and half its width and height, 0, 0 the middle of the picture, 1 its height; null when it is not in it. */
+export function where(P, t, key) {
+  const c = P.camera(t); const at = flat(P.things(t)[key]).filter((f) => f.kind !== 'cut').map((f) => (f.kind === 'ball' ? { ...f, size: f.size.map((v) => v / 0.72) } : f)).flatMap(corners).map((p) => seen(c, p)); if (!at.length || at.some((p) => p[2] < 0.05)) return null;   // a ball's corners are drawn in: here they are its edges
+  const [x0, x1, y0, y1] = [0, 1].flatMap((j) => { const v = at.map((p) => p[j]); return [Math.min(...v), Math.max(...v)]; }); return x1 < -WIDE / 2 || x0 > WIDE / 2 || y1 < -0.5 || y0 > 0.5 ? null : { x: (x0 + x1) / 2, y: -(y0 + y1) / 2, w: (x1 - x0) / 2, h: (y1 - y0) / 2 };
+}
+/** The marks of a shot at t, each on its thing: an arrow comes from the side with more room, the same to the end of the shot. */
+const marksOf = (P) => [].concat(P.s.marks || []).filter(Boolean).map((m) => ({ as: 'arrow', color: 'a', ...m, at: clamp(Number(m.at ?? 0.3) || 0, 0, Math.max(0, P.S - 1)) }));
+const marksAt = (P, t) => marksOf(P).map((m) => { const b = t >= m.at && where(P, t, m.on); return b && { ...m, ...b, age: t - m.at, side: (where(P, (m.at + P.S) / 2, m.on) || b).x > 0 ? -1 : 1 }; }).filter(Boolean);
+/** A circle that draws itself round the thing in a second, or an arrow whose point stops short of it. */
+function mark(g, m) {
+  const H = g.canvas.height; const u = H * 0.02; const [x, y, w, h] = [m.x, m.y, m.w, m.h].map((v) => v * H); g.save(); g.translate(g.canvas.width / 2, H / 2); g.strokeStyle = g.fillStyle = hex(lin(m.color)); g.lineWidth = u; g.lineCap = 'round'; g.beginPath();
+  if (m.as === 'circle') { g.arc(x, y, Math.max(w, h) * 1.12 + u, -Math.PI / 2, Math.PI * (2 * Math.min(1, m.age) - 0.5)); g.stroke(); } else {
+    const room = (WIDE / 2 - 0.2) * H; const L = H * 0.2 * out(m.age, 0, 0.5); const head = Math.min(L, u * 2.6); g.translate(clamp(x + m.side * (w * 1.05 + u), -room, room), clamp(y - h * 0.55, -0.35 * H, 0.45 * H)); g.rotate(m.side > 0 ? -0.45 : Math.PI + 0.45);
+    if (L > u) { g.moveTo(head, 0); g.lineTo(L, 0); g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(head, head * 0.62); g.lineTo(head, -head * 0.62); g.fill(); }
+  } g.restore();
+}
 /** The moment of the shot's own time that the film shows at t. */
 const timeOf = (P, t) => P.from + t * (P.S - P.from) / P.S;
 function picture(P, g, at_) {
@@ -206,6 +223,7 @@ function picture(P, g, at_) {
   dust(g, P, c, t, focus, lum(studio.wall) < 0.08);
   const W = g.canvas.width; const H = g.canvas.height; const unit = Math.min(W, H) / 1080; let y = H * (tall() ? 0.88 : 0.913);
   for (const w of [...P.captions].reverse()) { const at = w.at ?? 0.6; const q = out(t, at, at + 0.45); const fit = (rows) => Math.min(50 * unit, ...rows.map((x) => W * 0.86 / measure(x, 600).w)); let rows = [w.say]; if (fit(rows) < 44 * unit) rows = rowsOf(w.say, 2); const size = fit(rows); if (q) { g.save(); g.globalAlpha = q; g.fillStyle = studio.ink; rows.forEach((x, i) => line(g, x, W / 2, y - (rows.length - 1 - i) * size * 1.2 + 24 * unit * (1 - q), size, 600)); g.restore(); } y -= rows.length * size * 1.24; }
+  for (const m of marksAt(P, t)) mark(g, m);
   if (s.over) { g.save(); s.over(g, t); g.restore(); }
 }
 
@@ -216,6 +234,9 @@ const say = FR ? {
   wall: (w) => `le mur n'est pas dans l'image, « ${w} » ne peut donc pas se lire : from: 'front' ou 'low', un plan plus large, ou on: 'floor'.`,
   read: (w, r, must, cut, hid) => `« ${w} » se lit pendant ${s1(r)} s, il en faut ${s1(must)}${cut > 0.3 ? ` ; le bord de l'image le coupe pendant ${s1(cut)} s` : ''}${hid > 0.3 ? ` ; quelque chose le cache pendant ${s1(hid)} s` : ''}.`,
   line: (w, r, must) => `la ligne « ${w} » reste ${s1(r)} s, il en faut ${s1(must)}.`, many: (n) => `${n} textes à la fois : un seul le dit, deux au plus.`,
+  mark: (m, all) => `marks : ${JSON.stringify(m)} ne va pas. on: une chose de things par son nom (${all.join(', ')}), as: 'arrow' ou 'circle'.`,
+  lost: (on, v) => `la marque sur « ${on} » ne montre rien pendant ${s1(v)} s : la chose est cachée ou hors de l'image. see: '${on}', un from d'où on la voit, ou at: quand elle est là.`,
+  dull: (w) => `« ${w} » ne brille pas, malgré son glow : seul un mot clair brille, au mur ou au sol, pas une ligne du bas. ground: 'night', ou sur on: 'floor' une color claire.`,
   number: (f, key, t) => `dans things, une forme ${f.kind} de « ${key} » a une place, une taille ou un angle qui n'est pas un nombre à ${s1(t)} s (at: [${f.at}], size: [${f.size}]). Un verbe donne un nombre pour t : spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `dans things, « ${key} » a ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, qui n'existe pas : ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' Pour une lumière : glow: 2.'}`; },
   forms: (n) => `${n} formes à la fois, avec les lettres : l'image en tient ${MAX}, les dernières n'y sont pas. Enlève ce qui ne se verrait pas.`,
@@ -229,6 +250,9 @@ const say = FR ? {
   wall: (w) => `the wall is not in the picture, so “${w}” can't be read: from: 'front' or 'low', a wider size, or on: 'floor'.`,
   read: (w, r, must, cut, hid) => `“${w}” can be read for ${s1(r)} s, it needs ${s1(must)} s${cut > 0.3 ? `; the edge of the picture cuts it for ${s1(cut)} s` : ''}${hid > 0.3 ? `; a thing hides it for ${s1(hid)} s` : ''}.`,
   line: (w, r, must) => `the line “${w}” stays ${s1(r)} s, it needs ${s1(must)} s.`, many: (n) => `${n} words at once: one says it, two at most.`,
+  mark: (m, all) => `marks: ${JSON.stringify(m)} is not right. on: a thing of things by its name (${all.join(', ')}), as: 'arrow' or 'circle'.`,
+  lost: (on, v) => `the mark on “${on}” shows nothing for ${s1(v)} s: the thing is hidden or out of the picture. see: '${on}', a from where it is seen, or at: when it is there.`,
+  dull: (w) => `“${w}” does not shine, whatever its glow: only a light word does, on the wall or on the floor, not a caption. ground: 'night', or a light color on: 'floor'.`,
   number: (f, key, t) => `in things, a ${f.kind} of “${key}” has a place, a size or a turn that is not a number at ${s1(t)} s (at: [${f.at}], size: [${f.size}]). A verb gives one number for t: spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `in things, “${key}” has ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, which does not exist: ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' For a light: glow: 2.'}`; },
   forms: (n) => `${n} forms at once, letters included: the picture holds ${MAX}, the last ones are not in it. Take out what nobody would miss.`,
@@ -247,7 +271,7 @@ export function stage(list, o = {}) {
   WIDE = (Number(o.width) || 1920) / (Number(o.height) || 1080); if (o.hex) for (const r of ['a', 'b', 'c', 'd', 'ink', 'white', 'ground']) tones[r] = o.hex(r); list = [...list]; const plans = [];
   const next = (i) => (list[i + 1] && list[i + 1].things ? list[i + 1] : null);
   const of = (i, seconds) => { if (seconds && list[i].seconds !== seconds) { list[i] = { ...list[i], seconds }; plans[i] = null; } if (!plans[i]) { plans[i] = plan(list[i], i, list); plans[i].place = places[i]; } return plans[i]; }; const places = placesOf(list);
-  return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
+  return list.map((s, i) => (!s.things ? s : { ...s, name: s.name || String(i + 1), enter: 'cut', draw: (g, t, x) => picture(of(i, x && x.seconds), g, t), heights: (t) => heights(of(i), timeOf(of(i), t)), marked: (t) => marksAt(of(i), timeOf(of(i), t)), wall: () => { const P = of(i); return P.big[0] && P.big[0].best && { ...P.big[0].best, z: P.wallZ }; }, check: (x) => faults(of(i, x && x.seconds), list[i], list[i - 1], next(i), i === list.length - 1) }));
 }
 
 /** The width and the height that points take of the picture: nothing for what is beside it, above it or behind the eye. */
@@ -270,8 +294,13 @@ function faults(P, s, before, after, last) {
   for (const b of P.big) { if (b.fault) { out_.push(b.fault); continue; } const { cx, cy, wide, high, m } = b.best; count(b.w, m.lines.flatMap((y) => Array.from({ length: 10 }, (_, k) => [cx + wide * ((k + 0.5) / 10 - 0.5), cy + high * (0.5 - y), P.wallZ])), b.at + 0.2); }
   for (const { w, f, up: high } of P.stand) count(w, grid(f.at[0], f.at[1], f.at[2] + f.size[2], f.size[0] * 2, high), (w.at ?? 0.1) + 0.3);
   for (const w of P.captions) { const read = P.S - (w.at ?? 0.6) - 0.3; if (read < need(w.say) - 0.05) out_.push(say.line(w.say, read, need(w.say))); }
+  for (const m of marksOf(P)) {
+    const all = P.things(P.S / 2); if (!['arrow', 'circle'].includes(m.as) || !Array.from({ length: 20 }, (_, i) => P.things(P.S * i / 20)).some((r) => flat(r[m.on]).length)) { out_.push(say.mark({ on: m.on, as: m.as }, Array.isArray(all) ? ['things: { name: [ … ] }'] : Object.keys(all))); continue; }
+    let lost = 0; for (let t = m.at + 0.05; t < P.S; t += step) { const b = where(P, t, m.on); const r = P.things(t); const mid = b && inside(flat(r[m.on]).flatMap(corners)).mid; if (!b || Math.abs(b.x) > WIDE / 2 || Math.abs(b.y) > 0.5 || Object.entries(r).some(([key, x]) => key !== m.on && flat(x).some((f) => !f.clear && !MATTER[f.matter]?.clear && veil(f, P.camera(t).eye)(mid)))) lost += step; } if (lost > 0.45) out_.push(say.lost(m.on, lost));
+  }
   const most = Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => flat(P.things(p * P.S)).length)) + P.stand.length; if (most > MAX) out_.push(say.forms(most));
   const unlike = (of) => Math.max(...[0.05, 0.35, 0.6, 0.85].map((p) => new Set(flat(P.things(p * P.S)).map(of).filter(Boolean)).size)); const figs = unlike((f) => f.fig); if (figs > FIGS) out_.push(say.figs(figs)); const prints = unlike((f) => f.kind === 'box' && f.print !== undefined && typeof f.print !== 'number' && printKey(f)); if (prints > PRINTS) out_.push(say.prints(prints));
+  for (const w of P.words) if (shine(w) && (w.on === 'caption' || lin(P.stand.find((x) => x.w === w)?.f.color || P.studio.ink).reduce((a, v) => a + v) < 0.3)) out_.push(say.dull(w.say));   // the light of a dark letter is a dark light
   const many = P.words.filter((w) => w.on !== 'caption').length; if (many > 2) out_.push(say.many(many));
   let bare = 0; for (let t = Math.max(0.2, P.from); t < P.S - 0.3; t += step) { const c = P.camera(t); const r = P.things(t); const there = [...(Array.isArray(r) ? [r] : Object.values(r)).map(flat), ...P.stand.filter((x) => t > (x.w.at ?? 0.1) + 0.15).map((x) => [x.f])].some((all) => Math.max(...taken(c, all.flatMap(corners))) > 0.045); if (!there) bare += step; }
   if (bare > 0.45) out_.push(say.bare(bare));

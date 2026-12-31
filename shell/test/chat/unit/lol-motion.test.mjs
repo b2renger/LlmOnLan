@@ -26,6 +26,27 @@ export default async (/** @type {any} */ test) => {
     assert.ok(all.every((x) => x >= 0 && x < 1) && new Set(all).size === 500);
   });
 
+  test('lol-motion: a shot that ends in black is wholly black on its last picture, at 24 and at 30 a second, not touched before, and black stays while the next one comes', () => {
+    for (const fps of [24, 30]) for (const [seconds, black] of [[3, 0.5], [2.4, 1], [4, 4]]) {
+      const all = Array.from({ length: Math.round(seconds * fps) }, (_, i) => M.blackAt(i / fps, seconds, black));
+      assert.equal(all.at(-1), 1, `${fps} a second, ${seconds} s`); assert.ok(all.every((p, i) => !i || p >= all[i - 1]) && all.every((p, i) => p === 0 || i / fps > seconds - 0.05 - black), 'only darker, and only at the end');
+    }
+    assert.equal(M.blackAt(3.4, 3, 0.5), 1); assert.deepEqual([0, 2, 3, 9].map((t) => M.blackAt(t, 3, 0)), [0, 0, 0, 0], 'a shot that says nothing never darkens');
+    /** @type {any[]} */ const did = []; const g = { canvas: { width: 192, height: 108 }, restore() { did.push('restore'); }, resetTransform() { did.push('reset'); }, fillRect(/** @type {number[]} */ ...a) { did.push([/** @type {any} */ (g).globalAlpha, /** @type {any} */ (g).fillStyle, ...a]); } };
+    M.darken(g, 0); assert.deepEqual(did, [], 'nothing is done to a shot in its light');
+    M.darken(g, 0.4); assert.deepEqual([did.at(-2), did.at(-1), /** @type {any} */ (g).globalAlpha], ['reset', [0.4, '#000000', 0, 0, 192, 108], 1], 'the whole picture, whatever camera the shot left');
+  });
+
+  test('lol-motion: a logo is cut out from its edges only: the ground goes, what it encloses stays white, the rim keeps the mark\'s colour; a picture with no plain ground is left alone', () => {
+    const N = 48; const at = (/** @type {number} */ x, /** @type {number} */ y) => (y * N + x) * 4; const mark = [32, 112, 92]; const px = new Uint8ClampedArray(N * N * 4);
+    // a ring, drawn sixteen times finer so that its edge is soft, white outside and inside; and one line a single point wide
+    for (let y = 0; y < N; y += 1) for (let x = 0; x < N; x += 1) { let k = 0; for (let s = 0; s < 16; s += 1) { const r = Math.hypot(x + (s % 4 + 0.5) / 4 - 24, y + (Math.floor(s / 4) + 0.5) / 4 - 24); if (r < 18 && r > 9) k += 1 / 16; } if (y === 45 && x > 5 && x < 40) k = 1; px.set([...mark.map((v) => Math.round(255 + (v - 255) * k)), 255], at(x, y)); }
+    const was = px.slice(); assert.equal(M.cutOut(px, N, N), true); const a = (/** @type {number} */ x, /** @type {number} */ y) => px[at(x, y) + 3];
+    assert.deepEqual([a(0, 0), a(47, 24), a(24, 2)], [0, 0, 0], 'the ground is gone'); assert.deepEqual([...px.slice(at(24, 24), at(24, 24) + 4)], [255, 255, 255, 255], 'the white inside stays'); assert.deepEqual([...px.slice(at(24, 10), at(24, 10) + 4)], [...mark, 255]); assert.equal(a(20, 45), 255, 'a line one point wide stays');
+    for (let i = 0; i < px.length; i += 4) { const k = px[i + 3] / 255; for (const j of [0, 1, 2]) assert.ok(Math.abs(px[i + j] * k + 255 * (1 - k) - was[i + j]) < 12, 'put back on white, it is the picture it was'); if (k > 0.1 && k < 0.95) assert.deepEqual([...px.slice(i, i + 3)], mark, 'and its soft edge has no white in it'); }
+    const photo = new Uint8ClampedArray(px.length).map((_, i) => (i % 4 === 3 ? 255 : (i * 7919) % 256)); const kept = photo.slice(); assert.equal(M.cutOut(photo, N, N), false); assert.deepEqual(photo, kept);
+  });
+
   test('lol-shapes: lines of about the same length, every word in order, and never a break French forbids', async () => {
     const { lines } = await import('../../../assets/agent-page/lol-shapes.mjs');
     const wide = (/** @type {string} */ s) => s.length * 100;

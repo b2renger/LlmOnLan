@@ -40,6 +40,17 @@ MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.
 - **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
 - **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
 
+## 2026-12-31 (19:12-20:39), by day: **LOL Motion does four of the ten requests by itself** (branch `motion-marks`, not released)
+
+MOTION_APPS_PLAN step 1a, after step 0 gave 5 good of 10 with the ArtCraft apps. What failed there is a key of the shot now, read by the film's own page: no program to install, no button, nothing new sent.
+
+- **A shot that ends in black:** `"black": 0.5`, in `film.json` or in the shot's file. Not `fade`: that is the length of the passage from the shot before. **A word that shines:** `glow: 1.5`. **An arrow or a circle that follows a thing:** `marks: [{ on: 'house', as: 'arrow' }]`. **A logo without its ground:** `picture('refs/logo.png', { cut: true })`. How each works and what it cannot do: [context/client.md](context/client.md) ▸ *Changes the film's page does by itself*.
+- **Each says when it cannot,** through the check that already goes back to the agent: a dark word asked to shine, a mark on a thing that is not there or is hidden, a ground that is not plain.
+- **Seen, then corrected:** a word at 1.5 on the wall was burnt to white, with a halo over the whole scene. The figures of the stills: [spike/RESULTS.md](spike/RESULTS.md) ▸ *Four changes by LOL Motion itself*.
+- **Would have been undone by our own look:** its pictures are drawn without the end in black, so the model that looks at the film would have asked for it again. Its prompt says so.
+- **The film checks run without a graphics card:** `LOL_HARNESS_NO_GPU=1` had no WebGL 2, so a film with matter and light could not be drawn. It can (SwiftShader); k51-j takes 2 min 48 s there, and its waits are six times longer in that case only.
+- **Not done:** the facts read on the picture after a change (decided after the runs that say whether the model corrects itself when told); the farm's model writing these words by itself, not tried; a graphics card and a Mac, not looked at.
+
 ## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
 
 507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
