@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chat that shows you where to click: what the trial says</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 18:11 · <a href="index.html">all the reports</a></p>
+<h1>The chat that shows you where to click: what the trial says</h1>
+<p class="lead">Your rule: under 7 right of 10 in three of the five apps, I stop. Chrome passes. Windows Settings passes. Blender does not: it does not give the names of its buttons. Unreal and Twinmotion are not known, and I expect them to fail as Blender does, so your rule would say stop. I recommend keeping it all the same, for one use only: it shows you the place, and never presses.</p>
+</header>
+<main>
+<h2>Your rule, app by app</h2>
+<table>
+<tr><th>Ten things to find in each</th><th>By the names of the buttons (your rule)</th><th>From a picture</th><th>7 of 10?</th></tr>
+<tr><td>Chrome, real pages</td><td class="num"><b>10 of 10</b> French pages<br><b>9 of 10</b> English pages</td><td class="num">20 of 20</td><td><b>Yes</b></td></tr>
+<tr><td>Windows Settings, in French</td><td class="num"><b>9 of 10</b></td><td class="num">8 of 10</td><td><b>Yes</b></td></tr>
+<tr><td>Blender</td><td class="num"><b>0 of 10</b>: it gives only the names of its title bar</td><td class="num">7 of 10</td><td><b>No</b></td></tr>
+<tr><td>Unreal, Twinmotion</td><td colspan="2">Not started: ComfyQ had the card and the memory. From their files, I expect no names, as in Blender.</td><td>Not known</td></tr>
+</table>
+
+<h2>The choice</h2>
+<p>Two apps pass, one does not, two are not known. If Unreal and Twinmotion fail too, that makes three, and <b>your rule says stop</b>. So the choice is yours:</p>
+<ol>
+<li><b>Keep cua-driver, only to show, never to press.</b> <i>I recommend this.</i> It works where people need it most often: in web pages and in the system’s settings.</li>
+<li><b>Playwright MCP</b>, the second choice of your rule. It only knows a browser of its own, empty, without your accounts. It cannot show you anything in your own window, nor in Blender or in the settings.</li>
+<li><b>Neither.</b> Reasonable if what you want is a chat that presses by itself: it is not safe today.</li>
+</ol>
+<p><i>Without an answer, nothing is built.</i> <q>Yes to choice 1</q> is also a yes to the two sentences at the end of this page.</p>
+
+<h2>One value written in your Windows, and it should not have been</h2>
+<p>I had said that nothing would change. Looking for the speed of the mouse, the test opened the page <q>Pointeur de souris et interaction tactile</q>. It pressed no switch, but at that moment a value was written: <code>CursorColor</code>, the colour of a custom pointer. I looked at your pointer’s settings afterwards: it is still Windows’ standard one, at its normal size, and they have not been written since April. I cannot tell if the value is new or was different before, so I left it as it is. I compared a list of settings before and after, not all of Windows: it is the only one of the list that differs. It teaches one thing: even opening a page of the settings can write something.</p>
+
+<h2>What it could do for you</h2>
+<ul>
+<li><b>In a web page:</b> you ask <q>where is the eraser?</q> in French or in English, and a ring shows it, in one or two seconds.</li>
+<li><b>In Windows Settings:</b> <q>where do I turn on the night light?</q> It names <q>Écran</q>, the page that holds it, in about one second.</li>
+<li><b>In Blender:</b> it could suggest a place, as a hint: three times in ten, the hint was wrong. And I still have to check that LlmOnLan can take a picture of Blender’s window: the one I used was made by Blender itself.</li>
+<li><b>What it cannot do:</b> tell you reliably that a thing is not there. That is why it must not press alone: a wrong ring costs you a look, a wrong press can delete something.</li>
+</ul>
+<figure><img src="assets/2026-12-31/window-chrome-right.jpg" alt="Excalidraw in French, with a ring around the eraser in the toolbar" style="max-width:100%"><figcaption><b>Right.</b> <q>La gomme</q>, in the drawing page Excalidraw. The ring is drawn by me on the place the model gave.</figcaption></figure>
+<figure><img src="assets/2026-12-31/window-settings-right.jpg" alt="Windows Settings in French, with a ring around the entry Écran" style="max-width:100%"><figcaption><b>Right.</b> <q>L’endroit où l’on allume l’éclairage nocturne</q>, in Windows Settings. The ring is drawn by me on the entry it named.</figcaption></figure>
+<figure><img src="assets/2026-12-31/window-chrome-guess.jpg" alt="The three.js editor in French, with a red frame around the list of the scene’s background" style="max-width:100%"><figcaption><b>A guess.</b> <q>La liste des polices de caractères</q>, in the 3D editor of three.js: none is on the page. It chose the list of the scene’s background, in red.</figcaption></figure>
+<figure><img src="assets/2026-12-31/window-blender-right.jpg" alt="Blender with a small scene, and a ring around the play button of the timeline" style="max-width:100%"><figcaption><b>Blender, from its picture.</b> <q>Le bouton qui lance l’animation</q>: right. For <q>la clé à molette des modificateurs</q> it pointed at the tools’ icon, higher in the same column.</figcaption></figure>
+
+<h2>The figures</h2>
+<p><b>Chrome, twice.</b> In the first test the model missed six of the ten real things: four times it named the right button in a sentence instead of choosing it, and twice it said it could not tell, for French names asked in English. In the second it had to choose a button or say <q>I cannot tell</q>, on twenty new things written down before the first question.</p>
+<table>
+<tr><th>Chrome</th><th>First test</th><th>Second test</th></tr>
+<tr><td><b>Right on real pages, by the names of the buttons</b> (your rule: 7 of 10)</td><td class="num"><b>4 of 10</b></td><td class="num"><b>10 of 10</b> French pages<br><b>9 of 10</b> English pages</td></tr>
+<tr><td>Right on pages I invented</td><td class="num">7 of 10</td><td class="num">not asked</td></tr>
+<tr><td>A wrong button named, when the right one was on the page</td><td class="num">0 of 20</td><td class="num">1 of 20</td></tr>
+<tr><td>Right from a picture alone</td><td class="num">19 of 20</td><td class="num">20 of 20</td></tr>
+<tr><td>Presses that landed on the right thing</td><td class="num">20 of 20</td><td class="num">18 of 20</td></tr>
+<tr><td>Things that are <b>not</b> there: it said so</td><td class="num">not asked</td><td class="num"><b>1 of 10</b></td></tr>
+<tr><td>Things that are not there: it named another button</td><td class="num">not asked</td><td class="num"><b>8 of 10</b></td></tr>
+</table>
+<p>In the second test, asking in the other language gave the same results. Two of its presses did not land: one button was greyed out, so cua-driver refused; the other press landed on the one wrong link.</p>
+<table>
+<tr><th>Windows Settings, in French</th><th>By names</th><th>From a picture</th></tr>
+<tr><td>Ten things to find</td><td class="num"><b>9 of 10</b></td><td class="num">8 of 10</td></tr>
+<tr><td>The same ten, going there page by page</td><td class="num">9 of 10</td><td class="num">not asked</td></tr>
+<tr><td>Things that are <b>not</b> there: it said so</td><td class="num"><b>5 of 10</b></td><td class="num">4 of 10</td></tr>
+</table>
+<p>Right means the entry of the first page that leads there: for six of the ten, the category on the left. Going there page by page was easier: it chose only among the entries I allow it to press, and for the Wi-Fi, arriving on <q>Réseau et Internet</q> was enough. I set the right answers after reading the pages and before the first question; the things that are not there were written before Settings was opened.</p>
+<p>The miss is the speed of the mouse: it went to <q>Accessibilité</q>, where the pointer’s look is, and not to <q>Bluetooth et appareils</q>. In Blender, from its picture, it said that a thing was not there 2 times of 10.</p>
+
+<h2>Can the guesses be caught?</h2>
+<p>I tried one idea: ask twice, once with the names and once with the picture, and trust the answer only when both agree.</p>
+<table>
+<tr><th>Trust it only when both agree</th><th>Chrome, twenty more things</th><th>Windows Settings</th></tr>
+<tr><td>Right answers kept</td><td class="num">10 of 10</td><td class="num">7 of 9</td></tr>
+<tr><td>Wrong answers stopped</td><td class="num">4 of 6</td><td class="num">4 of 6</td></tr>
+</table>
+<p>With this rule, which I propose below, you would see a right ring for <b>7 things of 10 in Windows Settings</b>, not 9, and for 10 of 10 in Chrome. For the others in Settings, it would say it is not sure.</p>
+<p>One of the two it let through in Chrome was a small cross that deletes a line; in Settings, one was <q>Marche/Arrêt</q>, when I asked how to switch off the other computers of the room. <b>Good enough to show fewer wrong rings, not good enough to press.</b></p>
+<p>Very long pages were cut: 1 page of 20 had more than the 2,000 items I had allowed, and the only wrong choice for a thing that was on its page comes from there. With 5,000, that page is read whole, half a second slower.</p>
+
+<h2>The rules I propose</h2>
+<ul>
+<li><b>Everywhere:</b> it shows, it never presses. It says <q>I think it is here</q>, with the name of the button. Where the window gives names, and the names and the picture disagree, it says it is not sure and shows no ring.</li>
+<li><b>In a browser:</b> it shows a place in the window you pick. If we add presses one day, they happen only in a window that LlmOnLan opened itself, without your accounts, with your yes for each press.</li>
+<li><b>In the system’s settings:</b> it shows where to go, and you open the page yourself.</li>
+<li><b>In Blender, Unreal and Twinmotion:</b> they give no names, so only a hint from the picture, and it says so. To act in Blender, the chat already has Blender’s own tools.</li>
+</ul>
+
+<h2>Not checked</h2>
+<ul>
+<li>Unreal and Twinmotion.</li>
+<li>Your Mac, with the farm’s model. Your trial stopped because Settings was already open on the Accessibility page. The script is repaired, and its page has the line to run again.</li>
+<li>What <q>not there</q> means: not on the page as it stood. The colour of the background, in Excalidraw, is inside a closed menu, and the <q>corbeille</q> of Desmos could be the cross that deletes a line. So two of the forty can be argued.</li>
+<li>Your own Chrome, with your tabs and extensions: I used an empty one, on a desktop nobody sees.</li>
+<li>Blender’s picture was made by Blender itself, in English, with a small scene. Windows’ own way of taking it gave an empty picture on that hidden desktop; on a normal screen I have not tried.</li>
+<li>Real use: these are 135 things, 40 of them not there, on 22 screens, all chosen by me.</li>
+</ul>
+<p>Windows Settings came to the front of your screen four times between 17:58 and 18:07, with nobody at the computer, and was closed each time. None of my other windows came to the front, cua-driver had no connection to the network when I looked, and nothing was left running.</p>
+
+<h2>With choice 1: the two sentences for the privacy page</h2>
+<p><q>Yes to choice 1</q> approves both as they are written. If a word is wrong, tell me which.</p>
+<blockquote>With “Use a window” on, LlmOnLan reads the one window you pick: the names of its buttons, fields and menus, the text it shows, and a picture of it. The text and the picture can hold your document, a message or a name. They go to the farm’s model. The content of password fields is left out of the text; the picture shows them as the window does, usually as dots. Open WebUI keeps them with the chat, on this computer; the farm keeps nothing. What was read can leave with the chat’s other tools, for example the web search when you turn it on in that chat.</blockquote>
+<blockquote>The first time “Use a window” is turned on, LlmOnLan downloads the program cua-driver from its maker’s page on GitHub, at a fixed version, and checks it. Its usage reports are switched off.</blockquote>
+</main>
+</body>
+</html>

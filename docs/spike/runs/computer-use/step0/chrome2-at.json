@@ -1,0 +1,4 @@
+{ "d-eraser": "[data-testid=\"toolbar-eraser\"]", "d-diamond": "[data-testid=\"toolbar-diamond\"]", "d-undo": "[data-testid=\"button-undo\"]",
+  "m-layers": ".control-layers a", "m-share": ".control-share a", "m-route": "a.switch_link[href=\"/directions\"]", "e-play": "#play-sketch", "e-gear": ".toolbar__preferences-button",
+  "g-rss": "a[title=\"Flux RSS\"]", "g-sort": "#sort-search", "h-star": "[data-testid=\"star-button\"]", "h-branch": "button:has([class*=\"RefSelectorBtnTextContainer\"])", "h-issues": "a[data-tab-item=\"issues\"]", "h-logo": "a[aria-label=\"Homepage\"]",
+  "y-theme": ".related select.theme-selector", "y-next": ".related a[accesskey=\"N\"]", "y-source": ".this-page-menu a[href*=\"plain=1\"]", "o-bag": ".shopping-bag__toggle", "o-dark": "button.theme-toggle", "o-size": "input[aria-label=\"font size slider\"]" }

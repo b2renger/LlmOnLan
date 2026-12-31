@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (16:07-18:10), by day: **the chat that shows where to click, tried on real windows**
+
+COMPUTER_USE_PLAN step 0. cua-driver 0.91.0 from a test folder, on an empty Chrome, Blender and Windows Settings; the farm's Qwen4 answers. The figures: [the research](research/COMPUTER_USE_2026-12-31.md) ▸ *Step 0*; [the owner's page](reports/2026-12-31-1811-the-window-trial.html).
+
+- **Chrome and Windows Settings pass the owner's rule, Blender does not** (0 of 10 by names, 7 of 10 from its picture). Unreal and Twinmotion wait for 40 GB of free memory.
+- **The first test of Chrome was the prompt's fault, not the model's:** it named the right button in a sentence in place of choosing it. Obliged to choose or to say *I cannot tell*, 19 of 20.
+- **What decides against presses:** asked for something that is not on the page, it names another thing 8 times of 10.
+- **A test of ours wrote one value in the owner's Windows** (`CursorColor`), by opening a page of Settings, no switch pressed. Seen because the bench compares a list of keys before and after; it kept the names and not the old values, so what was there is not known. Next time: the values too. The owner is told.
+
 ## 2026-12-31 (17:43), by day: **spark-2cb5 serves Glimmer, and the name it kept from the server before**
 
 The two Sparks went to farm-v0.0.73 (spark-59f9 17:28:52 to 17:29:33, spark-2cb5 by 17:30:38), then spark-2cb5 from Nano to Muse Glimmer 1.5: the hand-started Basalt stopped, *Serve with
