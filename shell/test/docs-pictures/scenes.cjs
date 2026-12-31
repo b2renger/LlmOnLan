@@ -141,6 +141,12 @@ const scenes = {
     },
     async 'film-own-blend'(c) { await ownFile(c, 'chaise.blend', 4, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [5, '.film-bl-from'], [6, '.film-bl-draw']]); },
     async 'film-turntable'(c) { await ownFile(c, 'chaise.glb', 5, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [3, '.film-redo'], [5, '.film-change']]); },
+    /** The start of LOL Motion, its six ready-made films in view; none is opened, so the film of the other scenes stays the one that is open. */
+    async 'film-ready'(c) {
+        await films(c); await c.w.until(() => { const i = [...document.querySelectorAll('.film-ready-row img')]; return i.length === 6 && i.every((x) => x.complete) && 1; }, 20000);
+        await c.w.ev(() => { document.querySelector('.film-ready').scrollIntoView({ block: 'center' }); }); await c.sleep(500);
+        await c.shoot([[1, await c.at('.film-ready-row [data-ready="thanks"]')]], { all: true });
+    },
     /** A film of its own, by the farm's model, so the last of LOL Motion: the scenes above work on the film that is open, which is opened again after it. Look at its shots first (--keep), then choose here the one that shows the style best. */
     async 'film-matter'(c) {
         await c.view('motion'); const was = await c.w.ev(async () => { const id = window.LolChat.debug.film.state().projectId; const p = id && (await window.LolChat.app.projects.list()).projects.find((x) => x.id === id && x.kind === 'film'); return p ? p.name : ''; });

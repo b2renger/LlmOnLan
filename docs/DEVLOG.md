@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (22:11-23:11), by day: **six ready-made films, whose every word is a field**
+
+MOTION_IDEAS_PLAN step 7, built, not released. An open day, an exhibition, a project in 20 s, a recipe, a workshop's rules, a thank-you: under the form of LOL Motion, *Or start from one of ours, and change its words*. One press copies the film into a project of the person's own, with a first version in its History. No agent, no model.
+
+- **Ordinary films** (`assets/films/<id>`): 30 shots, 14 to 20 s, silent, five of our styles (*matter and light* twice). No new engine: the page, the fields, the check and *Redo this shot* are those of any film.
+- **English on disk, French beside** (`fr.json`): the French words go in by the same function as the fields, on a computer in French. One set of shots to keep, 30 short lines more.
+- **What a longer word did.** With French words and with another subject (`ready-other.json`), the first drawings had titles cut, one text on another, words on the cake. The library wrote a long text on more lines and never looked at its height: `k.title` and `k.text` now take a `height`, and write smaller until it all fits. The films use it, nothing else changes: a text with no `height` is drawn as before.
+- **Seen by the coordinator, corrected:** the dates (13 March, 1 April to 30 June 2027); rule 1 shows safety glasses, rule 2 a tail with its tie; the letters far from the gear; the bubble off the heads; the works whole at the end of the camera's move; a round cake where there was a loaf. **Seen by me on the French sheets:** the wrong words on the jars (a field's order is the order in the file), two names of three on a dark plate, a title on the light.
+- **Checked:** `film-ready` 9 of 9 (each film played whole in Node, in English, in French and about another subject: a shot that throws, a text out of the fields' reach, a word cut, too small, gone too soon, on another text or on a subject; without the `height`s it fails on two films); the page's own check, with the real letters: 0 fault for the six in English and in French, and for the four flat ones about another subject; `k64` in the real client; lint 0. Drawn on the processor (`test/docs-pictures/ready-films.cjs`): the films in *matter and light* take about 100 s each there, and their speed on a Mac is not measured.
+- **To know:** the pictures of rules 1 and 2 say glasses and hair: another rule needs *Redo this shot*. Wide format only.
+
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 
 MOTION_APPS_PLAN step 0, its last runs. Eleven tries on spark-59f9, one at a time; the table and its pictures: [RESULTS](spike/RESULTS.md) ▸ *The same requests, with what was missing*.
