@@ -21,7 +21,7 @@ import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
 import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
-import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, type AgentMemory, type Compacted } from './agentMemory';
+import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, summaryRoom, type AgentMemory, type Compacted } from './agentMemory';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
@@ -284,7 +284,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; maxTokens?: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -376,7 +376,7 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
         '- id: compaction-basic',
         '  config:',
         `    headroomTokens: ${COMPACT_HEADROOM}`,
-        '    maxTokens: 4096',
+        `    maxTokens: ${summaryRoom(o.maxTokens || 0)}`,
         // A film's list (film.json) is one line a shot, and a person may write 20,000 characters in one. dsh's reader cuts a line at 2,000,
         // and the agent that writes the list again would lose the rest: in a film's folder it reads them whole.
         ...(o.film ? ['- id: tool-fs', '  config:', '    readMaxLineLength: 40000'] : []),
@@ -1045,7 +1045,7 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), maxTokens: o.maxTokens, skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {

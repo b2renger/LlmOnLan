@@ -76,6 +76,9 @@ export default (test) => {
     for (const id of ['tool-pwsh', 'tool-bash', 'tool-jobs']) assert.ok(c.includes(`- { id: ${id}, disabled: true }`), id);
     // Compaction fits a small window: its default 65536-token headroom made it never compact on 32k (P5-L spike).
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
+    // The summary's room: a model that thinks took 4,490 tokens for one (Qwen4, 2026-12-31), and a cut summary compacts nothing.
+    const room = (/** @type {number} */ maxTokens) => Number(/headroomTokens: 4096\n {4}maxTokens: (\d+)/.exec(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 131072, skillsDir: '/s', maxTokens }))[1]);
+    assert.deepEqual([4096, 8192, 24576, 32768].map(room), [4096, 6144, 8192, 8192]);
   });
 
   test('studio: the model is declared as seeing pictures only when the farm says it does (PICTURE_TO_PAGE step 2)', () => {

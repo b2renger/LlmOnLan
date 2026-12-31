@@ -7,6 +7,11 @@ export const COMPACT_HEADROOM = 4096;
 /** How long "Compact now" may take: the farm's model reads the whole conversation again, then writes the summary. */
 export const COMPACT_MS = 5 * 60_000;
 
+/** PURE. The room dsh gives the model to write the summary, its thinking counted. Qwen4 took 1,450 to 4,490 tokens for one, and
+ *  Glimmer's was cut at 4096 (2026-12-31): dsh then compacts nothing. Three quarters of a reply's room, so that a
+ *  conversation that is over its trigger still leaves place for it; 8192 at most, about three minutes on the slowest farm we have. */
+export const summaryRoom = (maxTokens: number): number => Math.min(8192, Math.max(4096, Math.floor(maxTokens * 3 / 4)));
+
 /** What the page is told. `exact`: the farm counted it (the last step's own usage); otherwise dsh estimates, and so it is said. The three
  *  parts are always dsh's estimate, brought to the same total. `null`: no session holds this chat now. */
 export interface AgentMemory { used: number; exact: boolean; window: number; compactAt: number | null; rules: number; talk: number; read: number }
