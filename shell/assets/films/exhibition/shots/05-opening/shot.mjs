@@ -2,7 +2,7 @@ import { spring, out, breathe } from '/lol-stage.mjs';
 import { chrome } from '../../look.mjs';
 export default (k) => ({
   ground: '#e7a92c', size: 'close', to: 'medium', from: 'front', set: 'plain',
-  words: [{ say: 'Welcome', on: 'floor', at: 0.9, color: 'ink' }, { say: 'Thursday 3 April, 6 pm · Main gallery', on: 'caption', at: 1.5 }],
+  words: [{ say: 'Welcome', on: 'floor', at: 0.9, color: 'ink' }, { say: 'Thursday 1 April, 6 pm · Main gallery', on: 'caption', at: 1.5 }],
   things: (t) => ({
     ring: { kind: 'ring', at: [-0.2, 1.12 - 2 * (1 - spring(t, -0.2, 1.1, 0.45)), -1], size: [1.15, 0, 0.1], turn: [0, 16 * Math.sin(t * 0.9), 0], color: 'a', matter: 'lacquer' },
     one: { kind: 'figure', name: 'person', at: [-1.35, 0, 0], high: 1.45, pose: 'point', top: 'a', legs: 'ink', who: 2 },

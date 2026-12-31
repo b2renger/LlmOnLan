@@ -8,6 +8,6 @@ export default (k) => ({
       ['wave', 'stand', 'cheer', 'wave', 'hold', 'cheer', 'wave'].forEach((pose, i) => k.put(g, 'person', { who: i * 1.9 + 1, top: ['a', 'c', 'white', 'c', 'a', 'white', 'c'][i], legs: 'ink', x: 220 + i * 285, y: 985 + (i % 2) * 30, size: 600 - (i % 3) * 34, pose, face: i > 3 ? -1 : 1, show: prog(t, -0.6 + i * 0.18, 0.1 + i * 0.18) }));
       k.at(g, { x: 220 + 4 * 285 - 150, y: 730, scale: 0.8, show: prog(t, 0.6, 1.1) }, () => k.shape(g, 'M0 110 C-150 10 -140 -110 -62 -110 C-26 -110 -6 -86 0 -66 C6 -86 26 -110 62 -110 C140 -110 150 10 0 110 Z', 'a'));
     });
-    k.title(g, 'to everyone who helped', { x: 960, y: 90, size: 150, width: 1660, align: 'center', color: 'ink', show: prog(t, 0.4, 1.3) });
+    k.title(g, 'to everyone who helped', { x: 960, y: 90, size: 150, width: 1660, height: 230, align: 'center', color: 'ink', show: prog(t, 0.4, 1.3) });
   },
 });

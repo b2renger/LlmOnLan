@@ -13,7 +13,7 @@ export default (k) => ({
       k.put(g, spoon, { x: 1420 + Math.cos(a) * 270, y: 660 + Math.sin(a) * 60, size: 900, turn: 0.28 * Math.cos(a) + 0.12 });
       k.put(g, bowl, at);
     });
-    k.title(g, 'Mix\ngently', { x: 110, y: 150, size: 180, width: 700, color: 'white', show: prog(t, 0.2, 1.2) });
-    k.title(g, 'two minutes', { x: 116, y: 850, size: 92, width: 760, color: 'white', show: prog(t, 0.9, 1.6) });
+    k.title(g, 'Mix\ngently', { x: 110, y: 150, size: 180, width: 700, height: 420, color: 'white', show: prog(t, 0.2, 1.2) });
+    k.title(g, 'two minutes', { x: 116, y: 850, size: 92, width: 700, height: 200, color: 'white', show: prog(t, 0.9, 1.6) });
   },
 });

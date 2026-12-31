@@ -1,5 +1,5 @@
 { "title": "Un projet en vingt secondes", "shots": {
-  "01-idea": { "name": "L’idée", "ask": "Parmi des boules grises, une autre tombe, rebondit et s’allume : c’est l’idée.", "words": ["Une idée"] },
+  "01-idea": { "name": "L’idée", "ask": "Parmi des boules grises, une autre tombe, rebondit et s’allume : c’est l’idée.", "words": ["Tout part d’une idée"] },
   "02-drawing": { "name": "Le dessin", "ask": "Sur une grande feuille, un crayon dessine la forme de l’objet.", "words": ["D’abord, un dessin"] },
   "03-parts": { "name": "Les pièces", "ask": "Les pièces de l’objet arrivent de tous les côtés et se rejoignent.", "words": ["Trois pièces, rien de collé"] },
   "04-works": { "name": "Ça marche", "ask": "De tout près, l’objet prend vie : son milieu s’allume.", "words": ["Ça marche"] },

@@ -12,4 +12,3 @@ export const envelope = (k, g, o) => {
 envelope.h = 300; envelope.w = 480;
 /** A balloon and its string: 520 high with it; a name is written on it. */
 export const balloon = (k, g, o) => { const w = Math.sin((o.t || 0) * 1.7 + (o.shift || 0)) * 18; k.line(g, path(`M0 -170 C${w} -110 ${-w} -60 ${w} 0`), 'ink', 7); k.shape(g, path('M-22 -166 L22 -166 L0 -196 Z'), o.color); k.shape(g, circle(0, -350, 176, 170), o.color, { depth: 1.4 }); };
-balloon.h = 520; balloon.w = 340;

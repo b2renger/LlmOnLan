@@ -1,7 +1,7 @@
 { "title": "The rules of the workshop", "lang": "en", "width": 1920, "height": 1080, "style": "bd", "palette": "pop", "letters": "anton", "look": true, "shots": [
   { "id": "01-title", "name": "The title", "seconds": 2.8, "ask": "A big wheel turns, and somebody bursts in and points at the title." },
-  { "id": "02-first", "name": "Rule 1", "seconds": 2.8, "ask": "The first rule, with a large number, and somebody who shows it." },
-  { "id": "03-second", "name": "Rule 2", "seconds": 2.8, "ask": "The second rule, from the other side, with somebody who thinks about it." },
+  { "id": "02-first", "name": "Rule 1", "seconds": 2.8, "ask": "The first rule: safety glasses come down on somebody's face." },
+  { "id": "03-second", "name": "Rule 2", "seconds": 2.8, "ask": "The second rule, from the other side: somebody tightens the tie of their long hair." },
   { "id": "04-third", "name": "Rule 3", "seconds": 3.6, "ask": "The third rule: the big wheel shakes, then stops." },
   { "id": "05-ask", "name": "Any question", "seconds": 3.4, "ask": "Everybody is glad, and one of them says the last word in a bubble." }
 ] }

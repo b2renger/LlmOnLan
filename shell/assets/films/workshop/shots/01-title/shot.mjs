@@ -8,6 +8,6 @@ export default (k) => ({
       k.put(g, 'gear', { x: 1470, y: 1010, size: 940, color: 'b', t: t * 1.5 }); k.put(g, 'gear', { x: 1905, y: 520, size: 460, color: 'a', t: -t * 3 });
       k.put(g, chief, { x: 1420, y: mix(2100, 1360, prog(t, 0.15, 0.7, 'back')), size: 900, pose: 'point', face: -1 });
     });
-    k.title(g, 'Workshop\nrules', { x: 100, y: 170, size: 330, width: 900, color: 'white', show: prog(t, 0.35, 1.1) });
+    k.title(g, 'Workshop\nrules', { x: 100, y: 170, size: 330, width: 830, height: 640, color: 'white', show: prog(t, 0.35, 1.1) });
   },
 });

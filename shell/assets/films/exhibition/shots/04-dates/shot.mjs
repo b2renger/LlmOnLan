@@ -1,7 +1,7 @@
 import { out, both, breathe } from '/lol-stage.mjs';
 export default (k) => ({
   ground: '#0f1c3d', mirror: 0.4, size: 'close', to: 'medium', from: 'left low', leave: 'up',
-  words: [{ say: '3 April to 30 June', on: 'wall', at: 1.2, glow: 0.8 }],
+  words: [{ say: '1 April to 30 June', on: 'wall', at: 1.2, glow: 0.8 }],
   things: (t) => ({
     glass: [
       { kind: 'box', at: [-0.62, 0.5, 0], size: [0.26, 0.5, 0.14], round: 0.05, turn: [0, 18, 0], color: 'a', matter: 'glass' },

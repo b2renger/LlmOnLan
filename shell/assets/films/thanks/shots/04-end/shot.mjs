@@ -7,6 +7,6 @@ export default (k) => ({
       for (let i = 0; i < 26; i += 1) { const x = rand(i) * 2300 - 190; const u = ((t * (0.16 + 0.1 * rand(i + 9)) + rand(i + 50)) % 1); k.shape(g, circle(x, mix(-120, 1220, u), 20 + 34 * rand(i + 80)), ['a', 'b', 'd', 'white'][i % 4], { depth: 0.7 }); }
       k.at(g, { x: 960, y: 520, scale: 3.5 * beat, show: prog(t, -0.3, 0.6) }, () => k.shape(g, HEART, 'a', { depth: 1.5 }));
     });
-    k.title(g, 'See you\nnext year', { x: 960, y: 330, size: 140, width: 640, align: 'center', color: 'ink', show: prog(t, 0.6, 1.4) });
+    k.at(g, { y: 490 - 540 }, () => k.title(g, 'See you\nnext year', { x: 960, size: 150, width: 570, height: 340, align: 'center', color: 'ink', show: prog(t, 0.6, 1.4) }));
   },
 });

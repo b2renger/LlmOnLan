@@ -10,6 +10,6 @@ export default (k) => ({
         k.put(g, 'person', { x: from + Math.min(t, 9) * 235, y: 1040 + i * 14, size: 400 + i * 22, pose: 'walk', who: i + 2, top, legs: 'ink' });
       });
     });
-    k.title(g, '10 am to 5 pm', { x: 110, y: 100, size: 170, width: 780, show: prog(t, 0.3, 1.1) });
+    k.title(g, '10 am to 5 pm', { x: 110, y: 100, size: 170, width: 700, height: 420, show: prog(t, 0.3, 1.1) });
   },
 });

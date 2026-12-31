@@ -11,7 +11,11 @@ steam.h = 380; steam.w = 320;
 export const dish = (k, g, o) => {
   const up = o.up || 0;
   k.shape(g, path('M-300 -30 L300 -30 L230 0 L-230 0 Z'), 'ink');
-  if (up > 0) { k.shape(g, path('M-190 -30 C-200 -150 -110 -190 0 -190 C110 -190 200 -150 190 -30 Z'), 'c'); for (const x of [-90, 0, 90]) k.line(g, path(`M${x - 24} -90 C${x - 14} -128 ${x + 6} -146 ${x + 26} -158`), 'white', 12); for (const s of [-1, 1]) k.shape(g, path(`M${s * 150} -40 C${s * 170} -110 ${s * 250} -120 ${s * 272} -104 C${s * 262} -60 ${s * 210} -30 ${s * 150} -40 Z`), 'd'); }
+  if (up > 0) {      // a round cake seen from the side: two layers, cream, three fruits
+    k.shape(g, box(-172, -196, 344, 166, 20), 'c'); k.shape(g, box(-176, -124, 352, 24, 12), 'white', { depth: 0.3 });
+    for (const [x, y, r] of [[-92, -232, 27], [92, -232, 27], [0, -242, 33]]) { k.shape(g, circle(x, y, r), 'a'); k.shape(g, path(`M${x} ${y - r} C${x + 6} ${y - r - 26} ${x + 34} ${y - r - 30} ${x + 44} ${y - r - 18} C${x + 30} ${y - r - 4} ${x + 12} ${y - r + 2} ${x} ${y - r} Z`), 'd', { depth: 0.4 }); }
+    k.shape(g, path('M-180 -192 C-180 -216 -152 -222 0 -222 C152 -222 180 -216 180 -192 L180 -172 C180 -150 146 -150 146 -172 C146 -188 116 -188 116 -166 L116 -156 C116 -134 82 -134 82 -156 C82 -184 42 -184 42 -164 C42 -144 8 -144 8 -166 C8 -188 -36 -188 -36 -160 L-36 -152 C-36 -130 -72 -130 -72 -152 C-72 -184 -112 -184 -112 -168 C-112 -148 -180 -148 -180 -170 Z'), 'white');
+  }
   g.save(); g.translate(up * 1.1, -up); g.rotate(up * 0.0014);
   k.shape(g, path('M-250 -34 C-250 -230 -130 -310 0 -310 C130 -310 250 -230 250 -34 Z'), 'a', { depth: 1.5 }); k.line(g, path('M-180 -90 C-176 -190 -120 -240 -60 -256'), 'white', 16); k.shape(g, circle(0, -330, 34), 'c');
   g.restore();
