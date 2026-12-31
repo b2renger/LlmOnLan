@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (07:36-10:26), by day: **the same films, better filmed** (branch `film-matter`, not on `main`)
+
+FILM_CRAFT_PLAN step 3, second part ([the page, with the films](reports/2026-12-31-1026-the-same-films-better-drawn.html)). Twelve films the farm's model had written were frozen, and only the library changed: what the eye found in them had to go without a word of a film being rewritten. Then four new sentences, to see faults nobody had met yet.
+
+- **Glass** showed only the empty room: a thing in it, or behind it, was not drawn, though the check advised glass to show it. Now it is seen, bent and tinted; glass throws a pale shadow; a glass that shines is a lamp, seen through another glass. A glass behind a glass is still not seen, and nothing says so.
+- **What shines** lights the ground and its neighbours, keeps its colour, and throws no shadow.
+- **No empty picture** at an opening or a cut (before: 1.6 s in all over five of the twelve films).
+- **Words** are placed from a map of what hides the wall, down to the line the letters stand on. A lamp, a star or the moon on a letter counts four times.
+- **A movement no longer runs backwards.** `spring()` takes how long it lasts, `out()`, `into()` and `both()` when they end; the model wrote `out(t, 0.72, 0.45)` for "from 0.72 s, lasting 0.45 s". 12 of 124 films had one, and nothing said it. An end written before its start is now a length.
+- **Round things are round.** The globe, the ball, the bulb, the drop, the mug, the flask, the trophy, the rocket and the sun were raised cushions: a coin when seen from the side, in a film where the Earth turns. Their outline is now turned round its axis in the shader.
+- **A bulb** has its rays only when it is lit, and keeps its size as it lights.
+- **The check:** a thing shut inside an opaque figure is said (it was said of plain forms only); what is beside the picture is no longer counted; what is far from a ray is skipped (the water's film: 1.7 s with the new library before that, 0.27 s after; 0.70 s this morning).
+- **Before and after, the twelve films:** empty pictures 1.6 s to 0; faults the program reports 1 to 0, and that one went because the check no longer complains of what is hidden in a thing that shines, not because the film got better.
+- **Costs** (RTX PRO 6000, sixteen films, this morning's library and the last one in turn): the usual picture is cheaper in 15 films (*atelier* 3.2 to 1.8 ms, *imprimer* 5.2 to 4.2), not in *ampoule* (5.2, 5.3); **the heaviest is dearer in 4**: *bienvenue* 6.9 to 7.0, *eolienne* 4.8 to 5.6, *abeilles* 3.9 to 4.9, *ampoule* 7.5 to 11.6. The aim "no dearer anywhere" is not met. The first film in a fresh program opens in 7.7 to 8.1 s, against 10.6 to 11.7; the next ones in about half the time.
+- **A figure's relief** took 60 ms of the processor for each pose (a waving arm, a turning globe): the distance to the edge skips what has no edge, the smoothing reads memory in order. 110 figures compared cell by cell, no gap above 0.0001; 62.6 to 26.8 ms. What only its colours change keeps its relief.
+- **Beads melted into one lump** when the film asked for a melt wider than the thing: at most 2.5 times its size now. **The globe's lines** made loops at the pole once turned: half ellipses now.
+- **Memory** of a film's window, all its processes, after two plays: *nuit* (many figures) 1,400 to 1,470 MB before, 1,030 to 1,103 now; *expo* 570. Each figure kept two canvases on the card; one sheet serves them all now, and only the finished colours are kept. The pictures are the same to the last bit; keeping the figures shown last, instead of the first drawn, puts them in other cells of the texture, and the card's rounding then differs (458 of 518,400 values at most, by 11 of 255 at most).
+- **Four new sentences** (a light bulb, day and night, a volcano, a workshop's notice), Qwen4-35B-A3B on this computer's farm, one at a time, 0 clients: with the library of 08:54, 1, 1, 3 and 2 rounds, no fault left. **Again with the last one**, to see whether a stricter check sends the model into a loop: 1, 2, 2 and 2 rounds (a light bulb, day and night, a volcano, the workshop). Two of the three second rounds were a slip of syntax, the third an older check (a nearly black second); none came from the new checks.
+- **Four wrong explanations of mine, each corrected by a measure:** the rings on the floor round a figure were the blurred border of its cell, not the shadow's own cut; pictures that differed for the same film were the graphics card's rounding, not a pose; "the heaviest is lighter" was true of eight films, not of twelve; and the last gap between two libraries came from the order in which figures are forgotten, not from colours already multiplied by their transparency.
+- **LOL Motion** (on `next`, for v0.2.38): *Redo* pressed as the film finds a fault by itself was lost without a word. The person's goes first now.
+- **Checked:** units 2343 passed, 0 failed, 1 skipped; lint 0; LOL Motion's 14 scenarios, 14 passed; six of the seven flat styles drawn before and after (only the globe's edge lines are thinner).
+- **Not done:** a film made inside LOL Motion with the last library and the farm's model. Tried twice; my own guard closed the client each time, at 12 GB of free commit (the live farm runs here; the first floor was 15, lowered once after measuring). The whole harness was not run on this branch. No Mac. No class.
+
+**Strata** (the side task): the pin stays at 0.2.46. From 0.2.47 on, it keeps conversations on the disk by default for Qwen4 ([TOOL_UPDATES](research/TOOL_UPDATES_2026-12-31.md)).
+
 ## 2026-12-31 (02:30-05:45), by night: **films with matter and light, written by the farm's own model** (branch `film-matter`, not on `main`)
 
 FILM_CRAFT_PLAN step 3, first part, and step 4 tried. The owner's words of 01:50. Not in v0.2.37: it waits for the owner's yes and a timing on a Mac's graphics chip.

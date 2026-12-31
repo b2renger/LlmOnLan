@@ -60,6 +60,8 @@ the eight is 1 min 9 s and 28,000 tokens. The picture of the design show changes
 
 Size **L**, in small releases.
 
+**The faults the eye found, corrected in the library, 2026-12-31 (07:36 to 10:26)** ([the same films, before and after](../reports/2026-12-31-1026-the-same-films-better-drawn.html), the DEVLOG's entry of that hour): what stands in glass is seen, what shines throws no shadow, round things are round, no empty picture, words clear of what hides them, no movement run backwards. The twelve frozen films: no fault the program finds, no empty picture. The heaviest picture is dearer in 4 films of sixteen. **Left:** a film made inside LOL Motion with this library and the farm's model, an Apple chip, a class; a glass behind a glass; words too small or too pale are not said.
+
 **Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes and one timing on an Apple graphics chip.
 - **The camera places itself.** The model says what a shot shows, how near and from which side; the program finds the place from which every word can be read, holds the thing close first, then makes room for its word.
 - **Known things are figures:** a person (who walks, points, thinks), a school, a robot, a tree, a lamp, a laptop and others, given by their name; any other thing is drawn by the model in a few paths, and the program gives it its volume.
