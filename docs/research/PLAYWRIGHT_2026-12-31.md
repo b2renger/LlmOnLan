@@ -1,8 +1,8 @@
 # A browser for LOL Vibe's agent: Playwright MCP, or our own window (2026-12-31)
 
 **The answer: our own hidden window, not Playwright MCP.** With the farm's model, both found every fault we had planted (27 of 27), without
-one false alarm. Ours is lighter for the model, needs no Chrome or Edge, puts nothing in the installer, and is closed. Playwright MCP is not, unless we
-close it ourselves.
+one false alarm. Ours is lighter for the model, needs no Chrome or Edge, puts nothing in the installer, and has better walls: Playwright MCP is open unless we
+close it ourselves. (One gap is common to our windows: the look-up of a name.) **Our window was not tried on the five pages the agent made itself.**
 
 **What we did not expect:** told to check, the agent that only reads its own code again, with no browser, found 23 of 27.
 
@@ -70,7 +70,7 @@ what it must refuse.
 
 - `browser_run_code_unsafe` is one of the 25, and **no option takes it out**. Its own description says it is *"RCE-equivalent"*:
   it can run any program. Our agent's connection to such servers has no way to leave a tool out either. So a filter of ours must
-  stand between the two (tried: 60 lines).
+  stand between the two (tried: 50 lines).
 - *Closed by us* means that filter, plus a proxy that leads nowhere, plus a script that takes the WebRTC names out of every page.
 - Our window has the walls of the page check that ships since v0.2.28. Nothing was added to them.
 - **Not tried:** the look-up of a name (`dns-prefetch`), which is still open in our page check ([RUN_SAFETY](RUN_SAFETY_2026-12-30.md)),
@@ -87,7 +87,8 @@ Both turn a page into a list of names. In tokens, counted by the farm:
 | A school dashboard | 660 | 218 |
 | 150 chairs, each with a link and a button | **18,373** | 4,981 (cut at 12,000 characters) |
 | A picture of the page, 1280 × 720 | 882 | 882 |
-| The tools' descriptions, in every request | 5,170 for its 25 tools; about 2,900 for the 13 we kept | 828 for 8 |
+| What the tools add to the agent's first request, measured in the runs | 2,900, for the 13 tools we kept | 1,100, for 8 |
+| The descriptions alone, counted | 5,170 for all 25 | 828 for 8 |
 
 - Playwright's list is more complete, and better tested. **Ours lost words** on the first try (a text beside a block), seen
   only because we compared the two. Such a reader needs a test on real pages.
@@ -124,7 +125,8 @@ this page for this request, check it as the person would, on a computer and on a
 
 **What it says:**
 
-- **Playwright finds no more than our window.** Both found all, and neither gave a false alarm.
+- **Playwright finds no more than our window on these pages.** Both found all, and neither gave a false alarm. The ways differ: with Playwright the agent often
+  ran a line of code in the page to measure something (69 times in the first set). Our window has nothing for that.
 - **Ours costs less:** about a quarter fewer new tokens, and about a third less time. The computer and the farm did other work in between, so read
   the seconds as an order of size.
 - **Reading alone is strong.** It found 23 of 27, in the same time. Its four misses are all of one kind: **something lies over a button** (three
@@ -137,6 +139,7 @@ this page for this request, check it as the person would, on a computer and on a
 One check each way, Playwright and reading (our window's turn was over). Each claim was tried or read in the code by hand, and **all were true**.
 
 - Playwright: four faults, one on each page but the calendar. Reading: three, on two pages. What each found is in [the plan](../plans/VIBE_BROWSER_PLAN.md).
+- The largest held 36,000 tokens of the model's memory at its end.
 - On these pages of 290 to 770 lines, a check took 96 to 197 seconds with Playwright and 84 to 228 by reading. Making the page had taken 36 to 80.
 - On the drawing page the agent drew by writing code for the page (`browser_evaluate`). **Our trial window has no way to draw.**
 - One claim is left out: the agent said that the address we gave did not exist. It was right, and it was our mistake: it had called its page `timer.html`.
@@ -165,6 +168,10 @@ Taking the frames through the debugger, as our own tests do, gives 60 too, but i
 ## Not checked
 
 - A Mac: neither way was run on one.
+- **The page check's frames in the real client.** The 8 frames were counted with the shipped code, in a test program, with the graphics card switched off.
+- Our window's walls and its memory, again, in its last form. They were measured before it drew in memory. The walls are in the session, which
+  did not change.
+- The look-up of a name, in either way.
 - Another model than Qwen4. Another version of Playwright MCP than 0.0.88.
 - Thirty people at once. The figures are for two checks at a time on one Spark.
 - What Edge and Chrome send to Microsoft and Google when they start.
