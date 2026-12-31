@@ -1914,8 +1914,8 @@ const OWN_ONLY = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-i
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
  * `tables`: a film's tables, at /lol-table/<id>.json (tables.ts), on both. A file of a film that was made of a table is at
  * /lol-table/<its place> and refused at its own: lol-film.mjs plays it and knows what it is, and no program of the agent draws
- * it (the fence lets none name /lol-table/), whatever name the file has by now. On this computer a table's cells are for a page
- * that holds a key: it gets one as it is opened, and gives it back before it loads the program of a shot (lol-film.mjs).
+ * it (the fence lets none name /lol-table/), whatever name the file has by now. On this computer both are for a page that
+ * holds a key (/lol-table/<key>/...): it gets one as it is opened, and gives it back before it loads the program of a shot (lol-film.mjs).
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
     extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
@@ -1932,12 +1932,15 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         let rel = ''; let query = new URLSearchParams();
         try { const u = new URL(req.url || '/', 'http://x'); query = u.searchParams; rel = decodeURIComponent(u.pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
         if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+        if (!lan && /^lol-table(?:\/|$)/i.test(rel)) {
+            const [, key, what] = /^lol-table\/([0-9a-f]{32})\/(.+)$/.exec(rel) || []; if (!key || !keys.has(key)) { res.writeHead(404).end(); return; }
+            if (what === 'read') { keys.delete(key); res.writeHead(204).end(); return; } rel = `lol-table/${what}`;
+        }
         // A table is answered here or not at all: a file that the agent wrote under that name would pass for the person's figures.
         const film = !!tables && tables.film(id); const asked = film ? /^lol-table\/(?!table-\d+\.json$)(.+\.\w+)$/.exec(rel) : null;
         if (asked) rel = asked[1];
         else if (/^lol-table(?:\/|$)/i.test(rel)) {
-            const key = String(query.get('key') || ''); if (rel === 'lol-table/read' && keys.delete(key)) { res.writeHead(204).end(); return; }
-            const table = tables && (lan || keys.has(key)) ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan, Number(query.get('shot') ?? -1), String(query.get('lang') || '')) : null;
+            const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan, Number(query.get('shot') ?? -1), String(query.get('lang') || '')) : null;
             if (!table) { res.writeHead(404).end(); return; }
             res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : table); return;

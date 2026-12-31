@@ -72,8 +72,9 @@ async function drawing(at) {
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
 
+/** Lent to this page as it is opened, for a film with a table: what is read with it, before the program of a shot is loaded (src/main/studio.ts ▸ fileServer). '' on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || ''); const TABLE = KEY ? `/lol-table/${KEY}/` : '/lol-table/';
 /** Where a file of the film is, or null. One that was made of the person's table, by a card of ComfyQ, is known by its bytes, whatever its name and its line say now (src/main/tables.ts): LlmOnLan's server gives it at another address, to this file and to no program of a shot, and `own` says what may be said of it. @param {string} at @returns {Promise<{at: string, own?: () => string}|null>} */
-const where = (at) => fetch(at, { method: 'HEAD' }).then((r) => (r.ok ? { at } : r.status === 403 ? { at: `/lol-table/${at}`, own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : null), () => null);
+const where = (at) => fetch(at, { method: 'HEAD' }).then((r) => (r.ok ? { at } : r.status === 403 ? { at: `${TABLE}${at}`, own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : null), () => null);
 
 /** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
 async function byHand(s, name) {
@@ -90,11 +91,10 @@ async function byHand(s, name) {
     } };
 }
 
-/** What the tables of the film are asked with, until it is given back (src/main/studio.ts ▸ fileServer). '' for a film without one, and on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || '');
 /** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
 async function charted(s, k, i, name, lang) {
   const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
-  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json?shot=${i}&lang=${lang}&key=${KEY}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`${TABLE}${id}.json?shot=${i}&lang=${lang}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
   const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
   if (!table || (!table.drawn && (!Array.isArray(table.columns) || !Array.isArray(table.rows)))) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
   // `drawn`: this page is on the network, and gets what the chart shows.
@@ -102,8 +102,8 @@ async function charted(s, k, i, name, lang) {
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
-/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang */
-async function load(line, k, i, name, lang) {
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang @param {() => any} ready it has what it plays of the film, but its program: wait for the others */
+async function load(line, k, i, name, lang, ready) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
   const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
@@ -118,7 +118,7 @@ async function load(line, k, i, name, lang) {
   try {
     const hand = await byHand(s, name);
     if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
-    const m = await import(new URL(there.at, document.baseURI).href);
+    await ready(); const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
@@ -137,10 +137,10 @@ async function start() {
   const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  // The charts first: the program of a shot is loaded when the page can ask for no table any more.
-  const one = (/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang); const charts = rows.map((/** @type {any} */ s, /** @type {number} */ i) => (s.chart && typeof s.chart === 'object' ? one(s, i) : null));
-  if (KEY) { await Promise.all(charts); await fetch(`/lol-table/read?key=${KEY}`); }
-  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => charts[i] || one(s, i))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  // No program is loaded before every shot has read what it plays of a table, and the key is given back: it would read it too, and draw it, or say it in an error, for the farm's model.
+  let left = rows.length; /** @type {(v?: any) => void} */ let all = () => {}; const read = new Promise((r) => { all = r; }).then(() => KEY && fetch(`${TABLE}read`)).catch(() => null);
+  const one = (/** @type {any} */ s, /** @type {number} */ i) => { let said = false; const ready = () => { if (!said) { said = true; left -= 1; if (!left) all(); } return KEY ? read : null; }; return load(s, k, i, once[i], lang, ready).finally(ready); };
+  let shots = rows.length ? await Promise.all(rows.map(one)) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });

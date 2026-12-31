@@ -17,7 +17,7 @@ const FILM = 'visiteurs-abcd1234'; const TABLE = { name: 'MARK-FILE.csv', column
 /** @returns {Promise<{status: number, body: string, policy: string, key: string}>} */
 const get = (/** @type {string} */ base, /** @type {string} */ at, host = '', method = 'GET', dest = '') => new Promise((ok, no) => { const u = new URL(base); const req = http.request({ host: '127.0.0.1', port: u.port, path: at, method, headers: { host: host || u.host, ...(dest ? { 'sec-fetch-dest': dest } : {}) } }, (res) => { let body = ''; res.setEncoding('utf8'); res.on('data', (d) => { body += d; }); res.on('end', () => ok({ status: res.statusCode || 0, body, policy: String(res.headers['content-security-policy'] || ''), key: (/^lol;desc="(\w+)"$/.exec(String(res.headers['server-timing'] || '')) || [])[1] || '' })); }); req.on('error', no); req.end(); });
 /** What a page that was just opened there is answered. @param {string} base @param {string} at */
-const opened = async (base, at) => get(base, `${at}${at.includes('?') ? '&' : '?'}key=${(await get(base, '/index.html', '', 'GET', 'iframe')).key}`);
+const opened = async (base, at) => get(base, at.replace(/^\/lol-table\//, `/lol-table/${(await get(base, '/index.html', '', 'GET', 'iframe')).key}/`));
 
 export default (/** @type {any} */ test) => {
   const { createTables, installTables, sound } = built('tables.js');
@@ -100,13 +100,13 @@ export default (/** @type {any} */ test) => {
   test('tables: a page is given its tables as it opens, and none once it has given its key back: the program of a shot finds nothing to read; the next page, and the one beside it, have their own', async () => world(async (l) => {
     const studio = built('studio.js').createStudio({ ...l.deps, farm: () => null, runtime: () => null, emit: () => {}, tables: l.tables, lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] }, pageLibs: path.join(SHELL, 'assets', 'agent-page') });
     try {
-      const own = (await studio.serve(FILM)).url; const lan = (await studio.share(FILM, true)).urls[0]; fs.writeFileSync(path.join(l.film, 'index.html'), 'x'); const open = async (dest = 'iframe', at = '/') => (await get(own, at, '', 'GET', dest)).key; const ask = async (/** @type {string} */ key) => (await get(own, `/lol-table/table-1.json?key=${key}`)).status;
+      const own = (await studio.serve(FILM)).url; const lan = (await studio.share(FILM, true)).urls[0]; fs.writeFileSync(path.join(l.film, 'index.html'), 'x'); const open = async (dest = 'iframe', at = '/') => (await get(own, at, '', 'GET', dest)).key; const ask = async (/** @type {string} */ key) => (await get(own, `/lol-table/${key}/table-1.json`)).status;
       assert.equal(await open(), '', 'a film without a table'); l.tables.add(FILM, 'table-1', TABLE); l.charts({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Vis' });
       const [one, beside, checked] = [await open(), await open(), await open('document', '/index.html')]; assert.equal(new Set([one, beside, checked, '']).size, 4); assert.deepEqual([await ask(one), await ask(one), await ask(beside), await ask(checked)], [200, 200, 200, 200], 'as many charts as it has');
-      assert.equal((await get(own, `/lol-table/read?key=${one}`)).status, 204); assert.deepEqual([await ask(one), await ask(''), await ask('x'), await ask(beside)], [404, 404, 404, 200]); assert.equal(await ask(await open()), 200, 'loaded again');
+      assert.equal((await get(own, `/lol-table/${one}/read`)).status, 204); assert.deepEqual([await ask(one), await ask(''), await ask('x'), (await get(own, '/lol-table/table-1.json')).status, await ask(beside)], [404, 404, 404, 404, 200]); assert.equal(await ask(await open()), 200, 'loaded again');
       for (const dest of ['empty', 'script', 'image', 'object', 'embed', 'worker', 'serviceworker']) assert.equal(await open(dest), '', `${dest}: a program that reads the page`); assert.equal((await get(lan, '/', new URL(lan).host)).key, '', 'the network gets what each chart draws, and no key');
       // In the page itself: no program of a shot is loaded before the key is given back.
-      const page = fs.readFileSync(path.join(SHELL, 'assets', 'agent-page', 'lol-film.mjs'), 'utf8'); const back = page.indexOf('/lol-table/read?key='); assert.ok(back > page.indexOf('const charts = rows.map(') && back < page.indexOf('charts[i] || one(s, i)'));
+      const page = fs.readFileSync(path.join(SHELL, 'assets', 'agent-page', 'lol-film.mjs'), 'utf8'); assert.match(page, /await ready\(\); const m = await import\(/); assert.equal((page.match(/await import\(new URL/g) || []).length, 1);
     } finally { await studio.dispose(); }
   }));
 
@@ -129,8 +129,8 @@ export default (/** @type {any} */ test) => {
       // Booked with its table, and landed after LlmOnLan was closed, the table taken out, and the line written again.
       hold = true; await book('01-a', ofTable); jobs.end(); hold = false; jobs = start(); l.tables.remove(FILM, 'table-1'); list({ id: '01-a', file: 'clip-1.mp4' }); await settle(); assert.equal(jobs.of(FILM)[0].file, 'clip-1.mp4'); jobs.took(FILM, '01-a'); l.tables.add(FILM, 'table-1', TABLE);
       await book('02-b', { what: 'picture', prompt: 'A bicycle.' }); jobs.took(FILM, '02-b');
-      const own = (await studio.serve(FILM)).url; const lan = (await studio.share(FILM, true)).urls[0]; const here = async (/** @type {string} */ at) => (await get(own, at)).status; const there = async (/** @type {string} */ at) => (await get(lan, at, new URL(lan).host)).status;
-      const held = async (/** @type {string} */ at, why = '') => assert.deepEqual([await here(`/${at}`), await here(`/lol-table/${at}`), await there(`/${at}`)], [403, 200, 403], `${at} ${why}`); const free = async (/** @type {string} */ at) => assert.deepEqual([await here(`/${at}`), await here(`/lol-table/${at}`)], [200, 404], at);
+      const own = (await studio.serve(FILM)).url; const lan = (await studio.share(FILM, true)).urls[0]; const here = async (/** @type {string} */ at) => (await opened(own, at)).status; const late = async (/** @type {string} */ at) => (await get(own, at)).status; const there = async (/** @type {string} */ at) => (await get(lan, at, new URL(lan).host)).status;
+      const held = async (/** @type {string} */ at, why = '') => assert.deepEqual([await here(`/${at}`), await here(`/lol-table/${at}`), await late(`/lol-table/${at}`), await there(`/${at}`)], [403, 200, 404, 403], `${at} ${why}`); const free = async (/** @type {string} */ at) => assert.deepEqual([await here(`/${at}`), await here(`/lol-table/${at}`)], [200, 404], at);
       await held('shots/01-a/clip-1.mp4', 'refused where a program would look for it, given to lol-film.mjs'); await free('shots/02-b/picture-1.png'); await free('film.json');
       // The agent renames, moves, copies; the list says another maker, another name, or nothing.
       fs.mkdirSync(path.join(l.film, 'refs')); fs.mkdirSync(path.join(l.film, 'shots', '03-c')); fs.copyFileSync(path.join(l.film, 'shots', '01-a', 'clip-1.mp4'), path.join(l.film, 'refs', 'city.mp4')); fs.renameSync(path.join(l.film, 'shots', '01-a', 'clip-1.mp4'), path.join(l.film, 'shots', '03-c', 'mine.mp4'));
