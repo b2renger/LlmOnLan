@@ -73,6 +73,23 @@ export function libsFor(kind, code) {
 /** Every guest frame of this page has a name of its own, so main can tell which one stopped answering (endGuest). */
 let frames = 0;
 
+/**
+ * The guests of this page that are up, by frame name, and what each does when its process goes with another's. They all run
+ * in ONE process (measured 2026-12-31), so a guest that loops holds up the others, and none can tell whose loop it is: the
+ * first whose watchdog fires has the process ended, and the others hear it at once, where their next request would have
+ * waited on a dead frame. A guest in another window has its own watchdog, a second or two later.
+ * @type {Map<string, () => void>}
+ */
+const up = new Map();
+
+/** End the process of a guest that stopped answering, unless it was ended already. @param {string} name */
+function endProcess(name) {
+  if (!up.delete(name) || !endGuest(name)) return;
+  const others = [...up.values()];
+  up.clear();
+  for (const lost of others) lost();
+}
+
 /** A failure shaped like the guest's own, so a caller has ONE error shape to show. */
 const fail = (/** @type {string} */ message) => ({ message, stack: '', line: 0, col: 0 });
 
@@ -242,7 +259,11 @@ export function createSandbox(o = {}) {
     // A caller waiting on a frame that is being torn down because it STOPPED ANSWERING must hear
     // that, not a vaguer "it was restarted": from where the caller stands, its code never replied.
     const stalledWhy = why === 'ping' || /timeout$/.test(why);
-    if (stalledWhy && frame) endGuest(frame.name);   // before the frame goes: main looks it up in the page
+    // Before the frame goes: main looks it up in the page. Not for a request that ran out of time: a loop misses its pings
+    // well before that, so this is an answer that never came, and the sketches beside it go on. (A loop that began in the
+    // request's last second is ended by the next guest, which cannot start: boot().)
+    if ((why === 'ping' || why === 'boot-timeout') && frame) endProcess(frame.name);
+    if (frame) up.delete(frame.name);
     if (win) { try { win.removeEventListener('message', onMessage); } catch { /* torn down */ } }
     if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
     frame = null;
@@ -255,6 +276,14 @@ export function createSandbox(o = {}) {
     emit({ type: 'gone', why });
   }
 
+  /** The process went, for another guest's sake or for this one's own loop. With a request in hand it counts as this one's
+   * stall, as its watchdog would have said. With none the frame goes without a word, and the next call boots a new one. */
+  function lost() {
+    if (waiting.has('boot')) { retryAfterStall = true; settle('boot', { ok: false }); }
+    else if (waiting.size) void onStall('ping');
+    else destroyFrame('process');
+  }
+
   /** The watchdog. The ONE setInterval in the chat tree (lint rule 13): a watchdog IS a wall
    * clock, and two missed pongs mean the guest is not coming back on its own. */
   function armPing() {
@@ -262,7 +291,13 @@ export function createSandbox(o = {}) {
     pingTimer = setInterval(() => {
       if (!frame) return;
       missed++;
-      if (missed >= 2 && state !== 'stalled') { setState('stalled'); onStall('ping'); }
+      if (missed >= 2 && state !== 'stalled') {
+        // Nothing asked of this guest, and others beside it: as likely their loop as its own. The process ends all the
+        // same, but it is no stall of a box: no notice, and no step towards the pause.
+        if (!waiting.size && up.size > 1) { destroyFrame('ping'); return; }
+        setState('stalled');
+        onStall('ping');
+      }
       post('ping', { seq: ++seq });
     }, T.ping);
   }
@@ -298,6 +333,7 @@ export function createSandbox(o = {}) {
       logs = []; errors = []; dropped = 0; missed = 0;
       const fr = makeFrame('sandbox-frame', t('sandbox.frameTitle'));
       frame = fr;
+      up.set(fr.name, lost);
       win.addEventListener('message', onMessage);
       mountEl.appendChild(fr);
       const ready = new Promise((resolve) => {
@@ -327,6 +363,7 @@ export function createSandbox(o = {}) {
           retryAfterStall = false;
           waiting.delete('boot');
           if (win) { try { win.removeEventListener('message', onMessage); } catch { /* torn down */ } }
+          endProcess(fr.name);
           if (fr.parentNode) fr.parentNode.removeChild(fr);
           frame = null;
           gen++;
@@ -561,7 +598,8 @@ export function createSandbox(o = {}) {
       ended = true;
       if (lping) { clearInterval(lping); lping = 0; }
       const stalledWhy = why === 'stalled' || /timeout$/.test(why);
-      if (stalledWhy && lframe) endGuest(lframe.name);
+      if ((why === 'stalled' || why === 'boot-timeout') && lframe) endProcess(lframe.name);   // not 'run-timeout': destroyFrame()
+      if (lframe) up.delete(lframe.name);
       if (win) { try { win.removeEventListener('message', onLiveMessage); } catch { /* torn down */ } }
       if (lframe && lframe.parentNode) lframe.parentNode.removeChild(lframe);
       lframe = null;
@@ -608,6 +646,7 @@ export function createSandbox(o = {}) {
       ltok = mintToken();
       const fr = makeFrame('sandbox-frame sandbox-live-frame', t('sandbox.liveTitle'));
       lframe = fr;
+      up.set(fr.name, () => end('stalled'));
       sizeLive();
       win.addEventListener('message', onLiveMessage);
       mount.appendChild(fr);
