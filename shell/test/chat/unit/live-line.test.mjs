@@ -21,6 +21,7 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(toolWords('glob', '**/*.js'), { text: 'Searching the project', file: null });
     assert.deepEqual(toolWords('create_goal', ''), { text: 'Setting its goal', file: null });
     assert.deepEqual(toolWords('Computer: run_graph', 'Quiz'), { text: 'Using the Computer', file: null });
+    assert.deepEqual(toolWords('command', 'npm test'), { text: 'Running a command', file: null });
     assert.deepEqual(toolWords('run', 'tests'), { text: 'Running its code', file: null });
     for (const n of ['move', 'copy', 'delete', 'make folder']) assert.deepEqual(toolWords(n, 'a.jpg → photos/a.jpg'), { text: 'Arranging the files', file: null });
     assert.deepEqual(toolWords('list', 'the project'), { text: 'Searching the project', file: null });
@@ -41,6 +42,7 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(liveLine({ phase: 'waiting', since: t0, seats: null }, t0).sub, ['0:00', 'it sends by itself'], 'no seat count when the farm gives none');
     assert.deepEqual(liveLine({ phase: 'tool', since: t0, tool: { name: 'edit', target: 'script.js' }, round: { n: 2, max: 8 } }, t0 + 14000),
       { text: 'Editing', file: 'script.js', sub: ['round 2 of 8', '0:14'], tone: 'green' });
+    assert.deepEqual(liveLine({ phase: 'asking', since: t0, round: null }, t0 + 9000), { text: 'Waiting for your answer: may it run this command?', file: null, sub: [], tone: 'amber' }, 'no clock: nobody is late');
     assert.deepEqual(liveLine({ phase: 'checking', since: t0 }, t0 + 1000).text, 'Checking the page');
   });
 

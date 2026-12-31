@@ -231,6 +231,11 @@ expose('lol', {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
         tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
+        // "Let the agent run commands" (agentCommand.ts): the answer to one question by its number, whether this computer can, the list, off.
+        answer: (o: unknown) => ipcRenderer.invoke('lol:studio:answer', o),
+        canCommand: (projectId: string) => ipcRenderer.invoke('lol:studio:can-command', projectId),
+        commands: () => ipcRenderer.invoke('lol:studio:commands'),
+        commandsOff: (projectId: string) => ipcRenderer.invoke('lol:studio:commands-off', projectId),
         status: () => ipcRenderer.invoke('lol:studio:status'),
         serve: (projectId: string) => ipcRenderer.invoke('lol:studio:serve', projectId),
         share: (projectId: string, on: boolean) => ipcRenderer.invoke('lol:studio:share', projectId, on),

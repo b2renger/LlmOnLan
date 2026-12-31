@@ -95,7 +95,8 @@ export default [
             // The Home boxes (docs/HOME_ASSISTANT.md, 2026-10-09): the four of the real preload's `home` methods the Computer uses.
             h.eq(shape.home, ['read', 'entities', 'actions', 'command'], 'window.lol.home is not the method set the Computer uses');
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).
-            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
+            // "Let the agent run commands" (2026-12-31): `answer` takes a turn, the number of a question and a word. No command goes in by this door: main shows it, and runs it.
+            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'answer', 'canCommand', 'commands', 'commandsOff', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
             h.eq(shape.debugLog, ['start', 'append', 'stop', 'mark', 'reveal', 'status'], 'window.lol.debugLog is not the real preload method set');
             h.eq(shape.projects, [
                 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',

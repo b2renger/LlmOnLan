@@ -279,6 +279,9 @@ What only you can say, on the way:
 - **60, matter and light:** does it play smoothly on your M1? Are the people simple enough? Would you show the film to somebody?
 - **61, a Blender file of yours:** is it your model, whole and in its colours? Is your own file unchanged? Did the agent take the right thing by its name?
 - **62, the files of a project:** on your Mac, with twenty photos of yours in a project with a page, its first sentence. Expected: a folder `photos`, the names in order, the page that still shows them all, and a line for each photo in the steps. Then **History**, the version before, **Go back to this version**: every photo is back under its old name. Open two of them. Did the agent do more than you asked?
+- **63, a command of the agent** (with the version after v0.2.38). **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
+  Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: before a command*. Ask it again and say **No**: it goes on without it, or says it cannot.
+  *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
 - **Two tutorials have a new step:** 52, its step 2 (the film checks itself and corrects what it finds, before the farm looks), and 55, its step 6 (you name ComfyQ in the chat: the picture is asked for by itself, once, and never a clip).
 - **In every style,** people are now simple figures with no face, and a third menu above the film changes the letters: do you like both, in the seven older styles too?
 

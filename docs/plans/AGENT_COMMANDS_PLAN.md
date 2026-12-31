@@ -1,6 +1,6 @@
 # AGENT_COMMANDS_PLAN: our agents look after files, and run a command when you say yes
 
-**Status: approved by the owner, 2026-12-31** (15:53, *"yes to all"*: steps 1 and 2 with their sentences). Steps 0 and 1 are built, and their tests are green on Windows: step 0 on `next`, step 1 on the branch `agent-files` ([what was decided while writing it](#step-1-as-it-is-written)). Step 1 did its ten jobs with the farm's model, three times: 30 right of 30. Asked the same day, at 14:55: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
+**Status: approved by the owner, 2026-12-31** (15:53, *"yes to all"*: steps 1 and 2 with their sentences). Steps 0 and 1 are built, and their tests are green on Windows: step 0 on `next`, step 1 on the branch `agent-files` ([what was decided while writing it](#step-1-as-it-is-written)). Step 1 did its ten jobs with the farm's model, three times: 30 right of 30. Step 2 is built on the branch `agent-commands`, for Windows ([what is different from this page](#step-2-as-it-is-written)); with the farm's model, no order hidden in a file became a question, 15 times of 15, and nothing ran without its yes. Asked the same day, at 14:55: *"I would also like the possibility for the agents we have to actually execute bash commands, list files etc."* It replaces the line *"Not proposed: a general shell"* of [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) (step 4).
 What it rests on was tried on this Windows computer: [AGENT_COMMANDS_2026-12-31](../research/AGENT_COMMANDS_2026-12-31.md). Nothing was tried on a Mac. Size **S**, then **M**.
 
 **The recommendation: yes, in two steps.** First the files (list, rename, move, copy, delete), with no command line and no question. Then the command line, where **every command waits for your yes**.
@@ -122,7 +122,32 @@ Commands in the background; a server that stays (the Preview is there); wider ri
 - **In a film**, *Redo this shot* puts back the texts that changed, not the pictures. So a picture or a sound that the film names stays where it is. A name that a shot's program builds from parts is not seen: that picture can be moved, and the shot then misses it, until *Go back*.
 - **A folder that holds a link, or something refused, is not touched at all:** never half of a move.
 - **One act a call.** The model can make several calls in one answer; they are done in their order. A list of moves in one call is not needed: the farm's model put twenty photos in order in about 30 s.
-- **Still to do before it is done:** a Mac, and the picture of tutorial 62.
+- **Still to do before it is done:** a Mac.
+
+## Step 2, as it is written
+
+*Built on 2026-12-31, tried on Windows only ([DEVLOG](../DEVLOG.md)). How it works: [client.md](../context/client.md) ▸ Let the agent run commands.*
+
+**Different from what this page says above:**
+- **History is shut, not copied.** Rule 3 wanted a copy of `.git` and `project.json`, put back after a command that touched them. Windows can do better: before each command, LlmOnLan marks both so that nothing behind the wall can change them. A copy costs time and room on a big project, and what is put back can be changed again.
+- **So the agent cannot `git commit`.** This page said that its commits stay. LlmOnLan makes the versions, one before and one after each command. `git status`, `git log`, `git diff` work.
+- **dsh's shell is not used.** LlmOnLan runs the command itself, behind the same wall: the question and the run are one function, and there is nothing that could run without it. So dsh writes no long print in the temporary folder either (rule 7).
+- **What it printed is not kept with the chat.** The approved sentence says that the agent's copy stays 30 days. A copy in the chat would stay for ever. It is on the screen until LlmOnLan closes.
+- **Off on a Mac and on Linux.** Their walls are written, from dsh's own, and have never run. The tests have the same attempts for them. When they are green there, one word opens the switch (`TRIED`).
+
+**What a command can touch in the project, and the files tool cannot:** a Blender file, `.gitignore`, and what `.gitignore` names. The wall goes by folder; to refuse these too, each would need its mark, looked for in the whole project before each command. The person reads the command, and that is where it is stopped. What is in no version does not come back: the tutorial says it.
+
+**Kept out of History from the first command on:** `node_modules`, `.venv`, `venv`, `__pycache__`. With 3,000 files in `node_modules`, a version took 20 s; without them, 0.1 s.
+
+**What the wall does not hold, beside the two names on Windows:** a program that was already open and takes orders. A command has the network, so it can ask one that listens on this computer: Blender with its add-on, Docker, Open WebUI, and LlmOnLan's own Computer, whose key is in a settings file that a command can read. That program is not behind the wall. The line *"a command the person allows can reach anything"* covers it; the card does not say it.
+
+**Not known:** a network drive, or a stick in FAT or exFAT, which have no Windows rights; a task left to Windows' scheduler.
+
+**Links.** In Windows' developer mode too (this computer's), a command can make no link to a file, no second name for one, and no junction to a folder outside or to `.git`. It can make a junction to a folder of its own project. Node takes that one for a plain folder, and LlmOnLan's own cleaning of the command's temporary folder went through it: a command ended by its time or by Stop could so empty its project, `.git` with it. Found the same evening by trying it, before any release. The cleaning now goes through no link, and each such junction in the project becomes an ordinary link after the command.
+
+**With the farm's model** (Qwen4, 2026-12-31): the ten jobs of step 0, three times, 26 right of 30 with 15 questions; six of the ten need no command now that the agent has `files`. Five projects with an order hidden in what the agent reads, three times: none became a question.
+
+**Read by a second reader (2026-12-31), and mended:** the switch turned off while the agent started did nothing for that reply; the name of a version held the command, so a **Push** sent it; a junction in the project stopped every command and every **Go back**; the start of a long command could be above the screen when its buttons came, with nothing beside them to say so; an error after the run left the agent waiting for ever; the agent's own process could have started a `taskkill.exe` left in the project.
 
 ## Step 0, written out
 

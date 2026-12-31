@@ -22,6 +22,12 @@ registerStrings('agent', {
   stepChanges: '({n} change)',
   stepChangesMany: '({n} changes)',
 
+  // "Let the agent run commands": the reply ended while one waited, or ran.
+  commandNotAnswered: 'Not run: the reply was stopped.',
+  commandStopped: 'It was stopped.',
+  // One was asked while the person read another chat.
+  commandWaits: 'The agent asks to run a command, in another chat. It waits for your answer there.',
+
   // "Keep going until done" (dsh's goal loop): the goal, each round dsh starts on its own, and how it ended.
   goalSet: '◎ Goal set: it keeps working round after round until it has checked the job is done.',
   round: '◎ Round {n} of {max}',
@@ -47,6 +53,7 @@ registerStrings('agent', {
   endedEarly: 'The coding agent stopped before it answered ({reason}).',
   noAnswer: 'The coding agent finished without a word. The Changes tab shows what it did.',
   noAnswerFiles: 'The coding agent finished without a word. Its steps say what it did with the files.',
+  noAnswerCommands: 'The coding agent finished without a word. What its commands did is under this reply, and in the History tab.',
   noAction: 'The coding agent stopped before it did anything: nothing changed. Send your message again, or press Regenerate.',
   noAnswerNoChange: 'The coding agent finished without a word, and changed no file. Ask again, saying what to change.',
 

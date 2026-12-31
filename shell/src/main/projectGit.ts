@@ -112,6 +112,17 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
 }
 
+/** What a command brings by the thousand, and that a command brings back (npm install, python -m venv): in no version, else each one took minutes. Written in
+ *  git's list for this computer (.git/info/exclude), not in the person's .gitignore. What a version holds already stays in it. */
+export function keepOut(dir: string): void {
+    const file = path.join(dir, '.git', 'info', 'exclude');
+    let now = ''; try { now = fs.readFileSync(file, 'utf8'); } catch { /* none */ }
+    const more = ['node_modules/', '.venv/', 'venv/', '__pycache__/'].filter((l) => !now.split(/\r?\n/).includes(l));
+    if (!more.length) return;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);
+}
+
 /** Those of these files whose content the last version holds under no name: deleted, they would be lost (agentFiles.ts).
  *  A name of HERE_ONLY that an old version still has does not count: Go back leaves that file as it is. */
 export async function notInHistory(dir: string, rels: string[]): Promise<string[]> {

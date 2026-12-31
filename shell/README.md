@@ -52,6 +52,8 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
   pageWindow.ts   a page from LOL Vibe in a window of its own
   pageGraphs.ts   a project's page running a graph of the Computer
   runProgram.ts   "Let the agent run its code": one program of the agent, in a closed hidden window with no network
+  agentFiles.ts   the agent's tool that lists, moves, copies and deletes the files of a project
+  agentCommand.ts "Let the agent run commands": one command, after a person's yes, behind the wall of the system (Windows)
   shotJobs.ts     a film's shot made by another program, written down and followed: comfyqShots.ts (a ComfyQ machine),
                   blenderShots.ts (this computer's Blender, no window), ownBlend.ts (the copy of a person's own .blend)
   handWork.ts     a film's shot opened in EffectCraft or AniCraft, and what comes back

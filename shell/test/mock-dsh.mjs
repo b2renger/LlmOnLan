@@ -21,6 +21,8 @@
 //                                        loaded as dsh does when the profile patch names it), its real answer the result
 //   "files <action> <path> [to <path>]" → the tool `files` of LlmOnLan's plugin (DSH_HOME/lol-files.mjs), the same way; several
 //                                        in one prompt, one step each; "files list" is the whole project
+//   "command: <a line>"               → the tool `command` of LlmOnLan's plugin (DSH_HOME/lol-command.mjs), the same way (\n in the line is a new line);
+//                                        "two commands: <a> ;; <b>" asks for both at once, "dropped command: <a>" is given up by dsh after 0.4 s
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
 // Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
 // user/message, and what it asks (write, replace) is done there. A plugin of its own cannot be asked after the last step.
@@ -58,7 +60,7 @@ async function heard(sessionId, step) {
 /** LlmOnLan's own tools (`run`, `files`), each registered by its plugin when the patch loads it: as on the real dsh, there is
  *  otherwise no such tool. */
 const ourTools = new Map();
-async function ourTool(name, args) {
+async function ourTool(name, args, signal = new AbortController().signal) {
   if (!ourTools.has(name)) {
     const home = process.env.DSH_HOME || '';
     const patch = home ? fs.readFileSync(path.join(home, 'profiles', 'sdk', 'cordis.patch.yml'), 'utf8') : '';
@@ -67,7 +69,7 @@ async function ourTool(name, args) {
   }
   const def = ourTools.get(name);
   if (!def) throw new Error(`Unknown tool: ${name}`);
-  return { text: def.output.render(args, await def.execute(args, { signal: new AbortController().signal }))[0].text };
+  return { text: def.output.render(args, await def.execute(args, { signal }))[0].text };
 }
 
 /** What was said during this turn, for the final answer; and what each of our tools answered. */
@@ -85,7 +87,7 @@ async function tool(sessionId, step, name, args, run) {
   const refused = fenced(name, args);
   if (refused) out = { isError: true, text: refused };
   else try { out = await run(); } catch (e) { out = { isError: true, text: `Error: ${e.message}` }; }
-  if (name === 'run' || name === 'files') ran.push(out.text);
+  if (name === 'run' || name === 'files' || name === 'command') ran.push(out.text);
   event(sessionId, 'tool/result', {
     turn: 1, step,
     message: { role: 'tool', source: { kind: 'tool', callId }, toolCallId: callId, content: [{ type: 'text', text: out.text }], isError: !!out.isError },
@@ -233,6 +235,12 @@ async function act(sessionId, step, text) {
   for (const f of text.matchAll(/\bfiles (list|folder|move|copy|delete)(?: ([^\s;]+)(?: to ([^\s;]+))?)?/g)) {
     const args = { action: f[1], ...(f[2] ? { path: f[2] } : {}), ...(f[3] ? { to: f[3] } : {}) };
     await tool(sessionId, step++, 'files', args, () => ourTool('files', args));
+  }
+  const cmd = (/** @type {string} */ c) => ({ command: c.trim().replace(/\\n/g, '\n'), why: 'to see' });
+  for (const c of text.matchAll(/(two commands|dropped command|command): ([^\n]+)/g)) {
+    if (c[1] === 'two commands') { const [a, b] = c[2].split(';;').map(cmd); await Promise.all([a, b].map(async (args, i) => { await sleep(i * 300); await tool(sessionId, step++, 'command', args, () => ourTool('command', args)); })); continue; }
+    const args = cmd(c[2]);
+    await tool(sessionId, step++, 'command', args, () => ourTool('command', args, c[1] === 'dropped command' ? AbortSignal.timeout(400) : undefined));
   }
   const rd = /read (\S+)/.exec(text);
   if (rd) {

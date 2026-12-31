@@ -9,7 +9,7 @@
 import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
-import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
+import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
 import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } from '../projects/schedule.mjs';
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
@@ -335,6 +335,29 @@ function createPanel(host, app) {
     setRunCode(projectId, !runCode(projectId));
     paintRun();
   }, t('project.tipRunCode'));
+  // Let the agent run commands (owner, 2026-12-31, AGENT_COMMANDS_PLAN step 2): the same kind of switch. Before it goes on, main tries what keeps a
+  // command inside this project (agentCommand.ts wallDown); where that does not hold, the switch stays off and says why.
+  let cmdWhy = '';
+  const cmdBtn = button(t('project.runCommands'), 'chat-proj-cmd', async () => {
+    if (!projectId || !door) return;
+    const id = projectId;
+    if (runCommands(id)) { setRunCommands(id, false); cmdWhy = ''; paintCmd(); await door.commandsOff(id); return; }
+    cmdBtn.disabled = true;
+    cmdWhy = t('project.runCommandsTrying');
+    paintCmd();
+    const r = await door.canCommand(id);
+    cmdBtn.disabled = false;
+    const why = r && r.ok ? r.why : String((r && r.message) || t('project.runCommandsFailed'));
+    if (!why) setRunCommands(id, true);
+    if (id !== projectId) return;
+    cmdWhy = why || '';
+    paintCmd();
+  }, t('project.tipRunCommands'));
+  // Every command it asked for, on this computer only: the file is main's (studio.ts commands), read when the box opens.
+  const cmdListBtn = button(t('project.commandList'), 'chat-proj-cmd-list-btn', () => {
+    cmdBox.hidden = !cmdBox.hidden;
+    if (!cmdBox.hidden) void loadCommands();
+  }, t('project.tipCommandList'));
   // SKILL_SWITCH_PLAN (owner, 2026-12-09): the coding agent's skills, each with a switch; a box under the bar, like the
   // schedule's. Off moves the skill's folder to DATA_DIR/skills.off (studio.ts moveSkill); the agent then stops when idle,
   // so each chat's next message starts with the new list.
@@ -355,7 +378,7 @@ function createPanel(host, app) {
   const moreMenu = make('div', 'chat-proj-more-menu');
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
-  moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn);
+  moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
   /** @param {boolean} open */
@@ -406,6 +429,25 @@ function createPanel(host, app) {
     if (r && r.ok) paintSkills(r.skills || []);
     else skillsNote.textContent = String((r && r.message) || t('project.skillsFailed'));
   }
+  const cmdBox = make('div', 'chat-proj-skills-box chat-proj-cmd-box');
+  cmdBox.hidden = true;
+  const cmdIntro = make('p', 'chat-proj-note');
+  cmdIntro.setAttribute('role', 'status');
+  const cmdList = make('ul', 'chat-proj-skills chat-proj-cmds');
+  cmdList.setAttribute('aria-label', t('project.commandList'));
+  cmdBox.append(cmdIntro, cmdList);
+  async function loadCommands() {
+    const r = door ? await door.commands() : null;
+    if (!r || !r.ok) { cmdIntro.textContent = String((r && r.message) || t('project.noApp')); return; }
+    const all = Array.isArray(r.commands) ? r.commands : [];
+    cmdIntro.textContent = !all.length ? t('project.commandsNone') : all.length > 200 ? t('project.commandsMore', { file: r.file, n: all.length }) : t('project.commandsKept', { file: r.file });
+    cmdList.replaceChildren(...all.slice(0, 200).map((/** @type {any} */ c) => {
+      const li = make('li', 'chat-proj-skill');
+      const when = Number.isFinite(c.at) ? new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      li.append(make('span', 'chat-proj-skill-kind', t('project.commandWhen', { when, project: c.project })), make('pre', 'chat-proj-cmd-text', String(c.command || '')), make('span', 'chat-proj-skill-kind', String(c.how || '')));
+      return li;
+    }));
+  }
   const shareNote = make('p', 'chat-proj-note chat-proj-share-note');
   shareNote.setAttribute('role', 'status');
   const keepNote = make('p', 'chat-proj-note chat-proj-keep-note');
@@ -414,6 +456,8 @@ function createPanel(host, app) {
   compNote.setAttribute('role', 'status');
   const runNote = make('p', 'chat-proj-note chat-proj-run-note');
   runNote.setAttribute('role', 'status');
+  const cmdNote = make('p', 'chat-proj-note chat-proj-cmd-note');
+  cmdNote.setAttribute('role', 'status');
   const schedBox = make('div', 'chat-proj-sched-box');
   schedBox.hidden = true;
   const schedKind = /** @type {HTMLSelectElement} */ (make('select', 'chat-proj-sched-kind'));
@@ -611,7 +655,7 @@ function createPanel(host, app) {
   tabsRow.append(tabs, filesWrap);
   view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(view);
-  main.append(bar, shareNote, keepNote, compNote, runNote, schedBox, skillsBox, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -702,6 +746,15 @@ function createPanel(host, app) {
     runBtn.title = on ? t('project.tipRunCodeOn') : t('project.tipRunCode');
     runBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     runNote.textContent = on ? t('project.runCodeNote') : '';
+  }
+
+  function paintCmd() {
+    const on = !!projectId && runCommands(projectId);
+    cmdBtn.hidden = cmdListBtn.hidden = !door;
+    cmdBtn.textContent = on ? t('project.runCommandsOn') : t('project.runCommands');
+    cmdBtn.title = on ? t('project.tipRunCommandsOn') : t('project.tipRunCommands');
+    cmdBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    cmdNote.textContent = on ? t('project.runCommandsNote') : cmdWhy;
   }
 
   function paintKeep() {
@@ -1144,7 +1197,7 @@ function createPanel(host, app) {
     const own = ctx && ctx.thread;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
     // The git address too: one typed for the last project is not this one's (loadRemote fills an empty field).
-    if (id !== projectId) { projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; }
+    if (id !== projectId) { projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
     planSeen(app.state && app.state.threadId, !!projectId);
     empty.hidden = !!projectId;
     main.hidden = !projectId;
@@ -1169,6 +1222,7 @@ function createPanel(host, app) {
     paintKeep();
     paintComputer();
     paintRun();
+    paintCmd();
     paintSched();
     // The folder was moved or deleted outside LlmOnLan: say so, rather than an empty list and "no index.html yet".
     if (meta && !meta.ok && meta.code === 'E_MISSING') shareNote.textContent = t('project.gone');

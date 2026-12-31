@@ -63,6 +63,9 @@ export function emptyTurn() {
     // The tool `files` moved, copied, deleted or made a folder. Its files are never in `changes` nor `created`: a program in
     // those passes for one the agent wrote, and a film gives it to Blender (ui/film-panel.mjs written).
     filed: false,
+    // "Let the agent run commands": each command it asked for, in main's words, and what became of it. `printed` is never saved with the chat
+    // (docs/context/privacy.md: what it printed stays with the farm's conversation and the agent's copy, not in a third place).
+    /** @type {Array<{id: string, state: 'asked'|'running'|'no'|'done', command: string, why: string, project: string, ok?: boolean, how?: string, printed?: string}>} */ commands: [],
     /** @type {Record<string, {name: string, target: string}>} */ calls: {},
     // The tool call under way, for the live line (VIBE_REDESIGN_PLAN B): set by its call, cleared by its result.
     /** @type {{name: string, target: string}|null} */ current: null,
@@ -121,6 +124,10 @@ export function applyRecord(s, rec) {
     // "Tell it": the sentence is in what the model reads now; the step log keeps its place.
     const said = s.told.find((x) => x.id === String(rec.id));
     if (said && !said.heard) { said.heard = true; line(t('agent.heard')); }
+  } else if (rec.kind === 'command') {
+    let c = s.commands.find((x) => x.id === String(rec.id));
+    if (!c) { c = { id: String(rec.id), state: 'asked', command: '', why: '', project: '' }; s.commands.push(c); }
+    for (const k of ['state', 'command', 'why', 'project', 'ok', 'how', 'printed']) if (rec[k] !== undefined) /** @type {any} */ (c)[k] = rec[k];
   }
   return s;
 }
@@ -151,6 +158,14 @@ const runs = new Set();
 export function setRunCode(projectId, on) { if (on) runs.add(String(projectId)); else runs.delete(String(projectId)); }
 /** @param {string} projectId */
 export function runCode(projectId) { return runs.has(String(projectId)); }
+
+/** "Let the agent run commands", per project (AGENT_COMMANDS_PLAN step 2): the same kind of switch. The agent gets the tool `command`, which asks;
+ *  each command waits for a person's yes to it (answer below), and main runs it (src/main/agentCommand.ts). */
+const commanders = new Set();
+/** @param {string} projectId @param {boolean} on */
+export function setRunCommands(projectId, on) { if (on) commanders.add(String(projectId)); else commanders.delete(String(projectId)); }
+/** @param {string} projectId */
+export function runCommands(projectId) { return commanders.has(String(projectId)); }
 
 /** "Plan first", per thread (STUDENT_PLAN_MODE_PLAN as approved: beside the message box, one per chat; the default of
  *  n° 11's question 7, taken 2026-11-21): each message gets a plan and changes nothing — main's fence refuses every
@@ -190,7 +205,7 @@ export function resultOf(s, done) {
   // one that changed nothing it says so). No tool call at all (Gemma 4 on Ollama sometimes only thinks, then stops): say
   // it did nothing, and how to go on.
   const changed = s.changes.length > 0 || s.created.length > 0;
-  if (!s.content) s.content = changed ? t('agent.noAnswer') : s.filed ? t('agent.noAnswerFiles') : Object.keys(s.calls).length ? t('agent.noAnswerNoChange') : t('agent.noAction');
+  if (!s.content) s.content = changed ? t('agent.noAnswer') : s.filed ? t('agent.noAnswerFiles') : s.commands.some((c) => c.state === 'done') ? t('agent.noAnswerCommands') : Object.keys(s.calls).length ? t('agent.noAnswerNoChange') : t('agent.noAction');
   return { status: 'done', abortedBy: null, error: null };
 }
 
@@ -292,10 +307,10 @@ export function seesPictures(farm, model) {
 
 /**
  * One agent turn, shaped like a generation.
- * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, run?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
+ * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, run?: boolean, commands?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
  *   told?: Array<{id: string, text: string, heard: boolean}>, onAccepted?: () => void,
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
- * @returns {{done: Promise<any>, abort: (reason?: string) => void, canTell: () => boolean, tell: (text: string) => Promise<any>, state: ReturnType<typeof emptyTurn>, turnId: string}}
+ * @returns {{done: Promise<any>, abort: (reason?: string) => void, canTell: () => boolean, tell: (text: string) => Promise<any>, answer: (id: string, say: 'yes'|'no'|'left') => Promise<any>, state: ReturnType<typeof emptyTurn>, turnId: string}}
  */
 export function startAgentTurn(o) {
   const d = o.door || getDoor();
@@ -313,6 +328,11 @@ export function startAgentTurn(o) {
     if (finished) return;
     finished = true;
     turns.delete(turnId);
+    // Main ends a command with the turn, but this side may close first (Stop): the card says it too.
+    for (const c of s.commands) {
+      if (c.state === 'asked') Object.assign(c, { state: 'no', how: t('agent.commandNotAnswered') });
+      else if (c.state === 'running') Object.assign(c, { state: 'done', ok: false, how: t('agent.commandStopped') });
+    }
     const r = resultOf(s, end);
     if (o.onCheckpoint) o.onCheckpoint(s);
     const durationMs = now() - started;
@@ -325,7 +345,7 @@ export function startAgentTurn(o) {
 
   if (!d) {
     finish({ reason: 'refused', error: t('agent.noApp') });
-    return { done, abort: () => {}, canTell: () => false, tell: async () => ({ ok: false }), state: s, turnId };
+    return { done, abort: () => {}, canTell: () => false, tell: async () => ({ ok: false }), answer: async () => ({ ok: false }), state: s, turnId };
   }
   turns.set(turnId, (m) => {
     if (m.rec) {
@@ -335,7 +355,7 @@ export function startAgentTurn(o) {
     }
     if (m.done) finish(m.done);
   });
-  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.run ? { run: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
+  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.run ? { run: true } : {}), ...(o.commands ? { commands: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
   Promise.resolve(d.prompt(ask)).then((r) => {
     if (!r || r.ok !== true) { finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); return; }
     accepted = true;
@@ -358,6 +378,8 @@ export function startAgentTurn(o) {
       shown();
       return r || { ok: false };
     },
+    /** The person's answer to one command, by its number. Main says what became of it, by a record. */
+    answer: async (id, say) => (finished || typeof d.answer !== 'function' ? { ok: false, code: 'E_IDLE' } : (await d.answer({ turnId, id, say })) || { ok: false }),
     state: s,
     turnId,
   };

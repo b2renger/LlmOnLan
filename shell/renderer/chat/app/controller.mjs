@@ -64,7 +64,7 @@ function joinReasoning(previous, next) {
 export function createController(app) {
   /** @type {{thread: any, path: any[]}} */
   let cur = { thread: null, path: [] };
-  /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => number}|null} */
+  /** @type {{generation: any, msgId: string, threadId: string, projectId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
   /** A reply was announced (STREAM_START) and its generation does not exist yet: it counts as streaming. */ let starting = false;
   /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
@@ -104,6 +104,19 @@ export function createController(app) {
     active.dead = true;
     try { active.generation.abort('user'); } catch (err) { console.warn('[lolchat] abort threw', err); }
   });
+
+  // "Let the agent run commands" (AGENT_COMMANDS_PLAN): the answer from the card goes to the turn; and when the person moves to another project, the
+  // command that waits is a No. One asked while another chat was open already waits for them: only a move says it.
+  app.bus.on(EV.COMMAND_ANSWER, (/** @type {any} */ p) => { if (active && p && typeof active.generation.answer === 'function') void active.generation.answer(String(p.id), p.say === 'yes' ? 'yes' : 'no'); });
+  const moved = async (/** @type {string|null} */ id) => {
+    const on = active;
+    const waits = on && on.projectId ? ((on.generation.state || {}).commands || []).find((/** @type {any} */ c) => c.state === 'asked') : null;
+    if (!on || !waits) return;
+    const th = id && repo() ? await repo().getThread(id) : null;
+    if (String((th && th.studio && th.studio.projectId) || '') !== on.projectId) void on.generation.answer(waits.id, 'left');
+  };
+  app.bus.on(EV.THREAD_SELECTED, (/** @type {any} */ p) => void moved(p && p.threadId ? p.threadId : null));
+  app.bus.on(EV.THREADS_CHANGED, (/** @type {any} */ p) => { if (active && p && p.reason === 'update' && Array.isArray(p.ids) && p.ids.includes(active.threadId)) void moved(active.threadId); });
 
   /** @param {string} text */
   function toast(text) {
@@ -532,7 +545,7 @@ export function createController(app) {
         const baseContent = mode === 'continue' ? (target.content || '') : '';
         const baseReasoning = mode === 'continue' ? (target.reasoning || '') : '';
         const baseReasoningMs = mode === 'continue' ? (target.reasoningMs || 0) : 0;
-        if (mode !== 'continue') { target.content = ''; target.reasoning = null; }
+        if (mode !== 'continue') { target.content = ''; target.reasoning = null; delete target.commands; }
         target.status = 'streaming';
 
         // Painted ONLY into the thread the reader is looking at (§2.6 AU.4). Elsewhere `stream`
@@ -638,15 +651,32 @@ export function createController(app) {
           target.told = state.told.length ? state.told.map((/** @type {any} */ x) => ({ ...x })) : undefined;
           if (app.view && typeof app.view.told === 'function') app.view.told(target.id, target.told, true);
         };
+        // "Let the agent run commands": the question and what became of it, on the reply and under it. What a command printed is not kept with the chat.
+        const keepCommands = (/** @type {any} */ state) => {
+          if (state && state.commands && state.commands.length) target.commands = state.commands.map((/** @type {any} */ { printed: _not, ...c }) => c); else delete target.commands;
+        };
+        let askedFor = '';
+        const showCommands = (/** @type {any} */ state) => {
+          if (!agentMod || !state || !state.commands || !state.commands.length) return;
+          keepCommands(state);
+          if (app.view && typeof app.view.commands === 'function') app.view.commands(target.id, state.commands, true);
+          const q = state.commands.find((/** @type {any} */ c) => c.state === 'asked');
+          if (!q || q.id === askedFor) return;
+          askedFor = q.id;
+          if (!onScreen(threadId)) toast(t('agent.commandWaits'));
+          else if (app.view && !app.view.isStuck()) toast(t('render.cmdAnnounce'));   // the person reads further up
+        };
         const onTail = (/** @type {any} */ state) => {
           lastState = state;
           showTold(state);
+          showCommands(state);
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
           if (agentMod) {
             // The coding agent: the tool under way, else it is thinking about its next step; the round in a loop.
             const round = state && state.rounds ? { n: state.rounds, max: state.goalMax || agentMod.GOAL_ROUNDS } : null;
-            say(state && state.current ? { phase: 'tool', tool: state.current, round } : { phase: 'thinking', round });
+            const asks = !!(state && state.commands && state.commands.some((/** @type {any} */ c) => c.state === 'asked'));
+            say(asks ? { phase: 'asking', round } : state && state.current ? { phase: 'tool', tool: state.current, round } : { phase: 'thinking', round });
           } else if (len) {
             if (!writingSince) writingSince = app.now();
             say({ phase: 'writing', pieces: Number(state.contentDeltas) || deltas, writingSince });
@@ -694,6 +724,8 @@ export function createController(app) {
             computer: agentMod.useComputer(projectId),
             // "Let the agent run its code": the same kind of switch, for the tool `run`.
             run: agentMod.runCode(projectId),
+            // "Let the agent run commands": the same kind of switch, for the tool `command`; each one still waits for a yes.
+            commands: agentMod.runCommands(projectId),
             plan: planned,
             // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
             vision: agentMod.seesPictures(app.farm, model || ''),
@@ -733,7 +765,7 @@ export function createController(app) {
           });
         }
         // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
-        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } }; starting = false;
+        active = { generation, msgId: target.id, threadId, projectId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } }; starting = false;
         if (calledOff()) generation.abort('user');   // pressed while the agent's pictures were read
 
         const result = await generation.done;
@@ -763,6 +795,7 @@ export function createController(app) {
         if (agentMod && generation && generation.state) {
           target.changes = generation.state.changes.slice(0, 50);
           target.created = generation.state.created.slice(0, 50);
+          keepCommands(generation.state);
           // "Plan first": a plan's reply carries Go ahead and Change the plan (ui/project-panel.mjs); a redo without it does not.
           if (planned) target.planning = true; else delete target.planning;
           // A redo starts with no page note: this turn's check, if any, brings its own.

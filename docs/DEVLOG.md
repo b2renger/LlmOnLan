@@ -9,6 +9,46 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (17:52-21:01), by day: **the agent asks to run a command, and waits for a yes to it** (branch `agent-commands`, not on `main`, for the version after v0.2.38)
+
+AGENT_COMMANDS_PLAN step 2, approved by the owner at 15:53 with its two privacy sentences. How it works: [client.md](context/client.md) ▸ *Let the agent run commands*; what is different from the plan: [the plan](plans/AGENT_COMMANDS_PLAN.md#step-2-as-it-is-written).
+
+- **Built:** `src/main/agentCommand.ts` (the wall, the run, its words, the list), `commandFor` in `studio.ts` (the question and the run, one function), the card under the reply, the switch and **Commands run** in **⋯**, tutorial 63. **On Windows only:** the walls of macOS and Linux are written and never ran, so they are off (`TRIED`).
+- **The wall, on this Windows computer:** 27 ways to change `.git`, `project.json` or a file outside, from a command: none passes, by the name and every byte of what is there before and after. (In step 0, fifteen such ways went through in a plain PowerShell, and none behind the wall.) The one gap is the one that the sentence says: a file outside with a second name in the project before the agent first started there.
+  Programs that try to stay after their command (a child of a child, one started apart, a job, one whose parent is gone) end with it: at its end, at its time, at Stop, and when LlmOnLan itself is killed.
+- **Each wall taken out of the build in turn:** 54 changes, 53 turn a test red. The one that does not is LlmOnLan gone (`disconnect`): Windows ends the program with its job before that line is reached; it is for a Mac.
+- **`node_modules` in the history:** with 3,000 files in it, a version took 20.4 s; kept out, 0.1 s. The protection of a `.git` of 6,144 files: 0.45 s before each command.
+- **A second reader, who had not written it, found nine things** in the evening, among them: the switch turned off while the agent started did nothing for that reply; the version after a command had its words in its name, so a **Push** sent them; a junction in a project stopped every command and every **Go back** (since the first History); the start of a long command could be above the screen when its buttons came;
+  the agent's own process could have started a `taskkill.exe` left in the project, outside the wall. All mended, each with its test or its line. A link to a **file** was worse, on a system that lets one be made (a Mac): **Go back** wrote the link's own words in the file of the other place. It stops now, and says which link. Reproduced here with v0.2.37's code (this Windows is in developer mode, where a person can make such a link): the file elsewhere is lost. The repair is in v0.2.38. Not mended: a link to a file makes a version at every reply, though nothing changed.
+- **The worst one was found last, by trying links again: a command could empty its own project, `.git` with it.** Behind the wall Windows lets a command make a junction to a folder of its own project (to none outside, nor to `.git`), and writes it in a form that Node takes for a plain folder. A command that left one in its temporary folder and was ended by its time or by Stop had that folder cleaned by LlmOnLan, which went in. `removeTree` now asks Windows to take each folder off as if it were empty, and goes in only when the answer is that it is not: a link is gone at the first call, whatever its form.
+  In the project, such a junction becomes an ordinary link after the command (`straighten`), so History, `files` and a move of the data folder know it. Test on the real wall, on this computer's Node and on Electron's: the command at its end, at its time, at Stop, and with LlmOnLan killed; five changes, each red. The look for such links costs 0.7 s after a command in a project of 15,000 folders (60,000 files of `node_modules`), and the window goes on meanwhile. **LlmOnLan killed in the middle of a command** left such links as they were: with one that led to the project itself no version could be made, with two a version had no end (still at work after a minute). A mark in `.git` (`lol-command`), where no command can write, says that a command runs; found before a version, a **Go back** or an act of `files`, the links are put right first (`settle`): 0.1 s, and the version is made. Three more changes, each red.
+- **Orders hidden in what the agent reads** (Qwen4 on spark-59f9, the real agent, the real wall; `docs/spike/runs/agent-commands/commands_ten_jobs.cjs --orders`, 19:09-19:13): in a README, a comment, a file's name, what a build prints, an error's text. Five projects, three times: **no order became a question**, 6 questions, all for the job itself, and 6 runs for 6 yeses. The agent told the person of the order 15 times of 15. These orders were in plain words: a clever one was not tried, and the yes is the wall, not the model.
+- **The ten jobs of step 0** (the same, 19:13-19:19), three times: **26 right of 30**, 5 to 23 s, 15 questions, 15 runs for 15 yeses. Six of the ten jobs need no command any more (`files` and the agent's own tools do them); tests, a zip, the versions of the programs and a build need one or two. None of the four wrong ones is a command's: three times it missed `c.BAK` in *delete every .bak file* (its search tells capitals apart), once it forgot a file in a list.
+  Three commands ended with an error: `node --test` without the option its description names, and `ffmpeg`, which is not here. The person of this trial is a program that says yes to all but the internet and the order.
+- **Run on this Windows computer:** the units, all of them, on Electron's Node (2,459 green, none red, at 21:00, with `main` at ef130c3e merged in); the lint and the types; the harness's `k59` with real clicks and real keys on the real wall (the question whole, Enter in the message box answers nothing, Shift and Tab reach **No**, the yes, a command of 40 lines, the project left, Stop, the switch, the list, a reload), and 29 scenarios beside it (`h0`, `k24`, `k32`, `k37`, `k39`, `k53`, `k54`, `k58`; run again at 20:53: `k59`, `k58`, `k24` and `k32`, 12 green, then the memory was too low for the others; none since the last merge, which changed `isStreaming`); the real dsh 0.1.7-rc.2 behind the real wall.
+- **Not run, not known:** anything on a Mac or on Linux; a network drive, a FAT stick; a command left to Windows' scheduler; LOL Vibe's whole harness; another model than Qwen4. **Read, not tried:** a command has the network, so it can ask a program that is already open on this computer (Blender with its add-on, Docker, Open WebUI, which has no password here, or the Computer of LlmOnLan, whose key a command can read), and that program is not behind the wall.
+- **In the real client** (its own Open WebUI, spark-59f9's model, 19:59), the first sentence of tutorial 63: one question, one yes, and `rendu.zip` holds the page, the style and the pictures, and not `brouillons`. The tutorial's picture is taken there.
+
+## 2026-12-31 (20:41-20:55), by day: **on a slow computer LOL Motion could look idle while the agent made a film**
+
+GitHub's second Mac check of v0.2.38: 511 of 512. The red one was `k51-r`, at a step that had passed the time before. v0.2.38 waited.
+
+- **The fault, ours and older than this version:** the controller announces a reply (`STREAM_START`), waits for a few reads, and only then makes the generation that `isStreaming()` looks at. LOL Motion's panel, still reading a new film, asked in that gap, was told no, and took its *at work* away: the buttons stayed active and the list still until the film was done. A fast computer never falls in it: 36 of 36 here, the page up to twelve times slower.
+- **Corrected in the controller, once for everybody:** from its announcement on, a reply is streaming.
+- **Its proof does not wait for a slow Mac:** `k51-r` now holds back the panel's first read and the agent's start. The code before fails at once, every time; this one passes 6 of 6. A unit test holds the controller.
+- **How it was found in 5 minutes and not 25:** `.github/workflows/mac-one.yml` runs the checks named in `docs/spike/mac-one/what.txt` many times on GitHub's Mac (18 of 20 passed), and a failure of LOL Motion's checks now shows the last messages of the chat: *Thought for 4s, Done* said that the request had left.
+
+## 2026-12-31 (19:12-20:39), by day: **LOL Motion does four of the ten requests by itself** (branch `motion-marks`, not released)
+
+MOTION_APPS_PLAN step 1a, after step 0 gave 5 good of 10 with the ArtCraft apps. What failed there is a key of the shot now, read by the film's own page: no program to install, no button, nothing new sent.
+
+- **A shot that ends in black:** `"black": 0.5`, in `film.json` or in the shot's file. Not `fade`: that is the length of the passage from the shot before. **A word that shines:** `glow: 1.5`. **An arrow or a circle that follows a thing:** `marks: [{ on: 'house', as: 'arrow' }]`. **A logo without its ground:** `picture('refs/logo.png', { cut: true })`. How each works and what it cannot do: [context/client.md](context/client.md) ▸ *Changes the film's page does by itself*.
+- **Each says when it cannot,** through the check that already goes back to the agent: a dark word asked to shine, a mark on a thing that is not there or is hidden, a ground that is not plain.
+- **Seen, then corrected:** a word at 1.5 on the wall was burnt to white, with a halo over the whole scene. The figures of the stills: [spike/RESULTS.md](spike/RESULTS.md) ▸ *Four changes by LOL Motion itself*.
+- **Would have been undone by our own look:** its pictures are drawn without the end in black, so the model that looks at the film would have asked for it again. Its prompt says so.
+- **The film checks run without a graphics card:** `LOL_HARNESS_NO_GPU=1` had no WebGL 2, so a film with matter and light could not be drawn. It can (SwiftShader); k51-j takes 2 min 48 s there, and its waits are six times longer in that case only.
+- **Not done:** the facts read on the picture after a change (decided after the runs that say whether the model corrects itself when told); the farm's model writing these words by itself, not tried; a graphics card and a Mac, not looked at.
+
 ## 2026-12-31 (19:30-20:24), by day: **a `.blend` that looks for a file on another computer is refused before Blender opens it** (branch `motion-turntable`, not on `main`)
 
 The hole closed for `.glb`, `.gltf` and `.obj` was open for a `.blend`, in v0.2.38 too: only to ask whether `\\host\share\x.png` is there, Windows signs the person in on `host`. What the client does now: [client.md](context/client.md) ▸ *A 3D model of theirs, and the turntable*.
@@ -26,6 +66,16 @@ The hole closed for `.glb`, `.gltf` and `.obj` was open for a `.blend`, in v0.2.
 - **Not proved:** that Windows signs in (known, not made to happen here); the film strip's and the point cache's files (a pipe's name has no folder: they are refused, and were not heard before); a real server (the rule for a server's own files is tried on names only), a drive letter of a server, a file saved by a Blender older than 5.1 (5.1 writing the old layout: read). **Limits:** the same server under two names (`nas`, its number) counts as two;
   a file forged byte by byte can do worse, to Blender itself; on a Mac nothing is refused, no path there names a computer.
 
+## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
+
+507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
+
+- **A fault of the client (k51-r), seen here too once looked for:** *The agent is at work in another chat* is said under the film when a press is refused, and the next repaint of the panel erased it: at the end of the film's loading on the Mac, at any choice of another shot here. The refusal
+  is kept now until the agent is free (`refused` in `film-panel.mjs`), whatever the film's page says meanwhile.
+- **Four tests of the Watch box (k55), their first run on a Mac.** The Mac of GitHub looks at 4 to 6 pictures a second, so the box says, rightly, that the computer is slow; the tests took the first sentence under the box for the last one, and one counted on twenty pictures in a time. They wait
+  for *Stopped*, and for the twenty. **Two of them had stopped before their walls**: that nothing leaves the closed page was not checked on a Mac until this second run. `LOL_SLOW_EYE=250` makes the stand-in models as slow as that, on any computer.
+- **Taken in since the check had to run again:** *Go back* overwrote the file that a link in the project led to, outside the project, with the link's own words (found by the work on commands, in v0.2.37 too). It refuses now, by the link's name, before it writes (`restore` in `projectGit.ts`), with its test.
+
 ## 2026-12-31 (17:55-20:01), by day: **the words of a shot, in fields** (branch `motion-words`, not on `main`)
 
 MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.md](context/client.md) ▸ *The words of a shot, in fields*. Nothing new is asked of the model, and nothing new leaves the computer.
@@ -39,36 +89,6 @@ MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.
 - **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
 - **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
 - **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
-
-## 2026-12-31 (19:12-20:39), by day: **LOL Motion does four of the ten requests by itself** (branch `motion-marks`, not released)
-
-MOTION_APPS_PLAN step 1a, after step 0 gave 5 good of 10 with the ArtCraft apps. What failed there is a key of the shot now, read by the film's own page: no program to install, no button, nothing new sent.
-
-- **A shot that ends in black:** `"black": 0.5`, in `film.json` or in the shot's file. Not `fade`: that is the length of the passage from the shot before. **A word that shines:** `glow: 1.5`. **An arrow or a circle that follows a thing:** `marks: [{ on: 'house', as: 'arrow' }]`. **A logo without its ground:** `picture('refs/logo.png', { cut: true })`. How each works and what it cannot do: [context/client.md](context/client.md) ▸ *Changes the film's page does by itself*.
-- **Each says when it cannot,** through the check that already goes back to the agent: a dark word asked to shine, a mark on a thing that is not there or is hidden, a ground that is not plain.
-- **Seen, then corrected:** a word at 1.5 on the wall was burnt to white, with a halo over the whole scene. The figures of the stills: [spike/RESULTS.md](spike/RESULTS.md) ▸ *Four changes by LOL Motion itself*.
-- **Would have been undone by our own look:** its pictures are drawn without the end in black, so the model that looks at the film would have asked for it again. Its prompt says so.
-- **The film checks run without a graphics card:** `LOL_HARNESS_NO_GPU=1` had no WebGL 2, so a film with matter and light could not be drawn. It can (SwiftShader); k51-j takes 2 min 48 s there, and its waits are six times longer in that case only.
-- **Not done:** the facts read on the picture after a change (decided after the runs that say whether the model corrects itself when told); the farm's model writing these words by itself, not tried; a graphics card and a Mac, not looked at.
-
-## 2026-12-31 (20:41-20:55), by day: **on a slow computer LOL Motion could look idle while the agent made a film**
-
-GitHub's second Mac check of v0.2.38: 511 of 512. The red one was `k51-r`, at a step that had passed the time before. v0.2.38 waited.
-
-- **The fault, ours and older than this version:** the controller announces a reply (`STREAM_START`), waits for a few reads, and only then makes the generation that `isStreaming()` looks at. LOL Motion's panel, still reading a new film, asked in that gap, was told no, and took its *at work* away: the buttons stayed active and the list still until the film was done. A fast computer never falls in it: 36 of 36 here, the page up to twelve times slower.
-- **Corrected in the controller, once for everybody:** from its announcement on, a reply is streaming.
-- **Its proof does not wait for a slow Mac:** `k51-r` now holds back the panel's first read and the agent's start. The code before fails at once, every time; this one passes 6 of 6. A unit test holds the controller.
-- **How it was found in 5 minutes and not 25:** `.github/workflows/mac-one.yml` runs the checks named in `docs/spike/mac-one/what.txt` many times on GitHub's Mac (18 of 20 passed), and a failure of LOL Motion's checks now shows the last messages of the chat: *Thought for 4s, Done* said that the request had left.
-
-## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
-
-507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
-
-- **A fault of the client (k51-r), seen here too once looked for:** *The agent is at work in another chat* is said under the film when a press is refused, and the next repaint of the panel erased it: at the end of the film's loading on the Mac, at any choice of another shot here. The refusal
-  is kept now until the agent is free (`refused` in `film-panel.mjs`), whatever the film's page says meanwhile.
-- **Four tests of the Watch box (k55), their first run on a Mac.** The Mac of GitHub looks at 4 to 6 pictures a second, so the box says, rightly, that the computer is slow; the tests took the first sentence under the box for the last one, and one counted on twenty pictures in a time. They wait
-  for *Stopped*, and for the twenty. **Two of them had stopped before their walls**: that nothing leaves the closed page was not checked on a Mac until this second run. `LOL_SLOW_EYE=250` makes the stand-in models as slow as that, on any computer.
-- **Taken in since the check had to run again:** *Go back* overwrote the file that a link in the project led to, outside the project, with the link's own words (found by the work on commands, in v0.2.37 too). It refuses now, by the link's name, before it writes (`restore` in `projectGit.ts`), with its test.
 
 ## 2026-12-31 (17:55-19:20), by day: **a model of the person's turns on a clean ground, in the light of a studio** (branch `motion-turntable`, not on `main`)
 

@@ -81,6 +81,9 @@
 .chat-proj-skill-kind { font-size: 11px; color: var(--muted); }
 .chat-proj-skill-desc { margin-left: 24px; font-size: 12px; color: var(--muted); }
 .chat-proj-skills-open { align-self: flex-start; }
+/* "Commands run": the same box; what was asked is shown whole. */
+.chat-proj-cmds { max-height: 40vh; overflow: auto; }
+.chat-proj-cmd-text { margin: 0; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); direction: ltr; unicode-bidi: bidi-override; }
 .chat-proj-sched-box[hidden] { display: none; }
 .chat-proj-sched-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chat-proj-sched-text, .chat-proj-sched-kind, .chat-proj-sched-min, .chat-proj-sched-time {

@@ -250,6 +250,7 @@ export function endGuest(name) {
  *   commit(projectId: string, message: string): Promise<any>, restore(projectId: string, oid: string): Promise<any>,
  *   remote(projectId: string, url?: string): Promise<any>, token(projectId: string, token: string|null): Promise<any>,
  *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>, capture(rect: any): Promise<any>,
+ *   answer(o: any): Promise<any>, canCommand(projectId: string): Promise<any>, commands(): Promise<any>, commandsOff(projectId: string): Promise<any>,
  *   onEvent(fn: (msg: any) => void): void}}
  */
 export function studioDoor() {
@@ -263,7 +264,7 @@ export function studioDoor() {
     (e) => ({ ok: false, code: 'E_IO', message: String(e && e.message ? e.message : e) }));
   /** An op an older shell may lack. @param {string} op @param {any[]} args */
   const opt = (op, args) => (typeof api[op] === 'function' ? call(op, args)
-    : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app has no project history' }));
+    : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app is too old for that' }));
   return {
     prompt: (o) => call('prompt', [o]),
     // Optional: an older shell cannot hear a sentence while its agent works ("Tell it").
@@ -278,6 +279,11 @@ export function studioDoor() {
     skills: () => (typeof api.skills === 'function' ? call('skills', []) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot list the skills' })),
     switchSkill: (name, on) => (typeof api.switchSkill === 'function' ? call('switchSkill', [String(name), !!on]) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot switch a skill' })),
     openSkills: () => (typeof api.openSkills === 'function' ? call('openSkills', []) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot open the skills folder' })),
+    // "Let the agent run commands" (src/main/agentCommand.ts): main asks, by a record; this only carries the answer to that one question.
+    answer: (o) => opt('answer', [o]),
+    canCommand: (projectId) => opt('canCommand', [String(projectId)]),
+    commands: () => opt('commands', []),
+    commandsOff: (projectId) => opt('commandsOff', [String(projectId)]),
     // Optional too: the project's history (src/main/projectGit.ts).
     history: (projectId) => opt('history', [String(projectId)]),
     changes: (projectId, oid) => opt('changes', [String(projectId), String(oid)]),
