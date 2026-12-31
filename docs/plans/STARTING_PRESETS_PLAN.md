@@ -66,4 +66,4 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
 3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). Only for what step 2 found good.
 4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
 
-**Before the release:** Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.
+**Before the release:** Strata's pin moved from 0.2.46 to 0.2.47 or newer first, with what it writes on the disk looked at again ([TOOL_UPDATES_2026-12-31](../research/TOOL_UPDATES_2026-12-31.md)); then Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.

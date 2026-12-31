@@ -10,17 +10,17 @@
 </head>
 <body>
 <header>
-<p class="when">Session 51, by night. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 06:37</p>
+<p class="when">Session 51, by night. <time datetime="2026-12-31">Thursday 31 December 2026</time>, 02:00 to 07:07</p>
 <h1>v0.2.37 is ready, and the farm’s own model now writes films with matter and light</h1>
-<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight: the program finds no fault in the eight test films, and to my eye two of them are still weak. Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-0637.html">the sum-up</a>.</p>
+<p>The next client passes every check, on Windows and on GitHub’s Mac, and waits for one yes. The films of the farm’s model are much better filmed than at midnight: the program finds no fault in the eight test films, and to my eye two of them are still weak. Where each thing you asked for stands is in <a href="../reports/summary-2026-12-31-0707.html">the sum-up</a>.</p>
 <nav><a href="#release">Release ready</a> <a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
 
 <section id="release">
 <h2>Release ready</h2>
-<article><h3>Client v0.2.37</h3><p>LOL Motion looks at its film and corrects it. A shot can be made by hand (EffectCraft, AniCraft), in 3D, by ComfyQ or by Blender. Long prompts. The coding agent installs itself when it is missing. LOL Vibe’s agent can run its own code (off by default). Preferences starts with the servers. It needs your yes to one privacy sentence (question 1). After it: tutorials 51 to 56 on your Mac.</p>
-<p class="proof">Checked by: 2,306 unit tests, 0 failed; 483 scenarios of 483 in the real client; the release check on the packed client; the same on GitHub’s Mac, 2,305 and 483 of 483 (run 52897661804). Client code <code>8cb37231</code>.</p></article>
+<article><h3>Client v0.2.37</h3><p>LOL Motion looks at its film and corrects it. A shot can be made by hand (EffectCraft, AniCraft), in 3D, by ComfyQ or by Blender. Long prompts. The coding agent installs itself when it is missing. LOL Vibe’s agent can run its own code (off by default). Preferences starts with the servers. On Windows, a project’s file could refuse to be saved until LlmOnLan was closed: repaired. It needs your yes to one privacy sentence (question 1). After it: tutorials 51 to 56 on your Mac.</p>
+<p class="proof">Checked by: 2,308 unit tests, 0 failed; 483 scenarios of 483 in the real client; the release check on the packed client; on GitHub’s Mac, 2,307 and 483 of 483 (run 52909672714). Client code <code>078c9178</code>.</p></article>
 </section>
 
 <section id="done">
@@ -34,7 +34,7 @@
 <figure><video src="../reports/assets/2026-12-31/film3-expo.mp4" poster="../reports/assets/2026-12-31/film3-expo.webp" controls preload="none"></video><figcaption>In LOL Motion, with its coding agent.</figcaption></figure>
 </div>
 <p>A storyboard written first was tried and set aside: twice the time, and 4 films of 8 without a fault the program finds, instead of 8. <a href="../reports/2026-12-31-0544-five-films-by-the-farms-model.html">The page, with the nine films</a>.</p>
-<p><b>They are too heavy for a MacBook as they are:</b> GitHub’s virtual M1 takes 0.88 s for a test picture that takes 0.0065 s here. Making them lighter comes before anything else on them.</p>
+<p><b>They are too heavy for a MacBook as they are:</b> GitHub’s virtual M1 takes 0.88 s for a test picture that takes 0.0065 s here. A first step was made at 06:50: the heaviest pictures now cost about two and a half times less, and look the same. Not measured on a Mac yet.</p>
 <p class="proof">Checked by: the eight sentences of FILM_CRAFT_PLAN, twice each, on a bench; four films made in LOL Motion itself (2 min 18 s to 3 min 30 s, no fault found by the program); 2,328 unit tests; LOL Motion’s 15 scenarios. On the branch <code>film-matter</code>, not on <code>main</code>.</p>
 </article>
 
@@ -45,9 +45,9 @@
 </article>
 
 <article id="done-mac">
-<h3>GitHub’s Mac is wholly green, and says the truth</h3>
-<p>Its check could hide a failure behind a green mark. Three real faults came out on the way and are repaired in v0.2.37: a film that stayed empty, a chat that said <i>waiting</i> for ever after <b>Stop</b>, and LlmOnLan not seeing that EffectCraft was quit on a Mac.</p>
-<p class="proof">Checked by: run 52897661804, 483 scenarios of 483.</p>
+<h3>GitHub’s Mac now says the truth</h3>
+<p>Its check could hide a failure behind a green mark. Four real faults came out on the way and are repaired in v0.2.37: a film that stayed empty, a chat that said <i>waiting</i> for ever after <b>Stop</b>, LlmOnLan not seeing that EffectCraft was quit on a Mac, and the agent’s program given up too early on a slow computer.</p>
+<p class="proof">Checked by: run 52897661804 at 05:15, 483 scenarios of 483; run 52906860900 at 06:33, on a busier Mac, 479 passed and 3 failed, one of the three being that slow program; run 52909672714 at 06:54, with the corrections, 2,307 unit tests with 0 failed and 483 scenarios of 483.</p>
 </article>
 
 <article id="done-next">
@@ -55,13 +55,13 @@
 <p>The notes on a film’s shots, better checks on 3D shots, and a quit that keeps the last half second of what you were changing.</p>
 <figure><img src="../../shell/renderer/docs/img/film-look.webp" alt="LOL Motion: a message says what the farm's model saw in a shot, and the shot is drawn again" width="1280" height="720"><figcaption>The look, in v0.2.37: the agent is told what is wrong and draws the shot again.</figcaption></figure>
 <p>Tried and taken out: giving the look the measured height of each thing, so that it stops calling <i>too small</i> what was just made bigger; 112 looks showed no gain. The 3D shots written by the farm’s model were right 6 and 8 times of 10, then 10 and 7 after corrections: the plan asks for 8 twice in a row on one version, which is not reached.</p>
-<p class="proof">Checked by: 2,316 unit tests, 0 failed; 486 of 487 scenarios in the real client; the one that failed was the test (its data written before the page had looked), corrected, and passes. Branch <code>next</code>, <code>b853881d</code>.</p>
+<p class="proof">Checked by: 2,318 unit tests, 0 failed; 486 of 487 scenarios in the real client (07:00 to 07:07). The one that failed, <code>k53</code>, lost the first of two sentences told to the agent while it works: its cause is being looked for. Not run yet on GitHub’s Mac. Branch <code>next</code>, <code>db00040a</code>.</p>
 </article>
 </section>
 
 <section id="questions">
 <h2>To answer</h2>
-<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-0637.html#questions">the sum-up</a>:</p>
+<p>The five questions, with the exact sentences for the privacy page, are in <a href="../reports/summary-2026-12-31-0707.html#questions">the sum-up</a>:</p>
 <article id="q1"><h3>1. Do I publish client v0.2.37, with the sentence on the code the agent runs?</h3><dl><dt>Recommended</dt><dd>Yes.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
 <article id="q2"><h3>2. Are the new films the direction: the style, the computed sound, two or three open typefaces?</h3><dl><dt>Recommended</dt><dd>Yes to the three.</dd><dt>If no answer</dt><dd>The films are improved on their branch, and nothing goes in.</dd></dl></article>
 <article id="q3"><h3>3. Do I publish farm v0.0.73, with the two sentences on Strata and on Get started’s downloads?</h3><dl><dt>Recommended</dt><dd>Yes to the sentences now; the release after one real run of Strata, an evening with this computer’s farm closed.</dd><dt>If no answer</dt><dd>It waits.</dd></dl></article>
@@ -77,8 +77,8 @@
 </article>
 <h3>Then, in order</h3>
 <ol id="queue">
-<li>FILM_CRAFT_PLAN: the films made light enough for a MacBook M1 (fewer steps for each ray, smaller pictures while it plays, the size of the .mp4), measured with <code>shell/test/gpu-probe.cjs</code> and then on the owner’s Mac; then letters, sound, a bowl with a hollow.</li>
-<li>STARTING_PRESETS_PLAN step 2, an evening with the farm closed: each button once on a real card, and Strata’s real run.</li>
+<li>FILM_CRAFT_PLAN: the films made light enough for a MacBook M1 (the first step is done; then half-size shadows, a shader made for the forms a film uses, the size of the .mp4), measured on GitHub’s Mac with a real film and then on the owner’s; then letters, sound, a bowl with a hollow.</li>
+<li>STARTING_PRESETS_PLAN step 2, an evening with the farm closed: Strata’s pin moved to 0.2.47, each button once on a real card, and Strata’s real run.</li>
 <li>Session 55, about 4 January, is a review.</li>
 </ol>
 </section>
@@ -88,11 +88,12 @@
 <h3>Not done, and why</h3>
 <ul id="not-done">
 <li>Strata’s real run and the three presets on a real card: they need a free card.</li>
-<li>The Qwen4 watch and the pinned tools’ releases: not looked at since the check of 30 December at 13:03.</li>
+<li>The full watch of Qwen4 and of new models: a short look only (<code>docs/research/TOOL_UPDATES_2026-12-31.md</code>). Strata 0.2.47 is out, and our pin should move to it before Strata’s real run.</li>
 </ul>
 <h3>Found</h3>
 <ul id="found">
-<li>Two scenarios fail once in about twenty, without a known cause: <code>k51-e</code> (ComfyQ’s shot) and <code>k51-f</code> (Blender’s). Eighteen runs since have passed. On <code>next</code> a failure now says what the panel says.</li>
+<li>A page that went away while a file was being served left that file open, and Windows then refused every save of it: in the versions people have, repaired in v0.2.37. It probably explains <code>k51-e</code> (ComfyQ’s shot), which failed about once in 35 runs; not proven.</li>
+<li>Without a known cause: <code>k51-f</code> (Blender’s shot), once in about twenty; <code>k25</code>, a drag on a graph’s preview that moved nothing in one whole run of tonight. Both pass alone, and a next failure says more.</li>
 <li>Our own <code>turn()</code> in a 3D shot drew nothing when it was asked in the last 0.6 s: in v0.2.37, repaired on <code>next</code>.</li>
 <li>A key of spark-59f9’s document reader was printed once in this session’s record (30 December, 23:06). That farm gives it to any computer of its network. Left as it is.</li>
 <li>Folders of a helper’s tests remain in the scratch and temporary folders: its deletion was refused, and I did not override it.</li>
@@ -100,7 +101,7 @@
 <h3>The class rehearsal</h3>
 <p>Two clients, two farms, three minutes (<code>docs/spike/results/rehearsal-2026-12-310515-2c.json</code>, on <code>main</code>): no farm move, no <i>keeps exiting</i>, no message heard from outside. Ready after 16.3 and 30.3 s, first answers after 17.7 and 20.6 s. The night before: 30.5 and 45.7 s, then 31.2 and 35.3 s.</p>
 <h3>The run</h3>
-<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>078c9178</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
+<p id="run">Model: Opus 5.6, with four builders. Branch: main, <code>61a0b5b9</code> to <code>fc353ee4</code>, backed up to <code>night</code>. The live farm here: 0 clients at each read.</p>
 </section>
 
 </main>
