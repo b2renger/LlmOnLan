@@ -59,6 +59,25 @@ print([[k.interpolation for k in c.keyframe_points] for c in curves])`;
     assert.equal(`${r.stdout}${r.stderr}`.trim(), "[['BEZIER', 'LINEAR'], ['BEZIER', 'BEZIER'], ['CONSTANT', 'BEZIER']]");
   });
 
+  (py ? test : test.skip)('blender: theirs() is what was in the person\'s file: never the ground nor what the shot has made, and a part that was moved comes with its handle', () => {
+    const code = `import re, sys
+from types import SimpleNamespace as N
+class O:
+    def __init__(o, name, parent=None): o.name, o.parent, o.type, o.modifiers, o.get = name, parent, 'MESH', [], {}.get
+seat, back, leg = O('Seat'), O('Back'), O('Leg'); knob = O('Knob', back); all = [seat, back, knob, leg]
+n = {'re': re, 'bpy': N(context=N(scene=N(objects=all, collection=N(children_recursive=[]))))}; n.update({k: (lambda: None) for k in ('light', 'camera', 'fly', 'look_for_faults')}); exec(compile(open(sys.argv[1], encoding='utf-8').read(), 'theirs.py', 'exec'), n)
+def hold(obs, name):
+    h = O(name, obs[0].parent if len(obs) == 1 else None); h.has = [o.name for o in obs]; all.append(h); n['_HELD'][name] = h
+    for o in obs: o.parent = h
+    return h
+n['_hold'] = hold; n['_corners'] = lambda obs: [o for o in obs if o is not leg]; n.setdefault('_OWN', set()).update(o.name for o in all)
+all.append(O('ground')); n['theirs']('back'); n['theirs']('knob'); print(sorted(n['theirs']().has))
+try: n['theirs']('bak')
+except ValueError as e: print(e)`;
+    const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', code, path.join(SHELL, 'assets', 'blender-shot', 'theirs.py')], { encoding: 'utf8', timeout: 9000, windowsHide: true });
+    assert.deepEqual(`${r.stdout}${r.stderr}`.trim().split(/\r?\n/), ["['Seat', 'back']", "there is no 'bak' in the person's file. It has: seat, back, knob, leg"]);
+  });
+
   test('blender: the film\'s shape, 1280 on its long side, in even numbers; a small film stays small', () => {
     assert.deepEqual([sizeOf({ width: 1920, height: 1080 }), sizeOf({ width: 1080, height: 1920 }), sizeOf({ width: 1080, height: 1080 }), sizeOf({ width: 321, height: 181 })], [{ width: 1280, height: 720 }, { width: 720, height: 1280 }, { width: 1080, height: 1080 }, { width: 322, height: 182 }]);
   });

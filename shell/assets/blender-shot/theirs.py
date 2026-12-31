@@ -3,7 +3,7 @@
 # work on the person's things too, and there are four more: theirs(), foot(), hide() and through().
 import functools, unicodedata
 _SHAPES = {'MESH', 'CURVE', 'CURVES', 'SURFACE', 'FONT', 'META', 'POINTCLOUD', 'VOLUME', 'GREASEPENCIL'}
-_HELD = {}; _LAMPS = []; _ID = 'lol_id'
+_HELD = {}; _LAMPS = []; _OWN = set(); _ID = 'lol_id'
 def _slug(name): return re.sub('[^a-z0-9]+', '-', unicodedata.normalize('NFKD', str(name)).encode('ascii', 'ignore').decode().lower()).strip('-')[:40].strip('-') or 'thing'
 def _open(path):
     """The file as a shot may use it. None of its own programs runs, nothing in it writes a file or reads one of this disk, and what is seen is what is drawn.
@@ -24,7 +24,7 @@ def _clean():
     seen(bpy.context.view_layer.layer_collection)
     for o in bpy.context.view_layer.objects:
         if o.hide_get(): o.hide_set(False)
-    s.frame_set(1); _up(); _LAMPS[:] = [o.name for o in s.objects if o.type == 'LIGHT']; return asks, drivers
+    s.frame_set(1); _up(); _LAMPS[:] = [o.name for o in s.objects if o.type == 'LIGHT']; _OWN.update(o.name for o in s.objects); return asks, drivers
 def _rate(ours):
     """Pictures a second: ours, but the file's own when something in it moves by itself, which would go faster or slower at another."""
     r = bpy.context.scene.render; own = round(r.fps / r.fps_base); return own if bpy.data.actions and 0 < own <= 60 else ours
@@ -45,7 +45,10 @@ def _corners(obs):
     c = [p for _n, _o, b in _seenBy(_under(obs)) for p in b]; return c if len(c) <= 512 else _box(c)
 def _box(c): lo, hi = ([f(p[i] for p in c) for i in range(3)] for f in (min, max)); return [Vector((x, y, z)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
 def _base(c): b = _box(c); return Vector(((b[0].x + b[-1].x) / 2, (b[0].y + b[-1].y) / 2, b[0].z))
-def _tops(): return [o for o in bpy.context.scene.objects if o.parent is None and o.name not in _HELD]
+def _tops():
+    """The file's own things that hang on nothing but a handle of ours: never the ground nor what the shot has made."""
+    return [o for o in bpy.context.scene.objects if o.name in _OWN and (o.parent is None or o.parent.name in _HELD)]
+def _root(o): return _root(o.parent) if o.parent else o
 def _whole(o):
     """A body moved by a skeleton is held with its skeleton: alone, it would be moved twice, or left behind."""
     rig = next((m.object for m in o.modifiers if m.type == 'ARMATURE' and m.object), None) if hasattr(o, 'modifiers') else None
@@ -67,7 +70,7 @@ def theirs(name=None):
     """A thing of the person's file, by the word the list gives it: held by its foot, moved and turned as any other. Without a word, all of them."""
     s = bpy.context.scene; key = _slug(name) if name is not None else ''; had = _HELD.get('/' + key)
     if had: return had
-    if name is None: obs = [o for o in _tops() if _corners([o])]
+    if name is None: obs = [o for o in dict.fromkeys(map(_root, _tops())) if _corners([o])]      # what is held already comes by its handle, with its movement
     else:
         ob = next((o for o in s.objects if o.get(_ID) == key), None) or next((o for o in s.objects if o.name not in _HELD and _slug(o.name) == key), None); obs = _whole(ob) if ob else []
         if not ob:
@@ -101,6 +104,6 @@ def _far(was, *a, **k):
     o = was(*a, **k); c = [p for _n, _o, b in _seenBy() for p in b]; wide = (_box(c)[-1] - _box(c)[0]).length if c else 1; o.data.clip_start = min(.01, max(1e-4, wide / 1000)); o.data.clip_end = max(2000, wide * 20); return o
 def _look(was, *a, **k):
     s = bpy.context.scene; its = not _S['subject']
-    if its: _S['fly'] = True; _S['subject'] = [o for o in _tops() if o.type != 'CAMERA'][:1]
+    if its: _S['fly'] = True; _S['subject'] = [o for o in s.objects if o.parent is None and o.type != 'CAMERA' and o.name not in _HELD][:1]
     bad, tones = was(*a, **k); return [b for b in bad if not (its and b.startswith(('nothing of the subject', 'the subject is small')))], tones      # nobody said what it looks at
 _over('light', _new_light); _over('camera', _far); _over('fly', _far); _over('look_for_faults', _look)
