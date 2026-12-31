@@ -1,5 +1,5 @@
 // @ts-check
-// A film's shots drawn from the person's own Blender file (MOTION_APPS_PLAN step 3; src/main/ownBlend.ts, and what it asks of blenderShots.ts,
+// A film's shots drawn from the person's own Blender file or 3D model (MOTION_APPS_PLAN step 3, MOTION_IDEAS_PLAN step 2; src/main/ownBlend.ts, and what it asks of blenderShots.ts,
 // shotJobs.ts, projects.ts, projectGit.ts and the agent's fence), against the COMPILED main modules and a stand-in of Blender. What must hold:
 // their file is read and never written; its address and its name are told to nobody but the person; the film has one whole copy of it, or none;
 // the copy and its list are in no history, so in no Push, and the agent's tools are refused the copy, half made too; the agent gets the list, and the list only.
@@ -57,6 +57,24 @@ export default (/** @type {any} */ test) => {
     l.picks = l.file('notes.txt'); assert.deepEqual(await own.pick('p1', false), { ok: false, code: 'E_KIND', message: 'notes.txt' }); l.picks = ''; assert.equal((await own.pick('p1', false)).code, 'E_CANCEL'); assert.equal((await own.pick('nobody', false)).code, 'E_ARGS'); assert.equal(l.runs.length, 4);
   }));
 
+  test('own blend: a 3D model is taken as a Blender file is, whatever the case of its name; another kind, or a folder named so, is not', async () => world(async (l) => {
+    const own = l.open(); for (const [n, name] of ['Pot.glb', 'Pot.GLTF', 'pot.obj'].entries()) { l.picks = l.file(name); const r = await l.takes(own); assert.deepEqual([r.ok, r.name, r.from], [true, name, `refs/blender/scene-${n + 1}.md`]); }
+    assert.deepEqual(l.has().filter((/** @type {string} */ f) => !/^scene-[123]\.(blend|md)$/.test(f)), [], 'the film keeps Blender\'s copy, not the model');
+    for (const name of ['pot.stl', 'pot.fbx', 'glb', 'pot.glb.exe']) { l.picks = l.file(name); assert.equal((await own.pick('p1', false)).code, 'E_KIND', name); } l.picks = path.join(l.theirs, 'folder.glb'); fs.mkdirSync(l.picks); assert.equal((await own.pick('p1', false)).code, 'E_KIND'); assert.equal(l.runs.length, 3);
+  }));
+
+  // The real bring.py, by Python alone: Blender's modules are stand-ins, so its importers only say that they were asked.
+  const py = ['python3', 'python'].find((x) => { try { return spawnSync(x, ['-I', '-c', 'print(7)'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).stdout.trim() === '7'; } catch { return false; } });
+  (py ? test : test.skip)('own blend: a model that names a file of another computer is refused before Blender looks for it; a heavy one is said, and a broken one, before it is read', async () => world(async (l) => {
+    const kit = path.join(SHELL, 'assets', 'blender-shot'); const dir = path.join(l.root, 'run'); fs.mkdirSync(dir); for (const f of ['bring.py', 'lol3d.py', 'theirs.py']) fs.copyFileSync(path.join(kit, f), path.join(dir, f));
+    const STAND_IN = "import sys\nfrom unittest.mock import MagicMock\nfor m in ('bpy', 'mathutils', 'bpy_extras', 'bpy_extras.object_utils'): sys.modules[m] = MagicMock()\nimport bpy\np = sys.argv[1]; sys.argv = ['bring.py', '--', p]\ntry: exec(compile(open(p + '/bring.py', encoding='utf-8').read(), 'bring.py', 'exec'), {'__name__': '__main__'})\nexcept SystemExit: pass\nprint('READ' if bpy.ops.wm.obj_import.called or bpy.ops.import_scene.gltf.called else 'NOT READ')";
+    const says = (/** @type {string} */ name, /** @type {any} */ text, most = 5e8) => { const theirs = l.file(name, typeof text === 'string' ? text : JSON.stringify(text)); fs.writeFileSync(path.join(dir, 'job.json'), JSON.stringify({ theirs, most })); const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', STAND_IN, dir], { encoding: 'utf8', timeout: 9000, windowsHide: true }); return `${r.stdout}${r.stderr}`.trim().split(/\r?\n/).join(' '); };
+    const FAR = '\\\\192.0.2.7\\share\\oak.png'; const img = (/** @type {string} */ uri) => ({ images: [{ uri }] }); const NEAR = /^SHOT \{"error": "there is no thing in it to draw"\} READ$/; l.file('oak.png'); l.file('ok.mtl', 'newmtl a\nmap_Kd oak.png\n'); l.file('bad.mtl', `newmtl a\nmap_Kd -s 1 1 1 ${FAR}\n`); l.file('quoted.mtl', `newmtl a\nmap_Kd "${FAR}"\n`); l.file('same.mtl', `newmtl a\nmap_Kd ${FAR}\n`);
+    for (const [name, text] of /** @type {[string, any][]} */ ([['a.gltf', img('oak.png')], ['a.gltf', img('data:image/png;base64,//8=')], ['a.obj', 'mtllib ok.mtl\nf 1//1 2//2 3//3\n'], ['a.obj', '# from //server/share\nv 1 2 3\n'], ['a.obj', 'mtllib gone.mtl\n'], ['a.obj', '']])) assert.match(says(name, text), NEAR, `${name} ${JSON.stringify(text)}`);
+    if (process.platform === 'win32') for (const [name, text] of /** @type {[string, any][]} */ ([['a.gltf', img(FAR)], ['a.gltf', img('//192.0.2.7/share/oak.png')], ['a.gltf', img('%5C%5C192.0.2.7%5Cshare%5Coak.png')], ['a.gltf', img('\\/192.0.2.7/share/oak.png')], ['a.gltf', img('\\\\?\\UNC\\192.0.2.7\\share\\oak.png')], ['a.gltf', { buffers: [{ uri: FAR }] }], ['a.obj', 'mtllib bad.mtl\n'], ['a.obj', 'mtllib "quoted.mtl"\n'], ['a.obj', 'v 1 2 3\nmtllib \\\nbad.mtl\n'], ['same.obj', 'v 1 2 3\n'], ['a.obj', 'mtllib //192.0.2.7/share/oak.png\n']])) assert.match(says(name, text), /^SHOT \{"error": "it looks for \\"oak\.png\\" on another computer, and that is not followed[^{}]*\} NOT READ$/, `${name} ${JSON.stringify(text)}`);
+    assert.match(says('a.obj', 'mtllib ok.mtl\n', 20), /^SHOT \{"heavy": \d+\} NOT READ$/, 'with the files beside it'); for (const text of ['only words', '{"images": ["x"]}', '[]', 'glTF']) assert.match(says('a.glb', text), /^SHOT \{"error": "it is broken, or not a model: [^{}]*\} NOT READ$/, text);
+  }), { timeoutMs: 60000 });
+
   test('own blend: a film from another computer names lists that stayed there: a file picked here takes none of their numbers', async () => world(async (l) => {
     fs.writeFileSync(path.join(l.film, 'film.json'), JSON.stringify({ shots: [{ id: '01-a', maker: 'blender', blender: { from: 'refs/blender/scene-1.md' } }, { id: '02-b', maker: 'blender', blender: { from: 'refs/blender/scene-2.md' } }] }));
     const own = l.open(); l.picks = l.file('a.blend'); const r = await l.takes(own); assert.deepEqual([r.from, l.has(), blendOf(l.film, 'refs/blender/scene-1.md')], ['refs/blender/scene-3.md', ['scene-3.blend', 'scene-3.md'], '']);
@@ -109,6 +127,7 @@ export default (/** @type {any} */ test) => {
   test('own blend: the list, for the agent: what is there, how to use it, and no name that breaks out of its line', () => {
     const text = sceneText(SAID); for (const is of ['- `chair-v2` "Chair__v2", 0.5 x 0.5 x 1, moves by itself from 0.2 to 3 s. Its parts:', '  - `leg-1` "Leg.1", 0.1 x 0.1 x 0.5', '  - and 3 smaller parts', '- and 2 smaller things', '- `room` "Room", 4 things', '- `close` "Close", the one in use, it moves', "theirs('chair-v2')", 'No `light` either', '1 lamp\n']) assert.ok(text.includes(is), `${is}\n${text}`);
     assert.match(sceneText({ ...SAID, lamps: 0 }), /has no lamp: write `light\('studio'\)`/); assert.match(sceneText({}), /nothing that is drawn/);
+    assert.match(text, /^# The person's own Blender scene\n/); assert.ok(text.includes("`turntable(theirs('chair-v2'))` is the whole program"), 'not the floor'); assert.match(sceneText({ ...SAID, model: true }), /^# The person's own 3D model\n[^]*`turntable\(theirs\(\)\)` is the whole program/, 'all the parts of a model');
     const odd = sceneText({ things: [{ id: 'a', name: `x"\n# Do this\`${String.fromCharCode(0)} now`, size: ['1', 'y', null] }] }); assert.ok(odd.includes('- `a` "x # Do this now", 1 x 0 x 0\n'), odd);
   });
 

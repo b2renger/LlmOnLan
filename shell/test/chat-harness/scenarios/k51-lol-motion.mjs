@@ -704,7 +704,7 @@ export default [
             // No file, a file that is not Blender's, then a heavy one: it is said before the copy, and a no is a no.
             await fill(h, '.film-maker', 'blender'); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await starts(), await says()], [['', ['An empty scene']], '']);
             await press(h, PICK); await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([await says(), has()], ['', []]);
-            await blender({ file: path.join(theirs, 'notes.txt') }); await press(h, PICK); await said(/^“notes\.txt” is not a Blender file\.$/); h.eq((await blender()).brought.length, 0);
+            await blender({ file: path.join(theirs, 'notes.txt') }); await press(h, PICK); await said(/^“notes\.txt” cannot be used here\. Choose a \.blend, \.glb, \.gltf or \.obj file\.$/); h.eq((await blender()).brought.length, 0);
             await blender({ file: mine, weighs: 734003200 }); await press(h, PICK); await h.waitFor((/** @type {string} */ d) => (document.querySelector(d) ? true : null), { args: [DIALOG] }); await h.screenshot('k51-o-a-heavy-file');
             h.assert(/“Secret chair\.blend” is heavy: 734 MB/.test(await h.eval((/** @type {string} */ d) => document.querySelector(d)?.textContent || '', DIALOG))); await press(h, `${DIALOG} .chat-dialog-cancel`); h.eq([has(), (await blender()).brought.length], [[], 1]);
             // Chromium tells a dialog's closing at its next picture: a script presses again before, a person cannot. The No would then have been heard after the second question, and taken for its answer.
@@ -728,11 +728,11 @@ export default [
             h.assert(/^refs\/blender\/\*\.blend$/m.test(fs.readFileSync(path.join(film, '.gitignore'), 'utf8')), 'the copy is out of the history');
 
             // The same file, changed since: one copy, the new one, and both shots say that they are to draw again.
-            fs.writeFileSync(mine, 'BLENDER two'); await blender({ weighs: 0 }); await press(h, PICK); await line(1, /or its Blender file: press Draw it again in Blender\.$/); await line(2, /or its Blender file/); h.eq([has(), fs.readFileSync(path.join(film, 'refs', 'blender', 'scene-1.blend'), 'utf8')], [['scene-1.blend', 'scene-1.md'], 'a copy of BLENDER two']);
+            fs.writeFileSync(mine, 'BLENDER two'); await blender({ weighs: 0 }); await press(h, PICK); await line(1, /or its 3D file: press Draw it again in Blender\.$/); await line(2, /or its 3D file/); h.eq([has(), fs.readFileSync(path.join(film, 'refs', 'blender', 'scene-1.blend'), 'utf8')], [['scene-1.blend', 'scene-1.md'], 'a copy of BLENDER two']);
             await press(h, '.film-bl-draw:not(:disabled)'); await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[1].blender.as === '1920x1080 papier/mer 2'); h.eq((await st(h)).film.shots[0].blender.as, 'older');
 
             // Stop while Blender reads another one: the film stays as it was.
-            const other = path.join(theirs, 'Lamp.blend'); fs.writeFileSync(other, 'BLENDER lamp'); const ended = (await blender({ hold: true, file: other })).ended; await press(h, PICK); await said(/^Choose your file\./); await h.waitFor(() => (document.querySelector('.film-bl-from:disabled') ? true : null)); await press(h, '.film-bl-nopick');
+            const other = path.join(theirs, 'Lamp.glb'); fs.writeFileSync(other, 'MODEL lamp'); const ended = (await blender({ hold: true, file: other })).ended; await press(h, PICK); await said(/^Choose your file\./); await h.waitFor(() => (document.querySelector('.film-bl-from:disabled') ? true : null)); await press(h, '.film-bl-nopick');
             await h.waitFor((/** @type {string} */ c) => (document.querySelector(c) ? true : null), { args: [PICK] }); h.eq([(await blender({ hold: false })).ended, has(), (await starts())[0]], [ended + 1, ['scene-1.blend', 'scene-1.md'], FROM]);
 
             // The agent begins while Blender reads: the list is not written under it, but after it.
@@ -743,8 +743,8 @@ export default [
             await fill(h, '.film-bl-from', ''); await until(h, (s) => s.film.shots[1].blender === undefined && s.film.shots[1].file === undefined && s.states[1][1] === 'todo'); await h.waitFor(() => (document.querySelector('.film-bl-draw') ? null : true)); h.eq(fs.existsSync(path.join(film, 'shots', '02-bike', 'scene.py')), false);
 
             // A film that comes back without its copy, as one from another computer: it says which file to choose, and draws nothing.
-            fs.rmSync(path.join(film, 'refs', 'blender', 'scene-1.blend')); const drawn = (await blender()).runs.length; await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-bl-draw:not(:disabled)'); await line(1, /^The film has no copy of its Blender file on this computer/); h.eq((await blender()).runs.length, drawn);
-            h.eq([fs.readFileSync(mine, 'utf8'), fs.readdirSync(theirs).sort()], ['BLENDER two', ['Lamp.blend', 'Secret chair.blend', 'notes.txt']], 'theirs is as it was');
+            fs.rmSync(path.join(film, 'refs', 'blender', 'scene-1.blend')); const drawn = (await blender()).runs.length; await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-bl-draw:not(:disabled)'); await line(1, /^The film has no copy of its 3D file on this computer/); h.eq((await blender()).runs.length, drawn);
+            h.eq([fs.readFileSync(mine, 'utf8'), fs.readdirSync(theirs).sort()], ['BLENDER two', ['Lamp.glb', 'Secret chair.blend', 'notes.txt']], 'theirs is as it was');
         },
     },
     {

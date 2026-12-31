@@ -34,8 +34,7 @@ def plaster(o):
     """A thing without a colour is drawn in the colours it was scanned with, when it has some, else in a pale plaster."""
     N['_paint'](o, '#d8d4cb', rough=.6); had = o.data.color_attributes.active_color
     if had: t = o.data.materials[0].node_tree; v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = had.name; t.links.new(v.outputs[0], next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
-    return not had
-kind = os.path.splitext(file)[1].lower(); sides = [file]; bare = False
+kind = os.path.splitext(file)[1].lower(); sides = [file]
 try:
     if kind == '.blend': programs, drivers = N['_open'](file)
     else:
@@ -47,7 +46,7 @@ try:
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
         if kind == '.obj': bpy.ops.wm.obj_import(filepath=file)
         else: bpy.ops.import_scene.gltf(filepath=file, disable_bone_shape=True)
-        dull = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; bare = any([plaster(o) for o in dull]); programs, drivers = N['_clean']()
+        [plaster(o) for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; programs, drivers = N['_clean']()
         if not any(True for _ in N['_seenBy']()): leave(error='there is no thing in it to draw')
 except RuntimeError as e: leave(error=str(e).strip().splitlines()[-1])
 s = bpy.context.scene; outside = lambda: set(bpy.utils.blend_paths(absolute=True, packed=False, local=False)); weight = size_of([*sides, *outside()])
@@ -95,5 +94,5 @@ for n in tops[:40]:
 sky = bool(s.world and s.world.node_tree and any(n.type in ('TEX_ENVIRONMENT', 'TEX_SKY') for n in s.world.node_tree.nodes))
 groups = [{'id': N['_slug'](c.name), 'name': c.name, 'n': n} for c in s.collection.children_recursive for n in [sum(o.name in first for o in c.all_objects)] if n > 1][:12]
 bpy.ops.wm.save_as_mainfile(filepath=at('out.blend'), copy=True, compress=True, relative_remap=False)
-said(missing=sorted(lost), programs=programs, drivers=drivers, weight=weight, things=things, more=max(0, len(tops) - 40), groups=groups, model=kind != '.blend', bare=bare, lamps=len(N['_LAMPS']), sky=sky,
+said(missing=sorted(lost), programs=programs, drivers=drivers, weight=weight, things=things, more=max(0, len(tops) - 40), groups=groups, model=kind != '.blend', lamps=len(N['_LAMPS']), sky=sky,
     cameras=[{'id': o[N['_ID']], 'name': o.name, **({'on': True} if o == s.camera else {}), **({'moves': True} if o.animation_data or o.parent else {})} for o in objects if o.type == 'CAMERA'][:12])

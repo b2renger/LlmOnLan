@@ -1,4 +1,5 @@
-// A film's shots drawn from the person's own Blender file (MOTION_APPS_PLAN step 3, way A; the owner's yes: 2026-12-31).
+// A film's shots drawn from the person's own Blender file (MOTION_APPS_PLAN step 3, way A; the owner's yes: 2026-12-31), or from a 3D model of theirs (.glb, .gltf,
+// .obj: MOTION_IDEAS_PLAN step 2, the same day), which Blender reads into the same copy: from there on it is a Blender file like another.
 //
 //   refs/blender/scene-1.blend   the film's own copy of it, whole: what it links to and its pictures are inside. Made once, when the person picks the file
 //   refs/blender/scene-1.md      the list the coding agent reads: the names of its things, their sizes, its cameras, what moves
@@ -18,6 +19,8 @@ import { Refused } from './comfyqOwn';
 const DIR = ['refs', 'blender']; const OWN = /^refs\/blender\/(scene-\d{1,3})\.md$/;
 /** Over this, with the pictures it uses, the person is asked before the film gets a copy. */
 export const HEAVY = 500e6;
+/** What the person may pick: the system's window shows these (index.ts). */
+export const KINDS = ['blend', 'glb', 'gltf', 'obj'];
 
 /** The copy that a list belongs to, whole address, or '' when the film has none (it came from another computer, or somebody took it out). */
 export function blendOf(film: string, list: string): string {
@@ -35,7 +38,8 @@ export function sceneText(b: Brought): string {
     const things = list<Thing>(b.things).flatMap((t) => [`- ${one(t)}${list<Part>(t.parts).length ? '. Its parts:' : ''}`, ...list<Part>(t.parts).map((p) => `  - ${one(p)}`), ...(t.more ? [`  - and ${num(t.more)} smaller parts`] : [])]);
     const cams = list<{ id: string; name: string; on?: boolean; moves?: boolean }>(b.cameras); const groups = list<{ id: string; name: string; n: number }>(b.groups); const lamps = Number(b.lamps) || 0; const lit = lamps > 0 || !!b.sky;
     const model = plain(list<Thing>(b.things).find((t) => Number(t.size?.[2]) > 0)?.id) || 'name';      // not a floor, which has no height
-    return `# The person's own Blender scene
+    const all = b.model ? 'theirs()' : `theirs('${model}')`;
+    return `# The person's own ${b.model ? '3D model' : 'Blender scene'}
 
 A shot whose line in film.json says \`"maker": "blender", "blender": {"from": "<this file>"}\` starts from it. LlmOnLan opens it before it runs
 shots/<id>/scene.py: **all that is listed here is already there**, with its colours${lit ? ' and its light' : ''}. Never make these things again.
@@ -47,7 +51,11 @@ The words of the motion-3d skill (its part on Blender) work on them, and there a
 - \`hide(thing)\`: out of the picture, for a wall that stands before the camera or a thing that is not wanted.
 - \`through('camera name')\`: the shot is seen by a camera of the file, in place of \`camera\`.
 
-Turning around the model is one line: \`camera([theirs('${model}')], 'three-quarter', orbit=120)\`.
+**One of these things, or all of them, shown for itself while it turns: \`turntable(${all})\` is the whole program.** It hides what it is not given, and brings a
+studio in the film's colours: a clean ground, a soft light, a still camera that holds the thing whole, one full turn that joins its beginning. No \`ground\`, no \`light\`,
+no \`camera\` beside it; 6 to 10 seconds are right. When the thing is said to lie on its side: \`turntable(${all}, up='-Y')\`, up is the side that is its top.
+
+A camera that turns around the model where it stands: \`camera([theirs('${model}')], 'three-quarter', orbit=120)\`.
 No \`ground\`: the file has its own floor, or none. ${lit ? 'No `light` either, unless the person asks for another one: `light(\'night\')` puts out the lamps of the file.' : '**The file has no lamp: write `light(\'studio\')`.**'}
 You see names and sizes only. The .blend beside this list cannot be read: do not guess what a thing looks like, and say so when no name tells which one the person means.
 
@@ -102,7 +110,7 @@ export function createOwnBlend(deps: OwnDeps) {
                 const film = await deps.folder(projectId); if (!film) return no('E_ARGS', 'no such film');
                 const had = heavy.get(projectId); heavy.delete(projectId); const file = yes ? had : await deps.pick(); if (!file) return no('E_CANCEL'); if (me.off) return no('E_STOPPED');
                 const name = path.basename(file); const where = file.slice(0, -name.length); bare = (m) => [where, where.replace(/\\/g, '/'), where.replace(/\\/g, '\\\\')].reduce((t, w) => t.split(w).join(''), String(m)).slice(0, 300);
-                if (!/\.blend$/i.test(name) || !fs.statSync(file).isFile()) return no('E_KIND', name);
+                if (!KINDS.includes(path.extname(name).slice(1).toLowerCase()) || !fs.statSync(file).isFile()) return no('E_KIND', name);
                 const run = deps.bring(file, yes ? 0 : deps.heavy || HEAVY); me.stop = run.stop; const { said, copy, done: away } = await run.over; done = away;
                 if (me.off || said.stopped) return no('E_STOPPED');
                 if (said.heavy) { heavy.set(projectId, file); return no('E_HEAVY', String(said.heavy), name); }

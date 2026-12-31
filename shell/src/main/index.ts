@@ -38,7 +38,7 @@ import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
-import { createOwnBlend, installOwnBlend } from './ownBlend';
+import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
 import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
@@ -917,13 +917,13 @@ function registerIpc(): void {
         makers: { comfyq: comfyqMaker, blender },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
     }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
-    // A film's own copy of a Blender file of the person's, picked in this window and nowhere else (ownBlend.ts).
+    // A film's own copy of a Blender file or a 3D model of the person's, picked in this window and nowhere else (ownBlend.ts).
     installOwnBlend(createOwnBlend({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'film-blends.json'), bring: blender.bring,
         pick: async () => {
-            if (!win || win.isDestroyed()) return null; const title = 'Choose the Blender file this shot starts from';      // a Mac shows no title, but the message
-            const r = await dialog.showOpenDialog(win, { title, message: title, properties: ['openFile'], filters: [{ name: 'Blender files', extensions: ['blend'] }] }); return r.canceled ? null : r.filePaths[0] || null;
+            if (!win || win.isDestroyed()) return null; const title = 'Choose the 3D file this shot starts from';      // a Mac shows no title, but the message
+            const r = await dialog.showOpenDialog(win, { title, message: title, properties: ['openFile'], filters: [{ name: '3D files', extensions: KINDS }] }); return r.canceled ? null : r.filePaths[0] || null;
         },
     }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
