@@ -14,6 +14,8 @@ export function lines(text, within, wide) {
   });
 }
 
+/** The words that the line of a shot puts over its picture or its clip (film.json, "words"), whoever wrote them: a list is lines. @param {any} s @returns {string} */
+export const wordsOver = (s) => [].concat((s && s.words) || []).map((/** @type {any} */ w) => (typeof w === 'string' ? w : String((w && w.say) || ''))).join('\n').trim();
 export const TAU = Math.PI * 2;
 export const clamp = (/** @type {number} */ x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ p) => a + (b - a) * p;

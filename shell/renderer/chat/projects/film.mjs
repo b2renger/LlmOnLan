@@ -9,6 +9,7 @@ import { hash } from '../core/ids.mjs';
 import { typedNow } from './film-words.mjs';
 import { isChart } from './charts.mjs';
 import { FIVE, readColors } from '../../../assets/agent-page/lol-colours.mjs';
+import { wordsOver } from '../../../assets/agent-page/lol-shapes.mjs';
 
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
@@ -153,6 +154,25 @@ const typedBy = (s, then, most = MOST.shot) => { const l = typedNow(s); return l
 /** The same, for the shots to correct. @param {any} film @param {{id: string}[]} found */
 const typedIn = (film, found) => film.shots.filter((/** @type {any} */ s) => found.some((f) => f.id === s.id) && typedNow(s).length).map((/** @type {any} */ s) => `The words the person typed in “${s.name || s.id}” stay letter for letter, make room for them: ${typedNow(s).map((x) => JSON.stringify(x)).join(', ')}\n`).join('');
 
+// ---- the words the film writes over a picture or a clip (MOTION_IDEAS_PLAN step 8) ------------------------------------------------
+// "words" in the shot's line: a person types them in the panel, and the film's page writes them (lol-styles.mjs ▸ overPicture). Nobody is asked anything.
+
+/** In characters: a title and a line or two. */ export const MOST_OVER = 200;
+/** Whether a shot takes such words: a picture or a clip, somebody's own or by ComfyQ or Blender, made or still to make. A shot with a program has its own words, and so has a chart: what its line holds waits there, in case it is made elsewhere again. @param {any} s */
+export const takesWords = (s) => !isChart(s) && (!!s.file || THEIRS.includes(s.maker));
+/** To the agent, beside a message about a film that has such a shot, and only then: the guides do not say it. @param {any} film */
+export function aboutOver(film) {
+  const l = film.shots.filter(takesWords).map((/** @type {any} */ s) => `“${s.id}”`); if (!l.length) return '';
+  return `(In film.json, the picture of ${l.length > 1 ? 'these shots' : 'this shot'} is a file: ${l.slice(0, 12).join(', ')}. When the person wants words on one, write "words": "A title\\nA smaller line" in its line of film.json: the film writes them over it, at the bottom left, in its style. "words": "" takes them off. Leave those that are there as they are, unless the person asks. Never do it for a shot with a program: its own words are in it.)`;
+}
+/** A shot's words after the agent wrote the list: theirs again when it left them out ("" is no oversight), and marked as the person's own only while they are the same. @param {any} n its line now @param {any} b as the turn began */
+function wordsKept(n, b) {
+  const words = n.words === undefined ? b.words : n.words; const wordsByHand = words === b.words ? b.wordsByHand : undefined;
+  return !takesWords(n) || (words === n.words && wordsByHand === n.wordsByHand) ? n : { ...n, words, wordsByHand };
+}
+/** For who makes the scene under them. @param {any} s */
+const overIt = (s) => (s.maker === 'blender' && wordsOver(s) ? `\n  LlmOnLan writes these words over it, at the bottom left: ${JSON.stringify(wordsOver(s))}. Draw no letters for them, and keep that corner calm` : '');
+
 /** A request the panel wrote: it quotes the list, which is the agent's. */ const OURS = /^(?:Correct (?:this shot|these \d+ shots) of the film: do what|(?:Make these \d+ shots|(?:Redo|Make) one shot) of the film, and write|The farm's model looked at small pictures|The film checked itself as it played|Blender did not draw this)/;
 const BEGUN = /\n\n\(A new film of LOL Motion, about [\s\S]*$/;
 /** What a message of the film's chat holds of the person's own words. @param {any} text */
@@ -162,7 +182,7 @@ export function wroteFor(film, paths, subject, chat) {
   if (paths.some((p) => /\.(?:pdf|docx?|odt|rtf|txt|csv|tsv|xlsx?|ods|pptx?|odp|png|jpe?g|webp|gif|svg)$/i.test(p) && !/^(?:shots|vendor|refs\/(?:annotations|blender))\//.test(p))) return null;
   if (!subject.trim() && !chat.some((m) => m.role === 'user' && BEGUN.test(String(m.content || '')))) return null;
   return [subject, ...chat.flatMap((m) => (m.role === 'user' ? [ownWords(m.content)] : (m.told || []).map((/** @type {any} */ x) => String((x && x.text) || '')))),
-    ...film.shots.flatMap((/** @type {any} */ s) => [...changesOf(s), ...notesOf(s).map((n) => n.what), ...(s.byHand === true ? [String(s.ask || '')] : [])])];
+    ...film.shots.flatMap((/** @type {any} */ s) => [...changesOf(s), ...notesOf(s).map((n) => n.what), ...(s.byHand === true ? [String(s.ask || '')] : []), ...(s.wordsByHand === true ? [wordsOver(s)] : [])])];
 }
 
 // ---- a person's notes on the film's pictures (FILM_CRAFT_PLAN step 1) -----------------------------------------------------------
@@ -187,7 +207,7 @@ const noted = (s, pictures) => { const l = notesOf(s); const has = (/** @type {N
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean, pictures?: string[]}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${typedBy(s, ', letter for letter: they stay, unless this message asks for others')}${noted(s, o.pictures || [])}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${typedBy(s, ', letter for letter: they stay, unless this message asks for others')}${overIt(s)}${noted(s, o.pictures || [])}`;
   const head = !o.change && rows.every((/** @type {any} */ s) => notesOf(s).length) ? `Correct ${rows.length > 1 ? `these ${rows.length} shots` : 'this shot'} of the film: do what the person's notes say, change nothing else in ${rows.length > 1 ? 'them' : 'it'}, and write no other file:` : rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.${ownSaid(film, "the person's")}`;
 }
@@ -246,6 +266,7 @@ export function withHands(film, paths, was, had) {
     if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && b.byHand && !n.byHand && n.ask === b.ask) { n = { ...n, byHand: true }; moved = true; }
+    if (had && b) { const w = wordsKept(n, b); if (w !== n) { n = w; moved = true; } }
     if (had && b && !n.changes && b.changes) { n = { ...n, changes: b.changes }; moved = true; }
     const lost = had && b && !n.notes ? notesOf(b).filter((x) => !changesOf(n).includes(noteLine(x))) : []; if (lost.length) { n = { ...n, notes: lost }; moved = true; }
     if (THEIRS.includes(n.maker) && n.file && !paths.includes(fileOf(n))) { const { file, ...rest } = n; n = rest; moved = true; }
@@ -422,7 +443,7 @@ export function askLook(film, cells, said = []) {
   return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
 
 The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
-${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${typedBy(x.s, ', and they are right as they are', 600)}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
+${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${typedBy(x.s, ', and they are right as they are', 600)}${takesWords(x.s) && wordsOver(x.s) ? '\n  Its words are written over it afterwards, at the bottom left: they are not in these pictures, and that is no fault' : ''}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
 
 A fault is something a person who watches the film would find wrong at once:
 - something or somebody the shot must show, after what the person asked since, is not there, is something else, or is far too small to be noticed;

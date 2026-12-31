@@ -44,9 +44,9 @@ export default (/** @type {any} */ test) => {
         line: () => host.querySelector('.film-why').textContent, click: async (/** @type {string} */ sel) => { host.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); },
         choose: async (/** @type {string} */ sel, /** @type {string} */ v) => { const s = host.querySelector(sel); s.value = v; s.dispatchEvent({ type: 'change' }); await tick(); },
         /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}, changes = [{ path: 'film.json' }]) => {
-          const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); tell(EV.STREAM_START, { message, first }); await Promise.all(first); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
+          const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); l.also = []; tell(EV.STREAM_START, { message, first, also: l.also }); await Promise.all(first); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
-        }, meanwhile: /** @type {string[]} */ ([]),
+        }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]),
       };
       await body(l); panel.destroy();
     } finally { [g.document, g.window] = was; }
@@ -118,9 +118,23 @@ export default (/** @type {any} */ test) => {
     await open([shot('01-a')], [], async (l) => { assert.equal(line(l), ''); }, undefined, { [AT]: program('Lina') });
   });
 
+  test('film panel: words over a clip are one field, a line of the list, and nothing is asked of the agent; a list it writes without them gets them back, and it is told of them once a film has such a shot', async () => open([shot('01-a', { file: 'x.mp4' }), shot('02-b')], [], async (l) => {
+    const line = () => { const s = /** @type {any} */ (readFilm(l.files.get('film.json'))).film.shots[0]; return [s.words, s.wordsByHand]; }; const unsaid = () => l.host.querySelector('.film-unsaid').hidden;
+    await l.click('.film-shot-head'); assert.deepEqual(fields(l), ['']); await l.choose('.film-word', ' Portes ouvertes\n7 février '); assert.deepEqual([line(), l.sent, unsaid()], [['Portes ouvertes\n7 février', true], [], true], 'what they typed is theirs');
+    await l.turn([shot('01-a', { file: 'x.mp4' }), shot('02-b')]); assert.deepEqual([line(), fields(l), l.also.length], [['Portes ouvertes\n7 février', true], ['Portes ouvertes\n7 février'], 1]); assert.match(l.also[0], /“01-a”(?!.*“02-b”).*"words"/);
+    await l.turn([shot('01-a', { file: 'x.mp4', words: 'Le 9 mars', wordsByHand: true }), shot('02-b')]); assert.deepEqual([line(), unsaid()], [['Le 9 mars', undefined], false], 'a date the agent wrote is said');
+    await l.choose('.film-word', 'x'.repeat(201)); assert.deepEqual(line(), ['Le 9 mars', undefined], 'too long is not kept'); await l.choose('.film-word', ''); assert.deepEqual(line(), [undefined, undefined]);
+    await l.choose('.film-word', 'Une fois'); await l.turn([shot('01-a', { file: 'x.mp4', words: '' }), shot('02-b')]); assert.deepEqual(line(), ['', undefined], 'taken off, when that was asked');
+  }, undefined, { 'shots/01-a/x.mp4': '', 'subject.md': 'Bienvenue' }));
+
+  test('film panel: a shot by a card of ComfyQ, or by Blender, has the same field before its picture is there; a drawn shot has not', async () => {
+    const has = async (/** @type {any} */ s) => { /** @type {any} */ let n = 0; await open([s], [], async (l) => { await l.click('.film-shot-head'); n = l.host.querySelector('.film-words').querySelectorAll('.film-word').length; }); return n; };
+    assert.deepEqual([await has({ ...mine, comfyq: { card: 'c1' } }), await has(mine), await has(shot('01-a', { maker: 'blender', words: 'A' })), await has(shot('01-a', { words: 'A' }))], [1, 1, 1, 0]);
+  });
+
   test('film panel: a shot without a word to change says why', async () => {
     const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };
     assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' }), await says(shot('01-a', { effect: true }), { [AT]: "k.title(g, 'Lina')", 'shots/01-a/effect.mp4': '' })],
-      ['', t('film.wordsNone'), t('film.wordsAway'), t('film.wordsAway'), t('film.wordsBlender'), t('film.wordsFile'), `${t('film.words')}${t('film.wordsEffect')}`], 'one that plays as EffectCraft made it has its fields, and says that the film waits for it');
+      ['', t('film.wordsNone'), t('film.wordsAway'), t('film.wordsAway'), `${t('film.words')}${t('film.wordsBlender')}`, `${t('film.words')}${t('film.wordsFile')}`, `${t('film.words')}${t('film.wordsEffect')}`], 'one that plays as EffectCraft made it has its fields, and says that the film waits for it');
   });
 };
