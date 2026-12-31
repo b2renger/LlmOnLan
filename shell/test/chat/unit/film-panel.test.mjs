@@ -26,25 +26,25 @@ function page() {
 
 export default (/** @type {any} */ test) => {
   /** A film of LOL Motion, open. @param {any[]} list its shots @param {any[]} jobs what main says of it @param {(l: any) => Promise<void>} body @param {any} [stops] main's answer to a Stop */
-  const open = async (list, jobs, body, stops = { ok: true }) => {
+  const open = async (list, jobs, body, stops = { ok: true }, more = /** @type {Record<string, string>} */ ({})) => {
     const g = /** @type {any} */ (globalThis); const was = [g.document, g.window]; const doc = page(); g.document = doc; g.window = doc.defaultView;
     main = { jobs: jobs.map((j) => ({ projectId: 'p1', what: 'picture', state: 'waiting', ahead: 3, ...j })), told: [], read: [], stops };
-    const files = new Map([['film.json', filmText({ ...newFilm({}), shots: list })]]); const thread = { id: 't1', studio: { projectId: 'p1' } }; /** @type {any} */ let slot = null; /** @type {Array<[string, (p: any) => void]>} */ const hears = []; let streaming = false;
+    const files = new Map([['film.json', filmText({ ...newFilm({}), shots: list })], ...Object.entries(more)]); const sent = /** @type {any[]} */ ([]); const thread = { id: 't1', studio: { projectId: 'p1' } }; /** @type {any} */ let slot = null; /** @type {Array<[string, (p: any) => void]>} */ const hears = []; let streaming = false;
     const app = {
       registry: { add: (/** @type {string} */ _s, /** @type {any} */ item) => { slot = item; } }, bus: { on: (/** @type {string} */ ev, /** @type {any} */ fn) => { hears.push([ev, fn]); return () => {}; } }, state: { pageVisible: true }, gov: { canStart: () => true }, now: () => Date.now(),
       farm: { get: () => ({ models: [], defaultModel: 'm', comfyq: { models: 4 } }) }, repo: { kvGet: async (/** @type {string} */ _k, /** @type {any} */ d) => d, kvSet: async () => {}, getThread: async () => thread, getPath: async () => [] }, dialogs: { confirm: async () => true },
-      controller: { current: () => ({ thread }), isStreaming: () => streaming, selectThread: async () => {} },
+      controller: { current: () => ({ thread }), isStreaming: () => streaming, selectThread: async () => {}, send: async (/** @type {any} */ x) => { sent.push(x); } },
       projects: { meta: async () => ({ ok: true, project: { name: 'Film', kind: 'film' } }), listFiles: async () => ({ ok: true, files: [...files.keys()].map((path) => ({ path })) }), read: async (/** @type {string} */ _p, /** @type {string} */ f) => (files.has(f) ? { ok: true, text: files.get(f) } : { ok: false, message: 'none' }), write: async (/** @type {string} */ _p, /** @type {string} */ f, /** @type {string} */ text) => { files.set(f, text); return { ok: true }; } },
     };
     try {
       install(app); await tick(); doc.body.dataset.view = 'motion'; const host = doc.createElement('div'); const panel = slot.create(host, app); panel.show({ thread }); await tick();
       const tell = (/** @type {string} */ ev, /** @type {any} */ p) => { for (const [e, fn] of hears) if (e === ev) fn(p); };
       const l = {
-        host, told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
+        host, files, sent, told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
         line: () => host.querySelector('.film-why').textContent, click: async (/** @type {string} */ sel) => { host.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); },
         choose: async (/** @type {string} */ sel, /** @type {string} */ v) => { const s = host.querySelector(sel); s.value = v; s.dispatchEvent({ type: 'change' }); await tick(); },
-        /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next) => {
-          const message = { id: 'm', threadId: 't1', status: 'done', changes: [{ path: 'film.json' }] }; streaming = true; tell(EV.STREAM_START, { message }); files.set('film.json', filmText({ ...newFilm({}), shots: next })); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
+        /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}) => {
+          const message = { id: 'm', threadId: 't1', status: 'done', changes: [{ path: 'film.json' }] }; streaming = true; const first = /** @type {any[]} */ ([]); tell(EV.STREAM_START, { message, first }); await Promise.all(first); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
         }, meanwhile: /** @type {string[]} */ ([]),
       };
@@ -84,5 +84,35 @@ export default (/** @type {any} */ test) => {
       say({ projectId: 'p1', shotId: '01-a', maker: 'comfyq', what: 'picture', state: 'failed', code: 'E_LEFT', why: 'asleep' }); await tick();
       assert.ok(l.says().includes(words('asleep')), l.says()); assert.equal(l.line(), t('film.blRunning', { n: 2, of: 72 })); assert.deepEqual([l.told, l.jobs()], [[], [['01-a', 'running']]]);
     });
+  });
+
+  // ---- the words of a shot, in fields (MOTION_IDEAS_PLAN step 1); what is written and read of them: film-words.test.mjs
+  const AT = 'shots/01-a/shot.mjs'; const program = (/** @type {string} */ a, b = '8h30') => `export default (k) => ({ draw(g) { k.title(g, '${a}'); k.text(g, '${b}'); } });\n`;
+  const fields = (/** @type {any} */ l) => l.host.querySelectorAll('.film-word').map((/** @type {any} */ e) => e.value); const typed = (/** @type {any} */ l) => /** @type {any} */ (readFilm(l.files.get('film.json'))).film.shots[0].typed;
+
+  test('film panel: a word changed in its field is changed in the shot\'s program and kept in the list; nothing is asked of the agent', async () => open([shot('01-a')], [], async (l) => {
+    await l.click('.film-shot-head'); assert.deepEqual(fields(l), ['Lina', '8h30']); await l.choose('.film-word', "  L'été ");
+    assert.equal(l.files.get(AT), program("L\\'été")); assert.deepEqual([fields(l), typed(l).map((/** @type {any} */ x) => [x.i, x.now]), l.sent], [["L'été", '8h30'], [[0, "L'été"]], []]);
+    // The file is another one by now, and the panel has not seen it: nothing is written over it.
+    l.files.set(AT, program('Autre')); await l.choose('.film-word', 'Léna'); assert.equal(l.files.get(AT), program('Autre')); assert.ok(l.host.textContent.includes(t('film.wordMoved')), l.host.textContent); await l.choose('.film-secs', '5'); assert.deepEqual([fields(l), typed(l)[0].now], [['Autre', '8h30'], "L'été"], 'nor in the list');
+  }, undefined, { [AT]: program('Lina') }));
+
+  test('film panel: the agent draws the shot again with its first words, and writes the list without the person\'s: theirs are back in both, and it is said; words it replaced are said to be gone', async () => open([shot('01-a')], [], async (l) => {
+    await l.click('.film-shot-head'); await l.choose('.film-word', 'Léna'); await l.turn([shot('01-a')], { [AT]: program('Lina', '9 h') });
+    assert.equal(l.files.get(AT), program('Léna', '9 h')); assert.deepEqual([typed(l)[0].now, fields(l), l.says()], ['Léna', ['Léna', '9 h'], t('film.wordsBack', { words: '“Léna”' })]);
+    await l.turn([shot('01-a')], { [AT]: program('Salut') }); assert.deepEqual([l.files.get(AT), typed(l), l.says()], [program('Salut'), undefined, t('film.wordsGone', { words: '“Léna”' })]);
+    await l.turn([shot('01-a')]); assert.equal(l.says(), '', 'said once'); assert.deepEqual(l.sent, []);
+  }, undefined, { [AT]: program('Lina') }));
+
+  test('film panel: a figure that is in nothing the person wrote is said under the film, and its button opens the shot; no more once they have typed it, nor when the film\'s subject is not known', async () => {
+    const line = (/** @type {any} */ l) => { const p = l.host.querySelector('.film-unsaid'); return p.hidden ? '' : p.querySelectorAll('.film-unsaid-one').map((/** @type {any} */ b) => b.textContent).join(' + '); };
+    await open([shot('01-a')], [], async (l) => { assert.equal(line(l), '8h30 (shot 1)'); await l.click('.film-unsaid-one'); assert.deepEqual(fields(l), ['Lina', '8h30']); const second = l.host.querySelectorAll('.film-word')[1]; second.value = '9 h'; second.dispatchEvent({ type: 'change' }); await tick(); assert.deepEqual([l.files.get(AT), line(l), l.sent], [program('Lina', '9 h'), '', []]); }, undefined, { [AT]: program('Lina'), 'subject.md': 'Bienvenue' });
+    await open([shot('01-a')], [], async (l) => { assert.equal(line(l), ''); }, undefined, { [AT]: program('Lina') });
+  });
+
+  test('film panel: a shot without a word to change says why', async () => {
+    const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };
+    assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' }), await says(shot('01-a', { effect: true }), { [AT]: "k.title(g, 'Lina')", 'shots/01-a/effect.mp4': '' })],
+      ['', t('film.wordsNone'), t('film.wordsAway'), t('film.wordsAway'), t('film.wordsBlender'), t('film.wordsFile'), `${t('film.words')}${t('film.wordsEffect')}`], 'one that plays as EffectCraft made it has its fields, and says that the film waits for it');
   });
 };

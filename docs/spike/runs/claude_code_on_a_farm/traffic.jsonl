@@ -1,0 +1,9 @@
+{"case":"default","stayed":25,"hosts":{"api.anthropic.com:443":["0.3","10.1","10.6","12.6","17.1","20.2","25.0"]},"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"quiet","stayed":25,"hosts":{},"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"quiet2","stayed":25,"hosts":{},"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"fetch","stayed":25,"hosts":{"api.anthropic.com:443":["0.2"]},"toStub":{"POST /v1/messages":2},"toolSaid":"Unable to verify if domain example.com is safe to fetch. This may be due to network restrictions or enterprise security policies blocking claude.ai.","ok":true}
+{"case":"fetchskip","stayed":25,"hosts":{"example.com:443":["0.3"]},"toStub":{"POST /v1/messages":2},"toolSaid":"proxy refused the connection","ok":true}
+{"case":"noproxy","stayed":45,"hosts":{},"outside":[],"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"default","stayed":75,"hosts":{"api.anthropic.com:443":["0.3","10.1","10.7","12.7","17.2","20.2","25.2","43.2","67.7"]},"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"quiet2","stayed":75,"hosts":{},"toStub":{"POST /v1/messages":1},"ok":true}
+{"case":"projectenv","stayed":12,"hosts":{},"toStub":{"POST /v1/messages":1},"ok":true,"websearch":false,"said":"Bonjour."}

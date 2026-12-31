@@ -1,0 +1,16 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://FARM-ADDRESS:4000",
+    "ANTHROPIC_AUTH_TOKEN": "lol",
+    "ANTHROPIC_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "assistant",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "assistant",
+    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "200000",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL": "1"
+  },
+  "permissions": { "deny": ["WebSearch"] },
+  "skipWebFetchPreflight": true
+}

@@ -104,6 +104,23 @@ export default (test) => {
     await G.restore(dir, v1); assert.deepEqual(names(), ['A.JPG']); assert.equal(fs.readFileSync(path.join(dir, 'A.JPG'), 'utf8'), 'picture');
   });
 
+  test('project git: a link in the project is in no version and stops none; nothing is written or taken away through one', async () => {
+    const dir = tmp('link'); const away = tmp('away'); const at = (n) => path.join(dir, n); fs.writeFileSync(path.join(away, 'a.txt'), 'not of the project');
+    fs.mkdirSync(at('build')); fs.writeFileSync(at('build/a.txt'), 'A1'); fs.writeFileSync(at('b.txt'), 'B1'); const v1 = await G.commitAll(dir, 'Agent: first', G.AGENT);
+    fs.symlinkSync(away, at('latest'), 'junction'); fs.writeFileSync(at('b.txt'), 'B2');
+    const v2 = await G.commitAll(dir, 'Agent: second', G.AGENT, '', true); assert.deepEqual((await G.changes(dir, v2)).map((f) => f.path), ['b.txt']);
+    await G.restore(dir, v1); assert.equal(fs.readFileSync(at('b.txt'), 'utf8'), 'B1', 'a link that no version speaks of is in nobody\'s way');
+    // A folder that was there, a link now: going back would write in the other place.
+    fs.rmSync(at('build'), { recursive: true }); fs.symlinkSync(away, at('build'), 'junction'); fs.writeFileSync(at('b.txt'), 'B3');
+    await assert.rejects(G.restore(dir, v1), /“build” is a link to another place/);
+    assert.deepEqual([fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), fs.readFileSync(at('b.txt'), 'utf8')], ['not of the project', 'B3'], 'nothing was written, there or here');
+    fs.unlinkSync(at('build')); fs.unlinkSync(at('latest'));
+    fs.symlinkSync(path.join(away, 'never there'), at('broken'), 'junction'); await G.restore(dir, v1); assert.equal(fs.readFileSync(at('build/a.txt'), 'utf8'), 'A1'); fs.unlinkSync(at('broken'));
+    // A link to a file: the other place's file keeps its words (going back wrote the link's own path in it).
+    try { fs.rmSync(at('b.txt')); fs.symlinkSync(path.join(away, 'a.txt'), at('b.txt'), 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
+    await assert.rejects(G.restore(dir, v1), /“b\.txt” is a link/); assert.equal(fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), 'not of the project');
+  });
+
   test('project git: what History would lose is named, by content and not by name', async () => {
     const dir = tmp('lost'); const put = (n, body) => fs.writeFileSync(path.join(dir, n), body);
     put('.gitignore', '*.key\n'); put('a.txt', 'A'); put('my.key', 'K'); await G.commitAll(dir, 'You: first', G.PERSON);

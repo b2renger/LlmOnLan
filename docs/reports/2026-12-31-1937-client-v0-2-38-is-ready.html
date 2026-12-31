@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client v0.2.38 is ready: your go?</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 19:37 · <a href="index.html">all the reports</a></p>
+<h1>Client v0.2.38 is ready: your go?</h1>
+<p class="lead">You mark what is wrong on a film's picture and one press corrects it. The films get a new style with matter and light. LOL Computer finds, counts and follows things. The agents put the files of a project in order.</p>
+</header>
+<main>
+<h2>What you asked for, and where it is</h2>
+<table>
+<tr><th>You said</th><th>In this version</th></tr>
+<tr><td><i>“In LOL Motion we should be able to annotate each shot.”</i></td><td>Done: tutorial 57.</td></tr>
+<tr><td><i>“We are far from what projects like fframes showcase […] something more polished.”</i></td><td>A first big step: the style <b>Matter and light</b>, tutorial 60. You decide if it is far enough.</td></tr>
+<tr><td><i>“The characters are bad though, they should be simpler.”</i></td><td>Done: people A, in the eight styles.</td></tr>
+<tr><td><i>“Three choices for each family of fonts is good.”</i></td><td>Done: fifteen typefaces in five families, in the menu <b>Letters</b> above the film.</td></tr>
+<tr><td><i>“Blender from this LOL Motion tab.”</i></td><td>Done for your own Blender file: tutorial 61. The other apps (EffectCraft and the rest, driven by the agent) are being measured.</td></tr>
+<tr><td><i>“Object detections with bounding boxes, pose tracking […]”</i></td><td>Done: the boxes <b>Where is it?</b> and <b>Watch</b>, tutorials 58 and 59. The tracking in space (6DOF) waits for your ZED 2 test.</td></tr>
+<tr><td><i>“Execute bash commands, list files etc.”</i></td><td>The files: done, tutorial 62. The commands: being built, for v0.2.39.</td></tr>
+<tr><td>Words in fields, turntable, charts, ComfyQ's cards (your yes of 17:48)</td><td>Not in this version. The first two are being built, for v0.2.39.</td></tr>
+</table>
+<h2>What is new</h2>
+<table>
+<tr><th>Tutorial</th><th>What you can do</th></tr>
+<tr><td>57. Mark what is wrong on the film's picture</td><td>Stop the film, draw around what is wrong, write what to change. One press corrects every shot that has a note.</td></tr>
+<tr><td>58. Find and count things in a photo</td><td>You name something, and each one gets a box around it, with the count.</td></tr>
+<tr><td>59. Follow a hand, a body or an object, live</td><td>Your computer's camera, looked at on your computer. No picture leaves it.</td></tr>
+<tr><td>60. A film with matter and light</td><td>Clay, glass, metal, shadows, and a camera that finds its own place.</td></tr>
+<tr><td>61. A shot of your own Blender file</td><td>You give the file, you say how the camera turns. Your file is never changed.</td></tr>
+<tr><td>62. Put the files of a project in order</td><td>The agent lists, renames, moves and deletes, inside the project only. History brings everything back.</td></tr>
+</table>
+<figure><img src="assets/2026-12-31/v0238-film-notes.webp" alt="LOL Motion: a frame drawn on the film's picture, and the words to change beside it" style="max-width:100%"><figcaption>Tutorial 57: two notes, corrected with one press.</figcaption></figure>
+<figure><img src="assets/2026-12-31/v0238-film-matter.webp" alt="LOL Motion: a film in the style Matter and light" style="max-width:100%"><figcaption>Tutorial 60: this film was made inside LOL Motion by the farm's model, from the tutorial's sentence.</figcaption></figure>
+<figure><img src="assets/2026-12-31/v0238-film-own-blend.webp" alt="LOL Motion: a shot drawn by Blender from a chair of the person's own file" style="max-width:100%"><figcaption>Tutorial 61: a chair from a Blender file, drawn from a copy.</figcaption></figure>
+<h2>Also repaired</h2>
+<ul>
+<li><b>Safety:</b> the program of a Blender shot could do more than draw without asking you. It is read more strictly now, and asks.</li>
+<li><b>What you change by hand</b> in a project is kept in its history before the agent or <i>Go back</i> writes over it.</li>
+<li><b>Four presses</b> of LOL Motion could do nothing, without a word. They act now, or say why.</li>
+<li><b>Closing LlmOnLan</b> keeps the last half second of what you typed.</li>
+<li><b>Open in AniCraft</b> puts the whole shot under your drawing. In v0.2.37 it lies half a picture too low and too far right.</li>
+<li><b>In a Blender shot,</b> a thing asked to go straight or to jump does so. In v0.2.37 it slows down at both ends.</li>
+<li>In LOL Vibe, <b>a list of more than 100 files</b> can be read by the agent to its end.</li>
+</ul>
+<p><b>One thing you may see in an older film:</b> a person seated on a chair now brings a stool of their own, so both are seen. Ask the agent to take the stool away.</p>
+<p><b>One thing to know about a Blender file that somebody sent you</b> (tutorial 61): LlmOnLan opens it as Blender does. If that file points to a picture on another computer, Windows may try to sign in there with your account. So give only files from people you trust. Refusing such a file before it is opened is for v0.2.39.</p>
+<h2>What was checked</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Unit tests, on the Node that LlmOnLan runs on</td><td>2438 passed, 0 failed. 1 left out: it compares with ComfyQ's files, which the other session is changing now.</td></tr>
+<tr><td>Every scenario of the client, on its real window</td><td>512 passed of 512. One repair came after this run, in the Blender part: it was tested by itself, and with the real Blender.</td></tr>
+<tr><td>The packed app, with two test farms and a computer full of traps</td><td>Passed: a chat, a document read, the coding agent, a program it ran, the five tabs, 62 tutorials with 62 pictures, two quits in the middle of work, a broken database repaired.</td></tr>
+<tr><td>The tutorials' pictures</td><td>Taken again from the client itself. The farm's Qwen4 made the films, Blender drew the chair, a stand-in played ComfyQ.</td></tr>
+<tr><td>GitHub's Mac</td><td>After your yes, just before publishing: about 20 minutes. If something is red there, I stop and tell you.</td></tr>
+</table>
+<h2>What nobody has done yet</h2>
+<ul>
+<li>Any of the six tutorials on a person's Mac, and <b>how smoothly Matter and light plays on an M1</b>: that is your test.</li>
+<li>The Watch box with a real camera and a real person: ours was a drawing that moves.</li>
+<li>A Blender shot of a person's file on a Mac, on Linux, or drawn by the graphics card.</li>
+<li>A real ComfyQ machine making a shot: a stand-in answered in its place.</li>
+</ul>
+<h2>The question</h2>
+<p><b>May I publish v0.2.38?</b> I recommend yes. GitHub's Mac takes about 20 minutes first, then the publishing about half an hour. I check the published files and tell you. Without an answer, it waits.</p>
+</main>
+</body>
+</html>

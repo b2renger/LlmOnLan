@@ -1,0 +1,1 @@
+Written at 19:38:34, before the first run of the question (19:45). 1: farm/src/seats.js, createSeats().admit (l.192-209), called by the gate's forward (l.532). 2: 429 and lol_seats_full (seats.js l.545, 550). 3: 900 s = 15 min, proxy.seatIdleSec (config.js l.82). 4: by the IP address (normIp, l.210; remoteAddress l.430).

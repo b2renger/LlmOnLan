@@ -26,6 +26,30 @@ The hole closed for `.glb`, `.gltf` and `.obj` was open for a `.blend`, in v0.2.
 - **Not proved:** that Windows signs in (known, not made to happen here); the film strip's and the point cache's files (a pipe's name has no folder: they are refused, and were not heard before); a real server (the rule for a server's own files is tried on names only), a drive letter of a server, a file saved by a Blender older than 5.1 (5.1 writing the old layout: read). **Limits:** the same server under two names (`nas`, its number) counts as two;
   a file forged byte by byte can do worse, to Blender itself; on a Mac nothing is refused, no path there names a computer.
 
+## 2026-12-31 (17:55-20:01), by day: **the words of a shot, in fields** (branch `motion-words`, not on `main`)
+
+MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.md](context/client.md) ▸ *The words of a shot, in fields*. Nothing new is asked of the model, and nothing new leaves the computer.
+
+- **Built:** `projects/film-words.mjs` (reads the texts of a shot's program, writes one back as data, keeps a person's words through the agent's turns, finds the figures nobody wrote; no DOM), its fields and its line in `ui/film-panel.mjs`, what the agent is told in `projects/film.mjs`, tutorial 64. A shot declares nothing: the guide of the agent has no byte more, and older films have their fields too.
+- **The reader, on real files:** 394 different programs of shots, from our trial films: none unreadable, 1,045 texts found; each one changed to a text made to break it (quotes, backslashes, `${`, `</script>`, line breaks, marks of direction, an emoji) and put back gives the same file, byte for byte. 36 texts are worked out by their program and have no field, 33 of them in three trial files that write on the canvas by themselves.
+- **The line under the film, on 134 of those films with the sentences that asked for them:** 12 have a remark (*8h30*, *2025*, *220°*, *300 ml*…), all true when read by hand, none false. It looks at figures only.
+- **Tests:** units `film-words` (9), `film-panel` (4 more), `film`; harness `k59` and `k59-b` with real keys, the real page and the real History, the agent and the farm's model being stand-ins. Each wall was taken out in turn: 50 in the units, 3 in the harness; each turns a test red. LOL Motion's own scenarios after it (`k51`, 18 of them): 17 green; `k51-j` is red by a fault of the test (its wait reads a variable, `face`, that the page does not have), which this branch does not touch; `next` has its repair.
+- **Found by the harness:** a word cut by the edge was the person's business only until the agent's next turn, whichever it was. When the film sent another shot to be corrected by itself, the turn after it sent the changed shot too. It stays out until the person asks the agent for something.
+- **Found when it was read again:** a word of which only the capitals or the line breaks had been corrected (*lina* to *Lina*) was lost at the agent's next drawing, and nothing was said: the first word passed for theirs. And a shot that plays as EffectCraft made it shows the new word only once EffectCraft has drawn it again: its fields say so.
+- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
+- **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
+- **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
+
+## 2026-12-31 (20:07-20:14), by day: **GitHub's Mac check of v0.2.38 was red: a fault of ours, four tests that took a slow Mac for a broken one, and a file lost by *Go back***
+
+507 of the 512 checks in the window passed on the Mac (run 53018974842), all 2437 unit tests too. The five others, read one by one before anything was published:
+
+- **A fault of the client (k51-r), seen here too once looked for:** *The agent is at work in another chat* is said under the film when a press is refused, and the next repaint of the panel erased it: at the end of the film's loading on the Mac, at any choice of another shot here. The refusal
+  is kept now until the agent is free (`refused` in `film-panel.mjs`), whatever the film's page says meanwhile.
+- **Four tests of the Watch box (k55), their first run on a Mac.** The Mac of GitHub looks at 4 to 6 pictures a second, so the box says, rightly, that the computer is slow; the tests took the first sentence under the box for the last one, and one counted on twenty pictures in a time. They wait
+  for *Stopped*, and for the twenty. **Two of them had stopped before their walls**: that nothing leaves the closed page was not checked on a Mac until this second run. `LOL_SLOW_EYE=250` makes the stand-in models as slow as that, on any computer.
+- **Taken in since the check had to run again:** *Go back* overwrote the file that a link in the project led to, outside the project, with the link's own words (found by the work on commands, in v0.2.37 too). It refuses now, by the link's name, before it writes (`restore` in `projectGit.ts`), with its test.
+
 ## 2026-12-31 (17:55-19:20), by day: **a model of the person's turns on a clean ground, in the light of a studio** (branch `motion-turntable`, not on `main`)
 
 MOTION_IDEAS_PLAN step 2, approved by the owner at 17:48 with its privacy sentence, for v0.2.39. What it does: [client.md](context/client.md) ▸ *A 3D model of theirs, and the turntable*. **All the pictures were drawn on the processor by Cycles; the shots use EEVEE, which needs a graphics card, lent to ComfyQ that evening.** So how it looks and how long it takes in the product is not known yet:
@@ -42,8 +66,9 @@ MOTION_IDEAS_PLAN step 2, approved by the owner at 17:48 with its privacy senten
 - **Thirty pictures a second**, as the film (25 before: one picture in six was shown twice). A file that moves by itself keeps its own rate. A fifth more pictures to draw.
 - **Time, on the processor of this computer** (Ryzen 9 9950X3D), one picture of 1280×720 by Cycles with 24 rays: 22 s on 2 threads, 14 s on 4, 7 s on 8. A turn of 8 s is 240 pictures. So Cycles on a processor is not for people. A school laptop, a MacBook M1 and EEVEE: **not measured**.
 - **With the farm's model:** not asked yet: `ten_sentences.cjs` waits for its turn.
-- **Run:** whole units 2436 passed, 2 red, 1 skipped (19:00, before the merge of `next`); after it own-blend, blender-shots, film, skills, docs: 84 passed, 2 red; lint 0; types clean; `models.cjs` whole, 24 files (19:18). The clicks in the client (k51-f, k51-o, k51-p): not run yet.
-- **Red until the merge:** `docs.test.mjs` (tutorials 63 and 64 are on other branches, the picture of 65 is not taken).
+- **Run:** whole units 2436 passed, 2 red, 1 skipped (19:00, before the merge of `next`); after it own-blend, blender-shots, film, skills, docs: 84 passed, 2 red; lint 0; types clean; `models.cjs` whole, 24 files (19:18). The clicks in the client (k51-f, k51-o, k51-p): green, hidden, on this branch (20:25), and again with `next-239` merged (20:30), as are k51-r and the two of k59. The merged tree: units 2453 passed, 2 red, 1 skipped (20:28), lint 0, types clean.
+- **Red still:** `docs.test.mjs` (tutorial 63 is on another branch; the pictures of 64 and 65 are not taken).
+- **The privacy page** has one sentence for a Blender file and a 3D model, the one approved at 17:48, in place of the longer one for a Blender file, as the owner's page said. It names less than the list the agent gets (groups, cameras, what moves, lamps, a sky): tutorials 61 and 65 say it all, and a longer sentence is proposed to the owner.
 - **Not run:** a graphics card, a Mac, the scene of the picture of tutorial 65, a person's own model from a 3D program other than Blender.
 
 ## 2026-12-31 (18:07-19:02), by day: **the pictures of v0.2.38's tutorials, and what taking them found** (branch `next`)
@@ -94,6 +119,7 @@ answers, even a sum:** 426 letters for 17 × 23 as it comes, 151 with thinking s
 - **[MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md):** what we borrow from ComfyUI-Code2Video (ideas, no code: its licence is GPL-3.0), and ComfyQ's cards inside LOL Motion. It waits for the owner. The 3D turntable is LOL Motion's, on the person's own computer (the owner, about 16:05).
 - **The three starts pressed on this computer's card** (16:17-16:24, `docs/spike/runs/closed-farm/presets.mjs`): General 137 s from the press with Basalt set up from nothing, Code 20 s, Fast 40 s; French, a sum, a picture, a tool, right in all three.
 - **Not checked:** the script on a person's Mac, with a real farm.
+
 
 ## 2026-12-31 (15:55-16:28), by day: **the agent looks after the files of a project** (branch `agent-files`, not on `main`)
 
