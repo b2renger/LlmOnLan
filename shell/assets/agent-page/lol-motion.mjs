@@ -164,7 +164,7 @@ function hear(/** @type {string} */ file) {
 export async function hurried(looks, seconds, there, from = 0, after = 0) {
   const all = [...new Set(looks.flatMap((l) => [...l.whole.keys()]))]; const out = [];
   for (const key of all) {
-    if (all.some((x) => x !== key && x.startsWith(key))) continue;   // written a letter at a time: each step of it is a text
+    const stem = key.replace(/[^\p{L}]+$/u, ''); if (all.some((x) => x !== key && x.startsWith(stem))) continue;   // written a letter at a time, behind a cursor or not: each step of it is a text
     const i = looks.findIndex((l) => l.whole.has(key)); const j = looks.findLastIndex((l) => l.whole.has(key)); const text = String(looks[j].whole.get(key)); const words = (text.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; const must = 0.3 * words;
     let whole = looks[j].t - Math.max(from, looks[i].t); if (whole >= must - 0.3) continue;
     const edge = async (/** @type {number} */ yes, /** @type {number} */ no) => { for (let n = 0; n < 4; n += 1) { const t = (yes + no) / 2; if ((await there(t)).has(key)) yes = t; else no = t; } return no; };
@@ -333,10 +333,11 @@ export async function film(o) {
       // A text hard to read gets a ground: the shot is then looked at again, with it.
       judged = s; for (let more = true; more;) { const had = s.grounds.size; const first = all.length; await checkShot(s); more = s.grounds.size > had; if (more) all.length = first; }
     }
-    // The time to read, last: a page's console keeps the first lines, and a shot that fails counts more. The film stops on its last picture. Not a chart's: it knows how long it needs (lol-chart.mjs).
+    // The time to read, last: a page's console keeps the first lines, and a shot that fails counts more. The film stops on its last picture. Not a chart's: it knows how long it needs (lol-chart.mjs);
+    // nor of words over a picture or a clip (`lettered`): the person wrote them, and is told on the shot's line (lol-film.mjs). ponytail: a text held over a cut is judged in each of its shots; none of 85 films has one.
     for (const [i, s] of shots.entries()) {
       judged = s; const there = async (/** @type {number} */ t) => { /** @type {Set<string>} */ const seen = new Set(); await alone(async () => { whole = seen; hands = 0; pace('draft'); try { await paint(work, s, t); } finally { whole = null; hands = 2; } }); await breathe(); return seen; };
-      const [x] = s.own ? [] : await hurried(looks.get(s) || [], s.seconds, there, s.fade / 2, i < shots.length - 1 ? shots[i + 1].fade / 2 : 0.4).catch(() => []);
+      const [x] = s.own || s.lettered ? [] : await hurried(looks.get(s) || [], s.seconds, there, s.fade / 2, i < shots.length - 1 ? shots[i + 1].fade / 2 : 0.4).catch(() => []);
       if (x) fault(`${say.shot(s.name)}${FR ? ' : ' : ': '}${say.brief(x.text, x.words, secs(x.whole), secs(x.must))}`);
     }
     async function checkShot(/** @type {Shot} */ s) {      // what the agent drew: the work done by hand is not its to correct
