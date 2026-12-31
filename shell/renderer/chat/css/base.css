@@ -177,10 +177,13 @@
 #lolchat input[type="checkbox"], #lolchat input[type="radio"],
 .chat-layer input[type="checkbox"], .chat-layer input[type="radio"] { accent-color: var(--accent); }
 
+/* `transition: none`, never a very short one: on every element, with the default `transition-property: all`, 0.01 ms made each
+   change of style a transition: for a frame or two (three on a busy computer) everything was drawn, and read by our own code,
+   as it was before (found 2026-12-31 on GitHub's Mac, which asks for less motion). */
 @media (prefers-reduced-motion: reduce) {
   #lolchat *, #lolchat *::before, #lolchat *::after,
   .chat-layer, .chat-layer *, .chat-layer *::before, .chat-layer *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    transition: none !important; scroll-behavior: auto !important;
   }
 }

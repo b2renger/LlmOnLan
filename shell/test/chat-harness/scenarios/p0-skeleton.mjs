@@ -1,6 +1,8 @@
 // @ts-check
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
+const require = createRequire(import.meta.url);
 
 // The P0 landing's LOOK-AT-IT scenario (integrator-owned).
 //
@@ -165,6 +167,37 @@ export default [
             } finally {
                 // leave the page as the harness found it, whatever happened
                 await h.eval(setTheme, 'dark');
+            }
+        },
+    },
+    {
+        // For a person whose system asks for less motion, a change of style is there AT ONCE, on the screen and for our own
+        // code that measures. base.css once gave every element a transition of 0.01 ms instead of none: each change then
+        // showed, and read, its old value for a frame or two (GitHub's Mac, 2026-12-31: seven scenarios failed on it).
+        name: 'p0-less-motion-a-change-of-style-is-there-at-once',
+        run: async (h) => {
+            const { connect } = require('../cdp.js');
+            const cdp = await connect({ port: h.ports.cdp, match: /chat-harness[\\/]page\.html/, timeoutMs: 10000 });
+            try {
+                await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+                for (const [view, sel] of [['chat', '#lolchat'], ['computer', '#lolcomputer']]) {
+                    await h.view(view);                                 // a surface that is not shown has no transform to read
+                    const got = await h.eval((s) => {
+                        const el = document.createElement('div');
+                        el.style.cssText = 'position:absolute;left:0;top:0;width:10px;height:10px';
+                        document.querySelector(s).append(el);
+                        el.getBoundingClientRect();                     // drawn once as it was
+                        Object.assign(el.style, { width: '50px', transform: 'scale(2)', color: 'rgb(1, 2, 3)' });
+                        const cs = getComputedStyle(el);
+                        const seen = [matchMedia('(prefers-reduced-motion: reduce)').matches, cs.width, cs.transform, cs.color].join(' ');
+                        el.remove();
+                        return seen;
+                    }, sel);
+                    h.eq(got, 'true 50px matrix(2, 0, 0, 2, 0, 0) rgb(1, 2, 3)', `${sel}: less motion is asked for, and the new style is read in the same turn`);
+                }
+            } finally {
+                try { await cdp.send('Emulation.setEmulatedMedia', { features: [] }); cdp.close(); } catch { /* gone */ }
+                await h.view('chat');
             }
         },
     },

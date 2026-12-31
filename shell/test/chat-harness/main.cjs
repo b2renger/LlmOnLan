@@ -18,6 +18,9 @@ app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 // Converse (docs/archive/plans/COMPUTER_VOICE_PLAN.md §11): the fake microphone plays a WAV instead of its tone — run.js writes a
 // speech-like loop (chat-harness/mic-fixture.js) and names it here. Chromium loops the file.
 if (process.env.LOL_HARNESS_MIC_WAV) app.commandLine.appendSwitch('use-file-for-fake-audio-capture', process.env.LOL_HARNESS_MIC_WAV);
+// On a Mac the audio service's sandbox refuses that file ("Failed to read … as input to the fake device"), the microphone
+// is silent and a Converse waits for ever: there, and only there, that one service runs without its sandbox.
+if (process.platform === 'darwin') app.commandLine.appendSwitch('disable-features', 'AudioServiceSandbox');
 // Nothing a scenario plays reaches the box's speakers (a Converse answer is seconds of sound): the page still
 // decodes, plays and measures it, nobody near the machine hears it.
 if (process.env.LOL_HARNESS_MUTE === '1') app.commandLine.appendSwitch('mute-audio');
