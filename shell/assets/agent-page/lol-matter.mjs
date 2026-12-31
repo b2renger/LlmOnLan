@@ -110,7 +110,7 @@ const VS = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_Ve
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 out vec4 O;
-uniform vec4 F[${MAX * V}]; uniform int N; uniform vec4 bound; uniform vec2 res; uniform vec2 jit; uniform int aa;
+uniform vec4 F[${MAX * V}]; uniform int N; uniform float RAD[${MAX}]; uniform float soft; uniform vec4 bound; uniform vec2 res; uniform vec2 jit; uniform int aa;
 uniform vec3 eye, right, up, ahead; uniform float lens;
 uniform sampler2D cuts, prints, wallT, figs, figC;
 uniform vec3 floorC, wallC, inkC; uniform float wallZ, mirror, wallH, wallY, wallX, ink; uniform vec4 pool; uniform vec3 ambient; uniform vec4 wave; uniform vec4 ripple; bool said=true;
@@ -135,18 +135,22 @@ float form(int i, vec3 p){
   vec2 w=vec2(d2*s, abs(l.z)-b.z)+b.w; return (min(max(w.x,w.y),0.)+length(max(w,0.))-b.w)*.8;
 }
 float sm(float a,float b,float k){ if(k<=0.) return min(a,b); float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*h*k*(1./6.); }
-float map(vec3 p){ float d=1e5; for(int i=0;i<N;i++) d=sm(d,form(i,p),F[i*${V}+4].w); return d; }
+// Which forms a ray, a cone round it, or the neighbourhood of a point can meet: a bit each. Each step measures those alone: the same picture, the heaviest in half the time (2026-12-31).
+int on=-1;
+void along(vec3 o,vec3 d,float cone){ on=0; for(int i=0;i<N;i++){ vec3 a=F[i*${V}].xyz-o; float b=max(dot(a,d),0.); float r=RAD[i]+soft+.03+cone*(b+RAD[i]); a-=d*b; if(dot(a,a)<r*r) on|=1<<i; } }
+void near(vec3 p,float far){ on=0; for(int i=0;i<N;i++){ vec3 a=F[i*${V}].xyz-p; float r=RAD[i]+soft+far; if(dot(a,a)<r*r) on|=1<<i; } }
+float map(vec3 p){ float d=1e5; for(int i=0;i<N;i++) if((on>>i&1)==1) d=sm(d,form(i,p),F[i*${V}+4].w); return d; }
 vec3 nrm(vec3 p,float e){ vec2 k=vec2(1.,-1.); return normalize(k.xyy*map(p+k.xyy*e)+k.yyx*map(p+k.yyx*e)+k.yxy*map(p+k.yxy*e)+k.xxx*map(p+k.xxx*e)); }
 vec2 sph(vec3 ro,vec3 rd){ vec3 o=ro-bound.xyz; float b=dot(o,rd),c=dot(o,o)-bound.w*bound.w,h=b*b-c; if(h<0.) return vec2(-1.); h=sqrt(h); return vec2(max(-b-h,0.),-b+h); }
-float march(vec3 ro,vec3 rd,int n,float px){ vec2 s=sph(ro,rd); if(s.y<=0.) return -1.; float t=s.x; for(int i=0;i<n;i++){ float d=map(ro+rd*t); if(d<px*t+.0004) return t; t+=d; if(t>s.y) return -1.; } return map(ro+rd*t)<.02?t:-1.; }
+float march(vec3 ro,vec3 rd,int n,float px){ vec2 s=sph(ro,rd); if(s.y<=0.) return -1.; along(ro,rd,0.); if(on==0) return -1.; float t=s.x; for(int i=0;i<n;i++){ float d=map(ro+rd*t); if(d<px*t+.0004) return t; t+=d; if(t>s.y) return -1.; } return map(ro+rd*t)<.02?t:-1.; }
 struct M { vec3 c; float metal, rough, glow, clear; };
 M matter(vec3 p){ M m; vec3 c=vec3(0.); vec4 e=vec4(0.); float s=0.; for(int i=0;i<N;i++){ float d=max(form(i,p),0.); float k=max(F[i*${V}+4].w,.004); float w=exp(-d/k*6.); vec3 a=F[i*${V}+3].rgb; float pr=F[i*${V}+5].x; int kd=int(F[i*${V}].w+.5);
     if(kd==1&&pr>=0.){ vec4 A=F[i*${V}],B=F[i*${V}+1]; vec3 l=ri(F[i*${V}+2],p-A.xyz); if(l.z>-B.z*.5+F[i*${V}+5].y*(B.y-l.y)*(B.y-l.y)){ vec2 uv=clamp(vec2(l.x/B.x,-l.y/B.y)*.5+.5,.003,.997); int q=int(pr+.5); vec4 T=textureLod(prints,(uv+vec2(float(q%2),float(q/2)))/vec2(2.,3.),0.); a=pow(T.rgb,vec3(2.2)); } }
     if(kd==7&&F[i*${V}+5].y>0.){ vec3 l=ri(F[i*${V}+2],p-F[i*${V}].xyz); float as=F[i*${V}+5].z; vec2 C=F[i*${V}+1].xy*1.08*max(vec2(1.),vec2(1./as,as)); vec2 uv=clamp(vec2(l.x,-l.y)/(2.*C)+.5,.003,.997); int q=int(pr+.5); a=pow(textureLod(figC,(uv+vec2(float(q%4),float(q/4)))*vec2(.25,.5),0.).rgb,vec3(2.2)); }
     c+=a*w; e+=vec4(F[i*${V}+3].w,F[i*${V}+4].xyz)*w; s+=w; } c/=s; e/=s; m.c=c; m.metal=e.x; m.rough=e.y; m.glow=e.z*mix(1.,smoothstep(.02,.2,dot(c,vec3(.4))),step(.5,e.z)); m.clear=e.w; return m; }
 vec3 env(vec3 d,float r){ vec3 c=mix(sky0,sky1,smoothstep(-.35-r,.6+r,d.y))+face*pow(max(d.z,0.),1.5)*(.3+.7*smoothstep(-.5,.7,d.y+.35*d.x)); for(int i=0;i<4;i++){ if(LC[i].w<=0.) continue; vec3 z=LD[i].xyz; float a=dot(d,z); if(a<=0.02) continue; vec3 u=LU[i].xyz; vec3 v=cross(z,u); vec2 q=vec2(dot(d,v),dot(d,u))/a; vec2 h=vec2(LD[i].w,LU[i].w); float s=.03+r*1.1; vec2 g=smoothstep(h+s,h-s,abs(q)); float f=1.-.45*clamp(dot(q/h,q/h)*.5,0.,1.); c+=LC[i].rgb*LC[i].w*g.x*g.y*f/(1.+r*r*3.); } return c; }
-float shade(vec3 p,vec3 l,float k){ vec2 s=sph(p,l); if(s.y<=0.) return 1.; float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); float t=max(s.x,.02)+.03*j,r=1.; for(int i=0;i<40;i++){ float d=map(p+l*t); r=min(r,k*d/t); t+=clamp(d*(.5+.2*j),.02,.3); if(r<.005||t>s.y) break; } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
-float occ(vec3 p,vec3 n){ float a=0.,w=1.; for(int i=1;i<=5;i++){ float h=.05*float(i)*float(i)*.6+.02; a+=max(h-map(p+n*h),0.)*w; w*=.62; } return clamp(1.-1.5*a,0.,1.); }
+float shade(vec3 p,vec3 l,float k){ vec2 s=sph(p,l); if(s.y<=0.) return 1.; along(p,l,1./k); if(on==0) return 1.; float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); float t=max(s.x,.02)+.03*j,r=1.; for(int i=0;i<40;i++){ float d=map(p+l*t); r=min(r,k*d/t); t+=clamp(d*(.5+.2*j),.02,.3); if(r<.005||t>s.y) break; } r=clamp(r,0.,1.); return r*r*(3.-2.*r); }
+float occ(vec3 p,vec3 n){ near(p,1.6); if(on==0) return 1.; float a=0.,w=1.; for(int i=1;i<=5;i++){ float h=.05*float(i)*float(i)*.6+.02; a+=max(h-map(p+n*h),0.)*w; w*=.62; } return clamp(1.-1.5*a,0.,1.); }
 vec3 ground(vec3 p,vec3 n,bool isWall,bool full){ vec3 base=isWall?wallC:floorC; float k=smoothstep(wallZ+2.2,wallZ,p.z); base=mix(floorC,wallC,isWall?1.:k);
   if(isWall&&said){ vec2 uv=vec2((p.x-wallX)/(wallH*2.)+.5,1.-(p.y-wallY)/wallH); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) base=mix(base,inkC,texture(wallT,uv).a*ink); }
   float q=length((p-pool.xyz)*vec3(1.,.8,1.))/pool.w; vec3 li=ambient+keyC*keyI/(1.+q*q*q*q)*1.0; float w=1.; if(wave.w>0.){ float d=length(p.xy-wave.xy*vec2(1.,1.)-vec2(0.))+abs(p.z-wallZ)*.0; w=smoothstep(wave.z,wave.z-wave.w,length(vec2(p.x-wave.x,isWall?p.y+(-wallZ):-p.z))); } li*=w;
@@ -158,7 +162,7 @@ vec3 surf(vec3 p,vec3 n,vec3 rd,M m,vec3 refl,bool full){ float nl=max(dot(n,key
 vec3 simple(vec3 ro,vec3 rd,float r,bool fl,out float t){ t=march(ro,rd,44,.004); float tb; if(t>0.){ vec3 p=ro+rd*t; vec3 n=nrm(p,.003); M m=matter(p); return surf(p,n,rd,m,env(reflect(rd,n),max(m.rough,r)),false); } vec3 e=env(rd,r); vec3 g=back(ro,rd,false,tb); t=tb; if(fl) return g+e*.05; if(rd.y<0.&&tb<60.) return mix(g,e,smoothstep(2.,14.,tb)*.7); return e+ (tb<60.?g*.25:vec3(0.)); }
 vec4 look(vec2 px){ vec2 u=(px-.5*res)/res.y; vec3 rd=normalize(ahead*lens+right*u.x+up*u.y); vec3 ro=eye; float t=march(ro,rd,110,.0006); if(rd.y<-1e-4&&t>-ro.y/rd.y) t=-1.; if(rd.z<-1e-4&&t>(wallZ-ro.z)/rd.z) t=-1.; vec3 c; float dist;
   if(t>0.){ dist=t; vec3 p=ro+rd*t; vec3 n=nrm(p,.0012+t*.0004); M m=matter(p); vec3 r=reflect(rd,n); float tr; vec3 rf=m.rough>.5?env(r,m.rough):simple(p+n*.01,r,m.rough,false,tr); c=surf(p,n,rd,m,rf,true);
-    if(m.clear>0.01){ vec3 g=vec3(0.); for(int k=0;k<3;k++){ float ior=1.42+float(k)*.03; vec3 i=refract(rd,n,1./ior); float s=.03; for(int j=0;j<40;j++){ float d=-map(p+i*s); if(d<.001) break; s+=max(d,.004); } vec3 q=p+i*s; vec3 nn=-nrm(q,.002); vec3 o=refract(i,nn,ior); if(dot(o,o)<.01) o=reflect(i,nn); float tb; vec3 b=back(q+o*.02,o,false,tb); vec3 e=env(o,.05); vec3 w=mix(b,e,o.z>0.?1.:.12); g[k]=w[k]*exp(-(s*1.1+1.8*smoothstep(1.,.5,m.clear))*(1.-m.c[k])); } c+=g*m.clear*(1.-pow(clamp(1.+dot(rd,n),0.,1.),4.)); } }
+    if(m.clear>0.01){ vec3 g=vec3(0.); vec3 i=refract(rd,n,1./1.45); float s=.03; along(p,i,0.); for(int j=0;j<40;j++){ float d=-map(p+i*s); if(d<.001) break; s+=max(d,.004); } vec3 q=p+i*s; vec3 nn=-nrm(q,.002); for(int k=0;k<3;k++){ vec3 o=refract(i,nn,1.42+float(k)*.03); if(dot(o,o)<.01) o=reflect(i,nn); float tb; vec3 b=back(q+o*.02,o,false,tb); vec3 e=env(o,.05); vec3 w=mix(b,e,o.z>0.?1.:.12); g[k]=w[k]*exp(-(s*1.1+1.8*smoothstep(1.,.5,m.clear))*(1.-m.c[k])); } c+=g*m.clear*(1.-pow(clamp(1.+dot(rd,n),0.,1.),4.)); } }
   else { float tb; c=back(ro,rd,true,tb); dist=min(tb,60.); if(mirror>0.&&rd.y<0.&&tb<60.){ vec3 p=ro+rd*tb; if(p.y<.001){ vec3 n=vec3(0.,1.,0.); if(ripple.w>0.){ vec2 d=p.xz-ripple.xy; float r=length(d); float s=sin((r-ripple.z)*26.)*exp(-pow((r-ripple.z)*2.6,2.))*ripple.w; n=normalize(n+vec3(d.x/r,0.,d.y/r)*s); } vec3 r=reflect(rd,n); float tr; said=false; vec3 f=simple(p+n*.004,r,.12,true,tr); said=true; float fr=mirror+(1.-mirror)*pow(1.-max(dot(-rd,n),0.),5.)*mirror*1.5; c=mix(c,f,clamp(fr,0.,1.)); } } }
   return vec4(c,dist); }
 void main(){ vec4 s=vec4(0.); for(int i=0;i<aa;i++){ vec2 j=aa==1?jit:fract(vec2(.5)+vec2(.7548777,.5698403)*float(i))-.5+jit; s+=look(gl_FragCoord.xy+j); } O=s/float(aa); }`;
@@ -221,7 +225,7 @@ export function matter(g, o) {
     const R = f.kind === 'cut' ? Math.hypot(sz[1] * (f.half || 4), sz[1], sz[2]) : f.kind === 'ring' ? sz[0] + sz[2] : f.kind === 'tube' ? sz[0] + sz[1] : f.kind === 'ball' ? Math.max(...sz) : Math.hypot(sz[0], sz[1], sz[2]) + Math.abs(f.bend || 0) * 4 * sz[1] * sz[1];
     RS.push([f.at, R]); lo = lo.map((x, j) => Math.min(x, f.at[j] - R)); hi = hi.map((x, j) => Math.max(x, f.at[j] + R));
   }
-  gl.uniform4fv(P.at('F'), d); ui('N', n); const mid = n ? lo.map((x, j) => (x + hi[j]) / 2) : [0, -99, 0]; u('bound', ...mid, n ? reach(mid) + 0.05 : 0.01);
+  gl.uniform4fv(P.at('F'), d); ui('N', n); if (n) gl.uniform1fv(P.at('RAD'), RS.map((x) => x[1])); u('soft', Math.max(0, ...forms.slice(0, n).map((f) => f.meld || 0))); const mid = n ? lo.map((x, j) => (x + hi[j]) / 2) : [0, -99, 0]; u('bound', ...mid, n ? reach(mid) + 0.05 : 0.01);
   const eye = o.eye; const ahead = norm(o.target.map((x, j) => x - eye[j])); const roll = (o.roll || 0) * Math.PI / 180; let right = norm(cross(ahead, [0, 1, 0])); let up = cross(right, ahead); [right, up] = [right.map((x, j) => x * Math.cos(roll) + up[j] * Math.sin(roll)), up.map((x, j) => x * Math.cos(roll) - right[j] * Math.sin(roll))];
   u('eye', ...eye); u('right', ...right); u('up', ...up); u('ahead', ...ahead); u('lens', o.lens || 1.5); u('res', w, h); u('jit', 0, 0); ui('aa', o.aa || 1); ui('cuts', 5); ui('prints', 6); ui('wallT', 7); ui('figs', 8); ui('figC', 9);
   u('floorC', ...lin(s.floor)); u('wallC', ...lin(s.wall)); u('inkC', ...lin(s.ink)); u('ink', o.wall ? o.wall.ink ?? 1 : 0); u('wallZ', o.wall?.z ?? s.wallZ ?? -3); u('wallH', o.wall?.high ?? 3); u('wallY', o.wall?.y ?? 0); u('wallX', o.wall?.x ?? 0); u('mirror', s.mirror || 0);
