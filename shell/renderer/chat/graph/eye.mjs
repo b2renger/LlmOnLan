@@ -22,18 +22,22 @@ export const EYE_FILES = Object.freeze({
 const text = (/** @type {Uint8Array} */ b) => new TextDecoder().decode(b);
 
 /**
- * @param {{doc?: Document, cpu?: boolean}} [o] `cpu`: never ask for the graphics card (a test beside a working farm)
+ * @param {{doc?: Document, cpu?: boolean, onEnded?: () => void}} [o] `cpu`: never ask for the graphics card (a test beside a
+ *   working farm). `onEnded`: the closed page was ended, for a loop beside it as a rule (sandbox/host.mjs endProcess); it is
+ *   called in that same task, so that whoever holds the camera closes it at once.
  * @returns {{load(job: string, files: Uint8Array[]): Promise<any>, see(frame: ImageBitmap, at: number): Promise<any>, close(): void}}
- *   Both answers are `{error?: string, asked?: string[]}` and what eye.js adds (`on`; `seen` and `ms`). Never throws.
+ *   Both answers are `{error?: string, timeout?: boolean, asked?: string[]}` and what eye.js adds (`on` and `why`; `seen` and
+ *   `ms`). Never throws.
  */
 export function openEye(o = {}) {
   const doc = o.doc || document;
   const mount = doc.createElement('div');
   mount.className = 'sandbox-mount';
   doc.body.appendChild(mount);
-  // A ▶ Live sketch that starts beside it holds the guests' common process for a second or two: not a stall.
-  const box = createSandbox({ doc, timeouts: { ping: 10000, boot: 20000 } });
+  // More patient than a sketch's own watchdog (1000): a sketch that starts beside it holds their common thread for a second.
+  const box = createSandbox({ doc, timeouts: { ping: 2000, boot: 20000 } });
   box.mount(mount);
+  box.on((/** @type {any} */ ev) => { if (ev.type === 'gone' && (ev.why === 'ping' || ev.why === 'process') && o.onEnded) o.onEnded(); });
   /** @param {string} code @param {object} inputs @param {number} timeoutMs */
   const ask = async (code, inputs, timeoutMs) => {
     const r = await box.compute({ code, inputs, timeoutMs });

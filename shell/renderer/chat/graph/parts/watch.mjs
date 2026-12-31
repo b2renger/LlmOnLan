@@ -30,7 +30,7 @@ import '../../strings/parts-watch.en.mjs';
 
 /** @typedef {import('../../core/types.mjs').PartSpec} PartSpec */
 /** @typedef {import('../watch.mjs').Seen} Seen */
-/** @typedef {{state: 'off'|'getting'|'starting'|'on'|'error', camera: boolean, percent: number, count: number, perSec: number, by: string, note: string}} Snap */
+/** @typedef {{state: 'off'|'getting'|'starting'|'on'|'error', camera: boolean, percent: number, count: number, perSec: number, by: string, why: string, note: string}} Snap */
 
 /** The eye is given a picture this wide: more than any of the models looks at (640 at most). */
 const LOOK_WIDTH = 640;
@@ -84,7 +84,8 @@ export async function watch(o) {
     if (gone()) return '';
     if (loaded.asked && loaded.asked.length) return t('parts.errWatchAsked');
     if (loaded.error) return t('parts.errWatchLoad', { why: loaded.error });
-    o.change({ by: loaded.on });
+    // Refused by the graphics card, it works on the processor, slower: `why` is said on the box, never lost.
+    o.change({ by: loaded.on, why: loaded.why || '' });
     cam = await o.camera();
     if (gone()) return '';
     o.change({ camera: true });
@@ -99,7 +100,7 @@ export async function watch(o) {
       const r = await eye.see(frame, at);
       if (gone()) { frame.close(); return ''; }
       if (r.asked && r.asked.length) { frame.close(); return t('parts.errWatchAsked'); }
-      if (r.error) { frame.close(); return t('parts.errWatchSee', { why: r.error }); }
+      if (r.error) { frame.close(); return r.timeout ? t('parts.errWatchLate') : t('parts.errWatchSee', { why: r.error }); }
       const count = o.seen(r.seen, frame);
       frame.close();
       const time = o.now();
@@ -126,7 +127,7 @@ export async function watch(o) {
 /** What each box last said, so a box redrawn says it again: numbers and a sentence, never a picture. @type {Map<string, Snap>} */
 const snaps = new Map();
 /** @type {Map<string, Set<(snap: Snap, draw?: (g: any, w: number, h: number) => void, size?: any) => void>>} */ const faces = new Map();
-const OFF = /** @type {Snap} */ (Object.freeze({ state: 'off', camera: false, percent: 0, count: 0, perSec: 0, by: '', note: '' }));
+const OFF = /** @type {Snap} */ (Object.freeze({ state: 'off', camera: false, percent: 0, count: 0, perSec: 0, by: '', why: '', note: '' }));
 
 /** Stop whatever is being watched. */
 export const stopWatching = () => { if (on) on.stop(); };
@@ -214,7 +215,7 @@ function start(app, id) {
   void watch({
     signal: ac.signal,
     files: (onPercent) => filesFor(job, onPercent),
-    eye: () => { const eye = openEye({ cpu }); return { load: (files) => eye.load(job, files), see: eye.see, close: eye.close }; },
+    eye: () => { const eye = openEye({ cpu, onEnded: () => end(t('parts.errWatchEnded')) }); return { load: (files) => eye.load(job, files), see: eye.see, close: eye.close }; },
     camera: () => cameraOf(ac.signal, () => end(t('parts.errWatchUnplugged'))),
     seen: (raw, frame) => {
       const named = namedOf(job, raw, read(partNow().settings));
@@ -356,12 +357,13 @@ export const watchPart = /** @type {any} */ ({
           : s.state === 'on' ? (s.count === 0 ? t('parts.watchStateOnNone', n) : s.count === 1 ? t('parts.watchStateOnOne', n) : t('parts.watchStateOn', n))
             : s.state === 'error' ? t('parts.watchStateError') : t('parts.watchStateOff');
       if (stateText.textContent !== line) stateText.textContent = line;
+      stateText.title = !s.camera ? '' : s.by === 'gpu' ? t('parts.watchOnCard') : [t('parts.watchOnProcessor'), s.why && t('parts.watchNoCardWhy', { why: s.why })].filter(Boolean).join(' ');
       camera.hidden = !s.camera;
       startBtn.hidden = going;
       startBtn.disabled = toGet === null;
       stopBtn.hidden = !going;
       jobSelect.disabled = going;
-      note.textContent = s.note || (s.state === 'on' && s.perSec < SLOW ? t('parts.watchSlow', { perSec: s.perSec }) : '');
+      note.textContent = s.note || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '');
       note.hidden = !note.textContent;
       about.textContent = toGet === null ? t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[read(live.settings).job]) }) : [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
         session && asksAfter(session, id) ? t('parts.watchAsks', { gap: ASK_GAP_SEC, perHour: ASK_PER_HOUR }) : going ? '' : t('parts.watchLive')].filter(Boolean).join(' ');

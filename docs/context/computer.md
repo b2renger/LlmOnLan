@@ -64,7 +64,12 @@
   script's click never do); the files come first, then the model, and the camera last. ■ Stop, leaving the Computer, a hidden window,
   another graph, the box deleted, a camera unplugged and any error close it, also while it is still opening. One picture at a time goes
   from the camera to a closed page of the app and is dropped (`graph/eye.mjs`, the one more guest; `sandbox/eye.js`, what runs in its worker, on
-  the graphics card or, without one, the processor): every way out of that worker is closed and counted, and the box stops at the first try. Out:
+  the graphics card or, without one, the processor): every way out of that worker and that page is closed and counted, and the box stops at the first try.
+  The objects' model alone, when it is on the graphics card, runs in the closed page itself: a worker made by a page without an origin has no
+  `navigator.gpu` (measured 2026-12-31); the worker still prepares the picture and reads the answer, since a ▶ Live sketch shares the page's thread. A card that
+  refuses is said on the box when it is slow, and always with its reason in the state's tooltip. That page goes with the guests' common process (below): the
+  box stops, says so, and the camera is closed in the same moment; a loop in another window is noticed by its own watchdog, 2 to 4 s after it began. A look
+  over 20 s stops the box and nothing beside it. Out:
   `{job, count, found: [{what, side?, number?, x, y, w, h, points?}]}`, the shape of "Where is it?" with MediaPipe's own point names, as parts of
   the picture, mirrored unless *Like a mirror* is off (`graph/watch.mjs`; a hand's `side` is the model's guess). A ▶ Live sketch hears every
   picture (`lol.on('watch', …)`, with every point in `dots`; the preset **Follow my hand**); the boxes after it run about twice a second, as **quiet**

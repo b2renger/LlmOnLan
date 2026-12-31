@@ -89,8 +89,18 @@ const scenario = (job, files, check) => ({
     },
 });
 
+/** The ▶ Live sketch beside the long run: it shares its thread with the closed page of Watch, and writes down how long that
+ * thread was held. @param {number} every how often it writes, in ms */
+const BESIDE = (every) => `let was = performance.now(), held = 0, over = 0;
+function beat() { const now = performance.now(), d = now - was; was = now; if (d > held) held = d; if (d > 20) over++; setTimeout(beat, 4); }
+beat();
+setInterval(() => { console.log('HELD ' + Math.round(held) + ' ' + over); held = 0; over = 0; }, ${every});
+function setup() { createCanvas(80, 60); }
+function draw() { background(20); }`;
+
 /** The long run, for a computer whose graphics card is free: LOL_WATCH_MINUTES=10 [LOL_WATCH_JOB=objects] LOL_SENSES_DIR=…
- * It uses the graphics card when there is one, writes a line every 30 seconds, and fails when the speed falls or the memory climbs. */
+ * It uses the graphics card when there is one, writes a line every 30 seconds, and fails when the speed falls or the memory
+ * climbs. LOL_WATCH_CARD=1: it also fails when it is not on the graphics card. */
 const long = {
     name: 'k56-watch-real-for-minutes',
     needsMock: true,
@@ -106,10 +116,26 @@ const long = {
             await h.view('computer');
             await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
             await camera(h, [{ hands: 'drawn-hand.jpg', body: 'drawn-body.jpg', face: 'drawn-face.jpg', objects: 'drawn-cups-1.jpg' }[job] || 'drawn-hand.jpg'], 0.06, 30);
+            const every = Math.max(1000, minutes * 400);        // a sketch keeps 200 lines
+            const live = await h.computer.place('preview', 460, 40);
+            await h.computer.set(live, { mode: 'p5', source: BESIDE(every) });
+            await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 15000, args: [at(live, '.graph-preview-live')] });
+            await h.click(at(live, '.graph-preview-live'));
+            /** @returns {Promise<number[][]>} for each stretch: the longest hold in ms, and how many were over 20 ms */
+            const held = () => h.eval(() => { const l = window.LolComputer.app.host.session.sandboxNow()?.liveNow(); return l ? l.logs().filter((/** @type {any} */ x) => x.text.startsWith('HELD ')).map((/** @type {any} */ x) => x.text.split(' ').slice(1).map(Number)) : []; });
+            const lines = async (/** @type {number} */ n) => { while ((await held()).length < n) await new Promise((r) => setTimeout(r, 200)); };
+            await lines(3);
+            const before = (await held()).length;
             const id = await h.computer.place('watch', 40, 40);
             await h.computer.set(id, { job });
             await h.input.click(at(id, '.graph-converse-start'));
-            await h.waitFor((s) => { const c = document.querySelector(s); return c && !c.hidden ? true : null; }, { timeout: 120000, args: [at(id, '.graph-watch-picture')] });
+            await h.waitFor((s, n) => { const c = document.querySelector(s); return (c && !c.hidden) || document.querySelector(n).textContent ? true : null; }, { timeout: 120000, args: [at(id, '.graph-watch-picture'), at(id, '.graph-converse-note')] });
+            await lines((await held()).length + 1);
+            const ready = (await held()).length;
+            const told = await h.eval((s, n) => ({ where: document.querySelector(s).title, note: document.querySelector(n).textContent }), at(id, '.graph-converse-state'), at(id, '.graph-converse-note'));
+            h.note(`${job}: ${told.where} ${told.note}`);
+            console.log(`k56 ${job}: ${told.where} ${told.note}`);
+            if (process.env.LOL_WATCH_CARD === '1') h.eq(told.where, 'On the graphics card.', 'LOL_WATCH_CARD=1');
             /** @type {{fps: number, mb: number}[]} */ const rows = [];
             const t0 = Date.now();
             while (Date.now() - t0 < minutes * 60000) {
@@ -118,6 +144,14 @@ const long = {
                 rows.push(r);
                 console.log(`k56 ${job}, ${Math.round((Date.now() - t0) / 1000)} s: ${r.fps} pictures a second on the ${r.by}, the client's processes hold ${r.mb} MB`);
             }
+            const all = await held();
+            const worst = (/** @type {number[][]} */ l) => Math.max(0, ...l.map((x) => x[0]));
+            const over = (/** @type {number[][]} */ l) => Math.round(l.reduce((sum, x) => sum + x[1], 0) / Math.max(1, l.length) * 60000 / every);
+            // The first stretch is the sketch's own start.
+            const cost = `the ▶ Live sketch's thread was held at most ${worst(all.slice(1, before))} ms before ● Start, ${worst(all.slice(before, ready))} ms while it got ready, ${worst(all.slice(ready))} ms while it watched; holds over 20 ms: ${over(all.slice(1, before))} a minute before, ${over(all.slice(ready))} while it watched`;
+            h.note(`${job}: ${cost}`);
+            console.log(`k56 ${job}: ${cost}`);
+            h.eq(await h.eval(() => window.LolComputer.app.host.session.sandboxNow().liveNow()?.state() || 'gone'), 'running', 'the sketch beside it went on to the end');
             await h.input.click(at(id, '.graph-converse-end'));
             const first = rows[0], last = rows[rows.length - 1];
             h.assert(last.fps >= first.fps * 0.8, `the speed holds: ${first.fps} then ${last.fps}`);

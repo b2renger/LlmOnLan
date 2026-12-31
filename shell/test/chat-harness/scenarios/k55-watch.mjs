@@ -33,14 +33,42 @@ exports.HandLandmarker = { createFromOptions: async function (set, o) {
   } };
 } };`;
 
+const OBJECTS = ['onnxruntime-web-1.31.1.mjs', 'onnxruntime-web-1.31.1.wasm', 'LibreYOLO26n.onnx'];
+/** An "ONNX Runtime" whose model calls the bright square a cup. As the real one, it has the graphics card in a page only (a
+ * worker of a page without an origin is given none), and it refuses to be in the wrong one of the two.
+ * @param {boolean} card this computer has one @param {string} third a line run at the third picture */
+const ort = (card, third) => `
+export const env = { wasm: {}, webgpu: {} };
+export class Tensor { constructor(type, data, dims) { this.data = data; this.dims = dims; } async getData() { return this.data; } }
+let n = 0;
+export const InferenceSession = { async create(model, o) {
+  const page = typeof document !== 'undefined', onCard = o.executionProviders[0] === 'webgpu';
+  if (onCard !== page) throw new Error('the model was opened in the wrong place: ' + (page ? 'page' : 'worker'));
+  if (onCard && !${card}) throw new Error('WebGPU is not supported here');
+  if (!env.wasm.wasmBinary.length || !model.length) throw new Error('the files were not handed over');
+  return { inputNames: ['images'], async run(feeds) {
+    if (++n === 3) { ${third} }
+    const d = feeds.images.data;
+    let l = 640, t = 640, r = 0, b = 0;
+    for (let y = 0; y < 640; y += 8) for (let x = 0; x < 640; x += 8) if (d[y * 640 + x] > 0.6) { l = Math.min(l, x); t = Math.min(t, y); r = Math.max(r, x); b = Math.max(b, y); }
+    const boxes = new Float32Array(8), scores = new Float32Array(160);
+    if (r > l && b > t) { boxes.set([l, t, r, b]); scores[41] = 0.9; }
+    return { boxes: new Tensor('float32', boxes, [1, 2, 4]), scores: new Tensor('float32', scores, [1, 2, 80]) };
+  } };
+} };`;
+
 /** The scenario's own file server, and the list with its sums that the real senses.ts reads. A `slow` server sends the
- * model in pieces. @param {any} h @param {{third?: string, slow?: boolean, wrong?: boolean, down?: boolean}} [o] */
+ * model in pieces. @param {any} h @param {{third?: string, slow?: boolean, wrong?: boolean, down?: boolean, objects?: 'card'|'no card'}} [o] `objects`: the
+ * objects' three files, on a computer with a graphics card or without, in place of the hands' four. */
 async function serve(h, o = {}) {
     /** @type {Record<string, Buffer>} */ const files = {
         [NAMES[0]]: Buffer.from(engine(o.third || '')),
         [NAMES[1]]: Buffer.from('var ModuleFactory = async function () { return {}; };'),
         [NAMES[2]]: Buffer.from('not really wasm'),
         [NAMES[3]]: Buffer.alloc(400000, 7),
+        [OBJECTS[0]]: Buffer.from(ort(o.objects === 'card', o.objects ? o.third || '' : '')),
+        [OBJECTS[1]]: Buffer.from('not really wasm'),
+        [OBJECTS[2]]: Buffer.from('not really a model'),
     };
     /** @type {string[]} */ const asked = [];
     const srv = http.createServer(async (q, r) => {
@@ -57,7 +85,7 @@ async function serve(h, o = {}) {
     fs.rmSync(path.join(h.tmpDir, 'senses'), { recursive: true, force: true });
     fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({
         base: o.down ? 'http://127.0.0.1:9/' : base,
-        files: Object.fromEntries(NAMES.map((n) => [n, { bytes: files[n].length, sha256: crypto.createHash('sha256').update(o.wrong && n === NAMES[2] ? 'another file' : files[n]).digest('hex') }])),
+        files: Object.fromEntries((o.objects ? OBJECTS : NAMES).map((n) => [n, { bytes: files[n].length, sha256: crypto.createHash('sha256').update(o.wrong && n === NAMES[2] ? 'another file' : files[n]).digest('hex') }])),
     }));
     return { base, asked, close: () => srv.close() };
 }
@@ -107,7 +135,175 @@ const SKETCH = [
     'function draw() { background(20); }',
 ].join('\n');
 
+/** Place a Preview with this p5 sketch and make it ▶ Live. */
+async function goLive(/** @type {any} */ h, /** @type {string} */ source) {
+    const live = await h.computer.place('preview', 460, 40);
+    await h.computer.set(live, { mode: 'p5', source, w: 200, h: 150 });
+    await pressLive(h, live);
+    return live;
+}
+async function pressLive(/** @type {any} */ h, /** @type {string} */ live) {
+    await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 15000, args: [at(live, '.graph-preview-live')] });
+    await h.click(at(live, '.graph-preview-live'));
+    await h.waitFor(() => { const sb = window.LolComputer.app.host.session.sandboxNow(); const l = sb && sb.liveNow(); return l && l.state() === 'running' ? true : null; }, { timeout: 20000 });
+}
+
 export default [
+    {
+        // Every closed page of the app runs in one process, and a sketch that loops has it ended (sandbox/host.mjs endProcess).
+        name: 'k55-watch-a-sketch-that-loops-beside-it-closes-the-camera-at-once',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const srv = await serve(h);
+            try {
+                await open(h);
+                const live = await goLive(h, "let n = 0; lol.on('watch', () => { if (++n === 40) while (true) {} }); function setup() { createCanvas(200, 150); } function draw() { background(20); }");
+                const id = await h.computer.place('watch', 40, 40);
+                // When the sketch's page went, and when the camera did: looked at in the page, every few milliseconds.
+                const watchTimes = () => h.eval((s) => {
+                    const w = /** @type {any} */ (window);
+                    w.__times = { looked: 0, gone: 0, closed: 0 };
+                    window.LolComputer.app.host.session.sandboxNow().liveNow().on((/** @type {any} */ ev) => { if (ev.type === 'stopped') w.__times.gone = performance.now(); });
+                    clearInterval(w.__timer);
+                    w.__timer = setInterval(() => {
+                        const last = w.__cams[w.__cams.length - 1];
+                        if (!w.__times.closed && last && last.getTracks().every((/** @type {any} */ t) => t.readyState === 'ended')) w.__times.closed = performance.now();
+                        const line = document.querySelector(s).textContent;
+                        if (line !== w.__line) { w.__line = line; w.__times.looked = performance.now(); }
+                    }, 4);
+                    return true;
+                }, at(id, '.graph-converse-state'));
+                for (let i = 1; i <= 2; i++) {
+                    await h.eval(() => { /** @type {any} */ (window).__cams = []; return true; });
+                    await watchTimes();
+                    await h.input.click(at(id, '.graph-converse-start'));
+                    await on(h, id);
+                    const times = await h.waitFor(() => { const x = /** @type {any} */ (window).__times; return x.gone && x.closed ? x : null; }, { timeout: 60000 });
+                    const late = Math.round(times.closed - times.gone);
+                    h.note(`the camera closed ${late} ms after the closed pages' process was ended (${i})`);
+                    h.assert(late < 1000, `the camera closes at once: ${late} ms`);
+                    await isOff(h, id, 'a loop beside it');
+                    const f = await face(h, id);
+                    h.eq({ state: f.state, note: f.note }, { state: 'Stopped', note: await h.eval(() => window.LolComputer.app.t('parts.errWatchEnded')) }, 'and the box says why');
+                    if (i === 1) { await h.screenshot('k55-a-loop-beside-it'); await pressLive(h, live); }
+                }
+                // Without the sketch it works again.
+                await h.input.click(at(id, '.graph-converse-start'));
+                await on(h, id);
+                await h.input.click(at(id, '.graph-converse-end'));
+                await sleep(300);
+                await isOff(h, id, 'Stop');
+            } finally { await h.eval(() => { clearInterval(/** @type {any} */ (window).__timer); return true; }); srv.close(); }
+        },
+    },
+    {
+        // LOL Vibe's page in its own window shares that process too, and nobody tells this window: the eye's own watchdog does.
+        name: 'k55-watch-a-page-that-loops-in-another-window-closes-the-camera-too',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const srv = await serve(h);
+            try {
+                await open(h);
+                const id = await h.computer.place('watch', 40, 40);
+                await h.input.click(at(id, '.graph-converse-start'));
+                await on(h, id);
+                await h.eval(() => {
+                    const w = /** @type {any} */ (window);
+                    w.__closed = 0;
+                    w.__timer = setInterval(() => { if (!w.__closed && w.__cams[0].getTracks()[0].readyState === 'ended') w.__closed = Date.now(); }, 4);
+                    return true;
+                });
+                await h.eval((/** @type {any} */ x) => /** @type {any} */ (window).lolHarness.pageWindow('open', x), {
+                    threadId: 't1', msgId: 'm1', pageIndex: 0,
+                    fences: [{ lang: 'html', code: '<!DOCTYPE html>\n<html><body><script>setTimeout(() => { while (true) {} }, 1000);</script></body></html>' }],
+                });
+                const gone = await h.eval(() => /** @type {any} */ (window).lolHarness.pageWindow('eval', "new Promise((ok) => { const t = setInterval(() => { if (__lolPage.debug().state === 'stalled') { clearInterval(t); ok(Date.now()); } }, 4); })"));
+                const closed = await h.waitFor(() => /** @type {any} */ (window).__closed || null, { timeout: 15000 });
+                h.note(`the camera closed ${closed - gone} ms after the other window's page was ended`);
+                h.assert(closed - gone < 4000, `the camera closes: ${closed - gone} ms`);
+                await isOff(h, id, 'a loop in another window');
+                h.eq((await face(h, id)).note, await h.eval(() => window.LolComputer.app.t('parts.errWatchEnded')), 'and the box says why');
+            } finally { await h.eval(() => { clearInterval(/** @type {any} */ (window).__timer); return true; }); srv.close(); }
+        },
+    },
+    {
+        name: 'k55-watch-a-look-that-takes-too-long-stops-the-box-and-not-the-live-sketch',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const srv = await serve(h, { third: 'const until = Date.now() + 26000; while (Date.now() < until) {}' });
+            try {
+                await open(h);
+                await goLive(h, 'let n = 0; function setup() { createCanvas(200, 150); } function draw() { background(20); if (++n % 30 === 0) console.log(n); }');
+                await h.eval(() => { /** @type {any} */ (window).__live = window.LolComputer.app.host.session.sandboxNow().liveNow(); return true; });
+                const sketch = () => h.eval(() => { const l = /** @type {any} */ (window).__live; const all = l.logs(); return { state: l.state(), same: window.LolComputer.app.host.session.sandboxNow().liveNow() === l, last: Number((all[all.length - 1] || {}).text || 0) }; });
+                const id = await h.computer.place('watch', 40, 40);
+                await h.input.click(at(id, '.graph-converse-start'));
+                await h.waitFor((s) => (/pictures a second/.test(document.querySelector(s).textContent) ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-state')] });
+                await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 40000, args: [at(id, '.graph-converse-note')] });
+                const f = await face(h, id);
+                h.eq({ state: f.state, note: f.note }, { state: 'Stopped', note: await h.eval(() => window.LolComputer.app.t('parts.errWatchLate')) }, 'the box says so');
+                await isOff(h, id, 'a look that takes too long');
+                const a = await sketch();
+                await sleep(1500);
+                const b = await sketch();
+                h.eq({ state: b.state, same: b.same }, { state: 'running', same: true }, 'the sketch is the same one, running');
+                h.assert(b.last > a.last && a.last > 60, `and it goes on drawing: picture ${a.last}, then ${b.last}`);
+            } finally { srv.close(); }
+        },
+    },
+    {
+        // On the graphics card the objects' model runs in the closed page itself, the only place that has one (sandbox/eye.js).
+        name: 'k55-watch-objects-on-the-card-in-the-page-and-without-one-in-the-worker',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: [...FARM_ERRORS, /Content Security Policy/, /violates the following/],
+        async run(/** @type {any} */ h) {
+            const start = async () => {
+                await open(h);
+                const id = await h.computer.place('watch', 40, 40);
+                await h.computer.set(id, { job: 'objects' });
+                await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
+                await h.input.click(at(id, '.graph-converse-start'));
+                return id;
+            };
+            for (const [objects, by, says] of /** @type {const} */ ([['card', 'gpu', /^On the graphics card\.$/], ['no card', 'cpu', /^On the processor\. The graphics card could not be used: WebGPU is not supported here$/]])) {
+                const srv = await serve(h, { objects });
+                try {
+                    const id = await start();
+                    await on(h, id);
+                    /** @type {Set<number>} */ const xs = new Set();
+                    const until = Date.now() + 8000;
+                    while (Date.now() < until && xs.size < 4) { const v = await valueOf(h, id); if (v && v.count === 1 && v.found[0].what === 'cup') xs.add(v.found[0].x); await sleep(150); }
+                    h.assert(xs.size >= 4, `${objects}: the cup is followed: ${[...xs].join(' ')}`);
+                    const told = await h.eval((s, b) => ({ title: document.querySelector(s).title, by: document.querySelector(b).dataset.watching }), at(id, '.graph-converse-state'), at(id, '[data-watching]'));
+                    h.eq(told.by, by, objects);
+                    h.assert(says.test(told.title), `${objects}: ${told.title}`);
+                    await h.input.click(at(id, '.graph-converse-end'));
+                    await sleep(300);
+                    await isOff(h, id, objects);
+                } finally { srv.close(); }
+            }
+            // The page's own ways out are closed and counted as the worker's are.
+            for (const [name, third] of [['uses fetch', "try { fetch('LEAK?frame=1'); } catch (e) { /* closed */ }"], ['asks for a picture', "new Image().src = 'LEAK?frame=2'; await new Promise((r) => setTimeout(r, 200));"]]) {
+                const leak = await serve(h);
+                const srv = await serve(h, { objects: 'card', third: third.replace('LEAK', `${leak.base}leak`) });
+                try {
+                    const id = await start();
+                    await h.waitFor((s) => (document.querySelector(s).textContent ? true : null), { timeout: 30000, args: [at(id, '.graph-converse-note')] });
+                    h.assert(/tried to reach the internet/.test((await face(h, id)).note), `${name}: stopped, and said: ${(await face(h, id)).note}`);
+                    await sleep(500);
+                    await isOff(h, id, name);
+                    h.eq(leak.asked, [], `${name}: nothing came out`);
+                } finally { srv.close(); leak.close(); }
+            }
+        },
+    },
     {
         name: 'k55-watch-from-start-to-stop',
         needsMock: true,

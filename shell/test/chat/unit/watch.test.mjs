@@ -89,6 +89,15 @@ export default (test) => {
     assert.deepEqual(w.snaps.filter((s) => s.camera).length, 1);
   });
 
+  test('watch: a graphics card that refuses is said, not kept quiet', async () => {
+    const w = world({ pictures: 1, load: { on: 'cpu', why: 'WebGPU is not supported', asked: [] } });
+    await watch(/** @type {any} */ (w.o));
+    assert.deepEqual(w.snaps.filter((s) => s.by).map((s) => [s.by, s.why]), [['cpu', 'WebGPU is not supported']]);
+    const ok = world({ pictures: 1, load: { on: 'gpu', why: '', asked: [] } });
+    await watch(/** @type {any} */ (ok.o));
+    assert.deepEqual(ok.snaps.filter((s) => s.by).map((s) => [s.by, s.why]), [['gpu', '']]);
+  });
+
   test('watch: Stop at any moment closes what was opened, opens nothing more, and says nothing', async () => {
     for (const stopAt of ['files', 'eye', 'load', 'camera', 'see 1 at 1000']) {
       const w = world({ stopAt });
@@ -106,6 +115,7 @@ export default (test) => {
       [{ answer: () => ({ seen: [], asked: ['fetch'] }) }, /tried to reach the internet/],
       [{ load: { on: 'CPU', asked: ['fetch'] } }, /tried to reach the internet/],
       [{ answer: () => ({ error: 'no such picture', asked: [] }) }, /stopped looking: no such picture/],
+      [{ answer: () => ({ error: 'no answer in time', timeout: true }) }, /took too long over one picture/],
       [{ load: { error: 'too old', asked: [] } }, /could not start it: too old/],
       [{ camera: () => { throw Object.assign(new Error('x'), { code: 'refused' }); } }, /camera was refused/],
       [{ camera: () => { throw Object.assign(new Error('x'), { code: 'no-device' }); } }, /No camera answered/],

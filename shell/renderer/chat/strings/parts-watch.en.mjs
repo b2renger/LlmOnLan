@@ -32,6 +32,10 @@ registerStrings('parts', {
   watchFirst: 'The first Start downloads {mb} MB, once.',
   watchLive: 'A Preview that is ▶ Live hears every picture, without a wire. The boxes wired after this one get a value about twice a second.',
   watchSlow: 'This computer is slow at this: {perSec} pictures a second. Hands, a body and a face are lighter than objects.',
+  watchOnCard: 'On the graphics card.',
+  watchOnProcessor: 'On the processor.',
+  watchNoCard: 'The graphics card could not be used.',
+  watchNoCardWhy: 'The graphics card could not be used: {why}',
   watchAsks: 'A box after this one asks the farm or the web, so it gets a value every {gap} seconds at most, {perHour} an hour.',
 
   errWatchNoPress: 'Press ● Start on this box: only a person opens the camera.',
@@ -43,6 +47,9 @@ registerStrings('parts', {
   errWatchDisk: 'Watch could not save what it downloaded: {why}',
   errWatchLoad: 'This computer could not start it: {why}',
   errWatchSee: 'It stopped looking: {why}',
+  errWatchLate: 'It took too long over one picture, so it was stopped. Press ● Start to look again.',
+  // One process for every closed page: a loop in a sketch ends this one too (sandbox/host.mjs endProcess).
+  errWatchEnded: 'It was stopped, and the camera closed: something running beside it, or the box itself, stopped answering. Press ● Start to look again.',
   errWatchAsked: 'It tried to reach the internet, which it must never do. It was stopped, and nothing left this computer.',
   errWatchRefused: 'The camera was refused. Allow it for LlmOnLan in this computer’s privacy settings.',
   errWatchNoCamera: 'No camera answered. Plug one in, or close the program that uses it.',
