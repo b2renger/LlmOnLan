@@ -214,11 +214,33 @@ export function withHands(film, paths, was, had) {
 export const drawnAs = (film, s) => `${film.width}x${film.height} ${film.style}/${film.palette} ${Number(s.seconds) || 3}`;
 /** @param {string[]} files what a turn changed @returns {string[]} the shots whose program is among them */
 export const scenesOf = (files) => [...new Set(files.map((f) => (/(?:^|\/)shots\/([^/]+)\/scene\.py$/.exec(f.replace(/\\/g, '/')) || [])[1]).filter(Boolean))];
+/** An f-string whose end is sure: what its braces hold has no brace, no `#`, and no quote but whole ones. */ const PLAIN_F = /^(?:[^{}]|\{\{|\}\}|\{(?:[^{}"'\\#\n]|'[^'"{}\\#\n]*'|"[^'"{}\\#\n]*")+\})*$/;
+/** A program as Python reads it: no comment, its joined lines joined, its letters in their plain form (Python takes a wide or a slanted `os` for `os`). Twice: with what its strings say, and without, but for an f-string, which holds code.
+ *  Null when the end of a string is not sure: what looks like a comment there may be a part of the program. @param {string} text @returns {[string, string]|null} */
+function asPython(text) {
+  const src = text.replace(/\r\n?/g, '\n'); let sure = true;
+  const read = (/** @type {boolean} */ said) => src.replace(/#[^\n]*|(?<!\w)(\w*)(?:("""|''')((?:\\[\s\S]|(?!\2)[^\\])*)\2|(["'])((?:\\[\s\S]|(?!\4)[^\\\n])*)\4)|["']/g, (all, kind, _long, long, _short, short) => {
+    if (all[0] === '#') return ''; const f = /^(?:[ft]r?|r[ft])$/i.test(kind);
+    if (kind === undefined || (f && !PLAIN_F.test(long ?? short))) sure = false; return said || f ? all : `${kind}''`;
+  }).replace(/\\\n/g, ' ').normalize('NFKC');
+  const both = /** @type {[string, string]} */ ([read(true), read(false)]); return sure ? both : null;
+}
+/** What a program may import, and in no other way. */ const NAME = '[A-Za-z]\\w*(?:\\s+as\\s+[A-Za-z]\\w*)?'; const KNOWN = '(?:lol3d|bmesh|math|cmath|random|mathutils|itertools|functools|colorsys)(?:\\.[A-Za-z]\\w*)*'; const ONE = `(?:bpy|(?:${KNOWN}|numpy)(?:[ \\t]+as[ \\t]+[A-Za-z]\\w*)?)`;
+const IMPORT = new RegExp(`(^|[;:])\\s*(?:import[ \\t]+${ONE}(?:[ \\t]*,[ \\t]*${ONE})*|from[ \\t]+${KNOWN}[ \\t]+import[ \\t]*(?:\\*|${NAME}(?:[ \\t]*,[ \\t]*${NAME})*|\\(\\s*${NAME}(?:\\s*,\\s*${NAME})*\\s*,?\\s*\\)))[ \\t]*(?=;|\\n|$)`, 'gm');
+/** The numbers of numpy: it also reads and writes files. */ const NUMBERS = /^\s*\.\s*(?:array|asarray|zeros|ones|full|eye|arange|linspace|meshgrid|sin|cos|tan|arcsin|arccos|arctan|arctan2|hypot|sqrt|exp|log|power|abs|sign|min|max|minimum|maximum|clip|floor|ceil|round|interp|pi|e|radians|degrees|deg2rad|rad2deg|dot|cross|sum|mean|cumsum|diff|where|concatenate|stack|vstack|hstack|column_stack|float32|float64|int32|int64|linalg\s*\.\s*(?:norm|inv|det)|random\s*\.\s*(?:seed|rand|randn|randint|random|uniform|normal|choice|default_rng))\b/;
+/** What no drawing needs: the names that open, run or look a thing up by its name, also when they are only handed over; what reads or writes a file, holds a program, runs one later, or knows the person's clipboard; an attribute that begins with `_`; a frame of the
+ *  program that runs this one; a `case`, which takes an attribute without a point; `bpy` under another name, or its ways to the disk and to other programs; an operator that is not one of making and moving things. */
+const NOT_DRAWN = [/(?<![\w.])(?:open|exec|eval|compile|globals|locals|vars|getattr|setattr|delattr|input|breakpoint)\b(?!\s*=[^=])/, /\b(?:open|exec|eval|compile)\s*\(/, /\b_?(?:os|sys)\s*\./, /\bfilepath|directory\b|\bsave_mode\b|\bfiles\s*=/, /\.\s*(?:libraries|handlers|timers|texts|drivers|driver_add|expression|clipboard|base_path)\b/,
+  /\.\s*(?:_|(?:(?:load|save|read|write|dump|unpack|export|debug)(?:_\w+)?|\w+_export|tofile|as_module|format|format_map|new_image|new_movie|new_sound)\b(?!\s*=[^=]))/, /\b(?:gi|cr|ag|tb)_\w|\bf_(?:back|globals|locals|builtins)\b/, /^\s*case\b(?!\s*(?:[-+*/]?=|[.,:]))/m, /\bbpy\b(?!\s*\.\s*(?:context|data|types|props|ops)\b)/,
+  /\bbpy\s*\.\s*ops\b(?!\s*\.\s*(?:mesh|object|curve|curves|surface|transform|armature|pose|constraint|mball|lattice|rigidbody|particle|uv|anim|graph)\s*\.\s*(?!\w*(?:save|load|open|import|export|file|image|volume))\w)/];
 /** A program that only draws, as the skill asks: no file, no network, no other module, nothing that hides one. Blender would run any of it, with the person's rights, so what does not look so waits for a person's yes even when
  *  the agent wrote it: a film somebody sent may have told the agent what to write. This reads words, it is no wall: the wall is that nothing runs while Preferences ▸ Blender is off. @param {string} text */
-export const onlyDraws = (text) => !/\b(?:open|exec|eval|compile|globals|locals|vars|getattr|setattr|input|breakpoint)\s*\(|__|\bfilepath|\bdirectory\b|\.\s*(?:load|save|save_render)\b|\blibraries\b|\bhandlers\b|\btimers\b|\bbpy\s*\.\s*(?:app|utils|path|ops\s*\.\s*(?:wm|script|text|image|sound|file|font|clip|sequencer|cachefile|preferences|extensions|export_\w+|import_\w+))\b/.test(text)
-  && [...text.matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+)?import\b[ \t]*(.*)$/gm)].every((m) => (m[1] || m[2]).split(',').every((x) => /^\s*(?:lol3d|bpy|bmesh|math|cmath|random|mathutils|itertools|functools|colorsys)(?:\.\w+)*\s*(?:as\s+\w+\s*)?(?:#.*)?$/.test(x)))
-  && !/[;:][ \t]*(?:from[ \t]+[\w.]+[ \t]+)?import\b/.test(text);
+export function onlyDraws(text) {
+  const read = asPython(text); if (!read) return false; const code = read[1].replace(IMPORT, '$1');
+  if (/\bimport\b/.test(code) || /__|OutputFile|NodeImport|NodeScript/.test(read[0].replace(/\b__import__\((["'])math(?:utils)?\1\)|\b__(?:name|main)__\b/g, ''))) return false;
+  const arrays = new Set([...read[1].matchAll(/\bnumpy\b(?:\s+as\s+(\w+))?/g)].flatMap((m) => ['numpy', m[1] || 'numpy']));
+  return !NOT_DRAWN.some((x) => x.test(code)) && [...arrays].every((a) => code.split(new RegExp(`\\b${a}\\b`)).slice(1).every((after) => NUMBERS.test(after)));
+}
 /** The times what Blender's check found goes back to the agent, before the shot is drawn as it is. */
 export const MENDS = 2;
 /** What Blender said of programs it could not run, or whose shot its check stopped, asked of the agent. @param {any} film @param {{id: string, why: string}[]} found */

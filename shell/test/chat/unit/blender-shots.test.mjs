@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { toDraw, sourceOf, guarded, drawnBy, withHands, stateOf, scenesOf, drawnAs, askRepair, askShots } from '../../../renderer/chat/projects/film.mjs';
@@ -29,6 +30,18 @@ export default (/** @type {any} */ test) => {
     try { await body(l); } finally { for (const j of all) j.end(); fs.rmSync(root, { recursive: true, force: true }); }
   };
   const ask = { what: 'film', prompt: "ball('ball', 1)", film: FILM, colours: { a: '#ff0000' }, strict: true };
+
+  const py = ['python3', 'python'].find((x) => { try { return spawnSync(x, ['-I', '-c', 'print(7)'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).stdout.trim() === '7'; } catch { return false; } });
+  (py ? test : test.skip)('blender: a program is given the words, not what they are made with, and its own W or SECONDS moves no camera (the real shot.py, by Python alone)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-shot-test-')); const kit = path.join(SHELL, 'assets', 'blender-shot'); for (const f of ['shot.py', 'lol3d.py']) fs.copyFileSync(path.join(kit, f), path.join(dir, f)); fs.writeFileSync(path.join(dir, 'job.json'), '{"width": 1280, "height": 720, "fps": 25, "seconds": 4}');
+    // Blender's own modules are stand-ins: scene.py runs, and then shot.py finds no thing in the scene and says so
+    const run = (/** @type {string} */ scene) => { fs.writeFileSync(path.join(dir, 'scene.py'), scene); const r = spawnSync(/** @type {string} */ (py), ['-I', '-c', "import sys\nfrom unittest.mock import MagicMock\nfor m in ('bpy', 'mathutils', 'bpy_extras', 'bpy_extras.object_utils'): sys.modules[m] = MagicMock()\np = sys.argv[1]; sys.argv = ['shot.py', '--', p]; exec(compile(open(p + '/shot.py', encoding='utf-8').read(), 'shot.py', 'exec'), {'__name__': '__main__'})", dir], { encoding: 'utf8', timeout: 9000, windowsHide: true }); return `${r.stdout}${r.stderr}`; };
+    try {
+      for (const name of ['os', 're', '_open', 'look_for_faults']) assert.match(run(`print('HAS IT', ${name})`), new RegExp(`^SHOT \\{"error": "NameError: name '${name}' is not defined`), name);
+      assert.match(run("W, H, FPS, LAST, SECONDS = 1, 1, 1, 2, 1\nlight = 3\nprint(math.pi > 3, _f(1), _f(99), _rgb('#ffffff'), SECONDS)"), /^True 26 100 \(1\.0, 1\.0, 1\.0\) 1\r?\nSHOT \{"error": "[^"]*the scene has no thing/, 'a word reads the film\'s numbers, and has its own modules');
+      assert.match(run("box('a', 3)"), /TypeError: 'int' object is not subscriptable, line 1 of scene\.py: box\('a', 3\)\. The function is box\(name, size, foot=/, 'an error still names the word');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
 
   test('blender: the film\'s shape, 1280 on its long side, in even numbers; a small film stays small', () => {
     assert.deepEqual([sizeOf({ width: 1920, height: 1080 }), sizeOf({ width: 1080, height: 1920 }), sizeOf({ width: 1080, height: 1080 }), sizeOf({ width: 321, height: 181 })], [{ width: 1280, height: 720 }, { width: 720, height: 1280 }, { width: 1080, height: 1080 }, { width: 322, height: 182 }]);

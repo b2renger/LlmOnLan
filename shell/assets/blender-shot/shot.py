@@ -25,7 +25,10 @@ def sized():
     s.frame_start, s.frame_end, s.frame_step = 1, max(2, round(seconds * FPS)), 1
 sized()
 code = read('scene.py')
-try: exec(compile(code, 'scene.py', 'exec'), names)
+# The program has the words, not what they are made with: no module but bpy and math, nor the ones that open a file or write one. And its names are
+# its own: the W or the SECONDS it writes are not those a word reads, so a tower called H moves no camera.
+own = {k: v for k, v in names.items() if k in ('bpy', 'math') or not (isinstance(v, type(os)) or k in ('_open', '_shut', 'look_for_faults'))}
+try: exec(compile(code, 'scene.py', 'exec'), own)
 except Exception as e:
     import inspect, traceback
     tb = traceback.extract_tb(e.__traceback__); mine = [x for x in tb if x.filename == 'scene.py']; inside = [x.name for x in tb if x.filename in ('lol3d.py', 'theirs.py') and not x.name.startswith('_') and x.name in names]; f = names.get(inside[0]) if inside else None
