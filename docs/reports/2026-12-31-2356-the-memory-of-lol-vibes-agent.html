@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See what LOL Vibe’s agent remembers, and make room</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 23:56 · <a href="index.html">all the reports</a></p>
+<h1>See what LOL Vibe’s agent remembers, and make room</h1>
+<p class="lead">You asked for a way to manage the context in LOL Vibe, and to compact it. A ring beside the send button shows how full the agent’s memory is, and one button makes room. It is built for client v0.2.39, in LOL Vibe and in LOL Motion.</p>
+</header>
+<main>
+<h2>What a person sees</h2>
+<figure><img src="assets/2026-12-31/memory-card.webp" alt="The card opened from the ring: 13.3k of 32.8k tokens, a bar with three parts, and two buttons, Compact now and New chat in this project"><figcaption>A click on the ring opens this card. The orange mark on the bar is where the agent makes room by itself.</figcaption></figure>
+<ol>
+<li><b>The ring</b> fills as the agent reads and writes. It turns orange when the memory is nearly full.</li>
+<li><b>Compact now</b>, or <code>/compact</code> in the message box: the farm’s model sums up what was said and done, and the agent goes on from the summary.</li>
+<li><b>A line under the reply</b> says how much room came back. <b>What it kept</b> opens the summary: read it, and say in your next message what is missing.</li>
+<li><b>New chat in this project:</b> an empty memory on the same files, for another subject.</li>
+</ol>
+<figure><img src="assets/2026-12-31/memory-line.webp" alt="Under the reply: You compacted the agent's memory, from 13.3k to 4.3k tokens, What it kept, and the summary opened"><figcaption>The line, with the summary open. These two pictures come from our test program, so the summary is a short made-up one.</figcaption></figure>
+<p>The chat you see stays whole, and your files are not touched. The agent already compacted by itself when its memory was full, but it told nobody. Now the same line says it.</p>
+<h2>A fault of today’s client, found on the way</h2>
+<p>LlmOnLan gives the model a limit for the summary, its thinking included. That limit was too low for models that think long. When a summary is cut, nothing is shortened, and <b>v0.2.38 does not say so</b>: a long project can then stop for lack of room. In v0.2.39 the limit is up to twice as high.</p>
+<table>
+<tr><th>The farm’s model</th><th>Summaries asked tonight</th><th>Length, in tokens (the old limit: 4,096)</th></tr>
+<tr><td>Qwen4, on spark-59f9</td><td>14</td><td>1,450 to 4,490. 1 over the old limit</td></tr>
+<tr><td>Muse Glimmer, on spark-2cb5</td><td>9</td><td>3,091 to 6,034. 4 over the old limit, and 2 more cut by it</td></tr>
+</table>
+<h2>What to know</h2>
+<ul>
+<li><b>How long it takes:</b> 8 to 43 seconds with Qwen4, 69 to 145 with Glimmer. The chat waits meanwhile, and <b>Stop</b> ends it.</li>
+<li><b>A summary keeps the thread, not every word.</b> Before you compact, tell the agent what it must not lose.</li>
+<li><b>Nothing new leaves the computer:</b> the farm’s model writes the summary from the conversation it already had. The summary is not saved with the chat, only its two figures.</li>
+<li><b>Tried from end to end with Qwen4, without the window:</b> the agent wrote a page, then compacted from 9,212 to 4,855 tokens in 8 seconds. Asked afterwards, it still knew both colours of the page, and who drew the logo.</li>
+<li><b>Not seen yet:</b> the same in LlmOnLan’s own window with a real model, and a Mac.</li>
+</ul>
+<p>There is a tutorial for it in the Docs tab. Nothing is needed from you here.</p>
+</main>
+</body>
+</html>
