@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Motion: the same films, better drawn</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 10:39 · <a href="index.html">all the reports</a></p>
+<h1>LOL Motion: the same films, better drawn</h1>
+<p class="lead">I took twelve films your farm’s model had already written, and changed none of them. I corrected the program that films them, until most of the faults I could see were gone; the ones left are listed below. Then I asked the model for four new films, to find faults nobody had met yet.</p>
+</header>
+<main>
+<h2>Four new films, one sentence each</h2>
+<p>Asked directly of the farm’s model, on my test bench: not yet in LOL Motion itself. No sound. I corrected nothing by hand in them.</p>
+<div class="pair">
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film4-volcan.webp" src="assets/2026-12-31/film4-volcan.mp4"></video><figcaption><i>« Comment naît un volcan, en 12 secondes. »</i></figcaption></figure>
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film4-blender.webp" src="assets/2026-12-31/film4-blender.mp4"></video><figcaption><i>« Annonce l’atelier Blender de jeudi à 18 h, salle 204, en 10 secondes. »</i> The person, the lamps that light up as they walk past and the door are the model’s idea.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film4-nuit.webp" src="assets/2026-12-31/film4-nuit.mp4"></video><figcaption><i>« Pourquoi il fait nuit, expliqué à des enfants en 15 secondes. »</i> The best of the four to my eye: a child stands on the Earth and is carried from day into night.</figcaption></figure>
+<figure><video controls preload="none" playsinline poster="assets/2026-12-31/film4-ampoule.webp" src="assets/2026-12-31/film4-ampoule.mp4"></video><figcaption><i>« Comment une ampoule s’allume, expliqué en 15 secondes. »</i> The weakest: the last shot is small, and the thread is still thick.</figcaption></figure>
+</div>
+<h2>Before and after</h2>
+<p>The same film at the same moment: this morning’s program on the left, today’s on the right.</p>
+<figure><img loading="lazy" src="assets/2026-12-31/film4-pair-globe.jpg" alt="A turning Earth, a flat coin on the left, a ball on the right"><figcaption><b>The turning Earth.</b> A flat coin before, a ball now.</figcaption></figure>
+<figure><img loading="lazy" src="assets/2026-12-31/film4-pair-moon.jpg" alt="A moon over a house at night, dark blotches on the wall on the left, none on the right"><figcaption><b>The moon</b>. It threw dark blotches on the wall behind it; now it only shines.</figcaption></figure>
+<figure><img loading="lazy" src="assets/2026-12-31/film4-pair-glass.jpg" alt="A glass box, empty on the left, with its machine on the right"><figcaption><b>The machine in its glass box</b> (<i>The wind turbine</i>). It was there all along: the program didn’t draw it.</figcaption></figure>
+<figure><img loading="lazy" src="assets/2026-12-31/film4-pair-table.jpg" alt="A workshop table, its top in the air on the left, on its legs on the right"><figcaption><b>The table</b> (<i>The digital workshop</i>). Its top flew away; it now comes down on its legs.</figcaption></figure>
+<figure><img loading="lazy" src="assets/2026-12-31/film4-pair-open.jpg" alt="The first picture of a film, empty on the left, with its subject on the right"><figcaption><b>An opening</b> (<i>The three colours</i>). Empty before.</figcaption></figure>
+<h2>What was wrong, and what the program does now</h2>
+<table>
+<tr><th>What I saw</th><th>Now</th></tr>
+<tr><td>A glass box looked empty, even with a machine inside</td><td>What stands in glass, or behind it, is seen through it.</td></tr>
+<tr><td>The Earth was a flat coin when it turned</td><td>The globe, the ball, the bulb, the cup and the other round things are round from every side.</td></tr>
+<tr><td>A lamp threw a dark shadow</td><td>What shines lights the ground and the things around it.</td></tr>
+<tr><td>Empty pictures at an opening or a cut: 1.6 seconds in all, in five of the twelve films</td><td>None.</td></tr>
+<tr><td>A table top went up instead of coming down on its legs. One film in ten had a movement like that, played backwards</td><td>The program understands what the model meant.</td></tr>
+<tr><td>The feet of the letters hidden by an object, or the moon on a letter</td><td>The words look for a freer place on the wall.</td></tr>
+<tr><td>A bulb with its rays before it is lit</td><td>The rays come with the light.</td></tr>
+<tr><td>The two posts and the thread inside a bulb melted into one black pear</td><td>Small things melt less: the posts and the thread are seen, still a little thick where they meet.</td></tr>
+<tr><td>The globe’s lines made loops at the pole as it turned</td><td>They follow the ball.</td></tr>
+<tr><td>The film stuttered as a shot began, or while an arm waved: about 60 thousandths of a second to work out each pose</td><td>About 25. Better, not gone: a smooth film allows 33 for a whole picture.</td></tr>
+</table>
+<h2>What it costs your computer</h2>
+<p>For one picture, in thousandths of a second, drawn at twice the width and twice the height of a film (3840 × 2160): that way the graphics card does nearly all the work, and the card is what a laptop lacks. At a film’s own size, the heaviest picture of all sixteen takes 14 here, for the 33 a smooth film allows. The usual picture got lighter in all sixteen films. <b>The heaviest picture got heavier in five films</b>, by half for the light bulb, filmed through its glass from very near. I had aimed for none.</p>
+<table>
+<tr><th>Film</th><th class="num">Usual, before</th><th class="num">Now</th><th class="num">Heaviest, before</th><th class="num">Now</th></tr>
+<tr><td>The digital workshop</td><td class="num">19.3</td><td class="num">13.4</td><td class="num">21.3</td><td class="num">17.4</td></tr>
+<tr><td>Welcome to the new students</td><td class="num">18.9</td><td class="num">15.7</td><td class="num">32.1</td><td class="num"><b>33.3</b></td></tr>
+<tr><td>The journey of water</td><td class="num">17.0</td><td class="num">16.7</td><td class="num">22.0</td><td class="num"><b>23.0</b></td></tr>
+<tr><td>The wind turbine</td><td class="num">18.5</td><td class="num">16.6</td><td class="num">24.2</td><td class="num"><b>27.0</b></td></tr>
+<tr><td>The design show</td><td class="num">17.3</td><td class="num">14.7</td><td class="num">26.6</td><td class="num">25.1</td></tr>
+<tr><td>Printing in 3D</td><td class="num">25.1</td><td class="num">21.6</td><td class="num">30.1</td><td class="num">24.5</td></tr>
+<tr><td>The jazz concert</td><td class="num">17.7</td><td class="num">12.9</td><td class="num">23.9</td><td class="num">15.7</td></tr>
+<tr><td>The recipe for bread</td><td class="num">17.7</td><td class="num">14.2</td><td class="num">23.4</td><td class="num">17.8</td></tr>
+<tr><td>The bees</td><td class="num">14.8</td><td class="num">12.1</td><td class="num">20.6</td><td class="num"><b>24.2</b></td></tr>
+<tr><td>The bike workshop</td><td class="num">23.5</td><td class="num">18.5</td><td class="num">30.5</td><td class="num">25.8</td></tr>
+<tr><td>The three colours</td><td class="num">15.7</td><td class="num">14.0</td><td class="num">22.6</td><td class="num">19.1</td></tr>
+<tr><td>The open day</td><td class="num">19.4</td><td class="num">15.8</td><td class="num">26.1</td><td class="num">23.3</td></tr>
+<tr><td>The light bulb</td><td class="num">26.6</td><td class="num">25.8</td><td class="num">34.8</td><td class="num"><b>50.5</b></td></tr>
+<tr><td>Day and night</td><td class="num">19.7</td><td class="num">16.4</td><td class="num">23.4</td><td class="num">19.6</td></tr>
+<tr><td>The volcano</td><td class="num">16.2</td><td class="num">11.9</td><td class="num">21.1</td><td class="num">18.1</td></tr>
+<tr><td>The Blender workshop</td><td class="num">20.5</td><td class="num">17.4</td><td class="num">26.0</td><td class="num">20.8</td></tr>
+</table>
+<p>On my test bench, the first film opened in a program just started takes 7.8 to 7.9 seconds, against 10.5 this morning. The ones after it open about twice as fast as before.</p>
+<p>A film with many figures took 1.4 GB of memory while it played. It takes about 1.1 now. A simple film takes about 0.6.</p>
+<p><b>On your Mac I don’t know.</b> The Mac GitHub lends us is a virtual one, more than a hundred times slower than this card, and it says nothing sure about yours. When the computer can’t keep up, this style makes the picture smaller by itself while the film plays. The real measure will be your MacBook.</p>
+<h2>Does a stricter check make the model go round in circles?</h2>
+<table>
+<tr><th>Asked twice</th><th class="num">Tries, before</th><th class="num">Written in</th><th class="num">Tries, stricter check</th><th class="num">Written in</th></tr>
+<tr><td>The light bulb</td><td class="num">1</td><td class="num">1 min 12 s</td><td class="num">1</td><td class="num">1 min 15 s</td></tr>
+<tr><td>Day and night</td><td class="num">1</td><td class="num">56 s</td><td class="num">2</td><td class="num">1 min 32 s</td></tr>
+<tr><td>The volcano</td><td class="num">3</td><td class="num">1 min 10 s</td><td class="num">2</td><td class="num">32 s</td></tr>
+<tr><td>The Blender workshop</td><td class="num">2</td><td class="num">1 min 18 s</td><td class="num">2</td><td class="num">58 s</td></tr>
+</table>
+<p>Not with these four sentences, asked once each time. Two of the three second tries were a slip in the code, the third a second of film that was nearly black, which the program already refused. None came from the new checks, and no fault was left at the end.</p>
+<h2>What is still weak</h2>
+<ul>
+<li>One letter is sometimes grazed by an object: the t of “l’objet”, the p of “les pixels”, the first letter of “l’électricité”.</li>
+<li>A glass behind another glass is not seen, and the program doesn’t say so.</li>
+<li>Stars sit on the letters of “elle tourne”: you can see one in the first pictures above.</li>
+<li>In the last shot of the light bulb, the person sits on the chair the wrong way round. That is the model’s doing, and the program doesn’t say it.</li>
+<li>In some last shots the subject is small.</li>
+<li>The program still doesn’t say when a word is too small or too pale.</li>
+</ul>
+<h2>What was not done</h2>
+<ul>
+<li><b>The new program has not made a film inside LOL Motion with the farm’s model yet.</b> The three films made there this morning used the program of the night. I tried twice today, and my own guard closed the client both times: this computer had less than 12 GB of memory left, and the farm people use runs on it. The floor I had set at first was 15 GB; I lowered it once, to 12, after measuring, and I won’t lower it again. A lighter film would save a tenth of what is missing. The new program passes LOL Motion’s own 14 tests, where a stand-in plays the model.</li>
+<li><b>It is not in LlmOnLan yet.</b> It is on a separate branch, and not in v0.2.37. It goes in after your word on the films.</li>
+</ul>
+<h2>One more fault, found on the way</h2>
+<p>In LOL Motion, if you pressed <i>Redo</i> at the very moment the film found a fault by itself, your request was lost without a word. The version you have carries it too, from reading its code. Yours goes first now; that correction comes with v0.2.38.</p>
+</main>
+</body>
+</html>

@@ -26,7 +26,7 @@ Two things to keep in mind:
 
 ## Step 1. Annotate each shot
 
-**Built 2026-12-31**, not released: it waits for the owner's yes to one privacy sentence. As written below, with three precisions: the film stops at the press and steps one picture at a time with the arrows; a note that was followed becomes one more
+**Built 2026-12-31**, for the client after v0.2.37 (the owner's yes to its privacy sentence, 12:23). As written below, with three precisions: the film stops at the press and steps one picture at a time with the arrows; a note that was followed becomes one more
 line of the shot's `changes`, and its picture is deleted then; the marked pictures are not in the film's history. Harness `k51-k`. How it works: [client.md](../context/client.md), LOL Motion.
 
 Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has the tool already (`projects/annotate.mjs`: a frame, an arrow, a circle, a free line, a comment); LOL Motion uses it on the film.
@@ -36,7 +36,7 @@ Size **M**. Asked in so many words, so it comes first. LOL Vibe's Preview has th
 - The agent gets the marked picture, the moment and the words, for those shots only; the other files are put back if it moves them, as with *Redo*.
 - **The notes stay with the film,** in its folder. The look (the farm's model that checks the film) reads them after the shot's sentence, so that it never asks for what a person has just had changed.
 - A shot made by ComfyQ or Blender, or a film brought by somebody, has no drawing to correct: for ComfyQ the note becomes part of what the next picture is told; for Blender it goes to the agent with its program; for a brought film the button says so.
-- *Privacy:* the same road as *Annotate* today (a marked picture goes to the farm's model when the person presses), but [privacy.md](../context/privacy.md) names LOL Vibe only. **Not released before the owner's yes to a line of its own** (asked 2026-12-31).
+- *Privacy:* the same road as *Annotate* today (a marked picture goes to the farm's model when the person presses), but [privacy.md](../context/privacy.md) names LOL Vibe only. It has a line of its own since the owner's yes (2026-12-31, 12:23).
 - *Done when:* on a film of five shots, three notes on two shots come back corrected in one press, and the three other shots are the same files as before.
 
 ## Step 2. The ceiling, before anything is promised
@@ -55,13 +55,17 @@ darkness, cut or hidden words, contrast), **then the storyboard** (step 4).
 **A second page, 2026-12-31, 05:44** ([five films by the farm's model, with sound](../reports/2026-12-31-0544-five-films-by-the-farms-model.html)): the same model and the same sentences, after step 3's first part. The program finds no fault left in the eight, four at the first try, the others in two or three (its verdict, not the eye's: two of the eight are weak); the middle of
 the eight is 1 min 9 s and 28,000 tokens. The picture of the design show changes by 5.0 (3.0 at 02:20, 3.8 for LOL Motion's film of today). The weakest are the bread (bowl and dough melt into one shape) and the credits of the Atelier (a word on the floor nobody could read, corrected since). These were asked directly on a bench. **In LOL Motion itself** (06:06, the real client and its agent): three films, one press each, 138, 180 and 182 s with their corrections, no fault found; the bread was weak: a fire shut inside its oven, water as white as flour. Both corrected at 06:18, and the same sentence gave a better film (210 s). Next: a bowl with a hollow (`cut` is there, the model does not use it), a picture left empty by a passage, a caption too small.
 
-**On a Mac, 2026-12-31, 06:15** (`shell/test/gpu-probe.cjs`, a fixed scene as heavy as a film's picture, on GitHub's Mac: *Apple M1 (Virtual)*, through Metal): 229 ms at 960 x 540 and 876 ms at 1920 x 1080, against 2.2 and 6.5 ms on the RTX PRO 6000: 135 times longer. A real M1 should do better than a virtual one, by how much is not known. **So the style does not go to `main` as it is, whatever the owner says of its look: it must become lighter first**, and be measured again there, then on the owner's Mac. **Still not measured on a Mac's graphics chip.**
+**On a Mac, 2026-12-31, 06:15** (`shell/test/gpu-probe.cjs`, a fixed scene as heavy as a film's picture, on GitHub's Mac: *Apple M1 (Virtual)*, through Metal): 229 ms at 960 x 540 and 876 ms at 1920 x 1080, against 2.2 and 6.5 ms on the RTX PRO 6000: 135 times longer. A real M1 should do better than a virtual one, by how much is not known. **The gate, as it stands since 2026-12-31, 10:35:** the owner's yes to the films; the picture that makes itself smaller while the film plays, when the computer can't keep up (it is in the library); then the owner's own M1 as the measure. (At 06:15 this said: not on `main` before it is lighter and measured again on GitHub's Mac. It is lighter; GitHub's Mac is virtual and says nothing sure of a real one.) **Still not measured on a real Mac.**
+
+**A first step, 2026-12-31, 06:50** (on `film-matter`): each ray now measures only the forms it can meet, and glass is crossed once for its three colours instead of three times. Two films of the bench, sixteen pictures each, drawn by both libraries at four times the points (so that the card's own work counts): the middle picture 32.2 to 18.6 ms and 32.5 to 17.5, the heaviest 88 to 32 and 53 to 22. Five films were compared, sixteen pictures each: in four, at most 0.2 % of the points change; in the water's, up to 2 %, because a false shadow is gone: the distance to a ball pressed very flat is wrong, and a tiny drop threw a wide shadow on the floor (seen, and proved by taking that drop out of the old drawing). The formula itself is still to correct. Next, in order: the same measure on GitHub's Mac with a real film's page, half-size shadows, a shader compiled for the kinds of form a film uses.
 
 ## Step 3. The craft, in the library
 
 Size **L**, in small releases.
 
-**Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes and one timing on an Apple graphics chip.
+**The faults the eye found, corrected in the library, 2026-12-31 (07:36 to 10:26)** ([the same films, before and after](../reports/2026-12-31-1039-the-same-films-better-drawn.html), the DEVLOG's entry of that hour): what stands in glass is seen, what shines throws no shadow, round things are round, no empty picture, words clear of what hides them, no movement run backwards. The twelve frozen films: no fault the program finds, no empty picture. The heaviest picture costs the card more in 5 films of sixteen, by half for the light bulb (34.8 to 50.5 ms at 3840 x 2160). **Left:** a film made inside LOL Motion with this library and the farm's model, an Apple chip, a class; a glass behind a glass; words too small or too pale are not said; a person who sits on a chair turned the other way (the model gave the person `face: -1` and not the chair) is not said either.
+
+**Built on the branch `film-matter`, 2026-12-31 (02:30 to 05:14), not on `main`:** the style *Matter and light* (`lol-matter.mjs`, `lol-stage.mjs`, `lol-figures.mjs`, the skill `motion-matter`). It goes to `main` after the owner's yes (the gate is written in step 2).
 - **The camera places itself.** The model says what a shot shows, how near and from which side; the program finds the place from which every word can be read, holds the thing close first, then makes room for its word.
 - **Known things are figures:** a person (who walks, points, thinks), a school, a robot, a tree, a lamp, a laptop and others, given by their name; any other thing is drawn by the model in a few paths, and the program gives it its volume.
 - **The principles are in the verbs:** `fall`, `squash`, `spring`, `wind` (anticipation), `breathe`, `melt` (one thing becomes the next), and how a shot leaves.
@@ -98,7 +102,7 @@ for a film of 12 to 21 s); whatever is adapted keeps its licence.
 
 ### Letters
 
-Two or three real typefaces. **This one waits for the owner** (the question below).
+Two or three real typefaces with a free licence. **The owner's yes, 2026-12-31 12:23, and they see them before they are chosen.**
 
 ## Step 4. Think the film out before drawing it
 
@@ -130,7 +134,7 @@ at the pictures, from 79.0 to 72.5. Another subject and a larger model than ours
 Music, and cuts on its beat: LOL_MOTION_PLAN step 9. fframes' films owe it a lot.
 
 **A trial, 2026-12-31, in a scratch folder only:** a sound computed from the film itself, with no file and so no licence. The tempo (92 to 128 beats a minute) whose beats fall nearest the cuts, a chord for each shot, a note for each word, a hit when a thing lands, a breath of air at each cut. Two to three seconds of work for 12 to 20 seconds of film. Of five films,
-three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RMS -17 to -19 dB, no click, a quarter of the energy under 120 Hz), **never heard by whoever built it: the owner's ear decides** (the page of 05:44). The other way is ComfyQ's music cards, which a film can already use as a file. Not built into LlmOnLan before the owner's answer.
+three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RMS -17 to -19 dB, no click, a quarter of the energy under 120 Hz), never heard by whoever built it. **The owner, 2026-12-31 12:23: *"No sound."* The films stay silent, and this step is closed.** The other way is ComfyQ's music cards, which a film can already use as a file. Not built into LlmOnLan before the owner's answer.
 
 ## How we'll know
 
@@ -139,7 +143,11 @@ three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RM
 - **The owner's eye decides.** The model's own opinion of a film is written down, never used as the score.
 - What each step costs: seconds and tokens for a film, and the .mp4's time, on a Mac too. A class of 30 shares one farm: a film that thinks four times longer has to be worth it.
 
-## Question for the owner
+## The owner's answers (2026-12-31, 12:23)
 
-1. **May LlmOnLan carry two or three open typefaces?** Today the films use the computer's own letters, so a film made on Windows doesn't look the same on a Mac, and titles are the most visible part of the gap. *Recommended: yes, typefaces under the SIL Open Font License, their licence shipped beside
-   them; the names and the sizes will be shown first.* Default without an answer: the computer's letters, as today.
+- **The direction: yes, and further.** *"Yes this is the direction but we can still go further, the characters are bad though they should be simpler."* So the next work on the library is the **characters**: fewer parts, one clear outline, no face that tries to be a face. Shown beside today's before it goes in.
+- **The style goes into LOL Motion** beside the others, once a MacBook plays it.
+- **No sound.** Read as: the films stay silent, the computed sound included.
+- **Typefaces: yes,** two or three with a free licence, their licence beside them. Names, sizes and samples are shown to the owner first.
+- **The notes on a film's shots: yes,** with their sentence.
+- **New: *"we should be able to use tools from appcraft or even blender from this lol motion tab"*.** A plan of its own: [MOTION_APPS_PLAN](MOTION_APPS_PLAN.md).

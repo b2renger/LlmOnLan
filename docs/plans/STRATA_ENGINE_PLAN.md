@@ -72,3 +72,21 @@ On a computer that can't run it, the same section says why, in one sentence, wit
   to download. Its real server, with its own stand-in for the model, answered the farm's health check, and its log didn't hold the words of a chat.
 - **When the Model storage folder moves,** Strata stays where it is and goes on working from there. The review before the move says so.
 - **A new version of Strata** is a change in our code, then *Remove* and *Set up* on each farm: there is no *Update* button.
+
+## Moving its pin (read on 2026-12-31, version 0.2.47)
+
+We stay on 0.2.46, with its Qwen4 engine from 0.2.45. The new version has things we want: no PowerShell in the background, which some antivirus programs took for an attack, and pictures read on every
+graphics card. But it breaks our first rule. **From 0.2.47 on, Strata keeps Qwen4's conversations on the farm computer's disk by default, and finds them again after a restart.** It is meant for one person at
+home; a farm is shared.
+
+- **Where:** a folder `conversation-spill`, beside the prepared model, or beside the nearest folder named `models` above it, which may be outside the farm's own folder. *Remove Strata* would then not find it.
+- **When:** after 20 seconds without a question, and when Strata stops.
+- **The trap:** the engine has a switch, `--conversation-spill-mib 0`. Given the usual way (`strata launch --set conversation-spill-mib=0`), Strata drops it with a warning and starts all the same, because the
+  engine's own help doesn't list it. So a farm would believe it had turned it off.
+- **Why today's version is fine, and by how little:** its server never asks for it, but its engine turns the disk on **by itself** when the prepared model sits directly in a folder named `packs`. Qwen4's sits three
+  folders further down (`data/packs/qwen4-35b-a3b/main/balanced-…/pack`), so it doesn't. Read in the sources of 0.2.45, 0.2.46 and 0.2.47; the real run of 2026-12-30 left no such folder. **Never move or rename
+  those folders,** and read this again for another model than Qwen4 (the presets' Nano and Glimmer).
+
+**What a move needs:** a way to give the switch that reaches the engine for sure (the `user_args` of the settings file Strata writes for the model is the one to try, or a later version that lists the switch);
+a start that is refused if the engine's log says `SSD tier in`; then step 3's proof, a search of the whole disk place for the words of a chat, after 30 seconds without a question and after a stop. It needs an
+evening with this computer's farm closed.

@@ -24,6 +24,10 @@ const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
 // sum computed here the same day. `control`: its launcher and server, with its own Python. `engine`: the build made for
 // Qwen4 35B ("q4_lite"; the main engine does not run it), CUDA 13, for cards from the RTX 20 series to Blackwell. Its
 // CUDA 12 build is not used: nine times slower on Blackwell, by the project's own word.
+// DO NOT MOVE THIS PIN BY ITS NUMBER ALONE: from 0.2.47 on, the server keeps Qwen4's conversations on the disk, across
+// restarts, unless told not to (serve/qwen4_kind.py, conversation_spill_args), and `--set conversation-spill-mib=0` is
+// dropped with a warning, for the engine's help does not list it. Today's engine turns the disk on by itself too, but only for
+// a model prepared directly under `data/packs/`: Qwen4's sits deeper. The farm keeps nothing: STRATA_ENGINE_PLAN says what a move needs.
 const CONTROL = { file: 'strata-control-0.1.98-windows-x86_64.zip', url: `${RELEASE}/v0.2.46/strata-control-0.1.98-windows-x86_64.zip`, bytes: 64410025, sha256: '2e791a93431cc63b0ec6ae7f0000eda752fc2c90f51806f9952f215c674469d8' };
 const ENGINE = { file: `strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, url: `${RELEASE}/v0.2.45/strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 698015380, sha256: '9f12d783314c5b22b24a09bd3399d56f12bcc6e2a28fcf00f2ff84807d131953' };
 // Balanced, the one worth Ollama's Qwen4 (RESULTS: 27 of 28, its French as good; Compact's is five times worse), with the

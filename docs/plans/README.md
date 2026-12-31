@@ -92,7 +92,7 @@ file stays the whole list.
 **The farm release after v0.0.72:**
    1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 built 2026-12-31, on `main`**: next, one press of each button on a real card. The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: built, on `main`. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
-   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed.
+   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed: [EVENING_FARM_CLOSED](EVENING_FARM_CLOSED.md) holds that evening, with its scripts ready.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
    5. ~~LiteLLM dies or `lol up` is killed, and Basalt keeps the graphics card (Linux)~~: repaired 2026-12-31, on `main`; ten minutes on a Spark are in HUMAN_TESTS.
    6. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).

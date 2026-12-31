@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, 2026-12-31 12:22: where each thing you asked for stands</title>
+<meta name="date" content="2026-12-31T12:22">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+.scroll + p { margin-top: .9rem; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+.num { text-align: right; white-space: nowrap; }
+.wide { width: min(74rem, calc(100vw - 2.5rem)); margin-left: 50%; transform: translateX(-50%); }
+.map { display: grid; gap: .8rem; }
+.map .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+.map .box { padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.map .box b { display: block; font-size: 1.05rem; }
+.map .box span { color: var(--soft); font-size: .92rem; line-height: 1.45; display: block; }
+.map .later { border-style: dashed; }
+.map .shared { border-color: var(--link); }
+.map .join { text-align: center; color: var(--soft); font-size: .92rem; }
+/* The drawing of the tab: LlmOnLan's own colours (tokens.css, dark). */
+.tab { background: #09090b; color: #e4e4e7; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; font: 13px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+.tab .top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #27272a; flex-wrap: wrap; }
+.tab .seg { display: flex; flex-wrap: wrap; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+.tab .seg i { font-style: normal; padding: .3rem .75rem; color: #a1a1aa; }
+.tab .seg i.on { background: #27272a; color: #fafafa; }
+.tab .farm { margin-left: auto; color: #a1a1aa; }
+.tab .farm::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: .4rem; }
+.tab .body { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 17rem; }
+.tab .col { padding: .8rem; min-width: 0; }
+.tab .col + .col { border-left: 1px solid #27272a; }
+.tab h4 { margin: 0 0 .6rem; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+.tab h4 small { color: #a1a1aa; font-weight: 400; }
+.tab .shot { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .1rem .65rem; padding: .5rem; border: 1px solid #27272a; border-radius: 9px; background: #18181b; margin-bottom: .5rem; }
+.tab .shot.on { border-color: #a1a1aa; }
+.tab .shot img, .tab .shot .none { grid-row: span 3; width: 4.6rem; height: 2.6rem; border: 0; border-radius: 5px; object-fit: cover; }
+.tab .none { display: grid; place-items: center; background: #27272a; color: #a1a1aa; font-size: 11px; }
+.tab .shot p, .tab .say { margin: 0; color: #a1a1aa; font-size: 12px; }
+.tab .shot em { font-style: normal; color: #e4e4e7; font-size: 11.5px; }
+.tab .big { width: 100%; border: 0; border-radius: 9px; aspect-ratio: 16 / 9; object-fit: cover; }
+.tab .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .5rem 0; }
+.tab .strip img { border: 0; border-radius: 4px; }
+.tab .line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .6rem; }
+.tab .btn { padding: .34rem .7rem; border: 1px solid #27272a; border-radius: 8px; background: #1f1f23; }
+.tab .btn.main { background: #71717a; border-color: #71717a; color: #fafafa; }
+.tab .say { padding: .55rem .65rem; border: 1px solid #27272a; border-radius: 9px; margin-bottom: .5rem; }
+.tab .say.me { background: #27272a; color: #e4e4e7; }
+@media (max-width: 60rem) { .tab .body { grid-template-columns: 1fr; } .tab .col + .col { border-left: 0; border-top: 1px solid #27272a; } }
+.tab .menu { display: inline-block; padding: .3rem; border: 1px solid #52525b; border-radius: 9px; background: #18181b; }
+.tab .menu span { display: block; padding: .28rem .6rem; border-radius: 6px; }
+.tab .menu span.on { background: #27272a; color: #fafafa; }
+.tab .menu small { color: #a1a1aa; font-size: 11.5px; }
+.tab .badge { font-size: 11px; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 6px; padding: 0 .35rem; }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2026-12-31T12:22">Thursday, 31 December 2026, 12:22</time>. The one before: <a href="summary-2026-12-31-0728.html">this morning at 07:28</a>.</p>
+<h1>Where each thing you asked for stands</h1>
+<p><b>The next client, v0.2.37, is ready and waits for one yes.</b> Your three farms are updated. Your three questions on the films, the farm and the notes are still open below. Since 07:28 I worked on one thing: <a href="2026-12-31-1039-the-same-films-better-drawn.html">the same films, better drawn</a>, with pictures of before and after and four new films.</p>
+<nav><a href="#asks">Your asks</a> <a href="#ten">The ten features</a> <a href="#know">What you should know</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>What you asked for since midnight</h2>
+<p><b>Ready</b> means made, tested (with a stand-in for some programs: see <a href="#know">what you should know</a>), and in the next release. <b>Built</b> means made and tested, for a later one.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>Publish v0.2.36</td><td class="state">Done</td><td>Out since 01:39. <a href="2026-12-31-0218-v0-2-36-is-out.html">Its page</a>.</td></tr>
+<tr><td>Update the farm here and on the Sparks</td><td class="state">Done</td><td>All three run farm v0.0.72 with their settings kept. spark-59f9 was done at 01:50.</td></tr>
+<tr><td>“The agent is not available on this machine”</td><td class="state">Ready</td><td>The agent is a separate download on a Mac. <b>Make the film</b> now installs it when it is missing, then goes on.</td></tr>
+<tr><td>Way longer prompts in LOL Motion</td><td class="state">Ready</td><td>60,000 characters, about thirty pages.</td></tr>
+<tr><td>Preferences: servers at the top, one page for About and updates</td><td class="state">Ready</td><td>As you described it.</td></tr>
+<tr><td>Annotate each shot</td><td class="state">Built</td><td>You draw on the picture, write what to change, and one press corrects those shots. For v0.2.38. It waits for your yes to a sentence (question 4).</td></tr>
+<tr><td>Films nearer to fframes, with shaders and the twelve principles</td><td class="state">Built</td><td><a href="2026-12-31-1039-the-same-films-better-drawn.html">Four new films, and before and after</a>; <a href="2026-12-31-0544-five-films-by-the-farms-model.html">the nine of last night</a>. Glass is seen through, the Earth is round, a lamp no longer throws a dark shadow, no picture is empty, and a film opens faster. Still weak: a letter grazed here and there, small subjects in some last shots. Not made in LOL Motion itself with these corrections yet: this computer’s memory was too full beside the farm. No Mac has measured it. It waits for your eye (question 2).</td></tr>
+<tr><td>Better starting presets for the farm</td><td class="state">Built</td><td>General, Code and Fast on one page, with Strata or Basalt chosen by the computer. For farm v0.0.73. Not yet pressed on a real card: that needs <a href="../plans/EVENING_FARM_CLOSED.md">an evening with this computer’s farm closed</a>, which is ready.</td></tr>
+<tr><td>Your tests of EffectCraft’s, Blender’s and ComfyQ’s tools</td><td class="state">Noted</td><td>All three worked for you. It is written down.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="ten">
+<h2>The ten features</h2>
+<div class="scroll"><table class="asks">
+<thead><tr><th>Feature</th><th>State</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>1. Everything ComfyQ makes, from the chat</td><td class="state">Out</td><td>in v0.2.36, the version of today</td></tr>
+<tr><td>2. The chat suggests what LlmOnLan can do</td><td class="state">Out</td><td>in v0.2.36</td></tr>
+<tr><td>3. A word to the agent while it works</td><td class="state">Out</td><td>in v0.2.36</td></tr>
+<tr><td>4. LOL Vibe’s agent runs its own programs</td><td class="state">Ready</td><td>v0.2.37, tutorial 51. Off until a person turns it on.</td></tr>
+<tr><td>5. LOL Motion looks at its film and corrects it</td><td class="state">Ready</td><td>v0.2.37, tutorial 52</td></tr>
+<tr><td>6. A shot in EffectCraft or AniCraft</td><td class="state">Ready</td><td>v0.2.37, tutorial 53</td></tr>
+<tr><td>7. The farm’s first setup chooses the model</td><td class="state">Built</td><td>farm v0.0.73</td></tr>
+<tr><td>8. Strata beside Ollama</td><td class="state">Built</td><td>farm v0.0.73. One real run is missing: it needs a free card.</td></tr>
+<tr><td>9. ComfyQ and Blender make shots</td><td class="state">Ready</td><td>v0.2.37, tutorials 55 and 56</td></tr>
+<tr><td>10. LOL Computer finds and follows objects, bodies, hands</td><td class="state">Built</td><td>v0.2.38. It waits for question 5.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="know">
+<h2>What you should know</h2>
+<ul>
+<li><b>What v0.2.37 has not met for real yet:</b> a shot made by a real ComfyQ machine (a stand-in answered), a person drawing in EffectCraft’s or AniCraft’s window, Blender’s usual renderer from LlmOnLan (tested on the processor, with another), and the download of the coding agent on a real Mac. The rest was driven in the real client, here and on GitHub’s Mac, most of it with a stand-in for the farm’s model.</li>
+<li><b>A fault in the version people have today, on Windows:</b> a project’s file could refuse every save until LlmOnLan was closed. Repaired in v0.2.37.</li>
+<li><b>Your <i>Redo</i> could be lost.</b> In LOL Motion, pressed at the very moment the film finds a fault by itself, it did nothing, without a word. I read it in the code of the version you have. And pressed while the agent works in <b>another</b> chat, it does nothing and says nothing: wait for that agent to finish, then press again. Repaired for v0.2.38, not in v0.2.37. Two more in v0.2.37, both rare: a picture asked of ComfyQ can be dropped if you change its sentence in the next few seconds, and a shot made by Blender can stay undrawn. In both cases, press again.</li>
+<li><b>GitHub’s Mac now says the truth.</b> Its check could hide a failure behind a green mark. Four real faults came out of it, and are repaired: a film that stayed empty, a chat that said <i>waiting</i> for ever after <b>Stop</b>, LlmOnLan not seeing that you had quit EffectCraft on a Mac, and the agent’s program given up too early on a slow computer. With these corrections it passes everything: 483 checks of 483.</li>
+<li><b>Set up Basalt is broken</b> in the farm people have today (v0.0.68 to v0.0.72). v0.0.73 repairs it. A farm that stops on a Spark also keeps the graphics card: repaired too.</li>
+<li><b>A key was shown once in this session’s own record,</b> on 30 December at 23:06: the one of spark-59f9’s document reader. It is in no file and no commit. That farm is open and already gives this key to any computer of your network that asks. I recommend to leave it.</li>
+<li><b>Some test folders remain on this computer,</b> in my scratch folder and in the temporary folder. A helper could not delete them, and I did not override that. They hold nothing of yours.</li>
+</ul>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<ol>
+<li><b>Do I publish client v0.2.37, with this sentence in our privacy page?</b> <q>With “Let the agent run its code” on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation.</q> I recommend yes. <i>Without an answer: it waits.</i></li>
+<li><b>Are these films the direction?</b> Look at <a href="2026-12-31-1039-the-same-films-better-drawn.html">today’s page</a>, and at <a href="2026-12-31-0544-five-films-by-the-farms-model.html">last night’s</a> for the sound. Three yes or no: the style goes into LOL Motion with v0.2.38, with a picture that makes itself smaller while it plays when a computer can’t keep up, and your MacBook tells us if that is enough; the computed sound is kept; two or three open typefaces come with LlmOnLan. I recommend yes to the three. <i>Without an answer: nothing goes in, and I work on the rest of v0.2.38.</i></li>
+<li><b>Do I publish farm v0.0.73, with these two sentences?</b> (a) <q>The farm's Strata engine (a few people, who share its speed): it listens on this computer only, keeps no conversation on the disk and sends nothing out (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted; what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again.</q> (b) <q>The panel's Set up Strata (the operator's click): Strata's two programs from GitHub, its model from Hugging Face, each at a fixed version and checked. Get started's Apply (the operator's click) makes the same downloads: Basalt or Strata from GitHub, the model from Hugging Face or from Ollama's registry. The Farm app's first screen reads at most 64 MB of the model's file from Ollama's registry when it opens, to say how long the download takes.</q> I recommend yes to both, and the release after one real run of Strata, an evening with this computer’s farm closed (not Saturday). Sentence (a) comes from reading the source of the versions we install; that run must prove it, and if it shows otherwise I come back to you before publishing. We stay on Strata 0.2.46: the newer one keeps conversations on the disk by default. <i>Without an answer: it waits.</i></li>
+<li><b>May the notes on a film’s shots go out, with this sentence?</b> <q>LOL Motion: when a person presses the button that corrects the shots of their film, the picture they marked and the words they wrote go to the farm's model. The picture stays in the film's folder until the shot is corrected, and the agent's copy of it stays in LlmOnLan's data folder on this computer for 30 days. For a shot made by ComfyQ, the words also go to the ComfyQ machine.</q> LOL Vibe keeps the same 30-day copy of a marked page today, and our page says it does not: may I correct that line with the same words? I recommend yes to both. <i>Without an answer: v0.2.38 goes without the notes.</i></li>
+<li><b>May I publish nine files by Google, Microsoft and LibreYOLO on our GitHub, for LOL Computer’s camera?</b> They are 72 MB in all, under licences that allow it, their texts beside them. Our privacy page would get two sentences: (a) <q>A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph.</q> (b) <q>The first time a person presses Start on a Watch box, LlmOnLan downloads what that box needs (15 to 45 MB, the programs and the models that find hands, bodies, faces or objects) from its own page on GitHub, and checks each file. Nothing about the person or the pictures is sent.</q> The microphone comes later, with its own question. I recommend yes to all three. <i>Without an answer: feature 10 waits.</i></li>
+</ol>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li><b>You: the yes for v0.2.37.</b> Then on your Mac, tutorials 51 to 56, in any order.</li>
+<li><b>Me: v0.2.38,</b> already put together: the notes on shots, better 3D shots, LOL Computer’s camera, and the new films if you like them. With the films merged in, it passed 490 scenarios of 490 here. Four repairs came after that: the whole run, films included, is to be done once more. GitHub’s Mac comes once v0.2.37 is out.</li>
+<li><b>You, when you can: an evening with this computer’s farm closed.</b> You close the Farm app and tell me; <a href="../plans/EVENING_FARM_CLOSED.md">the rest is ready</a>: Strata’s real run, one press of each preset, a film made in LOL Motion. Nothing big to download. Not Saturday.</li>
+<li><b>Still waiting on something:</b> SketchUp (your account), Rhino (8.19 or later), the ZED 2 and your printed objects.</li>
+</ol>
+</section>
+
+</main>
+<footer>Every report: <a href="index.html">the list</a>. The plan for the films: <a href="../plans/FILM_CRAFT_PLAN.md">FILM_CRAFT_PLAN</a>. What comes in which order: <a href="../plans/README.md">the plans</a>.</footer>
+</body>
+</html>
