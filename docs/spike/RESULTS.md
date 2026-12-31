@@ -4051,6 +4051,59 @@ The client was a copy of commit 67f02967.
 
 The pictures, the film and the client's window at the end were kept in the session's scratch folder.
 
+### Three notes on the film's pictures, one press (2026-12-31, 03:42 to 03:44, spark-59f9, Qwen4 on Basalt, the real client)
+
+A five-shot film, *First Day*, made by the farm's model. Three notes on two shots, drawn and written as a person does: a frame around the clock (*L'horloge est trop petite : deux fois plus grande.*), a frame on an empty spot of the floor (*Ajoute une chaise rouge
+ici.*), a frame around a sheet lying under a table (*La feuille et le crayon doivent être sur la table, pas par terre.*). One press.
+
+- **All three were followed**, and the chair stands exactly where the empty spot was marked. The turn took 55.6 s.
+- The three other shots, `look.mjs` and `index.html` are the same files (md5). The marked pictures are gone from the film's folder and the words are in the shots' `changes`.
+- The agent's runtime kept its copy of the three pictures it had opened, in the data folder (`lol-studio/dsh/attachments`), as the privacy sentence says: 30 days.
+- **Then the look asked again for a change already made**: *the clock is too small*, and the agent took it from 320 to 420. See the next table.
+- What it changed in the design: a note keeps the marks' place in words (`"where": "bottom left"`), so that *a chair here* still means something when the picture is gone.
+
+One film, one run, the builder's eyes.
+
+### "Twice as big" once it is done: new words and the page's measures, both taken out (2026-12-31, 03:47 to 06:20, spark-59f9, thinking look)
+
+The look said now and then "the clock is too small" of a clock that had just been doubled. Two cures were tried on the film of the three notes above. The count is of looks that call the clock too small. *Done*: clock doubled, chair there, sheet off the floor. *Not done*: the shots of before. *Half done*: the chair is there, the
+clock is as small as before. *A later change*: all done, and the person has since asked for the chair only.
+
+| What the look is given | *Done* (false) | *Not done* (true) | *Half done* (true) | *A later change* (false) |
+|---|---|---|---|---|
+| **The words of v0.2.37 (kept)** | 8 of 32, and once in the real client | 5 of 6 | 9 of 16 | 0 of 8 |
+| + the height of every thing, before and after (53248f11) | 0 of 16 (*) | 5 of 6 (*) | not run | **7 of 8** |
+| + the heights that the person's last words moved (3204feef) | 4 of 32 | the same question, word for word | 7 of 16 | 0 of 8 |
+| New words: *"a line that names a fault does not say that the fault is still there"* (f19003de) | 0 of 6 | **0 of 6** | not run | not run |
+| The same, and *"Not a fault: something the person asked to make bigger, smaller or closer"* | 0 of 6 | 0 of 6 | not run | not run |
+
+(*) with heights worked out from the shots' programs and one name that is not the page's: not exactly the client's question. The other lines use the heights the film's page measured and the client's own question.
+
+- **The heights are out again.** 8 of 32 against 4 of 32 comes by chance about one time in three, and 9 against 7 of 16 says nothing either: no gain is shown, so the twenty lines and the page's measures went. An old wish beside today's heights does harm for sure: *"twice as big"* beside *before 367, now 367* reads as undone.
+- **The new words cure the false remark and lose the true one.** A fault that nobody corrects is worse than one correction too many. Do not try the same words again.
+- **What stays, known:** about one look in four calls a clock that was just doubled too small, and the agent then draws that shot once more. A clock left small is seen in about half of the looks when the rest of the note was followed.
+- Without the turn's words in the question (a later look), 24 more looks: old words, no false clock in 6, a true one in 4 of 6; new words, 0 and 0.
+- **The agent itself does not repeat a change**: with the old words, three redos of the same shot for other things left the clock at 420, 3 of 3.
+- One film, one clock.
+
+### Ten sentences in 3D, in our own window, four times (2026-12-31, 04:52 to 05:44, spark-59f9, Qwen4 on Basalt)
+
+LOL_MOTION_PLAN step 7a. The ten sentences of step 7 (written before the library), five shots a film, two films at a time, made by the farm's model with the skill `motion-3d`; the page's errors sent back once, then the look, twice at most, as `docs/spike/ide/run.js` does it (the client sends the errors back twice). Judged by
+builder B on four moments of each shot: *right* means that the things named are there, whole, and move as the sentence says. **One judge, not blind, who had written the corrections; and rounds 3 and 4 are no new test: the check and the skill had been corrected on the faults of these same ten sentences.**
+
+| Round | Right, of 10 | What was not |
+|---|---|---|
+| 1 | 6 | the balloon seen from above, no sky; a platter that never turned (one moment given to `turn()` at the very end: our word's fault); a ball beside its box from the first picture; two letters beside their shelf |
+| 2 | 8 | the balloon again; the ball out of its box without leaving it |
+| *the check and the skill corrected (45464199)* | | |
+| 3 | 10 | |
+| 4 | 7 | a platter that turns with nothing on it to show it; a candle whose flame is a ball; a car whose roof hangs above its body (the check's own false remark had made the agent lower the body, below). The box is open on top from its first picture and its ball grows out of nothing: with a stricter eye, 6 |
+
+- *Done when* of step 7 and 7a, line by line. **8 of 10, twice in a row: not reached on one version** (8 and 10 are of two versions; the two rounds of one version are 10 and 7). The code as it is now (after a3e8ddbe and 90eccc20) has had no round. **A first draft in under a minute: not measured by the shot**: 152 to 391 s for
+  five shots, two films at a time on the Spark, which is 30 to 78 s a shot. For Blender itself both are still to measure (the card: `B-gpu.md`).
+- **Two faults of the check, found in rounds 3 and 4, are corrected since (a3e8ddbe, 90eccc20):** "placed at half its height, so it hangs" was said of planets in a space without a ground, and of a car's body on its wheels. The false remark was not harmless: the agent then put the car's body on the ground and left its roof in the air.
+- A look: 12 to 59 s each time.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
