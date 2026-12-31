@@ -10,7 +10,7 @@ export const FIGURES = Object.keys(SUBJECTS).filter((x) => x !== 'crowd');
 const SKIN = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIR = ['#2b1a20', '#6a3a22', '#c88a3a', '#a04a28'];
 const BASE = { a: '#e4572e', b: '#2f6fb3', c: '#f2b632', d: '#3f9a6b', ink: '#2a2730', white: '#f7f1e6', line: '#2a2226', letters: '#2a2226', pale: '#efe3c8', ground: '#efe8da' };
 const OWN = new Set(['kind', 'name', 'at', 'size', 'high', 'turn', 'q', 'color', 'rgb', 'matter', 'round', 'meld', 'glow', 'metal', 'rough', 'clear', 'thick', 'corner', 'print', 'bend', 'press', 'middle', 'fig']);
-const known = new Map(); const tops = new Map(); const bodies = new Map();
+const known = new Map(); const tops = new Map(); const bodies = new Map(); let brush = null; let stencil = null;   // one sheet for the colours and one for the outlines, whatever the figure: a canvas each cost four times its picture
 /** What moves by itself in a figure, twelve poses a second at most, each drawn once: [how long before it begins again, how many poses, its moment]. What goes along the ground (steps, wheels) goes by the way made, never by the time: a foot on the ground stays there. */
 const TURN = Math.PI * 2; const LIVES = {
   person: (f, x, h) => (f.pose === 'walk' ? [TURN / 5.2, 12, (f.face === -1 ? -x : x) / (92 / 632 * h) / 5.2] : f.pose === 'wave' ? [TURN / 9, 8] : f.pose === 'cheer' ? [TURN / 8, 8] : f.pose === 'type' ? [0.97, 8] : null),
@@ -45,10 +45,10 @@ export function figure(f, tones, now = 0) {
   if (!Array.isArray(f.draw) && !SUBJECTS[f.name]) throw new Error(`figure '${f.name}' ? ${FIGURES.join(', ')}. Or draw: [['M0 0 L… Z', '#rrggbb'], …].`);
   const o = { t: 0 }; for (const [k, v] of Object.entries(f)) if (!OWN.has(k)) o[k] = typeof v === 'number' ? Math.round(v * 8) / 8 : v; if (f.color) o.color = 'main';
   const life = f.draw || f.t !== undefined ? null : LIVES[f.name] && LIVES[f.name](f, Array.isArray(f.at) ? f.at[0] || 0 : 0, f.high ?? 1); const same = `${f.name}|${f.color || ''}|${JSON.stringify(o)}`; if (life) { const [long, n, at = now] = life; const p = ((Math.floor(at / long * n + 1e-6) % n) + n) % n; o.t = p * long / n; }
-  const key = `${same}|${o.t}`; let r = known.get(key); if (r) return r;
+  const key = `${same}|${o.t}`; let r = known.get(key); if (r) { known.delete(key); known.set(key, r); return r; }
   const all = outlines(f.name, o); let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9]; /** A light that is off keeps the place of its rays: it does not change its size when it is lit. */ for (const { s, w, painted } of o.on === 0 ? outlines(f.name, { ...o, on: 1 }) : all) if (!painted) for (const { p } of s) for (const [x, y] of p) { x0 = Math.min(x0, x - w / 2); y0 = Math.min(y0, y - w / 2); x1 = Math.max(x1, x + w / 2); y1 = Math.max(y1, y + w / 2); }
   r = { key, same, all, asp: (x1 - x0) / (y1 - y0), mid: [(x0 + x1) / 2, (y0 + y1) / 2], half: Math.max(x1 - x0, y1 - y0) / 2 * PAD, axis: all.some((x) => x.turned) ? -(x0 + x1) / (x1 - x0) : 9, tones: { ...BASE, ...tones, main: f.color }, thick: 0.13 };
-  if (known.size > 36) known.delete(known.keys().next().value); known.set(key, r); return r;
+  if (known.size > 36) { const [old, was] = known.entries().next().value; known.delete(old); if (was.paint) was.paint.close(); } known.set(key, r); return r;   // the one shown longest ago goes, and its colours with it, at once
 }
 
 /** Its highest point, when half its cell is 1: measured on one of its poses. */
@@ -56,14 +56,15 @@ export function topOf(r, edt) { let v = tops.get(r.same); if (v === undefined) {
 
 /** Its relief (distance to the edge, height from 0 to 1, slope) and its colours: painted once, when it is first shown. */
 export function relief(r, edt) {
-  if (r.data) return r; const to = (n) => (v, i) => (v - r.mid[i] + r.half) / (2 * r.half) * n; const width = (w, n) => w / (2 * r.half) * n;
+  if (r.data && r.paint.width) return r; const to = (n) => (v, i) => (v - r.mid[i] + r.half) / (2 * r.half) * n; const width = (w, n) => w / (2 * r.half) * n;
   const colour = (c) => { const m = /^(skin|hair)(\d?)$/.exec(c); const v = m ? (m[1] === 'skin' ? SKIN : HAIR)[+m[2] || 0] : r.tones[c] || c; return r.tones[v] || v; };
   const paint = (g, n, { s, col, w }, c) => { trace(g, s, to(n)); if (w) { g.lineWidth = width(w, n); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = c; g.stroke(); } else { g.fillStyle = c; g.fill(); } };
-  const C = document.createElement('canvas'); C.width = C.height = PAINT; const cg = C.getContext('2d'); for (const x of r.all) paint(cg, PAINT, x, colour(x.col));
+  brush ||= new OffscreenCanvas(PAINT, PAINT).getContext('2d'); const cg = brush; const C = cg.canvas; cg.globalCompositeOperation = 'source-over'; for (const x of r.all) paint(cg, PAINT, x, colour(x.col));
   cg.globalCompositeOperation = 'destination-over'; for (const d of [2, 4, 8, 16]) for (let i = 0; i < 8; i += 1) cg.drawImage(C, d * Math.cos(i * 0.7854), d * Math.sin(i * 0.7854));   // the colour goes past the edge, so that the edge has no dark line
+  r.paint = C.transferToImageBitmap(); if (r.data) return r;
   // what only its paint changes (a globe that turns, a liquid in its flask) keeps the body it has
-  const body = r.all.some((x) => x.painted) ? JSON.stringify([r.mid, r.half, r.axis, r.all.filter((x) => !x.painted)]) : ''; const had = body && bodies.get(body); if (had) { r.data = had.data; r.top = had.top; r.paint = C; return r; }
-  const M = document.createElement('canvas'); M.width = M.height = N; const g = M.getContext('2d', { willReadFrequently: true }); const H = new Float32Array(N * N); const A = new Float32Array(N * N); const T = r.axis < 9 ? new Float32Array(N * N) : null; let deep = 0;
+  const body = r.all.some((x) => x.painted) ? JSON.stringify([r.mid, r.half, r.axis, r.all.filter((x) => !x.painted)]) : ''; const had = body && bodies.get(body); if (had) { r.data = had.data; r.top = had.top; return r; }
+  stencil ||= new OffscreenCanvas(N, N).getContext('2d', { willReadFrequently: true }); const g = stencil; const H = new Float32Array(N * N); const A = new Float32Array(N * N); const T = r.axis < 9 ? new Float32Array(N * N) : null; let deep = 0;
   for (const x of r.all) {
     if (x.painted) continue;   // a line on a ball has no height of its own
     let [a, b, c, d] = [N, N, 0, 0]; const k = to(N); const e = width(x.w, N) / 2 + 2; for (const { p } of x.s) for (const q of p) { a = Math.min(a, k(q[0], 0) - e); b = Math.min(b, k(q[1], 1) - e); c = Math.max(c, k(q[0], 0) + e); d = Math.max(d, k(q[1], 1) + e); } a = Math.max(0, Math.floor(a)); b = Math.max(0, Math.floor(b)); c = Math.min(N, Math.ceil(c)); d = Math.min(N, Math.ceil(d)); const w = c - a; const h = d - b; if (w < 1 || h < 1) continue;
@@ -87,5 +88,5 @@ export function relief(r, edt) {
   for (let n = 0; n < 2; n += 1) soften(S, w, h, 2); let top = deep; for (let j = 0; j < S.length; j += 1) if (S[j] > top) top = S[j];
   for (let y = 1; y < h - 1; y += 1) for (let x = 1; x < w - 1; x += 1) { const j = y * w + x; const v = S[j]; o[j] = Math.min(6, Math.max(Math.abs(S[j + 1] - v), Math.abs(S[j - 1] - v), Math.abs(S[j + w] - v), Math.abs(S[j - w] - v)) * 1.3); } for (let n = 0; n < 2; n += 1) soften(o, w, h, 2);
   const D = new Float32Array(N * N * 4); for (let j = 0; j < N * N; j += 1) { D[j * 4] = Math.min(4, i[j] * 2 / N); if (round) D[j * 4 + 3] = round[j] * 2 / N; } for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) { const j = ((y + b) * N + x + a) * 4; D[j + 1] = S[y * w + x] / top; D[j + 2] = o[y * w + x] * 1.25; }
-  r.data = D; r.paint = C; r.top = top * 2 / N; if (body) { if (bodies.size > 7) bodies.delete(bodies.keys().next().value); bodies.set(body, r); } return r;   // top: its highest point, when half its cell is 1
+  r.data = D; r.top = top * 2 / N; if (body) { if (bodies.size > 7) bodies.delete(bodies.keys().next().value); bodies.set(body, r); } return r;   // top: its highest point, when half its cell is 1
 }
