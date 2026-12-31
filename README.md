@@ -67,7 +67,7 @@ one of 2026-06 to 2026-08, is archived: [`docs/archive/plans/implementation_plan
 ## Status
 
 **Released — client `v0.2.37` (self‑updating; Open WebUI `0.14.3` on a new install, while a computer that updates
-keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.73` (manual update
+keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.74` (manual update
 check), 2026-12-31 and 2026-12-30.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
 status in [`docs/context/status.md`](docs/context/status.md).
 

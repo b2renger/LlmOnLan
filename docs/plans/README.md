@@ -5,7 +5,7 @@ of the plans now in [../archive/plans/](../archive/plans/) are here, one line ea
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
 **What *unreleased* means below (2026-12-30):** an item marked *unreleased* or *not released yet* and built before 2026-12-30 19:30 has shipped since,
-at the latest in client **v0.2.37** and Farm app **farm-v0.0.73** (2026-12-31 and 2026-12-31). What each release holds: [status](../context/status.md).
+at the latest in client **v0.2.37** and Farm app **farm-v0.0.74** (2026-12-31 and 2026-12-31). What each release holds: [status](../context/status.md).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
@@ -97,7 +97,7 @@ file stays the whole list.
 **The farm release after v0.0.72:**
    1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73.** The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: released in farm-v0.0.73. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
-   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 to 3: released in farm-v0.0.73, measured behind a real farm on this computer's card, used as one of 8 and of 12 GB ([RESULTS](../spike/RESULTS.md)). Left: a real small card.
+   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 to 3: released in farm-v0.0.73, measured behind a real farm on this computer's card, used as one of 8 and of 12 GB ([RESULTS](../spike/RESULTS.md)); step 4, the context the operator's choice, in farm-v0.0.74. Left: a real small card.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
    5. ~~LiteLLM dies or `lol up` is killed, and Basalt keeps the graphics card (Linux)~~: repaired 2026-12-31, on `main`; ten minutes on a Spark are in HUMAN_TESTS.
    6. ~~The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*)~~: both given on 2026-12-31 (14:40 and 12:23).

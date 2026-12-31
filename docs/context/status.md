@@ -3,7 +3,7 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.73`
+## Build status (2026-12-31) — released: client `v0.2.37` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.74`
 
 > **On `main`, not released:**
 > - client: **a person's notes on a film's pictures** ([FILM_CRAFT_PLAN](../plans/FILM_CRAFT_PLAN.md) step 1): draw on the picture, write what to change, and one press corrects every shot that has a note;
@@ -16,6 +16,13 @@
 > - client: a shot in 3D says when a thing falls beside what should receive it; quitting keeps the last half second of typing; five presses of LOL Motion that could vanish without a word now act, or say why; on a slow computer it no longer looks idle while the agent works on a film;
 > - client: **the agent looks after the files of a project** ([AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 1): it lists, moves, renames, copies and deletes inside the project, and History keeps the version before. 30 jobs of 30 right with Qwen4;
 > - client: a Blender shot's program is read before it runs, and one that asks for more than drawing waits for a yes.
+
+> **Farm app farm-v0.0.74, released 2026-12-31 (the owner, 2026-12-31, 19:41).** What an operator gets:
+> - **Context per person** in the Strata section, 8k to 1M: the panel says what full contexts take of the card and of the computer's memory, and never refuses one;
+> - a farm that switches from the operator's own server to a model of the list no longer keeps that server's name.
+>
+> **Checked:** farm tests 398 and the Farm app's own tests. **The real Strata behind a real farm,** on this computer's PRO 6000 held to a true 8 GB: 128k for one person and for two, 1M started, and what each takes of the card and of the memory read from the running engine ([RESULTS](../spike/RESULTS.md)). **The button,** pressed by mouse in the panel on a stand-in farm: the size is written, Strata starts again, the page says what it takes; a start that fails puts the settings before back; a size written by hand is kept (38 checks). **The packed Farm app's files** with the client of v0.2.38 packed here: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply. **The published files:** the four installers are the files their lists describe, and the farm's code inside the Windows and Mac ones is `main`'s.
+> **Not checked:** a real card of 8 or 12 GB (the PRO 6000 held to that size); 1M on a small card; a computer with 64 GB of memory; a text longer than 232,656 tokens; the panel's button pressed while people are connected.
 
 > **Farm app farm-v0.0.73, released 2026-12-31 (2026-12-31 12:23).** What an operator gets:
 > - **Get started** on top of the panel: General (Mistral 5 Nano), Code (Muse Glimmer 1.5), Fast (Qwen4 35B-A3B); the farm picks the engine for the computer, sets it up, downloads, and switches when nobody is connected;

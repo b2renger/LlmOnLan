@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (21:35), **farm-v0.0.74 published**: the operator sets Strata's context
+
+- **Why:** the owner, 19:41: *"The farm operator should always be able to set the context size he wants, we can only warn about gpu and ram usage for many connection."* Until now Strata had 32,768 tokens for each person, and no other choice in the panel.
+- **What it brings:** *Context per person* in the Strata section, from 8k to 1M (all the model reads), beside *People at once* and *Pictures*, with one *Apply*. Under the menu, before the press, the panel says what full contexts take of the card and of the computer's memory for that many people. **It never refuses a size for its memory;** a start that fails puts the settings before back. Any size written by hand in `lol.config.json` is kept.
+- **The rule on the other engines, read in the code:** Ollama, llama.cpp and Basalt never refuse a size for its memory: they try, and go back when it does not start. vLLM's page refuses one case, a single conversation larger than the memory given to it, because vLLM itself does not start then; it says how many GB are needed. No engine goes past what its model reads.
+- **Also in it:** a farm that switches from the operator's own server to a model of the list no longer keeps that server's name (found on spark-2cb5 on 2026-12-31).
+- **Checked:** farm tests 398 and the Farm app's own tests. **The real Strata behind a real farm,** on this computer's PRO 6000 held to a true 8 GB: 128k for one person and for two, 1M started, and what each takes of the card and of the memory read from the running engine ([RESULTS](spike/RESULTS.md)). **The button,** pressed by mouse in the panel on a stand-in farm: the size is written, Strata starts again, the page says what it takes; a start that fails puts the settings before back; a size written by hand is kept (38 checks). **The packed Farm app's files** with the client of v0.2.38 packed here: a chat, a PDF read by the farm and found again, the coding agent and its fence, the Computer, a farm changed during the start, a quit and a kill during a reply. **The published files:** the four installers are the files their lists describe, and the farm's code inside the Windows and Mac ones is `main`'s.
+- **Not checked:** a real card of 8 or 12 GB (the PRO 6000 held to that size); 1M on a small card; a computer with 64 GB of memory; a text longer than 232,656 tokens; the panel's button pressed while people are connected.
+- **What the measures changed** ([RESULTS](spike/RESULTS.md) ▸ *Strata with a longer context for each person*):
+  - The first draft of the panel said memory is taken only as a chat grows. Wrong: with two places or more, one whole context is reserved at the start.
+  - **Set for one person, Strata reads a long text seven times faster on 8 GB** (13 s against 88 for 128,000 tokens). The panel says it on a card under 12 GB.
+  - Two sets of figures given to the owner in the chat were wrong, at 19:38 (1.4 GB for 128K: it is 1.8) and at 19:55 (*48 against 77* tokens a second: it is 37 against 49). Corrected in the chat at 20:05 for the second, and in the page of this release for both.
+
 ## 2026-12-31 (20:41-20:55), by day: **on a slow computer LOL Motion could look idle while the agent made a film**
 
 GitHub's second Mac check of v0.2.38: 511 of 512. The red one was `k51-r`, at a step that had passed the time before. v0.2.38 waited.
