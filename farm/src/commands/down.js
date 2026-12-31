@@ -10,6 +10,7 @@
 const log = require('../log');
 const { readRuntime, clearRuntime, isAlive, killTree, ownRuntime } = require('../proc');
 const vllm = require('../vllm');
+const strata = require('../strata');
 const { engineOf } = require('../litellm');
 const { loadConfig } = require('../config');
 
@@ -33,7 +34,8 @@ async function run() {
     // `lol down`, and Windows gives the numbers again; proc.js ownRuntime). The others are named and left alone.
     let binDir = null;   // an operator's own llama.cpp build (config `llamacpp.binDir`): its servers are the farm's too
     let basaltRoot = null;   // Basalt's release folder (config `external.basalt.root`, BASALT_ENGINE_PLAN): its server is the farm's
-    try { const c = loadConfig().config; binDir = c.llamacpp.binDir; basaltRoot = c.external.basalt && c.external.basalt.root; } catch { /* no config here: the farm's folder alone */ }
+    let strataOn = null;   // Strata, when the config serves with it (STRATA_ENGINE_PLAN): stopped even with no runtime file
+    try { const c = loadConfig().config; binDir = c.llamacpp.binDir; basaltRoot = c.external.basalt && c.external.basalt.root; strataOn = c.external.enabled ? c.external.strata : null; } catch { /* no config here: the farm's folder alone */ }
     const { rt, strangers, unsure } = await ownRuntime(recorded, { dirs: [binDir, basaltRoot] });
     const whose = unsure ? 'could not be told from another program (the process list did not answer)' : 'is another program now';
     for (const pid of strangers) log.warn(`Process ${pid} was recorded by this farm but ${whose}: left alone.`);
@@ -94,6 +96,15 @@ async function run() {
                 killed++;
             }
         }
+    }
+
+    // Strata outlives the command that starts it, so no pid is recorded: its own command stops it, in the farm's folder
+    // only (a Strata the person runs for themselves is another one).
+    const st = (recorded && recorded.strata) || strataOn;
+    if (st && ((recorded && recorded.strata) || await strata.healthy(st, 2000))) {
+        log.step('Stopping Strata (this frees its memory) …');
+        const r = await strata.stop(st);
+        if (r.ok) killed++; else log.err(r.error);
     }
 
     const t = await vllmTarget(rt).catch(() => null);

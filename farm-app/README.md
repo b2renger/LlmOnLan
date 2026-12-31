@@ -12,15 +12,33 @@ button), not auto-installed — see "Updates" below.
 
 ## What it does on first run
 
-A setup wizard runs once (needs internet), with a phase checklist + progress + a log:
+A setup wizard runs once (needs internet). **Its first screen looks at the computer and picks the model** (since
+2026-12-30, not released yet; [FIRST_SETUP_PLAN](../docs/plans/FIRST_SETUP_PLAN.md)): the graphics card and its memory, the
+computer's memory and the free disk in one line; the model that suits it, why, what there is to download and how long that
+takes on this connection (measured on the first seconds of a model file, thrown away); **Install**; and *Choose another
+model*, one honest line for each. Too little disk is said there, with Install greyed out. Nothing is installed before the button.
+
+| Graphics memory | Model | Its download |
+|---|---|---|
+| 48 GB or more | Qwen4 35B (`qwen4:35b-a3b`) | 37 GB, and the reader's 8 |
+| 24 to 47 GB | Gemma 4 26B (`gemma4:26b`) | 19 GB, and the reader's 8 |
+| 12 to 23 GB | Gemma 4 12B (`gemma4:12b`) | 8 GB |
+| less, or no NVIDIA card | Gemma 4 E4B (`gemma4:e4b`) | 6.6 GB |
+
+A Mac and a DGX Spark share one memory between everything: two thirds of it count. The memory of an AMD or Intel card is
+not read, so such a computer gets the last row, and can choose another. All four read pictures. The table and its
+sentences are in one file, `farm/src/firstModel.js`. **An installed farm does not change**: a wizard run again (its
+programs gone) shows the farm's own model first and keeps its settings.
+
+After **Install**, a phase checklist + progress + a log:
 
 | Phase | What happens | Where it lands |
 |---|---|---|
 | **Runtime** | Downloads a relocatable standalone **CPython 3.12** ([python-build-standalone](https://github.com/astral-sh/python-build-standalone) 20261201) + the **Ollama** binary (v0.40.21) for this OS/arch: the pins in `src/main/runtimeManager.ts`. After an app update, with the farm stopped, an installed farm's Ollama is swapped for the pinned one when it is older (`updateBundledOllama`, [OLLAMA_UPDATE_PLAN](../docs/plans/OLLAMA_UPDATE_PLAN.md); the PRO 6000's was 0.33.0 on 2026-12-04): the new one is unpacked beside the old, must say the pin's version, then serve the farm's models folder and list every model the old one listed, or the old one goes back (`farm.log` names a model it would lose); never to an older version. Before that check, in the farm's own models folder (`storage.dir`'s), a `manifests-v2` entry that names a missing blob while the model's `manifests/` entry is whole is moved to `<folder>-aside`, never deleted (`moveAsideStaleV2`: v0.40.21 reads that entry first and would skip the model). Its Python is swapped after an app update for a newer pin's build of the **same** CPython, while the farm is stopped, every farm venv checked on it or the old one put back (`updateBundledPython`, [RUNTIME_UPDATE_PLAN](../docs/plans/RUNTIME_UPDATE_PLAN.md)). A farm on another CPython (the PRO 6000's 3.12.14) keeps its own. The swap to 20261201 brings OpenSSL 3.5.10 (on Windows too: its build answers `OpenSSL 3.5.10`, 2026-12-03) and libffi 3.8.2; 20261124's brought expat 2.11.0 to Linux and macOS farms only (on Windows CPython builds its own, 2.9.0). | `userData/farm-runtime/{python,ollama}` |
-| **Farm code** | Copies the bundled farm CLI to a **writable** location + writes `lol.config.json` (gemma4:26b default, a pinned admin token). | `userData/farm/` |
-| **Model** | `ollama pull gemma4:26b` (~19 GB) with a real % bar (an app-owned Ollama) — the model people use, for GPUs of 24 GB and above, and the OCR vision model on Ollama (since 2026-11-10; gemma4:12b before). | Ollama's model store |
+| **Farm code** | Copies the bundled farm CLI to a **writable** location + writes `lol.config.json` (the chosen model as the default, a pinned admin token; `preinstall: []` when that model is the 12B or the E4B). | `userData/farm/` |
+| **Model** | Pulls the chosen model, with one % bar over the whole of it and the time left (an app-owned Ollama, or the one already running at `ollama.hosts`): the model people use, and the one that reads scanned pages on Ollama. Until 2026-12-30 `gemma4:26b` on every computer (`gemma4:12b` before 2026-11-10). | Ollama's model store |
 | **Services** | `lol install` builds the LiteLLM / SearXNG / OCR venvs and, on an NVIDIA GPU (Windows x64, DGX Spark), sets up **document search**: the llama.cpp build with its CUDA runtime (~0.6 GB) and EmbeddingGemma 2 (~0.6 GB). The llama.cpp engine's own model comes only if `llamacpp.enabled` (off by default). | `userData/farm/.venv` · `.searxng` · `.extract` · `.llamacpp` + `.models` (document search on an NVIDIA GPU; the engine's model when enabled) |
-| **Reader model** | The same step also pulls the `preinstall` model, `gemma4:12b` (~8 GB): it reads scanned pages beside vLLM (and beside llama.cpp while the Ollama default is the shipped one), never served. Until 2026-11-10 a Qwen3.8-27B staged for 12 GB cards (~8.6 GB). | Ollama's model store |
+| **Reader model** | On a computer that got one of the two biggest models, the same step also pulls the `preinstall` model, `gemma4:12b` (~8 GB): it reads scanned pages beside vLLM (and beside llama.cpp while the Ollama default is the shipped one), never served. Until 2026-11-10 a Qwen3.8-27B staged for 12 GB cards (~8.6 GB). | Ollama's model store |
 | **Launch** | Starts `lol up`, health-waits `http://127.0.0.1:41997/lol/self`. | — |
 
 vLLM is not part of the first run. On a big NVIDIA GPU (an RTX PRO 6000, a DGX Spark, or a 32 GB card for Gemma 4
@@ -32,8 +50,8 @@ Every phase is **idempotent + resumable** — a Retry after a failure only redoe
 what's missing. On the 2nd+ launch it skips the wizard and goes straight to the
 running screen (and auto-starts the farm).
 
-> **The first run is big: ~27 GB (gemma4:26b + gemma4:12b + venvs; ~28 GB with an NVIDIA GPU, for
-> document search) plus the Python/Ollama runtime** ([breakdown](../docs/GETTING_STARTED.md#first-run-download-both-routes)). The start screen narrates
+> **The first run is big: from about 9 GB (no card) to about 48 GB (a card of 48 GB or more), and the first screen says how
+> much for this computer** ([breakdown](../docs/GETTING_STARTED.md#first-run-download-both-routes)). The start screen narrates
 > what `lol up` is doing — step lines ("Starting LiteLLM …") and live download
 > progress ("llama.cpp: model weights — 43%") — so a working bootstrap is
 > distinguishable from a hang. The supervisor waits as long as the farm keeps making
@@ -64,7 +82,7 @@ itself is run from the panel below.
 
 All of it lives in the window itself. The panel opens on **Presets** (one click sets the farm up for a kind of
 session: Balanced, the default; Documents; LOL Vibe; Computer; **Review…** shows why and every change first), then
-**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card).
+**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card; Strata on a Windows computer with an NVIDIA card, not released yet).
 Each section holds everything about its engine (its models, its part of Model storage); every section but the
 serving one ends with **Serve with …**, and the serving one holds **People and context** (people served at once,
 the context window; on vLLM context per person and GPU memory for conversations). **Access** holds **Name chats
@@ -95,7 +113,7 @@ visible to clients as the beacon's `underlying` field: only the label is friendl
 > re-select the model. New chats are unaffected. Pick the name once, early.
 ## Serving more than one person at a time
 
-Out of the box the farm serves gemma4:26b on Ollama, **2 requests at a time** (`ollama.numParallel`,
+Out of the box the farm serves the model its first setup picked, on Ollama, **2 requests at a time** (`ollama.numParallel`,
 applied after a farm restart). On llama.cpp the default is 1; its slots share one context pool
 (`kvUnified`), so a person alone gets the whole window. Raise it in the panel: the serving engine's section ▸
 *People and context* ▸ **People served at once** (or a preset). Past capacity, new generations get a clear "all
@@ -204,6 +222,6 @@ electron-updater pointed at it (a small change).
 | Target | Status | Notes |
 |---|---|---|
 | **Windows + NVIDIA (x64)** | primary | bundled Ollama uses CUDA; per-user one-click NSIS. First download trips SmartScreen (unsigned). Ollama, llama.cpp, and vLLM inside WSL2 on a card of about 27 GB or more as the farm ships (18 GB with document reading off) — never an RTX 4070; a 4090 only with document reading off, a 4080 only with document reading and document search off. Basalt on a Blackwell card. |
-| **macOS Apple Silicon (arm64)** | supported | ad-hoc signed (right-click → Open on first launch). gemma4:26b takes about 20 GB and wants ≥32 GB unified memory — the wizard **warns** below that, doesn't block. Ollama only: no llama.cpp build for it, no vLLM. |
+| **macOS Apple Silicon (arm64)** | supported | ad-hoc signed (right-click → Open on first launch). The first screen counts two thirds of its memory: Gemma 4 12B from 18 GB, Gemma 4 26B from 36 GB, Qwen4 35B from 72 GB, Gemma 4 E4B below. Ollama only: no llama.cpp build for it, no vLLM. |
 | **NVIDIA DGX Spark (linux arm64)** | supported | AppImage built on `ubuntu-24.04-arm`; Ollama, llama.cpp, vLLM (8 people at 64k on Qwen3.6) and Basalt. Launch at login starts the farm only when someone logs in to the desktop. Needs FUSE (`--appimage-extract-and-run` is the FUSE-free fallback). |
 | **Linux x64** | no build | Run the `lol` CLI instead ([farm/README.md](../farm/README.md)): Ollama and vLLM; Basalt on a Blackwell card; llama.cpp only with a llama-server you build. |

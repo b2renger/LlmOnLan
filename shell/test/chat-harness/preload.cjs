@@ -86,6 +86,8 @@ if (process.isMainFrame === true) {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
         runWalls: () => ipcRenderer.invoke('harness:run-walls'),
         runBoth: (q) => ipcRenderer.invoke('harness:run-both', q),
+        // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).
+        pageWindow: (op, arg) => ipcRenderer.invoke('harness:page-window', op, arg),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),

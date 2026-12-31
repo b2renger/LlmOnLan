@@ -6,13 +6,21 @@
 - **`farm/`** — the `lol` CLI (verified end-to-end: `lol up` → real `/v1/chat/completions`; status/down;
   beacon + `/lol/self`). **Four engines behind one LiteLLM endpoint, exactly one serving at a time**
   (owner decisions 2026-08-26/27, 09-07, 10-07), resolved by `engineOf` (`litellm.js`: external > vllm > llama.cpp >
-  Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt:
+  Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt, or, for one person at home on
+  Windows with an NVIDIA card, Strata (not released yet):
   - **Ollama — the default.** Serves the `models` catalog, default **`gemma4:26b`** since 2026-11-10 (farm-v0.0.53;
     owner: "documents, describe an image, code a little; GPUs of 24 GB and above"): Gemma 4 26B-A4B Q4_K_M, vision-native
     and also the OCR model, measured on Ollama 0.33.0 at 28/28 on the spike's check with thinking on and off, 14/15 with
     the coding agent, two people at about 48k each on a 24 GB card (20.6 GiB at 32k each, 22.0 at 64k, 24.8 at 128k);
     `gemma4:12b` until then, for 12 GB cards (22/28 with thinking on). `preinstall` holds `gemma4:12b`, never served: it
-    reads scanned pages beside vLLM (`OCR_BESIDE`). `ollama.contextLength:
+    reads scanned pages beside vLLM (`OCR_BESIDE`). **The Farm app's first setup picks by the computer** (2026-12-30, not
+    released yet; [FIRST_SETUP_PLAN](../plans/FIRST_SETUP_PLAN.md)): `src/firstModel.js` holds the one table (`qwen4:35b-a3b` from
+    48 GB of graphics memory, `gemma4:26b` from 24, `gemma4:12b` from 12, else `gemma4:e4b`; two thirds of a Mac's
+    or a Spark's shared memory; an AMD or Intel card counts as none) and the screen's sentences; `installer.ts` `scanSetup`
+    adds the disk, the download and the farm's own model on a wizard run again, `measureDownload` the time (at most 3 s and
+    64 MB of a model file from Ollama's registry, thrown away), `runSetup` refuses a disk too small before any download and
+    writes the chosen model, with `preinstall: []` beside the 12B and the E4B, which read the pages themselves. The CLI's
+    default is unchanged. `ollama.contextLength:
     'auto'` MEASURES the largest `num_ctx` that stays fully in VRAM: loads the default at 16k and 32k, takes
     the per-token slope from `/api/ps`, aims at min(model native max, VRAM − max(1 GB, 8%)) and verifies with one more
     load (one halving then 16k if that spills; 8k/4k if even 16k spills). A 32k that spills keeps 16k; an aim of exactly
@@ -180,7 +188,7 @@
     `farm/test/vllm-lifecycle.js` (`LOL_VLLM_FAKE=1`, `test/fake-vllm` inside WSL, 27 steps; 184 checks passed on 2026-12-01).
   - **external — config file only, for servers the farm cannot run** (SGLang/TensorRT-LLM/another machine/a vLLM
     run by hand; 2026-09-07). The farm never installs/starts/stops it. Its panel section shows only while the file
-    holds an `external` block (a developer wrote it; Basalt's section: below); switching away from it works from the panel. Health = `GET
+    holds an `external` block (a developer wrote it; Basalt's and Strata's sections: below); switching away from it works from the panel. Health = `GET
     {baseUrl}/models`: unreachable at boot → fallback; dies later → the farm goes unhealthy and clients fail over.
     `contextLength`/`parallel` are operator DECLARATIONS (no portable endpoint reports them); they size the
     client RAG gate and the seats. Both vLLM routes go through `serverRoute` as LiteLLM `hosted_vllm/`
@@ -248,6 +256,40 @@
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
       without it, the bench's conversations looped and LiteLLM cut them.
+    - **Calmer settings without thinking** (2026-12-30, not released yet): the seat gate (`seats.js` `withSampling`) adds
+      temperature 0.7, top_p 0.8 and a presence penalty of 1 to a chat request that says `enable_thinking: false` and names
+      no sampling. Only for Qwen4 on Basalt, and Ollama's own `qwen4:35b-a3b` (216 texts a side, half of them
+      through a whole farm: 10.9 refused words in 1,000 before, 6.3 after; RESULTS ▸ *Qwen4's French*). By the name asked for,
+      so another model of the same Ollama keeps its settings (`litellm.js` `noThinkSampling`, the values in `capacity/basalt.json` `noThink`). LiteLLM's
+      `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
+      either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
+  - **Strata — in the external slot too, run by the farm, for ONE PERSON at home, never a class** (STRATA_ENGINE_PLAN, the
+    owner 2026-12-30; not released yet; **not run behind the farm on a card yet**, tested with `test/fake-strata.js`).
+    - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
+      `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
+      snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
+    - `src/strata.js`: the pins (its launcher 0.1.98, its `q4_lite` engine 0.1.97 for CUDA 13, nine model files, each with
+      bytes and sha256: no "latest"), `whyNot` (Windows x64, NVIDIA from RTX, 8 GB, 60 GB of memory read, driver 580.65),
+      `setup` (a download job; the engine through Strata's own `components install-file`, which checks the maker's signature),
+      `launchArgs`, `strataEnv`, `start`, `stop`, `removeFiles`. A new version is new pins; a farm that has Strata keeps its own until
+      it is removed and set up again.
+    - **Its seal** (`strataEnv`): no variable of ours reaches it (`STRATA*`, `PYTHON*`, `HF*` dropped), its updater is off,
+      every proxy variable points at a closed port, so its downloads and its update check cannot leave, `--access local`.
+      `LOCALAPPDATA`, `APPDATA`, `STRATA_HOME` and `TEMP` are in the farm's folder: it writes nothing in the person's profile.
+      `TEMP`, where it puts a picture while it reads it and keeps what the model made of the last 64 (`.sve` files, about 10 MB
+      each, by its own code; not seen on a real one), is emptied at each start and stop; it is
+      `ProgramData\LlmOnLan-strata-tmp` when the folder's path has a space (the Farm app's own has; Strata's issue 480).
+    - **No child to watch:** `launch` starts a server that outlives it, `launch --stop` stops it. So the health tick sees it
+      die (`onStrataDown`: one restart in 5 minutes, as Basalt), `.lol-runtime.json` records `strata` (its folder, not a
+      pid) and `lol down` stops it by that command, or by the config when the file is gone. A farm killed leaves it, as vLLM;
+      the next boot replaces it, or stops it when another engine serves.
+    - up.js: `setupStrata`, `startStrata` (keeps free on the card the plugins' share plus the 1.25 GB Strata keeps by itself, OCR's 9 GB
+      only from 24 GB), `strataAction` (`start`, `settings` {parallel, vision}, put back when they do not start, `remove`).
+      Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
+    - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
+      follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).
+    - The window is 32,768, the only one tried. No `presencePenalty`, no calmer settings: as served its French had the
+      fewest slips of the three settings tried (RESULTS, 24 texts each).
   - A name the operator GAVE the served model (per-model Rename, `modelAlias`, `llamacpp.alias`, `vllm.alias`,
     `external.alias`) survives an engine switch and a fallback (`carryNameAcross(config, from, to)` over the four
     engines, `engineFallback`), so bound chats keep working. An
@@ -264,7 +306,8 @@
     engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; since farm-v0.0.69): a picture, a
     sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
     `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a
-    `file_id` that is an address) gets a 400 `lol_remote_media` and never reaches an engine or a seat; a body it
+    `file_id` that is an address; and, not released yet, a picture's source that names a `path`, which Strata's server would
+    open on this computer) gets a 400 `lol_remote_media` and never reaches an engine or a seat; a body it
     cannot parse (Python's `NaN`), nested over 100 levels, coded (`Content-Encoding`, 415) or over 128 MB (413) does
     not go on either. A body read whole goes on with its length; the reply still streams. Its test:
     `test/run.js` *"named by an address never reaches an engine"*. **What the gate reads at once is capped across
@@ -302,7 +345,8 @@
     `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): the **Presets** card on
     top (2026-10-27, below), the Serving card (what
     serves, people at once, connected; the engine's warnings), then **one collapsible section per engine** in a fixed
-    order — Ollama, llama.cpp, vLLM, and a fourth: **Basalt** on a Blackwell farm (set up or not), else **External** only while configured — each holding everything about its engine;
+    order — Ollama, llama.cpp, vLLM, and **Basalt** on a Blackwell farm (set up or not), else **External** only while configured; **Strata** (not released yet)
+    between llama.cpp and vLLM on Windows with an NVIDIA card, unless Basalt or a developer's server has the slot — each holding everything about its engine;
     its line (a `<summary>`) says the state without opening it (serving / standby / starting / stopped / not installed /
     cannot run on this computer, `SUMMARY` in `admin/index.html`) and one fact. The serving one opens by itself, and
     again when the engine changes; the others keep the person's choice (`localStorage` `lolEngineOpen`, kept through
@@ -384,7 +428,8 @@
     vLLM's shipped model and context (the card's best vLLM pick when that one is not in the list or does not fit) where
     vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`, made the
     default IN PLACE OF the old one and downloaded first when missing, its context measured inside the job; 2026-11-10,
-    farm-v0.0.53: until then Ollama's default, whatever it was), so a farm serving llama.cpp switches to Ollama; the
+    farm-v0.0.53: until then Ollama's default, whatever it was; since 2026-12-30, not released yet, a farm whose default is
+    the model the first setup picks for its card keeps it), so a farm serving llama.cpp switches to Ollama; the
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09

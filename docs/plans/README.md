@@ -82,13 +82,17 @@ file stays the whole list.
 **The release after v0.2.33** (the owner, 2026-12-30 19:21 and 19:37), in this order:
    1. **The LOL Motion tab** (above), with the tabs' new names and order: *LOL Chat · LOL Motion · LOL Vibe · LOL Computer*. **Released in v0.2.34.**
    2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). **Released in v0.2.34**, 47 tutorials; the owner validates them by number (HUMAN_TESTS T18).
-   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). A window of ours asks for the file and sends it to the machine that
-      has the card; sounds and videos play in the answer. The sentence for privacy.md is approved ([DECISIONS](../sessions/DECISIONS.md), 2026-12-30 19:37). **M**.
-   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1), its sentence approved. **S**.
+   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). **Built 2026-12-30, for v0.2.35.** Left: one real job of each kind, when the owner says so; its question (a result carried from one machine to another).
+   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Built 2026-12-30, for v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **built 2026-12-30, for v0.2.35.**
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
-**The farm release after v0.0.72:** [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) (it looks at the computer and chooses the model), **Strata as an engine beside Ollama** (the owner, 19:37; its plan first), Qwen4's cooler settings.
+**The farm release after v0.0.72:**
+   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. Step 1 for this release.
+   2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: built, on `main`. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
+   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed.
+   4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
+   5. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).
 
 **Also from the night of 2026-12-30:**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
@@ -420,7 +424,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The first setup picks the model for this machine** (the owner, the same day, on autobahn: *"yes keep this idea of
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
   already knows what fits (`farm/src/capacity/scenarios.js` `recommend`).
-  **Plan written 2026-12-30, waiting for the owner's yes: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
+  **Approved 2026-12-30, steps 0 to 2 built: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run~~ 2026-12-18 (`f6f3113c`);

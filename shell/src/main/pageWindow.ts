@@ -86,19 +86,32 @@ export function frameAllowed(url: string, isMainFrame: boolean, pageUrl: string,
 }
 
 /** What `endGuest` reads of Electron's WebFrameMain. */
-type Frame = { name: string; url: string; osProcessId: number; framesInSubtree: Frame[] };
+type Frame = { detached: boolean; name: string; url: string; osProcessId: number; framesInSubtree: Frame[] };
 
 /**
  * End the process of one sandbox guest that stopped answering, by its frame's name; the process id it ended, or 0. Taking
  * the frame out of the page is not enough: a loop keeps its process going for about 12 s, for ever after a sketch that
  * also tried to leave for a website, and Chromium puts the next guests into that same process, where nothing starts
  * (2026-12-30, harness k12-sandbox-a-loop-after-a-refused-navigation). Only the runner's own frame, never the page's process.
+ * The guests share one process, so the others' frames are dead with it, still in the page: all but `detached` throws on a
+ * dead frame.
  */
 export function endGuest(main: Frame, name: string, runnerUrl: string, kill: (pid: number) => void = (pid) => { process.kill(pid, 'SIGKILL'); }): number {
-    const guest = name ? main.framesInSubtree.find((f) => f !== main && f.name === name && sameFileUrl(f.url, runnerUrl)) : undefined;
+    const guest = name ? main.framesInSubtree.find((f) => !f.detached && f !== main && f.name === name && sameFileUrl(f.url, runnerUrl)) : undefined;
     const pid = guest ? guest.osProcessId : 0;
     if (!pid || pid === main.osProcessId || pid === process.pid) return 0;
     try { kill(pid); return pid; } catch { return 0; }   // it ended by itself in between
+}
+
+/**
+ * The whole of 'window-end-guest', the app's one synchronous message. The page stands still until `returnValue` is set, so
+ * whatever goes wrong it is set, to false (2026-12-31, harness k12-sandbox-a-loop-in-live-leaves-the-other-closed-page-in-order:
+ * an error in here froze the window for good).
+ */
+export function answerEndGuest(e: { sender: { mainFrame: Frame }; returnValue: unknown }, name: unknown, runnerUrl: () => string): void {
+    let ended = false;
+    try { ended = endGuest(e.sender.mainFrame, String(name || ''), runnerUrl()) > 0; } catch (err) { console.error('[window-end-guest]', err); }
+    e.returnValue = ended;
 }
 
 type Deps = {

@@ -35,6 +35,7 @@ farm/.lol-id
 farm/.lol-secret
 farm/.basalt.key
 farm/.basalt/
+farm/.strata/
 farm/.searxng/
 farm/.kokoro/
 farm/.extract/

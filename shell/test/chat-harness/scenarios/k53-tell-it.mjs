@@ -33,8 +33,9 @@ const reply = (/** @type {any} */ h, /** @type {number} */ n) => h.eval((k) => {
         told: Array.from(r.querySelectorAll('.chat-told-one')).map((x) => [x.querySelector('.chat-told-text').textContent, x.querySelector('.chat-told-mark').textContent]),
     };
 }, n);
+/** The n-th reply has ended and the next message may leave, as a person sees it: Send is back. (The row is done a moment before.) */
 const settled = async (/** @type {any} */ h, /** @type {number} */ n) => {
-    await h.waitFor((k) => { const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[k - 1]; const s = r && r.getAttribute('data-status'); return s && s !== 'streaming' ? true : null; }, { timeout: 30000, args: [n] })
+    await h.waitFor((k) => { const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[k - 1]; const s = r && r.getAttribute('data-status'); return s && s !== 'streaming' && window.LolChat.app.gov.state().foreground === 'idle' ? true : null; }, { timeout: 30000, args: [n] })
         .catch(async () => { throw new Error(`reply ${n} never ended: ${JSON.stringify(await reply(h, n))}`); });
     return reply(h, n);
 };
@@ -101,7 +102,8 @@ export default [
             });
             await type(h, 'replace round with square in index.html');
             await h.input.click('#chat-tell');
-            await h.waitFor(() => (/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value === '' ? true : null));
+            await h.waitFor(() => (/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value === '' ? true : null))
+                .catch(async () => { throw new Error(`the words stayed in the box: Tell it on screen ${await shown(h, '#chat-tell')}, ${JSON.stringify(await reply(h, 1))}`); });
             await type(h, 'write more.txt: two');
             await h.input.key('Enter');
             await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-told-one[data-heard="1"]').length === 2 ? true : null), { timeout: 15000 }).catch(async () => { throw new Error(`both read: ${JSON.stringify(await reply(h, 1))} box ${await box(h)}`); });

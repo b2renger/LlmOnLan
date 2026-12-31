@@ -106,6 +106,8 @@ function refusal(method, url) {
 // (image_url, video_url, audio_url, file.file_id / file_url), its responses (input_image.image_url,
 // input_file.file_url), Anthropic's ({ type: 'url', url } as a source) and Google's (fileData.fileUri, file_data.file_uri).
 // A key's value may be the address itself or { url }; a file_id is an id, refused only when it is an address.
+// And a picture's source that names a `path`, or an address under another `type`: Strata's server reads both, in every
+// API, a file of this computer included (its serve/frontend.py `_image_source`, 2026-12-30).
 // ponytail: a list of keys, not a schema per API; a new media part in one of them is a new key here.
 const MEDIA_KEYS = new Set(['image_url', 'video_url', 'audio_url', 'file_url', 'file_uri', 'fileUri']);
 const MAX_DEPTH = 100;
@@ -123,6 +125,7 @@ function remoteMedia(v, depth = 0) {
         }
         if (k === 'file_id' && typeof x === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(x.trim())) return k;
         if (k === 'url' && v.type === 'url') return 'source';
+        if (k === 'source' && v.type === 'image' && x && [x.url, x.path].some((u) => typeof u === 'string' && !/^data:/i.test(u.trim()))) return 'source';
         const f = remoteMedia(x, depth + 1);
         if (f) return f;
     }
@@ -153,6 +156,21 @@ function bodyRefusal(buf) {
     const found = remoteMedia(j);
     if (found === 'nesting') return { status: 400, code: 'lol_bad_body', message: `The request body is nested over ${MAX_DEPTH} levels deep.` };
     return found ? { status: 400, code: 'lol_remote_media', message: 'This farm does not fetch pictures, sounds, videos or files from an address. Send the file itself inside the request (a data: URL), as LlmOnLan and Open WebUI do.' } : null;
+}
+
+// A model that does not think writes with calmer settings than one that does (RESULTS 2026-12-30: Qwen4 on Basalt,
+// served at its checkpoint's temperature of 1.0 for both, had 11 to 16 French words in 1,000 refused by a spell checker,
+// and 4 to 7 with these). LiteLLM's route cannot tell the two apart, so the gate adds them: only to a chat that asks for
+// no thinking and names no sampling of its own, and only for a model it was measured on (`sampling`, by the name asked
+// for: litellm.js noThinkSampling). They go in as text at the object's end: a body can be 128 MB of pictures, and is not written again.
+const SAMPLING_KEYS = ['temperature', 'top_p', 'top_k', 'min_p', 'presence_penalty', 'frequency_penalty', 'repetition_penalty'];
+function withSampling(url, buf, byName) {
+    if (!byName || !/^\/(v1\/)?chat\/completions\/?(\?|$)/.test(String(url || '')) || !buf.includes('enable_thinking')) return buf;
+    const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
+    const sampling = j && Object.hasOwn(byName, j.model) ? byName[j.model] : null;
+    if (!sampling || !j.chat_template_kwargs || j.chat_template_kwargs.enable_thinking !== false || SAMPLING_KEYS.some((k) => j[k] != null)) return buf;
+    const end = buf.lastIndexOf('}');
+    return Buffer.concat([buf.subarray(0, end), Buffer.from(`,${JSON.stringify(sampling).slice(1)}`), buf.subarray(end + 1)]);
 }
 
 // The farm password (proxy.masterKey), checked BEFORE a seat is claimed (multi-user
@@ -404,7 +422,7 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
     };
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, sampling = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
     let buffered = 0;   // bytes of generations being read now, across the gate
     const byAddress = new Map();   // the same, per caller's address
     const handle = (req, res) => {
@@ -501,7 +519,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 const body = Buffer.concat(chunks); chunks.length = 0;
                 const no = bodyRefusal(body);
                 if (no) { free(); return own(no.status, no.code, no.message); }
-                forward(req, res, body, true, t0, ip, free);
+                forward(req, res, withSampling(req.url, body, sampling()), true, t0, ip, free);
             } catch (e) {
                 console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
                 try { if (res.headersSent) res.destroy(); else own(500, 'lol_internal', 'The farm could not handle this request.', {}, 'api_error'); } catch { /* gone */ }
@@ -642,4 +660,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, withSampling, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { createSandbox } from '../../../renderer/chat/sandbox/host.mjs';
 import { readMessage, KINDS, RELEASE_WHYS } from '../../../renderer/chat/sandbox/protocol.mjs';
 import { liveFit, liveEndsChoice, LIVE_MODES } from '../../../renderer/chat/graph/parts/preview.mjs';
+import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { restoreProgram, VIEW_SETTINGS } from '../../../renderer/chat/graph/undo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -85,13 +86,40 @@ const politeGuest = (msg) => {
   return null;
 };
 
-const setup = (reply = politeGuest) => {
+const setup = (reply = politeGuest, timeouts = FAST) => {
   const w = world(reply);
-  const sb = createSandbox({ doc: w.doc, win: w.win, timeouts: FAST, libSource: async (name) => `/* ${name} */` });
+  const sb = createSandbox({ doc: w.doc, win: w.win, timeouts, libSource: async (name) => `/* ${name} */` });
   const snapMount = w.mount('snapshot');
   sb.mount(snapMount);
   return { ...w, sb, snapMount };
 };
+
+/** The app's side of it: every guest runs in ONE process. `stuck` is a loop in one of them: none answers, until main ends
+ * the process (the preload's appWindow.endGuest) and every frame of that moment is dead. @param {(o: any) => Promise<void>} fn */
+async function oneProcess(fn, timeouts = FAST) {
+  const p = { stuck: false, asked: [], dead: new Set(), up: [] };
+  const w = setup((msg, frame) => {
+    if (p.stuck || p.dead.has(frame)) return null;
+    if (msg.cmd === 'compute') {
+      if (/while/.test(msg.code)) { p.stuck = true; return null; }
+      if (/never/.test(msg.code)) return null;
+      return [{ v: 1, tok: msg.tok, kind: 'computed', id: msg.id, ok: true, ms: 1, json: '7', error: null }];
+    }
+    return msg.cmd === 'run' && /never/.test(msg.code) ? null : politeGuest(msg);
+  }, timeouts);
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, writable: true, value: { lol: { appWindow: { forward() {}, endGuest(name) {
+    p.asked.push(name);
+    if (!w.frames.some((f) => f.name === name && f.parentNode && !p.dead.has(f))) return false;
+    for (const f of w.frames) p.dead.add(f);
+    p.stuck = false;
+    return true;
+  } } } } });
+  try { await fn({ ...w, p }); } finally {
+    w.sb.destroy();
+    if (had) Object.defineProperty(globalThis, 'window', had); else delete (/** @type {any} */ (globalThis)).window;
+  }
+}
 
 /** The orbit math, exactly as runner.html inlines it (between its ORBIT-MATH markers). */
 function orbitMath() {
@@ -250,6 +278,90 @@ export default (test) => {
     assert.equal(h.state(), 'stalled');
     assert.equal(box.children.length, 0);
     sb.destroy();
+  });
+
+  test('a loop beside a guest with nothing in hand: one process ended, no notice, no step to the pause, and the next request runs', async () => {
+    await oneProcess(async ({ sb, mount, snapMount, p }) => {
+      const notes = [];
+      sb.on((ev) => { if (ev.type === 'note') notes.push(ev.text); });
+      for (let i = 1; i <= 4; i++) {
+        assert.equal((await sb.compute({ code: 'return 7;' })).json, '7');
+        const box = mount('box');
+        const h = sb.live({ mount: box, mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+        assert.equal((await h.ready).ok, true);
+        p.stuck = true;
+        const until = Date.now() + 1000;
+        while (h.state() === 'running' && Date.now() < until) await tick(2);
+        assert.equal(h.state(), 'stalled', 'the sketch is over, and says so');
+        assert.equal(box.children.length, 0, 'not left on its last picture');
+        assert.equal(snapMount.children.length, 0, 'the other page went at the same moment');
+        assert.equal(p.asked.length, i, 'main was asked once');
+        const t0 = Date.now();
+        assert.deepEqual(await sb.compute({ code: 'return 7;' }).then((r) => [r.ok, r.json]), [true, '7'], 'the next request, at once');
+        assert.ok(Date.now() - t0 < FAST.compute, 'did not wait on a dead frame');
+      }
+      assert.deepEqual(notes, []);
+      assert.equal(sb.debug().blocked, false, 'four of them do not pause the boxes');
+    });
+  });
+
+  test('a loop in a box beside a Live sketch: the box hears a time-out, the sketch ends and says so, whichever watchdog is first', async () => {
+    for (const wait of [0, 8, 16, 24]) {
+      await oneProcess(async ({ sb, mount, p }) => {
+        const box = mount('box');
+        const h = sb.live({ mount: box, mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+        await h.ready;
+        await tick(wait);
+        await sb.ready();
+        const out = await sb.compute({ code: 'while (true) {}' });
+        assert.deepEqual([out.ok, out.timeout, out.error.message], [false, true, t('sandbox.errTimeout')]);
+        assert.equal(h.state(), 'stalled');
+        assert.equal(box.children.length, 0);
+        assert.equal(p.asked.length, 1, 'one process, ended once');
+        assert.equal((await sb.compute({ code: 'return 7;' })).json, '7');
+        const again = sb.live({ mount: box, mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+        assert.equal((await again.ready).ok, true, 'and the sketch starts again');
+      });
+    }
+  });
+
+  test('an answer that never comes, from a guest that is not stuck: its own frame goes, and what runs beside it goes on', async () => {
+    await oneProcess(async ({ sb, mount, p }) => {
+      const h = sb.live({ mount: mount('box'), mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+      await h.ready;
+      const out = await sb.compute({ code: 'await never' });
+      assert.deepEqual([out.ok, out.timeout], [false, true], 'the box hears a time-out');
+      assert.deepEqual(p.asked, [], 'no process was ended');
+      assert.equal(h.state(), 'running', 'the sketch beside it goes on');
+      assert.equal((await sb.compute({ code: 'return 7;' })).json, '7');
+      // The same the other way: a Live sketch whose start never finishes, beside the boxes' page.
+      const slow = sb.live({ mount: mount('box 2'), mode: 'p5', code: 'never', size: { w: 10, h: 10 } });
+      assert.equal((await slow.ready).timeout, true);
+      assert.equal(slow.state(), 'stalled');
+      assert.deepEqual(p.asked, []);
+      assert.equal(sb.state(), 'ready');
+    });
+  });
+
+  test('a loop that starts too late for a ping to miss it is ended when the next guest cannot start', async () => {
+    await oneProcess(async ({ sb, p }) => {
+      assert.equal((await sb.compute({ code: 'while (true) {}' })).timeout, true);
+      assert.equal(p.asked.length, 1, 'by the frame that could not start');
+      assert.equal((await sb.compute({ code: 'return 7;' })).json, '7');
+    }, { ...FAST, ping: 5000 });
+  });
+
+  test('a loop that ends the process while the other guest is starting: that one starts all the same', async () => {
+    await oneProcess(async ({ sb, mount, p }) => {
+      const h = sb.live({ mount: mount('box'), mode: 'p5', code: 'x', size: { w: 10, h: 10 } });
+      await h.ready;
+      p.stuck = true;
+      await tick(FAST.ping + 5);
+      const booting = sb.ready();
+      assert.equal(await booting, true);
+      assert.equal(h.state(), 'stalled');
+      assert.equal((await sb.compute({ code: 'return 7;' })).json, '7');
+    });
   });
 
   test('the guests never read each other: a live frame\'s message is not a snapshot drop, and the reverse', async () => {

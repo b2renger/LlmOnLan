@@ -2188,6 +2188,8 @@ test('seat gate: a picture, sound, video or file named by an address never reach
         { model: 'assistant', input: [{ role: 'user', content: [{ type: 'input_file', file_url: web }] }] },
         user({ type: 'image', source: { type: 'url', url: web } }),                                     // Anthropic
         user({ type: 'tool_result', tool_use_id: 't1', content: [{ type: 'document', source: { type: 'url', url: web } }] }),
+        user({ type: 'image', source: { path: 'C:\\Users\\x\\a.png' } }),                                   // Strata's server opens a file of this computer
+        user({ type: 'image', source: { type: 'file', url: 'file:///C:/a.png' } }),
         { contents: [{ role: 'user', parts: [{ fileData: { fileUri: web, mimeType: 'image/png' } }] }] },  // Google
         { contents: [{ role: 'user', parts: [{ file_data: { file_uri: web, mime_type: 'image/png' } }] }] },
         '{"model":"assistant","messages":[{"role":"user","content":[{"type":"image_url","image\\u005furl":{"url":"https://example.com/a.png"}}]}]}',
@@ -2408,6 +2410,61 @@ test('lol up gives the seat gate it starts those names, read at each list (VIBE_
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.equal((up.match(/await startSeatGate\(\{/g) || []).length, 1, 'one gate');
     assert.ok(/await startSeatGate\(\{[\s\S]{0,2000}?\n\s*names: \(\) => gateNames\(config\),/.test(up), 'started with gateNames: Open WebUI\'s picker shows each model by name');
+});
+
+test('seat gate: a chat without thinking on Qwen4 with Basalt or Ollama gets calmer settings; no other request, model or engine does (RESULTS 2026-12-30)', async () => {
+    const { noThinkSampling } = require('../src/basaltSetup');
+    const calm = { temperature: 0.7, top_p: 0.8, presence_penalty: 1 };
+    // Where it was measured: both Qwen4 packs. Glimmer and Mistral on Basalt, and a server the farm does not run: not.
+    for (const pack of ['/m/Qwen4-35B-A3B-MXFP8.basalt', 'F:\\m\\Qwen4-35B-A3B-NVFP4.basalt']) assert.deepEqual(noThinkSampling({ basalt: { pack } }), calm, pack);
+    for (const m of require('../src/basaltSetup').LIBRARY.filter((x) => x.id !== 'qwen4-35b-a3b')) assert.equal(noThinkSampling({ basalt: { pack: `/m/${m.packs[0].file}` } }), null, m.id);
+    assert.equal(noThinkSampling({ basalt: null, model: 'Qwen4-35B-A3B' }), null);
+    // By the name asked for: Ollama can serve several models at once, and only its own Qwen4 was measured.
+    const farmOf = (over) => ({ ...defaultConfig(), ...over });
+    const lit = require('../src/litellm');
+    const ollama = farmOf({ modelAlias: 'assistant', models: [{ id: 'qwen4:35b-a3b', default: true }, { id: 'gemma4:26b' }, { id: 'qwen4:35b-a3b-q8_0', alias: 'big' }, { id: 'someone/qwen4:35b-a3b' }] });
+    assert.deepEqual(lit.noThinkSampling(ollama), { assistant: calm, big: calm });
+    assert.equal(lit.noThinkSampling(farmOf({ models: [{ id: 'gemma4:26b', default: true }] })), null);
+    assert.equal(lit.noThinkSampling({ ...ollama, llamacpp: { ...ollama.llamacpp, enabled: true } }), null, 'llama.cpp: not measured');
+    const ext = (over) => farmOf({ external: { ...defaultConfig().external, enabled: true, alias: 'nemotron', ...over } });
+    assert.deepEqual(lit.noThinkSampling(ext({ basalt: { root: '/b', pack: '/m/Qwen4-35B-A3B-MXFP8.basalt' } })), { nemotron: calm }, 'Basalt, under the name it serves');
+    assert.equal(lit.noThinkSampling(ext({ basalt: null, model: 'Qwen4-35B-A3B' })), null, 'a server the farm does not run');
+    // LiteLLM drops the presence penalty on its way to Ollama unless the route lets it through.
+    const routes = lit.buildLitellmConfig(ollama).model_list.map((r) => [r.model_name, r.litellm_params.allowed_openai_params || null]);
+    assert.deepEqual(routes, [['assistant', ['presence_penalty']], ['gemma4:26b', null], ['big', ['presence_penalty']], ['someone/qwen4:35b-a3b', null]]);
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/await startSeatGate\(\{[\s\S]{0,2500}?\n\s*sampling: \(\) => noThinkSampling\(config\),/.test(up), 'lol up gives it to the gate, read at each request');
+
+    const http = require('http');
+    let got = null;
+    const upstream = http.createServer((req, res) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => { got = { text: Buffer.concat(b).toString('utf8'), length: req.headers['content-length'] }; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    let sampling = { assistant: calm };
+    const seats = seatsMod.createSeats({ capacity: () => 1, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, sampling: () => sampling });
+    const send = async (text, route = '/v1/chat/completions') => {
+        got = null;
+        const r = await fetch(`http://127.0.0.1:${gate.address().port}${route}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text });
+        assert.equal(r.status, 200);
+        assert.equal(Number(got.length), Buffer.byteLength(got.text), 'its length follows');
+        return got.text;
+    };
+    try {
+        const off = { model: 'assistant', messages: [{ role: 'user', content: 'Écris } une affiche' }], chat_template_kwargs: { enable_thinking: false } };
+        const text = `${JSON.stringify(off)}\n`;
+        const out = await send(text);
+        assert.deepEqual(JSON.parse(out), { ...off, ...calm }, 'added, the rest as it came');
+        assert.ok(out.startsWith(text.trimEnd().slice(0, -1)), 'the request is not written again');
+        assert.deepEqual(JSON.parse(await send(JSON.stringify({ ...off, temperature: null }))), { ...off, ...calm }, 'a null names nothing');
+        // As they came, byte for byte: a request that thinks, one that does not say, one with settings of its own (a zero too).
+        for (const body of [{ ...off, chat_template_kwargs: { enable_thinking: true } }, { ...off, chat_template_kwargs: undefined }, { ...off, temperature: 0 }, { ...off, top_p: 0.9 }, { ...off, presence_penalty: 0 }, { ...off, chat_template_kwargs: undefined, messages: [{ role: 'user', content: '"enable_thinking": false' }] }]) {
+            assert.equal(await send(JSON.stringify(body)), JSON.stringify(body));
+        }
+        assert.equal(await send(JSON.stringify(off), '/v1/messages'), JSON.stringify(off), 'another API: not measured');
+        for (const model of ['gemma4:26b', 'constructor', undefined]) assert.equal(await send(JSON.stringify({ ...off, model })), JSON.stringify({ ...off, model }), 'another model of the same farm');
+        sampling = null;
+        assert.equal(await send(text), text, 'another engine or model: nothing');
+    } finally { gate.close(); upstream.close(); }
 });
 
 test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
@@ -3072,8 +3129,8 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     assert.equal(servedModels(ConfigSchema.parse({ external: { enabled: true, model: 'qwen3.6' } }))[0].underlying, 'qwen3.6');
     // An operator-run external server is still never stopped: stopEngine's Basalt branch needs external.basalt.
     const up = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
-    assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt the farm runs');
-    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
+    assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*if \(e === 'external' && config\.external\.strata\) \{[^\n]*stopStrata\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt (or a Strata) the farm runs');
+    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\) && !\(config\.external\.strata && strataState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
     // Its key reaches no client: the snapshot (/lol/self, the beacon) and the panel's Basalt facts carry none of it.
     const { buildSnapshot } = require('../src/snapshot');
     const keyed = ConfigSchema.parse({ external: { enabled: true, apiKey: 'sekret-basalt-key-0123', parallel: 8, basalt: { root: 'C:/basalt', pack: 'C:/m/Qwen4.basalt' } } });
@@ -3248,7 +3305,7 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
         "Basalt's reserve: document reading's model when OCR is on, the plugins not running yet, and 1 GB");
     assert.ok(/basaltMod\.spawnBasalt\(ex, BASALT_KEY_FILE, \{ reserveMib: reserveGib \* 1024 \}\)/.test(up), 'and Basalt starts with it (--vram-reserve-mib)');
     assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
-    assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
+    assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.strata && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
     // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
     assert.ok(/function externalConfigured\(\) \{\n\s*const raw = readRawConfig\(configPath\);/.test(up), 'externalConfigured reads the config file, not a value from the start');
 });
@@ -9892,6 +9949,59 @@ test('storage move (review m11): a vLLM move is refused while an install or a do
     assert.match(r.error, /being installed, or a model downloaded/);
 }));
 
+// ---- the first setup's model (FIRST_SETUP_PLAN; src/firstModel.js) -----------------------------------------------------
+test('first setup: each row of the table at its edges, a Mac and a shared memory at two thirds, no NVIDIA card (FIRST_SETUP_PLAN step 1)', () => {
+    const { chooseFirstModel } = require('../src/firstModel');
+    const pc = (vramGb, over = {}) => chooseFirstModel({ gpu: 'NVIDIA GeForce RTX 4070', vramGb, ramGb: 64, unified: false, platform: 'win32', arch: 'x64', ...over }).id;
+    assert.deepEqual([96, 48, 47, 24, 23, 12, 11, 8, 4].map((gb) => `${gb} ${pc(gb)}`), ['96 qwen4:35b-a3b', '48 qwen4:35b-a3b', '47 gemma4:26b', '24 gemma4:26b',
+        '23 gemma4:12b', '12 gemma4:12b', '11 gemma4:e4b', '8 gemma4:e4b', '4 gemma4:e4b']);
+    // No card read: none in the computer, or an AMD or Intel one (systemInfo.js: 'Unknown GPU', 0), however much memory.
+    assert.equal(pc(0, { gpu: 'Unknown GPU', ramGb: 128 }), 'gemma4:e4b');
+    // A Mac says nothing to nvidia-smi: two thirds of its memory. An Intel Mac has no such memory.
+    const mac = (ramGb, arch = 'arm64') => pc(0, { gpu: 'Unknown GPU', ramGb, platform: 'darwin', arch });
+    assert.deepEqual([8, 16, 18, 32, 36, 64, 72, 96].map((gb) => `${gb} ${mac(gb)}`), ['8 gemma4:e4b', '16 gemma4:e4b', '18 gemma4:12b', '32 gemma4:12b', '36 gemma4:26b', '64 gemma4:26b',
+        '72 qwen4:35b-a3b', '96 qwen4:35b-a3b']);
+    assert.equal(mac(64, 'x64'), 'gemma4:e4b');
+    // A DGX Spark: the graphics share its 119 GB (detectHardware's `unified`, vramGb the whole of it).
+    assert.equal(pc(119, { gpu: 'NVIDIA GB10', ramGb: 119, unified: true, platform: 'linux', arch: 'arm64' }), 'qwen4:35b-a3b');
+    assert.equal(pc(16, { gpu: 'NVIDIA Jetson', ramGb: 16, unified: true, platform: 'linux', arch: 'arm64' }), 'gemma4:e4b', 'counted at two thirds, not whole');
+});
+
+test('first setup: every model reads pictures, a small computer downloads one model, and the screen claims nothing we have not measured (FIRST_SETUP_PLAN step 2)', () => {
+    const { MODELS, firstChoices, computerText } = require('../src/firstModel');
+    const { modelSupportsVision } = require('../src/litellm');
+    // By its name or by the capacity page's catalog; each one's `projector` layer was read in Ollama's registry (2026-12-30).
+    const S = require('../src/capacity/scenarios'); const seen = (id) => (S.matchModel(require('../src/capacity/catalog.json'), id) || {}).vision;
+    for (const m of MODELS) assert.ok(modelSupportsVision({ id: m.id }) || seen(m.id), `${m.id} reads pictures`);
+    // The farm that is not asked keeps its own default and its own reader: the two the table names.
+    assert.ok(MODELS.some((m) => m.id === defaultConfig().models[0].id));
+    const at = (vramGb, over = {}) => firstChoices({ vramGb, ramGb: 64, platform: 'win32', arch: 'x64', ...over });
+    const card12 = at(12);
+    assert.deepEqual(card12.memory, { kind: 'card', gb: 12 });
+    assert.deepEqual(card12.choices.map((c) => c.id), ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b'], 'the pick first, then the others, biggest first');
+    assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 27 of 28 right on our quality check.");
+    assert.equal(card12.choices[2].line, 'Too big for this card: a part of it would run on the processor, and it would answer slowly. 28 of 28 right on our quality check.');
+    // The 12B reads the scanned pages itself; the bigger ones bring the farm's reader (config.js preinstall).
+    const reader = Object.fromEntries(card12.choices.map((c) => [c.id, c.reader && c.reader.id]));
+    assert.deepEqual(reader, { 'gemma4:12b': null, 'gemma4:e4b': null, 'gemma4:26b': 'gemma4:12b', 'qwen4:35b-a3b': 'gemma4:12b' });
+    assert.deepEqual(defaultConfig().preinstall.map((m) => m.id), ['gemma4:12b']);
+    // A model without a figure says so wherever it is shown, and is never called better or worse for it.
+    const all = [at(96), at(24), card12, at(8), at(0), at(0, { platform: 'darwin', arch: 'arm64' })];
+    for (const { choices } of all) for (const c of choices) {
+        const m = MODELS.find((x) => x.id === c.id);
+        assert.ok(c.line.endsWith(m.check == null ? 'We have not measured it yet.' : `${m.check} of 28 right on our quality check.`), c.line);
+        assert.ok(!/mistake|better|worse|tokens/.test(c.line), c.line);
+    }
+    assert.match(at(0).choices[0].line, /^It reads pictures\. The smallest of the four\. With no NVIDIA card found, expect it to run on the processor, slowly\./);
+    // The computer in one line: a card, a Mac, none.
+    assert.equal(computerText({ gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 64, platform: 'win32', arch: 'x64' }, { freeGb: 210.7 }),
+        'NVIDIA GeForce RTX 4070, 12 GB of graphics memory, 64 GB of memory, 210 GB free on disk.');
+    assert.equal(computerText({ gpu: 'Unknown GPU', vramGb: 0, ramGb: 36, platform: 'darwin', arch: 'arm64' }, { cpu: 'Apple M3 Pro', freeGb: 90 }),
+        'Apple M3 Pro, 36 GB of memory shared with the graphics (24 GB counted for the model), 90 GB free on disk.');
+    assert.equal(computerText({ gpu: 'Unknown GPU', vramGb: 0, ramGb: 16, platform: 'win32', arch: 'x64' }),
+        'No NVIDIA card found (the memory of an AMD or Intel card is not read), 16 GB of memory.');
+});
+
 // ---- presets (owner, 2026-10-27; src/presets.js, up.js makePresets) ----------------------------------------------------
 const PR = require('../src/presets');
 const { VLLM_LIBRARY: PR_LIB } = require('../src/config');
@@ -10020,14 +10130,19 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     const gguf = PR_LC.model;
     // A GeForce card is a one-person box for the capacity page: Ollama and llama.cpp, even with vLLM set up.
     for (const name of ['g24', 'g12']) {
-        // These boxes' Ollama default is still gemma4:12b (a farm set up before 2026-11-10): Balanced brings the shipped model.
+        // These boxes' Ollama default is gemma4:12b. On 24 GB (a farm set up before 2026-11-10) Balanced brings the shipped
+        // model; on 12 GB that is the model the first setup picked for the card, and Balanced keeps it (FIRST_SETUP_PLAN).
         assert.deepEqual(prShort(PR_BOX[name]()), {
-            balanced: 'ollama gemma4:26b auto 2', rag: 'ollama gemma4:12b auto 2', vibe: `llamacpp ${gguf} auto 1`, computer: 'ollama gemma4:12b auto 2',
+            balanced: `ollama ${name === 'g12' ? 'gemma4:12b' : 'gemma4:26b'} auto 2`, rag: 'ollama gemma4:12b auto 2', vibe: `llamacpp ${gguf} auto 1`, computer: 'ollama gemma4:12b auto 2',
         }, name);
-        assert.ok(PR.pickFor('balanced', PR_BOX[name]()).reasons.includes('The farm\'s Ollama default is gemma4:12b: Balanced makes gemma4:26b the default, the model the farm ships for documents, pictures and a little code.'), name);
+        assert.equal(PR.pickFor('balanced', PR_BOX[name]()).reasons.includes('The farm\'s Ollama default is gemma4:12b: Balanced makes gemma4:26b the default, the model the farm ships for documents, pictures and a little code.'), name === 'g24', name);
         // No model proven with the coding agent serves here: LOL Vibe keeps llama.cpp's model, and says so.
         assert.ok(PR.pickFor('vibe', PR_BOX[name]()).reasons.includes('No model proven with the IDE\'s coding agent is available here: so far only Qwen3.6-35B-A3B (11/15 on its five tasks, on vLLM), Gemma 4 26B-A4B (12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0) and Qwen4-35B-A3B (43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21) are.'), name);
     }
+    // A computer too small for the shipped model keeps either of the two small ones, the pick or not (chosen by hand on the
+    // first screen); a big one that serves the E4B gets the shipped model.
+    const bal = (gb, model) => { const b = PR_BOX.g12(); b.host = { ...b.host, vramGb: gb }; b.ollama.model = model; return PR.pickFor('balanced', b).model; };
+    assert.deepEqual([bal(10, 'gemma4:12b'), bal(12, 'gemma4:e4b'), bal(24, 'gemma4:e4b'), bal(12, 'qwen3:0.6b')], ['gemma4:12b', 'gemma4:e4b', 'gemma4:26b', 'gemma4:26b']);
     // A proven model as Ollama's default: LOL Vibe serves it there rather than llama.cpp's unproven one.
     const olProven = PR_BOX.g12(); olProven.ollama.model = 'qwen3.6:35b';
     const vibeOl = PR.pickFor('vibe', olProven);
@@ -10078,7 +10193,9 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     old.ollama.names = ['gemma4:12b', 'gemma4:26b:latest'];
     assert.deepEqual(PR.pickFor('balanced', old).needs, []);
     assert.ok(!PR.pickFor('balanced', old).reasons.some((r) => /This GPU has/.test(r)), '24 GB is the target');
-    assert.ok(PR.pickFor('balanced', PR_BOX.g12()).reasons.includes('This GPU has 12 GB: gemma4:26b is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.'));
+    assert.ok(!PR.pickFor('balanced', PR_BOX.g12()).reasons.some((r) => /This GPU has/.test(r)), 'the first setup\'s own model for 12 GB');
+    const big12 = PR_BOX.g12(); big12.ollama.model = 'gemma4:26b';
+    assert.ok(PR.pickFor('balanced', big12).reasons.includes('This GPU has 12 GB: gemma4:26b is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.'));
     const shipped = PR_BOX.g24(); shipped.ollama.model = 'gemma4:26b';
     assert.ok(!PR.pickFor('balanced', shipped).reasons.some((r) => /The farm's Ollama default is/.test(r)), 'a farm on the shipped model is not told to change');
     // An Ollama default the capacity catalog does not know (review 2026-12-04, qwen3:0.6b on a scratch farm): the
@@ -10253,11 +10370,11 @@ test('presets: the dry run lists exactly what changes, what restarts and how lon
     ]);
     // Ollama's people at once take a farm restart: said.
     const four = { ...shipped, people: 4 };
-    assert.deepEqual(PR.changesFor(four, PR.pickFor('balanced', PR_BOX.g12())).map((c) => c.text), ['People at once: 4 → 2 (applies when the farm restarts)']);
+    assert.deepEqual(PR.changesFor(four, PR.pickFor('balanced', PR_BOX.g24())).map((c) => c.text), ['People at once: 4 → 2 (applies when the farm restarts)']);
     // Nothing to change: an empty list.
-    assert.deepEqual(PR.changesFor(shipped, PR.pickFor('balanced', PR_BOX.g12())), []);
+    assert.deepEqual(PR.changesFor(shipped, PR.pickFor('balanced', PR_BOX.g24())), []);
     // A farm still on the old default: Balanced changes its model (owner 2026-11-10).
-    assert.deepEqual(PR.changesFor({ ...shipped, model: 'gemma4:12b' }, PR.pickFor('balanced', PR_BOX.g12())).map((c) => c.text), ['Model: gemma4:12b → gemma4:26b']);
+    assert.deepEqual(PR.changesFor({ ...shipped, model: 'gemma4:12b' }, PR.pickFor('balanced', PR_BOX.g24())).map((c) => c.text), ['Model: gemma4:12b → gemma4:26b']);
 });
 
 test('presets: a setting changed by hand after Apply marks the preset changed, and says what', () => {
@@ -10465,6 +10582,252 @@ test('presets: the config keeps the preset (its ids are presets.js\'s), the plug
     const panel = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
     assert.ok(!/plugin toggles and the Blender recommendation \(this session only\)/.test(panel), 'the panel no longer says plugins are this session only');
     assert.ok(panel.includes('except the Blender recommendation (this session only)'));
+});
+
+// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for one person at home ----
+const strataBlock = (over = {}, root = 'C:/lol/strata', port = 8782) => ConfigSchema.parse({ external: { enabled: true, contextLength: 32768, parallel: 2, vision: true, strata: { root, port }, ...over } });
+const homePc = { gpu: 'NVIDIA GeForce RTX 4070', computeCap: '8.9', driver: '591.44', vramGb: 12, ramGb: 63, unified: false };
+
+test('Strata: pinned files, each with its size and sum, never "latest"; offered only where it was tried, else the sentence that says why', () => {
+    const s = require('../src/strata');
+    for (const a of [s.CONTROL, s.ENGINE, ...s.FILES]) {
+        assert.ok(/^[0-9a-f]{64}$/.test(a.sha256) && a.bytes > 0, a.file);
+        if (a.url) assert.ok(a.url.startsWith('https://github.com/Niko1221/Strata/releases/download/v') && a.url.endsWith(`/${a.file}`) && !/latest/.test(a.url), a.url);
+        else assert.ok(/^[0-9a-f]{40}$/.test(a.rev) && require('../src/basaltSetup').packUrl(a).includes(`/${s.HUB.repo}/resolve/${s.HUB.rev}/${a.file}`), a.file);
+    }
+    assert.equal(Math.round(s.DOWNLOAD_BYTES / 1e9), 36, 'the size the panel and the docs say');
+    const why = (over, platform = 'win32', arch = 'x64') => s.whyNot({ ...homePc, ...over }, platform, arch);
+    assert.equal(why({}), null);
+    assert.equal(why({ vramGb: 8, ramGb: 63 }), null, 'an 8 GB card in a 64 GB computer, which reads 63 or 64');
+    assert.equal(why({ driver: null, computeCap: null }), null, 'not told: Strata itself says it at the start');
+    assert.ok(/on Windows only/.test(why({}, 'linux')) && /on Windows only/.test(why({}, 'win32', 'arm64')));
+    assert.ok(/needs an NVIDIA graphics card, and none was found/.test(why({ gpu: null })) && /none was found/.test(why({ gpu: 'Unknown GPU' })) && /none was found/.test(s.whyNot(null, 'win32', 'x64')));
+    assert.ok(/8 GB or more: this computer's NVIDIA GeForce RTX 4070 has 6 GB/.test(why({ vramGb: 6 })));
+    assert.ok(/needs an RTX card/.test(why({ computeCap: '6.1' })), 'a GTX 1080: Pascal');
+    assert.ok(/64 GB of memory: .* this one has 32 GB/.test(why({ ramGb: 32 })));
+    assert.ok(/driver 580\.65 or newer: this computer has 572\.16/.test(why({ driver: '572.16' })));
+    assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
+    assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
+});
+
+test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {
+    const s = require('../src/strata');
+    const root = path.join('C:', 'lol', 'strata');
+    const a = s.launchArgs(strataBlock({ parallel: 3, vision: false }, root).external, { reserveMib: 1536.4 });
+    const val = (n) => a[a.indexOf(n) + 1];
+    assert.deepEqual([val('--parallel'), val('--context'), val('--vision'), val('--access'), val('--port'), val('--vram-reserve-mib')], ['3', '32768', 'off', 'local', '8782', '1536']);
+    assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
+    assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
+    assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
+    const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
+    assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
+    assert.equal(env.Path, 'C:/Windows', 'the rest of the environment as it is');
+    for (const k of ['STRATA_HOME', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP']) assert.ok(env[k].startsWith(root), k);
+    assert.deepEqual([env.STRATA_UPDATE_CHECK, env.STRATA_NO_AUTO_UPDATE], ['0', '1'], 'its updater is off');
+    for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY']) assert.equal(env[k], 'http://127.0.0.1:9', k);
+    assert.equal(env.NO_PROXY, '127.0.0.1,localhost');
+    // The Farm app's own folder has a space, which Strata cannot use for its temporary pictures (its issue 480).
+    assert.equal(s.tmpOf('C:/Program Files/LlmOnLan Farm/.strata', { ProgramData: 'D:/PD' }), path.join('D:/PD', 'LlmOnLan-strata-tmp'));
+    assert.equal(s.tmpOf(root, {}), path.join(root, 'tmp'));
+});
+
+test('Strata: its place in the config (the external slot, one or the other of Basalt and Strata, 8 people at most), its name for people, document reading beside it', () => {
+    const { gateNames } = require('../src/snapshot');
+    const s = require('../src/strata');
+    const c = strataBlock({ parallel: 8 });
+    assert.equal(engineOf(c), 'external');
+    const bad = (over) => ConfigSchema.safeParse({ external: { enabled: true, strata: { root: 'r' }, ...over } });
+    assert.equal(bad({}).success, true);
+    assert.equal(bad({ parallel: 9 }).success, false, 'nine people at once: refused, in a hand-written file too');
+    assert.equal(bad({ basalt: { root: 'b', pack: 'p' } }).success, false, 'both: refused');
+    assert.equal(ConfigSchema.safeParse({ external: { parallel: 48 } }).success, true, 'the ceiling is Strata\'s alone');
+    // The farm empties and deletes folders in `root`: a whole drive is refused, so nothing of a drive can ever go.
+    for (const r of process.platform === 'win32' ? ['C:\\', 'D:/', 'C:/x/..', '/', '\\\\server\\share\\'] : ['/', '/x/..']) assert.equal(bad({ strata: { root: r } }).success, false, r);
+    assert.deepEqual(gateNames(c), { assistant: s.LABEL });
+    assert.equal(backendInfo(c, {}).slots, 8, 'the gate\'s places are Strata\'s');
+    assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor(homePc, 'r') }));
+    assert.deepEqual([s.blockFor(homePc, 'r').enabled, s.blockFor(homePc, 'r').parallel, s.blockFor({ vramGb: 24 }, 'r').parallel], [false, 2, 4], 'set up switched off: Serve with Strata starts it');
+    assert.equal(resolveOcrModel(c, ['qwen3.8:latest', 'gemma4:12b']), 'gemma4:12b', 'its reader: the small model, not Ollama\'s default');
+    assert.equal(s.setupDir('F:/LlmOnLan', '/farm'), path.join('F:/LlmOnLan', 'strata'));
+    assert.equal(s.setupDir(null, '/farm'), path.join('/farm', '.strata'));
+    // The gate gives as many places as Strata has: the ninth person is told to wait, whatever the panel sent.
+    const seats = seatsMod.createSeats({ capacity: () => backendInfo(c, {}).slots, idleReleaseSec: () => 900 });
+    for (let i = 1; i <= 8; i++) assert.ok(seats.admit(`10.0.0.${i}`).ok, `person ${i}`);
+    assert.equal(seats.admit('10.0.0.9').ok, false, 'the ninth waits');
+});
+
+test('Strata, a stand-in: it starts, answers under the name it gives, makes the request past its places wait, stops, says why a start failed; its pictures\' folder is emptied', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const port = await new Promise((r) => { const x = require('http').createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+    const ex = strataBlock({ parallel: 2 }, root, port).external;
+    try {
+        assert.ok(/not installed in .* set it up again/.test((await s.start(ex)).message), 'an empty folder');
+        if (!fake.install(root)) return 'skip';
+        fs.mkdirSync(s.tmpOf(root), { recursive: true });
+        fs.writeFileSync(path.join(s.tmpOf(root), 'left.png'), 'x');
+        const lines = [];
+        const r = await s.start(ex, { onLine: (l) => lines.push(l) });
+        assert.deepEqual(r, { ok: true, model: fake.ID }, JSON.stringify(r));
+        assert.ok(lines.includes('Loading the model…'), 'what it says goes to the panel');
+        assert.equal(await s.healthy(ex.strata), true);
+        assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'left.png')), 'a picture a crash left is gone');
+        const seen = JSON.parse(fs.readFileSync(path.join(root, 'data', 'seen.json'), 'utf8'));
+        assert.equal(seen.argv[0], 'launch');
+        assert.equal(seen.env.HTTPS_PROXY, 'http://127.0.0.1:9', 'it runs in the sealed environment');
+        // Five requests on two places: all answered, never more than two at once.
+        const all = await Promise.all([1, 2, 3, 4, 5].map(() => fetch(`${s.baseUrlOf(ex.strata)}/chat/completions`, { method: 'POST', body: JSON.stringify({ model: fake.ID, messages: [] }) }).then((x) => x.status)));
+        assert.deepEqual(all, [200, 200, 200, 200, 200]);
+        const h = await (await fetch(`http://127.0.0.1:${port}/health`)).json();
+        assert.deepEqual([h.most, h.served], [2, 5]);
+        fs.writeFileSync(path.join(s.tmpOf(root), 'read.png'), 'x');
+        assert.deepEqual(await s.stop(ex.strata), { ok: true });
+        assert.equal(await s.healthy(ex.strata, 500), false, 'its server is gone');
+        assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'read.png')), 'and its pictures with it');
+        assert.deepEqual(await s.stop(ex.strata), { ok: true }, 'stopping a stopped one is no error');
+        fs.writeFileSync(path.join(root, 'data', 'fail'), '');
+        const f = await s.start(ex);
+        assert.equal(f.ok, false);
+        assert.ok(f.message.includes('Strata did not start') && f.message.endsWith('A graphics card is too full for this start.'), f.message);
+    } finally { try { await s.stop(ex.strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
+});
+
+test('Strata\'s setup: refused with no room; a file with another sum is deleted and nothing installed; else each file checked and the block switched off; a second run downloads nothing again', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const root = path.join(dir, 'strata');
+    const asked = []; const packs = [];
+    const deps = (over = {}) => ({
+        download: async (url) => { asked.push(url); const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'x'); return { path: p }; },
+        sha256File: async (p) => [s.CONTROL, s.ENGINE].find((a) => a.file === path.basename(p)).sha256,
+        extract: async (zip, to) => { fake.install(path.join(dir, 'made')); fs.renameSync(path.join(dir, 'made', 'app'), to); },
+        freeBytes: async () => 500e9, ensurePack: async (f) => { packs.push(f.file); }, ...over });
+    const run = (over) => s.setup({ hw: homePc, root, keepFree: 10e9, platform: 'win32', arch: 'x64' }, deps(over));
+    try {
+        await assert.rejects(run({ freeBytes: async () => 40e9 }), /Strata needs 55 GB free in .* and 40 GB are/);
+        await assert.rejects(s.setup({ hw: { ...homePc, ramGb: 16 }, root, keepFree: 0, platform: 'win32', arch: 'x64' }, deps()), /this one has 16 GB/);
+        assert.equal(asked.length, 0, 'refused before anything is downloaded');
+        await assert.rejects(run({ sha256File: async () => 'f'.repeat(64) }), /is not the file the farm knows .* It was deleted/);
+        assert.ok(!fs.existsSync(path.join(dir, s.CONTROL.file)) && !fs.existsSync(path.join(root, 'app')), 'the wrong file is gone, nothing unpacked');
+        if (!fake.install(path.join(dir, 'try'))) return 'skip';
+        asked.length = 0;
+        const block = await run();
+        assert.deepEqual(block, s.blockFor(homePc, root));
+        assert.deepEqual(asked, [s.CONTROL.url, s.ENGINE.url]);
+        assert.deepEqual(packs, s.FILES.map((f) => f.file), 'every file of the model through the check');
+        assert.ok(!fs.existsSync(path.join(dir, s.ENGINE.file)), 'the archives are not kept');
+        await run();
+        assert.equal(asked.length, 2, 'the second run: the two programs are there');
+    } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
+});
+
+test('Strata removed: only what its setup made goes. A person\'s file in the folder stays, and the folder with it; a folder the setup did not make keeps everything', () => {
+    const s = require('../src/strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const make = (name, mark) => {
+        const root = path.join(dir, name);
+        for (const f of ['app/strata.py', 'app.part/x', 'data/packs/p', 'home/h', 'local/Strata/e', 'roaming/r', 'tmp/a.png', ...s.FILES.map((x) => `models/${x.file}`)]) writeFile(path.join(root, f), 'x');
+        if (mark) writeFile(path.join(root, 'engine-ok'), '');
+        return root;
+    };
+    const all = (root) => fs.readdirSync(root, { recursive: true }).map((x) => x.replace(/\\/g, '/')).sort();
+    try {
+        const clean = make('clean', true);
+        assert.equal(s.removeFiles(clean), '');
+        assert.ok(!fs.existsSync(clean), 'nothing else in it: the folder goes too');
+        assert.equal(s.removeFiles(clean), '', 'already gone');
+        const shared = make('shared', true);
+        writeFile(path.join(shared, 'thesis.txt'), 'mine'); writeFile(path.join(shared, 'models', 'other.gguf'), 'mine');
+        assert.ok(s.removeFiles(shared).includes(`The folder ${shared} stays`), 'and says which folder stays');
+        assert.deepEqual(all(shared), ['models', 'models/other.gguf', 'thesis.txt']);
+        const theirs = make('theirs', false); const before = all(theirs);
+        assert.ok(/did not put them there/.test(s.removeFiles(theirs)));
+        assert.deepEqual(all(theirs), before, 'a Strata a person installed: untouched');
+    } finally { s.removeTree(dir); }
+});
+
+test('storage move: Strata is not one of the stores. It stays where it is, still set up, and the review before the move says so', withStorageRoot('strata', async (root) => {
+    const old = path.join(root, 'A'); const D = path.join(root, 'D');
+    const rig = storageRig(root, { storage: { dir: old } });
+    const sroot = path.join(old, 'strata');
+    rig.config.external.strata = { root: sroot, port: 8782 };
+    writeFile(path.join(sroot, 'app', 'strata.py'), 'x'); writeFile(path.join(old, 'gguf', 'm.gguf'), 'weights');
+    const plan = await rig.ops.planMove(D);
+    assert.ok(plan.notes.some((n) => n.startsWith(`Strata stays in ${sroot}, and goes on working from there: do not delete that folder.`)), JSON.stringify(plan.notes));
+    const r = await rig.move(D);
+    assert.equal(r.ok, true, r.error);
+    assert.ok(fs.existsSync(path.join(D, 'gguf', 'm.gguf')), 'the models moved');
+    assert.ok(fs.existsSync(path.join(sroot, 'app', 'strata.py')) && !fs.existsSync(path.join(D, 'strata')), 'Strata did not');
+    assert.equal(rig.config.external.strata.root, sroot);
+}));
+
+test('Strata removed: never what a link in its folder points to', () => {
+    const s = require('../src/strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const kept = path.join(dir, 'kept'); const root = path.join(dir, 'strata');
+    fs.mkdirSync(kept); fs.writeFileSync(path.join(kept, 'mine.txt'), 'x');
+    fs.mkdirSync(path.join(root, 'models'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'models', 'ro.bin'), 'x'); fs.chmodSync(path.join(root, 'models', 'ro.bin'), 0o444);
+    fs.symlinkSync(kept, path.join(root, 'link'), 'junction');
+    s.removeTree(root);
+    assert.ok(!fs.existsSync(root));
+    assert.equal(fs.readFileSync(path.join(kept, 'mine.txt'), 'utf8'), 'x');
+    assert.doesNotThrow(() => s.removeTree(root), 'already gone');
+    fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('presets on a farm that serves with Strata: the engine and its settings stay, the words say Strata', () => {
+    const box = { ...prBox('NVIDIA GeForce RTX 4070', 12, { installed: false, library: prLib([]) }), basalt: { engine: 'Strata', alias: 'assistant', label: 'Qwen4 35B-A3B', context: 32768, people: 2 } };
+    const p = PR.picksFor(box).find((x) => x.id === 'balanced');
+    assert.deepEqual([p.engine, p.engineLabel], ['external', 'Strata']);
+    assert.ok(p.reasons[0].startsWith('Qwen4 35B-A3B on Strata stays as it is, 32k each for 2 people at once'), p.reasons[0]);
+    for (const x of PR.picksFor(box)) assert.ok(!/Basalt/.test(JSON.stringify([x.reasons, x.what, x.engineLabel])), `${x.id}: ${JSON.stringify(x.reasons)}`);
+});
+
+test('panel: Strata has its own section beside Ollama. Who it is for first; set up or why it cannot run; its switch, its settings (8 at most), Start when it stopped, Remove when it does not serve', () => {
+    const forWhom = require('../src/strata').FOR_WHOM;
+    const render = loadPanel();
+    const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, downloadGb: 36, diskGb: 45, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768 };
+    const offer = render(adminState({ strataSetup }));
+    const sec = (html) => engSection(html, 'strata');
+    assert.ok(sec(offer).includes('For one person at home, not for a class'), 'who it is for');
+    assert.ok(/<button class="start" data-strata-setup="1">Set up Strata<\/button>/.test(offer) && offer.includes('Downloads 36 GB'), 'what it takes');
+    assert.ok(engSummary(offer, 'strata').includes('not set up · for one person at home'), engSummary(offer, 'strata'));
+    assert.ok(/data-strata-setup="1" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
+    const cannot = render(adminState({ strataSetup: { ...strataSetup, why: 'Strata needs a computer with 64 GB of memory' } }));
+    assert.ok(sec(cannot).includes('Strata needs a computer with 64 GB of memory') && !cannot.includes('data-strata-setup'), 'the reason, no button');
+    assert.ok(engSummary(cannot, 'strata').includes('cannot run on this computer'));
+    assert.ok(!render(adminState()).includes('eng-strata'), 'where it could never run: nothing of it');
+
+    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true };
+    const standby = render(adminState({ strata, externalConfigured: true }));
+    assert.ok(/data-serve="strata">Serve with Strata<\/button>/.test(standby), 'the switch');
+    assert.ok(!standby.includes('id="eng-external"'), 'one section for it, not two');
+    assert.ok(/id="stseats" type="number" min="1" max="8" value="2"/.test(standby) && /id="stvis" type="checkbox" checked/.test(standby), 'its two settings');
+    assert.ok(/data-strata="settings" disabled/.test(standby) && /data-strata="remove">Remove Strata/.test(standby), 'Apply waits for a change; Remove');
+    const unfit = render(adminState({ strata: { ...strata, why: 'Update the driver.' }, externalConfigured: true }));
+    assert.ok(/data-serve="strata" disabled/.test(unfit) && sec(unfit).includes('Update the driver.'), 'set up on a computer that cannot run it now: the switch is off and says why');
+
+    const failed = render(adminState({ strata: { ...strata, bootError: 'Strata did not start: the card is too full.' }, externalConfigured: true }));
+    assert.ok(engSummary(failed, 'strata').includes('could not start · the farm serves with Ollama for now') && engIsOpen(failed, 'strata') && sec(failed).includes('Strata did not start: the card is too full.'), engSummary(failed, 'strata'));
+
+    const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4 35B-A3B · Strata', contextLength: 32768, contextPerSlot: 32768, slots: 2, slotsVerified: false, baseUrl: 'http://127.0.0.1:8782/v1' };
+    const on = render(adminState({ backend, strata: { ...strata, running: true }, externalConfigured: true }));
+    assert.ok(engSummary(on, 'strata').includes('serving · 2 at 32k') && engIsOpen(on, 'strata'), engSummary(on, 'strata'));
+    assert.ok(/data-strata="remove" disabled/.test(on), 'no Remove under a chat');
+    assert.ok(!on.includes('a server this farm does not run') && on.includes('Serving with Strata, which this farm starts and stops.'), 'its own words');
+    const down = render(adminState({ backend, strata, externalConfigured: true }));
+    assert.ok(down.includes('Strata is stopped') && /data-strata="start">Start/.test(down) && engSummary(down, 'strata').includes('stopped'));
+    const loading = render(adminState({ backend, strata: { ...strata, starting: true, running: true }, externalConfigured: true }));
+    assert.ok(engSummary(loading, 'strata').includes('starting') && sec(loading).includes('loading…'));
+    // The switch, both ways: its cost is said, and the name in the settings is the external slot's.
+    const sent = []; const asked = [];
+    const press = loadPanel({ confirm: (m) => { asked.push(m); return true; }, fetch: (u, o) => { if (o && o.method === 'POST') sent.push([u, JSON.parse(o.body)]); return new Promise(() => {}); } });
+    const st = adminState({ strata, externalConfigured: true });
+    press(st); press.engineClick(st, 'strata', { dataset: {}, disabled: false });
+    assert.deepEqual(sent[0], ['/lol/admin/backend', { engine: 'external' }]);
+    assert.ok(asked[0].startsWith('Switch to Strata? It loads its model: about a minute'), asked[0]);
+    assert.ok(!/keeps running and keeps its share of the GPU/.test(render.switchConfirm(adminState({ backend, strata: { ...strata, running: true } }), 'ollama')), 'the farm stops its own Strata');
 });
 
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted

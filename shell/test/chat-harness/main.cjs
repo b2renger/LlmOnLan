@@ -9,6 +9,8 @@
 // Never run this against the owner's real userData: the driver always passes a fresh mkdtemp.
 
 const { app, BrowserWindow, ipcMain, protocol, session, shell } = require('electron');
+// Electron answers an error of the main process with a native dialog: over somebody's work, and no test can close it.
+process.on('uncaughtException', (e) => { console.error(`main process error: ${(e && e.stack) || e}`); });
 // The Computer's microphone and camera (2026-09-28): Chromium's own fake devices — a tone for the microphone, a
 // test pattern for the camera — and no permission prompt, so ● Record and Take a picture run for real (k23).
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
@@ -389,9 +391,10 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
     // On Windows without regard to case, as util.ts sameFileUrl: a harness started from a folder typed `c:\…` made
     // RUNNER_URL file:///c:/… against Chromium's file:///C:/…, and every sandbox "could not start" (review 2026-11-15).
     const RUNNER_URL = pathToFileURL(path.join(__dirname, '..', '..', 'renderer', 'chat', 'sandbox', 'runner.html')).href;
-    // A guest that stopped answering has its process ended, by the app's own function (build/main/pageWindow.js endGuest).
-    const { endGuest } = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageWindow.js'));
-    ipcMain.on('window-end-guest', (e, name) => { e.returnValue = endGuest(e.sender.mainFrame, String(name || ''), RUNNER_URL) > 0; });
+    // A guest that stopped answering has its process ended, by the app's own handler (src/main/index.ts, the same words).
+    const { answerEndGuest } = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageWindow.js'));
+    const runnerUrl = () => RUNNER_URL;
+    ipcMain.on('window-end-guest', (e, name) => answerEndGuest(e, name, runnerUrl));
     const bareUrl = (u) => u.split('#')[0].split('?')[0];
     const fold = (u) => (process.platform === 'win32' ? bareUrl(u).toLowerCase() : bareUrl(u));
     win.webContents.on('will-frame-navigate', (e) => {
@@ -457,6 +460,24 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
     if (SHOW) win.showInactive();
     return win;
 }
+
+// LOL Vibe's page in a window of its own, for k12-sandbox-a-loop-and-the-page-in-its-own-window: the app's own page and the app's
+// own preload in a second window, built as src/main/index.ts buildOwnWindow does, but never shown (the app's route to it,
+// installPageWindow, brings it to the front of whoever is working here). `open` a page target, or `eval` a line in it.
+let pageWin = null;
+ipcMain.handle('get-settings', () => ({ theme: 'dark' }));
+ipcMain.handle('harness:page-window', async (_e, op, arg) => {
+    if (op === 'eval') return pageWin.webContents.executeJavaScript(String(arg));
+    const preload = path.join(__dirname, '..', '..', 'build', 'preload', 'index.js');
+    pageWin = new BrowserWindow({
+        show: false, width: 1100, height: 760,
+        webPreferences: { preload, contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true, backgroundThrottling: false, session: harnessWin.webContents.session },
+    });
+    harnessWin.once('closed', () => { if (!pageWin.isDestroyed()) pageWin.destroy(); });
+    ipcMain.once('page-window-ready', (e) => e.sender.send('page-window', { type: 'load', target: arg }));
+    await pageWin.loadFile(path.join(__dirname, '..', '..', 'renderer', 'page-window.html'));
+    return pageWin.webContents.getOSProcessId();
+});
 
 // The window itself, for p2-notify-forward (D-C7): its state, and a minimize or hide a person would do.
 ipcMain.handle('harness:window', (_e, op) => {

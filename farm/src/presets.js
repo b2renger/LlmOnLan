@@ -32,6 +32,7 @@ const BASALT = require('./capacity/basalt.json');
 const { defaultConfig, VLLM_LIBRARY } = require('./config');
 const { draftOf } = require('./vllm');
 const { engineOf, defaultModelEntry } = require('./litellm');
+const { MODELS: FIRST_MODELS, chooseFirstModel } = require('./firstModel');
 
 E.init(CATALOG, MEASURED);
 
@@ -194,11 +195,11 @@ function vllmPair(sc, hw, box, keep = () => true) {
 
 const peopleOf = (r) => (r.people.low === r.people.high ? `${r.people.mid}` : `${r.people.mid} (${r.people.low}–${r.people.high})`);
 
-// A Basalt farm's pick: the engine and its settings kept (context, people and memory null, as settingsOf reads an
+// A Basalt farm's pick (or a Strata farm's, `box.basalt.engine`): the engine and its settings kept (context, people and memory null, as settingsOf reads an
 // external engine, so the only differences are plugins), the preset's plugins, and the measured row's words.
 // LOL Vibe keeps document reading on here: Basalt's seats were measured with the plugins' memory kept free.
 function basaltPick(p, out, box) {
-    const b = box.basalt;
+    const b = box.basalt; const name = b.engine || 'Basalt';
     const hw = boxOf(box.host);
     // The rows name Basalt's library models (basalt.json), which the capacity catalog does not all hold (Nano, Glimmer):
     // the served pack's name → its library model, as the capacity page reads it (the panel walked, 2026-12-21).
@@ -206,22 +207,22 @@ function basaltPick(p, out, box) {
     const row = hw && modelId ? BASALT.rows.find((r) => r.box === hw.id && r.model === modelId) || null : null;
     const plugins = p.id === 'vibe' ? { ...p.plugins, ocr: true } : { ...p.plugins };
     Object.assign(out, {
-        engine: 'external', engineLabel: 'Basalt', model: b.alias, modelLabel: b.label, context: null, people: null, memory: null,
+        engine: 'external', engineLabel: name, model: b.alias, modelLabel: b.label, context: null, people: null, memory: null,
         shown: { context: b.context, people: b.people }, plugins,
     });
     // LOL Vibe's own sentence names a window ("64k each"): on Basalt the window is Basalt's, one for every preset.
-    if (p.id === 'vibe') out.what = 'Chat and the IDE\'s coding agent in LOL Vibe for the most people, with long replies, on the model and window Basalt serves.';
-    out.reasons.push(`${b.label} on Basalt stays as it is, ${fmtK(b.context)} each for ${b.people} people at once: one setting serves every preset here, so this one changes the plugins only.`);
+    if (p.id === 'vibe') out.what = `Chat and the IDE's coding agent in LOL Vibe for the most people, with long replies, on the model and window ${name} serves.`;
+    out.reasons.push(`${b.label} on ${name} stays as it is, ${fmtK(b.context)} each for ${b.people} people at once: one setting serves every preset here, so this one changes the plugins only.`);
     if (row) {
         out.reasons.push(`Measured on this GPU (${row.measured}): ${row.says.people}.`);
         const use = row.says[p.id];
         if (use) out.reasons.push(`For this use: ${use}.`);
         else out.reasons.push('This use was not measured on this GPU.');
-    } else out.reasons.push('Basalt was not measured on this GPU with this model: no figure is given.');
+    } else out.reasons.push(`${name} was not measured on this GPU with this model: no figure is given.`);
     const proof = p.id === 'vibe' ? provenOf(b.label) : null;
     if (proof) out.reasons.push(`Proven with the IDE's coding agent (${proof}).`);
     out.reasons.push(p.id === 'vibe'
-        ? 'Web search and document reading on (on Basalt the seats were measured with the plugins\' memory kept free, so document reading stays); voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.'
+        ? `Web search and document reading on${name === 'Basalt' ? ' (on Basalt the seats were measured with the plugins\' memory kept free, so document reading stays)' : ''}; voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.`
         : pluginReason(p, 'external'));
     return out;
 }
@@ -279,8 +280,12 @@ function pickFor(id, box) {
         const llama = p.id === 'vibe' && !!lc.available && (!!provenOf(lc.label) || !provenOf(ol.model));
         const engine = llama ? 'llamacpp' : 'ollama';
         const ctx = SHIPPED[engine].contextLength;
-        // Balanced: the shipped model (downloaded first when it is not on this Ollama); the others: the farm's default.
-        const olModel = p.id === 'balanced' && SHIPPED_OLLAMA ? SHIPPED_OLLAMA : ol.model;
+        // Balanced: the shipped model (downloaded first when it is not on this Ollama), or the farm's default where that is
+        // one the first setup offers for a computer too small for it (firstModel.js: a 12 GB card keeps its 12B or its E4B)
+        // or picks for this one; the others: the farm's default.
+        const pick = chooseFirstModel(box.host);
+        const suits = !!ol.model && [pick, ...(pick.from < TARGET_GB ? FIRST_MODELS.filter((m) => m.from < TARGET_GB) : [])].some((m) => sameTag(ol.model, m.id));
+        const olModel = p.id === 'balanced' && SHIPPED_OLLAMA && !suits ? SHIPPED_OLLAMA : ol.model;
         const olInstalled = sameTag(olModel, ol.model) ? ol.installed : Array.isArray(ol.names) ? ol.names.some((n) => sameTag(n, olModel)) : null;
         Object.assign(out, {
             engine, model: llama ? lc.model : olModel, modelLabel: llama ? lc.label : olModel,
@@ -288,7 +293,7 @@ function pickFor(id, box) {
         });
         if (!llama && p.id === 'balanced' && ol.model && !sameTag(olModel, ol.model)) out.reasons.push(`The farm's Ollama default is ${ol.model}: Balanced makes ${olModel} the default, the model the farm ships for documents, pictures and a little code.`);
         const vram = box.host && box.host.vramGb;
-        if (!llama && p.id === 'balanced' && vram && vram < TARGET_GB) out.reasons.push(`This GPU has ${Math.round(vram)} GB: ${olModel} is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.`);
+        if (!llama && p.id === 'balanced' && !suits && vram && vram < TARGET_GB) out.reasons.push(`This GPU has ${Math.round(vram)} GB: ${olModel} is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.`);
         const cat = S.matchModel(CATALOG, out.modelLabel || '');
         // Whether Ollama's model reads pictures: the capacity catalog's answer, else the farm's own for its default
         // (`box.ollama.vision`); null when neither knows. Review 2026-12-04: a model outside the catalog (qwen3:0.6b) was

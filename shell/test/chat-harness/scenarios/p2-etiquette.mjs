@@ -193,6 +193,10 @@ export default [
             h.eq(await completions(h) - before, 2, 'exactly one resend, not a storm');
             h.assert(/tok\/s/.test(reply.stats), `the answer really completed: ${reply.stats}`);
 
+            // The row wears its figures a moment before the slot is given back (the chat is read again in between):
+            // a slow Mac was read in that moment (2026-12-30).
+            await h.waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null), { timeout: 5000 })
+                .catch(() => { throw new Error('the slot never came back'); });
             const after = await sendSurface(h);
             h.eq(after.gov.foreground, 'idle', 'the slot came back');
             h.assert(!after.sendHidden && !after.sendDisabled, 'Send is usable again');

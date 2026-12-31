@@ -73,7 +73,8 @@ registerStrings('render', {
   pageNoInternet: 'This preview has no internet: what the page loads from {hosts} is missing.',
   pageError: 'The page stopped on an error: {message}',
   pageErrorAt: 'The page stopped on an error in {block}, line {line}: {message}',
-  pageStopped: 'The page stopped answering, so it was closed. Press Preview to run it again.',
+  // It, or something beside it: see previewLiveStalled (parts-preview.en.mjs).
+  pageStopped: 'This page was closed: it, or something running beside it, stopped answering. Press Preview to run it again.',
   pageBeside: 'Side by side',
   pageBesideTip: 'Open this page beside the chat with its code: change the code and watch the page change',
   pageEdited: 'edited',
@@ -106,7 +107,7 @@ registerStrings('render', {
   pageNoConsole: 'Nothing written with console.log yet.',
   pageErrAt: '{block}, line {line}',
   pageErrGoTip: 'Show this line in the code',
-  pageStalled: 'The page stopped answering (a loop that never ends?), so it was closed. Change the code, or press ▶ Run.',
+  pageStalled: 'This page was closed: it, or something running beside it, stopped answering. Press ▶ Run to start it again. If it closes again, look for a loop in its code.',
   pageReplaced: 'This page stopped because another page started (a Preview in the chat). Press ▶ Run to run it here again.',
   pageMore: '{n} more not shown',
   pagePopOut: 'Pop out',

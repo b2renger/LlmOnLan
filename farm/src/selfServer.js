@@ -18,6 +18,8 @@
 //   POST /lol/admin/basalt-model → a model of Basalt's library: {id, action: download (a download job) | serve (a job)} (token)
 //   POST /lol/admin/basalt-update → Basalt's release the farm pins, beside the old one: a download job (token)
 //   POST /lol/admin/basalt-settings → each person's window, people at once, pictures: one restart of Basalt (token)
+//   POST /lol/admin/strata-setup → set Strata up, for one person at home: a download job (token)
+//   POST /lol/admin/strata → {action: start | settings (parallel, vision) | remove}: a job (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
 //   POST /lol/admin/slots        → how many people served at once (token)
@@ -338,6 +340,8 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                     '/lol/admin/basalt-model': (b) => (b.action === 'download' ? control.basaltDownloadModel(b.id) : control.basaltServeModel(b.id)),
                     '/lol/admin/basalt-update': () => control.basaltUpdate(),
                     '/lol/admin/basalt-settings': (b) => control.basaltSettings(b),
+                    '/lol/admin/strata-setup': () => control.setupStrata(),
+                    '/lol/admin/strata': (b) => control.strataAction(b),
                     '/lol/admin/name': (b) => control.setAdvertisedName(b.name),
                     '/lol/admin/model/alias': (b) => control.setModelAlias(b.id, b.alias),
                     '/lol/admin/security': (b) => control.setFarmPassword(b.password),

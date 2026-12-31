@@ -162,7 +162,7 @@ export const TOOLS: McpTool[] = [
 
 // The words measured in step 0 (docs/spike/runs/apps_door): the right app offered 107 times in 108.
 const DO = 'To work in one: find_tools (its tools, one line each), describe_tools (how to call the ones you need, several at once), then run_tool. For a photo or a file of the person\'s, ask_for_file.';
-const RULES = `When the person asks for a thing one of these makes (a file, a picture, a layout, a model, a film, a page), help as usual, then offer the one that fits best, by its name, in one short sentence that says where it is; or do the work with an app if they asked you to. For a question, an explanation, advice, or a text, a table or code to read here, answer as usual and do not mention them, not even at the end.`;
+const RULES = `When the person asks for a thing one of these makes (a file, a picture, a layout, a model, a film, a page), begin your answer with the one that fits best: its name and where it is, in one short sentence, then help as usual; or do the work with an app if they asked you to. For a question, an explanation, advice, or a text, a table or code to read here, answer as usual and do not mention them, not even at the end.`;
 const TABS_LIST = `Tabs of LlmOnLan, at the top of this window (nothing to switch on: the person opens the tab and writes the request there):\n${TABS.map((t) => `- ${t.name}: ${t.what}.`).join('\n')}`;
 const RULES_QUIET = `Creative apps this person has switched on. ${DO} Use one when they ask for work in it.`;
 

@@ -74,4 +74,4 @@ Today's rules stay: a person presses Start, never a model; no emotion reading, n
 ## Questions
 
 1. **Steps 0 and 1 first?** Recommended: yes. They are small, and Converse gets better for everyone.
-2. **May I download Sophon-Realtime v2 for step 5** (about 22 GB)? Recommended: yes, for one evening. **Answered: yes (2026-12-30 19:40).** Downloaded the same evening; the trial waits for a free graphics card.
+2. **May I download Sophon-Realtime v2 for step 5** (about 22 GB)? Recommended: yes, for one evening. **Answered: yes (2026-12-30 19:40).** Downloaded the same evening. **It can't run beside this computer's open farm** (read 23:45): its own guide says 27 GB of graphics memory, which is free (45 GB), but on Windows a program's graphics memory also counts against the computer's own, where about 46 GB is left while Basalt serves, and its 22 GB of files are read through that memory too. If it runs out, the farm people use stops. So it needs one evening with the farm closed, as step 5 says. Its makers tried it on an H100 only.

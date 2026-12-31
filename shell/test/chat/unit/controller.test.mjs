@@ -597,6 +597,40 @@ export default (test) => {
     } finally { calls.restore(); }
   });
 
+  test('Stop pressed while the request is still being prepared ends the reply (it was lost: hosted Mac, 2026-12-30)', async () => {
+    // Stop is on screen from the moment the slot is taken, well before there is a generation to abort: the chat is
+    // read and the documents and the web are searched first. A press there did nothing, and the reply was written whole.
+    for (const how of ['stop', 'delete']) {
+      const { app, controller } = await makeWorld();
+      const calls = stubFetch(sseResponse(Array.from({ length: 400 }, (_, i) => chunk({ content: `tok${i} ` })), { gapMs: 5 }));
+      try {
+        app.registry.add(SLOTS.REQUEST_TRANSFORMS, { id: 'slow', order: 900, apply: () => sleep(60) });
+        const thread = controller.newThread();
+        const sent = controller.send({ text: 'long', parts: [], model: 'assistant' });
+        await sleep(20);
+        assert.equal(app.gov.state().foreground, 'streaming', 'Stop is on screen');
+        assert.equal(controller.isStreaming(), false, 'and nothing is asked yet');
+        if (how === 'stop') assert.equal(controller.stop(), true);
+        else await app.repo.deleteThread(thread.id);
+        const out = await Promise.race([sent, sleep(1000).then(() => null)]);
+        assert.ok(out !== null, `${how}: the reply ended`);
+        await settle();
+        assert.equal(app.gov.state().foreground, 'idle');
+        assert.equal(calls.length, 0, 'and the farm is asked nothing: no seat taken for nobody');
+        const path = await app.repo.getPath(thread.id);
+        if (how === 'stop') assert.equal(path[path.length - 1].status, 'aborted');
+        // The next one is not stopped by it.
+        if (how === 'delete') continue;
+        const next = controller.send({ text: 'again', parts: [], model: 'assistant' });
+        await sleep(120);
+        assert.equal(controller.isStreaming(), true, 'a press on Stop is for one reply');
+        controller.stop();
+        await next;
+        await settle();
+      } finally { calls.restore(); }
+    }
+  });
+
   test('stop() with nothing streaming runs the first ACTIVE cancel handler', async () => {
     const { app, controller } = await makeWorld();
     const ran = [];
