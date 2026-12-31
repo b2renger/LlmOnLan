@@ -440,6 +440,8 @@
     - **A model that does not start**: the engine's own way back (`basaltAgain`, `strataAgain`, `serveOnOllama`'s undo) restores the settings
       and the model of before, and the job says why. On Ollama the model is loaded once before the switch counts. A farm on an older Basalt gets the pinned
       release with the model, and goes back to its own if that one fails.
+    - **Scanned pages** are still read by Ollama's default beside Basalt or Strata: the E4B on a farm that began with it (`resolveOcrModel`), nothing
+      more to download.
     - `start: {id, engine}` in the config, beside `preset`, and `POST /lol/admin/start` (`dryRun`, `now`).
     - Checks: `npm test` (`starts:`, `Get started`), and a real `lol up` with a stand-in Basalt, Strata and Ollama for a PRO 6000, a Spark, an RTX 5090, an
       RTX 4070, a big Mac, a small one, and a farm on Basalt v0.8.0.
@@ -449,7 +451,7 @@
     vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`, made the
     default IN PLACE OF the old one and downloaded first when missing, its context measured inside the job; 2026-11-10,
     farm-v0.0.53: until then Ollama's default, whatever it was; since 2026-12-30, not released yet, a farm whose default is
-    the model the first setup picks for its card keeps it), so a farm serving llama.cpp switches to Ollama; the
+    the one `firstModel.js`'s table gives its card keeps it, and under 24 GB the 12B or the E4B too), so a farm serving llama.cpp switches to Ollama; the
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09

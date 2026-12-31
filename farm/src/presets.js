@@ -282,7 +282,7 @@ function pickFor(id, box) {
         const ctx = SHIPPED[engine].contextLength;
         // Balanced: the shipped model (downloaded first when it is not on this Ollama), or the farm's default where that is
         // one the first setup offers for a computer too small for it (firstModel.js: a 12 GB card keeps its 12B or its E4B)
-        // or picks for this one; the others: the farm's default.
+        // or its table gives this one; the others: the farm's default.
         const pick = chooseFirstModel(box.host);
         const suits = !!ol.model && [pick, ...(pick.from < TARGET_GB ? FIRST_MODELS.filter((m) => m.from < TARGET_GB) : [])].some((m) => sameTag(ol.model, m.id));
         const olModel = p.id === 'balanced' && SHIPPED_OLLAMA && !suits ? SHIPPED_OLLAMA : ol.model;

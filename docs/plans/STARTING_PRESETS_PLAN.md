@@ -41,7 +41,7 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
 - **For a class of 30 that starts at the same moment, only Fast holds.** General's card says so. On a DGX Spark, a class takes Fast.
 - **Two licences to show before the download.** Glimmer: Meta's usage policy says not for people under 18. Nano is a preview, and a business that sells access to it needs a separate licence.
 - **Only two Blackwell computers were measured.** On an RTX 50, a preset says *not measured on this card* and gives no number of people.
-- **General on a card under 59 GB was never tried,** and its button is grey and says so. Not *it doesn't fit*: Basalt can keep a part of Nano in the computer's memory (its own page, [mistral5.md](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md), lines 105 to 107:
+- **General on a card under 59 GB was never tried,** and its button is grey and says so. Not *it doesn't fit*: Basalt can keep a part of Nano in the computer's memory (its own page, [mistral5.md](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md), lines 76 and 77 in v0.10.0:
   *"With ample RAM, the card can cache copies of experts held in RAM (about 270 of 512 a layer on a 32 GB card)"*). Nobody has measured how fast that is. Glimmer can't be split that way: it needs its 19 GB on the card.
 - **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
 
