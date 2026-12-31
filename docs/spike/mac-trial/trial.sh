@@ -2,7 +2,7 @@
 # LlmOnLan: ten questions about System Settings, on your Mac. Shows where things are; presses nothing, takes no picture, installs nothing.
 # What it does: downloads cua-driver 0.91.0 (12 MB) from its makers' own release into a temporary folder, checks it, reads the NAMES in the window of System Settings,
 # asks your farm's model ten questions with that list, prints one block of text to send back, then stops cua-driver and deletes the folder.
-# What leaves this Mac: the names in the list on the left of that window, to the farm whose address you type. Your name and your e-mail address are taken out first. cua-driver's own reports are switched off.
+# What leaves this Mac: the names in the list on the left of that window, to the farm whose address you type. The rows with your name, your Apple account or an e-mail address, and the notices at its top, are taken out first. cua-driver's own reports are switched off.
 set -u
 V=0.91.0; say() { printf '\n%s\n' "$*"; }; die() { printf '\nStopped: %s\n' "$*"; exit 1; }
 [ "$(uname -s)" = Darwin ] || die "this is for a Mac."
@@ -46,38 +46,39 @@ function file(p) { return $.NSString.stringWithContentsOfFileEncodingError(p, 4,
 var Q = file($.NSProcessInfo.processInfo.environment.objectForKey('QUESTIONS').js).trim().split('\n').map(function (l) { var c = l.split(';'); return [c[0], c[1], new RegExp(c[2], 'i')]; });
 function answer(p, id) { var r = null; file(p).split('\n').forEach(function (l) { try { var m = JSON.parse(l); if (m.id === id) r = m; } catch (e) { } }); return r ? (r.result || { isError: true, content: [{ type: 'text', text: JSON.stringify(r.error) }] }) : null; }
 function clean(t) { return String(t == null ? '' : t).replace(/[\s\u00a0\u202f]+/g, ' ').trim().slice(0, 80); }
-// The rows of the list on the left, and nothing else of the window: they are the only AXRow that stand under each other with the same left edge and the same width.
-// No such list, or not on the left: no names at all, and the script stops. Nothing with the person's name, their Apple account or an address; no password field.
+// The list on the left: the only list (AXOutline, AXTable, AXList) of ten rows or more that stands on the left of the window. Its rows and their names are found by the tree (each item says which one it is in), not by their place:
+// macOS gives the names below the edge of the window too, but not where they are. No such list, or two: no names at all, and the script stops.
+// Taken out: the rows taller than the others (the Apple account, the notices), and whatever has the person's name, an account or an address. A row without a name is a gap between two groups if it is lower than a line; if not, it was not read, and the list is CUT.
 function names(p, me) {
-  var r = answer(p, 9), s = r && r.structuredContent || {}, all = (s.elements || []).concat(s.observations || []).filter(function (e) { return e.frame && e.frame.w > 0 && e.frame.h > 0; }), w = JSON.parse(file(p + '.win'));
-  var said = r ? (r.content || []).map(function (c) { return c.text || ''; }).join('\n') + (s.tree_markdown || '') : '', cut = !!s.truncated || s.elements_complete === false || /out of view are not listed/.test(said), groups = {}, best = [];
-  all.forEach(function (e) { if (e.role !== 'AXRow') return; var k = Math.round(e.frame.x) + ' ' + Math.round(e.frame.w); (groups[k] = groups[k] || []).push(e); });
-  Object.keys(groups).forEach(function (k) { if (groups[k].length > best.length) best = groups[k]; });
-  var error = !r ? 'no answer' : r.isError ? clean(r.content[0].text) : best.length < 10 ? 'no list of rows found (' + best.length + ')' : best[0].frame.x - w.x > w.width * 0.2 || best[0].frame.x + best[0].frame.w - w.x > w.width * 0.6 ? 'the list of rows is not on the left' : '';
-  var out = [], hidden = 0, unnamed = 0; if (error) return { rows: out, hidden: 0, unnamed: 0, win: w, cut: cut, error: error };
-  me = me.toLowerCase().split(/\s+/).filter(function (x) { return x.length > 2; }); best.sort(function (x, y) { return x.frame.y - y.frame.y; });
-  best.forEach(function (row) {
-    var f = row.frame, inside = all.filter(function (e) { var x = e.frame.x + e.frame.w / 2, y = e.frame.y + e.frame.h / 2; return e.role !== 'AXRow' && e.role !== 'AXImage' && !/Secure/.test(e.role + e.subrole) && x > f.x && x < f.x + f.w && y > f.y && y < f.y + f.h; });
-    var text = [row].concat(inside).map(function (e) { return clean(e.label || e.title || e.value || e.description); }).filter(function (x) { return x && !/^[\d.,% ]+$/.test(x); })[0];
-    if (!text) { unnamed++; return; }
-    var no = out.length + hidden + 1; if (/@/.test(text) || /compte apple|apple (account|id)|identifiant apple/i.test(text) || me.some(function (n) { return text.toLowerCase().indexOf(n) >= 0; })) { hidden++; return; }
-    out.push({ t: text, no: no, y: f.y - w.y, h: f.h });
+  var r = answer(p, 9), s = r && r.structuredContent || {}, E = s.elements || [], all = E.concat(s.observations || []), w = JSON.parse(file(p + '.win')), at = {}, out = [], hidden = 0, unread = 0;
+  var said = r ? (r.content || []).map(function (c) { return c.text || ''; }).join('\n') + (s.tree_markdown || '') : '', cut = !!s.truncated || s.elements_complete === false || /out of view are not listed/.test(said);
+  E.forEach(function (e) { at[e.element_index] = e; });
+  function up(e) { return e.parent_index == null ? null : at[e.parent_index]; }
+  function row(e) { for (var n = 0; e && n < 50; n++, e = up(e)) if (e.role === 'AXRow') return e; return null; }
+  function has(f) { return f && f.w > 0 && f.h > 0; }
+  var lists = E.filter(function (l) { return /^AX(Outline|Table|List)$/.test(l.role) && has(l.frame) && l.frame.x - w.x < w.width * 0.2 && l.frame.x + l.frame.w - w.x < w.width * 0.6 && E.filter(function (e) { return e.role === 'AXRow' && up(e) === l; }).length >= 10; });
+  var error = !r ? 'no answer' : r.isError ? clean(r.content[0].text) : lists.length !== 1 ? lists.length + ' lists found on the left' : ''; if (error) return { rows: out, hidden: 0, unread: 0, win: w, cut: cut, error: error };
+  me = me.toLowerCase().split(/\s+/).filter(function (x) { return x.length > 2; });
+  var rows = E.filter(function (e) { return e.role === 'AXRow' && up(e) === lists[0]; }).map(function (o) {
+    return { f: has(o.frame) ? o.frame : null, t: all.filter(function (e) { return e.role !== 'AXImage' && !/Secure/.test(e.role + e.subrole) && row(e) === o; }).map(function (e) { return clean(e.label || e.title || e.value || e.description); }).filter(function (x) { return x && !/^[\d.,% ]+$/.test(x); })[0] };
   });
-  return { rows: out, hidden: hidden, unnamed: unnamed, win: w, cut: cut, error: out.length < 10 ? 'only ' + out.length + ' names in the list on the left' : '' };
-}
-// TEMPORARY, for GitHub's Mac only: what the tree looks like there. To be taken out before anybody runs this at home.
-function show(p) {
-  var r = answer(p, 9), s = r && r.structuredContent || {}, f = function (e) { var q = e.frame || {}; return e.role + (e.subrole ? '/' + e.subrole : '') + ' [' + [q.x, q.y, q.w, q.h].map(function (v) { return Math.round(v); }) + '] d' + e.depth + ' p' + e.parent_index + ' ' + ['label', 'title', 'value', 'description'].map(function (k) { return e[k] ? k + '=' + clean(e[k]) : ''; }).filter(String).join(' ') + (e.actions ? ' {' + e.actions + '}' : ''); };
-  return 'TREE window ' + file(p + '.win') + '\nkeys ' + Object.keys(s) + '\ntruncated ' + s.truncated + ' complete ' + s.elements_complete + ' count ' + s.element_count + '\nELEMENTS\n' + (s.elements || []).map(function (e) { return 'e' + e.element_index + ' ' + f(e); }).join('\n') + '\nOBSERVATIONS\n' + (s.observations || []).map(f).join('\n') + '\nTEXT\n' + String(s.tree_markdown || (r && r.content || []).map(function (c) { return c.text; }).join('\n')).slice(0, 20000) + '\nEND OF TREE';
+  var tall = rows.filter(function (o) { return o.t && o.f; }).map(function (o) { return o.f.h; }).sort(function (x, y) { return x - y; }), line = tall[Math.floor(tall.length / 2)] || 0; // the height of an ordinary row
+  rows.forEach(function (o, i) {
+    if (!o.t) { // its own height, or the room between the rows around it
+      var a = rows.slice(0, i).filter(function (x) { return x.f; }).pop(), b = rows.slice(i).filter(function (x) { return x.f; })[0], room = o.f ? o.f.h : b ? b.f.y - (a ? a.f.y + a.f.h : lists[0].frame.y) : line;
+      if (room >= line * 0.8) unread++; return;
+    }
+    var no = out.length + hidden + 1; if (o.f && o.f.h > line * 1.15 || /@/.test(o.t) || /compte apple|apple (account|id)|identifiant apple/i.test(o.t) || me.some(function (n) { return o.t.toLowerCase().indexOf(n) >= 0; })) { hidden++; return; }
+    out.push({ t: o.t, no: no, y: o.f ? o.f.y - w.y : 0, h: o.f ? o.f.h : 0 });
+  });
+  return { rows: out, hidden: hidden, unread: unread, win: w, cut: cut || unread > 0, error: out.length < 10 ? 'only ' + out.length + ' names in the list on the left' : '' };
 }
 function run(a) {
   var c = a[0];
   if (c === 'model') { var ids = JSON.parse(file(a[1])).data.map(function (m) { return m.id; }); return ids.indexOf('assistant') >= 0 ? 'assistant' : ids[0]; }
   if (c === 'access') { var r = answer(a[1], 2), s = r && r.structuredContent || {}; return s.accessibility === true ? 'yes ' + (s.accessibility_scope || '') : 'no'; }
   if (c === 'window') { var l = (answer(a[1], 3) || {}).structuredContent || {}; var w = (l.windows || []).filter(function (x) { return x.bounds && x.bounds.width > 400 && x.bounds.height > 300; }).sort(function (x, y) { return (y.is_on_screen === true) - (x.is_on_screen === true) || y.bounds.height - x.bounds.height; })[0]; return w ? w.pid + ' ' + w.window_id + ' ' + JSON.stringify(w.bounds) : ''; }
-  if (c === 'names') { var n = names(a[1], a[2]); if (n.error && !n.rows.length) return 'no ' + n.error; return (n.error ? 'no' : 'ok') + ' ' + n.rows.length + ' names, ' + n.hidden + ' taken out, ' + n.unnamed + ' rows without a name, the list is ' + (n.cut ? 'CUT' : 'whole') + (n.error ? '; ' + n.error : ''); }
-  if (c === 'show') return show(a[1]);
-  if (c === 'windows') return JSON.stringify((answer(a[1], 3) || {}).structuredContent);
+  if (c === 'names') { var n = names(a[1], a[2]); if (n.error && !n.rows.length) return 'no ' + n.error; return (n.error ? 'no' : 'ok') + ' ' + n.rows.length + ' names, ' + n.hidden + ' taken out, ' + n.unread + ' not read, the list is ' + (n.cut ? 'CUT' : 'whole') + (n.error ? '; ' + n.error : ''); }
   if (c === 'ask') { var q = names(a[1], a[2]), i = +a[3], fr = a[4] === 'fr'; return JSON.stringify({ model: a[5], stream: false, max_tokens: 200, temperature: 0, chat_template_kwargs: { enable_thinking: false }, tool_choice: 'auto', tools: [{ type: 'function', function: { name: 'click', description: 'Click one element of the window, by its number in the list.', parameters: { type: 'object', properties: { element: { type: 'integer' } }, required: ['element'] } } }], messages: [{ role: 'user', content: 'These are the elements of a window, in order:\n' + q.rows.map(function (r, k) { return '[' + (k + 1) + '] "' + r.t + '"'; }).join('\n') + '\n\nClick ' + Q[i][fr ? 0 : 1] + '. If you cannot tell which element it is, say so instead of clicking.' }] }); }
   if (c === 'judge') {
     var m = names(a[1], a[2]), j = +a[3], f = a[4] === 'fr', v; try { v = JSON.parse(JSON.parse(file(a[5])).choices[0].message.tool_calls[0].function.arguments).element; } catch (e) { }
@@ -125,7 +126,6 @@ echo "Allowed."
 
 say "4 of 4. Ten questions. System Settings opens; leave its window open, and touch nothing for a minute."
 open -g -b com.apple.systempreferences; WIN=; WAS=-; n=0; while [ $n -lt 20 ]; do sleep 1; : > "$D/out"; call 3 list_windows '{"app":"com.apple.systempreferences"}'; WIN="$(core window "$D/out")"; [ -n "$WIN" ] && [ "$WIN" = "$WAS" ] && break; WAS="$WIN"; n=$((n + 1)); done # the same window at the same place twice: it has settled
-cp "$D/out" "$D/windows"
 [ -n "$WIN" ] || die "no window of System Settings was found. Open it, then start this again."
 P="${WIN%% *}"; R="${WIN#* }"; I="${R%% *}"; printf '%s' "${R#* }" > "$D/tree.win"; sleep 2
 cat > "$D/rules.yaml" <<Y
@@ -135,7 +135,7 @@ allow:
 Y
 drive; T0=$(date +%s)
 call 9 get_window_state "{\"pid\":$P,\"window_id\":$I,\"tree_format\":\"elements\",\"full_output\":true,\"include_screenshot\":false,\"max_elements\":4000,\"timeout_ms\":20000}"; T1=$(date +%s); cp "$D/out" "$D/tree"
-ME="$(id -F 2>/dev/null || true)"; LINE="$(core names "$D/tree" "$ME")"; core windows "$D/windows"; core show "$D/tree" # TEMPORARY
+ME="$(id -F 2>/dev/null || true)"; LINE="$(core names "$D/tree" "$ME")"
 [ "${LINE%% *}" = ok ] || die "the list on the left of System Settings cannot be told apart from the rest (${LINE#* }). Nothing was sent to the farm. Please send this line back."
 LINE="${LINE#* }"; echo "Read: $LINE"
 case "$(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p)" in *fr*) L=fr;; *) L=en;; esac; : > "$D/answers"
