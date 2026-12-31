@@ -402,4 +402,4 @@ export function handDoor() { return preloadProp('hand', ['apps', 'watch', 'base'
 /** The tables a person gave to a film (src/main/tables.ts), or null on a build without it. */
 export function tablesDoor() { return preloadProp('tables', ['of']); }
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
-export function shotsDoor() { return preloadProp('shots', ['cards', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }
+export function shotsDoor() { return preloadProp('shots', ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }

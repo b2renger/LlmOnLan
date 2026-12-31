@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which typeface?</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff4e6; color: #3a2411; font: 18px/1.5 Georgia, serif; }
+  main { width: min(560px, 90vw); }
+  .answers { display: grid; gap: 10px; margin: 18px 0; }
+  .answers button { text-align: left; background: #fff; border: 2px solid #e8c9a4; border-radius: 10px; padding: 12px 16px; font: inherit; color: inherit; cursor: pointer; }
+  .answers button:disabled { cursor: default; color: inherit; }
+  .answers .right { border-color: #3a8a4d; background: #e7f6ea; }
+  .answers .wrong { border-color: #b8402a; background: #fbe6e1; }
+  #next { background: #3a2411; color: #fff; border: 0; border-radius: 10px; padding: 12px 22px; font: inherit; cursor: pointer; }
+  #next:disabled { opacity: .35; cursor: default; }
+</style>
+</head>
+<body>
+<main>
+  <p id="where"></p>
+  <h1 id="ask"></h1>
+  <div class="answers" id="answers"></div>
+  <p id="say" role="status"></p>
+  <button id="next">Next</button>
+</main>
+<script src="quiz.js"></script>
+</body>
+</html>

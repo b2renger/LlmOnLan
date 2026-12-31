@@ -35,7 +35,7 @@ LlmOnLan/
                          #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
                          #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
-                         #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs)
+                         #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs), film-cards.mjs (the form of a ComfyQ card)
         design/          #     svg-sanitize.mjs
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),

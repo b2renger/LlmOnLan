@@ -10878,7 +10878,7 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     const standby = render(adminState({ strata, externalConfigured: true }));
     assert.ok(/data-serve="strata">Serve with Strata<\/button>/.test(standby), 'the switch');
     assert.ok(!standby.includes('id="eng-external"'), 'one section for it, not two');
-    assert.ok(/id="stseats" type="number" min="1" max="8" value="2"/.test(standby) && /id="stvis" type="checkbox" checked/.test(standby), 'its two settings');
+    assert.ok(/id="stseats" type="number" min="1" max="8" value="2"/.test(standby) && /id="stvis" type="checkbox" checked/.test(standby), 'its settings');
     assert.ok(/data-strata="settings" disabled/.test(standby) && /data-strata="remove">Remove Strata/.test(standby), 'Apply waits for a change; Remove');
     const unfit = render(adminState({ strata: { ...strata, why: 'Update the driver.' }, externalConfigured: true }));
     assert.ok(/data-serve="strata" disabled/.test(unfit) && sec(unfit).includes('Update the driver.'), 'set up on a computer that cannot run it now: the switch is off and says why');
@@ -10903,6 +10903,46 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     assert.deepEqual(sent[0], ['/lol/admin/backend', { engine: 'external' }]);
     assert.ok(asked[0].startsWith('Switch to Strata? It loads its model: about a minute'), asked[0]);
     assert.ok(!/keeps running and keeps its share of the GPU/.test(render.switchConfirm(adminState({ backend, strata: { ...strata, running: true } }), 'ollama')), 'the farm stops its own Strata');
+});
+
+test('Strata: the context is the operator\'s. Every size up to what the model reads, whatever the card; only what is no size of the model is refused; a size written in the file is kept', () => {
+    const s = require('../src/strata');
+    const ex = { contextLength: 32768, parallel: 2, vision: true }; const tiny = { vramGb: 8, ramGb: 63 };
+    for (const w of s.WINDOWS) if (w !== 32768) assert.deepEqual(s.settingsPatch({ contextLength: w, parallel: 4, vision: true }, ex, tiny), { patch: { contextLength: w, parallel: 4, vision: true } }, String(w));
+    assert.equal(s.WINDOWS[s.WINDOWS.length - 1], 1048576, 'all the model reads');
+    assert.ok(s.WINDOWS.includes(s.WINDOW));
+    for (const bad of [2097152, 0, -1, '131072', 100000.5, null, NaN]) assert.match(s.settingsPatch({ contextLength: bad, parallel: 2, vision: true }, ex, tiny).error, /^Context per person: 8k.*1M tokens/, String(bad));
+    assert.deepEqual(s.settingsPatch({ contextLength: 32768, parallel: 2, vision: true }, ex, tiny), { same: true });
+    assert.deepEqual(s.settingsPatch({ contextLength: 100000, parallel: 1, vision: true }, { ...ex, contextLength: 100000 }, tiny).patch, { contextLength: 100000, parallel: 1, vision: true }, 'a size of the file, kept');
+    assert.deepEqual(s.settingsPatch({ parallel: 3, vision: true }, ex, tiny).patch.contextLength, 32768, 'not said: as it is');
+    assert.match(s.settingsPatch({ contextLength: 65536, parallel: 8, vision: true }, ex, tiny).error, /People at once: 1 to 4/);
+    assert.match(s.settingsPatch({ contextLength: 65536, parallel: 2 }, ex, tiny).error, /Pictures/);
+    const a = s.launchArgs({ ...strataBlock().external, contextLength: 1048576 });
+    assert.equal(a[a.indexOf('--context') + 1], '1048576', 'what it is started with');
+});
+
+test('panel: Strata\'s context, with what it can take on this computer said before Apply. It warns, and Apply stays on', () => {
+    const forWhom = require('../src/strata').FOR_WHOM; const { WINDOWS, ROOM } = require('../src/strata');
+    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true, windows: WINDOWS, room: { ...ROOM, vramGb: 12, ramGb: 64 } };
+    const show = (more = {}) => engSection(loadPanel()(adminState({ strata: { ...strata, ...more }, externalConfigured: true })), 'strata');
+    const calm = show();
+    assert.ok(/<select id="stctx">/.test(calm) && /<option value="32768" selected>32k tokens<\/option>/.test(calm), 'the menu, on what it serves with');
+    for (const w of ['8k', '16k', '64k', '128k', '256k', '512k']) assert.ok(calm.includes(`>${w} tokens</option>`), w);
+    assert.ok(calm.includes('>1M tokens, all this model can read</option>'));
+    assert.ok(calm.includes('2 full contexts of 32k: about <b>0.9 GB</b> of the graphics card and <b>1.0 GB</b> of the computer\'s memory') && !calm.includes('warnline'), calm.slice(calm.indexOf('2 full'), calm.indexOf('2 full') + 300));
+    const big = show({ contextLength: 262144, parallel: 4 });
+    assert.ok(big.includes('about <b>14 GB</b>') && big.includes('Together, more than this card holds beside the model') && big.includes('5.5 GB of its 12'), 'the card, for everybody');
+    assert.ok(big.includes('keeps about 8.0 GB of conversations'), 'the ordinary memory');
+    const small = { ...ROOM, vramGb: 8, ramGb: 128 }; const quick = (more) => show({ room: small, ...more }).includes('<b>one person at once</b> is much faster');
+    assert.deepEqual([quick({ contextLength: 131072, parallel: 2 }), quick({ contextLength: 131072, parallel: 1 }), quick({ contextLength: 32768, parallel: 2 }), big.includes('is much faster')], [true, false, false, false], 'said where it was measured: a small card, a long context, more than one');
+    const huge = show({ contextLength: 1048576, parallel: 1, room: small });
+    assert.ok(huge.includes('A full context of 1M: about <b>14 GB</b>') && huge.includes('One context alone is more than this card holds') && !huge.includes('Together') && !huge.includes('set aside from the start'), 'the card, for one');
+    assert.ok(show({ contextLength: 100000 }).includes('<option value="100000" selected>'), 'a size written in the file is in the menu');
+    assert.ok(!loadPanel()(adminState({ backend: { engine: 'external', alias: 'assistant', model: 'Qwen4 35B-A3B · Strata', contextLength: 131072, contextPerSlot: 131072, slots: 2, baseUrl: 'http://127.0.0.1:8782/v1' }, strata: { ...strata, contextLength: 131072, running: true }, externalConfigured: true })).includes('the only window'), 'no line says that one size only was tried');
+    // The one thing a person can do about it is up to them: a change turns Apply on, whatever it would take.
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
+    assert.ok(/data-strata="settings"\$\{changed && !jobRunning \? '' : ' disabled'\}/.test(src), 'Apply waits for a change and for nothing else');
+    assert.ok(src.includes("for (const id of ['#stctx', '#stseats', '#stvis'])") && src.includes("strataEdit = { contextLength: Number(app.querySelector('#stctx').value)"), 'the menu is read');
 });
 
 // ---- Three presets to get a farm started (docs/plans/STARTING_PRESETS_PLAN.md, approved by the owner 2026-12-31; src/starts.js) ----

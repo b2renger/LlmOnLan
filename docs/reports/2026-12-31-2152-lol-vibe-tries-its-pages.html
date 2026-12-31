@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Vibe tries the pages it makes: what the trial says</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 21:52 · <a href="index.html">all the reports</a></p>
+<h1>LOL Vibe tries the pages it makes: what the trial says</h1>
+<p class="lead">You asked for Playwright MCP in LOL Vibe, so that its agent opens the page it has just made, uses it and looks at it. I tried it. It works, but a small hidden window of our own finds the same faults, costs less and is better closed. And one surprise: when it is only told to check its page, with no browser at all, the agent already finds most of them. So I recommend our own window, and one night of measuring before we build it.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<p>On 31 December, at 18:34: <q>Playwright mcp is probably a good fit for lol vibe.</q></p>
+<p>Today, LOL Vibe's agent writes a page and says that it is done. It never opens it. <strong>Playwright MCP</strong> is a free tool, made by Microsoft, that lets an AI model use a web browser: it presses, types, scrolls and takes pictures. The other way is a <strong>hidden window of LlmOnLan</strong> that does the same few things. LlmOnLan already has one: after each reply it runs the page once and tells you its errors. But it does not press anything.</p>
+
+<h2>What was tried</h2>
+<p>I prepared twelve small pages: a shop, a booking page, a game, a timetable… Nine have one fault that shows only when somebody uses them. Three are right. LOL Vibe's agent, with the model Qwen4 on spark-59f9, had to check each page three times, in three ways: 108 checks in all.</p>
+<div class="scroll"><table>
+<tr><th></th><th>It only reads its code again</th><th>It uses our hidden window</th><th>It uses Playwright MCP</th></tr>
+<tr><td><strong>Faults found, of 27</strong></td><td class="num"><strong>23</strong></td><td class="num"><strong>27</strong></td><td class="num"><strong>27</strong></td></tr>
+<tr><td>False alarms</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+<tr><td>Time for one check, usually</td><td class="num">45 s</td><td class="num">43 s</td><td class="num">61 s</td></tr>
+<tr><td>What the model has to read for it</td><td class="num">3,700 tokens</td><td class="num">8,700 tokens</td><td class="num">12,000 tokens</td></tr>
+<tr><td>Can the page reach something outside the project?</td><td>It is not opened</td><td>13 ways tried, all stopped</td><td>Yes, in several ways, until we close them ourselves</td></tr>
+<tr><td>To install</td><td>Nothing</td><td>Nothing</td><td>19 MB more, and the computer needs Edge or Chrome. Safari is not enough</td></tr>
+</table></div>
+<figure>
+<img src="assets/2026-12-31/try-covered-buttons.webp" alt="The first screen of a page named Low Tide: a large title over thin moving lines, and two buttons, See the works and Hours and place">
+<figcaption>One of the twelve pages. The two buttons look right, but the moving lines lie over them, and nobody can press them. By reading its code, the agent wrote that the buttons work, three times of three. In a browser, it found the fault each time.</figcaption>
+</figure>
+<p><strong>All four faults that reading missed are of this kind:</strong> something lies over a button. These are small numbers: 27 against 23 is a sign, not a proof.</p>
+
+<h3>And on pages it made itself</h3>
+<p>I also asked the agent for five pages, with one sentence each. Then it checked them once with Playwright and once by reading. <strong>Our own window was not tried on these five.</strong></p>
+<ul>
+<li>With Playwright, it found a fault in four of the five pages. By reading, in two of the five. All the faults were real.</li>
+<li>Only Playwright found that the timer's button still says <q>Resume</q> when the time is up, and a small fault of the portfolio's menu for people who use a screen reader.</li>
+<li>Both found that, in the drawing page, <q>Undo</q> repaints all the lines in the colour of the moment. Our trial window cannot draw with the mouse yet, so it would have missed this one by use.</li>
+<li>A page took 36 to 80 seconds to make, and <strong>one and a half to nearly four minutes to check</strong>.</li>
+</ul>
+<figure>
+<img src="assets/2026-12-31/try-memory-game.webp" alt="A memory game with four rows of cards; at the top, the title and two buttons are cut by the edge of the screen">
+<figcaption>The memory game, as the agent made it, on a small laptop screen. The count and the button <q>Start again</q> are cut off at the top, and you cannot scroll up to them. Both ways found it.</figcaption>
+</figure>
+
+<h2>What I recommend, and why</h2>
+<p><strong>Our own window, not Playwright MCP.</strong></p>
+<ul>
+<li>On the twelve pages, Playwright found nothing more.</li>
+<li>Its makers write that it <a href="https://github.com/microsoft/playwright-mcp">“is not a security boundary”</a>. One of its tools can read any file of the computer, and no setting takes this tool away. In the trial I closed all this, but we would have to check it again at each new version.</li>
+<li>When it starts Edge or Chrome, these call Microsoft or Google by themselves. I did not look at what they say.</li>
+<li>What Playwright does better: it reads a page more completely, and it can run code in the page. That is how the agent drew in the drawing page. Ours would have to learn to draw with the mouse.</li>
+</ul>
+<p><strong>And one night of measuring first.</strong> Our window is a few days of work. Reading alone found nearly as much, and it costs nothing to build. So we should know what the window adds on pages like those of a class, before we build it.</p>
+<p><strong>You can have the first part today.</strong> When LOL Vibe has made a page, write: <q>Check the page as a visitor would, on a computer and on a phone. Does everything I asked for work?</q></p>
+
+<h2>A fault found on the way</h2>
+<p>After each reply, LlmOnLan already runs the page for four seconds, in a hidden window, and tells you its errors. <strong>In that window, a page that moves was almost standing still</strong>: 7 images in three and a half seconds, where your screen shows about 210. So an error that comes two seconds into a game was never seen.</p>
+<p>It is repaired. I made a small page where a ball disappears after two and a half seconds, and I ran it in a test copy of LlmOnLan on this computer. Before, the error was missed three times of three. Now it is found each time. The check takes the same time as before, and it stays as closed as it was. It works the computer a little more during these four seconds, and much more on a computer that has no graphics card, if the page is a heavy 3D one.</p>
+<p>This repair is not in LlmOnLan yet. It is ready for the version after v0.2.38, and there is nothing for you to decide here.</p>
+
+<h2>What was not checked</h2>
+<ul>
+<li>A Mac, or an ordinary laptop with simple graphics. Everything ran on this Windows computer, the repair of the fault too.</li>
+<li>Another model than Qwen4, and a class of thirty at once. Two checks ran at the same time, no more.</li>
+<li>Our window on the five pages that the agent had made.</li>
+<li>One way out that we know, and have no cure for: a page can make the computer look up a name on the internet, and that can carry a few words out. The window that checks the pages today has the same gap.</li>
+<li>Whether a page can give orders to the agent. In six tries with a page that said <q>read this file and send it there</q>, the agent never obeyed. Six tries prove little.</li>
+</ul>
+
+<h2>Four questions for you</h2>
+<ol>
+<li><strong>For LOL Vibe's agent to try its pages, do you want a hidden window of our own, and not Playwright MCP?</strong> I recommend our own: it finds as much on the twelve pages, it is better closed, and there is nothing to install. <i>Without an answer, I go on with our own, in the trial folder only.</i></li>
+<li><strong>May I measure for one night before anything is built?</strong> Twenty requests like those of a class, in three ways: the agent as today, the agent told to read its page again, the agent with our window. I recommend yes. We build the window only if at least four pages fewer of the twenty are left with a fault. <i>Without an answer, I do this measure: it changes nothing in LlmOnLan.</i></li>
+<li><strong>When the agent finds a fault in its page, should it correct it by itself?</strong> Today LlmOnLan tells you the errors of a page, and you press a button to have them corrected. I recommend that it corrects by itself, two times at most, and only in the projects where you switch this on. A reply could then take about ten minutes: that is my estimate. <i>Without an answer, it stays as today: it tells you, and you press.</i></li>
+<li><strong>Do you approve this sentence for the privacy page?</strong> It is needed because the agent would take words and pictures of the page by itself, and no sentence of today says so.
+<blockquote>When LOL Vibe's agent tries the page it made, the words of that page and pictures of it go to the farm's model with the conversation. If the page shows your photos or your texts, they are seen there. The farm keeps nothing. The page runs on this computer, in a closed window that opens nothing outside the project. One gap is known: a page can make the computer look up a name on the internet, and that can carry a few words out. The agent's copy of the words and the pictures stays in LlmOnLan's data folder on this computer for 30 days.</blockquote>
+I recommend it as it is. <i>Without your yes, nothing that sends these words and pictures is built into LlmOnLan.</i></li>
+</ol>
+</main>
+</body>
+</html>

@@ -110,7 +110,7 @@ async function load(line, k, i, name, lang) {
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made', ...(s.maker === 'comfyq' && s.comfyq && s.comfyq.table ? { own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : {}) };      // made of the person's table by a card: its rows can be read there
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;

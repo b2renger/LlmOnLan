@@ -1,0 +1,8 @@
+{
+  "about": "A third part, 2026-12-31 at 20:57: the agent makes these pages itself, then checks them. No fault is planted; each claim is tried by hand.",
+  "memory": { "asked": "Make a memory game: sixteen cards face down, two by two, with simple drawings made in code. Count the moves, say when it is won, and let me start again. It must work on a phone and on a computer." },
+  "crit": { "asked": "Make a timer for our presentations: I write the names of the people who present, each one has five minutes. Start, pause, next person. A bar shows the time left and turns red in the last minute. I put it on the big screen." },
+  "month": { "asked": "Make a calendar of the month: I press a day and write a note, the days with a note are marked, I can go to the month before and after, and the notes are still there tomorrow. For phone and computer." },
+  "folio": { "asked": "Make my portfolio: a menu that opens on a phone, twelve works drawn in code, buttons to filter them by year, and a work opens big with arrows to go to the next one and Escape to close." },
+  "pad": { "asked": "Make a drawing page: I draw with the mouse or the finger, choose a colour and the size of the brush, undo, clear, and save my drawing as a picture." }
+}

@@ -1,0 +1,12 @@
+body { margin: 0; font: 16px/1.45 "Helvetica Neue", Arial, sans-serif; color: #111; background: #fafafa; }
+header { padding: 28px 28px 8px; }
+h1 { margin: 0 0 14px; font-size: 44px; letter-spacing: -1px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { border: 1px solid #111; background: none; padding: 7px 14px; border-radius: 99px; font: inherit; cursor: pointer; }
+.filters button[aria-pressed=true] { background: #111; color: #fff; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; padding: 28px; }
+.work { cursor: pointer; }
+.work .sheet { aspect-ratio: 3 / 4; }
+.work p { margin: 8px 0 0; }
+dialog { border: 0; padding: 20px; }
+dialog .sheet { width: 300px; aspect-ratio: 3 / 4; }

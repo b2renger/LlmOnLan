@@ -162,7 +162,9 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         show: false, width: 640, height: 400,
         // disableDialogs: a page's alert(), confirm(), prompt() would show on the person's screen from a hidden window
         // (and a blocking alert would read as a loop); they return at once instead.
-        webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, disableDialogs: true },
+        // offscreen: in a window that is never shown, a page that draws gets two or three frames a second, so a game or a sketch
+        // was checked on its first instants only; drawn in memory, it gets its sixty (2026-12-31; k32's late error).
+        webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, disableDialogs: true, offscreen: true },
     });
     const wc: WebContents = win.webContents;
     // A page's print() opens the system's print dialog from the MAIN process and holds it: the run never ended

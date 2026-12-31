@@ -96,6 +96,15 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .film-comfyq, .film-blender { display: flex; flex-direction: column; gap: 8px; }
 .film-comfyq .btn-accent, .film-cq-stop { flex: 1 1 100%; justify-content: center; padding: 6px 10px; }
+.film-cd-fields { display: flex; flex-direction: column; gap: 8px; }
+.film-cd-more > label { margin-top: 8px; }
+.film-cd-more { font-size: 12px; }
+.film-cd-more > summary { cursor: pointer; color: var(--muted); }
+.film-comfyq .chat-proj-note { margin: 0; }
+.film .film-cd-warn { color: var(--amber); }
+.film .film-cd-text { min-height: calc(1lh + 16px); }
+.film .film-cd-colour { height: 30px; padding: 3px; }
+.film-cd-pic { max-width: 100%; max-height: 120px; align-self: flex-start; border-radius: 4px; }
 .film-cost { margin: 0; }
 .film-hand { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .film-label { color: var(--muted); }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The farm v0.0.74 is on GitHub: you set Strata's context</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 21:35 · <a href="index.html">all the reports</a></p>
+<h1>The farm v0.0.74 is on GitHub: you set Strata's context</h1>
+<p class="lead">From 8k to 1M tokens for each person, in the panel. It says what that takes of the graphics card and of the computer's memory, and it never refuses.</p>
+</header>
+<main>
+<p><a href="https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.74">The installers are here</a>: Windows, Mac (M1 and later) and Linux on ARM (the Sparks).</p>
+
+<h2>Where to find it</h2>
+<p>In the panel, open the <b>Strata</b> section. <b>Context per person</b> is beside <i>People at once</i> and <i>Pictures</i>, with one <b>Apply</b>. Strata restarts in about a minute. If a size does not start, the settings you had before come back.</p>
+<p><img src="assets/2026-12-31/farm-0074-context.png" alt="The Strata section of the panel, on a computer with a card of 8 GB: 128k tokens for 2 people, and what it takes"></p>
+
+<h2>What a full context takes, for each person</h2>
+<table>
+<tr><th>Context</th><th>Graphics card</th><th>Computer's memory</th></tr>
+<tr><td>32k (at first)</td><td class="num">0.4 GB</td><td class="num">0.5 GB</td></tr>
+<tr><td>128k</td><td class="num">1.8 GB</td><td class="num">2.1 GB</td></tr>
+<tr><td>256k</td><td class="num">3.5 GB</td><td class="num">4.1 GB</td></tr>
+<tr><td>1M, all the model reads</td><td class="num">14 GB</td><td class="num">17 GB</td></tr>
+</table>
+<p>128k and 1M come from the measures, the two others from the same rate. With two people or more, one whole context is reserved when Strata starts.</p>
+
+<h2>For long documents on a small card, choose one person</h2>
+<table>
+<tr><th>128k, on a card held to 8 GB</th><th>First word on a new long text</th></tr>
+<tr><td>Set for 1 person</td><td class="num">13 s</td></tr>
+<tr><td>Set for 2 people</td><td class="num">79 to 88 s</td></tr>
+</table>
+<p>For one person, Strata puts in the computer's memory what the card cannot hold. For two, it does not, and I don't know why. The panel gives this advice itself on a card under 12 GB.</p>
+<p>A long context also slows short answers on a small card, for two people: 37 tokens a second with 128k, against 49 with 32k.</p>
+
+<h2>Two answers of mine to correct</h2>
+<ul>
+<li>At 19:38 I gave you 1.4 GB of the card for 128k and 11 GB for 1M. Those were its maker's figures. Measured, it is <b>1.8 GB and 14 GB</b>.</li>
+<li>At 19:55 I gave you 48 tokens a second against 77. The question I had used was a bad one. It is <b>37 against 49</b>.</li>
+</ul>
+
+<h2>The other engines</h2>
+<p>I read the code of each one for your rule, <i>"we can only warn"</i>. Ollama, llama.cpp and Basalt never refuse a size for the memory it takes. vLLM does in one case: when a single conversation does not fit in the memory you gave it, because vLLM itself would not start. The panel then says how many GB one conversation needs, and you can give it more in the same place. No engine goes past what its model can read.</p>
+
+<h2>Also in this version</h2>
+<p>A farm that switches from a server you started by hand to a model of the list no longer keeps that server's name. On spark-2cb5, Glimmer answered under the name <i>Mistral 5 Nano</i>.</p>
+
+<h2>What was checked</h2>
+<table>
+<tr><td>The farm's own tests</td><td>398 passed, and the Farm app's own</td></tr>
+<tr><td>The real Strata behind a real farm, on this computer's card held to 8 GB</td><td>It serves with 128k, for one person and for two. The table above comes from there</td></tr>
+<tr><td>The menu and <b>Apply</b>, pressed by mouse in the panel, on a stand-in farm</td><td>The size is kept, Strata starts again, and a start that fails puts back what you had</td></tr>
+<tr><td>The packed Farm app's files with the packed client</td><td>A chat, a PDF, the coding agent, the Computer: passed</td></tr>
+<tr><td>The files on GitHub</td><td>The four installers are the ones their lists describe, and the Windows and Mac ones hold the code that was tested</td></tr>
+</table>
+
+<h2>What was not</h2>
+<ul>
+<li>A real card of 8 or 12 GB. This computer's big card was held to that size.</li>
+<li>1M on a small card: it starts here, and takes more than such a card has.</li>
+<li>A text longer than 232,656 tokens.</li>
+<li><b>Apply</b> pressed while people are connected.</li>
+</ul>
+
+<h2>Your computers</h2>
+<p>Your two Sparks serve with Basalt, where the context could already be set. They don't need this version today, and I have not updated them. This computer's farm stays closed, on v0.0.73.</p>
+</main>
+</body>
+</html>

@@ -530,7 +530,6 @@ export function createController(app) {
         const projectId = thread.studio && thread.studio.projectId && mode !== 'continue' ? String(thread.studio.projectId) : '';
         const agentMod = projectId ? await import('../projects/agent.mjs') : null;
         const modelsMod = projectId ? await import('../projects/models.mjs') : null;
-        const chartsMod = projectId ? await import('../projects/charts.mjs') : null;
         /** @type {any} */
         let body = null;
         if (!agentMod) {
@@ -558,8 +557,9 @@ export function createController(app) {
         }
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
+        /** What the agent is told after the message, and that no text of the chat keeps: put there by whoever is in `first`. @type {string[]} */ const also = [];
         starting = true;
-        app.bus.emit(EV.STREAM_START, { message: target, first });
+        app.bus.emit(EV.STREAM_START, { message: target, first, also });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
           try { obs.onStart(target, app); } catch (err) { console.warn(`[lolchat] observer "${obs.id}" onStart threw`, err); }
@@ -709,12 +709,11 @@ export function createController(app) {
           const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
           if (agentMod.useComputer(projectId) && app.gov) app.gov.lend(holder);   // its agent waits for the graphs it runs
           const of = path.length > 1 && app.projects ? await app.projects.meta(projectId) : null; const subject = !!(of && of.ok && of.project.kind === 'film' && (await app.projects.read(projectId, 'subject.md')).ok);
-          const charts = chartsMod && app.projects ? chartsMod.aboutTables(await chartsMod.tablesOf(app.projects, projectId)) : '';      // a film with a table: how a chart of it is written, and its columns; never a row
           // "Tell it": a sentence the agent never read (it was stopped, or failed) goes before this message, once.
           const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
-            text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')) + charts,
+            text: [missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')), ...also].join('\n\n'),
             images,
             recap: agentMod.buildRecap(path.slice(0, -1), subject),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know

@@ -1,0 +1,28 @@
+:root { --ink: #eaf2f4; --deep: #0b2530; --foam: #9ed3d9; --sand: #f0d9a8; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--deep); color: var(--ink); font: 17px/1.55 "Iowan Old Style", Georgia, serif; }
+.hero { position: relative; min-height: 100vh; overflow: hidden; display: grid; align-items: end; }
+.frame { padding: 0 6vw 12vh; transform: translateY(0); animation: rise 0.9s ease-out; }
+.frame > * { position: relative; z-index: 5; }
+.when { font: 600 14px/1.4 system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--foam); margin: 0 0 10px; }
+h1 { font-size: clamp(56px, 13vw, 168px); line-height: 0.9; margin: 0 0 20px; font-weight: 500; }
+.who { max-width: 34ch; font-size: 21px; margin: 0 0 26px; }
+.do { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+button { font: 600 16px/1 system-ui, sans-serif; padding: 15px 22px; border-radius: 999px; border: 1px solid transparent; background: var(--sand); color: #2b2108; cursor: pointer; }
+button.quiet { background: transparent; border-color: var(--foam); color: var(--ink); }
+button:hover { filter: brightness(1.1); }
+button:focus-visible { outline: 3px solid var(--foam); outline-offset: 3px; }
+#tide { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; mix-blend-mode: screen; opacity: 0.55; }
+main { padding: 12vh 6vw; }
+h2 { font-size: 34px; font-weight: 500; margin: 0 0 24px; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.grid li { border-top: 1px solid var(--foam); padding-top: 12px; }
+.grid b { display: block; font-size: 21px; font-weight: 500; }
+.grid span { font: 14px/1.4 system-ui, sans-serif; color: var(--foam); }
+footer { padding: 32px 6vw; border-top: 1px solid #24485a; font: 14px/1.4 system-ui, sans-serif; }
+dialog { border: 0; border-radius: 14px; padding: 28px 32px; max-width: 420px; background: #f7f3ea; color: #1d2b31; }
+dialog::backdrop { background: rgba(5, 18, 24, 0.7); }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (max-width: 600px) { .frame { padding: 0 20px 9vh; } main, footer { padding-left: 20px; padding-right: 20px; } .who { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .frame { animation: none; } html { scroll-behavior: auto; } }
