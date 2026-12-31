@@ -543,7 +543,7 @@ function createPanel(host, app) {
     if (line.childElementCount) box.append(line);
     return box;
   }
-  /** The film's copies of the person's own Blender files (src/main/ownBlend.ts), and the shot for which one is being picked. @type {any[]} */ let scenes = []; /** @type {{of: string, id: string}|null} */ let picking = null;
+  /** The film's copies of the person's own Blender files (src/main/ownBlend.ts), and the shot for which one is being picked. @type {any[]} */ let scenes = []; /** @type {{of: string, id: string, had?: boolean}|null} */ let picking = null;
   /** Why a file was not taken, by shot. @type {Map<string, string>} */ const notTaken = new Map();
   const seeScenes = async () => { const of = projectId; const l = shots && of ? await shots.scenes(of) : []; if (of === projectId) scenes = Array.isArray(l) ? l : []; };
   /** What a shot starts from: an empty scene, or a Blender file of the person's. @param {any} s @param {boolean} drawn it is being drawn now @returns {HTMLElement[]} */
@@ -552,10 +552,10 @@ function createPanel(host, app) {
     const one = choice(t('film.blFrom'), [['', t('film.blEmpty')], ...scenes.map((x) => /** @type {[string, string]} */ ([x.from, twice(x) ? `${x.name} (${x.from.replace(/^.*-|\.md$/g, '')})` : x.name])), ...(own && !of ? [/** @type {[string, string]} */ ([own, own.replace(/^.*\/|\.md$/g, '')])] : [])], 'film-in film-bl-from'); one.value = own; one.title = t('film.tipBlFrom'); one.disabled = busy || drawn || !!picking;
     one.addEventListener('change', () => { void startFrom(s.id, one.value); });
     const line = make('div', 'film-acts'); const mine = !!picking && picking.of === projectId && picking.id === s.id;
-    if (mine) line.append(button(t('film.cqStop'), 'film-cq-stop film-bl-nopick', () => { void shots.sceneStop(projectId); }, t('film.tipBlPickStop')));
+    if (mine && !picking.had) line.append(button(t('film.cqStop'), 'film-cq-stop film-bl-nopick', () => { void shots.sceneStop(projectId); }, t('film.tipBlPickStop')));
     else { const b = button(t('film.blPick'), 'film-bl-pick', () => { void pickFile(s.id, false); }, t('film.tipBlPick')); b.disabled = !canBlend() || busy || drawn || !!picking; line.append(b); }
     const lost = (of && of.missing) || []; const runs = of ? [...of.programs, ...(of.drivers ? [t('film.blDrivers', { n: of.drivers })] : [])] : []; const some = (/** @type {string[]} */ l) => (l.length > 4 ? t('film.blOthers', { files: l.slice(0, 4).join(', '), n: l.length - 4 }) : l.join(', '));
-    const words = mine ? [t('film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
+    const words = mine ? [t(picking.had ? 'film.blPickWaits' : 'film.blPicking')] : [notTaken.get(s.id) || '', lost.length ? t('film.blLost', { files: some(lost) }) : '', runs.length ? t('film.blPrograms', { what: some(runs) }) : '']; const say_ = make('p', 'chat-proj-note film-bl-says', words.filter(Boolean).join(' ')); say_.setAttribute('role', 'status'); say_.hidden = !say_.textContent;
     return [field(t('film.blFrom'), one), line, say_];
   }
   /** Another start: what was drawn and written was for the one before. The program goes out of the folder, and stays in the film's history. @param {string} id @param {string} from */
@@ -569,10 +569,11 @@ function createPanel(host, app) {
   }
   /** A file of the person's: main opens the window, Blender makes the copy. The film's list is written once the agent has finished, if it has begun meanwhile. @param {string} id @param {boolean} yes to a heavy one */
   async function pickFile(id, yes) {
-    const of = projectId; if (picking || !canBlend()) return; picking = { of, id }; notTaken.delete(id); again(id);
-    const r = await shots.scene(of, yes).catch((/** @type {any} */ e) => ({ ok: false, code: 'E_IO', message: String(e.message || e) })); while (busy && projectId === of) await new Promise((k) => setTimeout(k, 250)); picking = null; if (projectId !== of || !film) { again(picked); return; }      // the copy is in its own film: the list there offers it
+    const of = projectId; if (picking || !canBlend()) return; const me = picking = { of, id, had: false }; notTaken.delete(id); again(id);
+    const r = await shots.scene(of, yes).catch((/** @type {any} */ e) => ({ ok: false, code: 'E_IO', message: String(e.message || e) }));
+    if (r && r.ok && projectId === of) { await seeScenes(); if (projectId === of) await refresh(); if (busy) { me.had = true; again(id); while (busy && projectId === of) await new Promise((k) => setTimeout(k, 250)); } }
+    picking = null; if (projectId !== of || !film) { again(picked); return; }      // the copy is in its own film: the list there offers it
     if (r && r.ok) {
-      await seeScenes(); if (projectId !== of) return;
       // The same file again, as it is today: the shots drawn from the copy of before say so.
       if (r.again) await save({ ...film, shots: film.shots.map((/** @type {any} */ x) => (ownScene(x) === r.from && x.file ? { ...x, blender: { from: r.from, as: 'older' } } : x)) }, false, true);
       await startFrom(id, r.from);

@@ -18,6 +18,7 @@ MOTION_APPS_PLAN step 3, way A, approved by the owner at 14:40 with its privacy 
 - **Found there:** Blender's own *pack* packs all it can and then fails if one picture is missing, so what is missing is counted afterwards; a driver in Python that is refused is computed as 0, which can flatten a thing, so the person is told that there are some.
 - **Ours to decide, so written down:** the list for the agent also says what moves and when, the cameras' names, the groups, and how many lamps: more than *names and sizes*, never a picture nor a text of the file. The names of its missing pictures and of its programs are told to the person only.
 - **Checked:** the types and the lint, both at 15:19, before the last lines of the panel. **Written and not run yet** (the computer's memory was full, so nothing of ours was started): the units `own-blend.test.mjs`, the harness `k51-o`, the copy made by the client's own code on the real Blender, a real Blender killed half way, the heavy file on the real one.
+- **Two checks of `docs.test.mjs` fail on this branch, as they should:** tutorial 61 follows 59 (60 is being written on `next`), and its picture is to be taken.
 - **Not checked:** EEVEE on the graphics card, a Mac, Linux, and what the farm's model makes of the list.
 
 ## 2026-12-31 (14:33-14:46), by day: **a note on a shot is not a moment to begin** (branch `next`, not on `main`)

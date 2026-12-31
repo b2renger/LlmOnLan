@@ -189,6 +189,7 @@ export function withHands(film, paths, was, had) {
   let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
     if (had && b && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
+    if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && !n.changes && b.changes) { n = { ...n, changes: b.changes }; moved = true; }
     const lost = had && b && !n.notes ? notesOf(b).filter((x) => !changesOf(n).includes(noteLine(x))) : []; if (lost.length) { n = { ...n, notes: lost }; moved = true; }

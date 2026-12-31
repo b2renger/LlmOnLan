@@ -87,7 +87,7 @@ registerStrings('film', {
   // ---- a shot that starts from the person's own Blender file (src/main/ownBlend.ts)
   blFrom: 'Starts from', blEmpty: 'An empty scene', tipBlFrom: 'The scene this shot begins with: nothing, or a Blender file of yours that the film has a copy of',
   blPick: 'A Blender file of mine…', tipBlPick: 'Your file is read once, and never changed: the film keeps its own copy. The names and the sizes of what is in it go to the farm’s model, the file does not. Choose the same file again to take it as it is today.',
-  blPicking: 'Choose your file. Blender then makes the film’s own copy of it, with the pictures it uses: a few seconds, or some minutes for a heavy one.', tipBlPickStop: 'The film gets no copy, and stays as it was',
+  blPicking: 'Choose your file. Blender then makes the film’s own copy of it, with the pictures it uses: a few seconds, or some minutes for a heavy one.', tipBlPickStop: 'The film gets no copy, and stays as it was', blPickWaits: 'The film has its copy. The shot starts from it as soon as the agent has finished.',
   blHeavyTitle: '“{name}” is heavy: {size}', blHeavyBody: 'With the pictures it uses. The film keeps a whole copy on this computer, and Blender reads all of it for each drawing. Your own file is not changed.', blHeavyOk: 'Make the copy',
   blLost: 'Not found on this computer, or impossible to copy, so the shot is drawn without: {files}.', blOthers: '{files} and {n} more',
   blPrograms: 'This file has programs of its own ({what}), and LlmOnLan never runs them: what they place or move may be wrong.', blDrivers: 'drivers: {n}',

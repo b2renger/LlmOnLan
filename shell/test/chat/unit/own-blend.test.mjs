@@ -10,7 +10,7 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { ownScene, askShots, askRepair, guarded, setShot } from '../../../renderer/chat/projects/film.mjs';
+import { ownScene, askShots, askRepair, guarded, setShot, withHands } from '../../../renderer/chat/projects/film.mjs';
 
 const require = createRequire(import.meta.url); const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'); const built = (/** @type {string} */ f) => require(path.join(SHELL, 'build', 'main', f));
 const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)); const till = async (/** @type {() => any} */ f) => { for (let i = 0; i < 300; i += 1) { if (f()) return; await wait(10); } throw new Error(`never: ${f}`); };
@@ -69,7 +69,8 @@ export default (/** @type {any} */ test) => {
     try { l.makes(); assert.deepEqual(await code(two), ['E_STOPPED', [], [], false]); } finally { /** @type {any} */ (fs.promises).copyFile = real; }
     // While the system's window is open: the file picked there is not read.
     const asks = l.open({ pick: async () => { asks.stop('p1'); return l.picks; } }); assert.deepEqual([await code(asks.pick('p1', false)), l.runs.length], [['E_STOPPED', [], [], false], 2]);
-    const bad = own.pick('p1', false); await till(() => l.runs.length === 3); l.runs[2].line('SHOT {"error": "Error: written by a newer Blender"}'); l.runs[2].ends(4); const said = await bad; assert.deepEqual([said.code, said.message, said.name, l.has(), mine()], ['E_BLENDER', 'Error: written by a newer Blender', 'a.blend', [], []]);
+    const bad = own.pick('p1', false); await till(() => l.runs.length === 3); l.runs[2].line(`SHOT ${JSON.stringify({ error: `${l.picks}: ${l.picks.replace(/\\/g, '/')} is not a blend file, ${JSON.stringify(l.picks)}` })}`); l.runs[2].ends(4); const said = await bad; assert.deepEqual([said.code, said.message, said.name, l.has(), mine()], ['E_BLENDER', 'a.blend: a.blend is not a blend file, "a.blend"', 'a.blend', [], []], 'its name, never where it is');
+    const there = l.picks; l.picks = path.join(l.theirs, 'gone.blend'); const none = await own.pick('p1', false); assert.ok(none.code === 'E_IO' && none.message.includes('gone.blend') && !none.message.includes('Their things'), none.message); l.picks = there;
     const ends = own.pick('p1', false); await till(() => l.runs.length === 4); l.maker.end(); assert.deepEqual([await code(ends), l.runs[3].killed], [['E_STOPPED', [], [], false], 1], 'LlmOnLan closes, or the switch goes off');
     await l.maker.start(shot); assert.deepEqual([(await own.pick('p1', false)).code, l.runs.length], ['E_REFUSED', 5]); l.maker.end(); await wait(20); l.on = false; assert.deepEqual([(await own.pick('p1', false)).code, l.runs.length], ['E_REFUSED', 5], 'nothing while Preferences > Blender is off');
   }));
@@ -108,6 +109,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual([ownScene(a), ownScene(b), ownScene({ ...a, maker: '3d' }), ownScene({ maker: 'blender', blender: { from: '../../x.md' } })], [FROM, '', '', '']); assert.ok(askShots(film, ['01-a']).includes(`starting from the person's own scene (read ${FROM} first`)); assert.ok(!askShots(film, ['02-b']).includes('own scene'));
     assert.ok(askRepair(film, [{ id: '01-a', why: 'x' }]).includes(`in shots/01-a/scene.py (it starts from the person's own scene: ${FROM}):`)); assert.deepEqual(guarded(['film.json', FROM, 'refs/blender/scene-1.blend', 'shots/01-a/scene.py'], film, ['01-a']), ['film.json', FROM]);
     assert.equal(setShot(film, '01-a', { ask: 'Closer.' }).shots[0].blender.from, FROM, 'another sentence keeps it');
+    // The agent writes the list again, before anything is drawn: without it, or with a word of its own in its place. Another list of the film's is a choice, and stays.
+    const again = (/** @type {any} */ line) => withHands({ ...film, shots: [{ id: '01-a', name: 'A', seconds: 2, ask: 'Around it.', ...line }, b] }, ['film.json', FROM], film, ['film.json', FROM]).shots[0]; for (const line of [{}, { maker: 'blender' }, { maker: 'blender', blender: {} }, { maker: 'blender', blender: { from: 'my chair' } }]) assert.deepEqual([again(line).maker, ownScene(again(line))], ['blender', FROM], JSON.stringify(line));
+    assert.equal(ownScene(again({ maker: 'blender', blender: { from: 'refs/blender/scene-2.md' } })), 'refs/blender/scene-2.md');
   });
 
   test('own blend: the copy is in no history, whatever .gitignore says, and going back leaves it; it does not fill the project; the agent\'s tools are refused it', async () => world(async (l) => {

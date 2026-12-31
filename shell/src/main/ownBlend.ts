@@ -96,14 +96,16 @@ export function createOwnBlend(deps: OwnDeps) {
         /** A file of the person's, picked now; `yes`: the heavy one they were just asked about. */
         async pick(projectId: string, yes: boolean): Promise<Picked> {
             if (now) return no('E_BUSY'); const me: { projectId: string; off: boolean; stop: () => void } = now = { projectId, off: false, stop: () => { /* nothing runs yet */ } }; let done = () => { /* nothing to throw away yet */ };
+            /** What went wrong, without where their file is: the page is told its name only. */ let bare = (m: unknown) => String(m).slice(0, 300);
             try {
                 const film = await deps.folder(projectId); if (!film) return no('E_ARGS', 'no such film');
                 const had = heavy.get(projectId); heavy.delete(projectId); const file = yes ? had : await deps.pick(); if (!file) return no('E_CANCEL'); if (me.off) return no('E_STOPPED');
-                const name = path.basename(file); if (!/\.blend$/i.test(name) || !fs.statSync(file).isFile()) return no('E_KIND', name);
+                const name = path.basename(file); const where = file.slice(0, -name.length); bare = (m) => [where, where.replace(/\\/g, '/'), where.replace(/\\/g, '\\\\')].reduce((t, w) => t.split(w).join(''), String(m)).slice(0, 300);
+                if (!/\.blend$/i.test(name) || !fs.statSync(file).isFile()) return no('E_KIND', name);
                 const run = deps.bring(file, yes ? 0 : deps.heavy || HEAVY); me.stop = run.stop; const { said, copy, done: away } = await run.over; done = away;
                 if (me.off || said.stopped) return no('E_STOPPED');
                 if (said.heavy) { heavy.set(projectId, file); return no('E_HEAVY', String(said.heavy), name); }
-                if (!copy) return no('E_BLENDER', String(said.error || '?').slice(0, 300), name);
+                if (!copy) return no('E_BLENDER', bare(said.error || '?'), name);
                 const dir = path.join(film, ...DIR); if (!straight(film, dir)) return no('E_LINK');
                 const all = known(); const mine = all[projectId] || {}; const files = here(film); const old = Object.keys(mine).find((s) => same(mine[s].file, file) && files.includes(`${s}.blend`));
                 let n = 1; while (files.some((f) => f.startsWith(`scene-${n}.`))) n += 1; const s = old || `scene-${n}`;
@@ -113,7 +115,7 @@ export function createOwnBlend(deps: OwnDeps) {
                 const text = (v: unknown) => (Array.isArray(v) ? v.map(plain).filter(Boolean).slice(0, 40) : []); const it = { name, missing: text(said.missing), programs: text(said.programs), drivers: Number(said.drivers) || 0 };
                 keep({ ...all, [projectId]: { ...mine, [s]: { file, ...it } } });
                 return { ok: true, again: !!old, from: `refs/blender/${s}.md`, ...it };
-            } catch (e) { return no(e instanceof Refused ? 'E_REFUSED' : 'E_IO', String((e as Error).message || e).slice(0, 300)); } finally { done(); now = null; }
+            } catch (e) { return no(e instanceof Refused ? 'E_REFUSED' : 'E_IO', bare((e as Error).message || e)); } finally { done(); now = null; }
         },
         /** Nothing of it stays. The system's window cannot be closed from here: a file picked there after this is not read. */
         stop(projectId: string): void { heavy.delete(projectId); if (now?.projectId === projectId) { now.off = true; now.stop(); } },
