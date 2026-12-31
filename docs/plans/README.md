@@ -73,7 +73,8 @@ file stays the whole list.
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
-      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37.
+      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. **The owner's answers of 12:23:** the direction is right, go further, and simpler characters; no sound; typefaces, shown first.
+      Then [MOTION_APPS_PLAN](MOTION_APPS_PLAN.md) step 0, a measure: does the farm's model work well with EffectCraft, AniCraft and PhotoCraft on a film's shot?
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
@@ -473,6 +474,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md) steps 1 to 3** (asked by the owner, 2026-12-31 12:23): the ArtCraft apps and Blender by words, inside LOL Motion. Its two sentences for the privacy page, and one choice: a copy of your Blender file drawn without a window (recommended), or your open window. **M**, **S**, **M**.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
