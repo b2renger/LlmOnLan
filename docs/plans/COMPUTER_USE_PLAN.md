@@ -44,7 +44,7 @@
 - **The Docs in their own window:** they stay beside the app, and the ring appears in the app.
 - **The Docs in their tab:** the app shows the other tab, so the step's sentence comes along on a small card, with **Next** and **Back to the tutorial**.
 
-**How many steps can have a ring?** Counted by reading each step and its code: the 62 tutorials of the next client, 268 steps.
+**How many steps can have a ring?** Counted by reading each step and its code: the 62 tutorials of client v0.2.38, 268 steps.
 
 | The step points at | Steps | |
 |---|---|---|
@@ -63,7 +63,7 @@ Of these 184:
 
 **When the thing is not there** (no film open, no ComfyQ on this farm), there is no ring. The card says what is missing: *"Open a film first."*
 
-**Are the names of the buttons in our code stable?** The script that takes the tutorials' pictures already has a ring for 150 of the 184 (matched by the number of the step). The 109 names it used in v0.2.34 are all still in the code; but that is only one day of changes. So a test looks for every name at each build, and the pictures' script presses **Show me** at each release.
+**Are the names of the buttons in our code stable?** The script that takes the tutorials' pictures already has a ring for 152 of the 184 (matched by the number of the step). The 109 names it used in v0.2.34 are all still in the code; but that is only one day of changes. So a test looks for every name at each build, and the pictures' script presses **Show me** at each release.
 
 **What exists, and is used again:** LOL Computer's *Show me*, which moves to a box and lights it (`computer/tutorial/rail.mjs`, `reveal` in `graph/canvas.mjs`); the ring of the pictures (`test/docs-pictures/run.cjs`); the messages between the Docs window and the main window (`docsWindow.ts`). That file has one message to open a tab. It gets one more: *show step 3 of tutorial 18*. The Docs window sends a number, never the name of a button.
 
