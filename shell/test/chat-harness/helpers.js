@@ -729,9 +729,13 @@ function createHelpers(ctx) {
             },
             /** ＋ → (optionally type `opts.query`) → click the row `entry`. → the new part's id. */
             add: async (entry, opts) => {
-                await h.computer.menu.open();
-                if (opts && opts.query) await h.computer.menu.search(opts.query);
-                return h.computer.menu.pick(entry);
+                const place = async () => {
+                    await h.computer.menu.open();
+                    if (opts && opts.query) await h.computer.menu.search(opts.query);
+                    return h.computer.menu.pick(entry);
+                };
+                // The Computer may still be settling, and what takes the focus then closes the menu: opened once more, as a person would.
+                try { return await place(); } catch (e) { if (!/the menu is not open/.test(String(e && e.message))) throw e; await sleep(400); return place(); }
             },
             // ---- K6 (LOLCHAT_PLAN 2.6 KF-10) ------------------------------------------------------
             /**

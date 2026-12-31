@@ -73,8 +73,10 @@ async function byHand(s, name) {
     } };
 }
 
-/** @param {any} s one line of the list @param {any} k the style @param {number} i @param {string} name */
-async function load(s, k, i, name) {
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name */
+async function load(line, k, i, name) {
+  // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
+  const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
   const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (shots/${s.id}/${s.file || 'shot.mjs'}) : ${why}` : `Shot “${name}” (shots/${s.id}/${s.file || 'shot.mjs'}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');

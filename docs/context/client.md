@@ -365,7 +365,7 @@
   before has none. Harness `k51-g`, `k51-h`, units `agent.test.mjs`, `film.test.mjs`, `studio.test.mjs`.
   **The look** (2026-12-30, not released yet; the owner's yes 19:21, the sentence in [privacy.md](privacy.md)): when a turn of the agent has drawn shots and the film has played, the panel asks the page for small pictures of those
   shots, 426 px on their long side, on one numbered sheet of twelve at most (`momentsOf`: two a shot, one when there are many; 36 pictures at most), and the chat's model says in JSON what is wrong in them (`askLook`, through
-  `app.ask`, in the lane any message of the person interrupts, and only when the farm has a free seat or this computer already holds one: until then nothing is drawn, and it asks again at the farm's next tick). It thinks before it answers, a minute or two: without thinking, three remarks in four were wrong. A page that never gives its pictures ends the look after 20 s. What it finds goes to the agent, as a message in the chat, for those shots' files alone (every other file is put back if it moved). What the film's own check says still waits for the person. **Twice at most** (`LOOKS`),
+  `app.ask`, in the lane any message of the person interrupts, and only when the farm has a free seat or this computer already holds one: until then nothing is drawn, and it asks again at the farm's next tick). It thinks before it answers, a minute or two: without thinking, three remarks in four were wrong. A page that never gives its pictures ends the look after 20 s. What it finds goes to the agent, as a message in the chat, for those shots' files alone (every other file is put back if it moved). **What the film's own check says goes first** (2026-12-31: it waited for the person until then, and a real film kept a line nobody could read for 0.9 s): a fault of a shot just drawn goes back to the agent by itself (`askFaults`), before any picture is looked at, twice at most on its own count (`mend`); harness `k51-m`. **Twice at most** too for the look (`LOOKS`),
   counted again from each message of a person. Under the film a line says that it looks, with **Stop looking**; the film plays meanwhile. Nothing for a change made by hand, a stopped turn, a plan, LOL Vibe, or a model the farm does not say sees pictures
   (nothing is said then). It judges still pictures: never the movement. Harness `k51-b`.
   **A shot changed by hand** (2026-12-30, not released yet; LOL_MOTION_PLAN step 4): a made shot has **Open in** EffectCraft or AniCraft, greyed with *Get …* on a computer without them. `src/main/handWork.ts` (`lolChat.hand`, channels `lol:hand:*`)
@@ -470,9 +470,10 @@
   platforms (mac included — deliberate convention break); cleanup gets 4 s, then the app exits regardless. In it the
   page window closes first, then the main window saves the LOL Vibe reply on its way (since 2026-12-10, archive A5:
   main sends `app-quitting`, the preload answers `app-quitting-done` after every hook it was given has run, at once
-  without one (the page holds two apps, the chat's and the Computer's, both installing the projects bridge; only the
-  chat's, which has a controller, registers one); the controller's `saveStreaming` writes the text so far, flushes the
-  store and logs *"[lolchat] quit: …"*; main logs `[quit] …`; at most 1.5 s): a reply quit in its first
+  without one (the page holds two apps, the chat's and the Computer's: each registers `projects/bridge.mjs`
+  `saveAtQuit`, which since 2026-12-31 also writes what waits up to 500 ms for a pause: a draft, a chat's settings, the
+  code being typed, the open graph; Cmd+Q on a Mac asks nothing and can be faster than that); the controller's
+  `saveStreaming` writes the text so far, flushes the store and logs *"[lolchat] quit: …"*; main logs `[quit] …`; at most 1.5 s): a reply quit in its first
   second kept nothing before, its text reaching the store only at the 1 s checkpoint. A kill or a power cut still
   loses up to about a second (the checkpoint). "Restart & install" and the chat-engine relaunch skip the prompt. A hidden-but-warm client kept
   heartbeating the farm and held a seat while nobody used it; reopening pays the OWUI boot again —

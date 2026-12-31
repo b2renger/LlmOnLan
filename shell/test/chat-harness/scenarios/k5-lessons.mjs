@@ -573,7 +573,9 @@ export default [
                     const doc = window.LolComputer.debug.computer.doc();
                     return window.LolComputer.debug.computer.docId() !== prev && doc && doc.parts.length === n ? true : null;
                 }, { timeout: 15000, args: [was, tpl.doc.parts.length] });
-                judge(tpl.id, await layout(h, []), false);
+                // It is framed just after it opens: a second at most.
+                let seen = await layout(h, []); for (let i = 0; i < 10 && seen.off.length; i += 1) { await h.sleep(100); seen = await layout(h, []); }
+                judge(tpl.id, seen, false);
             }
             h.eq(problems.join(' || '), '', 'every lesson and template opens framed, readable, and with nothing under the rail');
             h.eq((await completions(h)).length, 0, 'opening lessons and templates asks the farm nothing');

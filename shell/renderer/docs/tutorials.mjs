@@ -335,7 +335,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     leaves: 'The program runs on this computer, in a closed window with no network. What it prints goes to the farm’s model, like the files the agent reads.' },
   { n: 52, id: 'film-look', group: 'motion', tab: 'motion', title: 'The film is looked at, and corrected',
     what: 'The agent draws without seeing. So when it has finished, the farm’s model looks at small pictures of the new shots, and the agent corrects what is wrong in them.',
-    steps: ['Make a film, or make one shot again.', 'When the agent has finished, a line under the film says that the farm’s model is looking. It takes a minute or two, and there is nothing to press.',
+    steps: ['Make a film, or make one shot again.', 'The film checks itself first: words that cannot be read, a shot that does not move. What it finds goes back to the agent at once.', 'When that is right, a line under the film says that the farm’s model is looking. It takes a minute or two, and there is nothing to press.',
       'If it sees a mistake, a message appears in the chat with the shot and what is wrong, and the agent draws that shot again. Twice at most.', '**Stop looking** ends it at once. The film stays as it is.',
       'Watch the film yourself. The model sees still pictures, never the movement, and it misses things. What is left to change, write it in **What to change**.'],
     fail: [['No line under the film', 'The farm’s model does not see pictures, or the shots did not change. The film is complete all the same.'], ['It changed a shot you liked', 'Say in the chat: “put shot 2 back as it was before”.']],

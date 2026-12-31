@@ -30,13 +30,19 @@ export function filmText(film) {
   return `{ ${top}${top ? ', ' : ''}"shots": [${shots.length ? `\n${shots.map((/** @type {any} */ s) => `  ${JSON.stringify(s)}`).join(',\n')}\n` : ''}] }\n`;
 }
 
+/** "file" is what somebody else made. The shot's own program named there by the agent is no such file, and its folder is not part of a name: the page reads it the same way (lol-film.mjs). @param {any} s */
+function ownFile(s) {
+  if (typeof s.file !== 'string') return s;
+  const file = s.file.replace(`shots/${s.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, ''); if (file === s.file) return s;
+  const { file: _was, ...rest } = s; return file ? { ...rest, file } : rest;
+}
 /** @param {string} text @returns {{ok: true, film: any} | {ok: false, why: string}} */
 export function readFilm(text) {
   try {
     const j = JSON.parse(text);
     if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false, why: 'not a film' };
     // Kept as it is but for the lines that are not shots: what this file does not know, it does not lose.
-    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))) : [] } };
+    return { ok: true, film: { ...j, shots: Array.isArray(j.shots) ? j.shots.filter((/** @type {any} */ s) => s && typeof s === 'object' && ID.test(String(s.id))).map(ownFile) : [] } };
   } catch (e) { return { ok: false, why: String(/** @type {any} */ (e).message || e) }; }
 }
 
@@ -80,7 +86,7 @@ export function addShot(film, o, paths = []) {
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
 /** @param {string} about @param {number} seconds */
-export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
+export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.)`;
 
 const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? 'in Blender (the motion-3d skill, its part on Blender), ' : '');
 /** The shots that wait for the agent: not one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
@@ -132,6 +138,13 @@ export function askMend(film, found) {
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   const asked = [...new Set(found.map((f) => f.id))].filter((id) => at(id) >= 0 && changesOf(film.shots[at(id)]).length).map((id) => `What the person asked to change in “${film.shots[at(id)].name || id}” stays:\n${changesOf(film.shots[at(id)]).map((x) => `- ${x}`).join('\n')}\n`).join('');
   return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}Leave a shot as it is when what is said of it is not a mistake.`;
+}
+
+/** What the film's own page found in the shots just drawn, to the agent that wrote them: it is certain, and no picture is needed for it. @param {any} film @param {{id: string, what: string}[]} found */
+export function askFaults(film, found) {
+  const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}: ${f.what.replace(/^(Shot “.*?”|Plan « .*? »)\s*(\([^)]*\))?\s*:\s*/, '')}`; });
+  return `The film checked itself as it played. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct. @param {any} film @param {string[]} files */
