@@ -61,7 +61,14 @@ export function group(forms, { at = [0, 0, 0], turn = [0, 0, 0], tall = 1, size 
 }
 /** One thing becomes another: form by form, each a little after the one before. */
 export function melt(a, b, p, { late = 0.35, meld = 0.35 } = {}) {
-  a = [].concat(a).flat(3).filter((f) => f && f.kind).map(sound); b = [].concat(b).flat(3).filter((f) => f && f.kind).map(sound); if (!a.length || !b.length) return a.length ? a : b; const n = Math.max(a.length, b.length);
+  a = [].concat(a).flat(3).filter((f) => f && f.kind).map(sound); b = [].concat(b).flat(3).filter((f) => f && f.kind).map(sound); if (!a.length || !b.length) return a.length ? a : b;
+  // A figure's outline does not bend into another: what was there gathers into one place, and the new thing grows out of it.
+  if ([...a, ...b].some((f) => f.kind === 'figure')) {
+    p = clamp(p); if (p <= 0) return a; if (p >= 1) return b; const mid = (l) => [0, 1, 2].map((j) => { const v = l.map((f) => f.at[j]); return (Math.min(...v) + Math.max(...v)) / 2; }); const A = mid(a); const B = mid(b); const at = A.map((v, j) => mix(v, B[j], both(p, 0, 0.8)));
+    const put = (l, from, s) => (s < 0.03 ? [] : l.map((f) => ({ ...f, at: f.at.map((v, j) => at[j] + (v - from[j]) * s), size: f.size.map((v) => v * s), round: (f.round || 0) * s, corner: (f.corner || 0) * s, meld: (f.meld || 0) * s }))); const q = clamp((p - 0.4) / 0.6);
+    return [...put(a, A, 1 - into(p, 0, 0.62, 2)), ...put(b, B, q ? out(q, 0, 1) + 0.16 * Math.sin(Math.PI * q) * q : 0)];
+  }
+  const n = Math.max(a.length, b.length);
   return Array.from({ length: n }, (_, i) => {
     const x = a[i % a.length]; const y = b[i % b.length]; const d = n > 1 ? late * i / (n - 1) : 0; const e = clamp((p - d) / (1 - late)); const k = e * e * (3 - 2 * e);
     const l = (u, v) => u.map((c, j) => mix(c, v[j], k)); const qa = x.q || quat(x.turn || []); let qb = y.q || quat(y.turn || []); if (qa.reduce((s, c, j) => s + c * qb[j], 0) < 0) qb = qb.map((c) => -c); const q = l(qa, qb); const m = Math.hypot(...q);

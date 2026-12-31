@@ -7,7 +7,7 @@ import { begun, path } from './lol-shapes.mjs';
 const N = 512; const PAINT = 1024; const PAD = 1.08;   // a figure's cell: its relief, its colours, the room round it
 export const CELL = { N, PAINT, PAD };
 export const FIGURES = Object.keys(SUBJECTS).filter((x) => x !== 'crowd');
-const SKIN = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIR = ['#2b1a20', '#6a3a22', '#c88a3a', '#8b8790'];
+const SKIN = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIR = ['#2b1a20', '#6a3a22', '#c88a3a', '#a04a28'];
 const BASE = { a: '#e4572e', b: '#2f6fb3', c: '#f2b632', d: '#3f9a6b', ink: '#2a2730', white: '#f7f1e6', line: '#2a2226', letters: '#2a2226', pale: '#efe3c8', ground: '#efe8da' };
 const OWN = new Set(['kind', 'name', 'at', 'size', 'high', 'turn', 'q', 'color', 'rgb', 'matter', 'round', 'meld', 'glow', 'metal', 'rough', 'clear', 'thick', 'corner', 'print', 'bend', 'press', 'middle', 'fig']);
 const known = new Map(); const tops = new Map();

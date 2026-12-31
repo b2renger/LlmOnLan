@@ -72,6 +72,19 @@ export default (test) => {
     for (const shape of SHAPES) for (const change of [{ things: () => row, words: [{ say: 'a long row', on: 'floor', at: 0.3 }] }, { side: 'left', seconds: 4.8, words: [{ say: 'au four', on: 'wall', at: 0.4 }, { say: 'le pain', on: 'floor', at: 2.4 }] }, { side: 'right', to: 'close', words: [{ say: 'le pain', on: 'floor', at: 0.4 }, { say: 'au four', on: 'wall', at: 0.4 }] }, { size: 'macro', to: 'close', words: [{ say: 'the puddle', on: 'floor', at: 0.3 }] }]) assert.deepEqual(said(film(change), shape)[0], [], `${shape.join(' x ')} ${JSON.stringify(change.words)}`);
   });
 
+  test('lol-stage: the thing fills the picture until its word comes, then the camera makes room for it', async () => {
+    await ready(); const at = (/** @type {any} */ word) => { const [s] = /** @type {any[]} */ (L.stage(film({ words: [word] }), { width: 1920, height: 1080 })); return [0.3, 2].map((t) => s.heights(t).ball); };
+    const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas };
+    try { for (const on of ['wall', 'floor']) { const [before, after] = at({ say: 'one', on, at: 1.2 }); assert.ok(before > after * 1.15 && before > 0.6, `${on}: ${before} then ${after}`); } } finally { if (had === undefined) delete g.document; else g.document = had; }
+  });
+
+  // A film of the farm's model, 2026-12-31: six drops that became a cloud were six clouds, sliding through each other.
+  test('lol-matter: melt: a figure grows once out of what gathers, and both ends are what was given', async () => {
+    await ready(); const drops = [-1, 0, 1].map((x) => ({ ...ball, at: [x, 1, 0], size: [0.2, 0.2, 0.2] })); const cloud = { kind: 'figure', fig: { asp: 2 }, at: [0, 2, 0], size: [1, 0.5, 0.2] }; const kinds = (/** @type {number} */ p) => M.melt(drops, [cloud], p).map((/** @type {any} */ f) => f.kind).join(' ');
+    assert.deepEqual([0, 0.3, 0.55, 0.8, 1].map(kinds), ['ball ball ball', 'ball ball ball', 'ball ball ball figure', 'figure', 'figure']); assert.deepEqual(M.melt(drops, [cloud], 1)[0].size, [1, 0.5, 0.2]);
+    const half = M.melt(drops, [cloud], 0.5); assert.ok(half[2].at[0] - half[0].at[0] < 1, 'they gather'); assert.equal(M.melt(drops, [ball], 0.5).length, 3, 'forms bend into each other as before');
+  });
+
   test('lol-stage: a moment is the same whatever was asked before it, and a colour that does not exist is refused', async () => {
     await ready();
     const list = film(); const twice = said([...list]); assert.deepEqual(said([...list]), twice);
