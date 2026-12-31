@@ -50,9 +50,10 @@ export default (test) => {
     const one = (/** @type {any} */ change) => said(film(change))[0].join(' | ');
     assert.match(one({ leave: undefined }), /it has no leave: the cut after it is dead/);
     assert.match(one({ things: (/** @type {number} */ t) => ({ ball: { ...ball, at: [0, L.fall(t, 0, 2), 0] } }) }), /in things, a ball of “ball” has a place, a size or a turn that is not a number at 0\.2 s/);
+    assert.match(one({ things: () => ({ sun: { ...ball, matter: 'light' } }) }), /in things, “sun” has matter: 'light', which does not exist: lacquer, clay, .* For a light: glow: 2\./); assert.match(one({ things: () => ({ sun: [ball, { ...ball, kind: 'sphere' }] }) }), /“sun” has kind: 'sphere', which does not exist: ball, box, tube, ring, disc, cone\./);
     // A line that comes too late is brought forward first (it was asked at 1 s, of 2.4): it is said only when that is not enough.
     assert.match(one({ words: [{ say: 'a whole sentence that somebody has to read', on: 'caption', at: 1 }], seconds: 2.4 }), /the line “a whole sentence that somebody has to read” stays 2\.1 s, it needs/);
-    assert.match(one({ things: (/** @type {number} */ t) => ({ ball: t < 1.6 ? { ...ball, at: [0, 0.5, 40] } : ball }), see: 'ball' }), /nothing is in the picture/);
+    assert.match(one({ things: (/** @type {number} */ t) => ({ ball: t < 1.6 ? { ...ball, at: [0, 0.5, 40] } : ball }), see: 'ball', words: [{ say: 'one', on: 'caption', at: 0.4 }] }), /nothing is in the picture/);
     assert.match(one({ words: ['a', 'b', 'c'].map((say) => ({ say, on: 'floor', at: 0.3 })) }), /3 words at once/);
     assert.match(one({ things: () => ({ ball, seeds: Array.from({ length: 24 }, (_, i) => ({ ...ball, at: [i / 12 - 1, 0.1, 0.5], size: [0.02, 0.02, 0.02] })) }) }), /26 forms at once, letters included: the picture holds 22/);
     assert.throws(() => said(film({ see: 'cat' })), /see: "cat" names nothing in things \(ball\)/);
@@ -61,6 +62,14 @@ export default (test) => {
     // Before a wall of things, a word on the wall behind them cannot be read; without them, it can.
     const wall = { kind: 'box', at: [0, 1.5, 0.6], size: [6, 3, 0.1], color: 'b' }; const words = [{ say: 'hello', on: 'wall', at: 0.2 }];
     assert.match(one({ words, see: 'ball', things: () => ({ ball, wall }) }), /“hello” can be read for .*a thing hides it for/); assert.equal(one({ words }), '');
+  });
+
+  // Four films of the farm's model, 2026-12-31: letters beside a flat row were tiny, those of a thing on one side were cut by the edge, those of
+  // a shot that begins on a detail came before the camera could show them, and a phone's picture kept a phrase on one line, small.
+  test('lol-stage: solid letters are whole and large enough, whatever they stand beside, in the three shapes', async () => {
+    await ready();
+    const row = { row: Array.from({ length: 8 }, (_, i) => ({ kind: 'box', at: [i * 0.5 - 1.75, 0.14, 0], size: [0.14, 0.14, 0.14], color: 'c' })) };
+    for (const shape of SHAPES) for (const change of [{ things: () => row, words: [{ say: 'a long row', on: 'floor', at: 0.3 }] }, { side: 'left', seconds: 4.8, words: [{ say: 'au four', on: 'wall', at: 0.4 }, { say: 'le pain', on: 'floor', at: 2.4 }] }, { side: 'right', to: 'close', words: [{ say: 'le pain', on: 'floor', at: 0.4 }, { say: 'au four', on: 'wall', at: 0.4 }] }, { size: 'macro', to: 'close', words: [{ say: 'the puddle', on: 'floor', at: 0.3 }] }]) assert.deepEqual(said(film(change), shape)[0], [], `${shape.join(' x ')} ${JSON.stringify(change.words)}`);
   });
 
   test('lol-stage: a moment is the same whatever was asked before it, and a colour that does not exist is refused', async () => {

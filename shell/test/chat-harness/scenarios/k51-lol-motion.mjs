@@ -583,17 +583,17 @@ export default [
             const look = await seen(); h.assert(look.coral > 0.03 && look.light > 0.004, `a coral seed and its word: ${JSON.stringify(look)}`);
             await h.screenshot('k51-j-matter');
 
-            // What cannot be read, a word that does not exist, too many forms: said in words, and only there.
+            // What cannot be read, a word that does not exist: said in words, and only there; in the computer's language, French or English.
             await redo(shot(", wall: { kind: 'box', at: [0, 2, 0.9], size: [6, 4, 0.05], color: 'b' }"));
-            const hid = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/“grow” can be read for .* a thing hides it for/.test(hid.faults[0]) && hid.states[1][1] === 'todo', JSON.stringify(hid.faults));
+            const hid = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/“grow” can be read for .* a thing hides it for|« grow » se lit pendant .* quelque chose le cache pendant/.test(hid.faults[0]) && hid.states[1][1] === 'todo', JSON.stringify(hid.faults));
             await redo(shot('', "[]", ", see: 'cat'"));
-            const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" names nothing in things \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
+            const cat = await until(h, (s) => !s.busy && s.checked && /cat/.test(s.faults[0] || '')); h.assert(/see: "cat" (names nothing in things|ne nomme rien de things) \(seed\)/.test(cat.faults[0]), JSON.stringify(cat.faults));
             // Another style, with no word to the agent: the same shot, in the other film's colours.
             await redo(shot('')); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
             await fill(h, '.film-style-now', 'argile'); const clay = await until(h, (s) => s.film.style === 'argile' && s.checked && s.pictures.length === 2); h.eq([clay.states[0], clay.faults], [['01-town', 'made'], []], 'it draws in another style too');
             // A window without WebGL 2 says so.
             await redo(shot('').replace(/^(import.*?;) /, "$1 const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; "));
-            const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/this window cannot draw matter and light \(WebGL 2\): take another style/.test(flat.faults[0]), JSON.stringify(flat.faults));
+            const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/this window cannot draw matter and light \(WebGL 2\): take another style|cette fenêtre ne sait pas dessiner la matière et la lumière \(WebGL 2\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
         },
     },
 ];

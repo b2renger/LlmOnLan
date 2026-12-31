@@ -43,7 +43,7 @@ export const lin = (c) => { c = String(tone(c)); if (/^#[0-9a-f]{3}$/i.test(c)) 
 /** A form as it was meant: without a place it is at the middle, a single number of degrees turns it flat to us, a short size is completed. */
 export const sound = (f) => { const at = [0, 1, 2].map((i) => (Array.isArray(f.at) ? f.at[i] : 0) ?? 0); const turn = typeof f.turn === 'number' ? [0, 0, f.turn] : f.turn; return { ...f, at, ...(turn ? { turn: [0, 1, 2].map((i) => turn[i] ?? 0) } : {}), size: whole(f) }; };
 export const whole = (f) => { const [a, b, c] = [].concat(f.size ?? 0.3); return f.kind === 'ring' ? [a, 0, c ?? b ?? a * 0.08] : [a, b ?? a, c ?? a]; };
-const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6 };
+export const KIND = { ball: 0, box: 1, tube: 2, ring: 3, disc: 4, cut: 5, cone: 6 };
 export const MATTER = {
   lacquer: { metal: 0, rough: 0.06 }, clay: { metal: 0, rough: 0.75 }, chrome: { metal: 1, rough: 0.03 }, brushed: { metal: 1, rough: 0.32 },
   glass: { metal: 0, rough: 0.02, clear: 1 }, paper: { metal: 0, rough: 0.95 }, rubber: { metal: 0, rough: 0.4 },
@@ -196,7 +196,7 @@ export function matter(g, o) {
   const RS = []; const reach = (m) => Math.max(...RS.map(([p, r]) => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2]) + r)); const d = new Float32Array(MAX * V * 4); let lo = [1e9, 1e9, 1e9]; let hi = [-1e9, -1e9, -1e9]; const n = Math.min(MAX, forms.length);
   for (let i = 0; i < n; i += 1) {
     const f = { ...MATTER[forms[i].matter || 'lacquer'], ...forms[i] }; const k = i * V * 4; const q = f.q || quat(f.turn || [0, 0, 0]); const rgb = f.rgb || lin(f.color || '#cccccc'); const sz = whole(f);
-    d.set([...f.at, KIND[f.kind], ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, f.meld || 0, f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.bend || 0, f.corner || (f.press ? f.press[0] : 0), f.press ? f.press[1] : 0], k);
+    d.set([...f.at, KIND[f.kind] ?? 0, ...sz, f.round || 0, ...q, ...rgb, f.metal || 0, f.rough ?? 0.1, f.glow || 0, f.clear || 0, f.meld || 0, f.kind === 'cut' ? f.cell || 0 : f.print ?? -1, f.bend || 0, f.corner || (f.press ? f.press[0] : 0), f.press ? f.press[1] : 0], k);
     const R = f.kind === 'cut' ? Math.hypot(sz[1] * (f.half || 4), sz[1], sz[2]) : f.kind === 'ring' ? sz[0] + sz[2] : f.kind === 'tube' ? sz[0] + sz[1] : f.kind === 'ball' ? Math.max(...sz) : Math.hypot(sz[0], sz[1], sz[2]) + Math.abs(f.bend || 0) * 4 * sz[1] * sz[1];
     RS.push([f.at, R]); lo = lo.map((x, j) => Math.min(x, f.at[j] - R)); hi = hi.map((x, j) => Math.max(x, f.at[j] + R));
   }
