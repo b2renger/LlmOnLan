@@ -19,7 +19,7 @@
 //   POST /lol/admin/basalt-update → Basalt's release the farm pins, beside the old one: a download job (token)
 //   POST /lol/admin/basalt-settings → each person's window, people at once, pictures: one restart of Basalt (token)
 //   POST /lol/admin/strata-setup → set Strata up, for a few people: a download job (token)
-//   POST /lol/admin/strata → {action: start | settings (parallel, vision) | remove}: a job (token)
+//   POST /lol/admin/strata → {action: start | settings (contextLength, parallel, vision) | remove}: a job (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
 //   POST /lol/admin/slots        → how many people served at once (token)
