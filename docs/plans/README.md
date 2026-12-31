@@ -73,8 +73,8 @@ file stays the whole list.
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
-      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. **The owner's answers of 12:23:** the direction is right, go further, and simpler characters; no sound; typefaces, shown first.
-      Then [MOTION_APPS_PLAN](MOTION_APPS_PLAN.md) step 0, a measure: does the farm's model work well with EffectCraft, AniCraft and PhotoCraft on a film's shot?
+      film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both built the same day, on the branch `next`.
+      Then **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md)** (approved the same minute): the ArtCraft apps and a person's own Blender file, by words, on a film's shots. Step 0, a measure on the card, comes first.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
@@ -96,7 +96,7 @@ file stays the whole list.
    3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed: [EVENING_FARM_CLOSED](EVENING_FARM_CLOSED.md) holds that evening, with its scripts ready.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
    5. ~~LiteLLM dies or `lol up` is killed, and Basalt keeps the graphics card (Linux)~~: repaired 2026-12-31, on `main`; ten minutes on a Spark are in HUMAN_TESTS.
-   6. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).
+   6. ~~The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*)~~: both given on 2026-12-31 (14:40 and 12:23).
 
 **Also from the night of 2026-12-30:**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.

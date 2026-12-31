@@ -161,3 +161,4 @@ three have every cut on a beat, and two miss one by 0.08 s at most. Measured (RM
 - **Typefaces: yes,** two or three with a free licence, their licence beside them. Names, sizes and samples are shown to the owner first.
 - **The notes on a film's shots: yes,** with their sentence.
 - **New: *"we should be able to use tools from appcraft or even blender from this lol motion tab"*.** A plan of its own: [MOTION_APPS_PLAN](MOTION_APPS_PLAN.md).
+- **14:40, on the pages shown:** the people are the simple ones, with legs (A), in every style; three typefaces for each kind of letters. Both built the same afternoon, on the branch.

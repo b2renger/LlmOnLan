@@ -1,6 +1,6 @@
 # MOTION_APPS_PLAN: the ArtCraft apps and Blender, by words, inside LOL Motion
 
-**Status: asked by the owner, 2026-12-31 (12:23): *"we should be able to use tools from appcraft or even blender from this lol motion tab"*. Written 2026-12-31, 12:39. Step 0 can start; steps 1 to 3 wait for the owner's yes to this plan and to the sentence of each (below).** Size **M**, then **S**, then **M**.
+**Status: approved by the owner, 2026-12-31** (14:40, *"yes to all your recomendation"*: steps 1 and 2 with their sentence, Blender by way A with its own). Asked at 12:23: *"we should be able to use tools from appcraft or even blender from this lol motion tab"*. Written 2026-12-31, 12:39. **Step 0 comes first** (it needs the graphics card). Size **M**, then **S**, then **M**.
 
 ## What you would see
 
@@ -41,7 +41,7 @@ So the work is small in code. **What is not known is whether the farm's model do
    - **B. In your open Blender window**, with the tools the chat has. You watch it happen. But those tools run any program in Blender, with your rights, on the file you have open, and the film can't be drawn again later without that window.
    - *A* first. *B* stays what the chat does, and I would add it here only if *A* is not enough for you.
 
-## What leaves the computer (two sentences to approve, neither is in the privacy page)
+## What leaves the computer (two sentences, approved 2026-12-31 14:40; each enters the privacy page in the commit that builds its step)
 
 - For steps 1 and 2: *"With a creative app's switch on, LOL Motion's agent can use that app on the film you have open. What the app answers (names, measures, a picture of the work) goes to the farm's model; the farm keeps nothing, and the agent's copy stays in LlmOnLan's data folder on this computer for 30 days. The app reads and writes in the film's folder only."*
 - For step 3, way A: *"When you give a film a Blender file of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things in the scene, their sizes and small pictures of the shot go to the farm's model. The file itself does not leave this computer."*
