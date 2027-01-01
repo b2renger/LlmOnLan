@@ -163,8 +163,8 @@ export default (test) => {
       parts: [part('idea', 'note', { text: 'yes' }), part('isyes', 'condition', { branch: 'yes' }), part('isno', 'condition', { branch: 'no' }), part('good', 'note', {}), part('bad', 'note', {})],
       wires: [wire('w1', 'idea', 'isyes'), wire('w2', 'idea', 'isno'), wire('w3', 'isyes', 'good'), wire('w4', 'isno', 'bad')] };
     const ask = (word) => runCopy(g, { word }, { app: { now: () => 5 }, sandbox: () => null, sandboxNow: () => null, specs, until: Date.now() + 60000, pictures: true });
-    assert.deepEqual(await ask('yes'), { text: 'yes', values: { good: 'yes' } });
-    assert.deepEqual(await ask('no'), { text: 'no', values: { bad: 'no' } });
+    assert.deepEqual(await ask('yes'), { text: '## good\nyes', values: { good: 'yes' } });
+    assert.deepEqual(await ask('no'), { text: '## bad\nno', values: { bad: 'no' } });
     const none = await ask('maybe');
     assert.equal(none.isError, true, 'neither way: nothing came out, and it says so');
     assert.match(none.text, /gave nothing for: good, bad/);
