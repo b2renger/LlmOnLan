@@ -34,4 +34,5 @@ the product the agent would go on in the one where it made the page; fresh, both
 | The judging | `node blind.cjs <request …>` makes the nameless copies; `node judge.cjs <request>` tries them with `judges/<request>.cjs`; then `node count.cjs`, which opens the key |
 
 What was added to the trial's window for this: **drag** (also a press at one point of a drawing), a page's questions answered *yes* and said, a file saved or asked for said, colours, dates and sliders set,
-an address refused told as a refusal and not as a fault, a card's own buttons read.
+an address refused told as a refusal and not as a fault, a card's own buttons read. And **at 390 wide the window is a phone**: a finger in place of the mouse, a phone's layout. In the trial it was only a narrow
+window: a page that shows its buttons for a finger only (`pointer: coarse`) would have been called broken, and a page that forgets to say its width for phones would have been called good.

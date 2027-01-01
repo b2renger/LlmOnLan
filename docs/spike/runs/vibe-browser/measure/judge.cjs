@@ -8,18 +8,19 @@ const put = (r) => { fs.appendFileSync(OUT, JSON.stringify(r) + '\n'); console.l
 const files = (d) => fs.readdirSync(d, { recursive: true }).map((f) => String(f).replace(/\\/g, '/'));
 // In the page: what is used and cannot be reached, lies under something, or makes the page wider than the window.
 const REACH = `(() => { const d = document.documentElement, bad = [], short = (e) => (e.getAttribute('aria-label') || e.innerText || e.value || e.id || e.tagName).replace(/\\s+/g, ' ').trim().slice(0, 30);
-  if (Math.max(d.scrollWidth, document.body.scrollWidth) > innerWidth + 2 && getComputedStyle(d).overflowX !== 'hidden' && getComputedStyle(document.body).overflowX !== 'hidden') bad.push('wider than the window by ' + (Math.max(d.scrollWidth, document.body.scrollWidth) - innerWidth));
+  const W = d.clientWidth; if (screen.width < 600 && W > screen.width + 2) bad.push('no width said for a phone: it is laid out ' + W + ' wide and drawn small');
+  if (Math.max(d.scrollWidth, document.body.scrollWidth) > W + 2 && getComputedStyle(d).overflowX !== 'hidden' && getComputedStyle(document.body).overflowX !== 'hidden') bad.push('wider than the window by ' + (Math.max(d.scrollWidth, document.body.scrollWidth) - W));
   const y0 = scrollY; for (const e of document.querySelectorAll('button,a[href],input,select,textarea,canvas,[role=button],[onclick]')) {
     if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.disabled || e.type === 'hidden') continue; e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const b = e.getBoundingClientRect(); if (!b.width || !b.height || b.width < 2) continue;
     const x = b.x + b.width / 2, y = b.y + b.height / 2, t = document.elementFromPoint(x, y);
     if (!t) bad.push(short(e) + ': outside the window at ' + Math.round(x) + ',' + Math.round(y)); else if (!(e.contains(t) || t.contains(e) && !/^(HTML|BODY)$/.test(t.tagName) && t.children.length < 3 || [...(e.labels || [])].some((l) => l.contains(t)))) bad.push(short(e) + ': under ' + t.tagName.toLowerCase() + '.' + String(t.className).slice(0, 20));
-    if (b.top < -1 && b.height < innerHeight) bad.push(short(e) + ': cut at the top by ' + Math.round(-b.top)); if (b.left < -1 || b.right > innerWidth + 1 && !e.closest('[style*=overflow],.x')) { let s = e.parentElement, can = false; while (s) { if (/auto|scroll/.test(getComputedStyle(s).overflowX) && s.scrollWidth > s.clientWidth) can = true; s = s.parentElement; } if (!can) bad.push(short(e) + ': beyond the side'); } }
+    if (b.top < -1 && b.height < innerHeight) bad.push(short(e) + ': cut at the top by ' + Math.round(-b.top)); if (b.left < -1 || b.right > W + 1 && !e.closest('[style*=overflow],.x')) { let s = e.parentElement, can = false; while (s) { if (/auto|scroll/.test(getComputedStyle(s).overflowX) && s.scrollWidth > s.clientWidth) can = true; s = s.parentElement; } if (!can) bad.push(short(e) + ': beyond the side'); } }
   scrollTo(0, y0); return [...new Set(bad)].slice(0, 12); })()`;
 async function page(copy, url, speed = 1) {
     const out = path.join(WORK, 'judged', copy, speed > 1 ? 'fast' : 'real'), w = await hands('window', url, out, { TRIAL_SPEED: String(speed) }); let looks = 0;
     const p = {
         errors: [], said: [], text: '', url, sleep,
-        async act(name, args) { const a = await w.call(name, args); for (const l of a.text.split('\n')) { if (l.startsWith('Errors of the page: ')) p.errors.push(l.slice(20)); if (/^(The page (says|asks|gave|wanted)|Not loaded|Pressed there)/.test(l)) p.said.push(l); } return a; },
+        async act(name, args) { const a = await w.call(name, args); for (const l of a.text.split('\n')) { if (l.startsWith('Errors of the page: ')) p.errors.push(l.slice(20)); if (/^(The page |Not loaded|Pressed there)/.test(l)) p.said.push(l); } return a; },
         async open(o = {}) { p.text = (await p.act('open', o)).text; return p.text; },
         /** What is on the page now, as the window reads it. */
         async read() { p.text = (await p.act('read')).text; return p.text; },

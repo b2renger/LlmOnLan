@@ -57,18 +57,20 @@ const READ = `(() => {
   };
   walk(document.querySelector('dialog:modal') || document.body, 0);
   const d = document.documentElement;
-  return { title: document.title, lines: out, y: Math.round(scrollY), h: innerHeight, w: innerWidth, all: Math.max(d.scrollHeight, document.body.scrollHeight), wide: d.scrollWidth };
+  return { title: document.title, lines: out, y: Math.round(scrollY), h: innerHeight, w: d.clientWidth, all: Math.max(d.scrollHeight, document.body.scrollHeight), wide: d.scrollWidth };
 })()`;
 
 /** A page's questions are answered yes, and said to who uses the window; a hidden window shows none (disableDialogs stays). */
 const ASKS = `{ const say = (s) => console.info('[the page] ' + s); window.alert = (m) => say('says: "' + m + '"'); window.confirm = (m) => { say('asks: "' + m + '" and is answered yes'); return true; };
   window.prompt = (m, d) => { const a = d || 'Test'; say('asks for words: "' + m + '" and is given "' + a + '"'); return a; };
+  addEventListener('invalid', (e) => setTimeout(() => e.defaultPrevented || say('is not sent; the browser shows at a field: "' + e.target.validationMessage + '"')), true);
   Element.prototype.requestFullscreen = async function () { say('asks for the full screen: this window has none to give, the person\\'s browser has'); }; }`;
 /** For the judge only (TRIAL_SPEED=20): the page's clock goes that many times faster, so five minutes take fifteen seconds. */
 const FASTER = (k) => `{ const D = Date, d0 = D.now(), perf = performance.now.bind(performance), p0 = perf(), now = () => d0 + (D.now() - d0) * ${k};
   window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; performance.now = () => p0 + (perf() - p0) * ${k};
   const st = setTimeout, si = setInterval, raf = requestAnimationFrame; window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / ${k}, ...a); window.setInterval = (f, ms, ...a) => si(f, (ms || 0) / ${k}, ...a);
   window.requestAnimationFrame = (f) => raf(() => f(performance.now())); }`;
+let phone = false;
 let dragged = null;   // what an HTML drag carries, once the browser has begun it
 let wc = null, win = null, before = [], errors = [], left = [];
 const cdp = (m, p) => wc.debugger.sendCommand(m, p);
@@ -77,7 +79,11 @@ const world = (code) => wc.executeJavaScriptInIsolatedWorld(77, [{ code }]);
 async function size(width) {
     const w = width && width < 600 ? Math.max(320, Math.round(width)) : 1280, h = width && width < 600 ? 844 : 720;
     win.setContentSize(w, h);
-    await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    // A phone is a finger and a phone's layout, not only a narrow window: many pages show their buttons for a finger only (pointer: coarse), and a page that does not
+    // say its width is drawn 980 wide and small there.
+    phone = w < 600;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: phone });
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled: phone, maxTouchPoints: phone ? 5 : 1 });
 }
 async function open(q) {
     if (!win) {
@@ -139,11 +145,14 @@ async function spot(ref) {
     const p = await world(`(() => { const r = globalThis.__refs && globalThis.__refs.el.get('${ref}'); const el = r && r.deref(); if (!el || !el.isConnected) return null;
       el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const b = el.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
       const top = document.elementFromPoint(x, y); const ok = top && (el === top || el.contains(top) || [...(el.labels || [])].some((l) => l.contains(top)) || (top.shadowRoot && top.shadowRoot.contains(el)));
-      return { x, y, left: b.x, top: b.y, colour: el.tagName === 'INPUT' && el.type === 'color', over: ok ? null : top ? '<' + top.tagName.toLowerCase() + '> "' + (top.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 60) + '"' : 'nothing (it is outside the window)', off: !!el.disabled }; })()`);
+      const v = visualViewport, k = v.scale;   // a phone draws a page that is too wide smaller: where the finger is, in the window's own pixels
+      return { x: (x - v.offsetLeft) * k, y: (y - v.offsetTop) * k, left: (b.x - v.offsetLeft) * k, top: (b.y - v.offsetTop) * k, k, colour: el.tagName === 'INPUT' && el.type === 'color', over: ok ? null : top ? '<' + top.tagName.toLowerCase() + '> "' + (top.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 60) + '"' : 'nothing (it is outside the window)', off: !!el.disabled }; })()`);
     if (!p) throw new Error(ref + ' is not on the page any more');
     return p;
 }
+const finger = (type, x, y) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
 async function press(x, y) {
+    if (phone) { await finger('touchStart', x, y); await sleep(40); return void await finger('touchEnd'); }
     await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
     await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
     await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
@@ -183,11 +192,11 @@ const DO = {
     async press(q) { await key(String(q.key || ''), Math.min(5000, Math.max(30, Number(q.hold || 0) * 1000))); await sleep(300); return say(false); },
     /** The mouse held down along a path: a drawing, a thing moved onto another. One point alone is a press there. */
     async drag(q) {
-        const a = q.on ? await spot(q.on) : { left: 0, top: 0 };
-        let way = Array.isArray(q.path) ? q.path.map((p) => [a.left + Number(p[0]), a.top + Number(p[1])]) : [];
+        const a = q.on ? await spot(q.on) : { left: 0, top: 0, k: 1 };
+        let way = Array.isArray(q.path) ? q.path.map((p) => [a.left + Number(p[0]) * a.k, a.top + Number(p[1]) * a.k]) : [];
         if (q.to) {
             if (!q.on) throw new Error('say what is moved (on) as well as where (to)');
-            const b = await world(`(() => { const r = globalThis.__refs.el.get('${String(q.to).replace(/\W/g, '')}'), el = r && r.deref(); if (!el || !el.isConnected) return null; const b = el.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+            const b = await world(`(() => { const r = globalThis.__refs.el.get('${String(q.to).replace(/\W/g, '')}'), el = r && r.deref(); if (!el || !el.isConnected) return null; const b = el.getBoundingClientRect(), v = visualViewport; return [(b.x + b.width / 2 - v.offsetLeft) * v.scale, (b.y + b.height / 2 - v.offsetTop) * v.scale]; })()`);
             if (!b) throw new Error(q.to + ' is not on the page any more');
             way = [...(way.length ? way : [[a.x, a.y]]), b];
         }
@@ -195,6 +204,12 @@ const DO = {
         const [w, h] = win.getContentSize(), out = way.find(([x, y]) => x < 0 || y < 0 || x > w || y > h);
         if (out) throw new Error(`a point of the way is outside the window (${w} × ${h}): scroll first`);
         if (way.length === 1) { await press(...way[0]); await sleep(400); return say(false); }
+        if (phone) {
+            await finger('touchStart', ...way[0]); await sleep(40);
+            for (let i = 1; i < way.length; i++) { const [[x0, y0], [x1, y1]] = [way[i - 1], way[i]], n = Math.min(60, Math.max(5, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10))); for (let j = 1; j <= n; j++) { await finger('touchMove', x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n); await sleep(12); } }
+            await finger('touchEnd'); await sleep(500);
+            return say(false);
+        }
         const mouse = (type, x, y, buttons) => cdp('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' && !buttons ? 'none' : 'left', buttons, clickCount: type === 'mouseMoved' ? 0 : 1 });
         const carry = (type, x, y) => cdp('Input.dispatchDragEvent', { type, x, y, data: dragged });
         dragged = null; let html = false;

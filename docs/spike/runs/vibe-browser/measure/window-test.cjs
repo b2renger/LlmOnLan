@@ -21,6 +21,10 @@ const path = require('path'), { serve, hands, WORK } = require('../lib.cjs');
     a = await w.call('type', { on: mark('"colour"'), text: '#ff8800' }); must('a colour is set', /colour #ff8800/.test(a.text), a.text);
     a = await w.call('type', { on: mark('"size"'), text: '20' }); must('a slider is set', /size 20/.test(a.text), a.text);
     await js("document.querySelector('label').click(), 1"); await new Promise((r) => setTimeout(r, 1500));   // a colour picker asked for by the page: nothing must come on the screen (see the README)
+    const small = (await w.call('open', { width: 390 })).text; must('on a phone, what is for a finger only is there', /button "finger"/.test(small) && !/button "finger"/.test(first), small);
+    const on = (l) => /\[(e\d+)\]/.exec(small.split('\n').find((x) => x.includes(l)) || '')[1];
+    a = await w.call('click', { on: on('"finger"') }); must('a tap is a touch and a click', /touched and clicked/.test(a.text), a.text);
+    a = await w.call('drag', { on: on('paper'), path: [[20, 20], [200, 20], [200, 150]] }); must('a finger draws', await js('(() => { const d = (x, y) => g.getImageData(x - 2, y - 2, 5, 5).data.some((v) => v); return d(100, 20) && d(200, 100) && !d(100, 100); })()'), a.text);
     a = await w.call('read'); must('the window still answers', a.ok, a.text);
     await w.close(); srv.close(); console.log(bad ? bad + ' FAILED' : 'all good'); process.exit(bad ? 1 : 0);
 })();
