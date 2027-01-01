@@ -1,6 +1,3 @@
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
-k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
-k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
-k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
+k59-the-agent-asks-to-run-a-command 8
+k59-the-agent-asks-to-run-a-command 8
+k59-the-agent-asks-to-run-a-command 8
