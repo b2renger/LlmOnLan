@@ -2,7 +2,8 @@
 //
 //   node measure.mjs --farm <a farm's files> --old <Basalt v0.10.0> --new <Basalt built from main> --packs <folder of .basalt files>
 //                    --cuda <CUDA's bin\x64> --node <Electron, used as Node> --out <folder> [--only A1,B,A2,G1,G2,L] [--go]
-//   Without --go it only checks that the measure can run, and starts nothing. With --stop it stops a farm that a cut run left.
+//   Without --go it only checks that the measure can run, and starts nothing. With --stop it stops a farm that a cut run left;
+//   with --table it prints the table again from the files in --out.
 //   Order: A1 (v0.10.0), B (main), A2 (v0.10.0) with Qwen4, then G1, G2 (v0.10.0, main) with Muse Glimmer for the forced forms. L, only when named:
 //   main with CUDA_MODULE_LOADING=LAZY, the one condition that reads every question first (v0.12.0 with it: 4.9 to 5.3 s).
 //   --rehearse: stand-ins in place of Basalt (no card, no pack): the sizes, the memory and the card are not checked.
@@ -12,13 +13,19 @@
 // the class rule as v0.10.0 does".
 //  - `main` holds it if at least 4 of its 5 runs of 32 pass from a cold start (v0.10.0: 23 of 25), all 5 pass once under way, and no
 //    reply is refused, cut or failed.
-//  - If A1 or A2 (v0.10.0, before and after) passes fewer than 3 of 5, the card or the computer was not itself: the set says nothing.
+//  - If A1 or A2 (v0.10.0, before and after) passes fewer than 3 of 5, the card or the computer was not itself: the set says nothing
+//    about the 5 s. v0.10.0 sits on that line (4.7 to 5.2 s), so a second comparison is read in every case, on the first word of 95 %
+//    of 32 people: `main` is SLOWER if its best run is above the worst of v0.10.0's ten, FASTER if its worst is under their best,
+//    and otherwise no difference was shown.
+//  - Is it the order of reading, or this build? One person alone (three runs) and the first of two long questions are read alone in
+//    every version: no order there. If `main` is over 15 % slower than v0.10.0's slowest median on either, the build, or another
+//    change since v0.10.0, may be the cause, and the verdict says so. So too if only the speed under way fails.
 //  - Tools: 16 of 16 right. Forms: 68 of 72 right and 6 lists of 6 (forced-forms/RULE.txt), for Glimmer in the arm `schema`.
 //  - WHATEVER THE RESULT, THE PIN DOES NOT MOVE ON THIS. Only a RELEASED version, signed by its makers and measured the same way, moves it.
 //    A good result here says: measure the next release the day it is out. A bad one says: that release will not do, and why.
 //  - This build is made here with CUDA 13.2; the releases are made with 13.0.2, and docs/building.md says the decode path differs
-//    (FP8 and FP4 to BF16 directly from 13.2 on). So the speed under way is not what a release will give. The first word is the order
-//    in which questions are read, which the toolkit does not change.
+//    (FP8 and FP4 to BF16 directly from 13.2 on), and this pack is MXFP8. So neither the speed under way nor the seconds a question
+//    takes to read are what a release will give. What the toolkit does not change is the ORDER in which questions are read.
 //
 // PREDICTION from the code, before any run (src/program/serve/prompt_window.hpp `prompt_burst_whole`, kPromptBurstMax = 65536;
 // session_request_read.cpp `burst_held`; qwen4exp `prefill_burst_rows` = 2 x 8192 = 16384):
@@ -130,7 +137,8 @@ async function round(name) {
     console.log(`answers after ${Math.round((Date.now() - t0) / 1000)} s, card ${cardMib()} MiB`);
     await bench(name, 'warm', 1); await bench(name, 'warm32', 32);
     if (m === QWEN) {
-        await bench(name, '1', 1); await bench(name, '16', 16);
+        for (const k of 'abc') await bench(name, `1${k}`, 1);
+        await bench(name, '16', 16);
         for (const k of 'abcde') await bench(name, `32${k}`, 32);
         for (const k of 'ab') await bench(name, `4k${k}`, 32, { SENTENCES: '282' });
         for (const k of 'ab') await bench(name, `long2${k}`, 2, { SENTENCES: '1250' });   // about 17,600 tokens each
@@ -142,18 +150,23 @@ async function round(name) {
 }
 
 function table() {
-    const f = (x, n = 2) => (x == null ? '-' : x.toFixed(n)); const out = {};
+    const f = (x, n = 2) => (x == null ? '-' : x.toFixed(n)); const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1]; const out = {};
     for (const r of ONLY.filter((x) => ROUNDS[x][1] === QWEN)) {
-        const js = [...'abcde'].map((k) => read(`${r}-32${k}`)); const one = read(`${r}-1`); const mid = read(`${r}-16`); const long = [...'ab'].map((k) => read(`${r}-long2${k}`)); const four = [...'ab'].map((k) => read(`${r}-4k${k}`)); const size = (j) => j.rows.find((x) => x.turn === 1)?.prompt ?? '?';
-        out[r] = js.filter((j) => j.cold.passes).length;
-        console.log(`\n${r} (${ROUNDS[r][0] === A.old ? 'v0.10.0' : 'main'})\n  32, cold start, first word p95: ${js.map((j) => f(j.cold.ttftP95)).join(', ')} s: ${out[r]} of 5 pass\n  32, cold start, half the people: ${js.map((j) => f(j.cold.ttftP50)).join(', ')} s\n  32, cold start, slowest tenth: ${js.map((j) => f(j.cold.tpsP10, 0)).join(', ')} tok/s`);
+        const js = [...'abcde'].map((k) => read(`${r}-32${k}`)); const ones = [...'abc'].map((k) => read(`${r}-1${k}`)); const mid = read(`${r}-16`); const long = [...'ab'].map((k) => read(`${r}-long2${k}`)); const four = [...'ab'].map((k) => read(`${r}-4k${k}`)); const size = (j) => j.rows.find((x) => x.turn === 1)?.prompt ?? '?';
+        out[r] = { pass: js.filter((j) => j.cold.passes).length, p95: js.map((j) => j.cold.ttftP95), alone: med(ones.map((j) => j.cold.ttftP95)), long: med(long.map((j) => Number(firsts(j).split(' ')[0]))), clean: js.every((j) => j.underWay.passes && !j.cold.failed && !j.cold.refused), fast: js.every((j) => j.underWay.passes) };
+        console.log(`\n${r} (${ROUNDS[r][0] === A.old ? 'v0.10.0' : 'main'})\n  32, cold start, first word p95: ${js.map((j) => f(j.cold.ttftP95)).join(', ')} s: ${out[r].pass} of 5 pass\n  32, cold start, half the people: ${js.map((j) => f(j.cold.ttftP50)).join(', ')} s\n  32, cold start, slowest tenth: ${js.map((j) => f(j.cold.tpsP10, 0)).join(', ')} tok/s`);
         console.log(`  32, under way, first word p95: ${js.map((j) => f(j.underWay.ttftP95)).join(', ')} s; median ${js.map((j) => f(j.underWay.tpsMedian, 0)).join(', ')} tok/s: ${js.filter((j) => j.underWay.passes).length} of 5 pass\n  failed or refused: ${js.reduce((n, j) => n + j.cold.failed + j.cold.refused + j.underWay.failed + j.underWay.refused, 0)}`);
-        console.log(`  16, cold start: ${f(mid.cold.ttftP95)} s; 1, under way: ${f(one.underWay.tpsMedian, 0)} tok/s; 2 with ${size(long[0])} tokens: first words ${long.map(firsts).join(' | ')} s\n  32 with ${size(four[0])} tokens (the rule's runs: ${size(js[0])}), cold start, first word p95: ${four.map((j) => f(j.cold.ttftP95)).join(', ')} s`);
+        console.log(`  16, cold start: ${f(mid.cold.ttftP95)} s; 1 alone: first words ${ones.map((j) => f(j.cold.ttftP95)).join(', ')} s, under way ${ones.map((j) => f(j.underWay.tpsMedian, 0)).join(', ')} tok/s; 2 with ${size(long[0])} tokens: first words ${long.map(firsts).join(' | ')} s\n  32 with ${size(four[0])} tokens (the rule's runs: ${size(js[0])}), cold start, first word p95: ${four.map((j) => f(j.cold.ttftP95)).join(', ')} s`);
     }
-    if (out.A1 != null && out.B != null && out.A2 != null) { const b = [...'abcde'].map((k) => read(`B-32${k}`)); const clean = b.every((j) => j.underWay.passes && !j.cold.failed && !j.cold.refused);
-        console.log(`\nBY THE RULE: ${out.A1 < 3 || out.A2 < 3 ? 'the set says nothing: v0.10.0 itself passed fewer than 3 of 5' : out.B >= 4 && clean ? '`main` holds the class rule' : '`main` does not hold the class rule'}. The pin does not move on a build of main.`); }
+    const { A1, B, A2 } = out; if (!A1 || !B || !A2) return;
+    console.log(`\nBY THE RULE: ${A1.pass < 3 || A2.pass < 3 ? 'nothing said about the 5 s: v0.10.0 itself passed fewer than 3 of 5' : B.pass >= 4 && B.clean ? '`main` holds the class rule' : '`main` does not hold the class rule'}. The pin does not move on a build of main.`);
+    const old = [...A1.p95, ...A2.p95]; const lo = Math.min(...B.p95); const hi = Math.max(...B.p95);
+    console.log(`32 people, first word of 95 %: main ${f(lo)} to ${f(hi)} s, v0.10.0 ${f(Math.min(...old))} to ${f(Math.max(...old))} s: ${lo > Math.max(...old) ? 'main is SLOWER' : hi < Math.min(...old) ? 'main is FASTER' : 'no difference shown'}`);
+    const slow = ['alone', 'long'].filter((k) => B[k] > 1.15 * Math.max(A1[k], A2[k]));
+    console.log(`read alone: one person ${f(B.alone)} s (v0.10.0 ${f(A1.alone)}, ${f(A2.alone)}), a long question ${f(B.long, 1)} s (${f(A1.long, 1)}, ${f(A2.long, 1)}): ${slow.length ? 'this BUILD reads slower by itself: a slower class may be the build, not the order' : 'this build reads as fast: a slower class is the order of reading'}${B.fast ? '' : '. The speed under way fails: that may be the build (CUDA 13.2)'}`);
 }
 
+if (has('table')) { table(); process.exit(0); }
 if (has('stop')) { await down(); console.log('stopped'); process.exit(0); }
 const ok = await check();
 if (!has('go')) { console.log(ok ? '\nREADY: the same command with --go' : '\nNOT READY'); process.exit(ok ? 0 : 1); }
@@ -162,7 +175,8 @@ fs.mkdirSync(A.out, { recursive: true });
 process.on('uncaughtException', (e) => quit(5, e.stack || e)); process.on('unhandledRejection', (e) => quit(5, (e && e.stack) || e)); for (const s of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(s, () => quit(6, s));
 const { startFakeOllama } = createRequire(import.meta.url)('../../../../farm/test/fake-ollama.js'); await startFakeOllama(PORT.ollama);   // without it `lol up` starts the owner's own Ollama
 const w = watchMemory(); console.log(`started ${clock()}: ${ONLY.join(', ')}`);
-for (const r of ONLY) await round(r);
-table(); w.kill();
+const last = ONLY.filter((r) => ROUNDS[r][1] === QWEN).pop();
+for (const r of ONLY) { await round(r); if (r === last) table(); }   // before Glimmer's rounds: a fault there must not lose the class's table
+w.kill();
 console.log(`\ndone ${clock()}, card ${cardMib()} MiB, least memory free ${low} GB`);
 process.exit(0);
