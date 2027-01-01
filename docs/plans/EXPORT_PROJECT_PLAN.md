@@ -12,7 +12,7 @@ project to reproduce outside the environment it is a factory of apps."* The last
 no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
 
 What step 0 by hand found:
-- **One thing of the engine was missing**, and only the nightly test saw it: the style sheet of the closed frame, without which a *Render* box draws smaller. The rest is found by itself: 139 modules by their imports, the sandbox's page and its libraries. 155 files, 4.1 MB with the page and two graphs.
+- **One thing of the engine was missing**, and only the nightly test saw it: the style sheet of the closed frame, without which a *Render* box draws smaller. That frame must also be out of reach of the page's own rules, and of a page that writes its `<body>` again. The rest is found by itself: 139 modules by their imports, the sandbox's page and its libraries. Some 160 files, 4 MB.
 - **The model's name.** A box may name a model of the farm, which no other computer has: the small server writes the one of `settings.json` over it.
 - **"Do not think first"** is said differently to Ollama (`reasoning_effort`) and to a farm (`think`): the server asks which one it talks to.
 - **The camera** needed a window of its own: in LlmOnLan it is the Computer's.
@@ -32,7 +32,7 @@ On a computer without LlmOnLan, or with LlmOnLan closed.
 
 ### Step 1, its *Done when*
 
-- **The nightly test is there** (`k69`): three graphs that hold each of the thirteen boxes of *At first*, inside and then outside, in a browser window and in an empty folder: the same texts, the same pictures, the same questions to the model.
+- **The nightly test is there** (`k69`): three graphs that hold each of the thirteen boxes of *At first* (*Filter* and *Condition* by their text rule, not by the model), inside and then outside, in a browser window and in an empty folder: the same texts, the same pictures, the same questions to the model.
 - **The three pages of step 3** (a photo and its caption, a word to a pictogram, an idea to three questions) were in a test folder that is gone. The same three, made again by hand, have not been asked of a real model yet.
 
 ## The chain, whole

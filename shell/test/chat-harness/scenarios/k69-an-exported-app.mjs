@@ -11,10 +11,10 @@ const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 const COMPLETIONS = '/v1/chat/completions';
 const MODEL = 'mock-vision-echo';   // says what it was given: a question that changed on the way is an answer that changed
 
-/** One line, for the mock agent. `go` runs a graph and says all that came of it. */
+/** One line, for the mock agent. `go` writes the page's body again, as some pages do between two screens, runs a graph and says all that came of it. */
 const PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Booth</title><link rel="stylesheet" href="style.css"></head><body><h1>Booth</h1><canvas id="c" width="1800" height="900"></canvas><p id="out"></p><script type="module">'
     + 'import { run } from "/lol-computer.mjs";const c=document.getElementById("c"),g=c.getContext("2d");g.fillStyle="#ff2200";g.fillRect(0,0,1800,900);g.fillStyle="#ffffff";g.fillRect(400,200,300,300);'
-    + 'window.go=async(m)=>{const steps=[];try{const out=await run(m.graph,{...(m.photo?{photo:c}:{}),...(m.text?{text:m.text}:{}),...(m.more||{})},{onStep:(s)=>{if(s.of)steps.push(s)}});document.getElementById("out").textContent=Object.values(out)[0].slice(0,300);return{steps,out}}catch(e){return{error:e.message}}};</script></body></html>';
+    + 'window.go=async(m)=>{document.body.innerHTML=document.body.innerHTML;const steps=[];try{const out=await run(m.graph,{...(m.photo?{photo:c}:{}),...(m.text?{text:m.text}:{}),...(m.more||{})},{onStep:(s)=>{if(s.of)steps.push(s)}});document.getElementById("out").textContent=Object.values(out)[0].slice(0,300);return{steps,out}}catch(e){return{error:e.message}}};</script></body></html>';
 
 const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((/** @type {string} */ v) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: v }); return true; }, text);
 const other = (/** @type {any} */ h, /** @type {string} */ op, /** @type {string} */ arg = '') => h.eval((/** @type {string} */ o, /** @type {string} */ a) => /** @type {any} */ (window).lolHarness.otherComputer(o, a), op, arg);
@@ -80,7 +80,7 @@ export default [
             const dir = path.join(h.tmpDir, 'projects', id);
             await send(h, `write index.html: ${PAGE}`);
             await h.waitFor(() => (!window.LolChat.app.controller.isStreaming() && document.querySelector('#lolchat .chat-msg.assistant') ? true : null), { timeout: 30000 });
-            fs.writeFileSync(path.join(dir, 'style.css'), 'body { font: 16px system-ui; margin: 2rem } canvas { width: 24rem }');
+            fs.writeFileSync(path.join(dir, 'style.css'), 'body { font: 16px system-ui; margin: 2rem } canvas { width: 24rem } * { box-sizing: border-box } body > * { max-width: 20rem } div { padding: 20px } iframe { max-width: 100%; border: 4px solid }');   // a page's own rules, which must not reach the closed frame outside
             fs.writeFileSync(path.join(dir, 'passwords.txt'), 'PRIVATE'); fs.writeFileSync(path.join(dir, 'speech.txt'), 'for the opening'); fs.mkdirSync(path.join(dir, 'refs'), { recursive: true }); fs.writeFileSync(path.join(dir, 'refs', 'note.md'), 'PRIVATE');
 
             // Inside, as "Open in browser" shows it: a person says yes once to each graph.

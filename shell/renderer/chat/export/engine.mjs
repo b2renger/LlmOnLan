@@ -58,19 +58,21 @@ export function createEngine(graphs) {
   installIntake(app);
 
   /** @type {any} */ let sandbox = null;
-  /** @type {Promise<any>|null} */ let styled = null;
+  /** @type {Promise<HTMLElement>|null} */ let place = null;
+  /** Where the closed frame is, out of sight. Its own sheet, as in LlmOnLan: without it a browser makes a frame 300 x 150, and a Render
+   * box gives another picture. In a shadow root: the page's own rules (every div, every iframe) would change it too (k69). */
+  const placeOf = () => new Promise((/** @type {(el: HTMLElement) => void} */ ok) => {
+    const host = document.createElement('div'); host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'all: initial !important; position: absolute !important; left: 0 !important; top: 0 !important';
+    const at = document.createElement('div'); at.className = 'sandbox-mount';
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/sandbox.css', import.meta.url).href, onload: () => ok(at), onerror: () => ok(at) });
+    host.attachShadow({ mode: 'open' }).append(css, at);
+    document.documentElement.appendChild(host);   // beside <body>: a page that writes its body again between two questions would take the frame with it
+  });
   async function openSandbox() {
-    // The closed frame's own sheet, as in LlmOnLan: without it a browser makes a frame 300 x 150, and a Render box gives another picture (k69).
-    styled = styled || new Promise((ok) => {
-      const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/sandbox.css', import.meta.url).href, onload: ok, onerror: ok });
-      document.head.appendChild(css);
-    });
-    await styled;
+    place = place || placeOf();
+    const at = await place;
     if (!sandbox) {
-      const at = document.createElement('div');
-      at.className = 'sandbox-mount';
-      at.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(at);
       sandbox = createSandbox({ app });
       sandbox.mount(at);
     }
