@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:20), by day: **LOL Motion: two words in the agent's guides, each for a fault counted in real films; and neon measured with a graphics card** (branch `next-240`, for v0.2.40)
+- **A ray of light is seen through.** "Le matin pose sa lumière sur la table" came out as a solid yellow bar over the board or the table in four poems of the farm's model out of the six of today's and last night's benches. The kit could do it (`k.shape(…, { soft: 0.35 })`, as its own desk lamp does) and the guide did not say so. Seen in the seven styles and the blackboard: a ray in each. A unit holds both: seen through in every flat style, and written in the guide. Whether the model uses it: the same poem is being asked three times again.
+- **A movement that comes later:** the guide of *Matter and light* gave `spring(t - 0.12, …)`, without its numbers. In 14 films the model filled them as "seconds, bounce" and lost `from`: its own comments say so ("la première feuille", "puis la deuxième"). It now reads `spring(t - 0.12, 0, 0.6, 0.3)`. The library takes the numbers as before: with three of them, `spring(t, 0.3, 1)` is written and right too. Not measured on new films: one film in six had it, so three films would show nothing.
+- **Neon with the graphics card on** (this computer, 1920 × 1080, median): a town 1,363 to 74 ms a picture, words 1,176 to 28, a chart 522 to 23; drawn small, as the player does, 38 to 20, 18 to 4, 10 to 4. `papier` is the same before and after. 14 pictures compared: 0.04 % of the points differ at most. So the card did not help at this size: what was slow was the sheets, not the drawing.
+
 ## 2027-01-01 (09:08), by day: **A third unit red on GitHub's Mac, one time in nine: a test that wanted an order that nobody promises**
 - **Asked there:** the whole unit suite, three times on each of three Macs (run 53109042490, the same code as `88f13f37`): 8 green of 9. The two units of the film panel, red in the whole run, were green all nine times.
 - **The red one,** `agent-memory: dsh compacts by itself during a reply`: a step of the agent was read between *compacting* and *compacted*. Those two come by our plugin's own channel, the steps by the agent's stdout; the test wanted nothing between them.

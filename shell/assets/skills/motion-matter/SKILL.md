@@ -84,7 +84,7 @@ slow. `spring(t, from, seconds, bounce)` 0 to 1, a little past it, then still: w
 little, then 1: a jump, a throw. `fall(t, from, height)` gives `{ y, tall, hit }`: the height of its foot, its stretch, the moment it
 touched the ground (0 before). `squash([a, b, c], tall)` keeps its volume. `breathe(t, n)` about -1 to 1: what stands still is alive,
 times 0.01 to 0.05, or a few degrees. `mix(a, b, p)`.
-- Before a big movement, a small one the other way. What is attached follows a little later: `spring(t - 0.12, …)`. Things arrive in 0.3
+- Before a big movement, a small one the other way. What is attached follows a little later: `spring(t - 0.12, 0, 0.6, 0.3)`. Things arrive in 0.3
   to 0.6 s, 0.08 s apart.
 
 ## 5. Forms, in metres: y is up, the ground is y = 0, the camera is towards +z
