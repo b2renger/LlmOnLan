@@ -163,7 +163,7 @@ two hands scale and turn it, a finger presses buttons, a palm wakes lamps; contr
 
 1. `files`: action `copy`, path `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first).
 2. **The user wants the example itself:** put `WORDS`, `<title>` and `lang` in the user's language, and stop here.
-3. Else `read` it with `limit: 205`: part 1, THE SCENE. Parts 2 to 4 work for any scene: never read or change them.
+3. Else `read` it with `limit: 245`: part 1, THE SCENE. Parts 2 to 4 work for any scene: never read or change them.
 4. Replace part 1's things by yours with `edit`, block by block: nothing of the stage stays. `WORDS`, `<title>`, `lang` too.
 
 Parts 2 to 4 use these names: `scene`, `model`, `room`, `RADIUS`, `facing`, `back`, `solids` (what a piece can stand on,

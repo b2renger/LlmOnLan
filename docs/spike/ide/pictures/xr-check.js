@@ -9,6 +9,7 @@
 //   env -u ELECTRON_RUN_AS_NODE [IDE_NO_GPU=1] [XR_PICTURES=<dir>] shell/node_modules/electron/dist/electron.exe docs/spike/ide/pictures/xr-check.js <dir> [...]
 // One JSON line a folder. What it cannot prove is written at the head of xr-standin.js.
 process.on('uncaughtException', (e) => { console.log('STOPPED', (e && e.stack) || e); process.exit(1); });
+const ASKED = /xr-check\.js$/.test(process.argv[1] || '');   // started by its name, not required by another script (Electron sets no require.main)
 const { app, BrowserWindow, session } = require('electron');
 const fs = require('fs'); const http = require('http'); const path = require('path');
 if (process.env.IDE_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('enable-unsafe-swiftshader'); }
@@ -53,7 +54,7 @@ const READ = (ms) => `new Promise((ok) => { const sum = [0, 0, 0, 0]; let frames
 const hidden = (on, off) => { const gone = (k, i) => 1 - on[k][i] / Math.max(1, off[k][i]); const eyes = ['leftEye', 'rightEye']; return eyes.some((k) => off[k][0] < 20) ? null : eyes.every((k) => gone(k, 0) > 0.2 && gone(k, 0) > gone(k, 1) + 0.2); };
 
 module.exports = { serve, open, press, colours, wait, WORDS };
-if (require.main === module) app.whenReady().then(async () => {
+if (ASKED) app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-check\.js$/.test(a) && a !== '.')) {
         if (!fs.existsSync(path.join(dir, 'index.html'))) { console.log(JSON.stringify({ dir: path.basename(dir), none: true })); continue; }
         const server = await serve(dir); const url = `http://127.0.0.1:${server.address().port}/index.html`; const row = { dir: path.basename(dir) };
@@ -80,4 +81,4 @@ if (require.main === module) app.whenReady().then(async () => {
     }
     app.quit();
 });
-if (require.main === module) app.on('window-all-closed', () => { /* quit is ours */ });
+if (ASKED) app.on('window-all-closed', () => { /* quit is ours */ });

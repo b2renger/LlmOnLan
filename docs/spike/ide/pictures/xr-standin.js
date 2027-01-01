@@ -140,7 +140,7 @@
         getDepthInformation() {
             if (!this.session.enabledFeatures.includes('depth-sensing')) throw bad('InvalidStateError', 'depth-sensing was not asked for');
             const { depthNear: near, depthFar: far } = this.session.renderState;
-            if (seen.real !== 'wall') {   // a real table with the two hands over it, at each frame; the noise of a headset's depth is a centimetre or so
+            if (seen.real !== 'wall' && !(seen.blind && this.ours)) {   // a real table with the two hands over it, at each frame; the noise of a headset's depth is a centimetre or so
                 const gl = this.gl; const N = seen.fine || 96; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const data = new Float32Array(N * N * 2);
                 (seen.eyes || eyes()).forEach((e, n) => { for (let i = 0; i < N * N; i += 1) data[n * N * N + i] = at(e[i] + (Math.random() - .5) * 2 * (seen.noise || 0)); });
                 const was = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY); if (!this.ours) { this.ours = this.texture = gl.createTexture(); this.near = null; } gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
@@ -150,6 +150,7 @@
                 gl.bindTexture(gl.TEXTURE_2D_ARRAY, was); store.forEach(([p, v]) => gl.pixelStorei(p, v));   // three.js remembers what it had set
                 return { isValid: true, texture: this.texture, textureType: 'texture-array', width: N, height: N, depthNear: near, depthFar: far, rawValueToMeters: 1 };
             }
+            if (seen.real !== 'wall') return { isValid: true, texture: this.texture, textureType: 'texture-array', width: seen.fine || 96, height: seen.fine || 96, depthNear: near, depthFar: far, rawValueToMeters: 1 };
             if (this.near !== near || this.far !== far) {   // the page sets near and far after its first frame: the same texture, filled again
                 this.near = near; this.far = far;
                 const gl = this.gl; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const N = 64;
@@ -163,6 +164,8 @@
             return { isValid: true, texture: this.texture, textureType: 'texture-array', width: 64, height: 64, depthNear: near, depthFar: far, rawValueToMeters: 1 };
         }
     };
+    // __xr.blind: nothing is painted, for the gestures that are read in the scene and not seen (painting without a graphics card takes most of the time).
+    for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) { const real = WebGL2RenderingContext.prototype[name]; WebGL2RenderingContext.prototype[name] = function (...a) { if (!seen.blind) real.apply(this, a); }; }
     WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
     const xr = new EventTarget();
     xr.isSessionSupported = async (kind) => ['immersive-ar', 'immersive-vr', 'inline'].includes(kind);

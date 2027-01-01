@@ -12,6 +12,7 @@
 //   env -u ELECTRON_RUN_AS_NODE [IDE_NO_GPU=1] [XR_PICTURES=<dir>] shell/node_modules/electron/dist/electron.exe docs/spike/ide/pictures/xr-hands.js <dir> [...]
 // One JSON line a folder. What it cannot prove is written at the head of xr-standin.js.
 process.on('uncaughtException', (e) => { console.log('STOPPED', (e && e.stack) || e); process.exit(1); });
+const ASKED = /xr-hands\.js$/.test(process.argv[1] || '');   // started by its name, not required by another script (Electron sets no require.main)
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'); const path = require('path');
 const { serve, open, press, colours, wait, WORDS } = require('./xr-check.js');
@@ -130,21 +131,21 @@ async function flat(p) {
     return out;
 }
 
-if (require.main === module) app.on('window-all-closed', () => { /* quit is ours */ });
+if (ASKED) app.on('window-all-closed', () => { /* quit is ours */ });
 const INJECT = `(${probe.toString()})()`;
-if (require.main === module) app.whenReady().then(async () => {
+if (ASKED) app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-hands\.js$/.test(a) && a !== '.')) {
         if (!fs.existsSync(path.join(dir, 'index.html'))) { console.log(JSON.stringify({ dir: path.basename(dir), none: true })); continue; }
         const server = await serve(dir); const url = `http://127.0.0.1:${server.address().port}/index.html`; const row = { dir: path.basename(dir) }; const t0 = Date.now();
         const step = async (name, f) => { try { row[name] = await Promise.race([f(), wait(240000).then(() => ({ tooLong: true }))]); } catch (e) { row[name] = { stopped: String((e && e.message) || e).slice(0, 300) }; } };
         await step('flat', async () => { const p = await open(url, 'none', dir); await p.run(INJECT); const c = await p.shot('screen'); const r = { colours: c, ...await flat(p), errors: p.errors, outside: p.outside, says: (await p.run(WORDS)).slice(0, 160) }; p.win.destroy(); return r; });
         let p = null;
-        await step('headset', async () => { p = await open(url, 'yes', dir); const got = await press(p, process.env.XR_MODE || ''); if (!got) return { pressed: null, errors: p.errors }; await p.run(INJECT); await wait(600); const r = { pressed: got.asked, features: await p.run('__xr.session.enabledFeatures'), ...await p.run('__probe.ready()') }; await p.shot('hands'); r.cost = await p.run('__probe.cost()'); return r; });
+        await step('headset', async () => { p = await open(url, 'yes', dir); const got = await press(p, process.env.XR_MODE || ''); if (!got) return { pressed: null, errors: p.errors }; await p.run(INJECT); await wait(600); const r = { pressed: got.asked, features: await p.run('__xr.session.enabledFeatures'), ...await p.run('__probe.ready()') }; await p.shot('hands'); r.cost = await p.run('__probe.cost()'); await p.run('__xr.blind = true'); return r; });
         if (row.headset && row.headset.things) {
-            await step('pick', () => p.run('__probe.pick(["near", "far"])')); await step('two', () => p.run('__probe.two()')); await step('poke', () => p.run('__probe.poke()')); await step('near', () => p.run('__probe.near()')); await p.shot('after').catch(() => 0);
+            await step('pick', () => p.run('__probe.pick(["near", "far"])')); await step('two', () => p.run('__probe.two()')); await step('poke', () => p.run('__probe.poke()')); await step('near', () => p.run('__probe.near()')); await p.run('__xr.blind = false; __xr.pass(2)'); await p.shot('after').catch(() => 0);
         }
         if (p) { row.errors = [...p.errors, ...await p.run('__xr.errors.slice(0, 3)').catch(() => [])]; p.win.destroy(); }
-        await step('controllers', async () => { const q = await open(url, 'controllers', dir); if (!(await press(q, process.env.XR_MODE || ''))) { q.win.destroy(); return { pressed: null }; } await q.run(INJECT); await wait(600); await q.run('__probe.ready()'); const r = { ...await q.run('__probe.pick(["far", "near"])'), errors: q.errors }; q.win.destroy(); return r; });
+        await step('controllers', async () => { const q = await open(url, 'controllers', dir); if (!(await press(q, process.env.XR_MODE || ''))) { q.win.destroy(); return { pressed: null }; } await q.run(INJECT); await wait(600); await q.run('__xr.blind = true'); await q.run('__probe.ready()'); const r = { ...await q.run('__probe.pick(["far", "near"])'), errors: q.errors }; q.win.destroy(); return r; });
         for (const w of BrowserWindow.getAllWindows()) w.destroy();
         row.seconds = Math.round((Date.now() - t0) / 1000); server.close(); console.log(JSON.stringify(row));
     }
