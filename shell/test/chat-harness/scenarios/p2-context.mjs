@@ -183,8 +183,10 @@ export default [
             // ---- and shortening the message takes the refusal back off the button ---------------
             await typeLong(h, 120, 'D');
             await h.waitFor(() => (document.getElementById('chat-send').textContent === 'Send' ? true : null));
-            const recovered = await meterState(h);
-            h.assert(!recovered.over, 'the meter left its over state too');
+            // The label goes at the first letter; the ring is counted again a quarter of a second later, and a slow computer takes longer.
+            const at = Date.now();
+            await h.waitFor(() => { const m = document.querySelector('#lolchat .chat-meter'); return m && !m.classList.contains('is-over') ? true : null; });
+            h.note(`the meter left its over state too, ${Date.now() - at} ms after the label`);
             h.note(`blocked label: ${blocked.text} · meter ${meter.text}`);
         },
     },

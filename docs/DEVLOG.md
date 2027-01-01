@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
+
+- **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
+  `p2-cost-gate`, *the meter left its over state too*).
+- **Two causes possible, both corrected:** (1) the test read the ring at the instant the button's label came back, and the ring is
+  counted again a quarter of a second after the last letter: on a slow computer, later. It waits for it now, and says how long.
+  (2) in the product, `controller.preview` told every count as it ended. A long text's count that ended after the one of the
+  short text that replaced it stayed on the ring: *too long* on a message that fits. Only the newest is told now.
+- **Tests:** `preview(): of two at once, only the newest is heard` (red on the old code: `short`, then `long`; green now);
+  `p2-cost-gate`, `-disarm`, `p2-trim`, `p2-meter` passed here. To be asked 72 times on GitHub's Macs.
+- **Not known:** which of the two it was on the Mac that day. The run kept no picture of that instant.
+
 ## 2027-01-02 (00:53), by night: **LOL Chat's notes, asked in the client's own window; "only read" in words that work** (branch `notes-words`, for v0.2.39)
 
 Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday without a window. Now in the real client, by real clicks, with the real Open WebUI page and the farm's own vectors, on Qwen4:
