@@ -43,6 +43,7 @@ export function readCompacted(m: any): Compacted {
 /** PURE. Why "Compact now" did nothing, for the person. dsh puts four different things under one code (`summary`): its cause says which. */
 export function notCompacted(code: string, why: string): string {
     if (code === 'none') return 'There is nothing to compact yet.';
+    if (code === 'again') return 'There is nothing to gain: the farm, the model or one of the agent’s switches was changed, so your next message starts it again, with a short reminder of this chat.';
     if (code === 'stopped' || code === 'cancelled') return 'Stopped: its memory is as it was.';
     if (code === 'busy') return 'The agent is working: compact its memory when its reply is done.';
     if (/not smaller/i.test(why)) return 'There is nothing more to gain: its memory is already short.';

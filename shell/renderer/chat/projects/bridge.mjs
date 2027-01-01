@@ -282,7 +282,7 @@ export function studioDoor() {
     // "Let the agent run commands" (src/main/agentCommand.ts): main asks, by a record; this only carries the answer to that one question.
     answer: (o) => opt('answer', [o]),
     // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; the person's Stop of that.
-    compact: (threadId) => opt('compact', [String(threadId)]),
+    compact: (o) => opt('compact', [o]),
     compactStop: () => opt('compactStop', []),
     canCommand: (projectId) => opt('canCommand', [String(projectId)]),
     commands: () => opt('commands', []),

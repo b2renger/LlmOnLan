@@ -984,6 +984,8 @@ function registerIpc(): void {
     };
     const gitTokensFile = () => path.join(app.getPath('userData'), 'git-tokens.json');
     const badStudio = Promise.resolve({ ok: false, code: 'E_ARGS', message: 'bad arguments' });
+    // What a message, or "Compact now", says of the agent it needs: read once, or the two would name two agents.
+    const needsOf = (o: Record<string, unknown>) => ({ projectId: String(o.projectId), model: String(o.model), maxTokens: typeof o.maxTokens === 'number' ? o.maxTokens : undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, commands: o.commands === true, vision: o.vision === true });
     ipcMain.handle('lol:studio:prompt', (_e, o: unknown) => {
         if (!isObj(o) || !isStr(o.projectId) || !isStr(o.threadId) || !isStr(o.model) || !isStr(o.text)) return badStudio;
         if (o.text.length > 100000) return Promise.resolve({ ok: false, code: 'E_ARGS', message: 'This message is too long for the coding agent (100,000 characters at most): put the long part in a file of the project and point to it.' });
@@ -999,7 +1001,7 @@ function registerIpc(): void {
         // DROP_TO_MESSAGE_PLAN: at most 4 pictures, PNG/JPEG/WebP/GIF in base64 (studio.ts checkPictures).
         const images = checkPictures(o.images);
         if (!images) return badStudio;
-        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, commands: o.commands === true, plan: o.plan === true, vision: o.vision === true, images });
+        return studio().prompt({ ...needsOf(o), threadId: o.threadId, text: o.text, recap: o.recap as string | undefined, turnId: o.turnId as string | undefined, plan: o.plan === true, images });
     });
     // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
     ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {
@@ -1014,7 +1016,10 @@ function registerIpc(): void {
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
     // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; and the person's Stop of that alone.
-    ipcMain.handle('lol:studio:compact', (_e, threadId: unknown) => (isStr(threadId) && threadId.length <= 200 ? studio().compact(threadId) : badStudio));
+    ipcMain.handle('lol:studio:compact', (_e, o: unknown) => {
+        if (!isObj(o) || !isStr(o.projectId) || !isStr(o.threadId) || !isStr(o.model) || o.threadId.length > 200) return badStudio;
+        return studio().compact({ threadId: o.threadId, ...needsOf(o) });
+    });
     ipcMain.handle('lol:studio:compact-stop', () => studio().compactStop());
     // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the person's answer to the one on the screen, by its number; can one run here; the list.
     ipcMain.handle('lol:studio:answer', (_e, o: unknown) => (isObj(o) && isStr(o.turnId) && isStr(o.id) && isStr(o.say) ? studio().answer({ turnId: o.turnId, id: o.id, say: o.say }) : badStudio));

@@ -1462,10 +1462,14 @@ export default (test) => {
     const r = commandRig();
     const how = (/** @type {string} */ id) => r.over(id).map((x) => [x.state, x.how]);
     try {
-      for (const [say, words, told] of [['no', 'You said no.', /The person said no/], ['Yes', 'You said no.', /The person said no/], ['left', 'Not run: you left the project before you answered.', /left the project/]]) {
+      for (const [say, words, told] of [['no', 'You said no.', /The person said no/], ['Yes', 'You said no.', /The person said no/], ['left', 'Not run: you left the project, or began a new chat, before you answered.', /left the project, or began a new chat/]]) {
         const id = await r.start('command: write x.txt'); r.say(id, await r.asks(id), /** @type {string} */ (say)); await r.done(id);
         assert.deepEqual(how(id), [['no', words]], String(say)); assert.match(r.said(id), /** @type {RegExp} */ (told));
       }
+      // Nothing runs now. The switch of another project leaves this agent, and what it remembers, alone; its own starts it again.
+      r.studio.commandsOff('another-1234abcd');
+      const next = async () => { const a = await r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text: 'hello', commands: true }); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId); return a.fresh; };
+      assert.equal(await next(), false); r.studio.commandsOff(PID); assert.equal(await next(), true);
       const two = await r.start('two commands: write x.txt ;; write y.txt');
       const second = await r.asks(two, 2);
       assert.deepEqual(how(two), [['no', 'Not run: the agent asked for another one before you answered.']]);

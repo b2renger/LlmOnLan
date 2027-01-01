@@ -110,7 +110,7 @@ registerStrings('project', {
   schedStop: 'Stop the schedule',
   schedOff: 'The agent gets this message by itself, in this chat — every {min} minutes at the most, only while LlmOnLan is open, and never while a reply is running. It is forgotten when LlmOnLan closes.',
   schedOn: 'On: next run {next} · {runs} sent. It stops when you stop it or close LlmOnLan.',
-  schedOnSkipped: 'On: next run {next} · {runs} sent · {skipped} skipped, because a reply was running. It stops when you stop it or close LlmOnLan.',
+  schedOnSkipped: 'On: next run {next} · {runs} sent · {skipped} skipped, because the agent was busy. It stops when you stop it or close LlmOnLan.',
   schedNoText: 'Write the message to send first.',
   schedNoThread: 'Open a chat for this project first: the messages go into it.',
   schedBadTime: 'Choose at least {min} minutes, or a time like 08:00.',

@@ -353,13 +353,8 @@ export function install(app) {
   /** @param {any} msg @param {boolean} pinned */
   async function setPinned(msg, pinned) {
     if (!msg || !repo()) return;
-    const next = { ...msg, pinned, updatedAt: app.now() };
-    try {
-      await repo().putMessage(next);
-    } catch (err) {
-      console.warn('[lolchat] pin write failed', err);
-      return;
-    }
+    const next = await repo().patchMessage(msg.id, () => ({ pinned, updatedAt: app.now() }));
+    if (!next) return;
     if (app.view && typeof app.view.upsert === 'function') app.view.upsert(next);
     schedulePreview(0);
   }

@@ -6,6 +6,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { App, BrowserWindow as ElectronBrowserWindow, Session, WebContents } from 'electron';
+import { BROUGHT } from './projectsPath';
 
 /** To hand to protocol.registerSchemesAsPrivileged before the app is ready: the closed window's own address. */
 export const RUN_SCHEME = { scheme: 'lolrun', privileges: { standard: true, secure: true, supportFetchAPI: true } };
@@ -65,7 +66,7 @@ export function projectFiles(dir: string): { files: Record<string, string>; othe
             if (count >= FILES_COUNT) return;
             const rel = at ? `${at}/${e.name}` : e.name;
             if (e.isSymbolicLink()) continue;
-            if (e.isDirectory()) { if (e.name !== '.git' && e.name !== 'node_modules' && depth < 8) walk(rel, depth + 1); continue; }
+            if (e.isDirectory()) { if (e.name !== '.git' && !BROUGHT.includes(e.name) && depth < 8) walk(rel, depth + 1); continue; }
             if (!e.isFile()) continue;
             count += 1;
             let text: string | null = null;
