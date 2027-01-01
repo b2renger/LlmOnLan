@@ -9,12 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (01:36-04:47), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
+## 2027-01-01 (01:36-04:49), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
 
 Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults and what was not checked: [RESULTS](spike/RESULTS.md) ▸ *LOL Motion: the films' bench*.
 
 - **The runner** (`docs/spike/runs/motion/films-bench.cjs`, its sentences in `films-bench.json`) makes one film in the real client, as a person gets it, and keeps its folder, the film as it was first drawn, a sheet of six moments a shot, the talk and the times; `count` says the words kept and every figure on screen.
-- **Twelve films:** no shot broke, every word and every figure right, 18 shots of 44 that can be shown as they are. Charts are good; what moves mostly is not. Drawn in 3 minutes, finished in 6 min 36 (medians): the corrections are more than half of the wait.
+- **Twelve films:** no shot broke, every asked word is kept and every figure is right, but the three table films end on a sentence that gives October the total of two years. 18 shots of 44 can be shown as they are, with the repair of the arcs (below). The charts are good; what moves mostly is not. Drawn in 3 minutes, finished in 6 min 36 (medians): the corrections are more than half of the wait.
 - **Found on the way:** `path()` read an arc's flags inside its end point, and a drop of 14 pixels came out taller than a bowl (repaired in v0.2.39, on another branch). Reported, not repaired here: the classroom's stools have the colour of its floor; a correction whose cause is in `look.mjs` is undone and the agent not told; a pasted table is cut at a row with one cell; a label of the chart can hide its peak; the client says `en-US` on a French computer (repaired on another branch).
 - **Mistakes of mine:** the first two films were made in a folder whose name said *bench*, and the agent read it: they are set apart. The runner pressed *Leave it in the text* once, and there were two offers.
 
