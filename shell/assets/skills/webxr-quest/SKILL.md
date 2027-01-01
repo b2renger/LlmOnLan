@@ -106,7 +106,7 @@ renderer.xr.addEventListener("sessionend", () => {
 });
 
 async function enterButton(mode, init, label) {
-  if (!(await navigator.xr.isSessionSupported(mode).catch(() => false))) return false;
+  if (!(await navigator.xr?.isSessionSupported(mode).catch(() => false))) return false;
   const button = document.createElement("button");
   button.textContent = label;
   button.onclick = async () => {
@@ -125,7 +125,7 @@ async function enterButton(mode, init, label) {
 if (!isSecureContext) {
   say(`On a headset, this address must be trusted first: open chrome://flags, search "insecure", type ${location.origin} under "Insecure origins treated as secure", choose Enabled, then Relaunch.`);
 } else {
-  const found = navigator.xr ? [await enterButton("immersive-vr", vr, "Enter in VR"), await enterButton("immersive-ar", ar, "Enter in mixed reality")] : [];
+  const found = [await enterButton("immersive-vr", vr, "Enter in VR"), await enterButton("immersive-ar", ar, "Enter in mixed reality")];
   if (!found.includes(true)) say("No headset here: drag to turn the scene. Open this page in the headset's browser to enter it.");
 }
 

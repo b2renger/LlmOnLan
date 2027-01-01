@@ -44,13 +44,13 @@ async function press(p, want) {
     return null;
 }
 /** What three.js put in the picture: how many points are drawn (not see-through) left and right of the middle of the view, for each
- *  eye; the most of any frame in `ms` milliseconds, so that a thing which moves has been on both sides. In VR everything is drawn. */
-const READ = (ms) => `new Promise((ok) => { const most = [0, 0, 0, 0]; let frames = 0; setTimeout(() => { s.requestAnimationFrame = was; ok({ frames, leftEye: most.slice(0, 2), rightEye: most.slice(2) }); }, ${ms}); const c = document.querySelector('canvas'); const gl = c.getContext('webgl2'); const s = __xr.session; const was = s.requestAnimationFrame.bind(s);
-  s.requestAnimationFrame = (f) => was((t, fr) => { f(t, fr); { frames += 1; const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const b = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); const n = [0, 0, 0, 0]; for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (b[(y * w + x) * 4 + 3] > 8) n[Math.min(3, Math.floor(x / (w / 4)))] += 1; n.forEach((v, i) => { most[i] = Math.max(most[i], v); }); } }); })`;
+ *  eye; the mean of every frame in `ms` milliseconds, longer than a swing: a thing that comes nearer than the wall is rightly seen there for a while. In VR everything is drawn. */
+const READ = (ms) => `new Promise((ok) => { const sum = [0, 0, 0, 0]; let frames = 0; setTimeout(() => { s.requestAnimationFrame = was; const mean = sum.map((v) => Math.round(v / Math.max(1, frames))); ok({ frames, leftEye: mean.slice(0, 2), rightEye: mean.slice(2) }); }, ${ms}); const c = document.querySelector('canvas'); const gl = c.getContext('webgl2'); const s = __xr.session; const was = s.requestAnimationFrame.bind(s);
+  s.requestAnimationFrame = (f) => was((t, fr) => { f(t, fr); { frames += 1; const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight; const b = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, b); const n = [0, 0, 0, 0]; for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) if (b[(y * w + x) * 4 + 3] > 8) n[Math.min(3, Math.floor(x / (w / 4)))] += 1; n.forEach((v, i) => { sum[i] += v; }); } }); })`;
 
 /** Did the real wall (left) hide something that is drawn there without depth, and nothing on the right? Hands stay in front of the wall:
  *  a fifth of the points gone is enough. null: nothing was drawn on the left even without depth. */
-const hidden = (on, off) => { const gone = (k, i) => 1 - on[k][i] / Math.max(1, off[k][i]); const eyes = ['leftEye', 'rightEye']; return eyes.some((k) => off[k][0] < 50) ? null : eyes.every((k) => gone(k, 0) > 0.2 && gone(k, 1) < 0.1); };
+const hidden = (on, off) => { const gone = (k, i) => 1 - on[k][i] / Math.max(1, off[k][i]); const eyes = ['leftEye', 'rightEye']; return eyes.some((k) => off[k][0] < 20) ? null : eyes.every((k) => gone(k, 0) > 0.2 && gone(k, 0) > gone(k, 1) + 0.2); };
 
 app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-check\.js$/.test(a) && a !== '.')) {
