@@ -9,7 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
+
+- **Seen on GitHub's Mac** (second attempt of 53089610613): `k24-plan-first-changes-nothing-until-go-ahead` read the empty chat's text, and it pointed to *Project* although the chat had just been bound to one.
+- **Why:** `follow` reads the chat's record from the store; begun before the panel binds the chat and ending after, its old answer was painted over the right one, until the next reading (about 12 ms with a reading slowed by 400 ms).
+- **Corrected in `project-panel.mjs`:** a reading begun before the panel's last word does not speak. The scenario slows the reading and watches every change of the text: 2 of 2 red on the code before, 2 of 2 green after. A first version of that check looked every 4 ms and missed it; thrown away.
+
 ## 2027-01-01 (06:43), by night: **v0.2.39 is not offered: GitHub's Mac is not green** (`375811b2`, run 53089610613, two attempts)
+
 
 ## 2027-01-01 (06:26), by night: **a drawing whose page went away before its picture is drawn again, once** (`picture-again`, for v0.2.40)
 

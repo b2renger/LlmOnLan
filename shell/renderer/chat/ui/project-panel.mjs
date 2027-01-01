@@ -186,20 +186,22 @@ export function install(app) {
   // says so here at once.
   // A chat bound at last takes the *Plan first* asked for before (b).
   const takeWish = (/** @type {string} */ id) => { if (planWish.delete(id)) setPlanFirst(id, true); };
+  let told = 0;      // what the panel said since: a record read before that is older, and does not speak (k24, a slow Mac)
   planSeen = (/** @type {string} */ id, /** @type {boolean} */ bound) => {
     if (!id || id !== (app.state && app.state.threadId)) return;
+    told += 1;
     planThread = bound ? String(id) : '';
     if (bound) takeWish(String(id));
     refresh();
   };
   const follow = async () => {
-    const id = app.state && app.state.threadId;
+    const id = app.state && app.state.threadId; const was = told;
     let bound = false;
     try {
       const th = id && app.repo && typeof app.repo.getThread === 'function' ? await app.repo.getThread(id) : null;
       bound = !!(th && th.studio && th.studio.projectId);
     } catch { /* not bound */ }
-    if ((app.state && app.state.threadId) !== id) return;   // another chat opened meanwhile: its own follow paints it
+    if ((app.state && app.state.threadId) !== id || was !== told) return;   // another chat opened meanwhile: its own follow paints it
     planThread = bound ? String(id) : '';
     if (bound && id) takeWish(String(id));
     refresh();
