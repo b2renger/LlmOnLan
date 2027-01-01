@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:36), by day: **v0.2.40's branch, joined: 535 scenarios of 535 and 2,643 units, here**
+- **What was joined since the last entry** (`next-240` at `aedeed92`): v0.2.39's last corrections, the three leftovers of the review, cut paper's torn passage, the harness that counts the graphics program's breakdowns, and the hand.
+- **Run here, alone:** build and lint 0; 2,643 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 535 scenarios of 535, none asked twice, no breakdown counted. **Not run:** GitHub's Mac (after v0.2.39 is out: only `main` may be pushed there), the packed client, an old data folder.
+- **After that run,** on the branch `a-hand` (`1081a97a`), to join it: in *Matter and light* the film's check said of a hand that holds, opens or points *which does nothing to hand: only a person has a pose*; the agent would have taken the pose off. One unit, its line about the hand seen red on the old code.
+- **The hand, asked three times more** (the model and the guide alone): one answer of three holds the egg with it, one stops before any shot, one draws a hand of its own. Two whole films with it are being made.
+- **v0.2.39, on GitHub's Macs, final code** (run 53118345662): the two scenarios of neon and of the picker 30 times each, and `p1-errors`, `k38`, `k47-b` 24 times each: 132 runs, none red, no breakdown. The farm's tests on that same commit, here: 394 passed, 4 skipped.
+
 ## 2027-01-01 (10:19), by day: **v0.2.39's final code, every check again: 530 scenarios of 530 here; the code before it, on GitHub's Mac, red twice for the two faults it corrects**
 - **Here, on `a3d31adc`:** 2,623 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 530 scenarios of 530, none asked twice (four clients at a time, 8 min 40); the lint: 0.
 - **On GitHub's Mac, the commit before (`1c105a7e`, run 53115030031):** 2,615 units, 0 failed, 3 skipped; 528 of 530. The two reds are the two that `a3d31adc` corrects: `k51-b` (the model just picked put back, the look at the film answered by another model) and `k47-b` (*Shot “Good” gives two different pictures for the same moment*). No `[Device] is lost` in its two clients.
