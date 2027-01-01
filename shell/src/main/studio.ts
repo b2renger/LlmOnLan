@@ -593,6 +593,9 @@ interface Turn {
     oid: string | null;
     /** A command that got its yes, until it is over: ends it when dsh gives the call up. */
     command: AbortController | null;
+    /** Compactions begun (said on dsh's stdout) less those told (by the plugin's channel, memoryOf): nothing keeps the order of the two. `ended`: the
+     *  turn is over, and waits for what is owed alone. */
+    owed: number; ended: (() => void) | null;
 }
 /** "Let the agent run commands": the question on the screen. One at a time. */
 type Answer = 'yes' | 'no' | 'newer' | 'left' | 'off' | 'stopped';
@@ -806,6 +809,7 @@ export function createStudio(deps: StudioDeps) {
         const p = m.params || {};
         if (!turn || p.sessionId !== turn.sessionId) return;
         if (m.method === 'session.event') {
+            if (p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
             const rec = projectEvent(p.event, turn.dir);
             if (!rec) return;
             if (rec.kind === 'end') { turn.end = rec.reason; turn.error = rec.error || null; }
@@ -819,7 +823,15 @@ export function createStudio(deps: StudioDeps) {
             if (p.status === 'running') {
                 turn.running = true;
                 if (turn.waiting) { clearTimeout(turn.waiting); turn.waiting = null; }
+                turn.ended = null;
             } else if (p.status === 'idle' && turn.running) {
+                // What became of a compaction is still on its way: ended now, the reply would lose its line (k65, red once in 40 runs).
+                if (turn.owed > 0) {
+                    const t = turn;
+                    t.ended = () => { if (t.waiting) clearTimeout(t.waiting); t.waiting = t.ended = null; t.owed = 0; if (turn === t) onLine(line); };
+                    t.waiting = setTimeout(t.ended, 2000);   // never told (the plugin failed): the reply ends without it
+                    return;
+                }
                 // A goal still active after a normal end: dsh queues the next round now — the reply goes on.
                 if (turn.goal === 'active' && (turn.end || 'completed') === 'completed') {
                     turn.running = false;
@@ -869,6 +881,7 @@ export function createStudio(deps: StudioDeps) {
             deps.emit({ turnId: '', memory: { threadId, now } });
         } else if (turn && turn.sessionId === m.session) {
             deps.emit({ turnId: turn.id, rec: m.lol === 'compacting' ? { kind: 'compacting' } : { kind: 'compacted', ...(m.why ? { why: String(m.why).slice(0, 400) } : readCompacted(m)) } });
+            if (m.lol === 'compacted' && !m.trimmed && --turn.owed <= 0) turn.ended?.();   // results only shortened: nothing was begun
         }
     }
 
@@ -1107,7 +1120,7 @@ export function createStudio(deps: StudioDeps) {
             for (const res of r.pending.values()) res({ error: { message: 'the coding agent stopped' } });
             r.pending.clear();
             forgot(r);
-            if (rt === r) { rt = null; finish('error', lastLine(r.stderr) || 'The coding agent stopped.'); }
+            if (rt === r) { turn?.ended?.(); rt = null; finish('error', lastLine(r.stderr) || 'The coding agent stopped.'); }
         });
         rt = r;
         const init = await call(r, 'initialize', { cwd: o.dir, provider: 'lolfarm', model: o.model, maxTokens: o.maxTokens }, 60000);
@@ -1191,7 +1204,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept, oid: null, command: null };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept, oid: null, command: null, owed: 0, ended: null };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {

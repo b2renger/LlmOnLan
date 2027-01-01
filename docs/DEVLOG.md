@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (07:13), by day: **the line that says the agent's memory was compacted could be lost** (`k65`, red once in about 40 runs; branch `k65-cause`, for v0.2.39)
+
+- **Seen twice:** on GitHub's Mac (run 53054962795) and on this computer, in the whole harness of `next-240`. The reply was done, with no line under it and no word in its steps, after the second that the compaction takes.
+- **Why, in the product** (`studio.ts`): what became of a compaction comes by the plugin's own channel, the end of the turn by dsh's stdout, and nothing keeps the order of the two. Read the other way round, the turn was over and the record was dropped without a word. The memory itself was compacted. In nearly all of the green runs too, the plugin's very next message came after the end, 1 or 2 ms later.
+- **How rare for a person:** dsh asks the model again after a compaction by itself (read in its `dsh-compaction-basic`), so a whole request lies between the two; our stand-in ended the turn at once. The likeliest loss is the sentence that says it could not be compacted, when the next request fails at once.
+- **Corrected:** the beginning of a compaction is counted on stdout, where it keeps its order with the end of the turn; while one is owed, the end of the reply waits for what became of it, two seconds at most. Stop never waits, nor the death of the agent, and a turn with no compaction ends as before. Not chosen: to keep the ended turn's id for the late record, as the page no longer listens to a reply once it is done, and has saved it.
+- **Not covered:** long results only shortened (`compaction/prune`), where nothing says on stdout that a word is owed. dsh asks the model after that too, and the stand-in now leaves 50 ms there.
+- **Checked:** three new units in `agent-memory` (the whole channel 300 ms and 1.5 s late, also with a goal; never told, and the agent that dies meanwhile; Stop during and after the compaction): 3 red on the build before, the file 14 of 14 three times after it, one of them the real dsh with a scripted model; `studio` 88 of 88.
+
 ## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
 
 - **Seen on GitHub's Mac** (second attempt of 53089610613): `k24-plan-first-changes-nothing-until-go-ahead` read the empty chat's text, and it pointed to *Project* although the chat had just been bound to one.
