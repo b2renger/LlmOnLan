@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Vibe writes a scene for your Quest 3</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 02:35 · <a href="index.html">all the reports</a></p>
+<h1>LOL Vibe writes a scene for your Quest 3</h1>
+<p class="lead">You say what one sees, LOL Vibe’s agent writes the page, and the headset’s own browser opens it: a ball that passes behind your real furniture, or a virtual room with things to pick up by hand. It was on your list of skills of 5 December. It is built for client v0.2.39. Nobody has seen it in a real headset yet.</p>
+</header>
+<main>
+<h2>What a person does</h2>
+<figure><img src="assets/2027-01-01/quest-tutorial.webp" alt="LOL Vibe: the sentence of the tutorial in the chat, the scene in the Preview, the button Share on the LAN and the address under it"><figcaption>Tutorial 71, made with the school’s model. The page also works on an ordinary screen, where you turn it with the mouse.</figcaption></figure>
+<ol>
+<li>Say what you want to see, and that it is for the headset.</li>
+<li>Press <b>Share on the LAN</b>, and type the address in the headset’s browser.</li>
+<li>The first time, the headset must be told to trust that address: the page says so, and the tutorial gives the steps. This is a rule of the browser for every page that is not on <code>https</code>.</li>
+<li>Press the button to enter.</li>
+</ol>
+<h2>What it changes for the model</h2>
+<p>Qwen4, the model of spark-59f9, wrote each scene three times without the skill and three times with it.</p>
+<table>
+<tr><th></th><th>Without</th><th>With</th></tr>
+<tr><td>The ball goes behind something that stands in front of it</td><td>0 of 3</td><td>3 of 3</td></tr>
+<tr><td>The page opens on the stand-in headset, with no error</td><td>6 of 6</td><td>6 of 6</td></tr>
+<tr><td>The page says what to do when the headset does not trust the address</td><td>0 of 6</td><td>6 of 6</td></tr>
+<tr><td>What the model writes, ball and virtual room</td><td>12,800 and 7,700 tokens</td><td>3,000 and 3,300 tokens</td></tr>
+<tr><td>An ordinary 3D page is left alone</td><td></td><td>3 of 3</td></tr>
+</table>
+<p>So the model knew how to write a virtual room by itself. What the skill brings is the real furniture that hides the scene, the help about the address, and a shorter wait.</p>
+<figure><img src="assets/2027-01-01/quest-standin.webp" alt="Three pictures: an orange ball on a plain ground on a screen; the same scene drawn twice, once for each eye, with the buttons Enter in mixed reality and Enter in VR; a table with five coloured cubes and two hands, for each eye"><figcaption>On a screen, then as the two eyes of a headset receive it, then the virtual room with its five cubes and both hands. Our test program plays the headset here.</figcaption></figure>
+<h2>Two faults found on the way</h2>
+<ul>
+<li><b>In three.js itself:</b> the part that hides a scene behind real things drew nothing in the browser we tried (Chromium 156), without an error. One line in the page corrects it. Whether the Quest’s browser has the fault is not known; the line does no harm there.</li>
+<li><b>In the first text of the skill:</b> 7 pages of 12 showed nothing in a browser that knows no headset, such as Safari. None does now.</li>
+</ul>
+<h2>What only your headset can say</h2>
+<ul>
+<li>Whether the page opens and enters, whether the real furniture hides the ball, whether it is comfortable.</li>
+<li>Whether a cube follows your hand.</li>
+<li>Whether a teacher can do the step of the trusted address alone.</li>
+</ul>
+<p>The test takes about 10 minutes, with your Mac and the Quest 3 on the same Wi-Fi: <i>HUMAN_TESTS</i>, number 71, once v0.2.39 is out. The steps are those of tutorial 71.</p>
+<h2>One question for you</h2>
+<p><b>May <i>Share on the LAN</i> keep the same address from one day to the next?</b> Today its number changes each time you press the button, so the headset has to be told again each time. I recommend yes. Nothing more leaves the computer; an address somebody noted yesterday would work again today, while you share. Without an answer, it stays as it is.</p>
+</main>
+</body>
+</html>
