@@ -7,7 +7,7 @@ project to reproduce outside the environment it is a factory of apps."* The last
 
 ## Where it stands (2027-01-01)
 
-**Step 1 is built, for client v0.2.40**: *Export as an app…* in the **⋯** of a project, tutorial 73 ([client.md](../context/client.md) has how it works).
+**Step 1 is built, for client v0.2.39**: *Export as an app…* in the **⋯** of a project, tutorial 73 ([client.md](../context/client.md) has how it works).
 **Step 0 is not done by its own words:** the folder has run with a stand-in for the model, then with a farm (Qwen4), in a browser that knows nothing of LlmOnLan, on this computer only. No Ollama,
 no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
 

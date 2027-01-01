@@ -180,7 +180,7 @@
   JavaScript (a .js/.mjs or each inline `<script>` of an .html) with `node:vm`, never running it, and on a SyntaxError
   exits 2 so the model reads the line and fixes it in the same reply. dsh's hook sandbox forbids writing outside the
   project AND starting a process (EPERM): a temp file or `node --check` would pass silently. The same hook says it when what the agent has just
-  written calls `prompt()` (2027-01-01, after v0.2.39), which the Preview does not have (below): nothing is added to the other requests.
+  written calls `prompt()` (2027-01-01, since v0.2.39), which the Preview does not have (below): nothing is added to the other requests.
   **The page check** (*since v0.2.28*; [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), the owner's
   2026-12-08): after a turn that changed files (never a plan, never a stopped turn), main runs the project's `index.html`
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
@@ -371,7 +371,7 @@
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that
   origin in; a page's own Download link opens Electron's Save window since 2026-12-29, released in v0.2.33, and did nothing before), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21).
-  **`prompt()` does not exist in Electron** and throws: a page's button that asks with it did nothing, and nothing said why. Since 2027-01-01 (after v0.2.39)
+  **`prompt()` does not exist in Electron** and throws: a page's button that asks with it did nothing, and nothing said why. Since 2027-01-01 (v0.2.39)
   the line above the Preview says it (`TELL_PROMPT` in the preload, `noPrompt`), and the agent is told when it writes one (`CHECK_JS`). `alert()` and `confirm()` reach Electron, which has a box for them. A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
@@ -383,7 +383,7 @@
   there. The page cannot write an `.mp4` there. The line under **Share on the LAN** names the shots concerned (`staysHere` in `projects/film.mjs`). Harness `k67`.
   **A headset and the LAN share** (the skill `webxr-quest`): WebXR needs a trusted address, and the share is plain `http`. The owner's way
   (2026-12-08): the headset's browser is told to trust it, `chrome://flags` ▸ *Insecure origins treated as secure*. That field takes whole addresses
-  only, **with their port** (Chromium's `flags_state.cc` and `is_potentially_trustworthy.cc`), so the share **keeps its port** (owner, 2027-01-01, for v0.2.40; a new one at each press until then): the flag is typed once, as long as the
+  only, **with their port** (Chromium's `flags_state.cc` and `is_potentially_trustworthy.cc`), so the share **keeps its port** (owner, 2027-01-01, for v0.2.39; a new one at each press until then): the flag is typed once, as long as the
   network gives this computer the same address. The ports a project was given are in `DATA_DIR/lol-studio/share-ports.json`, the last one last, chosen in 20000–32767 (no system hands those out by itself, no browser refuses them, none is the farm's or ComfyQ's).
   One given to a project is never given to another, there or deleted, so an old address opens its own project while a person shares it, or nothing. A port that another program holds (Windows lets us listen beside one on `::` or on one address: `heldElsewhere` looks
   first) moves and is remembered, and the line under the button says so (`moved`). **Stop sharing** ends the visitors' connections too (`shut`; until then one that was loading a file was given the next ones). Harness `k24`. The second way, a cable: `adb reverse tcp:<port>
@@ -470,7 +470,7 @@
   *A shot that ends in black:* `"black": 0.5` in its line of `film.json` (every maker: ComfyQ's, Blender's, `effect.mp4` too), or `black` in the shot's own file, which is heard first since a shot made again may write no other file. `darken` in `lol-motion.mjs` paints it last, over the style's grain, so that the last
   picture is wholly black; it is neither in what the check looks at nor in what EffectCraft and AniCraft are given. (`fade` was taken: it is the length of the passage from the shot before.) A person who asks it in the field of a ComfyQ or Blender shot does not get it: only `film.json` can say it there, and that request may not write it. Units `lol-motion.test.mjs`.
   *A word that shines*, in matter and light: `glow: 1.5` on a word of the wall or of the floor. The letters shine and have their halo; they light nothing beside them (`lampOf` leaves them out). Dark letters and a small line below cannot, and the film's check says so, so that nobody is told it is done.
-  In the seven drawn styles (branch `marks-drawn`, for the version after v0.2.39): `glow: true` on `k.title` or `k.text`, each style in its own matter (`aura` in `lol-styles.mjs`): a sheet of gold behind the letters in *affiche* and *papier*, bare paper in a halo of dots in *riso*, a pen's rays in *carnet*, a white halo in *argile*, a white
+  In the seven drawn styles (branch `marks-drawn`, since v0.2.39): `glow: true` on `k.title` or `k.text`, each style in its own matter (`aura` in `lol-styles.mjs`): a sheet of gold behind the letters in *affiche* and *papier*, bare paper in a halo of dots in *riso*, a pen's rays in *carnet*, a white halo in *argile*, a white
   outline in *bd*, a stronger tube in *neon*; but in riso, carnet and neon, a light passes over the letters. Letters as light as that light get a dark line round them, or they are lost in it. A film without the word is drawn as before, point for point.
   *A mark that follows a thing*, in matter and light: `marks: [{ on: 'house', as: 'arrow', color: 'a', at: 0.5 }]`, an arrow or a `'circle'` on a thing by its name in `things`. The library places the camera, so it knows where the thing is at each moment (`where` in `lol-stage.mjs`) and the mark cannot drift. The
   check says a name that is not there, and a thing hidden or out of the picture. A 3D, Blender or ComfyQ shot has no mark. Units `lol-stage.test.mjs`.
@@ -762,7 +762,7 @@ Model selection is intentionally **not** here — the served catalog lives farm�
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
 model choice lives in Open WebUI's own picker (and LOL Vibe's). In LOL Vibe and LOL Motion, the person's last pick in the chat that is open comes before the chat's record,
 which the farm's tick reads again every 4 s (`model-picker.mjs`, since v0.2.39: a pick made during that read was put back).
-A project's chat, given a model that is good at edits as it opens (`preferGoodModel`), asks the picker too (`picked()`, for v0.2.40).
+A project's chat, given a model that is good at edits as it opens (`preferGoodModel`), asks the picker too (`picked()`, for v0.2.39).
 
 **The model's name** (*since v0.2.28*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
 2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,
@@ -801,7 +801,7 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
   Use the Computer buttons; the tabs as one segmented control with **Files ▾** at the end of their line (the file list
   in a dropdown, no longer a column); Reload, Annotate and ⟲ as icons. The model note goes into the chip's menu
   (`app.modelChip.setNote`); a *weak at editing code* warning also stays in sight in the panel.
-- *Export as an app…* (EXPORT_PROJECT_PLAN step 1, for v0.2.40; `ui/export-app.mjs`, `src/main/exportApp.ts`, `assets/export-app/`): first in the **⋯** of a project that
+- *Export as an app…* (EXPORT_PROJECT_PLAN step 1, for v0.2.39; `ui/export-app.mjs`, `src/main/exportApp.ts`, `assets/export-app/`): first in the **⋯** of a project that
   is no film. It makes a folder that shows the page, and runs the graphs behind it, on a computer without LlmOnLan. Two calls. `export-plan` writes nothing (but the three.js or
   sculta that the Preview would have copied in): main follows index.html file by file (what is between quotes, in `url(…)`, in an import map) and gives back the files that go, those it names
   and that stay (`refs/`, what `.gitignore` names), the other files of the project (each stays, unless the person ticks it), our own files that do not go yet

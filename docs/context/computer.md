@@ -110,7 +110,7 @@
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
   p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
   `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default.
-  **On Muse Glimmer the JSON lane never sends `response_format`** (`ask.mjs` `ASKED_IN_WORDS`, v0.2.40): held by it, the model answered at random in valid JSON, which the ladder cannot see (RESULTS 2027-01-01).
+  **On Muse Glimmer the JSON lane never sends `response_format`** (`ask.mjs` `ASKED_IN_WORDS`, v0.2.39): held by it, the model answered at random in valid JSON, which the ladder cannot see (RESULTS 2027-01-01).
   The farm's gate repairs the same thing for every program from the release after farm-v0.0.74; this rule covers the farms before it.
   **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
   2026-12-07, since client v0.2.27): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
@@ -132,7 +132,7 @@
   `d3.`, an HTML page's scripts too since 2026-12-30); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
   `runner.html`, compared without regard to case on Windows, `util.ts sameFileUrl`: an app path spelt `c:\` refused it
   and no sandbox started, review 2026-11-15, v0.2.18). The iframe is a child of `<body>`, out of sight, not of the Computer: that one has no layout while
-  LOL Vibe is on screen, and a graph run by a page then drew in a frame of 0 × 0: the picture of an HTML page came back half empty (2027-01-01, for v0.2.40). A guest that stops answering (a loop) is torn down and rebuilt,
+  LOL Vibe is on screen, and a graph run by a page then drew in a frame of 0 × 0: the picture of an HTML page came back half empty (2027-01-01, for v0.2.39). A guest that stops answering (a loop) is torn down and rebuilt,
   never re-run; three such stalls in a minute pause it until a person runs again. Main ends its process at that moment (2026-12-30, `pageWindow.ts` `endGuest`, by the frame's name): left alone it spun a core for about 12 s, and after a sketch that had tried to leave for a website it never ended, with every new guest put into it: no box could draw until the app restarted.
   **All guests share one process**, those of LOL Vibe's page in its own window too (measured 2026-12-31), so a loop in one
   stops them all, and nothing tells whose it was: the first watchdog to fire has the process ended, and `host.mjs`
@@ -217,7 +217,7 @@
   it: another web site (the request's `Origin` is checked), an input the graph does not take (named, with where to tick it), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
   LlmOnLan's own camera window, since a page in the Preview cannot open the camera: after the question of the turn, never behind it, and not for 1.5 s after a *Cancel*. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
   *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`.
-  **The same graph outside LlmOnLan** (EXPORT_PROJECT_PLAN step 1, for v0.2.40; the button and the folder are in [client.md](client.md)): in an exported app it runs in
+  **The same graph outside LlmOnLan** (EXPORT_PROJECT_PLAN step 1, for v0.2.39; the button and the folder are in [client.md](client.md)): in an exported app it runs in
   the page, by these same files, copied at the export (`renderer/chat/export/engine.mjs` and every module it imports; nothing in LlmOnLan loads that one). `run-copy.mjs` is the part
   both share: what the page gives goes into the boxes, a copy runs, what the ticked outputs hold comes back. So **a box that imports something new, or reads a new `window.lol…`,
   is also a change to the exported apps**. `graph/outside.mjs` has the list of the boxes that work there (Text, Image, Instruction, Split, Repeat, Filter, Collect, Condition, Toggle,
