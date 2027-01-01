@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forty questions in French on a school’s documents</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 19:47 · <a href="index.html">all the reports</a></p>
+<h1>Forty questions in French on a school’s documents</h1>
+<p class="lead">You approved a test of how well the model answers from Word, Excel, PowerPoint and PDF files, then a better reading of them. On your Spark with Qwen4 the answers were already right: 39 of 40. The test found nine faults in how the farm reads a file; they are corrected, and the next farm brings them.</p>
+</header>
+<main>
+<h2>The test</h2>
+<p>Fifteen public documents: four school programmes in Word, four Excel sheets (the canteen’s menus, the museums and the conservatoire of Antibes), three presentations, three PDFs, one web page. Forty questions in French, written with their expected answer before the work. Six of them have <b>no answer</b> in the documents: the model must say so.</p>
+<table>
+<tr><th>Right answers</th><th>Today’s farm</th><th>The next one</th></tr>
+<tr><td>A farm like yours: the document goes whole to the model (Qwen4)</td><td>39 of 40</td><td><b>40 of 40</b></td></tr>
+<tr><td>The six questions with no answer: the model says so, three times each</td><td>18 of 18</td><td>18 of 18</td></tr>
+<tr><td>A small farm, which searches: every passage needed is found, in the question’s own files</td><td>27 of 34</td><td><b>30 of 34</b></td></tr>
+<tr><td>The same, searched in the fifteen files together</td><td>26 of 34</td><td><b>28 of 34</b></td></tr>
+</table>
+<p><b>What it means.</b> For a class on a farm like that one, documents already work, and there is almost nothing left to gain there. The gain is for a small farm, such as a student’s computer. Two or three questions more out of 34 is a small gain: two of them have a clear cause, one is luck.</p>
+
+<h2>What the farm did not read, and reads now</h2>
+<ul>
+<li><b>PowerPoint:</b> shapes put in a group, and SmartArt drawings. The one question that failed had its answer in a SmartArt drawing.</li>
+<li><b>Word:</b> text boxes, the fields of a form, footnotes, and words added while the document is under review.</li>
+<li><b>Web pages:</b> some accents and signs stayed as code.</li>
+<li><b>French, everywhere:</b> « 30 jours » became <i>30jours</i> in the search, because French puts a special space there.</li>
+</ul>
+
+<h2>A sheet of Excel, as the model gets it</h2>
+<p>A long sheet is cut in pieces for the search. Before, only the first piece had the names of the columns: a number further down had no meaning. Now each piece says them again. Dates lost their useless midnight.</p>
+<pre>before   2019-09-02 00:00:00 | Déjeuner |  | Plat | Ravioli sauce italienne et emmental rapé |  | 1 |  |
+
+now      | DATE | SERVICE | TITRE | COMPOSANTE | PLAT | CODE_PLAT | ORDRE_PLAT | LABELS | ALLERGENES |
+         | 2019-09-02 | Déjeuner |  | Plat | Ravioli sauce italienne et emmental rapé |  | 1 |  |  |</pre>
+
+<h2>What did not pass</h2>
+<p><b>Marking the headings and the tables of a Word document.</b> It looked like a sure gain. Three ways were tried, and each one lost a question that is found today. So it is not in the farm. This is why the rule was written before the code: nothing gets in if a question gets worse.</p>
+
+<h2>What comes next</h2>
+<ol>
+<li><b>PDF</b>, started this evening: the page’s foot comes back on every page and takes the place of useful passages.</li>
+<li><b>A very large collection</b>, too big to go whole to the model: searched, in place of failing.</li>
+<li><b>The second small model that sorts the passages</b>, off at first, with a switch for individuals, as you said. I will show you its privacy sentence before it ships.</li>
+</ol>
+
+<h2>Checked, and not checked</h2>
+<table>
+<tr><th>Checked</th><th>Not checked</th></tr>
+<tr><td>Each question three times with each reader; the answers read by a rule, then by a second model that did not know which reader gave them, and 97 of these readings read again one by one</td><td>A real scanned paper: no free one of a school’s kind was found, so a PDF was printed to pictures</td></tr>
+<tr><td>The figures counted a second time from the stored answers: the same</td><td>The whole way through the app, file attached by hand</td></tr>
+<tr><td>The farm’s own tests: 395 passed, 4 skipped</td><td>Documents longer than 60,000 characters, and a conversation of several questions</td></tr>
+</table>
+<p>It comes with farm v0.0.75. Nothing to do on your side.</p>
+</main>
+</body>
+</html>

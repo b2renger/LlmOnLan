@@ -1,0 +1,11 @@
+Written 2027-01-01 20:14, before any request of this measure (the export agent's five rounds on spark-2cb5 were known).
+Question: LOL Computer's forced forms (Filter, Condition, lists) on Muse Glimmer 1.5: which way of asking gives right answers?
+Arms: schema (today: json_schema, thinking off) ; schema-free (json_schema, no thinking switch) ; words (the client's own promptFor(schema) in the system text, no response_format, thinking off) ; words-free (the same, no switch).
+Questions: Filter, 4 criteria of 6 items each (24 verdicts a round), 3 rounds = 72 verdicts an arm. A list of three questions on an idea, 6 times an arm: usable = exactly 3 entries, each ends with "?", of 20 letters or more, all different.
+Rule: Glimmer is asked in words if words (or words-free) is right on at least 68 of 72 and gives 6 lists of 6, and schema is right on 58 or fewer. The cheaper of the two wins when both pass (fewer tokens).
+Qwen4 is asked schema and words the same way: nothing changes for it unless words is right on more than 3 verdicts more.
+Reported: seconds and tokens an answer.
+
+Second part, written 2027-01-01 20:27, before its requests: the page helper (assets/agent-page/lol-agent.mjs) asks with json_object, no thinking switch.
+Arm object-free: the words in the system text AND response_format json_object, no switch. Compared with words-free above (72/72, 6/6).
+Rule: the helper stops forcing the form if object-free is right on 58 or fewer of 72, or on fewer than 5 lists of 6. Between 59 and 67: asked again before deciding. 68 or more with 5 lists: nothing changes.

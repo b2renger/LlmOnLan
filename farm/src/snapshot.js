@@ -47,7 +47,7 @@ function ggufName(url) {
 // · Basalt", the part before " · " being what LOL Vibe's chip shows), else the backend's model id or the alias.
 function externalLabel(ex) {
     if (ex.label) return ex.label;
-    if (ex.strata) return require('./strata').LABEL;
+    if (ex.strata) { const s = require('./strata'); return s.modelOf(ex.strata).label; }
     if (ex.basalt && ex.basalt.pack) return `${String(ex.basalt.pack).split(/[\\/]/).pop().replace(/\.basalt$/i, '')} · Basalt`;
     return ex.model || ex.alias;
 }

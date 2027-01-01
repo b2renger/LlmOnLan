@@ -1,0 +1,68 @@
+# doc-bench: a school's documents, in French
+
+[DOCUMENT_SEARCH_PLAN.md](../../../plans/DOCUMENT_SEARCH_PLAN.md), step 0. Results: [RESULTS.md](../../RESULTS.md).
+
+- `questions.json`: 46 questions (40 until step 2; the six on the two PDFs with tables were written before its code). 15 direct,
+  9 over several passages, 7 over several documents, 9 in other words than the
+  text, 6 with **no answer** in the documents. Each has its expected answer, and the words that mark its passage in its document.
+- `sources.json`: the 17 documents, each with its page, its licence, its address, its sha256 and what was changed in it.
+  Fourteen are in `files/`; the three presentations name people on their slides, so they are fetched, not kept.
+- `headings.json`: the true headings of the four PDFs with text, page by page.
+- `bench.py`: the runner. Its own first lines say how to run it. `bench.py check` says whether every passage is in the text as read.
+- `word-shape.patch`: Word's headings and tables marked, the third form tried. It did **not** pass the mark below and is not in the
+  reader; `git apply` puts it on the reader of 2027-01-01 to measure it again.
+- `pdf-repeats.patch`, `pdf-headings.patch`: the same for the PDF's headers and feet (the second form, the nearest to the mark) and
+  for its headings (the third form). Made for the reader before its tables (commit `5bbe260f`): `git apply` puts them there.
+
+The scanned PDF is not a real scan: no public one of a school's kind with an open licence was found. It is the Ministry's own
+PDF printed to pictures here (150 dpi, grey, a little askew, no text layer).
+
+What the bench does not do: the rest of the client's message (the date, the tools), a conversation of several turns, a picture
+inside a document, documents longer than 60,000 characters.
+
+## The mark for step 1, written 2027-01-01 17:46, before any of its code
+
+Two measures decide:
+
+- **(a) the answer:** a question is right when at least 2 of its 3 answers are right; of 40.
+- **(b) the search:** a question is found when **every** passage it needs is in the first **8** (what the client asks for);
+  of the 34 that have an answer. Counted twice: searched in the question's own files, and in the 15 files together.
+
+Each format (Word, Excel, PowerPoint, HTML) is measured alone and is kept only if
+
+1. one of these numbers gains **more than three** questions and none of them falls; or
+2. none falls and **no question is worse**. Worse for (b): a question that leaves the first 8, in either search. Worse for (a): a
+   question that goes from right to wrong; before it is believed it is asked three more times with each text, and it is worse when
+   the new text has at least two right answers fewer of the six.
+
+Otherwise the change is dropped and RESULTS says so. The first 5, the pieces counted and the tokens are reported and decide nothing.
+At most three forms of a format are tried, and each one tried is reported. Faults found on the way (text that the reader loses) are
+corrected apart, before step 1, and their effect is counted apart.
+
+With 40 questions and answers that are right nearly every time there is little room above: (a) can then only say *nothing worse*.
+
+## The mark for step 2 (PDF), written 2027-01-01 19:47, before any of its code
+
+The same two measures and the same two rules as step 1, on the questions as they are then (40, and a few more written before the
+code). Three things, each alone, one after the other, on the reader as it stands at that moment, three forms of each at most:
+
+1. **What comes back on most pages** (headers, feet, page numbers) is removed. Never in a document of fewer than 4 pages, never a
+   line that is there once. Every line removed is read in every text PDF of the bench: one that is not a header, a foot or a page's
+   number, and the change is dropped.
+2. **The headings, from the size of the letters.** If more than 40 % of the lines look like headings, none is marked.
+   One more condition: **no wrong heading in the bench's PDFs.** `headings.json` lists the true ones of each text PDF, written by
+   reading the pages, before the code. A line marked that is not in its document's list is wrong, and one is enough to drop the change.
+   Also wrong: an entry of a table of contents (its section does not follow it), one line of a heading that runs over two, a label
+   in a table or a column. The lines of a cover's title are true. The headings missed are counted and decide nothing.
+   Word's headings failed by making short pieces: the number of pieces is looked at before anything is asked.
+3. **Tables,** only as pymupdf finds them by itself. A table that is not one on the page, or a cell lost, and the change is dropped.
+
+What does not pass is dropped, and RESULTS says so.
+
+## A second look at the tables, written 2027-01-01 20:36, after their code and before these two documents were measured
+
+The tables of the 46 questions have short cells. The Ministry's programmes, which a school attaches, have long ones (*Thèmes | Notions |
+Indications pour la mise en œuvre*), and there the pieces grow in number (1,584 to 1,840 on 415 pages), as they did with Word. So: two
+such programmes and six questions, a set apart (`questions-long-cells.json`, `sources-long-cells.json`; `DOC_BENCH_SET=-long-cells`), written by
+reading the text of today's reader. The same rule: no question leaves the first 8, none goes from right to wrong. If one does, a table with long
+rows stays the text it is today, or the tables are dropped; and the 46 are counted again.

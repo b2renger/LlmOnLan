@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer vision in LOL Computer: four graphs to open and run</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 20:18 · <a href="index.html">all the reports</a></p>
+<h1>Computer vision in LOL Computer: four graphs to open and run</h1>
+<p class="lead">You asked for example graphs about vision algorithms. Two show how the algorithms work, step by step, with no model. Two use a small vision model and the camera. All four run on the person’s own computer, and every picture here comes out of the graphs themselves. They come with client v0.2.40.</p>
+</header>
+<main>
+<h2>1. See an edge</h2>
+<p>A computer does not know what a mug is. It sees numbers, and looks for the places where they jump. Four boxes, and the picture after each one:</p>
+<figure><img src="assets/2027-01-01/vision-edge.webp" alt="A table seen five times: the photo, in grey, softened, the jumps of light in white on black, and the outlines in black on white"><figcaption>The last step keeps the jumps above a number, here 40. The sheet of paper is lost: its edge is weaker than that. Write 15 and it comes back, with many other lines.</figcaption></figure>
+<p>Each box holds its code, the part that matters at the top, in plain words. A student can change one line and see what it does to the picture.</p>
+
+<h2>2. What changed?</h2>
+<p>Two pictures of one table. Subtract, keep the big differences, put together the points that touch, draw a box round each group. It is how a simple motion detector works.</p>
+<figure><img src="assets/2027-01-01/vision-changed.webp" alt="The table before and after, the difference between the two, the big differences in white, and four numbered boxes on the picture"><figcaption>Four things changed, four boxes. The mug that moved counts twice: the place it left, and the place it took. The algorithm finds where, never what.</figcaption></figure>
+
+<h2>3. Count what is on the table</h2>
+<p>The camera looks at a table. A small model names what it sees, a few lines of code count, and a sketch remembers the last minute. Here two cups were on the table, and one was taken away: its square stays, empty.</p>
+<figure><img src="assets/2027-01-01/vision-table.webp" alt="The graph Count what is on the table: the camera box with one cup found, the code that counts, and the sketch with one full square, one empty square and a small chart of the last minute"><figcaption>It knows 80 everyday things, and nothing else: a cup, a bottle, scissors, but not a pen or a sheet of paper. A note in the graph says so, and asks people to count once themselves before they believe it. A game to try in class: everybody closes their eyes, one person takes something away, what is missing?</figcaption></figure>
+
+<h2>4. The pose game</h2>
+<p>You copy the blue figure with your body. An arm that is close turns green and thick. All green: hold it until the ring round the head is full, and the next pose comes. There are six, and the list is at the top of the code: a student can write a seventh, the first letter of their name for instance.</p>
+<figure><img src="assets/2027-01-01/vision-pose.webp" alt="The pose game twice: with one arm raised the score is 42 and one arm is orange, with both arms in a cactus the score is 88, both arms are green and the ring is nearly full"><figcaption>It compares the directions of the limbs, so tall or small, near or far is the same pose. It does not know who a person is. Seated, <b>Arms only</b> leaves the legs out.</figcaption></figure>
+<p>The first time, the camera graphs download what they need: 43 MB for objects, 17 MB for a body. Then no farm is needed, and no picture leaves the computer.</p>
+
+<h2>In the client</h2>
+<figure><img src="assets/2027-01-01/vision-client.webp" alt="LOL Computer with the graph See an edge: the photo, four steps of code and a picture under each, numbered rings on what to press"><figcaption>In LOL Computer: <b>Learn</b>, then the templates. This is the picture of its tutorial, in the Docs.</figcaption></figure>
+
+<h2>What I checked, and what I did not</h2>
+<table>
+<tr><th>Checked</th><th>Not checked</th></tr>
+<tr><td>The four graphs opened from the Learn list and run in the real client</td><td>A Mac, and a class using them</td></tr>
+<tr><td><b>See an edge:</b> the number of the Text box changes the lines as the note says: 15 gives more, 120 gives fewer</td><td>A photo taken by a person</td></tr>
+<tr><td><b>What changed?</b> One box for each change, and no other box</td><td></td></tr>
+<tr><td><b>The table:</b> the real model finds the two cups, then the one left</td><td>A real camera on a real table. Without the graphics card it was slow here, 4 pictures a second, and the box says so</td></tr>
+<tr><td><b>The pose game:</b> each of the six poses is won, by a slim and a broad figure, 26 pictures of 26, each in 1.2 to 1.3 seconds. A wrong pose is never won, 0 of 130</td><td>A real person. The figures were drawn: loose clothes, a dark room or people walking behind were not tried, nor <b>Arms only</b> by somebody seated</td></tr>
+</table>
+
+<h2>Next ones, if you want them</h2>
+<ul>
+<li><b>The colours of a picture</b>: its five main colours, found by grouping its points. Useful for a poster or a film.</li>
+<li><b>How a photo is composed</b>: the thirds, the centre, where the light and the detail are.</li>
+</ul>
+<p>Tell me which, or another idea from your classes. I build none of them before your word.</p>
+</main>
+</body>
+</html>

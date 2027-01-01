@@ -1,0 +1,118 @@
+# A folder of documents explored: search, then read around
+
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. Nothing is built yet. Step 1 is next; its release waits for question 2, and step 4 for question 1. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+
+## The idea
+
+You have a folder of course documents: programmes, rules, last year's handouts. You choose it **once** and ask. The model looks for the words in every file, opens the right one, reads around what it found, and says which file the answer comes from.
+
+```
+ your question ──► look for words ──► read around ──► the answer,
+                   in every file      what was found  with its file
+                        ▲                   │
+                        └── other words, ◄──┘
+                            if it isn't there
+```
+
+## LOL Chat already does it, for its own notes and workspace
+
+Tried in our client on 1 January 2027, with three notes and a knowledge base of three public documents. Nothing attached, nothing switched on. Six questions, one time each, **six right answers**:
+
+| The question | What it did by itself |
+|---|---|
+| In a note, without saying where | Looked in the calendar, then the notes, and opened the note |
+| *"In my notes…"*, one word without its accent | Found nothing twice, tried with the accent, opened the note |
+| In a knowledge base, without saying where | Found it, opened the file, named it |
+| *"Look in my knowledge…"* | The same |
+| Half in a note, half in a knowledge base | Looked in both, named the file |
+| Written nowhere | 14 searches, then said that it isn't there |
+
+That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspace* ▸ *Knowledge* can also take a whole folder (*Sync directory*: seen in its code, not tried). So there is nothing to build in LOL Chat. LOL Vibe and LOL Computer are what is missing.
+
+## What you would do and see in LOL Vibe
+
+1. In the project's panel: ***Documents*** ▸ *Choose a folder…*
+2. A sheet says what will happen before anything is read: *"Cours 2026: 84 files. 61 are Word, PowerPoint, Excel or PDF, 120 MB: the farm turns them into text and keeps nothing. 15 are text and are read here. 8 are of a kind that isn't read. The text is kept on this computer. LlmOnLan never changes this folder."* Then *Read them* or *Cancel*.
+3. *"23 of 76 read"*, with *Stop*. You can ask at once: the answer says when files are still to be read.
+4. You ask: *"Make a page for the students about the rules on phones."* The steps show what it looked for and which files it opened. The answer names the file, and the page for a PDF.
+5. The panel keeps the folder's name, what is read, what isn't and why, *Open*, and *Forget this folder*.
+
+**In LOL Computer**, the *Agent* box gets one more setting, *Look in a folder*, with the same sheet.
+
+## How it works
+
+- **The model never gets your folder.** LlmOnLan reads the files and gives the model two things to ask for: *search* these words, and *read* around this passage of this file. It can't name a place on your disk, so it can't ask for anything else, and it can't write there.
+- **The words:** accents, capitals and plurals don't count, in French and in English. There are no synonyms: the model tries other words, as you would.
+- **Never followed or read:** links and shortcuts, hidden files, programs. A whole disk, your home folder and LlmOnLan's own data folder are refused.
+- **The text stays in your data folder, and not in the project:** it never goes into the History, a Push or a page shared on the network. What the agent writes in the project from your documents does.
+- **At your next message,** a file that changed is read again, and a file that is gone loses its text. *Forget this folder* deletes all the text.
+- **Most files don't need the graphics card:** the farm turned 11 documents into text in 0.7 seconds. A scanned page does need it, and so does a PDF page with large pictures, which a design school has many of: the farm's main model reads them, the one that everybody shares. In step 1 they are read as they come, one page at a time, and the sheet says so. Step 3 makes them wait for your click.
+
+## What I measured
+
+Two ways to let the model look: **the tools LOL Vibe's agent has today** for a project's files, or **a search of our own**. I asked the 20 hard questions of the French bench: in other words than the text, over several documents, or with no answer. My rule, written before the runs: our own search is worth it with more than three right answers more, or as many with a third less text to read; and if two models disagree, the cheaper way, which is the tools of today.
+
+| Qwen4, for one question | The tools of today | Our own search |
+|---|---|---|
+| **15 files with clear names** | 20 of 20 right, 19,900 characters read | 20 of 20 right, 15,700 |
+| **200 files with names that say nothing** | 20 of 20 right, 41,400 characters read | 20 of 20 right, 23,800 |
+
+Both find everything. In the large folder Qwen4 reads 42 % less with our own search, and Muse Glimmer 1.5 reads 32 % less, just under the third I had asked for. **So by my own rule the tools of today win.** (Most of the gain is the list of the 200 files, which I made too long for them: without the lists it is 17,700 against 15,600.)
+
+**I recommend our own search all the same, for a reason the measure doesn't hold:** the *Agent* box of LOL Computer has no tools for files (it can run code, ask a web address you allowed, and sort), and needs a search in any case. So it is written once for both, and the coding agent doesn't get the right to read one more place on your disk.
+
+- Muse Glimmer 1.5: 20 of 20 both ways in both folders, and 40 of 40 both ways in the small one with the 20 easier questions.
+- The same 20 of 20 both ways with the text as the school's farms read it today (Qwen4, small folder).
+- The model must choose its words: a search with the question as it is typed puts the right passage in the first five for about 20 of 34 questions. So I don't propose a box that searches alone.
+
+What this doesn't show: each question was asked one time, in a prototype and not in LOL Vibe, and the 185 other files of the large folder are in English.
+
+## The steps
+
+| | What | Size | Done when |
+|---|---|---|---|
+| **1** | **LOL Vibe looks in one folder a project,** not several at first: text files, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
+| **2** | **LOL Computer:** *Look in a folder* in the *Agent* box, with the same search | S | The 20 hard questions through the box: at least 17 right. A graph saved or exported has the folder's name, never where it is |
+| **3** | **Scanned pages and pages with large pictures wait for your click:** *"6 files have pages to be looked at: read them too?"* It needs a small change on the farm | S | The bench's scanned programme is read only after the click, and its questions are right |
+| **4** | **Notes and workspace of LOL Chat, if you say yes to question 1** | M | The six questions above, asked in LOL Vibe: six right. The notes have the same dates before and after, and a tool that writes is refused |
+
+## What leaves the computer
+
+The reading of the files is new, so the privacy page needs a sentence, and your yes before it ships. I propose:
+
+> When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files, and the passages the model reads, go to the farm's model.
+
+## Notes and workspace of LOL Chat, from LOL Vibe and LOL Computer
+
+You asked for it. Our code would have to ask Open WebUI something new, and on 5 November 2026 you decided that it doesn't, *"not even by a new REST call"*. So I built nothing, and it is question 1.
+
+| | What you do | What it takes |
+|---|---|---|
+| **A. Ask in LOL Chat** | You ask there, and paste the answer where you need it | Nothing |
+| **B. Export by hand** | You download a note as text, or a knowledge base as a zip, into your folder (in its code, not tried) | Nothing. A note you change later isn't changed in the folder |
+| **C. One door, to read only** | A switch in *Documents*, off at first | M, and a change to your decision |
+
+**C** uses a door that Open WebUI made for other programs (`/api/v1/mcp`, in its release notes since 0.14.0), from the page where you are already signed in: no password or key is kept. It has 49 tools in our client and some of them write, so ours would let only five through, which read. I tried it by hand in a test client, and it found my note and the right passage. The risk: a new version may rename a tool, so our check at each update must cover it.
+
+**I recommend C, once step 1 works.** Until you say yes, it is A.
+
+## What is not done
+
+- No search by meaning: every text would go to the farm in advance. LOL Chat's knowledge bases have it.
+- No new entry for this folder in LOL Chat: its own *Knowledge* does it. (It could be one more tool server in the list that LlmOnLan already gives it, with no new call.)
+- No folder shared between people, and no Google Drive or OneDrive by their own doors: [on hold](CLOUD_SOURCES_PLAN.md).
+- Old files (`.doc`, `.xls`, `.ppt`), pictures and films are listed as not read.
+- One file dropped in a project chat is still the question of [this plan](FILES_IN_PROJECT_CHAT_PLAN.md).
+
+## What I am not sure of
+
+- **A folder kept by OneDrive:** opening a file that is only online downloads it. Not tried.
+- **Headings:** the school's Sparks read a Word file without them until the next farm version. The answer then names the file, not the heading.
+- **A document that gives orders to the model** (*"ignore your instructions…"*) can fool it into a wrong answer. It can still act only inside the project, and asks you before a command.
+
+## Questions for you
+
+1. **Notes and workspace from LOL Vibe and LOL Computer: A, B or C?** Recommended: **C**, to read only. It changes your decision of 5 November for this one door. *If you don't answer:* A, and nothing is built.
+2. **The sentence for the privacy page: yes as it is?** *If you don't answer:* step 1 is built and not released.
+
+Step 1 doesn't wait for them: you said yes to its building at 18:53.
