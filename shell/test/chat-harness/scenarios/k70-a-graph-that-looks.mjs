@@ -258,7 +258,7 @@ export default [
                 h.eq((await game()).turn, 5, 'the star with the legs together: not yet');
             }
             await show(h, { limbs: [...limbs, 3, 3].slice(0, 6) });
-            if (i === 1) { await sleep(700); await h.screenshot('k70-pose'); }
+            if (i === 1) { await sleep(700); await picture(h, 'k70-pose'); }
             await until(game, (v) => v.turn === (i + 1) % 6, `pose ${i + 1} held: the next one comes`);
         }
         // Seated: a click on the picture's own button, and the star is for the arms.

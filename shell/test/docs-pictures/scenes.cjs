@@ -343,6 +343,21 @@ const scenes = {
         await c.shoot([[1, await c.at('.graph-part', 'Watch')], [2, await c.at('.graph-preview-live')], [3, await c.at('.graph-converse-mic')], [5, await c.at('.graph-watch .graph-converse-end')], [5, await c.at('.graph-watch select')]], { all: true });
         await c.w.click('.graph-watch .graph-converse-end');
     },
+    // Three drawings of a table, one after the other, as if somebody took a cup away: nobody is on this picture either.
+    async 'camera-graphs'(c) {
+        await computer(c); await c.w.click('.comp-template', 'Count what is on the table'); await c.sleep(1500);
+        await c.w.ev(async (pics) => {
+            const w = /** @type {any} */ (window); w.__lolChatTestFlags = { ...w.__lolChatTestFlags, eyeOnCpu: true }; w.__table = 0;
+            const imgs = await Promise.all(pics.map(async (b64) => { const i = new Image(); i.src = `data:image/jpeg;base64,${b64}`; await i.decode(); return i; }));
+            const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const g = /** @type {any} */ (cv.getContext('2d'));
+            setInterval(() => g.drawImage(imgs[w.__table], 0, 0, 640, 480), 66); navigator.mediaDevices.getUserMedia = async () => cv.captureStream();
+        }, [1, 2].map((n) => require('fs').readFileSync(`${c.files}/drawn-cups-${n}.jpg`).toString('base64')));
+        await c.w.click('.graph-preview-live'); await c.sleep(1500); await c.w.click('.graph-watch .graph-converse-start');
+        const table = (n) => c.w.until((x) => [...document.querySelectorAll('.graph-part td')].some((e) => e.textContent === x) && 1, 60000, n);
+        await table('2'); await c.sleep(8000); await c.w.ev(() => { /** @type {any} */ (window).__table = 1; }); await table('1'); await c.sleep(6000);
+        await c.shoot([[1, await c.at('.comp-template', 'Count what is on the table')], [2, await c.at('.graph-preview-live')], [2, await c.at('.graph-watch .graph-converse-end')], [3, await c.at('.graph-part iframe')], [6, await c.at('.graph-code-text')]], { all: true });
+        await c.w.click('.graph-watch .graph-converse-end');
+    },
 };
 async function computer(c) { await c.view('computer'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.until(() => document.querySelector('.comp-learn') && 1, 20000); await c.sleep(300); if (!await c.w.ev(() => !!document.querySelector('.comp-lesson') && document.querySelector('.comp-lesson').getBoundingClientRect().width > 0)) await c.w.click('.comp-learn'); }
 /** Closer to a box, as the wheel does with Ctrl. */
