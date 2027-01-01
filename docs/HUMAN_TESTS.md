@@ -327,7 +327,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   6. If you have a folder kept by OneDrive: steps 1 and 2 with it. Expected: the same. Write what you see if files are missing.
   7. In **LOL Computer**, a new graph: a *Text* box with a question on those documents, an *Agent* box, **Look in a folder…** on its face, the same folder, **Read them**, a wire between the two, ▶. Expected: the folder's name on the box, then the answer, with the document it comes from.
   8. In the list of graphs, press **Duplicate** on that graph, open the copy, ▶. Expected: it asks you to choose the folder, and does not answer.
-  9. Click the folder's name on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
+  9. Press **Look in a folder…** on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
   *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
 
 ### With farm-v0.0.75, on the RTX 4080
