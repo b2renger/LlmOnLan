@@ -118,7 +118,7 @@ if (process.argv.includes('--lol-studio=1')) api.mcp = {
 // D-C7: the additive `appWindow` property (the notification's click brings the window forward), the SAME shape as
 // shell/src/preload/index.ts, present only when main.cjs wired the real bringForward (build/main/util.js has it).
 if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward'), endGuest: (name) => ipcRenderer.sendSync('window-end-guest', name) };
-// As shell/src/preload/index.ts: every frame runs this file, the door goes to the main frame alone, and any other frame loses WebRTC.
+// As shell/src/preload/index.ts: every frame runs this file, the door goes to the main frame alone, and any other frame loses WebRTC and tells of a prompt().
 if (process.isMainFrame === true) {
     contextBridge.exposeInMainWorld('lol', api);
     // The harness's own door, apart from window.lol (whose keys h0 holds to the shell's): a studio restart in place.
@@ -142,6 +142,9 @@ if (process.isMainFrame === true) {
     });
 } else {
     contextBridge.executeInMainWorld({
-        func: () => { for (const name of Object.getOwnPropertyNames(window)) if (/^(webkit)?RTC/.test(name)) delete window[name]; },
+        func: () => {
+            for (const name of Object.getOwnPropertyNames(window)) if (/^(webkit)?RTC/.test(name)) delete window[name];
+            for (const kind of ['error', 'unhandledrejection']) window.addEventListener(kind, (e) => { const why = e.error || e.reason; if (why && why.message === 'prompt() is not supported.') window.top.postMessage({ lol: 'prompt' }, '*'); });
+        },
     });
 }

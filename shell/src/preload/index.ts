@@ -17,6 +17,17 @@ const STRIP_WEBRTC = (): void => {
     }
 };
 if (process.isMainFrame !== true) contextBridge.executeInMainWorld({ func: STRIP_WEBRTC });
+// Electron has no prompt(): it throws, and the button that called it seems dead. The app's page is told, and the Preview says it (project-panel.mjs).
+// Heard as an error, and not by a prompt() of ours: Electron puts its own in the frame after this file (seen on 45.7.0).
+const TELL_PROMPT = (): void => {
+    for (const kind of ['error', 'unhandledrejection']) {
+        window.addEventListener(kind, (e) => {
+            const why = (e as ErrorEvent).error || (e as PromiseRejectionEvent).reason;
+            if (why && why.message === 'prompt() is not supported.') window.top?.postMessage({ lol: 'prompt' }, '*');
+        });
+    }
+};
+if (process.isMainFrame !== true) contextBridge.executeInMainWorld({ func: TELL_PROMPT });
 const expose = (name: string, api: Record<string, unknown>): void => {
     if (process.isMainFrame === true) contextBridge.exposeInMainWorld(name, api);
 };

@@ -1379,13 +1379,14 @@ export function createStudio(deps: StudioDeps) {
             if ('ok' in d) return d;
             return { ok: true, oid: await recorded(d.dir, () => commitAll(d.dir, `You: ${String(message || 'a change').slice(0, 160)}`, PERSON)) };
         },
-        /** Put the files back as they were at `oid`, as a new commit. Never while the agent is working. */
-        async restore(projectId: string, oid: string): Promise<{ ok: true; oid: string | null } | StudioErr> {
+        /** Put the files back as they were at `oid`, as a new commit. Never while the agent is working. `left`: the links that are not as they were. */
+        async restore(projectId: string, oid: string): Promise<{ ok: true; oid: string | null; left: string[] } | StudioErr> {
             const d = dirOf(projectId);
             if ('ok' in d) return d;
             if (!OID_RE.test(String(oid))) return err('E_ARGS', 'bad arguments');
             if (turn && turn.dir === d.dir) return err('E_BUSY', 'The coding agent is working in this project. Stop it first.');
-            try { return { ok: true, oid: await recorded(d.dir, () => restore(d.dir, oid)) }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
+            const left = new Set<string>();
+            try { return { ok: true, oid: await recorded(d.dir, () => restore(d.dir, oid, left)), left: [...left] }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
         },
 
         // ---- the project's remote: push and pull (owner: GitHub, not a priority; any HTTPS git server) ----
@@ -1546,6 +1547,8 @@ process.stdin.on('end', () => {
  * run) with node:vm on the runtime's own Node — dsh's hook sandbox forbids temp files and child processes: a
  * .js/.mjs/.cjs file, or each inline <script> of an .html (external and non-JavaScript scripts skipped), lines mapped
  * back to the file. Anything it cannot read passes (it only ever helps).
+ * And a page that asks with prompt(), which Electron has not: the Preview's button did nothing (a month page, 2027-01-01). Only in what this
+ * act wrote, and never for the word "prompt()" alone, which a comment of the agent's may hold; not for a file with a prompt of its own.
  * (Its backslashes are doubled for this template string.)
  */
 export const CHECK_JS = `// LlmOnLan: a JavaScript syntax check after the coding agent writes a file (a dsh PostToolUse hook).
@@ -1601,9 +1604,14 @@ process.stdin.on('end', () => {
       problems.push('line ' + (line ? b.line + line : '?') + ': SyntaxError: ' + e.message);
     }
   }
-  if (!problems.length) process.exit(0);
-  process.stderr.write('LlmOnLan checked ' + path.basename(file) + ': its JavaScript does not parse, so the page will not run at all — '
-    + problems.join('; ') + '. Fix it with edit, then carry on.');
+  const said = [];
+  if (problems.length) said.push('its JavaScript does not parse, so the page will not run at all — ' + problems.join('; '));
+  if (/(?:^|[^\\w$.]|\\bwindow\\.)prompt\\(\\s*[^\\s)]/.test(String(args.content || args.new_string || ''))
+    && !/\\b(?:function|const|let|var|import)\\s+prompt\\b|[{,]\\s*prompt\\s*[,}]|\\bprompt\\s*(?:=[^=]|:)|\\bprompt\\([^()]*\\)\\s*\\{/.test(text)) {
+    said.push('it calls prompt(), which the Preview of LlmOnLan does not have: the code stops there and nothing opens. Ask in the page itself, with a field or a <dialog>');
+  }
+  if (!said.length) process.exit(0);
+  process.stderr.write('LlmOnLan checked ' + path.basename(file) + ': ' + said.join('. And ') + '. Fix it with edit, then carry on.');
   process.exit(2);
 });
 `;

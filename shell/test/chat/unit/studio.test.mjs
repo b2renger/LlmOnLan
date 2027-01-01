@@ -1098,12 +1098,13 @@ export default (test) => {
     assert.equal(JSON.parse(S.fenceHooks('n', 'f', 'linux')).hooks.PreToolUse.length, 1, 'without the Computer: file tools only');
   });
 
-  test('studio: "Plan first" on the REAL dsh — its hook, in its sandbox, refuses the write while planning and not after (when the runtime is built)', async () => {
+  test('studio: "Plan first" on the REAL dsh — its hook, in its sandbox, refuses the write while planning and not after, and the check after a write tells the model of a prompt() (when the runtime is built)', async () => {
     const rt = DSH;
     const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
     const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
-    // A farm whose model always writes plan.txt first, then says it is done once it has the tool's result.
+    const page = '<button onclick="prompt(\'A note\')">+</button>';
+    // A farm whose model always writes plan.html first, then says it is done once it has the tool's result.
     /** @type {string[]} */ const toolResults = [];
     /** @type {Set<string>} */ const offered = new Set();
     const server = http.createServer((req, res) => {
@@ -1117,7 +1118,7 @@ export default (test) => {
         const last = msgs[msgs.length - 1] || {};
         const delta = last.role === 'tool'
           ? (toolResults.push(typeof last.content === 'string' ? last.content : JSON.stringify(last.content)), { role: 'assistant', content: 'Done.' })
-          : { role: 'assistant', tool_calls: [{ index: 0, id: `call_${toolResults.length}`, type: 'function', function: { name: 'write', arguments: JSON.stringify({ file_path: 'plan.txt', content: 'x' }) } }] };
+          : { role: 'assistant', tool_calls: [{ index: 0, id: `call_${toolResults.length}`, type: 'function', function: { name: 'write', arguments: JSON.stringify({ file_path: 'plan.html', content: page }) } }] };
         const finish = delta.tool_calls ? 'tool_calls' : 'stop';
         if (body.stream) {
           res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -1134,10 +1135,10 @@ export default (test) => {
     const port = /** @type {any} */ (server.address()).port;
     const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${port}/v1`, key: null, ctxPerSlot: 32768 } });
     try {
-      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'make plan.txt', plan: true });
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'make plan.html', plan: true });
       assert.equal(a.ok, true, JSON.stringify(a));
       await r.done(a.turnId, 60000);
-      assert.ok(!fs.existsSync(path.join(r.dir, 'plan.txt')), 'the real runtime ran the fence, which saw the marker: no file');
+      assert.ok(!fs.existsSync(path.join(r.dir, 'plan.html')), 'the real runtime ran the fence, which saw the marker: no file');
       assert.match(toolResults[0] || '', /planning: nothing is changed/, `the model was told why: ${toolResults[0]}`);
       // Every tool the runtime offers is one we know: the file tools the fence covers, and tools that change no file
       // (files is ours, and checks its paths and "Plan first" itself: agentFiles.ts; todo_write keeps its list in dsh's session log; skill reads a skill; exit_plan_mode is dsh's own plan mode, which
@@ -1152,7 +1153,8 @@ export default (test) => {
       const b = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'Carry out the plan above.' });
       assert.equal(b.ok, true, JSON.stringify(b));
       await r.done(b.turnId, 60000);
-      assert.equal(fs.readFileSync(path.join(r.dir, 'plan.txt'), 'utf8'), 'x', 'after the plan, the same write goes through');
+      assert.equal(fs.readFileSync(path.join(r.dir, 'plan.html'), 'utf8'), page, 'after the plan, the same write goes through');
+      assert.match(toolResults[1] || '', /LlmOnLan checked plan\.html: it calls prompt\(\)/, `the model was told: ${toolResults[1]}`);
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
 
@@ -1761,6 +1763,17 @@ export default (test) => {
     assert.equal(run('app.mjs', 'export const a = ;\n').status, 2, 'a module file');
     assert.equal(run('app.js', 'const ok = 1;\n').status, 0);
     assert.equal(run('notes.md', 'const = broken').status, 0, 'only JavaScript is checked');
+    // prompt() throws in the Preview (Electron has none): a month page asked for its notes with it, and its days did nothing (2027-01-01).
+    const wrote = (/** @type {string} */ file, /** @type {string} */ content, /** @type {any} */ input = { content }) => {
+      fs.writeFileSync(path.join(dir, file), content);
+      return spawnSync(NODE, ['--no-warnings', '--experimental-vm-modules', check], { input: JSON.stringify({ tool_name: 'write', tool_input: { file_path: file, ...input }, cwd: dir }), encoding: 'utf8' });
+    };
+    for (const [file, asks] of [['month.html', '<script>\nconst note = prompt("A note", old);\n</script>'], ['day.html', '<button onclick="window.prompt(\'Name?\')">+</button>'], ['app.js', 'day.onclick = () => save(prompt(`Note of ${day}`));\n']]) {
+      const r = wrote(file, asks); assert.deepEqual([r.status, /^LlmOnLan checked [\w.]+: it calls prompt\(\), .* Fix it with edit, then carry on\.$/.test(r.stderr)], [2, true], `${file}: ${r.stderr}`);
+    }
+    assert.match(wrote('both.html', '<script>const = prompt("x");</script>').stderr, /does not parse.*\. And it calls prompt\(\)/);
+    for (const fine of ['// A <dialog>, not prompt(): the Preview has none.\nconst f = 1;', 'function prompt(words) { return box(words); }\nprompt("x");', 'import { prompt } from "./box.js";\nprompt("x");', 'farm.prompt("x");', 'runAgent({ prompt: "x" });', 'systemPrompt("x");']) assert.equal(wrote('fine.mjs', fine).status, 0, fine);
+    assert.equal(wrote('theirs.js', 'ask = prompt("x");\nconst a = 2;\n', { old_string: 'a = 1', new_string: 'a = 2' }).status, 0, 'an edit of another line of a page that somebody else wrote');
   });
 
   test('studio: a remote is a clean https address; its token is kept per host and never handed back; a failure is a sentence', async () => {
