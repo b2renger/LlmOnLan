@@ -99,8 +99,8 @@ file stays the whole list.
 **The owner's yeses of 2027-01-01** (17:16, [DECISIONS](../sessions/DECISIONS.md)), in this order, after client v0.2.39:
    1. **[EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md)**: a page and its graphs as a folder that runs without LlmOnLan, first for an exhibition on one computer.
    2. **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)**: the test in French (about 40 questions on public documents), then the farm's reading of Word, Excel and PDF files. Nothing else of that plan.
-   3. **Client v0.2.40** (branch `next-240`), with the words for the Unreal Editor's box *Instructions* and their tutorial (branch `mcp-windows`: run the request about the sun once more first), *Share on the LAN* at a fixed address,
-      and a richer example for the Quest 3, used with the hands.
+   3. **Client v0.2.40** (branch `next-240`), with the words for the Unreal Editor's box *Instructions* and their tutorial, and *Share on the LAN* at a fixed address (both joined 2027-01-01, [their page](../reports/2027-01-01-1820-the-same-address-and-the-words-for-unreal.html); left: the request about the sun once more, with Unreal open),
+      *Show me* and *Ask* in the Docs (branch `docs-ask`), and a richer example for the Quest 3, used with the hands.
    4. **Show and tell** ([COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)): the ring on our own buttons, then a question in the Docs, then the computer's settings if their trial passes.
    5. **LOL Vibe's agent and its pages** ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)): finish the second run, and look further for what would make it good. Good, or not shipped.
    6. **Blender, Twinmotion and Unreal by words: model or harness?** The nine requests again with Muse Glimmer 1.5, then Mistral 5 Nano once a farm serves it (no change on a Spark before 4 January).
@@ -118,7 +118,7 @@ file stays the whole list.
    3. **Each behind its own yes:** the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
    4. **Filed, rare, their cause not found or not proven** (2027-01-01):
       - ~~`k65-the-memory-of-the-agent…`~~: its cause was found and is corrected in v0.2.39 (above, 1); 40 green of 40 on GitHub's Mac since.
-      - The model LlmOnLan chooses when a project opens (`preferGoodModel`, `project-panel.mjs`) reads the model on screen before it waits for the chat's record: a model picked in those few thousandths of a second would be put back. Read in the code, never seen; its reading goes after the wait, with a run that shows it first.
+      - The model LlmOnLan chooses when a project opens (`preferGoodModel`, `project-panel.mjs`) read the model on screen before it waited for the chat's record: a model picked in those few thousandths of a second was put back. Seen in a run and corrected 2027-01-01, in `next-240`.
       - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
 
 **The farm release after v0.0.72:**
