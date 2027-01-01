@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (02:10), by night: **the turntable, on the engine that people will use, and with the farm's model** (MOTION_IDEAS_PLAN step 2: its *Done when* is met)
+
+The graphics card was free from 01:27. `draws.cjs` drew the four objects (a `.blend`, a vase, an `.obj` without colours, a lamp of chrome and brass), 6 s at 30 pictures a second in 1280×720, with the words of before and with `turntable`.
+
+| Drawn by | The words of before | The turntable |
+|---|---|---|
+| EEVEE, as LOL Motion's shots | 19 to 21 s | 27 to 31 s |
+| Cycles, 64 rays, on the card | 228 to 244 s | 248 to 281 s |
+
+- **Seen, side by side:** in EEVEE the turntable looks as good as in Cycles. The chrome has something to reflect, the shadow stays soft and in its place. The far top corner of the ground is a little darker, and an edge in the vase's reflection is wavy. An `.obj` without colours is pale on a pale ground, and can be told from it.
+- **An eye that does not know which is which** (spark-59f9's model, `judge.cjs`, each pair four times, twice in each order): the turntable **16 times of 16** in EEVEE; 13 of 16 on the processor's stills, before.
+- **The farm's model and the word** (`ten_sentences.cjs`): used **10 times of 10** where it is right, **never of 3** where it is not. Blender's check finds nothing in 12 of the 13 shots; the last, a chair that falls, has one tone everywhere, and is no turntable.
+- **Not measured:** a school laptop, a MacBook M1, a model of somebody's own. This card is far faster than theirs.
+
 ## 2027-01-01 (02:07), by night: **a message sent just after a press had no answer** (branch `film-gap`, for v0.2.39)
 
 GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 53060474712). Three were one fault of ours, in v0.2.38 too: between a press (*Make the film*, *Redo this shot*) and the moment the request takes the farm's place, the client reads the chat, and said that it was free.
