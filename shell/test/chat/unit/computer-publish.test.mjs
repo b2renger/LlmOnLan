@@ -121,7 +121,7 @@ export default (test) => {
     const agent = (/** @type {any} */ settings) => ({ ...graph(PUB), parts: [{ id: 'a', type: 'agent', x: 0, y: 0, w: 300, h: 300, state: 'done', settings }] }); const label = (/** @type {any} */ now, /** @type {any} */ then) => restoreProgram(now, then).parts[0];
     const given = agent({ task: 'What are the rules?', folder: 'Cours 2026' });
     assert.deepEqual(label(given, agent({ task: '', folder: '' })).settings, { task: '', folder: 'Cours 2026' }, 'the task is taken back, and not the folder');
-    assert.deepEqual(label(agent({ task: 'x', folder: '' }), given).settings.folder, '', 'forgotten since: its name does not come back'); assert.equal(label(given, agent({ task: 'What are the rules?', folder: '' })).state, 'done', 'and it makes no answer old');
+    assert.deepEqual(label(agent({ task: 'x', folder: '' }), given).settings.folder, '', 'forgotten since: its name does not come back'); assert.deepEqual([label(agent({ chat: true }), agent({ chat: false })).settings.chat, label(agent({ chat: false }), agent({ chat: true })).settings.chat], [true, false], 'LOL Chat\'s notes the same'); assert.equal(label(given, agent({ task: 'What are the rules?', folder: '' })).state, 'done', 'and it makes no answer old');
   });
 
   test('a picture (step 3): an Image box is a door, for a page only; a page gets pictures back, a chat is told there is one', () => {

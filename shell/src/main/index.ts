@@ -4,7 +4,7 @@
 // sidecar (pointed at the farm via config-bridge), and loads it in a <webview>.
 // Discovery (M3) and full Preferences (M4) layer onto this skeleton.
 
-import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, WebContents, net } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, webContents, WebContents, net } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -37,6 +37,7 @@ import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { installExport } from './exportApp';
+import { createChatDoor } from './chatDoor';
 import { createDocuments, installDocuments } from './documents';
 import { validateId } from './projectsPath';
 import { createShotJobs, installShotJobs } from './shotJobs';
@@ -939,7 +940,13 @@ function registerIpc(): void {
     }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A folder of the person's documents, for a project that is no film (documents.ts): chosen in this window and nowhere else.
     const theProjects = () => path.join(resolveDataDir(), 'LOL Studio Projects');
+    // LOL Chat's notes and workspace, for those who switch them on there: asked in Open WebUI's own page, where the person is signed in, and in no other (chatDoor.ts).
+    const chat = createChatDoor({ page: (js) => {
+        const at = sidecar.getState().url; const wc = webContents.getAllWebContents().find((w) => w.getType() === 'webview' && !w.isDestroyed() && sameOrigin(w.getURL(), at));
+        return wc ? wc.executeJavaScript(js) : Promise.reject(new Error('Open WebUI is not on the screen'));
+    } });
     const documents = createDocuments({
+        chat,
         dataDir: resolveDataDir, home: app.getPath('home'), own: () => [app.getPath('userData'), theProjects()], reader: () => currentExtract,
         there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } }, graphs: () => !!clientDir && isInside(resolveDataDir(), clientDir),
         pick: async () => {

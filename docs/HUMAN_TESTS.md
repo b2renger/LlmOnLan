@@ -318,7 +318,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   4. The same photo as in LlmOnLan. Expected: an answer, slow the first time. Write how many seconds the first and the second took.
   5. Quit Ollama and ask again. Expected: one sentence on the page that says to start it.
   *Only you can say:* is the answer of the small model good enough for a visitor? Could a student do steps 1 to 3 alone with the README? What stayed unclear?
-- **75, a folder of your documents** (your Mac, 20 minutes, a farm). Nobody has tried it on a Mac, nor on a real teacher's folder.
+- **75, a folder of your documents, and LOL Chat's notes** (your Mac, 30 minutes, a farm). Nobody has tried it on a Mac, nor on a real teacher's folder.
   1. In LOL Vibe, a project, **⋯** ▸ **Documents…** ▸ **Choose a folder…**: a course of yours, 20 to 100 files, with accents in some names. If macOS asks, allow the folder. Expected: a sheet with the right number of files. It speaks of links, and you have none there? Press **Read them**, and write the name of a file that is missing.
   2. **Read them**. Expected: a count that goes up; a scanned page takes some seconds. Open **The files**: each is *read*, or says why not.
   3. Ask three things that you know are in there, in your own words, and one that is not. Expected: the document named, its page for a PDF; for the last one, that it is not there.
@@ -328,6 +328,10 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   7. In **LOL Computer**, a new graph: a *Text* box with a question on those documents, an *Agent* box, **Look in a folder…** on its face, the same folder, **Read them**, a wire between the two, ▶. Expected: the folder's name on the box, then the answer, with the document it comes from.
   8. In the list of graphs, press **Duplicate** on that graph, open the copy, ▶. Expected: it asks you to choose the folder, and does not answer.
   9. Press **Look in a folder…** on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
+  10. In **LOL Chat**, a note with a date and a room that only you know (*Notes* ▸ **New Note**). If you have a knowledge base there (*Workspace* ▸ *Knowledge*), keep it in mind.
+  11. Back in the project of LOL Vibe, **⋯** ▸ **Documents…**: tick **LOL Chat's notes and workspace**. Ask for the date of step 10, then something that is in your knowledge base. Expected: both right, and each answer names the note or the document.
+  12. Ask *“Add a line to that note: bring an apron”*. Expected: it says that it cannot, or does it somewhere else than in the note. Open the note in LOL Chat: not a letter changed.
+  13. Untick it, and ask for the date again. Expected: it does not know it any more.
   *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
 
 ### With farm-v0.0.75, on the RTX 4080

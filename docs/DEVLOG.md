@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md), with the owner's yes to C (21:41) and to its sentence (21:59). A switch in *Documents…*, off at first, for each project and each *Agent* box. The agent keeps its two tools, *search_documents* and *read_document*, which then look in LOL Chat too.
+
+- **One door** (`src/main/chatDoor.ts`): Open WebUI's own tool server, `/api/v1/mcp`, asked from Open WebUI's page, where the person is signed in. Five of its tools, and their arguments, are written in one constant (`LEAVES`). `manage_note` can write: it is only ever asked to `view`, and the model gives a number of ours, never an id or an argument.
+- **Only a run that a person starts looks there.** A schedule, a page, a chat or a program gets the folder alone, and the answer says so.
+- **Another Open WebUI** (a tool or an argument gone): the switch goes off with a sentence, and the folder goes on. `docs/spike/runs/owui_notes_door_check.js` is run at each bump of the pin.
+- **A fault of step 2, found by k74:** opened on a selected box, the sheet of the *Agent* box needed Escape twice, because the first press went to the graph and only unselected the box. The sheet now takes the keys as it opens.
+
+Checked: units of eleven files, 228 passed; 33 guards of the door taken out one by one, each seen red; lint; k72, k73 and k74 by real clicks. On the real Open WebUI 0.14.3, no window: the pin check passed (25 requests, 10 to 46 ms). Then the six questions of the first try, in LOL Vibe's own agent on Qwen4: 6 of 6 right, 2 to 13 s each; asked to add a line to a note, it says that it can only read. 47 requests through the door, `manage_note` only ever *view*, and the notes were as they were, dates included.
+
+Not done yet: the same in the client's own window, the whole units and the whole harness. Nobody has tried it on a Mac.
+
 ## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
 
 Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
