@@ -4524,19 +4524,19 @@ did is read in the scene (what moved, grew, turned, changed), not on a picture. 
 
 | | Skill of v0.2.39 | Changed skill |
 |---|---|---|
-| Right on every line | **0 of 8** | **3 of the 3 played** (a still life, the letters, the planets after the correction below); five still to play |
+| Right on every line | **0 of 8** | **3 of the 3 played** (a still life, the letters, the planets after the correction below), all three in mixed reality; five still to play, the letters and the planets still to play in VR, as they were asked for, and the client's own page check still to run on all eight |
 | What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
 | The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
 | Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |
 | `t44` | 24,963 and 22,750 | **41,944 and 34,862** |
 | `t45` | 18,475 and 12,794 | 13,833 and 12,495 |
 | `t46` | 11,385 and 17,568 | 11,649 and 10,041 |
-| Mean: tokens, seconds | 18,771, 250 | 19,149, 347; without the letters 12,731 against 17,076 |
+| Mean: tokens, seconds | 18,771, 250 | 19,149, 347 (**no gain in cost**, and longer; the farm was shared, so the seconds are not strictly comparable); without the letters 12,731 against 17,076 |
 | `t41` (the ball behind the furniture): static check | 3 of 3 (2026-12-31) | 2 of 2 |
 | `t18` (a plain 3D page): loads `threejs`, not this skill | 3 of 3 (2026-12-31) | 2 of 2 |
 
 - **What was wrong before.** Each page has its own hands, written again each time, and its own fault: nothing for the mouse (6 of 8: one can only look), no controller (3), a scene that stays hidden in mixed reality (1), two hands that
-  enlarge nothing (1), a button a finger does not reach (1), a piece that does not stay where it is put (1). All eight open their session without an error: the faults would have shown in the headset only.
+  enlarge nothing (1), a button a finger does not reach (1), a piece that does not stay where it is put (1). All eight open their session without an error, so nothing said it: the mouse's fault shows on a screen to who tries it, the others in a headset only.
 - **What the changed skill does.** The agent copies a page whose hands work and writes the scene alone. **In the eight pages the part with the hands, the mouse and the headset is the one LlmOnLan brings, to the
   letter**, and so are the tools of part 1. Each of the eight scenes is built without an error in plain Node, its buttons, touches and palms called: 8 to 50 meshes, 4,696 to 22,848 triangles.
 - **Three forms of the start, and only the third is good.** With the finished example as the start, a page was right and dear: 48,098 tokens and 1,013 s for the planets, 54,869 and 1,199 s for the letters, and that page did not open. With the example in clearer
@@ -4548,6 +4548,10 @@ did is read in the scene (what moved, grew, turned, changed), not on a picture. 
 - **The checker was corrected once, in favour of the pages** (a page that aims by a ray, a hand that changes things from 18 cm, a button of the page itself for the mouse), and the eight pages of before were played again: still 0 of 8.
 - **The example itself**, in mixed reality on the stand-in: a tree taken and put down standing, the whole made 1.31 times bigger and turned by 17.7°, a button pushed 8 mm that changes the light, the lamps that warm under a palm; with a real depth that
   trembles by 8 mm, 0 points of the picture change, 4,285 without the small step forward. 77 drawing calls and 90,664 triangles at most. With the taking removed from the page, the checker says so: nothing taken, nothing enlarged, controllers and mouse nothing.
+- **The tutorial's last sentence** (the example is in the project; « Garde les mêmes gestes et remplace le décor par une nature morte… », and in English) is the dear road: 42,508 tokens and 818 s in French, 25,718 and 513 s in English. With a
+  line at the head of the example that says from where another scene starts: 23,673 and 538 s, 27,449 and 602 s, one run each: cheaper in French only, and one agent of the two followed the line. It stays, for it is true, and the tutorial says
+  *about ten minutes*. The four pages pass the static check and their scenes are built in plain Node without an error; the hands are ours to the letter in three, and in the fourth the agent wrote out a default of three.js (`true`, twice), which changes nothing.
+  Not played yet.
 - **Not measured:** anything of a real headset: the pinch in any posture, its depth around a real hand, the shadow on real wood, 72 images a second, comfort. The hand of the stand-in closes at once and never trembles; a real one does.
 
 ## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
