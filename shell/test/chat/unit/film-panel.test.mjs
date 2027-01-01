@@ -178,6 +178,15 @@ export default (/** @type {any} */ test) => {
     l.app.controller.isEnding = () => true; await press(); assert.deepEqual([l.sent.length, l.sent[0] && l.sent[0].threadId, l.says()], [1, 't1', '']); assert.match(l.sent[0].text, /^Redo one shot of the film, and write no other file:\n- shot 1 of 1, /);
   }, undefined, { 'shots/01-a/shot.mjs': 'export default () => ({});' }));
 
+  // It went on with a change of look.mjs that was not there any more, and the same fault came again (2027-01-01).
+  test('film panel: what was put back after a redo is said to the agent beside its next message, once; an ordinary message says nothing of it', async () => open([shot('01-a')], [], async (l) => {
+    const look = 'export const egg = { color: "c" };'; const back = (/** @type {string[]} */ also) => also.filter((x) => x.startsWith('(LlmOnLan put back')); const redo = async (/** @type {string} */ text) => { l.host.querySelector('.film-change').value = ''; await l.click('.film-redo'); await tick(); await l.turn([shot('01-a')], { 'look.mjs': text, 'shots/01-a/shot.mjs': `// ${text}` }, [{ path: 'look.mjs' }, { path: 'shots/01-a/shot.mjs' }]); };
+    l.app.controller.send = () => new Promise(() => {});      // on its way until the turn is over, as the real one
+    await l.click('.film-shot-head'); await redo('export const egg = { color: "white" };'); assert.deepEqual([l.files.get('look.mjs'), back(l.also)], [look, []]);
+    await redo(look); assert.equal(back(l.also).length, 1); assert.match(back(l.also)[0], /: look\.mjs\. It is as it was before, .+ read it again\./);
+    await l.turn([shot('01-a')]); assert.deepEqual(back(l.also), []);
+  }, undefined, { 'index.html': '<script type="module" src="/lol-film.mjs"></script>', 'look.mjs': 'export const egg = { color: "c" };', 'shots/01-a/shot.mjs': 'export default () => ({});' }));
+
   test('film panel: a shot without a word to change says why', async () => {
     const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };
     assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' }), await says(shot('01-a', { effect: true }), { [AT]: "k.title(g, 'Lina')", 'shots/01-a/effect.mp4': '' })],
