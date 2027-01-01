@@ -158,24 +158,51 @@ def _extract_docx(path):
     return "\n".join(parts)
 
 
+def _smartart(blob):
+    """The text of a SmartArt drawing, in the order of its tree (its own part of the file, not the slide's)."""
+    from lxml import etree
+    dgm, a = "{http://schemas.openxmlformats.org/drawingml/2006/diagram}", "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    root = etree.fromstring(blob, etree.XMLParser(resolve_entities=False))
+    points = {p.get("modelId"): p for p in root.iter(dgm + "pt")}
+    under = {}
+    for c in root.iter(dgm + "cxn"):
+        if c.get("type", "parOf") == "parOf":
+            under.setdefault(c.get("srcId"), []).append((int(c.get("srcOrd", 0)), c.get("destId")))
+    lines, todo = [], [i for i, p in points.items() if p.get("type") == "doc"]
+    while todo:
+        i = todo.pop()
+        if i in points:
+            lines += ["".join(t.text or "" for t in p.iter(a + "t")).strip() for p in points.pop(i).iter(a + "p")]
+        todo += [d for _, d in sorted(under.pop(i, []), reverse=True)]
+    return [t for t in lines if t]
+
+
+def _shape_lines(shapes):
+    """What a slide says, shape by shape: inside the groups too, and in its SmartArt."""
+    for shape in shapes:
+        if hasattr(shape, "shapes"):   # a group
+            yield from _shape_lines(shape.shapes)
+            continue
+        if shape.has_text_frame:
+            for para in shape.text_frame.paragraphs:
+                # A line break inside a paragraph is a space; a field (the slide's number, the date) is left out.
+                yield " ".join("".join(x if isinstance(x, str) else " " for x in para._p.xpath("a:r/a:t/text() | a:br")).split())
+        if shape.has_table:
+            for row in shape.table.rows:
+                cells = [c.text.strip() for c in row.cells]
+                yield " | ".join(cells) if any(cells) else ""
+        for e in shape._element.iter("{http://schemas.openxmlformats.org/drawingml/2006/diagram}relIds"):
+            rid = e.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}dm")
+            if rid in shape.part.rels:
+                yield from _smartart(shape.part.related_part(rid).blob)
+
+
 def _extract_pptx(path):
     from pptx import Presentation  # python-pptx
     prs = Presentation(path)
     slides = []
     for i, slide in enumerate(prs.slides, 1):
-        lines = [f"# Slide {i}"]
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                for para in shape.text_frame.paragraphs:
-                    t = "".join(run.text for run in para.runs).strip()
-                    if t:
-                        lines.append(t)
-            if shape.has_table:
-                for row in shape.table.rows:
-                    cells = [c.text.strip() for c in row.cells]
-                    if any(cells):
-                        lines.append(" | ".join(cells))
-        slides.append("\n".join(lines))
+        slides.append("\n".join([f"# Slide {i}", *filter(None, _shape_lines(slide.shapes))]))
     return "\n\n".join(slides)
 
 

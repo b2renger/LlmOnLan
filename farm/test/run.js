@@ -4620,6 +4620,16 @@ test('classify + stt services: refusals and bookkeeping; OCR vision calls take t
     assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
+test('the document reader: Word, PowerPoint, Excel and HTML files made by the check come out whole and in order (farm/src/pysvc/check_extract.py)', () => {
+    // Needs the OCR service's own packages (src/extract.js BASE_DEPS): LOL_PYSVC_PYTHON, or this farm's .extract venv. Skips otherwise.
+    const { spawnSync } = require('child_process');
+    const venv = path.join(__dirname, '..', '.extract', 'venv', ...(process.platform === 'win32' ? ['Scripts', 'python.exe'] : ['bin', 'python']));
+    const py = [process.env.LOL_PYSVC_PYTHON, venv].filter(Boolean).find((p) => fs.existsSync(p) && spawnSync(p, ['-c', 'import docx, pptx, openpyxl, pymupdf, cv2, fastapi, requests']).status === 0);
+    if (!py) { console.log('       (skipped: no Python with the document reader\'s packages; set LOL_PYSVC_PYTHON)'); return 'skip'; }
+    const r = spawnSync(py, ['-X', 'utf8', path.join(__dirname, '..', 'src', 'pysvc', 'check_extract.py')], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }, timeout: 120000 });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 // ---- ComfyQ's machines on the network (src/comfyq.js, COMFYQ_PLAN step 1) ----------------------------
 const comfyqM = require('../src/comfyq');
 // A status as ComfyQ sends it (its statusSnapshot.js buildSnapshot). Made up: no machine's, no person's.
