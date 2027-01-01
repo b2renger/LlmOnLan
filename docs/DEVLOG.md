@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:40), by night: **a message being changed stays in sight; the final code of v0.2.39 is a new commit** (`375811b2`)
+
+- **Found by the whole harness on `38804451`, the commit that was to be the last:** 529 of 530, and `k60-the-rows-of-a-table-stay-on-this-computer` was then red 24 times in 24 when run alone, so it was no flake. The Up key in an empty message box opens the last message to change it; 48 ms later its box was out of sight.
+- **Why, measured frame by frame:** the messages that were never on the screen are counted for a guessed height (`content-visibility: auto`, `thread.css`). Opening the box shows some of them, they take their true height (20 and 0 px became 536 and 1,222), and everything under them goes down: the box went from 354 to 2,143 px, and the scroll did not move. The chat turns the browser's scroll anchor off for its messages, because it fights with following a reply.
+- **Corrected in one rule:** the anchor is given back to the message being changed (`.chat-msg[data-editing]`). The box stays at 354 px and the scroll goes from 707 to 2,496. `k60` says it by itself now: red without the rule (2 of 2), green with it (8 of 9; the ninth stopped earlier, next line). The ten scenarios of the scroll and of changed messages: 20 of 20.
+- **How old it is:** the two rules that make it are of 2026-09-21; it was not looked for on v0.2.38. Why the scenario passed until tonight is likely a matter of milliseconds (the harness clicks once the box has not moved for 25 ms), not proven.
+- **Not explained:** in that ninth run, a film just made was never checked: its page said nothing for 40 s, no picture and no fault. Once in about 45 runs of `k60` tonight, and once before in `k51-r`. The harness kept no trace, for it hides the errors that a scenario allows; on `next-240` it prints them when the scenario fails.
+
 ## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
 
 - **A true figure in a false sentence.** In the films' bench, the three films of the table end on *“Le mois le plus fort : octobre 2026, au total 38 023 entrées”*, over a big 38 023: October had 2 876. The agent writes the sentence from words in braces; nothing told it that `{max}` is the figure of `{top}`. What it is told of a table (`charts.mjs` ▸ `aboutTables`) now says so, and that the total has its own sentence. Measured on Qwen4 (spark-59f9), the same request, the two ways in turn: the two kept apart 4 times of 4, against once of 4 before (the last one: *“Le mois le plus fort : octobre 2026, 38 023 entrées en tout”*, over the bars). A unit holds the sentence.
