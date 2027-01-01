@@ -15,9 +15,9 @@ export const FAINT = 2.4;
 /** The same, of two colours as numbers. @param {number[]} a @param {number[]} b */
 export const faint = (a, b) => apart(light(a), light(b)) < FAINT;
 
-/** Whether letters are read over a picture that moves: at every look at it, one point in twenty at most is under 3 to 1 (what the web asks of big letters) with
+/** Whether letters are read over a picture that moves: at every look at it, one point in twenty at most is under 4.5 to 1 (what the web asks of words) with
  *  each of their inks, a fill and its outline being two. Busy, too light or too dark are one question here. @param {string[]} inks @param {number[][][]} looks the points under them, a list for each look @param {boolean} [print] an ink printed over it */
-export const reads = (inks, looks, print = false) => looks.every((px) => px.filter((p) => inks.every((k) => apart(light(print ? rgb(k).map((v, i) => v * p[i] / 255) : rgb(k)), light(p)) < 3)).length <= px.length / 20);
+export const reads = (inks, looks, print = false) => looks.every((px) => px.filter((p) => inks.every((k) => apart(light(print ? rgb(k).map((v, i) => v * p[i] / 255) : rgb(k)), light(p)) < 4.5)).length <= px.length / 20);
 
 /** What a person gives: the background, the ink (the words), and three colours. film.json's "colors". */
 export const FIVE = Object.freeze(['ground', 'ink', 'a', 'b', 'c']);

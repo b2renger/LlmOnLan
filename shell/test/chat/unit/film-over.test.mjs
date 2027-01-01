@@ -9,10 +9,10 @@ import { wordsOver } from '../../../assets/agent-page/lol-shapes.mjs';
 import { canvas, drawn } from './film-ready.test.mjs';
 
 export default (/** @type {any} */ test) => {
-  /** What a picture is under the words: the same colour everywhere, or two by turns. @param {(t: number) => string[]} what */
-  const look = async (/** @type {string} */ name, /** @type {string} */ palette, /** @type {(t: number) => string[]} */ what, text = 'Portes ouvertes\nSamedi, 10 h', o = {}) => {
-    const { style, overPicture } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style(name, { palette }); let now = ['#000000'];
-    const doc = /** @type {any} */ (globalThis).document; const own = doc.createElement; doc.createElement = () => { const c = canvas(); const g = c.getContext('2d'); g.getImageData = (/** @type {number} */ _x, /** @type {number} */ _y, /** @type {number} */ w, /** @type {number} */ h) => { const px = now.map(rgb); const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i += 1) data.set([...px[i % px.length], 255], i * 4); return { data }; }; return c; };
+  /** What a picture is under the words: the same colour everywhere, two by turns, or a colour for each place. @param {(t: number) => string[]|((x: number, y: number) => string)} what */
+  const look = async (/** @type {string} */ name, /** @type {string} */ palette, /** @type {(t: number) => string[]|((x: number, y: number) => string)} */ what, text = 'Portes ouvertes\nSamedi, 10 h', o = {}) => {
+    const { style, overPicture } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style(name, { palette }); let now = /** @type {any} */ (['#000000']);
+    const doc = /** @type {any} */ (globalThis).document; const own = doc.createElement; doc.createElement = () => { const c = canvas(); const g = c.getContext('2d'); g.getImageData = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { const one = (/** @type {string} */ hex) => { const [r, v, b] = rgb(hex); return (255 * 2 ** 24) + (b * 65536) + (v * 256) + r; }; const px = typeof now === 'function' ? [] : now.map(one); const all = new Uint32Array(w * h); for (let i = 0; i < all.length; i += 1) all[i] = px.length ? px[i % px.length] : one(now(x + i % w, y + Math.floor(i / w))); return { data: new Uint8ClampedArray(all.buffer) }; }; return c; };
     try { return { k, ...await overPicture(k, text, { width: 1920, height: 1080, seconds: 6, from: 0.1, paint: (_g, t) => { now = what(t); }, ...o }) }; } finally { doc.createElement = own; }
   };
 
@@ -25,6 +25,8 @@ export default (/** @type {any} */ test) => {
       // Black and white side by side, and a clip that turns from night to day: no letters alone are read on that.
       assert.deepEqual([await at(() => ['#000000', '#ffffff']), await at((t) => [t < 5 ? '#101018' : '#f4f4f0'])], [{ backed: true }, { backed: true }], `${name}/${palette}`);
     }
+    // A lamp behind the first word of the small line alone: little of all that is written, too much of that line.
+    assert.deepEqual((await look('affiche', 'rouge', () => (x, y) => (x < 200 && y > 935 ? '#ffffff' : '#101018'), 'Portes ouvertes à tous\nSamedi, 10 h')).way, { backed: true });
   }));
 
   test('words over a picture: one point in twenty may be hard to read, no more, and every look counts', () => {
