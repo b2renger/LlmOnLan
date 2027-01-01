@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
+
+Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
+
+Checked: a unit that sends each refusal through the page's own door, red on the old bridge, green on this one (units documents, agent-part, projects-bridge, film-panel and projects-scope: 88 passed; k72 passed).
+
+The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
+
 ## 2027-01-01 (22:54), by day: **The folder of documents, corrected after its review** (branch `explore-notes`, for v0.2.39)
 
 A review of what is on main found nine faults in the folder of LOL Vibe and of the *Agent* box. Each was made to happen by a unit on main's code first (11 units, all red there), then corrected.
