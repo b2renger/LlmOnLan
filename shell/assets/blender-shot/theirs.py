@@ -6,14 +6,20 @@ _SHAPES = {'MESH', 'CURVE', 'CURVES', 'SURFACE', 'FONT', 'META', 'POINTCLOUD', '
 _HELD = {}; _LAMPS = []; _OWN = set(); _ID = 'lol_id'
 def _slug(name): return re.sub('[^a-z0-9]+', '-', unicodedata.normalize('NFKD', str(name)).encode('ascii', 'ignore').decode().lower()).strip('-')[:40].strip('-') or 'thing'
 def _host(path):
-    """The computer that Windows asks for this path: '' for this one, and on a Mac or Linux, where a path names none."""
-    p = re.sub(r'(?i)^\\\\[?.]\\UNC\\', r'\\\\', os.path.splitdrive(os.path.normpath(path))[0]); return p.lstrip('\\').split('\\')[0].lower() if p[:2] == '\\\\' else ''
+    """The computer that this path may lead to: '' for this one, and on a Mac or Linux, where a path names none. Windows and Blender do not read a path alike (Blender makes one
+    of many slashes, and follows a .. above the share), so it is read both ways; '?', which no file is on, when the two differ, or when the name is not there: half a path."""
+    way = path.replace('/', '\\')
+    if os.name != 'nt' or not way.startswith(('\\\\', '\\??\\')): return ''
+    parts = [x for x in way.split('\\') if x not in ('', '.')]; up = []
+    for x in parts: up = up[:-1] if x == '..' else [*up, x]
+    a, b = (next((x.lower() for x in l if x.upper() not in ('?', '??', 'UNC')), '?') for l in (parts, up)); return '?' if a != b else '' if a[1:] == ':' else a
 def _here(file):
     """The computers whose files a file of theirs may use: this one, and its own, by the name it was picked under and by the one that name leads to."""
-    return {'', _host(file), _host(os.path.realpath(file))}
+    return {'', _host(file), _host(os.path.realpath(file))} - {'?'}
 # Of the paths a .blend holds, those that Blender never asks for: where it writes, where a thing came from, and words that are no path.
 _QUIET = {'RenderData.pic', 'BakeData.filepath', 'NodeImageMultiFile.base_path', 'NodeImageMultiFileSocket.path', 'DynamicPaintSurface.image_output_path', 'ImagePackedFile.filepath', 'LibraryWeakReference.library_filepath',
     'FileGlobal.filename', 'FileGlobal.filepath', 'FileSelectParams.dir', 'FileSelectParams.file', 'FileSelectParams.renamefile', 'MStringProperty.s', 'TextVars.text', 'bNodeSocketValueString.value'}
+_LAST = {'StripElem.name', 'StripElem.filename', 'PointCache.name'}      # the end of a path whose folder is kept elsewhere: no .. there, which would lead out of it
 def _blocks(d):
     """What a .blend is made of: its bytes, unpacked, its blocks (code, struct, old address, how many, where), and for a struct its paths and what says that they are packed: (name, where, a pointer or not), then its size."""
     if d[:4] == b'(\xb5/\xfd': import zstandard; d = zstandard.ZstdDecompressor().stream_reader(d, read_across_frames=True).read()      # ponytail: whole in memory, as Blender itself takes it
@@ -38,7 +44,8 @@ def _blocks(d):
             k = math.prod(int(x) for x in re.findall(r'\[(\d+)\]', n)); size = P if '*' in n else sizes[u]; name = f"{t}.{n.split('[')[0]}"
             if n in ('*packedfile', 'packedfiles') or u == 'char' and re.search(r'^\*\w*(directory|filepath)$', n): yield name, at, True
             elif '*' in n: pass
-            elif u in ('char', 'uchar', 'int8_t') and k >= 200 and name not in _QUIET and t != 'ID': yield name, at, False
+            elif name == 'Image.source': yield name, at, None
+            elif u in ('char', 'uchar', 'int8_t') and (k >= 80 or name in _LAST) and name not in _QUIET and t != 'ID': yield name, at, False
             elif u in made:
                 for i in range(k): yield from paths(u, at + i * size)
             at += size * k
@@ -46,17 +53,19 @@ def _blocks(d):
 def _elsewhere(file):
     """Why a .blend is not opened: what it looks for on another computer than its own, read before Blender opens it. Blender asks for some of it while it opens, and only to ask
     whether a file is there, Windows signs the person in on that computer. It holds for what Blender writes: a file forged byte by byte can do worse, to Blender itself."""
-    here = _here(file); root = os.environ.get('SystemRoot', 'C:')[:2] + '\\'; seen = set(); short = lambda n: re.split(r'[\\/]', n.rstrip('\\/'))[-1]
+    here = _here(file); root = os.environ.get('SystemRoot', 'C:')[:2] + '\\'; seen = set(); short = lambda n: re.split(r'[\\/]', n.rstrip('\\/'))[-1] or 'a file'
     def look(d, home, lib):
         d, blocks, plan, pointer = _blocks(d); at = {b[2]: b for b in blocks if b[0] == b'DATA'}; text = lambda p: os.fsdecode(d[p:p + 1024].split(b'\0')[0]); lib = lib and f' (in its library {lib})'
         for i, (code, kind, _old, n, start, _size) in enumerate(blocks):
             fields, step = plan(kind)
             for q in range(start, start + n * step, step) if fields else ():
-                packed = next((x for f, o, _p in fields if 'packedfile' in f for x in [pointer(q + o)] if x), 0)
+                film = any(far is None and d[q + o] + d[q + o + 1] in (2, 3) for _f, o, far in fields)      # pictures in a row, or a film: Blender packs neither, and plays it from its path whatever is packed
+                packed = 0 if film else next((x for f, o, _p in fields if 'packedfile' in f for x in [pointer(q + o)] if x), 0)
                 for f, o, far in fields:
+                    if far is None: continue
                     if far: o = 'packedfile' not in f and pointer(q + o) in at and at[pointer(q + o)][4]      # a path of any length is kept beside
                     if o is False: continue
-                    name = text(o if far else q + o); path = f'{home}\\{name[2:]}' if name[:2] == '//' else os.path.join(root, name); away = _host(path) not in here      # as Blender puts them together
+                    name = text(o if far else q + o); path = f'{home}\\{name[2:]}' if name[:2] == '//' else os.path.join(root, name); away = not {_host(path), name[:2] != '//' and _host(name) or ''} <= here or f in _LAST and '..' in re.split(r'[\\/]', name)      # as Blender puts them together
                     if code == b'LI\0\0':      # another .blend: Blender opens it when something of it is used here, and then it is as this one
                         if next(b[0] for b in blocks[i + 1:] if b[0] != b'DATA') != b'ID\0\0' or os.path.normcase(path) in seen: continue
                         seen.add(os.path.normcase(path)); why = ''
@@ -66,9 +75,10 @@ def _elsewhere(file):
                         except Exception as e: print('NOT READ', repr(e)[:200], flush=True); why = f'its library "{short(name)}" cannot be read: in Blender, Object ▸ Relations ▸ Make Local ▸ All puts it in the file'
                         if why: return why
                     if away and not packed:
-                        way = 'Object ▸ Relations ▸ Make Local ▸ All puts it in the file' if code == b'LI\0\0' else 'File ▸ External Data ▸ Pack Resources puts it in the file' if any('packedfile' in x[0] for x in fields) else 'choose a copy of it on this computer'
+                        way = 'Object ▸ Relations ▸ Make Local ▸ All puts it in the file' if code == b'LI\0\0' else 'File ▸ External Data ▸ Pack Resources puts it in the file' if not film and any('packedfile' in x[0] for x in fields) else 'choose a copy of it on this computer'
                         return f'it looks for "{short(name)}" on another computer{lib}, and that is not followed: in Blender, {way}'
                     if f == 'CacheFile.filepath' and re.search(r'(?i)\.usd[acz]?$', name): return f'it plays "{short(name)}"{lib}, and a USD file can look for others on another computer: in Blender, apply its Mesh Sequence Cache modifier'
+                    if re.search(r'(?i)\.m3u8?$', name) and not packed: return f'it plays "{short(name)}"{lib}, a list of other files, which can be on another computer: in Blender, choose the film or the sound itself'      # ffmpeg follows it by this name alone
         return f'it has an Import node{lib}, which reads other files while it is drawn: in Blender, apply that modifier' if b'GeometryNodeImport' in d else ''      # its path may be made of pieces: it cannot be read here
     try: data = open(file, 'rb').read()
     except OSError as e: return f'it could not be read: {e.strerror}'

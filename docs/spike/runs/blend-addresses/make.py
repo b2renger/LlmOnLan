@@ -52,6 +52,22 @@ def ies(o, m, s): l = bpy.data.lights.new('l', 'POINT'); l.use_nodes = True; t =
 def clip(o, m, s): c = bpy.data.movieclips.load(at('px.png')); c.use_fake_user = True; c.filepath = far('clip.mp4')
 def strip(o, m, s): x = s.sequence_editor_create().strips.new_image('i', at('px.png'), 1, 1); x.directory = far('')
 def pointcache(o, m, s): bpy.ops.object.modifier_add(type='CLOTH'); c = o.modifiers[0].point_cache; c.use_external = True; c.filepath = far('')
+# The same address, or half of one, written as Blender reads it and as our first check did not (review, 2027-01-01).
+def slashes(o, m, s): image(m, 'i', '\\\\' + far('slashes.png'))
+def dots(o, m, s): image(m, 'i', '\\\\127.0.0.1\\share\\..\\..\\' + far('dots.png')[2:])      # Blender takes the name out before it opens the file; and it is this computer's
+def halves(o, m, s): x = s.sequence_editor_create().strips.new_image('i', at('px.png'), 1, 1); x.directory = '\\\\'; x.elements[0].filename = far('halves.png')[2:]
+def rawcache(o, m, s): bpy.ops.object.modifier_add(type='CLOTH'); c = o.modifiers[0].point_cache; c.use_external = True; c.index = -1; c.name = 'lolt-rawcache'; c.filepath = '\\??' + far('')[3:-5]
+def shown(m, name, file, source='MOVIE'): im = packed(m, name); im.source = source; im.filepath_raw = file; return im
+def displace(o, m, s): t = bpy.data.textures.new('t', 'IMAGE'); t.image = shown(m, 'd', far('displace.mp4')); o.modifiers.new('d', 'DISPLACE').texture = t      # packed, and played as the file is taken in
+def row(o, m, s): t = bpy.data.textures.new('t', 'IMAGE'); t.image = shown(m, 'd', far('row0001.png'), 'SEQUENCE'); o.modifiers.new('d', 'DISPLACE').texture = t; t.image_user.frame_duration = 9
+def imagenode(o, m, s):
+    g = bpy.data.node_groups.new('g', 'GeometryNodeTree'); [g.interface.new_socket('G', in_out=x, socket_type='NodeSocketGeometry') for x in ('INPUT', 'OUTPUT')]; a, b, p, t = (g.nodes.new(n) for n in ('NodeGroupInput', 'NodeGroupOutput', 'GeometryNodeSetPosition', 'GeometryNodeImageTexture'))
+    t.inputs['Image'].default_value = shown(m, 'n', far('imagenode.mp4')); g.links.new(a.outputs[0], p.inputs[0]); g.links.new(t.outputs[0], p.inputs['Offset']); g.links.new(p.outputs[0], b.inputs[0]); o.modifiers.new('n', 'NODES').node_group = g
+def playlist(name, first='#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2,\n'):      # a film of this disk that is a list of others: Blender follows it by its name, .m3u8 or .m3u, and by no other (heard with .mp4, .hls, .mpd, .ffconcat, .sdp too)
+    p = far(name); ways = [p, p.replace('\\', '/'), 'file:' + p, 'file:' + p.replace('\\', '/'), '\\\\127.0.0.1\\pipe\\lolt-' + name]; open(at(name + '.m3u8'), 'w').write(first + '\n#EXTINF:2,\n'.join(w + str(i) + '.ts' for i, w in enumerate(ways)) + '\n#EXT-X-ENDLIST\n'); return at(name + '.m3u8')
+def listclip(o, m, s): p = playlist('listclip'); c = bpy.data.movieclips.load(at('px.png')); c.use_fake_user = True; c.filepath = p
+def listfilm(o, m, s): t = bpy.data.textures.new('t', 'IMAGE'); im = image(m, 'l', playlist('listfilm')); im.source = 'MOVIE'; t.image = im; o.modifiers.new('d', 'DISPLACE').texture = t
+def listsound(o, m, s): sound(o, m, s); bpy.data.sounds[0].filepath = playlist('listsound')
 # Taken: nothing of these is asked for, or it is on this disk.
 def clean(o, m, s): pass
 def output(o, m, s): s.render.filepath = far('output'); g = s.compositing_node_group = bpy.data.node_groups.new('c', 'CompositorNodeTree'); g.nodes.new('CompositorNodeOutputFile').directory = far('output')
@@ -65,10 +81,19 @@ def embedded(o, m, s):      # linked and packed, as Blender 5 does it: a library
 def weak(o, m, s): p = lib(); base(); link(p, link=False)
 def near(o, m, s): p = lib('near-lib.blend', True); base(); save('far-near.blend'); link(p)
 def gone(o, m, s): p = lib('gone-lib.blend', True); base(); save('far-gone.blend'); link(p); os.remove(p)
-KINDS = {f.__name__: f for f in (library, inner, picture, unused, world, sound, font, volume, alembic, usd, meshcache, ocean, importnode, computed, bake, ies, clip, strip, pointcache, clean, output, text, inside, movie, libpacked, embedded, weak, near, gone)}; KINDS['image'] = KINDS.pop('picture')
-def make(k): o, m = base(); KINDS[k](o, m, bpy.context.scene); save(f'far-{k}.blend'); print('MADE', k, flush=True)
+KINDS = {f.__name__: f for f in (library, inner, picture, unused, world, sound, font, volume, alembic, usd, meshcache, ocean, importnode, computed, bake, ies, clip, strip, pointcache, clean, output, text, inside, movie, libpacked, embedded, weak, near, gone, slashes, dots, halves, rawcache, displace, row, imagenode, listclip, listfilm, listsound)}; KINDS['image'] = KINDS.pop('picture')
+# 3D models: their materials' file, or what names it, in the ways that Blender's importers read (io/wavefront_obj, io_scene_gltf2 of 5.1).
+MODELS = {'plus': 'map_Kd -bm +%s', 'number': 'map_Kd -bm 1e999%s', 'accent': 'map_Kd é%s', 'four': 'map_Kd \\\\%s', 'root': 'mtllib /%s', 'feed': '\fmtllib %s', 'nul': 'mtllib %s\0.txt', 'goeson': 'mtllib \\ \t\n%s', 'plain': 'map_Kd %s', 'own': 'map_Kd px.png'}
+def model(k):
+    line = MODELS[k]; a = far(k + '.png'); open(at(f'{k}-c.mtl'), 'wb').write(('newmtl a\n' + (line.replace('%s', a) if 'map_' in line else 'map_Kd ' + a) + '\n').encode())
+    open(at(f'far-{k}.obj'), 'wb').write(((line % f'{k}-c.mtl' if 'mtllib' in line else f'mtllib {k}-c.mtl') + '\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl a\nf 1 2 3\n').encode()); print('MADE', k, flush=True)
+def glb(o, m, s):
+    import json; image(m, 'i', at('px.png')); bpy.ops.export_scene.gltf(filepath=at('far-glb.gltf'), export_format='GLTF_SEPARATE'); g = json.load(open(at('far-glb.gltf'))); g['images'][0]['uri'] = '\\\\' + far('glb.png'); json.dump(g, open(at('far-glb.gltf'), 'w'))
+def make(k):
+    if k in MODELS: return model(k)
+    o, m = base(); (glb if k == 'glb' else KINDS[k])(o, m, bpy.context.scene); k == 'glb' or save(f'far-{k}.blend'); print('MADE', k, flush=True)
 im = bpy.data.images.new('p', 4, 4); im.filepath_raw = at('px.png'); im.file_format = 'PNG'; im.save()
-for k in [k for k in kinds if k != 'gzip'] or (() if kinds else KINDS):
+for k in [k for k in kinds if k != 'gzip'] or (() if kinds else [*KINDS, *MODELS, 'glb']):
     try: make(k)
     except Exception as e: print('NOT MADE', k, type(e).__name__, str(e).strip()[:200])
 if not kinds or 'gzip' in kinds:      # packed as Blender 2 did it, with a letter too many: Python does not unpack it, and Blender opens it
