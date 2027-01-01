@@ -4517,7 +4517,7 @@ The owner, on the page of the nine things: *"How can improve this ? is this a mo
 **Written at 17:40, before the first run.**
 
 - **Asked:** w7 (a room of 6 by 4 m), w9 (the lamp that lights nothing) and w10 (ten stairs) of [requests.md](runs/mcp-round/requests.md): the three that can be judged with no picture. The Unreal Editor 5.9 is opened with `-nullrhi` (no window, no graphics card), a new one for each try.
-- **Two models:** Qwen4 (spark-59f9) and Muse Glimmer 1.5 (spark-2cb5). **Two ways:** *plain*, as the client will ship it in v0.2.40 (the words of its help in the editor's own *Instructions*), and *relay*, the same with
+- **Two models:** Qwen4 (spark-59f9) and Muse Glimmer 1.5 (spark-2cb5). **Two ways:** *plain*, as the client will ship it in v0.2.39 (the words of its help in the editor's own *Instructions*), and *relay*, the same with
   [unreal_relay.mjs](runs/mcp-round/unreal_relay.mjs) between our small client and the editor. Three tries each: 36. The order ([relay_round.py](runs/mcp-round/relay_round.py) `order`) puts the two ways of one request side by side and changes which goes first; a pair waits for its Spark, which others use too, and lets the next pair of the other one pass.
 - **What the relay does:** a `tool_name` such as `Toolset.Tool` given to `call_tool` without its toolset is cut at its last dot into the two fields; the same when the toolset given is only the beginning of it. Nothing else: a bare name without its toolset,
   a toolset put among the arguments, `call_tool` called through itself stay refused, in the editor's own words, and are counted.
@@ -4799,7 +4799,7 @@ The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a pic
 
 ## LOL Motion: the films' bench again (2027-01-01, 07:11 to 09:17, Qwen4 on Basalt, spark-59f9): about twice as many shots that can be shown
 
-The same four requests as above, word for word, three films each, with the code of v0.2.40 (branch `next-240` at `34ee7b33`: v0.2.39 and what waits behind it). The same Spark, the same runner, the same form.
+The same four requests as above, word for word, three films each, with the code of the branch `next-240` at `34ee7b33` (now all of it v0.2.39). The same Spark, the same runner, the same form.
 
 **How they were judged.** Last night's twelve films and these twelve, mixed under numbers that say nothing ([mix.cjs](runs/motion/again/mix.cjs)), read by two agents apart, one from film 1 to 24, the other from 24 to 1. Neither knew that there were two versions. One question a shot: *could a teacher show this shot to their class as it is?*
 So one strictness for both versions. It is harder than last night's reader, who kept 18 of the same 44. They agree on 80 shots of 88 ([their words](runs/motion/again/reader-A.txt), [and](runs/motion/again/reader-B.txt); [count.cjs](runs/motion/again/count.cjs)).
@@ -5155,6 +5155,6 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
 
 - **The cause:** the engine holds the reply from its first token, so Glimmer writes no thought and fills the form at random. The JSON is valid, which is why LOL Computer's own ladder (it gives the form up after two bad answers) never saw it.
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
-- **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.40, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
+- **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
 - **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.

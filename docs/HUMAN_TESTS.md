@@ -302,7 +302,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   *Only you can say:* is the summary what you would have kept? Do you understand the card without help, and did you see the ring before you were told of it?
 - **71, a scene for your Quest 3** (10 minutes; your Mac, the Quest 3, both on your home Wi-Fi; a farm for step 1 only). Nobody has seen this page in a headset yet: a program played the headset here.
   1. LOL Vibe, a new project, the tutorial's French sentence (**Copy**). Expected, in the **Preview**: an orange ball that goes back and forth, and a line that says there is no headset here. The mouse turns the scene. If your VPN keeps your Mac away from your own Wi-Fi, turn it off now: the farm has finished.
-  2. **Share on the LAN**, and leave it on until the end (from v0.2.40 on, its number is the same each time; before, it changes). If macOS asks, allow the incoming connections. The panel gives one address or several: take the one of your Wi-Fi (System Settings ▸ Wi-Fi ▸ Details), not the VPN's.
+  2. **Share on the LAN**, and leave it on until the end (from v0.2.39 on, its number is the same each time; before, it changes). If macOS asks, allow the incoming connections. The panel gives one address or several: take the one of your Wi-Fi (System Settings ▸ Wi-Fi ▸ Details), not the VPN's.
   3. In the Quest's browser, type that address, with `http://` and the number. Expected: the same scene in the window, and a sentence that gives this address and says to trust it.
   4. In the Quest's browser: `chrome://flags`, search `insecure`, type the address in the field of *Insecure origins treated as secure*, press beside the field, *Enabled*, then *Relaunch* at the bottom. Open the address again. Expected: the sentence is gone, there is a button to enter in mixed reality.
   5. Press it, and allow what it asks (the spatial data). Expected: your room in colour, and the ball coming and going in front of you, one to three metres away, somewhere between your knees and your chest (the agent chooses its path, a little differently each time). It is behind you? Hold the Meta button of the right controller.
@@ -318,6 +318,24 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   4. The same photo as in LlmOnLan. Expected: an answer, slow the first time. Write how many seconds the first and the second took.
   5. Quit Ollama and ask again. Expected: one sentence on the page that says to start it.
   *Only you can say:* is the answer of the small model good enough for a visitor? Could a student do steps 1 to 3 alone with the README? What stayed unclear?
+- **75, a folder of your documents** (your Mac, 20 minutes, a farm). Nobody has tried it on a Mac, nor on a real teacher's folder.
+  1. In LOL Vibe, a project, **⋯** ▸ **Documents…** ▸ **Choose a folder…**: a course of yours, 20 to 100 files, with accents in some names. If macOS asks, allow the folder. Expected: a sheet with the right number of files. It speaks of links, and you have none there? Press **Read them**, and write the name of a file that is missing.
+  2. **Read them**. Expected: a count that goes up; a scanned page takes some seconds. Open **The files**: each is *read*, or says why not.
+  3. Ask three things that you know are in there, in your own words, and one that is not. Expected: the document named, its page for a PDF; for the last one, that it is not there.
+  4. Change a sentence in a Word file, save, close Word, ask about it. Expected: the new sentence.
+  5. **Documents…** ▸ **Forget this folder**, and ask again. Expected: it has no documents any more. Your folder is as it was.
+  6. If you have a folder kept by OneDrive: steps 1 and 2 with it. Expected: the same. Write what you see if files are missing.
+  7. In **LOL Computer**, a new graph: a *Text* box with a question on those documents, an *Agent* box, **Look in a folder…** on its face, the same folder, **Read them**, a wire between the two, ▶. Expected: the folder's name on the box, then the answer, with the document it comes from.
+  8. In the list of graphs, press **Duplicate** on that graph, open the copy, ▶. Expected: it asks you to choose the folder, and does not answer.
+  9. Press **Look in a folder…** on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
+  *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
+
+### With farm-v0.0.75, on the RTX 4080
+
+**Room for Unreal or Blender beside Strata** (10 minutes, all from the farm's panel)
+1. **Strata** ▸ *Settings*: *Leave room for other programs* **6**, *Context per person* **128k**, then **Apply**. Expected: before you press, *Qwen4 35B-A3B keeps about 7.3 GB*, and no orange line about the context. It serves again within two minutes, and says *Free on the card now*: about 6 GB with nothing else open.
+2. Open a scene in Unreal, Blender or Twinmotion, and ask for something long in LOL Chat. Expected: the answer is slower than before, and the scene still moves. *Only you can say:* is each of the two still usable?
+3. Put back **0** and **512k**, then **Apply**. Expected: Strata takes the card again, as before.
 
 ### With farm-v0.0.74, when somebody has the computer for it
 

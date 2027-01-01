@@ -37,6 +37,8 @@ import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { installExport } from './exportApp';
+import { createDocuments, installDocuments } from './documents';
+import { validateId } from './projectsPath';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
 import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
@@ -884,7 +886,7 @@ function registerIpc(): void {
     // The tables a person gave to their films (tables.ts), beside the projects: those of a film that is gone go now, and each time the films are listed.
     const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects'), charts: () => require(path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-chart.mjs')) }); tables.sweep();
     installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
-    ipcMain.handle('lol:projects:list', () => { tables.sweep(); return projects().list(); });
+    ipcMain.handle('lol:projects:list', () => { tables.sweep(); documents.sweep(); return projects().list(); });
     ipcMain.handle('lol:projects:create', (_e, input: unknown) => (
         isObj(input) && isStr(input.name) && isStr(input.kind)
             ? projects().create(input as never) : badArgs));
@@ -935,6 +937,20 @@ function registerIpc(): void {
             const r = await dialog.showOpenDialog(win, { title, message: title, properties: ['openFile'], filters: [{ name: '3D files', extensions: KINDS }] }); return r.canceled ? null : r.filePaths[0] || null;
         },
     }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    // A folder of the person's documents, for a project that is no film (documents.ts): chosen in this window and nowhere else.
+    const theProjects = () => path.join(resolveDataDir(), 'LOL Studio Projects');
+    const documents = createDocuments({
+        dataDir: resolveDataDir, home: app.getPath('home'), own: () => [app.getPath('userData'), theProjects()], reader: () => currentExtract,
+        there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } }, graphs: () => !!clientDir && isInside(resolveDataDir(), clientDir),
+        pick: async () => {
+            if (!win || win.isDestroyed()) return null; const title = 'Choose the folder of documents';      // a Mac shows no title, but the message
+            const r = await dialog.showOpenDialog(win, { title, message: title, buttonLabel: 'Choose this folder', properties: ['openDirectory'] }); return r.canceled ? null : r.filePaths[0] || null;
+        },
+    });
+    installDocuments(documents, {
+        not: (id) => (!validateId(id).ok || !fs.existsSync(path.join(theProjects(), id)) ? 'That project is not on this computer.' : tables.film(id) ? 'A film of LOL Motion has no folder of documents.' : ''),
+        forgot: (id) => studio().forgetDocuments(id), open: (dir) => { void shell.openPath(dir); },
+    }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {
@@ -948,7 +964,7 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
-                tables,
+                tables, documents,
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),

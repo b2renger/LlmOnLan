@@ -730,6 +730,15 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
   about 1.8 GB of the graphics card and 2 GB of the computer's memory for each 128k. A long one slows every answer on a small card, even short ones: 37 tokens a second in place of 49, with 128k in place of 32k on 8 GB, for two people.
   **For long documents on a small card, set *People at once* to 1:** a text of 128,000 tokens is read in 13 seconds on 8 GB (14 with 256k), and in a minute and a half when Strata is set for two. For one person, it keeps in the computer's memory
   what the card cannot hold. On 12 GB set for two, 113,000 tokens take half a minute, and two people can do it at once. All measured on a big card held to a small one's size; 1M was not tried inside a card of 8 or 12 GB.
+- **Leave room for other programs** (*after farm-v0.0.74*): how many GB of the card Strata leaves to Blender, Unreal or Twinmotion on this computer. 0 at first: Strata fills the card but for about 1 GB. It works for the three models, with the same **Apply**. The most is what the
+  card has past the 8 GB the model needs and your other plugins: 8 GB on a card of 16, 4 on one of 12, none on one of 8. Before you press, the panel says how much of the card the model keeps (an estimate), whether the context you set still fits and the longest that does, and what else changes:
+  - the model answers more slowly, since more of it works from the computer's memory. How much more slowly was not measured on a real card;
+  - **document search** goes to the processor once under 10 GB are left for the model and it, and adding documents takes longer. It comes back to the card when you ask for less;
+  - **scanned pages** are read without the card (under 24 GB): the model that reads them would take the room you asked for;
+  - **pictures** are read by the processor once under 23 GB are left.
+
+  Afterwards it says what you asked, and what the card really has free at that moment. Programs already open have taken their part, and so has Windows' own display. More than 4 people at once, with under 12 GB left for the model, take about 1.5 GB of that room: the panel warns. If you turn on another plugin later, Strata leaves what the card
+  can still give at its next start, and the panel says so. Serving another model keeps the room; *Remove Strata* forgets it.
 - **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
 - **Remove Strata**, while another engine serves, deletes it with all its models: what the setup made, and only that: a file of yours in the folder
   stays, and the message says which folder.
@@ -1571,15 +1580,15 @@ before you give it:
 - **What was tried** (2027-01-01, [the study](../docs/research/CLINE_2027-01-01.md)): its command-line version 3.0.77, on two
   farms that run Basalt, with Qwen4 35B-A3B and Muse Glimmer 1.5. Six small tasks, each done twice on each model, came right; one try was cut by
   our own test guard and done again. It is slower than LOL Vibe: a little over two minutes a task, against about one. Ollama, llama.cpp, vLLM and
-  Strata were not tried with it, nor was the panel in VS Code: its labels were read in the files of version 4.1.30.
-- **As installed, it reads and changes files, in the open folder or outside it, and opens web pages, without asking** (read in
-  4.1.30's program; its documentation says the contrary). The person clears *Edit files* and *Fetch web content* under
+  Strata were not tried with it. The panel in VS Code (4.1.30) was walked once, on Windows, with a stand-in for the farm.
+- **As installed, it reads and changes files, in the open folder or outside it, and opens web pages, without asking** (seen in
+  4.1.30 for a file of the folder, read in its program for the rest; its documentation says the contrary). The person clears *Edit files* and *Fetch web content* under
   *Auto-approve*, and *Read files* if it matters. Commands wait for a yes. **The command-line version accepts everything by
   itself:** it is not for students.
 - **Its future is not sure.** Its company [joins Replit](https://docs.cline.bot/joining-replit), no new account is given
   since 16 December 2026, and no page found says who will maintain it. A farm needs no account, and the program goes on.
 - **What leaves the computer:** the command line asks `data.cline.bot` at each start, statistics off or not, with a number made
-  from the computer and nothing of the chat (measured). The extension contacts more addresses of its maker (read, not measured).
+  from the computer and nothing of the chat (measured). The extension asks three when it starts: that one, `api.cline.bot` and `models.dev` (measured).
   A web page that Cline opens sees the person's computer. What it reads goes to the farm's model, like every message.
 
 **Claude Code in VS Code** works too, and [Anthropic does not support it](https://code.claude.com/docs/en/llm-gateway) on a farm. Its
@@ -1736,7 +1745,7 @@ get *"the farm is busy"*).
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
 | `POST /lol/admin/strata-setup` | `{ id }` (a model of its list): set up Strata with it on this computer (Windows, an NVIDIA card of 8 GB or more, the memory the model wants), in the download slot. *Since farm-v0.0.73; `id` after farm-v0.0.74.* |
 | `POST /lol/admin/strata-model` | `{ id, action: "download" \| "serve" \| "remove" }`, once Strata is set up: a model of its list, beside the one that serves, in its place, or off the disk (not the chosen one). *After farm-v0.0.74.* |
-| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB or with Nano, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Since farm-v0.0.73.* |
+| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision, contextLength, leaveGb }` (1 to 8 people, 1 to 4 on a card under 12 GB or with Nano, pictures, and if they change the context and the GB left for other programs; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Since farm-v0.0.73.* |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`

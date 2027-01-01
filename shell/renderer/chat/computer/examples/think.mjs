@@ -209,17 +209,18 @@ export const THINK = [
     key: 'agent',
     title: 'Agent',
     needsFarm: 'one: every step is a generation, up to "Steps at most".',
-    what: 'A model that works in SHORT STEPS. Each step it picks one tool — run code over what is wired in, read a web host you allowed, ask Laya — and sees the result, until it answers. The answer comes with every step it took, so you can check where each number came from. It never sends to a device.',
+    what: 'A model that works in SHORT STEPS. Each step it picks one tool — run code over what is wired in, read a web host you allowed, search a folder of your documents, ask Laya — and sees the result, until it answers. The answer comes with every step it took, so you can check where each number came from. It never sends to a device.',
     inputs: [['Anything (labelled)', 'text, data, lists — name each arrow: the agent reads inputs["that name"]']],
     output: 'Text (markdown): the answer, then "How it got there", one line per step with what the tool gave back.',
     howto: [
       'Say the task in plain words, and what to compute: the agent computes numbers with code, it does not guess them. Press Run all: the answer and its steps show in the Markdown view.',
       'Web hosts it may read: exactly the names you list, separated by spaces (e.g. tabular-api.data.gouv.fr for French open data). Empty: no web at all.',
-      'Steps at most (6 on a new box, 12 at most): each step is one generation. A small task needs 2 or 3 — run code, then answer.',
+      'Look in a folder…: a folder of your documents that the box may search. Ask in your own words, and the answer names the document. Only you choose the folder; the graph keeps its name, never where it is.',
+      'Steps at most (6 on a new box, 12 once it has a folder, 12 at most): each step is one generation. A small task needs 2 or 3 — run code, then answer.',
     ],
     parts: [
       { id: 'e_nums', type: 'note', x: 0, y: 0, w: 320, h: 170, settings: { text: '[12, 7, 30, 5, 18, 22, 9]', locked: false } },
-      { id: 'e_agent', type: 'agent', x: 380, y: 0, w: 340, h: 460, settings: { task: 'What are the average and the largest of these readings? Compute them with code, then answer in one sentence.', hosts: '', maxSteps: 4, model: '' } },
+      { id: 'e_agent', type: 'agent', x: 380, y: 0, w: 340, h: 490, settings: { task: 'What are the average and the largest of these readings? Compute them with code, then answer in one sentence.', hosts: '', maxSteps: 4, model: '' } },
       { id: 'e_view', type: 'preview', x: 760, y: 0, w: 380, h: 320, settings: view },
     ],
     wires: [

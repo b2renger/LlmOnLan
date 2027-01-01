@@ -685,6 +685,9 @@
 :is(#lolchat, #lolcomputer) .graph-board-choose { font: inherit; font-size: 11px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); cursor: pointer; white-space: nowrap; }
 :is(#lolchat, #lolcomputer) .graph-board-choose:hover { filter: brightness(1.08); }
 :is(#lolchat, #lolcomputer) .graph-board-note { margin: 0; font-size: 11px; color: var(--amber); }
+/* The Agent box's folder of documents: the sheet of LOL Vibe (css/projects.css), in a popover. */
+.graph-docs-pop { width: min(420px, calc(100vw - 12px)); padding: 0; }
+.graph-docs-pop .chat-proj-docs { border: 0; }
 :is(#lolchat, #lolcomputer) .graph-board-list { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
 :is(#lolchat, #lolcomputer) .graph-board-list button { font: inherit; font-size: 12px; text-align: left; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); cursor: pointer; }
 :is(#lolchat, #lolcomputer) .graph-home-list { width: 340px; max-height: 420px; }

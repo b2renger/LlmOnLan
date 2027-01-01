@@ -319,6 +319,10 @@
       Strata reserves **one** whole context on the card at its start (its engine's *solo* session), the other places' as they grow, and takes them from the model's own share: it stays inside the card and slows down.
       **Started for one person, it is another machine:** what does not fit goes to ordinary memory (its log: *auto KV-spill*, *KV streaming*), and a text of 128,000 tokens is read in 13 s on 8 GB, against 88 with two places. The panel says so on a card under 12 GB.
       **On a real 16 GB card** (RTX 4080 SUPER, one person, 512k, 2027-01-01): about 120 tokens a second, 135,000 tokens read in 26 s, 14.3 GB held; slower than what the PRO 6000 held to 12 GB gives (RESULTS, last section).
+      **Leave room for other programs** (`external.leaveGb`, 0 by default, after farm-v0.0.74; the owner, 2027-01-01: *"Yes definitely we want this asap"*): with N GB asked, Strata, document search and the reader of pictures work as on a card N GB smaller (`cardPlan`, `fillsCard`). Qwen4 and Nano are told by
+      `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`. The most (`mostLeft`) is the card less 8 GB (`NEEDS`) and the other plugins' share; more in the file is cut to it, never refused at a start. `leaveView` gives the panel each size's cost, reckoned, not measured.
+      With a room asked, every plugin that is on is counted, running or not (`pluginsGib`), because Strata's engines count from the whole card. With none, a plugin that already runs is not counted, as before. Document search changes place at Strata's next start, both ways. Ollama's model for scanned pages would
+      fill the room: under 24 GB it gets `num_gpu: 0` (`readsOffCard`, `OCR_OFF_CARD`), and the reader restarts when that changes (`refreshOcrModel`).
       Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
     - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
       follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).

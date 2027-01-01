@@ -8,6 +8,8 @@ import datetime
 import io
 import os
 import sys
+import tempfile
+import types
 
 import docx
 import openpyxl
@@ -16,6 +18,7 @@ import pymupdf
 from pptx.util import Inches
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ocr_processor  # noqa: E402
 import server  # noqa: E402
 
 wrong = []
@@ -125,6 +128,20 @@ for turn in (0, 90):
     write(64, 314, "À rendre")
 rows = ["Épreuves par diplôme", "| Épreuve | Seconde | Bac pro |", "|---|---|---|", "| Projets | X |  |", "| Mobilité |  | X |", "À rendre"]
 check("PDF: a table is read as rows", read("table.pdf", lambda b: f.save(b)), ["[Page 1]", *rows, "[Page 2]", *rows])
+
+# ---- a scanned page's model: kept off the graphics card when its free room is for other programs (OCR_OFF_CARD), and only then
+sent = []
+ocr_processor.requests.post = lambda url, json, timeout: sent.append(json) or types.SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"response": "lu"})
+with tempfile.TemporaryDirectory() as tmp:
+    scan = pymupdf.open()
+    scan.new_page(width=40, height=40)
+    scan.save(os.path.join(tmp, "a.pdf"))
+    scan[0].get_pixmap().save(os.path.join(tmp, "a.png"))
+    for off in (True, False):
+        reader = ocr_processor.OCRProcessor(model_name="m", base_url="http://127.0.0.1:9", off_card=off)
+        for name in ("a.pdf", "a.png"):
+            reader.process_image(os.path.join(tmp, name), preprocess=False)
+check("a scan's request, a PDF then a picture", [m.get("options") for m in sent], [{"num_gpu": 0}, {"num_gpu": 0}, None, None])
 
 print(f"{len(wrong)} wrong" if wrong else "PASS")
 sys.exit(bool(wrong))

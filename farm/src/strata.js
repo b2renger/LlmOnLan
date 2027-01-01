@@ -111,18 +111,21 @@ const seatsFor = (hw) => (Number(hw && hw.vramGb) >= 24 ? 4 : 2);
 const maxSeatsFor = (hw, m = QWEN4) => Math.min(m.maxSeats, Number(hw && hw.vramGb) < 12 ? 4 : MAX_SEATS);
 
 /**
- * PURE: the panel's Apply → {patch} (contextLength, parallel, vision) | {same: true} | {error}. `ex` = config.external. A size nobody offers but the
- * file holds is kept.
+ * PURE: the panel's Apply → {patch} (contextLength, parallel, vision, and leaveGb when it changes) | {same: true} | {error}. `ex` = config.external. A size
+ * nobody offers but the file holds is kept, and a room asked when the card could give it. `roomMost`: mostLeft.
  */
-function settingsPatch(body, ex, hw) {
+function settingsPatch(body, ex, hw, roomMost = 0) {
     const b = body && typeof body === 'object' ? body : {};
     const ctx = b.contextLength === undefined ? ex.contextLength : b.contextLength;
     if (!WINDOWS.includes(ctx) && ctx !== ex.contextLength) return { error: `Context per person: ${WINDOWS.map(sizeText).join(', ')} tokens. The model reads no more.` };
     const most = maxSeatsFor(hw, modelOf(ex.strata));
     if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > most) return { error: `People at once: 1 to ${most} on this computer.` };
     if (typeof b.vision !== 'boolean') return { error: 'Pictures: on or off.' };
-    if (ctx === ex.contextLength && b.parallel === ex.parallel && b.vision === !!ex.vision) return { same: true };
-    return { patch: { contextLength: ctx, parallel: b.parallel, vision: b.vision } };
+    const was = ex.leaveGb || 0; const leaveGb = b.leaveGb === undefined ? was : b.leaveGb;
+    if (leaveGb !== was && (!Number.isInteger(leaveGb) || leaveGb < 0)) return { error: `Room for other programs: 0 to ${roomMost} GB on this card, a whole number.` };
+    if (leaveGb !== was && leaveGb > roomMost) return { error: roomMost ? `Room for other programs: ${roomMost} GB at most on this card. The model needs the rest to start.` : 'Room for other programs: this card has none to give. The model needs all of it to start.' };
+    if (ctx === ex.contextLength && b.parallel === ex.parallel && b.vision === !!ex.vision && leaveGb === was) return { same: true };
+    return { patch: { contextLength: ctx, parallel: b.parallel, vision: b.vision, ...(leaveGb !== was ? { leaveGb } : {}) } };
 }
 
 /** PURE: the `external` block the setup saves, switched off: the settings `m` starts with. Nano answers no request with a penalty (a 400): none is ever added. */
@@ -166,10 +169,12 @@ function strataEnv(root, env = process.env, more = {}) {
  * was told to leave: 870 MiB with two, 1270 with four, 1810 with eight (2026-12-31); and it does not count the reader's
  * 1.5 GB, nor the plugins. A card filled past its end is one Windows pages: it slows to a crawl. Measured with Qwen4; Nano's engine gets the same.
  * `cardGib`: the card without the plugins' share, for Glimmer's, which counts its people, its reader and a room of its own (1 to 1.5 GB) out of what it is told (glimmer_planner.hpp).
+ * `leaveGb`, what the operator keeps for other programs: as on a card that much smaller, never more than the card can give (a file's figure, a plugin turned on since).
  */
-function cardPlan({ vision, parallel }, vramGb, pluginsGib = 0) {
-    const reader = !vision ? 'off' : Number(vramGb) >= 23 ? 'gpu' : 'cpu';
-    return { reader, reserveMib: Math.round(pluginsGib * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0), cardGib: Math.max(4, Number(vramGb) - pluginsGib) };
+function cardPlan({ vision, parallel, leaveGb = 0 }, vramGb, pluginsGib = 0) {
+    const card = Number(vramGb) - Math.min(leaveGb, Math.max(0, Math.floor(Number(vramGb) - NEEDS.vramGb - pluginsGib)));
+    const reader = !vision ? 'off' : card >= 23 ? 'gpu' : 'cpu';
+    return { reader, reserveMib: Math.round((Number(vramGb) - card + pluginsGib) * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0), cardGib: Math.max(4, card - pluginsGib) };
 }
 
 /** What a full context of Qwen4 takes, in GiB for 1,024 tokens (measured 2026-12-31, docs/spike/RESULTS.md): on the card, 14.6 MiB for the first, from the start, and 13 for
@@ -178,9 +183,39 @@ function cardPlan({ vision, parallel }, vramGb, pluginsGib = 0) {
  *  that does not fit in ordinary memory, and works). The panel warns with them, and nothing refuses. */
 const ROOM = { cardGib: 0.0137, ramGib: 0.0162, modelGib: 6.5 };
 
+const serves = (config) => !!(config.external && config.external.enabled && config.external.strata);
 /** PURE: Strata serves on a card with no room beside it: Qwen4 takes 6.5 GB at the least, whatever it is told to leave (6.8 with people on it, 2026-12-31), and
  *  document search 1.2 more. An 8 GB card also shows the screen, so document search then runs on the processor (up.js, embed.js). */
-const fillsCard = (config, hw) => !!(config.external && config.external.enabled && config.external.strata) && Number(hw && hw.vramGb) < 10;
+const fillsCard = (config, hw) => serves(config) && Number(hw && hw.vramGb) - (config.external.leaveGb ? config.external.leaveGb + shareGib(config, hw) : 0) < 10;
+
+// "Leave room for other programs" (the owner, 2027-01-01: "Yes definitely we want this asap"): N GB of the card for Blender, Unreal, Twinmotion. Strata then works as on a
+// card N GB smaller, of 8 GB at the least (NEEDS). Its engines count what they leave from the WHOLE card, not from what is free (on Windows a program sees its own memory
+// only, RESULTS 2026-12-31): so every plugin that is on is counted, once, running or not.
+/** PURE: the card that the plugins with no other place hold, in GiB: document reading's model (on a card that has 9 GB to give), speech to text, the SVG tracer. */
+const shareGib = (config, hw) => (config.ocr && config.ocr.enabled && Number(hw.vramGb) >= 24 ? config.vllm.ocrReserveGib : 0) + require('./stt').reserveGib(config) + require('./svg').reserveGib(config);
+/** PURE: the same with document search, which goes to the processor when the model has under 10 GB. */
+const pluginsGib = (config, hw) => shareGib(config, hw) + (config.embed && config.embed.enabled === true && !fillsCard(config, hw) ? require('./embed').RESERVE_GIB : 0);
+/** PURE: the most this card can leave to other programs. */
+const mostLeft = (config, hw) => Math.max(0, Math.floor(Number(hw.vramGb) - NEEDS.vramGb - shareGib(config, hw)));
+/** PURE: a room is asked on a card with no share for document reading's model: Ollama would put it in that room, so it is told to stay in the computer's memory. */
+const readsOffCard = (config, hw) => serves(config) && config.external.leaveGb > 0 && Number(hw.vramGb) < 24;
+/**
+ * PURE: what the panel says before Apply. `rows[n]`, for n GB left: what the model keeps of the card and what the plugins take (GiB, reckoned, not measured), the room for
+ * conversations beside Qwen4 (ROOM), and what leaves the card: 'search', 'pictures', 'scans'.
+ */
+function leaveView(config, hw) {
+    const most = mostLeft(config, hw); const V = Number(hw.vramGb); const asked = config.external.leaveGb || 0;
+    const as = (leaveGb) => ({ ...config, external: { ...config.external, enabled: true, leaveGb } });
+    const reader = (n) => cardPlan(as(n).external, V, n ? pluginsGib(as(n), hw) : 0).reader;
+    const rows = Array.from({ length: most + 1 }, (_, n) => {
+        const c = as(n); const plugins = n ? pluginsGib(c, hw) : 0;
+        return {
+            keeps: Math.round((V - cardPlan(c.external, V, plugins).reserveMib / 1024) * 10) / 10, plugins, context: Math.max(0, V - n - plugins - ROOM.modelGib),
+            moves: [config.embed && config.embed.enabled === true && fillsCard(c, hw) && !fillsCard(as(0), hw) && 'search', reader(n) !== reader(0) && 'pictures', config.ocr && config.ocr.enabled && readsOffCard(c, hw) && 'scans'].filter(Boolean),
+        };
+    });
+    return { cardGb: V, asked, given: Math.min(asked, most), most, rows };
+}
 
 /**
  * From 0.2.47 on, Strata gives its engine a folder on the disk for the conversations its memory no longer holds (0.2.47 also keeps them
@@ -478,5 +513,5 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
 
 module.exports = {
     VERSION, CONTROL, LIBRARY, QWEN4, modelOf, installed, missingBytes, outdated, removeModel, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, pluginsGib, mostLeft, readsOffCard, leaveView, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

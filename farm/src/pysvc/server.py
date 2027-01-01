@@ -30,6 +30,7 @@ Env (set by farm/src/extract.js spawnExtract):
   EXTRACT_PORT     bind port (informational; uvicorn is launched with --port)
   OCR_MODEL        vision model tag for Ollama-OCR (e.g. gemma4:12b)
   OCR_OLLAMA_URL   the local Ollama NATIVE generate endpoint (…:11434/api/generate)
+  OCR_OFF_CARD     1: the model stays in the computer's memory (num_gpu 0), the card's free room is for other programs
   OCR_FORMAT       markdown|text|json|structured|key_value|table (default markdown)
   OCR_PDF_ENGINE   auto|vision|text (default auto: per page — a substantial text
                    layer is used as-is, a page without one is vision-OCR'd, and a
@@ -78,7 +79,7 @@ OCR_HTTP_TIMEOUT = int(os.environ.get("OCR_HTTP_TIMEOUT", "600"))
 MAX_PAGES = max(1, int(os.environ.get("OCR_MAX_PAGES", "200")))
 MAX_BYTES = max(1, int(os.environ.get("OCR_MAX_MB", "100"))) * 1024 * 1024
 
-OCR = OCRProcessor(model_name=OCR_MODEL, base_url=OCR_OLLAMA_URL, request_timeout=(10, OCR_HTTP_TIMEOUT))
+OCR = OCRProcessor(model_name=OCR_MODEL, base_url=OCR_OLLAMA_URL, request_timeout=(10, OCR_HTTP_TIMEOUT), off_card=os.environ.get("OCR_OFF_CARD") == "1")
 
 # The vision calls are the GPU work, and they bypass the seat gate: thirty people dropping
 # scans at a workshop would otherwise stack thirty vision generations on the card the chat

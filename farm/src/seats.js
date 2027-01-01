@@ -183,14 +183,14 @@ function formToWords(url, buf, name) {
     const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
     const form = j && j.model === name && Array.isArray(j.messages) ? j.response_format : null;
     if (!form || (form.type !== 'json_schema' && form.type !== 'json_object')) return buf;
-    const schema = form.json_schema && form.json_schema.schema;
+    const schema = form.json_schema ? form.json_schema.schema : form.schema;
     const words = ['Answer with JSON only: one JSON object. No prose, no explanation, no code fence.',
         ...(schema ? ['The answer must match this JSON Schema exactly:', JSON.stringify(schema), 'Every required field must be present. Do not add fields the schema does not list.'] : [])].join('\n');
     delete j.response_format;
     const first = j.messages[0];
-    if (first && first.role === 'system' && typeof first.content === 'string') first.content += `\n\n${words}`;
-    else if (first && first.role === 'system' && Array.isArray(first.content)) first.content.push({ type: 'text', text: words });
-    else j.messages.unshift({ role: 'system', content: words });
+    if (!first || (first.role !== 'system' && first.role !== 'developer')) j.messages.unshift({ role: 'system', content: words });
+    else if (Array.isArray(first.content)) first.content.push({ type: 'text', text: words });
+    else first.content = first.content ? `${first.content}\n\n${words}` : words;
     return Buffer.from(JSON.stringify(j));
 }
 

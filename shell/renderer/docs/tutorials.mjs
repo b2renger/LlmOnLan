@@ -21,7 +21,7 @@ export const GROUPS = Object.freeze([
 
 /** The first page: what a person wants, and the tutorials that do it. */
 export const AIMS = Object.freeze([
-  { want: 'Ask a question, a document, the web', ids: ['ask', 'document', 'knowledge', 'web', 'voice', 'suggest'] },
+  { want: 'Ask a question, a document, the web', ids: ['ask', 'document', 'knowledge', 'folder', 'web', 'voice', 'suggest'] },
   { want: 'Make a picture, or change one', ids: ['image', 'edit-image', 'generate', 'apps'] },
   { want: 'Make a video, a sound, a song', ids: ['comfyq', 'from-file', 'generate'] },
   { want: 'Make a film', ids: ['film', 'film-ready', 'film-look', 'redo', 'film-hand', 'film-list', 'film-files', 'film-save'] },
@@ -258,7 +258,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     steps: ['Publish a graph (tutorial 42).', 'In LOL Vibe, in a project, press **⋯** and turn on **Use the Computer**.',
       ['Ask for the page, with the name of the graph.', { fr: 'Fais une page où je choisis une photo : mon graphe « Légende ma photo » écrit la légende dessous.', en: 'Make a page where I choose a photo: my graph “Caption my photo” writes the caption under it.' }],
       'In the **Preview**, press the page’s button. Say **Allow** the first time.'],
-    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only. To take the page and its graph elsewhere: tutorial 72.']] },
+    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only. To take the page and its graph elsewhere: tutorial 73.']] },
 
   // ---- LOL Computer ---------------------------------------------------------------------------------------------------------
   { n: 38, id: 'tour', group: 'computer', tab: 'computer', title: 'Learn by doing',
@@ -557,7 +557,17 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       ['The big box stays on its example', 'It must be **▶ Live** before it hears the camera.'],
       ['An arm never turns green', 'The whole arm must be in the picture: step back, or turn the camera. In the code, a smaller CLOSE is easier.']],
     leaves: 'Never a picture: they are analysed on this computer, and are neither sent nor kept. The last names, boxes and points found stay in the graph, on this computer. **■ Stop**, or leaving the Computer, closes the camera. The game compares directions: it does not know who a person is.' },
-  { n: 75, id: 'cline', group: 'chat', tab: '', title: 'Use the farm from VS Code, with Cline',
+  { n: 75, id: 'folder', group: 'chat', tab: 'chat', title: 'Let the agent look into a folder of documents',
+    what: 'You have a folder of course documents: programmes, rules, last year’s handouts. You choose it once, then ask. The agent looks for words in every file, reads around what it found, and names the document.',
+    steps: ['In **LOL Vibe**, open a project. Press **⋯**, then **Documents…**, and **Choose a folder…**.',
+      'Read what it holds and what will happen, then press **Read them**. You can ask at once: the answer says when files are still to be read.',
+      ['Ask, in your own words.', { fr: 'D’après mes documents, qu’est-ce qui est permis avec un téléphone en atelier ? Fais-en une page pour les étudiants.', en: 'From my documents, what is allowed with a phone in the workshop? Make a page of it for the students.' }],
+      'The steps of the reply show the words it looked for and the documents it opened. The answer names the document, and the page of a PDF: open it, and check.',
+      'Change a file, add one, take one away: it is seen at your next message. To stop: **Documents…**, then **Forget this folder**.',
+      'In **LOL Computer**, the **Agent** box has the same: **Look in a folder…**. Write its task, and press **▶** on the box. The graph keeps the folder’s name, never where it is: a copy of the graph, or the same graph on another computer, asks for its folder again.'],
+    fail: [['It says that it found nothing', 'It looks for words, not for their meaning: say the word that the document uses.'], ['A file is not read', '**Documents…** ▸ **The files** says why. An old __.doc__, __.xls__ or __.ppt__ must be saved again as __.docx__, __.xlsx__ or __.pptx__. A picture is not read.'], ['“That folder holds everything of yours”', 'A whole disk and your home folder are refused. Choose the folder of one course.'], ['Reading takes long', 'A scanned page is read by the farm’s main model, one at a time. **Stop** holds until you press **Read the rest**.'], ['The box does not know a file you just added', 'It looks through the folder again when you run it yourself. A schedule, a page or a chat searches what was read before.']],
+    leaves: 'Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The names of the files and of the folders inside yours, and the passages the agent reads, go to the farm’s model. The text is kept on this computer, outside the project and the graph. Nothing is ever written in your folder. If you publish a graph whose **Agent** box has a folder, whoever opens its page on your network can learn what is in it.' },
+  { n: 76, id: 'cline', group: 'chat', tab: '', title: 'Use the farm from VS Code, with Cline',
     what: 'For one person who already codes in VS Code: Cline, a free extension, works with the farm’s model and needs no account. For a class, take LOL Vibe: on a full farm it waits up to 15 minutes for a seat. Cline gives up after three.',
     steps: ['In VS Code’s settings, look for __telemetry.telemetryLevel__ and choose __off__. Then, in __Extensions__, install __Cline__, by saoudrizwan. Cline starts with VS Code, so the setting comes first.',
       'Open an empty folder in VS Code, then Cline: its icon is in the bar at the side. If it asks how you will use it, choose __Bring my own API key__ and press __Continue__; else it shows the next step at once. Never press __Login to Cline__ or __Sign in__: a farm needs no account.',

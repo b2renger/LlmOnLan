@@ -2495,6 +2495,11 @@ test('seat gate: a forced JSON form goes to Glimmer on Basalt 0.10 as words, for
     assert.match(alone.messages[0].content, /one JSON object/);
     const parts = JSON.parse(go({ ...held, messages: [{ role: 'system', content: [{ type: 'text', text: 'Judge.' }] }, held.messages[1]] }));
     assert.deepEqual(parts.messages[0].content.map((p) => p.type), ['text', 'text']);
+    // Found by a review (2027-01-01): the schema beside json_object was dropped, and instructions under the newer role got a second system message in front.
+    assert.ok(JSON.parse(go({ ...held, response_format: { type: 'json_object', schema } })).messages[0].content.includes(JSON.stringify(schema)), 'the schema, where llama.cpp\'s clients write it');
+    const newer = JSON.parse(go({ ...held, messages: [{ role: 'developer', content: 'Judge.' }, held.messages[1]] }));
+    assert.deepEqual(newer.messages.map((m) => m.role), ['developer', 'user']); assert.match(newer.messages[0].content, /^Judge\.\n\nAnswer with JSON only/);
+    assert.match(JSON.parse(go({ ...held, messages: [{ role: 'system', content: null }, held.messages[1]] })).messages[0].content, /^Answer with JSON only/);
     // As they came, byte for byte.
     const plain = { model: 'assistant', messages: [{ role: 'user', content: '"response_format": 1' }] };
     for (const [b, name, route] of [[held, null], [held, 'other'], [held, 'assistant', '/v1/messages'], [plain], [{ ...held, response_format: { type: 'text' } }], [{ ...held, messages: 'x' }], [{ ...held, response_format: null }]]) {
@@ -3092,7 +3097,7 @@ function loadPanel({ fetch: fetchFn = () => new Promise(() => {}), confirm: conf
     const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
     // eslint-disable-next-line no-new-func
     const fn = new Function('document', 'localStorage', 'setInterval', 'fetch', 'confirm', 'matchMedia',
-        `${m[1]}\n;return { render, switchConfirm: typeof switchConfirm === 'function' ? switchConfirm : () => '', engineClick: typeof engineClick === 'function' ? engineClick : null, setScan: typeof scanResult !== 'undefined' ? (v) => { scanResult = v; } : null, sectionToggled: typeof sectionToggled === 'function' ? sectionToggled : null, presetAsk: typeof presetAsk === 'function' ? presetAsk : null };`);
+        `${m[1]}\n;return { render, strataType: (v) => { strataEdit = v; }, switchConfirm: typeof switchConfirm === 'function' ? switchConfirm : () => '', engineClick: typeof engineClick === 'function' ? engineClick : null, setScan: typeof scanResult !== 'undefined' ? (v) => { scanResult = v; } : null, sectionToggled: typeof sectionToggled === 'function' ? sectionToggled : null, presetAsk: typeof presetAsk === 'function' ? presetAsk : null };`);
     const out = fn(document, localStorage, () => 0, fetchFn, confirmFn, () => ({ matches: false }));
     const render = (state) => { out.render(state); return el('#app').innerHTML; };
     render.el = el;   // the stubs, for a test that edits a control after render
@@ -3101,6 +3106,7 @@ function loadPanel({ fetch: fetchFn = () => new Promise(() => {}), confirm: conf
     render.setScan = out.setScan;           // what a look in a folder found ("Use the models in this folder")
     render.toggle = out.sectionToggled;     // a person's click on an engine section's summary: (id, open)
     render.scrolled = scrolled;
+    render.strataType = out.strataType;     // what a person typed in Strata's settings, before Apply
     render.presetAsk = out.presetAsk;      // a press on a preset's Review…: the dry run asked, the review drawn
     return render;
 }
@@ -11195,6 +11201,81 @@ test('Strata: the context is the operator\'s. Every size up to what the model re
     assert.equal(a[a.indexOf('--context') + 1], '1048576', 'what it is started with');
 });
 
+// "Leave room for other programs" (the owner, 2027-01-01 21:41: "Yes definitely we want this asap").
+const roomFarm = (ext = {}, more = {}) => { const c = defaultConfig(); Object.assign(c, { ocr: { ...c.ocr, enabled: false }, embed: { ...c.embed, enabled: false } }, more); c.external = { ...strataBlock(ext).external }; return c; };
+const roomGpu = (vramGb) => ({ ...homePc, vramGb });
+test('Strata: leave room for other programs. What is asked is kept free beside the 1.3 GB and the plugins, each counted once, running or not; a card that much smaller for the model; never more than leaves the model its 8 GB', () => {
+    const s = require('../src/strata');
+    assert.equal(ConfigSchema.parse({ external: { enabled: true, strata: { root: 'r' } } }).external.leaveGb, 0, 'none until it is asked, and in a file of before');
+    for (const bad of [-1, 1.5, '4']) assert.equal(ConfigSchema.safeParse({ external: { enabled: true, leaveGb: bad, strata: { root: 'r' } } }).success, false, String(bad));
+    // The promise, for every card and every size: what its engine is told to leave holds the room, the base and the plugins' share.
+    const embed = { embed: { ...defaultConfig().embed, enabled: true } }; const ocr = { ocr: { ...defaultConfig().ocr, enabled: true } }; const svg = { svg: { ...defaultConfig().svg, enabled: true } };
+    for (const [name, on] of [['nothing on', {}], ['document search', embed], ['search and reading', { ...embed, ...ocr }], ['search and the tracer', { ...embed, ...svg }]]) for (const vram of [8, 10, 12, 16, 24, 32, 48, 96]) {
+        const hw = roomGpu(vram); const most = s.mostLeft(roomFarm({}, on), hw);
+        for (let n = 1; n <= most; n++) {
+            const c = roomFarm({ leaveGb: n }, on); const plugins = s.pluginsGib(c, hw); const p = s.cardPlan(c.external, vram, plugins); const what = `${name}, ${n} of ${vram}`;
+            assert.ok(p.reserveMib >= (n + plugins) * 1024 + 1280, `${what}: ${p.reserveMib}`);
+            assert.ok(p.cardGib <= vram - n - plugins && p.cardGib >= 8, `${what}: Glimmer is told ${p.cardGib}; under 4 it would take all the card`);
+            assert.ok(vram * 1024 - p.reserveMib >= 6.5 * 1024, `${what}: the model keeps what it needs to start (Nano's launcher, told of less than 1 GB, would take all the card): ${vram * 1024 - p.reserveMib}`);
+        }
+    }
+    const most = (on, v) => s.mostLeft(roomFarm({}, on), roomGpu(v));
+    assert.deepEqual([most({}, 8), most({}, 12), most({}, 16), most(embed, 16), most({ ...embed, ...ocr }, 24), most(svg, 16)], [0, 4, 8, 8, 7, 0], 'the most: document search can go to the processor, the others keep their share');
+    // Document search: counted whether it runs or not, and on the processor once the model has under 10 GB (as on a small card).
+    const plug = (n, on, v) => s.pluginsGib(roomFarm({ leaveGb: n }, on), roomGpu(v));
+    assert.deepEqual([plug(4, embed, 16), plug(6, embed, 16), plug(7, embed, 16), plug(4, { ...embed, ...ocr }, 24), plug(4, { ...embed, ...ocr }, 16)], [1.5, 1.5, 0, 10.5, 1.5]);
+    const fills = (n, v, on = {}) => s.fillsCard(roomFarm({ leaveGb: n }, on), { vramGb: v });
+    assert.deepEqual([fills(0, 8), fills(0, 12), fills(2, 12), fills(3, 12), fills(6, 16), fills(7, 16), fills(5, 24, ocr), fills(6, 24, ocr)], [true, false, false, true, false, true, false, true]);
+    // None: as before this setting, word for word.
+    assert.deepEqual(s.cardPlan({ vision: true, parallel: 4, leaveGb: 0 }, 24, 2.5), s.cardPlan({ vision: true, parallel: 4 }, 24, 2.5));
+    assert.deepEqual([s.cardPlan({ vision: true, parallel: 2, leaveGb: 4 }, 24).reader, s.cardPlan({ vision: true, parallel: 2, leaveGb: 1 }, 24).reader], ['cpu', 'gpu'], 'the reader of pictures as on that smaller card');
+    // More than the card can give now (written in the file, or a plugin turned on since): what it can give, and the farm starts.
+    assert.deepEqual(s.cardPlan({ vision: true, parallel: 2, leaveGb: 40 }, 16), s.cardPlan({ vision: true, parallel: 2, leaveGb: 8 }, 16));
+    assert.deepEqual(s.cardPlan({ vision: true, parallel: 2, leaveGb: 4 }, 8), s.cardPlan({ vision: true, parallel: 2 }, 8));
+    // What each engine is told.
+    const [qwen, nano, glimmer] = s.LIBRARY; const told = (m) => { const ex = { ...strataBlock({ leaveGb: 4 }).external, strata: { root: 'r', port: 8782, model: m.id } }; const a = s.launchArgs(ex, s.cardPlan(ex, 16, 1.5)); const i = a.indexOf('--vram-reserve-mib'); return i < 0 ? null : a[i + 1]; };
+    assert.deepEqual([told(qwen), told(nano), told(glimmer), glimmer.capEnv, s.cardPlan({ vision: true, parallel: 2, leaveGb: 4 }, 16, 1.5).cardGib], ['6912', '6912', null, 'GLIMMER_VRAM_GIB', 10.5]);
+});
+
+test('Strata: leave room for other programs, as the panel asks it. Not said, it stays; past the most, the answer says the most; one the card can no longer give does not stop another change; another model keeps it, Remove takes it', () => {
+    const s = require('../src/strata'); const hw = roomGpu(16); const ask = (b, ex, most = 8) => s.settingsPatch({ contextLength: 32768, parallel: 2, vision: true, ...b }, { contextLength: 32768, parallel: 2, vision: true, leaveGb: 0, ...ex }, hw, most);
+    assert.deepEqual([ask({ leaveGb: 4 }).patch, ask({ leaveGb: 0 }, { leaveGb: 4 }).patch, ask({ leaveGb: 0 }), ask({}, { leaveGb: 4 })], [{ contextLength: 32768, parallel: 2, vision: true, leaveGb: 4 }, { contextLength: 32768, parallel: 2, vision: true, leaveGb: 0 }, { same: true }, { same: true }]);
+    assert.equal(ask({ leaveGb: 9 }).error, 'Room for other programs: 8 GB at most on this card. The model needs the rest to start.');
+    assert.equal(ask({ leaveGb: 1 }, {}, 0).error, 'Room for other programs: this card has none to give. The model needs all of it to start.');
+    for (const bad of [-1, 2.5, '4', null, NaN]) assert.match(ask({ leaveGb: bad }).error || '', /^Room for other programs: 0 to 8 GB/, String(bad));
+    assert.deepEqual(ask({ leaveGb: 8, parallel: 1 }, { leaveGb: 8 }, 6).patch, { contextLength: 32768, parallel: 1, vision: true }, 'asked when the card could give it');
+    for (const n of [5, 8]) assert.equal(ask({ leaveGb: 6, parallel: n }).patch.parallel, n, 'the people are not refused: the panel warns');
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(!('leaveGb' in s.blockFor(hw, 'r')), 'Serve with another model writes its settings, and not this one: it stays');
+    assert.ok(up.includes('const { strata, contextLength, parallel, vision, leaveGb, presencePenalty, model, label, ...rest } = raw.external || {};'), 'Remove Strata takes it out of the file');
+    assert.ok(up.includes('strataMod.settingsPatch(b, ex, hw, strataMod.mostLeft(config, hw))'));
+    assert.ok(up.includes('const plugins = ex.leaveGb ? strataMod.pluginsGib(config, hw) : '), 'once a room is asked, every plugin that is on is counted, running or not');
+});
+
+test('Strata: leave room for other programs. What the panel is told: what the model keeps, the context that fits, and what moves to the processor; document reading stays off the card', () => {
+    const s = require('../src/strata'); const on = { embed: { ...defaultConfig().embed, enabled: true }, ocr: { ...defaultConfig().ocr, enabled: true } };
+    const v = s.leaveView(roomFarm({ leaveGb: 4 }, on), roomGpu(16));
+    assert.deepEqual([v.asked, v.given, v.most, v.rows.length], [4, 4, 8, 9]);
+    assert.deepEqual([v.rows[0], v.rows[4], v.rows[6], v.rows[7]].map((r) => [r.keeps, r.plugins, r.context, r.moves.join()]), [[14.8, 0, 9.5, ''], [9.3, 1.5, 4, 'scans'], [7.3, 1.5, 2, 'scans'], [7.8, 0, 2.5, 'search,scans']]);
+    assert.deepEqual(s.leaveView(roomFarm({ enabled: false, leaveGb: 7 }, on), roomGpu(16)).rows, v.rows, 'the same before it serves');
+    const big = s.leaveView(roomFarm({ leaveGb: 4 }, on), roomGpu(24)); assert.deepEqual([big.rows[1].moves, big.rows[2].moves], [[], ['pictures']], 'document reading has its 9 GB there');
+    assert.deepEqual(s.leaveView(roomFarm({ vision: false }, on), roomGpu(24)).rows[2].moves, [], 'pictures off: nothing to say of them');
+    const over = s.leaveView(roomFarm({ leaveGb: 8 }, { svg: { ...defaultConfig().svg, enabled: true } }), roomGpu(24)); assert.deepEqual([over.asked, over.given, over.most], [8, 6, 6]);
+    assert.deepEqual(s.leaveView(roomFarm({}, on), roomGpu(8)).most, 0);
+    // Document reading's model (Ollama) would take the room: under 24 GB it is told to stay in the computer's memory.
+    const off = (n, v2, x = {}) => s.readsOffCard(roomFarm({ leaveGb: n, ...x }, on), roomGpu(v2));
+    assert.deepEqual([off(4, 16), off(0, 16), off(4, 24), off(4, 16, { enabled: false }), s.readsOffCard(defaultConfig(), roomGpu(16))], [true, false, false, false, false]);
+    const svc = makeServices().find((x) => x.id === 'ocr').desc; const rt = (host) => ({ pluginKey: () => 'k', resolveOcrModel: () => 'm', isLocalHost: (h) => /127\.0\.0\.1/.test(h), reachable: [host], readsOffCard: () => true });
+    const ctx = svc.makeCtx(defaultConfig(), rt('http://127.0.0.1:11434')); assert.equal(ctx.offCard, true); assert.equal(svc.makeCtx(defaultConfig(), rt('http://10.1.2.3:11434')).offCard, false, 'another computer\'s card is its own');
+    assert.equal(svc.makeCtx(defaultConfig(), { ...rt('http://127.0.0.1:11434'), readsOffCard: undefined }).offCard, false);
+    const extractMod = require('../src/extract'); const had = fs.existsSync(extractMod.WORK);
+    try { const env = (o) => { let e; extractMod.spawnExtract(defaultConfig(), { key: 'k', model: 'm', ollamaUrl: 'u', ...o }, (c, a, x) => { e = x.env; return { pid: null, on() {} }; }); return e.OCR_OFF_CARD; }; assert.deepEqual([env({ offCard: true }), env({})], ['1', '0']); }
+    finally { if (had) fs.mkdirSync(extractMod.WORK, { recursive: true }); }
+    const py = fs.readFileSync(path.join(__dirname, '..', 'src', 'pysvc', 'ocr_processor.py'), 'utf8'); assert.equal((py.match(/"images": \[image_base64\],\n\s+\*\*self\.extra/g) || []).length, 2, 'both of its requests');
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(up.includes('if (svc.ctx.model === want && !!svc.ctx.offCard === offCard) return;'), 'a change of the setting restarts the reader, as a change of its model does');
+});
+
 test('panel: Strata\'s context, with what it can take on this computer said before Apply. It warns, and Apply stays on', () => {
     const forWhom = require('../src/strata').FOR_WHOM; const { WINDOWS, ROOM } = require('../src/strata');
     const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true, windows: WINDOWS, room: { ...ROOM, vramGb: 12, ramGb: 64 } };
@@ -11216,7 +11297,49 @@ test('panel: Strata\'s context, with what it can take on this computer said befo
     // The one thing a person can do about it is up to them: a change turns Apply on, whatever it would take.
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
     assert.ok(/data-strata="settings"\$\{changed && !jobRunning \? '' : ' disabled'\}/.test(src), 'Apply waits for a change and for nothing else');
-    assert.ok(src.includes("for (const id of ['#stctx', '#stseats', '#stvis'])") && src.includes("strataEdit = { contextLength: Number(app.querySelector('#stctx').value)"), 'the menu is read');
+    assert.ok(src.includes("for (const id of ['#stctx', '#stseats', '#stvis', '#stleave'])") && src.includes("strataEdit = { contextLength: Number(app.querySelector('#stctx').value)"), 'the menu is read');
+});
+
+test('panel: Strata, leave room for other programs. What it costs is said before Apply, as an estimate and with no speed promised; past the most, the most is said; once applied, what is asked and what is really free', () => {
+    const s = require('../src/strata'); const forWhom = s.FOR_WHOM; const on = { embed: { ...defaultConfig().embed, enabled: true }, ocr: { ...defaultConfig().ocr, enabled: true } };
+    const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4 35B-A3B · Strata', contextLength: 32768, contextPerSlot: 32768, slots: 2, slotsVerified: false, baseUrl: 'http://127.0.0.1:8782/v1' };
+    // One state, and what the person types in it (the section's own fields), as the 5 s rebuild draws it.
+    const show = ({ gb = 16, plugins = on, room = true, kept, gpu = null, up = false, ...ext } = {}, typed = null) => {
+        const c = roomFarm(ext, plugins); const t = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: up, why: null, contextLength: c.external.contextLength, parallel: c.external.parallel, maxSeats: 8, vision: true, windows: s.WINDOWS,
+            room: room ? { ...s.ROOM, vramGb: gb, ramGb: 126 } : null, leave: s.leaveView(c, roomGpu(gb)), models: stModels({ [room ? 'qwen4-35b-a3b' : 'mistral-5-nano']: { current: true, onDisk: true } }) };
+        const st = adminState({ strata: t, externalConfigured: true, ...(up ? { backend } : {}), ...(gpu ? { health: { ...adminState().health, gpu } } : {}) });
+        const panel = loadPanel(); panel(st); if (typed) panel.strataType({ contextLength: t.contextLength, parallel: t.parallel, vision: true, leaveGb: t.leave.asked, ...typed });
+        return engSection(panel(st), 'strata').replace(/&#39;/g, "'");
+    };
+    const none = show();
+    assert.ok(/<label>Leave room for other programs <input id="stleave" type="number" min="0" max="8" value="0"> GB<\/label>/.test(none), 'the setting');
+    assert.ok(none.includes('Nothing is kept for them now: Strata fills this card but for about 1 GB. Blender, Unreal or Twinmotion on this computer need some of it: up to 8 GB here.') && !none.includes('left for other programs'), none.slice(none.indexOf('stleave'), none.indexOf('stleave') + 500));
+    const four = show({}, { leaveGb: 4 });
+    assert.ok(four.includes('<b>4 GB left for other programs:</b> Qwen4 35B-A3B keeps about <b>9.3 GB</b> of this card\'s 16, and the farm\'s plugins 1.5 (estimated). It answers more slowly: more of it then works from the computer\'s memory.'), four.slice(four.indexOf('4 GB left'), four.indexOf('4 GB left') + 500));
+    assert.ok(four.includes('Scanned pages are read without the card, slowly.') && !four.includes('Document search then') && /data-strata="settings">Apply/.test(four) && !/\d+ tokens a second/.test(four), 'what else changes; no speed');
+    assert.ok(!four.includes('warnline'), 'two contexts of 32k still fit');
+    const seven = show({}, { leaveGb: 7 }); assert.ok(seven.includes('Document search then works on the processor: adding documents takes longer.') && seven.includes('keeps about <b>7.8 GB</b> of this card\'s 16 (estimated).'));
+    assert.ok(show({ gb: 24 }, { leaveGb: 2 }).includes('Pictures are then read by the processor, more slowly.'));
+    // The context they set: whether it still fits, and the longest that does (the owner's own: 512k for one person).
+    const long = { contextLength: 524288, parallel: 1 };
+    assert.ok(!show(long).includes('warnline'), 'on the whole card it fits');
+    const tight = show(long, { leaveGb: 4 });
+    assert.ok(tight.includes('<b>One context alone is more than this card holds beside the model</b> (4.0 GB of its 16, with 4 left for other programs)') && tight.includes('The longest that fits there is 256k.') && /data-strata="settings">Apply/.test(tight), tight.slice(tight.indexOf('One context'), tight.indexOf('One context') + 400));
+    assert.ok(show({ contextLength: 131072, parallel: 2 }, { leaveGb: 6 }).includes('<b>Together, more than this card holds beside the model</b> (2.0 GB of its 16, with 6 left for other programs)'));
+    assert.ok(show({ contextLength: 131072, parallel: 2 }, { leaveGb: 6 }).includes('<b>one person at once</b> is much faster'), 'as on a card that small');
+    const many = show({ parallel: 8 }, { leaveGb: 6 }); assert.ok(many.includes('<b>More than 4 people at once is too many for what is left of the card:</b>') && many.includes('about 1.5 GB of the room you leave') && !show({ parallel: 8 }, { leaveGb: 4 }).includes('More than 4 people'));
+    // Past the most: what the most is. A card with nothing to give says so.
+    const over = show({}, { leaveGb: 12 }); assert.ok(over.includes('<b>8 GB is the most this card can leave:</b> the model needs the rest to start.') && !over.includes('12 GB left'), over.slice(over.indexOf('stleave'), over.indexOf('stleave') + 400));
+    const poor = show({ gb: 8, plugins: {} }); assert.ok(poor.includes('This card has none to give: the model needs all of it to start.') && /id="stleave" type="number" min="0" max="0"/.test(poor));
+    // A model nobody measured.
+    const nano = show({ room: false }, { leaveGb: 4 }); assert.ok(nano.includes('Mistral 5 Nano keeps about <b>9.3 GB</b>') && nano.includes('Not tried with this model yet: if it does not start, the settings before come back.') && !four.includes('Not tried with this model'));
+    // Applied: what was asked, what is free, and when the card can no longer give it all.
+    const live = show({ leaveGb: 4, up: true, gpu: { vramUsedGb: 10.8, vramTotalGb: 16 } });
+    assert.ok(live.includes('Asked: <b>4 GB</b>. Free on the card now: <b>5.2 GB</b>. What programs already open hold, Windows\' own display too, is no longer in it.'), live.slice(live.indexOf('Asked'), live.indexOf('Asked') + 300));
+    assert.ok(!show({ leaveGb: 4, up: true }).includes('Free on the card now') && !show({ up: true, gpu: { vramUsedGb: 14.3, vramTotalGb: 16 } }).includes('Asked:') && !show({ leaveGb: 4, gpu: { vramUsedGb: 1, vramTotalGb: 16 } }).includes('Free on the card now'), 'not read, not asked, not serving: not said');
+    assert.ok(show({ gb: 24, leaveGb: 8, plugins: { svg: { ...defaultConfig().svg, enabled: true } } }).includes('You asked for 8 GB. With the plugins that are on, this card can leave 6: that is what Strata leaves.'));
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
+    assert.ok(src.includes("leaveGb: Number(app.querySelector('#stleave').value)"), 'the field is read');
 });
 
 // ---- Three presets to get a farm started (docs/plans/STARTING_PRESETS_PLAN.md, approved by the owner 2026-12-31; src/starts.js) ----

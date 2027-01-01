@@ -50,7 +50,7 @@ If it goes wrong in use, one line puts Epic's address back in the entry.
 
 ## Questions for the owner
 
-1. **Build it?** Recommended: yes, the three points together, and not first: after your own try of the Unreal Editor in v0.2.40, and after the eight requests that need the card. Without an answer: not built, and the box to paste stays.
+1. **Build it?** Recommended: yes, the three points together, and not first: after your own try of the Unreal Editor in v0.2.39, and after the eight requests that need the card. Without an answer: not built, and the box to paste stays.
 2. **The pictures (point 3)?** On 23 December you left them in the folded group, because it needed a listener of its own; it no longer does. Recommended: yes, with its sentence in privacy.md, which is yours to accept:
    *"With the Unreal Editor's tool on, the pictures the editor gives are also kept in LlmOnLan's data folder on this computer, and shown in the chat by a link that works on this computer only."*
 3. **Tell Epic** that `describe_tools` teaches a name that `call_tool` refuses? It would mend the first point for everybody. It goes out under somebody's name, so only on your word; the text can be made ready.
