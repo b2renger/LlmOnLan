@@ -8,9 +8,11 @@ frees, or the whole *Free an idle seat after* when everyone is writing. Cline as
 times in 350 s with 30 (measured). LOL Vibe does not decide by this header: it looks at the farm's count every 5 seconds, for 15 minutes.
 
 **A. Tell it to come back within a minute (recommended, S).** One more header, `retry-after-ms`, on the 429 and on the 503 of an engine that
-starts: the same wait, 59,000 at most. Cline reads it first; `Retry-After` stays true. Cline then has about **3 minutes**, not 15 seconds, and not LOL Vibe's 15 minutes.
+starts: the same wait, 59,000 at most. `Retry-After` stays true. Cline would then have about **3 minutes**, not 15 seconds, and not LOL Vibe's 15 minutes
+(read in its program, which takes this header first; not run).
 - *Cost to the others:* none to LlmOnLan, which does not read it, and LOL Vibe looks more often, so it will most often have the seat first. Claude Code and programs made
-  with OpenAI's or Anthropic's tools may obey it too and say later that the farm is full: to measure.
+  with OpenAI's or Anthropic's tools may obey it too and say later that the farm is full. So may a farm that sends its people to other farms (its LiteLLM asks again 3 times,
+  `farm/src/litellm.js`). To measure, both.
 - *Done when:* a unit on the header; on a stand-in, Cline's command line gets a seat that frees after two minutes; Claude Code timed once.
 
 **B. Hold the request in the gate, 4 minutes a try (the only way to equal LOL Vibe; not recommended now).** A held request takes the seat the moment it frees,
