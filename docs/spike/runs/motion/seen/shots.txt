@@ -1,0 +1,39 @@
+01-1 NAMED 1.00 right                      shape white
+01-2 NAMED 1.00 right                      shape white
+01-3 NAMED 1.00 right                      shape white
+02-1       0.44 LOST                       put shelf
+03-1       0.04 wrong, for something else  shape c
+03-2       0.03 wrong, for something else  put pencil
+03-3       0.00 wrong, for something else  put desk
+03-4 NAMED 0.98 right                      put person
+03-5 NAMED 1.00 LOST                       put person
+04-1       0.00 wrong, for something else  put person
+04-2       0.00 wrong, for something else  put person
+04-3 NAMED 0.97 wrong, for something else  put person
+04-4       0.00 wrong, for something else  put person
+05-1 NAMED 0.85 LOST                       shape c
+05-2 NAMED 1.00 LOST                       shape white
+05-3 NAMED 1.00 wrong, for something else  shape white
+06-1       0.23 right                      put plant
+07-1       0.01 wrong, for something else  put desk
+07-2 NAMED 0.99 right                      put desk
+07-3 NAMED 1.00 LOST                       put person
+07-4       0.00 LOST                       put person
+07-5       0.47 right                      put person
+08-1       0.39 right                      put person
+08-2       0.56 right                      put person
+08-3       0.56 right                      put person
+09-1       0.21 wrong, for something else  put person
+09-2       0.00 LOST                       put person
+09-3       0.00 wrong, for something else  put person
+09-4       0.29 right                      put person
+10-1       0.61 right                      put calendar
+11-1 NAMED 0.80 LOST                       shape white
+11-2 NAMED 1.00 right                      shape a
+11-3 NAMED 0.98 wrong, for something else  shape white
+11-4 NAMED 1.00 LOST                       shape a
+12-1       0.24 right                      shape a
+12-2 NAMED 1.00 LOST                       shape a
+12-3       0.24 wrong, for something else  shape a
+12-4 NAMED 1.00 right                      shape a
+share 0.7, moments 0.5: 7 of 10 found; right shots named 7; others 3

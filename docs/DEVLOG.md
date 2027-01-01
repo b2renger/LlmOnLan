@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (06:35), by night: **v0.2.40's scenarios, a class rehearsed, and a program that looks for things lost in the colour behind them** (documents and a measure; nothing of the product changes on `main`)
+
+- **`next-240`, every scenario run on this computer:** 529 of 530 green, and `k65-the-memory-of-the-agent…` red once, then green 39 times of 39 (ten of them in the order of the red run). Its cause is not found; it was red once on GitHub's Mac too, on 31 December. Not run at GitHub yet.
+- **Then one more correction there,** a *Preview* whose closed page goes away before its picture (its own entry is on the branch): the 84 scenarios of the sandbox and the previews, all green.
+- **The class rehearsal** on the code of v0.2.39 (`rehearsal-2027-01-010524-2c.json`): two clients, no farm move, ready after 27.8 and 43.0 s, first answers after 28.7 and 32.5 s.
+- **Step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md):** of ten shots where a thing is lost in the colour behind it, the program finds seven; it names seven good ones of eighteen too. Kept to the letter of its rule, not good enough to act by itself ([RESULTS](spike/RESULTS.md), the last section).
+
 ## 2027-01-01 (06:14), by night: **does a window help LOL Vibe's agent? The measure is begun: twenty pages made and read again, 2 tried in the window** (nothing of the product changes)
 
 - **What it is for:** step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md). The window is built only if at least four fewer pages of twenty are left with a fault than after reading again. Requests, lists and rules were committed before any page (449d9bc9).

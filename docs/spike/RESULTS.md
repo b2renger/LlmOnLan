@@ -4585,3 +4585,23 @@ for each, and the rules of the judging were committed before any page was made (
 - **How long the rest takes:** 3 and 8 minutes for the two pages in the window, and 1 and 2 minutes to judge them: from these two only, the other 18 may take more than one night with one window and one turn on the model.
 - **One thing was settled by hand,** the timer's button at the end, by someone who had seen a part of that run: it is the same, line for line, in the three copies.
 - To go on: `bash all.sh <HHMM>`, in the README. It starts where this stopped. Not tried from its start to its end; its pieces were.
+
+## LOL Motion: can a program see that a thing is lost in the colour behind it? (2027-01-01, 06:34, this computer, no model)
+
+Step 0 of [FILM_THINGS_SEEN_PLAN](../plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films of the bench above (44 shots, 18 good). [seen.cjs](runs/motion/seen/seen.cjs) draws eight moments of each shot and follows the outline of every thing the shot puts
+down: how much of it, in the finished picture, has the same colour on both sides (under 9 in OKLab, at 480 points wide). A shot is named when a thing has lost a given share of its outline in half of the moments where it can be seen.
+What is compared is the blind reader's words, written before this program existed ([verdicts.txt](runs/motion/seen/verdicts.txt)): ten shots where I read that a thing is lost in what is behind it (the plan said *about nine*).
+
+| A thing has lost at least | Found, of the 10 | Good shots named, of the 18 | Wrong shots named for another reason |
+|---|---|---|---|
+| 40 % of its outline | 8 | 11 | 3 |
+| 50 % | 7 | 10 | 3 |
+| 60 % | 7 | 8 | 3 |
+| **70 % and 80 %** | **7** | **7** | 3 |
+| 90 % | 5 | 7 | 3 |
+
+- **The plan's rule is kept to the letter** (at least six found; a good shot named less than once a film: 7 in 12 films), **and the program is not good enough to speak by itself:** one good shot in two and a half is named. The share was chosen on these same films, so new ones will do worse, not better.
+- **Why it cries wolf, likely (read from the names of the things, not looked at):** it takes each piece alone. The white of an egg on a white bowl, a person behind another in a class, a part of a thing on that same thing: lost outlines, in a picture that reads well.
+- **What it misses:** the shelf of red books (44 % of the shelf, the books themselves too small), black rain on black, a tiny pencil on a disc. Likely too thin or too small for an outline at 480 points, or drawn as lines; not looked into.
+- **Next, before any edge is drawn:** pieces of one thing counted as one thing. If good shots are still named, an edge given to everything named would touch pictures that were right.
+- **Not checked:** the named shots were not looked at again one by one; the ten are one reader's words, read by one person.

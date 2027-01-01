@@ -12,6 +12,7 @@
 ## What I propose
 
 0. **Measure first, no product code. Size S.** A program reads the twelve films again: for each thing that is put in a shot, how much of its edge has the same colour on both sides. Its answers are compared with what the blind reader wrote. *Done when:* it finds at least six of the nine, and names a right shot less than once a film. If not, the plan stops here.
+   **Done on 2027-01-01** ([RESULTS](../spike/RESULTS.md), the last section): 7 of 10 such shots found, and 7 good shots of 18 named too. The rule is kept to the letter, by a share chosen on the same films. It is not enough for step 1 as it stands: the program must first count the pieces of one thing as one (the white of an egg, a person behind another).
 1. **The style gives the thing an edge, by itself. Size M.** As it does for words: a thing found lost gets a thin line, or the nearest colour of the palette that can be seen. No request to the model, no wait. *Done when:* the twelve films, drawn again from the same answers of the model, have more right shots by the same blind reading, and no right shot becomes wrong.
 2. **If an edge is not enough: the check says it to the agent. Size S.** One sentence that names the thing, and the colour behind it. It costs a correction (one to three minutes), so it comes second.
 3. **Two words that the guide lacks. Size S.** How a thing turns on itself in a flat style (the teapot tipped over in three films of three), and that a length said in the request is the film's.
@@ -26,4 +27,4 @@ No new button, nothing new sent to the farm, no download. The 3D style, *Matter 
 
 ## Question
 
-May I do steps 0 to 3, in this order, for client v0.2.40? I recommend yes. *Without an answer: step 0 only, which is a measure.*
+May I do steps 0 to 3, in this order, for client v0.2.40? I recommend yes. *Without an answer: the measure goes on (step 0, the pieces of one thing counted as one), and nothing is built.*
