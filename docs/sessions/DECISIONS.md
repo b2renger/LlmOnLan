@@ -11,6 +11,7 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2027-01-02, the chat (00:22), by night; recorded at 00:22.** On the VS Code extension's report (*a-vs-code-extension-of-ours*): *"For now we wait on the vscode extension"*. So nothing of [VSCODE_EXTENSION_PLAN](../plans/VSCODE_EXTENSION_PLAN.md) is built or downloaded, and its question is not asked again until they speak of it.
 - **2027-01-01, the chat (22:58), by day; recorded at 23:07.** Two pages answered.
   - (1) Teaching your own object (*teach-your-object-and-follow-it*, its four questions): *"yes to all"*. Read as a yes to what each question recommends, and told so in the chat. So, in [TEACH_A_MODEL_PLAN](../plans/TEACH_A_MODEL_PLAN.md): **steps 0 to 2** (the drawn films, printed tags, your poster), with OpenCV downloaded for our tests (11 MB), **then the measure of step 3** (teaching by example) with Google's small comparer (4 MB). **People are not taught by name.** **Step 4**, the 3D file, after the posters, in a scratch folder on the PRO 6000. **A class's pictures on the farm:** decided after step 4's result, not before.
   - Not covered by it: publishing those files for people to download, and the sentences for `privacy.md`. Both are asked before a step ships.

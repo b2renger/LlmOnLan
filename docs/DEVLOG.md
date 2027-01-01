@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
+
+- **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`
+  of a folder INSIDE a project, a version was made as if that folder had no such list. A file it names went into the
+  history, and with the next Push to the server. The one at the top of the project was already asked first.
+- **Corrected:** `projectGit.ts` ▸ `ignoreAnswers` now asks every `.gitignore` between the project and each file, as the
+  export already did (the export's own loop is gone: one function). Held, no version is made, and the next one has all.
+  `leftOut` (a file moved or copied by the agent) asks them too.
+- **Tests:** one more case in *"a file that another program holds…"*: red on the old code (*a file that it names would go
+  in*), green now. `project-git`, `export-app`, `agent-files`: 55 passed.
+- **What it costs:** one small read for each folder, 82 ms for 2,041 folders and 4,000 files here.
+
 ## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
 - **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
   (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
