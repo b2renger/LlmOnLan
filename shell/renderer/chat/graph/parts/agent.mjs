@@ -9,6 +9,8 @@
 //             earlier result — how numbers get computed, never written by the model;
 //   fetch     ONE GET on a host a PERSON listed on the box (none listed: no fetch), through io.ts's checks;
 //   laya      the farm's Classify, one multiple-choice question over a list an earlier step made;
+//   search_documents, read_document   the folder a PERSON chose for this box (agent-folder.mjs), by words and by the
+//             document's number; not offered without one;
 //   answer    the end: the model's answer, shown above every step it took, so a person can check it.
 // It has no output tool: an agent never sends to a device and never arms anything (plan §3.5, §8c).
 //
@@ -24,7 +26,8 @@ import { modelOptions, optionSig, modelFor, capsOf } from './instruction.mjs';
 import { fetchError, valueFromAnswer } from './fetch.mjs';
 import { classifyItems, itemCap } from '../../net/classify.mjs';
 import { clampMaxTokens, promptTokensOf, MAX_TOKENS_CODE } from '../bind.mjs';
-import { trustedBudget } from '../../ctx/budget.mjs';
+import { budgetFor, trustedBudget } from '../../ctx/budget.mjs';
+import { folderFor, folderRow } from './agent-folder.mjs';
 import { ioDoor } from '../../projects/bridge.mjs';
 import { t } from '../../core/i18n.mjs';
 import '../../strings/parts-agent.en.mjs';
@@ -41,7 +44,10 @@ const DOING = {
   run_code: 'parts.agentDoing_run_code',
   fetch: 'parts.agentDoing_fetch',
   laya: 'parts.agentDoing_laya',
+  search_documents: 'parts.agentDoing_search_documents',
+  read_document: 'parts.agentDoing_read_document',
 };
+const DOCS = ['search_documents', 'read_document'];
 
 /** partId -> the face's live line. Never persisted (a render hint, like Fetch's). */
 const notes = new Map();
@@ -77,9 +83,9 @@ export function allowedUrl(url, hosts) {
   return hosts.includes(u.host.toLowerCase());
 }
 
-/** PURE: the tools on offer. @param {{hosts: string[], laya: boolean}} o @returns {string[]} */
+/** PURE: the tools on offer. @param {{hosts: string[], laya: boolean, folder?: boolean}} o @returns {string[]} */
 export function toolsFor(o) {
-  return ['run_code', ...(o.hosts.length ? ['fetch'] : []), ...(o.laya ? ['laya'] : []), 'answer'];
+  return ['run_code', ...(o.hosts.length ? ['fetch'] : []), ...(o.laya ? ['laya'] : []), ...(o.folder ? DOCS : []), 'answer'];
 }
 
 /** PURE: one step's answer shape — every field required (strict engines), only the fields these tools use. @param {string[]} tools */
@@ -92,6 +98,11 @@ export function stepSchema(tools) {
     properties.question = { type: 'string' };
     properties.options = { type: 'array', items: { type: 'string' } };
     properties.from = { type: 'integer' };
+  }
+  if (tools.includes('search_documents')) {
+    properties.query = { type: 'string' };
+    properties.document = { type: 'integer' };
+    properties.passage = { type: 'integer' };
   }
   if (tools.includes('answer')) properties.answer = { type: 'string' };
   return { type: 'object', properties, required: Object.keys(properties), additionalProperties: false };
@@ -129,7 +140,7 @@ export function preview(v, n = PREVIEW) {
 
 /** PURE: one step as the model saw it — its tool, what it filled in, and the result as the prompt showed it.
  * Fields in a fixed order, so two equal steps give the same text. @param {any} s */
-const stepKey = (s) => JSON.stringify([s.tool, s.code, s.url, s.question, s.options, s.from,
+const stepKey = (s) => JSON.stringify([s.tool, s.code, s.url, s.question, s.options, s.from, s.query, s.document, s.passage,
   s.result ? (s.result.ok ? preview(s.result.value) : String(s.result.error)) : null]);
 
 /**
@@ -160,13 +171,33 @@ function toolLine(tool, hosts) {
   if (tool === 'run_code') return t('parts.agentToolCode');
   if (tool === 'fetch') return t('parts.agentToolFetch', { hosts: hosts.join(', ') });
   if (tool === 'laya') return t('parts.agentToolLaya');
+  if (tool === 'search_documents') return t('parts.agentToolSearch');
+  if (tool === 'read_document') return t('parts.agentToolRead');
   return t('parts.agentToolAnswer');
 }
+
+/** PURE: the steps whose documents are shown WHOLE: the last ones, while they fit in `room` characters. An answer is in the words of a passage, so a passage cut
+ * at 4,000 is one the model asks for again. @param {any[]} steps @param {number} room @returns {Set<number>} */
+function wholeOf(steps, room) {
+  const out = new Set();
+  let left = room;
+  for (let i = steps.length - 1; i >= 0; i -= 1) {
+    if (!DOCS.includes(steps[i].tool) || !steps[i].result || !steps[i].result.ok) continue;
+    left -= String(steps[i].result.value).length;
+    if (left < 0) break;
+    out.add(i);
+  }
+  return out;
+}
+
+/** What a documents step asked for, in few words. @param {any} s */
+const askedOf = (s) => [s.query ? `“${s.query}”` : '', s.document ? `document ${s.document}` : '', s.passage ? `passage ${s.passage}` : ''].filter(Boolean).join(', ');
 
 /**
  * PURE: the prompt for step `k` — the task, a look at each input, the tools, every step so far with its
  * result, and what to do now.
- * @param {{task: string, inputs: Record<string, any>, steps: any[], tools: string[], hosts: string[], k: number, max: number}} o
+ * @param {{task: string, inputs: Record<string, any>, steps: any[], tools: string[], hosts: string[], k: number, max: number, room?: number}} o
+ *   `room`: the characters the documents of earlier steps may take; none (0) for a box with no folder
  * @returns {{system: string, prompt: string}}
  */
 export function promptFor(o) {
@@ -178,18 +209,28 @@ export function promptFor(o) {
   // (lesson 11, qwen3.8, 2026-09-28) the model called .reduce on the string twice running.
   for (const name of names) lines.push(`- inputs[${JSON.stringify(name)}] (${kindOf(o.inputs[name])}): ${preview(o.inputs[name])}`);
   lines.push('', '## Tools');
-  for (const tool of o.tools) lines.push(`- ${tool}: ${toolLine(tool, o.hosts)}`);
+  for (const tool of o.tools) lines.push(`- ${tool}: ${toolLine(tool, o.hosts)}${tool === 'answer' && o.room ? ` ${t('parts.agentAnswerDocs')}` : ''}`);
   lines.push('', '## Steps so far');
   if (!o.steps.length) lines.push(t('parts.agentNoSteps'));
+  const whole = wholeOf(o.steps, o.room || 0);
   o.steps.forEach((s, i) => {
     lines.push(`${i + 1}. ${s.tool} — ${s.why || ''}`);
     if (s.tool === 'run_code') lines.push('   code: ' + preview(s.code, 800));
     if (s.tool === 'fetch') lines.push('   url: ' + s.url);
     if (s.tool === 'laya') lines.push(`   question: ${s.question} · options: ${(s.options || []).join(', ')} · items from step ${s.from}`);
-    lines.push(s.result && s.result.ok ? `   result (results[${i}]): ${preview(s.result.value)}` : `   ERROR: ${s.result ? s.result.error : '?'}`);
+    if (DOCS.includes(s.tool)) lines.push(`   asked: ${askedOf(s) || 'the list of the documents'}`);
+    lines.push(s.result && s.result.ok ? `   result (results[${i}]): ${preview(s.result.value, whole.has(i) ? Infinity : PREVIEW)}` : `   ERROR: ${s.result ? s.result.error : '?'}`);
   });
   lines.push('', '## Now', o.k === o.max ? t('parts.agentLastStep', { k: o.k, max: o.max }) : t('parts.agentNextStep', { k: o.k, max: o.max }));
   return { system: t('parts.agentSystem'), prompt: lines.join('\n') };
+}
+
+/** Where a documents step looked, for the answer: the names and the passages' numbers, never the text. The answer is saved with the graph, and a page or a program that runs the graph gets it. @param {any} s */
+function placesOf(s) {
+  if (!askedOf(s)) return 'the list of the documents';
+  // What a search gives begins with a paragraph for the model (documents.ts ▸ SAYS), then each passage under its document's name.
+  const [first, ...more] = String(s.result.value).replace(/^.*\n\n/, '').split('\n\n---\n\n').map((b) => b.split('\n')[0]);
+  return [first, ...more.filter((l) => /^document \d+, .+, passage \d+ of \d+$/.test(l))].join('; ');
 }
 
 /** PURE: the box's answer — the model's words, then every step it took with a look at its result. @param {string} answer @param {any[]} steps */
@@ -199,8 +240,9 @@ export function reportOf(answer, steps) {
     let what = s.tool;
     if (s.tool === 'fetch') what += ' ' + s.url;
     if (s.tool === 'laya') what += ' — ' + s.question;
+    if (DOCS.includes(s.tool)) what += ' ' + askedOf(s);
     out.push(`${i + 1}. **${what}** — ${String(s.why || '').replace(/\s+/g, ' ')}`);
-    if (s.result) out.push('   → ' + (s.result.ok ? preview(s.result.value, 300) : 'error: ' + s.result.error).replace(/\n/g, ' '));
+    if (s.result) out.push('   → ' + (!s.result.ok ? 'error: ' + s.result.error : DOCS.includes(s.tool) ? placesOf(s) : preview(s.result.value, 300)).replace(/\n/g, ' '));
   });
   return out.join('\n');
 }
@@ -267,6 +309,11 @@ async function runTool(/** @type {any} */ step, /** @type {any} */ c) {
       if ('error' in out) return { ok: false, error: String(out.error) };
       return { ok: true, value: items.map((text, i) => ({ text, label: out.answers[i] ? out.answers[i].choice : null, confidence: out.answers[i] ? out.answers[i].confidence : 0 })) };
     }
+    if (DOCS.includes(step.tool) && c.folder) {
+      // A model fills every field: 0 is "none" here, and no document or passage has that number.
+      const r = await c.folder.ask(step.tool, { query: step.query, document: step.document || undefined, passage: step.passage || undefined });
+      return r && r.ok ? { ok: true, value: r.text } : { ok: false, error: String((r && r.message) || '?') };
+    }
     return { ok: false, error: t('parts.agentNotATool', { tool: String(step.tool) }) };
   } catch (e) {
     return { ok: false, error: String((e && /** @type {any} */ (e).message) || e) };
@@ -281,12 +328,12 @@ export const agentPart = /** @type {any} */ ({
   thinks: true,
   // The run plan counts one generation for a thinking box; an agent may spend one per step (topo.mjs).
   mostGenerations: (/** @type {any} */ part) => Math.max(1, Math.min(MAX_STEPS, Math.floor(Number(part && part.settings && part.settings.maxSteps) || DEFAULT_STEPS))),
-  // Task, hosts, steps, model and the live line: 460 leaves the task ~128 px, an Instruction's (k9-fit).
-  size: { w: 340, h: 460 },
+  // Task, hosts, folder, steps, model and the live line: 490 leaves the task ~128 px, an Instruction's (k9-fit).
+  size: { w: 340, h: 490 },
   // Lists arrive WHOLE (an agent works over the list; it is not run once per item).
   inputs: [{ name: 'in', label: t('parts.agentIn'), accepts: ['text', 'json', 'list'], many: true }],
   output: 'text',
-  defaults: () => ({ task: '', hosts: '', maxSteps: DEFAULT_STEPS, model: '' }),
+  defaults: () => ({ task: '', hosts: '', folder: '', maxSteps: DEFAULT_STEPS, model: '' }),
 
   render(host, part, ctx) {
     const area = document.createElement('textarea');
@@ -303,6 +350,12 @@ export const agentPart = /** @type {any} */ ({
       onCommit: () => ctx.commit(t('parts.agentHosts')),
     });
     hostsF.input.title = t('parts.agentHostsHint');
+    // A search is a step, and Muse Glimmer took up to nine to answer one question (EXPLORE_DOCUMENTS_PLAN): a box that gets a folder gets the steps too, unless
+    // the person set their own number.
+    const folderF = folderRow(ctx, (name) => {
+      const steps = Number(ctx.part.settings.maxSteps) || DEFAULT_STEPS;
+      ctx.update({ folder: name, maxSteps: name && steps === DEFAULT_STEPS ? MAX_STEPS : steps }, { undoable: false });
+    });
     const stepsF = numberField(t('parts.agentSteps'), Number(part.settings.maxSteps) || DEFAULT_STEPS, 1,
       (n) => { ctx.update({ maxSteps: n }); ctx.commit(t('parts.agentSteps')); }, MAX_STEPS);
     stepsF.input.title = t('parts.agentStepsHint', { max: MAX_STEPS });
@@ -334,7 +387,7 @@ export const agentPart = /** @type {any} */ ({
     const status = document.createElement('div');
     status.className = 'graph-fetch-status';
     // Straight into the body (a flex column), as the Instruction's: the task is the field that grows with the box.
-    const nodes = [area, hostsF.node, stepsF.node, model, status];
+    const nodes = [area, hostsF.node, folderF.node, stepsF.node, model, status];
     host.replaceChildren(...nodes);
 
     /** @param {any} p */
@@ -345,11 +398,12 @@ export const agentPart = /** @type {any} */ ({
       update(next) {
         if (document.activeElement !== area) area.value = String(next.settings.task || '');
         hostsF.update(String(next.settings.hosts || ''));
+        folderF.update();
         stepsF.update(Number(next.settings.maxSteps) || DEFAULT_STEPS);
         refreshModels(String(next.settings.model || ''));
         paint(next);
       },
-      destroy() { painters.delete(String(part.id)); for (const n of nodes) n.remove(); },
+      destroy() { painters.delete(String(part.id)); folderF.destroy(); for (const n of nodes) n.remove(); },
     };
   },
 
@@ -363,7 +417,9 @@ export const agentPart = /** @type {any} */ ({
     const hosts = hostsOf(s.hosts);
     const farm = capsOf(input.app);
     const laya = farm && farm.classify ? farm.classify : null;
-    const tools = toolsFor({ hosts, laya: !!laya });
+    const folder = await folderFor(input);
+    const tools = toolsFor({ hosts, laya: !!laya, folder: !!folder });
+    const room = folder ? Math.floor(budgetFor(farm).chars / 2) : 0;
     const inputs = labelled(input.inputs && input.inputs.in, input.labels && input.labels.in);
     /** @type {any[]} */ const steps = [];
     lastRuns.set(id, steps);
@@ -380,7 +436,7 @@ export const agentPart = /** @type {any} */ ({
           : t('parts.agentLoopAlternate', { n: steps.length, a: loop.a, b: loop.b }), 'part');
       }
       const now = k === max ? ['answer'] : tools;
-      const { system, prompt } = promptFor({ task, inputs, steps, tools: now, hosts, k, max });
+      const { system, prompt } = promptFor({ task, inputs, steps, tools: now, hosts, k, max, room });
       say(id, t('parts.agentThinking', { k, max }));
       // Room for a thinking model to reason and then write code (the rig: 4096 was all spent thinking),
       // clamped to what this prompt leaves of the farm's window — as the Condition's verdict is.
@@ -398,7 +454,7 @@ export const agentPart = /** @type {any} */ ({
       }
       if (!res || !res.ok) { say(id, null); throw failFromAsk(res, { model: modelFor(input.app, s).alias, maxTokens }); }
       const v = res.value && typeof res.value === 'object' ? res.value : {};
-      const step = { tool: String(v.tool || ''), why: String(v.why || ''), code: v.code, url: v.url, question: v.question, options: v.options, from: v.from, answer: v.answer };
+      const step = { tool: String(v.tool || ''), why: String(v.why || ''), code: v.code, url: v.url, question: v.question, options: v.options, from: v.from, query: v.query, document: v.document, passage: v.passage, answer: v.answer };
       const said = typeof v.answer === 'string' ? v.answer.trim() : '';
       if (said && (step.tool === 'answer' || k === max)) {
         steps.push({ tool: 'answer', why: step.why });
@@ -416,7 +472,7 @@ export const agentPart = /** @type {any} */ ({
       }
       const known = Object.prototype.hasOwnProperty.call(DOING, step.tool);
       say(id, t('parts.agentUsing', { k, max, tool: known ? t(/** @type {any} */ (DOING)[step.tool]) : step.tool }));
-      const result = await runTool(step, { input, inputs, steps, hosts, laya });
+      const result = await runTool(step, { input, inputs, steps, hosts, laya, folder });
       steps.push({ ...step, result });
     }
     say(id, null);

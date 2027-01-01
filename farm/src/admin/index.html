@@ -1319,8 +1319,9 @@ function strataSection(s, jobRunning, running) {
       + `<h3 class="subh">Set it up with</h3>` + strataModelsBlock(s, jobRunning);
   }
   const serves = strataServes(s); const off = jobRunning ? ' disabled' : '';
-  const v = strataEdit || { contextLength: t.contextLength, parallel: t.parallel, vision: t.vision };
-  const changed = v.contextLength !== t.contextLength || v.parallel !== t.parallel || v.vision !== t.vision;
+  const asked = t.leave ? t.leave.asked : 0;
+  const v = strataEdit || { contextLength: t.contextLength, parallel: t.parallel, vision: t.vision, leaveGb: asked };
+  const changed = v.contextLength !== t.contextLength || v.parallel !== t.parallel || v.vision !== t.vision || (v.leaveGb || 0) !== asked;
   const sizes = [...new Set([...(t.windows || []), t.contextLength])].sort((a, b) => a - b);
   const cur = (t.models || []).find((m) => m.current);
   return what
@@ -1334,11 +1335,28 @@ function strataSection(s, jobRunning, running) {
     + `<label>People at once <input id="stseats" type="number" min="1" max="${esc(String(t.maxSeats))}" value="${esc(String(v.parallel))}"></label> `
     + `<label><input id="stvis" type="checkbox"${v.vision ? ' checked' : ''}> Pictures</label></div>`
     + `<div class="meta">${esc(String(t.maxSeats))} at most. More people share the same speed, and take more of the graphics memory. Apply restarts Strata once (about a minute) if it serves.</div>`
-    + strataRoom(t, v) + `</span>`
+    + strataLeave(s, t, v, cur ? cur.name : 'Qwen4 35B-A3B') + strataRoom(t, v) + `</span>`
     + `<span class="badges"><button class="start" data-strata="settings"${changed && !jobRunning ? '' : ' disabled'}>Apply</button>${changed ? '<button class="stop" data-streset="1">Reset</button>' : ''}</span></div>`
     + `<div class="row"><span></span><span><div class="mname">Remove Strata</div><div class="meta">${serves ? 'It is serving: switch to another engine first.' : 'Deletes its program and every model above from this computer. It can be set up again later, with the same download.'}</div></span>`
     + `<span class="badges"><button class="stop" data-strata="remove"${serves ? ' disabled' : off}>Remove Strata</button></span></div>`
     + (serves ? running : serveRow(s, 'strata', jobRunning));
+}
+// Leave room for other programs (the owner, 2027-01-01: "Yes definitely we want this asap"): what each size costs, said before Apply, from strata.js leaveView. Reckoned, so
+// it says "estimated", and promises no speed. Once it serves: what was asked, and what the card has free.
+function strataLeave(s, t, v, name) {
+  const l = t.leave; if (!l) return '';
+  const n = v.leaveGb || 0, r = l.rows[n], V = esc(String(Math.round(l.cardGb))), gb = (x) => esc(String(x));
+  const g = (s.health && s.health.gpu) || {};
+  const free = g.vramTotalGb != null && g.vramUsedGb != null ? Math.max(0, g.vramTotalGb - g.vramUsedGb).toFixed(1) : null;
+  const moves = { search: 'Document search then works on the processor: adding documents takes longer.', pictures: 'Pictures are then read by the processor, more slowly.', scans: 'Scanned pages are read without the card, slowly.' };
+  return `<div class="meta" style="margin-top:8px"><label>Leave room for other programs <input id="stleave" type="number" min="0" max="${gb(l.most)}" value="${gb(n)}"> GB</label></div>`
+    + (!l.most ? '<div class="meta">This card has none to give: the model needs all of it to start.</div>'
+      : n > l.most ? `<div class="warnline"><b>${gb(l.most)} GB is the most this card can leave:</b> the model needs the rest to start.</div>`
+      : !r ? '' : !n ? `<div class="meta">Nothing is kept for them now: Strata fills this card but for about 1 GB. Blender, Unreal or Twinmotion on this computer need some of it: up to ${gb(l.most)} GB here.</div>`
+      : `<div class="meta"><b>${gb(n)} GB left for other programs:</b> ${esc(name)} keeps about <b>${gb(r.keeps)} GB</b> of this card's ${V}${r.plugins ? `, and the farm's plugins ${gb(r.plugins)}` : ''} (estimated). It answers more slowly: more of it then works from the computer's memory.${r.moves.map((m) => ` ${moves[m]}`).join('')}${t.room ? '' : ' Not tried with this model yet: if it does not start, the settings before come back.'}</div>`
+        + (t.room && v.parallel > 4 && l.cardGb - n < 12 ? '<div class="warnline"><b>More than 4 people at once is too many for what is left of the card:</b> with 8, Strata takes about 1.5 GB of the room you leave, and the last one waits about 50 seconds for a first word.</div>' : ''))
+    + (l.given < l.asked ? `<div class="warnline">You asked for ${gb(l.asked)} GB. With the plugins that are on, this card can leave ${gb(l.given)}: that is what Strata leaves.</div>` : '')
+    + (l.asked && strataServes(s) && t.running && !t.starting && free != null ? `<div class="meta">Asked: <b>${gb(l.asked)} GB</b>. Free on the card now: <b>${gb(free)} GB</b>. What programs already open hold, Windows' own display too, is no longer in it.</div>` : '');
 }
 // Its context is the operator's choice (the owner, 2026-12-31: "we can only warn about gpu and ram usage for many connection"): what everybody's
 // conversations take when they are full, beside what this computer has. Never a refusal.
@@ -1346,14 +1364,16 @@ function strataRoom(t, v) {
   const r = t.room; if (!r) return '<div class="meta">What a longer context takes was not measured with this model: if Strata does not start with it, the settings before come back.</div>';
   const k = v.contextLength / 1024, n = v.parallel, size = esc(fmtK(v.contextLength));
   const say = (x) => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
-  const one = k * r.cardGib, card = one * n, ram = k * r.ramGib * n, left = Math.max(0, r.vramGb - r.modelGib);
+  const one = k * r.cardGib, card = one * n, ram = k * r.ramGib * n, n0 = v.leaveGb || 0, row = t.leave && t.leave.rows[n0], left = row && n0 ? row.context : Math.max(0, r.vramGb - r.modelGib);
+  const has = `${say(left)} GB of its ${esc(String(r.vramGb))}${row && n0 ? `, with ${esc(String(n0))} left for other programs` : ''}`;
+  const fits = Math.max(0, ...(t.windows || []).filter((w) => (w / 1024) * r.cardGib <= left));
   // How much of the ordinary memory Strata gives the copies: its own rule, near enough (8 GB with 64, 25 with 126, read on 2026-12-31).
   const copies = Math.max(8, 0.4 * (r.ramGb - 64));
   return `<div class="meta">${n === 1 ? `A full context of ${size}` : `${n} full contexts of ${size}`}: about <b>${say(card)} GB</b> of the graphics card and <b>${say(ram)} GB</b> of the computer's memory${one > left ? '' : n > 1 ? '. One is set aside from the start, the others grow with the conversations' : ', set aside from the start'}.</div>`
-    + (one > left ? `<div class="warnline"><b>One context alone is more than this card holds beside the model</b> (${say(left)} GB of its ${esc(String(r.vramGb))}). You can try it: Strata may keep part of it in the computer's memory. If it does not start, the settings before come back.</div>`
-      : card > left ? `<div class="warnline"><b>Together, more than this card holds beside the model</b> (${say(left)} GB of its ${esc(String(r.vramGb))}). You can use it: more of the model then works from the computer's memory, and everybody's answers slow down.</div>` : '')
+    + (one > left ? `<div class="warnline"><b>One context alone is more than this card holds beside the model</b> (${has}). ${fits ? `The longest that fits there is ${esc(fmtK(fits))}. ` : ''}You can try it: Strata may keep part of it in the computer's memory. If it does not start, the settings before come back.</div>`
+      : card > left ? `<div class="warnline"><b>Together, more than this card holds beside the model</b> (${has}). You can use it: more of the model then works from the computer's memory, and everybody's answers slow down.</div>` : '')
     + (ram > copies ? `<div class="warnline"><b>The computer's memory keeps about ${say(copies)} GB of conversations.</b> Past that, a long one is read again from its start at each question: for 100,000 tokens, half a minute to more than a minute on a small card.</div>` : '')
-    + (n > 1 && v.contextLength > 32768 && r.vramGb < 12 ? `<div class="meta">For long documents on a card this small, <b>one person at once</b> is much faster: Strata read 128,000 tokens in 13 seconds, and in a minute and a half when it was set for two.</div>` : '');
+    + (n > 1 && v.contextLength > 32768 && r.vramGb - n0 < 12 ? `<div class="meta">For long documents with this little of a card, <b>one person at once</b> is much faster: Strata read 128,000 tokens in 13 seconds, and in a minute and a half when it was set for two.</div>` : '');
 }
 function wireStrata(s) {
   app.querySelectorAll('button[data-strata-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/strata-setup', { id: b.dataset.strataSetup }, b, 'Setting up Strata: its progress shows at the top'); });
@@ -1365,10 +1385,10 @@ function wireStrata(s) {
     post('/lol/admin/strata-model', { id: m.id, action }, b, { serve: 'Switching Strata: its progress shows at the top', remove: `Removing ${m.name}`, download: 'Downloading: its progress shows at the top; the farm keeps serving' }[action]);
   }; });
   const edit = () => {
-    strataEdit = { contextLength: Number(app.querySelector('#stctx').value), parallel: Number(app.querySelector('#stseats').value), vision: !!app.querySelector('#stvis').checked };
+    strataEdit = { contextLength: Number(app.querySelector('#stctx').value), parallel: Number(app.querySelector('#stseats').value), vision: !!app.querySelector('#stvis').checked, leaveGb: Number(app.querySelector('#stleave').value) };
     render(s);
   };
-  for (const id of ['#stctx', '#stseats', '#stvis']) { const el = app.querySelector(id); if (el) el.addEventListener('change', edit); }
+  for (const id of ['#stctx', '#stseats', '#stvis', '#stleave']) { const el = app.querySelector(id); if (el) el.addEventListener('change', edit); }
   app.querySelectorAll('button[data-streset]').forEach((b) => { b.onclick = () => { strataEdit = null; render(s); }; });
   app.querySelectorAll('button[data-strata]').forEach((b) => { b.onclick = () => {
     const action = b.dataset.strata;

@@ -32,6 +32,7 @@
 // graph/takes.mjs; this module only keeps bytes, and says so in a sentence when it will not.
 
 import { t } from '../core/i18n.mjs';
+import { clearFolders } from '../graph/parts/agent-folder.mjs';
 import '../strings/parts-document.en.mjs';
 
 /** Attachment.threadId for every file the Computer keeps (frozen, KF-5). */
@@ -184,6 +185,8 @@ export function install(app) {
    *   failed drop's); `spareFresh`: keep a file kept in the last FRESH_MS (the automatic sweeps)
    */
   async function sweep(o = {}) {
+    // The folder of documents of an Agent box goes the same way, by the same rule (parts/agent-folder.mjs).
+    if (o && o.spareFresh) await clearFolders(app).catch((err) => { console.warn('[lolcomputer] clearing the folders of boxes that are gone failed', err); });
     const r = repo();
     if (!r || typeof r.runTx !== 'function') return 0;
     const only = o && Array.isArray(o.only) ? new Set(o.only.map(String)) : null;

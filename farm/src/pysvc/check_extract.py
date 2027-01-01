@@ -8,6 +8,8 @@ import datetime
 import io
 import os
 import sys
+import tempfile
+import types
 
 import docx
 import openpyxl
@@ -16,6 +18,7 @@ import pymupdf
 from pptx.util import Inches
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ocr_processor  # noqa: E402
 import server  # noqa: E402
 
 wrong = []
@@ -199,6 +202,20 @@ f.update_stream(last, f.xref_stream(last).replace(b"BT", b"/Span <</ActualText (
 p.insert_text((60, 212), "et la suite")
 check("PDF: a line cut by hand does not hide the page's tables", read("cut.pdf", lambda b: f.save(b)), ["case 00 | case 01", "case 10 | case 11", "Une ligne", "et la suite"])
 check("a word cut at the end of a line is whole again", read("cut.txt", lambda b: b.write("un métho\u00addo\u00ad\nlogue univer\u00ad \nsitaire".encode())), ["un méthodologue universitaire"])
+
+# ---- a scanned page's model: kept off the graphics card when its free room is for other programs (OCR_OFF_CARD), and only then
+sent = []
+ocr_processor.requests.post = lambda url, json, timeout: sent.append(json) or types.SimpleNamespace(raise_for_status=lambda: None, json=lambda: {"response": "lu"})
+with tempfile.TemporaryDirectory() as tmp:
+    scan = pymupdf.open()
+    scan.new_page(width=40, height=40)
+    scan.save(os.path.join(tmp, "a.pdf"))
+    scan[0].get_pixmap().save(os.path.join(tmp, "a.png"))
+    for off in (True, False):
+        reader = ocr_processor.OCRProcessor(model_name="m", base_url="http://127.0.0.1:9", off_card=off)
+        for name in ("a.pdf", "a.png"):
+            reader.process_image(os.path.join(tmp, name), preprocess=False)
+check("a scan's request, a PDF then a picture", [m.get("options") for m in sent], [{"num_gpu": 0}, {"num_gpu": 0}, None, None])
 
 print(f"{len(wrong)} wrong" if wrong else "PASS")
 sys.exit(bool(wrong))

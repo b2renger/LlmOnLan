@@ -5,7 +5,7 @@
 
 /** Per box type, the settings only a person may set. */
 export const PERSON_ONLY = Object.freeze({
-  fetch: ['url'], opendata: ['link'], agent: ['hosts'], audio: ['listen'],
+  fetch: ['url'], opendata: ['link'], agent: ['hosts', 'folder'], audio: ['listen'],
   send: ['serialPort', 'serialLabel'], receive: ['serialPort', 'serialLabel'],
   // The home (docs/HOME_ASSISTANT.md): which devices a Home box reads, and the device, action and details of a Home command.
   home: ['entities', 'names'], 'home-command': ['entity', 'name', 'action', 'data'],

@@ -251,7 +251,7 @@ export function endGuest(name) {
  *   remote(projectId: string, url?: string): Promise<any>, token(projectId: string, token: string|null): Promise<any>,
  *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>, capture(rect: any): Promise<any>,
  *   answer(o: any): Promise<any>, canCommand(projectId: string): Promise<any>, commands(): Promise<any>, commandsOff(projectId: string): Promise<any>,
- *   onEvent(fn: (msg: any) => void): void}}
+ *   documents(what: string, id: string, ...args: any[]): Promise<any>, onEvent(fn: (msg: any) => void): void}}
  */
 export function studioDoor() {
   const api = preloadProp('studio', ['prompt', 'stop', 'status', 'serve', 'onEvent']);
@@ -300,6 +300,9 @@ export function studioDoor() {
     // "Export as an app…" (src/main/exportApp.ts): what would go, then the folder; the page never learns where.
     exportPlan: (projectId) => opt('exportPlan', [String(projectId)]),
     exportApp: (projectId, o) => opt('exportApp', [String(projectId), o]),
+    // The folder of documents of a project, or of an Agent box (src/main/documents.ts): state, choose, accept, stop, again, forget, open; refresh, ask and boxes
+    // for LOL Computer. This page never learns where it is.
+    documents: (what, id, ...args) => opt('documents', [String(what), String(id), ...args]),
     // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
     capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),
