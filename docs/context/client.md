@@ -240,7 +240,7 @@
   address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*).
   **For a scene used with the hands the skill starts from a finished page beside it, `hands.html`** (since 2027-01-01; the owner asked for an example "for a more
   complex scene and with hand tracking"): a stage designer's model on the real table, whose pieces are pinched and put elsewhere, scaled and turned with two hands,
-  with buttons for a finger and lamps for a palm; controllers and the mouse do the same. Its part 1 is the scene, which the agent replaces; parts 2 to 4 (the hands,
+  with buttons for a finger and lamps for a palm; controllers and the mouse do the same. Its part 2 is the scene, which the agent replaces; part 1 is what a scene is made with, and the others (the hands,
   the mouse, the headset) serve any scene and are not read. It is longer than a `SKILL.md` may be and the fence refuses the skills' folder, so the agent's tool
   `files` copies it into the project: `copy` from `skill:webxr-quest/hands.html`. `pictures/xr-look.js` plays it with the stand-in's two hands, and `xr-hands.js`
   any page a model wrote. Every bundled `SKILL.md` is at most 10 KB, named

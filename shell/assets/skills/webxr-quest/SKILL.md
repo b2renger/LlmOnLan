@@ -162,21 +162,22 @@ LlmOnLan brings a page that works: a stage designer's model on the real table. I
 two hands scale and turn it, a finger presses buttons, a palm wakes lamps; controllers and the mouse do it too.
 
 1. `files`: action `copy`, path `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first).
-2. **The user wants the example itself:** put `WORDS`, `<title>` and `lang` in the user's language, and stop here.
-3. Else `read` it with `limit: 245`: part 1, THE SCENE. Parts 2 to 4 work for any scene: never read or change them.
-4. Replace part 1's things by yours with `edit`, block by block: nothing of the stage stays. `WORDS`, `<title>`, `lang` too.
+2. **The user wants the example itself:** put `lang`, `<title>`, `WORDS`, `TIMES` and "Start again" in the user's language, and stop here.
+3. Else `read` it with `limit: 255`: part 1, what a scene is made with, and part 2, THE SCENE. The rest serves any scene:
+   never read or change it.
+4. Put your scene in place of part 2, between its two braces, one `edit` a block: nothing of the stage stays. Then
+   `WORDS`, `<title>` and `lang`.
 
-Parts 2 to 4 use these names: `scene`, `model`, `room`, `RADIUS`, `facing`, `back`, `solids` (what a piece can stand on,
-or `[]`), `handle` (or `null`), `everyFrame`, `WORDS.screen .ar .vr .depth .noDepth`, and:
+Set `TABLE` (false: the things float before the person, as planets do) and `RADIUS`. Part 1 gives the rest and says how:
 
-- `take(thing, x, y, z, turn, floats)`: a mesh or group. Let go, it falls on what is below; `floats` true
-  (planets, letters in the air): it stays where it is left.
-- `button(cap, act)`, as in `addButton`. `touch(thing, act)`: a fingertip comes into it.
-- `near(thing, (n) => …)`: each frame, n from 0 to 1 as an open palm comes near (a flower opens).
+- `take(thing, x, y, z, turn)`: a mesh or group to pinch. `touch(thing, act)`: a fingertip comes into it. `near(thing,
+  (n) => …)`: an open palm comes near (a flower opens).
+- `addButton(colour, words, act)`: a button beside the model. `light(…)`: the sun, the sky, day and night.
+- `piece(paint(shape, colour), …)`: several shapes in one mesh. `lathe`, `cut`, `label`: turned, cut out, written.
+- If needed: `solids.push(…)` (what pieces stand on), `handle = …`, `everyFrame = (dt) => …`.
 
-Metres, within reach of a seated person: `model` 40 to 60 cm wide, `RADIUS` half of it, a piece 3 to 12 cm. All is in
-`model`, but buttons. On a table, y = 0 is its top. In the air: `room` empty, `handle` null, things at y = 0.2 to 0.5.
-Stay under 100 meshes (`piece` joins shapes in one), 100,000 triangles, one shadow.
+Metres, within reach: the whole 40 to 60 cm wide, a piece 3 to 12 cm. On a table y = 0 is its top; in the
+air, things at y = 0.1 to 0.5. Stay under 100 meshes, 100,000 triangles, one shadow.
 
 ## On a real table: hit test, anchors, planes
 
@@ -195,9 +196,9 @@ mark.visible = !!pose;
 if (pose) mark.matrix.fromArray(pose.transform.matrix);   // on "select", copy the object there with mark.matrix.decompose(...)
 ```
 
-- **Anchor** (stays at its real place): in the loop only, `frame.getHitTestResults(hits)[0].createAnchor().then((a) => {
+- **Anchor** (stays in place): in the loop only, `frame.getHitTestResults(hits)[0].createAnchor().then((a) => {
   anchor = a; })`, then each frame `frame.getPose(anchor.anchorSpace, renderer.xr.getReferenceSpace())`.
-- **Planes** (the walls and tables of the headset's room setup): `renderer.xr.addEventListener("planesdetected", (e) =>
+- **Planes** (walls and tables, from the room setup): `renderer.xr.addEventListener("planesdetected", (e) =>
   …)`; `e.data.detectedPlanes` is a Set; a plane has `orientation`, `polygon`, `semanticLabel`, and its place is
   `e.data.getPose(plane.planeSpace, renderer.xr.getReferenceSpace())`.
 

@@ -59,9 +59,10 @@ function probe() {
     };
     P.two = async () => {
         const list = some(40); if (!list.length) return { none: true }; const big = [...list].sort((a, b) => where(b).r - where(a).r)[0]; const mid = [0, 1, 2].map((i) => list.reduce((n, t) => n + where(t).c[i], 0) / list.length); const out = {};
-        const places = [...(P.taken ? [['thing', () => where(P.taken)], ['thing, aimed at', () => { const w = where(P.taken); return { ...w, c: [w.c[0], w.c[1], w.c[2] + .35] }; }]] : []), ['air', () => ({ c: [mid[0], mid[1] + .05, mid[2] + .1], r: .3 })], ['biggest', () => where(big)]];
+        const behind = (w, r = w.r, from = .35 + w.r) => ({ ...w, r, c: [w.c[0], w.c[1], w.c[2] + from] });   // as far as `pick` aims from
+        const places = [...(P.taken ? [['thing', () => where(P.taken)], ['thing, aimed at', () => behind(where(P.taken))], ['its middle, aimed at', () => behind(where(P.taken), .015)], ['its middle, aimed at from 18 cm', () => behind(where(P.taken), .015, .18)], ['its middle', () => ({ ...where(P.taken), r: .015 })]] : []), ['air', () => ({ c: [mid[0], mid[1] + .05, mid[2] + .1], r: .3 })], ['biggest', () => where(big)]];
         for (const [name, at] of places) {
-            await away(); const w = at(); const d = Math.min(.12, Math.max(.02, w.r * .7)); await X.to({ 0: { x: w.c[0] - d, y: w.c[1], z: w.c[2] }, 1: { x: w.c[0] + d, y: w.c[1], z: w.c[2] } }, 5); await X.pass(2);
+            await away(); const w = at(); const d = Math.min(.12, Math.max(.01, w.r * .7)); await X.to({ 0: { x: w.c[0] - d, y: w.c[1], z: w.c[2] }, 1: { x: w.c[0] + d, y: w.c[1], z: w.c[2] } }, 5); await X.pass(2);
             const s0 = list.map((t) => where(t)); await X.pinch(0, true); await X.pinch(1, true); const D = d + .1;
             await X.to({ 0: { x: w.c[0] - D }, 1: { x: w.c[0] + D } }, 10); await X.pass(3); const s1 = list.map((t) => where(t)); const grown = s1.filter((v, i) => v.s / s0[i].s > 1.15).length;
             const k = Math.PI * 40 / 180; await X.to({ 0: { x: w.c[0] - D * Math.cos(k), z: w.c[2] + D * Math.sin(k), yaw: k }, 1: { x: w.c[0] + D * Math.cos(k), z: w.c[2] - D * Math.sin(k), yaw: k } }, 12); await X.pass(3);
@@ -87,7 +88,7 @@ function probe() {
         await away(); await X.pass(20); const not = await alone(); const out = {};
         const tipAt = (c) => ({ x: c[0], y: c[1] - .013, z: c[2] + .02, yaw: 0 });
         for (const t of some(24)) {
-            const c = where(t).c; const from = [c[0], c[1] + .084, c[2] + .112]; await X.to({ 1: tipAt(from) }, 2); const a = look();
+            const c = where(t).c; const from = [c[0], c[1] + .084, c[2] + .112]; const a = look(); await X.to({ 1: tipAt(from) }, 2);
             await X.to({ 1: tipAt([c[0], c[1] - .003, c[2] - .004]) }, 8); await X.pass(2); const b = look(); await X.to({ 1: tipAt(from) }, 4); await X.to({ 1: { x: .55, y: .95, z: 0 } }, 3); await X.pass(12); const d = look();
             const during = differ(a, b, not).filter((k) => / shown$|^words$/.test(k) || (a.get(k) || '').split(' ').pop() !== (b.get(k) || '').split(' ').pop()); const lasting = differ(a, d, not);
             if (during.length && !out.during) out.during = during.length; if (lasting.length) { out.lasting = { things: lasting.length, r: +where(t).r.toFixed(3) }; break; }
@@ -127,6 +128,10 @@ async function flat(p) {
             p.held = () => p.run(`__probe.whereNow(${i})`); const c = await mouse(p, q2.x, q2.y, 90, -20); p.held = null; if (far(c, b) > .02 + 2 * drift) out.drag = true;
         }
         if (!out.click) { const was = new Map(await p.run('__probe.seen()')); const q3 = (await p.run('__probe.onScreen()'))[i]; if (q3 && q3.in) { await mouse(p, q3.x, q3.y, 0, 0); p.win.webContents.sendInputEvent({ type: 'mouseMove', x: 3, y: 3 }); await wait(900); const now = await p.run('__probe.seen()'); if (now.some(([k, v]) => was.get(k) !== v && !still.includes(k))) out.click = true; } }
+    }
+    if (!out.click) for (let i = 0; i < await p.run("document.querySelectorAll('button').length"); i += 1) {   // the page's own buttons are for the mouse too
+        const was = new Map(await p.run('__probe.seen()')); await p.run(`document.querySelectorAll('button')[${i}].click()`, true); await wait(1200); const now = await p.run('__probe.seen()');
+        if (now.some(([k, v]) => k !== 'words' && was.get(k) !== v && !still.includes(k))) { out.click = 'button'; break; }
     }
     return out;
 }

@@ -271,8 +271,8 @@ remplace le décor par une nature morte"*). A scene you ask for directly starts 
 | Press a button, touch somebody | one fingertip | click |
 | Wake the footlights | an open palm, close above them | point at them |
 
-With the controllers, the trigger does what the pinch does, at a distance. In `index.html`, part 1 is the scene, made to be changed;
-parts 2 to 4 (the hands, the mouse, the headset) work for any scene.
+With the controllers, the trigger does what the pinch does, at a distance. In `index.html`, part 2 is the scene, made to be changed;
+part 1 is what a scene is made with, and the others (the hands, the mouse, the headset) work for any scene.
 
 The headset is on the same Wi-Fi as this computer:
 1. Look at the page in the **Preview** first (LlmOnLan then puts three.js in the project), and press **Share on the LAN**. Leave

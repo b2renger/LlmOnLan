@@ -14,7 +14,6 @@ function behind() {
     const c = document.createElement('canvas'); const w = innerWidth; const h = innerHeight; c.width = w; c.height = h; c.style = 'position:fixed;inset:0;z-index:-1'; document.documentElement.style.background = 'none'; document.body.style.background = 'none'; document.body.append(c);
     const N = h; const g = c.getContext('2d'); const COLOUR = { table: [176, 150, 122], floor: [120, 116, 112], wall: [205, 206, 204], far: [190, 192, 192], hand: [222, 170, 138] };
     window.__room = () => ['left', 'right'].forEach((eye, k) => { const { far, what, light } = __xr.look(eye, N); const img = g.createImageData(N, N); for (let j = 0; j < N; j += 1) for (let i = 0; i < N; i += 1) { const at = (N - 1 - j) * N + i; const o = (j * N + i) * 4; const col = COLOUR[what[at]]; const f = light[at] * (what[at] === 'hand' ? 1 : .8 + .2 / Math.max(1, far[at])); for (let r = 0; r < 3; r += 1) img.data[o + r] = col[r] * f; img.data[o + 3] = 255; } g.putImageData(img, k * N, 0); });
-    document.getElementById('bar').style.display = 'none';
 }
 /** In the page: what a gesture changed, read from the scene itself. */
 function reader() {
@@ -30,7 +29,7 @@ app.whenReady().then(async () => {
         await p.run('Object.assign(__xr.head, { x: 0.02, y: 1.25, z: -0.02, pitch: -0.62, apart: 0.064, angle: 62 }); __xr.real = "table"; __xr.noise = 0.008; __xr.fine = 256;');
         await p.run('[__xr.hands[0], __xr.hands[1]].forEach((h, i) => Object.assign(h, { x: i ? .33 : -.33, y: .86, z: -.3 }))');
         if (!(await press(p, mode === 'ar' ? 'immersive-ar' : 'immersive-vr'))) { console.log(JSON.stringify({ mode, none: true })); p.win.destroy(); continue; }
-        await p.run(INJECT); await p.run(`(${reader.toString()})()`); if (mode === 'ar') await p.run(`(${behind.toString()})()`);
+        await p.run(INJECT); await p.run(`(${reader.toString()})()`); await p.run("document.getElementById('bar').style.display = 'none'"); if (mode === 'ar') await p.run(`(${behind.toString()})()`);
         await p.run('__xr.pass(40)');
         const shot = async (name) => { await p.run(`(async () => { await __xr.pass(3); ${mode === 'ar' ? '__room();' : ''} await __xr.pass(1); })()`); await wait(200); fs.writeFileSync(path.join(out, `${mode}-${name}.png`), (await p.win.webContents.capturePage()).toPNG()); };
         const say = (o) => console.log(JSON.stringify({ mode, ...o }));

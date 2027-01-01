@@ -97,18 +97,21 @@ export default (test) => {
     // r187's own shader for the room's depth writes no colour: WebGL 2 then refuses the drawing unless colour is masked, and nothing is hidden.
     const depthShader = module.slice(module.indexOf('const _occlusion_fragment'), module.indexOf('class WebXRDepthSensing'));
     assert.ok(depthShader.includes('gl_FragDepth') && !depthShader.includes('gl_FragColor'), 'three.js has changed its depth shader: is the line below still needed?');
-    // What the skill says of the page with the hands: the way to it, how many lines part 1 ends in, and the names the other parts need.
+    // What the skill says of the page with the hands: the way to it, how many lines it reads (parts 1 and 2), and the names part 1 gives a scene.
     assert.ok(md.includes('`skill:webxr-quest/hands.html`'));
     assert.doesNotMatch(html.replace(/<title>.*?<\/title>/, ''), /https?:\/\/|@import|\burl\(/, 'nothing from the internet');
-    const head = html.split('\n').slice(0, Number((md.match(/`limit: (\d+)`/) || [])[1])); const two = head.findIndex((l) => l.includes('= 2. THE HANDS ='));
-    assert.ok(two > 0 && head.length - two < 20, `part 2 starts at line ${two + 1}, and the skill reads ${head.length}`);
-    const one = head.slice(0, two).join('\n'); const rest = html.slice(html.indexOf('= 2. THE HANDS ='));
-    const use = md.slice(md.indexOf('Parts 2 to 4 use these names:'), md.indexOf('Metres, within reach'));
-    for (const n of ['scene', 'model', 'room', 'RADIUS', 'facing', 'back', 'solids', 'handle', 'everyFrame', 'take', 'button', 'touch', 'near']) {
-      assert.ok(use.includes(`\`${n}`), `the skill does not name ${n}`);
-      assert.match(one, new RegExp(`(?:const|let|function|,) ${n}\\b`), `part 1 does not make ${n}`);
+    const at = (/** @type {string} */ title) => { const i = html.split('\n').findIndex((l) => l.includes(`= ${title} =`)); assert.ok(i > 0, title); return i; };
+    const [one, two, three] = ['1. WHAT A SCENE IS MADE WITH', '2. THE SCENE', '3. THE HANDS'].map(at); const limit = Number((md.match(/`limit: (\d+)`/) || [])[1]);
+    assert.ok(limit > three && limit - three < 20, `part 3 starts at line ${three + 1}, and the skill reads ${limit}`);
+    const made = html.split('\n').slice(one, two).join('\n'); const given = md.slice(md.indexOf('Set `TABLE`'), md.indexOf('Metres, within reach'));
+    for (const n of ['take', 'touch', 'near', 'addButton', 'light', 'piece', 'paint', 'lathe', 'cut', 'label', 'solids', 'handle', 'everyFrame']) {
+      assert.match(given, new RegExp(`\\b${n}\\b`), `the skill does not name ${n}`);
+      assert.match(made, new RegExp(`^(?:const|let|function) ${n}\\b`, 'm'), `part 1 does not make ${n}`);
     }
-    for (const [, n] of rest.matchAll(/\bWORDS\.(\w+)/g)) assert.ok(use.includes(`.${n}`), `the skill does not name WORDS.${n}`);
+    // Another scene in place of ours needs no name of ours: parts 1, 3, 4 and 5 compile and use nothing that only part 2 made.
+    const rest = html.split('\n').filter((_, i) => i < two || i >= three).join('\n'); const scene = html.split('\n').slice(two, three).join('\n');
+    assert.match(scene, /^const TABLE = true;[^\n]*\nconst RADIUS = [\d.]+;[^\n]*\n\{[^\n]*\n[\s\S]*\n\}\n\n?$/m, 'TABLE and RADIUS, then a block of its own');
+    for (const [, n] of scene.matchAll(/^(?:const|let|function) (\w+)/gm)) if (!['TABLE', 'RADIUS'].includes(n)) assert.doesNotMatch(rest.replace(/\/\/.*$/gm, ''), new RegExp(`(?<![\\w.])${n}\\(`), `another part calls ${n}, which the scene makes`);
   });
 
   // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be
