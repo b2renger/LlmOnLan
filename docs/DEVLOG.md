@@ -44,6 +44,14 @@ Checked: harness `k75` by real clicks, with a small home of its own and two stan
 - **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
 - **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
 
+## 2027-01-01 (23:18), by night: **p5.js is given to a LOL Vibe project, as three.js is** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 1, for v0.2.39)
+- **What a person gets:** a p5 sketch works without the internet, *Export as an app* and the share take p5 with it, and the page is checked after the reply: it was *not checked* until now.
+- **How:** a page that asks for `vendor/p5/p5.min.js` gets p5.js 1.11.13 and its LGPL licence, copied from the files LOL Computer draws with: the installer does not grow. The agent learns the path from one line in its first words, 86 tokens; a skill would have cost 121 in every conversation, and 463 more when read.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
+- **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
+- **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
+- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+
 ## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
 The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
 `check_extract.py`, red on the reader of `main` (c81f661f).

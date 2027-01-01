@@ -437,6 +437,7 @@ function wireStudio() {
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
         threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
         scultaLib: path.join(__dirname, '..', '..', 'assets', 'sculta-0.6.0'),
+        p5Lib: require(STUDIO_BUILD).p5Files(path.join(__dirname, '..', '..', 'renderer', 'chat')),
         pageLibs: path.join(__dirname, '..', '..', 'assets', 'agent-page'),
         pageAsks: pageRuns.handle,
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.
