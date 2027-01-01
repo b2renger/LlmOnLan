@@ -21,7 +21,7 @@ export default async (test) => {
     const f = film(one, two); assert.equal(tidyCharts(f, [table]), f); assert.equal(tidyCharts(film(one, { ...two, chart: { ...chart, names: 'MOIS' } }), [table]).shots[1].chart.names, 'Mois'); assert.equal(titleWords(chart), 'Le plus fort :');
   });
   await test('charts: the agent is told the columns, and how a chart is written; nothing in a film without a table', () => {
-    const told = aboutTables([table]); assert.match(told, /table-1: 24 rows\. Columns: "Mois" \(names\), "Visiteurs" \(number\), "Part \(%\)" \(share\)/); assert.doesNotMatch(told, /Visites\.csv|lol-table/); assert.ok(told.length < 2200, String(told.length)); assert.equal(aboutTables([]), ''); assert.equal(aboutTables([{ ...table, columns: [table.columns[0]] }]), '');
+    const told = aboutTables([table]); assert.match(told, /table-1: 24 rows\. Columns: "Mois" \(names\), "Visiteurs" \(number\), "Part \(%\)" \(share\)/); assert.doesNotMatch(told, /Visites\.csv|lol-table/); assert.match(told, /names \{top\} gives \{max\}, never \{total\}/, 'three films of three gave the best month the total of two years (2027-01-01)'); assert.ok(told.length < 2400, String(told.length)); assert.equal(aboutTables([]), ''); assert.equal(aboutTables([{ ...table, columns: [table.columns[0]] }]), '');
   });
   await test('charts: a chart is its line of the list, with no program: never to draw, never looked at', () => {
     const f = film(one, two); const paths = ['film.json', 'index.html', 'shots/01-a/shot.mjs']; assert.ok(isChart(two) && !isChart(one) && !isChart({ chart: 'x' })); assert.equal(fileOf(two), 'film.json'); assert.equal(sourceOf(two), 'film.json'); assert.equal(programOf(two), ''); assert.deepEqual(toDraw(f, ['film.json']), ['01-a']);

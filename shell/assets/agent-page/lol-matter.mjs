@@ -214,11 +214,12 @@ const pace = globalThis.lolPace = globalThis.lolPace || { want: 'film', ms: 0 };
 const STEPS = [1, 0.75, 0.5, 0.35, 0.25];
 const sizeFor = (W, H) => (pace.want === 'draft' ? 0.5 : pace.want === 'play' ? STEPS.find((k) => pace.ms * W * H * k * k / 1e6 < 30) || 0.25 : 1);
 
-const blind = () => (/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'cette fenêtre ne sait pas dessiner la matière et la lumière (WebGL 2) : prends un autre style, puis refais ce plan.' : 'this window cannot draw matter and light (WebGL 2): take another style, then make this shot again.');
+/** `ours`: a sentence of ours alone, which a chart may say too: it hides every other error, that would quote a cell of the table (lol-chart.mjs ▸ chartShot). */
+const blind = () => Object.assign(new Error(/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'cette fenêtre ne sait pas dessiner la matière et la lumière (WebGL 2) : prends un autre style, puis refais ce plan.' : 'this window cannot draw matter and light (WebGL 2): take another style, then make this shot again.'), { ours: true });
 let G = null;
 function gpu() {
-  if (G) return G; const c = document.createElement('canvas'); const refused = refusal(c); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw refused() || new Error(blind());
-  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error(blind());
+  if (G) return G; const c = document.createElement('canvas'); const refused = refusal(c); const gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) throw refused() || blind();
+  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw blind();
   const make = (fs) => { const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const u = {}; return { p, at: (n) => (u[n] === undefined ? (u[n] = gl.getUniformLocation(p, n)) : u[n]) }; };
   c.addEventListener('webglcontextlost', () => { G = null; placed.length = 0; cutsNew = true; prints.forEach((_, k) => printsNew.add(k)); for (const w of Object.values(walls)) w.tex = null; });   // a card that was reset draws the next picture anew
   gl.bindVertexArray(gl.createVertexArray()); G = { c, gl, main: make(FS), down: make(DOWN), blur: make(BLUR), dof: make(DOF), end: make(FINISH), rt: {}, tex: {} };

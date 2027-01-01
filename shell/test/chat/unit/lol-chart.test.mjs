@@ -1,6 +1,6 @@
 // lol-chart.mjs: what a chart of LOL Motion shows is in the table, or worked out from it. The numbers here are counted by hand.
 import assert from 'node:assert/strict';
-import { chartOf, aliasOf, sent, received, flatChart, moment, momentsOf, writer, FILLS } from '../../../assets/agent-page/lol-chart.mjs';
+import { chartOf, chartShot, aliasOf, sent, received, flatChart, moment, momentsOf, writer, FILLS } from '../../../assets/agent-page/lol-chart.mjs';
 
 const NB = '\u00a0';
 const table = (rows, kind = 'names', unit = '', num = unit === '%' ? 'share' : 'number') => ({ id: 'table-1', name: '', columns: [{ name: 'Mois', kind, unit: '' }, { name: 'Visiteurs', kind: num, unit }], rows });
@@ -118,5 +118,12 @@ export default async (test) => {
   await test('a chart: what the film\'s check quotes holds no cell, a name nor a figure', () => {
     const d = chartOf(line({ title: 'Le mois le plus fort : {top}' }), table(year), {}); const as = aliasOf(d); assert.equal(as('Le mois le plus fort : mars'), 'Le mois le plus fort : {top}'); assert.equal(as('plus fort : mars'), 'Le mois le plus fort : {top}', 'one of its lines');
     for (const s of ['janvier', 'mars', 'avril', `1${NB}204`, '1 204', '212', 'jan…ier', 'Visiteurs']) assert.doesNotMatch(as(s), /jan|mars|avril|1.?204|212/, s); assert.match(as('mars'), /^label \d+ of the chart$/); assert.equal(as('mars'), as('mars'));
+  });
+  await test('a chart that cannot be drawn: never the words of the error, which may quote a cell; but a window without 3D says what to do (GitHub\'s Intel Mac, 2027-01-01)', async () => {
+    const d = chartOf(line(), table(year), { lang: 'en' }); const box = (/** @type {any} */ _g, /** @type {string} */ x, /** @type {any} */ o) => ({ left: o.x, right: o.x + x.length * o.size * 0.5, top: o.y, bottom: o.y + o.size * 1.2, size: o.size }); const g = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
+    const k = (/** @type {string} */ name) => ({ name, colors: { a: '#aa0000', ground: '#ffffff', letters: '#000000' }, hex: () => '#336699', title: box, text: box, shape() { throw new Error('cannot draw “mars”'); }, line() {} }); const T = { seconds: 5, width: 1920, height: 1080 };
+    const flat = await chartShot(d, k('affiche')); assert.throws(() => flat.draw(g, 4, T), (/** @type {any} */ e) => e.message === 'the chart could not be drawn.');
+    const was = /** @type {any} */ (globalThis).document; /** @type {any} */ (globalThis).document = { documentElement: { lang: 'en' }, createElement: () => ({ addEventListener() {}, getContext: () => null }) };
+    try { const solid = await chartShot(d, k('matiere')); assert.throws(() => solid.draw(g, 4, T), /WebGL 2\): take another style/); } finally { /** @type {any} */ (globalThis).document = was; }
   });
 };

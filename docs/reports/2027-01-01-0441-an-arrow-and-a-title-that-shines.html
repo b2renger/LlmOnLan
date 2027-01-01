@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An arrow on a thing, and a title that shines, in every style</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 04:41 · <a href="index.html">all the reports</a></p>
+<h1>An arrow on a thing, and a title that shines, in every style</h1>
+<p class="lead">In v0.2.39, two things you can ask of a film work in <b>Matter and light</b> only: an arrow or a circle on a thing, and words that shine. They now work in the seven drawn styles too. This is for v0.2.40: it is built and tested, and not in v0.2.39.</p>
+</header>
+<main>
+<h2>Before, and now</h2>
+<p>The same request to the farm’s model, on the same films: <i>“Le titre du premier plan brille. Dans le plan 3, une flèche montre ce qui compte, et le suit s’il bouge.”</i></p>
+<figure><img src="assets/2027-01-01/marks-papier.webp" alt="Cut paper, before and now. Before, a black stroke crosses the friend’s face and the title is plain. Now a red paper arrow points at the heart, and the title stands on gold paper"><figcaption>Cut paper, before on the left. The model drew the arrow by hand, over a face, and put small stars round the title.</figcaption></figure>
+<figure><img src="assets/2027-01-01/marks-others.webp" alt="Comic and poster, before and now: an arrow on a hair tie, and one on the door of a school"><figcaption>A comic and a poster, before on the left. Here the new arrow is better drawn but less exact: it shows the ponytail and the school, where the old one showed the hair tie and the door.</figcaption></figure>
+<h2>The figures</h2>
+<p>Three styles, three films each, before and after: 18 films, all looked at.</p>
+<table>
+<tr><th></th><th>Before</th><th>Now</th></tr>
+<tr><td>Time for the request, on average</td><td>184 seconds</td><td>78 seconds</td></tr>
+<tr><td>The arrow ends exactly where you would want it</td><td>6 of 9</td><td>6 of 9</td></tr>
+<tr><td>It covers a face</td><td>3 of 9</td><td>none</td></tr>
+<tr><td>It follows when the view moves</td><td>9 of 9</td><td>8 of 9</td></tr>
+<tr><td>The title itself shines</td><td>none</td><td>9 of 9</td></tr>
+</table>
+<p>The time falls because the model no longer works out angles: it names the thing, and LlmOnLan finds where it is and from which side the arrow hides least.</p>
+<p><b>The arrow is not more exact than before.</b> When the model names a large thing, the school, the arrow points at the whole of it. Asking for <i>“la porte”</i> should help; that was not tried.</p>
+<p>After the first pictures, LlmOnLan’s drawing was corrected twice, and the “now” films were drawn again from the same answers of the model.</p>
+<h2>A shot is blamed by its right number</h2>
+<p>When you wrote <i>“Dans le plan 3, une flèche…”</i>, the look that LlmOnLan takes at the film could ask shot 5 for that arrow: it was not told the shots’ numbers. In twelve looks, it blamed the wrong shot twelve times. Told the numbers, never. A look takes about a quarter longer.</p>
+<h2>What to know</h2>
+<ul>
+<li>Four styles (two-colour print, notebook, clay and neon) were looked at on films we wrote, not on films made by the model.</li>
+<li>A circle was never asked of the model, only drawn by us.</li>
+<li>In a comic, a thing the model draws by hand has no name, so it still works out its place: these are the slowest, up to 218 seconds.</li>
+</ul>
+</main>
+</body>
+</html>

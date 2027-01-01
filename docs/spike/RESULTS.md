@@ -4493,3 +4493,60 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## LOL Motion: the films' bench (2027-01-01, 01:43 to 04:28, Qwen4 on Basalt, spark-59f9)
+
+Step 0 of [MOTION_IDEAS_PLAN](../plans/MOTION_IDEAS_PLAN.md): four sentences in French, three silent films each, made with the client at `dcc24eb1` (v0.2.39 before its last repairs).
+
+**How.** The real client, a new profile for each film: the sentence is typed in LOL Motion, the table goes in *Give it a table…*, **Make the film** is pressed and nothing else; the style (Poster) and the colours are those of the form. The agent, the film's check, the look and their corrections do the rest.
+The words and the figures are counted by the runner ([films-bench.cjs](runs/motion/films-bench.cjs), its sentences and its table in [films-bench.json](runs/motion/films-bench.json)). The pictures: six moments of each shot on one sheet, read by an agent that did not know how they were made, nor what the one who ran the bench had counted ("could a teacher show this shot as it is?").
+A stand-in answers in place of Open WebUI, which LOL Motion does not use, and the films are drawn by the processor.
+
+| Film | Words kept | Figures | Seconds, asked and made | Every shot drawn, then finished | Corrections: check + look | The check at the end | Shots right, by eye | The worst seen |
+|---|---|---|---|---|---|---|---|---|
+| table 1 | 1 of 1 | right | 20, 20 | 141 s, 322 s | 0 + 1 | nothing | 2 of 3 | *"Le mois le plus fort : octobre 2026, au total 38 023 entrées"*: reads as October's own figure |
+| table 2 | 1 of 1 | right | 20, 20 | 86 s, 183 s | 0 + 1 | nothing | 2 of 3 | the same sentence, in other words |
+| table 3 | 1 of 1 | right | 20, 20 | 98 s, 168 s | 0 + 1 | nothing | 1 of 3 | the same; red books on a red ground |
+| turntable 1 | 1 of 1 | | 8, **20** | 267 s, 436 s | 0 + 2 | nothing | 2 of 4 | the turn is a teapot squashed to a blade, twice |
+| turntable 2 | 1 of 1 | | 8, **20** | 142 s, 287 s | 0 + 1 | nothing | 3 of 3 | seen from above, the plate looks like a clock |
+| turntable 3 | 1 of 1 | | 8, **20** | 195 s, 338 s | 0 + 2 | nothing | 0 of 4 | the teapot rolls head down, then leaves the picture; no turntable |
+| poem 1 | 5 of 5 | | 20, 20 | 118 s, 499 s | 1 + 2 | nothing | 1 of 5 | the morning light is a yellow block that hides the table and the board |
+| poem 2 | 5 of 5 | | 20, 21 | 155 s, 1,101 s | 2 + 2 | a figure cut by the edge | 1 of 4 | windows and figures cut by the top edge, words over them |
+| poem 3 | 5 of 5 | | 20, 20 | 275 s, 356 s | 0 + 0 | nothing | 2 of 5 | rain and windows that nobody can recognise |
+| egg 1 | 1 of 1 | | 10, 10 | 299 s, 1,044 s | 0 + 2 | nothing | 0 of 3 | a yellow egg on a yellow disc, then a **red yolk** |
+| egg 2 | 1 of 1 | | 10, 10.5 | 391 s, 968 s | 0 + 2 | nothing | 3 of 3 \* | as made: two white discs over the title and the bowl, the library's fault |
+| egg 3 | 1 of 1 | | 10, 10 | 451 s, **not finished** at 1,201 s | 0 + 2 | nothing | 1 of 4 | a piece of egg goes through the bottom of the bowl |
+
+\* Read on the film drawn again with the library of `dcc24eb1` and only the repair of fault 1 below: the same programs, no new request. As made, its three shots hold shapes drawn wrong, and shots 1 and 3 show it: a huge blue and white form at 0.9 s, two discs over the title. The backdrop `trame` has two half discs drawn too small, hard to see, in turntable 1 (shots 1 and 4), turntable 3 (1, 2 and 4) and table 2 (1); the two turntables were read repaired, table 2 as made. The eight others hold none.
+
+**In short.** No shot broke, all 24 asked texts are there letter for letter, every figure on screen is in the table or its right total. **18 shots of 44 can be shown as they are** (16 as they were made: egg 2 then loses shots 1 and 3, as the one who ran the bench saw it). The charts are right and quick, but all three table films end on a sentence that gives October the total of two years. A thing that moves (a teapot, a hand, a pencil) mostly is not.
+Every shot is drawn after 3 minutes (median; 86 to 451 s), the film is finished after 6 min 36 (median; four took more than 16 minutes, one of them not finished at 20, where the runner stops, not the client). Other work was on the same Spark for most of the films, so the times are a class's rather than a quiet evening's.
+
+**The same table left in the sentence (one film, not in the table above).** The agent drew its own bars and copied the 23 figures right, August 2025 left empty. Its last shot is better than the three of the chart: *octobre 2026, 2 876 entrées* and, apart, *38 023*. The price: every shot drawn at 466 s and the film finished at 789 s
+(median of the three others: 98 s and 183 s), two corrections of the check, the months in tiny letters, and the rows went to the farm's model, which the form says.
+
+### The faults, and whose they are
+
+**The product's, each seen in a film and then found in the code** (at `eda00167`, 2 and 4 have the same code, and 3 was read there again, not run):
+
+1. **The library read many SVG arcs wrong** (`lol-shapes.mjs`, `path()`, since v0.2.33): two flags were looked for inside the end point of an arc, so `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z` came out 315 by 211 in place of 98 by 98.
+   Of 20,000 circles of two arcs: 4 % wrong in whole numbers, 28 % in numbers as a program works them out. In egg 2 two drops of 14 pixels were taller than the bowl, and the agent thought for 240 s and 137 s without finding it: its own program was right. Repaired in v0.2.39. It may have cost egg 1 too: the look spoke twice of a large white form across its last shot, gone at the end, and its first state was not kept. The four flat ready-made films have none; the two in *matter and light* were not read.
+2. **A seated person seems to sit on nothing in the library's own classroom**: the stool is yellow (`c`) by default and so is the floor of `classe` (`lol-subjects.mjs`). All three poems have it.
+3. **A correction of the look whose cause is in `look.mjs` is undone** and the agent is not told: egg 1 (twice, 733 s of corrections, and the yolk is still red) and turntable 1.
+4. **In a pasted table, a row with one cell filled cuts the table in two** when the cells are separated by `;` or `,` (tabs are right): the 24 months here, August 2025 being empty, are offered as 8 lines, then as 16 without their names. Not in the twelve films; seen on the way to the pasted one (`tables.mjs`, `firstIn`).
+5. On the chart's line, **the label of the month that the sentence names can hide the peak** when that month is the one beside it. Seen in a trial film, before the twelve. Repaired in v0.2.39.
+
+**The request's and the guide's:**
+
+- **Eight seconds became twenty, three times of three.** *"fait un tour complet […] en 8 secondes"* was read as the length of the turn; the form says 20 and the request *"about 20 seconds unless I said another length"*. The sentence can be read both ways.
+- **Nothing tells the agent how a thing turns on itself in a flat style:** `turntable` is in the guide of the 3D styles only. It took `turn`, which tips it over like a wheel (turntable 3), squashed it (1) or went to look from above (2, the good one).
+- **The chart of one big number has one sentence and one figure.** Asked for the strongest month **and** the total, the agent put both in the sentence, three times of three, and 2 876 is not in that shot.
+- **A thing takes the colour of what is behind it:** egg, pencil, books, lid, stool: in about nine of the 26 shots that are wrong, more than any other fault. The guide says it of white and ink only, and the check looks at words, not at things.
+
+**The corrections are most of the wait, and 10 of the 17 shots that the look named are still wrong after them.** It made 32 remarks; of the 7 shots that are right at the end, 2 are so only with the library's repair. Nobody judged them before the correction. Of the 26 shots that are wrong, 14 were named neither by the look nor by the check; it found *nothing to correct* in poem 3.
+It did turn a teapot back on its feet at the end of turntable 3, and gave a missing book to a reader. In egg 3 its first correction made the last shot worse: the white of the egg now covers the rim of the bowl.
+
+**The language.** The client says `en-US` on this French computer, so every film began with `"lang": "en"`. The agent changed it to `fr` in 11 of 12; in the one left, no figure shows it. The words on screen are in French in all twelve, and so are the figures (*38 023*) and every remark of the look; poem 3, the one left in English, had no figure and no remark, so what it would have said is not known. What the check says is in English in the French films too (*the text … goes over …: move one of the two*), like the frame of every correction. The choice costs it: it thinks about it for 900 to 8,300 characters a film.
+
+**Not checked.** One style of eight, one model, one evening, three draws: a film more or less proves nothing. Still pictures: how a movement feels was judged by nobody. One reader for the count by eye; the one who ran the bench had let about five more shots pass, three of them the table's sentence.
+The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a picture) were not measured. Nothing compares this with v0.2.38. Two films made first are set apart (the folder's name told the agent that it was a bench). The graphics card, the sound, the `.mp4` and the film's page outside the client were not tried here.

@@ -46,6 +46,8 @@ registerStrings('agent', {
   goAhead: 'Go ahead',
   tipGoAhead: 'Carry out this plan: the agent may change the project now',
   goAheadText: 'Carry out the plan above.',
+  // The last line of our own two messages (Go ahead, Try to fix the errors): agent.mjs inTheirLanguage.
+  theirLanguage: 'Answer in the language of my own words: “{words}”',
   changePlan: 'Change the plan',
   tipChangePlan: 'Say what to change in the message box; the agent plans again',
   changePlanHint: 'Say what to change in the plan, then send it: the agent plans again.',

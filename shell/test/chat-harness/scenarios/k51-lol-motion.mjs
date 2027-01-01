@@ -202,8 +202,10 @@ export default [
             await sees(true);
             const FIXED = "export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: 500 + t * 200, size: 400 }); } });";
             await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: `Lina is not there: write shots/01-town/shot.mjs: ${FIXED}` }, { picture: 77, what: 'no such picture' }] }) });
+            // What the page gave and what the model answered, for the day it fails: a look that ends with nothing says nothing (GitHub's Mac, run 53081760845, one time in many).
+            await h.eval(() => { const w = /** @type {any} */ (window); const k = w.LolChat.app.ask; const was = k.json; w.__told = []; k.json = async (/** @type {any} */ o) => { const r = await was(o); w.__told.push([o.task, r.ok, r.error && r.error.kind]); return r; }; w.addEventListener('message', (/** @type {any} */ e) => { const s = e.data && ((e.data.lolFilm || {}).sheet || (e.data.lolMotion || {}).sheet); if (s) w.__told.push(['sheet', String(s.url || '').length]); }); return true; });
             await say(`write shots/01-town/shot.mjs: ${SHOT}`);
-            const twice = await until(h, (s) => !s.busy && s.checked && !s.owed && /twice/.test(s.look), 60000);
+            const twice = await until(h, (s) => !s.busy && s.checked && !s.owed && /twice/.test(s.look), 60000).catch(async (/** @type {Error} */ e) => { throw new Error(`the looks: ${JSON.stringify(await h.eval(() => /** @type {any} */ (window).__told))}\n${e.message}`); });
             h.eq(twice.states[0], ['01-town', 'made'], JSON.stringify(twice.faults));
             const all = await users(); const looked = all.filter((/** @type {string} */ x) => /The farm's model looked at small pictures of the film/.test(x));
             h.eq(looked.length, 2, JSON.stringify(all)); h.assert(/shot 1 of 2, “The town”, in shots\/01-town\/shot\.mjs, [\d.]+ s after it starts: Lina is not there/.test(looked[0]) && !/no such picture/.test(looked[0]), looked[0]);
@@ -228,7 +230,7 @@ export default [
             h.eq([(await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length, await h.eval(() => /** @type {any} */ (window).__sheets)], [3, 2, 1]);
 
             // The person sees it look, and stops it: no answer is waited for, nothing is sent, and it does not start again.
-            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }), askDelayMs: 6000, streamRate: { tickMs: 400, perTick: 1 } });
+            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }), askDelayMs: 30000, streamRate: { tickMs: 400, perTick: 1 } });      // longer than all that is done meanwhile, on a slow Mac too: it is stopped, never waited for
             await say(`write shots/01-town/shot.mjs: ${FIXED}`);
             await until(h, (s) => s.looking, 60000);
             await h.screenshot('k51-b-looking');
@@ -237,7 +239,7 @@ export default [
             // The film plays meanwhile: a real press on its Play button, inside its own page, and the second shot comes.
             const play = await h.eval(() => { const r = /** @type {HTMLElement} */ (document.querySelector('.film-page')).getBoundingClientRect(); return { x: r.left + 24, y: r.top + r.width * 9 / 16 + 28 }; });
             for (const type of ['mousePressed', 'mouseReleased']) await h.cdp.send('Input.dispatchMouseEvent', { type, x: play.x, y: play.y, button: 'left', clickCount: 1 });
-            h.eq(await h.waitFor(() => (document.querySelector('.film-shot:nth-child(2).is-now') ? window.LolChat.debug.film.state().looking : null), { timeout: 5000 }), true, 'the film plays while the model looks');
+            h.eq(await h.waitFor(() => (document.querySelector('.film-shot:nth-child(2).is-now') ? window.LolChat.debug.film.state().looking : null), { timeout: 20000 }), true, 'the film plays while the model looks');
             await press(h, '.film-look-stop');
             const stopped = await until(h, (s) => !s.looking && !s.owed);
             h.eq(stopped.look, '', 'stopped: nothing more is said');

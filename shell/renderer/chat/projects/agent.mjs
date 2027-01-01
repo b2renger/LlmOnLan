@@ -193,8 +193,17 @@ export function setPlanFirst(threadId, on) { if (on) plans.add(String(threadId))
 /** @param {string} threadId */
 export function planFirst(threadId) { return !!threadId && plans.has(String(threadId)); }
 /** The message "Go ahead" sends under a plan: a message that says exactly this is carried out, never planned again
- *  (so Regenerate on it carries out too). No state between the click and the turn. @param {string} text */
-export function isGoAhead(text) { return String(text || '').trim() === t('agent.goAheadText'); }
+ *  (so Regenerate on it carries out too), with or without its line on the language. No state between the click and the turn. @param {string} text */
+export function isGoAhead(text) { const [head, ...rest] = String(text || '').trim().split('\n'); return head.trim() === t('agent.goAheadText') && rest.every((l) => l.startsWith('Answer in ')); }
+/** One of our own messages, sent in the person's place and in English, with the line that keeps the agent's answer in their language: after it, an agent asked in French
+ *  had answered in English. It quotes their first words; "the language of my other messages" was not enough for Glimmer (2027-01-01). A film of LOL Motion, whose first
+ *  message is ours, says its language itself: that line, again. ponytail: a person who changes language on the way is answered in the first one.
+ *  @param {string} text @param {Array<any>} path the conversation, as repo.getPath gives it */
+export function inTheirLanguage(text, path) {
+  const said = (path || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || '').trim()).filter(Boolean);
+  const film = said.map((s) => (/\nAnswer in [A-Z][^\n"“.]*\.$/.exec(s) || [])[0]).find(Boolean); if (film) return text + film;
+  const own = (said[0] || '').replace(/\s+/g, ' '); return own ? `${text}\n${t('agent.theirLanguage', { words: own.length > 80 ? `${own.slice(0, 79)}…` : own })}` : text;
+}
 
 /** How a finished turn reads as a result, from its state and main's end. @param {ReturnType<typeof emptyTurn>} s @param {{reason: string, error?: string}} done */
 export function resultOf(s, done) {
