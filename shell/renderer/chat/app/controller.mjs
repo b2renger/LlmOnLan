@@ -67,6 +67,7 @@ export function createController(app) {
   /** @type {{generation: any, msgId: string, threadId: string, projectId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
   /** A reply was announced (STREAM_START) and its generation does not exist yet: it counts as streaming. */ let starting = false;
+  /** A message was sent, and its chat is being read: the farm's place is not taken yet. It counts as streaming too: a second message added meanwhile had no answer. */ let preparing = false; /** Stop was pressed then. */ let halted = false;
   /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
    *  was a generation to abort. */
   /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
@@ -329,6 +330,57 @@ export function createController(app) {
     return el === els.input || el === els.send || el === els.stop;
   }
 
+  /** A message, from its chat to the end of its reply (`send`). @param {any} d @param {string} text @param {any[]} extraParts */
+  async function deliver(d, text, extraParts) {
+    let thread = null;
+    // A scheduled message names its thread (projects/schedule.mjs), which may not be the one on screen: it goes
+    // there or nowhere (a deleted thread gets no new one).
+    const named = typeof d.threadId === 'string' && d.threadId ? d.threadId : null;
+    if (named || app.state.threadId) thread = await repo().getThread(named || app.state.threadId);
+    if (!thread && !named) thread = api.newThread();
+    if (!thread) return;
+    const here = onScreen(thread.id);
+
+    const firstTurn = !thread.headId;
+    // DROP_TO_MESSAGE_PLAN: a picture's chip becomes the chat's attachment now that the chat exists (app/pictures.mjs).
+    const kept = app.pictures && typeof app.pictures.keep === 'function' ? await app.pictures.keep(thread.id, extraParts) : extraParts;
+    /** @type {any[]} */
+    const parts = text ? [{ type: 'text', text }, ...kept] : kept;
+    const user = repo().appendMessage(thread.id, {
+      role: 'user',
+      content: text,
+      parts,
+      recipeId: d.recipeId || null,
+      status: 'done',
+      ...(d.vars ? { vars: d.vars } : {}),
+    });
+    if (here) {
+      cur.thread = thread;
+      cur.path = [...cur.path, user];
+      if (app.view) app.view.upsert(user);
+    }
+
+    if (firstTurn && thread.titleSource === 'auto') {
+      const title = titleFrom(text);
+      if (title) {
+        thread.title = title;
+        await repo().updateThread(thread.id, { title });
+      }
+    }
+    if (app.sidebar) app.sidebar.render();
+
+    await api.generate({
+      threadId: thread.id,
+      parentId: user.id,
+      model: d.model || null,
+      params: d.params || null,
+      recipeId: d.recipeId || null,
+      draft: d,
+      mode: 'new',
+    });
+    if (app.sidebar) app.sidebar.render();
+  }
+
   const api = {
     /** SYNCHRONOUS (plan §4 P1-U2): the record, the selection and the empty view, no awaits.
      * @param {any} [init] */
@@ -368,54 +420,10 @@ export function createController(app) {
       const text = typeof d.text === 'string' ? d.text.trim() : '';
       const extraParts = Array.isArray(d.parts) ? d.parts.slice() : [];
       if (!text && !extraParts.length) return;
-
-      let thread = null;
-      // A scheduled message names its thread (projects/schedule.mjs), which may not be the one on screen: it goes
-      // there or nowhere (a deleted thread gets no new one).
-      const named = typeof d.threadId === 'string' && d.threadId ? d.threadId : null;
-      if (named || app.state.threadId) thread = await repo().getThread(named || app.state.threadId);
-      if (!thread && !named) thread = api.newThread();
-      if (!thread) return;
-      const here = onScreen(thread.id);
-
-      const firstTurn = !thread.headId;
-      // DROP_TO_MESSAGE_PLAN: a picture's chip becomes the chat's attachment now that the chat exists (app/pictures.mjs).
-      const kept = app.pictures && typeof app.pictures.keep === 'function' ? await app.pictures.keep(thread.id, extraParts) : extraParts;
-      /** @type {any[]} */
-      const parts = text ? [{ type: 'text', text }, ...kept] : kept;
-      const user = repo().appendMessage(thread.id, {
-        role: 'user',
-        content: text,
-        parts,
-        recipeId: d.recipeId || null,
-        status: 'done',
-        ...(d.vars ? { vars: d.vars } : {}),
-      });
-      if (here) {
-        cur.thread = thread;
-        cur.path = [...cur.path, user];
-        if (app.view) app.view.upsert(user);
-      }
-
-      if (firstTurn && thread.titleSource === 'auto') {
-        const title = titleFrom(text);
-        if (title) {
-          thread.title = title;
-          await repo().updateThread(thread.id, { title });
-        }
-      }
-      if (app.sidebar) app.sidebar.render();
-
-      await api.generate({
-        threadId: thread.id,
-        parentId: user.id,
-        model: d.model || null,
-        params: d.params || null,
-        recipeId: d.recipeId || null,
-        draft: d,
-        mode: 'new',
-      });
-      if (app.sidebar) app.sidebar.render();
+      // Refused before it is in the chat, where it would stay without an answer.
+      if (preparing || (app.gov && !app.gov.canStart('foreground'))) { toast((app.gov && app.gov.holdNote && app.gov.holdNote()) || t('core.alreadyRunning')); return; }
+      preparing = true; halted = false;
+      try { await deliver(d, text, extraParts); } finally { preparing = halted = false; }
     },
 
     /**
@@ -452,7 +460,7 @@ export function createController(app) {
       /** @type {any} */
       let stream = null;
       let settle = () => {};
-      inflight = { promise: new Promise((res) => { settle = () => res(); }), done: () => settle() };
+      inflight = { promise: new Promise((res) => { settle = () => res(); }), done: () => settle(), stopped: halted }; halted = false;
       try {
         const c = caps() || /** @type {any} */ ({});
         const mode = o.mode === 'continue' ? 'continue' : 'new';
@@ -557,7 +565,7 @@ export function createController(app) {
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
         /** What the agent is told after the message, and that no text of the chat keeps: put there by whoever is in `first`. @type {string[]} */ const also = [];
-        starting = true;
+        starting = true; preparing = false;
         app.bus.emit(EV.STREAM_START, { message: target, first, also });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
@@ -964,6 +972,7 @@ export function createController(app) {
         return true;
       }
       if (inflight) { inflight.stopped = true; return true; }   // the request is still being prepared: generate() reads it
+      if (preparing) { halted = true; return true; }
       return false;
     },
 
@@ -978,7 +987,7 @@ export function createController(app) {
     },
 
     isStreaming() {
-      return !!active || starting;
+      return !!active || starting || preparing;
     },
 
     /**

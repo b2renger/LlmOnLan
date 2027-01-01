@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (02:07), by night: **a message sent just after a press had no answer** (branch `film-gap`, for v0.2.39)
+
+GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 53060474712). Three were one fault of ours, in v0.2.38 too: between a press (*Make the film*, *Redo this shot*) and the moment the request takes the farm's place, the client reads the chat, and said that it was free.
+
+- **What a person met:** a message sent then was added to the chat, then refused (*A reply is already running*): no answer, and the first reply on a branch that no longer showed. Letters or colours chosen then were put back at the end of the reply, as if the agent had changed them.
+- **Now** a message counts as a reply from the press (`controller.send`, `isStreaming`): a second one is refused before it is in the chat, and the message box keeps its words. **Stop** works from there too. The film panel is at work from the press, in the panel that the film opens in as well, and free again when the request never leaves; *Redo* reads again what it keeps aside when the list changed meanwhile.
+- **My first correction did not work,** and its own scenario said so: the film opens in a panel made anew, and the mark was in the old one.
+- **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
+- **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the controller's and the film panel's units, 63 passed; lint 0.
+
 ## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
 
 The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.

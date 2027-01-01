@@ -91,7 +91,7 @@ export default [
             // `scenes`, `scene`, `sceneStop`: the person's own Blender file, chosen in the system's own dialog; its path is never told.
             h.eq(shape.shots, ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent'], 'window.lol.shots is not the real preload method set');
             // The tables a person gave to a film (2026-12-31): the rows go in, and nothing gives them back to the page.
-            h.eq(shape.tables, ['of', 'add', 'remove'], 'window.lol.tables is not the real preload method set');
+            h.eq(shape.tables, ['of', 'add', 'remove', 'seen'], 'window.lol.tables is not the real preload method set');
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
             // endGuest (2026-12-30): the name of one of this page's own sandbox frames, true or false back.
             h.eq(shape.appWindow, ['forward', 'endGuest'], 'window.lol.appWindow is not the real preload method set');
