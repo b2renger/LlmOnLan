@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:27), by day: LOL Motion: the films' bench again, about twice as many shots that can be shown
+
+- The four requests of the night, three films each, with v0.2.40's code (`34ee7b33`), on the same Spark: 07:11 to 09:17.
+- The night's twelve films and these twelve, mixed under numbers that say nothing, read by two agents who did not know that there were two versions. Shots that can be shown as they are: 14 and 11 of 44 for the night's, **23 and 26 of 44** for these; kept by both readers, 11 and **22**.
+- October has its own figure in three films of three. Still wrong: the hand of the egg, the pencil that rolls on its tip. The solid bar of light was the guide's fault (it did not say how): corrected on `next-240`, and seen through in the two poems asked again since.
+- FILM_THINGS_SEEN_PLAN's second rule, read once on these films: 4 of 8, no good shot named. Not met; the plan stays stopped.
+- Evidence: `docs/spike/runs/motion/again/` (the key, the readers' words, `count.cjs`), [RESULTS](spike/RESULTS.md).
+
 ## 2027-01-01 (09:08), by day: **A third unit red on GitHub's Mac, one time in nine: a test that wanted an order that nobody promises**
 - **Asked there:** the whole unit suite, three times on each of three Macs (run 53109042490, the same code as `88f13f37`): 8 green of 9. The two units of the film panel, red in the whole run, were green all nine times.
 - **The red one,** `agent-memory: dsh compacts by itself during a reply`: a step of the agent was read between *compacting* and *compacted*. Those two come by our plugin's own channel, the steps by the agent's stdout; the test wanted nothing between them.

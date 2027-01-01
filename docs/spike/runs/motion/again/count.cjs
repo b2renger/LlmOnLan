@@ -1,0 +1,7 @@
+// count.cjs [words]: the two readers against the key: last night's films ("night") and the same requests asked again ("today")
+const fs=require('fs');const key=JSON.parse(fs.readFileSync(__dirname+'/key.json','utf8'));const K=Object.fromEntries(key.map(k=>[k.n,k]));
+const read=(f)=>{const o={};for(const l of fs.readFileSync(__dirname+'/'+f,'utf8').split('\n')){const m=/film (\d\d) shot (\d+): (RIGHT|WRONG): (.*)/.exec(l);if(m)o[m[1]+'-'+m[2]]={v:m[3],w:m[4]};}return o;};
+const A=read('reader-A.txt'),B=read('reader-B.txt');const films={};for(const k of Object.keys(A)){const[f,s]=k.split('-');const n=K[f].as;(films[n]??={n:0,a:0,b:0,both:0,dis:[]});const x=films[n];x.n++;const a=A[k].v==='RIGHT',b=B[k]&&B[k].v==='RIGHT';x.a+=a;x.b+=b;x.both+=a&&b;if(a!==b)x.dis.push(s);}
+const sum={};for(const[n,x]of Object.entries(films).sort()){console.log(n.padEnd(17),`A ${x.a}/${x.n}  B ${x.b}/${x.n}  both ${x.both}`,x.dis.length?'differ on '+x.dis:'');const[when,ask]=[n.split(' ')[0],n.split(' ')[1].split('-')[0]];for(const g of[when,when+' '+ask]){(sum[g]??={n:0,a:0,b:0,both:0});for(const q of['n','a','b','both'])sum[g][q]+=x[q];}}
+console.log(sum);let same=0;for(const k in A)same+=A[k].v===B[k].v;console.log('agree',same,'of',Object.keys(A).length,Object.keys(B).length);
+if(process.argv[2])for(const k of Object.keys(A).sort()){const[f]=k.split('-');if(K[f].as.startsWith('today')&&(A[k].v==='WRONG'||B[k].v==='WRONG'))console.log(K[f].as,'shot',k.split('-')[1],'| A',A[k].v,A[k].w,'| B',B[k].v,B[k].w);}

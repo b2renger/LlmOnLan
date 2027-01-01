@@ -1,0 +1,88 @@
+- film 01 shot 1: RIGHT: a hand in a blue sleeve holds an egg above a red bowl. Doubt: fingers hide half the egg.
+- film 01 shot 2: RIGHT: egg cracks in the hand, white and yolk run into the bowl. Doubt: it never hits the edge.
+- film 01 shot 3: RIGHT: title, red bowl with yolk and white inside. Doubt: the egg is small.
+- film 02 shot 1: WRONG: the hand is a black spoon shape with two balls; its arm stops in mid-air.
+- film 02 shot 2: WRONG: same black shape, not a hand; cut arm floats; the crack is a tiny mark on the egg.
+- film 02 shot 3: WRONG: two big shell pieces hang still in the air with no hand; the left one fades into beige.
+- film 02 shot 4: RIGHT: yolk and white in the bowl, two drops. Doubt: the egg sits over the rim; short, then black.
+- film 03 shot 1: WRONG: no hand, only a red arch beside the egg; the bowl floats above the table.
+- film 03 shot 2: WRONG: a red arch stands for the hand; the egg cracks stuck on the bowl's red band.
+- film 03 shot 3: WRONG: the egg slides down the outside of the bowl; a shell passes in front of it.
+- film 03 shot 4: WRONG: the yolk is drawn on the bowl's outer wall, white lost on white; looks like an eye.
+- film 04 shot 1: WRONG: the black title panel covers the top of the child's head for nearly the whole shot.
+- film 04 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 04 shot 3: RIGHT: 2 876 in large, October 2026, total 38 023 in the sentence, red bar. Doubt: total is small.
+- film 05 shot 1: RIGHT: red teapot on a yellow turntable, title. Doubt: the knob floats just above the lid.
+- film 05 shot 2: WRONG: the yellow lid and plate vanish into the yellow disc; the black knob hangs alone in the air.
+- film 05 shot 3: WRONG: the turning teapot is squashed to a thin strip twice, like a flat card.
+- film 05 shot 4: RIGHT: whole red teapot on its plate, title clear. Doubt: the knob floats just above the lid.
+- film 06 shot 1: WRONG: the light is a solid yellow plank passing behind the table to the floor, and under the text.
+- film 06 shot 2: WRONG: yellow pencil lost on a yellow disc, tiny; the first line of text is half on a red band.
+- film 06 shot 3: WRONG: windows and their numbers are cut by the top edge; the text lies over a window.
+- film 06 shot 4: WRONG: children sit on nothing, yellow legs lost in the yellow floor; the title runs into the blackboard.
+- film 07 shot 1: WRONG: the light beam crosses itself like a bow tie; the yellow pencil is lost on yellow.
+- film 07 shot 2: WRONG: only the pencil's black tip shows, the rest is lost on yellow; twisted beam comes from the caption.
+- film 07 shot 3: RIGHT: rain on a four-pane window, text readable. Doubt: window covers the blackboard, numbers 1 to 3 unclear.
+- film 07 shot 4: RIGHT: four children sit at tables before the blackboard, then the title. Doubt: text touches the blackboard frame.
+- film 08 shot 1: WRONG: the yellow egg is lost in the yellow disc; only a shadow and a crack line are seen.
+- film 08 shot 2: WRONG: the yolk is red and the shell yellow; the egg stands on the fist, not held.
+- film 08 shot 3: WRONG: a red ball in the white, in a bowl; it reads as an eye, not an egg.
+- film 09 shot 1: WRONG: the red books vanish into the red background; only dark strips remain between the white ones.
+- film 09 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 09 shot 3: WRONG: says strongest month October 2026 "avec 38 023 entrees en tout": false, that is the two-year total.
+- film 10 shot 1: RIGHT: an empty black turntable on a black table. Doubt: black on black, nothing turns, hard to name.
+- film 10 shot 2: RIGHT: a red teapot comes down onto the turntable. Doubt: the knob floats above the lid.
+- film 10 shot 3: WRONG: the turning teapot is squashed to a thin line twice, like a flat card.
+- film 10 shot 4: RIGHT: red teapot on its turntable, title. Doubt: the knob floats; the title runs over the yellow disc.
+- film 11 shot 1: WRONG: the hand is a black blob cut by the top edge, not recognisable as a hand.
+- film 11 shot 2: WRONG: the egg cracks by itself in the air, never near the edge; the hand is out of frame.
+- film 11 shot 3: RIGHT: yolk and white fall into the bowl and lie there. Doubt: they fall as three separate small drops.
+- film 11 shot 4: RIGHT: bowl with the egg inside, title. Doubt: the last word of the title lies over the yellow disc.
+- film 12 shot 1: WRONG: the spout is detached from the teapot, which floats above a black spot; no turntable.
+- film 12 shot 2: WRONG: the teapot tumbles upside down in the air, spout detached, cut by the bottom edge.
+- film 12 shot 3: WRONG: pieces of a broken teapot slide out of the frame; then only empty rays remain.
+- film 12 shot 4: WRONG: the spout is detached from the teapot, which hovers over a black spot; no turntable.
+- film 13 shot 1: RIGHT: bookshelf, calendar, open book, title. Doubt: the shelf is cut on the right, the title close to the books.
+- film 13 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 13 shot 3: WRONG: "Record en octobre 2026, pour un total de 38 023" gives October the two-year total; 2 876 is missing.
+- film 14 shot 1: WRONG: the lid floats detached above the teapot; the spout hangs down like a trunk.
+- film 14 shot 2: WRONG: seen from above with spout and handle laid flat in side view; looks like a clock, hard to recognise.
+- film 14 shot 3: WRONG: same unrecognisable top view, smaller; the title is tiny, in the corner, at the very end.
+- film 15 shot 1: WRONG: the title panel slides over the clock and hides over a third of it.
+- film 15 shot 2: RIGHT: a blue table on yellow, text clear. Doubt: no light is seen, only a yellow background.
+- film 15 shot 3: WRONG: the yellow pencil vanishes on the yellow band, turns like a clock hand, stops upright across two colours.
+- film 15 shot 4: WRONG: coloured blocks, not recognisable as windows; the text lies over yellow squares; rain is a few black strokes.
+- film 15 shot 5: WRONG: children sit on nothing, their yellow legs lost in the yellow floor.
+- film 16 shot 1: RIGHT: a child reads before a row of giant books, title clear. Doubt: crowded, the plant hides books on the right.
+- film 16 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 16 shot 3: WRONG: "Le mois le plus fort : octobre 2026, au total 38 023" gives that month the total; 2 876 missing.
+- film 17 shot 1: RIGHT: calendar, open books, bookshelf, title. Doubt: the two open books overlap and hide part of the shelf.
+- film 17 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 17 shot 3: RIGHT: 2 876 in large, October 2026, total 38 023 in the sentence, red bar. Doubt: total is small.
+- film 18 shot 1: WRONG: the light is a solid yellow block that hides the table and the blackboard.
+- film 18 shot 2: WRONG: a giant pencil hangs in the air across the table, cut on the right; it does not roll.
+- film 18 shot 3: WRONG: windows are stuck over the blackboard; the caption panel covers the top of two of them.
+- film 18 shot 4: WRONG: heads stacked two by two like totems; children sit on nothing, yellow legs lost in the floor.
+- film 18 shot 5: WRONG: the solid yellow block hides the table and the blackboard, and blends with pencil and floor.
+- film 19 shot 1: WRONG: the light is a solid yellow plank across the blackboard; no table, a white patch on the floor.
+- film 19 shot 2: WRONG: a giant pencil slides upright on its tip, cut by the top edge; it does not roll.
+- film 19 shot 3: RIGHT: rain over a town, windows light up one by one, text clear. Doubt: thin rain, hard to see on black.
+- film 19 shot 4: RIGHT: five seated children before the blackboard, then the title. Doubt: all identical, no chairs, text near the frame.
+- film 20 shot 1: WRONG: the sleeve is cut off in mid-air; the egg is almost hidden behind sausage fingers.
+- film 20 shot 2: WRONG: the egg is hidden by the fingers; the crack is a zigzag between them, no blow on the edge.
+- film 20 shot 3: WRONG: shells float off alone; a white blob comes out under the bowl, through its bottom.
+- film 20 shot 4: WRONG: the white is drawn over the front of the bowl and its rim; egg not inside it.
+- film 21 shot 1: RIGHT: teapot seen from above on its plate, title. Doubt: looks like an eye; the large yellow disc is unexplained.
+- film 21 shot 2: RIGHT: the teapot seen from above turns a whole turn with its plate. Doubt: looks a little like an eye.
+- film 21 shot 3: RIGHT: the teapot from above slows and stops, title. Doubt: the title is squeezed between disc and blue band.
+- film 22 shot 1: WRONG: a giant yellow slab fills the picture and melts into the floor; no table, no light recognisable.
+- film 22 shot 2: WRONG: the pencil does not stop at the edge; it drops below it and hangs on the red.
+- film 22 shot 3: WRONG: the second line of text runs over the windows, black on black at first; blue rain barely seen.
+- film 22 shot 4: RIGHT: a class together before the blackboard, text readable. Doubt: children heaped in one pile, rear faces hidden.
+- film 22 shot 5: RIGHT: the title alone on pale rays, large and clear. Doubt: nothing else in the picture.
+- film 23 shot 1: RIGHT: a child behind giant books on a planet, title. Doubt: the hand touches the title, the body is hidden.
+- film 23 shot 2: RIGHT: curve of 24 months, gap in August 2025, peak October 2026 at 2 876. Doubt: gap not named.
+- film 23 shot 3: RIGHT: 2 876 in large, October 2026, total 38 023 in the sentence, red bar. Doubt: the sentence is small.
+- film 24 shot 1: RIGHT: a red teapot on its plate comes down into place, whole. Doubt: the plate rests on nothing.
+- film 24 shot 2: RIGHT: the teapot turns, spout and handle change sides. Doubt: both vanish at 7.0 and 11.0, never seen in front.
+- film 24 shot 3: RIGHT: whole teapot on its plate, title. Doubt: the steam is a black scribble; the title nearly touches the knob.

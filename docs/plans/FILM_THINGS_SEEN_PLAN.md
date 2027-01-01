@@ -1,6 +1,6 @@
 # Films whose things can be seen: the plan
 
-**Status: proposed, 2027-01-01; stopped the same morning at its own step 0** (the measure did not reach the mark written before it). Nothing is built, nothing is asked. It opens again if the rule below holds on new films. It comes from the films' bench ([RESULTS](../spike/RESULTS.md) ▸ *LOL Motion: the films' bench*): of 44 shots made by the farm's model, 18 can be shown as they are.
+**Status: proposed, 2027-01-01; stopped the same morning at its own step 0** (the measure did not reach the mark written before it). Nothing is built, nothing is asked. Its second rule was read once on twelve new films the same day: it names 4 shots of the 8 where a reader speaks of a thing lost, and none of the good ones. The mark (7 of 10) is not met again: **it stays stopped** ([RESULTS](../spike/RESULTS.md) ▸ *the films' bench again*). It comes from the films' bench ([RESULTS](../spike/RESULTS.md) ▸ *LOL Motion: the films' bench*): of 44 shots made by the farm's model, 18 can be shown as they are.
 
 ## The problem
 
