@@ -5,7 +5,7 @@
 //   node docs/spike/runs/motion/films-bench.cjs <plateau|tableau|poeme|cuisine> <name of this draw> --farm <host:self port> --sidecar <a folder with python/> --out <folder> [--style id] [--pasted] [--cpu] [--mp4] [--cdp 9481]
 //   node docs/spike/runs/motion/films-bench.cjs count <out>/<name of a draw>      the words and the figures of a film that is made
 //
-// Each film has a client of its own, on a profile that is thrown away: no film knows the one before. Kept in <out>/<name>: the film's folder, film.jpg (six moments a
+// Each film has a client of its own, on a profile that is thrown away: no film knows the one before. Kept in <out>/<name>: the film's folder (film), and as it was when every shot was drawn for the first time (first), film.jpg (six moments a
 // shot, taken from the page that plays in the client, so the charts are in it), shot-N.jpg (each shot near its end, larger), run.json (times, the check, the look), chat.txt. Nothing else is pressed: the style, the
 // colours and the length are those of the form (--style changes the first). --pasted leaves the table in the sentence. --cpu draws on the processor.
 // Not the whole client: a stand-in answers in place of Open WebUI, which LOL Motion does not use. LOL_DSH_DIR: the coding agent's runtime.
@@ -60,17 +60,18 @@ async function film() {
       await w.click('dialog .chat-dialog-ok'); await w.until(() => document.querySelector('.film-table-list li') && 1, 5000);
     }
     if (run.style !== 'affiche') await w.click(`.film-styles [data-id="${run.style}"]`); await picture('asked.jpg'); await w.click('.film-make'); const t0 = Date.now(); const at = () => Math.round((Date.now() - t0) / 1000);
+    const copy = async (x, to) => fs.cpSync(await w.ev(async (p) => (await window.LolChat.app.projects.path(p)).path, x.projectId), path.join(out, to), { recursive: true, filter: (f) => !/[\\/](\.git|node_modules)([\\/]|$)/.test(f) });
     const state = () => w.ev(() => { const d = window.LolChat.debug.film; const x = d && d.state(); return x && { ...x, panel: [...document.querySelectorAll('.film-shot')].map((e) => e.innerText.replace(/\s+/g, ' ').slice(0, 400)), unsaid: [...document.querySelectorAll('.film-unsaid-one')].map((e) => e.textContent) }; }).catch(() => null);
     const over = (s) => s && s.film && s.film.shots.length && !s.busy && !s.looking && !s.owed && !s.rests && s.checked && !s.jobs.some((j) => j[1] !== 'failed') && s.states.every((y) => y[1] !== 'todo'); let s = null; let last = '';
     while (Date.now() - t0 < MOST_MS) {
       const now = await state(); if (now) s = now;
-      if (s) { const line = { busy: !!s.busy, looking: !!s.looking, left: s.owed ? [s.owed.left, s.owed.mend] : 0, rests: !!s.rests, checked: !!s.checked, states: s.states.map((y) => y[1]).join(' '), faults: s.faults }; const k = JSON.stringify(line); if (k !== last) { run.log.push({ at: at(), ...line }); last = k; keep(); } if (!run.first && s.checked && !s.busy && s.states.length) { run.first = at(); run.atFirst = { states: s.states, faults: s.faults }; } }
+      if (s) { const line = { busy: !!s.busy, looking: !!s.looking, left: s.owed ? [s.owed.left, s.owed.mend] : 0, rests: !!s.rests, checked: !!s.checked, states: s.states.map((y) => y[1]).join(' '), faults: s.faults }; const k = JSON.stringify(line); if (k !== last) { run.log.push({ at: at(), ...line }); last = k; keep(); } if (!run.drawn && line.states && !/busy|todo/.test(line.states)) { run.drawn = at(); await copy(s, 'first').catch((e) => { run.noFirst = String(e.message); }); } if (!run.first && s.checked && !s.busy && s.states.length) { run.first = at(); run.atFirst = { states: s.states, faults: s.faults }; } }
       if (at() > 8 && over(s)) { const t = at(); await sleep(5000); if (over(await state())) { run.seconds = t; run.ended = 'made'; break; } }
       await sleep(1000);
     }
     if (!run.ended) { run.seconds = at(); run.ended = 'not ended in time'; } await picture('client.jpg');
     Object.assign(run, { look: s && s.look, says: s && s.says, back: s && s.back, faults: s && s.faults, states: s && s.states, panel: s && s.panel, unsaid: s && s.unsaid, shots: s && s.film && s.film.shots, tables: s && s.tables }); keep();
-    if (s && s.projectId) { const dir = await w.ev(async (p) => (await window.LolChat.app.projects.path(p)).path, s.projectId); fs.cpSync(dir, path.join(out, 'film'), { recursive: true, filter: (f) => !/[\\/](\.git|node_modules)([\\/]|$)/.test(f) }); }
+    if (s && s.projectId) await copy(s, 'film');
     const talk = await w.ev(() => [...document.querySelectorAll('#lolchat .chat-msg')].map((m) => `${m.className.includes('user') ? 'YOU' : 'AGENT'}: ${m.textContent.trim().slice(0, 20000)}`)); fs.writeFileSync(path.join(out, 'chat.txt'), talk.join('\n\n')); run.turns = talk.filter((x) => x.startsWith('YOU')).length; keep();
     const f = await filmPage(); run.film = await f.until(() => window.lolFilm && { seconds: lolFilm.seconds, shots: lolFilm.shots.map(({ name: n, seconds, start: from }) => ({ name: n, seconds, start: from })), faults: lolFilm.faults }, 20000); keep();
     // Six moments a shot, twelve when the film has one or two: a turn cannot be told from a squash on three.
@@ -92,7 +93,10 @@ async function count(dir) {
   const all = seen.flatMap((x) => x.texts).map(plain); const joined = plain(seen.flatMap((x) => x.texts).join(' ')); const kept = A.words.filter((x) => all.some((t) => t.includes(plain(x))) || joined.includes(plain(x)));
   const list = JSON.parse(fs.readFileSync(path.join(dir, 'film', 'film.json'), 'utf8')); console.log(`\n${run.name} (${run.id}, ${run.style}), the client's language ${run.lang}, the film's ${list.lang}: ${run.film ? run.film.seconds.toFixed(1) : '?'} s for ${A.seconds}; ${kept.length} of ${A.words.length} texts kept${kept.length < A.words.length ? `; not found in one piece: ${A.words.filter((x) => !kept.includes(x)).join(' | ')}` : ''}`);
   for (const x of seen) console.log(`  ${x.id} ${x.maker || ''} ${x.chart ? `CHART ${JSON.stringify(x.chart)} → “${x.title}”${x.figure ? `, ${x.figure.text} ${x.figure.of || ''}` : ''}, ${x.rows} rows ${x.wrong} ${(x.notes || []).join(' ')}` : `${JSON.stringify(x.texts)}${x.more ? ` and ${x.more} worked out` : ''}`}`);
-  const extra = all.flatMap((t) => plain(t).match(/\d[\d ]*(?:,\d+)?/g) || []).map((x) => x.trim()); if (extra.length) console.log('  figures on screen, outside the charts:', extra.join(' | ')); console.log('  the client says not given:', JSON.stringify(run.unsaid), ' faults at first:', JSON.stringify((run.atFirst || {}).faults), ' at the end:', JSON.stringify(run.faults));
+  const extra = all.flatMap((t) => plain(t).match(/\d[\d ]*(?:,\d+)?/g) || []).map((x) => x.trim()); if (extra.length) console.log('  figures on screen, outside the charts:', extra.join(' | '));
+  const drawn = run.log.find((x) => x.states && !/busy|todo/.test(x.states)); const talk = fs.existsSync(path.join(dir, 'chat.txt')) ? fs.readFileSync(path.join(dir, 'chat.txt'), 'utf8') : ''; const n = (re) => (talk.match(re) || []).length;
+  console.log(`  all shots drawn at ${drawn ? drawn.at : '?'} s, finished at ${run.seconds} s (${run.ended}); corrections: ${n(/^YOU: The film checked itself/gm)} for the check, ${n(/^YOU: The farm's model looked/gm)} for the look; ${run.back || 'no file put back'}`);
+  console.log('  the client says not given:', JSON.stringify(run.unsaid), '\n  faults the check ever said:', JSON.stringify([...new Set(run.log.flatMap((x) => x.faults))]), '\n  at the end:', JSON.stringify(run.faults));
 }
 
 if (id === 'count') count(path.resolve(name)).catch((e) => { console.log(e); process.exit(1); });
