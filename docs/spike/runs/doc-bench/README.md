@@ -36,3 +36,21 @@ At most three forms of a format are tried, and each one tried is reported. Fault
 corrected apart, before step 1, and their effect is counted apart.
 
 With 40 questions and answers that are right nearly every time there is little room above: (a) can then only say *nothing worse*.
+
+## The mark for step 2 (PDF), written 2027-01-01 19:47, before any of its code
+
+The same two measures and the same two rules as step 1, on the questions as they are then (40, and a few more written before the
+code). Three things, each alone, one after the other, on the reader as it stands at that moment, three forms of each at most:
+
+1. **What comes back on most pages** (headers, feet, page numbers) is removed. Never in a document of fewer than 4 pages, never a
+   line that is there once. Every line removed is read in every text PDF of the bench: one that is not a header, a foot or a page's
+   number, and the change is dropped.
+2. **The headings, from the size of the letters.** If more than 40 % of the lines look like headings, none is marked.
+   One more condition: **no wrong heading in the bench's PDFs.** `headings.json` lists the true ones of each text PDF, written by
+   reading the pages, before the code. A line marked that is not in its document's list is wrong, and one is enough to drop the change.
+   Also wrong: an entry of a table of contents (its section does not follow it), one line of a heading that runs over two, a label
+   in a table or a column. The lines of a cover's title are true. The headings missed are counted and decide nothing.
+   Word's headings failed by making short pieces: the number of pieces is looked at before anything is asked.
+3. **Tables,** only as pymupdf finds them by itself. A table that is not one on the page, or a cell lost, and the change is dropped.
+
+What does not pass is dropped, and RESULTS says so.
