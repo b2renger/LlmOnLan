@@ -94,3 +94,6 @@ A model has 40 steps here; Open WebUI gives it 1,024.
 
 **Not as it was written above:** the scene of w4 to w6 was no copy of Twinmotion's template but an empty project with a house, a path and a sculpture ([twinmotion.py](twinmotion.py)
 makes it). It has no ground beside the path, and w5 missed twice on that: give it a landscape before w5 is asked again.
+
+**Asked again on 1 January 2027, in the evening,** without the graphics card: w7, w9 and w10, two models, with and without [unreal_relay.mjs](unreal_relay.mjs) ([relay_round.py](relay_round.py)). The rules above stay. The judge now measures two things they
+already asked for: w7's height of 300 (5 either way: the ceiling, or the walls' tops where there is none), and w9's three conditions as one verdict.

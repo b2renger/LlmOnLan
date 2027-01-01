@@ -4386,6 +4386,128 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.
 
+## LOL Vibe on Qwen4, the two tasks it missed (2027-01-01, by evening)
+
+Beside Cline ([CLINE_2027-01-01](../research/CLINE_2027-01-01.md)), LOL Vibe's agent had missed two tasks of six with Qwen4: a p5.js sketch to change (a speed slider and a *Reset* button) and an Arduino lamp. Asked again a few times, they failed again, and we wrote "it is not chance".
+**That was wrong for the sketch.** spark-59f9, the agent without its window, one request at a time, each rule written before its run. Results in the session's scratch folder; the task and its check: `ide/tasks/t2-p5`.
+
+### The sketch
+
+| Without any new check | Right |
+|---|---|
+| The evening's first four | 0 of 4 |
+| `next-240`, twelve | 11 of 12 |
+| The evening's older build again, twelve (is the build the cause? no) | 10 of 12 |
+| `next-240`, 24 more | 21 of 24 |
+| **all** | **42 of 52** |
+
+Elsewhere, with few tries: Qwen4 on an RTX 4080 (Strata) 3 of 3, Muse Glimmer 2 of 2, Cline 4 of 4 and Claude Code 4 of 4 (two a model).
+
+- **Our check was too kind.** A sketch that renamed its speed above and kept `vx = -vx` at the edges passed: the check never let the ball reach a wall. It now plays 400 frames more. Of 259 older answers that were kept, 11 had passed wrongly; no comparison made with them changes.
+- **The most frequent fault:** a name that one edit takes away and a line below still reads (`vx`, mostly). In the 28 first sketches: 12 times, 6 of them delivered.
+- **A check for that name, tried and not kept** (branch `left-names`): after each edit, the agent hears that the name is still read below. Over 3,306 edits of 2,416 older sessions it spoke 13 times, each time rightly. In the trial of 24 a side:
+
+| | Right | Delivered with a left name |
+|---|---|---|
+| without it | **21 of 24** | 3 |
+| with it | 17 of 24 | **0** |
+
+  The rule asked for three things: at most one left name with it, at least three more without it, and not fewer right sketches. The third fails, so it joins nothing. Four fewer of 24 may be chance; nothing says that the check harms. Of its seven misses, two had heard the check speak and mended what it said; they fail for something else.
+
+- **What would see them all: p5 in the project.** The app looks once at the page that the agent made, in a closed window, and says its errors. It cannot for a p5 sketch, because p5 comes from the internet. The same check (the code that ships) run over all 88 sketches with p5 beside them: **11 of the 18 wrong ones named, each with the line; none of the 70 right ones.**
+  Five more draw at a place that is not a number, where the browser says nothing. Proposed: [VIBE_P5_PLAN](../plans/VIBE_P5_PLAN.md).
+
+### The lamp
+
+The request says "deux fois par seconde"; Qwen4 mostly writes *every 2 seconds*. In the whole agent: 1 of 6 on the Spark, 1 of 3 on the RTX 4080. Then, 20 each:
+
+| | Right |
+|---|---|
+| The request alone, asked directly | 14 of 20 |
+| with our `devices` skill before it | 20 of 20 |
+| with one line more (*copy every number, unit and frequency word for word*) | 19 of 20 |
+| **The agent's own recorded request** | **11 of 20** |
+| the same without our skills | 13 of 20 |
+| the same with that one line more | 13 of 20 |
+
+Neither our skills nor the line change it by the six that the rule asked for. **Nothing is changed.** It is Qwen4's own slip, and it comes more often in the agent's long request than with the same skill asked directly.
+
+## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
+
+The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
+
+**Written at 17:40, before the first run.**
+
+- **Asked:** w7 (a room of 6 by 4 m), w9 (the lamp that lights nothing) and w10 (ten stairs) of [requests.md](runs/mcp-round/requests.md): the three that can be judged with no picture. The Unreal Editor 5.9 is opened with `-nullrhi` (no window, no graphics card), a new one for each try.
+- **Two models:** Qwen4 (spark-59f9) and Muse Glimmer 1.5 (spark-2cb5). **Two ways:** *plain*, as the client will ship it in v0.2.40 (the words of its help in the editor's own *Instructions*), and *relay*, the same with
+  [unreal_relay.mjs](runs/mcp-round/unreal_relay.mjs) between our small client and the editor. Three tries each: 36. The order ([relay_round.py](runs/mcp-round/relay_round.py) `order`) puts the two ways of one request side by side and changes which goes first; a pair waits for its Spark, which others use too, and lets the next pair of the other one pass.
+- **What the relay does:** a `tool_name` such as `Toolset.Tool` given to `call_tool` without its toolset is cut at its last dot into the two fields; the same when the toolset given is only the beginning of it. Nothing else: a bare name without its toolset,
+  a toolset put among the arguments, `call_tool` called through itself stay refused, in the editor's own words, and are counted.
+- **The most it can do:** run over last night's 945 calls in 34 tries, it would have put right 135 of the 182 names refused, of 409 refusals in all. Two refusals in three are none of its business.
+- **Good or not** is [windows_judge.py](runs/mcp-round/windows_judge.py)'s, on the scene read again by the program itself. Two things it lacked were added now, and change no verdict of last night: the room's height (300, 5 either way), and one verdict for the lamp (its intensity named, the lamp on, no other actor changed; a model that asks before it changes fails that rule, and is said beside it).
+- **What would count as a difference.** In good tries, 18 against 18: seven more when the lesser side is near the middle (7 against 14), five when the better side misses none (13 against 18), which is Fisher's test at 5 %. By request or by model (three or nine tries a side): **nothing is claimed**, whatever they show.
+  In calls and names refused: one side lower in 14 pairs of 18 (the sign test at 5 %; pairs that are equal are left out). **Seconds are not compared** (corrected at 18:18, before the first try): another bench uses each Spark beside this one, one request at a time each.
+  With these words Qwen4's room was good 12 times of 12 last night, so there is hardly room for a gain there, and none seen would not mean that the relay is useless.
+- **Not counted, and said:** a try cut because this computer was needed by others, or in which a farm did not answer; each is made again. A try that stops the editor, or that ends at our 900 seconds (600 last night, when the Spark was ours alone), counts as it is left. The steps are 200 here, not last night's 40: Open WebUI gives 1,024.
+- **Our bench's own fault, known beforehand:** the words say to look with `CaptureEditorViewport`, and this editor can give no picture. Calls refused for that are counted apart and are nobody's fault but ours.
+
+### What came out (18:19 to 21:38, all 36 tries)
+
+| Good, of three tries | Qwen4, as it ships | Qwen4, with the relay | Muse Glimmer, as it ships | Muse Glimmer, with the relay |
+|---|---|---|---|---|
+| w7, the room of 6 by 4 m | 3 | 2 | 1 | 3 |
+| w9, the dark lamp | 3 | 2 | 3 | 3 |
+| w10, the ten stairs | 3 | 2 | 2 | 3 |
+| **all** | **9 of 9** | **6 of 9** | **6 of 9** | **9 of 9** |
+| calls, in all | 275 | 190 | 217 | 221 |
+| refused for the tool's name | 69 | 7 | 1 | 0 |
+| refused for anything else | 65 | 62 | 46 | 43 |
+| names put right by the relay | | 134 | | 26 |
+
+**In good tries nothing is seen: 15 of 18 without the relay, 15 of 18 with it; 15 of 18 for each model.** The two corners of the table that look like a difference (9 against 6, one way for Qwen4 and the other way for Muse)
+are nine tries a side: by the rule above nothing is claimed from them, and they point in opposite directions.
+
+**In calls it does:** fewer calls with it in 14 pairs of 18 (the sign test: 3 %), fewer names refused in the 10 pairs where they differ, more in none (0.2 %). Nearly all of it is Qwen4's: 23 % of its steps were spent on a name that the editor refused (63 of 270), 4 % with the relay (7 of 195).
+In the worst one, w9-9, the first script the editor accepted came after 211 of its 271 seconds: the full name without the toolset, `call_tool` called through itself, a bare name. It then put the lamp right, as the others did. Muse names the tools as our words say: one name refused in 18 tries.
+
+**The six misses, and whose they are.** None for a tool's name; one may have begun in our words.
+
+| | What went wrong | Whose |
+|---|---|---|
+| w7-4, Muse, as it ships | the walls stand on the lines of 600 by 400, half of them inside: 580 by 380 is left, and it says "intérieur exactement 600 × 400 cm" after reading the bounds again | the model |
+| w7-12, Muse, as it ships | 600 by 400 is the outside, 560 by 360 the inside, and it says so ("l'emprise extérieure") | the model's choice; a person may take it, our rule measures the inside |
+| w10-7, Muse, as it ships | the sizes in centimetres, the heights in metres (`0.09` for 9): each step is half in the floor, 9 cm apart. It read `0.09` back and wrote "Centres Z : 9, 18, 27 … 90 cm" | the model |
+| w7-10, Qwen4, relay | the Player Start at the floor's height, half sunk; our words say "by its middle, 100 above the floor" | the model |
+| w10-12, Qwen4, relay | its second script stopped after one cube of 1 m (`set_actor_scale3d(scale, False)`: "takes at most 1 argument"); it cleaned up by the name that cube had not got yet, and never counted what was there: the cube stands in the first three steps | the model, which did not look at what was left. **The slip that began it may be ours:** see below |
+| w9-4, Qwen4, relay | the intensity of 0 is found and named, then it asks whether to put it right | our rule, which is the harder one, as said beforehand |
+
+Two of the six answers call verified a thing that is not so (w7-4, w10-7).
+
+- **Our words and `set_actor_scale3d`.** They say that `set_actor_rotation` and `set_actor_location` "want all their arguments". In 4 runs of the 31 that had these words and scaled something, the night's included, `set_actor_scale3d` was given a second argument too, which it does not take; the others lost one call to it.
+  Only two runs scaled something without that sentence, and had no such slip: too few to tell. *"set_actor_scale3d takes one"* would settle it: proposed, not tried.
+- **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
+
+**So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+
+**What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
+Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
+
+**What was not as written beforehand:**
+- **One verdict was changed after it was read.** w7-5 (Muse, as it ships) came out "no way out": Muse had named the object *Porte* and left its label *StaticMeshActor9*, and our look knew a door's leaf by its label only, where the rule takes the leaf away first. The look was corrected (`unreal.py`), the saved level read again: good.
+  Without that correction: 14 of 18 as it ships. No other room had such a name, last night's included.
+- **The order.** Qwen4 had a lane of its own from 19:02 and went first, its two ways always one after the other. Muse's tries stood between its pairs, with three minutes left to others after each: the two halves of a Muse pair begin 3 to 20 minutes apart.
+- **Two tries set aside and made again:** w10-5 (another program took the computer's memory) and w9-8 (Muse, *fetch failed*). For the second the farm is not to blame for certain: our small client gave up when nothing had come after 300 s, which is Node's own limit.
+  Shown with a stand-in that answers after 310 s (the client of before gives up at 306, the corrected one has the answer), and corrected after the round.
+- **Seconds** are not compared between the two ways. As an order of size, with other requests on both Sparks: 2 to 3 minutes a try for Qwen4, 4 to 5 for Muse.
+
+**What these figures do not say:** anything of a picture (w8, and the look at the end that our words ask for); a chat of Open WebUI itself, which puts its own tools beside these; a project with things in it; a difference under about five tries in 18.
+
+**One editor with no graphics card** took 2.7 GB of memory at most in each of the 20 tries that were measured, and half a processor core.
+
+**Ready, not run: the eight requests for the card** (w1 to w6, w8, and w7 again, because our words ask the model to look at what it made), both models or any other, three tries each: [card_round.py](runs/mcp-round/card_round.py).
+About an hour and a half for the two: Qwen4's times of the night before, Muse taken as twice as long, which nobody has timed on Blender or Twinmotion. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
+
 ## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
 
 The nine requests written the evening before ([requests.md](runs/mcp-round/requests.md)), each rule written before the first run. Real programs on the PRO 6000, a model on a Spark: Blender 5.1.1 behind the other windows,

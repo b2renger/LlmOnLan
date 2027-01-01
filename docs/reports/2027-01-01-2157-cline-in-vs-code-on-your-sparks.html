@@ -9,9 +9,9 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-01 · 20:41 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-01 · 21:57 · <a href="index.html">all the reports</a></p>
 <h1>Cline in VS Code, tried on your two Sparks</h1>
-<p class="lead">It works on a farm with no account, and it was right every time. I recommend it for one person who already codes in VS Code. For a class, LOL Vibe stays the better choice, with one weakness on Qwen4, below. One warning: the company behind Cline is joining Replit, and nobody says who will maintain it.</p>
+<p class="lead">It works on a farm with no account, and it was right every time. I recommend it for one person who already codes in VS Code. For a class, LOL Vibe stays the better choice. One warning: the company behind Cline is joining Replit, and nobody says who will maintain it.</p>
 </header>
 <main>
 <h2>The same six tasks, three programs</h2>
@@ -19,7 +19,7 @@
 <table>
 <tr><th></th><th>Cline</th><th>Claude Code (yesterday)</th><th>LOL Vibe</th></tr>
 <tr><td>Right, on Muse Glimmer</td><td><b>12 of 12</b></td><td>12 of 12</td><td>12 of 12</td></tr>
-<tr><td>Right, on Qwen4</td><td><b>12 of 12</b></td><td>8 of 10</td><td>4 of 6, and the two it missed are not chance (below)</td></tr>
+<tr><td>Right, on Qwen4</td><td><b>12 of 12</b></td><td>8 of 10</td><td>4 of 6 (corrected below)</td></tr>
 <tr><td>Seconds for a task, in the middle: Glimmer, Qwen4</td><td>146, 133</td><td>108, 27</td><td><b>86, 43</b></td></tr>
 <tr><td>What it sends before you say a word</td><td>about 6,000 tokens</td><td>about 13,400</td><td><b>about 4,500</b></td></tr>
 <tr><td>A full farm</td><td>gives up after 15 to 91 s</td><td>gives up after 6 minutes</td><td><b>waits its turn</b></td></tr>
@@ -47,14 +47,15 @@
 <h2>What leaves the computer</h2>
 <p>The code and the questions go to your farm. Even with the statistics off, Cline’s command-line version contacts one address of its maker (data.cline.bot) at each start, with a number made from the computer’s identifier and nothing of the chat. I blocked it, and Cline worked the same. By its source, the version for VS Code contacts more of them; that was read, not measured.</p>
 
-<h2>For us</h2>
-<p>LOL Vibe missed two tasks of six with Qwen4. I asked both again the same evening, and on your 4080 too. It is not chance.</p>
+<h2>Corrected tonight: LOL Vibe on Qwen4</h2>
+<p>This page first said that LOL Vibe’s two misses were not chance. I had asked too few times. Asked many more:</p>
 <table>
-<tr><th>Right, on Qwen4</th><th>On the Spark</th><th>On your 4080</th></tr>
-<tr><td>The Arduino lamp</td><td><b>1 of 6</b></td><td>1 of 3</td></tr>
-<tr><td>The p5 sketch</td><td><b>1 of 4</b></td><td>3 of 3</td></tr>
+<tr><th>On your Qwen4 Spark</th><th>First tries</th><th>Asked again</th></tr>
+<tr><td>The p5 sketch</td><td>0 of 4</td><td><b>42 of 48</b></td></tr>
+<tr><td>The Arduino lamp</td><td>1 of 6</td><td><b>11 of 20</b></td></tr>
 </table>
-<p>In the lamp, Qwen4 mostly reads « deux fois par seconde » as “every 2 seconds”. In the sketch, the ball never gets a first position, so it is never drawn, and LlmOnLan’s own check of the page says nothing. With Muse Glimmer, LOL Vibe had both right. I am looking for what makes Qwen4 less careful there.</p>
+<p><b>The sketch</b> was mostly bad luck. When it does fail, LOL Vibe does not see it, because p5 comes from the internet and its own look at the page stops there. With p5 inside the project, the same look named the fault in 11 of the 18 wrong sketches, and said nothing of the 70 right ones. That is a small plan, and it waits for your yes.</p>
+<p><b>The lamp</b> is a true weakness of Qwen4: it often reads « deux fois par seconde » as “every 2 seconds”. Our words to the model do not change it. Check that number, whichever program you use.</p>
 
 <h2>Not tested</h2>
 <p>The panel inside VS Code, a Mac, several people at once, a farm that is really full.</p>

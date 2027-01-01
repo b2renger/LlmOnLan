@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (21:57), by day: **LOL Vibe's two misses on Qwen4: "not chance" was wrong; the name check stays out; p5 in the project would show the faults** (nothing of the product changes)
+
+- **Corrected:** the Cline page and its study said that LOL Vibe's two misses were not chance, from four sketches and six lamps. 48 more sketches: 42 right. The lamp is a true weakness of Qwen4 (11 right of 20 from the agent's own request), and neither our skills nor a line more change it. All of it: RESULTS ▸ *LOL Vibe on Qwen4, the two tasks it missed*.
+- **The bench's check was too kind:** `t2-p5/check.js` now plays the ball until it has met the walls. 11 of 259 older answers had passed wrongly.
+- **Tried and not kept:** a check for a name that an edit takes away and a line still reads (branch `left-names`, `97d16682`, its units green). No left name any more, and not more right sketches: 17 of 24 against 21, by a rule written before.
+- **Found:** the app's look at a page never looks at a p5 sketch, because p5 comes from the internet. With p5 beside them it names 11 of the 18 wrong sketches with the line, and none of the 70 right ones. [VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md), proposed.
+- **The folder of documents, step 1** (`explore-docs`): read whole, sound. Its index is made on the main process: 79 ms for 200 files of 5 pages, 427 ms for 200 of 30 pages, 1.4 s for 200 of 100 pages, written where it is made.
+- **A door described wrongly:** DECISIONS called Open WebUI's `/api/v1/mcp` "read-only". It has 49 tools and some write; it is **our** list that lets only reading through. The whole text of a note comes from `manage_note`, which writes too when asked: our code would always ask it *view*. Said to the owner before anything of it is released.
+
+## 2027-01-01 (17:40-21:45), by evening: **Unreal: is it the model, or what stands between them?** (branch `apps-models`, no product code)
+
+The owner's question on the page of the nine things. Three of its requests asked again of the real Unreal Editor, with no graphics card: two models (Qwen4, Muse Glimmer 1.5), as the client ships in v0.2.40 and with a small relay that puts a tool's name right,
+three tries each, 36 in all, the rules written before the first. The tables, the misses one by one and what was not as written: RESULTS ▸ *Unreal: is it the model, or what stands between them?*
+
+- **Right answers: 15 of 18 with the relay, 15 of 18 without; 15 of 18 for Qwen4, 15 of 18 for Muse.** Six misses: four are the model's slips (walls on their middle line and called exact, heights in metres, a start sunk in the floor, a stray cube left behind, which a sentence of our words may have begun), two are our rule being the harder one (the room measured outside and said so, a question before changing the lamp).
+- **Calls refused for a tool's name: 70 without the relay, 7 with it,** nearly all Qwen4's: 23 % of its steps went there. Epic's `describe_tools` teaches `Toolset.Tool`, and its `call_tool` refuses it without the toolset beside it.
+- **Added to the bench:** `unreal_relay.mjs` (the relay, its count over old runs, its self-test), `relay_round.py` (the order, the lanes of a shared computer, the table), `card_round.py` (the eight requests that need the card, for any models, stopped by a file and gone on with).
+  `windows_judge.py` measures the room's height and gives the lamp one verdict; no verdict of the night before changed.
+- **Corrected in the bench:** a door's leaf named by its object and not by its label was not taken away before the way out was measured (one verdict of these 36 changed, said in RESULTS). `mcp_stdio_check.mjs` gave up when a model had not answered in 300 s, Node's own limit, and called it the farm's fault: one try of Muse was set aside for it and made again.
+  Shown with a stand-in that answers after 310 s: the one of before gives up at 306 s, this one has the answer; asked once of a real farm's gate too.
+- **Written:** [UNREAL_RELAY_PLAN](plans/UNREAL_RELAY_PLAN.md), proposed. Nothing of it is in the client.
+- **Not done:** the eight requests that need the card (the script is ready; it was tried with stand-in programs, never with the real ones), Mistral 5 Nano (no farm serves it), a chat in Open WebUI itself.
+
 ## 2027-01-01 (20:59), by day: **Muse Glimmer fills a forced form at random: the engine's fault, repaired on our side twice** (branches `next-240` `8ca6f1ff`, `farm-075` `dc21261b`; nothing released)
 - **Found by** the export's tests: two boxes of LOL Computer gave nonsense on the Glimmer Spark. **Measured** ([RESULTS](spike/RESULTS.md) ▸ *A forced JSON form on Muse Glimmer 1.5*): with the form forced by the engine, 40 yes/no right of 72 and no usable
   list of 6; with the same form written in words, 72 and 6. Qwen4 is right both ways.

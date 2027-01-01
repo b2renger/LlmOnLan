@@ -11,10 +11,12 @@
 // answers these alone, any other is refused and written down; "between": a program run after each turn, given the turn's number.
 // "instructions": false (2027-01-01): the server's own words are left out, as mcpo leaves them out of a chat (Blender's).
 // "never": ["a tool", …] (2027-01-01): refused, also when it is called through a server's own `call_tool` (Twinmotion's Sign In).
-// KEY in the environment: the farm's key.
+// KEY in the environment: the farm's key. MODEL: the model's id there, 'assistant' (a LOL farm's) when there is none.
 // A picture a tool gives back is shown to the model as Open WebUI shows it: a user message that holds it.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 
 const [taskFile, out, gate = 'http://127.0.0.1:4780/v1'] = process.argv.slice(2);
@@ -53,6 +55,12 @@ const outside = (v) => {
     return '';
 };
 const after = (turn) => task.between && new Promise((r) => spawn(task.between[0], [...task.between.slice(1), String(turn)], { stdio: 'inherit', windowsHide: true }).on('close', r));
+/** What the model answers, waited for as long as the try has left: Node's own fetch gives up when nothing has come after 300 s, and a model may think longer. */
+const answer = (body, ms) => new Promise((yes, no) => {
+    const url = `${gate}/chat/completions`; const headers = { 'content-type': 'application/json', ...(process.env.KEY ? { authorization: `Bearer ${process.env.KEY}` } : {}) };
+    const q = (url.startsWith('https:') ? https : http).request(url, { method: 'POST', headers, signal: AbortSignal.timeout(ms) }, (r) => { let t = ''; r.setEncoding('utf8'); r.on('data', (d) => { t += d; }); r.on('end', () => yes({ status: r.statusCode, text: t })); r.on('error', no); });
+    q.on('error', no); q.end(JSON.stringify(body));
+});
 const run = { task, calls: [], waits: [], tokens: { in: 0, out: 0, largest: 0 } }; // waits: seconds the model took, step by step
 try {
     const hi = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'LlmOnLan', version: '1' } });
@@ -70,7 +78,7 @@ try {
     for (let step = 0; step < (task.steps || 30); step++) {
         const asked = Date.now(); const left = task.seconds ? task.seconds * 1000 - (asked - t0) : 3e5; if (left <= 0) throw new Error(`out of time: ${task.seconds} s`);
         let r; let j;      // `farm` in the result: the model did not answer, and it is not the model's doing
-        try { r = await fetch(`${gate}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(left), headers: { 'content-type': 'application/json', ...(process.env.KEY ? { authorization: `Bearer ${process.env.KEY}` } : {}) }, body: JSON.stringify({ model: 'assistant', messages, tools, max_tokens: task.max || 8192 }) }); j = await r.json(); } catch (e) { run.farm = e.name !== 'TimeoutError'; throw e; }
+        try { r = await answer({ model: process.env.MODEL || 'assistant', messages, tools, max_tokens: task.max || 8192 }, left); j = JSON.parse(r.text); } catch (e) { run.farm = e.name !== 'AbortError'; throw e.name === 'AbortError' ? new Error(`no answer in the time left: ${Math.round(left / 1000)} s`) : e; }
         run.waits.push((Date.now() - asked) / 1000);
         if (!j.choices) { run.farm = r.status === 429 || r.status >= 500; throw new Error(`the model: HTTP ${r.status} ${JSON.stringify(j).slice(0, 400)}`); }
         const m = j.choices[0].message; const u = j.usage || {};
