@@ -132,6 +132,59 @@ export default (/** @type {any} */ test) => {
     } finally { fs.unlinkSync(path.join(p.dir, 'out')); p.done(); }
   });
 
+  /** `file` is held by another program while `fn` works. @param {string} file @param {() => Promise<any>} fn */
+  const held = async (file, fn) => {
+    const was = [fs.readFileSync, fs.promises.readFile]; const busy = (/** @type {any} */ f) => { if (path.resolve(String(f)) === path.resolve(file)) throw Object.assign(new Error(`EBUSY: resource busy or locked, open '${f}'`), { code: 'EBUSY' }); };
+    /** @type {any} */ (fs).readFileSync = (/** @type {any} */ f, /** @type {any[]} */ ...o) => { busy(f); return /** @type {any} */ (was[0])(f, ...o); }; /** @type {any} */ (fs.promises).readFile = async (/** @type {any} */ f, /** @type {any[]} */ ...o) => { busy(f); return /** @type {any} */ (was[1]).call(fs.promises, f, ...o); };
+    try { return await fn(); } finally { /** @type {any} */ (fs).readFileSync = was[0]; /** @type {any} */ (fs.promises).readFile = was[1]; }
+  };
+
+  test('a .gitignore that another program holds stops the export: what it keeps out is not known then', async () => {
+    const p = project({ 'index.html': "fetch('keys.json'); fetch('data/marks.csv')", '.gitignore': 'keys.json\n', 'keys.json': 'PRIVATE', 'data/.gitignore': 'marks.csv\n', 'data/marks.csv': 'PRIVATE' });
+    const api = X.createExport({ projectsRoot: () => p.root, appPath: SHELL, name: async () => 'Demo', pick: async () => null, reveal() {} });
+    try {
+      assert.deepEqual([paths((await api.plan(ID)).copy), paths((await api.plan(ID)).refused)], [['index.html'], ['data/marks.csv', 'keys.json']]);
+      for (const at of ['.gitignore', 'data/.gitignore']) {
+        const r = await held(path.join(p.dir, at), () => api.plan(ID));
+        assert.deepEqual([r.ok, r.message], [false, 'The project could not be read: another program holds a file.'], `${at}: ${JSON.stringify(r)}`);
+      }
+    } finally { p.done(); }
+  });
+
+  // A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one. The same name to a person, and to a Mac's disk.
+  test('what .gitignore keeps out stays, in either way of writing an accent', async () => {
+    const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
+    for (const [line, name] of [[one, two], [two, one]]) {
+      const p = project({ 'index.html': `fetch('${one}'); fetch('${two}')`, '.gitignore': `${line}\n`, [name]: 'PRIVATE', 'other.csv': 'x' });
+      try { const plan = await X.pagePlan(p.root, ID); assert.deepEqual([paths(plan.copy), paths(plan.others)], [['index.html'], ['other.csv']]); } finally { p.done(); }
+    }
+  });
+
+  test('every other file of the project can be ticked, however many; one the page names in other capitals goes, and is not also among those that stay', async () => {
+    const p = project({ 'index.html': '<img src="Photo.PNG">', 'photo.png': 'x', ...Object.fromEntries(Array.from({ length: 340 }, (_, i) => [`img/n${i}.png`, 'x'])) });
+    try {
+      const plan = await X.pagePlan(p.root, ID); assert.equal(plan.others.filter((/** @type {any} */ f) => f.path.startsWith('img/')).length, 340);
+      if (!fs.existsSync(path.join(p.dir, 'Photo.PNG'))) return;   // a disk where these are two names: the page shows no picture here either
+      assert.deepEqual([paths(plan.copy), plan.others.some((/** @type {any} */ f) => f.path === 'photo.png')], [['Photo.PNG', 'index.html'], false], 'under the name the page says: the other computer may tell them apart');
+    } finally { p.done(); }
+  });
+
+  test('a folder of the project replaced by a link while the window is open: nothing of where it leads is copied', async () => {
+    const p = project({ 'index.html': "fetch('data/list.json')", 'data/list.json': '[]' }); const data = path.join(p.dir, 'data');
+    const into = path.join(p.top, 'Desktop'); const out = path.join(p.top, 'elsewhere'); fs.mkdirSync(into); fs.mkdirSync(out); fs.writeFileSync(path.join(out, 'list.json'), 'PRIVATE');
+    const api = X.createExport({ projectsRoot: () => p.root, appPath: SHELL, name: async () => 'Demo', pick: async () => { fs.renameSync(data, `${data}-was`); fs.symlinkSync(out, data, 'junction'); return into; }, reveal() {} });
+    try {
+      const r = await api.write(ID, { files: ['index.html', 'data/list.json'], graphs: [], address: 'http://127.0.0.1:11434/v1', model: 'm' });
+      assert.deepEqual([r.ok, fs.readdirSync(into)], [false, []]); assert.match(r.message, /changed since this list/);
+    } finally { if (fs.lstatSync(data).isSymbolicLink()) fs.unlinkSync(data); p.done(); }
+  });
+
+  // Windows keeps con, aux, nul, com1… for its devices. Node makes such a folder; the Explorer neither opens nor copies it (Windows 11, 2027-01-01).
+  test('a project named as a device of Windows gives a folder that opens', () => {
+    const top = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-export-'));
+    try { for (const [name, want] of [['Con', 'con-app'], ['AUX', 'aux-app'], ['nul', 'nul-app'], ['COM1', 'com1-app'], ['Con', 'con-app-2'], ['Concert', 'concert']]) assert.equal(path.basename(X.writeApp(top, name, new Map([['start.cmd', 'x']]))), want); } finally { removeTree(top); }
+  });
+
   test('the folder: a new one each time, the same engine as here, every licence, no key; and only the list that was seen', async () => {
     const p = project({ 'index.html': "<script type=module>import '/lol-computer.mjs'</script>", 'more.txt': 'ticked' });
     const into = path.join(p.top, 'Desktop'); fs.mkdirSync(into);

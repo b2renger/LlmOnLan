@@ -804,10 +804,11 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
 - *Export as an app…* (EXPORT_PROJECT_PLAN step 1, for v0.2.39; `ui/export-app.mjs`, `src/main/exportApp.ts`, `assets/export-app/`): first in the **⋯** of a project that
   is no film. It makes a folder that shows the page, and runs the graphs behind it, on a computer without LlmOnLan. Two calls. `export-plan` writes nothing (but the three.js or
   sculta that the Preview would have copied in): main follows index.html file by file (what is between quotes, in `url(…)`, in an import map) and gives back the files that go, those it names
-  and that stay (`refs/`, what `.gitignore` names), the other files of the project (each stays, unless the person ticks it), our own files that do not go yet
-  (`lol-agent.mjs`, `lol-motion.mjs`), and the sites it names. The panel adds the graphs that the page names, or was allowed to run, and the boxes that will not work outside.
-  `export` makes the list again and refuses if it changed since the person read it, asks for a place in the system's window, and makes a **new** folder there: never over one that exists,
-  never inside the projects, removed whole if a file fails. The page learns the folder's name, not its path. Nothing leaves the computer then.
+  and that stay (`refs/`, what `.gitignore` names), the other files of the project (all of them; each stays, unless the person ticks it), our own files that do not go yet
+  (`lol-agent.mjs`, `lol-motion.mjs`), and the sites it names. The panel adds the graphs that the page names, or was allowed to run, the boxes that will not work outside,
+  and the Text and Image boxes that go with what a person put in them, by their first words or the name of the file: only a box that the page fills leaves empty, for a graph may need a picture that does not change.
+  `export` makes the list again and refuses if it changed since the person read it, asks for a place in the system's window, **makes the list once more** (that window can stay open for long), and makes a **new** folder there: never over one that exists,
+  never inside the projects, never under a name that Windows keeps for a device (*Con* gives `con-app`), removed whole if a file fails. While another program holds a `.gitignore`, there is no list and no export: what it keeps out is not known then. The page learns the folder's name, not its path. Nothing leaves the computer then.
   - **The folder:** `page/`, `graphs/graphs.json`, `engine/` (the Computer's modules, found by their imports, 3.9 MB with the sandbox's libraries), `server.mjs`, `settings.json`, `start.cmd`
     (Windows line ends: cmd.exe misreads a label without them), `start.command` (executable; the bit is lost on a disk of Windows, and README.md gives the way out), `README.md`, `LICENSES/`. A page with no graph gets
     no engine and is asked for no AI.
