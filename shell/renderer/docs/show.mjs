@@ -27,7 +27,7 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   'graph.1': '.comp-side-row [data-act="new"]', 'share-graph.2': '.comp-side-row [data-act="import"]',
   'list.1': ['.graph-add', NEW], 'where.1': ['.graph-add', NEW], 'watch.1': ['.graph-add', NEW],
   // The others are on a screen of their own. (test/docs-pictures: the steps above are pressed by show.cjs, these compared with the pictures by --rings.)
-  'connect.2': ['#farm-list .farm', 'Click the pill at the top right first.'], 'connect.3': ['#add-host', 'Click the pill at the top right first.'], 'connect.4': ['.farm-key-in', 'A card asks for it only when its farm has a password.'], 'connect.5': ['.farm-auto', 'Click the pill at the top right first.'],
+  'connect.2': ['#farm-list .farm:not(.farm-auto)', 'Click the pill at the top right first.'], 'connect.3': ['#add-host', 'Click the pill at the top right first.'], 'connect.4': ['.farm-key-in', 'A card asks for it only when its farm has a password.'], 'connect.5': ['.farm-auto', 'Click the pill at the top right first.'],
   // LOL Motion
   'film.1': ['.film-about', FIRST], 'film.2': ['.film-styles', FIRST], 'film.3': ['.film-make', FIRST], 'film.5': ['.film-shot-head', FILM],
   'redo.1': ['.film-shot-head', FILM], 'redo.2': '.film-change', 'redo.3': ['.film-redo', SHOT], 'redo.4': ['.film-changes', 'It comes once you have asked for a change in this shot.'], 'redo.5': '#chat-input',

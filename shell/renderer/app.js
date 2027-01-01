@@ -1376,7 +1376,7 @@ function publishFarm() {
     const { SCHEMA, ROOM, prompt, read } = await import('./docs/ask.mjs');
     const app = window.LolChat && window.LolChat.app; if (!app || !app.ask) return { error: 'LlmOnLan is still starting. Ask again in a moment.' };
     const room = ((window.__lolFarm || {}).backend || {}).contextPerSlot;
-    const r = await app.ask.json({ task: 'docs', schema: SCHEMA, prompt: prompt(q, !(room && room < ROOM)), cache: false });
+    const r = await app.ask.json({ task: 'docs', schema: SCHEMA, prompt: prompt(q, !(room && room < ROOM)), cache: false, elsewhere: true });
     return r.ok ? { at: read(r.value) } : { error: (r.error && r.error.message) || 'No answer came.' };
   }
   window.lol.onDocsWindow((ev) => {

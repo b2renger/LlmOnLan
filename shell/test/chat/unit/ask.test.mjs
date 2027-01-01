@@ -415,6 +415,15 @@ export default (test) => {
     assert.deepEqual(app.gov.state(), { foreground: 'idle', holder: null }, 'and the slot was never taken');
   });
 
+  test('a question asked on another page of ours (the Docs) is sent: a person has just pressed', async () => {
+    const { app } = stubApp();
+    const { api } = createAsk(app);
+    app.state.visible = false; app.state.pageVisible = false;
+    const farm = fakeFarm(() => JSON.stringify({ name: 'a', count: 1 }));
+    const r = await withFarm(farm, () => api.json({ task: 'docs', schema: SCHEMA, prompt: 'p', elsewhere: true }));
+    assert.equal(r.ok, true); assert.equal(farm.posts.length, 1);
+  });
+
   test('no farm is its own answer, not a network error', async () => {
     const { app } = stubApp({ present: false });
     const { api } = createAsk(app);
