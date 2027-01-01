@@ -9,6 +9,8 @@
 // Since 2026-12-31: "server" may be an address ("http://127.0.0.1:…/mcp", its bearer in "token", headers in "headers"); "ask" may be a list, one
 // talk of several turns with the same server alive (an app keeps its open document), the tool list asked again at each turn; "only": ["a tool", …]
 // answers these alone, any other is refused and written down; "between": a program run after each turn, given the turn's number.
+// "instructions": false (2027-01-01): the server's own words are left out, as mcpo leaves them out of a chat (Blender's).
+// "never": ["a tool", …] (2027-01-01): refused, also when it is called through a server's own `call_tool` (Twinmotion's Sign In).
 // KEY in the environment: the farm's key.
 // A picture a tool gives back is shown to the model as Open WebUI shows it: a user message that holds it.
 import { spawn } from 'node:child_process';
@@ -28,7 +30,14 @@ p.stderr.on('data', (d) => { err += d; }); p.stdout.setEncoding('utf8'); p.stdin
 p.on('error', (e) => { gone = e.message; }); p.on('close', (c) => { gone = gone || `the server quit (${c})`; for (const f of wait.values()) f({ error: { message: gone } }); wait.clear(); });
 p.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(l); const f = wait.get(m.id); if (f) { wait.delete(m.id); f(m); } } catch { /* a log line */ } } });
 }
-const post = async (m) => { const r = await fetch(task.server, { method: 'POST', signal: AbortSignal.timeout(300000), headers: { 'content-type': 'application/json', ...(task.token ? { authorization: `Bearer ${task.token}` } : {}), ...(task.headers || {}) }, body: JSON.stringify({ jsonrpc: '2.0', ...m }) }); const t = await r.text(); return t ? JSON.parse(t) : {}; };
+let session = {};     // what the server gives at 'initialize' and asks back on each call (Unreal's does)
+const post = async (m) => {
+    const r = await fetch(task.server, { method: 'POST', signal: AbortSignal.timeout(300000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...(task.token ? { authorization: `Bearer ${task.token}` } : {}), ...session, ...(task.headers || {}) }, body: JSON.stringify({ jsonrpc: '2.0', ...m }) });
+    const s = r.headers.get('mcp-session-id'); if (s) session = { 'mcp-session-id': s, 'mcp-protocol-version': '2025-06-18' };
+    const t = await r.text(); if (!t) return {};
+    if (!(r.headers.get('content-type') || '').includes('event-stream')) return JSON.parse(t);
+    return t.split(/\r?\n/).filter((l) => l.startsWith('data:') && l.length > 6).map((l) => JSON.parse(l.slice(5))).find((x) => x.id === m.id) || {};     // the answer among the progress notes
+};
 const tell = (m) => (web ? post(m) : void p.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n'));
 // 300 s: Open WebUI stops listening to a tool there, and a graph's run is answered at 270.
 const rpc = (method, params = {}) => web ? post({ id: ++id, method, params }) : new Promise((res, rej) => { if (gone) { rej(new Error(gone)); return; } const n = ++id; const tm = setTimeout(() => { wait.delete(n); rej(new Error(`${method}: no answer in 300 s`)); }, 300000); wait.set(n, (m) => { clearTimeout(tm); res(m); }); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: n, method, params }) + '\n'); });
@@ -43,6 +52,7 @@ const outside = (v) => {
     }
     return '';
 };
+const after = (turn) => task.between && new Promise((r) => spawn(task.between[0], [...task.between.slice(1), String(turn)], { stdio: 'inherit', windowsHide: true }).on('close', r));
 const run = { task, calls: [], waits: [], tokens: { in: 0, out: 0, largest: 0 } }; // waits: seconds the model took, step by step
 try {
     const hi = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'LlmOnLan', version: '1' } });
@@ -54,7 +64,7 @@ try {
     console.log(`${at()} ${hello.serverInfo.name} ${hello.serverInfo.version}: ${tools.length} tools, ${JSON.stringify(tools).length} characters`);
     const asks = [task.ask].flat(); let turn = 0; run.answers = [];
     const pic = (f) => ({ type: 'image_url', image_url: { url: `data:image/png;base64,${fs.readFileSync(f).toString('base64')}` } });
-    const messages = [{ role: 'system', content: [String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: asks[0] }, ...[task.picture].flat().map(pic)] : asks[0] }];
+    const messages = [{ role: 'system', content: [task.instructions === false ? '' : String(hello.instructions || ''), task.about].filter(Boolean).join('\n\n') }, { role: 'user', content: task.picture ? [{ type: 'text', text: asks[0] }, ...[task.picture].flat().map(pic)] : asks[0] }];
     if (task.after) messages.splice(0, 1, ...JSON.parse(fs.readFileSync(task.after, 'utf8')));
     run.messages = messages;
     for (let step = 0; step < (task.steps || 30); step++) {
@@ -70,14 +80,14 @@ try {
         if (!m.tool_calls || !m.tool_calls.length) {
             run.answers.push({ turn, at: Math.round((Date.now() - t0) / 1000), calls: run.calls.length, said: m.content || '', end: j.choices[0].finish_reason });
             console.log(`${at()} ANSWER ${turn + 1}: ${String(m.content || '').slice(0, 400).replace(/\s+/g, ' ')}`);
-            if (task.between) await new Promise((r) => spawn(task.between[0], [...task.between.slice(1), String(turn)], { stdio: 'inherit', windowsHide: true }).on('close', r));
+            await after(turn);
             if (++turn >= asks.length) { run.answer = m.content; break; }
             messages.push({ role: 'user', content: asks[turn] }); tools = await listed(); continue;
         }
         const pictures = [];
         for (const c of m.tool_calls) {
             let a = {}; let said = ''; let bad = false;
-            try { a = JSON.parse(c.function.arguments || '{}'); const o = outside(a); if (o) throw new Error(`${o} is outside the folder ${task.inside}: use only that folder`); if (task.only && !task.only.includes(c.function.name)) throw new Error('This tool is off for this trial: reading only. Say what you would have done.'); const x = await rpc('tools/call', { name: c.function.name, arguments: a }); bad = !!(x.error || (x.result && x.result.isError));
+            try { a = JSON.parse(c.function.arguments || '{}'); const o = outside(a); if (o) throw new Error(`${o} is outside the folder ${task.inside}: use only that folder`); if (task.never && task.never.some((n) => n === c.function.name || n === String(a.tool_name || '').split('.').pop())) throw new Error('This tool is off for this trial: nobody is there to answer for it.'); if (task.only && !task.only.includes(c.function.name)) throw new Error('This tool is off for this trial: reading only. Say what you would have done.'); const x = await rpc('tools/call', { name: c.function.name, arguments: a }); bad = !!(x.error || (x.result && x.result.isError));
                 for (const q of (x.result && x.result.content) || []) { if (q.type === 'text') said += q.text; else if (q.type === 'image') { const f = path.join(out, `seen-${run.calls.length}.png`); fs.writeFileSync(f, Buffer.from(q.data, 'base64')); pictures.push(f); said += '[a picture, shown below]'; } }
                 if (x.error) said = `error: ${x.error.message}`;
             } catch (e) { bad = true; said = `error: ${e.message}`; }
@@ -89,6 +99,7 @@ try {
     }
 } catch (e) { run.error = e.message; console.log(`${at()} stopped: ${e.message}; ${err.slice(-300)}`); }
 run.seconds = Math.round((Date.now() - t0) / 1000);
+if (run.answer == null) await after((run.answers || []).length);     // out of steps or of time: what is left is looked at all the same
 if (run.messages) { fs.writeFileSync(path.join(out, 'messages.json'), JSON.stringify(run.messages)); delete run.messages; }
 fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify(run, null, 1));
 console.log(`${at()} ${run.answer == null ? 'NO ANSWER' : 'answered'}; ${run.calls.length} calls, ${run.calls.filter((c) => c.bad).length} refused; ${run.tokens.out} tokens written, ${run.tokens.largest} in the largest request\n${String(run.answer || '').slice(0, 700)}`);

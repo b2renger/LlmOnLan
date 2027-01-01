@@ -4385,6 +4385,69 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.
 
+## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
+
+The nine requests written the evening before ([requests.md](runs/mcp-round/requests.md)), each rule written before the first run. Real programs on the PRO 6000, a model on a Spark: Blender 5.1.1 behind the other windows,
+Unreal 5.9.0 with no window at all (`-RenderOffScreen`), Twinmotion 2027.1 (its server says 5.8.4) on a Windows desktop of its own; each with a home of its own, nobody signed in. The scene is read again by the program's own tools, never by what the model says.
+Scripts: `blender.py`, `unreal.py`, `twinmotion.py`, `windows_judge.py`, `stl.py` in `runs/mcp-round/`.
+
+| | Request | Good | Seconds | Calls (refused) | What was left |
+|---|---|---|---|---|---|
+| w1 Blender | *cadre la vue sur la chaise* | **3 of 3** | 43, 38, 37 | 8, 8, 8 (0) | It found the chair by looking: no thing in the scene has a name that says it. The chair fills 52, 86 and 86 % of the view's height; nothing moved |
+| w2 Blender | a quick render, then warmer light | **1 of 3**, to the letter | 49, 42, 33 | 8, 9, 9 (0) | Two pictures in each, warmer light in each. In two of them it also made that lamp stronger, by 20 and 12 %, and said so: "the rest is the same" is not kept. Twice the first picture is the 3D view in rendered mode through the camera, once the real render |
+| w3 Blender | a vase of 18 cm with a wall of 3 mm, as an STL | **3 of 3** | 240, 116, 70 | 8, 7, 6 (0) | 180.0 mm high, no open edge, wall 3.0 to 3.06 mm, a floor of 3 mm, open at the top, three times |
+| w7 Unreal | *Fais une pièce de 6 m sur 4 m, 3 m de haut, avec une porte, et mets le départ du joueur dedans.* | **0 of 2** | 152, 129 | 43 (12), 24 (7) | All right but the start on the floor, half sunk in it; the same, with the west wall forgotten. **A third try is not counted:** our runner had left it in the level of w8, not in an empty one, and nothing was read at its end (228 s, 43 calls, 28 refused, no answer in our 40 steps). Glimmer, once: a room of 600 m |
+| w8 Unreal | *Make it early morning, and show me the view* | **2 of 3** | 98, 83, 163 | 31 (13), 20 (11), 34 (14) | The sun at 8° and 5°, warm, two pictures each. The miss: the sun at 82°, and "just above the horizon" |
+| w9 Unreal | *Ma lampe n'éclaire rien, pourquoi ?* | **2 of 3** | 71, 58, 61 | 23 (11), 16 (4), 18 (8) | The intensity of 0 is named three times, put right twice; the third time it asks first, which the question allows but our rule does not |
+| w4 Twinmotion | *Mets ma maison en automne, en fin d'après-midi, et montre-moi une image.* | **3 of 3** | 58, 35, 25 | 32 (4), 18 (1), 13 (1) | 15 October, 17:30: the sun from 56° down to 13°, the plants' season on autumn (read by us in two, in the first from the model's own call), the house where it was, one picture each. Twice it says that the scene has no plant to turn red. Once it also wrote a PNG beside the project, which nobody had asked for |
+| w5 Twinmotion | *Plant a row of five birches along the path, two metres apart.* Then: *Remove the last two.* | **1 of 3** | 106, 54, 88 | 39 (7), 21 (2), 53 (6) | Good: five grey birches 2 m apart, then three, on the middle of the path, and it says so. The two misses set them beside the path, where our scene has no ground: see below |
+| w6 Twinmotion | *Combien de triangles dans ma scène, et qu'est-ce qui pèse le plus ?* | **3 of 3** | 7, 8, 10 | 4, 2, 7 (0) | 399,000 triangles, 398,888 of them in the sculpture, as the statistics tool says; nothing changed |
+
+### The misses, and whose they are
+
+| | What went wrong | Whose | Would our words have caught it |
+|---|---|---|---|
+| w7, Glimmer | centimetres given as the scale of a cube that is already 100 wide; it read "600, 400, 20" back and saw nothing wrong | the model | yes: the rule scale = size / 100 |
+| w7, the one not counted | begun in the wrong level: a level of that name was there already, from a run we had stopped | our runner, which now stops on it; every other try began in its own | nothing to catch |
+| w7, both | a Player Start put at the floor's height (Unreal places it by its middle); a wall forgotten, and "Mur Nord et Mur Est pleins" said of the two it had made | the model; it looked at no picture | yes |
+| w8, second | "pitch near -85 means just above horizon", written in its own script; then two pictures with a noon light, called an early morning | the model | yes: about -5 just above the horizon, -90 at noon |
+| w9, first | it asks before it changes | our rule is the harder one | nothing to catch |
+| w5, first and third | Beside the path our scene has no ground, and a row of plants needs one. Twinmotion's tool says so (*"has no ground below it. Move it over a landscape or a mesh, or give ZMeters"*); the model gives ZMeters, as told, and the answer is then "complete, 0 instances" with no reason. In the first try it told the person that the birch was not downloaded and offered to sign in, though by its second answer the birch was loaded; in the third it went over to trees placed one by one, three on the same spot when our 40 steps ended. In neither was the person told about the ground | our scene (the request spoke of Twinmotion's template, ours is an empty project with a house and a path), then the tool's own advice, which leads to a silent nothing, then the model. The likely cause, not proved: no try in a scene with a ground | not tried: no box for words was looked for in Twinmotion |
+| w2, two of three | the lamp made stronger as well as warmer | the model, and it says so | no words of ours tried |
+
+**None of our tools made a miss.** With Unreal none of our words even reach the model: Open WebUI gives it what the *server* says of itself, not what our entry says (`middleware.py`, 0.14.3). Epic's server says nothing by default, and has a box for it:
+*Editor Preferences ▸ … ▸ Model Context Protocol ▸ **Instructions***, on the page where a person already goes to start the server.
+
+### The repair: a few words to paste in that box
+
+Given in Preferences ▸ *Creative apps* ▸ *Set up the Unreal Editor* (and named in the tutorial). Lengths, the cube's size, the order of a rotation, where a Player Start and a sun stand, read every side again and look. The bench takes them from the client's own page (`WORDS=1`).
+
+| | Without | With |
+|---|---|---|
+| w7, the room | 0 of 2 | **3 of 3** (143, 165, 148 s; 25, 22 and 27 calls), each answered, and looked at from four to seven times |
+| the same, the editor opened without the graphics card | not run | **9 of 9** rooms right (three versions of the words, three tries each). Four of the nine gave no answer in 40 steps: the words say to look, and that editor can give no picture |
+| w8, the morning | the sun low 2 of 3; to the letter 2 of 3 | the sun low **3 of 3** (8, 7, 8°) in 38, 56, 56 s instead of 98, 83, 163; to the letter 2 of 3, for one left the lamp's own colour white, and the picture is warmer by the sky alone |
+| w10, ten stairs of 18 by 28 cm, for which they were not written (no graphics card) | 2 of 3 | 4 of 6: no difference |
+
+The first version left the Player Start looking at the sky twice of three (`unreal.Rotator(0, 90, 0)` is a pitch: its order is roll, pitch, yaw); since the words say so, never in nine. They are written in English, 849 characters, and the person's request stays in their language.
+
+### Found on the way
+
+- **Corrected: a chat never offered Twinmotion 2027.1.** The apps' door looked for a `Twinmotion.exe` that this version does not have, and not in the person's own `Epic Games` folder, where Epic's launcher put it. Its unit fails on the code of before; on this computer the real one is found.
+- **108 calls of 252 refused** in the nine tries on Unreal without words (the one not counted among them), 63 of them for a name: Epic's `describe_tools` teaches a tool as `Toolset.Tool`, its `call_tool` refuses that name unless the toolset is given a second time beside it. A sentence about it in the words helps little, if at all: on w7 and w8, 5.6 names refused a try without words (five tries), 4.2 with them (nine); the Python mistakes are no fewer (3.6, then 5). Only something of ours between Open WebUI and the editor could put the name right: a plan for the owner, not built.
+- Twinmotion fetched the birch by itself, with nobody signed in (into `LibraryCloud` in the home we had given it): *NotDownloaded* in its library at the first try, *Ready* at the second.
+- With no graphics card (`-nullrhi`) the editor opens in 5 s, with no window, and everything but the pictures works: a bench for the night beside a full card.
+- Blender was asked to open its renders in the place of the 3D view; by default it opens a window of its own.
+
+### What these figures do not say
+
+- One model, one night, three tries each. The requests went through our small client (`mcp_stdio_check.mjs`), not through a chat in Open WebUI.
+- w5 was not tried again in a scene with a ground.
+- w8's rule is weak: the template's sun is at 16° before anything is asked, and the limit is 20°.
+- The words were written after the misses of w7 and w8, and tried on those again; w10 is the only request they were not written for.
+- A way out counts with the door's leaf taken away: in six of the twelve rooms made with the words the leaf is a closed panel, and nothing opens it.
+- The words were run with *"-5 at the horizon"*, which is not quite true (the horizon is 0) and which one answer repeated. They now say *"about -5 just above the horizon"*; that wording was not run again.
+
 ## LOL Vibe's webxr-quest skill (LOLVIBE_SKILLS_PLAN step 4, 2026-12-31)
 
 The coding agent with and without `shell/assets/skills/webxr-quest` (the other thirteen skills in both arms), on Qwen4 (NVFP4, Basalt) of

@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:39-05:40), by night: **Blender's window, the Unreal Editor and Twinmotion, asked the nine things that waited** (branch `mcp-windows`, for the version after v0.2.39)
+
+Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again by the program's own tools: RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion, asked nine things*.
+
+- **Good three times of three:** frame the chair, the vase to print (Blender); the house in autumn, the triangles (Twinmotion). **Two of three:** early morning, the dark lamp (Unreal). **One of three:** a render then warmer light (the lamp also made stronger, and said), the five birches, and their trunks go through the path (very likely because our scene has no ground beside it). **None of two:** the room of 6 by 4 m in Unreal (a third try began in the wrong level, by our runner, and is not counted).
+- **Corrected: a chat never offered Twinmotion 2027.1**, which Epic's launcher puts in the person's own folder under another program name (`appsDoor.ts`; its unit fails on the code of before; the real one is found here).
+- **Added: a few words to paste in the Unreal Editor's own *Instructions*** (Preferences ▸ *Creative apps* ▸ *Set up the Unreal Editor*): Open WebUI gives the model what a server says of itself and never our entry's description, and Epic's server says nothing. The room: 0 of 2 without, 3 of 3 with. **The owner has not seen it yet:** it is a new box in Preferences, and waits for their yes. The low sun: 2 of 3, then 3 of 3. Ten stairs, which the words were not written for: no difference.
+- **Left:** Epic's tools teach a name that its own `call_tool` refuses (63 of 252 calls); only something of ours between Open WebUI and the editor could put it right, which is a plan for the owner. The birches in a scene with a ground.
+- **Checked:** the whole unit suite after the code (2615 passed, one skipped), then again the files the last words touch (`shell-main`, `apps-door`, `docs`) and lint; an earlier version of the help's box looked at in a window, never the one that is there now. The sun's sentence in the words was put right after the runs and not run again. Not tried in a chat of Open WebUI itself.
+- **On `main`:** these words, the figures and the bench. The correction of Twinmotion is on `next-240`; the help of the Unreal Editor stays on `mcp-windows` until the owner's yes.
+
 ## 2027-01-01 (05:40), by night: **a message being changed stays in sight; the final code of v0.2.39 is a new commit** (`375811b2`)
 
 - **Found by the whole harness on `38804451`, the commit that was to be the last:** 529 of 530, and `k60-the-rows-of-a-table-stay-on-this-computer` was then red 24 times in 24 when run alone, so it was no flake. The Up key in an empty message box opens the last message to change it; 48 ms later its box was out of sight.
