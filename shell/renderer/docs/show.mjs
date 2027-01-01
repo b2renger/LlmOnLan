@@ -11,7 +11,7 @@ const FILM = 'Open a film first, or make one.'; const SHOT = 'Open a film, and c
 const PROJECT = 'Open a project first: press **Project**, above the chat.'; const GRAPH = 'Open a graph first, or press **New**.'; const AGENT = 'It is there while the agent works.'; const LEARN = 'Open **Learn** first, in the left column.';
 /** 'tutorial.step' → what it presses, in our own window; with a second word, what to do first when it is not on the screen (else: the step before). */
 export const RINGS = Object.freeze(/** @type {Record<string, string | [string, string]>} */ ({
-  'connect.1': '#status', 'connect.2': '#status',
+  'connect.1': '#status', 'connect.2': ['#farm-list .farm', 'Click the pill at the top right first.'],
   'tabs.1': '#view-owui', 'tabs.2': '#view-motion', 'tabs.3': '#view-chat', 'tabs.4': '#view-computer', 'tabs.5': '#view-docs',
   'settings.1': '#settings-btn', 'settings.2': '#change-folder', 'settings.3': '#check-app-update', 'settings.4': '#theme-toggle',
   'apps.1': '#pref-apps', 'apps.4': '#pref-apps-folder',
@@ -19,6 +19,8 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   'twinmotion.2': '.pref-row:has(#pref-twinmotion)',
   'home.1': '#pref-home-url', 'home.4': '#pref-home-arm',
   'chat-computer.3': '#view-computer', 'suggest.3': '#view-seg',
+  // Inside Open WebUI nothing is pointed at: these steps have their number in the tutorial's picture, and the card shows it.
+  ...Object.fromEntries('ask.1 ask.5 document.1 document.3 knowledge.1 knowledge.2 web.1 image.1 image.2 edit-image.1 edit-image.2 edit-image.3 voice.1 voice.2 comfyq.1 chat-computer.1 from-file.1 from-file.4 suggest.1 suggest.2'.split(' ').map((at) => [at, ''])),
   'page.1': '.chat-header-work',
   'chats.1': ['.chat-search-input', CHATS], 'chats.3': ['.chat-new-menu', CHATS], 'chats.4': ['.chat-header-system', 'Open a chat first, or write a first message: it is above the chat.'],
   'tour.1': '.comp-learn', 'template.1': '.comp-learn',
@@ -58,13 +60,13 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   'tell-it.3': ['#chat-tell', 'It is there while the agent works and you have written something.'], 'tell-it.4': '.chat-told-one',
   'files.1': ['.chat-proj-folder', PROJECT], 'files.3': ['.chat-reasoning', 'It comes with the reply.'], 'files.4': ['.chat-proj-tab-history', PROJECT], 'files.5': ['.chat-plan-first', PROJECT],
   // LOL Computer
-  'tour.2': ['.comp-lesson[data-lesson="l00-tour"]', LEARN], 'tour.3': ['.comp-rail-show', 'Open a lesson first.'], 'tour.4': ['.comp-lesson[data-lesson="l01-hello-farm"]', LEARN],
+  'tour.2': ['.comp-lesson[data-lesson="l00-tour"]', LEARN], 'tour.3': ['.comp-rail-card', 'Open a lesson first.'], 'tour.4': ['.comp-lesson[data-lesson="l01-hello-farm"]', LEARN],
   'graph.2': ['.graph-add', GRAPH], 'graph.3': ['.graph-wire-pill', 'It comes once two boxes are joined by a wire.'], 'graph.4': ['.graph-ins-instruction', 'Click an **Instruction** box first.'], 'graph.5': ['.comp-run-all', GRAPH],
   'example.1': ['.graph-part-help', 'Open a graph that has a box first.'], 'example.3': ['.comp-run-all', GRAPH],
-  'template.2': ['.comp-template[data-template="creative-coding"]', LEARN], 'template.3': '.graph-part[data-type="text"] .graph-text', 'template.4': ['.graph-preview-edit', 'It comes on a drawing, once the graph has run.'],
+  'template.2': ['.comp-template[data-template="creative-coding"]', LEARN], 'template.3': '.graph-part[data-type="note"] .graph-text', 'template.4': ['.graph-preview-edit', 'It comes on a drawing, once the graph has run.'],
   'publish.1': ['.comp-pub-open', GRAPH], 'publish.2': '.comp-pub-field', 'publish.3': ['.comp-pub-doors', 'Do step 1 first.'], 'publish.4': ['.comp-pub-switch', 'Do step 1 first.'],
-  'voicebot.1': ['.comp-template[data-template="voice-persona"]', LEARN], 'voicebot.2': '.graph-part[data-type="text"] .graph-text', 'voicebot.3': ['.graph-converse-start', 'Do step 1 first.'], 'voicebot.4': ['.graph-part[data-type="converse"]', 'Do step 1 first.'], 'voicebot.5': ['.graph-converse-end', 'It is there while you talk.'],
-  'world.1': ['.comp-lesson[data-lesson="l09-act-on-the-world"]', LEARN], 'world.2': '.graph-part[data-type="text"] .graph-port[data-dir="out"]', 'world.3': ['.comp-run-outputs', 'Do step 2 first.'], 'world.4': ['.comp-run-all', GRAPH],
+  'voicebot.1': ['.comp-template[data-template="voice-persona"]', LEARN], 'voicebot.2': '.graph-part[data-type="note"] .graph-text', 'voicebot.3': ['.graph-converse-start', 'Do step 1 first.'], 'voicebot.4': ['.graph-part[data-type="converse"]', 'Do step 1 first.'], 'voicebot.5': ['.graph-converse-end', 'It is there while you talk.'],
+  'world.1': ['.comp-lesson[data-lesson="l09-act-on-the-world"]', LEARN], 'world.2': '.graph-part[data-type="note"] .graph-port[data-dir="out"]', 'world.3': ['.comp-run-outputs', 'Do step 2 first.'], 'world.4': ['.comp-run-all', GRAPH],
   'opendata.1': ['.comp-template[data-template="analyse-a-dataset"]', LEARN], 'opendata.3': ['.graph-part[data-type="opendata"]', 'Do step 1 first.'],
   'list.2': ['.graph-add', GRAPH], 'list.3': ['.graph-add', GRAPH], 'list.4': ['.comp-run-all', GRAPH],
   'share-graph.1': ['.comp-card', 'It needs a graph in the library, at the left.'],
