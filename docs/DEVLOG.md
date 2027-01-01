@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
+
+- **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
+- **Built from source on Windows,** commit `92f363924` (1 January, 20:44 UTC; its own checks green), for Qwen4 and Muse Glimmer. Nothing was installed: Visual Studio's build tools 2026 and CUDA 13.2 were here, CMake and Ninja in uv's cache, its Python packages are v0.12.0's (the same lock file). 7 minutes, 23:35 to 23:42. Started with no card in sight: its libraries load, its own checks take the farm's arguments and the model file. It has not loaded a model yet.
+- **The measure:** `spike/runs/basalt-main/measure.mjs`, v0.10.0, `main`, v0.10.0, then the forced forms on Glimmer with both. Its rule and its prediction are in its head, written before any run. Without `--go` it only checks. Rehearsed with stand-ins, no card. v0.10.0 sits on the 5 s line, so the two versions are also compared with each other; and one person alone tells a slow build (CUDA 13.2 here, 13.0.2 for the releases) from a slow order of reading.
+- **The prediction, from the code:** it fails the class rule still. 20 of the 32 are read first and answered at about 3 s; 12 wait beside the replies, the last at about 7.7 s (v0.10.0: all at 4.7 to 5.2 s; v0.12.0: 11 s).
+- **Corrected:** the class bench's "4,000 tokens" are 3,183 to 3,328, counted with the model's own tokenizer. It now writes each question's tokens in its file, and `SENTENCES` sets its length. The check of 16 pictures at once reads Basalt's wording.
+- **The pin stays v0.10.0 whatever it shows:** only a released version, measured the same way, moves it.
+
 ## 2027-01-01 (23:42), by night: **The sheet that a box opens has the keys at once** (branch `sheets-escape`, for v0.2.39)
 
 Choose a board or a thing of the home on a box that is selected, press Escape: the sheet stayed, and the box was unselected behind it. The focus was still on the button, so the graph took the key. In the sheet of the home the words typed at once went nowhere either: its search field asked for the focus before it was on the screen. Both now take it as they open (`autofocus`), as the sheet of the *Agent* box does since step 4.
