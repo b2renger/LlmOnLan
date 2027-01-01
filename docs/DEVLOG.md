@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
+
+- **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
+- **Built from source on Windows,** commit `92f363924` (1 January, 20:44 UTC; its own checks green), for Qwen4 and Muse Glimmer. Nothing was installed: Visual Studio's build tools 2026 and CUDA 13.2 were here, CMake and Ninja in uv's cache, its Python packages are v0.12.0's (the same lock file). 7 minutes, 23:35 to 23:42. Started with no card in sight: its libraries load, its own checks take the farm's arguments and the model file. It has not loaded a model yet.
+- **The measure:** `spike/runs/basalt-main/measure.mjs`, v0.10.0, `main`, v0.10.0, then the forced forms on Glimmer with both. Its rule and its prediction are in its head, written before any run. Without `--go` it only checks. Rehearsed with stand-ins, no card. v0.10.0 sits on the 5 s line, so the two versions are also compared with each other; and one person alone tells a slow build (CUDA 13.2 here, 13.0.2 for the releases) from a slow order of reading.
+- **The prediction, from the code:** it fails the class rule still. 20 of the 32 are read first and answered at about 3 s; 12 wait beside the replies, the last at about 7.7 s (v0.10.0: all at 4.7 to 5.2 s; v0.12.0: 11 s).
+- **Corrected:** the class bench's "4,000 tokens" are 3,183 to 3,328, counted with the model's own tokenizer. It now writes each question's tokens in its file, and `SENTENCES` sets its length. The check of 16 pictures at once reads Basalt's wording.
+- **The pin stays v0.10.0 whatever it shows:** only a released version, measured the same way, moves it.
+
+## 2027-01-01 (23:42), by night: **The sheet that a box opens has the keys at once** (branch `sheets-escape`, for v0.2.39)
+
+Choose a board or a thing of the home on a box that is selected, press Escape: the sheet stayed, and the box was unselected behind it. The focus was still on the button, so the graph took the key. In the sheet of the home the words typed at once went nowhere either: its search field asked for the focus before it was on the screen. Both now take it as they open (`autofocus`), as the sheet of the *Agent* box does since step 4.
+
+Checked: harness `k75` by real clicks, with a small home of its own and two stand-in boards: red with either sheet as it was, green with both corrected. k18, k26 (no home linked) and k73 passed; units home, home-boxes, home-part and serial, 60 passed; lint. In the search field of the home, a first Escape clears the words, as in any search field of a browser; the second closes the sheet.
+
 ## 2027-01-01 (23:28), by day: **Export as an app, a Pull, the shared address: nine findings of the review, corrected** (branch `fix-export`, for v0.2.39)
 - **A sentence that was untrue:** the export said that the texts and pictures a graph was tried with stay here. Only a box that the page fills leaves empty. *Publish* does not propose an Image box that holds a picture, so that picture left, with the name of its file. The boxes are **not** emptied, for a graph may need a picture that does not change:
   the sheet now names each Text and Image box that goes with what a person put in it, before anything is written. Tutorial 73 and [computer.md](context/computer.md) said the same untrue thing.
@@ -28,6 +43,28 @@ commit so the history records that a feature was tested + documented before it w
 - **A graph with several answers** of which a *Condition* lets one through: a chat got its text without its name, and could not tell which way was taken (the question of the review of `graph/`, 1 January). The name is said now (`answerText`); pages read `values` and see no change. One old test follows.
 - **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
 - **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
+
+## 2027-01-01 (23:18), by night: **p5.js is given to a LOL Vibe project, as three.js is** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 1, for v0.2.39)
+- **What a person gets:** a p5 sketch works without the internet, *Export as an app* and the share take p5 with it, and the page is checked after the reply: it was *not checked* until now.
+- **How:** a page that asks for `vendor/p5/p5.min.js` gets p5.js 1.11.13 and its LGPL licence, copied from the files LOL Computer draws with: the installer does not grow. The agent learns the path from one line in its first words, 86 tokens; a skill would have cost 121 in every conversation, and 463 more when read.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
+- **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
+- **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
+- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+
+## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
+The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
+`check_extract.py`, red on the reader of `main` (c81f661f).
+- **A page with many shapes took minutes, and every other PDF waited behind it** (the search for tables compares each stroke with each other, and one page is
+  searched at a time). The strokes and their crossings are counted first, before the turn is taken: above 2,000 or 3,000 the page is read without its tables.
+  The map of 10,000 houses: 10.9 s before, 0.1 s now; the other person's note 9.65 s before, 0.01 s now. Not searched either: a page of more than 1 MB of
+  drawing instructions or 30,000 characters; and a document's tables stop after 60 s of reading. Real pages are far below: 1,391 pages of 88 public PDFs read
+  the same, letter for letter, with and without the limits. The slowest page left: 2.5 s (a table of 72 rows and 40 columns), 4.4 s for one made for it.
+- The rest: a sheet with long column names is in parts again and read in one pass (20,000 rows of 30 columns: 15.5 s before); a SmartArt or the notes of a Word
+  file that are not as they should be cost themselves, not the document; 60,000 tags never closed are read at once (a page of HTML); a note called a thousand
+  times is read once; an Excel cell in the last column costs its own size (1.4 GB before); a Word document in one control with its table of contents is read, and
+  so are a form's cells and rows that are fields, and a table inside a cell; a PDF page turned and cropped stays cropped.
+- Lost: a table on a page that is also a map or a façade, and on a page both turned and cropped (none in the 1,391). Their text is kept, line by line.
 
 ## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
 
@@ -1019,7 +1056,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

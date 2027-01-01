@@ -1,6 +1,6 @@
 # STARTING_PRESETS_PLAN: three presets to get a farm started
 
-**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."* **Step 1 is built (2026-12-31, not released, tested without a graphics card). Step 2 is next.**
+**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."* **Step 1 is built (2026-12-31, released in farm-v0.0.73). Step 2 is next.**
 
 ## What the operator sees
 

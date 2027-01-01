@@ -183,12 +183,12 @@
   - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
-- **The farm's Strata engine, and the Farm app's first screen** (since farm-v0.0.73; the first sentence, the owner's yes 2026-12-31 14:40; the second, the owner's yes 2026-12-31 12:23):
+- **The farm's Strata engine, and the Farm app's first screen** (since farm-v0.0.73; the first sentence, the owner's yes 2026-12-31 14:40; the second, the owner's yes 2026-12-31 12:23, its programs and models 2027-01-01 21:59, since farm-v0.0.75):
   - "**The farm's Strata engine** (a few people, who share its speed): it listens on this computer only, keeps no conversation on the disk and sends nothing out
     (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted;
     what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again."
-  - "The panel's **Set up Strata** (the operator's click): Strata's two programs from GitHub, its model from Hugging Face, each at a fixed
-    version and checked. **Get started**'s *Apply* (the operator's click) makes the same downloads: Basalt or Strata from GitHub, the model from
+  - "The panel's **Set up Strata** (the operator's click): Strata's programs from GitHub (its own, and one engine for each model) and the models the operator picks from
+    Hugging Face, each at a fixed version and checked. **Get started**'s *Apply* (the operator's click) makes the same downloads: Basalt or Strata from GitHub, the model from
     Hugging Face or from Ollama's registry. The Farm app's first screen reads at most 64 MB of the model's file from Ollama's registry when it opens, to say
     how long the download takes."
 - **Beyond the farm (no user content):** GitHub, for the app update check and the chat-engine (sidecar)
