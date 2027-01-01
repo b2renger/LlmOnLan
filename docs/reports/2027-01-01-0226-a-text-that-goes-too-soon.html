@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A film now says when a text goes before it can be read</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 02:26 · <a href="index.html">all the reports</a></p>
+<h1>A film now says when a text goes before it can be read</h1>
+<p class="lead">A sentence that leaves the screen too soon is a common fault of a film made by a model. LOL Motion now finds it by itself and tells the agent, which shows the text sooner. It is built for client v0.2.39, for the seven flat styles. It was one of the three measures of step 9; the two others were of no use and are not in the program.</p>
+</header>
+<main>
+<h2>What changes for a person</h2>
+<p>Nothing to press. When a film is loaded, it reads each of its texts against a clock: the time it takes to read, at 0.3 second a word, and the time it stays whole on the screen. If a quarter of the time is missing, the agent receives a line like this one, and corrects the shot:</p>
+<blockquote>The text “Elle l’écrit sur un carnet.” is whole for 0.8 s only, and its 5 words take 1.5 s to read: show it sooner or let it go later.</blockquote>
+<p>It is never asked of a chart, of the labels of its bars, or of a text that is typed a letter at a time. When the words are ones you typed yourself, the agent is told to keep them letter for letter.</p>
+<h2>Is it right?</h2>
+<p>It was run on the 85 films in flat styles made during these trials, 385 shots. It spoke eight times. Two are near-copies of another film, so six different texts:</p>
+<table>
+<tr><th>The text</th><th>On the screen, of the time it takes</th></tr>
+<tr><td>… ce samedi, la fanfare joue.</td><td>1.0 s of 1.5</td></tr>
+<tr><td>…et beaucoup de patience.</td><td>0.7 s of 1.2</td></tr>
+<tr><td>Elle l’écrit sur un carnet.</td><td>0.8 s of 1.5</td></tr>
+<tr><td>la cour du lycée s’allume</td><td>0.9 s of 1.5</td></tr>
+<tr><td>Ce soir, elle regarde la Lune.</td><td>1.1 s of 1.8</td></tr>
+<tr><td>Et les livres restent.</td><td>0.8 s of 1.2</td></tr>
+</table>
+<p>All six go faster than the limit that Netflix sets for its French subtitles (17 letters a second for adults), and all six are in films the model wrote. Our six ready-made films have none. A seventh remark was false, so the rule was made narrower.</p>
+<p>The farm’s model (Qwen4) received these remarks. In one turn, each text had its time, with every word kept. In one film, the text that now came sooner met a person who walks past: the film says that too, which costs a second turn.</p>
+<h2>The two measures that are not built</h2>
+<p>Things that all arrive at the same instant, and a thing that jumps from one place to another, in the style <b>Matter and light</b>. On 88 films they spoke 17 times, and not once was it useful: a light and its halo, a spark and its tail, the nozzle of a 3D printer. Each would have cost the agent a turn on a film that was right.</p>
+<h2>Not checked</h2>
+<ul>
+<li>The whole road in one go: the remark leaving LOL Motion for the real model, and the corrected film coming back. Each half was checked alone.</li>
+<li>A pupil who reads, and a Mac.</li>
+</ul>
+<p>Nothing is needed from you here.</p>
+</main>
+</body>
+</html>
