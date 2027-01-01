@@ -24,6 +24,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e6ddd2; } c
 //   touch a button with a finger          another light, or start again; the person in red, touched, jumps
 //   an open palm over the front           the footlights wake up
 // Controllers do it with their ray, the mouse on a screen. Part 2 is the scene: change it, or put another one in its place.
+// A frame, both eyes and the shadow: about 75 drawing calls and 90,000 triangles, hands included.
 // Part 1 is what a scene is made with. Parts 3, 4 and 5 (the hands, the mouse, the headset) work for any scene.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -58,7 +59,7 @@ function touch(mesh, act) { touches.push({ mesh, act }); }
 function near(mesh, act) { nears.push({ mesh, act, n: 0 }); }
 
 // A headset draws all of it twice, 72 times a second. A mesh is one order to the graphics chip, so the parts of a piece are joined in
-// one mesh, with their colours kept in their points. This scene: about 75 orders and 85,000 triangles a frame, both eyes and the shadow.
+// one mesh, with their colours kept in their points.
 /** A shape of one colour, or of two (its foot, its top); a little darker near the foot, as if it stood in its own shade. */
 function paint(shape, colour, top = colour) {
   const g = shape.index ? shape.toNonIndexed() : shape, p = g.attributes.position, c = new THREE.Color(), out = [];

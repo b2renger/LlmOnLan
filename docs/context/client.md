@@ -238,11 +238,12 @@
   furniture that hides the scene, which r187 draws by itself with `depth-sensing` in `gpu-optimized`, plus one line of the page: r187's depth drawing writes no colour, and WebGL 2 refuses
   that (seen in Chromium 156), so the page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`; on a screen the page is an ordinary 3D scene; a headset opens it only from an
   address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*).
-  **For a scene used with the hands the skill starts from a finished page beside it, `hands.html`** (since 2027-01-01; the owner asked for an example "for a more
-  complex scene and with hand tracking"): a stage designer's model on the real table, whose pieces are pinched and put elsewhere, scaled and turned with two hands,
-  with buttons for a finger and lamps for a palm; controllers and the mouse do the same. Its part 2 is the scene, which the agent replaces; part 1 is what a scene is made with, and the others (the hands,
-  the mouse, the headset) serve any scene and are not read. It is longer than a `SKILL.md` may be and the fence refuses the skills' folder, so the agent's tool
-  `files` copies it into the project: `copy` from `skill:webxr-quest/hands.html`. `pictures/xr-look.js` plays it with the stand-in's two hands, and `xr-hands.js`
+  **For a scene used with the hands the skill brings two pages beside its `SKILL.md`** (since 2027-01-01; the owner asked for an example "for a more
+  complex scene and with hand tracking"). `hands.html` is the example a person asks for: a stage designer's model on the real table, whose pieces are pinched and put elsewhere, scaled and turned with two hands,
+  with buttons for a finger and lamps for a palm; controllers and the mouse do the same. `hands-start.html` is what the agent starts any other scene from: the same page with a small scene, for to replace the
+  stage the agent had to quote all of it in its `edit`. In both, part 2 is the scene, part 1 what a scene is made with, and the others (the hands,
+  the mouse, the headset) serve any scene and are not read; a unit test holds them equal but for part 2. They are longer than a `SKILL.md` may be and the fence refuses the
+  skills' folder, so the agent's tool `files` copies them into the project: `copy` from `skill:webxr-quest/hands.html`. `pictures/xr-look.js` plays the example with the stand-in's two hands, and `xr-hands.js`
   any page a model wrote. Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project

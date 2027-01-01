@@ -290,7 +290,7 @@ const scenes = {
     },
     // The share is switched on for the picture, then off: for these seconds the page is open to the network.
     async headset(c) {
-        await newProject(c, 'Balle'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.w.click('.chat-proj-share');
+        await newProject(c, 'Décor'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.w.click('.chat-proj-share');
         const where = await c.w.until(() => { const m = /http:\/\/([\d.]+):\d+/.exec(document.querySelector('.chat-proj-share-note').textContent); return m && m[1]; });
         try { await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')], [2, await c.at('.chat-proj-share')], [3, await c.at('.chat-proj-share-note')]], { all: true, dress: [[where, '10.10.16.5'], ['spark-59f9 Farm', 'The school farm']] }); } finally { await c.w.click('.chat-proj-share'); }
     },

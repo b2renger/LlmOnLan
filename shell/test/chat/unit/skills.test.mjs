@@ -68,19 +68,19 @@ export default (test) => {
     for (const k of types) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
   });
 
-  // webxr-quest's two pages, the one of its SKILL.md and hands.html beside it, are copied as they are into a person's project: each three.js
-  // name and addon they use must be in the bundle, their code must compile, and the button must ask in the click itself. (They run on a stand-in
+  // webxr-quest's pages, the one of its SKILL.md and the two beside it (hands.html, the finished scene; hands-start.html, a small one on the same
+  // hands), are copied as they are into a person's project: each three.js name and addon they use must be in the bundle, their code must compile, and the button must ask in the click itself. (They run on a stand-in
   // for the headset: docs/spike/ide/pictures/xr-check.js, and xr-look.js for the hands.)
   test('webxr-quest: its code compiles, on what our three.js r187 really has, and asks for the session first in the click', () => {
     const md = fs.readFileSync(path.join(SKILLS, 'webxr-quest', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
     const lib = path.join(SKILLS, '..', 'three-r187');
     const module = fs.readFileSync(path.join(lib, 'three.module.js'), 'utf8'); const core = fs.readFileSync(path.join(lib, 'three.core.js'), 'utf8');
     const has = new Set([...(module + core).matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((n) => n.trim().split(' as ').pop())));
-    const html = fs.readFileSync(path.join(SKILLS, 'webxr-quest', 'hands.html'), 'utf8').replace(/\r\n/g, '\n');
+    const [html, start] = ['hands.html', 'hands-start.html'].map((f) => fs.readFileSync(path.join(SKILLS, 'webxr-quest', f), 'utf8').replace(/\r\n/g, '\n'));
     const codeOf = (/** @type {string} */ text) => (text.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1];
-    const page = codeOf(md); const withHands = codeOf(html); const pieces = [...md.matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
+    const page = codeOf(md); const withHands = codeOf(html); const small = codeOf(start); const pieces = [...md.matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
     assert.equal(pieces.length, 1, 'the hit test');
-    for (const code of [page, withHands, ...pieces]) {
+    for (const code of [page, withHands, small, ...pieces]) {
       new vm.Script(`(async () => {${code.replace(/^import .*$/gm, '')}})`);
       for (const [, n] of code.matchAll(/\bTHREE\.([A-Z]\w+)/g)) assert.ok(has.has(n), `THREE.${n} is not in r187`);
       for (const [, n] of code.matchAll(/renderer\.xr\.(\w+)/g)) assert.match(module + core, new RegExp(`this\\.${n} = |\\b${n}\\(`), `renderer.xr.${n} is not in r187`);
@@ -98,20 +98,26 @@ export default (test) => {
     const depthShader = module.slice(module.indexOf('const _occlusion_fragment'), module.indexOf('class WebXRDepthSensing'));
     assert.ok(depthShader.includes('gl_FragDepth') && !depthShader.includes('gl_FragColor'), 'three.js has changed its depth shader: is the line below still needed?');
     // What the skill says of the page with the hands: the way to it, how many lines it reads (parts 1 and 2), and the names part 1 gives a scene.
-    assert.ok(md.includes('`skill:webxr-quest/hands.html`'));
-    assert.doesNotMatch(html.replace(/<title>.*?<\/title>/, ''), /https?:\/\/|@import|\burl\(/, 'nothing from the internet');
-    const at = (/** @type {string} */ title) => { const i = html.split('\n').findIndex((l) => l.includes(`= ${title} =`)); assert.ok(i > 0, title); return i; };
+    for (const f of ['hands.html', 'hands-start.html']) assert.ok(md.includes(`\`skill:webxr-quest/${f}\``));
+    for (const h of [html, start]) assert.doesNotMatch(h, /https?:\/\/|@import|\burl\(/, 'nothing from the internet');
+    // The two pages differ by their scene, their title and the lines that present them: a correction made in one is made in the other.
+    const but = (/** @type {string} */ h) => h.replace(/<title>.*?<\/title>/, '').replace(/(<script type="module">\n)(?:\/\/.*\n)+/, '$1').replace(/(= 2\. THE SCENE =+\n)[\s\S]*?(?=\/\/ =+ 3\. )/, '$1');
+    assert.ok(but(html).length > 20000); assert.equal(but(start), but(html), 'hands-start.html is hands.html with another scene');
+    const at = (/** @type {string} */ title) => { const i = start.split('\n').findIndex((l) => l.includes(`= ${title} =`)); assert.ok(i > 0, title); return i; };
     const [one, two, three] = ['1. WHAT A SCENE IS MADE WITH', '2. THE SCENE', '3. THE HANDS'].map(at); const limit = Number((md.match(/`limit: (\d+)`/) || [])[1]);
     assert.ok(limit > three && limit - three < 20, `part 3 starts at line ${three + 1}, and the skill reads ${limit}`);
-    const made = html.split('\n').slice(one, two).join('\n'); const given = md.slice(md.indexOf('Set `TABLE`'), md.indexOf('Metres, within reach'));
+    const made = start.split('\n').slice(one, two).join('\n'); const given = md.slice(md.indexOf('Set `TABLE`'), md.indexOf('Metres, within reach'));
     for (const n of ['take', 'touch', 'near', 'addButton', 'light', 'piece', 'paint', 'lathe', 'cut', 'label', 'solids', 'handle', 'everyFrame']) {
       assert.match(given, new RegExp(`\\b${n}\\b`), `the skill does not name ${n}`);
       assert.match(made, new RegExp(`^(?:const|let|function) ${n}\\b`, 'm'), `part 1 does not make ${n}`);
     }
     // Another scene in place of ours needs no name of ours: parts 1, 3, 4 and 5 compile and use nothing that only part 2 made.
-    const rest = html.split('\n').filter((_, i) => i < two || i >= three).join('\n'); const scene = html.split('\n').slice(two, three).join('\n');
-    assert.match(scene, /^const TABLE = true;[^\n]*\nconst RADIUS = [\d.]+;[^\n]*\n\{[^\n]*\n[\s\S]*\n\}\n\n?$/m, 'TABLE and RADIUS, then a block of its own');
-    for (const [, n] of scene.matchAll(/^(?:const|let|function) (\w+)/gm)) if (!['TABLE', 'RADIUS'].includes(n)) assert.doesNotMatch(rest.replace(/\/\/.*$/gm, ''), new RegExp(`(?<![\\w.])${n}\\(`), `another part calls ${n}, which the scene makes`);
+    const rest = but(html);
+    for (const h of [html, start]) {
+      const scene = h.slice(h.indexOf('// ============================== 2.'), h.indexOf('// ============================== 3.'));
+      assert.match(scene, /^const TABLE = true;[^\n]*\nconst RADIUS = [\d.]+;[^\n]*\n\{[^\n]*\n[\s\S]*\n\}\n\n?$/m, 'TABLE and RADIUS, then a block of its own');
+      for (const [, n] of scene.matchAll(/^(?:const|let|function) (\w+)/gm)) if (!['TABLE', 'RADIUS'].includes(n)) assert.doesNotMatch(rest.replace(/\/\/.*$/gm, ''), new RegExp(`(?<![\\w.])${n}\\(`), `another part calls ${n}, which the scene makes`);
+    }
   });
 
   // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be

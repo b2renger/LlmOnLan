@@ -156,22 +156,22 @@ renderer.setAnimationLoop((time, frame) => {
 - Only in `immersive-ar`. Always in `optionalFeatures`: a refused *required* feature opens nothing.
 - What must stay visible (a panel): `material.depthTest = false` and a high `renderOrder`. It reaches about 5 metres.
 
-## Used with the hands: start from the finished scene
+## Used with the hands: start from a page that works
 
-LlmOnLan brings a page that works: a stage designer's model on the real table. Its pieces are pinched and put elsewhere,
-two hands scale and turn it, a finger presses buttons, a palm wakes lamps; controllers and the mouse do it too.
+LlmOnLan brings two. In both, pieces are pinched and put elsewhere, two hands scale and turn the whole, a finger presses
+buttons, a palm wakes a lamp; controllers and the mouse do it too.
 
-1. `files`: action `copy`, path `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first).
-2. **The user wants the example itself:** put `lang`, `<title>`, `WORDS`, `TIMES` and "Start again" in the user's language, and stop here.
-3. Else `read` it with `limit: 255`: part 1, what a scene is made with, and part 2, THE SCENE. The rest serves any scene:
-   never read or change it.
-4. Put your scene in place of part 2, between its two braces, one `edit` a block: nothing of the stage stays. Then
-   `WORDS`, `<title>` and `lang`.
+1. **The user wants the example itself** (a stage designer's model): `files`, action `copy`, path
+   `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first). Translate `lang`, `<title>`, `WORDS`, `TIMES` and
+   "Start again", and stop here.
+2. **Any other scene:** the same with `skill:webxr-quest/hands-start.html`, then `read` it with `limit: 184`: part 1, what a
+   scene is made with, and part 2, a small scene. The rest serves any scene: never read or change it.
+3. Put your scene in place of part 2, between its two braces: nothing of the small one stays. Then `WORDS`, `<title>`, `lang`.
 
 Set `TABLE` (false: the things float before the person, as planets do) and `RADIUS`. Part 1 gives the rest and says how:
 
 - `take(thing, x, y, z, turn)`: a mesh or group to pinch. `touch(thing, act)`: a fingertip comes into it. `near(thing,
-  (n) => …)`: an open palm comes near (a flower opens).
+  (n) => …)`: an open palm comes near.
 - `addButton(colour, words, act)`: a button beside the model. `light(…)`: the sun, the sky, day and night.
 - `piece(paint(shape, colour), …)`: several shapes in one mesh. `lathe`, `cut`, `label`: turned, cut out, written.
 - If needed: `solids.push(…)` (what pieces stand on), `handle = …`, `everyFrame = (dt) => …`.
