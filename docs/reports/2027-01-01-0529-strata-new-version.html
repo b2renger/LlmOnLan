@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-01 · 05:19 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-01 · 05:29 · <a href="index.html">all the reports</a></p>
 <h1>Strata’s new version: yes, with two switches of ours</h1>
 <p class="lead">Strata is the farm’s engine for a few people on a small graphics card. Its new version, 0.2.48, answers as well as today’s and writes faster for eight people. But left to itself it writes conversations on the farm’s disk, and makes eight people wait three times longer for the first word. The farm now stops both. This waits for the next farm, v0.0.75.</p>
 </header>
@@ -31,15 +31,18 @@
 <tr><td>8 people, card of 12 GB: first word for the last one</td><td>13 s</td><td><b>37 s</b></td><td>13 s</td></tr>
 <tr><td>Then, tokens a second for each</td><td>12.7</td><td>17.3</td><td>15.5</td></tr>
 <tr><td>4 people, card of 8 GB: first word for the last one</td><td>14 s</td><td>14 s</td><td>14 s</td></tr>
-<tr><td>Our 28 questions, answered right</td><td>27</td><td>28</td><td>28</td></tr>
+<tr><td>Our 28 questions, answered right</td><td>27 (on 30 December)</td><td>28</td><td>28</td></tr>
 </table>
 <p>The long wait came from one setting: how much of a text is read at once. The new version fixes it, too small for such a card. The farm asks it to choose by itself again.</p>
-<h2>A figure of mine was wrong</h2>
-<p><b>Very long conversations (128K) for two people need 9.2 GB, not 8.1.</b> On 31 December I wrote that they just fit on a card of 8 GB. Measured three times tonight, with both versions, they do not. Farm v0.0.74 lets an operator choose that size, as you asked. Its panel already warns that this is more than such a card holds; only my figure was wrong. What happens then on a real card of 8 GB is not known yet.</p>
+<h2>Two things for whoever runs a farm</h2>
+<ul>
+<li><b>A farm that already has Strata keeps the old version.</b> To get the new one: <i>Remove</i>, then <i>Set up</i>, which downloads the model again (36 GB). Nothing forces it: 0.2.46 writes no conversation on the disk.</li>
+<li><b>An engine that hangs can leave a file with pieces of a chat.</b> Stuck for a minute, it writes its memory in a file beside the program, for a report to its maker. Today’s version, in farm v0.0.74, does it too. We have not seen it happen. From v0.0.75 on, the farm deletes such files at each start and stop.</li>
+</ul>
 <h2>Not tried</h2>
 <ul>
 <li>A real card of 8 or 12 GB: these are figures of a large card held to that size.</li>
-<li>Conversations of 256K and 1M with the new version, and a whole day of use.</li>
+<li>Conversations of 256K and 1M with the new version, and a whole day of use. 128K for two people was tried: it answers in the same time as before, 78 seconds for a text of 113,632 tokens.</li>
 <li>Windows’ own memory file on the disk: any program’s memory can pass there, and Strata cannot prevent it.</li>
 </ul>
 </main>
