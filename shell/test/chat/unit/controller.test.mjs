@@ -261,6 +261,22 @@ export default (test) => {
     } finally { calls.restore(); }
   });
 
+  // The other end of a reply (2027-01-01): it has said its end, and its place is given back a little later, once the chat is read again. A film made then got no answer.
+  test('a message sent as the last reply is being put away waits for its place, and has its answer', async () => {
+    const { app, controller, toasts } = await makeWorld();
+    const calls = stubFetch(sseResponse([chunk({ content: 'Hello' }), usageChunk(1)]));
+    try {
+      let slow = 30; app.registry.add(SLOTS.SIBLINGS, { id: 'test', provide: async () => { await sleep(slow); return new Map(); } });
+      /** @type {any} */ let second = null; const off = app.bus.on(EV.STREAM_END, () => { off(); assert.deepEqual([controller.isStreaming(), app.gov.state().foreground], [false, 'streaming']); second = controller.send({ text: 'A second', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true); });
+      await controller.send({ text: 'One', parts: [], model: 'assistant' }); await second; await settle();
+      const path = await app.repo.getPath(app.state.threadId); assert.deepEqual([path.map((m) => [m.role, m.status]), calls.length, toasts.length], [[['user', 'done'], ['assistant', 'done'], ['user', 'done'], ['assistant', 'done']], 2, 0]);
+      // Stop, while it waits: it ends without asking the farm anything.
+      slow = 30; const off2 = app.bus.on(EV.STREAM_END, () => { off2(); second = controller.send({ text: 'Not this one', parts: [], model: 'assistant' }); assert.equal(controller.stop(), true); });
+      await controller.send({ text: 'Three', parts: [], model: 'assistant' }); await second; await settle();
+      assert.deepEqual([(await app.repo.getPath(app.state.threadId)).pop().status, calls.length, app.gov.state().foreground, controller.isStreaming()], ['aborted', 3, 'idle', false]);
+    } finally { calls.restore(); }
+  });
+
   test('newThread is synchronous: record, THREAD_SELECTED, empty view — no await', async () => {
     const { app, controller, view } = await makeWorld();
     const seen = [];

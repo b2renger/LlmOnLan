@@ -589,7 +589,7 @@ export default [
             const made = await until(h, (s) => s.film && !s.busy); h.eq(made.film.shots.length, 2, 'not free before the agent has answered'); await until(h, (s) => s.checked && !s.busy);
             // One that never leaves (the farm's place is taken): at work, then free again, in the panel that the film opened in.
             await press(h, '.film-back'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
-            await h.eval(() => { const g = window.LolChat.app.gov; const was = g.acquire.bind(g); g.acquire = (/** @type {any[]} */ ...a) => { g.acquire = was; window.__refused = a[0]; return null; }; return true; });
+            await h.eval(() => { const g = window.LolChat.app.gov; const was = g.acquire.bind(g); g.acquire = (/** @type {any[]} */ ...a) => { if (a[0] !== 'foreground') return was(...a); g.acquire = was; window.__refused = a[0]; return null; }; return true; });
             await fill(h, '.film-about', 'another one'); await press(h, '.film-make'); await until(h, (s) => s.projectId && s.film && s.busy); await until(h, (s) => s.projectId && s.film && !s.busy, 8000); h.eq(await h.eval(() => window.__refused), 'foreground');
             await press(h, '.film-back'); await h.eval(() => window.__quick()); await h.waitFor(() => { const c = [...document.querySelectorAll('#lolchat .film-home:not([hidden]) .film-card')]; const b = /** @type {any} */ (c.find((x) => !/another one/i.test(x.textContent || ''))); if (c.length < 2 || !b) return null; b.click(); return true; }); await until(h, (s) => s.checked && !s.busy && s.film && s.film.shots.length === 2);
             // Redo: what it keeps aside is read slowly. Letters are chosen meanwhile.

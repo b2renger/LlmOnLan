@@ -67,7 +67,8 @@ export function createController(app) {
   /** @type {{generation: any, msgId: string, threadId: string, projectId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
   /** A reply was announced (STREAM_START) and its generation does not exist yet: it counts as streaming. */ let starting = false;
-  /** A message was sent, and its chat is being read: the farm's place is not taken yet. It counts as streaming too: a second message added meanwhile had no answer. */ let preparing = false; /** Stop was pressed then. */ let halted = false;
+  /** A message was sent, and its chat is being read: the farm's place is not taken yet. It counts as streaming too: a second message added meanwhile had no answer. Each message has its own mark. @type {object|null} */ let preparing = null; /** Stop was pressed then. */ let halted = false;
+  /** A reply has said its end, and is being put away: its place is not given back yet. A message sent then waits for that. */ let ending = false;
   /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
    *  was a generation to abort. */
   /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
@@ -421,9 +422,11 @@ export function createController(app) {
       const extraParts = Array.isArray(d.parts) ? d.parts.slice() : [];
       if (!text && !extraParts.length) return;
       // Refused before it is in the chat, where it would stay without an answer.
-      if (preparing || (app.gov && !app.gov.canStart('foreground'))) { toast((app.gov && app.gov.holdNote && app.gov.holdNote()) || t('core.alreadyRunning')); return; }
-      preparing = true; halted = false;
-      try { await deliver(d, text, extraParts); } finally { preparing = halted = false; }
+      const taken = () => { if (!app.gov || app.gov.canStart('foreground')) return false; toast((app.gov.holdNote && app.gov.holdNote()) || t('core.alreadyRunning')); return true; };
+      if (preparing) { toast(t('core.alreadyRunning')); return; }
+      if (!ending && taken()) return;
+      const mine = preparing = {}; halted = false;
+      try { if (ending && inflight) await inflight.promise; if (!taken()) await deliver(d, text, extraParts); } finally { if (preparing === mine) { preparing = null; halted = false; } }
     },
 
     /**
@@ -565,7 +568,7 @@ export function createController(app) {
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
         /** What the agent is told after the message, and that no text of the chat keeps: put there by whoever is in `first`. @type {string[]} */ const also = [];
-        starting = true; preparing = false;
+        starting = true; preparing = null;
         app.bus.emit(EV.STREAM_START, { message: target, first, also });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
@@ -869,7 +872,7 @@ export function createController(app) {
         if (!isDead(threadId)) await repo().finalize(target);
         if (stream) stream.end(target);
         else if (app.view && onScreen(threadId)) app.view.upsert(target);
-        app.bus.emit(EV.STREAM_END, { message: target, result: out });
+        ending = true; app.bus.emit(EV.STREAM_END, { message: target, result: out });
         replySaved = true;
         void applyPage();
         if (app.registry.first(SLOTS.SIBLINGS)) await api.refreshView();
@@ -904,7 +907,7 @@ export function createController(app) {
         app.bus.emit(EV.STREAM_END, { message: target, result: { status: 'error', error: classified } });
         return { status: 'error', abortedBy: null, content: target.content, reasoning: target.reasoning, reasoningMs: target.reasoningMs, usage: null, finishReason: null, ttftMs: null, durationMs: null, tokPerSec: null, error: classified };
       } finally {
-        active = null; starting = false;
+        active = null; starting = ending = false;
         // The live line ends with the generation, but only the moments it owns: a wait the seat wait set (a 429) or a
         // page check that already started outlives it (VIBE_REDESIGN_PLAN B).
         if (target && app.view && typeof app.view.liveOf === 'function') {
@@ -971,8 +974,7 @@ export function createController(app) {
         try { handler.cancel(app); } catch (err) { console.warn(`[lolchat] cancel handler "${handler.id}" threw`, err); }
         return true;
       }
-      if (inflight) { inflight.stopped = true; return true; }   // the request is still being prepared: generate() reads it
-      if (preparing) { halted = true; return true; }
+      if (inflight || preparing) { if (inflight) inflight.stopped = true; if (preparing) halted = true; return true; }   // the request is still being prepared: generate() reads it
       return false;
     },
 
@@ -987,7 +989,7 @@ export function createController(app) {
     },
 
     isStreaming() {
-      return !!active || starting || preparing;
+      return !!active || starting || !!preparing;
     },
 
     /**

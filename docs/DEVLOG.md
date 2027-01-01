@@ -15,9 +15,10 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 
 - **What a person met:** a message sent then was added to the chat, then refused (*A reply is already running*): no answer, and the first reply on a branch that no longer showed. Letters or colours chosen then were put back at the end of the reply, as if the agent had changed them.
 - **Now** a message counts as a reply from the press (`controller.send`, `isStreaming`): a second one is refused before it is in the chat, and the message box keeps its words. **Stop** works from there too. The film panel is at work from the press, in the panel that the film opens in as well, and free again when the request never leaves; *Redo* reads again what it keeps aside when the list changed meanwhile.
+- **The other end of a reply had the same gap:** a reply said its end, then the chat was read again, and only then was the farm's place given back. *Make the film* pressed in between opened a film for which nothing was ever asked. A message sent then waits for the place (`ending`), and Stop works while it waits.
 - **My first correction did not work,** and its own scenario said so: the film opens in a panel made anew, and the mark was in the old one.
 - **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
-- **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the controller's and the film panel's units, 63 passed; lint 0.
+- **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the unit *a message sent as the last reply is being put away*; the controller's and the film panel's units, 64 passed; lint 0.
 
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
