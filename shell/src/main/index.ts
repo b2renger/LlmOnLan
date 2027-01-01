@@ -65,6 +65,8 @@ app.setName('LlmOnLan');
 // makes English the default the i18n detector sees. It's still only a DEFAULT: a
 // user who picks another language in OWUI's settings overrides it (that choice is
 // cached in localStorage, which beats navigator). Must be set before app 'ready'.
+// So navigator.language says en-US in every window of ours: a page that needs the computer's own language reads
+// `lol.language`, which the main window is given (createWindow).
 app.commandLine.appendSwitch('lang', 'en-US');
 
 // The address of the closed window a program of the coding agent runs in (runProgram.ts). Before app 'ready', and one call
@@ -665,6 +667,7 @@ function createWindow(): void {
             // Runs the preload in every frame of this window, before that frame's scripts: it gives the `lol` door to the
             // main frame alone, and takes WebRTC out of the others (src/preload/index.ts). NOT Node in a frame.
             nodeIntegrationInSubFrames: true,
+            additionalArguments: [`--lol-language=${app.getPreferredSystemLanguages()[0] || ''}`],
             // LOL Vibe + the Computer keep their data in this session: <DATA_DIR>/lol-client.
             ...(clientSes ? { session: clientSes } : {}),
         },

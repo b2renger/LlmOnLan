@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, LETTERS, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, LETTERS, FORMATS, indexHtml, filmText, readFilm, newFilm, filmLanguage, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -23,6 +23,15 @@ export default (/** @type {any} */ test) => {
     const kit = new URL('../../../assets/agent-page/', import.meta.url);
     assert.deepEqual(readdirSync(kit).filter((f) => f.endsWith('.ttf')).sort(), LETTERS.map((n) => `lol-${n}.ttf`).sort());
     assert.deepEqual(/const LETTERS = (\[[^\]]+\])/.exec(readFileSync(new URL('lol-film.mjs', kit), 'utf8'))?.[1].match(/\w+/g), [...LETTERS]);
+  });
+
+  // Found by the films' bench, 2027-01-01: the app's page always says en-US (main sets Chromium's language for Open WebUI), so on a French computer
+  // every film began in English, and the ready-made ones opened in English.
+  test('film: a film starts in the computer’s own language, not in the page’s', () => {
+    const page = { navigator: { language: 'en-US' } }; const src = (/** @type {string} */ rel) => readFileSync(new URL(`../../../${rel}`, import.meta.url), 'utf8');
+    assert.deepEqual([filmLanguage({ ...page, lol: { language: 'fr-FR' } }), filmLanguage({ ...page, lol: { language: '' } }), filmLanguage({ navigator: { language: 'fr-CA' } }), filmLanguage(null)], ['fr', 'en', 'fr', 'en']);
+    assert.match(src('src/main/index.ts'), /additionalArguments: \[`--lol-language=\$\{app\.getPreferredSystemLanguages\(\)/); assert.match(src('src/preload/index.ts'), /language: \(process\.argv\.find/);
+    for (const rel of ['ui/film-panel.mjs', 'ui/film-ready.mjs', 'projects/film-ready.mjs']) assert.ok(!/navigator\.language/.test(src(`renderer/chat/${rel}`)), rel);
   });
 
   test('film: a new film takes what was chosen, and only what exists', () => {

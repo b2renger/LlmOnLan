@@ -18,7 +18,7 @@ import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
 import { readyRow } from './film-ready.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, filmLanguage, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
 import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
 import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
@@ -306,7 +306,7 @@ function createPanel(host, app) {
   form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, filmTables.el, styles, line, newOwn.el, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
   // The ready-made films, between the form and the person's own films (ui/film-ready.mjs).
-  const ready = readyRow({ app, door, doc, lang: () => String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase(), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
+  const ready = readyRow({ app, door, doc, lang: () => filmLanguage(win), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
   home.append(form, ready, mineTitle, mine);
 
   // ---- a film ---------------------------------------------------------------------------------------------------------------
@@ -384,7 +384,7 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = filmLanguage(win);
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
       const list = newFilm({ lang, format, style, palette: colors ? paletteThen : colours.value, colors });
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);

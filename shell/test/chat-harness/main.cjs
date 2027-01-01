@@ -500,7 +500,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
             preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegrationInSubFrames: true,   // as the app's window: the preload strips WebRTC from every other frame
             session: chatSession,
-            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1', hasSenses && '--lol-senses=1'].filter(Boolean),
+            additionalArguments: [`--lol-language=${process.env.LOL_HARNESS_LANGUAGE || 'en-US'}`, hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1', hasSenses && '--lol-senses=1'].filter(Boolean),
         },
     });
     // As the app's window (src/main/index.ts): no WebRTC route out of this page or any frame in it.

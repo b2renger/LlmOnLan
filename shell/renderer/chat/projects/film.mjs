@@ -113,6 +113,10 @@ export function addShot(film, o, paths = []) {
   return { film: { ...film, shots: [...film.shots, { id, name: o.name, seconds: o.seconds, ask: o.ask }] }, id };
 }
 
+/** The language a film starts in: the computer's own. Chromium's is always English in the app, for Open WebUI (main, `lang`).
+ *  @param {any} win @returns {string} */
+export const filmLanguage = (win) => String((win && win.lol && win.lol.language) || (win && win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
 /** @param {string} about @param {number} seconds @param {any} [film] its list, as it begins */
