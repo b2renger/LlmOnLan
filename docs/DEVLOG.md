@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
+- **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
+- **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
+- **Corrected in the scenarios only** (`k51-b`, `k51-d`, `k59`): `neon()` waits for the new page's own check. The step that was red takes 0.1 s in place of 3.6 s, here without the card.
+- **What it was not:** the graphics process of GitHub's Mac dies during `k51-b` in 8 of the 9 whole runs whose log is kept, green ones too. Ended here on purpose at about 20 moments of the scenario, it was green each time. 151 scenarios in one client leave no graphics memory behind (263 MB at most, back to 81). Why it dies there is not known; filed.
+- **Before and after:** the scenario as it was, 20 times on GitHub's Mac (run 53104743778, `a872ce3c`): 7 red. Six are this wait.
+- **The seventh is another thing:** the second shot did not come within 20 s of a real press on Play. That window drew nothing at all: Chromium's own picture of it had failed twice just before (12 s), while its scripts answered. From the lengths of the runs, it stopped within several seconds of the death of the graphics process of the *other* client of that Mac, which shares the virtual graphics card. No other run kept in a log has that note (*screenshot unavailable*). Not made again here: this computer's card does not do it.
+- **Learnt:** time each step before blaming what stands next to the red in the log. A wait that ends in 0.0 s has read the state before.
+
 ## 2027-01-01 (08:06), by day: **`k61-b` red once in 12 on GitHub's Mac: the scenario left the film too early; nothing of the product**
 - **The survey** (run 53101220618, `e06f970c`, three Macs): 26 scenarios, 327 runs, 326 green. `k65` is green 40 times of 40 with its correction (8 red of 40 before it).
 - **The one red,** `k61-b`: *3 requests, 3 pictures: the looks were sent*. Its last step waited for the film to be done, and a film reads as done for about 5 ms between a look and the correction it asks for (the states written down here at each step). Left in that instant for LOL Vibe, the film makes no second look: three looks in place of four.
