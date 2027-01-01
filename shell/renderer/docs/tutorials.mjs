@@ -135,7 +135,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     leaves: 'The names and sizes of your scene, and a picture of the window when the model asks for one, go to the farm’s model.' },
   { n: 14, id: 'twinmotion', group: 'owui', tab: 'owui', title: 'Twinmotion and the Unreal Editor',
     what: 'The same as Blender, in the scene open in Twinmotion or in the Unreal Editor.',
-    steps: ['Twinmotion: Edit ▸ Preferences ▸ Settings ▸ MCP server ▸ tick __Start automatically__. Unreal Editor: it needs the engine 5.9 or later.', 'In LlmOnLan’s Preferences ▸ **Creative apps**, switch on **Twinmotion** or **Unreal Editor**, then **Test connection** with the app open.',
+    steps: ['Twinmotion: Edit ▸ Preferences ▸ Settings ▸ MCP server ▸ tick __Start automatically__. Unreal Editor: it needs the engine 5.9 or later; paste once in its Instructions the words of Preferences ▸ **Creative apps** ▸ __Set up the Unreal Editor__.', 'In LlmOnLan’s Preferences ▸ **Creative apps**, switch on **Twinmotion** or **Unreal Editor**, then **Test connection** with the app open.',
       'In a chat, press **+** ▸ __Tools__ and switch the tool on.', ['Ask.', { fr: 'Mets la scène en fin de journée, avec un ciel nuageux, et montre-moi une image.', en: 'Set the scene at the end of the day, with a cloudy sky, and show me a picture.' }]],
     fail: [['The test says something else answers', 'Another program uses that port: change it in the app and in Preferences.']],
     leaves: 'What the app answers, and the pictures it gives, go to the farm’s model. The changes are real: save your work first.' },

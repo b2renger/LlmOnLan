@@ -699,7 +699,9 @@ touches in the contract table), and the shell config store (a hand-rolled `userD
   `setAppTools`/`syncAppTools` set both apps' entries. Its tools sit behind four meta-tools (`list_toolsets`,
   `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; run against a real
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
-  it only inside the collapsed *Explored* group), and a point light added.
+  it only inside the collapsed *Explored* group), and a point light added. Open WebUI tells the model what a server says of itself,
+  never the description of our entry, and Epic's says nothing: since 2027-01-01 the help gives a few words to paste in the editor's own
+  *Instructions* (`#unreal-words` in `index.html`; measured with and without, RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion*).
   **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, released in v0.2.33; `src/main/appsDoor.ts`): the
   switch *Let the chat suggest what this computer can do* (on by default) and a row for each app the client starts itself
   (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each

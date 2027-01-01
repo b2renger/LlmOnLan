@@ -91,3 +91,6 @@ A model has 40 steps here; Open WebUI gives it 1,024.
 | | Asked | Before | Good when |
 |---|---|---|---|
 | w10 Unreal | *Ajoute un escalier de dix marches : chaque marche fait 18 cm de haut, 28 cm de profondeur et 1 m de large.* | a floor | felt from above: ten heights, 18 to 180 by 18; each 28 deep; 100 wide (1 cm either way) |
+
+**Not as it was written above:** the scene of w4 to w6 was no copy of Twinmotion's template but an empty project with a house, a path and a sculpture ([twinmotion.py](twinmotion.py)
+makes it). It has no ground beside the path, and w5 missed twice on that: give it a landscape before w5 is asked again.

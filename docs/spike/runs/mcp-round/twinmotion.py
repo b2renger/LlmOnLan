@@ -92,7 +92,7 @@ def look(folder, turn):
     info = [x for i in range(0, len(things), 50) for x in call("GetResourceInfo", resourceGuids=[t["guid"] for t in things[i:i + 50]])["items"]]
     (folder / ("look-%s.json" % turn)).write_text(json.dumps({
         "things": {t["name"] + " " + t["guid"][:8]: {"type": t["type"], "at": t.get("locationMeters"), "turn": t.get("rotationDegrees"), "scale": t.get("scale"), "low": t.get("boundsMinMeters"), "high": t.get("boundsMaxMeters"), "seen": t.get("bVisible")} for t in info},
-        "sky": call("GetEnvironment"), "statistics": call("GetSceneStatistics"), "heaviest": [(m["objectNames"], m["renderedTriangles"], m["memoryMb"]) for m in call("ListMeshCosts", limit=5)["meshes"]]}, indent=1), encoding="utf-8")
+        "sky": {**call("GetEnvironment"), **{p["name"]: p["value"] for p in call("ListEnvironmentParameters", groups=["Weather"], bIncludeValues=True)["parameters"] if p["name"].startswith("Season")}}, "statistics": call("GetSceneStatistics"), "heaviest": [(m["objectNames"], m["renderedTriangles"], m["memoryMb"]) for m in call("ListMeshCosts", limit=5)["meshes"]]}, indent=1), encoding="utf-8")
     (folder / ("ours-%s.png" % turn)).write_bytes(base64.b64decode(call("CaptureView", maxWidth=1280, format="Png")))
 
 
@@ -134,6 +134,8 @@ def main():
             call("SaveProject", filePath=docs + "/maison.tm", bOverwrite=True)
         for name, times in jobs:
             for _ in range(times):
+                if time.strftime("%H%M") >= os.environ.get("UNTIL", "9999"):      # no new try from this hour on (UNTIL=0540)
+                    break
                 n = 1
                 while (work / ("%s-%d" % (name, n))).exists():
                     n += 1
@@ -151,6 +153,7 @@ def main():
                 lane("FREE")
                 if tm.poll() is not None:
                     sys.exit("Twinmotion stopped during " + d.name)
+                call("SaveProject")                 # its own copy: a project with changes is not closed for another
                 rec = json.loads((d / "run.json").read_text(encoding="utf-8"))
                 print(json.dumps({"run": d.name, "seconds": rec["seconds"], "calls": len(rec["calls"]), "refused": sum(c["bad"] for c in rec["calls"]), "error": rec.get("error", "")}), flush=True)
     finally:

@@ -230,6 +230,8 @@ def main():
     try:
         for name, times in jobs:
             for _ in range(times):
+                if time.strftime("%H%M") >= os.environ.get("UNTIL", "9999"):      # no new try from this hour on (UNTIL=0540)
+                    break
                 n = 1
                 while (work / ("%s-%d" % (name, n))).exists():
                     n += 1

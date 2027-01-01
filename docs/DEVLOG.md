@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:39-05:40), by night: **Blender's window, the Unreal Editor and Twinmotion, asked the nine things that waited** (branch `mcp-windows`, for the version after v0.2.39)
+
+Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again by the program's own tools: RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion, asked nine things*.
+
+- **Good three times of three:** frame the chair, the vase to print (Blender); the house in autumn, the triangles (Twinmotion). **Two of three:** early morning, the dark lamp (Unreal). **One of three:** a render then warmer light (the lamp also made stronger, and said), the five birches (our scene has no ground beside the path). **None of three:** the room of 6 by 4 m in Unreal.
+- **Corrected: a chat never offered Twinmotion 2027.1**, which Epic's launcher puts in the person's own folder under another program name (`appsDoor.ts`; its unit fails on the code of before; the real one is found here).
+- **Added: a few words to paste in the Unreal Editor's own *Instructions*** (Preferences ▸ *Creative apps* ▸ *Set up the Unreal Editor*): Open WebUI gives the model what a server says of itself and never our entry's description, and Epic's server says nothing. The room: 0 of 3 without, 3 of 3 with. The low sun: 2 of 3, then 3 of 3. Ten stairs, which the words were not written for: no difference.
+- **Left:** Epic's tools teach a name that its own `call_tool` refuses (63 of 252 calls); only something of ours between Open WebUI and the editor could put it right, which is a plan for the owner. The birches in a scene with a ground.
+- **Checked:** the whole unit suite after the code (2615 passed, one skipped), then again the files the last words touch (`shell-main`, `apps-door`, `docs`) and lint; the help's box looked at in a window. Not tried in a chat of Open WebUI itself.
+
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 
 The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. Made in 5 minutes, two corrections included, no fault left. Then three requests in one sentence, a word typed by hand, and **Redo this shot** with another demand: the typed word stayed, letter for letter.
