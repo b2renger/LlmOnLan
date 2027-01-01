@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:50), by day: **The same run, read again: two of its proofs could pass without proving anything**
+- **Nano without its switch** passed as soon as its file was there, and its engine makes that file as it starts, empty. And our text was close to what the engine still held in memory (about 60,000 tokens, for 58,000), so almost nothing would have been written. The engine now gets 400 MB, which hold 12,000 to 24,000 tokens, and must have written more than 50 MB by Windows' own count; with the switch, less than 16. An engine that only opens its file passed the old script, and fails the new one; one that writes under a name nobody looks for fails it too.
+- **The picture left by a killed server** was not looked at when the server stopped answering after its engine was killed: no word of it, and *ok* at the end. The farm now starts Strata again first.
+- **The answers:** a question, a picture, a tool or a sum that is refused or empty is now a fault; so is a French text refused, empty or cut, and the two models get 4,000 tokens for one instead of 900, because they may think even when asked not to. `strata.mjs` also runs a command of ours on the first card (`ALSO`): a forced JSON form for both models, because Basalt's 0.10 spoils Glimmer's answers there.
+- **The panel's check through a real `lol up`** is now in the repository: `docs/spike/runs/closed-farm/strata-models.mjs`, 32 checks, no card and no model.
+- **Checked with the stand-in only:** the disk proof's eight cases, 17 named tests of Strata and 4 of the starts, the 32 checks, and the whole run for each model. No engine was started.
+
 ## 2027-01-01 (20:18), by day: **The run that measures Nano and Glimmer on Strata, rehearsed without the card**
 - **The two scripts of the closed farm take a model** (`STRATA_MODEL`): `strata.mjs` (the 28 questions, French texts with `FRENCH=24`, a picture and a tool on each size of card, one person and as many as it serves, the memory held, the words of the chat on the disk 35 seconds after the last question and after a stop) and `strata-disk.mjs` (each engine's own way to the disk, without its switch and with it; then a picture left by a server killed while it reads it). The commands: [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md), 4.
 - **The rehearsals found two faults of the scripts,** corrected. The 28 questions were refused (429): the simulated people held all the places of the farm, and the questions came as one person more. And the proof on the disk looked only at files *changed* since the start, so it missed one that an engine opens as it starts: shown by a stand-in that does it, seen after the correction.

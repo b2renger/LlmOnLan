@@ -11174,6 +11174,8 @@ test('starts: the engine for each kind of computer. Basalt on a Blackwell card t
     // An engine already set up that has the model keeps it: a 16 GB Blackwell with Basalt from its own section, a 5090 on Strata.
     assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), [null, null, 'basalt']);
     assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), [null, 'basalt', 'strata']);
+    // Strata there for Glimmer, on a computer too small for Qwen4: a reason, never a press that cannot end well.
+    assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast', { here: { engine: 'strata', has: [] } }), /needs a computer with 64 GB of memory/);
     assert.deepEqual(Object.entries(GS_HW).filter(([, hw]) => GS.anyStart(hw)).map(([k]) => k), ['pro6000', 'spark', 'rtx5090', 'rtx5080', 'rtx4070'], 'where the first setup leaves the big model to Get started');
     // Every pack says what memory it takes, and who says so.
     for (const m of GS.STARTS.map((s) => s.model)) for (const p of m.packs) assert.ok(p.memory.cardGb > 0 && typeof p.memory.spills === 'boolean' && p.memory.source.length > 40, p.id);
