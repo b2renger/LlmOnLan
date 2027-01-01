@@ -339,10 +339,12 @@ the pass mark (`7f4b3f7a`) before the first new question was asked. No word of F
 | met tous les menus de Windows en anglais | Heure et langue | *a setting*, and no number |
 | enlève le petit air que joue Windows quand il démarre | Son, or Personnalisation | *a setting*, and no number |
 
-**Three questions turned out badly written,** and are counted as they were asked: the half hour with a timer ([the Clock app does it too](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows)),
-the phone as a webcam, and the words of a video on the screen: a program can do all three. With the three given to it, Qwen4 would have 20: still no.
+**Some questions could also be read as the work of a program,** and are counted as they were asked; the verdict rests on 17. Qwen4's five answers *a program* are all of that kind: [the Clock app](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows) has a timer for
+quiet work too, and a player lowers its own music. Each of the five is in Windows Settings all the same, and a person who asks for it must be shown it.
 
-**The old questions, for working.** 14 ways were asked (two old, twelve new) on both models, and 102 rules counted from their answers
+**The form alone,** the names and no picture, on the same new questions: Qwen4 26 right, 4 other entries, 7 rings for things not there (5 hard, 2 easy), one ring over the bar; Glimmer 14, 3 and 4. Qwen4 can find the entries, then; the way chosen stops the guesses and loses some of them.
+
+**The old questions, for working.** 14 ways were asked on all 60 (two old, twelve new) with both models, two more on five of them with Glimmer, and 102 rules counted from their answers
 ([`settings-ways.txt`](../spike/runs/show-and-tell/settings-ways.txt)). Right / another entry / a ring for a thing not there, of 30:
 
 | | Qwen4 | Glimmer |
@@ -361,7 +363,7 @@ the phone as a webcam, and the words of a video on the screen: a program can do 
 **Seen in the answers afterwards, so an idea and no result.** The form of 2026-12-31, its ring kept only when the way chosen says *a setting of Windows*: with Qwen4 22 right, 3 wrong, 0 for
 things not there; with Glimmer 12, which loses. And Qwen4 was asked without thinking: with a little thought it was not tried on new questions. Either needs 60 other questions.
 
-**Who wrote the questions:** an agent that was told neither the ways of asking nor any answer; I read them after choosing the way. Doubtful ones were checked on Microsoft's pages, not in a real window.
+**Who wrote the questions:** an agent that was told neither the ways of asking nor any answer. I opened its file after choosing the way, but its two reports had named about twenty of the subjects to me before (the timer, the start-up tune, Chrome, a zip file…): the message of `7f4b3f7a` says it too strongly. Doubtful ones were checked on Microsoft's pages, not in a real window.
 
 **What this does not measure:** the ring after the first one, down to the setting itself; an English Windows; another page than *Système*, or its lower half (the list stops at *Multitâche*); a real window, with the ring drawn on it; a question typed as
 a person types it (*"Je voudrais que tous les menus de Windows soient en anglais"*: the 60 were asked as *"l’endroit où l’on…"*, like the old ones); a second asking of the same question.
