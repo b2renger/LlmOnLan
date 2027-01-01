@@ -131,8 +131,8 @@ export function wall(real: string, home: string, own: string[]): string {
     return '';
 }
 
-/** Is this entry where its name says it is? A link and a junction are somewhere else, one that Node takes for a plain folder too (removeTree.ts). null: it does not say. */
-const isItself = async (p: string): Promise<boolean | null> => { try { return await fs.promises.realpath(p) === p; } catch { return null; } };
+/** Is this entry where its name says it is? A link and a junction are somewhere else, one that Node takes for a plain folder too (removeTree.ts). null: it does not say. A Mac may give the accents of a name back in their other form. */
+const isItself = async (p: string): Promise<boolean | null> => { try { return (await fs.promises.realpath(p)).normalize() === p.normalize(); } catch { return null; } };
 
 /** Everything in the folder, by name; nothing is opened. null: more than LIMIT.names. Hidden files, and the ones Office makes beside an open document, are not there. */
 async function walk(dir: string, names = LIMIT.names): Promise<Listing | null> {
@@ -143,9 +143,11 @@ async function walk(dir: string, names = LIMIT.names): Promise<Listing | null> {
         for (const e of entries) {
             if (++seen > names) return null;
             if (/^(?:\.|~\$|desktop\.ini$|thumbs\.db$)|\.asar$/i.test(e.name) || BROUGHT.includes(e.name)) continue;   // an .asar looks like a folder to Electron
-            const name = pre + e.name; const abs = path.join(dir, name);
-            if (e.isDirectory()) { const it = await isItself(abs); if (it) todo.push(`${name}/`); else if (it === null) out.shut.push(`${name}/`); else out.links++; continue; }
-            if (!e.isFile()) { out.links++; continue; }
+            const name = pre + e.name; const abs = path.join(dir, name); let kind: fs.Dirent | fs.Stats = e;
+            // A file that OneDrive keeps online may carry the mark of links, which is all that the list looks at. Whether it is somewhere else is asked below, before it is taken.
+            if (e.isSymbolicLink()) try { kind = await fs.promises.stat(abs); } catch { /* gone meanwhile */ }
+            if (kind.isDirectory()) { const it = await isItself(abs); if (it) todo.push(`${name}/`); else if (it === null) out.shut.push(`${name}/`); else out.links++; continue; }
+            if (!kind.isFile()) { out.links++; continue; }
             const ext = extOf(e.name);
             if (!HERE.includes(ext) && !FARM[ext]) { out.others.n++; if (out.others.some.length < 50) out.others.some.push(name); continue; }
             if (!await isItself(abs)) { out.links++; continue; }

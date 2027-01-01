@@ -45,6 +45,16 @@ function world(files, more = {}) {
 }
 
 export default (/** @type {any} */ test) => {
+  // OneDrive's files carry the mark that links carry, and a Mac may give back the accents of a name in their other form: both are where their name says.
+  test('a file that the disk calls a link and is not one is read, and so is a name whose accents come back in the other form', async () => {
+    const w = world({ 'plan.txt': 'le vernissage', 'Été/séance.txt': 'la séance du soir', 'ailleurs.txt': 'CODE 4217' }); const { readdir, realpath } = fs.promises;
+    try {
+      /** @type {any} */ (fs.promises).readdir = async (/** @type {string} */ d, /** @type {any} */ o) => (await readdir(d, o)).map((/** @type {any} */ e) => ({ name: e.name, isFile: () => false, isDirectory: () => false, isSymbolicLink: () => true }));
+      /** @type {any} */ (fs.promises).realpath = async (/** @type {string} */ p) => (p.endsWith('ailleurs.txt') ? w.top : (await realpath(p)).normalize('NFD'));
+      const c = await w.take(); assert.deepEqual([c.here, c.links], [2, 1], 'the one that leads elsewhere stays out'); assert.deepEqual(w.what(), { 'plan.txt': 'read', 'Été/séance.txt': 'read' });
+    } finally { Object.assign(fs.promises, { readdir, realpath }); w.done(); }
+  });
+
   test('a whole disk, the home folder and LlmOnLan\'s own folders are refused, and nothing is kept of them', async () => {
     const w = world({ 'a.txt': 'un' });
     try {
