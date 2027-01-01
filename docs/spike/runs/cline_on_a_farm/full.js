@@ -1,0 +1,4 @@
+// The farm's own "every seat is taken" answer (farm/src/seats.js), word for word, without a farm. node full.js <port> <seconds until a seat> [log]
+const http = require('http'), fs = require('fs'); const [,, port, sec, log = __dirname + '/logs/gate-full.jsonl'] = process.argv; const s = +sec;
+http.createServer(async (q, r) => { for await (const c of q); fs.appendFileSync(log, JSON.stringify({ t: new Date().toISOString().slice(11, 23), port: +port, url: q.url, m: q.method }) + '\n'); r.writeHead(429, { 'content-type': 'application/json', 'retry-after': String(s) });
+  r.end(JSON.stringify({ error: { message: `All 16 seats on this server are in use. The next one frees in about ${s < 90 ? `${s} s` : `${Math.round(s / 60)} min`} if its holder stays quiet: try again then. Whoever runs the farm can free idle seats sooner.`, type: 'rate_limit_error', code: 'lol_seats_full' } })); }).listen(+port, '127.0.0.1');

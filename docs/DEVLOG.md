@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
+
+- **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
+- **Installed in this session's scratch folder only:** the command line 3.0.77 (npm, `--ignore-scripts`, its one script read first) and the VS Code extension 4.1.30, never opened. No account, no sign-in, nothing in the home folder or in VS Code.
+- **The six tasks of 31 December, twice on each:** Muse Glimmer 1.5 12 of 12, 146 s in the middle (Claude Code: 12 of 12, 108 s). Qwen4 12 of 12, 133 s, and one more that our guard cut (Claude Code: 8 of 10, 27 s). The Arduino lamp that Qwen4 failed twice with Claude Code is right twice, after five minutes each.
+- **Why it is slower:** the models think longer with it: 27,100 characters a task on Qwen4 against 2,900 with Claude Code and 2,500 with LOL Vibe, 10,600 on Glimmer against 5,300 and 5,900. Likely its instructions, which ask for a long plan; not proved. It also takes about twice the steps, and our guard refused it more commands (40 in 25 runs, 9 in 22 for Claude Code). With `--thinking low` the lamp was right again with a third of the tokens (once).
+- **LOL Vibe's agent on the same six, the same evening** (`main` as built at 01:38, without its window)**:** 12 of 12 on Glimmer (86 s in the middle), 4 of 6 on Qwen4 (43 s, one round): it lost the ball of the sketch, and its lamp counts the bounce of the button when it is let go. Both are there to look at. A few runs, not a ranking.
+- **What it sends:** a first request of 5,700 to 6,100 tokens (Claude Code 13,400; LOL Vibe 4,200 to 4,700), with the folder's path and so the person's name, to the farm. Outside it, `data.cline.bot` at each start, statistics off: its feature switches. All of it was refused, and Cline worked.
+- **A silent farm:** six minutes, then *The operation timed out*. **A full one:** four tries, then the farm's own sentence.
+- **The maker:** accounts closed on 16 December, sign-in ends on 15 January, the team goes to Replit; no commit on `main` since 16 December. The licence stays Apache 2.0, and a farm needs none of its servers.
+- **Two faults of ours on the way:** the guard stopped a run where the program would have said "no such file" (corrected, done again, right), and a first guard was narrower than Claude Code's rules of 31 December (one run, done again).
+- **Not checked:** the panel in VS Code, a Mac, several people at once, a farm that is really full. One computer takes one seat; with two helpers it asked three requests at once. **Left for the session:** item 7 of the plans, and the line "(read, not tried)" in the report of 31 December.
+
 ## 2027-01-01 (19:49), by day: **The owner's RTX 4080 SUPER on Strata, measured on the real card.**
 Over the network, one request at a time, no setting touched: 28 of 28, the coding agent 5 of 5, about 120 tokens a second, a code found in 327,744 tokens; one sum with thinking missed.
 The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a second at 12 GB). Two claims of my first draft were wrong and were corrected against the picture and the question before the commit. RESULTS, last section.
