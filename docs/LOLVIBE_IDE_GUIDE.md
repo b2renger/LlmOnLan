@@ -369,7 +369,7 @@ Nothing goes to the agent unless you press it.
 ## 4. Share on the LAN
 
 **Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address,
-with this computer's number on the network (such as `http://192.168.1.20:52144/`). Give that address exactly: one
+with this computer's number on the network (such as `http://192.168.1.20:24622/`). Give that address exactly: one
 with the computer's name in it is refused. It is **read-only** (nobody can change your files through it), for this project
 only, and it **stops** when you press **Stop sharing** or close LlmOnLan. Shared again, the project has the same number at the end, and no other
 project ever gets it: an address you gave last week opens this project while you share it, and nothing the rest of the time. The first time, Windows may ask whether

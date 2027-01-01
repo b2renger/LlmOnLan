@@ -9,18 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (17:51), by day: **the words for the Unreal Editor ship, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
+## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
 
 - **Asked** (owner, 2027-01-01): *"we should mention that and explain how to use that in the doc"*. The branch `mcp-windows` is joined; tutorial 14 has a step for it (where the box is, what to press), a line on what the words change and how to take them out, and a new picture, by the real client with the help open.
 - **Put right: once in each Unreal project, not once.** Epic's [page](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor) names two boxes, Editor Preferences (*"Applies only to you"*) and Project Settings (for everybody on the project, in `DefaultGame.ini`), and does not say that the first is kept project by project. The plugin's source does:
   `config=EditorPerProjectUserSettings`, a file that is in the `Saved` folder of our bench's project. The help in Preferences says it too.
-- **Read, not tried:** the words count from the next message (Epic: *"Clients must reconnect before changes take effect"*; Open WebUI 0.14.3 connects at every message); an empty box sends nothing. Nobody has pasted them by hand: the bench wrote them in the project's file, the second box. Unreal was not started.
+- **Read, not tried:** the words count from the next message (Epic: *"Clients must reconnect before changes take effect"*; Open WebUI 0.14.3 connects at every message); an empty box sends nothing. **Still to do before v0.2.40:** the request about the sun once more, for its sentence was put right after the runs (*about -5 just above the horizon*) and that wording was never run. Nobody has pasted them by hand: the bench wrote them in the project's file, the second box. Unreal was not started.
 
 ## 2027-01-01 (17:48), by day: **LOL Vibe: a model picked while a project opens stays picked** (branch `small-240`, for v0.2.40)
 
 - **The same family as the morning's** (`a3d31adc`): `preferGoodModel` in `project-panel.mjs` read the model on screen, waited for the chat's record, then wrote. Only where the farm's first model is not good at edits and another one is.
-- **Made to happen** in the real page, the record slow by 400 ms: a person who picks a third model 200 ms after *New project* was put on the farm's good one, on the screen and in the chat's record. And a **new chat** opened in that time was given this model as if the person had picked it. Both red on the code of before.
+- **Made to happen** in the real page, the record held back: a person who picks a third model just after *New project* was put on the farm's good one, on the screen and in the chat's record. And a **new chat** opened in that time was given this model as if the person had picked it. Both red on the code of before.
 - **Corrected:** everything is read after the wait, the picker says itself what was picked in the chat that is open (`picked()`), and another chat is left alone. Nobody picks: the good one, as before. Harness `k24-a-model-picked-while-a-project-opens-stays-picked`, and a unit of the picker.
+- **Checked on the three joined** (the words for Unreal, the share, this): the whole unit suite, 2647 passed, 0 failed, 1 skipped; lint; 25 scenarios, all green, with the processor only: the twelve of `k24`, `k33`, `k38`, `k40`, `k51-b`, `k57`, `k67`, `h1`, and six of `p1`. This one was asked three more times after its red. The harness does not draw Preferences: that page was seen in the real client, by the script of the tutorials' pictures.
 
 ## 2027-01-01 (17:46), by day: **Share on the LAN keeps its address; Stop sharing ends the visitors' connections** (branch `small-240`, for v0.2.40)
 
