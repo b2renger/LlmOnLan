@@ -191,7 +191,7 @@ export default [
             h.eq((await boxView(h, ids.svg)).saves.join(','), 'svg', 'an SVG saves as .svg');
             h.eq((await boxView(h, ids.html)).saves.join(','), 'html,png', 'a page saves as .html and .png');
 
-            h.assert((await h.eval(() => document.querySelectorAll('#lolcomputer iframe').length)) <= 1,
+            h.assert((await h.eval(() => document.querySelectorAll('#lolcomputer iframe, .comp-sandbox iframe').length)) <= 1,
                 'ONE guest drew every sketch — never one iframe per box');
 
             // Pictures for the landing, in both themes (tokens only: nothing may vanish in either).

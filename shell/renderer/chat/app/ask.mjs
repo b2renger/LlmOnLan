@@ -70,6 +70,13 @@ import '../strings/ask.en.mjs';
 export const MIN_MAX_TOKENS = 512;
 /** Two consecutive schema disappointments and we stop sending `response_format` to this model. */
 export const SCHEMA_STRIKES = 2;
+/**
+ * Models asked in words from the first ask. Held by `response_format`, Muse Glimmer 1.5 writes no thought and its answers
+ * are valid JSON and wrong, so the strikes above never see it: 40 of 72 yes/no questions right and no usable list of 6;
+ * in words 72 of 72 and 6 of 6 (docs/spike/RESULTS.md, 2027-01-01).
+ * ponytail: a name, not a measure: the next model like it is added here once it was measured.
+ */
+const ASKED_IN_WORDS = /muse[-_ ]?glimmer/i;
 const LOG_CAP = 100;
 const CACHE_CAP = 32;
 /** The bus name a vision refusal travels on; app/caps.mjs listens and downgrades its verdict. */
@@ -189,6 +196,7 @@ export function createAsk(app) {
 
   /** @param {string} underlying @returns {'schema'|'prompt'|'unknown'} */
   function mode(underlying) {
+    if (ASKED_IN_WORDS.test(underlying)) return 'prompt';   // before the store: an older client may have kept 'json' for it
     const key = verdictKey(underlying);
     if (!key) return 'unknown';
     const v = verdicts.get(key);

@@ -58,6 +58,12 @@ async function picture(x) {
 }
 /** A data URL as FileReader gives it is the photo's whole weight: over about 1 MB it is made small too. */
 const isPicture = (/** @type {any} */ x) => x instanceof Blob || ['IMG', 'CANVAS', 'VIDEO'].includes(x && x.tagName) || (typeof x === 'string' && x.length > 1.4e6 && x.startsWith('data:image/'));
+/** What a page gives, its pictures made small. Used by run(), here and in an exported app. @param {Record<string, any>} inputs */
+export async function small(inputs) {
+  /** @type {Record<string, any>} */ const sent = {};
+  for (const [k, v] of Object.entries(inputs || {})) sent[k] = isPicture(v) ? await picture(v) : v;
+  return sent;
+}
 
 /**
  * Run a published graph. `inputs`: its texts and pictures by name (a File, <img>, <canvas>, <video> or data URL for a
@@ -67,9 +73,7 @@ const isPicture = (/** @type {any} */ x) => x instanceof Blob || ['IMG', 'CANVAS
  * @returns {Promise<Record<string, string>>}
  */
 export async function run(graph, inputs = {}, o = {}) {
-  /** @type {Record<string, any>} */ const sent = {};
-  for (const [k, v] of Object.entries(inputs || {})) sent[k] = isPicture(v) ? await picture(v) : v;
-  return ask({ graph, inputs: sent }, o);
+  return ask({ graph, inputs: await small(inputs) }, o);
 }
 
 /**

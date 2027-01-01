@@ -36,6 +36,7 @@ import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
+import { installExport } from './exportApp';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
 import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
@@ -980,6 +981,16 @@ function registerIpc(): void {
         }
         return studioApi;
     }
+    // "Export as an app…" (exportApp.ts): a folder that runs without LlmOnLan; the person chooses where, in the system's window.
+    installExport({
+        projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects'), appPath: app.getAppPath(),
+        name: async (id) => { const r = await projects().meta(id); return r.ok ? r.project.name : null; },
+        pick: async () => {
+            if (!win || win.isDestroyed()) return null; const title = 'Choose where to put the app';      // a Mac shows no title, but the message
+            const r = await dialog.showOpenDialog(win, { title, message: title, buttonLabel: 'Put it here', properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0] || null;
+        },
+        reveal: (dir) => { void shell.openPath(dir); },
+    }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     let programs: ReturnType<typeof createProgramRunner> | null = null;
     const runProgram = (q: RunRequest, signal: AbortSignal) => {
         programs ||= createProgramRunner({ electron: { app, BrowserWindow, session }, nodeLike: fs.readFileSync(path.join(app.getAppPath(), 'assets', 'agent-run', 'node-like.js'), 'utf8') });
