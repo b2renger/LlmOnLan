@@ -29,6 +29,41 @@ function person(k, g, o = {}) {
   arm(A[1]); g.restore();   // the hair goes lower behind: that is where it looks from
 }
 
+/**
+ * A hand, as plain as somebody: a palm, four fingers and a thumb apart. It reaches right; its arm comes from the left and goes past the edge of the picture (`face: -1`: from the right).
+ * hold: what k.put takes, a name or a drawing. Its foot is on x, y; it is made to fit the hand, whatever its own size: its near side under the thumb, its far side under the fingertips. An egg is then `size` high, as k.put would show it alone: it can leave the hand.
+ * pose: hold (said by `hold` too), open (at the same place), point (x, y is what the finger touches). skin, top (the sleeve): colours.
+ * @param {any} k @param {any} g @param {any} [o]
+ */
+function hand(k, g, o = {}) {
+  const pose = o.pose || (o.hold ? 'hold' : 'open'); const skin = o.skin || 'skin0'; const top = o.top || 'b'; const side = o.face === -1 ? -1 : 1; const live = k.volume ? 0 : Math.sin((o.t || 0) * 2.1) * 2;
+  const at = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {any} */ s) => { g.save(); g.translate(x, y); g.rotate(a); k.shape(g, s, skin); g.restore(); };
+  const finger = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ long, /** @type {number} */ a = 0) => at(x, y, a, box(0, -20, long, 40, 20));
+  const thumb = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a) => at(x, y, a, path('M-20 16 C-32 -8 -12 -32 20 -28 C58 -24 90 -8 120 10 C134 20 136 38 124 48 C114 56 102 56 90 50 C68 38 46 30 24 28 C8 26 -14 32 -20 16 Z'));
+  const draw = typeof o.hold === 'function' ? o.hold : o.hold && (SUBJECTS[o.hold] || {}).draw; const b = (draw && extent(k, g, draw)) || { x: -75, y: -180, w: 150, h: 180 };
+  const fit = Math.min(150 / b.w, 300 / b.h); const x = side * (b.x + b.w / 2) * fit; const y = (b.y + b.h - Math.min(b.h * 0.45, 120 / fit)) * fit; const edge = Math.max(34, b.w * fit / 2) / 0.85;
+  g.save(); g.scale(side, 1); if (pose === 'point') g.translate(-96, 17 + live); else g.translate(x, y + live); g.scale(0.85, 0.85);
+  let long = 190; if (!k.volume) { const m = g.getTransform(); long = Math.min(9000, Math.ceil((g.canvas.width + g.canvas.height) / Math.hypot(m.a, m.b) / 200) * 200); }   // by steps: a style's wobble stays where it is when the camera moves
+  k.shape(g, box(-280, -44, 200, 96, 20), skin); k.shape(g, box(-250 - long, -66, long + 20, 138, 20), top); k.shape(g, box(-262, -76, 52, 158, 18), top);
+  if (pose === 'point') {
+    k.shape(g, path('M-130 -72 C-60 -84 -10 -60 -4 -20 L-4 60 C-10 104 -70 112 -120 96 C-164 84 -166 -60 -130 -72 Z'), skin);
+    for (let i = 0; i < 3; i += 1) finger(-74, 24 + i * 38, 84 - i * 9); finger(-96, -20, 209); thumb(-124, -50, -0.45);
+  } else {
+    for (let i = 0; i < 4; i += 1) { const v = -63 + i * 42; if (pose === 'open') finger(-90, v * 0.85, [184, 206, 200, 170][i], (i - 1.5) * 0.13); else finger(-90, v, 90 + edge + [33, 46, 42, 28][i]); }
+    k.shape(g, path('M-150 -62 C-120 -92 -60 -92 -40 -84 L-34 76 C-50 92 -110 90 -150 62 C-166 40 -166 -40 -150 -62 Z'), skin);
+    if (o.hold) { g.save(); g.scale(1 / 0.85, 1 / 0.85); g.translate(-x, -y); g.scale(side * fit, fit); if (k.volume && draw) draw(k, g, { t: 0 }); else k.put(g, o.hold, { x: 0, y: 0, t: o.t }); g.restore(); }   // a figure's k has no put
+    if (pose === 'open') thumb(-116, -42, -1.3); else { for (let i = 0; i < 4; i += 1) finger(edge + [-37, -24, -28, -42][i], -63 + i * 42, 70); thumb(-118, -54, 0); }
+  }
+  g.restore();
+}
+/** Where the outlines of a thing are round its foot, whatever size it was drawn at: drawn once for nobody, always at the same moment, so that what holds it does not tremble with it. @param {any} k @param {any} g @param {(k: any, g: any, o: any) => void} draw */
+function extent(k, g, draw) {
+  const xs = /** @type {number[]} */ ([]); const ys = /** @type {number[]} */ ([]); const words = () => ({ bottom: 0 }); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const see = (/** @type {any} */ _g, /** @type {any} */ s) => { const m = g.getTransform(); for (const { p } of typeof s === 'string' ? path(s) : s) for (const [x, y] of p) { xs.push(m.a * x + m.c * y + m.e); ys.push(m.b * x + m.d * y + m.f); } };
+  draw({ ...k, shape: see, line: see, put() {}, photo() {}, bars() {}, title: words, text: words }, g, { t: 0 }); g.restore(); if (!xs.length) return null;
+  const [x, y] = [Math.min(...xs), Math.min(...ys)]; return { x, y, w: Math.max(1, Math.max(...xs) - x), h: Math.max(1, Math.max(...ys) - y) };
+}
+
 /** The things. Each: draw(k, g, o); o.t moves it when it can move. @type {Record<string, {h: number, w: number, holds?: boolean, draw: (k: any, g: any, o: any) => void}>} */
 export const SUBJECTS = {
   laptop: { h: 222, w: 352, holds: true, draw(k, g, o) { k.shape(g, path('M-150 -10 L150 -10 L176 8 C176 16 170 18 164 18 L-164 18 C-170 18 -176 16 -176 8 Z'), o.color || 'white'); k.shape(g, box(-138, -204, 276, 192, 14), o.color || 'ink'); k.shape(g, box(-124, -190, 248, 162, 6), o.screen || 'b', { flat: true, depth: 0.2 }); if (o.t !== undefined) for (let i = 0; i < 4; i += 1) { const p = clamp(o.t * 1.6 - i * 0.7); if (p > 0) k.line(g, poly([[-100, -160 + i * 32], [-100 + p * [150, 196, 120, 170][i], -160 + i * 32]], false), 'white', 10); } } },
@@ -92,7 +127,7 @@ function crowd(/** @type {any} */ k, /** @type {any} */ g, /** @type {any} */ o)
   for (let i = 0; i < n; i += 1) { const r = Math.floor(i / per); const p = clamp((o.p ?? 1) * (1 + n * 0.12) - i * 0.12); if (p <= 0) continue; const s = 1 + r * 0.09; const x = -w / 2 + gap * (i % per + 0.5 + (r % 2 ? 0.25 : -0.25));
     k.at(g, { x, y: (r - rows + 1) * 108, scale: s, show: p }, () => person(k, g, { who: i * 1.7 + (o.who || 1), pose: ['stand', 'wave', 'stand', 'think', 'cheer', 'stand', 'point'][Math.floor(rand(i + 31) * 7)], face: x > 0 ? -1 : 1, ...(o.pose ? { pose: o.pose } : {}), t: o.t })); }
 }
-Object.assign(SUBJECTS, { person: { h: (/** @type {any} */ o) => (o.pose === 'sit' || o.pose === 'type' ? 558 : 616), w: 260, draw: person }, crowd: { h: (/** @type {any} */ o) => 664 + (rowsOf(o) - 1) * 108, w: (/** @type {any} */ o) => o.w || 1500, size: 520, draw: crowd } });
+Object.assign(SUBJECTS, { person: { h: (/** @type {any} */ o) => (o.pose === 'sit' || o.pose === 'type' ? 558 : 616), w: 260, draw: person }, hand: { h: 180, w: (/** @type {any} */ o) => (o.pose === 'point' ? 60 : 260), draw: hand }, crowd: { h: (/** @type {any} */ o) => 664 + (rowsOf(o) - 1) * 108, w: (/** @type {any} */ o) => o.w || 1500, size: 520, draw: crowd } });
 
 /** The places: several planes that slide on one another when the camera moves. Everything is in the picture's own pixels. `front` goes over the
  * subjects. @type {Record<string, {floor: number, dark?: boolean, draw: (k: any, g: any, cam: any, o: any) => void, front?: (k: any, g: any, cam: any, o: any) => void}>} */
