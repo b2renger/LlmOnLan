@@ -3,7 +3,7 @@
 // Docs' own window (the steps on a screen of their own: run.cjs --rings), and the ring must be around the thing the step names, with nothing over it. Run by run.cjs --show <folder for the pictures>. → the number of faults.
 const fs = require('fs'); const path = require('path');
 
-module.exports = async ({ w, page, view, inMain, sleep, out }) => {
+module.exports = async ({ w, page, view, inMain, sleep, out, missing }) => {
     fs.mkdirSync(out, { recursive: true });
     const load = (n) => import('file://' + path.join(__dirname, '..', '..', 'renderer', 'docs', n).replace(/\\/g, '/'));
     const { RINGS } = await load('show.mjs'); const { TUTORIALS } = await load('docs.mjs'); let bad = 0;
@@ -67,6 +67,16 @@ module.exports = async ({ w, page, view, inMain, sleep, out }) => {
     await w.until(() => { const m = document.querySelector('.docs-card-first'); return m && m.checkVisibility() && /Press New first/.test(m.textContent) && document.querySelector('.docs-ring').hidden; }, 8000); await shot('missing'); await w.ev(() => document.querySelector('#no-add').remove());
     await w.until(look, 3000, '.graph-add'); is('the thing is missing: the card says what to do first, and the ring comes once it is there', await w.ev(() => !document.querySelector('.docs-card-first').checkVisibility())); await w.key('Escape', 'Escape', 27); await gone();
 
+    // The steps on a screen of their own, with nothing open: each has its ring, or says within 4 seconds what to do first. (About 10 minutes: only with --missing.)
+    if (missing) {
+        const said = new Map(); const table = Object.entries(RINGS);
+        for (const [at] of table.slice(table.findIndex(([x]) => x === 'connect.2'))) {
+            await w.ev(async (x) => { const { showMe } = await import(new URL('./docs/show.mjs', location.href).href); document.querySelector('#prefs-close').click(); showMe(x, { from: 'tab', show: (v) => document.querySelector(`#view-${v}`).click(), prefs: () => {}, ring: () => {} }); }, at);
+            const r = await w.until(() => { const ring = document.querySelector('.docs-ring'); const first = document.querySelector('.docs-card-first'); return ring && !ring.hidden ? 'a ring' : first && first.checkVisibility() ? first.textContent : null; }, 9000).catch(() => '');
+            if (!r) bad += 1; console.log(`${r ? 'yes' : 'NO '} nothing open, ${at.padEnd(16)} ${r || 'neither a ring nor a word'}`); said.set(r, (said.get(r) || 0) + 1); await w.key('Escape', 'Escape', 27); await gone();
+        }
+        console.log(JSON.stringify([...said].sort((a, b) => b[1] - a[1])));
+    }
     await view('docs'); await w.click('.docs-bar .docs-btn', 'Open in a window'); const d = await page(/docs[\\/]window\.html/); await d.until(() => document.querySelector('.docs-page h1') && 1, 15000);
     await w.click('#theme-toggle'); await sleep(300);
     await asked(d, 'window');

@@ -4,7 +4,7 @@
 //   node test/docs-pictures/run.cjs --farm <self port, or host:port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
 // pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open; --attach --stop closes it.
-// --show <folder>: no picture of a tutorial, but every "Show me" pressed and its ring checked (show.cjs); what it saw goes in that folder.
+// --show <folder>: no picture of a tutorial, but every "Show me" pressed and its ring checked (show.cjs); what it saw goes in that folder. --missing: also, with nothing open, what each other step says.
 // --rings: no picture written; at each one, the ring of "Show me" (docs/show.mjs) for that step is compared with the picture's.
 // --senses <folder>: the files of src/main/senses.ts, by their names there, for the picture of a Watch box.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
@@ -130,7 +130,7 @@ async function guest(match, type) {
         const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : has('stop') || has('show') ? [] : S.order;
         const say = (await import('file://' + path.join(SHELL, 'renderer', 'docs', 'tutorials.mjs').replace(/\\/g, '/'))).TUTORIALS;
         const view = async (v) => { await w.click(`.viewseg-btn[data-view="${v}"]`); await sleep(400); };
-        if (has('show')) bad += await require('./show.cjs')({ w, page, view, inMain, sleep, out: path.resolve(arg('show')) });
+        if (has('show')) bad += await require('./show.cjs')({ w, page, view, inMain, sleep, out: path.resolve(arg('show')), missing: has('missing') });
         for (const id of ids) {
             const t = say.find((x) => x.id === id); const words = t.steps.filter(Array.isArray).map((s) => s[1].fr);
             // as a person who starts again: nothing left open by the tutorial before
