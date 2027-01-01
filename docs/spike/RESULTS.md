@@ -4225,7 +4225,7 @@ The words, asked the same (0.1 s): 9 shots of 93 that have two, a caption with i
 
 ### What comes or goes at once in the middle of a shot, in *matter and light*: the model's choice, not the library's (2027-01-01, 07:20 to 07:23, this computer, in Node, from the numbers each shot gives; no picture looked at)
 
-A fault noted in the films (things that appear or vanish at once in the middle of a shot) was looked at, not corrected. The films: the 79 that the farm's model wrote in this style and that are not near-copies of another (375 shots), each shot's list of things read 30 times a second. "At once" = half its volume or more from one picture to the next.
+A fault noted in the films (things that appear or vanish at once in the middle of a shot) was looked at, not corrected. It had been noted as 58 that appear and 23 that vanish: where those two figures come from was not found, and the bench's last fifteen films, all in the poster style, cannot give them. So it was counted again, on other films: the 79 that the farm's model wrote in this style and that are not near-copies of another (375 shots), each shot's list of things read 30 times a second. "At once" = half its volume or more from one picture to the next.
 
 | | come | go |
 |---|---|---|
