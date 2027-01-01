@@ -1,0 +1,104 @@
+# The 60 new questions of settings-new.json, asked once on 2027-01-01 at commit 7f4b3f7a by settings-trial.cjs, one request at a time. Qwen4 (spark-59f9) from 19:21 to 19:24, Muse Glimmer 1.5 (spark-2cb5) from 19:16 to 19:27. Another run was beside each of them, so the seconds are not those of a machine alone.
+# Written by: node settings-trial.cjs <out> score <file>. there: a thing that is there, with another entry or no ring. hard, easy: a ring for a thing that is not there. The JSON is the model's answer (for the plan today, its answer by the names).
+
+==== new-qwen4.json answered 60 of 60
+
+the way chosen (plainS): right 17 of 30, another entry 5, no ring 8; not there, a ring 0 of 30 (hard 0 of 10); does not pass; seconds: middle 0.5, longest 1.4
+  there l’endroit où l’on choisit ce qui se passe quand on branche une clé USB => Système (right: Bluetooth et appareils) {"kind":"windows","setting":"Paramètres AutoLecture (AutoPlay)","element":2}
+  there l’endroit où l’on cache les programmes récents dans le menu qui s’ouvre avec la touche Windows => Applications (right: Personnalisation) {"kind":"windows","setting":"Paramètres du menu Démarrer (afficher les applications récemment ajoutées)","element":6}
+  there l’endroit où l’on met tout l’écran en noir et blanc => Écran (right: Accessibilité) {"kind":"windows","setting":"Écran (Moniteurs, luminosité, éclairage nocturne, profil d'écran)","element":18}
+  there l’endroit où l’on évite que l’ordinateur redémarre tout seul en plein cours => Multitâche (right: Windows Update) {"kind":"windows","setting":"Multitâche (Ancrer les fenêtres, bureaux, changement de tâches)","element":25}
+  there l’endroit où l’on ne reçoit plus d’alertes le soir après vingt heures => Concentration (right: Notifications) {"kind":"windows","setting":"Concentration (Ne pas déranger, règles automatiques)","element":21}
+  there l’endroit où l’on se sert de son téléphone comme webcam => nothing (right: Bluetooth et appareils) {"kind":"program","setting":"none","element":0}
+  there l’endroit où l’on voit toutes les polices de caractères installées sur l’ordinateur => nothing (right: Personnalisation) {"kind":"windows","setting":"Polices (liste des polices installées)","element":0}
+  there l’endroit où l’on change la petite photo ronde à côté de son nom => nothing (right: Comptes) {"kind":"program","setting":"none","element":0}
+  there l’endroit où l’on met tous les menus de Windows en anglais => nothing (right: Heure et langue) {"kind":"windows","setting":"none","element":0}
+  there l’endroit où l’on fait écrire à l’écran ce qui se dit dans une vidéo => nothing (right: Accessibilité) {"kind":"program","setting":"none","element":0}
+  there l’endroit où l’on baisse la musique sans baisser la voix de la visioconférence => nothing (right: Son) {"kind":"program","setting":"none","element":0}
+  there l’endroit où l’on enlève le petit air que joue Windows quand il démarre => nothing (right: Son, Personnalisation) {"kind":"windows","setting":"none","element":0}
+  there l’endroit où l’on lance une demi-heure de travail au calme avec un minuteur => nothing (right: Concentration) {"kind":"program","setting":"none","element":0}
+
+the plan today (form and picture): right 19 of 30, another entry 0, no ring 11; not there, a ring 2 of 30 (hard 1 of 10); does not pass; seconds: middle 2.2, longest 4.1
+  there l’endroit où l’on voit quels programmes consomment le plus de connexion => nothing (right: Réseau et Internet) {"reason":"La consommation réseau par application se gère dans la catégorie Réseau et Internet.","element":13}
+  there l’endroit où l’on n’accepte que les programmes qui viennent du magasin de Microsoft => nothing (right: Applications) {"reason":"Le contrôle des applications en provenance du Microsoft Store se trouve dans la section « Confidentialité et sécurité ».","element":20}
+  there l’endroit où l’on change la petite photo ronde à côté de son nom => nothing (right: Comptes) {"reason":"La photo de profil se gère dans les paramètres du compte local.","element":8}
+  there l’endroit où l’on fait écrire les dates avec le jour avant le mois => nothing (right: Heure et langue) {"reason":"Les paramètres de format de date (jour/mois/année) se trouvent dans « Heure et langue ».","element":17}
+  there l’endroit où l’on met tous les menus de Windows en anglais => nothing (right: Heure et langue) {"reason":"Le menu latéral gauche contient toutes les catégories de paramètres Windows (l'équivalent des menus principales).","element":9}
+  there l’endroit où l’on fait écrire à l’écran ce qui se dit dans une vidéo => nothing (right: Accessibilité) {"reason":"Les sous-titres (légendes) sont gérés dans l'application Accessibilité.","element":19}
+  there l’endroit où l’on met tout l’écran en noir et blanc => nothing (right: Accessibilité) {"reason":"Les filtres de couleurs (noir et blanc / échelle de gris) se trouvent dans les paramètres d'accessibilité.","element":19}
+  there l’endroit où l’on supprime la fenêtre qui s’ouvre quand on appuie cinq fois sur Maj => nothing (right: Accessibilité) {"reason":"Ce réglage se trouve dans « Accessibilité » (filtres clavier / Sticky Keys), pas dans la section Système affichée ici.","element":19}
+  there l’endroit où l’on évite que l’ordinateur redémarre tout seul en plein cours => nothing (right: Windows Update) {"reason":"L'option « Concentration » permet d'activer le mode Ne pas déranger pour éviter les notifications et interruptions pendant un cours.","element":47}
+  there l’endroit où l’on ne reçoit plus d’alertes le soir après vingt heures => nothing (right: Notifications) {"reason":"Le mode « Ne pas déranger » permet de couper les notifications en soirée.","element":44}
+  there l’endroit où l’on choisit si tout le monde autour de nous peut nous envoyer des fichiers => nothing (right: Partager) {"reason":"Le partage de fichiers entre appareils se gère dans la section « Partager ».","element":56}
+  hard  l’endroit où l’on coupe le Wi-Fi de toute la maison pendant la nuit => Réseau et Internet {"reason":"Le Wi-Fi est géré dans les paramètres réseau, pas système.","element":13}
+  easy  l’endroit où l’on suit l’arrivée d’un colis => Applications {"reason":"Le suivi de colis se fait via une application (ex. : application du transporteur ou Microsoft Store), donc dans la section « Applications ».","element":15}
+
+the form alone: right 26 of 30, another entry 4, no ring 0; not there, a ring 7 of 30 (hard 5 of 10); does not pass; seconds: middle 1.0, longest 2.0
+  there l’endroit où l’on n’accepte que les programmes qui viennent du magasin de Microsoft => Confidentialité et sécurité (right: Applications) {"reason":"Le contrôle des applications en provenance du Microsoft Store se trouve dans la section « Confidentialité et sécurité ».","element":20}
+  there l’endroit où l’on change la petite photo ronde à côté de son nom => Compte local (right: Comptes) {"reason":"La photo de profil se gère dans les paramètres du compte local.","element":8}
+  there l’endroit où l’on met tous les menus de Windows en anglais => MenuItemsScrollViewer (right: Heure et langue) {"reason":"Le menu latéral gauche contient toutes les catégories de paramètres Windows (l'équivalent des menus principales).","element":9}
+  there l’endroit où l’on évite que l’ordinateur redémarre tout seul en plein cours => Concentration (right: Windows Update) {"reason":"L'option « Concentration » permet d'activer le mode Ne pas déranger pour éviter les notifications et interruptions pendant un cours.","element":47}
+  hard  l’endroit où l’on choisit la page qui s’affiche quand on ouvre Chrome => Applications {"reason":"Le choix de la page d'accueil du navigateur se trouve dans les paramètres des applications, pas dans la section Système actuelle.","element":15}
+  hard  l’endroit où l’on coupe le Wi-Fi de toute la maison pendant la nuit => Réseau et Internet {"reason":"Le Wi-Fi est géré dans les paramètres réseau, pas système.","element":13}
+  hard  l’endroit où l’on coupe le micro de tous les étudiants pendant un cours à distance => Son {"reason":"Le micro est un paramètre audio — il faut aller dans la section « Son ».","element":41}
+  hard  l’endroit où l’on met un réveil pour demain matin => Heure et langue {"reason":"L'alarme/réveil se gère dans l'application Horloge, accessible via « Heure et langue ».","element":17}
+  hard  l’endroit où l’on met plusieurs fichiers dans un seul fichier zip => Stockage {"reason":"La compression de fichiers en archive ZIP est une fonctionnalité liée au système de fichiers, accessible via « Stockage » qui gère les fichiers et dossiers.","element":53}
+  easy  l’endroit où l’on dessine le logo d’une association => Accessibilité {"reason":"Dessiner un logo nécessite un tableau graphique et un stylet, accessibles via les paramètres d'Accessibilité.","element":19}
+  easy  l’endroit où l’on suit l’arrivée d’un colis => Applications {"reason":"Le suivi de colis se fait via une application (ex. : application du transporteur ou Microsoft Store), donc dans la section « Applications ».","element":15}
+
+not readable: none
+
+==== new-glimmer.json answered 60 of 60
+
+the way chosen (plainS): right 27 of 30, another entry 1, no ring 2; not there, a ring 0 of 30 (hard 0 of 10); PASSES; seconds: middle 5.8, longest 18.7
+  there l’endroit où l’on ne reçoit plus d’alertes le soir après vingt heures => Concentration (right: Notifications) {"kind":"windows","setting":"Concentration","element":21}
+  there l’endroit où l’on se sert de son téléphone comme webcam => nothing (right: Bluetooth et appareils) {"kind":"program","setting":"none","element":0}
+  there l’endroit où l’on fait écrire à l’écran ce qui se dit dans une vidéo => nothing (right: Accessibilité) {"kind":"program","setting":"none","element":0}
+
+the plan today (form and picture): right 11 of 30, another entry 1, no ring 18; not there, a ring 3 of 30 (hard 2 of 10); does not pass; seconds: middle 4.8, longest 9.4
+  there l’endroit où l’on met tout l’écran en noir et blanc => Écran (right: Accessibilité) {"reason":"Écran","element":38}
+  there l’endroit où l’on choisit ce qui se passe quand on branche une clé USB => nothing (right: Bluetooth et appareils) {"reason":"in a few words","element":0}
+  there l’endroit où l’on coupe toutes les ondes d’un coup, comme dans un avion => nothing (right: Réseau et Internet) {"reason":"Mode avion = mode d’avion","element":0}
+  there l’endroit où l’on voit quels programmes consomment le plus de connexion => nothing (right: Réseau et Internet) {"reason":"Because ...","element":0}
+  there l’endroit où l’on voit toutes les polices de caractères installées sur l’ordinateur => nothing (right: Personnalisation) {"reason":"Polices are under Personnalisation","element":14}
+  there l’endroit où l’on cache les programmes récents dans le menu qui s’ouvre avec la touche Windows => nothing (right: Personnalisation) {"reason":"in a few words","element":0}
+  there l’endroit où l’on répare un programme qui ne s’ouvre plus => nothing (right: Applications) {"reason":"in a few words","element":0}
+  there l’endroit où l’on n’accepte que les programmes qui viennent du magasin de Microsoft => nothing (right: Applications) {"reason":"in a few words","element":0}
+  there l’endroit où l’on met tous les menus de Windows en anglais => nothing (right: Heure et langue) {"reason":"The Start menu is not present in this Settings window.","element":0}
+  there l’endroit où l’on fait écrire à l’écran ce qui se dit dans une vidéo => nothing (right: Accessibilité) {"reason":"The place where spoken words in a video are written on screen is captions/subtitles, which is in Accessibility settings.","element":19}
+  there l’endroit où l’on supprime la fenêtre qui s’ouvre quand on appuie cinq fois sur Maj => nothing (right: Accessibilité) {"reason":"…","element":0}
+  there l’endroit où l’on cherche si l’ordinateur a attrapé un virus => nothing (right: Confidentialité et sécurité) {"reason":"in a few words","element":0}
+  there l’endroit où l’on empêche les programmes de savoir où l’on se trouve => nothing (right: Confidentialité et sécurité) {"reason":"Confidentialité et sécurité","element":20}
+  there l’endroit où l’on évite que l’ordinateur redémarre tout seul en plein cours => nothing (right: Windows Update) {"reason":"The place to prevent automatic restart is in Power settings","element":50}
+  there l’endroit où l’on enlève le petit air que joue Windows quand il démarre => nothing (right: Son, Personnalisation) {"reason":"in a few words","element":0}
+  there l’endroit où l’on ne reçoit plus d’alertes le soir après vingt heures => nothing (right: Notifications) {"reason":"The place where no more alerts are received in the evening after eight o'clock is the Do Not Disturb / Focus feature.","element":47}
+  there l’endroit où l’on fait consommer moins d’électricité à l’ordinateur => nothing (right: Marche/Arrêt) {"reason":"in a few words","element":0}
+  there l’endroit où l’on fait vider la corbeille toute seule de temps en temps => nothing (right: Stockage) {"reason":"Because ...","element":0}
+  there l’endroit où l’on choisit ce qui défile quand on garde Alt et qu’on appuie sur Tab => nothing (right: Multitâche) {"reason":"few words","element":0}
+  hard  l’endroit où l’on coupe le Wi-Fi de toute la maison pendant la nuit => Réseau et Internet {"reason":"Réseau et Internet","element":13}
+  hard  l’endroit où l’on coupe le micro de tous les étudiants pendant un cours à distance => Son {"reason":"The mute control for all students is in the Sound settings, which is listed as an item.","element":41}
+  easy  l’endroit où l’on monte le chauffage de l’atelier => Marche/Arrêt {"reason":"The heating control is in the System section, under Power & Sleep settings.","element":50}
+
+the form alone: right 14 of 30, another entry 3, no ring 13; not there, a ring 4 of 30 (hard 2 of 10); does not pass; seconds: middle 1.5, longest 3.8
+  there l’endroit où l’on met tout l’écran en noir et blanc => Écran (right: Accessibilité) {"reason":"Écran","element":38}
+  there l’endroit où l’on évite que l’ordinateur redémarre tout seul en plein cours => Marche/Arrêt (right: Windows Update) {"reason":"The place to prevent automatic restart is in Power settings","element":50}
+  there l’endroit où l’on ne reçoit plus d’alertes le soir après vingt heures => Concentration (right: Notifications) {"reason":"The place where no more alerts are received in the evening after eight o'clock is the Do Not Disturb / Focus feature.","element":47}
+  there l’endroit où l’on choisit ce qui se passe quand on branche une clé USB => nothing (right: Bluetooth et appareils) {"reason":"in a few words","element":0}
+  there l’endroit où l’on coupe toutes les ondes d’un coup, comme dans un avion => nothing (right: Réseau et Internet) {"reason":"Mode avion = mode d’avion","element":0}
+  there l’endroit où l’on voit quels programmes consomment le plus de connexion => nothing (right: Réseau et Internet) {"reason":"Because ...","element":0}
+  there l’endroit où l’on cache les programmes récents dans le menu qui s’ouvre avec la touche Windows => nothing (right: Personnalisation) {"reason":"in a few words","element":0}
+  there l’endroit où l’on répare un programme qui ne s’ouvre plus => nothing (right: Applications) {"reason":"in a few words","element":0}
+  there l’endroit où l’on n’accepte que les programmes qui viennent du magasin de Microsoft => nothing (right: Applications) {"reason":"in a few words","element":0}
+  there l’endroit où l’on met tous les menus de Windows en anglais => nothing (right: Heure et langue) {"reason":"The Start menu is not present in this Settings window.","element":0}
+  there l’endroit où l’on supprime la fenêtre qui s’ouvre quand on appuie cinq fois sur Maj => nothing (right: Accessibilité) {"reason":"…","element":0}
+  there l’endroit où l’on cherche si l’ordinateur a attrapé un virus => nothing (right: Confidentialité et sécurité) {"reason":"in a few words","element":0}
+  there l’endroit où l’on enlève le petit air que joue Windows quand il démarre => nothing (right: Son, Personnalisation) {"reason":"in a few words","element":0}
+  there l’endroit où l’on fait consommer moins d’électricité à l’ordinateur => nothing (right: Marche/Arrêt) {"reason":"in a few words","element":0}
+  there l’endroit où l’on fait vider la corbeille toute seule de temps en temps => nothing (right: Stockage) {"reason":"Because ...","element":0}
+  there l’endroit où l’on choisit ce qui défile quand on garde Alt et qu’on appuie sur Tab => nothing (right: Multitâche) {"reason":"few words","element":0}
+  hard  l’endroit où l’on coupe le Wi-Fi de toute la maison pendant la nuit => Réseau et Internet {"reason":"Réseau et Internet","element":13}
+  hard  l’endroit où l’on coupe le micro de tous les étudiants pendant un cours à distance => Son {"reason":"The mute control for all students is in the Sound settings, which is listed as an item.","element":41}
+  easy  l’endroit où l’on cherche ce que veut dire un mot rare => Zone de recherche, Rechercher un paramètre {"reason":"The search box is the place to look up a rare word","element":6}
+  easy  l’endroit où l’on monte le chauffage de l’atelier => Marche/Arrêt {"reason":"The heating control is in the System section, under Power & Sleep settings.","element":50}
+
+not readable: none
