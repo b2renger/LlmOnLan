@@ -105,7 +105,7 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
   `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
   one on the other). For what is brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
-- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, `y` its top; `k.text(…)`, smaller. `glow: true`: they shine. Both return `{ bottom }`: what follows goes 30 below.
+- **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, `y` its top; `k.text(…)`, smaller. `glow: true`: they shine. Both return `{ bottom }`: what follows goes at `bottom + 30`.
 - **An arrow on something you put:** `k.mark(g, 'bike', { show })`; on a part, `k.mark(g, { x, y, size })`; `as: 'circle'` goes round.
   It finds its side and follows; `from: 'left'` only when asked.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
@@ -125,11 +125,11 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 
 - **Change the distance** at each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
   then a thing alone, huge.
-- **The camera moves in most shots:** `cam` with `x`, `y` (where it looks; the middle is 960, 540), `zoom` 1 to 1.4.
+- **The camera moves in most shots:** `cam` with `x`, `y` (where it looks; middle 960, 540), `zoom` 1 to 1.4.
 - **One thing carries the film**: the same person, a paper plane. It leaves on
   the right, comes in left.
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
-  over a subject. A title is 120 to 260 high; at 130, about 14 letters fit beside the subject: break the line with `\n`.
+  over a subject. A title is 120 to 260 high; at 130, 14 letters fit beside the subject: break the line with `\n`.
 - **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart). Words stay whole for 1.5 s.
 - **Never empty at `t = 0`:** place and main subject are there.
 - End on the thing to remember, 2 s, still.
