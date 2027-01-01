@@ -234,6 +234,16 @@ export default (/** @type {any} */ test) => {
     } finally { p.done(); }
   });
 
+  test('a page with the project\'s own p5.js takes it with its licence, and needs no site', async () => {
+    const p = project({ 'index.html': '<script src="vendor/p5/p5.min.js"></script><script src="sketch.js"></script>', 'sketch.js': 'function setup() { createCanvas(100, 100); }' });
+    try {
+      const deps = { projectsRoot: () => p.root, appPath: SHELL }; const plan = await X.createExport({ ...deps, name: async () => 'Sketch', pick: async () => null, reveal: () => {} }).plan(ID);
+      assert.deepEqual([paths(plan.copy), plan.sites, plan.ours], [['index.html', 'sketch.js', 'vendor/p5/LICENSE', 'vendor/p5/p5.min.js'], [], []]);
+      const files = await X.appFiles(deps, ID, 'Sketch', { files: paths(plan.copy), graphs: [], address: 'http://127.0.0.1:11434/v1', model: 'm' });
+      assert.ok(files.has('page/vendor/p5/p5.min.js') && /GNU LESSER/i.test(String(files.get('LICENSES/p5.txt'))));
+    } finally { p.done(); }
+  });
+
   test('the engine: every module it leads to is a file of ours, and the licence is the repository\'s', () => {
     const chat = path.join(SHELL, 'renderer', 'chat'); const files = X.engineFiles(chat);
     assert.ok(files.length > 100 && files.includes('app/ask.mjs') && files.includes('sandbox/runner.html') && files.includes('css/sandbox.css') && files.includes('sandbox/lib/p5.LICENSE.txt'), `${files.length}`);
