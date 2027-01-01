@@ -4562,6 +4562,7 @@ On this computer, by the processor, with the code that ships (`pageCheck.ts`).
 - **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
   The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
 - **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **And on a busy computer the check can give up before it starts:** it waits 3 seconds for its window. In the last run, beside two other agents' programs, that was 40 pages of 659 (run again until each was read). The person is then told nothing, as before this step: that wait is not changed by it.
 - **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
 
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
