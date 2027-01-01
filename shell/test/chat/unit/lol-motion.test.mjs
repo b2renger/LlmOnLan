@@ -127,7 +127,7 @@ export default async (/** @type {any} */ test) => {
     }
   }));
 
-  // Four poems of the farm's model out of four (2027-01-01) drew "the morning lays its light" as a solid yellow bar over the board: the kit could do it, and the skill did not say so.
+  // Five poems of the farm's model out of six (2027-01-01) drew "the morning lays its light" as a solid yellow bar over the board: the kit could do it, and the skill did not say so.
   test('lol-styles: a ray of light is seen through in every style drawn flat, and the skill says how', () => drawn(async () => {
     const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const names = Object.keys(STYLES).filter((n) => n !== 'matiere'); assert.ok(names.length >= 7);
     for (const name of names) {
