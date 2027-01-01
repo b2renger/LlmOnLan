@@ -135,6 +135,7 @@ The contract for the ComfyQ session is at the end of this page.
 - **The look names a shot without its number.** Asked *“Dans le plan 3, une flèche…”*, it blamed shot 5 for the arrow that shot 3 has, twice (the walk of 2027-01-01): `askLook` gives each shot's name and the numbers of its pictures, so *plan 3* can be read as picture 3. Measured on the branch `marks-drawn`, with the same sentence.
 - **The Film button of LOL Motion's chat** was partly under the name of the model when that column is narrow. **Corrected** on the branch `film-filed` (2027-01-01), in LOL Vibe too: where both do not fit, the name of the model goes to a line of its own, and can be read there.
 - **Redo this shot pressed in the instant a reply ends** was refused with a sentence. **Corrected** on the branch `film-filed` (2027-01-01): it waits for the farm's place, as a message does. LOL Vibe's own presses that send a message (the Project panel, `free` in `ui/project-panel.mjs`) still refuse in that instant.
+- **A message sent before the list is written gives back what a person has just taken out.** A turn keeps the film's list as it finds it on the disk when it begins (`listThen` in `film-panel.mjs`), and a change made by hand is written a moment after it is on screen. The scenario `k51-i` fell in it, 5 times in 11 on this computer, with and without the branch `film-filed`; it waits for the disk now, 8 of 8. A person would have to send within a few milliseconds. To do: the turn waits for the panel's last write.
 
 ## Not checked
 
