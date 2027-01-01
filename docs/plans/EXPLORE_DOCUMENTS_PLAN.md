@@ -96,6 +96,30 @@ What is tried:
 
 Not tried: **the whole bench**, which this step's *Done when* asks for (the command is ready), a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
 
+## Step 2, settled before the code
+
+*Look in a folder* in the *Agent* box of LOL Computer. Written on 2027-01-01, before any of it was built.
+
+**1. Whose folder it is.** One box of one graph: the store keeps it under the graph's id and the box's id together (`box-<graph>-<box>`), on this computer. The graph itself holds only the folder's **name**, as a label.
+
+| What happens to the graph | What happens to the folder |
+|---|---|
+| Saved, closed, opened again here; the box moved or renamed | It stays |
+| The graph or the box is **copied**, **imported**, or opened on **another computer** | The copy has the name and no folder. Its face says so, and running it stops with *"choose the folder"*: it never answers as if it had looked |
+| The box or the graph is **deleted** | Its text goes the next time a graph is opened or deleted, when LOL Computer also clears pictures that nothing uses. Undo before that finds it again |
+
+The projects' own clearing (`sweep()`) is told these keys, and leaves them alone.
+
+**2. An exported app.** The folder isn't in it, nor its name. An *Agent* box already doesn't work in an exported app, and the export already names it before anything is written. The box's sheet says it too.
+
+**3. A program that builds graphs by MCP** can place the box and write its task. It can't choose a folder, fill in the setting, or learn where one is: a person chooses, in the system's window. It **can** run a box to which a person gave a folder, and read its answer. The sheet says so.
+
+**4. When nobody is there.** Only a run that a person started (▶, *Run*, a *Button*) looks through the folder again and has a changed file read. A schedule, a message from a device, a page, a chat or an MCP program searches what was already read, sends no file to the farm, and opens no window.
+
+**Steps.** The box takes one step for each search. In my first measure Qwen4 needed 6 looks at most and Muse Glimmer 9, so the 6 steps of the box are too few: choosing a folder sets *Steps at most* to 12, which the person sees and can change.
+
+**How it is measured,** before the first run: the 20 hard questions of the first measure (W01 to W08, M01 to M06, N01 to N06), the same 15 documents, with the text as the farms read it today. Asked of the box's own code with 12 steps, one request at a time, one time each, on both models. **It passes with 17 right of 20 on each.** The bench's rule marks the answers; I read by hand those it doesn't pass and every question that has no answer. If the words, the steps or the tools change after that, all 20 are asked again on both models, and both counts are written here.
+
 ## What leaves the computer
 
 The reading of the files is new, so the privacy page needs a sentence, and your yes before it ships. I propose:
