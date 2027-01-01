@@ -2495,6 +2495,11 @@ test('seat gate: a forced JSON form goes to Glimmer on Basalt 0.10 as words, for
     assert.match(alone.messages[0].content, /one JSON object/);
     const parts = JSON.parse(go({ ...held, messages: [{ role: 'system', content: [{ type: 'text', text: 'Judge.' }] }, held.messages[1]] }));
     assert.deepEqual(parts.messages[0].content.map((p) => p.type), ['text', 'text']);
+    // Found by a review (2027-01-01): the schema beside json_object was dropped, and instructions under the newer role got a second system message in front.
+    assert.ok(JSON.parse(go({ ...held, response_format: { type: 'json_object', schema } })).messages[0].content.includes(JSON.stringify(schema)), 'the schema, where llama.cpp\'s clients write it');
+    const newer = JSON.parse(go({ ...held, messages: [{ role: 'developer', content: 'Judge.' }, held.messages[1]] }));
+    assert.deepEqual(newer.messages.map((m) => m.role), ['developer', 'user']); assert.match(newer.messages[0].content, /^Judge\.\n\nAnswer with JSON only/);
+    assert.match(JSON.parse(go({ ...held, messages: [{ role: 'system', content: null }, held.messages[1]] })).messages[0].content, /^Answer with JSON only/);
     // As they came, byte for byte.
     const plain = { model: 'assistant', messages: [{ role: 'user', content: '"response_format": 1' }] };
     for (const [b, name, route] of [[held, null], [held, 'other'], [held, 'assistant', '/v1/messages'], [plain], [{ ...held, response_format: { type: 'text' } }], [{ ...held, messages: 'x' }], [{ ...held, response_format: null }]]) {
