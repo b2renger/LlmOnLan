@@ -173,6 +173,11 @@ export function createModelPicker(app, selectEl) {
       }
     },
 
+    /** The pick made on the chat that is open, before its record says it. @returns {string|null} */
+    picked() {
+      return lastPick && lastPick.threadId === app.state.threadId ? lastPick.model : null;
+    },
+
     /** @param {{force?: boolean}} [opts] */
     refresh(opts = {}) {
       return serial(() => refreshNow(opts));

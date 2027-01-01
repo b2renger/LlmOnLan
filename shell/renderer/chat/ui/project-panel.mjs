@@ -671,11 +671,14 @@ function createPanel(host, app) {
 
   /** A project chat starts on a model that is good at edits when the farm serves one (never over a person's pick). */
   async function preferGoodModel() {
+    const id = app.state.threadId;
+    if (!app.picker || typeof app.picker.set !== 'function' || !id) return;
+    const row = app.repo ? await app.repo.getThread(id) : null;
+    // Read after the wait: a person may have picked one meanwhile, which the record does not say yet, or opened another chat.
     const c = caps();
-    if (!app.picker || typeof app.picker.set !== 'function' || !c || !app.state.threadId) return;
+    if (!c || app.state.threadId !== id) return;
     const current = onScreen();
-    const row = app.repo ? await app.repo.getThread(app.state.threadId) : null;
-    const chosen = !!(row && row.modelSource === 'user' && row.model === current);
+    const chosen = app.picker.picked() === current || !!(row && row.modelSource === 'user' && row.model === current);
     const next = pickEditor(current, c.models || [], chosen);
     if (next && next !== current) app.picker.set(next, { byUser: true });
   }

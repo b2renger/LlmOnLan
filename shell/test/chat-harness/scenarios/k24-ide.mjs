@@ -1061,4 +1061,42 @@ export default [
             h.eq([fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), fs.readFileSync(away, 'utf8'), fs.lstatSync(path.join(dir, 'other.txt')).isSymbolicLink()], ['one', 'not of the project', true]);
         },
     },
+
+    {
+        // The chat's record is read before a project's chat is given a model that is good at edits. The record slow by 400 ms, and a person who picks meanwhile (2027-01-01).
+        name: 'k24-a-model-picked-while-a-project-opens-stays-picked',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            /** A new project in a new chat, and `meanwhile` 200 ms after it was made; then the model on screen, and the one the chat keeps. */
+            const made = async (/** @type {string} */ name, /** @type {string} */ meanwhile) => {
+                await h.fresh(); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+                await h.setFarm({ models: [{ id: 'gemma4:12b', underlying: 'gemma4:12b', default: true }, { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: false }] });
+                await h.waitFor(() => (window.LolChat.app.picker.value() === 'gemma4:12b' ? true : null), { timeout: 20000 });
+                await h.eval(() => { const a = window.LolChat.app; a.controller.newThread(); a.work.open('project'); return true; });
+                await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+                await h.eval(async () => {
+                    await new Promise((r) => setTimeout(r, 500)); const repo = window.LolChat.app.repo; const was = repo.getThread;
+                    repo.getThread = async (/** @type {string} */ id) => { const row = await was(id); await new Promise((r) => setTimeout(r, 400)); return row; };
+                });
+                return h.eval(async (/** @type {string} */ v, /** @type {string} */ act) => {
+                    const a = window.LolChat.app; const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)); const id = a.state.threadId; const was = a.work.setStudio;
+                    const bound = new Promise((ok) => { a.work.setStudio = (/** @type {any} */ x) => { a.work.setStudio = was; was.call(a.work, x); ok(true); }; });
+                    /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = v; /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                    await bound; await sleep(200); const before = a.picker.value();
+                    if (act === 'pick') { const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model')); s.value = 'mock-echo'; s.dispatchEvent(new Event('change', { bubbles: true })); }
+                    if (act === 'leave') a.controller.newThread();
+                    await sleep(1500); const of = async (/** @type {string} */ x) => { const r = await a.repo.getThread(x); return r && r.modelSource === 'user' ? r.model : null; };
+                    return { before, shown: a.picker.value(), kept: await of(id), ...(act === 'leave' ? { next: await of(a.state.threadId) } : {}) };
+                }, name, meanwhile);
+            };
+            const nothing = await made('one', ''); h.note(JSON.stringify(nothing));
+            h.eq(nothing, { before: 'gemma4:12b', shown: 'assistant', kept: 'assistant' }, 'nobody picks: the one that is good at edits');
+            const pick = await made('two', 'pick'); h.note(JSON.stringify(pick));
+            const leave = await made('three', 'leave'); h.note(JSON.stringify(leave));
+            h.eq(pick, { before: 'gemma4:12b', shown: 'mock-echo', kept: 'mock-echo' }, 'a person picks meanwhile: theirs stays');
+            h.eq(leave, { before: 'gemma4:12b', shown: 'gemma4:12b', kept: null, next: null }, 'another chat opened meanwhile is given no model');
+        },
+    },
 ];

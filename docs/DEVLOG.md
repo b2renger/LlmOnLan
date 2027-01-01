@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (17:48), by day: **LOL Vibe: a model picked while a project opens stays picked** (branch `small-240`, for v0.2.40)
+
+- **The same family as the morning's** (`a3d31adc`): `preferGoodModel` in `project-panel.mjs` read the model on screen, waited for the chat's record, then wrote. Only where the farm's first model is not good at edits and another one is.
+- **Made to happen** in the real page, the record slow by 400 ms: a person who picks a third model 200 ms after *New project* was put on the farm's good one, on the screen and in the chat's record. And a **new chat** opened in that time was given this model as if the person had picked it. Both red on the code of before.
+- **Corrected:** everything is read after the wait, the picker says itself what was picked in the chat that is open (`picked()`), and another chat is left alone. Nobody picks: the good one, as before. Harness `k24-a-model-picked-while-a-project-opens-stays-picked`, and a unit of the picker.
+
 ## 2027-01-01 (17:46), by day: **Share on the LAN keeps its address; Stop sharing ends the visitors' connections** (branch `small-240`, for v0.2.40)
 
 - **Asked** (owner, 2027-01-01): *"yes for the same adress"*. Until now each press took the number the system gave, so a headset's address, and its line in `chrome://flags`, were typed again each time.

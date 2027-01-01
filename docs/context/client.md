@@ -762,6 +762,7 @@ Model selection is intentionally **not** here — the served catalog lives farm�
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
 model choice lives in Open WebUI's own picker (and LOL Vibe's). In LOL Vibe and LOL Motion, the person's last pick in the chat that is open comes before the chat's record,
 which the farm's tick reads again every 4 s (`model-picker.mjs`, since v0.2.39: a pick made during that read was put back).
+A project's chat, given a model that is good at edits as it opens (`preferGoodModel`), asks the picker too (`picked()`, for v0.2.40).
 
 **The model's name** (*since v0.2.28*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
 2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,
