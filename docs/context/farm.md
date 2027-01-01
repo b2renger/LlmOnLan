@@ -340,7 +340,9 @@
     behind idlers. The gate checks the farm password BEFORE a seat (401; on the model list too since 2026-12-05, where LiteLLM's own
     answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
-    the soonest a seat can free. **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
+    the soonest a seat can free. *Since farm-v0.0.75* a program made with the AI SDK (Cline), known by its `User-Agent` `ai-sdk-openai-compatible/`, also gets
+    `retry-after-ms`, 59,000 at most, on the full farm's 429 and the 503 of a model that starts (`comeBack`): it obeys a wait only under a minute and gave
+    up after 15 s; nobody else gets it ([FULL_FARM_WAIT_PLAN](../plans/FULL_FARM_WAIT_PLAN.md)). **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
     engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; since farm-v0.0.69): a picture, a
     sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
     `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a
@@ -547,12 +549,21 @@
     folders refused. Two independent reviews of the data-loss paths (2026-10-12) fixed: DEVLOG.
   - **The document reader** (`farm/src/pysvc/server.py`; `check_extract.py`, in the farm's tests; since the farm after
     farm-v0.0.74). Word: in the order of the page, with its text boxes, the fields of a form, insertions under review, and
-    each note at its call; a table is lines of `a | b`; the table of contents Word makes is left out. PowerPoint:
+    each note at its first call; a table is lines of `a | b`, its cells and rows that are form fields too, and a table inside
+    a cell as the lines of that cell; the table of contents Word makes is left out. PowerPoint:
     `# Slide 3: its title`, groups of shapes and SmartArt read, the slide's number and the date not. Excel: under clear
-    column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024), the names again on each part;
-    else lines. HTML: headings marked. PDF (`_pdf_text`): a table drawn with lines is rows in the same way, its cells made
-    of the page's own lines so that nothing is lost; a frame around a text, a table mostly empty, and one where a line of
-    the page runs over two cells stay text. A PDF's headers, feet and headings are left as they are: tried, they made the
+    column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024; longer parts when the names
+    alone pass 450), the names again on each part; else lines; empty columns are left out. HTML: headings marked. PDF (`_pdf_text`): a table drawn with lines is rows in the same way, its cells made
+    of the page's own lines so that nothing is lost; one line of the page over several cells is cut where they meet, if its
+    words stand clearly apart there. These stay text: a frame around a text, a table mostly empty, one where a sentence runs
+    over two cells, two lists side by side, and a cell with several numbers (rows that no line shows). A raised number keeps
+    its height (`3 h 30¹`, which was read `3 h 301`), and in every format a word cut at a line's end by a soft hyphen is whole
+    again: what a layout program writes, seen in six PDFs of InDesign and QuarkXPress. Not seen as a table: one without
+    drawn lines or coloured cells; its text is read in its order. Not searched for tables, its text kept: a page that is a
+    drawing (a map, a façade, graph paper: more than 2,000 strokes or 3,000 crossings, counted first, because the search
+    took 11 s for 10,000 houses while every other PDF waited), a page both turned and cropped, and the pages of a document
+    after its first 60 s of reading (`STROKES` and the constants beside it, with their figures). A broken part of an Office file
+    (a SmartArt, the notes) costs that part, and the log names the kind of fault, never its words. A PDF's headers, feet and headings are left as they are: tried, they made the
     search of a small farm worse. In all: a no-break space is a space, or Open WebUI's cutter drops it and glues the
     two words. Not read: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office
     file. Measured on 46 questions in French

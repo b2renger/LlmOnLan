@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
-import type { Documents } from './documents';
+import { whereOf, type Documents } from './documents';
 import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
 import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, summaryRoom, type AgentMemory, type Compacted } from './agentMemory';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
@@ -314,7 +314,7 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     if (o.runPlugin) inserts.push('    - id: lol-run', `      name: ${q(pathToFileURL(o.runPlugin).href)}`);
     // "Let the agent run commands" (a person's switch): the tool `command` (COMMAND_JS), which only asks. dsh's own shell tools stay off.
     if (o.commandPlugin) inserts.push('    - id: lol-command', `      name: ${q(pathToFileURL(o.commandPlugin).href)}`);
-    // The folder of documents a person gave this project: search_documents and read_document (DOCUMENTS_JS), there only with a folder.
+    // The folder of documents a person gave this project: search_documents and read_document (documentsJs), or LOL Chat's notes and workspace: there only with one of them.
     (o.documentsPlugins || []).forEach((p, i) => inserts.push(`    - id: lol-documents-${i + 1}`, `      name: ${q(pathToFileURL(p).href)}`));
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
     // Its bearer is read from the runtime's env (LOL_MCP_TOKEN, runtimeEnv), never written into this file (it lives in
@@ -654,8 +654,8 @@ export interface StudioDeps {
     p5Lib?: Bundle;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
     tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean; /** A film that was given a table, or has something made of one. */ within(projectId: string): boolean };
-    /** The folder of documents a person gave a project (documents.ts), which is never in it. `mark`: '' without one. */
-    documents?: Pick<Documents, 'mark' | 'refresh' | 'ask' | 'nameOf'>;
+    /** What a person let a project look in (documents.ts): a folder of documents, which is never in it, LOL Chat's notes and workspace, or both. `mark`: '' without any. */
+    documents?: Pick<Documents, 'mark' | 'refresh' | 'chatChanged' | 'answer' | 'nameOf'>;
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -926,9 +926,9 @@ export function createStudio(deps: StudioDeps) {
         catch (e) { return { ok: false, text: `The program could not be run: ${(e as Error).message}` }; }
     }
 
-    /** The two tools on the person's folder of documents (DOCUMENTS_JS). They only read, so "Plan first" has them too. The project is the one this agent was started for. */
+    /** The two tools on the person's documents (documentsJs). They only read, so "Plan first" has them too. The project is the one this agent was started for. */
     async function documentsFor(r: Rt, what: string, args: unknown): Promise<{ ok: boolean; text: string }> {
-        return turn && deps.documents && !isFilm(turn.dir) ? deps.documents.ask(r.project, what, args) : { ok: false, text: 'The person has given no folder of documents.' };
+        return turn && deps.documents && !isFilm(turn.dir) ? deps.documents.answer(r.project, what, args) : { ok: false, text: 'The person has given no folder of documents.' };
     }
 
     /** The tool `files` (FILES_JS). One act at a time, and none while a version is made: it would hold a folder half moved. The version of the
@@ -1101,7 +1101,7 @@ export function createStudio(deps: StudioDeps) {
             if (o.run) fs.writeFileSync(runPlugin, RUN_JS); else fs.rmSync(runPlugin, { force: true });
             const commandPlugin = path.join(home, 'lol-command.mjs');
             if (o.commands) fs.writeFileSync(commandPlugin, COMMAND_JS); else fs.rmSync(commandPlugin, { force: true });
-            const documentsPlugins = Object.entries(DOCUMENTS_JS).map(([name, js]) => { const at = path.join(home, `lol-${name}.mjs`); if (o.documents) fs.writeFileSync(at, js); else fs.rmSync(at, { force: true }); return at; });
+            const documentsPlugins = Object.entries(documentsJs(whereOf(o.documents))).map(([name, js]) => { const at = path.join(home, `lol-${name}.mjs`); if (o.documents) fs.writeFileSync(at, js); else fs.rmSync(at, { force: true }); return at; });
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
@@ -1178,7 +1178,12 @@ export function createStudio(deps: StudioDeps) {
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
             const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
             // Its folder of documents as it is now: what changed is read again. One that cannot be looked into holds up no message.
-            if (!turn && deps.documents?.mark(idv.id)) await deps.documents.refresh(idv.id).catch((e) => console.warn('[studio] the folder of documents:', (e as NodeJS.ErrnoException).code || 'E_IO'));
+            // LOL Chat's notes and workspace, if this Open WebUI no longer gives them: off, with what the agent had read there, and the person is told.
+            let chatOff = '';
+            if (!turn && deps.documents?.mark(idv.id)) {
+                chatOff = await deps.documents.chatChanged(idv.id); if (chatOff) { const f = await api.forgetDocuments(idv.id); if (!f.ok) console.warn('[studio] what the agent read in LOL Chat:', f.code); }
+                await deps.documents.refresh(idv.id).catch((e) => console.warn('[studio] the folder of documents:', (e as NodeJS.ErrnoException).code || 'E_IO'));
+            }
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             if (rt?.compact) return err('E_BUSY', 'The agent is compacting its memory. Send your message when it is done, or press Stop.');
             // A page still being checked after the last reply: this turn will change it again.
@@ -1230,7 +1235,7 @@ export function createStudio(deps: StudioDeps) {
             }
             emptyTold();   // what a crash may have left: the page sends an unread sentence again with this message
             // A planning turn is never a loop: no goal sentence, even with "Keep going until done" on.
-            const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
+            const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (chatOff ? `${chatOff} Tell the person so in one sentence, then do what they ask.\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
             turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [], over: new AbortController(), kept, oid: null, command: null, owed: 0, ended: null };
@@ -1772,12 +1777,16 @@ export const FILES_JS = askTool('the tool "files" of the coding agent', {
     timeoutMs: 120000,
 });
 
-/** The person's folder of documents (EXPLORE_DOCUMENTS_PLAN step 1): loaded only for a project that has one. documents.ts answers; a document is named by its number. */
-export const DOCUMENTS_JS: Record<string, string> = {
+/** The person's documents (EXPLORE_DOCUMENTS_PLAN steps 1 and 4): loaded only for a project that may look in a folder of theirs, or in LOL Chat's notes and workspace. documents.ts answers; a document is named
+ *  by its number. Without LOL Chat the words are those the plan's benches were run with (test/chat/unit/studio.test.mjs). */
+export const documentsJs = ({ folder, chat }: { folder: boolean; chat: boolean }): Record<string, string> => ({
     search_documents: askTool('the tool "search_documents" of the coding agent, there only when the person gave the project a folder of documents', {
         name: 'search_documents',
-        description: 'Search the person\'s own folder of documents by words, in French or in English; accents, capitals and plurals do not matter. That folder is not in the project: glob, grep and read do not see it. '
+        description: (folder || !chat ? 'Search the person\'s own folder of documents by words, in French or in English; accents, capitals and plurals do not matter. That folder is not in the project: glob, grep and read do not see it. '
             + 'Gives the best passages, each with the number and the name of its document, its own number, and the headings above it. It knows no synonyms: if the answer is not there, search again with other words that the document itself could use. Without query: the list of the documents. '
+                + (chat ? 'It searches the person\'s notes and workspace in LOL Chat at the same time: "(LOL Chat, note)" or "(LOL Chat, workspace)" after a name says so. In those notes accents and plurals count: search again with one word, as the note would write it. ' : '')
+            : 'Search the person\'s own notes, and the documents of their workspace, in LOL Chat, by words, in French or in English. They are not in the project: glob, grep and read do not see them. '
+                + 'Gives the notes that hold the words, and the passages of the workspace nearest to them, each with the number and the name of its document. In the notes accents and plurals count: if the answer is not there, search again with one word, as the note would write it. Without query: the list of the notes and documents. ')
             + 'Say in your answer which document each fact comes from, by its name, and its page if it has one; if the documents do not say it, say so.',
         parameters: { type: 'object', additionalProperties: false, properties: {
             query: { type: 'string', description: 'A few words that the document itself could use' },
@@ -1787,7 +1796,8 @@ export const DOCUMENTS_JS: Record<string, string> = {
     }),
     read_document: askTool('the tool "read_document" of the coding agent, there only when the person gave the project a folder of documents', {
         name: 'read_document',
-        description: 'Read around a passage that search_documents gave: with passage, that one and the two before and after it. Without passage, the whole document when it is short, else its beginning and its headings with their passage numbers.',
+        description: 'Read around a passage that search_documents gave: with passage, that one and the two before and after it. Without passage, the whole document when it is short, else its beginning and its headings with their passage numbers.'
+            + (chat ? ' What is in LOL Chat comes without a passage number: read it without passage first.' : ''),
         parameters: { type: 'object', additionalProperties: false, required: ['document'], properties: {
             document: { type: 'integer', description: 'The number of the document' },
             passage: { type: 'integer', description: 'The number of the passage' },
@@ -1796,7 +1806,7 @@ export const DOCUMENTS_JS: Record<string, string> = {
         } },
         timeoutMs: 120000,
     }),
-};
+});
 
 /** "Let the agent run its code" (VIBE_RUN_PLAN step 2): loaded only when a person switched it on. runArgv reads what it asks,
  *  runProgram.ts's closed window runs it. */

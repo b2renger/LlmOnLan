@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-01 · 22:45 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-01 · 22:56 · <a href="index.html">all the reports</a></p>
 <h1>Cline in VS Code, tried on your two Sparks</h1>
 <p class="lead">It works on a farm with no account, and it was right every time. I recommend it for one person who already codes in VS Code. For a class, LOL Vibe stays the better choice. One warning: the company behind Cline is joining Replit, and nobody says who will maintain it.</p>
 </header>
@@ -32,22 +32,23 @@
 <p>Cline says it on <a href="https://docs.cline.bot/joining-replit">its own page</a>: new accounts are closed since 16 December, and sign-in ends on 15 January. A farm needs neither. The program stays free and open. But nothing was added to it since 16 December, and no page says who will correct it next year. So I would not build a course on it, and not add it to LlmOnLan.</p>
 
 <h2>To try it on your Mac</h2>
-<p>I ran Cline’s command-line version. I never opened its panel in VS Code, so a label may differ from these.</p>
+<p>This is now a tutorial of LlmOnLan, number 76, and a chapter of the farm’s documentation. Both come with Saturday’s release. I walked these steps in the real VS Code on Windows, with a stand-in for the farm.</p>
+<figure><img src="assets/2027-01-01/cline-form.webp" alt="Cline in VS Code: the form with the provider, the farm’s address, the key, the model and the context size, each with its number"><figcaption>The form, filled in for a farm. The numbers on it are the steps of tutorial 76, not those of the list below.</figcaption></figure>
 <ol>
 <li>Turn the VPN on.</li>
 <li>In VS Code’s settings, look for <code>telemetry.telemetryLevel</code> and choose <b>off</b>.</li>
 <li>In Extensions, install <b>Cline</b>, by saoudrizwan.</li>
-<li>Open an empty folder, then Cline. Choose <b>Bring my own API key</b>. If it insists on a sign-in, stop there and tell me.</li>
+<li>Open an empty folder, then Cline. Choose <b>Bring my own API key</b>. Never press <b>Login to Cline</b>.</li>
 <li>Provider: <b>OpenAI Compatible</b>. Base URL: <code>http://10.10.16.84:4000/v1</code> for Qwen4, or <code>http://10.10.16.218:4000/v1</code> for Glimmer. API key: <code>lol</code>. Model: <code>assistant</code>.</li>
-<li>Under the model’s settings, tick <b>Supports Images</b> and write <code>200000</code> as the context size.</li>
+<li>Under the model’s settings, tick <b>Supports Images</b> and write <code>200000</code> as the context size. Press <b>Continue</b>, then <b>Trust folder</b>.</li>
 <li>In Cline’s settings, General, clear <b>Allow error and usage reporting</b>.</li>
 <li>Above the box where you write, open <b>Auto-approve</b> and clear <b>Edit files</b> and <b>Fetch web content</b>.</li>
 <li>Ask: « Crée index.html : une affiche animée avec p5.js ». Read each change, then press <b>Save</b> or <b>Reject</b>.</li>
 </ol>
-<p><b>Corrected:</b> this page first said that Cline asks before each change. As installed, it does not: it changes files and opens web pages by itself, and only commands wait for your yes. Step 8 is what makes it ask.</p>
+<p><b>Corrected:</b> this page first said that Cline asks before each change. As installed, it does not: it changes files and opens web pages by itself, and only commands wait for your yes. I then saw it do so in VS Code: it wrote a file with no question. With step 8 done, it showed the change and waited for <b>Save</b>.</p>
 
 <h2>What leaves the computer</h2>
-<p>The code and the questions go to your farm. Even with the statistics off, Cline’s command-line version contacts one address of its maker (data.cline.bot) at each start, with a number made from the computer’s identifier and nothing of the chat. I blocked it, and Cline worked the same. By its source, the version for VS Code contacts more of them; that was read, not measured.</p>
+<p>The code and the questions go to your farm. Even with the statistics off, Cline’s command-line version contacts one address of its maker (data.cline.bot) at each start, with a number made from the computer’s identifier and nothing of the chat. I blocked it, and Cline worked the same. The version for VS Code asks three when it starts: that one, api.cline.bot and models.dev. I refused them too, and it worked.</p>
 
 <h2>Corrected tonight: LOL Vibe on Qwen4</h2>
 <p>This page first said that LOL Vibe’s two misses were not chance. I had asked too few times. Asked many more:</p>
@@ -60,7 +61,7 @@
 <p><b>The lamp</b> is a true weakness of Qwen4: it often reads « deux fois par seconde » as “every 2 seconds”. Our words to the model do not change it. Check that number, whichever program you use.</p>
 
 <h2>Not tested</h2>
-<p>The panel inside VS Code, a Mac, several people at once, a farm that is really full.</p>
+<p>The panel in VS Code on a real farm, a Mac, several people at once, a farm that is really full.</p>
 <p>The whole study: <a href="../research/CLINE_2027-01-01.md">CLINE_2027-01-01</a>.</p>
 </main>
 </body>
