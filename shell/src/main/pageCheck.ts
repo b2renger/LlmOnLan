@@ -52,7 +52,7 @@ const guarded = new WeakSet<Session>();
  *  through it): this policy closes it in every worker, and a page has its name taken away besides (below). A page's own data
  *  request is then refused by the policy before the cancelling sees it: the refusal is read instead. ("http:" in a policy
  *  lets https through too, so nothing less than 'self' does it.) */
-const INSIDE = "connect-src 'self' data: blob:";
+export const INSIDE = "connect-src 'self' data: blob:";
 /** PURE: the host our policy refused, from the console's line about it; null for any other line (a page's own policy too). */
 export function refusedHost(line: string): string | null {
     if (!line.includes(INSIDE)) return null;

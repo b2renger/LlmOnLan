@@ -89,6 +89,7 @@ if (process.argv.includes('--lol-studio=1')) api.tables = {
     of: (projectId) => ipcRenderer.invoke('lol:tables:of', projectId),
     add: (projectId, id, table) => ipcRenderer.invoke('lol:tables:add', projectId, id, table),
     remove: (projectId, id) => ipcRenderer.invoke('lol:tables:remove', projectId, id),
+    seen: (projectId) => ipcRenderer.invoke('lol:tables:seen', projectId),
 };
 if (process.argv.includes('--lol-studio=1')) api.shots = {
     cards: () => ipcRenderer.invoke('lol:shots:cards'),

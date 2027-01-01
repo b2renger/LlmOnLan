@@ -15,7 +15,7 @@ type FsApi = typeof fspPromises;
 
 export type ErrCode =
     | 'E_ROOT' | 'E_ID' | 'E_PATH' | 'E_EXT' | 'E_SIZE' | 'E_QUOTA' | 'E_RATE'
-    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO';
+    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO' | 'E_TABLE';
 
 export type Err = { ok: false; code: ErrCode; message: string };
 export type Ok<T> = { ok: true } & T;
@@ -122,6 +122,8 @@ export function createProjectsApi(opts: {
     now?: () => number;
     /** Test-only narrowing of the §3.8.3 limits, so a quota can be proven without writing 200 MB. */
     limits?: { files?: number; bytes?: number; textMax?: number; binMax?: number; projects?: number };
+    /** Was this file made of a table of the person's (tables.ts)? readBinary is what the Computer's Image box reads, and its arrows lead to the farm's model. */
+    ofTable?: (id: string, rel: string) => boolean;
 }): ProjectsApi {
     const rootDir = path.resolve(opts.rootDir);
     const fs: FsApi = opts.fsApi || fspPromises;
@@ -515,6 +517,7 @@ export function createProjectsApi(opts: {
             const st = await statOr(t.abs);
             if (!st || !st.isFile()) return fail('E_MISSING', 'that file is not there');
             if (st.size > LIM.binMax) return fail('E_SIZE', 'that file is too big to open here');
+            if (opts.ofTable && opts.ofTable(id, rel)) return fail('E_TABLE', 'made of a table: the farm\'s model never sees it');
             const buf = await fs.readFile(t.abs);
             return {
                 ok: true as const,

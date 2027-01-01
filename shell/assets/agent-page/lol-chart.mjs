@@ -144,6 +144,21 @@ export function chartOf(chart, table, o = {}) {
   return { kind, title, raw, under: [cols[vi].name, part, cropped ? here.cropped : ''].filter(Boolean).join(' · '), column: cols[vi].name, rows: shown, all: rows, focus, dated: !!times, lo, hi, cropped, write, figure, show, notes, say, lang, facts: { max, min, total, mean, count: all.length } };
 }
 
+/** What a chart draws and no more, as another computer on the network gets it (src/main/tables.ts ▸ page): its rows after the cut, each figure as it is written. Under a big number, the
+ *  strip keeps how high each row stands, to a part in 250 of it, without its name or its figure. Null when the line is wrong. @param {any} d what chartOf gives */
+export function sent(d) {
+  if (d.broken) return null; if (d.nothing) return { nothing: true };
+  const number = d.kind === 'number'; const lo = Math.min(0, d.facts.min); const span = (Math.max(0, d.facts.max) || (lo < 0 ? 0 : 1)) - lo; const part = (/** @type {number|null} */ v) => (v === null ? null : Math.round(v / span * 250));
+  const list = number ? d.all : d.rows; const hidden = d.kind === 'bars' && d.lo < 0 && !d.rows.some((/** @type {Row} */ r) => r.v === d.lo);      // the lowest of the table is not drawn, and the bars leave room for it
+  return { kind: d.kind, title: d.title, raw: d.raw, under: d.under, figure: d.figure, dated: d.dated, cropped: d.cropped, lang: d.lang, lo: number ? part(lo) : hidden ? /** @type {number} */ (part(d.lo)) / 250 * span : d.lo, hi: number ? part(span + lo) : d.hi, focus: list.flatMap((/** @type {Row} */ r, /** @type {number} */ i) => (d.focus.has(r.i) ? [i] : [])),
+    facts: number ? { min: part(lo), max: part(span + lo) } : d.kind === 'line' ? { min: d.facts.min, max: d.facts.max } : {}, rows: list.map((/** @type {Row} */ r, /** @type {number} */ i) => (number ? { i, name: '', v: part(r.v) } : { i, name: r.name, v: r.v, t: r.t, text: r.v === null ? '' : d.write(r.v) })) };
+}
+/** What `chartShot` draws there, from what was sent. @param {any} j @param {boolean} fr the page speaks French */
+export function received(j, fr) {
+  const say = SAYS(fr); if (j.nothing) return { nothing: say.empty }; const said = new Map(j.rows.map((/** @type {any} */ r) => [r.v, r.text]));
+  return { ...j, all: j.rows, focus: new Set(j.focus), write: (/** @type {number} */ v) => said.get(v), notes: [], say };
+}
+
 /** What the film's check quotes in place of a text of the chart: never a cell. One it does not know is “a text of the chart”. @param {any} d */
 export function aliasOf(d) {
   /** @type {Map<string, string>} */ const told = new Map(); const tidy = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim(); let n = 0;

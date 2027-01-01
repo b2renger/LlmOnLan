@@ -235,6 +235,9 @@ export const HANDS = Object.freeze({ effectcraft: { key: 'effect', gives: 'effec
 
 /** The makers whose film is a file they give, named by the line: until then the shot is to make. */
 const THEIRS = ['comfyq', 'blender'];
+/** The name of a card as an agent writes it: by its id, with or without its machine, or by its title. @param {any} v */
+export const plainCard = (v) => String(v || '').split('@')[0].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const sameCard = (/** @type {any} */ b, /** @type {any} */ n) => { const x = plainCard(cardOf(n)); return !!x && !!b.comfyq && !!n.comfyq && !!cardOf(b) && [cardOf(b), b.comfyq.title].some((v) => plainCard(v) === x); };
 /** The list with what the folder holds of a work done by hand: the agent may have written the list again without it. `false`, a person's own choice, stays, from the list that was there before (`was`) too.
  *  A shot of ComfyQ's or Blender's keeps its maker, its film and its texts in the same way, after a turn of the agent's (`had`: the files there were before it), unless the agent has drawn it: its shot.mjs is new. @param {any} film @param {string[]} paths @param {any} [was] @param {string[]} [had] */
 export function withHands(film, paths, was, had) {
@@ -242,7 +245,7 @@ export function withHands(film, paths, was, had) {
   const shots = film.shots.map((/** @type {any} */ s) => { let n = s; const b = before.get(s.id); const drawn = `shots/${s.id}/shot.mjs`;
     if (had && b && !isChart(s) && THEIRS.includes(b.maker) && (s.maker === b.maker || (!s.maker && (had.includes(drawn) || !paths.includes(drawn))))) for (const k of ['maker', 'file', b.maker]) if (b[k] && !n[k]) { n = { ...n, [k]: b[k] }; moved = true; }
     if (had && isChart(b) && !isChart(n) && (had.includes(drawn) || !paths.includes(drawn))) { n = { ...n, chart: b.chart }; moved = true; }      // the list written again without it, and no program in its place
-    if (had && b && cardOf(b) && cardOf(n) === cardOf(b) && b.comfyq.of && !(n.comfyq && n.comfyq.of)) { n = { ...n, comfyq: { ...b.comfyq, ...n.comfyq, of: b.comfyq.of, fields: b.comfyq.fields } }; moved = true; }      // what they corrected in its form
+    if (had && b && sameCard(b, n) && ['of', 'fields', 'files', 'table'].some((k) => b.comfyq[k] && !n.comfyq[k])) { n = { ...n, comfyq: { ...b.comfyq, ...n.comfyq, card: b.comfyq.card, ...(b.comfyq.of && !n.comfyq.of ? { of: b.comfyq.of, fields: b.comfyq.fields } : {}) } }; moved = true; }      // what they put in its form, their table too
     if (had && b && n.blender && !ownScene(n) && ownScene({ ...b, maker: n.maker })) { n = { ...n, blender: { ...n.blender, from: b.blender.from } }; moved = true; }
     if (had && b && cutShort(s.ask, b.ask)) { n = { ...n, ask: b.ask }; moved = true; }
     if (had && b && b.byHand && !n.byHand && n.ask === b.ask) { n = { ...n, byHand: true }; moved = true; }

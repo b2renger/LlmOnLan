@@ -7,7 +7,7 @@
 //
 // The shot's line keeps only what the farm's model or the person wrote: "comfyq": { "card", "title", "of": the sentence it was filled from,
 // "fields": { key: value }, "files": { key: "shots/02-b/picture-1.png" }, "table": "table-1" }. The film's own part is worked out each time.
-import { askOf, brief, since, TYPEFACES } from './film.mjs';
+import { askOf, brief, plainCard as plain, since, TYPEFACES } from './film.mjs';
 
 /** As src/main/shotJobs.ts has them (MOST_CARD): a form over that is not sent. */
 export const MOST_CARD = Object.freeze({ settings: 40, text: 4000, table: 50000 });
@@ -162,7 +162,7 @@ export function writeField(s, f, value) {
 }
 /** The card a line names, among those served now: by its id, or by its title, as the agent may have written it. @param {any[]} cards @param {string} said */
 export function findCard(cards, said) {
-  const plain = (/** @type {any} */ v) => String(v || '').split('@')[0].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); const x = plain(said); if (!x) return null;
+  const x = plain(said); if (!x) return null;
   return cards.find((c) => c.card === said) || cards.find((c) => plain(c.card) === x || plain(c.title) === x) || null;
 }
 /** What the agent is told of the cards, when the person's own words name ComfyQ: after their message, and in no text of the chat (projects/film.mjs ▸ wantsComfyq reads those). @param {any[]} cards */

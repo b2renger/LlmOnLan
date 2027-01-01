@@ -28,7 +28,7 @@ export interface Maker {
     stop: (ref: string) => Promise<void>;
     /** Its file is in the film, or nobody waits for it any more. */ over?: (ref: string) => void;
 }
-interface Job { projectId: string; shotId: string; maker: string; what: What; ref: string; /** Its file, once it is in the shot's folder. */ file?: string; /** Why there is none, or what its maker finds wrong in it. */ why?: string; code?: string }
+interface Job { projectId: string; shotId: string; maker: string; what: What; ref: string; /** A person's table was given to it, or a picture made of one: said as it is booked, and what lands is marked (tables.ts ▸ mark). */ tabled?: boolean; /** Its file, once it is in the shot's folder. */ file?: string; /** Why there is none, or what its maker finds wrong in it. */ why?: string; code?: string }
 export interface JobSaid extends ShotLook { projectId: string; shotId: string; maker: string; what: What; file?: string }
 type Answer = { ok: true } | { ok: false; code: string; message: string };
 const no = (code: string, message: string): Answer => ({ ok: false, code, message });
@@ -52,7 +52,7 @@ export interface ShotDeps {
     /** The file of LlmOnLan's own data that holds the jobs under way. */
     memory: string;
     makers: Record<string, Maker>;
-    /** The tables a person gave a film (tables.ts): their names, and the text of one, first line the names of its columns. */ tables?: { of: (projectId: string) => Promise<{ id: string; name: string }[]>; text: (projectId: string, id: string) => Promise<string | null> };
+    /** The tables a person gave a film (tables.ts): their names, and the text of one, first line the names of its columns. */ tables?: { of: (projectId: string) => Promise<{ id: string; name: string }[]>; text: (projectId: string, id: string) => Promise<string | null>; /** Is this file of a film made of a table, and: this one is. */ made: (projectId: string, file: string) => boolean; mark: (bytes: Buffer) => void };
     everyMs?: number;
 }
 
@@ -91,6 +91,7 @@ export function createShotJobs(deps: ShotDeps) {
         const { ext, bytes } = await deps.makers[job.maker].take(job.ref, job.what);
         if (!jobs.includes(job)) return;                                                                            // stopped meanwhile
         if (!IS[ext] || bytes.length < 24 || !IS[ext](bytes)) { fail(job, 'what came is not a picture or a film'); return; }
+        if (job.tabled) deps.tables!.mark(bytes);      // before it is there; when it cannot be, nothing lands and it is tried again
         fs.mkdirSync(dir, { recursive: true });
         const n = 1 + Math.max(0, ...fs.readdirSync(dir).map((f) => { const m = TAKE.exec(f); return m && m[1] === job.what ? Number(m[2]) : 0; }));
         const file = job.what === 'film' ? 'shot.mp4' : `${job.what}-${n}.${ext}`; const near = `${deps.memory}.${job.maker}`; fs.writeFileSync(near, bytes);
@@ -138,6 +139,7 @@ export function createShotJobs(deps: ShotDeps) {
             if (starting.has(maker) || live().some((j) => j.maker === maker)) return no('E_BUSY', 'one at a time');
             const from = ask.from ? path.join(dir, ask.from) : null;
             if (ask.what === 'clip' && !card ? !from || !TAKE.test(ask.from!) || !ask.from!.startsWith('picture-') || !straight(dir, from) || !fs.existsSync(from) : !!from) return no('E_ARGS', 'a clip starts from a picture of the shot');
+            const tabled = !!deps.tables && (!!(card && card.table) || [...Object.values(card ? card.files : {}), ...(from ? [from] : [])].some((f) => deps.tables!.made(projectId, f)));
             const theirs = ask.theirs ? blendOf(path.dirname(path.dirname(dir)), ask.theirs) : ''; if (ask.theirs && (maker !== 'blender' || !theirs)) return no('E_NOCOPY', 'the film has no copy of this Blender file');
             // One job for a shot: what another maker still does for it, or is asked for, is stopped as a person would.
             const was = live().find((j) => j.projectId === projectId && j.shotId === shotId); void stop(projectId, shotId).then((r) => { if (was && !r.ok) deps.emit({ ...view(was), state: 'failed', code: r.code, why: r.message }); });
@@ -146,7 +148,7 @@ export function createShotJobs(deps: ShotDeps) {
             try {
                 const ref = await m.start({ ...ask, from, card, ...(ask.theirs ? { theirs } : {}) });
                 if (me.off) { m.over?.(ref); return await m.stop(ref).then(() => no('E_STOPPED', 'stopped'), (e) => not('E_LEFT', String((e as Error).message || e).slice(0, 300))); }
-                const job: Job = { projectId, shotId, maker, what: ask.what, ref };
+                const job: Job = { projectId, shotId, maker, what: ask.what, ref, ...(tabled ? { tabled } : {}) };
                 jobs = [...jobs.filter((j) => j.projectId !== projectId || j.shotId !== shotId), job]; keep(); deps.emit(view(job)); void look(); return { ok: true };
             } catch (e) {
                 if (me.off && e instanceof Refused) return no('E_STOPPED', 'stopped');      // nothing was booked. No answer at all is still said: it may be under way

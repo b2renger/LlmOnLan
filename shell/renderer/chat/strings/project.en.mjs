@@ -78,7 +78,7 @@ registerStrings('project', {
   sizeShown: '{w} × {h} · {pct} %',
   tipSize: 'The page at a screen’s size: its layout and its width are that screen’s. Pixel density and touch are not: for those, Open in browser, then the browser’s device mode (Chrome: F12, then Ctrl+Shift+M; Firefox: Ctrl+Shift+M).',
   annotFailed: 'The marked picture was not sent: {why}.',
-  annotChart: 'This film has a chart of your table: a picture of it would show the table to the farm’s model. Write in the chat what to change.',
+  annotChart: 'A table of yours can be read in this project, in a chart or a clip made of it: a picture would show it to the farm’s model. Write in the chat what to change.',
   annotBlind: 'This chat’s model does not see pictures. Choose one that does in the model menu, then press Annotate again.',
   planFirstNote:'On: for each message the agent first reads the project and answers with a plan — the files it would make or change, and why — and changes nothing. Under the plan, Go ahead lets it carry the plan out; Change the plan lets you say what to change. It switches off when LlmOnLan closes.',
   useComputer: 'Use the Computer',

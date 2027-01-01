@@ -11,7 +11,9 @@
 //   a note, its marked picture    ui/film-panel.mjs ▸ keepNote: the words and the place, no picture
 //   EffectCraft and AniCraft      not for a chart: the shot's film would be a file of the project, which the agent can open
 //   LOL Vibe's Annotate           ui/project-panel.mjs ▸ toggleAnnotate: refused for a film that has a chart
-//   a clip that a ComfyQ card made of a table: its rows can be read there too, so the film's page treats it as a chart (lol-film.mjs ▸ `own`)
+//   what a ComfyQ card made of a table: its rows can be read there too. src/main/tables.ts knows such a file by its bytes, whatever its name and its line
+//     say later, and all of the above asks there: the film's page (lol-film.mjs ▸ where, and no program of a shot can draw it), Annotate, the agent's
+//     read_image (studio.ts ▸ FENCE_JS), the Computer's Image box (projects.ts ▸ readBinary), what EffectCraft makes of it (handWork.ts)
 import { tableLine } from './tables.mjs';
 
 /** @typedef {{id: string, name?: string, columns: {name: string, kind: string, unit?: string}[], rows: number}} Table a table as its columns: never a row */
@@ -19,8 +21,6 @@ export const KINDS = Object.freeze(['bars', 'line', 'number']);
 export const SHOWS = Object.freeze(['max', 'min', 'total', 'mean', 'last']);
 /** @param {any} s a line of the list */
 export const isChart = (s) => !!(s && s.chart && typeof s.chart === 'object' && !Array.isArray(s.chart));
-/** Can a table be read in the film: in a chart, or in what a ComfyQ card made of one? @param {any} film */
-export const hasChart = (film) => !!film && film.shots.some((/** @type {any} */ s) => isChart(s) || (s.maker === 'comfyq' && !!s.comfyq && !!s.comfyq.table));
 /** @param {{kind: string}} c */
 export const holdsNumbers = (c) => c.kind === 'number' || c.kind === 'share';
 
