@@ -1,7 +1,7 @@
 # Some named checks of the client, many times, on a real Mac: a failure that comes one time in several is found in minutes, not in mac-check's 25 (2026-12-31).
 # docs/spike/mac-one/what.txt: one line for each check, its whole name and how many times. A push of the `night` backup that changes that file, or this one, starts it. It builds and publishes nothing.
 # Half of the runs are beside another client, as in mac-check, and every run must pass.
-# docs/spike/mac-one/safari.txt, when it is there (what it says is not read): beside them, a film of LOL Motion in the Safari of three of GitHub's Macs, which shots are drawn and why not (safari.mjs). A measure: it fails nothing. what.txt may then be empty.
+# docs/spike/mac-one/safari.txt, when it is there (what it says is not read): beside them, a film of LOL Motion in the Safari of two of GitHub's Macs, which shots are drawn and why not (safari.mjs). A measure: it fails nothing. what.txt may then be empty.
 
 name: mac-one
 
@@ -44,11 +44,12 @@ jobs:
         if: always()
         with: { name: mac-one, path: "${{ runner.temp }}/out", retention-days: 7 }
 
-  # Not beside the named checks: on macos-26 (Apple chip) Safari draws nothing for anybody (https://github.com/actions/runner-images/issues/15474, read 2027-01-01). It stays here as the sick witness, until GitHub mends it.
+  # Apart from the named checks: Safari's pages do not get the graphics card's memory on these Macs (https://github.com/actions/runner-images/issues/15474, read 2027-01-01), so the film is judged there with its canvases drawn by the processor;
+  # macos-15 draws a page, macos-26 not even that. Not macos-26-intel: its Safari did not start, and Electron has no WebGL there (run 53075132169).
   safari:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26-intel, macos-15, macos-26] }
+      matrix: { mac: [macos-15, macos-26] }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
