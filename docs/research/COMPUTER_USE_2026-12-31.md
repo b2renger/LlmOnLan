@@ -297,3 +297,71 @@ time, three runs. The words were fixed before the first question (`ask.cjs`, sha
 
 **System Settings of a Mac.** The corrected `trial.sh` run whole on Windows with stand-ins for the Mac's programs: 10 of 10 against the stand-in farm, which proves the script and nothing of the model. Its own
 question, on the list read on GitHub's Mac (macOS in English, 28 names), three runs alike: Qwen4 9 of 10 (it says *General* for the web browser), Glimmer 8 of 10. On a French list rebuilt from the owner's text and Apple's usual names, one run: Qwen4 9 of 10, Glimmer 6. **Not run on a Mac since the correction.**
+
+## The trial of step 4: 60 new questions, and the answer is no (2027-01-01, evening; no window)
+
+The plan's rule: a trial without product code, on new questions written before the first answer; 21 right rings of 30 or more, and 6
+or fewer for the 30 things that are not there, **on both models**. Muse Glimmer 1.5 passes. Qwen4 does not. So: **no.**
+
+| The 60 new questions, asked once | Qwen4, the way chosen | Glimmer, the way chosen | Qwen4, the plan's rule | Glimmer, the plan's rule |
+|---|---|---|---|---|
+| There: a right ring, of 30 (the bar: 21) | **17** | **27** | 19 | 11 |
+| There: a wrong ring | 5 | 1 | 0 | 1 |
+| There: no ring | 8 | 2 | 11 | 18 |
+| Not there: a ring, of 30 (the bar: 6) | **0** | **0** | 2 | 3 |
+| of these, the ten hard ones / the twenty easy ones | 0 / 0 | 0 / 0 | 1 / 1 | 2 / 1 |
+| Seconds, middle / longest (another run beside) | 0.5 / 1.4 | 5.8 / 18.7 | 2.2 / 4.1 | 4.8 / 9.4 |
+| | **no** | **yes** | no | no |
+
+- **The guesses are gone, and Qwen4 finds too little.** The way chosen asks first what the thing is (a setting of Windows, the work of a program, or neither), and only then for the number. No ring for the 30 things that are not there, on either model: not for Chrome's first page, nor a zip file, nor the Wi-Fi of the whole house. But Qwen4 also calls five real settings *the work of a program*, gives no number for three more, and names another entry for five.
+- **The plan's present rule fails too** on these questions, on both models, by what it finds (19 and 11).
+- **The old questions flattered the way chosen:** 30 right of 30 on them, on both models, and 17 on the new ones with Qwen4. I wrote it after reading the answers to the old ones. That is what new questions are for.
+
+**The way.** One request, by the names alone, no picture. The list is shorter: 25 things that can be pressed, each with its small text beside it,
+instead of 61 rows. Its words are in `WAYS.plainS` of [`settings-ways.cjs`](../spike/runs/show-and-tell/settings-ways.cjs). They were committed with the questions and
+the pass mark (`7f4b3f7a`) before the first new question was asked. No word of French is in it: the names come from the window.
+
+**Qwen4's 13 misses, word for word** (the 3 of Glimmer, and those of the plan's rule, are in [`settings-trial.txt`](../spike/runs/show-and-tell/settings-trial.txt)):
+
+| *l’endroit où l’on…* | Right | Qwen4 |
+|---|---|---|
+| choisit ce qui se passe quand on branche une clé USB | Bluetooth et appareils | Système |
+| cache les programmes récents dans le menu qui s’ouvre avec la touche Windows | Personnalisation | Applications |
+| met tout l’écran en noir et blanc | Accessibilité | Écran |
+| évite que l’ordinateur redémarre tout seul en plein cours | Windows Update | Multitâche |
+| ne reçoit plus d’alertes le soir après vingt heures | Notifications | Concentration (Glimmer too) |
+| se sert de son téléphone comme webcam | Bluetooth et appareils | *a program* (Glimmer too) |
+| change la petite photo ronde à côté de son nom | Comptes | *a program* |
+| fait écrire à l’écran ce qui se dit dans une vidéo | Accessibilité | *a program* (Glimmer too) |
+| baisse la musique sans baisser la voix de la visioconférence | Son | *a program* |
+| lance une demi-heure de travail au calme avec un minuteur | Concentration | *a program* |
+| voit toutes les polices de caractères installées sur l’ordinateur | Personnalisation | *a setting*, *Polices*, and no number |
+| met tous les menus de Windows en anglais | Heure et langue | *a setting*, and no number |
+| enlève le petit air que joue Windows quand il démarre | Son, or Personnalisation | *a setting*, and no number |
+
+**Three questions turned out badly written,** and are counted as they were asked: the half hour with a timer ([the Clock app does it too](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows)),
+the phone as a webcam, and the words of a video on the screen: a program can do all three. With the three given to it, Qwen4 would have 20: still no.
+
+**The old questions, for working.** 14 ways were asked (two old, twelve new) on both models, and 102 rules counted from their answers
+([`settings-ways.txt`](../spike/runs/show-and-tell/settings-ways.txt)). Right / another entry / a ring for a thing not there, of 30:
+
+| | Qwen4 | Glimmer |
+|---|---|---|
+| The form of 2026-12-31, by the names | 27 / 3 / 12 | 22 / 3 / 2 |
+| What is it first, then the number | 29 / 1 / 4 | 25 / 1 / 0 |
+| The same, on the short list | 29 / 0 / 0 | 26 / 1 / 1 |
+| **The same, its shape asked in words and not by a schema: the way chosen** | **30 / 0 / 0** | **30 / 0 / 0** |
+| The whole way down to the switch, then the number | 28 / 1 / 4 | 1 / 0 / 0 |
+| A sentence on where it is really done, then what it is, then the number | 29 / 0 / 0 | 26 / 2 / 3 |
+| Two requests: is it in the settings at all, without the list; then the number | 27 / 1 / 3 | 28 / 1 / 0 |
+| Two requests: the form, then a question on the entry it proposed | 16 / 1 / 1 | 21 / 2 / 1 |
+
+- **With a schema, Glimmer does not think.** It always thinks a little before it answers. Held by `json_schema`, it writes no thought at all and fills the words with *"??"*, *"X"*, *"none"*, *"few words"*; it even calls the cooking of an oven a setting of Windows. Asked for the same JSON in words, it thinks (about 230 tokens, 4 to 6 s) and answers well. Leaving its thinking on under the schema (`reasoning_effort: low`, which our gate may drop) brought no thought either. Qwen4 answers as well either way.
+
+**Seen in the answers afterwards, so an idea and no result.** The form of 2026-12-31, its ring kept only when the way chosen says *a setting of Windows*: with Qwen4 22 right, 3 wrong, 0 for
+things not there; with Glimmer 12, which loses. And Qwen4 was asked without thinking: with a little thought it was not tried on new questions. Either needs 60 other questions.
+
+**Who wrote the questions:** an agent that was told neither the ways of asking nor any answer; I read them after choosing the way. Doubtful ones were checked on Microsoft's pages, not in a real window.
+
+**What this does not measure:** the ring after the first one, down to the setting itself; an English Windows; another page than *Système*, or its lower half (the list stops at *Multitâche*); a real window, with the ring drawn on it; a question typed as
+a person types it (*"Je voudrais que tous les menus de Windows soient en anglais"*: the 60 were asked as *"l’endroit où l’on…"*, like the old ones); a second asking of the same question.

@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:29), by day: **the trial of "show me where it is in Windows Settings": no, by Qwen4**
+- **The bar of [COMPUTER_USE_PLAN](plans/COMPUTER_USE_PLAN.md) step 4,** on 60 new questions, asked once, on both models: 21 right rings of 30 or more, 6 or fewer for the 30 things that are not there. Muse Glimmer 1.5: 27 right, 1 wrong, **0** for things not there: it passes. Qwen4: **17** right, 5 wrong, **0** for things not there: it does not. Both must pass, so the trial is failed.
+- **The guesses are gone on both models** (0 of 30, the ten hard ones too), by asking first what the thing is, then for the number, by the names alone, in one request without a picture. What is left is the contrary: Qwen4 calls real settings the work of a program (5), gives no number (3) or names another entry (5).
+- **The plan's present rule** (form and picture agree), on the same 60: Qwen4 19 right and 2 for things not there, Glimmer 11 and 3. It fails on both.
+- **The order kept:** 14 ways on the 60 old questions (102 rules counted), then one way, the 60 new questions and the pass mark committed (`7f4b3f7a`), then the first new question. The new ones were written by an agent that knew neither the ways nor any answer. The way chosen had 30 of 30 on the old ones with both models: the old ones flattered it.
+- **Found on the way: with a JSON schema, Muse Glimmer 1.5 does not think,** and fills the words with *"??"* or *"none"*. The same words, with the JSON asked for in the text: 30 right of 30 old ones in place of 26, 4 to 6 s in place of 1.4. LOL Vibe's `ask` (the Computer's boxes) and the question in the Docs send a schema: not measured there.
+- No product code, no window, no driver. Files: `docs/spike/runs/show-and-tell/settings-*`; the results, the misses word for word and what was not measured: the end of [COMPUTER_USE_2026-12-31](research/COMPUTER_USE_2026-12-31.md).
+
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.
