@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A folder of your documents, searched by LOL Vibe and by LOL Computer</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 23:03 · <a href="index.html">all the reports</a></p>
+<h1>A folder of your documents, searched by LOL Vibe and by LOL Computer</h1>
+<p class="lead">You asked for “search, then read what is around the passage found”, for a folder of documents. It works in LOL Vibe and in the <i>Agent</i> box of LOL Computer, and goes out with v0.2.39 on Saturday. Asked 46 hard questions in French on 17 documents, Qwen4 gives 45 right answers, and Muse Glimmer 1.5 gives 46.</p>
+</header>
+<main>
+<h2>What you do</h2>
+<ol>
+<li>In a project of LOL Vibe: <b>⋯</b> ▸ <b>Documents…</b> ▸ <b>Choose a folder…</b>. A sheet says what will happen, before anything is read.</li>
+<li><b>Read them</b>. You can ask at once.</li>
+<li>Ask in your own words. The answer names the document it comes from, with the page for a PDF.</li>
+</ol>
+<p>In LOL Computer, the <i>Agent</i> box has <b>Look in a folder…</b>, with the same sheet. Tutorial 75 shows both.</p>
+<figure><img src="assets/2027-01-01/folder-vibe.webp" alt="LOL Vibe: an answer that names charte-informatique.pdf, page 6, and the panel of the folder with its five files read"><figcaption>In the real client, with the farm’s real reader: five public documents, read in 1.1 second.</figcaption></figure>
+<figure><img src="assets/2027-01-01/folder-box.webp" alt="LOL Computer: an Agent box and the sheet that says what goes to the farm and who can learn what is in the folder"><figcaption>The same on an <i>Agent</i> box. Its sheet also says who can learn what is in the folder.</figcaption></figure>
+<h2>What was measured</h2>
+<table>
+<tr><th>Right answers, each question asked once</th><th class="num">Qwen4</th><th class="num">Muse Glimmer 1.5</th></tr>
+<tr><td><b>LOL Vibe:</b> the whole French bench, 46 questions on 17 public documents</td><td class="num"><b>45 of 46</b></td><td class="num"><b>46 of 46</b></td></tr>
+<tr><td><b>LOL Computer:</b> its 20 hardest questions, on 15 of the documents</td><td class="num"><b>20 of 20</b></td><td class="num"><b>20 of 20</b></td></tr>
+<tr><td>Time for one question in LOL Vibe</td><td class="num">3 to 101 s, 8 in the middle</td><td class="num">6 to 63 s, 13 in the middle</td></tr>
+</table>
+<p>The one miss: in a table of the STD2A programme, Qwen4 read one asterisk for two, and so gave the wrong level. Three of Muse Glimmer’s 46 come from a first run of the same evening, because your second Spark was needed for something else.</p>
+<p>Six of the 46 questions have no answer in the documents: both models say so, and invent nothing. Qwen4 sometimes adds what it knows, and says that it is not from your documents.</p>
+<p>In these runs the farm’s reader was a stand-in, which gave the text that the farm makes of the same files. Your folder is never written in: the same files and dates, before and after.</p>
+<h2>What a review found this evening</h2>
+<p>Nine faults, all corrected, each with its own test. The worst one: a slide that has only a title was lost, and the model said that its words were nowhere. No question of the bench was about such a slide, so the bench did not see it. The others were about a USB stick taken out while LlmOnLan reads, a farm that fails for a moment, and two folders read at the same time.</p>
+<h2>What nobody has tried</h2>
+<ul>
+<li><b>A Mac.</b></li>
+<li><b>The folder of a real teacher:</b> accents in the names, old formats, files that somebody else made. The bench’s documents are public ones that I chose.</li>
+<li><b>A folder kept by OneDrive.</b> A file that is only online is downloaded when it is opened.</li>
+<li><b>200 files, the most it takes,</b> in the client itself.</li>
+<li><b>The <i>Agent</i> box with the farm’s real reader.</b></li>
+</ul>
+<p>That is your test 75 in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>: about 20 minutes on your Mac, with a folder of a course of yours.</p>
+<h2>Next</h2>
+<p>LOL Chat’s notes and workspace, from the same two places: you said yes this evening. It is written, and being tested with the real Open WebUI.</p>
+<p>The page before this one: <a href="2027-01-01-2015-explore-a-folder-of-documents.html">the plan, and its first measure</a>.</p>
+</main>
+</body>
+</html>

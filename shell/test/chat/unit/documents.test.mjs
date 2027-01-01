@@ -253,6 +253,16 @@ export default (/** @type {any} */ test) => {
     } finally { w.done(); }
   });
 
+  test('what main refuses is said to the person in its own words: each answer goes through the page\'s own door', async () => {
+    const w = world({ 'a.txt': 'un', 'photo.jpg': 'x' }); const saved = /** @type {any} */ (globalThis).window;
+    try {
+      const on = doors(w, { not: () => 'A film of LOL Motion has no folder of documents.' }); const none = async () => ({ ok: true }); /** @type {any} */ (globalThis).window = { lol: { studio: { prompt: none, stop: none, status: none, serve: none, onEvent: () => {}, documents: (/** @type {string} */ what, /** @type {any[]} */ ...a) => on[what](...a) } } };
+      const { studioDoor } = await import('../../../renderer/chat/projects/bridge.mjs'); const door = /** @type {any} */ (studioDoor()); const says = async (/** @type {string} */ what, /** @type {string} */ id, /** @type {any[]} */ ...a) => (await door.documents(what, id, ...a)).message;
+      w.picked = path.join(w.top, 'home'); assert.match(await says('choose', BOX), /holds everything of yours/); w.picked = path.join(w.dir, 'none'); assert.match(await says('choose', BOX), /could not be opened/); assert.match(await says('accept', BOX), /Choose a folder first/); assert.match(await says('again', BOX), /No folder was given/);
+      assert.match(await says('open', BOX), /cannot be reached now/); assert.match(await says('ask', BOX, 'search_documents', { query: 'un' }), /given no folder/); assert.match(await says('choose', KEY), /A film of LOL Motion/); assert.equal((await door.documents('accept', BOX)).code, 'E_IO'); assert.equal((await door.documents('state', BOX)).code, undefined);
+    } finally { /** @type {any} */ (globalThis).window = saved; w.done(); }
+  });
+
   test('a box\'s text is not taken for that of a project that is gone; the page is told which boxes have one, but not one just given', async () => {
     const w = world({ 'a.txt': 'un' });
     try {
