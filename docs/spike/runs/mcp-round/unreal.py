@@ -240,6 +240,8 @@ def main():
                 print("==", d.name, send(work, SEED[name] % d.name.replace("-", "_")), "actors", flush=True)
                 time.sleep(3)
                 look(work, d, "before")
+                if not json.loads((d / "look-before.json").read_text(encoding="utf-8"))["level"].endswith("." + d.name.replace("-", "_")):
+                    sys.exit("not in its own level (one of that name was there already?): " + d.name)
                 (d / "task.json").write_text(json.dumps({"server": "http://127.0.0.1:%d/mcp" % PORT, "ask": ASK[name], "steps": 40, "seconds": 600, "max": 32768,
                                                          "between": [sys.executable, str(Path(__file__).resolve()), "look", str(work), str(d)]}, ensure_ascii=False), encoding="utf-8")
                 lane("TAKE")
