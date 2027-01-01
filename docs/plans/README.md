@@ -535,6 +535,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB, the owner's yes of 2026-12-30 19:40). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
+     Written anew on 2027-01-01 (the owner, 21:41): first printed tags and a poster followed with OpenCV, then examples, then LibreYOLO26 taught from a 3D file; judged on drawn films; four questions.
+     Its research: [TEACH_TRACK_OPENCV](../research/TEACH_TRACK_OPENCV_2027-01-01.md).
   10. [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) (2026-12-30, the owner's ask of 13:56): lessons in the app, an example for each
       feature, a chat that says what it can make. Three questions, one of them a sentence for privacy.md.
 - **[EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md):** an external server that cannot read pictures: serve it with

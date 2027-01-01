@@ -78,7 +78,7 @@ page**, where any visitor could read it. It answers this computer only, unless a
    one.
 1. **The button (M).** *Export as an app…*, for the boxes of *At first*. *Done when:* the three pages of step 3 are exported and
    give the same answers outside as inside, and a nightly test does it again: export, start in an empty folder, compare.
-2. **Taught models inside (S)**, after [TEACH_A_MODEL](TEACH_A_MODEL_PLAN.md) step 1.
+2. **Taught models inside (S)**, after [TEACH_A_MODEL](TEACH_A_MODEL_PLAN.md) step 3.
 3. **Voice (M)**, with a small engine that runs on the computer itself. To be studied.
 4. **Nothing to install (S):** Node in the folder. *Done when:* someone who doesn't know what Node is starts it on a Windows computer
    and on a Mac.
