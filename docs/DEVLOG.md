@@ -9,6 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+<<<<<<< HEAD
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 
 The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. Made in 5 minutes, two corrections included, no fault left. Then three requests in one sentence, a word typed by hand, and **Redo this shot** with another demand: the typed word stayed, letter for letter.
@@ -16,6 +17,16 @@ The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. M
 - **Corrected: a false fault of the film's own check** (in v0.2.38 too). The model had drawn a night sky as one sheet behind everything; the check took it for a thing standing behind the title, asked twice for a correction, and the agent put a paper sign under the words to please it, in vain. A thing as tall as the picture (0.9) is its ground, but for a person seen from near: `behind` in `lol-motion.mjs`, held by a unit test with the numbers of that shot.
 - **Corrected: an agent that answers in English to a person who writes in French.** Seen in this one conversation, whole; five of the films' bench were in French. What LlmOnLan itself sends (make, redo, correct, repair) is in English and now ends with *Answer in French.* when the film is in French. A line at the end of the agent's system prompt was tried first and taken out: no gain with Qwen4, and with Muse Glimmer two corrections of two came back in English.
 - **Filed** (MOTION_IDEAS_PLAN ▸ *Seen on the way*): the arrow and the word that shines exist in *Matter and light* only, and in cut paper the arrow cost 535 s of the model's time in three turns; the look names a shot without its number.
+=======
+## 2027-01-01 (02:45-03:03), by night: **no film was drawn in GitHub's Safari: that Mac draws nothing for anybody** (branch `safari-trial`, tests only)
+
+The first run on a real Safari (`mac-one` 53070433526, on `6d32676f`): six shots of ten "The object is in an invalid state.", four of 0 byte, the window white. The three rounds of Chromium on the same Mac are drawn.
+
+- **The cause, from others' reports:** Safari 27.2 on GitHub's `macos-26` with an Apple chip gets no memory for its drawings (IOSurface), even for `<p>Test</p>`: [runner-images#15474](https://github.com/actions/runner-images/issues/15474), open; [another project](https://github.com/ComplexRobot/PalworldRandomizer/issues/702) saw it on the very image of our run (20261215.0569.1), and Safari 27.2 drawing on `macos-26-intel` and `macos-15`; [a third](https://github.com/teydra/OpenAutark/pull/1090) says that on `macos-26` and `macos-15` even a white canvas fails, but for one with `willReadFrequently`. Our own run had asked Safari nothing but our film, so it could not tell.
+- **WebKit's source of that Safari** (branch `safari-7625.2.8.18-branch`, `d953bbed`) gives the same picture: `createPattern` throws InvalidStateError when the canvas has no buffer, `drawImage` draws nothing and says nothing, `getImageData` gives an empty picture, and a page waits up to 15 s for a buffer that does not come, which would explain the 16 s of five of our shots. There is no limit on the memory of all canvases together since 2023 ([265628@main](https://commits.webkit.org/265628@main)), only 16384 x 16384 for one.
+- **The trial now asks a plain page first** (`PROBE` in `safari.mjs`), each answer judged by a colour put there and read again, never by "no error"; an error comes back with its file and line; and the first line of the table says what the film's columns are worth. A picture of the window is read for its colours (a PNG, by hand: no dependency).
+- **Checked on Windows:** Electron's half, all drawn; and the WebDriver half against a stand-in, well, without memory for its canvases, with a white window, and with canvases that stop after a number: each gets its own first line (so does a page that is drawn before the film and not after it, from edited data). **Not checked:** the new questions in a real Safari, and our film in a Safari that draws. Nothing in the library was changed: nothing says that the fault is ours, and nothing yet says that the film plays in a person's Safari.
+>>>>>>> safari-trial
 
 ## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
 
