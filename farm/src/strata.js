@@ -161,6 +161,36 @@ const ROOM = { cardGib: 0.0137, ramGib: 0.0162, modelGib: 6.5 };
  *  document search 1.2 more. An 8 GB card also shows the screen, so document search then runs on the processor (up.js, embed.js). */
 const fillsCard = (config, hw) => !!(config.external && config.external.enabled && config.external.strata) && Number(hw && hw.vramGb) < 10;
 
+/**
+ * From 0.2.47 on, Strata gives its engine a folder on the disk for the conversations its memory no longer holds (0.2.47 also keeps them
+ * across restarts). The farm keeps nothing. The switch made for it (`conversation-spill-mib`) is dropped by `--set`, with a warning only: the engine's help
+ * does not list it. This one is listed, in the engines of 0.2.45 and of 0.2.48: how much of the disk must stay free before the engine writes a
+ * conversation there, or saves one. So a petabyte: no disk has it, and the engine writes none (its words: "no SSD tier: the disk is full").
+ */
+const NO_DISK_MIB = 2 ** 30;
+
+/** PURE: what an engine's log says of that folder: 'off', 'on', or null when it says nothing. Said on once, it is on. */
+const diskTier = (log) => (/conversation cache: SSD tier in /.test(log) ? 'on' : /conversation cache: no SSD tier/.test(log) ? 'off' : null);
+
+/** How long its engines' logs are (one for each context length, each added to at every start): path → bytes, or null when that can't be read. */
+function engineLogs(root) {
+    const dir = path.join(root, 'local', 'Strata', 'launch');
+    try { return !fs.existsSync(dir) ? {} : Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.engine.log')).map((n) => [path.join(dir, n), fs.statSync(path.join(dir, n)).size])); } catch { return null; }
+}
+
+/** What they say since `before` (engineLogs, asked before the start): '' when it can't be read, which the caller takes as a no. */
+function newLog(root, before) {
+    const now = before && engineLogs(root);
+    try {
+        return Object.entries(now || {}).map(([p, size]) => {
+            const from = before[p] <= size ? before[p] : 0;   // shorter than it was: begun again
+            const fd = fs.openSync(p, 'r'); const b = Buffer.alloc(size - from);
+            try { fs.readSync(fd, b, 0, b.length, from); } finally { fs.closeSync(fd); }
+            return b.toString('utf8');
+        }).join('\n');
+    } catch { return ''; }
+}
+
 /** PURE: `strata launch`'s arguments for the external engine `ex` (its `strata` block set), as they were tried. */
 function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = {}) {
     const { root, port } = ex.strata;
@@ -172,6 +202,7 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
         '--vision', reader, '--ple', 'q4', '--drafting', 'mtp', '--tune', 'skip',
         '--access', 'local', '--no-api-key', '--port', String(port),
         ...(reserveMib > 0 ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
+        '--set', `session-min-free-mib=${NO_DISK_MIB}`,
     ];
 }
 
@@ -222,6 +253,9 @@ async function healthy(s, timeoutMs = 3000) {
 function emptyTmp(root) {
     const dir = tmpOf(root);
     try { removeTree(dir); } catch { /* a file still held: the next stop empties it */ }
+    // An engine stuck for a minute writes what its threads hold in memory beside the program, for a report to its maker: pieces of a chat may be in it.
+    const app = path.join(root, 'app');
+    try { for (const n of fs.readdirSync(app)) if (/^strata-stall-\d+\.dmp$/.test(n)) fs.unlinkSync(path.join(app, n)); } catch { /* not installed, or still held: the next one */ }
     return dir;
 }
 
@@ -233,15 +267,20 @@ async function start(ex, { reserveMib, reader, onLine = () => {} } = {}) {
     if (!fs.existsSync(python(root))) return { ok: false, message: `Strata is not installed in ${root}: press Remove Strata, then set it up again.` };
     if (!fs.existsSync(modelOf(root))) return { ok: false, message: `Strata's model is not in ${root}: press Remove Strata, then set it up again.` };
     fs.mkdirSync(emptyTmp(root), { recursive: true });
+    const before = engineLogs(root);
     // 20 minutes: the first start checks 35 GB of files and prepares 6 GB from them (141 s on a fast disk; the next ones 36 to 55 s).
     const r = await command(root, launchArgs(ex, { reserveMib, reader }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
     starting = null;
+    let kept = '';
     if (r.code === 0 && await healthy(ex.strata, 10000)) {
         const l = await getJson(`${baseUrlOf(ex.strata)}/models`, 10000);
         const id = l && Array.isArray(l.data) && l.data[0] && l.data[0].id;
-        if (id) return { ok: true, model: id };
+        // The farm keeps no conversation: it serves only with an engine that says so itself. Silence is a no.
+        if (id && diskTier(newLog(root, before)) === 'off') return { ok: true, model: id };
+        if (id) kept = 'Strata was stopped: its engine did not say that it keeps no conversation on the disk, and this farm keeps none.';
     }
     await stop(ex.strata);
+    if (kept) return { ok: false, message: kept };
     return { ok: false, message: `Strata did not start${r.tail.length ? `: ${r.tail.slice(-4).join(' · ').replace(/\.$/, '')}` : ''}.` };
 }
 
@@ -280,6 +319,8 @@ function removeFiles(root) {
     if (!fs.existsSync(path.join(root, MARK))) return ` Its files stay in ${root}: this farm's setup did not put them there.`;
     emptyTmp(root);
     for (const n of MADE) removeTree(path.join(root, n));
+    // Its engine makes that folder for conversations even with nothing to put there: beside the nearest folder named `models` above, when there is one (D:/models/strata: D:/conversation-spill).
+    for (let d = path.resolve(root); d !== path.dirname(d); d = path.dirname(d)) if (path.basename(d).toLowerCase() === 'models') { try { fs.rmdirSync(path.join(path.dirname(d), 'conversation-spill')); } catch { /* none, or not empty: not ours */ } break; }
     for (const d of [path.join('models', 'tokenizer'), 'models', '']) { try { fs.rmdirSync(path.join(root, d)); } catch { /* it holds something else, or is gone */ } }
     return fs.existsSync(root) ? ` The folder ${root} stays: it holds something Strata did not make.` : '';
 }
@@ -340,5 +381,5 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
 
 module.exports = {
     VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

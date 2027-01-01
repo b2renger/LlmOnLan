@@ -4,7 +4,8 @@
 // are the real 0.1.98's, read by running that one with its own `--engine mock` (2026-12-30): `launch …` starts a server
 // that outlives it, `launch --stop` ends it, /health, /v1/models and vLLM's names in /metrics. Requests past `--parallel`
 // wait, as Strata's do. What it saw goes to `seen.json` in its `data` folder; a file `fail` there makes the next starts fail, the next one alone with `once`
-// in it.
+// in it. Its engine's log is where the real one's is, added to at each start, with the real one's words about the folder for conversations: off with the farm's
+// switch, on without it; a file `tier` in `data` holds another line (or nothing) to write in its place.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -52,7 +53,11 @@ async function main(argv) {
     const fail = path.join(data, 'fail');
     if (fs.existsSync(fail)) { if (fs.readFileSync(fail, 'utf8') === 'once') fs.rmSync(fail); console.log('A graphics card is too full for this start.'); process.exit(1); }
     stop();   // --restart
-    fs.mkdirSync(process.env.LOCALAPPDATA, { recursive: true });
+    const logs = path.join(process.env.LOCALAPPDATA, 'Strata', 'launch');
+    fs.mkdirSync(logs, { recursive: true });
+    const tier = path.join(data, 'tier'); const free = argv.find((x) => x.startsWith('session-min-free-mib='));
+    const said = fs.existsSync(tier) ? fs.readFileSync(tier, 'utf8') : `strata serve: conversation cache: ${free && Number(free.split('=')[1]) > 1e9 ? 'no SSD tier: the disk is full' : 'SSD tier in C:\\x\\conversation-spill\\1, up to 32768 MiB'}\n`;
+    fs.appendFileSync(path.join(logs, `balanced-${Number(val(argv, '--context')) / 1024}k.engine.log`), said);
     const port = val(argv, '--port');
     console.log('Loading the model…');
     const c = spawn(process.execPath, [__filename, 'serve', port, val(argv, '--parallel')], { detached: true, stdio: 'ignore', windowsHide: true });

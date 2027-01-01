@@ -6016,7 +6016,7 @@ test('panel: the client rules the line quotes are the shell\'s', () => {
         topK: num(bridge, /RAG_TOP_K: '(\d+)'/),
         agentMax: num(studio, /Math\.min\((\d+), Math\.max\(1024, Math\.floor\(n\)\)\)/),
         goalReply: num(studio, /GOAL_MAX_TOKENS = (\d+)/),
-        headroom: num(studio, /COMPACT_HEADROOM = (\d+)/),
+        headroom: num(read('src', 'main', 'agentMemory.ts'), /COMPACT_HEADROOM = (\d+)/),
         plainReply: num(models, /\{ edits: 'unknown', maxTokens: (\d+), measured: '' \}/),
     };
     const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
@@ -10690,6 +10690,10 @@ test('Strata: its command and its environment. This computer only, no window ope
     assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
     assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
     assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
+    // No conversation on the disk (from 0.2.47 on, Strata gives its engine a folder for them): a petabyte must stay free first, inside what its engine reads (an int64 of bytes).
+    assert.match(val('--set'), /^session-min-free-mib=\d+$/);
+    const mib = Number(val('--set').split('=')[1]); assert.ok(mib * 2 ** 20 >= 2 ** 50 && mib * 2 ** 20 < 2 ** 63, String(mib));
+    assert.deepEqual(['strata serve: conversation cache: no SSD tier: the disk is full', 'strata serve: conversation cache: SSD tier in C:\\x\\1, up to 32768 MiB', 'no SSD tier', ''].map(s.diskTier), ['off', 'on', null, null]);
     const plan = (vision, parallel, gb, plugins) => { const p = s.cardPlan({ vision, parallel }, gb, plugins); return [p.reader, p.reserveMib]; };
     assert.deepEqual([plan(true, 2, 8), plan(true, 8, 12), plan(false, 1, 12), plan(true, 4, 24), plan(true, 4, 96, 2)], [['cpu', 1280], ['cpu', 2240], ['off', 1280], ['gpu', 3200], ['gpu', 5248]], 'its engine takes more for each person, and does not count its own picture reader nor the plugins: the farm keeps their room');
     assert.equal(s.launchArgs(strataBlock().external, { reader: 'cpu' })[s.launchArgs(strataBlock().external).indexOf('--vision') + 1], 'cpu', 'a small card is kept for the model: pictures are read by the processor');
@@ -10764,6 +10768,19 @@ test('Strata, a stand-in: it starts, answers under the name it gives, makes the 
         const f = await s.start(ex);
         assert.equal(f.ok, false);
         assert.ok(f.message.includes('Strata did not start') && f.message.endsWith('A graphics card is too full for this start.'), f.message);
+        // The farm keeps no conversation. Its engine's log must say so, in the lines of this start, or it does not serve.
+        fs.rmSync(path.join(root, 'data', 'fail'));
+        const tier = path.join(root, 'data', 'tier');
+        for (const [line, what] of [['strata serve: conversation cache: SSD tier in C:\\x\\1, up to 32768 MiB\n', 'a version that turns its folder on by itself'], ['', 'a version that says nothing of it: the line of the start before is not this one\'s']]) {
+            fs.writeFileSync(tier, line);
+            const k = await s.start(ex);
+            assert.ok(k.ok === false && /^Strata was stopped: its engine did not say that it keeps no conversation on the disk/.test(k.message), `${what}: ${JSON.stringify(k)}`);
+            assert.equal(await s.healthy(ex.strata, 500), false, `${what}: stopped`);
+        }
+        fs.rmSync(tier);
+        const dump = path.join(root, 'app', 'strata-stall-4242.dmp'); fs.writeFileSync(dump, 'x');
+        assert.equal((await s.start(ex)).ok, true, 'a folder on at an earlier start does not count');
+        assert.ok(!fs.existsSync(dump) && fs.existsSync(path.join(root, 'app', 'strata.py')), 'what an engine stuck for a minute wrote of its memory is gone, and nothing else of the program');
     } finally { try { await s.stop(ex.strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
 });
 
@@ -10818,6 +10835,12 @@ test('Strata removed: only what its setup made goes. A person\'s file in the fol
         const theirs = make('theirs', false); const before = all(theirs);
         assert.ok(/did not put them there/.test(s.removeFiles(theirs)));
         assert.deepEqual(all(theirs), before, 'a Strata a person installed: untouched');
+        // A storage folder named `models`: the engine makes its folder for conversations beside it, empty (the farm lets it write none).
+        const spill = path.join(dir, 'conversation-spill');
+        fs.mkdirSync(spill); s.removeFiles(make('models/strata', true));
+        assert.ok(!fs.existsSync(spill) && fs.existsSync(path.join(dir, 'models')), 'gone with it');
+        writeFile(path.join(spill, 'x'), 'mine'); s.removeFiles(make('models/strata', true));
+        assert.ok(fs.existsSync(path.join(spill, 'x')), 'never one that holds something');
     } finally { s.removeTree(dir); }
 });
 

@@ -2,6 +2,7 @@
 // The farm: a copy of this checkout's farm/ on 4380 (gate), 4381, 34880 (panel), a stand-in Ollama on 11580, Strata on 34895. Strata's folder is the one the farm's own
 // setup made on 2026-12-30 (<folder>/wc-work/LlmOnLan Farm test/.strata). Only the copy is changed: it reads how much of the card to leave free from a file.
 // CONTEXT="131072:2 262144:1": after the cards, the panel's own Apply with that context and that many people, on the first card, then a text that fills seven eighths of it, through the farm's gate (2026-12-31).
+// STRATA_ROOT: another Strata folder than the one above (a trial of a new version). LOL_VENV: the farm's Python tools, for a worktree without its own. QUALITY=1: also the 28 questions of ../../spike_bench.py, one at a time, on the first card.
 // C_STRATA_FAKE=1 runs it with the stand-in Strata (the script's own test: no card, no model); C_STRATA_FAKE=spill the same with a kept conversation put on the disk: it must say so and end with an error.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -19,13 +20,13 @@ const ps = (c) => execFileSync('powershell.exe', ['-NoProfile', '-Command', c]).
 const commitGb = () => Number(ps('(Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory')) / 1048576;
 const live = async () => { try { const j = await (await fetch('http://127.0.0.1:41997/lol/self', { signal: AbortSignal.timeout(5000) })).json(); return `${j.version} ${j.backend.engine} healthy ${j.healthy} clients ${j.usage && j.usage.clients}`; } catch (e) { return `NO ANSWER (${e.message})`; } };
 
-const work = path.join(S, 'wc-work', 'st-gpu'); const farm = path.join(work, 'farm'); const cfg = path.join(farm, 'lol.config.json'); const reserve = path.join(work, 'reserve.txt');
+const work = process.env.STRATA_ROOT ? path.join(OUT, 'farm') : path.join(S, 'wc-work', 'st-gpu'); const farm = path.join(work, 'farm'); const cfg = path.join(farm, 'lol.config.json'); const reserve = path.join(work, 'reserve.txt');
 strata.removeTree(work); fs.mkdirSync(farm, { recursive: true });
 for (const d of ['bin', 'src', 'contract', 'vllm', 'package.json', 'lol.config.example.json']) if (fs.existsSync(path.join(FARM, d))) fs.cpSync(path.join(FARM, d), path.join(farm, d), { recursive: true });
 fs.cpSync(fs.realpathSync(path.join(FARM, 'node_modules')), path.join(farm, 'node_modules'), { recursive: true });
 const f = path.join(farm, 'src', 'strata.js'); const src = fs.readFileSync(f, 'utf8'); const patched = src.replace('function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? \'on\' : \'off\' } = {}) {', `function launchArgs(ex) {\n    const { reserveMib, reader: r } = JSON.parse(fs.readFileSync(${JSON.stringify(reserve)}, 'utf8')); const reader = ex.vision ? r : 'off';`);
 if (patched === src) throw new Error('strata.js moved: update this script'); fs.writeFileSync(f, patched);
-let root = path.join(S, 'wc-work', 'LlmOnLan Farm test', '.strata'); if (FAKE) { root = path.join(work, 'strata'); require(path.join(FARM, 'test', 'fake-strata.js')).install(root); }
+const VENV = process.env.LOL_VENV || path.join(R, 'farm', '.venv', 'Scripts'); let root = process.env.STRATA_ROOT ? path.resolve(process.env.STRATA_ROOT) : path.join(S, 'wc-work', 'LlmOnLan Farm test', '.strata'); if (FAKE) { root = path.join(work, 'strata'); require(path.join(FARM, 'test', 'fake-strata.js')).install(root); }
 if (!fs.existsSync(path.join(root, 'app', 'strata.py'))) throw new Error(`no Strata in ${root}: a farm's own "Set up Strata" makes one`);
 const TOKEN = 'proof-token'; const P = { gate: 4380, inner: 4381, panel: 34880, ollama: 11580, strata: 34895 };
 fs.writeFileSync(cfg, JSON.stringify({ admin: { token: TOKEN }, beacon: { enabled: false, httpPort: P.panel }, proxy: { port: P.gate, internalPort: P.inner, host: '127.0.0.1' }, models: [{ id: 'fake-ollama:1b', default: true }], preinstall: [],
@@ -33,7 +34,7 @@ fs.writeFileSync(cfg, JSON.stringify({ admin: { token: TOKEN }, beacon: { enable
   websearch: { enabled: false, port: 8388 }, ocr: { enabled: false, port: 8389 }, tts: { enabled: false, port: 8387 }, classify: { enabled: false, port: 8386 }, stt: { enabled: false, port: 8385 },
   svg: { enabled: false, port: 8384, vllmPort: 8383 }, bus: { enabled: false, mqttPort: 1981, wsPort: 8382, oscPort: 9104 }, embed: { enabled: false, port: 8381 },
   external: { ...strata.blockFor({ vramGb: 8 }, root), strata: { root, port: P.strata } } }));
-const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PATH: `${path.join(R, 'farm', '.venv', 'Scripts')}${path.delimiter}${process.env.PATH}` }; delete env.ELECTRON_RUN_AS_NODE;
+const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PATH: `${VENV}${path.delimiter}${process.env.PATH}` }; delete env.ELECTRON_RUN_AS_NODE;
 const lol = (...a) => { const l = fs.openSync(path.join(OUT, `strata-lol-${a[0]}.log`), 'a'); return spawn(process.execPath, [path.join(farm, 'bin', 'lol.js'), ...a], { cwd: farm, env, windowsHide: true, stdio: ['ignore', l, l] }); };
 const admin = (p, body) => fetch(`http://127.0.0.1:${P.panel}/lol/admin/${p}`, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }).then((r) => r.json());
 const until = async (what, fn, sec) => { for (let i = 0; i < sec; i++) { const v = await fn().catch(() => null); if (v) return v; await sleep(1000); } throw new Error(`timeout: ${what}`); };
@@ -43,11 +44,12 @@ const ask = (content, more = {}) => new Promise((resolve) => { const t0 = perfor
   const q = http.request({ host: '127.0.0.1', port: P.gate, path: '/v1/chat/completions', method: 'POST', localAddress: '127.0.0.11', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } }, (r) => { let t = ''; r.on('data', (c) => { t += c; }); r.on('end', () => { let j = null; try { j = JSON.parse(t); } catch { /* said below */ } const m = j && j.choices && j.choices[0].message; resolve(`${r.statusCode}, ${Math.round(performance.now() - t0)} ms${j && j.usage ? `, ${j.usage.prompt_tokens} tokens read` : ''}: ${m ? (m.tool_calls ? JSON.stringify(m.tool_calls.map((c) => c.function)) : m.content || '(empty)').replace(/\s+/g, ' ').slice(0, 220) : t.slice(0, 220)}${m && m.reasoning_content ? ` [thought ${m.reasoning_content.length} characters]` : ''}`); }); });
   q.on('error', (e) => resolve(`failed: ${e.message}`)); q.end(b); });
 const bench = (n, out) => new Promise((res) => { const c = spawn(process.execPath, [path.join(R, 'docs', 'spike', 'class-bench', 'class-bench.mjs'), String(n), path.join(OUT, out), `http://127.0.0.1:${P.gate}/v1/chat/completions`, 'assistant'], { windowsHide: true }); let t = ''; for (const o of [c.stdout, c.stderr]) o.on('data', (d) => { t += d; }); c.on('close', () => res(t.trim().split('\n').slice(-6).join(' | '))); });
+const quality = () => new Promise((res) => { const c = spawn(path.join(VENV, 'python.exe'), [path.join(R, 'docs', 'spike', 'spike_bench.py'), 'quality', '--base-url', `http://127.0.0.1:${P.gate}/v1`, '--model', 'assistant', '--label', 'strata', '--thinking', 'off', '--concurrency', '1', '--out-dir', OUT], { windowsHide: true }); let t = ''; for (const o of [c.stdout, c.stderr]) o.on('data', (d) => { t += d; }); c.on('close', () => res(t.trim().split(/\r?\n/).slice(-8).join(' | '))); });
 const mine = () => ps(`Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${root.replace(/'/g, "''")}\\*' } | ForEach-Object { "$($_.Name) $($_.ProcessId) $([math]::Round($_.WorkingSetSize/1GB,1)) GB in memory, $([math]::Round($_.PageFileUsage/1MB,1)) GB of commit" }`).split(/\r?\n/).filter(Boolean);
-// The words of the chat, in every file Strata wrote (its programs and the model's own files left out), as text and as UTF-16. A file the engine holds locked cannot be read while it runs: it is
+// The words of the chat, in every file Strata wrote (the model's own files left out), as text and as UTF-16. A file the engine holds locked cannot be read while it runs: it is
 // named, and read after the stop, where one that still cannot be is a fault.
 const MARK = `zanzibar${Date.now()}`;
-const search = (dir, hits = [], n = { files: 0, locked: [] }) => { for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) { const p = path.join(dir, e.name); if (e.isSymbolicLink() || (dir === root && ['app', 'models'].includes(e.name))) continue; if (e.isDirectory()) { search(p, hits, n); continue; }
+const search = (dir, hits = [], n = { files: 0, locked: [] }) => { for (const e of fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []) { const p = path.join(dir, e.name); if (e.isSymbolicLink() || (dir === root && e.name === 'models')) continue; if (e.isDirectory()) { search(p, hits, n); continue; }
   const a = Buffer.from(MARK); const u = Buffer.from(MARK, 'utf16le'); let fd = -1; let tail = Buffer.alloc(0); try { fd = fs.openSync(p, 'r'); for (;;) { const c = Buffer.alloc(1 << 24); const k = fs.readSync(fd, c); if (!k) break; const x = Buffer.concat([tail, c.subarray(0, k)]); if (x.includes(a) || x.includes(u)) { hits.push(p); break; } tail = x.subarray(-128); } n.files++; } catch (e) { if (e.code === 'ENOENT') continue; n.locked.push(`${path.relative(root, p)} (${e.code})`); } finally { if (fd >= 0) fs.closeSync(fd); } } return { hits, files: n.files, locked: n.locked }; };
 
 // A conversation an engine keeps is its working memory: numbers, which no search for words finds. So also every file that is new or has changed since the first start, before any question, and the
@@ -89,6 +91,7 @@ try {
       if (process.env.C_STRATA_FAKE === 'spill') { const d = path.join(root, 'local', 'conversation-spill'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, '0.bin'), Buffer.alloc(4096, 7)); } await sleep(FAKE ? 1000 : 35000); disk('  while it serves, after 35 seconds without a question');
     }
     for (const n of r.people) for (const i of [1, 2]) log(`  ${n} at once, run ${i}:`, await bench(n, `strata-${r.card}-${r.places}-${n}-${i}.json`));
+    if (r === RUNS[0] && process.env.QUALITY) log('  the 28 questions:', await quality());
     log(`  the card's most while it answered: ${most - free0} MiB of ${r.card * 1024}`); must(FAKE || most - free0 <= r.card * 1024, `it would not stay inside a card of ${r.card} GB`);
   }
   for (const [ctx, places] of (process.env.CONTEXT || '').split(' ').filter(Boolean).map((x) => x.split(':').map(Number))) {
