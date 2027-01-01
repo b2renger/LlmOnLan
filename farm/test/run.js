@@ -10774,7 +10774,7 @@ test('Strata: its command and its environment. This computer only, no window ope
     for (const m of [nano, glimmer]) {
         const x = other(m); const v = (n) => x[x.indexOf(n) + 1];
         assert.ok(!x.includes('--ple') && !x.includes('--drafting') && !x.some((y) => /^(session-min-free-mib|prefill)=/.test(y)), x.join(' '));
-        assert.deepEqual([v('--mtp'), v('--name'), v('--vision'), v('--access')], ['off', m.id, 'cpu', 'local'], m.id);
+        assert.deepEqual([v('--mtp'), v('--save-preset'), v('--vision'), v('--access')], ['off', m.id, 'cpu', 'local'], m.id);
         assert.equal(v('--model-path'), path.join(root, 'models', m.id, m.files[0].file), 'in a folder of its own');
     }
     assert.deepEqual([nano, glimmer].map((m) => other(m)[other(m).indexOf('--parallel') + 1]), ['4', '8'], 'Nano\'s engine refuses five');

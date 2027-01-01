@@ -114,6 +114,8 @@ start. In 0.2.47 they were also kept from one start to the next.
 **To move it again:**
 
 1. Download the two programs by hand from the release, and compare their checksums with the release's own.
+   Then, before anything touches a card: `node docs/spike/runs/closed-farm/strata-plan.mjs farm <the folder>` has the real launcher read the farm's command for each of the three models (`--plan`: nothing starts). And give the stand-in, `farm/test/fake-strata.js`, the options
+   its `launch --help` lists: it refuses the others.
 2. Set it up in a folder of its own, then, with this computer's farm closed, the three runs of [`strata-disk.mjs`](../spike/runs/closed-farm/strata-disk.mjs), about 4 minutes each: `control` (without the switch it must write, or the
    proof proves nothing), `refuse` (the farm stops it), `proof` (with the switch, the same load, and nothing on the disk: after the load, after 35 quiet seconds, after a killed engine, after a stop).
 3. Its speed and its answers beside the version before, the same evening: [`strata.mjs`](../spike/runs/closed-farm/strata.mjs), with `STRATA_ROOT` for the folder and `QUALITY=1` for the 28 questions. **With the most people a card takes,

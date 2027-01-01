@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:26), by night: **Strata could start neither Nano nor Glimmer: an option its launcher doesn't have** (branch `strata-room`, for farm-v0.0.75; the fault is on `main` too)
+- **The fault:** the farm gave the start a name with `--name`. The launcher's own message advises it (*Run again with --name*), and the launcher has no such option, in 0.1.98, 0.1.100 nor 0.1.101: it refused both models at once. Seen at their first start on the real card. Our stand-in took any option, so no test could see it.
+- **Now** `--save-preset <the model's id>`: under that name Strata writes down the settings of a start. Without it the two models would share one name, and the second be refused.
+- **Two checks, so that the next one is seen without a card:** the stand-in refuses what the real `launch --help` doesn't list (red on the code of before), and `strata-plan.mjs` has the real launcher read the farm's three commands with `--plan`, where nothing starts.
+
 ## 2027-01-01 (22:58), by day: **Strata: a download that updates it and a switch to it no longer meet; the panel's figure is the card's own** (branch `strata-room`, for farm-v0.0.75; faults of a review, no card used)
 - **The fault** (found by the review's `race.js`): on a farm with the older Strata, *Serve with Strata* pressed while a newer model came down deleted a part of the program that had just started. The setup asked once, at its start, whether Strata served.
 - **Now:** while a download replaces a part of Strata, *Serve with Strata*, *Start* and another model are refused, with the reason, before the engine that serves is stopped. The setup asks again just before it deletes anything.

@@ -329,7 +329,7 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
         ...(reserveMib > 0 && !m.capEnv ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
         ...m.set,
         // It names what it saves of a start from the build and the context alone, and the two others are the same build (GSQ-RCO-IQ3_XXS): it would refuse the second.
-        ...(m === QWEN4 ? [] : ['--name', m.id]),
+        ...(m === QWEN4 ? [] : ['--save-preset', m.id]),
     ];
 }
 

@@ -14,6 +14,11 @@ const { spawn, execFileSync } = require('child_process');
 
 const ID = 'qwen4-35b-a3b-balanced';
 const NAMES = { 'Qwen4-35B-A3B-Balanced.strata': ID, 'NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf': 'nemochonk-gsq-rco-iq3_xxs', 'Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf': 'glimmer-gsq-rco-iq3_xxs' };
+// What `strata launch --help` of 0.1.101 lists: another option is refused, as the real one refuses it (2027-01-02: its own advice, "Run again with --name", names one it does not take).
+const OPTIONS = new Set(('access api-key api-key-env backend context cpu-coexec custom-label data-dir delete-preset deterministic dfly-model draft draft-tokens draft-vocab drafting effort engine-path engram engram-quant '
+    + 'expert-skip expert-vram family fast-kernels feed gpu gpu-roles help kv kv-grow kv-resident list-presets listen loop model model-path move-data mtp new-key no-api-key no-kv-grow no-resident-experts no-tui open output '
+    + 'pack-path parallel plan ple pool-cores port preset ram-budget-gib resident-experts restart retune save-preset set show-key split-engine status stop thinking tier tp tune tune-allow-small turbo turbo-max turbo-ssd vision '
+    + 'vision-mode vision-tokens vram-budget-gib vram-reserve-mib yes').split(' ').map((x) => `--${x}`));
 const val = (a, n) => { const i = a.indexOf(n); return i < 0 ? null : a[i + 1]; };
 
 function serve(port, parallel, ID) {
@@ -62,7 +67,8 @@ async function main(argv) {
     if (id !== ID && (argv.includes('--ple') || val(argv, '--mtp') !== 'off' || argv.some((x) => /^(session-min-free-mib|prefill)=/.test(x)))) no(`a switch of Qwen4's for ${id}`);
     if (id.startsWith('nemochonk') && Number(val(argv, '--parallel')) > 4) no('NemoChonk runs 2 to 4 concurrent text requests on one NVIDIA GPU with an ncx pack.');
     // What it saves of a start is named from the build and the context alone: two models of the same build stop each other.
-    const name = val(argv, '--name') || `${id === ID ? 'balanced' : 'gsq-rco-iq3_xxs'}-${context}`;
+    const odd = argv.slice(1).find((x) => x.startsWith('--') && !OPTIONS.has(x)); if (odd) no(`strata: '${odd}' is not a strata launch option. See: strata launch --help`);
+    const name = val(argv, '--save-preset') || `${id === ID ? 'balanced' : 'gsq-rco-iq3_xxs'}-${context}`;
     stop();   // --restart
     const logs = path.join(process.env.LOCALAPPDATA, 'Strata', 'launch');
     fs.mkdirSync(logs, { recursive: true });
