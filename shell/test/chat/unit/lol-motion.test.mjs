@@ -100,7 +100,7 @@ export default async (/** @type {any} */ test) => {
       const k = style(name); const { g, paths } = kept(); const times = [0.3, 1, 1.7, 2.4, 3.1, 3.8]; const where = (/** @type {number} */ t) => M.mix(520, 1400, t / 4);
       // the mark is asked before its thing is put: two people stand in front of a bike that goes by
       const look = (/** @type {number} */ t, still = false) => { g.reset(); k.begin(g, t, still); k.mark(g, 'bike', { from }); k.put(g, 'bike', { x: where(t), y: 900, size: 300 }); for (const x of [760, 1160]) k.put(g, 'person', { x, y: 1000, size: 640 }); return k.marked(); };
-      const first = look(1.7); const ways = waysOf(times.map((t) => look(t, true)), size); paths.length = 0; k.marks(g, first, ways); const drew = paths[0]; const again = look(1.7); paths.length = 0; k.marks(g, again, ways); assert.deepEqual(drew, paths[0], 'a moment is the same picture, whatever was drawn before it');
+      const first = look(1.7); const ways = waysOf(times.map((t) => look(t, true)), size); paths.length = 0; k.marks(g, first, ways); const drew = paths.slice(); const again = look(1.7); paths.length = 0; k.marks(g, again, ways); assert.deepEqual(drew, paths, 'a moment is the same picture, whatever was drawn before it');
       assert.equal(ways.size, 1, 'one side for the shot'); /** @type {number[]} */ const off = [];
       for (const t of times) {
         const had = look(t); paths.length = 0; k.marks(g, had, ways); const arrow = paths[0]; const bike = had.things.find((/** @type {any} */ x) => x.is === 'bike'); const say = `${name} ${from || ''} ${t}`; assert.equal(had.heads.length, 2, say);

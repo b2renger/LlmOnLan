@@ -357,7 +357,7 @@ function mark(/** @type {any} */ k, /** @type {G} */ g, /** @type {any} */ m, /*
   const q = arrowAt(b, way, g.canvas); const head = Math.min(M * 0.08, q.L * 0.5); const up = q.c > 0 ? -1 : 1; /** From its point: u along it, v across it. */ const at = (/** @type {number} */ u, /** @type {number} */ v) => [q.c * u - q.s * v, q.s * u + q.c * v]; const spine = Array.from({ length: 9 }, (_, i) => i / 8);
   const side = (/** @type {number} */ s) => spine.map((u) => at(mix(head * 0.94, q.L, u), up * u * u * q.L * 0.13 + s * M * mix(0.019, 0.012, u)));
   const s = poly([at(0, 0), at(head, head * 0.66), ...side(1), ...side(-1).reverse(), at(head, -head * 0.66)]);
-  k.at(g, { x: q.x, y: q.y, show: p }, () => { if (!['carnet', 'neon'].includes(k.name)) { trace(g, s); g.lineJoin = 'round'; g.lineWidth = M * 0.018; g.strokeStyle = k.colors.white || k.colors.ground; g.stroke(); } k.shape(g, s, m.color, { show: p, seed }); });      // a light edge: a red arrow is seen on a red wall
+  k.at(g, { x: q.x, y: q.y, show: p }, () => { if (k.name !== 'neon') { const bare = k.name === 'carnet'; trace(g, s); g.lineJoin = 'round'; g.lineWidth = M * 0.018; g.strokeStyle = g.fillStyle = (!bare && k.colors.white) || k.colors.ground; g.stroke(); if (bare) g.fill(); } k.shape(g, s, m.color, { show: p, seed }); });      // a light edge, or what is drawn there rubbed out: a red arrow is seen on a red wall
 }
 
 /** What a canvas's `filter` does to colours, by hand: grayscale, contrast, brightness, saturate, one after the other (Filter Effects, "shorthands"). @param {Uint8ClampedArray} px RGBA @param {string} filter */
