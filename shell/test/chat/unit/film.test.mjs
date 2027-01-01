@@ -122,8 +122,9 @@ export default (/** @type {any} */ test) => {
 
   test('look: the model is told what each picture must show, and nothing of its answer is taken as it comes', () => {
     const cells = momentsOf(film.shots.map((s, i) => ({ id: s.id, name: s.name, start: i * 4, seconds: s.seconds, state: 'made' }))).flat();
-    const words = askLook(film, cells); assert.match(words, /- “Le départ” \(pictures 1, 2, 3\): Lina part à vélo\./); assert.match(words, /in French/); assert.match(words, /say nothing about movement/); assert.match(words, /Not a fault: .*an end in black that was asked for and is not seen/, 'the sheets are drawn without it (lol-motion.mjs, hands)');
+    const words = askLook(film, cells); assert.match(words, /- shot 1 of 3, “Le départ” \(pictures 1, 2, 3\): Lina part à vélo\./); assert.match(words, /in French/); assert.match(words, /say nothing about movement/); assert.match(words, /Not a fault: .*an end in black that was asked for and is not seen/, 'the sheets are drawn without it (lol-motion.mjs, hands)');
     assert.match(askLook({ ...film, lang: 'en' }, cells), /the language “en”/);
+    assert.match(askLook(film, [{ n: 1, id: '02-pont', in: 1 }]), /its pictures:\n- shot 2 of 3, “Le pont” \(picture 1\)/, 'a shot looked at alone keeps its number in the film: “in shot 3” is said by the person of that one');
     assert.deepEqual(readLook({ faults: [{ picture: 4, what: '  Elle  flotte.\n' }, { picture: 99, what: 'x' }, { picture: 'a' }, null, { picture: 1, what: '' }] }, cells), [{ id: cells[3].id, in: cells[3].in, what: 'Elle flotte.' }]);
     assert.deepEqual([readLook(null, cells), readLook({ faults: 'no' }, cells)], [[], []]); assert.ok(LOOK_SCHEMA.properties.faults.maxItems <= 8);
   });
@@ -144,7 +145,7 @@ export default (/** @type {any} */ test) => {
     const one = setShot(film, '02-pont', /** @type {any} */ (keepChanges(['En gros plan sur\n son visage. ', 'Il neige.', 'En gros plan sur son visage.', ' ']))); const s = one.shots[1];
     assert.deepEqual(s.changes, ['Il neige.', 'En gros plan sur son visage.'], 'one a line, the same one once, at its last place'); assert.deepEqual(readFilm(filmText(one)), { ok: true, film: one });
     const cells = [{ n: 1, id: '01-depart', in: 1 }, { n: 2, id: '02-pont', in: 1 }];
-    assert.match(askLook(one, cells, ['Plus de neige.']), /- “Le pont” \(picture 2\): [^\n]+\n  Then the person asked for this, each line newer and stronger than what is above it:\n  - Il neige\.\n  - En gros plan sur son visage\.\nThe person's last words to whoever drew it, the newest and strongest of all:\n- Plus de neige\.\n\nA fault/);
+    assert.match(askLook(one, cells, ['Plus de neige.']), /- shot 2 of 3, “Le pont” \(picture 2\): [^\n]+\n  Then the person asked for this, each line newer and stronger than what is above it:\n  - Il neige\.\n  - En gros plan sur son visage\.\nThe person's last words to whoever drew it, the newest and strongest of all:\n- Plus de neige\.\n\nA fault/);
     assert.ok(!/person asked for this|last words/.test(askLook(film, cells)), 'nothing asked, nothing said');
     const redo = askShots(one, ['02-pont'], { made: true }); assert.match(redo, /\n  - Il neige\.\n  - En gros plan sur son visage\.\nfilm\.json already [^\n]+\nAnswer in French\.$/, 'a redo without words keeps to them');
     const more = askShots(one, ['02-pont'], { made: true, change: 'En gros plan  sur son visage.' }); assert.match(more, /it:\n  - Il neige\.\nWhat to change: En gros plan {2}sur son visage\.\nfilm\.json already [^\n]+\nAnswer in French\.$/, 'the new one is said once');

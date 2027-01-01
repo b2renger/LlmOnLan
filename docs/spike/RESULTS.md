@@ -4430,3 +4430,47 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
+
+Three ready films in three drawn styles (*affiche*, *bd*, *papier*), and the same request to the coding agent: « Le titre du premier plan brille. Dans le plan 3, une flèche montre ce qui compte, et le suit s'il bouge. »
+Three times each with the skill and the library of before, three times each with `k.mark` and `glow: true`; Qwen4 (NVFP4, Basalt) through the farm of spark-59f9, two requests at once. Script `docs/spike/runs/motion/marks.cjs`; the
+pictures by `marks-look.mjs`, every film looked at by eye, six moments of each of the two shots.
+
+| Mean of 9 runs (from least to most) | Before | With the two words |
+|---|---|---|
+| Seconds for the request | 184 (74 to 475) | **78** (24 to 218) |
+| Tokens written, thinking and code | 12,443 (5,211 to 31,777) | **4,632** (1,445 to 12,663) |
+| Characters thought | 30,363 (10,970 to 84,304) | **11,935** (2,852 to 36,284) |
+| The mark ends at what the agent says it shows, on it or beside it | 9 of 9 | 9 of 9 |
+| It follows its thing when the camera moves (read in the code) | 9 of 9 | 8 of 9 |
+| The mark covers a face | **3 of 9** (each film in *papier*) | 0 of 9 |
+| The title itself shines | **0 of 9** (stars or glints drawn round it in all nine) | 9 of 9 |
+| The title can be read | 9 of 9 | 9 of 9 |
+
+- **What is saved is the working out.** With the words, the agent names the school or the heart and stops there: the three *papier* films took 24, 41 and 39 s. The long ones are *bd*: its hair tie is drawn by the film's own `look.mjs`, so it has no name, and the agent works out where it is to give
+  `{ x, y, size }`; 218 s once. A thing drawn by hand is still a calculation.
+- **The library was changed twice after looking, and the films drawn again with it; what the agent wrote is as it was.** In the first film of *affiche* the arrow on the school crossed the legs of people walking by: on a large thing, an arrow may now end inside it. And the library read the `y` of a place as its foot,
+  as `k.put` does, while the agent gave its middle all four times (the door of the school, the hair, the hair tie twice): three of those arrows ended above their thing. A place is now given by its middle, and the four arrive. Counted with the library as first written, *at the thing* would be 6 of 9.
+- **One arrow does not follow:** in one *affiche* the agent gave the door's place outside `k.camera`, so the arrow stays where it is while the camera moves; the school goes by a few points only, and the arrow is still at the door at the end. By its name, a thing is followed from wherever `k.mark` is written.
+- Before, the black arrow of one *affiche* ends on the black door: counted as being at it, though it can hardly be told from it.
+- The film's own check said nothing in the 18 runs: it does not say that a face is covered by what the agent draws by hand.
+- **Not measured:** *riso*, *carnet*, *argile* and *neon* with the model (looked at on films written by hand, in their two palettes each); a whole film made from nothing with the shorter skill (about thirty words went out to make room); a circle, asked for; Safari; another model.
+
+## The look of a film is told each shot's number (2027-01-01)
+
+The look (`askLook`) is shown only the shots the agent has just drawn. Of the film in cut paper of that night they were shots 1, 3 and 5, listed without a number, and the person had said « Dans le plan 3, une flèche… »: the look asked the arrow of the third line, which is shot 5, and the agent drew again a shot nobody had spoken of.
+Each line now begins with the shot's own number: *shot 5 of 5*. The same two sheets (the film before that request, and after it), six looks each, with and without the number; Qwen4, two at once; the rule was written in the head of `docs/spike/runs/motion/look-number.mjs` before the first question.
+
+| Of 12 looks (6 a sheet) | Without the number | With it |
+|---|---|---|
+| The arrow is asked on a shot that is not shot 3 | **12** (shot 1: 7, shot 5: 5) | **0** |
+| No arrow in shot 3, said of shot 3 (first sheet, 6 looks: true) | 0 | 6 |
+| The title of shot 1 does not shine, said (true in both sheets) | 6 | 7 |
+| The hand of shot 5 on the last letter of the title, said (true in both) | 0 | 0 |
+| Seconds a look: first sheet, second sheet | 63, 82 | 71, 105 |
+| Tokens written | 3,088, 4,632 | 4,027, 5,723 |
+
+- **Kept.** The look thinks a quarter longer, since it now looks for the arrow where it must be.
+- On the second sheet, where shot 3 has its arrow, four looks of six with the number still find a fault in it: three that it points at the heart and not at the drawing on the table, one that it disappears (and the title with it). The first is a matter of taste, the second is false of the arrow in these three pictures; the agent is at least sent to the right shot. Nobody, with or without, said that this arrow lies over the clock.
+- One film, one request, two sheets, one model.

@@ -7,6 +7,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { canvas, drawn } from './film-ready.test.mjs';
 
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets');
 
@@ -86,6 +87,46 @@ export default async (/** @type {any} */ test) => {
     const src = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-styles.mjs'), 'utf8'); const used = [...src.matchAll(/image\('([^']+)'\)/g)].flatMap((m) => m[1].match(/[a-z]+\(/g) || []); assert.ok(used.length > 8); assert.deepEqual([...new Set(used)].filter((x) => !['grayscale(', 'contrast(', 'brightness(', 'saturate('].includes(x)), [], 'a tone that tint() does not know');
   });
 
+  /** A canvas that keeps what is drawn on it: each outline, in the picture's points, and each text with its colour. */
+  const kept = () => {
+    const c = canvas(); Object.assign(c, { width: 1920, height: 1080 }); const g = c.getContext('2d'); /** @type {number[][][]} */ const paths = []; /** @type {string[]} */ const texts = []; /** @type {number[][]} */ let one = [];
+    g.beginPath = () => { one = []; }; g.moveTo = g.lineTo = (/** @type {number} */ x, /** @type {number} */ y) => { const m = g.getTransform(); one.push([m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); }; g.fill = g.stroke = () => { if (one.length) paths.push(one); };
+    const hex = (/** @type {any} */ v) => (typeof v === 'string' ? v : 'pattern'); g.fillText = (/** @type {string} */ t) => texts.push(`${t} ${hex(g.fillStyle)}`); g.strokeText = (/** @type {string} */ t) => texts.push(`line ${t} ${hex(g.strokeStyle)}`); return { g, paths, texts };
+  };
+
+  test('lol-styles: an arrow finds the side with room, follows its thing from that side to the end, whole, over no face; a side that is asked for is obeyed', () => drawn(async () => {
+    const { style, STYLES, waysOf } = await import('../../../assets/agent-page/lol-styles.mjs'); const size = { width: 1920, height: 1080 };
+    for (const name of Object.keys(STYLES).filter((n) => n !== 'matiere')) for (const from of [undefined, 'left']) {
+      const k = style(name); const { g, paths } = kept(); const times = [0.3, 1, 1.7, 2.4, 3.1, 3.8]; const where = (/** @type {number} */ t) => M.mix(520, 1400, t / 4);
+      // the mark is asked before its thing is put: two people stand in front of a bike that goes by
+      const look = (/** @type {number} */ t, still = false) => { g.reset(); k.begin(g, t, still); k.mark(g, 'bike', { from }); k.put(g, 'bike', { x: where(t), y: 900, size: 300 }); for (const x of [760, 1160]) k.put(g, 'person', { x, y: 1000, size: 640 }); return k.marked(); };
+      const first = look(1.7); const ways = waysOf(times.map((t) => look(t, true)), size); paths.length = 0; k.marks(g, first, ways); const drew = paths.slice(); const again = look(1.7); paths.length = 0; k.marks(g, again, ways); assert.deepEqual(drew, paths, 'a moment is the same picture, whatever was drawn before it');
+      assert.equal(ways.size, 1, 'one side for the shot'); /** @type {number[]} */ const off = [];
+      for (const t of times) {
+        const had = look(t); paths.length = 0; k.marks(g, had, ways); const arrow = paths[0]; const bike = had.things.find((/** @type {any} */ x) => x.is === 'bike'); const say = `${name} ${from || ''} ${t}`; assert.equal(had.heads.length, 2, say);
+        assert.ok(arrow.every(([x, y]) => x > 0 && x < 1920 && y > 0 && y < 1080), `${say}: out of the picture`);
+        const near = Math.min(...arrow.map(([x, y]) => Math.hypot(Math.max(bike.x - x, 0, x - bike.x - bike.w), Math.max(bike.y - y, 0, y - bike.y - bike.h)))); assert.ok(near < 40, `${say}: ${Math.round(near)} points from it`); off.push(Math.min(...arrow.map(([x]) => x)) - bike.x);
+        if (from) assert.ok(arrow.every(([x]) => x < bike.x + bike.w * 0.1), `${say}: not from the left`);
+        else for (const h of had.heads) assert.ok(arrow.every(([x, y]) => Math.hypot((x - h.x - h.w / 2) / h.w, (y - h.y - h.h / 2) / h.h) > 0.5), `${say}: over a face`);
+      }
+      assert.ok(Math.max(...off) - Math.min(...off) < 30, `${name}: it does not follow (${off.map(Math.round)})`);
+      const anew = (/** @type {number} */ x) => { g.reset(); k.begin(g, 1); const top = (/** @type {any} */ q, /** @type {any} */ c) => q.shape(c, 'M0 0L90 0L90 -300Z', 'a'); k.put(g, top, { x }); k.put(g, { top: 'b' }, { x: 1500 }); k.mark(g, top); k.mark(g, { top: 'b' }); return k.marked(); }; assert.equal(waysOf([anew(400), anew(1200)], size).size, 2, 'a drawing made anew in each picture is the same one');
+      g.reset(); k.begin(g, 1); k.mark(g, { x: 900, y: 500, size: 200 }, { from: 'top' }); const spot = k.marked(); paths.length = 0; k.marks(g, spot, waysOf([spot], size)); const tip = Math.max(...paths[0].map(([, y]) => y)); assert.ok(tip > 370 && tip < 410, `${name}: a place is given by its middle, and the arrow ends at ${Math.round(tip)}`);
+      g.reset(); k.begin(g, 1); k.mark(g, 'velo'); k.put(g, 'bike', { x: 900 }); assert.throws(() => waysOf([k.marked()], size), /k\.mark 'velo' \? bike/, 'what is not there is said, with what is');
+      g.reset(); k.begin(g, 1); k.put(g, 'bike', { x: 900 }); assert.equal(k.marked(), null, 'a shot without a mark is not looked at again');
+    }
+  }));
+
+  test('lol-styles: words that shine have more light than the others in every style and palette, and are read as well: nothing as light as they are touches them', () => drawn(async () => {
+    const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const { contrast } = await import('../../../assets/agent-page/lol-colours.mjs');
+    for (const [name, S] of Object.entries(STYLES).filter(([n]) => n !== 'matiere')) for (const palette of Object.keys(/** @type {any} */ (S).palettes)) for (const word of ['title', 'text']) for (const color of [undefined, 'white', 'ink', 'c']) {
+      const k = style(name, { palette }); const write = (/** @type {any} */ o) => { const { g, texts, paths } = kept(); k.begin(g, 2); paths.length = 0; k[word](g, 'OK', { x: 200, y: 200, size: 160, color, ...o }); return { texts, lines: paths.length }; };
+      const say = `${name} ${palette} ${word} ${color || ''}`; const plain = write({}); const shines = write({ glow: true }); assert.deepEqual(write({ glow: 0 }), plain, say); assert.ok(shines.lines > plain.lines || shines.texts.some((t) => !plain.texts.includes(t)), `${say}: no more light`);
+      const own = plain.texts.filter((t) => /^[OK] #/.test(t)); let from = 0; for (const t of own) { from = shines.texts.indexOf(t, from) + 1; assert.ok(from > 0, `${say}: ${t} is gone`); }
+      const ring = shines.texts.filter((t) => /^line OK #/.test(t)).pop(); const letter = own[own.length - 1]; if (ring && letter && !(name === 'bd' && word === 'title')) assert.ok(contrast(letter.slice(-7), ring.slice(-7)) >= 3, `${say}: ${letter} on ${ring}`);
+    }
+  }));
+
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
     const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;
     for (const mark of [[0, 0, 0], [20, 24, 48], [50, 50, 50], [32, 112, 92]]) for (const white of [0, N / 2]) {
@@ -146,7 +187,7 @@ export default async (/** @type {any} */ test) => {
     const list = /** @type {any} */ (readFilm((md.match(/```json\n([\s\S]*?)```/) || [])[1])); assert.ok(list.ok && list.film.shots.length === 1 && list.film.shots[0].ask, list.why);
     const names = (md.match(/import \{ ([^}]+) \} from '\/lol-motion\.mjs'/) || [])[1].split(', ');
     for (const n of [...names, 'picture', 'clip', 'drawing']) assert.equal(typeof (/** @type {any} */ (M)[n]), 'function', `${n} is not in the library`);
-    for (const n of ['prog', 'mix', 'rand', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
+    for (const n of ['prog', 'mix', 'rand', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line', 'k.mark']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
     // The shot it teaches, run: the list's id is its folder, and it draws with nothing but what it imports and is given.
     assert.ok(md.includes(`shots/${list.film.shots[0].id}/shot.mjs`));
     const code = (md.match(/```js\n(import \{ prog[\s\S]*?)```/) || [])[1].replace(/^import .*$/gm, '').replace('export default', 'made =');
