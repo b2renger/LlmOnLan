@@ -113,7 +113,8 @@ export function showMe(at, o) {
     ring.classList.toggle('is-left', !!r && r[0] <= 24); ring.classList.toggle('is-top', !!r && r[1] <= 24);
     const w = card.offsetWidth; const h = card.offsetHeight; const X = innerWidth - w - 16; const Y = innerHeight - h - 16;
     const over = (/** @type {number[]} */ [a, b]) => (r ? Math.max(0, Math.min(a + w, r[0] + r[2] + 20) - Math.max(a, r[0] - 20)) * Math.max(0, Math.min(b + h, r[1] + r[3] + 20) - Math.max(b, r[1] - 20)) : 0);
-    const [x, y] = [[X, Y], [16, Y], [X, 16], [16, 16]].sort((a, b) => over(a) - over(b))[0];   // the corner that hides the ring least, the first of them
+    // The corner that hides the ring least, the first of them. With the picture of LOL Chat: the middle of the right side, between what is at the top there and the message's bar.
+    const [x, y] = want ? [[X, Y], [16, Y], [X, 16], [16, 16]].sort((a, b) => over(a) - over(b))[0] : [X, Math.max(16, Math.round((innerHeight - h) / 2))];
     card.style.left = `${x}px`; card.style.top = `${y}px`;
   };
   const frame = () => {
