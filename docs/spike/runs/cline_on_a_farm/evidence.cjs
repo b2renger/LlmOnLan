@@ -9,3 +9,5 @@ fs.writeFileSync(path.join(out,'traffic.jsonl'),clean(rows.join('\n')+'\n'));
 const cmds=[];for(const f of fs.readdirSync('logs').filter(x=>/^hook-(glimmer|qwen4|nomodel)/.test(x)))for(const l of fs.readFileSync('logs/'+f,'utf8').trim().split('\n')){const h=JSON.parse(l);if(h.commands)h.commands.forEach((c,i)=>cmds.push(JSON.stringify({run:f.replace(/^hook-|\.jsonl$/g,''),command:c.slice(0,400),refused:h.refused?.[i]||undefined})));}
 fs.writeFileSync(path.join(out,'commands.jsonl'),clean(cmds.join('\n')+'\n'));
 console.log('requests',n,'commands',cmds.length);
+const vib=[];for(const farm of ['glimmer','qwen4'])for(const rep of [1,2]){const f=`vibe-${farm}-${rep}/results.jsonl`;if(fs.existsSync(f))for(const l of fs.readFileSync(f,'utf8').trim().split('\n')){const r=JSON.parse(l);vib.push(JSON.stringify({farm,task:r.task,rep,s:Math.round(r.wallS),end:r.end?.reason,check:r.task==='question'?'by hand':r.check,steps:r.steps,thinkingChars:r.reasoningChars,calls:r.callNames,answer:r.task==='question'?r.finalText:undefined}));}}
+fs.writeFileSync(path.join(out,'lolvibe.jsonl'),clean(vib.join('\n')+'\n'));console.log('LOL Vibe runs',vib.length);

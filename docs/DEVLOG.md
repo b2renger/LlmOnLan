@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
+
+- **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
+- **Installed in this session's scratch folder only:** the command line 3.0.77 (npm, `--ignore-scripts`, its one script read first) and the VS Code extension 4.1.30, never opened. No account, no sign-in, nothing in the home folder or in VS Code.
+- **The six tasks of 31 December, twice on each:** Muse Glimmer 1.5 12 of 12, 146 s in the middle (Claude Code: 12 of 12, 108 s). Qwen4 12 of 12, 133 s, and one more that our guard cut (Claude Code: 8 of 10, 27 s). The Arduino lamp that Qwen4 failed twice with Claude Code is right twice, after five minutes each.
+- **Why it is slower:** it asks for no effort, and the models think longer with it: 27,100 characters a task on Qwen4 against 2,900, 10,600 on Glimmer against 5,300. It also takes about twice the steps, and our guard refused it more commands (40 in 25 runs, 9 in 22 for Claude Code). With `--thinking low` the lamp was right again with a third of the tokens (once).
+- **LOL Vibe's agent of `main` on the same six, the same evening:** 12 of 12 on Glimmer (86 s in the middle), 4 of 6 on Qwen4 (43 s, one round): it lost the ball of the sketch, and its lamp counts the bounce of the button when it is let go. Both are there to look at.
+- **What it sends:** a first request of 5,700 to 6,100 tokens (Claude Code 13,400; LOL Vibe 4,200 to 4,700), with the folder's path and so the person's name, to the farm. Outside it, `data.cline.bot` at each start, statistics off: its feature switches. All of it was refused, and Cline worked.
+- **A silent farm:** six minutes, then *The operation timed out*. **A full one:** four tries, then the farm's own sentence.
+- **The maker:** accounts closed on 16 December, sign-in ends on 15 January, the team goes to Replit; no commit on `main` since 16 December. The licence stays Apache 2.0, and a farm needs none of its servers.
+- **Two faults of ours on the way:** the guard stopped a run where the program would have said "no such file" (corrected, done again, right), and a first guard was narrower than Claude Code's rules of 31 December (one run, done again).
+- **Not checked:** the panel in VS Code, a Mac, several people at once, a farm that is really full. One computer takes one seat; with two helpers it asked three requests at once. **Left for the session:** item 7 of the plans, and the line "(read, not tried)" in the report of 31 December.
+
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.

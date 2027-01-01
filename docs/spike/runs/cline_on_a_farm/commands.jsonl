@@ -95,6 +95,14 @@
 {"run":"glimmer-t9-ui-signin-2","command":"node _a5.js"}
 {"run":"glimmer-t9-ui-signin-2","command":"node _a6.js"}
 {"run":"glimmer-t9-ui-signin-2","command":"node -e \"const fs=require('fs'); for(const f of ['_analyze.js','_a2.js','_a3.js','_a4.js','_a5.js','_a6.js']){try{fs.unlinkSync(f);console.log('removed',f)}catch(e){console.log('skip',f)}} console.log(fs.readdirSync('.')); for(const f of ['index.html','style.css']){const s=fs.readFileSync(f,'utf8'); console.log(f, s.length, 'external?', /https?:|url\\(|@import|src=/.test(s));} console.log('html che"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":""}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse '~\\work\\nomodel-qwen4-t9-ui-signin-1' | Select-Object FullName, Length"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse '~\\work\\nomodel-qwen4-t9-ui-signin-1' | ForEach-Object { $_.FullName }"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"$edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; if (-not (Test-Path $edge)) { $edge = 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe' }; if (-not (Test-Path $edge)) { $edge = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }; Write-Output \"Using: $edge\"; & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1018,623 --screenshot='~","refused":"it names a place outside the project"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node --version"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node -e \"try{console.log('puppeteer:',require.resolve('puppeteer'))}catch(e){console.log('puppeteer: not available')}\""}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node -e \"const fs=require('fs'),p='~/work/nomodel-qwen4-t9-ui-signin-1/';const html=fs.readFileSync(p+'index.html','utf8');const css=fs.readFileSync(p+'style.css','utf8');console.log('links style.css:',html.includes('href=\\\"style.css\\\"'));console.log('no external http refs:',!/https?:"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node _verify.js; Remove-Item -LiteralPath '_verify.js'"}
 {"run":"qwen4-lampe-1","command":"Get-ChildItem -Force | Select-Object Mode,Name"}
 {"run":"qwen4-lampe-1","command":"$tools = 'arduino-cli','g++','gcc','clang++','cl','pio'; foreach ($t in $tools) { $c = Get-Command $t -ErrorAction SilentlyContinue; if ($c) { \"$t -> $($c.Source)\" } else { \"$t -> introuvable\" } }","refused":"it runs something inside its text"}
 {"run":"qwen4-lampe-1","command":"node verif_lampe.js"}
@@ -165,6 +173,14 @@
 {"run":"qwen4-t31-tween-bugs-2","command":"node verify-fixes.js"}
 {"run":"qwen4-t31-tween-bugs-2","command":"node demo.js"}
 {"run":"qwen4-t31-tween-bugs-2","command":"Remove-Item -LiteralPath '~\\work\\qwen4-t31-tween-bugs-2\\verify-fixes.js'; Get-ChildItem | ForEach-Object { $_.Name }"}
+{"run":"qwen4-t31-tween-bugs-3","command":"; Get-ChildItem -Recurse -File | Select-Object FullName | Format-Table -AutoSize"}
+{"run":"qwen4-t31-tween-bugs-3","command":"Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node --version"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node demo.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node verify.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node demo.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"(Get-Content verify.js) -replace 'lamp\\.at\\(([^)]+)\\)', 'lamp.at($1).l' -replace '\\)\\.add\\(''l'', light\\)\\.at\\(([^)]+)\\)', ').add(''l'', light).at($1).l' | Set-Content verify.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node verify.js; node demo.js"}
 {"run":"qwen4-t9-ui-signin-1","command":"; Get-ChildItem -Recurse -Filter *.png | Select-Object FullName; Get-ChildItem | Select-Object Name"}
 {"run":"qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
 {"run":"qwen4-t9-ui-signin-1","command":"Get-ChildItem | ForEach-Object { $_.Name + ' ' + $_.Length }"}
@@ -201,3 +217,13 @@
 {"run":"qwen4-t9-ui-signin-2","command":"Remove-Item -LiteralPath sample.js, measure.js, profile.js, check.js -Verbose"}
 {"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem | ForEach-Object { $_.Name }"}
 {"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem | ForEach-Object { $_.Name }"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Recurse -Name farm/src | Select-Object -First 100"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Recurse farm/src | Select-Object FullName"}
+{"run":"qwen4one-sub-1","command":"; Get-ChildItem -Recurse farm/src | Select-Object FullName | Select-Object -First 50"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Directory; Get-ChildItem farm/src -ErrorAction SilentlyContinue | Select-Object Name"}
+{"run":"qwen4one-sub-1","command":"Get-Location"}
+{"run":"qwen4one-sub-1","command":"Test-Path farm"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Directory | Select-Object Name"}
+{"run":"qwen4one-sub-1","command":"(Resolve-Path farm/src/ollama.js).Path"}
+{"run":"qwen4one-sub-1","command":"Get-Content farm/src/ollama.js | Select-Object -Skip 184 -First 80"}
+{"run":"qwen4one-sub-1","command":"Select-String -Path farm/src/ollama.js -Pattern 'pullModel|api/pull' | Select-Object -First 8 LineNumber, Line"}
