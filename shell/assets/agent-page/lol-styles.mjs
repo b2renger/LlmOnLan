@@ -260,7 +260,7 @@ export function style(name, o = {}) {
     bars(/** @type {G} */ g, /** @type {[string, number][]} */ data, /** @type {any} */ x = {}) {
       const W = g.canvas.width; const H = g.canvas.height; const { x: X = W * 0.08, y: Y = H * 0.3, w = W * 0.84, h = H * 0.58, p = 1, unit = '', color = 'b', accent = 'a' } = x; const most = Math.max(...data.map((d) => d[1])); const best = x.best ?? data.findIndex((d) => d[1] === most); const n = data.length; const gap = w / n; const size = Math.min(gap * 0.34, H / 16); const room = h - size * 3;
       k.line(g, poly([[X, Y + h - size * 1.5], [X + w, Y + h - size * 1.5]], false), 'letters', 6);
-      data.forEach(([name, v], i) => { const q = clamp(p * (1 + n * 0.12) - i * 0.12); const e = 1 - (1 - q) ** 3; const tall = room * v / most * e; if (tall > 2) k.shape(g, box(X + gap * i + gap * 0.17, Y + h - size * 1.5 - tall, gap * 0.66, tall, 6), i === best ? accent : color); const mid = X + gap * (i + 0.5); k.text(g, name, { x: mid, y: Y + h - size * 1.25, size: size * 0.8, align: 'center', width: gap }); if (q > 0) k.text(g, `${(Number.isInteger(v) ? Math.round(v * e) : (v * e).toFixed(1)).toString().replace('.', document.documentElement.lang.startsWith('fr') ? ',' : '.')}${unit}`, { x: mid, y: Y + h - size * 1.5 - tall - size * 1.25, size: size * (i === best ? 1.1 : 0.85), align: 'center', width: gap * 1.15 }); });
+      data.forEach(([name, v], i) => { const q = clamp(p * (1 + n * 0.12) - i * 0.12); const e = 1 - (1 - q) ** 3; const tall = room * v / most * e; if (tall > 2) k.shape(g, box(X + gap * i + gap * 0.17, Y + h - size * 1.5 - tall, gap * 0.66, tall, 6), i === best ? accent : color); const mid = X + gap * (i + 0.5); k.text(g, name, { x: mid, y: Y + h - size * 1.25, size: size * 0.8, align: 'center', width: gap, label: true }); if (q > 0) k.text(g, `${(Number.isInteger(v) ? Math.round(v * e) : (v * e).toFixed(1)).toString().replace('.', document.documentElement.lang.startsWith('fr') ? ',' : '.')}${unit}`, { x: mid, y: Y + h - size * 1.5 - tall - size * 1.25, size: size * (i === best ? 1.1 : 0.85), align: 'center', width: gap * 1.15, label: true }); });
     },
     /** A picture, a clip's image or a canvas, printed the way this style prints: x, y its middle, w, h, show, turn, zoom, plain. */
     photo(/** @type {G} */ g, /** @type {any} */ src, /** @type {any} */ x = {}) {
@@ -367,7 +367,7 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
       g.restore();
     }); }
     g.restore();
-    const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint, block);
+    const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint, block, o.label);
   });
   g.restore(); /** @type {any} */ (g).lolQuiet = false; return { top, bottom: top + high, left, right, size, inks: o.how === 'slam' && o.color === undefined ? [c.c, c.line] : [shown], print: o.how === 'print' && !/^#/.test(col) };
 }

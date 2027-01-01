@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { READY, readyFilm, withWords } from '../../../renderer/chat/projects/film-ready.mjs';
 import { STYLES, LETTERS, readFilm } from '../../../renderer/chat/projects/film.mjs';
 import { wordsIn } from '../../../renderer/chat/projects/film-words.mjs';
+import { hurried } from '../../../assets/agent-page/lol-motion.mjs';
 
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'); const FILMS = path.join(SHELL, 'assets', 'films');
 const read = async (/** @type {string} */ rel) => fs.readFileSync(path.join(FILMS, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -58,16 +59,17 @@ export default (/** @type {any} */ test) => {
     const { film, k, shots } = await open(files); /** @type {string[]} */ const out = []; const W = film.width; const H = film.height;
     if (film.style === 'matiere') { const { stage } = await import('../../../assets/agent-page/lol-stage.mjs'); for (const s of stage(shots, { width: W, height: H, hex: k.hex })) out.push(...s.check({ seconds: s.seconds }).map((/** @type {string} */ x) => `${s.name}: ${x}`)); return out; }
     for (const [i, s] of shots.entries()) {
-      const words = /** @type {any} */ (wordsIn(String(files.get(`shots/${film.shots[i].id}/shot.mjs`)))).words; /** @type {Map<string, number>} */ const read_ = new Map(); const c = canvas(); c.width = W; c.height = H; const g = c.getContext('2d'); /** @type {string[]} */ let now = []; /** @type {any[]} */ let boxes = []; /** @type {Map<string, number>} */ const over = new Map();
+      const words = /** @type {any} */ (wordsIn(String(files.get(`shots/${film.shots[i].id}/shot.mjs`)))).words; /** @type {Map<string, number>} */ const read_ = new Map(); const c = canvas(); c.width = W; c.height = H; const g = c.getContext('2d'); /** @type {string[]} */ let now = []; /** @type {any[]} */ let boxes = []; /** @type {Map<string, number>} */ const over = new Map(); /** @type {any[]} */ const looks = [];
       const box = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {any} */ of) => { const m = g.getTransform(); const X = [x, x + w].map((v) => m.a * v + m.e).sort((a, b) => a - b); const Y = [y, y + h].map((v) => m.d * v + m.f); boxes.push({ x: X[0], y: Y[0], r: X[1], b: Y[1], ...of }); };
       g.lolThing = (/** @type {string} */ name, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => box(x, y, w, h, { thing: name });
       g.lolText = (/** @type {string} */ _l, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ _f, /** @type {string} */ block) => {
         const m = g.getTransform(); const xs = [x, x + w].map((v) => m.a * v + m.e); const ys = [y, y + h].map((v) => m.d * v + m.f); if (xs[0] < -2 || xs[1] > W + 2 || ys[0] < -2 || ys[1] > H + 2) out.push(`${s.name}: “${block}” is cut`); else if (size * m.d < H / 45) out.push(`${s.name}: “${block}” is too small`); else { now.push(flat(block)); box(x, y, w, h, { block }); } };
-      for (let t = 0; t < s.seconds; t += 0.1) { now = []; boxes = []; g.reset(); k.begin(g, t); await s.draw(g, t, { seconds: s.seconds, width: W, height: H }); for (const b of new Set(now)) read_.set(b, (read_.get(b) || 0) + 0.1);
+      for (let t = 0; t < s.seconds; t += 0.1) { now = []; boxes = []; g.reset(); k.begin(g, t); await s.draw(g, t, { seconds: s.seconds, width: W, height: H }); for (const b of new Set(now)) read_.set(b, (read_.get(b) || 0) + 0.1); looks.push({ t, whole: new Map(boxes.filter((b) => b.block).map((b) => [b.block, b.block])) });
         // One text on another, or on a subject: the page's own rules (lol-motion.mjs `words`), for half a second.
         const met = new Set(); for (const a of boxes) if (a.block) for (const b of boxes) { if (b === a || b.block === a.block) continue; const area = (/** @type {any} */ v) => (v.r - v.x) * (v.b - v.y); const shared = Math.max(0, Math.min(a.r, b.r) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)); if (shared > (b.thing ? 0.14 * area(a) : 0.25 * Math.min(area(a), area(b)))) met.add(`${s.name}: “${a.block}” is on “${b.block || b.thing}”`); }
         for (const x of met) over.set(x, (over.get(x) || 0) + 0.1); }
       for (const [x, sec] of over) if (sec > 0.45) out.push(x);
+      for (const x of await hurried(looks, s.seconds, async () => new Set())) out.push(`${s.name}: “${x.text}” is said by the film's own check`);
       for (const w of words) { const b = flat(w.text.replace(/\d+(?:[.,]\d+)?/g, '#')); const r = read_.get(b) || 0; if (r < need(w.text) - 0.05) out.push(`${s.name}: “${w.text}” is read for ${r.toFixed(1)} s, it needs ${need(w.text).toFixed(1)}`); }
     }
     return [...new Set(out)];
@@ -103,6 +105,11 @@ export default (/** @type {any} */ test) => {
       for (const [i, s] of j(fr).shots.entries()) { const e = j(en).shots[i]; assert.ok(s.ask !== e.ask && s.name && !('words' in s) && s.seconds === e.seconds, `${id}/${s.id}`); }
     }
   });
+
+  test('the style says which texts are the labels of its bars: the check never says one of them went too soon', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('papier'); const c = canvas(); c.width = 1920; c.height = 1080; const g = c.getContext('2d'); /** @type {any[]} */ const said = []; g.lolText = (/** @type {any[]} */ ...a) => said.push([a[0], !!a[8]]);
+    k.begin(g, 0); k.bars(g, [['Year six', 12], ['Year seven', 30]]); k.text(g, 'Who comes by bicycle', { y: 40 }); assert.deepEqual(said, [['Year six', true], ['12', true], ['Year seven', true], ['30', true], ['Who comes by bicycle', false]]);
+  }));
 
   for (const id of READY) test(`ready films: ${id} plays whole, and every word of it can be read, in English, in French and about something else`, () => drawn(async () => { for (thin of [1, 0.78]) {
     for (const lang of ['en', 'fr']) assert.deepEqual(await faults((await readyFilm(id, lang, read)).files), [], lang);

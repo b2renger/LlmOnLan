@@ -4176,6 +4176,53 @@ MOTION_APPS_PLAN step 1a: the requests that the ArtCraft apps failed in step 0, 
 | `marks`, an arrow and a circle | On the house at 0.5 s, at 1 s and at the end, while the camera moves; the circle draws itself, then stays round the lamp, over the letters in front |
 | `cut: true` on the logo of step 0 | By step 0's own measure: ground gone 100 %, mark whole 100 %, the white inside kept 100 %, colours within 0.03; 44 ms for 800 x 600. The white closed inside the letter A stays |
 
+### The time to read a text, asked of 85 flat films (2026-12-31, 23:36 to 2027-01-01, 00:00, this computer, in Node: a canvas that measures letters and draws nothing)
+
+MOTION_IDEAS_PLAN step 9, the first of its three measures. The page's own check (`film()`), whole, on every film in a flat style that this session's folders hold: 85 films, 385 shots. 58 are the farm's model's (44 without their near-copies), 23 were made by us for tests, 4 are ready-made ones of ours (the other two are in *matter and light*). Three more would not load (*portes*, *presentation*, *annee*: they ask the library for a name it has not). Then the shots were drawn by the real page, at three moments each, and looked at by one judge, who wrote the check: the page says the same as Node, with the same times. All the letters are there about 0.35 s before a text counts as whole. The yardstick is not ours: Netflix's French subtitles stay under 17 characters a second for adults, 13 for children. *True* here: over 17 from the moment all the letters are there.
+
+| Film, shot | The text | Whole for, of what it takes | Characters a second, from half of it there, from all of it there | Verdict |
+|---|---|---|---|---|
+| f03-concert, *Le tambour* (and its two near-copies) | … ce samedi, la fanfare joue. | 1.0 s of 1.5 | 21, 21 | true |
+| e-pain2, *La recette* | …et beaucoup de patience. | 0.7 s of 1.2 | 22, 23 | true |
+| e-lune, *Le rêve* | Elle l’écrit sur un carnet. | 0.8 s of 1.5 | 20, 22 | true, and a title is there with it |
+| e-concert, *La cour endormie* | la cour du lycée s’allume | 0.9 s of 1.5 | 18, 19 | true, and a title is there with it |
+| e-lune, *La fenêtre* | Ce soir, elle regarde la Lune. | 1.1 s of 1.8 | 16, 20 | true |
+| chart-1, *Le livre* | Et les livres restent. | 0.8 s of 1.2 | 15, 18 | true, by little |
+
+**8 remarks, 6 without the near-copies: 6 true, none false: kept.** All six are in films the model wrote. The ready-made films: nothing (`film-ready.test.mjs`, in English, in French and about another subject).
+
+- **One was false, and the rule was narrowed for it.** *La pâte se lève avant la ville.* (e-pain) is whole for 1.7 s of the 2.1 its seven words take: 14 or 15 characters a second, an adult has read it. The rule said a text when one word's time was missing, which is a quarter of four words and a seventh of seven. Now a quarter must be missing, and one word's time at least. The rule was set on these same films: on others it is not measured.
+- **The first way of counting was wrong.** With the 0.4 s asked of the time a text is whole, 35 texts were too short, and most of them read well: a title that takes half a second to come is seen while it comes. The 0.4 s is counted there now.
+- **What it costs:** 6,044 pictures drawn by the check in place of 5,692 (+6 %); none more for 58 films of 85, 40 more for the worst. These draw nothing, they only ask which texts are whole: a neon film was checked in 1.7 s before and after with the graphics card (RTX PRO 6000), in 78 s before and after by the processor.
+- **What the farm's model does with it** (2027-01-01, 01:13 to 01:20, spark-59f9, Qwen4 on Basalt, one draw a film; the agent's guide, the file and the remark as LOL Motion writes it, straight to the model, not through the client; two films have the form of LOL Motion's, a file a shot, the four others are one page): the texts have their time after one turn, in both tries. When the remark ended with *or write fewer words*, three of the seven lost some though the times were enough. It now asks for the times first, and every word stayed. **What a turn costs besides:** in *Le tambour* the text that comes sooner now meets a person who passes, which the check says in its turn (both tries); in *La pâte*, which is no longer said, the text went over the flour (both tries), and the first try, which wrote the whole page again, turned *eau* into *ea* in another shot. Two one-page films had shots made longer; in LOL Motion the length is in the list, which the agent is told not to write.
+
+### What comes at the same instant, and what jumps, in *matter and light*: measured, and not built (2026-12-31, 23:36 to 23:56, this computer, in Node, from the numbers each shot gives)
+
+The two other measures of the same step, on the 88 films in *matter and light* of the same folders that load (417 shots; seven files or shots do not). Tried first on three shots made to be wrong or right: three things that come together are said, the same three 0.1 s apart are not, a ball that changes place at once is said. The camera held still: with the shot's own move, a thing it passes was taken for a thing that comes.
+
+**All at the same instant** (two things or more come, all within 0.05 s): 6 remarks.
+
+| Film, shot | What comes together | Verdict |
+|---|---|---|
+| q-e-pain and its near-copy pj-pain-sq, *L’eau* | the water poured, the ground it wets | false: one gesture |
+| q-h-jazz, *Vendredi* | a light, its halo | false: one thing in two parts |
+| q-k-atelier, *L'étincelle* | a spark, its tail | false, the same |
+| q-kb-jazz, *Le cercle* | a light, the circle it draws | false, the same |
+| q-s-couleurs, *Le mélange* | green, orange, violet | true, and meant: three colours born of one turn |
+
+The words, asked the same (0.1 s): 9 shots of 93 that have two, a caption with its word each time, one of our own ready-made films among them.
+
+**A jump** (every part of a thing changes place by more than 5 % of the picture's height in no time): 11 remarks, on four things in three films.
+
+| Film, shot | What jumps | Verdict |
+|---|---|---|
+| q-h-imprimer, *Le trait*, 7 times | the nozzle, up by one layer | true, and meant: a printer does that |
+| q-k-expo-s, *Le robot* | a poster that lands | false: our own `fall` flattens a thing at once when it touches the ground |
+| q-s-imprimer, *Couche par couche*, twice | two parts of a rabbit | false: the head comes, and the names of the parts after it move by one |
+| q-s-imprimer, the same | a puff of steam | false: it goes back to its start once it is too small to see |
+
+**Not one remark of the 17 is of use to a person, so neither is built.** Each would have cost the agent a turn on a film that was right. These films don't have the two faults: the words they are written with (`spring`, `fall`, `out`) each take their time. To look at again if a film shows one.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.

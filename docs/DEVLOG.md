@@ -34,13 +34,6 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
 - **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the unit *a message sent as the last reply is being put away*; the controller's and the film panel's units, 64 passed; lint 0.
 
-## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
-
-The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
-
-- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
-- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
-
 ## 2027-01-01 (02:05): **v0.2.39, what a reader found in LOL Motion: another computer hidden in a file's address, a film on the share, a dark logo, a picture's name** (branch `rev-share`)
 
 - **An address could still hide another computer.** The check knew two slashes; Blender takes off any number, takes `\??\` as Windows does, joins an address of two halves, plays a film or a row of pictures from its path even when it is packed, and follows a film that is a list of others (`.m3u8`, `.m3u`: those names only, heard with seven others). Its `.obj` reader takes any letter over 127, a `+` or a number too large in an `.mtl` for a blank. One rule now for `.blend`, `.obj` and `.gltf` (`_host`, [client.md](context/client.md)); in doubt, refused.
@@ -53,6 +46,13 @@ The owner approved the commands and their sentence on 31 December. Trying the wa
 - **A card's form offered pictures that its booking refused** (`photo d'été (1).png`): one pattern in both places.
 - **Not a fault:** three.js missing in a film shared before its Preview was opened. Share is in the panel, whose opening shows the Preview, which copies it (`k67`, the copy taken away first).
 - **Checked:** each of these red on the code of before, then green (the sentence by Share and the forms' pattern are new names, red for want of them); 251 units of the ten files concerned, 1 failed (the picture of tutorial 70, still to be taken); harness `k24` (the share), `k51-c`, `k51-d`, `k51-o`, `k61`, `k62`, `k67`; lint 0. The turntable and the logo have no scenario in the harness: drawings and a unit. **Not looked at:** Safari, Firefox and a phone on the share; a second computer for real (the browser leads the address to this one); a Mac.
+
+## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
+
+The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
+
+- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
+- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
 
 ## 2027-01-01 (01:54), by night: **on a French computer, a film begins in French** (branch `film-language`, for v0.2.39)
 
@@ -78,6 +78,22 @@ MOTION_IDEAS_PLAN step 8, approved by the owner at 17:48. How it works, and what
 - **Seen in passing, not touched:** in *Comic*, the check judges a title by the colour of plain letters, not by its yellow, so a drawn title on a dark place can get a ground it does not need, or a remark that is false. Correcting it changes films of today.
 - **To know:** eight looks are 1.4 s apart in a shot of ten seconds: a flash between two of them is not seen.
 - **Not checked:** a real clip of ComfyQ or Blender; the farm's model told how to write such words; the ten clips on a graphics card; a Mac; EffectCraft and AniCraft on such a shot (the pictures they are given are the same with and without words, `k68`). **Not good enough yet:** one place for everyone, at the bottom left: on a tall picture a long title hides the lower half of it.
+
+## 2026-12-31 (23:36) to 2027-01-01 (02:01), by night: **a film says which text goes before it is read** (branch `motion-measures`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 9, the last three checks a film of LOL Motion makes of itself, approved by the owner at 17:48. The films, the remarks and the verdict on each: [RESULTS.md](spike/RESULTS.md) ▸ *The time to read a text*.
+
+- **Built:** `hurried` in `lol-motion.mjs`, for the flat styles. A style already said each line of a text once it is whole; the check now keeps that at each of its looks, and asks at a few more moments only where they don't show a text long enough. The styles only say, now, which texts are the labels of their bars (`lol-styles.mjs`); the agent's guides did not change by a byte.
+- **What it says:** *the text “Elle l’écrit sur un carnet.” is whole for 0.8 s only, and its 5 words take 1.5 s to read: show it sooner or let it go later; change its words only if that is not enough.* One text a shot, after all the other faults, because a page's console keeps the first 2,000 characters.
+- **What it is never asked of:** a chart, the labels of `k.bars` (the style says which they are), a text typed a letter at a time, behind a cursor or not, and, once the branch `motion-over` is in, words over a picture, which the shot's line already tells the person about. Words a person typed in the fields are protected as for every other remark: the agent is told that they stay letter for letter.
+- **Its words were tried on the farm's model:** they first ended with *or write fewer words*, and three texts of seven were shortened for nothing. The times come first now: each text has its time after one turn, every word kept. In two films of the six tried, one of them no longer said, the text that comes sooner then meets a thing that passes: the check says it, which is a second turn.
+- **The plan's figure, counted another way:** 0.4 s and 0.3 s a word, all of it asked of the time a text is whole, called 35 texts too short, most of them easy to read. The 0.4 s is counted while the text comes, and a quarter of the time must be missing, one word's at least.
+- **Seen:** the seven shots, drawn by the real page at three moments each: it says what Node said, with the same times. All the letters are there about 0.35 s before a text counts as whole, so the speeds were counted again from there: one remark of seven was false, a text of seven words that an adult has read. The rule was narrowed for it, and eight remarks are left, six without the near-copies.
+- **Cost, and a fault of mine on the way:** a neon film drawn by the processor took 85 s to check in place of 43, because each question drew the whole picture. Nothing is drawn now while only the texts are asked: 1.7 s and 1.7 s with the graphics card, 78 and 78 s without, on a busy computer.
+- **Run on `09e0f3a4`, which is `next-239` (`dcc24eb1`) merged with this, before the rule was narrowed** (it can only say less since): the units, 2,592 green and one red that was there before (tutorials whose picture is not taken yet); the harness with the graphics card, 27 of 27: `k47` (both, a shot whose words go too soon among them, and bars whose label is never said), the eighteen of `k51`, `k59` (the words), `k61`, `k63`, `k64`. At 01:10, before the merge, the four ready-made films in flat styles by their real page: 0 fault in English, in French and about another subject; the two in *matter and light* never reach this rule.
+- **Run on the last code:** the 85 films in Node, the two unit files (the unit is red without the check, and with each of twelve changes made to its rule), lint 0.
+- **Not checked:** the remark going through LOL Motion to the farm's real model and back (it was sent straight to it); a Mac; a pupil reading.
+- **Taken out, the two others:** all that comes at the same instant, and a thing that jumps, in *matter and light*. On 88 films, 417 shots, 17 remarks: a spark and its tail, a light and its halo, a printer's nozzle, our own `fall` at the ground. None of use ([RESULTS.md](spike/RESULTS.md) ▸ *What comes at the same instant*, each with its verdict). Nothing of them is in the code.
 
 
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)

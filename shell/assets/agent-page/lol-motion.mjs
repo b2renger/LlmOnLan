@@ -41,6 +41,7 @@ const say = FR ? {
   head: (/** @type {string} */ at) => `la tête de la personne est coupée par le haut de l'image à ${at} : baisse-la (y plus grand), ou recule la caméra.`,
   away: (/** @type {string} */ s) => `« ${s} » n'est jamais dans l'image. x et y se comptent en pixels depuis le coin en haut à gauche ; y, ses pieds, vers le bas.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `les textes « ${a} » et « ${b} » sont l'un sur l'autre à ${at}.`,
+  brief: (/** @type {string} */ s, /** @type {number} */ n, /** @type {string} */ whole, /** @type {string} */ must) => `le texte « ${s} » n'est entier que pendant ${whole}, et il faut ${must} pour lire ses ${n} mots : montre-le plus tôt ou laisse-le plus longtemps ; change ses mots seulement si cela ne suffit pas.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
@@ -63,6 +64,7 @@ const say = FR ? {
   head: (/** @type {string} */ at) => `the person's head is cut by the top of the picture at ${at}: put them lower (a larger y), or move the camera back.`,
   away: (/** @type {string} */ s) => `“${s}” is never in the picture. x and y count in pixels from the top left corner; y, its foot, goes down.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the texts “${a}” and “${b}” are on top of each other at ${at}.`,
+  brief: (/** @type {string} */ s, /** @type {number} */ n, /** @type {string} */ whole, /** @type {string} */ must) => `the text “${s}” is whole for ${whole} only, and its ${n} words take ${must} to read: show it sooner or let it go later; change its words only if that is not enough.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
@@ -168,6 +170,25 @@ function hear(/** @type {string} */ file) {
   return p;
 }
 
+/**
+ * The texts of a shot that go before they are read, the worst first: 0.4 s to see one, which it has while it comes, then 0.3 s a word while it is whole. Said when a quarter of that is missing, and one word's time at least.
+ * `looks`: which texts are whole at some moments of the shot, each by its key; `there(t)`: the keys at one more moment, asked only for a text those looks don't show long enough. A doubt counts as time to read.
+ * `from`: when the passage from the shot before is half done; `after`: how long the shot is still seen after its end.
+ * @param {{t: number, whole: Map<string, string>}[]} looks @param {number} seconds @param {(t: number) => Promise<Set<string>>} there @param {number} [from] @param {number} [after] @returns {Promise<{text: string, words: number, whole: number, must: number}[]>}
+ */
+export async function hurried(looks, seconds, there, from = 0, after = 0) {
+  const all = [...new Set(looks.flatMap((l) => [...l.whole.keys()]))]; const out = [];
+  for (const key of all) {
+    const stem = key.replace(/[^\p{L}#]+$/u, ''); if (all.some((x) => x !== key && x.startsWith(stem))) continue;   // written a letter at a time, behind a cursor or not: each step of it is a text
+    const i = looks.findIndex((l) => l.whole.has(key)); const j = looks.findLastIndex((l) => l.whole.has(key)); const text = String(looks[j].whole.get(key)); const words = (text.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; const must = 0.3 * words; const least = Math.min(must - 0.3, 0.75 * must);
+    let whole = looks[j].t - Math.max(from, looks[i].t); if (whole >= least) continue;
+    const edge = async (/** @type {number} */ yes, /** @type {number} */ no) => { for (let n = 0; n < 4; n += 1) { const t = (yes + no) / 2; if ((await there(t)).has(key)) yes = t; else no = t; } return no; };
+    const begins = await edge(looks[i].t, i ? looks[i - 1].t : 0); const ends = await edge(looks[j].t, j < looks.length - 1 ? looks[j + 1].t : seconds);
+    whole = Math.max(0, ends - Math.max(from, begins)) + (ends >= seconds ? after : 0); if (whole < least) out.push({ text, words, whole, must });
+  }
+  return out.sort((a, b) => a.whole - a.must - b.whole + b.must);
+}
+
 // ---- the film ------------------------------------------------------------------------------------------------------
 
 /**
@@ -204,7 +225,7 @@ export async function film(o) {
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => null)));   // a canvas does not wait for a font by itself
 
   // Drawn apart, then shown at once: a shot that waits for its clip never shows half a picture.
-  /** @type {null | {s: string, x: number, y: number, w: number, h: number, size: number}[]} */ let texts = null;
+  /** @type {null | {s: string, x: number, y: number, w: number, h: number, size: number}[]} */ let texts = null; /** @type {Set<string>|null} */ let whole = null;   // `whole`: only which texts are, while the check asks for nothing else
   const few = document.createElement('canvas'); few.width = 8; few.height = 4; const bg = /** @type {G} */ (few.getContext('2d', { willReadFrequently: true }));
   const sheet = () => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -216,8 +237,8 @@ export async function film(o) {
     };
     // What a style puts: a title that goes over somebody is hard to read, and the maker of the film does not see it.
     /** @type {any} */ (g).lolThing = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {{way: number, x: number}|null} */ walks) => { if (texts) { const n = texts.length; put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], H); if (texts.length > n) Object.assign(/** @type {any} */ (texts[n]), { thing: true, walks }); } };
-    // A style draws a line of text letter by letter: it says the whole line once.
-    /** @type {any} */ (g).lolText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ faint, /** @type {string} */ block) => { if (texts) { const n = texts.length; put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], size); if (faint && texts.length > n) Object.assign(/** @type {any} */ (texts[n]), { faint, block, ground: !!on.s && on.s.grounds.has(block) }); } };
+    // A style draws a line of text letter by letter: it says the whole line once. `label`: of a chart, whose time to read is never asked.
+    /** @type {any} */ (g).lolText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ faint, /** @type {string} */ block, /** @type {boolean} */ label) => { if (whole) whole.add(block); if (texts) { put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], size); Object.assign(/** @type {any} */ (texts[texts.length - 1]), { block, label, ...(faint ? { faint, ground: !!on.s && on.s.grounds.has(block) } : {}) }); } };
     /** A text the check found hard to read here: the style puts a ground behind it. */
     /** @type {any} */ (g).lolGround = (/** @type {string} */ block) => !!on.s && on.s.grounds.has(block);
     /** The colour behind a line of text, before it is drawn; only while the check looks. */
@@ -247,6 +268,7 @@ export async function film(o) {
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset(); to.s = whose = s; dark = 0;
+    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn, and a glow drawn by the processor costs a second
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s || (veiled && s.own)) return;
@@ -323,14 +345,21 @@ export async function film(o) {
     bare = true;
     for (const f of sounds) if (!f.loop && f.at + f.buffer.duration > total + 0.25) fault(say.long(f.file, secs(f.at + f.buffer.duration), secs(total)));
     const every = Math.max(1, Math.ceil(shots.reduce((s, x) => s + Math.max(4, Math.min(10, Math.round(x.seconds * 2))), 0) / 48));
-    /** @type {typeof strip} */ const all = [];
+    /** @type {typeof strip} */ const all = []; /** @type {Map<Shot, {t: number, whole: Map<string, string>}[]>} */ const looks = new Map();   // the whole texts of each shot, at each look
     for (const s of shots) {
       // A text hard to read gets a ground: the shot is then looked at again, with it.
       judged = s; for (let more = true; more;) { const had = s.grounds.size; const first = all.length; await checkShot(s); more = s.grounds.size > had; if (more) all.length = first; }
     }
+    // The time to read, last: a page's console keeps the first lines, and a shot that fails counts more. The film stops on its last picture. Not a chart's: it knows how long it needs (lol-chart.mjs);
+    // nor of words over a picture or a clip (`lettered`): the person wrote them, and is told on the shot's line (lol-film.mjs). ponytail: a text held over a cut is judged in each of its shots; none of 85 films has one.
+    for (const [i, s] of shots.entries()) {
+      judged = s; const there = async (/** @type {number} */ t) => { /** @type {Set<string>} */ const seen = new Set(); await alone(async () => { whole = seen; hands = 0; pace('draft'); try { await paint(work, s, t); } finally { whole = null; hands = 2; } }); await breathe(); return seen; };
+      const [x] = s.own || s.lettered ? [] : await hurried(looks.get(s) || [], s.seconds, there, s.fade / 2, i < shots.length - 1 ? shots[i + 1].fade / 2 : 0.4).catch(() => []);
+      if (x) fault(`${say.shot(s.name)}${FR ? ' : ' : ': '}${say.brief(x.text, x.words, secs(x.whole), secs(x.must))}`);
+    }
     async function checkShot(/** @type {Shot} */ s) {      // what the agent drew: the work done by hand is not its to correct
       const n = Math.max(4, Math.min(10, Math.round(s.seconds * 2 / every)));
-      const who = say.shot(s.name); const had = s.grounds.size;
+      const who = say.shot(s.name); const had = s.grounds.size; /** @type {{t: number, whole: Map<string, string>}[]} */ const mine = []; looks.set(s, mine);
       /** @type {Uint8ClampedArray|null} */ let first = null; /** @type {Uint8ClampedArray|null} */ let before = null; /** @type {any[]} */ let read = [];
       let most = -1; let empty = true; let broke = false; let firstT = 0; let beforeT = 0;
       /** @type {Set<string>} */ const told = new Set(); /** @type {Map<string, {n: number, in: boolean}>} */ const put = new Map();   // each subject: how often it was put, and whether it was ever in the picture
@@ -347,7 +376,7 @@ export async function film(o) {
           const moved = before ? changed(before, px) : null;
           if (moved !== null && beforeT >= s.start + s.fade) most = Math.max(most, moved);      // the passage from the shot before is no movement of this one; a shot too short to be seen twice after it is not judged
           if (!first) { first = px; firstT = t; }
-          words(who, t, read, seen, told, s);
+          words(who, t, read, seen, told, s); /** @type {Map<string, string>} */ const lines = new Map(); for (const b of /** @type {any[]} */ (seen)) if (b.block && !b.label) { const l = lines.get(b.block) || ''; if (!l.includes(b.s)) lines.set(b.block, `${l} ${b.s}`.trim()); } mine.push({ t: t - s.start, whole: lines });
           /** @type {Record<string, number>} */ const nth = {};
           for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false }; p.n += 1; p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
           before = px; beforeT = t; read = seen; if (s.hand) await seek(t);
@@ -357,7 +386,7 @@ export async function film(o) {
         });
         await breathe();
       }
-      if (broke || s.grounds.size > had) return;
+      if (broke) mine.length = 0; if (broke || s.grounds.size > had) return;
       await alone(async () => { hands = 0; pace('draft'); await seek(firstT); hands = 2; if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
       // What a shot knows of itself and its picture does not show: lol-scene.mjs, a thing cut, hidden or in the air.
       if (s.check) await alone(async () => { try { for (const x of await s.check(of(s))) fault(`${who}${FR ? ' : ' : ': '}${x}`); } catch (e) { fault(`${who}${FR ? ' : ' : ': '}${String((e && /** @type {any} */ (e).message) || e)}`); } });
