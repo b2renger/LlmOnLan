@@ -125,6 +125,8 @@ export function createSandbox(o = {}) {
   let pingTimer = 0;
   let graceTimer = 0;
   let missed = 0;
+  /** What `run` drew last, and in which guest: a picture asked of another guest is drawn again there (`snapshot`). @type {{req: any, gen: number}|null} */
+  let drawn = null;
   let disposed = false;
   let blocked = false;
   /** @type {number[]} */ let rebuilds = [];
@@ -808,6 +810,7 @@ export function createSandbox(o = {}) {
         css: req.css === undefined ? '' : String(req.css),
         size,
       }, req.timeoutMs || T.run, req.signal);
+      drawn = out.ok ? { req, gen: g } : null;
       if (out && out.timeout && gen === g) await onStall('run-timeout');
       else if (state !== 'disabled' && state !== 'booting') setState(frame ? 'ready' : 'idle');
       // `timeout`: the code never answered (a loop), which a caller may count as the code's own error (review n° 30 M2).
@@ -816,16 +819,21 @@ export function createSandbox(o = {}) {
 
     /** A PNG of what the guest painted: the first canvas, or the root rasterised through an SVG
      * foreignObject when a sketch drew plain DOM. Null (never a throw) when there is no picture.
+     * The guest that drew can be gone by then, and not by its sketch's fault (another guest's loop ended their process, a slow
+     * computer missed two pings): the new one draws the sketch again, once.
      * @param {{maxPx?: number, timeoutMs?: number, signal?: AbortSignal}} [req]
      * @returns {Promise<{dataUrl: string, w: number, h: number}|null>} */
     async snapshot(req = {}) {
-      if (!frame || state === 'disabled') return null;
       const maxPx = Math.min(Number(req.maxPx) || LIMITS.maxPx, LIMITS.maxPx);
-      const g = gen;
-      const out = await ask('snapshot', { maxPx }, req.timeoutMs || T.snapshot, req.signal);
-      if (out && out.timeout) { if (gen === g) await onStall('snapshot-timeout'); return null; }
-      if (!out || !out.dataUrl) return null;
-      return { dataUrl: out.dataUrl, w: out.w || 0, h: out.h || 0 };
+      for (let again = false; state !== 'disabled'; again = true) {
+        const g = gen;
+        const out = frame ? await ask('snapshot', { maxPx }, req.timeoutMs || T.snapshot, req.signal) : null;
+        if (out && out.timeout && gen === g) { await onStall('snapshot-timeout'); return null; }
+        if (out && out.dataUrl) return { dataUrl: out.dataUrl, w: out.w || 0, h: out.h || 0 };
+        if (again || !drawn || drawn.gen === gen || (req.signal && req.signal.aborted)) return null;
+        if (!(await this.run({ ...drawn.req, signal: req.signal })).ok) return null;
+      }
+      return null;
     },
 
     /** Live knob values, no re-run. */

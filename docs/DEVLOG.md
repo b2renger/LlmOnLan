@@ -11,6 +11,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2027-01-01 (06:43), by night: **v0.2.39 is not offered: GitHub's Mac is not green** (`375811b2`, run 53089610613, two attempts)
 
+## 2027-01-01 (06:26), by night: **a drawing whose page went away before its picture is drawn again, once** (`picture-again`, for v0.2.40)
+
+- **Seen on GitHub's Mac** (the first attempt of 53089610613 on `375811b2`, 529 of 530): a *Preview* said *the sandbox ran it but there was nothing to photograph*, of a page that had drawn.
+- **Why, read in the code and made again in a unit:** the closed page that draws can go between its drawing and its picture, when it misses two pings of a second on a slow computer, or when another page's loop ends the process they share. A new one is started, which has drawn nothing; its picture was asked, or none at all, and the box blamed the code. That this is what happened on that Mac is likely, not proven: its log does not say it.
+- **Corrected in `host.mjs` ▸ `snapshot`,** for the *Preview* and the *Render* boxes alike: it remembers what `run` drew and in which page; asked of another one, it draws again there, once. The test fails on the code of before; 1,008 units of the sandbox, the graph and the Computer pass, and lint.
+- **What it costs:** a sketch that draws and then loops spends two of the three restarts that pause the sandbox for a minute, instead of one. A loop in its first lines spends one, as before.
+- **Also measured, nothing to change:** after our words on a cut reply, 12 answers of Qwen4 and 8 of Muse Glimmer, half of them with *in the language of my request* added: none came in English.
+
+## 2027-01-01 (06:03), by night: **LOL Vibe: a plan comes in the person's language; LOL Motion: a film's card opens its conversation** (branch `next-240`, for the version after v0.2.39)
+- **Plan first, in French.** The sentence that LlmOnLan puts before the person's words (`PLAN_PROMPT`, `studio.ts`) is ours and in English. Asked for a page in French with *Plan first*, the school's Qwen4 (spark-59f9) wrote the plan in English 4 times of 12. With one more sentence, *"Write the plan in the language of my request, which comes now."*, 0 of 12, the two asked in turn on the same six requests, twice each. One unit holds the sentence. The switch for goals has the same shape: six goals in French were answered in French without the clause (and six with it), so it stays as it is.
+- **A film's card opened an empty chat.** With a film's chat open in LOL Vibe, *New chat* makes an empty chat of the same project; the film's card in LOL Motion then opened that one, the newest, and the film's conversation was only to be found in LOL Vibe's list. Seen because a new step of `k51-a` asked its question in the wrong chat. The card now opens the newest chat **that holds a message**; the scenario says so (red before, green after).
+- **The step that had never run** (what was put back is told to the agent with the next message, once) runs in `k51-a`, in the film's own chat.
+- **The joined branch so far:** lint 0; 2,623 units passed in one process, one left out, and **nothing left in the temporary folder**; `k51`, `k58` and the planning scenarios: 22 of 23, the last one being that step. The film page that stayed silent once: looked for in 18 more runs of `k60`, not seen again. Its cause is not known.
+
+
 - **On this computer, all of it passes on that commit:** 2,616 units in one process, 530 scenarios of 530, the packed client's release check, a data folder of v0.2.38 opened by it.
 - **On the Mac:** 529 of 530, then 528. Three scenarios, red once each, green in the other attempt; none of them had been red there for these reasons before.
   - `k5-creative-write-boxes…`: very likely a fault of the product, made again in a unit and corrected on `next-240` (`356ca5b1`).
