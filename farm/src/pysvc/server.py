@@ -398,7 +398,8 @@ def _table(t, lines, words):
     mine = sorted(k for row in cells for c in row for k in c)
     if mine != [k for k, l in enumerate(lines) if inside(l[0])]:   # a sentence of the page runs over two cells
         return None
-    if any(sum(bool(re.fullmatch(r"[-–−+\s]*\d[\d\s.,%]*", lines[k][1])) for k in c) > 1 for row in cells for c in row):   # rows that no line shows
+    number = lambda k: bool(re.fullmatch(r"[-–−+\s]*\d[\d\s.,%]*", lines[k][1]))
+    if any(len(c) > 1 and all(map(number, c)) for row in cells for c in row):   # rows that no line shows
         return None
     rows = [[" ".join(" ".join(lines[k][1] for k in c).split()) for c in row] for row in cells]
     used = [i for i, c in enumerate(zip(*rows)) if any(c)]   # the others are the white beside a coloured table
@@ -406,8 +407,9 @@ def _table(t, lines, words):
     # A frame around a text: one column, or mostly empty.
     if min(len(rows), len(used)) < 2 or 2 * sum(bool(c) for r in rows for c in r) < t.row_count * (used[-1] + 1 - used[0]):
         return None
-    # Two lists side by side: each has its own lines, so no column has a cell on every row (a title over the whole table aside).
-    if all(any(not r.cells[i] for r in t.rows if max((c[2] - c[0] for c in r.cells if c), default=0) < 0.9 * box.width) for i in used):
+    # Two lists side by side: each has its own lines, out of step with the other's.
+    begins = [[bool(row.cells[i]) for i in used] for row in t.rows]
+    if len(used) == 2 and sum(sorted(pair) == [[False, True], [True, False]] for pair in zip(begins, begins[1:])) > 2:
         return None
     # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
     bold = all(lines[k][2] for c in next(filter(any, cells)) for k in c) and any(map(str.isalpha, "".join(rows[0])))

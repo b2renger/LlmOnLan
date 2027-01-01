@@ -168,11 +168,19 @@ def no_lines(boxes, write):
 check("PDF: rows that no line shows are not one row", page(no_lines), ["avec RMI", "134 309", "9 157", "avec API", "10 827", "533", "Total", "145 136", "9 690"])
 
 
+def books(boxes, write):
+    boxes([60, 260, 460], [80, 160, 180])
+    for n, v in enumerate(["Un long titre, éd. nouvelle,", "2004", "Un autre long titre, éd.,", "2007"]):
+        write(64, 94 + 18 * n, v)
+    write(264, 94, "Un film"), write(64, 174, "Un roman"), write(264, 174, "Un tableau")
+check("PDF: a list of books, a year alone on its line, is a cell", page(books), ["Un long titre, éd. nouvelle, 2004 Un autre long titre, éd., 2007 | Un film", "Un roman | Un tableau"])
+
+
 def two_lists(boxes, write):
-    boxes([60, 260], [80, 120, 140, 180]), boxes([260, 460], [80, 100, 140, 160, 180])
-    for n, (x, y) in enumerate([(64, 94), (64, 134), (64, 154), (264, 94), (264, 114), (264, 154), (264, 174)]):
+    boxes([60, 260], [80, 110, 140, 170, 200]), boxes([260, 460], [80, 125, 155, 185, 200])
+    for n, (x, y) in enumerate([(64, 94), (64, 124), (64, 154), (64, 184), (264, 94), (264, 139), (264, 169), (264, 196)]):
         write(x, y, f"Métier {n}")
-check("PDF: two lists side by side are not a table", page(two_lists), [f"Métier {n}" for n in range(7)])
+check("PDF: two lists side by side are not a table", page(two_lists), [f"Métier {n}" for n in range(8)])
 
 
 def raised(boxes, write):
