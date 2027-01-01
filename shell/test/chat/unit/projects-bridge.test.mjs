@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createMemoryProjects, validateRel as memValidateRel } from '../../../renderer/chat/projects/memory.mjs';
-import { createProjects, renderNotice, install, saveAtQuit, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
+import { createProjects, renderNotice, install, saveAtQuit, windowDoor, writeByHand, lastByHand } from '../../../renderer/chat/projects/bridge.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { createApp } from '../../../renderer/chat/core/app.mjs';
 import { EV } from '../../../renderer/chat/core/events.mjs';
@@ -303,5 +303,11 @@ export default (test) => {
     } finally {
       if (saved === undefined) delete globalThis.window; else globalThis.window = saved;
     }
+  });
+  test('bridge: what the person writes by hand goes in its order, and a write that fails holds back neither the next one nor who waits', async () => {
+    /** @type {string[]} */ const done = []; const slow = (/** @type {string} */ x) => new Promise((k) => setTimeout(() => { done.push(x); k(x); }, 20));
+    const bad = writeByHand('p1', async () => { await slow('first'); throw new Error('no disk'); }); const good = writeByHand('p1', () => slow('second'));
+    await assert.rejects(bad, /no disk/); await lastByHand('p1'); assert.deepEqual([done, await good, lastByHand('p2')], [['first', 'second'], 'second', undefined]);
+    await writeByHand('p1', async () => { throw new Error('no disk'); }).catch(() => {}); await lastByHand('p1');
   });
 };

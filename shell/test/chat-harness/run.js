@@ -341,6 +341,7 @@ async function main() {
         if (args.show) electronArgs.push('--show');
         if (args.reduced) electronArgs.push('--force-prefers-reduced-motion');
         /** @type {string[]} */ const consoleErrors = [];
+        let gpuLost = 0; /** @type {string[]} */ const gpuLostIn = [];
         const electron = spawn(electronBin, electronArgs, { env, stdio: ['ignore', 'pipe', 'pipe'] });
         children.push(electron);
         electron.stdout.on('data', (d) => process.stdout.write(`[electron] ${d}`));
@@ -348,6 +349,9 @@ async function main() {
             const s = String(d);
             if (/DevTools listening|Autofill|GPU stall|dbus|libva|Fontconfig/i.test(s)) return;
             process.stderr.write(`[electron!] ${s}`);
+            // A scenario can stay green and take the graphics program down with it: the next one then has no 3D, and is the red one
+            // (k51-b and k51-d on GitHub's Mac, 46 runs of 51, 2027-01-01).
+            if (/\[Device\] is lost|GPU process exited unexpectedly/.test(s)) gpuLost++;
             // An error of the main process fails the scenario as one of the page does: v0.2.35's freeze went out unseen for
             // the want of it (2026-12-31).
             const main = /(?:main process error:|\[window-end-guest\]) (.{0,300})/.exec(s); if (main) consoleErrors.push(`main process: ${main[1]}`);
@@ -493,8 +497,10 @@ async function main() {
                 error = e && e.message ? e.message : String(e);
             }
             const line = { scenario: s.name, ok, ms: Date.now() - started };
-            if (error) { line.error = error; failures.push({ scenario: s.name, error }); }
+            // What the page said, the errors the scenario allows too: a film's page that stayed silent for 40 s left no trace (k60, 2027-01-01).
+            if (error) { line.error = error; if (consoleErrors.length) line.console = consoleErrors.slice(-8).map((x) => String(x).slice(0, 300)); failures.push({ scenario: s.name, error }); }
             if (notes.length) line.notes = notes.slice();
+            if (gpuLost) { line.gpuLost = gpuLost; gpuLostIn.push(s.name); gpuLost = 0; }
             if (s.perf && result) line.metrics = result;
             console.log(JSON.stringify(line));
         }
@@ -506,6 +512,7 @@ async function main() {
             console.log(`[run] FAILED (${failures.length}):`);
             for (const f of failures) console.log('[run]   ' + f.scenario + ': ' + String(f.error).split(String.fromCharCode(10))[0].slice(0, 200));
         }
+        if (gpuLostIn.length) console.log(`[run] the graphics program was lost during ${gpuLostIn.length} (look there first, green or not): ${gpuLostIn.join(', ')}`);
         console.log(`[run] ${chosen.length - failed - skipped} passed, ${failed} failed${skipped ? `, ${skipped} skipped` : ''}`);
         exitCode = failed ? 1 : 0;
     } catch (e) {

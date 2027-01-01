@@ -58,7 +58,7 @@ const say = (m) => { if (process.connected) process.send(m, () => { /* gone mean
 const words = (blocks) => (Array.isArray(blocks) ? blocks : []).filter((b) => b && b.type === 'text').map((b) => b.text).join('\\n\\n').trim();
 const chain = (e) => { const out = []; for (let x = e; x && out.length < 6; x = x.cause) out.push([x.code, x.message].filter(Boolean).join(' ')); return out.join(': '); };
 const OWN = ['skill-catalog', 'runtime-context'];   // messages that dsh writes in the person's name: its list of skills, the folder and the date
-const doing = new Map();   // session -> the compaction under way: what there was before it, its summary
+const doing = new Map();   // session -> the compaction under way: what there was before it, its summary, and how many events of dsh's one word of ours answers for (\`of\`: studio.ts counts them on its stdout)
 const byHand = new Map();  // the number of a "Compact now" -> what stops it
 if (process.channel) process.channel.unref();   // the agent ends when LlmOnLan closes its input, not when this channel does
 export const name = 'lol-memory';
@@ -81,24 +81,25 @@ export function apply(ctx) {
       if (event.type === 'assistant/message') tell(session);
       else if (event.type === 'compaction/prune') {
         // Long results of tools are cut first, all at once; that may be enough, and then nothing is summed up.
-        if (doing.has(id)) return;
-        const d = { before: look(session).used, open: false, summary: '' };
+        const was = doing.get(id);
+        if (was) { was.of++; return; }
+        const d = { before: look(session).used, open: false, summary: '', of: 1 };
         doing.set(id, d);
-        queueMicrotask(() => { if (d.open) return; doing.delete(id); say({ lol: 'compacted', session: id, before: d.before, after: look(session).used, trimmed: true }); tell(session); });
+        queueMicrotask(() => { if (d.open) return; doing.delete(id); say({ lol: 'compacted', session: id, of: d.of, before: d.before, after: look(session).used, trimmed: true }); tell(session); });
       } else if (event.type === 'compaction/start') {
-        const d = doing.get(id) || { before: look(session).used, summary: '' };
-        d.open = true;
+        const d = doing.get(id) || { before: look(session).used, summary: '', of: 0 };
+        d.open = true; d.of++;
         doing.set(id, d);
         if (event.data.turn !== null) say({ lol: 'compacting', session: id });
       } else if (event.type === 'compaction/summary') {
         const d = doing.get(id);
         if (d) d.summary = words(event.data.summary);
       } else if (event.type === 'compaction/end') {
-        const d = doing.get(id) || { before: 0, summary: '' };
+        const d = doing.get(id) || { before: 0, summary: '', of: 1 };
         if (event.data.turn === null) { d.after = look(session).used; return; }   // by hand: the answer below says it
         doing.delete(id);
-        if (event.data.error) say({ lol: 'compacted', session: id, why: String(event.data.error).slice(0, 400) });
-        else say({ lol: 'compacted', session: id, before: d.before, after: look(session).used, summary: d.summary });
+        if (event.data.error) say({ lol: 'compacted', session: id, of: d.of, why: String(event.data.error).slice(0, 400) });
+        else say({ lol: 'compacted', session: id, of: d.of, before: d.before, after: look(session).used, summary: d.summary });
         tell(session);
       }
     } catch (e) { doing.delete(id); process.stderr.write('lol-memory: ' + (e && e.message) + '\\n'); }

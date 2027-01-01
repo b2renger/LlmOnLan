@@ -206,6 +206,15 @@ export default (/** @type {any} */ test) => {
       }
       const g = await ends(r, 'rounds 2 gets full told late 1500', { goal: true });
       assert.deepEqual([g.compact, g.after, g.reason], [BOTH, 0, 'completed'], 'a goal');
+      // Only shortened, two results at once: dsh says each on its stdout, the plugin one word for both, 1.5 s late.
+      const t = await ends(r, 'gets trimmed told late 1500');
+      assert.deepEqual([t.compact, t.after, t.reason], [['compacted'], 0, 'completed'], 'only shortened');
+      // Shortened, then summed up at once: one word for the three, and nothing is waited for after it, whichever of the two roads is read first.
+      for (const ms of [0, 300]) {
+        const b = await ends(r, `gets trimmed then summed told late ${ms}`);
+        assert.deepEqual([b.compact, b.after, b.reason], [BOTH, 0, 'completed'], `shortened and summed up, ${ms} ms late`);
+        assert.ok(b.ms < 1500, `${b.ms} ms`);
+      }
     } finally { await r.over(); }
   }, { timeoutMs: 40000 });
 
@@ -215,6 +224,9 @@ export default (/** @type {any} */ test) => {
       const e = await ends(r, 'gets full never told');
       assert.deepEqual([e.compact, e.reason], [[], 'completed']);
       assert.ok(e.ms > 1800 && e.ms < 5000, `${e.ms} ms`);
+      const t = await ends(r, 'gets trimmed never told');
+      assert.deepEqual([t.compact, t.reason], [[], 'completed']);
+      assert.ok(t.ms > 1800 && t.ms < 5000, `only shortened: ${t.ms} ms`);
       const g = await ends(r, 'goal-stall gets full never told', { goal: true });
       assert.deepEqual([g.compact, g.reason], [[], 'stalled']);
       assert.ok(g.ms > 2100 && g.ms < 6000, `${g.ms} ms`);
@@ -257,8 +269,10 @@ export default (/** @type {any} */ test) => {
         const last = JSON.stringify(messages.slice(messages.map((m) => m.role).lastIndexOf('assistant') + 1));   // dsh adds a word of its own after the person's
         const content = /acting as a compaction engine/.test(JSON.stringify(messages[messages.length - 1])) ? '## Primary Request and Intent\n- the colours are teal and sand' : /tell a long story/.test(last) ? long : 'Yes.';
         const tokens = Math.ceil(raw.length / 4), out = Math.ceil(content.length / 4);
+        // It reads three long files, then answers: what it read fills its memory, and dsh shortens it.
+        const calls = /read the long files/.test(last) && messages[messages.length - 1].role !== 'tool' ? [1, 2, 3].map((n) => ({ index: n - 1, id: `r${n}`, type: 'function', function: { name: 'read', arguments: JSON.stringify({ file_path: path.join(r.dir, `long-${n}.txt`) }) } })) : null;
         res.writeHead(200, { 'content-type': 'text/event-stream' });
-        for (const [d, end] of [[{ role: 'assistant', content }, null], [{}, 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: tokens, completion_tokens: out, total_tokens: tokens + out } } : {}) })}\n\n`);
+        for (const [d, end] of [[calls ? { role: 'assistant', content: null, tool_calls: calls } : { role: 'assistant', content }, null], [{}, calls ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: tokens, completion_tokens: out, total_tokens: tokens + out } } : {}) })}\n\n`);
         res.end('data: [DONE]\n\n');
       });
     });
@@ -292,6 +306,13 @@ export default (/** @type {any} */ test) => {
       for (let i = 0; i < 4 && !auto; i++) auto = (await r.say('tell a long story again')).recs.find((x) => x.kind === 'compacted');
       assert.ok(auto && auto.before >= before.compactAt && auto.after < before.compactAt && /teal and sand/.test(auto.summary), JSON.stringify(auto));
       console.log(`     by itself: ${auto.before} → ${auto.after}`);
+
+      for (const n of [1, 2, 3]) fs.writeFileSync(path.join(r.dir, `long-${n}.txt`), `${n} a line of a long file, with its words\n`.repeat(700));
+      const from = r.got.length, trimmed = (await r.say('read the long files')).recs.filter((x) => x.kind === 'compacted' && x.trimmed);
+      assert.equal(trimmed.length, 1, 'three results shortened, one line'); assert.ok(trimmed[0].before - trimmed[0].after > 10000, JSON.stringify(trimmed));
+      const its = r.got.slice(from), held = its.find((m) => m.done).at - its.filter((m) => m.rec && m.rec.kind === 'end').pop().at;
+      assert.ok(held < 1500, `dsh says each of the three, and our one word answers for all: nothing is waited for (${held} ms)`);
+      console.log(`     only shortened: ${trimmed[0].before} → ${trimmed[0].after}, the end held ${held} ms`);
     } finally { farm = false; await r.over(); server.close(); }
   }, { timeoutMs: 120000 });
 };

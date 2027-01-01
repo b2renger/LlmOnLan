@@ -120,15 +120,38 @@ export default (test) => {
     fs.symlinkSync(away, at('latest'), 'junction'); fs.writeFileSync(at('b.txt'), 'B2');
     const v2 = await G.commitAll(dir, 'Agent: second', G.AGENT, '', true); assert.deepEqual((await G.changes(dir, v2)).map((f) => f.path), ['b.txt']);
     await G.restore(dir, v1); assert.equal(fs.readFileSync(at('b.txt'), 'utf8'), 'B1', 'a link that no version speaks of is in nobody\'s way');
-    // A folder that was there, a link now: going back would write in the other place.
+    // A folder that was there, a link now: what it leads to is neither written nor taken away, the other files come back, and the link is named.
+    const went = async (/** @type {string} */ oid) => { /** @type {Set<string>} */ const left = new Set(); await G.restore(dir, oid, left); return [...left]; };
     fs.rmSync(at('build'), { recursive: true }); fs.symlinkSync(away, at('build'), 'junction'); fs.writeFileSync(at('b.txt'), 'B3');
-    await assert.rejects(G.restore(dir, v1), /“build” is a link to another place/);
-    assert.deepEqual([fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), fs.readFileSync(at('b.txt'), 'utf8')], ['not of the project', 'B3'], 'nothing was written, there or here');
+    assert.deepEqual(await went(v1), ['build']); assert.equal(fs.readFileSync(at('b.txt'), 'utf8'), 'B1');
+    assert.deepEqual([fs.readdirSync(away), fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), fs.lstatSync(at('build')).isSymbolicLink()], [['a.txt'], 'not of the project', true]);
     fs.unlinkSync(at('build')); fs.unlinkSync(at('latest'));
     fs.symlinkSync(path.join(away, 'never there'), at('broken'), 'junction'); await G.restore(dir, v1); assert.equal(fs.readFileSync(at('build/a.txt'), 'utf8'), 'A1'); fs.unlinkSync(at('broken'));
     // A link to a file: the other place's file keeps its words (going back wrote the link's own path in it).
     try { fs.rmSync(at('b.txt')); fs.symlinkSync(path.join(away, 'a.txt'), at('b.txt'), 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
-    await assert.rejects(G.restore(dir, v1), /“b\.txt” is a link/); assert.equal(fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), 'not of the project');
+    assert.deepEqual(await went(v1), ['b.txt']); assert.equal(fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), 'not of the project');
+  });
+
+  test('project git: a project that holds a link to a file goes back: its other files do, and the link stays as it is', async () => {
+    const dir = tmp('with-link'); const away = tmp('its-place'); const at = (/** @type {string} */ n) => path.join(dir, n); const there = path.join(away, 'a.txt'); fs.writeFileSync(there, 'not of the project');
+    const back = async (/** @type {string} */ oid) => { fs.writeFileSync(at('b.txt'), 'later'); /** @type {Set<string>} */ const left = new Set(); await G.restore(dir, oid, left); assert.equal(fs.readFileSync(there, 'utf8'), 'not of the project'); return [fs.readFileSync(at('b.txt'), 'utf8'), ...left]; };
+    fs.writeFileSync(at('b.txt'), 'B0'); const v0 = await G.commitAll(dir, 'You: no link yet', G.PERSON);
+    try { fs.symlinkSync(there, at('l.txt'), 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
+    fs.writeFileSync(at('b.txt'), 'B1'); const v1 = await G.commitAll(dir, 'Agent: with the link', G.AGENT); const isLink = () => fs.lstatSync(at('l.txt')).isSymbolicLink();
+    assert.deepEqual(await back(v1), ['B1'], 'the link is as it was: nothing to say'); assert.ok(isLink());
+    assert.deepEqual(await back(v0), ['B0', 'l.txt'], 'a link made since stays, and is named'); assert.ok(isLink());
+    // The link is gone, or a file of the person's is in its place: its address was written there as if it were a text.
+    fs.unlinkSync(at('l.txt')); assert.deepEqual(await back(v1), ['B1', 'l.txt']); assert.equal(fs.existsSync(at('l.txt')), false);
+    fs.writeFileSync(at('l.txt'), 'mine'); assert.deepEqual(await back(v1), ['B1', 'l.txt']); assert.equal(fs.readFileSync(at('l.txt'), 'utf8'), 'mine');
+  });
+
+  test('project git: a link to a file that did not change makes no version; one that leads elsewhere does', async () => {
+    const dir = tmp('same-link'); const away = tmp('linked'); const at = path.join(dir, 'l.txt'); for (const n of ['a.txt', 'b.txt']) fs.writeFileSync(path.join(away, n), n);
+    try { fs.symlinkSync(path.join(away, 'a.txt'), at, 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
+    const v1 = await G.commitAll(dir, 'Agent: a link', G.AGENT); assert.match(v1, G.OID_RE);
+    assert.equal(await G.commitAll(dir, 'Agent: an answer only', G.AGENT), null, 'nothing changed: the same link');
+    fs.writeFileSync(path.join(away, 'a.txt'), 'the other place changed'); assert.equal(await G.commitAll(dir, 'Agent: an answer only', G.AGENT), null, 'what it leads to is not the project\'s');
+    fs.unlinkSync(at); fs.symlinkSync(path.join(away, 'b.txt'), at, 'file'); assert.match(await G.commitAll(dir, 'Agent: another place', G.AGENT), G.OID_RE);
   });
 
   test('project git: what History would lose is named, by content and not by name', async () => {

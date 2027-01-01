@@ -247,8 +247,8 @@ export function createSession(app, host) {
         if (!host) return null;
         if (!sandboxMount) {
           sandboxMount = document.createElement('div');
-          sandboxMount.className = 'sandbox-mount';
-          host.appendChild(sandboxMount);
+          sandboxMount.className = 'sandbox-mount comp-sandbox';
+          document.body.appendChild(sandboxMount);   // not in the Computer, which has no layout while LOL Vibe is on screen: a page's graph then drew in a frame of 0 x 0 (k69)
         }
         sandbox = createSandbox({ app });
         sandbox.mount(sandboxMount);

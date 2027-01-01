@@ -3,11 +3,12 @@
 // drawn: the card and the canvas only note what they are told. Found by the review of 2026-12-31, on films of the farm's model.
 import assert from 'node:assert/strict';
 
-let sent = null; let uploads = 0; let told = []; const lost = [];
+let sent = null; /** What the card was last given by name: lampC, bloom, mirror. */ const given = {}; let uploads = 0; let told = []; const lost = [];
 /** The stand-in of a card is reset, as a real one is when its driver restarts. */ const lose = () => lost.splice(0).forEach((f) => f());
 const gl = () => new Proxy({}, { get: (o, k) => {
   if (k in o) return o[k]; if (/^[A-Z0-9_]+$/.test(String(k))) return k;
   if (k === 'getUniformLocation') return (_p, n) => n; if (k === 'uniform4fv') return (n, d) => { if (String(n).startsWith('F')) sent = Float32Array.from(d); };
+  if (/^uniform[134]f$/.test(String(k))) return (n, ...v) => { given[n] = v.map((x) => Number(x.toFixed(4))); };
   if (/^tex(Sub)?Image2D$/.test(String(k))) return (...a) => { if (a[a.length - 1] !== null) uploads += 1; };   // null: room made for the picture itself, which changes size with the card's speed
   if (/InfoLog$/.test(String(k))) return () => ''; if (k === 'getParameter') return () => 16384;
   return () => ({}); }, set: (o, k, v) => { o[k] = v; return true; } });
@@ -54,6 +55,22 @@ export default (test) => {
     const said = (shot) => film([shot, { things: () => ({}) }])[0].check({ seconds: 3 }).filter((x) => /different/.test(x));
     assert.match(said(people(9))[0], /^9 different figures at once: the picture holds 8, .* Give several the same who, pose and colours/); assert.match(said(days(7))[0], /^7 different prints at once: the picture holds 6/); assert.deepEqual([said(people(8)), said(days(6))], [[], []]);
     const [same] = film([{ things: () => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`p${i}`, { kind: 'figure', name: 'person', who: i % 3, at: [-4 + i * 0.7, 0, 0], high: 1.2 }])) }]); assert.equal(new Set(cells(same, 1.5, 7)).size, 3, 'twelve people, three of them different'); assert.deepEqual(same.check({ seconds: 3 }).filter((x) => /different/.test(x)), []);
+  }));
+
+  // Two of its films, counted on 2027-01-01: a robot that was to raise its hand, and somebody who was to reach for a book, stood still, and nothing was said.
+  test('lol-cells: a pose that does not exist, or that is given to something that has none, is said; the nine of a person are not', () => as(() => {
+    const said = (who) => film([{ things: () => ({ who: { kind: 'figure', at: [0, 0, 0], high: 1.6, ...who } }) }, { things: () => ({}) }])[0].check({ seconds: 3 }).filter((x) => /pose/.test(x));
+    assert.deepEqual(said({ name: 'person', pose: 'reach' }), ["in things, “who” has pose: 'reach', which does not exist: stand, walk, wave, point, think, cheer, sit, type, hold."]); assert.deepEqual(said({ name: 'robot', pose: 'wave' }), ["in things, “who” has pose: 'wave', which does nothing to robot: only a person and a hand have a pose."]);
+    for (const pose of [undefined, 'stand', 'walk', 'wave', 'point', 'think', 'cheer', 'sit', 'type', 'hold']) assert.deepEqual(said({ name: 'person', pose }), [], pose); assert.deepEqual(said({ name: 'robot' }), []);
+    for (const pose of [undefined, 'open', 'hold', 'point']) assert.deepEqual(said({ name: 'hand', pose }), [], `a hand, ${pose}`); assert.deepEqual(said({ name: 'hand', pose: 'wave' }), ["in things, “who” has pose: 'wave', which does not exist: open, hold, point."]);
+  }));
+
+  // Films of the farm's model, counted on 2027-01-01: of 156, 13 wrote the colour of a lamp or the halo beside `more`, 9 the floor that reflects inside it. A blue lamp was orange, a wet floor dry, and nothing was said.
+  test('lol-cells: the colour of a lamp, the halo and the floor that reflects are heard beside `more` and inside it', () => as(() => {
+    const lamp = [1, 2, 1, 3]; const shown = (shot) => { const [s] = film([{ things: () => ({ board: box(1, 0) }), ...shot }]); cells(s, 1.5, 1); return ['lamp', 'lampC', 'bloom', 'mirror'].map((n) => given[n]); };
+    const right = shown({ more: () => ({ lamp, lampColor: '#9fd4ff', bloom: 0.45 }), mirror: 0.3 }); assert.deepEqual([right[0], right[2], right[3]], [lamp, [0.45], [0.3]]); assert.notDeepEqual(right[1], shown({ more: { lamp } })[1]);
+    assert.deepEqual(shown({ lampColor: '#9fd4ff', bloom: 0.45, more: (t) => ({ lamp, mirror: t > 9 ? 0 : 0.3 }) }), right, 'each on the other side'); assert.deepEqual(shown({ lampColor: '#ff0000', bloom: 1, mirror: 0.3, more: { lamp, lampColor: '#9fd4ff', bloom: 0.45, mirror: 0.1 } }), right, 'on both sides: the one that was always read');
+    assert.deepEqual(shown({ words: [{ say: 'SOIR', on: 'floor', at: 0.2 }], more: { lamp, mirror: 0.3 } })[3], [0], 'never under a word that lies on it');
   }));
 
   test('lol-cells: after eight solid words, two new ones in one shot are still two', () => as(() => {

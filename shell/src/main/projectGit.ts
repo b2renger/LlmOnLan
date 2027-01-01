@@ -27,6 +27,9 @@ const isLink = (abs: string): boolean => { try { return fs.lstatSync(abs).isSymb
 /** One that leads to a folder, or nowhere: it has nothing to read, so it is in no version. */
 const emptyLink = (abs: string): boolean => { try { return isLink(abs) && !fs.statSync(abs, { throwIfNoEntry: false })?.isFile(); } catch { return true; } };
 
+/** What git keeps of a name: of a link, where it leads. Its file's content was compared with that, and each reply made a version. */
+const asKept = (abs: string): Buffer => (isLink(abs) ? Buffer.from(fs.readlinkSync(abs).replace(/\\/g, '/')) : fs.readFileSync(abs));
+
 async function ensureRepo(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) await git.init({ fs, dir, defaultBranch: 'main' });
 }
@@ -102,7 +105,7 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (work === 0 || (stage === 0 && head.has(filepath) && await git.isIgnored({ fs, dir, filepath }))) { if (head.has(filepath)) remove.push(filepath); continue; }
         if (emptyLink(path.join(dir, filepath))) continue;
         let object: Buffer;
-        try { object = fs.readFileSync(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
+        try { object = asKept(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
         const { oid } = await git.hashBlob({ object });
         if (head.get(filepath) !== oid) add.push(filepath);
     }
@@ -158,8 +161,8 @@ function asText(bytes: Uint8Array | undefined | null): { text: string | null; bi
     return { text: Buffer.from(bytes).toString('utf8'), binary: false };
 }
 
-/** Every file of `oid`'s tree: path → its bytes. */
-async function treeFiles(dir: string, oid: string): Promise<Map<string, Uint8Array>> {
+/** Every file of `oid`'s tree: path → its bytes. `links` gets the names of its links: their bytes are where they lead. */
+async function treeFiles(dir: string, oid: string, links?: Set<string>): Promise<Map<string, Uint8Array>> {
     const out = new Map<string, Uint8Array>();
     await git.walk({
         fs, dir, trees: [git.TREE({ ref: oid })],
@@ -168,6 +171,7 @@ async function treeFiles(dir: string, oid: string): Promise<Map<string, Uint8Arr
             if ((await entry.type()) !== 'blob') return true;
             const bytes = await entry.content();
             if (bytes) out.set(filepath, bytes);
+            if (links && (await entry.mode()) === 0o120000) links.add(filepath);
             return true;
         },
     });
@@ -219,8 +223,8 @@ export async function push(dir: string, token: string | null, record = true): Pr
     if (!r.ok) throw new Error(r.error || 'the remote refused the push');
 }
 
-/** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. */
-export async function pull(dir: string, token: string | null, record = true): Promise<void> {
+/** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. `inLine`: what runs once the network has answered, in the caller's line of versions (studio.ts). */
+export async function pull(dir: string, token: string | null, record = true, inLine: (land: () => Promise<void>) => Promise<void> = (land) => land()): Promise<void> {
     if (record) await commitAll(dir, 'You: before pulling', PERSON, '', true);
     if (!(await history(dir, 1)).length) {
         // An empty project taking a remote's work: fetch, point main at it, check it out.
@@ -230,9 +234,14 @@ export async function pull(dir: string, token: string | null, record = true): Pr
         await git.checkout({ fs, dir, ref: 'main', force: true });
         return;
     }
-    await git.pull({
-        fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, fastForward: true, fastForwardOnly: true,
-        author: { ...PERSON }, ...auth(token),
+    const { fetchHead } = await git.fetch({ fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, ...auth(token) });
+    if (!fetchHead) throw new Error('the remote has no main branch yet');
+    // What git.pull does next, but the branch goes back when the files do not follow. One changed while the network worked stopped them, and the next
+    // version, on the branch moved, put every old file over what had just come: undone here, and on the server at the next Push (2027-01-01).
+    await inLine(async () => {
+        const ours = await git.resolveRef({ fs, dir, ref: 'refs/heads/main' });
+        await git.merge({ fs, dir, ours: 'main', theirs: fetchHead, fastForwardOnly: true });
+        try { await git.checkout({ fs, dir, ref: 'main' }); } catch (e) { await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: ours, force: true }); throw e; }
     });
 }
 
@@ -243,11 +252,13 @@ export async function pull(dir: string, token: string | null, record = true): Pr
  * What goes goes before what comes back: A.JPG renamed a.jpg is one file on Windows and on a Mac, written then taken away.
  * What is ignored is neither taken in nor taken off the disk: a version from before LlmOnLan wrote a line in .gitignore gets that line, else the
  * films and the pictures of the notes went in the history there, and off the disk at the next Go back (2026-12-31).
+ * A link, and what is behind one, is not the project's: neither written, nor taken away, nor made again. `left` gets those that are not as they were at `oid`.
  */
-export async function restore(dir: string, oid: string): Promise<string | null> {
+export async function restore(dir: string, oid: string, left: Set<string> = new Set()): Promise<string | null> {
     const { commit } = await git.readCommit({ fs, dir, oid });
     const label = commit.message.split('\n')[0].trim();
-    const target = await treeFiles(dir, oid);
+    const links = new Set<string>();
+    const target = await treeFiles(dir, oid, links);
     const tracked = await headOids(dir);
     await commitAll(dir, 'You: before going back', PERSON, '', true);
     let now = ''; try { now = fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'); } catch { /* none */ }
@@ -257,7 +268,9 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
     for (const rel of new Set([...target.keys(), ...tracked.keys()])) {
         if (HERE_ONLY.test(rel)) continue;
         const link = rel.split('/').map((_, i, a) => a.slice(0, i + 1).join('/')).find((p) => isLink(path.join(dir, p)));
-        if (link) throw new Error(`“${link}” is a link to another place, and going back would write there: delete that link first`);
+        if (!link && !links.has(rel)) continue;
+        if (link !== rel || !links.has(rel) || !asKept(path.join(dir, rel)).equals(target.get(rel) || Buffer.alloc(0))) left.add(link || rel);
+        target.delete(rel); tracked.delete(rel);
     }
     const write = (rel: string, bytes: Uint8Array): void => {
         const abs = inside(dir, rel);

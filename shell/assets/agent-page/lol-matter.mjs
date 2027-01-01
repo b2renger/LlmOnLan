@@ -65,8 +65,9 @@ export function group(forms, { at = [0, 0, 0], turn = [0, 0, 0], tall = 1, size 
   at = sound({ at }).at; const q = quat(typeof turn === 'number' ? [0, 0, turn] : turn); const w = size / Math.sqrt(tall); const h = size * tall;
   return [].concat(forms).flat(3).filter((f) => f && f.kind).map(sound).map((f) => { const p = qrot(q, [f.at[0] * w, f.at[1] * h, f.at[2] * w]); return { ...f, at: [p[0] + at[0], p[1] + at[1], p[2] + at[2]], q: qmul(q, f.q || quat(f.turn || [0, 0, 0])), size: [f.size[0] * w, f.size[1] * h, f.size[2] * w], round: (f.round || 0) * Math.min(w, h), corner: (f.corner || 0) * Math.min(w, h), meld: (f.meld || 0) * size }; });
 }
-/** One thing becomes another: form by form, each a little after the one before. */
+/** One thing becomes another: form by form, each a little after the one before. Both in one list, melt([a, b], p), is the same said otherwise: it drew the two together from start to end, and said nothing. */
 export function melt(a, b, p, { late = 0.35, meld = 0.35 } = {}) {
+  if (typeof b === 'number' && Array.isArray(a) && a.length === 2) return melt(a[0], a[1], b, p);
   a = [].concat(a).flat(3).filter((f) => f && f.kind).map(sound); b = [].concat(b).flat(3).filter((f) => f && f.kind).map(sound); if (!a.length || !b.length) return a.length ? a : b;
   // A figure's outline does not bend into another: what was there gathers into one place, and the new thing grows out of it.
   if ([...a, ...b].some((f) => f.kind === 'figure')) {

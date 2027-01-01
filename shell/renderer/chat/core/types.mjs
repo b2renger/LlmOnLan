@@ -167,7 +167,7 @@
  *     params?: Params, recipeId?: string, extraBlocks?: RequestBlock[], extraTurns?: ExtraTurn[],
  *     holder?: string, noImages?: boolean}): Promise<GenerationResult|null>,
  *   preview(opts?: {draft?: Draft, threadId?: string, parentId?: string|null, mode?: 'new'|'continue'}): Promise<RequestDraft>,
- *   stop(): void, canTell(): boolean, tell(text: string): Promise<any>, isStreaming(): boolean, abortThread(threadId: string|null): Promise<boolean>,
+ *   stop(): void, canTell(): boolean, tell(text: string): Promise<any>, isStreaming(): boolean, isEnding(): boolean, abortThread(threadId: string|null): Promise<boolean>,
  *   refreshView(): Promise<void>|void, saveStreaming(): Promise<void> }} Controller
  */
 
@@ -201,7 +201,7 @@
  */
 
 /** ui/model-picker.mjs — createModelPicker(app, els.model)
- * @typedef {{ value(): string, set(id: string, opts?: {byUser?: boolean}): void, refresh(opts?: {force?: boolean}): Promise<void>|void }} ModelPicker
+ * @typedef {{ value(): string, set(id: string, opts?: {byUser?: boolean}): void, picked(): string|null, refresh(opts?: {force?: boolean}): Promise<void>|void }} ModelPicker
  */
 
 /** ui/sidebar.mjs — createSidebar(app, els.list)
@@ -869,10 +869,10 @@ export const API_KEYS = Object.freeze({
   repoDebug: Object.freeze(['journalLength', 'persistentIds']),
   farm: Object.freeze(['update', 'get', 'headers', 'fetchModels', 'modelInfo', 'setCapResolver', 'cap']),
   gov: Object.freeze(['canStart', 'acquire', 'hold', 'release', 'state', 'onChange']),
-  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'canTell', 'tell', 'isStreaming', 'abortThread', 'refreshView', 'saveStreaming']),
+  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'canTell', 'tell', 'isStreaming', 'isEnding', 'abortThread', 'refreshView', 'saveStreaming']),
   view: Object.freeze(['showPath', 'upsert', 'remove', 'beginStream', 'scrollToMessage', 'isStuck', 'setOutsideContext', 'rowOf', 'debug']),
   composer: Object.freeze(['getDraft', 'setText', 'insertText', 'clear', 'focus', 'addPart', 'updatePart', 'removePart', 'setBusy', 'setSendState', 'isLocked', 'region', 'on']),
-  picker: Object.freeze(['value', 'set', 'refresh']),
+  picker: Object.freeze(['value', 'set', 'picked', 'refresh']),
   sidebar: Object.freeze(['render', 'highlight']),
   dialogs: Object.freeze(['confirm', 'prompt', 'popover', 'toast']),
   // P2-U3 attaches this one to `app.branching` from its install(app); there is no fake for it
