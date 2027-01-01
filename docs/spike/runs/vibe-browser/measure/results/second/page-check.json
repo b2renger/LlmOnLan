@@ -1,0 +1,4 @@
+{
+  "folio": "The page shows these errors when it runs. Fix them, and change nothing else:\n- index.html:84: Uncaught ReferenceError: t is not defined",
+  "portes": "The page shows these errors when it runs. Fix them, and change nothing else:\n- index.html:120: Uncaught ReferenceError: cd_j is not defined"
+}

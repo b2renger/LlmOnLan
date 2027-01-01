@@ -313,7 +313,7 @@ function createPanel(host, app) {
   browser.rel = 'noopener';
   browser.title = t('project.tipBrowser');
   // Share on the LAN (owner, 2026-09-28): a person's toggle per project, off by default, forgotten at restart.
-  /** @type {string[]} */ let lanUrls = [];
+  /** @type {string[]} */ let lanUrls = []; let lanMoved = false;   // its number is not the one it had: another program holds that one
   const shareBtn = button(t('project.share'), 'chat-proj-share', () => { void toggleShare(); }, t('project.tipShare'));
   // Keep going until done (owner, 2026-09-29: agent loops, started only by a person): the same kind of switch.
   const keepBtn = button(t('project.keepGoing'), 'chat-proj-keep', () => {
@@ -675,11 +675,14 @@ function createPanel(host, app) {
 
   /** A project chat starts on a model that is good at edits when the farm serves one (never over a person's pick). */
   async function preferGoodModel() {
+    const id = app.state.threadId;
+    if (!app.picker || typeof app.picker.set !== 'function' || !id) return;
+    const row = app.repo ? await app.repo.getThread(id) : null;
+    // Read after the wait: a person may have picked one meanwhile, which the record does not say yet, or opened another chat.
     const c = caps();
-    if (!app.picker || typeof app.picker.set !== 'function' || !c || !app.state.threadId) return;
+    if (!c || app.state.threadId !== id) return;
     const current = onScreen();
-    const row = app.repo ? await app.repo.getThread(app.state.threadId) : null;
-    const chosen = !!(row && row.modelSource === 'user' && row.model === current);
+    const chosen = app.picker.picked() === current || !!(row && row.modelSource === 'user' && row.model === current);
     const next = pickEditor(current, c.models || [], chosen);
     if (next && next !== current) app.picker.set(next, { byUser: true });
   }
@@ -780,7 +783,7 @@ function createPanel(host, app) {
     setWords(shareBtn, lanUrls.length ? t('project.unshare') : t('project.share'));
     shareBtn.title = lanUrls.length ? t('project.tipUnshare') : t('project.tipShare');
     shareBtn.setAttribute('aria-pressed', lanUrls.length ? 'true' : 'false');
-    shareNote.textContent = lanUrls.length ? t('project.shared', { urls: lanUrls.join(' · ') }) : '';
+    shareNote.textContent = lanUrls.length ? [t('project.shared', { urls: lanUrls.join(' · ') }), lanMoved ? t('project.sharedMoved') : ''].filter(Boolean).join(' ') : '';
     if (lanUrls.length) void sayWhatStays(projectId, lanUrls);
   }
   /** A film that is shared: what of it the other computer does not get. @param {string} of @param {string[]} urls */
@@ -800,7 +803,7 @@ function createPanel(host, app) {
     const r = await door.share(projectId, on);
     shareBtn.disabled = false;
     if (r && r.ok) {
-      lanUrls = r.urls || [];
+      lanUrls = r.urls || []; lanMoved = !!r.moved;
       paintShare();
       if (on && !lanUrls.length) shareNote.textContent = t('project.sharedNoLan');
       return;
@@ -1246,7 +1249,7 @@ function createPanel(host, app) {
       const s = await door.serve(projectId);
       if (mine !== epoch) return;
       serveUrl = s && s.ok ? s.url : '';
-      lanUrls = s && s.ok && Array.isArray(s.lan) ? s.lan : [];
+      lanUrls = s && s.ok && Array.isArray(s.lan) ? s.lan : []; lanMoved = !!(s && s.moved);
       const st = typeof door.status === 'function' ? await door.status() : null;
       if (mine !== epoch) return;
       computerOk = !!(st && st.computer);

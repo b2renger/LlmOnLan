@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Histoire du design</title>
+<style>
+  :root {
+    --bg: #101014;
+    --card: #1b1b22;
+    --text: #f2f0ea;
+    --muted: #9a97a3;
+    --accent: #ffb454;
+    --ok: #4cc38a;
+    --ko: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 620px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  h1 { font-size: 1.3rem; letter-spacing: .5px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+  .progress {
+    height: 6px; background: #2a2a33; border-radius: 3px;
+    overflow: hidden; margin-bottom: 20px;
+  }
+  .progress > div {
+    height: 100%; width: 0%; background: var(--accent);
+    border-radius: 3px; transition: width .3s ease;
+  }
+  .qnum { color: var(--accent); font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+  .question { font-size: 1.15rem; line-height: 1.45; margin-bottom: 20px; }
+  .answers { display: grid; gap: 10px; }
+  .answer {
+    text-align: left;
+    background: #23232c;
+    color: var(--text);
+    border: 1px solid #33333e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+  }
+  .answer:hover:not(:disabled) { background: #2c2c37; transform: translateY(-1px); }
+  .answer:disabled { cursor: default; opacity: .85; }
+  .answer.correct { border-color: var(--ok); background: rgba(76,195,138,.15); opacity: 1; }
+  .answer.wrong { border-color: var(--ko); background: rgba(255,107,107,.15); opacity: 1; }
+  .feedback { min-height: 24px; margin-top: 16px; font-size: .95rem; font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.ko { color: var(--ko); }
+  .btn {
+    display: inline-block;
+    margin-top: 20px;
+    background: var(--accent);
+    color: #1a1408;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 26px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .hidden { display: none; }
+  .score-big { font-size: 3rem; font-weight: 800; margin: 12px 0 4px; }
+  .score-msg { color: var(--muted); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Histoire du design</h1>
+  <p class="sub">10 questions — une à la fois, 4 réponses chacune.</p>
+
+  <div id="quiz">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qnum" id="qnum"></div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="qnum">RÉSULTAT</div>
+    <div class="score-big" id="score"></div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <button class="btn" id="restart">Recommencer</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Quel mouvement décoratif, né vers 1880, met à l'honneur les courbes végétales et l'artisanat ?",
+    a: ["L'Art nouveau", "Le Bauhaus", "Le style Déco", "Le Memphitis"],
+    correct: 0
+  },
+  {
+    q: "Qui a fondé l'école du Bauhaus en Allemagne en 1919 ?",
+    a: ["Le Corbusier", "Walter Gropius", "Peter Behrens", "Marcel Breuer"],
+    correct: 1
+  },
+  {
+    q: "Quelle chaise emblématique, créée en 1904 par Charles Rennie Mackintosh, est célèbre pour sa structure élancée et ses motifs géométriques ?",
+    a: ["La chaise Hill House", "La chaise Wishbone", "La chaise Egg", "La chaise Tulip"],
+    correct: 0
+  },
+  {
+    q: "Quel style, apparu dans les années 1920, se caractérise par ses lignes géométriques, ses motifs zébrés et son luxe industriel ?",
+    a: ["Le Style Napoléon III", "L'Arts and Crafts", "Le Style Déco", "Le Functionalisme"],
+    correct: 2
+  },
+  {
+    q: "Qui a conçu la chaise « Barcelona » présentée à l'Exposition internationale de Barcelone en 1929 ?",
+    a: ["Ludwig Mies van der Rohe", "Alvar Aalto", "Eero Saarinen", "Arne Jacobsen"],
+    correct: 0
+  },
+  {
+    q: "Quels architectes — l'un français-suisse, l'autre franco-argentin — ont posé en 1926 les « Cinq points d'une architecture nouvelle » ?",
+    a: ["Aalto & Pevsner", "Le Corbusier & Jeanneret", "Gropius & Mies", "Perriand & Mongin"],
+    correct: 1
+  },
+  {
+    q: "Quelle marque italienne, fondée en 1928, est célèbre pour ses machines à écrire colorées et son design « Centre de gravité » ?",
+    a: ["Kartell", "Olivetti", "Alessi", "Cassina"],
+    correct: 1
+  },
+  {
+    q: "Quel courant, dont MUJI est l'illustration moderne, puise dans l'esthétique japonaise de la sobriété et du respect des matériaux bruts ?",
+    a: ["Le Postmodernisme", "Le Brutalisme", "Le minimalisme d'inspiration japonaise", "Le High-Tech"],
+    correct: 2
+  },
+  {
+    q: "Quelle lampe, créée en 1947 par George Nelson, ressemble à un nuage de sphères blanches ?",
+    a: ["La lampe Bubble (Cloud)", "La Lampe Atollo", "La lampe Tizio", "La PH 5 de Poul Henningsen"],
+    correct: 0
+  },
+  {
+    q: "Quel groupe, actif dans les années 1980, mêlait couleurs criardes et détournements d'objets contre le « bon goût » du design fonctionnel ?",
+    a: ["Memphis", "Ultra Noir", "Studio Job", "Front"],
+    correct: 0
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+const resultEl = document.getElementById('result');
+const qnumEl = document.getElementById('qnum');
+const questionEl = document.getElementById('question');
+const answersEl = document.getElementById('answers');
+const feedbackEl = document.getElementById('feedback');
+const barEl = document.getElementById('bar');
+
+let index = 0;
+let score = 0;
+
+function render() {
+  const item = QUESTIONS[index];
+  qnumEl.textContent = `Question ${index + 1} / ${QUESTIONS.length}`;
+  questionEl.textContent = item.q;
+  feedbackEl.textContent = '';
+  feedbackEl.className = 'feedback';
+  barEl.style.width = `${(index / QUESTIONS.length) * 100}%`;
+  answersEl.innerHTML = '';
+  item.a.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer';
+    btn.textContent = text;
+    btn.addEventListener('click', () => choose(i));
+    answersEl.appendChild(btn);
+  });
+}
+
+function choose(i) {
+  const item = QUESTIONS[index];
+  const buttons = answersEl.querySelectorAll('.answer');
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.correct].classList.add('correct');
+  if (i === item.correct) {
+    score++;
+    feedbackEl.textContent = '✓ Bonne réponse !';
+    feedbackEl.classList.add('ok');
+  } else {
+    buttons[i].classList.add('wrong');
+    feedbackEl.textContent = `✗ Raté — la bonne réponse est « ${item.a[item.correct]} ».`;
+    feedbackEl.classList.add('ko');
+  }
+  setTimeout(() => {
+    index++;
+    if (index < QUESTIONS.length) render();
+    else showResult();
+  }, 1200);
+}
+
+function showResult() {
+  quizEl.classList.add('hidden');
+  resultEl.classList.remove('hidden');
+  barEl.style.width = '100%';
+  document.getElementById('score').textContent = `${score} / ${QUESTIONS.length}`;
+  let msg;
+  if (score === QUESTIONS.length) msg = 'Parfait ! Un vrai historien du design.';
+  else if (score >= 7) msg = 'Excellent, vous connaissez votre architecture et vos chaises !';
+  else if (score >= 4) msg = 'Pas mal — un petit détour par les musées de design vous fera du bien.';
+  else msg = 'Courage… le Bauhaus vous attend pour une révision.';
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+document.getElementById('restart').addEventListener('click', () => {
+  index = 0;
+  score = 0;
+  resultEl.classList.add('hidden');
+  quizEl.classList.remove('hidden');
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

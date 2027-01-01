@@ -49,6 +49,17 @@ export default (/** @type {any} */ test) => {
     } finally { b.end(); }
   });
 
+  test('model-picker: it says the pick of the chat that is open, before the record does, and never another chat\'s', async () => {
+    const b = bench();
+    try {
+      await b.picker.refresh(); assert.equal(b.picker.picked(), null, 'the farm\'s own is no pick');
+      b.it.hold = true; b.picker.set('first', { byUser: true }); await settle();
+      assert.deepEqual([b.picker.picked(), b.threads.one.model], ['first', null], 'the record is not written yet');
+      b.app.state.threadId = 'two'; assert.equal(b.picker.picked(), null, 'another chat is open');
+      b.it.hold = false; await b.it.go();
+    } finally { b.end(); }
+  });
+
   test('model-picker: each chat keeps its own pick, and another chat does not take it', async () => {
     const b = bench();
     try {

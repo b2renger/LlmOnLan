@@ -1,0 +1,2 @@
+# second.sh copies the pages as made from the first run
+results/second/pages/*/make/

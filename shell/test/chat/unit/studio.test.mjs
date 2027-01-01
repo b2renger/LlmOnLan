@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -1942,6 +1943,67 @@ export default (test) => {
       await assert.rejects(get(`http://127.0.0.1:${lp}/`, { host: `192.0.2.10:${lp}` }), 'closed by dispose');
       assert.deepEqual((await studio.serve(PID)).lan, [], 'and forgotten');
     } finally { await studio.dispose(); }
+  });
+
+  /** A project shared on this computer only (no firewall prompt), by a LlmOnLan that can be closed and opened again on the same data folder. */
+  function sharing(name) {
+    const data = tmp(name); const root = path.join(data, 'LOL Studio Projects'); const other = 'autre-abcd1234';
+    for (const id of [PID, other]) { fs.mkdirSync(path.join(root, id), { recursive: true }); fs.writeFileSync(path.join(root, id, 'index.html'), `<h1>${id}</h1>`); }
+    const open = (lan = {}) => S.createStudio({ dataDir: () => data, projectsRoot: () => root, farm: () => null, runtime: () => null, emit: () => {}, lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'], ...lan } });
+    const file = path.join(data, 'lol-studio', 'share-ports.json');
+    return { root, other, open, file, portOf: (r) => Number(new URL(r.urls[0]).port), kept: () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+  }
+  const holding = (port, host = '127.0.0.1') => new Promise((ok, no) => { const s = http.createServer((q, r) => r.end('another program')); s.once('error', no); s.listen(port, host, () => ok(s)); });
+
+  test('studio: a project shared again has the address it had, after LlmOnLan was closed too; another project never has it', async () => {
+    const b = sharing('share-again'); let studio = b.open();
+    try {
+      const first = await studio.share(PID, true); const port = b.portOf(first);
+      assert.equal(!!first.moved, false);
+      const page = await get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}` }); assert.equal(page.body, `<h1>${PID}</h1>`);
+      await studio.share(PID, false);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'off, then on');
+      assert.ok(port >= 20000 && port < 32768, `${port}: a number that no system hands out by itself and no browser refuses`);
+      await studio.dispose(); studio = b.open();
+      await assert.rejects(get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}` }), 'a link of last week opens nothing until the person shares again');
+      assert.deepEqual((await studio.serve(PID)).lan, [], 'not shared by itself');
+      // Every number but one is another project's: this one gets the one that is left, though none of them is in use.
+      const all = Array.from({ length: 12768 }, (_, i) => 20000 + i); const left = port === 31000 ? 31001 : 31000;
+      fs.writeFileSync(b.file, JSON.stringify({ ...b.kept(), 'gone-abcd1234': all.filter((p) => p !== port && p !== left) }));
+      const o = await studio.share(b.other, true); assert.equal(b.portOf(o), left, 'never the number of another project, shared or not, there or gone');
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'closed, opened, shared again');
+    } finally { await studio.dispose(); }
+  });
+
+  test('studio: the number of a share held by another program: another one, said, and kept from then on', async () => {
+    const b = sharing('share-held'); let studio = b.open(); const held = [];
+    try {
+      const port = b.portOf(await studio.share(PID, true)); await studio.dispose();
+      held.push(await holding(port)); studio = b.open();
+      const moved = await studio.share(PID, true); const now = b.portOf(moved);
+      assert.notEqual(now, port); assert.equal(moved.moved, true, 'and it says so');
+      assert.equal((await studio.serve(PID)).moved, true, 'the panel is drawn again from serve(): it goes on saying it');
+      assert.deepEqual(b.kept()[PID].slice().sort(), [port, now].sort(), 'the number of before stays this project\'s: an old link never opens another one');
+      await studio.dispose(); studio = b.open(); held.pop().close();
+      const next = await studio.share(PID, true);
+      assert.deepEqual([b.portOf(next), !!next.moved], [now, false], 'the address given last is the one that stays');
+      // Windows lets a program listen on every address beside one that holds the number on one address alone: a visitor would get that program's page.
+      if (process.platform === 'darwin') return;   // a Mac has no 127.0.0.2
+      await studio.dispose(); held.push(await holding(now, '127.0.0.2')); studio = b.open({ addresses: () => ['127.0.0.2'] });
+      const aside = await studio.share(PID, true); assert.notEqual(b.portOf(aside), now); assert.equal(aside.moved, true);
+    } finally { await studio.dispose(); for (const s of held) s.close(); }
+  });
+
+  test('studio: Stop sharing ends a visitor\'s connection too, in the middle of a file', async () => {
+    const b = sharing('share-off'); const studio = b.open(); let c = null;
+    try {
+      const port = b.portOf(await studio.share(PID, true)); fs.writeFileSync(path.join(b.root, PID, 'film.mp4'), Buffer.alloc(40e6));
+      c = net.connect(port, '127.0.0.1'); c.on('error', () => {}); const gone = new Promise((ok) => c.once('close', () => ok(true)));
+      c.write(`GET /film.mp4 HTTP/1.1\r\nhost: 192.0.2.10:${port}\r\n\r\n`);
+      await new Promise((ok) => c.once('data', ok)); c.pause();   // a visitor who reads slowly
+      await studio.share(PID, false); c.resume();
+      assert.equal(await Promise.race([gone, sleep(3000).then(() => false)]), true, 'the connection is over: it would have got the next file');
+    } finally { if (c) c.destroy(); await studio.dispose(); }
   });
 
   test('studio: a bundled skill nobody edited is refreshed when the app brings a newer one; an edited one, or a person\'s own, is left', () => {

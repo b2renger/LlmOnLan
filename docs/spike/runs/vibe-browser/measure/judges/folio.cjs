@@ -3,13 +3,13 @@ module.exports = async (p, item) => {
     const DRAWN = `(() => { const see = (e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 60; const many = (c) => { const t = document.createElement('canvas'); t.width = t.height = 40; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 40, 40); return new Set(Array.from({ length: 1600 }, (_, i) => g.getImageData(i % 40, i / 40 | 0, 1, 1).data.join())).size; };
       const big = document.querySelector('dialog[open], [role=dialog]'), all = [...document.querySelectorAll('canvas, svg')].filter((e) => see(e) && !(big && big.contains(e))); return all.map((e) => e.tagName === 'CANVAS' ? many(e) : e.querySelectorAll('*').length + 1); })()`;
     const words = () => p.js(`document.body.innerText.replace(/\\s+/g, ' ')`);
-    const works = async () => p.marks(/^\s*(button|clickable|link|element|figure|listitem) ".*20\d\d/i);
+    const works = async () => p.marks(/^\s*(button|clickable|link|element|figure|listitem) "(?!20\d\d")[^"]*20\d\d/i);
     const opened = () => p.js(`(() => { const b = [...document.querySelectorAll('dialog[open], [role=dialog], .lightbox, .modal, .viewer, .overlay')].find((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 200); return b ? b.innerText.replace(/\\s+/g, ' ').trim().slice(0, 80) || 'open' : ''; })()`);
     await p.open(); await p.look('works');
     await item(1, async () => { const d = await p.js(DRAWN), n = (await works()).length; return [d.length === 12 && d.every((x) => x > 1), `${d.length} drawings, colours or shapes in each: ${d.join(' ')}; ${n} works to press`]; });
     await item(2, async () => {
         const years = p.text.split('\n').filter((l) => /^\s*(button|tab|radio|clickable) "20\d\d"/.test(l)).map((l) => /"(20\d\d)"/.exec(l)[1]), out = []; let ok = years.length > 1, sum = 0;
-        for (const y of years) { await p.click(new RegExp(`(button|tab|radio|clickable) "${y}"`)); await p.sleep(400); await p.read(); const on = p.text.split('\n').filter((l) => /20\d\d/.test(l) && !/"20\d\d"/.test(l)).join(' ').match(/20\d\d/g) || [], n = (await p.js(DRAWN)).length; sum += n; if (!n || on.some((v) => v !== y)) ok = false; out.push(`${y}: ${n}`); }
+        for (const y of years) { await p.click(new RegExp(`(button|tab|radio|clickable) "${y}"`)); await p.sleep(400); await p.read(); const on = p.text.split('\n').filter((l) => /^\s*(button|clickable|link|element|figure|listitem) "(?!20\d\d")[^"]*20\d\d/i.test(l)).join(' ').match(/20\d\d/g) || [], n = (await p.js(DRAWN)).length; sum += n; if (!n || on.some((v) => v !== y)) ok = false; out.push(`${y}: ${n}`); }
         await p.click(/(button|tab|radio|clickable) "(all|tous|toutes|every).*"/i); await p.sleep(400); const back = (await p.js(DRAWN)).length; return [ok && back === 12 && sum === 12, `${out.join(', ')}; all again: ${back}`];
     });
     await item(3, async () => {

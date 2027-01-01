@@ -200,7 +200,7 @@ put there by main.
 
    Recommended: no for now. The Computer's route already works, with nothing new leaving the computer. *Default if no
    answer:* no; `devices` stays as built.
-7. **(2026-12-31) May the share on the LAN keep its port, as the Preview does?** Each press of *Share on the LAN* takes a new one, so the address
+7. **(2026-12-31) May the share on the LAN keep its port, as the Preview does?** **Yes** (owner, 2027-01-01: *"yes for the same adress"*), **built** the same day for v0.2.40. Each press of *Share on the LAN* takes a new one, so the address
    typed in the headset's flag is wrong the next time, and a class with one headset types it again each day. The change: `share()` remembers the
    port per project, as `serve()` has since 2026-11-21 (a few lines of `studio.ts`, its test). Nothing new leaves the computer; the address becomes one that can be
    guessed from the day before, on a share that is still off until a person presses it. Recommended: yes. *Default if no answer:* no, as today.
