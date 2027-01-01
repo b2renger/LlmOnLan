@@ -100,7 +100,9 @@ export default [
             // `compact`, `compactStop` (VIBE_CONTEXT_PLAN, 2026-12-31): a chat's number, and nothing of what the agent remembers.
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).
             // "Let the agent run commands" (2026-12-31): `answer` takes a turn, the number of a question and a word. No command goes in by this door: main shows it, and runs it.
-            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'compact', 'compactStop', 'answer', 'canCommand', 'commands', 'commandsOff', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
+            // `exportPlan`, `exportApp` (EXPORT_PROJECT_PLAN, 2027-01-01): a project's id and what the person chose on the sheet; main asks for the folder.
+            // `documents` (EXPLORE_DOCUMENTS_PLAN, 2027-01-01): a word and whose folder it is, never a place.
+            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'compact', 'compactStop', 'answer', 'canCommand', 'commands', 'commandsOff', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'exportPlan', 'exportApp', 'documents', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
             h.eq(shape.debugLog, ['start', 'append', 'stop', 'mark', 'reveal', 'status'], 'window.lol.debugLog is not the real preload method set');
             h.eq(shape.projects, [
                 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',

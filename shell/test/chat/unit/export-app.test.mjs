@@ -105,7 +105,7 @@ export default (/** @type {any} */ test) => {
       const plan = await X.pagePlan(p.root, ID);
       assert.deepEqual([paths(plan.copy), plan.others], [['index.html'], []]);
       assert.deepEqual(plan.refused.filter((/** @type {any} */ f) => f.why === 'refs'), [{ path: 'pics/given.png', why: 'refs' }]);
-    } finally { for (const l of links) fs.rmdirSync(l); p.done(); }
+    } finally { for (const l of links) fs.unlinkSync(l); p.done(); }
   });
 
   test('a link of the project that leads out of it is not followed', async () => {
@@ -115,7 +115,7 @@ export default (/** @type {any} */ test) => {
       fs.symlinkSync(path.join(p.top, 'elsewhere'), path.join(p.dir, 'out'), 'junction');
       const plan = await X.pagePlan(p.root, ID);
       assert.deepEqual([paths(plan.copy), plan.others], [['index.html'], []]);
-    } finally { fs.rmdirSync(path.join(p.dir, 'out')); p.done(); }
+    } finally { fs.unlinkSync(path.join(p.dir, 'out')); p.done(); }
   });
 
   test('the folder: a new one each time, the same engine as here, every licence, no key; and only the list that was seen', async () => {
@@ -206,7 +206,7 @@ export default (/** @type {any} */ test) => {
         assert.equal((await ask(port, '/')).headers['x-content-type-options'], 'nosniff');
         assert.equal((await ask(port, '/')).headers['access-control-allow-origin'], undefined, 'no other site may read an answer');
       }
-    } finally { await studio.dispose?.(); server.close(); for (const d of [path.join(app, 'page', 'out'), path.join(p.dir, 'out')]) fs.rmdirSync(d); p.done(); }
+    } finally { await studio.dispose?.(); server.close(); for (const d of [path.join(app, 'page', 'out'), path.join(p.dir, 'out')]) fs.unlinkSync(d); p.done(); }
   });
 
   test('a question goes to the AI of settings.json with its model and its key, and the page learns neither; a wrong one is said in a sentence', async () => {
