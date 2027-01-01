@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (04:09), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
+
+- **A person who writes in French could be answered in English** after *Try to fix the errors* (v0.2.38 too): this message is ours, and in English. Measured on the real coding agent, in one live conversation each time, a page asked in French and then our message: as it was, 2 of 4 in English with Muse Glimmer 1.5 and not measured with Qwen4; now, 0 of 2 and not measured. After *Go ahead* under a plan: as it was, not measured in English with Muse Glimmer 1.5 and not measured with Qwen4; now, not measured and not measured.
+- **So a last line quotes the person's first words** (`inTheirLanguage`, `projects/agent.mjs`), 80 letters at most, added at the press of the two buttons. *Answer in the language of my other messages* had failed in the one live conversation it was tried in. A film of LOL Motion, whose first message is ours, gives its language instead. `isGoAhead` knows its message with or without the line.
+- **A measure thrown away:** the first one started the agent again between the two messages without the recap the app gives then, so the agent had never read a word of French. Found because its *Go ahead* had no plan to carry out.
+- **The switch *Let the agent run commands*,** which waits for the owner's yes, was there unhidden between the building of the panel and its first painting: GitHub's Mac saw it once in 8 (`k59`, run 53077975058). It starts hidden.
+- **Films made before, drawn with v0.2.38's library and with this one,** four pictures a shot: 41 of 52 trial films are the same picture for picture, the eleven in matter and light among them (these on the graphics card, the others on the processor). The 11 others use what is new (a chart, an end in black, the letters' sizes), or had the giant circle.
+- **The farm's tests had one refusal since last night:** one of them reads a figure in the client's code, which had moved to another file. Corrected; nothing in the farm changes.
+- **Tests:** two units; `k24-plan-first`, `k32` (the message as sent) and `k59` in the real client. The stand-in agent no longer acts out the words we quote.
+
 ## 2027-01-01 (03:51), by night: **a film of LOL Motion seen in a real Safari for the first time: ten shots of ten** (nothing to correct)
 
 - **Where:** Safari 27.2 on two of GitHub's Macs, `macos-15` (15.8.3) and `macos-26`, run 53077975058 on `94dda6f1`. Three charts, two clips, an animated drawing over a shot, matter and light, 3D, a photo with words, a photo in a style's tones; then the first six and the two photos once more in a drawn style, without WebGL.

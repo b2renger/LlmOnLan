@@ -270,7 +270,8 @@
   Computer*, every `mcp__computer__*` tool (a second PreToolUse group, `^mcp__computer__`). Not in the runtime's key, so
   the plan and its *Go ahead* share one dsh session. The reply carries `planning: true` and two actions
   (`ui/project-panel.mjs`): **Go ahead** sends `agent.goAheadText`, which `isGoAhead` never plans (not while a seat
-  wait holds the slot); **Change the plan** focuses the message box and sets its hint (`agent.changePlanHint`) until
+  wait holds the slot). This message and the one of *Try to fix the errors* are ours, in English: the press adds a line that quotes the person's first words,
+  80 letters at most, and asks for their language (`inTheirLanguage`; a film of LOL Motion names its language instead); **Change the plan** focuses the message box and sets its hint (`agent.changePlanHint`) until
   the next reply starts or another chat opens. On the newest reply the two show without a hover, as buttons (Go ahead
   in the accent); an older plan shows neither (`css/thread.css`, `:has()`; G14, the owner 2026-11-23). Tests: studio unit (the fence, the marker's life,
   the real dsh refusing in its sandbox, and the tools the real dsh offers: a new one fails the test),

@@ -9,7 +9,7 @@
 import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
-import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
+import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, inTheirLanguage, GOAL_ROUNDS } from '../projects/agent.mjs';
 import { offered } from '../projects/offered.mjs';
 import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } from '../projects/schedule.mjs';
 import { profileFor, pickEditor } from '../projects/models.mjs';
@@ -34,6 +34,12 @@ import '../strings/project.en.mjs';
 import '../strings/film.en.mjs';
 /** Whether a message may leave now. A turn goes on in the chat it began in when another is opened: a press refused for that says so. @param {any} ap */
 const free = (ap) => { const yes = !ap.controller.isStreaming() && (!ap.gov || ap.gov.canStart('foreground')); if (!yes && ap.dialogs) ap.dialogs.toast((ap.gov && ap.gov.holdNote && ap.gov.holdNote()) || t('core.alreadyRunning')); return yes; };
+/** One of our own messages, sent at a press in the person's place, under a reply. @param {any} ap @param {any} msg @param {string} text */
+const sendOurs = async (ap, msg, text) => {
+  // A seat wait holds the slot without streaming: a send then would leave the message with no reply (continue.mjs). Asked again after the read: a second press meanwhile sends nothing more.
+  if (!ap.controller || !free(ap)) return; const said = inTheirLanguage(text, await ap.repo.getPath(msg.threadId).catch(() => [])); if (!free(ap)) return;
+  void ap.controller.send({ threadId: msg.threadId, text: said, ...(msg.model ? { model: msg.model } : {}) });
+};
 
 /** Files the Code tab opens as text (the projects API's text extensions). */
 const TEXT_RE = /\.(html?|m?js|css|json|md|txt|svg|csv|ya?ml|ini|glsl|frag|vert|ino|h|hpp|c|cpp)$/i;
@@ -81,13 +87,7 @@ export function install(app) {
     label: t('agent.goAhead'),
     hint: t('agent.tipGoAhead'),
     visible: planReply,
-    run: (/** @type {any} */ msg, /** @type {any} */ a) => {
-      const ap = a || app;
-      const ctl = ap.controller;
-      // A seat wait holds the slot without streaming: a send then would leave the message with no reply (continue.mjs).
-      if (!ctl || !free(ap)) return;
-      void ctl.send({ threadId: msg.threadId, text: t('agent.goAheadText'), ...(msg.model ? { model: msg.model } : {}) });
-    },
+    run: (/** @type {any} */ msg, /** @type {any} */ a) => { void sendOurs(a || app, msg, t('agent.goAheadText')); },
   });
   app.registry.add(SLOTS.MESSAGE_ACTIONS, {
     id: 'plan-change',
@@ -119,12 +119,7 @@ export function install(app) {
     label: t('agent.pageFix'),
     hint: t('agent.tipPageFix'),
     visible: (/** @type {any} */ msg) => !!msg && msg.role === 'assistant' && msg.status === 'done' && !!(msg.pageErrors && msg.pageErrors.fix),
-    run: (/** @type {any} */ msg, /** @type {any} */ a) => {
-      const ap = a || app;
-      const ctl = ap.controller;
-      if (!ctl || !free(ap)) return;
-      void ctl.send({ threadId: msg.threadId, text: msg.pageErrors.fix, ...(msg.model ? { model: msg.model } : {}) });
-    },
+    run: (/** @type {any} */ msg, /** @type {any} */ a) => { void sendOurs(a || app, msg, msg.pageErrors.fix); },
   });
   // The switch itself sits beside the message box, one per chat (the plan as approved; n° 11's question 7, default taken
   // 2026-11-21), shown in a chat bound to a project, where the coding agent answers. `planThread` follows the open
@@ -383,6 +378,7 @@ function createPanel(host, app) {
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
   moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
+  cmdBtn.hidden = cmdListBtn.hidden = true;   // from the first instant: painted only once the project is read (below), and on a slow Mac they were there before that (projects/offered.mjs)
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
   /** @param {boolean} open */

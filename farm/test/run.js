@@ -6016,7 +6016,7 @@ test('panel: the client rules the line quotes are the shell\'s', () => {
         topK: num(bridge, /RAG_TOP_K: '(\d+)'/),
         agentMax: num(studio, /Math\.min\((\d+), Math\.max\(1024, Math\.floor\(n\)\)\)/),
         goalReply: num(studio, /GOAL_MAX_TOKENS = (\d+)/),
-        headroom: num(studio, /COMPACT_HEADROOM = (\d+)/),
+        headroom: num(read('src', 'main', 'agentMemory.ts'), /COMPACT_HEADROOM = (\d+)/),
         plainReply: num(models, /\{ edits: 'unknown', maxTokens: (\d+), measured: '' \}/),
     };
     const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');

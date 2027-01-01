@@ -436,7 +436,7 @@ export default [
                 const path = await app.repo.getPath(app.state.threadId, undefined);
                 return path.filter((/** @type {any} */ m) => m.role === 'user').map((/** @type {any} */ m) => String(m.content || ''));
             });
-            h.eq(asked[asked.length - 1], 'Carry out the plan above.', 'Go ahead sent its one sentence');
+            h.assert(/^Carry out the plan above\.\nAnswer in the language of my own words: “/.test(asked[asked.length - 1]) && asked[asked.length - 1].includes(asked[0].slice(0, 20)), `Go ahead sent its one sentence, and the person's first words: ${asked[asked.length - 1]}`);
             const second = await actions(1);
             h.assert(!second.includes('plan-go-ahead'), `the carried-out reply has no Go ahead: ${second}`);
             h.assert(!(await look(0)).shown, 'an older plan offers no Go ahead: it would carry out the newest plan, not that one');

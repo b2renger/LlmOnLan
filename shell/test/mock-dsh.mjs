@@ -318,7 +318,8 @@ process.stdin.on('data', (d) => {
       const p = m.params || {};
       sessions.add(p.sessionId);
       send({ id: m.id, result: { messageId: `msg-${seq}` } });
-      let text = (p.contentBlocks || []).map((b) => b.text || '').join('');
+      // The person's first words, quoted for their language alone (agent.mjs inTheirLanguage): never acted out a second time.
+      let text = (p.contentBlocks || []).map((b) => b.text || '').join('').replace(/\nAnswer in the language of my own words: “[^\n]*”/, '');
       // DROP_TO_MESSAGE_PLAN: the pictures sent with the message, said back so a scenario can see they arrived.
       const pics = (p.contentBlocks || []).filter((b) => b && b.type === 'image');
       if (pics.length) text += ` [pictures: ${pics.length} ${pics.map((b) => `${b.mimeType}:${String(b.data || '').length > 100 ? 'data' : 'empty'}`).join(',')}]`;
