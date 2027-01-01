@@ -45,6 +45,28 @@ d.add_paragraph("Les lunettes sont obligatoires.")
 check("Word: a table is where the document has it", [l.lstrip("# ") for l in read("order.docx", d.save)],
       ["Horaires", "L'atelier ouvre selon ce tableau.", "Jour | Ouverture", "Lundi | 9 h", "Sécurité", "Les lunettes sont obligatoires."])
 
+# ---- Word: what is printed and not in a plain run: a form's field, an insertion under review, a text box, a footnote, a tab
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+run = lambda text: f'<w:r><w:t xml:space="preserve">{text}</w:t></w:r>'
+d = docx.Document()
+body = lambda xml: d.element.body.insert(len(d.element.body) - 1, docx.oxml.parse_xml(xml))
+body(f'<w:sdt {W}><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Table of Contents"/></w:docPartObj></w:sdtPr><w:sdtContent><w:p>{run("Sommaire")}</w:p></w:sdtContent></w:sdt>')
+body(f'<w:sdt {W}><w:sdtPr/><w:sdtContent><w:p>{run("Atelier bois")}</w:p></w:sdtContent></w:sdt>')
+body(f'<w:p {W}>{run("Référent :")}<w:r><w:tab/></w:r><w:sdt><w:sdtContent>{run("salle 12")}</w:sdtContent></w:sdt></w:p>')
+body(f'<w:p {W}><w:pPr><w:tabs><w:tab w:val="left" w:pos="100"/></w:tabs></w:pPr>{run("Ouvert le ")}<w:del w:id="1" w:author="x"><w:r><w:delText>lundi</w:delText></w:r></w:del>'
+     f'<w:ins w:id="2" w:author="x">{run("mardi")}</w:ins><w:r><w:footnoteReference w:id="5"/></w:r>{run(".")}</w:p>')
+body(f'<w:p {W} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">{run("Sous le plan")}<w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><w:txbxContent><w:p>{run("Sortie de secours")}</w:p>'
+     f'</w:txbxContent></w:drawing></mc:Choice><mc:Fallback><w:pict><w:txbxContent><w:p>{run("Sortie de secours")}</w:p></w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>')
+part = docx.opc.part.Part(docx.opc.packuri.PackURI("/word/footnotes.xml"), "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
+                          f'<w:footnotes {W}><w:footnote w:type="separator" w:id="0"><w:p/></w:footnote><w:footnote w:id="5"><w:p>{run("Sauf en août")}</w:p></w:footnote></w:footnotes>'.encode(), d.part.package)
+d.part.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
+check("Word: everything printed is read", read("form.docx", d.save),
+      ["Atelier bois", "Référent : salle 12", "Ouvert le mardi (note : Sauf en août).", "Sous le plan", "Sortie de secours"])
+
+# ---- HTML: what a browser shows; and in every format a no-break space is a space (Open WebUI's cutter drops it: "350millions")
+check("HTML: entities are the characters they stand for", read("page.html", lambda b: b.write("<p>Un&nbsp;outil&#39;s &gt; 3</p>".encode())), ["Un outil's > 3"])
+check("a no-break space is a space", read("note.txt", lambda b: b.write("350\u00a0millions et 3\u202f300".encode())), ["350 millions et 3 300"])
+
 # ---- PowerPoint: shapes in a group, a SmartArt drawing (its text is in a part of its own, in the order of its tree), a line break
 p = pptx.Presentation()
 s = p.slides.add_slide(p.slide_layouts[5])
