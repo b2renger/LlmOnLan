@@ -259,8 +259,9 @@ export function studioDoor() {
   /** @param {string} op @param {any[]} args */
   const call = (op, args) => Promise.resolve()
     .then(() => api[op](...args))
-    .then((r) => (r && typeof r === 'object' && (r.ok === true || typeof r.code === 'string')
-      ? r : { ok: false, code: 'E_IO', message: 'no answer from the main process' }),
+    // A refusal with words and no code (documents.ts, capture.ts) is an answer: its words are what the person reads.
+    .then((r) => (r && typeof r === 'object' && (r.ok === true || typeof r.code === 'string' || typeof r.message === 'string')
+      ? (r.ok === true ? r : { code: 'E_IO', ...r }) : { ok: false, code: 'E_IO', message: 'no answer from the main process' }),
     (e) => ({ ok: false, code: 'E_IO', message: String(e && e.message ? e.message : e) }));
   /** An op an older shell may lack. @param {string} op @param {any[]} args */
   const opt = (op, args) => (typeof api[op] === 'function' ? call(op, args)

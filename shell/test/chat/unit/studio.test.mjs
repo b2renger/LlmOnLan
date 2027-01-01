@@ -1374,7 +1374,7 @@ export default (test) => {
     });
     await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
     const cours = path.join(fs.realpathSync.native(tmp('person')), 'Cours'); fs.mkdirSync(cours); fs.writeFileSync(path.join(cours, 'Règlement.txt'), 'Les téléphones : CODE 4217.'); fs.writeFileSync(path.join(path.dirname(cours), 'secret.txt'), 'CODE 9999');
-    /** @type {any} */ let documents = null; const through = Object.fromEntries(['mark', 'refresh', 'ask', 'nameOf'].map((k) => [k, (/** @type {any[]} */ ...a) => documents[k](...a)]));
+    /** @type {any} */ let documents = null; const through = Object.fromEntries(['mark', 'refresh', 'chatChanged', 'answer', 'nameOf'].map((k) => [k, (/** @type {any[]} */ ...a) => documents[k](...a)]));
     const r = rig({ runtime: { node, bin }, documents: through, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
     const data = r.data;
     documents = require(path.join(SHELL, 'build', 'main', 'documents.js')).createDocuments({ dataDir: () => data, home: path.dirname(path.dirname(cours)), own: () => [], pick: async () => cours, reader: () => null, there: () => null });
@@ -1396,6 +1396,38 @@ export default (test) => {
       fs.writeFileSync(path.join(r.dir, 'film.json'), '{}'); await turn(); assert.deepEqual(tools(), [], 'a film has none'); fs.rmSync(path.join(r.dir, 'film.json'));
       assert.deepEqual(await r.studio.forgetDocuments(PID), { ok: true }); await documents.forget(PID);
       assert.equal(record(), 0, 'its own record of what it read goes too'); assert.ok(!holds(path.join(data, 'lol-studio'), 'CODE 4217') && !holds(path.join(data, 'lol-studio'), 'CODE 5555'), 'forgotten: no text is left'); await turn(); assert.deepEqual(tools(), []); assert.ok(!JSON.stringify(asked[asked.length - 1]).includes('CODE'), 'nor in what the model is sent');
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 150000 });
+
+  test('studio: LOL Chat\'s notes and workspace in LOL Vibe — with the switch off, the tools\' words are those the benches were run with, to the letter', () => {
+    const { documentsJs } = require(path.join(SHELL, 'build', 'main', 'studio.js')); const sha = (/** @type {string} */ s) => require('node:crypto').createHash('sha256').update(s).digest('hex').slice(0, 16);
+    const folder = documentsJs({ folder: true, chat: false }); assert.deepEqual(Object.entries(folder).map(([k, v]) => [k, sha(v)]), [['search_documents', '1dc37df768e6940c'], ['read_document', '71467bacbc37bcbc']]);
+    const both = documentsJs({ folder: true, chat: true }); assert.match(both.search_documents, /own folder of documents[\s\S]*notes and workspace in LOL Chat at the same time/); const alone = documentsJs({ folder: false, chat: true }); assert.match(alone.search_documents, /Search the person's own notes, and the documents of their workspace, in LOL Chat/); assert.doesNotMatch(alone.search_documents, /own folder of documents by words/);
+    for (const js of [both, alone]) { assert.match(js.read_document, /without passage first/); assert.doesNotMatch(JSON.stringify(js), /manage_note|note_id|update/); }
+  });
+
+  test('studio: LOL Chat\'s notes and workspace on the REAL dsh — the same two tools, without a folder; an Open WebUI that changed: the person is told once, the tools and what was read are gone (when the runtime is built)', async () => {
+    const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node')); const bin = path.join(DSH, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
+    const text = (/** @type {any} */ m) => (typeof m.content === 'string' ? m.content : m.content.map((/** @type {any} */ c) => c.text).join('')); /** @type {any[]} */ const asked = []; /** @type {[string, any][][]} */ let answers = [];
+    const server = http.createServer((req, res) => { let raw = ''; req.on('data', (d) => { raw += d; }); req.on('end', () => {
+      asked.push(JSON.parse(raw)); const next = answers.shift(); const delta = next ? { role: 'assistant', tool_calls: next.map(([name, a], i) => ({ index: i, id: `call_${asked.length}_${i}`, type: 'function', function: { name, arguments: JSON.stringify(a) } })) } : { role: 'assistant', content: 'Done.' };
+      res.writeHead(200, { 'content-type': 'text/event-stream' }); for (const [d, end] of [[delta, null], [{}, next ? 'tool_calls' : 'stop']]) res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`); res.end('data: [DONE]\n\n');
+    }); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    /** @type {any} */ let documents = null; const through = Object.fromEntries(['mark', 'refresh', 'chatChanged', 'answer', 'nameOf'].map((k) => [k, (/** @type {any[]} */ ...a) => documents[k](...a)])); /** @type {any} */ let now = { ok: true }; /** @type {any[]} */ const sent = [];
+    const r = rig({ runtime: { node, bin }, documents: through, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
+    documents = require(path.join(SHELL, 'build', 'main', 'documents.js')).createDocuments({ dataDir: () => r.data, home: r.data, own: () => [], pick: async () => null, reader: () => null, there: () => null,
+      chat: { changed: 'SWITCHED OFF.', says: 'From LOL Chat.', ready: async () => now, has: (/** @type {any} */ n) => Number(n) === 7001, nameOf: (/** @type {any} */ n) => (Number(n) === 7001 ? 'Atelier (LOL Chat, note)' : ''), search: async (/** @type {any} */ q) => { sent.push(q); return 'document 7001, Atelier (LOL Chat, note)\nCODE 4217'; }, open: async (/** @type {string} */ what, /** @type {any} */ a) => { sent.push([what, a.document]); return 'document 7001, Atelier, all of it\nCODE 4217'; } } });
+    const tools = () => asked[asked.length - 1].tools.map((/** @type {any} */ x) => x.function.name).filter((/** @type {string} */ n) => /_documents?$/.test(n)).sort(); const last = () => asked[asked.length - 1].messages.filter((/** @type {any} */ m) => m.role === 'user').map(text).filter((/** @type {string} */ x) => x.includes('And the workshop?')).at(-1);
+    const turn = async () => { const a = await r.studio.prompt({ projectId: PID, threadId: 'notes', model: 'm', text: 'And the workshop?' }); assert.equal(a.ok, true, JSON.stringify(a)); assert.deepEqual(await r.done(a.turnId, 60000), { reason: 'completed' }); return a.turnId; };
+    try {
+      assert.deepEqual(await documents.chat(PID, true), { ok: true }); answers = [[['search_documents', { query: 'atelier' }], ['read_document', { document: 7001 }]]]; const id = await turn(); assert.deepEqual(tools(), ['read_document', 'search_documents']);
+      const told = asked[asked.length - 1].messages.filter((/** @type {any} */ m) => m.role === 'tool').map(text); assert.equal(told.length, 2); for (const t of told) assert.match(t, /^From LOL Chat\.\n\ndocument 7001[\s\S]*CODE 4217/); assert.deepEqual(sent, ['atelier', ['read_document', 7001]]);
+      assert.deepEqual(r.got.filter((m) => m.turnId === id && m.rec && m.rec.kind === 'call').map((m) => m.rec.target), ['atelier', 'Atelier (LOL Chat, note)']); assert.doesNotMatch(last(), /SWITCHED OFF/);
+      now = { ok: false, changed: false, message: 'NOT NOW.' }; await turn(); assert.equal(tools().length, 2, 'it is starting: the switch stays'); assert.ok(JSON.stringify(asked[asked.length - 1]).includes('CODE 4217'), 'the same agent');
+      now = { ok: false, changed: true, message: 'SWITCHED OFF.' }; await turn(); assert.deepEqual(tools(), []); assert.match(last(), /SWITCHED OFF\. Tell the person so in one sentence, then do what they ask\.\n\n[\s\S]*And the workshop\?/); assert.ok(!JSON.stringify(asked[asked.length - 1]).includes('CODE 4217'), 'what it had read there is gone');
+      await turn(); assert.doesNotMatch(last(), /SWITCHED OFF/, 'said once');
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
 
@@ -2036,6 +2068,22 @@ export default (test) => {
       await studio.dispose(); held.push(await holding(now, '127.0.0.2')); studio = b.open({ addresses: () => ['127.0.0.2'] });
       const aside = await studio.share(PID, true); assert.notEqual(b.portOf(aside), now); assert.equal(aside.moved, true);
     } finally { await studio.dispose(); for (const s of held) s.close(); }
+  });
+
+  test('studio: the list of the shares\' numbers is never half written, and never written over while it cannot be read', async () => {
+    const b = sharing('share-list'); const studio = b.open(); const real = { ...fs };
+    try {
+      const first = await studio.share(PID, true); await studio.share(PID, false); const was = fs.readFileSync(b.file, 'utf8');
+      // The computer stops in the middle of the writing.
+      fs.writeFileSync = (f, text, o) => { if (!String(f).includes('share-ports')) return real.writeFileSync(f, text, o); real.writeFileSync(f, String(text).slice(0, -3)); throw new Error('no power'); };
+      await studio.share(b.other, true); fs.writeFileSync = real.writeFileSync; await studio.share(b.other, false);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'the address of the other project is still known'); await studio.share(PID, false);
+      // Another program holds it: a new number would be another address on every headset, and nobody would be told.
+      fs.readFileSync = (f, o) => { if (path.resolve(String(f)) === path.resolve(b.file)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return real.readFileSync(f, o); };
+      const no = await studio.share(b.other, true); fs.readFileSync = real.readFileSync;
+      assert.equal(no.ok, false, JSON.stringify(no)); assert.match(no.message, /another program holds/); assert.equal(fs.readFileSync(b.file, 'utf8'), was);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls);
+    } finally { Object.assign(fs, { writeFileSync: real.writeFileSync, readFileSync: real.readFileSync }); await studio.dispose(); }
   });
 
   test('studio: Stop sharing ends a visitor\'s connection too, in the middle of a file', async () => {

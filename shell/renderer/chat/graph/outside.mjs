@@ -31,7 +31,7 @@ export function lost(doc, specs) {
 
 /** The graph as it leaves: the boxes an output is made from and nothing else. No answer, no note, no history; what a page
  * gives is empty (the text or the photo a person tried it with is theirs), and so are the settings of a box that will not
- * work there (an address, a device).
+ * work there (an address, a device). Any other box keeps what was put in it, which the graph may need: `filled` names those.
  * @param {any} doc @param {Map<string, any>} specs */
 export function leaving(doc, specs) {
   const publish = publishOf(doc, specs);
@@ -50,3 +50,5 @@ export function leaving(doc, specs) {
     settings: { publish },
   };
 }
+/** Of a graph as it leaves, the Text and Image boxes that go with what a person put in them, a text that the screen hides under what an arrow brought included. @param {any} doc what `leaving` gave @returns {any[]} */
+export const filled = (doc) => doc.parts.filter((/** @type {any} */ p) => (p.type === 'image' ? p.settings.dataUrl : p.type === 'note' && String(p.settings.text || '').trim()));

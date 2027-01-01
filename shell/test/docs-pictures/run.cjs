@@ -4,6 +4,8 @@
 //   node test/docs-pictures/run.cjs --farm <self port, or host:port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
 // pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open; --attach --stop closes it.
+// --show <folder>: no picture of a tutorial, but every "Show me" pressed and its ring checked (show.cjs); what it saw goes in that folder. --missing: also, with nothing open, what each other step says.
+// --rings: no picture written; at each one, the ring of "Show me" (docs/show.mjs) for that step is compared with the picture's.
 // --senses <folder>: the files of src/main/senses.ts, by their names there, for the picture of a Watch box.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
@@ -98,7 +100,18 @@ async function guest(match, type) {
         const inFrame = async (frameSel) => { const p = await page(/^http:\/\/(127\.0\.0\.1|localhost):\d+\//, 'iframe'); return { p, at: async (sel, text = '') => { const [x, y, wd, ht] = await p.until(WHERE, 8000, sel, text); const [ox, oy] = await w.ev((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y]; }, frameSel); return [x + ox, y + oy, wd, ht]; } }; };
         /** The picture, with a numbered ring around what each step presses, cropped around them. @param {string} id @param {Array<[number|string, number[]]>} rings @param {{ all?: boolean, crop?: number[], min?: number[] }} [how] */
         const dress = (to) => { const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const [a, b] of to) if (n.data.includes(a)) n.data = n.data.split(a).join(b); for (const i of document.querySelectorAll('input:not(.graph-part input)')) for (const [a, b] of to) if (i.value.includes(a)) i.value = i.value.split(a).join(b); };
+        const { RINGS } = await import('file://' + path.join(SHELL, 'renderer', 'docs', 'show.mjs').replace(/\\/g, '/')); const met = new Set();
+        /** "Show me" against the picture: what its table names, now on the screen, and the picture's ring for the same step. */
+        const compare = async (id, rings) => {
+            for (const n of new Set(rings.map(([k]) => k))) {
+                const ring = RINGS[`${id}.${n}`]; if (!ring) { console.log(`-    ${id}.${n}: no "Show me"`); continue; }
+                const r = await w.ev((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.checkVisibility() && x.getBoundingClientRect().width > 4); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); }, Array.isArray(ring) ? ring[0] : ring);
+                const same = r && rings.some(([k, p]) => k === n && Math.max(0, Math.min(r[0] + r[2], p[0] + p[2]) - Math.max(r[0], p[0])) * Math.max(0, Math.min(r[1] + r[3], p[1] + p[3]) - Math.max(r[1], p[1])) > 0.6 * Math.min(r[2] * r[3], p[2] * p[3]));
+                met.add(`${id}.${n}`); if (!same) bad += 1; console.log(`${same ? 'yes ' : 'NO  '} ${id}.${n}  ${JSON.stringify(r)}${same ? '' : ` and the picture's ${JSON.stringify(rings.filter(([k]) => k === n).map(([, p]) => p.map(Math.round)))}`}`);
+            }
+        };
         const shoot = async (id, rings, how = {}) => {
+            if (has('rings')) { await compare(id, rings); return; }
             if (chat) await chat.ev(dress, [['AN-A6000PRO', 'Studio'], ['AN-A6000', 'Studio']]);
             await w.ev(dress, [['127.0.0.1', '10.10.16.5'], ['AN-A6000PRO', 'Studio'], ['AN-A6000', 'Studio'], ['fake-ollama:1b', 'assistant'], ['external · ', ''], [left.root, 'C:\\Users\\you'], ...(how.dress || [])]);
             await w.ev((rs) => { document.getElementById('docs-rings')?.remove(); if (document.activeElement && document.activeElement.matches('.viewseg-btn')) document.activeElement.blur(); const box = document.createElement('div'); box.id = 'docs-rings'; box.popover = 'manual'; box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none'; for (const [n, [x, y, wd, ht], low] of rs) { const r = document.createElement('div'); r.style.cssText = `position:absolute;left:${x - 4}px;top:${y - 4}px;width:${wd + 8}px;height:${ht + 8}px;border:3px solid #e8590c;border-radius:10px;box-sizing:border-box`; const b = document.createElement('span'); b.textContent = n; b.style.cssText = `position:absolute;${x > 24 ? 'left:-15px' : 'right:-15px'};${y > 24 && !low ? 'top:-15px' : 'bottom:-15px'};min-width:24px;height:24px;border-radius:12px;background:#e8590c;color:#fff;font:700 14px/24px system-ui;text-align:center`; r.append(b); box.append(r); } document.body.append(box); box.showPopover(); }, rings);
@@ -114,15 +127,17 @@ async function guest(match, type) {
             const bytes = Buffer.from(got, 'base64'); fs.writeFileSync(path.join(OUT, `${id}.webp`), bytes); console.log(`${id}  ${cut[2]}x${cut[3]}  ${Math.round(bytes.length / 1024)} KB`);
             await w.ev(() => document.getElementById('docs-rings')?.remove());
         };
-        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : has('stop') ? [] : S.order;
+        const S = require('./scenes.cjs'); const ids = arg('only') ? arg('only').split(',') : has('stop') || has('show') ? [] : S.order;
         const say = (await import('file://' + path.join(SHELL, 'renderer', 'docs', 'tutorials.mjs').replace(/\\/g, '/'))).TUTORIALS;
         const view = async (v) => { await w.click(`.viewseg-btn[data-view="${v}"]`); await sleep(400); };
+        if (has('show')) bad += await require('./show.cjs')({ w, page, view, inMain, sleep, out: path.resolve(arg('show')), missing: has('missing') });
         for (const id of ids) {
             const t = say.find((x) => x.id === id); const words = t.steps.filter(Array.isArray).map((s) => s[1].fr);
             // as a person who starts again: nothing left open by the tutorial before
             await w.ev(() => { for (const b of document.querySelectorAll("#prefs-close")) if (!document.querySelector("#prefs-backdrop").classList.contains("hidden")) b.click(); document.body.click(); });
             try { await S.scenes[id]({ w, owui, page, shoot: (rings = [], how) => shoot(id, rings, how), words, sleep, view, at, seen, oat, inFrame, pick, inMain, files: path.join(__dirname, 'files'), farm: () => get(`http://${arg('farm').includes(':') ? arg('farm') : `127.0.0.1:${arg('farm')}`}/lol/self`) }); } catch (e) { bad += 1; console.log(`${id}  NOT TAKEN: ${String(e.message).slice(0, 500)}`); await w.cdp.send('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(os.tmpdir(), `lol-docs-${id}.png`), Buffer.from(r.data, 'base64'))).catch(() => {}); }
         }
+        if (has('rings')) console.log(`compared ${met.size}; no picture's ring for: ${Object.keys(RINGS).filter((k) => !met.has(k) && ids.includes(k.split('.')[0])).join(' ')}`);
     } finally { if (!has('keep') && !has('attach')) await stop(left); }
     if (process.argv.includes('--stop')) await stop(left);
     process.exit(bad ? 1 : 0);

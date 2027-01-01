@@ -49,6 +49,7 @@ export function boardRow(ctx, part) {
         if (!dialogs || typeof dialogs.popover !== 'function') { answer(list.length === 1 ? list[0].portId : ''); return; }
         const pop = dialogs.popover(pick, (/** @type {HTMLElement} */ el, /** @type {() => void} */ close) => {
           el.classList.add('graph-board-list');
+          el.tabIndex = -1; el.autofocus = true;   // the keys are the sheet's (agent-folder.mjs)
           for (const p of list) {
             const b = document.createElement('button');
             b.type = 'button';
