@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:53), by day: **v0.2.39's final code on GitHub's Mac: 529 scenarios of 530, and the red one reads the film too early**
+- **The run** (53118345772, `0fbbb096`, the same `shell/` as `a3d31adc`): 2,617 units, 0 failed, 3 skipped; 529 of 530; no breakdown of the graphics program.
+- **The red:** `k61-a`, at *Asked in words: the agent changes the chart's line; what else it did to the list is put back*. Wanted *affiche*, *Une porte.*; read *neon*, *Autre chose.*, which are the agent's extra changes.
+- **What happens** (`film-panel.mjs`, the end of a reply): the files are put back on the disk, `busy` becomes false, and only then is the list read again. If the farm's tick (every 4 s) had read the agent's list during the reply, the panel's memory holds it for the time of that reading.
+- **Made again here** on `a3d31adc`, each reading of the list 400 ms longer after the reply and a tick every 60 ms: the same two values. Without the delay, 0 times.
+- **What a person could do in that instant:** nothing that writes. Everything that changes the list is still disabled, for the panel is painted after the reading; the live buttons open another shot or a table's window. Three seconds later the film is right, with its note. v0.2.38 has the same order of things.
+- **So the red is the test's.** It waits for the panel at rest now (`quiet`, as its neighbours do): right at the first reading with the same delay. On the branch `pick-239` (`07d45277`), not on `main` yet: the same product is being asked 84 times on GitHub's Macs, with the test as it was (run 53121561560).
+- **The hand, in two whole films more** (v0.2.40's branch, the farm's Qwen4, *Une main casse un œuf au bord d'un bol*): used in both, and in the one before. In `main-2` the whole gesture reads; the check says one false thing of its title. In `main-3` the shells float and the title crosses a clock. Looked at by me alone. [The page](reports/2027-01-01-1053-films-twice-as-many-good-shots.html).
+
 ## 2027-01-01 (10:36), by day: **v0.2.40's branch, joined: 535 scenarios of 535 and 2,643 units, here**
 - **What was joined since the last entry** (`next-240` at `aedeed92`): v0.2.39's last corrections, the three leftovers of the review, cut paper's torn passage, the harness that counts the graphics program's breakdowns, and the hand.
 - **Run here, alone:** build and lint 0; 2,643 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 535 scenarios of 535, none asked twice, no breakdown counted. **Not run:** GitHub's Mac (after v0.2.39 is out: only `main` may be pushed there), the packed client, an old data folder.
