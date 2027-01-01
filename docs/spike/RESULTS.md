@@ -4524,7 +4524,7 @@ did is read in the scene (what moved, grew, turned, changed), not on a picture. 
 
 | | Skill of v0.2.39 | Changed skill |
 |---|---|---|
-| Right on every line | **0 of 8** | **3 of the 3 played** (a still life, the letters, the planets after the correction below), all three in mixed reality; five still to play, the letters and the planets still to play in VR, as they were asked for, and the client's own page check still to run on all eight |
+| Right on every line | **0 of 8** | **3 of the 3 played** (a still life, the letters, the planets after the correction below), all three in mixed reality, the planets in VR too, as they were asked for; five still to play, the three other pages asked for in VR still to play there, and the client's own page check still to run on all eight |
 | What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
 | The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
 | Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |

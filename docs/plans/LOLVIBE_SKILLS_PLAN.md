@@ -103,7 +103,7 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    lasting); a palm makes something move (`t45`); a controller takes a thing; the mouse drags a thing or changes something. The changed skill is **kept** if more of its pages are right,
    no single line of that list is worse, and `t41` (the ball behind the furniture) and `t18` (a plain 3D page, which must not load it) are as they were.
 
-   **Built 2027-01-01, by day; to be kept if the five pages not yet played hold, as the first three do in mixed reality**, and if the four asked for in VR hold there, and the client's page check on all eight (RESULTS ▸ *LOL Vibe: a scene used with the hands*). What was made:
+   **Built 2027-01-01, by day; to be kept if the five pages not yet played hold, as the first three do in mixed reality**, and if the four asked for in VR hold there (one does), and the client's page check on all eight (RESULTS ▸ *LOL Vibe: a scene used with the hands*). What was made:
    - **The example**, `assets/skills/webxr-quest/hands.html`: a stage designer's model on the real table. Ten pieces to pinch and put elsewhere, two hands that scale and turn,
      two buttons for a finger, five footlights under a palm; controllers and the mouse do the same. 77 drawing calls and 90,664 triangles at most. The limit, 100 and 100,000, is ours: Meta's pages on WebXR give no number.
    - **The way to it:** no gallery. A person asks for it in LOL Vibe (tutorial 71), and the agent's tool `files` copies it: `skill:webxr-quest/hands.html`, the one thing that tool takes from
