@@ -126,7 +126,7 @@ const scenes = {
         await madeFilm(c); const n = await c.w.ev(() => window.LolChat.debug.film.state().film.shots.length); let at = 0; for (let k = 1; k <= n && !at; k += 1) { await shot(c, k); await c.sleep(600); if (await c.w.ev(() => !!document.querySelector('.film-words .film-word:not(.is-number)'))) at = k; } if (!at) throw new Error('no shot has a word in a field');
         const word = '.film-words .film-word:not(.is-number)'; const was = await c.w.ev((q) => document.querySelector(q).value, word); const put = async (v) => { await c.w.click(word); await c.w.ev((q) => document.querySelector(q).select(), word); await c.w.type(v); await c.w.click('.film-words .chat-proj-note, .film-words'); await c.sleep(1500); };
         await put(was.replace(/[ .!?…]+$/, '') + ' !'); await madeFilm(c); await shot(c, at);
-        await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : []), [4, '.film-redo']]); await put(was); await madeFilm(c);
+        await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : [])]); await put(was); await madeFilm(c);
     },
     /** The film takes five colours, then the form is opened again for the picture: the film behind it is in them. Its palette is put back after: the film of the scenes that follow is the same. */
     async 'film-colours'(c) {
@@ -134,7 +134,7 @@ const scenes = {
         const open = async () => { await choose(c, menu, 'own-edit'); await c.w.until((q) => { const e = document.querySelector(q); return e && !e.hidden && 1; }, 5000, form); };
         await open(); for (const [x, v] of [['ground', '#f3f6f4'], ['ink', '#14213d'], ['a', '#d7263d'], ['b', '#1b7f79'], ['c', '#f4a300']]) await said(c, `${form} .film-own-code[data-of="${x}"]`, v);
         await c.w.click(`${form} .film-own-use`); await c.sleep(1500); await madeFilm(c); await open();
-        await rings(c, [[1, menu], [2, `${form} .film-own-code[data-of="ground"]`], [4, `${form} .film-own-use`], [6, `${form} .film-own-last`]]); await c.w.click(`${form} .film-own-cancel`); await choose(c, menu, was); await madeFilm(c);
+        await rings(c, [[1, menu], [2, `${form} .film-own-row`], [4, `${form} .film-own-use`, 'low'], [6, `${form} .film-own-last`]]); await c.w.click(`${form} .film-own-cancel`); await choose(c, menu, was); await madeFilm(c);
     },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
@@ -162,6 +162,23 @@ const scenes = {
         await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); await madeFilm(c); await shot(c, 1);
         await rings(c, [[1, '.film-style-now'], [2, '.film-colour-now'], [4, '.film-letters-now'], [5, '.film-change']]);
         if (was) { await films(c); await c.w.click('.film-card', was); await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); }
+    },
+    /** A film of its own, from the tutorial's own table and sentence. One of its shots must be a chart of that table: that is the check. It stays open, for the scene after it. */
+    async 'film-chart'(c) {
+        await films(c); await c.w.click('.film-home .film-table-give'); await c.w.click('.film-table-paste'); await c.w.type(c.words[0]); await c.sleep(800); await c.w.click('.chat-dialog-ok'); await c.w.until(() => document.querySelector('.film-home .film-table-list li') && 1, 8000);
+        await c.w.click('.film-about'); await c.w.type(c.words[1]); await c.w.click('.film-make'); await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000); await madeFilm(c);
+        const at = await c.w.ev(() => window.LolChat.debug.film.state().film.shots.findIndex((s) => s.chart) + 1); if (!at) throw new Error('no shot is a chart of the table');
+        await shot(c, at); await said(c, '.film-chart-title', 'En {top}, {max} visites'); await madeFilm(c); await shot(c, at);
+        await rings(c, [[1, '.film-main .film-table-give'], [3, `.film-shot:nth-child(${at}) .film-shot-head`], [3, '.film-chart-kind'], [4, '.film-chart-title'], [5, '.film-maker']]);
+    },
+    // Needs a farm with the stand-in ComfyQ started with --ready (comfyq.cjs beside this file), started with deaf.cjs: a booking on the school's ComfyQ is a real job, so the farm must know the stand-in's two machines and no other. Its clip: files/portes-ouvertes.mp4.
+    async 'film-card'(c) {
+        const knows = ((await c.farm()).comfyq || {}).machines; if (knows !== 2) throw new Error(`the farm knows ${knows || 0} ComfyQ machines, not the stand-in's two: start it with deaf.cjs`);
+        const title = 'Make animated typography from your own words'; await madeFilm(c); await shot(c, 1); await c.w.until(() => document.querySelector('.film-maker option[value="comfyq"]') && 1); await said(c, '.film-ask', c.words[0]); await choose(c, '.film-maker', 'comfyq');
+        const card = await c.w.until((n) => { const o = [...document.querySelectorAll('.film-cd-what option')].find((x) => x.textContent === n); return o && o.value; }, 20000, title); await choose(c, '.film-cd-what', card);
+        await c.w.until(() => { const s = window.LolChat.debug.film.state(); const x = s.film.shots[0].comfyq; return !s.jobs.length && x && x.of && document.querySelector('.film-cd-book:not(:disabled)') && 1; }, 120000); await c.sleep(500);
+        await c.w.click('.film-cd-book'); await c.w.until(() => { const s = window.LolChat.debug.film.state(); return !s.jobs.length && /^clip-/.test(s.film.shots[0].file || '') && 1; }, 120000); await madeFilm(c); await shot(c, 1);
+        await rings(c, [[1, '.film-ask'], [2, '.film-maker'], [2, '.film-cd-what'], [3, '.film-cd-fields'], [5, '.film-cd-book'], [5, '.film-take']]);
     },
     // ---- LOL Vibe: projects made by the agent, with the tutorials' own words
     async page(c) {
@@ -194,7 +211,7 @@ const scenes = {
         await newProject(c, 'Marées'); await say(c, 'Fais index.html : une page sur les marées, avec un dessin en SVG de la Terre, de la Lune et du Soleil. Les couleurs de la classe sont le bleu nuit et le sable.'); await replied(c);
         await say(c, 'Relis la page en entier, puis ajoute une partie sur les marées vives et les marées mortes.'); await replied(c, 2);
         await c.w.click('.chat-meter'); await c.sleep(300); await c.w.click('.chat-mem-now'); await c.w.until(() => document.querySelector('.chat-compacted-one summary') && 1, 180000); await c.sleep(500);
-        const n = await c.w.ev(() => { const m = window.LolChat.app.controller.current().path.filter((x) => x.compacted).pop().compacted.pop(); return { ...m, holds: document.querySelector('.chat-compacted-text').textContent.length }; });
+        const n = await c.w.ev(async () => { const a = window.LolChat.app; const { thread, path } = a.controller.current(); const m = (await a.repo.getMessages(thread.id)).find((x) => x.id === path[path.length - 1].id).compacted.pop(); return { ...m, holds: document.querySelector('.chat-compacted-text').textContent.length }; });
         console.log(JSON.stringify(n)); if (!(n.after < n.before) || n.holds < 100) throw new Error('no room came back, or no summary');
         const line = await c.at('.chat-compacted-one summary'); await c.w.click('.chat-meter'); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-meter')], [3, await c.at('.chat-mem-now')], [4, line], [5, await c.at('.chat-mem-new')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
@@ -367,8 +384,8 @@ async function project(c, name) {
 async function madeFilm(c) { await c.view('motion'); for (let i = 0; i < 2; i += 1) { await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && !s.looking && !s.owed && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(1500); } }
 // Opened again when it is open already: the film goes to a shot when it is opened, and it may have been loaded again since.
 const shot = async (c, n) => { const head = `.film-shot:nth-child(${n}) .film-shot-head`; if (await c.w.ev((k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) { await c.w.click(head); await c.sleep(300); } await c.w.click(head); await c.sleep(900); };
-// Measured twice: `at` scrolls each thing into the list's view, which moves the ones measured before it.
-const rings = async (c, list) => { let found = []; for (let i = 0; i < 2; i += 1) { found = []; for (const [n, sel] of list) found.push([n, await c.at(sel)]); } await c.shoot(found, { all: true }); };
+// `at` scrolls each thing into the list's view, which moves the ones before it: they are measured again once nothing moves, and one that is out of sight then has no ring. A third word, 'low', puts its number under it.
+const rings = async (c, list) => { for (const [, sel] of [...list, ...list]) await c.at(sel); const found = []; for (const [n, sel, low] of list) { const r = await c.seen(sel); if (r) found.push([n, r, low]); else console.log(`      no ring ${n}: ${sel} is out of sight`); } await c.shoot(found, { all: true }); };
 /** A field of the shot, as a person leaves it. */
 const choose = async (c, sel, value) => { await c.w.ev((s, v) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value); await c.sleep(700); };
 const said = async (c, sel, text) => { await c.w.click(sel); await c.w.ev((s) => document.querySelector(s).select(), sel); await c.w.type(text); await c.w.ev((s) => document.querySelector(s).blur(), sel); await c.sleep(700); };
