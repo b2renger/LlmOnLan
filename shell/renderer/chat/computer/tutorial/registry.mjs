@@ -46,6 +46,8 @@ import morningBriefing from '../templates/morning-briefing.mjs';
 import comfortAdvisor from '../templates/comfort-advisor.mjs';
 import energyReport from '../templates/energy-report.mjs';
 import voicePersona from '../templates/voice-persona.mjs';
+import seeAnEdge from '../templates/see-an-edge.mjs';
+import whatChanged from '../templates/what-changed.mjs';
 
 /** @typedef {import('../../core/types.mjs').Lesson} Lesson */
 /** @typedef {import('../../core/types.mjs').Template} Template */
@@ -54,7 +56,7 @@ import voicePersona from '../templates/voice-persona.mjs';
 export const LESSONS = Object.freeze(/** @type {any[]} */ ([tour, l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l11, l12, l13, l14]));
 
 /** @type {readonly Template[]} */
-export const TEMPLATES = Object.freeze(/** @type {any[]} */ ([researchProblematic, creativeCoding, readTheNews, analyseADataset, askADataset, askOutLoud, talkToABoard, boardOnWifi, morningBriefing, comfortAdvisor, energyReport, voicePersona]));
+export const TEMPLATES = Object.freeze(/** @type {any[]} */ ([researchProblematic, creativeCoding, readTheNews, analyseADataset, askADataset, askOutLoud, talkToABoard, boardOnWifi, morningBriefing, comfortAdvisor, energyReport, voicePersona, seeAnEdge, whatChanged]));
 
 /** @param {string} id @returns {Lesson|null} */
 export function lessonById(id) {

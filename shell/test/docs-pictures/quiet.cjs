@@ -5,7 +5,7 @@
 // What the client places by the screen's edges (the Docs' window) is placed on a screen that is not there either.
 const Module = require('module'); const load = Module._load; let quiet = null;
 function wrap(electron) {
-    if (process.env.LOL_HARNESS_NO_GPU === '1') electron.app.disableHardwareAcceleration();      // as the harness: the graphics card is another program's
+    if (process.env.LOL_HARNESS_NO_GPU === '1') { electron.app.disableHardwareAcceleration(); electron.app.commandLine.appendSwitch('disable-gpu'); }      // the card is somebody else's: as the harness does
     const Real = electron.BrowserWindow;
     function Quiet(o = {}) { const w = new Real({ ...o, show: false }); w.show = () => w.showInactive(); w.focus = () => {}; w.setPosition(o.x < -3000 ? o.x : -6000, o.x < -3000 ? o.y : 80); if (o.show !== false) w.showInactive(); return w; }
     Quiet.prototype = Real.prototype; Object.setPrototypeOf(Quiet, Real);

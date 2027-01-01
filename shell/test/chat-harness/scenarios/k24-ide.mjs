@@ -10,6 +10,7 @@
 //   4. Stop ends a running turn at once; the reply says it was stopped.
 
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
@@ -118,6 +119,18 @@ export default [
             h.eq(await h.eval(() => document.querySelector('#lolchat .chat-proj-share').getAttribute('aria-pressed')), 'true');
             await h.click('#lolchat .chat-proj-share');
             await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            // Shared again: the address typed in a headset still works. Its number held by another program: another one, and the line says so, the panel drawn again too.
+            await h.click('#lolchat .chat-proj-share');
+            h.eq(await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; return l.length ? l : null; }, { timeout: 20000 }), lan, 'the same address');
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            const other = http.createServer(); await new Promise((ok, no) => { other.once('error', no); other.listen(Number(new URL(lan[0]).port), '127.0.0.1', () => ok(true)); });
+            try {
+                await h.click('#lolchat .chat-proj-share');
+                const now = await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; const n = document.querySelector('#lolchat .chat-proj-share-note'); return l.length && n ? [l[0], n.textContent] : null; }, { timeout: 20000 });
+                h.assert(now[0] !== lan[0] && now[1].includes(now[0]) && /Another program on this computer uses the number it had before/.test(now[1]), now.join(' | '));
+                h.note(now[1]);
+            } finally { other.close(); }
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
 
             // 2. The agent writes the page.
             await send(h, 'write index.html: <h1 id="hi">hello</h1>');
@@ -1046,6 +1059,45 @@ export default [
             h.note(said);
             h.assert(/^Going back does not touch links to other places\. Not as in that version: other\.txt\.$/.test(said), said);
             h.eq([fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), fs.readFileSync(away, 'utf8'), fs.lstatSync(path.join(dir, 'other.txt')).isSymbolicLink()], ['one', 'not of the project', true]);
+        },
+    },
+
+    {
+        // The chat's record is read before a project's chat is given a model that is good at edits. The record held back, and a person who picks meanwhile (2027-01-01).
+        name: 'k24-a-model-picked-while-a-project-opens-stays-picked',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            /** A new project in a new chat, and `meanwhile` while the chat's record is being read; then the model on screen, and the one the chat keeps. */
+            const made = async (/** @type {string} */ name, /** @type {string} */ meanwhile) => {
+                await h.fresh(); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+                await h.setFarm({ models: [{ id: 'gemma4:12b', underlying: 'gemma4:12b', default: true }, { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: false }] });
+                await h.waitFor(() => (window.LolChat.app.picker.value() === 'gemma4:12b' ? true : null), { timeout: 20000 });
+                await h.eval(() => { const a = window.LolChat.app; a.controller.newThread(); a.work.open('project'); return true; });
+                await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+                return h.eval(async (/** @type {string} */ v, /** @type {string} */ act) => {
+                    const a = window.LolChat.app; const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)); const id = a.state.threadId; const was = a.work.setStudio; const get = a.repo.getThread;
+                    /** @type {() => void} */ let go = () => {}; const held = new Promise((ok) => { go = () => ok(true); });
+                    const read = new Promise((ok) => {
+                        a.work.setStudio = (/** @type {any} */ x) => { a.work.setStudio = was; was.call(a.work, x); a.repo.getThread = async (/** @type {string} */ i) => { const row = await get(i); ok(true); await held; return row; }; };
+                    });
+                    /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = v; /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                    await read; const before = a.picker.value();
+                    if (act === 'pick') { const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model')); s.value = 'mock-echo'; s.dispatchEvent(new Event('change', { bubbles: true })); }
+                    if (act === 'leave') a.controller.newThread();
+                    a.repo.getThread = get; go(); await sleep(300);      // what follows the record is done at once when it comes
+                    const of = async (/** @type {string} */ x) => { const r = await get(x); return r && r.modelSource === 'user' ? r.model : null; };
+                    for (let i = 0; i < 100 && act !== 'leave' && !await of(id); i += 1) await sleep(50);      // written a moment later
+                    return { before, shown: a.picker.value(), kept: await of(id), ...(act === 'leave' ? { next: await of(a.state.threadId) } : {}) };
+                }, name, meanwhile);
+            };
+            const nothing = await made('one', ''); h.note(JSON.stringify(nothing));
+            h.eq(nothing, { before: 'gemma4:12b', shown: 'assistant', kept: 'assistant' }, 'nobody picks: the one that is good at edits');
+            const pick = await made('two', 'pick'); h.note(JSON.stringify(pick));
+            const leave = await made('three', 'leave'); h.note(JSON.stringify(leave));
+            h.eq(pick, { before: 'gemma4:12b', shown: 'mock-echo', kept: 'mock-echo' }, 'a person picks meanwhile: theirs stays');
+            h.eq(leave, { before: 'gemma4:12b', shown: 'gemma4:12b', kept: null, next: null }, 'another chat opened meanwhile is given no model');
         },
     },
 ];

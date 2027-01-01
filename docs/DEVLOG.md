@@ -9,6 +9,47 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01: two graphs that show how a computer sees a picture
+
+The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
+
+- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
+- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
+
+The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
+
+**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
+
+**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
+
+Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
+
+## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
+
+- **Asked** (owner, 2027-01-01): *"we should mention that and explain how to use that in the doc"*. The branch `mcp-windows` is joined; tutorial 14 has a step for it (where the box is, what to press), a line on what the words change and how to take them out, and a new picture, by the real client with the help open.
+- **Put right: once in each Unreal project, not once.** Epic's [page](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor) names two boxes, Editor Preferences (*"Applies only to you"*) and Project Settings (for everybody on the project, in `DefaultGame.ini`), and does not say that the first is kept project by project. The plugin's source does:
+  `config=EditorPerProjectUserSettings`, a file that is in the `Saved` folder of our bench's project. The help in Preferences says it too.
+- **Read, not tried:** the words count from the next message (Epic: *"Clients must reconnect before changes take effect"*; Open WebUI 0.14.3 connects at every message); an empty box sends nothing. **Still to do before v0.2.40:** the request about the sun once more, for its sentence was put right after the runs (*about -5 just above the horizon*) and that wording was never run. Nobody has pasted them by hand: the bench wrote them in the project's file, the second box. Unreal was not started.
+
+## 2027-01-01 (17:48), by day: **LOL Vibe: a model picked while a project opens stays picked** (branch `small-240`, for v0.2.40)
+
+- **The same family as the morning's** (`a3d31adc`): `preferGoodModel` in `project-panel.mjs` read the model on screen, waited for the chat's record, then wrote. Only where the farm's first model is not good at edits and another one is.
+- **Made to happen** in the real page, the record held back: a person who picks a third model just after *New project* was put on the farm's good one, on the screen and in the chat's record. And a **new chat** opened in that time was given this model as if the person had picked it. Both red on the code of before.
+- **Corrected:** everything is read after the wait, the picker says itself what was picked in the chat that is open (`picked()`), and another chat is left alone. Nobody picks: the good one, as before. Harness `k24-a-model-picked-while-a-project-opens-stays-picked`, and a unit of the picker.
+- **Checked on the three joined** (the words for Unreal, the share, this): the whole unit suite, 2647 passed, 0 failed, 1 skipped; lint; 25 scenarios, all green, with the processor only: the twelve of `k24`, `k33`, `k38`, `k40`, `k51-b`, `k57`, `k67`, `h1`, and six of `p1`. This one was asked three more times after its red. The harness does not draw Preferences: that page was seen in the real client, by the script of the tutorials' pictures.
+
+## 2027-01-01 (17:46), by day: **Share on the LAN keeps its address; Stop sharing ends the visitors' connections** (branch `small-240`, for v0.2.40)
+
+- **Asked** (owner, 2027-01-01): *"yes for the same adress"*. Until now each press took the number the system gave, so a headset's address, and its line in `chrome://flags`, were typed again each time.
+- **Now** a project has its number, chosen once in 20000–32767 and kept in `DATA_DIR/lol-studio/share-ports.json`: below what Linux (32768), Windows and a Mac (49152) hand out by themselves, above the last one a browser refuses (10080),
+  away from the farm's, ComfyQ's and the block WSL takes here. Every number a project was given stays its own, so an old address never opens another project. Films go the same way: LOL Motion has no share of its own.
+- **Another program on that number:** another one is taken and kept, and the line under the button says it. On Windows a listen on every address **succeeds** beside a program that is on `::` (Node's own default) or on one address alone:
+  measured here, the visitor then gets our page and the other program loses its own, or the reverse. So each address is tried first (`heldElsewhere`).
+- **Found on the way, in every version until now:** *Stop sharing* closed the door to new visitors only. A connection that was loading a file was given the next ones for as long as it lasted (a stand-in server, then the real one: the connection still open 3 s after Off). It is cut now.
+- **Checked:** three units, red on the code of before (`studio.test.mjs`); `k24` (off and on, then another program on the number) and `k67` (a shared film); by hand on this computer's real address: off and on with a visitor's page open, two other starts of the program killed
+  with a visitor there, a program on `::`: the same address each time but the last. **Not checked:** a Mac, Linux, a headset, Windows' firewall (off on this computer).
+- **What the address protects:** nothing has changed there, it has no secret in it, only this computer's address and the number. What changes: an address given last week opens the same project again when the person shares it again; until now it opened nothing.
+
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.

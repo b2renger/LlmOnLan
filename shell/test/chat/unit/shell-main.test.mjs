@@ -318,6 +318,7 @@ export default (test) => {
       const ue = all[1];
       assert.deepEqual([ue.type, ue.url, ue.auth_type, 'key' in ue, ue.config.enable, ue.info.name], ['mcp', 'http://127.0.0.1:8001/mcp', 'none', false, true, 'Unreal Editor']);
       assert.match(ue.info.description, /call_tool/, 'its tools sit behind its four meta-tools: the description says how');
+      assert.match(fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8'), /<textarea[^>]*id="unreal-words"[^>]* readonly[^>]*>[^<]*scale = size \/ 100[^<]*<\/textarea>/, 'the help gives the words for the editor\'s Instructions, which the bench reads there (docs/spike/runs/mcp-round/unreal.py)');
       CB.setUnrealTools(null);
       assert.deepEqual(JSON.parse(CB.buildSidecarEnv({ endpoint: null, dataDir: data }).TOOL_SERVER_CONNECTIONS).map((s) => s.info.id), ['lol-twinmotion'], 'off: no entry');
     } finally { CB.setTwinmotionTools(null); CB.setUnrealTools(null); }
