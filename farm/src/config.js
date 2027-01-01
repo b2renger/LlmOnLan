@@ -416,6 +416,8 @@ const ExternalSchema = z.object({
     basalt: BasaltSchema.nullable().default(null),
     // Strata, run by the farm in this slot (above). Never with Basalt: one place, one server.
     strata: StrataSchema.nullable().default(null),
+    // Strata only: how many GB of the card stay free for other programs on this computer (the panel's Leave room for other programs).
+    leaveGb: z.number().int().min(0).default(0),
 }).strict()
     .refine((x) => !(x.basalt && x.strata), { message: 'Basalt and Strata share one place: keep one of the two.' })
     .refine((x) => !x.strata || x.parallel <= modelOf(x.strata).maxSeats, { path: ['parallel'], message: 'Strata answers 8 requests at once at most, and 4 with Mistral 5 Nano.' });

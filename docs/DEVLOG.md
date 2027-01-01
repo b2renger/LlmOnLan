@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
+- **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
+- **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.
+- **Two things would have eaten the room, seen in the code before the setting was written.** Ollama's model for scanned pages goes wherever the card has space: it is now told to stay in the computer's memory. And the farm counted document search (1.5 GB) only while it was *not* running, though Strata counts from the whole card: with a room asked,
+  every plugin that is on is counted.
+- **With no room asked, nothing changes,** that count included: the owner's card stayed inside its 16 GB so, with one person. Whether two people on a real card of 12 or 16 GB go past it is not known.
+- **The panel** says before *Apply* how much the model keeps (*estimated*), whether the context fits and the longest that does, and what moves to the processor. No speed is promised. Past the most, it says the most. Afterwards: what was asked, and what the card has free.
+- **Tests:** four new ones in `farm/test/run.js`, red first, and one check in `check_extract.py` for the request sent to Ollama. `strata-models.mjs`, a real `lol up` with stand-ins on a card said to be of 16 GB: 45 checks, 13 of them new. Among them: 4 GB, then 7; a size that does not start puts the one before back; the farm stopped and started again;
+  another model; none again; Remove. The panel looked at in two widths.
+- **Not done:** the real Strata on a card, tonight, and the owner's 4080 (HUMAN_TESTS).
+
 ## 2027-01-01 (21:57), by day: **LOL Vibe's two misses on Qwen4: "not chance" was wrong; the name check stays out; p5 in the project would show the faults** (nothing of the product changes)
 
 - **Corrected:** the Cline page and its study said that LOL Vibe's two misses were not chance, from four sketches and six lamps. 48 more sketches: 42 right. The lamp is a true weakness of Qwen4 (11 right of 20 from the agent's own request), and neither our skills nor a line more change it. All of it: RESULTS ▸ *LOL Vibe on Qwen4, the two tasks it missed*.
@@ -939,7 +950,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

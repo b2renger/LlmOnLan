@@ -330,6 +330,13 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   9. Click the folder's name on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
   *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
 
+### With farm-v0.0.75, on the RTX 4080
+
+**Room for Unreal or Blender beside Strata** (10 minutes, all from the farm's panel)
+1. **Strata** ▸ *Settings*: *Leave room for other programs* **6**, *Context per person* **128k**, then **Apply**. Expected: before you press, *Qwen4 35B-A3B keeps about 7.3 GB*, and no orange line about the context. It serves again within two minutes, and says *Free on the card now*: about 6 GB with nothing else open.
+2. Open a scene in Unreal, Blender or Twinmotion, and ask for something long in LOL Chat. Expected: the answer is slower than before, and the scene still moves. *Only you can say:* is each of the two still usable?
+3. Put back **0** and **512k**, then **Apply**. Expected: Strata takes the card again, as before.
+
 ### With farm-v0.0.74, when somebody has the computer for it
 
 **Strata with a long context, on a real card of 8 or 12 GB** (10 minutes once Strata serves)

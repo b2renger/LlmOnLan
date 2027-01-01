@@ -20,7 +20,7 @@
 //   POST /lol/admin/basalt-settings → each person's window, people at once, pictures: one restart of Basalt (token)
 //   POST /lol/admin/strata-setup → {id} set Strata up with a model, for a few people: a download job (token)
 //   POST /lol/admin/strata-model → {id, action: download | serve | remove}: a download or a job (token)
-//   POST /lol/admin/strata → {action: start | settings (contextLength, parallel, vision) | remove}: a job (token)
+//   POST /lol/admin/strata → {action: start | settings (contextLength, parallel, vision, leaveGb) | remove}: a job (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
 //   POST /lol/admin/slots        → how many people served at once (token)
