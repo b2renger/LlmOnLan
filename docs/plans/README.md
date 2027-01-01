@@ -505,6 +505,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **A full farm and the programs that are not ours** ([FULL_FARM_WAIT_PLAN](FULL_FARM_WAIT_PLAN.md), 2027-01-01, proposed): Cline gives up after 15 seconds. One more header would give it about 3 minutes. **S**.
 - **A relay between the chat and the Unreal Editor** (2027-01-01, an idea, no plan yet): Epic's server refuses a call in four (63 of 252) for a tool's name that its own help teaches.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
