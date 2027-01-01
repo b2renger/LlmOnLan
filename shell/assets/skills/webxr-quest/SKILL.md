@@ -164,8 +164,8 @@ buttons, a palm wakes a lamp; controllers and the mouse do it too.
 1. **The user wants the example itself** (a stage designer's model): `files`, action `copy`, path
    `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first). Translate `lang`, `<title>`, `WORDS`, `TIMES` and
    "Start again", and stop here.
-2. **Any other scene:** the same with `skill:webxr-quest/hands-start.html`, then `read` it with `limit: 184`: part 1, what a
-   scene is made with, and part 2, a small scene. The rest serves any scene: never read or change it.
+2. **Any other scene:** copy `skill:webxr-quest/hands-start.html` the same way, then `read` `index.html`, `limit: 184`: part 1,
+   what a scene is made with, and part 2, a small scene. The rest serves any scene: never read or change it.
 3. Put your scene in place of part 2, between its two braces: nothing of the small one stays. Then `WORDS`, `<title>`, `lang`.
 
 Set `TABLE` (false: the things float before the person, as planets do) and `RADIUS`. Part 1 gives the rest and says how:
@@ -177,7 +177,7 @@ Set `TABLE` (false: the things float before the person, as planets do) and `RADI
 - If needed: `solids.push(…)` (what pieces stand on), `handle = …`, `everyFrame = (dt) => …`.
 
 Metres, within reach: the whole 40 to 60 cm wide, a piece 3 to 12 cm. On a table y = 0 is its top; in the
-air, things at y = 0.1 to 0.5. Stay under 100 meshes, 100,000 triangles, one shadow.
+air, things at y = 0.1 to 0.5. Under 100 meshes, 100,000 triangles, one shadow.
 
 ## On a real table: hit test, anchors, planes
 

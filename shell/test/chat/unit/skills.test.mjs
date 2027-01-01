@@ -102,6 +102,8 @@ export default (test) => {
     for (const h of [html, start]) assert.doesNotMatch(h, /https?:\/\/|@import|\burl\(/, 'nothing from the internet');
     // The two pages differ by their scene, their title and the lines that present them: a correction made in one is made in the other.
     const but = (/** @type {string} */ h) => h.replace(/<title>.*?<\/title>/, '').replace(/(<script type="module">\n)(?:\/\/.*\n)+/, '$1').replace(/(= 2\. THE SCENE =+\n)[\s\S]*?(?=\/\/ =+ 3\. )/, '$1');
+    // A sprite in a scene (a planet's name, in a page a model wrote, 2027-01-01): three.js throws at the first ray that has no camera, and the drawing stops for good.
+    assert.match(but(html), /^ray\.camera = camera;/m);
     assert.ok(but(html).length > 20000); assert.equal(but(start), but(html), 'hands-start.html is hands.html with another scene');
     const at = (/** @type {string} */ title) => { const i = start.split('\n').findIndex((l) => l.includes(`= ${title} =`)); assert.ok(i > 0, title); return i; };
     const [one, two, three] = ['1. WHAT A SCENE IS MADE WITH', '2. THE SCENE', '3. THE HANDS'].map(at); const limit = Number((md.match(/`limit: (\d+)`/) || [])[1]);
