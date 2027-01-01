@@ -336,7 +336,9 @@
     behind idlers. The gate checks the farm password BEFORE a seat (401; on the model list too since 2026-12-05, where LiteLLM's own
     answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
-    the soonest a seat can free. **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
+    the soonest a seat can free. *Since farm-v0.0.75* a program made with the AI SDK (Cline), known by its `User-Agent` `ai-sdk-openai-compatible/`, also gets
+    `retry-after-ms`, 59,000 at most, on the full farm's 429 and the 503 of a model that starts (`comeBack`): it obeys a wait only under a minute and gave
+    up after 15 s; nobody else gets it ([FULL_FARM_WAIT_PLAN](../plans/FULL_FARM_WAIT_PLAN.md)). **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
     engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; since farm-v0.0.69): a picture, a
     sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
     `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a

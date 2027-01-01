@@ -1553,7 +1553,7 @@ network.
 
 *Written 2027-01-01.* The farm speaks the OpenAI format, so a program that lets a person type a server's address can use its
 model without LlmOnLan. This is for a few people who already code in VS Code. For a class, take LOL Vibe: on a full farm it
-waits for a seat, and these programs give up.
+waits up to 15 minutes for a seat, and these programs give up much sooner.
 
 **What to give the person**
 
@@ -1592,9 +1592,10 @@ LlmOnLan and VS Code on the same computer share it. But inside its seat Cline ca
 measured, when it uses helpers), and each one is work for the graphics card.
 
 **When the farm is full** the gate answers 429, *"All N seats on this server are in use…"*, with the wait in `Retry-After`.
-Cline asks four times, then stops and shows that sentence: after about 15 seconds, or after a minute and a half when a seat was due in 30
-seconds (measured). It obeys a wait only under 60 seconds (read in its program). So for a group that uses it, set **Free an idle seat after** to 1 minute:
-Cline can then wait for a seat that somebody just left. When everyone is writing it still stops after 15 seconds, and the person presses *Retry*.
+Cline asks four times, then stops and shows that sentence. It obeys a wait only under a minute, so *since farm-v0.0.75* the gate gives it one more header,
+`retry-after-ms`, of 59 seconds at most: it asks for about **three minutes**, and takes a seat that frees meanwhile (measured with its command line). On an
+older farm it stops after 15 seconds. After that the person presses *Retry*. The same when the model is starting. Claude Code stops at once when
+the wait is long, and asks for almost six minutes when a seat is due in 30 seconds (measured). For a group that uses them, set **Free an idle seat after** to 1 or 2 minutes.
 
 **What you see in the panel,** in the **Clients** card: the computer's address among the *Generation seats*, and its answers in
 the counts. Not its name in the list: only LlmOnLan says it is there. So before you restart a farm, look at the seats too.
@@ -2135,7 +2136,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   workshop, where an idle seat should not block the next person. A generation on a full
   farm gets a clear 429 ("All N seats on this server are in use…") instead of silently queueing behind idlers; its
   `Retry-After` is the seconds until the soonest idle seat frees (the whole idle window when every seat
-  is generating: none frees sooner).
+  is generating: none frees sooner). A program made with the AI SDK, as Cline is, also gets `retry-after-ms`, 59 seconds at
+  most ([why](#vs-code-and-other-programs-on-the-farm)).
   With a `proxy.masterKey`, the gate checks it **before** seating anyone: a missing or wrong key
   gets a 401 and no seat. The gate's own 401, 429 and 502 carry `Access-Control-Allow-Origin: *` (as
   LiteLLM's answers do) and expose `Retry-After`, so an agent page on another origin can read them.

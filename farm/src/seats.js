@@ -347,6 +347,17 @@ const OWN_HEADERS = {
     'access-control-expose-headers': 'Retry-After',
 };
 
+// A program made with the AI SDK (Cline, in VS Code or on the command line) obeys a wait only under a minute, and asks
+// four times: on a full farm it gave up after 15 seconds. It reads `retry-after-ms` before Retry-After, so it is told to
+// come back within the minute; Retry-After stays the true wait. Measured (docs/plans/FULL_FARM_WAIT_PLAN.md): three minutes
+// of tries, and a seat that frees after two is taken. Only to it, by the name it sends: OpenAI's own libraries read this
+// header too, and a script made with them would sit two minutes before it says the farm is full.
+const WAITS_UNDER_A_MINUTE = /\bai-sdk-openai-compatible\//;
+const comeBack = (req, sec) => ({
+    'retry-after': String(sec),
+    ...(WAITS_UNDER_A_MINUTE.test(String(req.headers['user-agent'] || '')) ? { 'retry-after-ms': String(Math.min(sec, 59) * 1000) } : {}),
+});
+
 // The gate itself: a dependency-free streaming pass-through to LiteLLM on
 // loopback. SSE streams ride the pipe untouched; a client that disconnects
 // mid-stream destroys the upstream request so the engine slot frees too.
@@ -478,7 +489,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         if (!gated) return forward(req, res, null, false, t0, ip);
         const down = unavailable();
         if (down) {
-            res.writeHead(503, { ...OWN_HEADERS, 'retry-after': String(down.retryAfter || 60) });
+            res.writeHead(503, { ...OWN_HEADERS, ...comeBack(req, down.retryAfter || 60) });
             return res.end(JSON.stringify({ error: { message: down.message, type: 'api_error', code: down.code } }));
         }
         // The body, read whole before a seat (remoteMedia above). A coded body (gzip …) is not read: no client sends
@@ -563,7 +574,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 const when = a.retrySec == null
                     ? `Every one is generating right now, and a seat frees about ${mins} min after its holder's last reply: try again later`
                     : `The next one frees in about ${wait < 90 ? `${wait} s` : `${Math.round(wait / 60)} min`} if its holder stays quiet: try again then`;
-                res.writeHead(429, { ...OWN_HEADERS, 'retry-after': String(wait) });
+                res.writeHead(429, { ...OWN_HEADERS, ...comeBack(req, wait) });
                 return res.end(JSON.stringify({
                     error: {
                         message: `All ${a.cap} seats on this server are in use. ${when}. Whoever runs the farm can free idle seats sooner.`,
