@@ -258,7 +258,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     steps: ['Publish a graph (tutorial 42).', 'In LOL Vibe, in a project, press **⋯** and turn on **Use the Computer**.',
       ['Ask for the page, with the name of the graph.', { fr: 'Fais une page où je choisis une photo : mon graphe « Légende ma photo » écrit la légende dessous.', en: 'Make a page where I choose a photo: my graph “Caption my photo” writes the caption under it.' }],
       'In the **Preview**, press the page’s button. Say **Allow** the first time.'],
-    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only. To take the page and its graph elsewhere: tutorial 72.']] },
+    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only. To take the page and its graph elsewhere: tutorial 73.']] },
 
   // ---- LOL Computer ---------------------------------------------------------------------------------------------------------
   { n: 38, id: 'tour', group: 'computer', tab: 'computer', title: 'Learn by doing',
