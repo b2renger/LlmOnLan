@@ -59,6 +59,7 @@ let planSeen = () => { };
 // PLAN_FIRST_NEW_CHAT_PLAN (b): *Plan first* pressed in a chat with no project yet. The Project panel opens and asks for
 // one; the chat gets *Plan first* once it is bound. Forgotten at restart, as *Plan first* itself is.
 /** @type {Set<string>} */ const planWish = new Set();
+/** *Go back*, by project, while it writes the whole folder: a Save waits for it. Out of the panel, which goes at each change of tab. @type {Map<string, Promise<any>>} */ const going = new Map();
 /** The open panel repaints its empty state with that sentence (createPanel sets it). */
 let paintWish = () => { };
 
@@ -270,7 +271,6 @@ function createPanel(host, app) {
   let openMtime = 0;
   /** What the Code tab last read or saved: an editor holding anything else holds a person's unsaved edit. */
   let openText = '';
-  /** Go back, while it writes the whole folder. @type {Promise<any>|null} */ let going = null;
   let serveUrl = '';
   let reloads = 0;
   let visible = false;
@@ -859,7 +859,7 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const of = projectId; going = writeByHand(of, () => door.restore(of, oid)); const r = await going;
+    const of = projectId; const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
     if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
@@ -1131,7 +1131,7 @@ function createPanel(host, app) {
     if (!projectId || !openFile || area.disabled) return;
     const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime;
     // After a Go back at work, which wrote over it, in no version; not after a Pull, which can be long (it is refused then, and this is kept). Who reads the project, or writes it whole, waits for it.
-    const w = Promise.resolve(going).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
+    const w = Promise.resolve(going.get(of)).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
     const r = await w;
     if (r && r.ok) {
       if (of === projectId && rel === openFile) { openMtime = r.mtime; openText = text; codeNote.textContent = t('project.saved'); }
