@@ -282,7 +282,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 
 ### With the client's release after v0.2.38, by their tutorials
 *They join T18 when it is out.* What only you can say, on the way:
-- **63, a command of the agent: nothing to do yet.** Neither its switch nor its tutorial is shown before your yes to its longer privacy sentence.
+- **63, a command of the agent: on a Windows computer only.** On your Mac its switch is there and stays off, and says why. So nothing to do from home.
   Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: after a command*, and just under it the version from before. Ask it again and say **No**: it goes on without it, or says it cannot.
   *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
 - **64, words in fields** (your Mac, no farm needed once a film is there). Open a film, click a shot, and type over a word under **Words on screen**. Expected: the film stops on that shot with the new word, in a second or two; the word is still there after a change of style.
@@ -308,6 +308,13 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   5. Leave with the left hand's menu (palm towards you, pinch), and write down the line the page then says about the depth. Then take the address out of `chrome://flags`, and **Stop sharing**.
   *Only you can say:* does the pinch take the piece you wanted, at the first try? Does the shadow hold on the table, and does the model look as if it stood there? Does your hand hide it cleanly? Is it smooth when you move your head? Are the buttons easy to push, at the right place? Is it beautiful? Would a student start from it?
   *It stops before step 3:* the sentence the page or the browser shows, and the version of the browser (its menu ▸ Settings ▸ About). The second way is a cable and developer mode: [the guide](LOLVIBE_IDE_GUIDE.md) ▸ *A scene for a headset*.
+- **73, your page without LlmOnLan** (your Mac; 15 minutes, and a download of 7 to 10 GB, once). Nobody has run an exported app with Ollama, nor on a Mac. Needs Node.js (nodejs.org, *LTS*) and Ollama (ollama.com).
+  1. In LOL Vibe, a project whose page asks a graph with a photo (tutorial 37). **⋯** ▸ **Export as an app…**, leave **On the computer itself, with Ollama**, then **Choose where to put it…**: your Desktop. Expected: the folder opens.
+  2. In the Terminal: `ollama pull gemma4:e4b`, and wait for its end. Close LlmOnLan.
+  3. Double-click `start.command`. Expected: a window with an address, and your page in the browser. The Mac refuses? Write its words; the README has the other way.
+  4. The same photo as in LlmOnLan. Expected: an answer, slow the first time. Write how many seconds the first and the second took.
+  5. Quit Ollama and ask again. Expected: one sentence on the page that says to start it.
+  *Only you can say:* is the answer of the small model good enough for a visitor? Could a student do steps 1 to 3 alone with the README? What stayed unclear?
 
 ### With farm-v0.0.74, when somebody has the computer for it
 

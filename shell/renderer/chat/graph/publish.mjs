@@ -19,6 +19,8 @@ export const WHAT_MAX = 300;
 /** What a tool's answer may weigh in a chat. */
 export const ANSWER_MAX = 24000;
 const PREFIX = 'graph_';
+/** The pages a person said yes to, in the store: {graph id: [{project, created, name}]}. */
+export const PAGES_KEY = 'computer:pages';
 
 /** @typedef {{part: string, name: string}} Door */
 /** @typedef {{on: boolean, name: string, what: string, inputs: Door[], outputs: Door[]}} Publish */
@@ -98,6 +100,14 @@ export function suggest(doc, specs) {
     on: false, name: String(doc.title || '').slice(0, NAME_MAX), what: '',
     inputs: ins.map((p, i) => ({ part: p.id, name: inNames[i] })), outputs: ends.map((p, i) => ({ part: p.id, name: outNames[i] })),
   };
+}
+
+/** PURE: a box's name in a list: its kind, and its first words. @param {any} p @param {Map<string, any>} specs */
+export function boxName(p, specs) {
+  const s = p.settings || {};
+  const words = String(s.title || s.instruction || s.task || s.text || '').replace(/\s+/g, ' ').trim();
+  const kind = (specs.get(p.type) || {}).label || p.type;
+  return words ? `${kind}: ${words.length > 42 ? `${words.slice(0, 42)}…` : words}` : kind;
 }
 
 /** PURE: why this graph can't be a tool, or ''. `waits` names the box. @param {any} doc @param {Map<string, any>} specs @returns {{why: ''|'handed'|'waits'|'no-output', type?: string}} */
@@ -188,18 +198,20 @@ function heldText(doc, part, pictures) {
   return part.state === 'done' ? fed.trim() || String((part.settings || {}).source || '') : '';
 }
 
-/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs @param {boolean} [pictures] a page is asking */
-export function resultOf(doc, ran, specs, pictures = false) {
+/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs @param {boolean} [pictures] a page is asking
+ * @param {string[]} [barred] the boxes of the copy a Condition or a Gate closed the way to: an answer behind the branch not taken is not there, and is missing only when nothing else came out */
+export function resultOf(doc, ran, specs, pictures = false, barred = []) {
   const outs = publishOf(doc, specs).outputs;
   const keys = unique(outs.map((d) => d.name), 'answer');
   /** @type {Record<string, string>} */ const values = {};
   /** @type {string[]} */ const missing = [];
+  /** @type {string[]} */ const shut = [];
   outs.forEach((d, i) => {
     const part = partById(ran, `run:${d.part}`);
     const text = part ? heldText(ran, part, pictures) : '';
-    if (text.trim()) values[keys[i]] = text; else missing.push(keys[i]);
+    if (text.trim()) values[keys[i]] = text; else (barred.includes(`run:${d.part}`) ? shut : missing).push(keys[i]);
   });
-  return { values, missing };
+  return { values, missing: Object.keys(values).length ? missing : [...missing, ...shut] };
 }
 
 /** PURE: the answer a model reads: the text alone when there is one, else each with its name. @param {Record<string, string>} values */

@@ -54,7 +54,7 @@ registerStrings('render', {
   cmdLong: 'A long command ({n} characters): read it from its first word before you answer.',
   cmdWhy: 'What it says it is for: {why}',
   cmdNoWhy: 'It does not say what it is for.',
-  cmdWall: 'It can read any file of yours and use the internet. LlmOnLan keeps it from changing files outside this project.',
+  cmdWall: 'It can read any file of yours and use the internet. LlmOnLan keeps it from changing files outside this project. This does not hold for a program that is already open, like Blender or Docker, or for a file that also has a name in this project.',
   cmdYes: 'Run it',
   cmdNo: 'No',
   cmdRunning: 'It runs now. Stop ends it.',

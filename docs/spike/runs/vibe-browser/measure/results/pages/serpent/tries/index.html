@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Jeu du Serpent 🐍</title>
+<style>
+  :root { --bg: #0f172a; --panel: #1e293b; --accent: #22c55e; --text: #e2e8f0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--text); font-family: system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; gap: 12px; padding: 12px; touch-action: manipulation;
+  }
+  h1 { font-size: 1.4rem; letter-spacing: 1px; }
+  #scoreboard {
+    display: flex; gap: 24px; background: var(--panel);
+    padding: 8px 20px; border-radius: 10px; font-size: 1.1rem;
+  }
+  #scoreboard b { color: var(--accent); }
+  #wrap { position: relative; }
+  canvas { background: var(--panel); border-radius: 8px; display: block; max-width: 92vw; }
+  #overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: rgba(15, 23, 42, .85); border-radius: 8px; text-align: center; padding: 16px;
+  }
+  #overlay.hidden { display: none; }
+  #overlay h2 { font-size: 1.5rem; }
+  button {
+    background: var(--accent); color: #052e13; border: none; border-radius: 8px;
+    padding: 12px 28px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
+  }
+  button:active { transform: scale(.96); }
+  #dpad { display: none; grid-template-areas: ". u ." "l d r"; gap: 8px; margin-top: 4px; }
+  #dpad button { width: 64px; height: 64px; font-size: 1.6rem; border-radius: 12px; background: var(--panel); color: var(--text); }
+  #btnUp { grid-area: u; } #btnLeft { grid-area: l; } #btnDown { grid-area: d; } #btnRight { grid-area: r; }
+  @media (pointer: coarse) { #dpad { display: grid; } }
+  .hint { font-size: .85rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<h1>🐍 SERPENT</h1>
+<div id="scoreboard">
+  <span>Score : <b id="score">0</b></span>
+  <span>Meilleur : <b id="best">0</b></span>
+</div>
+
+<div id="wrap">
+  <canvas id="game" width="400" height="400"></canvas>
+  <div id="overlay">
+    <h2 id="overlayTitle">Jeu du Serpent</h2>
+    <p class="hint" id="overlayText">Mange les pommes 🍎 et évite les murs et ta queue !</p>
+    <button id="playBtn">▶ Jouer</button>
+  </div>
+</div>
+
+<div id="dpad">
+  <button id="btnUp" aria-label="Haut">⬆️</button>
+  <button id="btnLeft" aria-label="Gauche">⬅️</button>
+  <button id="btnDown" aria-label="Bas">⬇️</button>
+  <button id="btnRight" aria-label="Droite">➡️</button>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayText = document.getElementById('overlayText');
+  const playBtn = document.getElementById('playBtn');
+
+  const GRID = 20;                       // nombre de cases par côté
+  const CELL = canvas.width / GRID;      // taille d'une case en px
+
+  const BEST_KEY = 'serpent-best-score';
+  let best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0;
+  bestEl.textContent = best;
+
+  let snake, dir, nextDir, food, score, speed, timer, running = false;
+
+  function reset() {
+    snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
+    dir = { x: 1, y: 0 };
+    nextDir = dir;
+    score = 0;
+    speed = 150; // ms entre chaque pas (diminue en grignotant)
+    scoreEl.textContent = 0;
+    placeFood();
+    draw();
+  }
+
+  function placeFood() {
+    do {
+      food = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+    } while (snake.some(s => s.x === food.x && s.y === food.y));
+  }
+
+  function setDir(x, y) {
+    // interdiction de demi-tour sur soi-même
+    if (running && x === -dir.x && y === -dir.y) return;
+    nextDir = { x, y };
+  }
+
+  document.addEventListener('keydown', e => {
+    const keys = {
+      ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+      z: [0, -1], q: [-1, 0], s: [0, 1], d: [1, 0]   // AZERTY en secours
+    };
+    const k = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (k) { e.preventDefault(); setDir(k[0], k[1]); }
+    if (e.key === ' ' && !running) start();
+  });
+
+  // Boutons tactiles (téléphone)
+  const bind = (id, x, y) => {
+    const b = document.getElementById(id);
+    const handler = e => { e.preventDefault(); setDir(x, y); };
+    b.addEventListener('touchstart', handler, { passive: false });
+    b.addEventListener('mousedown', handler);
+  };
+  bind('btnUp', 0, -1); bind('btnDown', 0, 1);
+  bind('btnLeft', -1, 0); bind('btnRight', 1, 0);
+
+  // Gestes swipes sur le canvas (bonus tactile)
+  let touchStart = null;
+  canvas.addEventListener('touchstart', e => { touchStart = e.touches[0]; }, { passive: true });
+  canvas.addEventListener('touchend', e => {
+    if (!touchStart) return;
+    const dx = e.changedTouches[0].clientX - touchStart.clientX;
+    const dy = e.changedTouches[0].clientY - touchStart.clientY;
+    if (Math.abs(dx) > Math.abs(dy)) setDir(Math.sign(dx), 0);
+    else setDir(0, Math.sign(dy));
+    touchStart = null;
+  }, { passive: true });
+
+  function step() {
+    dir = nextDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+    // collision : mur ou soi-même
+    if (head.x < 0 || head.y < 0 || head.x >= GRID || head.y >= GRID ||
+        snake.some(s => s.x === head.x && s.y === head.y)) {
+      return gameOver();
+    }
+
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      score++;
+      scoreEl.textContent = score;
+      if (speed > 70) speed -= 3;   // de plus en plus rapide
+      restartTimer();
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // pomme
+    ctx.font = CELL * 0.85 + 'px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🍎', food.x * CELL + CELL / 2, food.y * CELL + CELL / 2 + 1);
+
+    // serpent
+    snake.forEach((s, i) => {
+      ctx.fillStyle = i === 0 ? '#4ade80' : '#22c55e';
+      ctx.fillRect(s.x * CELL + 1, s.y * CELL + 1, CELL - 2, CELL - 2);
+    });
+  }
+
+  function restartTimer() {
+    clearInterval(timer);
+    timer = setInterval(step, speed);
+  }
+
+  function start() {
+    reset();
+    running = true;
+    overlay.classList.add('hidden');
+    restartTimer();
+  }
+
+  function gameOver() {
+    clearInterval(timer);
+    running = false;
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, best);
+      bestEl.textContent = best;
+    }
+    overlayTitle.textContent = '💀 Game Over !';
+    overlayText.innerHTML = `Ton score : <b>${score}</b> &nbsp;·&nbsp; Meilleur : <b>${best}</b>` +
+      (score >= best && score > 0 ? ' 🏆 Nouveau record !' : '');
+    playBtn.textContent = '🔄 Rejouer';
+    overlay.classList.remove('hidden');
+  }
+
+  playBtn.addEventListener('click', start);
+  reset(); // affiche le plateau en fond dès l'ouverture
+})();
+</script>
+</body>
+</html>

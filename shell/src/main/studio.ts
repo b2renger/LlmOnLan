@@ -13,9 +13,10 @@
 import { spawn, execFile, ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
+import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
@@ -558,7 +559,7 @@ const MIME: Record<string, string> = {
 };
 /** What a page may load from its project: the files the app reads and writes, and the clips (motion) and models (threejs) a
  *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
-const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
+export const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
 
 /** What the page says of a message besides its words (projects/agent.mjs ▸ agentNeeds). */
 export interface AgentNeeds { projectId: string; model: string; maxTokens?: number; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; vision?: boolean }
@@ -663,7 +664,7 @@ export function createStudio(deps: StudioDeps) {
     const wall = deps.wall || { down: wallDown, run: runCommand };
     const commandsFile = () => path.join(deps.dataDir(), 'lol-studio', 'commands.jsonl');
     const servers = new Map<string, { server: http.Server; url: string }>();
-    const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
+    const shared = new Map<string, { server: http.Server; urls: () => string[]; moved: boolean }>();
     // A project's listeners start and stop one at a time (review 2026-11-29 L7). Each call read its map, awaited a
     // listen, then wrote the map: two Previews at once left the first server open, and a LAN share turned off while it
     // was starting stayed on. `inTurn` chains the calls per project, in the order they came.
@@ -1317,16 +1318,16 @@ export function createStudio(deps: StudioDeps) {
         },
 
         /** The project on http://127.0.0.1:<port>/ — the Preview, and "open it in a browser". */
-        /** `lan`: the addresses the project is shared on right now ([] when it is not — the default). */
-        async serve(projectId: string): Promise<{ ok: true; url: string; lan: string[] } | StudioErr> {
+        /** `lan`: the addresses the project is shared on right now ([] when it is not — the default); `moved`: its number is not the one it had (share). */
+        async serve(projectId: string): Promise<{ ok: true; url: string; lan: string[]; moved: boolean } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
             return inTurn(idv.id, async () => {
                 const root = deps.projectsRoot();
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-                const lan = shared.has(idv.id) ? shared.get(idv.id)!.urls() : [];
+                const lan = shared.get(idv.id)?.urls() || []; const moved = !!shared.get(idv.id)?.moved;
                 const had = servers.get(idv.id);
-                if (had) return { ok: true, url: had.url, lan };
+                if (had) return { ok: true, url: had.url, lan, moved };
                 // The same port as last time (review 2026-11-15 M2): a page's localStorage is per origin, and a new port at
                 // each start lost what a student's page had kept. Remembered per project in DATA_DIR/lol-studio.
                 const portsFile = path.join(deps.dataDir(), 'lol-studio', 'preview-ports.json');
@@ -1337,39 +1338,56 @@ export function createStudio(deps: StudioDeps) {
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
                 const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); return agentPageExtras(rel); };
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, [want], false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
                 }
                 const url = `http://127.0.0.1:${port}/`;
                 servers.set(idv.id, { server, url });
-                return { ok: true as const, url, lan };
+                return { ok: true as const, url, lan, moved };
             });
         },
 
         /**
-         * Share a project on the LAN (owner, 2026-09-28: a per-project toggle, off by default, never remembered): a
+         * Share a project on the LAN (owner, 2026-09-28: a per-project toggle, off by default, never on by itself): a
          * second listener on every interface, read-only like the Preview's, that answers to this machine's own LAN
-         * addresses. Off closes it; a restart forgets it. The first share may raise the OS firewall prompt.
+         * addresses. Off closes it, and a visitor's connection with it; a restart forgets it. The first share may raise the OS firewall prompt.
+         * Its number (the port) is kept (owner, 2027-01-01: an address typed in a headset is typed once), in
+         * DATA_DIR/lol-studio/share-ports.json: { project: [every number it was given, the last one last] }. None is ever given to
+         * another project, so an old link opens its own project, while it is shared, or nothing. `moved`: another program holds it, this is a new one.
          */
-        async share(projectId: string, on: boolean): Promise<{ ok: true; urls: string[] } | StudioErr> {
+        async share(projectId: string, on: boolean): Promise<{ ok: true; urls: string[]; moved?: boolean } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
             return inTurn(idv.id, async () => {
                 const had = shared.get(idv.id);
                 if (!on) {
-                    if (had) { shared.delete(idv.id); had.server.close(); }
+                    if (had) { shared.delete(idv.id); shut(had.server); }
                     return { ok: true as const, urls: [] as string[] };
                 }
                 const root = deps.projectsRoot();
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-                if (had) return { ok: true as const, urls: had.urls() };
+                if (had) return { ok: true as const, urls: had.urls(), moved: had.moved };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, undefined, true, undefined, deps.tables);
+                const portsFile = path.join(deps.dataDir(), 'lol-studio', 'share-ports.json');
+                const readPorts = (): Record<string, number[]> => {
+                    try { return Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(portsFile, 'utf8'))).map(([k, l]) => [k, Array.isArray(l) ? l.filter(Number.isInteger) : []])); } catch { return {}; }
+                };
+                const kept = readPorts(); const mine = kept[idv.id] || []; const last = mine[mine.length - 1];
+                const given = new Set(Object.values(kept).flat()); const free: number[] = [];
+                for (let p = SHARE_PORTS[0]; p <= SHARE_PORTS[1]; p++) if (!given.has(p)) free.push(p);
+                const tries = [...mine].reverse();
+                for (let i = 0; i < 20 && free.length; i++) tries.push(free.splice(randomInt(free.length), 1)[0]);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, tries, true, undefined, deps.tables);
+                const moved = last !== undefined && port !== last;
+                if (port !== last) {
+                    // Read again after the await, as for the Preview: another project may have been given its own meanwhile.
+                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: [...mine.filter((p) => p !== port), port] })); } catch { /* the next share picks a number again */ }
+                }
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
-                shared.set(idv.id, { server, urls });
-                return { ok: true as const, urls: urls() };
+                shared.set(idv.id, { server, urls, moved });
+                return { ok: true as const, urls: urls(), moved };
             });
         },
 
@@ -1448,7 +1466,7 @@ export function createStudio(deps: StudioDeps) {
             await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest; and the version of the last reply
             for (const s of servers.values()) s.server.close();
             servers.clear();
-            for (const s of shared.values()) s.server.close();
+            for (const s of shared.values()) shut(s.server);
             shared.clear();
         },
     };
@@ -1926,6 +1944,25 @@ export function ensureVendor(project: string, rel: string, vendor: string, bundl
 /** three.js, the first of them. */
 export const ensureVendorThree = (project: string, rel: string, bundle: string | undefined): number => ensureVendor(project, rel, VENDOR_THREE, bundle);
 
+/** Where the number of a share is chosen: below the numbers a system hands out by itself (from 32768 on Linux, 49152 on Windows and a Mac),
+ *  so that none of them has it the next day; above the last one a browser refuses (10080); and none of the farm's or ComfyQ's is there. */
+const SHARE_PORTS = [20000, 32767];
+
+/** No new visitor, and nobody goes on: `close` alone answers a connection that was in the middle of a file for as long as it lasts. */
+function shut(server: http.Server): void { server.close(); server.closeAllConnections(); }
+
+/** Is this number another program's, on one of these addresses? Windows lets us listen on all of them beside it: a visitor then gets that program's page, or that program loses its own visitors. */
+async function heldElsewhere(port: number, addresses: string[]): Promise<boolean> {
+    for (const a of addresses) {
+        if (await new Promise<boolean>((done) => {
+            const s = net.createServer();
+            s.once('error', (e: NodeJS.ErrnoException) => done(e.code === 'EADDRINUSE' || e.code === 'EACCES'));
+            s.listen(port, a, () => s.close(() => done(false)));
+        })) return true;
+    }
+    return false;
+}
+
 /** This machine's non-internal IPv4 addresses (what a person on the LAN types). */
 export function lanAddresses(): string[] {
     const out: string[] = [];
@@ -1951,7 +1988,7 @@ const OWN_ONLY = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-i
  * holds a key (/lol-table/<key>/...): it gets one as it is opened, and gives it back before it loads the program of a shot (lol-film.mjs).
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
-    extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
+    extras?: (rel: string) => { type: string; body: string | Buffer } | null, wanted: number[] = [], lan = false,
     asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void, tables?: StudioDeps['tables']): Promise<{ server: http.Server; port: number }> {
     let port = 0; const keys = new Set<string>();
     const server = http.createServer((req, res) => {
@@ -2015,11 +2052,13 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
             sendFile(res, real);
         });
     });
-    // `preferred`: the port this project had last time (its Preview keeps its origin); taken or refused → any free one.
-    const ask = Number.isInteger(preferred) && (preferred as number) >= 1024 && (preferred as number) <= 65535 ? (preferred as number) : 0;
+    // `wanted`: the ports to try in this order, the one this project had last time first (its page keeps its origin); all taken or refused → any free one.
+    const ports = wanted.filter((p) => Number.isInteger(p) && p >= 1024 && p <= 65535);
     return new Promise((resolve, reject) => {
-        const listen = (p: number) => {
-            const failed = (e: Error) => { if (p !== 0) listen(0); else reject(e); };
+        const listen = async (): Promise<void> => {
+            const p = ports.shift() || 0;
+            if (p && lan && await heldElsewhere(p, [...addresses(), ...(host === '0.0.0.0' ? ['::'] : [])])) return listen();
+            const failed = (e: Error) => { if (p !== 0) void listen(); else reject(e); };
             server.once('error', failed);
             server.listen(p, host, () => {
                 server.removeListener('error', failed);
@@ -2027,7 +2066,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
                 resolve({ server, port });
             });
         };
-        listen(ask);
+        void listen();
     });
 }
 

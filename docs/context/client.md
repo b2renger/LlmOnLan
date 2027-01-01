@@ -316,7 +316,7 @@
   shot's program names: *Redo this shot* puts the texts back, not the pictures. *Plan first*, a reply whose *You: before this reply* failed, and a project with an unfinished git merge (no version is made then), only list. Stop ends a long copy. An act takes its turn in
   the project's line of versions (`recorded`): it waits while one is made, and the reply's own waits for the last act. Each act is a line of the steps (`→ move a.jpg → photos/01.jpg ✓`), never one of the reply's `changes` or `created`: a program in those passes for one the agent wrote, and a film would give it to Blender.
   Tests: `agent-files.test.mjs` (each act and each refusal), the studio's (the mock, and the real dsh), the harness's `k58`.
-  **Let the agent run commands** (built 2026-12-31; **in the code and not offered**: no switch, no tutorial, no tool while `offered.commands` is false in `renderer/chat/projects/offered.mjs`, until the owner's yes to its longer privacy sentence; [AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 2),
+  **Let the agent run commands** (built 2026-12-31, offered since v0.2.39 with the owner's yes to its sentences, 2027-01-01; `offered.commands` in `renderer/chat/projects/offered.mjs` is the one word that hides it all: no switch, no tutorial, no tool; [AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md) step 2),
   in LOL Vibe only, **on Windows only until it has been tried on a Mac**: a person's switch per project, in the panel's **⋯**, off by default, forgotten at restart (`projects/agent.mjs` `runCommands`).
   On, the agent has one more tool, `command` (`studio.ts` `COMMAND_JS`, written as `lol-command.mjs` and in the patch only while the switch is on), which only asks. dsh's own shells stay off.
   **The question and the run are one function of main, `studio.ts` `commandFor`**: nothing else runs a command, and what runs is what main sent to be shown. Each command waits for a yes to it, by the number of its question
@@ -390,8 +390,10 @@
   there. The page cannot write an `.mp4` there. The line under **Share on the LAN** names the shots concerned (`staysHere` in `projects/film.mjs`). Harness `k67`.
   **A headset and the LAN share** (the skill `webxr-quest`): WebXR needs a trusted address, and the share is plain `http`. The owner's way
   (2026-12-08): the headset's browser is told to trust it, `chrome://flags` ▸ *Insecure origins treated as secure*. That field takes whole addresses
-  only, **with their port** (Chromium's `flags_state.cc` and `is_potentially_trustworthy.cc`), and the share's **port is a new one each time it is switched on**
-  (`share()` gives `fileServer` no port to prefer, unlike the Preview): the flag is to be typed again then. The second way, a cable: `adb reverse tcp:<port>
+  only, **with their port** (Chromium's `flags_state.cc` and `is_potentially_trustworthy.cc`), so the share **keeps its port** (owner, 2027-01-01, for v0.2.40; a new one at each press until then): the flag is typed once, as long as the
+  network gives this computer the same address. The ports a project was given are in `DATA_DIR/lol-studio/share-ports.json`, the last one last, chosen in 20000–32767 (no system hands those out by itself, no browser refuses them, none is the farm's or ComfyQ's).
+  One given to a project is never given to another, there or deleted, so an old address opens its own project while a person shares it, or nothing. A port that another program holds (Windows lets us listen beside one on `::` or on one address: `heldElsewhere` looks
+  first) moves and is remembered, and the line under the button says so (`moved`). **Stop sharing** ends the visitors' connections too (`shut`; until then one that was loading a file was given the next ones). Harness `k24`. The second way, a cable: `adb reverse tcp:<port>
   tcp:<port>` to the **Preview's** port, which is kept from one day to the next; the same number on both sides, because the server answers only to its own
   port. The share never copies `vendor/three/` into the project: the Preview or the page check has done it before. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 111–135 MB as v0.2.28 ships them, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
@@ -716,7 +718,9 @@ touches in the contract table), and the shell config store (a hand-rolled `userD
   `setAppTools`/`syncAppTools` set both apps' entries. Its tools sit behind four meta-tools (`list_toolsets`,
   `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; run against a real
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
-  it only inside the collapsed *Explored* group), and a point light added.
+  it only inside the collapsed *Explored* group), and a point light added. Open WebUI tells the model what a server says of itself,
+  never the description of our entry, and Epic's says nothing: since 2027-01-01 the help gives a few words to paste in the editor's own
+  *Instructions* (`#unreal-words` in `index.html`, step 3 of tutorial 14), **once in each Unreal project**: Editor Preferences' box is kept with the project, for that person (`EditorPerProjectUserSettings`); a second one, in Project Settings, goes in the project's `DefaultGame.ini`, for everybody on it, and is the one our bench filled. The editor sends both to a client that connects, and Open WebUI connects at every message. (Measured with and without, RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion*).
   **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, released in v0.2.33; `src/main/appsDoor.ts`): the
   switch *Let the chat suggest what this computer can do* (on by default) and a row for each app the client starts itself
   (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each
@@ -765,6 +769,7 @@ Model selection is intentionally **not** here — the served catalog lives farm�
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
 model choice lives in Open WebUI's own picker (and LOL Vibe's). In LOL Vibe and LOL Motion, the person's last pick in the chat that is open comes before the chat's record,
 which the farm's tick reads again every 4 s (`model-picker.mjs`, since v0.2.39: a pick made during that read was put back).
+A project's chat, given a model that is good at edits as it opens (`preferGoodModel`), asks the picker too (`picked()`, for v0.2.40).
 
 **The model's name** (*since v0.2.28*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
 2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,
@@ -799,7 +804,22 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
 - *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line, or has a line of its own in a column too narrow for both (under about 550 px: LOL Motion's chat, a split).
 - *The Project panel* (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
   project), three icon buttons (Open folder, Open in browser, Share on the LAN: `iconize`, their words in a visually
-  hidden span, `setWords` for Share's two states) and **⋯** opening a small menu holding the same Schedule…, Skills… and
+  hidden span, `setWords` for Share's two states) and **⋯** opening a small menu: Export as an app… (next bullet), and the same Schedule…, Skills… and
   Use the Computer buttons; the tabs as one segmented control with **Files ▾** at the end of their line (the file list
   in a dropdown, no longer a column); Reload, Annotate and ⟲ as icons. The model note goes into the chip's menu
   (`app.modelChip.setNote`); a *weak at editing code* warning also stays in sight in the panel.
+- *Export as an app…* (EXPORT_PROJECT_PLAN step 1, for v0.2.40; `ui/export-app.mjs`, `src/main/exportApp.ts`, `assets/export-app/`): first in the **⋯** of a project that
+  is no film. It makes a folder that shows the page, and runs the graphs behind it, on a computer without LlmOnLan. Two calls. `export-plan` writes nothing (but the three.js or
+  sculta that the Preview would have copied in): main follows index.html file by file (what is between quotes, in `url(…)`, in an import map) and gives back the files that go, those it names
+  and that stay (`refs/`, what `.gitignore` names), the other files of the project (each stays, unless the person ticks it), our own files that do not go yet
+  (`lol-agent.mjs`, `lol-motion.mjs`), and the sites it names. The panel adds the graphs that the page names, or was allowed to run, and the boxes that will not work outside.
+  `export` makes the list again and refuses if it changed since the person read it, asks for a place in the system's window, and makes a **new** folder there: never over one that exists,
+  never inside the projects, removed whole if a file fails. The page learns the folder's name, not its path. Nothing leaves the computer then.
+  - **The folder:** `page/`, `graphs/graphs.json`, `engine/` (the Computer's modules, found by their imports, 3.9 MB with the sandbox's libraries), `server.mjs`, `settings.json`, `start.cmd`
+    (Windows line ends: cmd.exe misreads a label without them), `start.command` (executable; the bit is lost on a disk of Windows, and README.md gives the way out), `README.md`, `LICENSES/`. A page with no graph gets
+    no engine and is asked for no AI.
+  - **`server.mjs`** (Node alone, no package): the page's files, ours under `/lol-engine/` and `/lol-graphs/`, and `POST /lol-ai/chat/completions`, passed on to the address, the model and the key of
+    `settings.json`, which the page never sees. 127.0.0.1 only unless `"network": true`. Host, Origin, type, size and a path's real place are checked as the Preview's server does: one table of hostile
+    requests is asked of both (`export-app.test.mjs`). It is a second, small program and not `studio.ts`, which needs Electron.
+  - **The AI:** Ollama on that computer (`gemma4:e4b` proposed), or a farm by its address. An `https://` address and a model of Ollama's cloud are refused on both sides. A farm's password is not written: the person types it in `settings.json`.
+  - **Not there, unlike here:** the closed frame of a Code box has neither the preload that takes WebRTC out of it nor main's watch on its processes (`endGuest`): in a browser, its own policy is what holds.

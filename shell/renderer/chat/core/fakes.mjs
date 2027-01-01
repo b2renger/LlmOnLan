@@ -419,6 +419,7 @@ export function picker(app, selectEl) {
   const api = {
     value() { return selectEl.value; },
     set(/** @type {string} */ id) { selectEl.value = id; },
+    picked() { return null; },
     async refresh(/** @type {any} */ o = {}) {
       if (!app.farm) return;
       const caps = app.farm.get();

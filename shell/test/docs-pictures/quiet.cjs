@@ -4,6 +4,7 @@
 // The real window, changed, never a class of ours: Electron's getAllWindows() leaves out a window of a class that extends its own.
 const Module = require('module'); const load = Module._load; let quiet = null;
 function wrap(electron) {
+    if (process.env.LOL_HARNESS_NO_GPU === '1') { electron.app.disableHardwareAcceleration(); electron.app.commandLine.appendSwitch('disable-gpu'); }      // the card is somebody else's: as the harness does
     const Real = electron.BrowserWindow;
     function Quiet(o = {}) { const w = new Real({ ...o, show: false }); w.show = () => w.showInactive(); w.focus = () => {}; w.setPosition(-6000, 80); if (o.show !== false) w.showInactive(); return w; }
     Quiet.prototype = Real.prototype; Object.setPrototypeOf(Quiet, Real);

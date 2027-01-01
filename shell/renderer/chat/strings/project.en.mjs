@@ -13,7 +13,8 @@ registerStrings('project', {
   browser: 'Open in browser',
   share: 'Share on the LAN',
   unshare: 'Stop sharing',
-  shared: 'Shared on the LAN, read-only: {urls} — anyone on this network can open it. It stops when LlmOnLan closes.',
+  shared: 'Shared on the LAN, read-only: {urls} — anyone on this network can open it. It stops when LlmOnLan closes; the number at the end is the same next time.',
+  sharedMoved: 'Another program on this computer uses the number it had before, so the one at the end is new: type this address again on the other devices.',
   sharedNoRefs: 'What you gave in the chat stays here (the folder refs/), so another computer does not see it, or hear it, in {shots}.', sharedNoSound: 'The film’s music was given in the chat too: another computer plays the film without it.',
   sharedNoLan: 'This computer has no network address right now, so there is nothing to share on.',
   // VIBE_REDESIGN_PLAN C3: the panel's header in one line; what a person sets less often sits under ⋯.
@@ -90,7 +91,7 @@ registerStrings('project', {
   runCodeNote: 'On: the agent can run the JavaScript it writes before it answers, and correct the errors it sees. It does not see them all: check the result. A program runs on this computer in a closed window: it gets a copy of the project’s text files, no network and nothing else of this computer. It is stopped after 10 seconds, and what it writes is not kept. The switch goes off when LlmOnLan closes.',
   runCommands: 'Let the agent run commands',
   runCommandsOn: 'Let the agent run commands: on',
-  runCommandsNote: 'On: the agent can ask to run a command on this computer. Nothing runs before you say yes to that command, so read it first. LlmOnLan keeps a command from changing files outside this project and the temporary folders (on Windows, a file outside that also has a name in this project can still be changed), but it can read any file you can read, and it can use the internet: a command you allow can send files anywhere. What it prints goes to the farm’s model with the conversation. The switch goes off when LlmOnLan closes.',
+  runCommandsNote: 'On: the agent can ask to run a command on this computer. Nothing runs before you say yes to that command, so read it first. LlmOnLan keeps a command from changing files outside this project and the temporary folders. This does not hold for a program that is already open, like Blender or Docker, or, on Windows, for a file outside that also has a name in this project. A command can read any file you can read, and it can use the internet: a command you allow can send files anywhere. What it prints goes to the farm’s model with the conversation. The switch goes off when LlmOnLan closes.',
   runCommandsTrying: 'Trying what keeps a command inside this project…',
   runCommandsFailed: 'LlmOnLan could not try what keeps a command inside this project.',
   commandList: 'Commands run',

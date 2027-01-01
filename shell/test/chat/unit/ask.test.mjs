@@ -206,6 +206,26 @@ export default (test) => {
     assert.equal(third.ok, true);
   });
 
+  test('Muse Glimmer is asked in words from the first ask, even where "json" was stored: held by a form it answers at random', async () => {
+    const MUSE = 'Muse-Glimmer-1.5-30B-NVFP4 · Basalt';
+    const { app, kv } = stubApp({ models: [{ id: 'assistant', underlying: MUSE, default: true }], caps: { defaultModel: 'assistant' } });
+    const key = KV_KEYS.structuredMode(FARM_ID, MUSE);
+    kv.set(key, 'json');   // what an older client wrote: its answers were valid JSON, and wrong
+    const { api } = createAsk(app);
+    api.mode(MUSE);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(api.mode(MUSE), 'prompt');
+    const farm = fakeFarm(() => '{"name":"box","count":1}');
+    const r = await withFarm(farm, () => api.json({ task: 't', schema: SCHEMA, prompt: 'one' }));
+    assert.equal(r.ok, true);
+    assert.equal(r.mode, 'prompt');
+    assert.equal(farm.posts.length, 1);
+    assert.equal(farm.posts[0].body.response_format, undefined);
+    assert.match(farm.posts[0].body.messages[0].content, /JSON only/);
+    assert.equal(api.mode('muse-glimmer:30b'), 'prompt', 'Ollama’s way of writing the name');
+    assert.equal(api.mode('Muse Spark 2'), 'unknown', 'the other Muse models were not measured');
+  });
+
   test('an unparseable reply takes the second rung, then reports mode text with kind invalid', async () => {
     const { app, kv } = stubApp();
     const { api } = createAsk(app);

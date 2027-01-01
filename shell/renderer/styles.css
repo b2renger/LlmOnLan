@@ -286,6 +286,7 @@ webview.hidden { display: none !important; }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
+textarea.pathbox { width: 100%; white-space: pre-wrap; overflow: auto; resize: vertical; margin-bottom: 8px; }
 .pref-subpanel {
   margin-top: 10px; padding: 12px;
   background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
