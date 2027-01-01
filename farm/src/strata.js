@@ -5,9 +5,9 @@
 // `external` engine slot, so routing, the seat gate, the snapshot and the switch are the external engine's; this file sets
 // it up, builds its command, and starts, waits for, stops and removes it.
 //
-// Privacy (docs/context/privacy.md): it listens on 127.0.0.1 only; it has no telemetry and writes no conversation (its
-// "API monitor", its saved slots and its debug lines are off unless asked for: serve/server.py of 0.1.98, read
-// 2026-12-30). `strataEnv` is the farm's own seal on top: no variable of ours reaches it, its updater is off, the proxy
+// Privacy (docs/context/privacy.md): it listens on 127.0.0.1 only; it has no telemetry (its "API monitor", its saved slots and its
+// debug lines are off unless asked for: serve/server.py of 0.1.98 and 0.1.100, read), and it writes no conversation on the disk
+// because NO_DISK_MIB stops it: `start` reads that in its engine's log, or stops it. `strataEnv` is the farm's own seal on top: no variable of ours reaches it, its updater is off, the proxy
 // it would leave by leads nowhere, and everything it writes is under the farm's own folder. A picture is
 // deleted once read, but what the model made of it (a .sve file, 64 at most) stays until Strata stops: both are in `tmpOf`,
 // emptied at each start and stop.
@@ -18,18 +18,16 @@ const http = require('http');
 const { spawn } = require('child_process');
 const { killTree } = require('./proc');
 
-const VERSION = '0.1.97';
+const VERSION = '0.1.100';
 const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
-// The two programs, from the project's signed feed (strata-feed.json of v0.2.46, 2026-12-30); each file downloaded and its
-// sum computed here the same day. `control`: its launcher and server, with its own Python. `engine`: the build made for
+// The two programs, from the project's signed feed (strata-feed.json of v0.2.48, 2026-12-31); each file downloaded and its
+// sum computed here on 2027-01-01. `control`: its launcher and server, with its own Python. `engine`: the build made for
 // Qwen4 35B ("q4_lite"; the main engine does not run it), CUDA 13, for cards from the RTX 20 series to Blackwell. Its
 // CUDA 12 build is not used: nine times slower on Blackwell, by the project's own word.
-// DO NOT MOVE THIS PIN BY ITS NUMBER ALONE: from 0.2.47 on, the server keeps Qwen4's conversations on the disk, across
-// restarts, unless told not to (serve/qwen4_kind.py, conversation_spill_args), and `--set conversation-spill-mib=0` is
-// dropped with a warning, for the engine's help does not list it. Today's engine turns the disk on by itself too, but only for
-// a model prepared directly under `data/packs/`: Qwen4's sits deeper. The farm keeps nothing: STRATA_ENGINE_PLAN says what a move needs.
-const CONTROL = { file: 'strata-control-0.1.98-windows-x86_64.zip', url: `${RELEASE}/v0.2.46/strata-control-0.1.98-windows-x86_64.zip`, bytes: 64410025, sha256: '2e791a93431cc63b0ec6ae7f0000eda752fc2c90f51806f9952f215c674469d8' };
-const ENGINE = { file: `strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, url: `${RELEASE}/v0.2.45/strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 698015380, sha256: '9f12d783314c5b22b24a09bd3399d56f12bcc6e2a28fcf00f2ff84807d131953' };
+// BEFORE MOVING THIS PIN: run docs/spike/runs/closed-farm/strata-disk.mjs on the new version (control, refuse, proof). From 0.2.47 on
+// it writes conversations on the disk unless NO_DISK_MIB below stops it, and only a run says whether it still does (STRATA_ENGINE_PLAN, Moving its pin).
+const CONTROL = { file: 'strata-control-0.1.100-windows-x86_64.zip', url: `${RELEASE}/v0.2.48/strata-control-0.1.100-windows-x86_64.zip`, bytes: 64521326, sha256: '88fe52816d5f88399b0f6284516d57ca2cbd69f98b9beac4f87d1d81e05424e2' };
+const ENGINE = { file: `strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, url: `${RELEASE}/v0.2.48/strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 708275236, sha256: '473d5869142f2a1f3d2d94a0b88c518bf5fb0d094e4cd7e31ad59c8def3bb87d' };
 // Balanced, the one worth Ollama's Qwen4 (RESULTS: 27 of 28, its French as good; Compact's is five times worse), with the
 // files it needs beside it. Apache-2.0. Sums from the repository's own SHA256SUMS at this revision.
 const HUB = { repo: 'strata-engine/Qwen4-35B-A3B-Strata', rev: '7075570aadec5c33168c9295521d032bc2b83c48' };
@@ -203,6 +201,9 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
         '--access', 'local', '--no-api-key', '--port', String(port),
         ...(reserveMib > 0 ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
         '--set', `session-min-free-mib=${NO_DISK_MIB}`,
+        // How long a piece of a question its engine reads at once: the engine's own choice. 0.2.48 fixes it at 4,096 for two chats or more, 1,536 where that does not
+        // fit, and eight people on a card of 12 GB waited 38 s for a word instead of 13 (RESULTS 2027-01-01).
+        '--set', 'prefill=auto',
     ];
 }
 

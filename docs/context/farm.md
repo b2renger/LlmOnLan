@@ -280,11 +280,15 @@
     - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
       `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
       snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
-    - `src/strata.js`: the pins (its launcher 0.1.98, its `q4_lite` engine 0.1.97 for CUDA 13, nine model files, each with
+    - `src/strata.js`: the pins (Strata 0.2.48: its launcher and its `q4_lite` engine 0.1.100 for CUDA 13, nine model files, each with
       bytes and sha256: no "latest"), `whyNot` (Windows x64, NVIDIA from RTX, 8 GB, 60 GB of memory read, driver 580.65),
       `setup` (a download job; the engine through Strata's own `components install-file`, which checks the maker's signature),
       `launchArgs`, `strataEnv`, `start`, `stop`, `removeFiles`. A new version is new pins; a farm that has Strata keeps its own until
       it is removed and set up again.
+    - **No conversation on the disk** (since the release after farm-v0.0.74). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
+      memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none; its own switch for
+      this is dropped by `--set` with a warning only. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
+      the real one, 2027-01-01 (RESULTS); how to move the pin: STRATA_ENGINE_PLAN ▸ *Moving its pin*. `launchArgs` also says `--set prefill=auto`: without it 0.2.48 reads in small pieces for two chats or more, and eight people wait three times longer. `emptyTmp` also deletes the `app/strata-stall-<pid>.dmp` a stuck engine writes: it may hold pieces of a chat.
     - **Its seal** (`strataEnv`): no variable of ours reaches it (`STRATA*`, `PYTHON*`, `HF*` dropped), its updater is off,
       every proxy variable points at a closed port, so its downloads and its update check cannot leave, `--access local`.
       `LOCALAPPDATA`, `APPDATA`, `STRATA_HOME` and `TEMP` are in the farm's folder: it writes nothing in the person's profile.

@@ -3477,10 +3477,67 @@ Started and asked a short question only: 12 GB with 256K for 2 (10.4 GB); 24 GB 
 - **What a context takes:** about 14 MiB of the card and 16.6 MiB of the computer's memory for 1,024 tokens: 1.8 and 2.1 GB for 128K, 14 and 17 GB for 1M. With two places or more, one whole context is reserved as it starts, and the others grow as they fill.
 - **The room comes from the model's own share,** so it stays inside a small card and every answer slows down, short ones too: prose on 8 GB with two places, each setting twice in the order 32K, 128K, 128K, 32K, three answers each: **49 tokens a second at 32K, 37 at 128K** (the middle of six); two at once 27 and 21 each.
 - **One place is another machine.** Strata's log says *auto KV-spill* and *KV streaming*: what the card cannot hold goes to ordinary memory, and the same text is read seven times faster on 8 GB. With two places it does not do it. Why is not known; its maker may be asked.
-- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit. **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
+- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit (read again on 2027-01-01: 9.2 GB, more than the card has; next section). **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
 - **Not tried:** a real small card; a computer with a slower processor or 64 GB of memory; a text longer than 232,656 tokens; more than two long texts at once.
 - **Two mistakes of these measures, for the next time.** *Count from 1 to 80* is a bad question for a speed: it gave 34 to 77 tokens a second at the same setting, and I first read a drop from 77 to 48 in it. And on Windows a program sees only its own memory on the card:
   what to leave free is counted from the whole card, not from what is free. The first farm run held "8 GB" to 15.
+
+# Strata 0.2.48 beside 0.2.46 (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 03:55-05:18, by night)
+
+**Why:** from 0.2.47 on, Strata writes conversations on the disk, so the farm stayed on 0.2.46. **May it move?** What: Strata 0.2.48 (its launcher and its `q4_lite` engine 0.1.100) beside 0.2.46 (0.1.98 and 0.1.97), the same model
+files, Qwen4 35B Balanced, pictures on, thinking off. **Yes, with two switches of the farm's own:** one that forbids the disk, one that lets the engine choose how much it reads at once.
+
+## What it writes on the disk
+
+The load, the same each time: ten conversations of about 4,300 tokens, two at a time, then the first four again; a card used as one of 8 GB, 32,768 tokens for two people. A short chat would prove nothing: under 1,024 tokens a
+conversation is never set aside, and four stay in the engine's memory. `docs/spike/runs/closed-farm/strata-disk.mjs`.
+
+| The real 0.2.48 | Without the farm's switch | With it |
+|---|---|---|
+| Its engine says, at its start | `SSD tier in …\conversation-spill\…, up to 32768 MiB` | `no SSD tier: the disk is full` |
+| Conversations set aside in memory | 26 | 26 and 25 |
+| Conversations written on the disk | **10** | **0** |
+| What its engine wrote in its whole life (Windows' own count) | **1,790 MB** | **0.1 MB** |
+| On the disk after 35 quiet seconds | **6 files, 1.07 GB** | nothing |
+| After its engine is killed | **6 files, 1.2 GB**, until its server starts another | nothing; the next engine says the same |
+| After a stop | nothing | nothing |
+| The farm's own start | **stopped: its engine did not say that it keeps no conversation on the disk** | serves |
+
+- **The words of the chats were found in no file, in both columns** (4,180 files read, as text and as UTF-16, all that Strata has but the model's own). A kept conversation is numbers: this search alone would have passed the left column. What
+  counts is the list of new files and Windows' count of bytes written.
+- **New or changed files with the switch:** two logs (its engine's, its server's) and one small state file for each process. One state file is locked while it serves; it was read after the stop.
+- **Not searched:** the rest of the computer's disk, but for new folders of its name in the person's profile, ProgramData, the drive's root and the two folders above its own: none. Windows' own memory file (`pagefile.sys`) is not Strata's to control: any program's memory may pass there.
+
+## Its speed and its answers, behind a real farm
+
+In turns: old, new, new, old, then the new one with the farm's second switch. `docs/spike/runs/closed-farm/strata.mjs`, a new text of about 3,300 tokens for each person, then two follow-ups, each figure twice. The first word is the last person's.
+
+| The card has, places | People | | 0.2.46 | 0.2.48 as it comes | 0.2.48 as the farm starts it |
+|---|---|---|---|---|---|
+| 8 GB, 4 places | 1 | first word on a new text | 3.0 / 2.9, 3.0 / 2.9 s | 3.1 / 2.9, 3.0 / 2.9 s | 3.1 / 2.9 s |
+| | | then, tokens a second | 49 / 56, 57 / 52 | 49 / 53, 60 / 59 | 51 / 62 |
+| 8 GB, 4 places | 4 | first word | 14.1 / 14.3, 14.1 / 14.2 s | 14.0 / 14.1, 14.0 / 14.1 s | 14.0 / 14.1 s |
+| | | then, tokens a second each | 18 / 19, 16 / 17 | 15 / 16, 21 / 20 | 20 / 19 |
+| 12 GB, 8 places | 8 | first word | 13.4 / 13.2, 13.4 / 13.2 s | **37.4 / 39.2, 37.6 / 37.3 s** | 13.4 / 13.6 s |
+| | | then, tokens a second each | 12.5 / 13.1, 12.5 / 12.7 | 17.3 / 17.0, 16.7 / 18.2 | 15.6 / 15.3 |
+| 8 GB, 128K for 2 | 1 | 113,632 tokens read and answered | 77.5 s | 77.9 s | 77.7 s |
+| The most the card held | | 8 GB, 4 places | 7,348 and 7,425 MiB | 7,270 and 7,006 | 7,253 |
+| | | 12 GB, 8 places | 9,514 and 9,223 MiB | 9,598 and 8,955 | 9,276 |
+| | | 8 GB, 128K for 2 | **9,223 MiB** | **9,205** | **9,276** |
+| A start | | | 56 to 63 s | 45 to 51 s | 45 to 50 s |
+| The 28 questions | 1 | answered right | 27 (2026-12-30) | 28 | 28 |
+
+Where a cell holds two pairs, the first was **not alone on the processor** (builds, drawings by software, a client's harness, 04:30 to 04:47, none on the card), and the second was, as the last column. So 128K for two was read alone in the last column only.
+
+- **The slow first word for eight is the new version's own:** the same with the computer quiet. The cause is in the engine's log and in Strata's source (`_with_a2_prefill_default` in `terminal/serve/qwen4_kind.py`). 0.2.46 let the
+  engine choose how much of a question it reads at once (5,632 tokens here); on a card of 12 GB or more; 0.2.48 fixes it at 4,096 when several chats are served, which does not fit, so 1,536: a text is read at 915 tokens a second instead of 2,090.
+  The farm now asks for the engine's choice, as `--set prefill=auto` (3,840 here), and the wait is the old one.
+- **For eight it writes faster than before** (15.5 tokens a second each against 12.7): its engine now drafts ahead for every place.
+- **128K for two takes more than a card of 8 GB has: 9.2 GB,** in the three runs, with both versions. On 2026-12-31 the same setting was written as 8,143 MiB; the engine's own count of free
+  memory is the same on both days, so that reading was most likely lowered by another program that gave its memory back. On a real card of 8 GB, what happens then is not known.
+- **Nothing left the computer:** in 1,176 looks at its programs' connections, one a second, from 04:20 to 04:58, none went outside, and they listen on 127.0.0.1 only. It tried `github.com` by itself at a start, as 0.2.46 does; the farm's dead address refused it.
+- **What the new version is told by today's farm also starts the old one:** the two switches were given to 0.2.46 in its last run. A farm that has it already goes on.
+- **Not tried:** a real card of 8 or 12 GB, 256K and 1M with this version, the 160 short jobs, the French texts, a day of use, its CUDA 12 build, a card older than Blackwell.
 
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
