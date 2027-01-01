@@ -1,4 +1,4 @@
-// node texts.mjs <base url> <out.json> <width> <cond:n,cond:n,…> [long]   French texts under several samplings; count.ps1 -file <out.json> [-words] counts the words Windows refuses.
+// node texts.mjs <base url> <out.json> <width> <cond:n,cond:n,…> [long]   French texts under several samplings; count.ps1 -file <out.json> [-words] counts the words Windows refuses. ROOM=4000: as many tokens a text without thinking, in place of 900.
 import fs from 'node:fs';
 const [, , BASE, OUT, W, SPEC, LONG] = process.argv;
 const PLACES = ['une gare la nuit', 'un marché couvert', 'une piscine vide', 'un atelier de sérigraphie', 'une bibliothèque un dimanche', 'un parking souterrain', 'une serre tropicale', 'un tram à 6 h du matin', 'un phare en hiver', 'une cour de récréation', 'un cinéma de quartier', 'un chantier naval'];
@@ -12,7 +12,7 @@ const FAR = [(p) => `Écris en français un cours de 1 500 mots pour des étudia
   (p) => `Fais en français un tableau Markdown de 40 lignes : les matières et les objets de ce lieu, avec couleur, texture, son et usage.\n\n${p}`];
 const again = (t) => { const n = new Map(); for (const l of t.split(/\n|(?<=[.!?])\s/).map((x) => x.trim()).filter((x) => x.length > 25)) n.set(l, (n.get(l) || 0) + 1); return [...n.values()].filter((v) => v > 2).length; };
 const ask = LONG ? FAR : ASK; const room = LONG ? { max_tokens: 8000 } : {};
-const off = { chat_template_kwargs: { enable_thinking: false }, max_tokens: 900 }; const on = { max_tokens: 8000 };
+const off = { chat_template_kwargs: { enable_thinking: false }, max_tokens: Number(process.env.ROOM) || 900 }; const on = { max_tokens: 8000 };
 const C = { now: off, now_pp0: { ...off, presence_penalty: 0 }, card: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20 }, card_pp1: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 1 }, card_pp0: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 0 }, think_now: on, think_pp0: { ...on, presence_penalty: 0 }, think_cool: { ...on, temperature: 0.6 } };
 const spec = SPEC.split(',').map((x) => x.split(':')); const jobs = [];
 for (let i = 0; i < Math.max(...spec.map((x) => +x[1])); i++) for (const [c, n] of spec) if (i < +n) jobs.push({ c, i });

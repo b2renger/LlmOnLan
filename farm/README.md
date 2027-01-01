@@ -693,37 +693,51 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
 *Since farm-v0.0.73* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). Tested
 with a stand-in, and with the real Strata on a big card used as a small one (RESULTS, 2026-12-31); not on a real small card.
 
-[Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small NVIDIA card: what the card cannot
-hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed. On an 8 GB
+[Strata](https://github.com/Niko1221/Strata) (MIT) runs a large model on a small NVIDIA card: what the card cannot
+hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed. It serves one model at a time, of three (*the two others after
+farm-v0.0.74*):
+
+| | Download | The computer's memory | People at once | Tried here |
+|---|---|---|---|---|
+| **Qwen4 35B-A3B** | 36 GB | 64 GB | 8 at most | yes, on a big card held to a small one's size |
+| **Mistral 5 Nano** | 39 GB | 64 GB | 4 at most | not yet: we do not know how fast nor how well it answers on this kind of card |
+| **Muse Glimmer 1.5 30B** | 15 GB | 32 GB | 8 at most | not yet, as Nano |
+
+Each wants a card of 8 GB or more, and lets 4 people at most ask at once on a card under 12 GB. With Nano and Glimmer, a picture waits until the answers being written are finished, and the next questions wait for it. **Glimmer takes all the graphics memory your plugins leave:** on a small card, turn off
+those you do not need. Glimmer is not intended for individuals under the age of 18, by its maker's own rules; Nano is a preview, and a business that sells access to it needs a separate licence. The panel says all of it beside each model, before a download.
+
+The figures that follow are Qwen4's. On an 8 GB
 card beside a screen: 77 tokens a second for one person, where Ollama gave 30, with answers as good; 30 to 45 each for two (RESULTS, 2026-12-30 and 31).
 A picture is read by the processor, in about 8 seconds, on a card under 23 GB.
 On a card under 10 GB **document search runs on the processor** while Strata serves: the two do not fit there together. Speech to
 text on the card does not fit there either: leave it off, or set its `device` to `"cpu"`.
 
 **Where it is offered.** The panel has a section **Strata** on a Windows computer with an NVIDIA card, unless Basalt or a
-developer's server has its place. **Set up Strata** shows where it can run: a card of 8 GB or more, 64 GB of memory, NVIDIA's
+developer's server has its place. It shows where it can run: a card of 8 GB or more, the memory of the table above, NVIDIA's
 driver 580.65 or newer. On a computer that lacks one of them, the section says which, with no button. A Mac, Linux and an AMD card were not tried.
 
 **Everything is in that section:**
-- **Set up Strata** downloads 36 GB (its program from GitHub, the model from Hugging Face), checks the size and the checksum
+- **Set up with it**, beside the model you want first, downloads it (Strata's programs from GitHub, the model from Hugging Face), checks the size and the checksum
   of every file against the ones written in the farm (`src/strata.js`), and keeps them in the farm's own folder: `strata/` in the
-  [Model storage](#where-the-models-are-on-disk-model-storage) folder, else `farm/.strata`. It takes 45 GB in all, and the farm asks for
+  [Model storage](#where-the-models-are-on-disk-model-storage) folder, else `farm/.strata`. It takes 45 GB in all with Qwen4, and the farm asks for
   10 more to stay free. The farm keeps serving meanwhile; an interrupted download starts that file over.
 - **Serve with Strata** starts it: about a minute, a few more the very first time (it prepares the model). A start that fails
   puts the engine before it back, and says why.
+- **Models:** **Download** brings another one while the first one serves; **Serve** switches to it, with its own settings (32k, two people at once, four on a card of 24 GB), and puts the one before back if it does not start; **Remove** deletes one that is not
+  chosen, and leaves the others. On a farm set up with an older Strata, switch to another engine before a download: Strata itself is brought up to date with it.
 - **Context per person** (*since farm-v0.0.74*; 8k to 1M tokens, 1M being all the model reads; 32k at first), **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
   Settings that do not start are put back. **The context is your choice: the farm warns, it never refuses.** Under the menu, before you press Apply, it says what full contexts take for that many people:
   about 1.8 GB of the graphics card and 2 GB of the computer's memory for each 128k. A long one slows every answer on a small card, even short ones: 37 tokens a second in place of 49, with 128k in place of 32k on 8 GB, for two people.
   **For long documents on a small card, set *People at once* to 1:** a text of 128,000 tokens is read in 13 seconds on 8 GB (14 with 256k), and in a minute and a half when Strata is set for two. For one person, it keeps in the computer's memory
   what the card cannot hold. On 12 GB set for two, 113,000 tokens take half a minute, and two people can do it at once. All measured on a big card held to a small one's size; 1M was not tried inside a card of 8 or 12 GB.
 - **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
-- **Remove Strata**, while another engine serves, deletes what the setup made, and only that: a file of yours in the folder
+- **Remove Strata**, while another engine serves, deletes it with all its models: what the setup made, and only that: a file of yours in the folder
   stays, and the message says which folder.
 
 **What it sends and keeps.** It has no telemetry. The farm also starts it with its updater off and with no way out: the
 address its downloads would use leads nowhere. It listens on this computer only (port 8782), and the farm gives it none of
-its own settings or keys. It writes no conversation. A picture is written on the disk while it is read, then deleted; what the
-model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops. The farm empties that
+its own settings or keys. It writes no conversation. A picture is written on the disk while it is read, then deleted; what
+Qwen4 made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops. The farm empties that
 folder at each start and stop; after a crash or a power cut, the next start does it.
 
 **Good to know.**
@@ -1667,8 +1681,9 @@ get *"the farm is busy"*).
 | `POST /lol/admin/basalt-model` | `{ id, action: "download" \| "serve" }` — a model of Basalt's library: download it (checked), or serve it (a job: Basalt restarts on it). |
 | `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start (the state's `basalt.release.running` says what serves until then), the old folder kept. |
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
-| `POST /lol/admin/strata-setup` | Set up Strata on this computer (Windows, an NVIDIA card of 8 GB or more, 64 GB of memory), in the download slot. *Since farm-v0.0.73.* |
-| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Since farm-v0.0.73.* |
+| `POST /lol/admin/strata-setup` | `{ id }` (a model of its list): set up Strata with it on this computer (Windows, an NVIDIA card of 8 GB or more, the memory the model wants), in the download slot. *Since farm-v0.0.73; `id` after farm-v0.0.74.* |
+| `POST /lol/admin/strata-model` | `{ id, action: "download" \| "serve" \| "remove" }`, once Strata is set up: a model of its list, beside the one that serves, in its place, or off the disk (not the chosen one). *After farm-v0.0.74.* |
+| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, 1 to 4 on a card under 12 GB or with Nano, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Since farm-v0.0.73.* |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`

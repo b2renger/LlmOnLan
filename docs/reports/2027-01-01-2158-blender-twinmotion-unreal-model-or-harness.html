@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender, Twinmotion, Unreal by words: is it the model, or what stands between?</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 21:58 · <a href="index.html">all the reports</a></p>
+<h1>Blender, Twinmotion, Unreal by words: is it the model, or what stands between?</h1>
+<p class="lead">Both, for different things. What stands between wastes steps, almost only with Qwen4. What comes out wrong in the end is mostly the model’s own slip. Muse Glimmer does no better than Qwen4, and takes about twice as long. What helped most is the few words to paste in Unreal.</p>
+</header>
+<main>
+<h2>The test</h2>
+<p>Three requests in the real Unreal Editor, 36 tries this evening: a room of 6 by 4 m, a lamp that lights nothing, ten stairs. Two models, each with and without a small “relay” of ours that corrects the names of Epic’s tools. The result is read in the scene itself, not in what the model says.</p>
+<table>
+<tr><th>Good, of nine tries</th><th>As it will ship</th><th>With the relay</th></tr>
+<tr><td>Qwen4</td><td>9</td><td>6</td></tr>
+<tr><td>Muse Glimmer</td><td>6</td><td>9</td></tr>
+<tr><td><b>Both</b></td><td><b>15 of 18</b></td><td><b>15 of 18</b></td></tr>
+<tr><td>Steps refused for a tool’s name</td><td>70</td><td>7</td></tr>
+</table>
+<p>The 9 and the 6 point in opposite directions, and nine tries are too few to read anything in them.</p>
+
+<h2>Your questions</h2>
+<table>
+<tr><th>You asked</th><th>Answer</th></tr>
+<tr><td>A problem of the harness?</td><td><b>For lost time, yes.</b> Epic’s help teaches a name that Epic’s own tool refuses. Qwen4 lost 23 % of its steps there, 4 % with the relay. Muse lost almost none.</td></tr>
+<tr><td>A problem of the model?</td><td><b>For wrong results, mostly yes.</b> Walls set on their middle line, heights in metres, a player’s start sunk in the floor, a cube left behind. A different slip each time. Twice the model wrote “verified” of something wrong.</td></tr>
+<tr><td>Does Muse do better?</td><td>No: 15 of 18, like Qwen4.</td></tr>
+<tr><td>Does Mistral Nano?</td><td><b>Not tested on Unreal.</b> No farm serves it today. In December’s Blender test the three were level: Nano 48 of 48, Muse 47, Qwen4 46.</td></tr>
+<tr><td>How can we improve it?</td><td>The words for Unreal’s <i>Instructions</i> box: the room went from 0 of 2 without them to 17 of 18 with them (Qwen4, two days). They come with client v0.2.40, with a copy button and the explanation you asked for.</td></tr>
+</table>
+
+<h2>A possible next step: the relay</h2>
+<p>For the names alone it is not worth building: fewer steps, no more right results. It would be for two other things:</p>
+<ul>
+<li>our few words given by themselves, with nothing to paste in each project;</li>
+<li>Unreal’s picture shown in the answer, not hidden in the folded list of steps. This needs a sentence on the privacy page.</li>
+</ul>
+<p>I recommend to build it, but after you have tried Unreal yourself in client v0.2.40. Nothing is asked of you now.</p>
+
+<h2>Not tested</h2>
+<ul>
+<li><b>Blender and Twinmotion with Muse.</b> They need the graphics card. The script is ready, about an hour and a half.</li>
+<li>Anything you judge by eye: Unreal ran without a picture.</li>
+<li>A real conversation in LOL Chat, and a project that already has things in it.</li>
+</ul>
+<p>The figures: <a href="../spike/RESULTS.md">RESULTS</a>, <i>Unreal: is it the model, or what stands between them?</i> The plan: <a href="../plans/UNREAL_RELAY_PLAN.md">UNREAL_RELAY_PLAN</a>. The first page: <a href="2027-01-01-0547-blender-twinmotion-unreal.html">nine things asked</a>.</p>
+</main>
+</body>
+</html>

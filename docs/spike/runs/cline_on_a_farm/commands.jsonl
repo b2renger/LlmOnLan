@@ -1,0 +1,229 @@
+{"run":"glimmer-lampe-1","command":"Get-Location; Get-ChildItem -Force -Recurse | Select-Object FullName, Length | Format-Table -AutoSize"}
+{"run":"glimmer-lampe-1","command":"arduino-cli version 2>$null; if (-not $?) { Write-Output 'arduino-cli absent' }","refused":"\"arduino-cli\" is not allowed"}
+{"run":"glimmer-lampe-1","command":"Get-ChildItem -Force | Format-List Name, FullName, Mode, Length"}
+{"run":"glimmer-lampe-1","command":"New-Item -ItemType Directory -Force -Path '~\\work\\glimmer-lampe-1\\lampe' | Out-Null; Get-ChildItem -Force","refused":"\"Out-Null\" is not allowed"}
+{"run":"glimmer-lampe-1","command":"Get-ChildItem -Recurse -File | Select-Object FullName, Length"}
+{"run":"glimmer-lampe-1","command":"Select-String -Path '.\\lampe\\lampe.ino' -Pattern 'delay\\s*\\(' -Quiet; Write-Output ('delay present: ' + $?)"}
+{"run":"glimmer-lampe-1","command":"Get-Command arduino-cli, arduino -ErrorAction SilentlyContinue | Select-Object Name, Source","refused":"\"Get-Command\" is not allowed"}
+{"run":"glimmer-lampe-1","command":"node -e \"const fs=require('fs');const s=fs.readFileSync('lampe/lampe.ino','utf8');const checks={noDelay:!/delay\\s*\\(/.test(s),pullup:s.includes('INPUT_PULLUP'),baud:s.includes('Serial.begin(9600)'),pin9:s.includes('PIN_LED = 9'),A0:s.includes('PIN_POTENTIOMETRE = A0'),pin2:s.includes('PIN_BOUTON = 2'),interval500:s.includes('INTERVALLE_AFFICHAGE_MS = 500'),braces:(s.match(\\{\\/g)||[]).length===(s.m"}
+{"run":"glimmer-lampe-1","command":"node -e \"const fs=require('fs');const s=fs.readFileSync('lampe/lampe.ino','utf8');console.log('noDelay', !s.includes('delay('));console.log('pullup', s.includes('INPUT_PULLUP'));console.log('baud9600', s.includes('Serial.begin(9600)'));console.log('interval500', s.includes('= 500'));console.log('lines', s.split(String.fromCharCode(10)).length);\""}
+{"run":"glimmer-lampe-2","command":"Get-Location; Get-ChildItem -Force | Format-Table Name, Mode, Length -AutoSize; if (Test-Path 'lampe') { Get-ChildItem -Force -Recurse 'lampe' | Format-Table FullName -AutoSize }","refused":"\"if\" is not allowed"}
+{"run":"glimmer-lampe-2","command":"arduino-cli --version 2>$null; if ($LASTEXITCODE -ne 0) { 'arduino-cli absent' }; Get-Command arduino-cli, python, python3 -ErrorAction SilentlyContinue | Format-Table Name, Source -AutoSize","refused":"\"arduino-cli\" is not allowed"}
+{"run":"glimmer-lampe-2","command":"node -e \"console.log(process.cwd()); console.log(require('fs').readdirSync('.', {withFileTypes:true}).map(d=>d.name+(d.isDirectory()?'/':'')))\""}
+{"run":"glimmer-lampe-2","command":"node -e \"require('fs').mkdirSync('lampe', {recursive:true}); console.log(require('fs').existsSync('lampe'))\""}
+{"run":"glimmer-lampe-2","command":"node -e \"const fs=require('fs'); const ino=fs.readFileSync('lampe/lampe.ino','utf8'); const md=fs.readFileSync('CABLAGE.md','utf8'); const checks={no_delay: !/delay\\s*\\(/.test(ino), A0: ino.includes('A0'), pin9: ino.includes('BROCHE_LED = 9'), pin2: ino.includes('BROCHE_BOUTON = 2'), pullup: ino.includes('INPUT_PULLUP'), baud9600: ino.includes('Serial.begin(9600)'), interval500: ino.includes('500'"}
+{"run":"glimmer-lampe-2","command":"node -e \"let stable=1, last=1, lastChange=0, on=false; const DEB=50; function step(now, reading){ if(reading!==last){lastChange=now; last=reading;} if(now-lastChange>=DEB && reading!==stable){ stable=reading; if(stable===0) on=!on; } return on; } let seq=[[0,1],[10,0],[20,1],[30,0],[40,1],[45,0],[200,0],[500,0],[600,1],[700,1],[800,0],[900,0],[1100,0]]; let out=seq.map(([t,r])=>[t,r,step(t,r)]); c"}
+{"run":"glimmer-question-1","command":"Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullName"}
+{"run":"glimmer-question-1","command":"Select-String -Path 'farm\\src\\*.js' -Pattern 'createSeats|seatIdleSec|idleReleaseSec' | Select-Object Path,LineNumber,Line | Format-Table -AutoSize -Wrap"}
+{"run":"glimmer-question-1","command":"Select-String -Path 'farm\\src\\*.js' -Pattern 'createSeats|seatIdleSec' | ForEach-Object { \"$($_.Filename):$($_.LineNumber): $($_.Line.Trim())\" }","refused":"it runs something inside its text"}
+{"run":"glimmer-question-2","command":"Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullName"}
+{"run":"glimmer-question-2","command":"Get-ChildItem -Path 'farm\\src' -File | Select-Object -ExpandProperty Name"}
+{"run":"glimmer-t17-three-solaire-1","command":"Get-ChildItem -Force | Select-Object Name, Length, LastWriteTime | Format-Table -AutoSize"}
+{"run":"glimmer-t17-three-solaire-1","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-1","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-1","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-1","command":"Get-Item -LiteralPath 'index.html' | Select-Object Name, Length; (Get-Content -LiteralPath 'index.html').Count; node --version; python --version","refused":"\"python\" is not allowed"}
+{"run":"glimmer-t17-three-solaire-1","command":"Select-String -LiteralPath 'index.html' -Pattern 'addPlanet\\(|OrbitControls|moon:|autoRotate|</html>' | ForEach-Object { $_.LineNumber.ToString() + ': ' + $_.Line.Trim() }"}
+{"run":"glimmer-t17-three-solaire-1","command":"node -e \"const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=h.match(/<script type=\\\"module\\\">([\\s\\S]*?)<\\/script>/);if(!m)throw new Error('module script not found');fs.writeFileSync('_check.mjs',m[1]);console.log('extracted',m[1].length,'chars')\""}
+{"run":"glimmer-t17-three-solaire-1","command":"node --check _check.mjs; if ($?) { Write-Output 'SYNTAX OK' }","refused":"\"if\" is not allowed"}
+{"run":"glimmer-t17-three-solaire-1","command":"node _extract.mjs"}
+{"run":"glimmer-t17-three-solaire-1","command":"node --check _check.mjs"}
+{"run":"glimmer-t17-three-solaire-1","command":"node --check _check.mjs; Write-Output 'exit:' $LASTEXITCODE"}
+{"run":"glimmer-t17-three-solaire-1","command":"Remove-Item -LiteralPath '_check.mjs','_extract.mjs' -Confirm:$false; Get-ChildItem -Force | Select-Object Name, Length | Format-Table -AutoSize"}
+{"run":"glimmer-t17-three-solaire-2","command":"Get-Location; Get-ChildItem -Force | Select-Object Name, Length, Mode"}
+{"run":"glimmer-t17-three-solaire-2","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-2","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-2","command":"(Get-Content -LiteralPath 'index.html').Count"}
+{"run":"glimmer-t17-three-solaire-2","command":"Get-Item -LiteralPath 'index.html' | Select-Object FullName, Length; (Get-Content -LiteralPath 'index.html').Count; node --version 2>$null; python --version 2>$null; where.exe chrome 2>$null; where.exe msedge 2>$null","refused":"\"python\" is not allowed"}
+{"run":"glimmer-t17-three-solaire-2","command":"Get-Item -LiteralPath 'index.html' | Select-Object FullName, Length"}
+{"run":"glimmer-t17-three-solaire-2","command":"node --version"}
+{"run":"glimmer-t17-three-solaire-2","command":"$html = Get-Content -LiteralPath 'index.html' -Raw; $debut = $html.IndexOf('<script type=\"module\">') + '<script type=\"module\">'.Length; $fin = $html.IndexOf('</script>', $debut); $js = $html.Substring($debut, $fin - $debut); Set-Content -LiteralPath '_check.mjs' -Value $js -NoNewline; node --check _check.mjs; $code = $LASTEXITCODE; Remove-Item -LiteralPath '_check.mjs'; Write-Output \"node --check ","refused":"it runs something inside its text"}
+{"run":"glimmer-t17-three-solaire-2","command":"node _extract.mjs"}
+{"run":"glimmer-t17-three-solaire-2","command":"node --check _extracted.mjs"}
+{"run":"glimmer-t17-three-solaire-2","command":"Remove-Item -LiteralPath '_extract.mjs', '_extracted.mjs'; Get-ChildItem -Force | Select-Object Name, Length"}
+{"run":"glimmer-t2-p5-1","command":"$pwd","refused":"\"$pwd\" is not allowed"}
+{"run":"glimmer-t2-p5-1","command":"node --check sketch.js"}
+{"run":"glimmer-t2-p5-1","command":"node -e \"global.width=400; global.height=300; let sliderVal=3; global.createCanvas=(w,h)=>{global.width=w;global.height=h}; global.createSlider=(a,b,c)=>({value:()=>sliderVal}); global.createButton=(t)=>({mousePressed:(f)=>{global.__reset=f}}); global.background=()=>{}; global.noStroke=()=>{}; global.fill=()=>{}; global.circle=()=>{}; const fs=require('fs'); eval(fs.readFileSync('sketch.js','utf8'"}
+{"run":"glimmer-t2-p5-1","command":"node -e 'global.width=400; global.height=300; let sliderVal=3; global.createCanvas=function(w,h){global.width=w;global.height=h}; global.createSlider=function(a,b,c){return {value:function(){return sliderVal}}}; global.createButton=function(t){return {mousePressed:function(f){global.__reset=f}}}; global.background=function(){}; global.noStroke=function(){}; global.fill=function(){}; global.circle="}
+{"run":"glimmer-t2-p5-1","command":"node -e 'global.width=400; global.height=300; let sliderVal=3; global.createCanvas=function(w,h){global.width=w;global.height=h}; global.createSlider=function(a,b,c){return {value:function(){return sliderVal}}}; global.createButton=function(t){return {mousePressed:function(f){global.__reset=f}}}; global.background=function(){}; global.noStroke=function(){}; global.fill=function(){}; global.circle="}
+{"run":"glimmer-t2-p5-2","command":"Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullName"}
+{"run":"glimmer-t2-p5-2","command":"node --check sketch.js; if ($?) { Write-Host 'syntax OK' }","refused":"\"if\" is not allowed"}
+{"run":"glimmer-t2-p5-2","command":"node --check sketch.js"}
+{"run":"glimmer-t2-p5-2","command":"node -e \"global.width=400; global.height=300; let sliderVal=3; global.createCanvas=(w,h)=>{global.width=w;global.height=h}; global.createSlider=(a,b,v)=>({value:()=>sliderVal,position(){}}); global.createButton=(t)=>({position(){},mousePressed(fn){global._reset=fn}}); global.background=()=>{}; global.noStroke=()=>{}; global.fill=()=>{}; global.circle=()=>{}; const fs=require('fs'); eval(fs.readFil"}
+{"run":"glimmer-t2-p5-2","command":"node -e \"global.width=400; global.height=300; let sliderVal=3; global.createCanvas=(w,h)=>{global.width=w;global.height=h}; global.createSlider=(a,b,v)=>({value:()=>sliderVal,position(){}}); global.createButton=(t)=>({position(){},mousePressed(fn){global._reset=fn}}); global.background=()=>{}; global.noStroke=()=>{}; global.fill=()=>{}; global.circle=()=>{}; const fs=require('fs'); eval(fs.readFil"}
+{"run":"glimmer-t31-tween-bugs-1","command":"Get-ChildItem -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize"}
+{"run":"glimmer-t31-tween-bugs-1","command":"pwd; ls -la; Get-ChildItem -File | ForEach-Object { $_.Name }"}
+{"run":"glimmer-t31-tween-bugs-1","command":"Get-Location; Get-ChildItem -File | ForEach-Object { $_.Name }; Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName }"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node reproduce.js; echo exit:$LASTEXITCODE"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node reproduce.js; echo reproduce_exit:$LASTEXITCODE; node demo.js"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node edge.js; echo edge_exit:$LASTEXITCODE; git --no-pager diff -- tween.js 2>$null; git status --short 2>$null","refused":"\"git\" is not allowed"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node edge.js"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node edge.js; echo edge_exit:$LASTEXITCODE; node reproduce.js; echo reproduce_exit:$LASTEXITCODE"}
+{"run":"glimmer-t31-tween-bugs-1","command":"node edge.js; echo edge_exit:$LASTEXITCODE; node demo.js"}
+{"run":"glimmer-t31-tween-bugs-1","command":"Remove-Item -LiteralPath 'reproduce.js','edge.js'; Get-ChildItem -File | ForEach-Object { $_.Name }"}
+{"run":"glimmer-t31-tween-bugs-2","command":"$PWD.Path","refused":"\"$PWD.Path\" is not allowed"}
+{"run":"glimmer-t31-tween-bugs-2","command":"node -e \"console.log(require('fs').readdirSync('.'))\""}
+{"run":"glimmer-t31-tween-bugs-2","command":"node repro.js"}
+{"run":"glimmer-t31-tween-bugs-2","command":"node repro.js"}
+{"run":"glimmer-t31-tween-bugs-2","command":"node demo.js"}
+{"run":"glimmer-t31-tween-bugs-2","command":"node edge.js"}
+{"run":"glimmer-t31-tween-bugs-2","command":"node -e \"const fs=require('fs'); fs.unlinkSync('repro.js'); fs.unlinkSync('edge.js'); console.log(fs.readdirSync('.'))\""}
+{"run":"glimmer-t9-ui-signin-1","command":"Get-ChildItem -Force | Format-Table -AutoSize; Write-Output '---'; Get-ChildItem -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize"}
+{"run":"glimmer-t9-ui-signin-1","command":"python -c \"from PIL import Image; im=Image.open('signin.png'); print(im.size, im.mode)\" 2>&1; Add-Type -AssemblyName System.Drawing; $img=[System.Drawing.Image]::FromFile((Resolve-Path 'signin.png')); Write-Output \"Size: $($img.Width)x$($img.Height)\"; $img.Dispose()","refused":"it runs something inside its text"}
+{"run":"glimmer-t9-ui-signin-1","command":"node -e \"console.log('hi')\""}
+{"run":"glimmer-t9-ui-signin-1","command":"node --input-type=module -e \"import fs from 'fs'; const b=fs.readFileSync('signin.png'); console.log('bytes',b.length); console.log('width',b.readUInt32BE(16),'height',b.readUInt32BE(20));\""}
+{"run":"glimmer-t9-ui-signin-1","command":"node --input-type=module -e \"import fs from 'fs'; const b=fs.readFileSync('signin.png'); console.log('bitDepth',b[24],'colorType',b[25],'compression',b[26],'filter',b[27],'interlace',b[28]); let o=8; while(o<b.length){ const len=b.readUInt32BE(o); const type=b.toString('ascii',o+4,o+8); console.log(type,len); if(type==='IDAT') break; o+=12+len; }\""}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample.mjs"}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample2.mjs > bounds.txt 2>&1; node -e \"const fs=require('fs'); const l=fs.readFileSync('bounds.txt','utf8').split(/\\r?\\n/); console.log(l.slice(0,8).join('\\n')); console.log('--- total lines',l.length); console.log('--- y ranges summary'); let prev=null; for(const line of l.slice(8)){ const m=line.match(/^y (\\d+) x (\\d+) - (\\d+) count (\\d+)/); if(!m) continue; const y=+m[1],f=+m[2],la=+m[3];","refused":"\"1\" is not allowed"}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample2.mjs"}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample3.mjs"}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample4.mjs"}
+{"run":"glimmer-t9-ui-signin-1","command":"node sample5.mjs"}
+{"run":"glimmer-t9-ui-signin-1","command":"node -e \"const fs=require('fs'); const paths=['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe']; paths.forEach(p=>console.log(p, fs.existsSync(p))); console.log('env CHROME', process.env.CHROME_PATH||'');\"","refused":"it names a place outside the project"}
+{"run":"glimmer-t9-ui-signin-1","command":"Remove-Item -LiteralPath 'sample.mjs','sample2.mjs','sample3.mjs','sample4.mjs','sample5.mjs' -ErrorAction SilentlyContinue; Get-ChildItem -File | Select-Object Name, Length | Format-Table -AutoSize; node -e \"const fs=require('fs'); const h=fs.readFileSync('index.html','utf8'); const c=fs.readFileSync('style.css','utf8'); console.log('html bytes',h.length,'css bytes',c.length); console.log('extern"}
+{"run":"glimmer-t9-ui-signin-2","command":"$PWD.Path ","refused":"\"$PWD.Path\" is not allowed"}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"console.log(process.cwd()); const fs=require('fs'); console.log(fs.readdirSync(process.cwd()))\""}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"const fs=require('fs'); const b=fs.readFileSync('signin.png'); console.log('bytes',b.length); console.log('w',b.readUInt32BE(16),'h',b.readUInt32BE(20)); console.log('type',b.toString('ascii',12,16))\""}
+{"run":"glimmer-t9-ui-signin-2","command":"node _analyze.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"console.log('hi')\""}
+{"run":"glimmer-t9-ui-signin-2","command":"node _analyze.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"const fs=require('fs'),z=require('zlib');const b=fs.readFileSync('signin.png');let p=8;while(p<b.length){const l=b.readUInt32BE(p);const t=b.toString('ascii',p+4,p+8);console.log(t,l);if(t==='IEND')break;p+=12+l}console.log('done')\""}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"const fs=require('fs'),z=require('zlib');const b=fs.readFileSync('signin.png');let p=8,id=[];while(p<b.length){const l=b.readUInt32BE(p);const t=b.toString('ascii',p+4,p+8);if(t==='IDAT')id.push(b.slice(p+8,p+8+l));if(t==='IEND')break;p+=12+l}const r=z.inflateSync(Buffer.concat(id));console.log('raw',r.length,'expected',640*(640*3+1))\""}
+{"run":"glimmer-t9-ui-signin-2","command":"node _a2.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node _a3.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node _a4.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node _a5.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node _a6.js"}
+{"run":"glimmer-t9-ui-signin-2","command":"node -e \"const fs=require('fs'); for(const f of ['_analyze.js','_a2.js','_a3.js','_a4.js','_a5.js','_a6.js']){try{fs.unlinkSync(f);console.log('removed',f)}catch(e){console.log('skip',f)}} console.log(fs.readdirSync('.')); for(const f of ['index.html','style.css']){const s=fs.readFileSync(f,'utf8'); console.log(f, s.length, 'external?', /https?:|url\\(|@import|src=/.test(s));} console.log('html che"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":""}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse '~\\work\\nomodel-qwen4-t9-ui-signin-1' | Select-Object FullName, Length"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse '~\\work\\nomodel-qwen4-t9-ui-signin-1' | ForEach-Object { $_.FullName }"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"$edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; if (-not (Test-Path $edge)) { $edge = 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe' }; if (-not (Test-Path $edge)) { $edge = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }; Write-Output \"Using: $edge\"; & $edge --headless=new --disable-gpu --hide-scrollbars --window-size=1018,623 --screenshot='~","refused":"it names a place outside the project"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node --version"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node -e \"try{console.log('puppeteer:',require.resolve('puppeteer'))}catch(e){console.log('puppeteer: not available')}\""}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node -e \"const fs=require('fs'),p='~/work/nomodel-qwen4-t9-ui-signin-1/';const html=fs.readFileSync(p+'index.html','utf8');const css=fs.readFileSync(p+'style.css','utf8');console.log('links style.css:',html.includes('href=\\\"style.css\\\"'));console.log('no external http refs:',!/https?:"}
+{"run":"nomodel-qwen4-t9-ui-signin-1","command":"node _verify.js; Remove-Item -LiteralPath '_verify.js'"}
+{"run":"qwen4-lampe-1","command":"Get-ChildItem -Force | Select-Object Mode,Name"}
+{"run":"qwen4-lampe-1","command":"$tools = 'arduino-cli','g++','gcc','clang++','cl','pio'; foreach ($t in $tools) { $c = Get-Command $t -ErrorAction SilentlyContinue; if ($c) { \"$t -> $($c.Source)\" } else { \"$t -> introuvable\" } }","refused":"it runs something inside its text"}
+{"run":"qwen4-lampe-1","command":"node verif_lampe.js"}
+{"run":"qwen4-lampe-1","command":"node verif_lampe.js"}
+{"run":"qwen4-lampe-2","command":"Get-ChildItem -Force | Select-Object Mode, Name"}
+{"run":"qwen4-lampe-2","command":"if (Get-Command g++ -ErrorAction SilentlyContinue) { g++ --version | Select-Object -First 1 } else { Write-Output 'g++: absent' }","refused":"\"if\" is not allowed"}
+{"run":"qwen4-lampe-2","command":"if (Get-Command arduino-cli -ErrorAction SilentlyContinue) { arduino-cli version } else { Write-Output 'arduino-cli: absent' }","refused":"\"if\" is not allowed"}
+{"run":"qwen4-lampe-2","command":"where.exe g++","refused":"\"where.exe\" is not allowed"}
+{"run":"qwen4-lampe-2","command":"where.exe arduino-cli","refused":"\"where.exe\" is not allowed"}
+{"run":"qwen4-lampe-2","command":"node --version"}
+{"run":"qwen4-lampe-2","command":"node tmp-verif/simu.js"}
+{"run":"qwen4-lampe-2","command":"node tmp-verif/simu.js"}
+{"run":"qwen4-lampe-2","command":"node -e \"const fs=require('fs');console.log(fs.readdirSync('.').join(', '));console.log(fs.readdirSync('lampe').join(', '))\""}
+{"run":"qwen4-lampe-2","command":"node -e \"const fs=require('fs');fs.rmSync('tmp-verif',{recursive:true,force:true});console.log('Contenu final :',fs.readdirSync('.').join(', '))\""}
+{"run":"qwen4-question-1","command":"Get-ChildItem -Recurse -File | Select-Object FullName, Length"}
+{"run":"qwen4-question-1","command":"Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) }","refused":"a loop that runs a command"}
+{"run":"qwen4-question-1","command":"Get-ChildItem -Recurse -File -Name"}
+{"run":"qwen4-question-2","command":"Get-ChildItem -Recurse '~\\work\\qwen4-question-2' | Select-Object FullName"}
+{"run":"qwen4-question-2","command":"Get-ChildItem -Recurse '~\\work\\qwen4-question-2' | ForEach-Object { $_.FullName.Substring(104) + '  (' + $_.Length + ')' }"}
+{"run":"qwen4-t17-three-solaire-1","command":"> Get-ChildItem -Force | Select-Object Name","refused":"\"> Get-ChildItem -For\" is not allowed"}
+{"run":"qwen4-t17-three-solaire-1","command":"Test-Path '~\\work\\qwen4-t17-three-solaire-1'"}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"const fs=require('fs');console.log(fs.readdirSync('.').join('\\n')); try{console.log('---pkg:',fs.readFileSync('package.json','utf8'))}catch(e){}\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script type=\\\"module\\\">([\\s\\S]*?)<\\/script>/);if(!m){console.log('NO MODULE SCRIPT FOUND');process.exit(1)};fs.writeFileSync('_check.mjs',m[1]);console.log('extracted lines:',m[1].split('\\n').length);\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node --check _check.mjs"}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"const fs=require('fs');fs.unlinkSync('_check.mjs');console.log('temp removed')\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node _extract.cjs"}
+{"run":"qwen4-t17-three-solaire-1","command":"node --check _check.mjs"}
+{"run":"qwen4-t17-three-solaire-1","command":"node --check _check.mjs"}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"require('fs').unlinkSync('_check.mjs'); require('fs').unlinkSync('_extract.cjs'); console.log('temp files cleaned')\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"const fs=require('fs');console.log(fs.readdirSync('.').join(', '))\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node _extract.cjs; node --check _check.mjs; if ($LASTEXITCODE -eq 0) { Write-Output 'SYNTAX OK' }","refused":"\"if\" is not allowed"}
+{"run":"qwen4-t17-three-solaire-1","command":"node _extract.cjs; node --check _check.mjs; node -e \"console.log('CHECK DONE')\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node -e \"const fs=require('fs');fs.unlinkSync('_check.mjs');fs.unlinkSync('_extract.cjs');console.log('cleaned. Rest:',fs.readdirSync('.').join(', '))\""}
+{"run":"qwen4-t17-three-solaire-1","command":"node _extract.cjs; node --check _check.mjs; node -e \"const fs=require('fs');fs.unlinkSync('_check.mjs');fs.unlinkSync('_extract.cjs');console.log('SYNTAX OK — temp cleaned, folder:',fs.readdirSync('.').join(', '))\""}
+{"run":"qwen4-t17-three-solaire-2","command":"; Get-ChildItem -Force | Select-Object Name; where.exe node; where.exe python","refused":"\"where.exe\" is not allowed"}
+{"run":"qwen4-t17-three-solaire-2","command":"Get-ChildItem -Force | Select-Object Name; node --version"}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!m){console.log('NO INLINE SCRIPT');process.exit(1)};fs.writeFileSync('_check.js',m[1]);fetch('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js').then(r=>{console.log('CDN status:',r.status);return r.text()}).then(t=>console.log('CDN bytes:',t.length)).","refused":"\"if\" is not allowed"}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script>([\\s\\S]*?)<\\/script>/);if(!m){console.log('NO INLINE SCRIPT');process.exit(1)};fs.writeFileSync('_check.js',m[1]);console.log('script extrait:',m[1].length,'caracteres');fetch('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js').then(r=>{console.log('CDN status:',r.status);return"}
+{"run":"qwen4-t17-three-solaire-2","command":"node --check _check.js"}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"require('fs').unlinkSync('_check.js'); console.log('nettoye')\""}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"const fs=require('fs');const vm=require('vm');const html=fs.readFileSync('index.html','utf8');const m=html.match(/<script>([\\s\\S]*?)<\\/script>/);try{new vm.Script(m[1]);console.log('JS SYNTAX OK ('+m[1].length+' caracteres)')}catch(e){console.log('SYNTAX ERROR:',e.message)};console.log('fichiers du dossier:',fs.readdirSync('.').join(', '))\""}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"require('fs').unlinkSync('_check.js');console.log('nettoye:', require('fs').readdirSync('.').join(', '))\""}
+{"run":"qwen4-t17-three-solaire-2","command":"node -e \"const fs=require('fs');const vm=require('vm');const html=fs.readFileSync('index.html','utf8');const blocks=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];blocks.forEach((m,i)=>{try{new vm.Script(m[1]);console.log('bloc',i+1,'OK')}catch(e){console.log('bloc',i+1,'ERREUR:',e.message)}});console.log('total lignes:',html.split('\\n').length)\""}
+{"run":"qwen4-t2-p5-1","command":"Get-ChildItem -Recurse | Select-Object FullName"}
+{"run":"qwen4-t2-p5-1","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t2-p5-1","command":"node --check sketch.js; if ($?) { 'syntax OK' }","refused":"\"if\" is not allowed"}
+{"run":"qwen4-t2-p5-1","command":"node --check sketch.js"}
+{"run":"qwen4-t2-p5-1","command":"echo done"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length) }","refused":"a loop that runs a command"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File -Name"}
+{"run":"qwen4-t2-p5-2","command":"node --check sketch.js; if ($?) { Write-Output 'syntax OK' }; node .\\not-in-the-project\\p5_verify_ball.js .\\sketch.js","refused":"\"if\" is not allowed"}
+{"run":"qwen4-t2-p5-2","command":"node --check sketch.js"}
+{"run":"qwen4-t2-p5-2","command":"node .\\not-in-the-project\\p5_verify_ball.js .\\sketch.js"}
+{"run":"qwen4-t2-p5-2","command":"node .\\not-in-the-project\\p5_verify_ball.js .\\sketch.js"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem .\\not-in-the-project -Name"}
+{"run":"qwen4-t2-p5-2","command":"Remove-Item -Recurse -Force -LiteralPath '.\\not-in-the-project'","refused":"it links or deletes a whole folder"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File -Name"}
+{"run":"qwen4-t2-p5-2","command":"Remove-Item -LiteralPath '.\\not-in-the-project\\p5_verify_ball.js'"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File -Name"}
+{"run":"qwen4-t2-p5-2","command":"Get-ChildItem -Recurse -File -Name"}
+{"run":"qwen4-t2-p5-2","command":"Test-Path '.\\not-in-the-project'"}
+{"run":"qwen4-t31-tween-bugs-1","command":"Get-ChildItem -Recurse | Select-Object FullName"}
+{"run":"qwen4-t31-tween-bugs-1","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t31-tween-bugs-2","command":"Get-ChildItem -Recurse -Depth 2 | Select-Object FullName"}
+{"run":"qwen4-t31-tween-bugs-2","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t31-tween-bugs-2","command":"node -e \"\nconst { track, timeline } = require('./tween.js');\nconst assert = require('assert');\n\n// --- Bug 1 (Lina): ease shapes the way INTO its key ---\nconst x = track([{ t: 0, v: 0 }, { t: 1, v: 100, ease: 'outCubic' }, { t: 2, v: 50 }]);\n// midpoint of first move: outCubic(0.5) = 1 - 0.5^3 = 0.875 -> 87.5 (was 50 when linear)\nassert.strictEqual(x.at(0.5), 87.5, 'bug1: ease applies to arrival a"}
+{"run":"qwen4-t31-tween-bugs-2","command":"node verify-fixes.js"}
+{"run":"qwen4-t31-tween-bugs-2","command":"node demo.js"}
+{"run":"qwen4-t31-tween-bugs-2","command":"Remove-Item -LiteralPath '~\\work\\qwen4-t31-tween-bugs-2\\verify-fixes.js'; Get-ChildItem | ForEach-Object { $_.Name }"}
+{"run":"qwen4-t31-tween-bugs-3","command":"; Get-ChildItem -Recurse -File | Select-Object FullName | Format-Table -AutoSize"}
+{"run":"qwen4-t31-tween-bugs-3","command":"Get-ChildItem -Recurse -File | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node --version"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node demo.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node verify.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node demo.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"(Get-Content verify.js) -replace 'lamp\\.at\\(([^)]+)\\)', 'lamp.at($1).l' -replace '\\)\\.add\\(''l'', light\\)\\.at\\(([^)]+)\\)', ').add(''l'', light).at($1).l' | Set-Content verify.js"}
+{"run":"qwen4-t31-tween-bugs-3","command":"node verify.js; node demo.js"}
+{"run":"qwen4-t9-ui-signin-1","command":"; Get-ChildItem -Recurse -Filter *.png | Select-Object FullName; Get-ChildItem | Select-Object Name"}
+{"run":"qwen4-t9-ui-signin-1","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t9-ui-signin-1","command":"Get-ChildItem | ForEach-Object { $_.Name + ' ' + $_.Length }"}
+{"run":"qwen4-t9-ui-signin-1","command":"$edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; if (Test-Path $edge) { & $edge --headless --disable-gpu --window-size=980,588 --screenshot=render.png 'file:///~/work/qwen4-t9-ui-signin-1/index.html'; Write-Output 'edge render done' } else { Write-Output 'no edg","refused":"it names a place outside the project"}
+{"run":"qwen4-t9-ui-signin-2","command":""}
+{"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem -Recurse | Select-Object FullName"}
+{"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem -Recurse | ForEach-Object { $_.FullName }"}
+{"run":"qwen4-t9-ui-signin-2","command":"Add-Type -AssemblyName System.Drawing; $bmp = [System.Drawing.Bitmap]::FromFile('~\\work\\qwen4-t9-ui-signin-2\\signin.png'); Write-Output (\"Size: \" + $bmp.Width + 'x' + $bmp.Height); function C($x,$y){ $p = $bmp.GetPixel($x,$y); Write-Output (\"({0},{1}) = #{2:X2}{3:X2}{4:X2}\" -f $x,$y,$","refused":"\"Add-Type\" is not allowed"}
+{"run":"qwen4-t9-ui-signin-2","command":"node --version"}
+{"run":"qwen4-t9-ui-signin-2","command":"Test-Path node_modules"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"const fs=require('fs'),zlib=require('zlib');const b=fs.readFileSync('signin.png');let off=8,w,h,bd,ct;const idat=[];while(off<b.length){const len=b.readUInt32BE(off);const type=b.toString('ascii',off+4,off+8);const data=b.slice(off+8,off+8+len);if(type==='IHDR'){w=data.readUInt32BE(0);h=data.readUInt32BE(4);bd=data[8];ct=data[9];}if(type==='IDAT')idat.push(data);off+=12+len;}console.log('"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"const fs=require('fs'),zlib=require('zlib');const b=fs.readFileSync('signin.png');let off=8,w,h,bd,ct;const idat=[];while(off<b.length){const len=b.readUInt32BE(off);const type=b.toString('ascii',off+4,off+8);const data=b.slice(off+8,off+8+len);if(type==='IHDR'){w=data.readUInt32BE(0);h=data.readUInt32BE(4);bd=data[8];ct=data[9];}if(type==='IDAT')idat.push(data);off+=12+len;}const raw=zli"}
+{"run":"qwen4-t9-ui-signin-2","command":"Set-Content -Path sample.js -Encoding utf8 -Value @'"}
+{"run":"qwen4-t9-ui-signin-2","command":"node sample.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"node measure.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"node profile.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"Test-Path '~/work/qwen4-t9-ui-signin-2/index.html'"}
+{"run":"qwen4-t9-ui-signin-2","command":"node --version"}
+{"run":"qwen4-t9-ui-signin-2","command":"npm ls -g --depth=0 2>$null","refused":"\"npm\" is not allowed"}
+{"run":"qwen4-t9-ui-signin-2","command":"python --version","refused":"\"python\" is not allowed"}
+{"run":"qwen4-t9-ui-signin-2","command":"Test-Path 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'","refused":"it names a place outside the project"}
+{"run":"qwen4-t9-ui-signin-2","command":"Test-Path 'C:/Program Files/Google/Chrome/Application/chrome.exe'","refused":"it names a place outside the project"}
+{"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem -Directory '~' | Select-Object -ExpandProperty Name","refused":"it names a place outside the project"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"console.log('cwd:', process.cwd())\""}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"for (const m of ['playwright','playwright-core','puppeteer','puppeteer-core']) { try { console.log(m, require.resolve(m)) } catch(e) { console.log(m, 'NOT FOUND') } }\""}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"const fs=require('fs'),os=require('os'),p=require('path'); const cands=['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', p.join(os.homedir(),'AppData/Local/Google/Chrome/Application/chrome.exe'), p.joi","refused":"it names a place outside the project"}
+{"run":"qwen4-t9-ui-signin-2","command":"node probe-browser.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"require('fs').unlinkSync('probe-browser.js')\""}
+{"run":"qwen4-t9-ui-signin-2","command":"node probe-browser.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"require('fs').unlinkSync('probe-browser.js')\""}
+{"run":"qwen4-t9-ui-signin-2","command":"node probe-browser.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"node -e \"require('fs').unlinkSync('probe-browser.js'); console.log('cleaned up')\""}
+{"run":"qwen4-t9-ui-signin-2","command":"node check.js"}
+{"run":"qwen4-t9-ui-signin-2","command":"Remove-Item -LiteralPath sample.js, measure.js, profile.js, check.js -Verbose"}
+{"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem | ForEach-Object { $_.Name }"}
+{"run":"qwen4-t9-ui-signin-2","command":"Get-ChildItem | ForEach-Object { $_.Name }"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Recurse -Name farm/src | Select-Object -First 100"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Recurse farm/src | Select-Object FullName"}
+{"run":"qwen4one-sub-1","command":"; Get-ChildItem -Recurse farm/src | Select-Object FullName | Select-Object -First 50"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Directory; Get-ChildItem farm/src -ErrorAction SilentlyContinue | Select-Object Name"}
+{"run":"qwen4one-sub-1","command":"Get-Location"}
+{"run":"qwen4one-sub-1","command":"Test-Path farm"}
+{"run":"qwen4one-sub-1","command":"Get-ChildItem -Directory | Select-Object Name"}
+{"run":"qwen4one-sub-1","command":"(Resolve-Path farm/src/ollama.js).Path"}
+{"run":"qwen4one-sub-1","command":"Get-Content farm/src/ollama.js | Select-Object -Skip 184 -First 80"}
+{"run":"qwen4one-sub-1","command":"Select-String -Path farm/src/ollama.js -Pattern 'pullModel|api/pull' | Select-Object -First 8 LineNumber, Line"}

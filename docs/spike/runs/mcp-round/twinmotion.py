@@ -36,7 +36,7 @@ session = {}
 
 
 def house(file):
-    """A house of 8 by 6 m with a gable roof, a door and two windows, a path of 20 m in front of it, a sculpture. OBJ, metres, Z up."""
+    """A house of 8 by 6 m with a gable roof, a door and two windows, a path of 20 m in front of it, a sculpture, a ground of 50 by 50 m. OBJ, metres, Z up."""
     n, out = 0, []
 
     def add(name, pts, faces, mat):
@@ -54,12 +54,13 @@ def house(file):
     box("Maison_fenetre_1", -3, -3.05, 1, -1.6, -3, 2.2, "verre")
     box("Maison_fenetre_2", 1.6, -3.05, 1, 3, -3, 2.2, "verre")
     box("Allee", -10, -7, 0, 10, -5.5, 0.04, "gravier")
+    box("Terrain", -25, -25, -0.3, 25, 25, 0, "herbe")          # since 2027-01-01, in the evening: a plant needs a ground (w5 missed twice on that)
     a, b = 400, 500
     add("Sculpture", [(6.5 + r * math.sin(t) * math.cos(p), -1 + r * math.sin(t) * math.sin(p), 1 + 1.25 * r * math.cos(t)) for i in range(a + 1) for j in range(b)
                       for t, p in ((math.pi * i / a, 2 * math.pi * j / b),) for r in (0.7 + 0.08 * math.sin(6 * p) * math.sin(3 * t),)],
         [(i * b + j, (i + 1) * b + j, (i + 1) * b + (j + 1) % b, i * b + (j + 1) % b) for i in range(a) for j in range(b)], "bronze")
     file.write_text("mtllib maison.mtl\n" + "\n".join(out) + "\n")
-    file.with_suffix(".mtl").write_text("\n".join("newmtl %s\nKd %s" % x for x in (("crepi", "0.85 0.8 0.7"), ("tuile", "0.55 0.2 0.12"), ("bois", "0.35 0.2 0.1"), ("verre", "0.3 0.45 0.55"), ("gravier", "0.6 0.57 0.5"), ("bronze", "0.45 0.3 0.15"))))
+    file.with_suffix(".mtl").write_text("\n".join("newmtl %s\nKd %s" % x for x in (("crepi", "0.85 0.8 0.7"), ("tuile", "0.55 0.2 0.12"), ("bois", "0.35 0.2 0.1"), ("verre", "0.3 0.45 0.55"), ("gravier", "0.6 0.57 0.5"), ("bronze", "0.45 0.3 0.15"), ("herbe", "0.25 0.4 0.15"))))
 
 
 def post(method, params, note=False):
@@ -146,7 +147,7 @@ def main():
                 time.sleep(3)
                 look(d, "before")
                 print("==", d.name, flush=True)
-                (d / "task.json").write_text(json.dumps({"server": URL, "never": NEVER, "ask": ASK[name], "steps": 40, "seconds": 600, "max": 32768,
+                (d / "task.json").write_text(json.dumps({"server": URL, "never": NEVER, "ask": ASK[name], "steps": int(os.environ.get("STEPS", 40)), "seconds": int(os.environ.get("SECONDS", 600)), "max": 32768,
                                                          "between": [sys.executable, str(Path(__file__).resolve()), "look", str(d)]}, ensure_ascii=False), encoding="utf-8")
                 lane("TAKE")
                 subprocess.run(["node", str(HERE.parent / "mcp_stdio_check.mjs"), str(d / "task.json"), str(d), gate], stdout=open(d / "log.txt", "w", encoding="utf-8"))

@@ -11,6 +11,12 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2027-01-01 19:27, **the owner**, farm v0.0.74 on a computer with an RTX 4080 SUPER (16 GB) and 64 GB of memory, Qwen4 in Strata, a film made with it:
+  *"Qwen leaves not much room to work with blender or unreal or twin on such a machine. Is there a lighter model available in strata good a tool calling and mcps ?"*
+  → open, 19:28: read on the farm at rest, 14.3 GB of the card's 16 taken. It is Strata's way, not Qwen4's need: it fills the card but for 1.3 GB and the plugins' share
+  (`cardPlan`), and the panel has no setting for more. Two ways asked in the chat: *leave room for other programs* in the panel (STRATA_ENGINE_PLAN), and Inkling-2-Mini measured in Strata.
+  → 2027-01-01 19:47: this farm measured with the owner's yes, [the page](../reports/2027-01-01-1949-your-4080-with-strata-tested.html): 28 of 28, the coding agent 5 of 5, about 120 tokens a second, 14.3 GB held. The two ways still wait for the owner's answer.
+
 - 2026-12-31 01:53, **the owner**, by their own tests: *"i tested effect craft mcp, blender and comfyQ mcp with success _ aswell as lol motion even if it didn't held up to what I was hoping for."*
   → 01:53: recorded in HUMAN_TESTS. The films' quality is the note just below.
 

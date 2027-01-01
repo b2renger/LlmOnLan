@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (21:57), by day: **LOL Vibe's two misses on Qwen4: "not chance" was wrong; the name check stays out; p5 in the project would show the faults** (nothing of the product changes)
+
+- **Corrected:** the Cline page and its study said that LOL Vibe's two misses were not chance, from four sketches and six lamps. 48 more sketches: 42 right. The lamp is a true weakness of Qwen4 (11 right of 20 from the agent's own request), and neither our skills nor a line more change it. All of it: RESULTS ▸ *LOL Vibe on Qwen4, the two tasks it missed*.
+- **The bench's check was too kind:** `t2-p5/check.js` now plays the ball until it has met the walls. 11 of 259 older answers had passed wrongly.
+- **Tried and not kept:** a check for a name that an edit takes away and a line still reads (branch `left-names`, `97d16682`, its units green). No left name any more, and not more right sketches: 17 of 24 against 21, by a rule written before.
+- **Found:** the app's look at a page never looks at a p5 sketch, because p5 comes from the internet. With p5 beside them it names 11 of the 18 wrong sketches with the line, and none of the 70 right ones. [VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md), proposed.
+- **The folder of documents, step 1** (`explore-docs`): read whole, sound. Its index is made on the main process: 79 ms for 200 files of 5 pages, 427 ms for 200 of 30 pages, 1.4 s for 200 of 100 pages, written where it is made.
+- **A door described wrongly:** DECISIONS called Open WebUI's `/api/v1/mcp` "read-only". It has 49 tools and some write; it is **our** list that lets only reading through. The whole text of a note comes from `manage_note`, which writes too when asked: our code would always ask it *view*. Said to the owner before anything of it is released.
+
 ## 2027-01-01 (21:47), by day: **Look in a folder…: the Agent box of LOL Computer searches your documents** (branch `explore-docs`, for v0.2.40)
 - **Why:** step 2 of [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), approved with it. The owner's yes to the sentence for [privacy.md](context/privacy.md) came at 21:41: it is in that file now, and steps 1 and 2 can go out.
 - **What a person sees:** on an *Agent* box, *Look in a folder…*: the sheet of LOL Vibe, in a small window by the box, with its own words for who can learn what is in the folder. Then the folder's name on the face, and the same progress, list and *Forget*. Tutorial 75.
@@ -20,6 +29,28 @@ commit so the history records that a feature was tested + documented before it w
 - **Guards:** 28 taken out one by one, 28 red.
 - **Found on the way:** the plan said that what is in the folder never goes to a page on the network. True in LOL Vibe, false here: a published graph answers from it. The sheet and the *Publish* panel say so.
 - **Left:** the whole bench in LOL Vibe, the whole unit run and the whole harness (after 23:30); a Mac; OneDrive; 200 files; the box with the farm's real reader.
+
+## 2027-01-01 (17:40-21:45), by evening: **Unreal: is it the model, or what stands between them?** (branch `apps-models`, no product code)
+
+The owner's question on the page of the nine things. Three of its requests asked again of the real Unreal Editor, with no graphics card: two models (Qwen4, Muse Glimmer 1.5), as the client ships in v0.2.40 and with a small relay that puts a tool's name right,
+three tries each, 36 in all, the rules written before the first. The tables, the misses one by one and what was not as written: RESULTS ▸ *Unreal: is it the model, or what stands between them?*
+
+- **Right answers: 15 of 18 with the relay, 15 of 18 without; 15 of 18 for Qwen4, 15 of 18 for Muse.** Six misses: four are the model's slips (walls on their middle line and called exact, heights in metres, a start sunk in the floor, a stray cube left behind, which a sentence of our words may have begun), two are our rule being the harder one (the room measured outside and said so, a question before changing the lamp).
+- **Calls refused for a tool's name: 70 without the relay, 7 with it,** nearly all Qwen4's: 23 % of its steps went there. Epic's `describe_tools` teaches `Toolset.Tool`, and its `call_tool` refuses it without the toolset beside it.
+- **Added to the bench:** `unreal_relay.mjs` (the relay, its count over old runs, its self-test), `relay_round.py` (the order, the lanes of a shared computer, the table), `card_round.py` (the eight requests that need the card, for any models, stopped by a file and gone on with).
+  `windows_judge.py` measures the room's height and gives the lamp one verdict; no verdict of the night before changed.
+- **Corrected in the bench:** a door's leaf named by its object and not by its label was not taken away before the way out was measured (one verdict of these 36 changed, said in RESULTS). `mcp_stdio_check.mjs` gave up when a model had not answered in 300 s, Node's own limit, and called it the farm's fault: one try of Muse was set aside for it and made again.
+  Shown with a stand-in that answers after 310 s: the one of before gives up at 306 s, this one has the answer; asked once of a real farm's gate too.
+- **Written:** [UNREAL_RELAY_PLAN](plans/UNREAL_RELAY_PLAN.md), proposed. Nothing of it is in the client.
+- **Not done:** the eight requests that need the card (the script is ready; it was tried with stand-in programs, never with the real ones), Mistral 5 Nano (no farm serves it), a chat in Open WebUI itself.
+
+## 2027-01-01 (21:11), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), step 2. All figures: [RESULTS](spike/RESULTS.md), *The same documents, PDF*. The mark was committed at 19:47, the two PDFs with tables and their six questions before any code.
+- **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 6), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before. Two programmes with long cells, looked at after the code with six questions of their own: 5 of 6 found and 18 answers right of 18, before and after.
+- **Not kept, in three forms each** (two are patches beside the bench): what comes back on most pages, and headings by the size of the letters. None removes or marks a wrong line once corrected, and each pushes one or two questions out of the first 8. The charter's foot names its town: without it, the search no longer knows whose text a piece is.
+- **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines. One page at a time, because an older pymupdf keeps the page in globals.
+- **Tests:** `check_extract.py` has a table on a straight page and on a turned one, red on the old reader. The whole farm suite was not run (after 23:30, one heavy program at a time this evening).
+- **Not done:** a client, a PDF in columns, tables drawn without lines.
 
 ## 2027-01-01 (21:00), by day: **Documents…: LOL Vibe's agent looks in a folder of documents** (branch `explore-docs`, in no release yet)
 - **Why:** the owner's yes of 18:53 to [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), step 1. **Its release waits for the owner's yes to the sentence for [privacy.md](context/privacy.md)**, which is not in that file.
@@ -33,11 +64,83 @@ commit so the history records that a feature was tested + documented before it w
 - **`k72`**, by real clicks: the sheet and its *Cancel*, the reading, its *Stop* and *Read the rest*, the list of the files, *Forget*. Its first run was refused by our own wall, and rightly: the harness kept its data folder around the person's. The refusals are units, and the agent's two tools a unit on the real dsh.
 - **Left:** the whole bench on two models, the whole unit run and the whole harness (after 23:30, the card's rule of the evening); a Mac; OneDrive; 200 files in the real client.
 
+## 2027-01-01 (20:59), by day: **Muse Glimmer fills a forced form at random: the engine's fault, repaired on our side twice** (branches `next-240` `8ca6f1ff`, `farm-075` `dc21261b`; nothing released)
+- **Found by** the export's tests: two boxes of LOL Computer gave nonsense on the Glimmer Spark. **Measured** ([RESULTS](spike/RESULTS.md) ▸ *A forced JSON form on Muse Glimmer 1.5*): with the form forced by the engine, 40 yes/no right of 72 and no usable
+  list of 6; with the same form written in words, 72 and 6. Qwen4 is right both ways.
+- **The cause is Basalt before v0.11.0**, which holds the reply from its first token, so Glimmer does not think. Its makers corrected it in v0.11.0; our pin stays v0.10.0 for a class that starts together.
+- **Repaired** in the client (`ask.mjs`: Glimmer is asked in words, on any farm) and at the farm's gate (`seats.js` `formToWords`, for any program, while the pin is before v0.11). The gate was put in front of the real Glimmer: 72 and 6, in the three ways of asking.
+- ***Ask* in the Docs** (not released) uses a form too, which my first search had missed. Asked in words, twice: the right tutorial 20 of 20 both times (17 and 15 before), in 7 to 9 s (6 before): reading the tutorials takes most of it.
+- **Not done:** Nano (4 January), Glimmer on Strata (in the run that waits for the card), a form with tools.
+
+## 2027-01-01 (20:50), by day: **The same run, read again: two of its proofs could pass without proving anything**
+- **Nano without its switch** passed as soon as its file was there, and its engine makes that file as it starts, empty. And our text was close to what the engine still held in memory (about 60,000 tokens, for 58,000), so almost nothing would have been written. The engine now gets 400 MB, which hold 12,000 to 24,000 tokens, and must have written more than 50 MB by Windows' own count; with the switch, less than 16. An engine that only opens its file passed the old script, and fails the new one; one that writes under a name nobody looks for fails it too.
+- **The picture left by a killed server** was not looked at when the server stopped answering after its engine was killed: no word of it, and *ok* at the end. The farm now starts Strata again first.
+- **The answers:** a question, a picture, a tool or a sum that is refused or empty is now a fault; so is a French text refused, empty or cut, and the two models get 4,000 tokens for one instead of 900, because they may think even when asked not to. `strata.mjs` also runs a command of ours on the first card (`ALSO`): a forced JSON form for both models, because Basalt's 0.10 spoils Glimmer's answers there.
+- **The panel's check through a real `lol up`** is now in the repository: `docs/spike/runs/closed-farm/strata-models.mjs`, 32 checks, no card and no model.
+- **Checked with the stand-in only:** the disk proof's eight cases, 17 named tests of Strata and 4 of the starts, the 32 checks, and the whole run for each model. No engine was started.
+
 ## 2027-01-01 (20:20), by day: LOL Computer: a published graph with a yes way and a no way answers
 - **The fault** (found by the work on *Export as an app…*, in released clients): a graph published with an answer at the end of each branch of a *Condition* always ended in an error, *The graph gave nothing for: bad*, for the page of LOL Vibe, the chat and the exported app alike. One of the two gives nothing by design.
 - **Corrected** in `resultOf` (`graph/publish.mjs`) with what the run already says (`report.barred`): an answer behind the branch not taken is left out. When neither way is taken, the error stays. A box that failed is still named.
 - The skill `computer-page` says it to the agent: test with `if (out.name)`.
 - Unit `computer-publish`: red on the old code with that very sentence, then 12 of 12. Lint 0.
+
+## 2027-01-01 (20:18), by day: **The run that measures Nano and Glimmer on Strata, rehearsed without the card**
+- **The two scripts of the closed farm take a model** (`STRATA_MODEL`): `strata.mjs` (the 28 questions, French texts with `FRENCH=24`, a picture and a tool on each size of card, one person and as many as it serves, the memory held, the words of the chat on the disk 35 seconds after the last question and after a stop) and `strata-disk.mjs` (each engine's own way to the disk, without its switch and with it; then a picture left by a server killed while it reads it). The commands: [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md), 4.
+- **The rehearsals found two faults of the scripts,** corrected. The 28 questions were refused (429): the simulated people held all the places of the farm, and the questions came as one person more. And the proof on the disk looked only at files *changed* since the start, so it missed one that an engine opens as it starts: shown by a stand-in that does it, seen after the correction.
+- **The panel's own routes, through a real `lol up`** with a stand-in for Strata and files of a few bytes: 32 checks. Among them: the farm answers during a download; Serve switches, and the clients read the new name; a model that doesn't start puts the one before back; the farm stopped and started again has the model it had; Get started's Fast puts Qwen4 back without a download; removing one leaves the others.
+- **Glimmer's engine has no proof by the opposite:** it takes a folder for conversations and, by its source, writes nothing there (the function that would is called by its tests only). The run shows that the farm refuses it when it has the folder, and that nothing is on the disk without it.
+- **Left:** the run on the card, about 45 minutes a model (an estimate).
+
+## 2027-01-01 (20:15), by day: A folder of documents explored: the plan in front of the owner
+- [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), written by an agent, read whole, and **the measure counted again from the raw answers:** the same figures. 200 files, 20 hard questions: 20 of 20 both ways on both models; text read for a question 41,400 against 23,800 characters on Qwen4 (42 % less), 49,400 against 33,600 on Muse Glimmer 1.5 (32 % less).
+- **By the rule written before the runs, the tools of today win** (a third less was needed with both models). The plan said "I count them as equal"; it now says that the rule picks the other way and why our own search is recommended all the same: LOL Computer's *Agent* box has no tools for files (`toolsFor` in `graph/parts/agent.mjs`: run_code, fetch, laya, answer).
+- LOL Chat already finds its own notes and knowledge bases, nothing switched on: six questions, six right (Muse Glimmer 1.5, one time each).
+- **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
+- The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
+
+## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
+
+- **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
+- **Installed in this session's scratch folder only:** the command line 3.0.77 (npm, `--ignore-scripts`, its one script read first) and the VS Code extension 4.1.30, never opened. No account, no sign-in, nothing in the home folder or in VS Code.
+- **The six tasks of 31 December, twice on each:** Muse Glimmer 1.5 12 of 12, 146 s in the middle (Claude Code: 12 of 12, 108 s). Qwen4 12 of 12, 133 s, and one more that our guard cut (Claude Code: 8 of 10, 27 s). The Arduino lamp that Qwen4 failed twice with Claude Code is right twice, after five minutes each.
+- **Why it is slower:** the models think longer with it: 27,100 characters a task on Qwen4 against 2,900 with Claude Code and 2,500 with LOL Vibe, 10,600 on Glimmer against 5,300 and 5,900. Likely its instructions, which ask for a long plan; not proved. It also takes about twice the steps, and our guard refused it more commands (40 in 25 runs, 9 in 22 for Claude Code). With `--thinking low` the lamp was right again with a third of the tokens (once).
+- **LOL Vibe's agent on the same six, the same evening** (`main` as built at 01:38, without its window)**:** 12 of 12 on Glimmer (86 s in the middle), 4 of 6 on Qwen4 (43 s, one round): it lost the ball of the sketch, and its lamp counts the bounce of the button when it is let go. Both are there to look at. A few runs, not a ranking.
+- **What it sends:** a first request of 5,700 to 6,100 tokens (Claude Code 13,400; LOL Vibe 4,200 to 4,700), with the folder's path and so the person's name, to the farm. Outside it, `data.cline.bot` at each start, statistics off: its feature switches. All of it was refused, and Cline worked.
+- **A silent farm:** six minutes, then *The operation timed out*. **A full one:** four tries, then the farm's own sentence.
+- **The maker:** accounts closed on 16 December, sign-in ends on 15 January, the team goes to Replit; no commit on `main` since 16 December. The licence stays Apache 2.0, and a farm needs none of its servers.
+- **Two faults of ours on the way:** the guard stopped a run where the program would have said "no such file" (corrected, done again, right), and a first guard was narrower than Claude Code's rules of 31 December (one run, done again).
+- **Not checked:** the panel in VS Code, a Mac, several people at once, a farm that is really full. One computer takes one seat; with two helpers it asked three requests at once. **Left for the session:** item 7 of the plans, and the line "(read, not tried)" in the report of 31 December.
+
+## 2027-01-01 (19:49), by day: **The owner's RTX 4080 SUPER on Strata, measured on the real card.**
+Over the network, one request at a time, no setting touched: 28 of 28, the coding agent 5 of 5, about 120 tokens a second, a code found in 327,744 tokens; one sum with thinking missed.
+The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a second at 12 GB). Two claims of my first draft were wrong and were corrected against the picture and the question before the commit. RESULTS, last section.
+
+## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
+- **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
+- **The documents whole, to Qwen4:** 39 questions right of 40 with today's reader, 40 with the new one. **Searched, as on a small farm** (every passage in the first 8, of 34): 27 then 30 in the question's own files, 26 then 28 in the 15 together.
+- **Faults corrected:** a slide's groups of shapes and SmartArt, and words glued at a line break; Word's text boxes, forms' fields, insertions under review and notes; HTML's entities; no-break spaces, which made Open WebUI's search glue two words.
+- **Kept:** Excel's column names said again every 900 characters at most, a slide's title beside its number, a web page's headings. **Not kept:** Word's headings and tables, tried in three forms; each pushes one question out of the first 8 (D02). The third is a patch beside the bench.
+- **The check of the reader** (`farm/src/pysvc/check_extract.py`, before `docs/spike/runs/extract_check.py`) is now one of the farm's tests; it is skipped where the reader's Python is not installed. Farm's suite after the last change of code: 395 passed, 4 skipped.
+- **A cost:** an Excel sheet with long column names grows (the worst of four: 20,569 to 33,958 characters, 4,909 tokens more for each question).
+- **Not done:** the chain in a real client, a real scan, a farm release.
+
+## 2027-01-01 (19:36), by day: **Strata serves one of three models: Qwen4, Mistral 5 Nano, Muse Glimmer 1.5 30B** (nothing run on a card yet)
+- **Asked** by the owner at 19:03: *"in strata we should be also able to serve mistral nano and muse glimmer"*. Before the measures of [STARTING_PRESETS_PLAN](plans/STARTING_PRESETS_PLAN.md) step 2, so the panel says *Not measured on this kind of card yet* beside the two, and Get started doesn't use them.
+- **Built as Basalt's list:** `strata.js` `LIBRARY` (names and licences from `capacity/basalt.json`), `external.strata.model`, one new route `/lol/admin/strata-model` (download, serve, remove). Each model has an engine of its own, its folder and its mark. A farm with Strata and Qwen4 keeps its files and its exact command (tested word for word).
+- **Read first, in the source of Strata 0.2.48:** the two engines each have a way of writing conversations on the disk, and each a switch. The farm closes both and stops an engine that doesn't say so at its start. Nano refuses a request with a penalty, five people at once, and keeps up to 8 GB of earlier conversations in memory for one person. Glimmer's engine has no way to be told what to leave on the card: the farm tells it a smaller card.
+- **A trap, read there too:** Strata names what it saves of a start from the build and the context. Nano's and Glimmer's builds have the same name (*GSQ-RCO-IQ3_XXS*), so the second would be refused after the first. The farm gives each a name.
+- **Checked:** the new tests red on the code before (9 of the 16 Strata tests, and the panel's own test on the page before), then the whole farm suite: 398 passed, 4 skipped (they want a model file, SearXNG, Python's FastAPI or a vLLM). With a stand-in for Strata: no engine was started, no graphics card used.
+- **Left:** the measures, and the proof on the disk with the real engines.
+
+## 2027-01-01 (19:29), by day: **the trial of "show me where it is in Windows Settings": no, by Qwen4**
+- **The bar of [COMPUTER_USE_PLAN](plans/COMPUTER_USE_PLAN.md) step 4,** on 60 new questions, asked once, on both models: 21 right rings of 30 or more, 6 or fewer for the 30 things that are not there. Muse Glimmer 1.5: 27 right, 1 wrong, **0** for things not there: it passes. Qwen4: **17** right, 5 wrong, **0** for things not there: it does not. Both must pass, so the trial is failed.
+- **The guesses are gone on both models** (0 of 30, the ten hard ones too), by asking first what the thing is, then for the number, by the names alone, in one request without a picture. What is left is the contrary: Qwen4 calls real settings the work of a program (5), gives no number (3) or names another entry (5).
+- **The plan's present rule** (form and picture agree), on the same 60: Qwen4 19 right and 2 for things not there, Glimmer 11 and 3. It fails on both. The form alone comes nearest with Qwen4: 26 right, 7 for things not there.
+- **The order kept:** 14 ways on the 60 old questions, two more on five of them (102 rules counted), then one way, the 60 new questions and the pass mark committed (`7f4b3f7a`), then the first new question. The new ones were written by an agent that knew neither the ways nor any answer. The way chosen had 30 of 30 on the old ones with both models: the old ones flattered it.
+- **Found on the way: with a JSON schema, Muse Glimmer 1.5 does not think,** and fills the words with *"??"* or *"none"*. The same words, with the JSON asked for in the text: 30 right of 30 old ones in place of 26, 4 to 6 s in place of 1.4. LOL Vibe's `ask` (the Computer's boxes) sends a schema: not measured there. The question in the Docs sends one too, and was measured with it on 2026-12-31: 20 of 20 with Glimmer on the whole text. It was not compared with the same question without a schema.
+- No product code, no window, no driver. Files: `docs/spike/runs/show-and-tell/settings-*`; the results, the misses word for word and what was not measured: the end of [COMPUTER_USE_2026-12-31](research/COMPUTER_USE_2026-12-31.md).
 
 ## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
 - **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
@@ -58,6 +161,19 @@ commit so the history records that a feature was tested + documented before it w
 - **With a real model (Qwen4, on a farm), the exported page in a hidden Chrome:** five graphs, each answer right: a photo's caption (1.5 and 1.7 s), three titles through a *Code* box and an HTML picture, a pictogram (5.5 s), three questions as a list, a list of fruits by *Filter* and *Condition* in the model's mode. The page asked its own address only. **On a farm with another model** the lists and the verdicts were almost random: 0 fruit lists right in 5, 2 lists of three questions in 5 (Qwen4: 5 and 5, same program, same requests). It wrote no thought when a form was forced. That is the model and its settings, in LlmOnLan as outside.
 - **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
 - **Left:** Ollama and a Mac (HUMAN_TESTS, 73); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5). Seen in the code, and the same inside: a graph whose *yes* and *no* branches are both outputs always answers with an error, for one of the two gives nothing (`run-copy.mjs`). For the owner.
+
+## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
+
+From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
+
+- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
+- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
+  is dropped by `strata launch --set` with a warning only.
+- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
+- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
+- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
+- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
 
 ## 2027-01-01: two graphs that show how a computer sees a picture
 
@@ -658,6 +774,18 @@ Found by the session that measures the films, in the real client on this compute
 - **Also in v0.2.38,** for a new film: the language of its page decides the words of the player, the figures' comma and the language the faults are written in, unless the agent changed it.
 - **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
 - **Not checked:** a Mac in French, a computer whose first language is neither.
+
+## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
+
+The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
+
+- **The red:** run 53169055597, harness 530 of 531: `k51-s`, *"not free before the agent has answered"*.
+- **The cause is ours.** At the end of the agent's reply, LOL Motion said *free* before it had read the agent's new list of shots. For that moment it held the old list: a shot saved then (a ComfyQ picture that lands) **could** write the old list over the agent's. Seen here 2 times of 2 by reading the film 400 ms slower; the writing over itself was not reproduced. It was older than this version's other changes: the build kept as a way back (`74e20322`) has the same line.
+- **Corrected** (`01cdab4a`, `bd6babae`, `3e4ce0bd`, read by the advisor, who found two weak points in my first correction): free only once the list is read; a reading that fails does not lock the panel; while it is read, the farm's tick loads no page; a request that leaves meanwhile keeps the panel at work. `k51-s` now reads the film slowly and plays the farm's tick in that gap.
+- **A second red, in the harness this time:** `k60-b` failed 3 times of 14 when it ran just after a scenario of a film. LOL Motion's first page opens narrow and takes its width about 50 ms later, so the test's press fell beside the button. The harness now waits until the panel stands still: 20 of 20. It does not explain `k60` ("the film never checked"), which stays open.
+- **On GitHub's three Macs, the corrected code (run 53175168553):** `k51-s` 48 of 48, the pair `k53` + `k60-b` 30 of 30 each, `k61-d` 30 of 30, `k61-a` 24 of 24.
+- **Here, on the corrected code:** 2,623 units, one left out, lint; the 37 film scenarios, 37 of 37, drawn by the processor; the package built.
+- **Left before a release:** the whole run on GitHub's Mac (53175119963), then the whole harness, the release check and the old data folder with the graphics card, once ComfyQ's work is off it, and the owner's go for the corrected build.
 
 ## 2026-12-31 (22:32-23:35) and 2027-01-01 (01:36-02:31), by night: **a scene for a Quest headset: the skill `webxr-quest`** (branch `skill-webxr`, for v0.2.39)
 

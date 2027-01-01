@@ -109,6 +109,9 @@ function noThinkSampling(config) {
     return names.length ? Object.fromEntries(names) : null;
 }
 
+// The served name whose forced JSON forms the seat gate says in words (seats.js `formToWords`), or null.
+const formsInWords = (config) => (engineOf(config) === 'external' && basalt.formsInWords(config.external) ? config.external.alias : null);
+
 // The catalog entry clients auto-select on the Ollama engine (same rule as
 // servedEntries: the flagged default, else the first).
 function defaultModelEntry(config) {
@@ -539,5 +542,5 @@ function writeLitellmConfig(config, outPath = generatedConfigPath(), peers = [])
 
 module.exports = {
     buildLitellmConfig, toYaml, generatedConfigPath, writeLitellmConfig, modelSupportsVision, noteCapabilities, servedEntries,
-    engineOf, ollamaServes, noThinkSampling, defaultModelEntry, carryNameAcross, fallbackNamePlan, applyNamePlan, engineFallback, serverRoute,
+    engineOf, ollamaServes, noThinkSampling, formsInWords, defaultModelEntry, carryNameAcross, fallbackNamePlan, applyNamePlan, engineFallback, serverRoute,
 };
