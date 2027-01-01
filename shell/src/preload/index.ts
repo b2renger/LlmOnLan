@@ -233,6 +233,8 @@ expose('lol', {
         of: (projectId: string) => ipcRenderer.invoke('lol:tables:of', projectId),
         add: (projectId: string, id: string, table: unknown) => ipcRenderer.invoke('lol:tables:add', projectId, id, table),
         remove: (projectId: string, id: string) => ipcRenderer.invoke('lol:tables:remove', projectId, id),
+        // Is there, in this project, a picture or a clip that was made of a table?
+        seen: (projectId: string) => ipcRenderer.invoke('lol:tables:seen', projectId),
     },
     // The IDE's coding agent (src/main/studio.ts): a prompt names a project id, a thread and a model — never a path
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
@@ -240,7 +242,7 @@ expose('lol', {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
         tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
-        compact: (threadId: string) => ipcRenderer.invoke('lol:studio:compact', threadId),
+        compact: (o: unknown) => ipcRenderer.invoke('lol:studio:compact', o),
         compactStop: () => ipcRenderer.invoke('lol:studio:compact-stop'),
         // "Let the agent run commands" (agentCommand.ts): the answer to one question by its number, whether this computer can, the list, off.
         answer: (o: unknown) => ipcRenderer.invoke('lol:studio:answer', o),

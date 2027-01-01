@@ -17,8 +17,10 @@ const HOME = '#lolchat .film-home '; const FILM = '#lolchat .film-main ';
 const field = (/** @type {string} */ x) => `.film-own-code[data-of="${x}"]`;
 /** Real keys over what a field holds, then the field left. */
 const typeOver = async (/** @type {any} */ h, /** @type {string} */ css, /** @type {string} */ text) => { await h.input.click(css); await h.input.key('a', { ctrl: true }); await h.input.type(text); await h.input.key('Tab'); };
-/** The last line of a list of colours, by the keyboard: its menu is the system's own window. */
-const last = async (/** @type {any} */ h, /** @type {string} */ css) => { await h.eval((/** @type {string} */ s) => { /** @type {any} */ (document.querySelector(s)).focus(); return true; }, css); await h.input.key('End'); };
+/** A line of a list of colours by its first letter, as a person types it: its menu is the system's own window, and on a Mac End and Home choose nothing there. The blur ends the word begun before. */
+const byLetter = async (/** @type {any} */ h, /** @type {string} */ css, /** @type {string} */ letter) => { await h.eval((/** @type {string} */ s) => { const e = /** @type {any} */ (document.querySelector(s)); e.blur(); e.focus(); return true; }, css); await h.input.key(letter); };
+/** The last line: *Your colours…*, or *Change your colours…* in a film that has them. */
+const last = (/** @type {any} */ h, /** @type {string} */ css, letter = 'y') => byLetter(h, css, letter);
 const says = (/** @type {any} */ h, /** @type {string} */ at) => h.eval((/** @type {string} */ s) => /** @type {any} */ (document.querySelector(`${s}.film-own-says`)).textContent, at);
 const codes = (/** @type {any} */ h, /** @type {string} */ at) => h.eval((/** @type {string} */ s) => [...document.querySelectorAll(`${s}.film-own-code`)].map((x) => /** @type {any} */ (x).value), at);
 const options = (/** @type {any} */ h, /** @type {string} */ css) => h.eval((/** @type {string} */ s) => { const e = /** @type {any} */ (document.querySelector(s)); return [e.selectedOptions[0].textContent, ...[...e.options].map((/** @type {any} */ o) => o.textContent)]; }, css);
@@ -65,7 +67,7 @@ export default [{
         h.eq(await options(h, `${FILM}.film-colour-now`), ['Your colours', 'Red', 'Night', 'Your colours', 'Change your colours…']);
 
         // Changed on the film: drawn again at once, kept in one version of it, with nothing asked of anybody.
-        const before = await asked(h); await last(h, `${FILM}.film-colour-now`); await h.waitFor((/** @type {string} */ s) => (document.querySelector(`${s}.film-own:not([hidden])`) ? true : null), { args: [FILM] });
+        const before = await asked(h); await last(h, `${FILM}.film-colour-now`, 'c'); await h.waitFor((/** @type {string} */ s) => (document.querySelector(`${s}.film-own:not([hidden])`) ? true : null), { args: [FILM] });
         h.eq(await codes(h, FILM), Object.values(MINE)); await typeOver(h, `${FILM}${field('ground')}`, '#1a2a4f'); await typeOver(h, `${FILM}${field('ink')}`, '#f6efe0'); await h.screenshot('k63-form');
         h.eq((await redrawn(h, () => h.input.click(`${FILM}.film-own-use`))).colors.ground, '#1a2a4f'); await isDrawnOn(h, '#1a2a4f');
         h.eq([await h.eval((/** @type {string} */ s) => /** @type {any} */ (document.querySelector(`${s}.film-own`)).hidden, FILM), await asked(h), (await colorsIn(h)).ink], [true, before, '#f6efe0']); await h.sleep(300); await h.screenshot('k63-night');
@@ -73,7 +75,7 @@ export default [{
         // Another style keeps them. A palette takes them out, and they are offered again.
         await redrawn(h, () => h.eval((/** @type {string} */ s) => { const e = /** @type {any} */ (document.querySelector(`${s}.film-style-now`)); e.value = 'papier'; e.dispatchEvent(new Event('change', { bubbles: true })); return true; }, FILM));
         h.eq([(await colorsIn(h)).ground, (await options(h, `${FILM}.film-colour-now`))[0]], ['#1a2a4f', 'Your colours']);
-        await h.eval((/** @type {string} */ s) => { /** @type {any} */ (document.querySelector(`${s}.film-colour-now`)).focus(); return true; }, FILM); h.eq((await redrawn(h, () => h.input.key('Home'))).palette, 'terre');
+        h.eq((await redrawn(h, () => byLetter(h, `${FILM}.film-colour-now`, 'e'))).palette, 'terre');
         h.eq([await colorsIn(h), await options(h, `${FILM}.film-colour-now`)], [undefined, ['Earth', 'Earth', 'Sea', 'Your colours…']]);
         await last(h, `${FILM}.film-colour-now`); await h.waitFor((/** @type {string} */ s) => (document.querySelector(`${s}.film-own:not([hidden]) .film-own-last:not([hidden])`) ? true : null), { args: [FILM] });
         h.eq((await codes(h, FILM))[0], '#e8d6b8', 'the palette that is on'); await h.input.click(`${FILM}.film-own-last`); await h.waitFor((/** @type {string} */ s) => (/** @type {any} */ (document.querySelector(`${s}.film-own-code`)).value === '#1a2a4f' ? true : null), { args: [FILM] });

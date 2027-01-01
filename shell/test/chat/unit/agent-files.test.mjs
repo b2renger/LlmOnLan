@@ -144,11 +144,11 @@ export default (/** @type {any} */ test) => {
   });
 
   test('agent-files: a long list says what it leaves out, and is short', async () => {
-    const files = /** @type {Record<string, string>} */ ({}); for (let i = 0; i < 150; i++) { files[`photos/p${i}.jpg`] = 'x'; files[`node_modules/m${i}/i.js`] = 'x'; } for (let i = 0; i < 230; i++) files[`t${String(i).padStart(3, '0')}.txt`] = 'x';
+    const files = /** @type {Record<string, string>} */ ({}); for (let i = 0; i < 150; i++) { files[`photos/p${i}.jpg`] = 'x'; files[`node_modules/m${i}/i.js`] = 'x'; files[`.venv/m${i}.py`] = 'x'; } for (let i = 0; i < 230; i++) files[`t${String(i).padStart(3, '0')}.txt`] = 'x';
     const p = await project(files, false);
     const top = await p.ok({ action: 'list' });
-    assert.match(top, /^photos\/ {2}\(150 files, 150 B\)$/m); assert.match(top, /^node_modules\/ {2}\(packages, not listed\)$/m);
-    assert.ok(!top.includes('photos/p1.jpg'), 'a folder is counted, not listed'); assert.match(top, /list one of its folders/); assert.match(top, /And 32 more here/);
+    assert.match(top, /^photos\/ {2}\(150 files, 150 B\)$/m); for (const d of ['node_modules', '\\.venv']) assert.match(top, new RegExp(`^${d}/ {2}\\(not listed: a command brings it back\\)$`, 'm'));
+    assert.ok(!top.includes('photos/p1.jpg'), 'a folder is counted, not listed'); assert.match(top, /list one of its folders/); assert.match(top, /And 33 more here/);
     assert.ok(top.split('\n').length <= 204, `${top.split('\n').length} lines`);
     assert.match(await p.ok({ action: 'list', path: 'photos' }), /photos\/p149\.jpg/);
   });

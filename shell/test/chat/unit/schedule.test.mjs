@@ -25,8 +25,8 @@ export default (test) => {
 
   test('schedule: sends its message into its OWN thread, skips while a reply runs, stops when switched off', async () => {
     /** @type {any[]} */ const sent = [];
-    let streaming = false;
-    const app = { controller: { send: async (/** @type {any} */ d) => { sent.push(d); }, isStreaming: () => streaming } };
+    let streaming = false, free = true;
+    const app = { gov: { canStart: () => free && !streaming }, controller: { send: async (/** @type {any} */ d) => { sent.push(d); }, isStreaming: () => streaming } };
     globalThis.window = /** @type {any} */ ({ __lolChatTestFlags: { scheduleMinuteMs: 20 } });   // 5 minutes = 100 ms
     try {
       assert.deepEqual(setSchedule(app, 'p', { spec: { every: 2 }, text: 'x', threadId: 't' }), { ok: false, why: 'spec' });
@@ -45,6 +45,11 @@ export default (test) => {
       streaming = false;
       await until(() => sent.length === 2);
       assert.equal(scheduleOf('p').runs, 2);
+
+      // The chat's place taken with no reply on its way: a wait for a seat, the agent's memory being compacted.
+      const was = scheduleOf('p').skipped; free = false;
+      await until(() => scheduleOf('p').skipped > was);
+      assert.equal(sent.length, 2); free = true;
 
       clearSchedule('p');
       assert.equal(scheduleOf('p'), null);

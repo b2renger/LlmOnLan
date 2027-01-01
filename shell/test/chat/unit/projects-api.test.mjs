@@ -241,15 +241,41 @@ export default (test) => {
     });
     const id = ok(await api.create({ name: 'q', kind: 'dom' }), 'create').project.id;
     ok(await api.write(id, 'a.js', 'a'), 'file 1');
-    ok(await api.write(id, 'b.js', 'b'), 'file 2');
-    err(await api.write(id, 'c.js', 'c'), 'E_QUOTA', 'file 3 over the file quota');
     ok(await api.write(id, 'a.js', 'aaaa'), 'overwriting an existing file is not a new file');
     err(await api.write(id, 'a.js', 'x'.repeat(17)), 'E_SIZE', 'over the per-file cap');
     err(await api.write(id, 'b.js', 'y'.repeat(16)), 'E_QUOTA', 'over the per-project byte quota');
+    ok(await api.write(id, 'b.js', 'b'), 'file 2');
+    err(await api.write(id, 'c.js', 'c'), 'E_QUOTA', 'file 3 over the file quota');
+    // A build took the room meanwhile: what the person has open is still saved, longer or shorter. A new file is not.
+    fs.mkdirSync(path.join(root, id, 'dist')); fs.writeFileSync(path.join(root, id, 'dist', 'all.js'), 'x'.repeat(40));
+    for (const text of ['aaaaa', 'a']) ok(await api.write(id, 'a.js', text), 'a file that is there is saved in a full project');
 
     ok(await api.create({ name: 'q2', kind: 'dom' }), 'the second project');
     err(await api.create({ name: 'q3', kind: 'dom' }), 'E_QUOTA', 'one project too many');
   });
+
+  test('quotas: what a command brings (npm install, python -m venv) is neither counted nor listed: the person\'s own files are still listed and saved', async () => {
+    const root = path.join(tempRoot('brought'), 'p');
+    const api = createProjectsApi({ rootDir: root, shellApi: fakeShell(), limits: { files: 3, bytes: 40, textMax: 30, projects: 2 } });
+    const id = ok(await api.create({ name: 'n', kind: 'dom' }), 'create').project.id; const at = path.join(root, id);
+    ok(await api.write(id, 'css/style.css', 'x'), 'mine');
+    for (const d of ['node_modules/p/lib', '.venv/Lib', 'venv/Lib', '__pycache__', 'src/node_modules/q']) { fs.mkdirSync(path.join(at, d), { recursive: true }); for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(at, d, `f${i}.js`), 'x'.repeat(90)); }
+    ok(await api.write(id, 'css/style.css', 'y'), 'a file of mine, saved again'); ok(await api.write(id, 'notes.md', 'z'), 'a new one');
+    fs.writeFileSync(path.join(at, 'venv.txt'), '');
+    assert.deepEqual(ok(await api.listFiles(id), 'list').files.map((/** @type {any} */ f) => f.path), ['css/style.css', 'notes.md', 'venv.txt']);
+    err(await api.write(id, 'four.md', 'z'), 'E_QUOTA', 'the limit is still there for the rest');
+  });
+
+  test('quotas: a build of 4,100 files (dist/): the person\'s other folders are still listed, and a file that is there is saved again', async () => {
+    const root = path.join(tempRoot('build'), 'p');
+    const api = createProjectsApi({ rootDir: root, shellApi: fakeShell() });
+    const id = ok(await api.create({ name: 'b', kind: 'dom' }), 'create').project.id; const at = path.join(root, id);
+    for (const f of ['css/style.css', 'src/app.js']) ok(await api.write(id, f, 'x'), f);
+    for (let i = 0; i < 4100; i++) { const d = path.join(at, 'dist', `c${Math.floor(i / 50)}`); if (i % 50 === 0) fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, `f${i}.js`), ''); }
+    const files = ok(await api.listFiles(id), 'list').files.map((/** @type {any} */ f) => f.path);
+    for (const f of ['css/style.css', 'src/app.js']) { assert.ok(files.includes(f), `${f} is listed`); ok(await api.write(id, f, 'y'), `${f} is saved`); }
+    err(await api.write(id, 'new.js', 'z'), 'E_QUOTA', 'a new one is over the limit, and it is said');
+  }, { timeoutMs: 30000 });
 
   test('quotas: what a film\'s shot is drawn again into (LOL Motion, by hand) does not fill the project; the work itself counts', async () => {
     const root = path.join(tempRoot('drawn'), 'p');

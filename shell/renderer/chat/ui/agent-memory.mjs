@@ -6,7 +6,8 @@
 // three parts are always an estimate, and say so. A LEAF, like ui/meter.mjs: no loader row, app/context.mjs makes it.
 import { t } from '../core/i18n.mjs';
 import { SLOTS } from '../core/registry.mjs';
-import { compactedOf, getDoor, onMemory } from '../projects/agent.mjs';
+import { agentNeeds, compactedOf, getDoor, onMemory } from '../projects/agent.mjs';
+import { chatModel } from '../projects/handover.mjs';
 import { fmtTokens } from './meter.mjs';
 import '../strings/memory.en.mjs';
 
@@ -106,17 +107,17 @@ export function createAgentMemory(app, meter) {
     const live = (/** @type {any} */ on) => { if (last && app.view && app.view.live) app.view.live(last.id, on); };
     live({ phase: 'compacting', since: app.now() });
     paint();
-    const r = await door.compact(threadId);
+    const th = await app.repo.getThread(threadId);
+    const model = (app.picker && app.picker.value()) || chatModel(th, app.farm.get());   // the next message's, as Send reads it
+    const r = await door.compact({ threadId, ...agentNeeds(app.farm, String((th && th.studio && th.studio.projectId) || ''), model) });
     compacting = null;
     live(null);
     app.gov.release(HOLDER);
-    if (r.ok && last && await app.repo.getThread(threadId)) {   // the chat may be deleted by now
+    if (r.ok && last) {
       const one = compactedOf(r, 'person');
       const { summary: _not, ...kept } = one;
-      const before = last.compacted || [];
-      last.compacted = [...before, kept];
-      await app.repo.putMessage(last);
-      if (app.state.threadId === threadId && app.view && app.view.compacted) app.view.compacted(last.id, [...before, one]);
+      const now = await app.repo.patchMessage(last.id, (/** @type {any} */ m) => ({ compacted: [...(m.compacted || []), kept] }));   // null: the chat was deleted meanwhile
+      if (now && app.state.threadId === threadId && app.view && app.view.compacted) app.view.compacted(last.id, [...now.compacted.slice(0, -1), one]);
     } else if (!r.ok) app.dialogs.toast(r.message, { ms: 8000 });
     paint();
     return !!r.ok;

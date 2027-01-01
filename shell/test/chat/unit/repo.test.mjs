@@ -192,6 +192,28 @@ export default (test) => {
     assert.deepEqual(await repo.deleteSubtree('nope'), { removed: [], headId: null });
   });
 
+  test('repo: patchMessage changes its fields and no other, in one step; a message that is gone stays gone', async () => {
+    const bus = createBus(); /** @type {any[]} */ const seen = [];
+    const repo = makeRepo(createMemoryBackend({ kind: 'idb' }), { bus });
+    bus.on(EV.MESSAGE_PUT, (m) => seen.push(m));
+    await repo.ready;
+    for (const th of [repo.createThread({ title: 'kept' }), repo.createThread({ title: 'temporary', ephemeral: true })]) {
+      const u = repo.appendMessage(th.id, { role: 'user', content: 'q' });
+      const a = repo.appendMessage(th.id, { role: 'assistant', content: 'done', list: ['one'] });
+      const read = async () => (await repo.getMessages(th.id)).find((m) => m.id === a.id);
+      // Three writers at once, each with an old copy: a whole record from each kept the last one alone.
+      seen.length = 0;
+      const all = await Promise.all([repo.patchMessage(a.id, () => ({ pinned: true })), repo.patchMessage(a.id, (now) => ({ list: [...now.list, 'two'] })), repo.patchMessage(a.id, (now) => ({ list: [...now.list, 'three'] }))]);
+      assert.deepEqual(all.map((m) => [m.pinned, m.list.length]), [[true, 1], [true, 2], [true, 3]]);
+      const now = await read();
+      assert.deepEqual([now.pinned, now.list, now.content, now.parentId], [true, ['one', 'two', 'three'], 'done', u.id]);
+      assert.deepEqual(seen.map((m) => m.id), [a.id, a.id, a.id], 'said, as any write');
+      await repo.deleteSubtree(a.id); seen.length = 0;
+      assert.equal(await repo.patchMessage(a.id, () => ({ pinned: false })), null);
+      assert.deepEqual([await read(), seen.length], [undefined, 0], 'not brought back');
+    }
+  });
+
   test('SA-14 repo: putMessage/finalize and deleteSubtree announce EV.MESSAGE_PUT after the write', async () => {
     const bus = createBus();
     const seen = [];

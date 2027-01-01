@@ -1,6 +1,6 @@
 // lol-chart.mjs: what a chart of LOL Motion shows is in the table, or worked out from it. The numbers here are counted by hand.
 import assert from 'node:assert/strict';
-import { chartOf, aliasOf, moment, momentsOf, writer, FILLS } from '../../../assets/agent-page/lol-chart.mjs';
+import { chartOf, aliasOf, sent, received, flatChart, moment, momentsOf, writer, FILLS } from '../../../assets/agent-page/lol-chart.mjs';
 
 const NB = '\u00a0';
 const table = (rows, kind = 'names', unit = '', num = unit === '%' ? 'share' : 'number') => ({ id: 'table-1', name: '', columns: [{ name: 'Mois', kind, unit: '' }, { name: 'Visiteurs', kind: num, unit }], rows });
@@ -76,6 +76,27 @@ export default async (test) => {
   await test('a chart: figures as a person writes them', () => {
     assert.equal(writer([12.5, 7], 'fr', '%')(12.5), `12,5${NB}%`); assert.equal(writer([12.5, 7], 'en', '%')(12.5), '12.5%'); assert.equal(writer([3], 'en', '€')(3), '€3'); assert.equal(writer([3], 'fr', '€')(3), `3${NB}€`); assert.equal(writer([1234.5678], 'fr')(1234.5678), `1${NB}234,57`); assert.equal(writer([0.00042, 0.5], 'en')(0.00042), '0.00042');
     assert.equal(writer([12345678, 900000], 'fr')(12345678), `12,3${NB}M`); assert.equal(writer([0.1 + 0.2, 1], 'en')(0.1 + 0.2), '0.3'); assert.equal(writer([-0.001, 5], 'en')(-0.001), '−0.001'); assert.equal(writer([1e-9, 5e6], 'en')(5e6), '5,000,000');
+  });
+  await test('a chart on another computer: drawn as it is here, from what it draws and nothing else of the table', () => {
+    /** All that a chart asks a style to draw, at three moments. */ const drawn = (d) => {
+      const calls = []; const box = (x, o) => ({ left: o.x, right: o.x + x.length * o.size * 0.5, top: o.y, bottom: o.y + o.size * 1.2, size: o.size }); const note = (what) => (g, x, ...o) => { calls.push([what, x, ...o]); return typeof x === 'string' ? box(x, o[0]) : undefined; };
+      const k = { name: 'affiche', colors: { a: '#aa0000', ground: '#ffffff', letters: '#000000' }, hex: () => '#336699', title: note('title'), text: note('text'), shape: note('shape'), line: note('line') }; const g = { save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} };
+      const draw = flatChart(d, k); for (const t of [0.9, 1.8, 4.9]) draw(g, t, { seconds: 5, width: 1920, height: 1080 }); return JSON.parse(JSON.stringify(calls));
+    };
+    const flat = (l, out = []) => { for (const x of Array.isArray(l) ? l : l && typeof l === 'object' ? Object.values(l) : [l]) if (x && typeof x === 'object') flat(x, out); else out.push(x); return out; };
+    /** The same drawing, to so many pixels. */ const same = (there, here, px, why) => { const [a, b] = [there, here].map((d) => flat(drawn(d))); assert.equal(a.length, b.length, why); a.forEach((x, i) => { if (typeof x === 'number') assert.ok(Math.abs(x - b[i]) <= px, `${why}: ${x} ${b[i]}`); else assert.equal(x, b[i], why); }); };
+    const over = (d) => { const j = JSON.stringify(sent(d)); return { j, d: received(JSON.parse(j), true) }; }; const many = Array.from({ length: 30 }, (_, i) => [`NAME-${i}`, 1000 + (i * 617) % 911 + i / 8]); const days = Array.from({ length: 30 }, (_, i) => [`2026-09-${String(i + 1).padStart(2, '0')}`, i === 4 ? null : 40 + (i * 7) % 23]);
+    for (const [o, t] of [[{ title: 'Le plus fort : {top}' }, table(year)], [{}, table(many)], [{ title: 'Le moins : {low}, sur {count}' }, table(many)], [{}, table([...many, ['NAME-LOW', -87.25]])], [{}, table(days, 'date')], [{ kind: 'line' }, table(days, 'date')], [{ kind: 'line', title: '{last}' }, table([['a', 1000], ['b', 1010], ['c', 1005]])], [{}, table([['a', -4], ['b', 6], ['c', 0]])]]) {
+      const here = chartOf(line(o), t, fr); const there = over(here); same(there.d, here, t.rows.at(-1)[0] === 'NAME-LOW' ? 2 : 0, `${JSON.stringify(o)}, ${t.rows.length} rows`); assert.equal(there.d.write(here.rows[0].v), here.write(here.rows[0].v));
+    }
+    // Cut to its largest: the others are not sent, nor how many decimals they have, nor the lowest one.
+    const cut = over(chartOf(line(), table([...many, ['NAME-LOW', -87.25]]), fr)); assert.equal(cut.d.rows.length, 10); assert.equal((cut.j.match(/NAME-/g) || []).length, 10); assert.doesNotMatch(cut.j, /NAME-LOW|87[.,]25/); assert.match(cut.d.under, /les 10 plus grandes valeurs, sur 31/);
+    const sum = over(chartOf(line(), table([['a', 3], ['b', 4], ['TOTAL', 7]]), fr)); assert.doesNotMatch(sum.j, /TOTAL|7/, 'the row of the total is not drawn'); assert.deepEqual(over(chartOf(line(), table([['a', null]]), fr)).d, { nothing: chartOf(line(), table([['a', null]]), fr).nothing }); assert.equal(sent(chartOf(line({ values: 'x' }), table(year), fr)), null);
+    // A big number: itself, the row it is of, and the strip under it, as high to a pixel or two; no other name, no other figure.
+    for (const show of ['max', 'min', 'mean', 'total', 'last']) for (const t of [table(many), table([['NAME-0', -4.5], ['NAME-1', 6.25], ['NAME-2', null]]), table([['NAME-0', -4.5], ['NAME-1', -6.25]]), table(Array.from({ length: 50 }, (_, i) => [`NAME-${i}`, 1000 + i * 3.5]))]) {
+      const here = chartOf(line({ kind: 'number', show }), t, fr); const { j, d } = over(here); assert.ok((j.match(/NAME-/g) || []).length <= 1, j.slice(0, 300)); for (const [, v] of t.rows) assert.ok(v === null || !j.includes(String(v)), `${show}: ${v}`);
+      same(d, here, 2, show);
+    }
   });
   await test('a chart: what the film\'s check quotes holds no cell, a name nor a figure', () => {
     const d = chartOf(line({ title: 'Le mois le plus fort : {top}' }), table(year), {}); const as = aliasOf(d); assert.equal(as('Le mois le plus fort : mars'), 'Le mois le plus fort : {top}'); assert.equal(as('plus fort : mars'), 'Le mois le plus fort : {top}', 'one of its lines');

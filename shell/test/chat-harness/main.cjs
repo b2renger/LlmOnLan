@@ -115,7 +115,7 @@ const PROJECTS_OPS = [
 /** @type {null | (() => void)} the tables of films that are gone (build/main/tables.js) */
 let sweepTables = null;
 /** Main's own store of the films' tables, one for the page, the films' server and the cards (build/main/tables.js). @type {any} */
-let theTables = null; const filmTables = () => (theTables = theTables || require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects') }));
+let theTables = null; const filmTables = () => (theTables = theTables || require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).createTables({ dataDir: () => tmpDir(), projectsRoot: () => path.join(tmpDir(), 'projects'), charts: () => require(path.join(__dirname, '..', '..', 'assets', 'agent-page', 'lol-chart.mjs')) }));
 function wireProjects() {
     let factory = null;
     try {
@@ -130,7 +130,7 @@ function wireProjects() {
         writeJson(path.join(tmpDir(), 'shell-calls.json'), shellCalls);
     };
     const api = factory({
-        rootDir,
+        rootDir, ofTable: (id, rel) => filmTables().made(id, rel),
         shellApi: {
             showItemInFolder: (p) => record('showItemInFolder', p),
             openPath: async (p) => { record('openPath', p); return ''; },
@@ -314,7 +314,7 @@ function wireHand() {
         else if (args[0] === 'info') return JSON.stringify({ layers: [] });
         return '{}';
     };
-    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'hand-work.json'), everyMs: 200, find: () => 'stand-in', run, show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
+    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'hand-work.json'), everyMs: 200, find: () => 'stand-in', run, tables: filmTables(), show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:hand:event', m); } });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     app.on('will-quit', () => { hand.stop(); });
@@ -354,7 +354,7 @@ async function wireShots() {
     };
     const blender = built('blenderShots.js').blenderShots({ on: () => bl.on, find: () => (bl.here ? 'stand-in' : null), kit: path.join(__dirname, '..', '..', 'assets', 'blender-shot'), run });
     const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
-    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, tables: { of: async (id) => filmTables().of(id), text: (id, table) => filmTables().text(id, table) }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker, blender }, tables: { ...filmTables(), of: async (id) => filmTables().of(id) }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
     installShotJobs(jobs, maker.cards, maker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     const { createOwnBlend, installOwnBlend } = built('ownBlend.js');
     installOwnBlend(createOwnBlend({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'film-blends.json'), bring: blender.bring, pick: async () => bl.file }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
@@ -437,7 +437,7 @@ function wireStudio() {
     });
     ipcMain.handle('lol:studio:tell', (_e, o) => (o && typeof o === 'object' ? studio.tell(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:stop', () => studio.stop());
-    ipcMain.handle('lol:studio:compact', (_e, id) => studio.compact(String(id)));
+    ipcMain.handle('lol:studio:compact', (_e, o) => studio.compact(o));
     ipcMain.handle('lol:studio:compact-stop', () => studio.compactStop());
     ipcMain.handle('lol:studio:answer', (_e, o) => studio.answer({ turnId: String(o.turnId), id: String(o.id), say: String(o.say) }));
     ipcMain.handle('lol:studio:can-command', (_e, id) => studio.canCommand(String(id)));

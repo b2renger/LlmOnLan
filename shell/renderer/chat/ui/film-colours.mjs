@@ -60,12 +60,16 @@ export function coloursForm(doc, app, o) {
     const five = written(); const wrong = FIVE.filter((x) => !five[x]); if (!wrong.length) { void app.repo.kvSet(LAST, five); return five; }
     for (const x of wrong) at[x].code.setAttribute('aria-invalid', 'true'); tell(wrong[0]); at[wrong[0]].code.focus(); return null;
   }
+  const lastToo = async () => { last.hidden = !readColors(await app.repo.kvGet(LAST, null)).five; };
   async function use() { const five = !go.disabled && value(); if (five && o.use && await o.use(five)) el.hidden = true; }
   return {
     el, go, value, tell,
     get open() { return !el.hidden; },
     /** @param {Record<string, string>} five */
-    async show(five) { el.hidden = false; for (const x of FIVE) at[x].code.removeAttribute('aria-invalid'); fill(five); last.hidden = !readColors(await app.repo.kvGet(LAST, null)).five; at.ground.code.focus(); at.ground.code.select(); },
+    async show(five) { el.hidden = false; for (const x of FIVE) at[x].code.removeAttribute('aria-invalid'); fill(five); await lastToo(); at.ground.code.focus(); at.ground.code.select(); },
     close() { el.hidden = true; },
+    /** As it stands, half typed included, and open again as it stood: the panel it is in goes when the person looks elsewhere. */
+    now: () => (el.hidden ? null : Object.fromEntries(FIVE.map((x) => [x, String(at[x].code.value)]))),
+    /** @param {Record<string, string>} codes */ again(codes) { el.hidden = false; void lastToo(); for (const x of FIVE) { at[x].code.value = codes[x]; at[x].pick.value = asColour(codes[x]) || '#000000'; } tell(); },
   };
 }
