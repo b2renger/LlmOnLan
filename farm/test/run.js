@@ -2467,6 +2467,54 @@ test('seat gate: a chat without thinking on Qwen4 with Basalt or Ollama gets cal
     } finally { gate.close(); upstream.close(); }
 });
 
+test('seat gate: a forced JSON form goes to Glimmer on Basalt 0.10 as words, for every program; another model, engine or request goes as it came (RESULTS 2027-01-01)', async () => {
+    const { LIBRARY, formsInWords } = require('../src/basaltSetup');
+    const glimmer = LIBRARY.find((m) => m.id === 'muse-glimmer-1.5-30b').packs[0].file;
+    assert.equal(formsInWords({ basalt: { root: '/b/basalt-v0.10.0-linux-arm64', pack: `/m/${glimmer}` } }), true);
+    assert.equal(formsInWords({ basalt: { root: '/b/basalt-v0.11.0-linux-arm64', pack: `/m/${glimmer}` } }), false, 'Basalt corrected it in v0.11.0');
+    for (const m of LIBRARY.filter((x) => x.id !== 'muse-glimmer-1.5-30b')) assert.equal(formsInWords({ basalt: { root: '/b/basalt-v0.10.0-linux-arm64', pack: `/m/${m.packs[0].file}` } }), false, m.id);
+    assert.equal(formsInWords({ basalt: null, model: 'Muse-Glimmer-1.5' }), false, 'a server the farm does not run');
+    const lit = require('../src/litellm');
+    const ext = (over) => ({ ...defaultConfig(), external: { ...defaultConfig().external, enabled: true, alias: 'assistant', ...over } });
+    assert.equal(lit.formsInWords(ext({ basalt: { root: '/b/basalt-v0.10.0-linux-arm64', pack: `/m/${glimmer}` } })), 'assistant');
+    assert.equal(lit.formsInWords(defaultConfig()), null);
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/await startSeatGate\(\{[\s\S]{0,2800}?\n\s*inWords: \(\) => formsInWords\(config\),/.test(up), 'lol up gives it to the gate, read at each request');
+
+    const schema = { type: 'object', properties: { keep: { type: 'boolean' } }, required: ['keep'] };
+    const held = { model: 'assistant', messages: [{ role: 'system', content: 'Judge.' }, { role: 'user', content: 'une pomme }' }], response_format: { type: 'json_schema', json_schema: { name: 'x', strict: true, schema } } };
+    const go = (body, name = 'assistant', route = '/v1/chat/completions') => seatsMod.formToWords(route, Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)), name).toString('utf8');
+    const out = JSON.parse(go(held));
+    assert.equal(out.response_format, undefined);
+    assert.equal(out.messages.length, 2);
+    assert.match(out.messages[0].content, /^Judge\.\n\nAnswer with JSON only/);
+    assert.ok(out.messages[0].content.includes(JSON.stringify(schema)), 'the model reads the schema');
+    assert.deepEqual(out.messages[1], held.messages[1]);
+    const alone = JSON.parse(go({ ...held, messages: [held.messages[1]], response_format: { type: 'json_object' } }));
+    assert.deepEqual(alone.messages.map((m) => m.role), ['system', 'user'], 'no system message: one is added');
+    assert.match(alone.messages[0].content, /one JSON object/);
+    const parts = JSON.parse(go({ ...held, messages: [{ role: 'system', content: [{ type: 'text', text: 'Judge.' }] }, held.messages[1]] }));
+    assert.deepEqual(parts.messages[0].content.map((p) => p.type), ['text', 'text']);
+    // As they came, byte for byte.
+    const plain = { model: 'assistant', messages: [{ role: 'user', content: '"response_format": 1' }] };
+    for (const [b, name, route] of [[held, null], [held, 'other'], [held, 'assistant', '/v1/messages'], [plain], [{ ...held, response_format: { type: 'text' } }], [{ ...held, messages: 'x' }], [{ ...held, response_format: null }]]) {
+        assert.equal(go(b, name === undefined ? 'assistant' : name, route), JSON.stringify(b));
+    }
+
+    const http = require('http');
+    let got = null;
+    const upstream = http.createServer((req, res) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => { got = { text: Buffer.concat(b).toString('utf8'), length: req.headers['content-length'] }; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 1, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, inWords: () => 'assistant' });
+    try {
+        const r = await fetch(`http://127.0.0.1:${gate.address().port}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(held) });
+        assert.equal(r.status, 200);
+        assert.equal(Number(got.length), Buffer.byteLength(got.text), 'its length follows');
+        assert.deepEqual(JSON.parse(got.text), out);
+    } finally { gate.close(); upstream.close(); }
+});
+
 test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
     const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
     const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';
