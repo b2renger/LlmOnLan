@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:52), by day: **a shot as long as its voice lasts 3 seconds on another computer: why, and what it needs** (branch `leftovers`; nothing changed)
+
+- **Made to happen** without a window: the real share and the real `load()` of `lol-film.mjs`, a film of one shot with `sound: 'refs/voix-1.wav'` (6.24 s) and no `seconds`. Here the voice is there and decides the length. From the share the voice answers 404, and the shot gets 3 s.
+- **Why:** the share never gives `refs/` (the owner's choice, review 2026-12-03 M2), so the page takes the voice out (`mute`), and a shot with no voice and no `seconds` lasts 3. [client.md](context/client.md) says so already.
+- **Not a line to write in the shared list:** there is no shared copy, `film.json` goes out as it is on the disk. The list does not name the voice either: the shot's own program does.
+- **What it needs:** for the share alone, `fileServer` (`studio.ts`) answers `film.json` with the length of each sound of `refs/` that the program of a shot names, read by Mediabunny, which we have and which reads a `.wav` in Node (tried: 6.24 s; not tried: `.mp3`, `.ogg`, the packed client). The length goes in a field of its own: written in `seconds`, it would win over the `seconds` of the shot's program. `lol-film.mjs` takes it where it now takes 3. Some fifteen lines, a unit on the share, a voice in `k67`.
+- **For the owner first:** the network would then get one thing read from a file of `refs/`, its length.
+- **Meanwhile:** a shot with its *Seconds* written in the list lasts the same everywhere.
+
+## 2027-01-01 (09:51), by day: **a 3D model of an old French program was refused as if it were broken** (branch `leftovers`, for v0.2.40)
+
+- **Made to happen in Blender 5.1:** an `.obj` whose `.mtl` names `matière.png` in Windows-1252. Blender keeps the bytes of the name and finds no file; Python cannot read them, and `bring.py` stopped there (`exit 3`). The person read Blender's last line, which says nothing of it.
+- **Corrected** (`old_names`, `bring.py`): the name is given as it was meant, and looked for where it says and beside the model. The picture comes. One that is not there is told by its right name, with its accents.
+- **The `.mtl`'s own name in Windows-1252 is still refused.** Blender opens neither the name nor a name near it, so the model would be pale without a word. What to do is said as before, without *it is broken, or not a model*.
+- **The guard against another computer only got stricter.** The look at the `.mtl` is the one of before. A second one reads it without its NULs and with the lines that go on put together: an address in UTF-16, or cut in two, was taken until now, and is refused. And the name given back to Blender is asked first whose computer it is on.
+- **Heard with the pipes of this computer,** 27 ways to write the address (Windows-1252, UTF-16 with and without its mark, a NUL, a line that goes on, slashes written too long in UTF-8). Blender alone, given 23 of them, asks in two: the plain one, and a NUL before it. Through `bring.py` nobody is asked; 21 are refused. The six others are no address (a wrong byte between the two slashes, a slash that is not one): the crash stopped them before, now the model is taken and the picture is said to be missing.
+- **Not touched:** a folder of one accented letter before two slashes (`Mes modèles à\\bois.png`) is refused as another computer, in UTF-8 as in Windows-1252: an accent there can be read as a space.
+- **Checked:** `own-blend` 14 of 14, red on the script of before and with the repair of the names taken out; the real Blender on 15 models (the picture is inside the copy, with its size and colour); the 11 model kinds of `docs/spike/runs/blend-addresses`, 0 wrong. **Not run:** a Mac, where a wrong name may open another way; a file of a real old program; the whole units.
+
+## 2027-01-01 (09:45), by day: **the line that says the agent's memory was shortened could be lost too** (branch `leftovers`, for v0.2.40)
+
+- **The same fault as `k65`** (07:13 today), in its other half: when dsh only shortens the long results it had read, the line under the reply was lost if the end of the reply was read first. A person should see it: the agent no longer has the whole of a file it read, and the line was written for that.
+- **Corrected a word of 07:13:** it said that nothing on stdout tells of a shortening. dsh's stdout carries every event of a session, `compaction/prune` too, one for each result. The plugin says one word for all of them, and for the summary when it follows at once.
+- **So that word now says for how many events it answers** (`of`, `agentMemory.ts`), and `studio.ts` takes as many from what is owed. The end of a reply waits two seconds at most, as for a summary.
+- **Checked:** `agent-memory` 14 of 14. Red on the code of before: the word 1.5 s late, and never told (the reply ended after 3 ms). The real dsh with a scripted model that reads three long files: 35,383 tokens to 15,565, one line, the end held 13 ms. With a word that answers for one event only, the reply waits 2 s and two units are red. **Not run:** the whole units, the harness.
+
 ## 2027-01-01 (09:21), by day: *Pull*, *Save* in the Code tab and a change by hand no longer write over each other's work (branch `pull-and-save`, for client v0.2.40)
 
 The two doors that `film-races` had seen and not corrected. Each loss was made to happen first.

@@ -593,8 +593,8 @@ interface Turn {
     oid: string | null;
     /** A command that got its yes, until it is over: ends it when dsh gives the call up. */
     command: AbortController | null;
-    /** Compactions begun (said on dsh's stdout) less those told (by the plugin's channel, memoryOf): nothing keeps the order of the two. `ended`: the
-     *  turn is over, and waits for what is owed alone. */
+    /** Compactions begun and long results shortened (said on dsh's stdout) less those told (by the plugin's channel, memoryOf; one word may answer for
+     *  several, its `of`): nothing keeps the order of the two. `ended`: the turn is over, and waits for what is owed alone. */
     owed: number; ended: (() => void) | null;
 }
 /** "Let the agent run commands": the question on the screen. One at a time. */
@@ -809,7 +809,7 @@ export function createStudio(deps: StudioDeps) {
         const p = m.params || {};
         if (!turn || p.sessionId !== turn.sessionId) return;
         if (m.method === 'session.event') {
-            if (p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
+            if (p.event?.type === 'compaction/prune' || p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
             const rec = projectEvent(p.event, turn.dir);
             if (!rec) return;
             if (rec.kind === 'end') { turn.end = rec.reason; turn.error = rec.error || null; }
@@ -881,7 +881,7 @@ export function createStudio(deps: StudioDeps) {
             deps.emit({ turnId: '', memory: { threadId, now } });
         } else if (turn && turn.sessionId === m.session) {
             deps.emit({ turnId: turn.id, rec: m.lol === 'compacting' ? { kind: 'compacting' } : { kind: 'compacted', ...(m.why ? { why: String(m.why).slice(0, 400) } : readCompacted(m)) } });
-            if (m.lol === 'compacted' && !m.trimmed && --turn.owed <= 0) turn.ended?.();   // results only shortened: nothing was begun
+            if (m.lol === 'compacted' && (turn.owed -= Number(m.of) || 1) <= 0) turn.ended?.();
         }
     }
 

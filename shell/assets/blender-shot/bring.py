@@ -4,10 +4,11 @@
 # again any day. A model is read into an empty scene, by the importers that come with Blender: from there on it is a Blender file like another.
 # What happened, one line: SHOT {…}: `heavy`, its weight, when it is over job.most and nobody has said yes (nothing is written then); else
 # what the person is told (missing, programs, drivers) and the list the agent gets (things, cameras, lamps…).
-import bpy, json, mmap, os, re, sys, time, urllib.parse
+import bpy, codecs, json, mmap, os, re, sys, time, urllib.parse
 here = os.path.abspath(sys.argv[sys.argv.index('--') + 1]); at = lambda f: os.path.join(here, f); read = lambda f: open(at(f), encoding='utf-8').read(); job = json.loads(read('job.json')); FPS = 30
 def said(**o): print('SHOT ' + json.dumps(o), flush=True)
 def leave(**o): said(**o); sys.exit(4)
+def not_followed(p): leave(error=f'it looks for "{short(p)}" on another computer, and that is not followed: put it beside the model')
 N = {'__name__': '__main__', 'SECONDS': 1, 'FPS': FPS, 'LAST': FPS, 'W': 16, 'H': 9, 'COLOURS': {}}
 for f in ('lol3d.py', 'theirs.py'): exec(compile(read(f), f, 'exec'), N)
 file = job['theirs']; short = lambda p: p.replace('\\', '/').split('/')[-1]; size_of = lambda l: sum(os.path.getsize(p) for p in set(l) if os.path.isfile(p)); too = lambda w: job.get('most') and w > job['most']
@@ -28,13 +29,15 @@ def needs():
             with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
                 to = os.path.dirname(path); starts = [(rb'(?:^|[\0-\x20"])' + past + rb'(?=([\\/]"*[\\/]["\\/]*[^\\/\s"]))', True)]
                 if past and N['_host'](to): starts.append((rb'(\."*\."*[\\/])[^\n]*', False))      # a file of a server: enough .. lead to another one
-                for start, keep in starts:
-                    for m in re.finditer(start, d):
-                        a = d.rfind(b'\n', 0, m.start(1)) + 1; b = d.find(b'\n', a)
-                        if d[a:a + 1] != b'#': one(d[m.start(1):b if b > 0 else len(d)].decode('utf-8', 'replace').replace('"', '').strip(), to, keep)
+                # A second look at a .mtl, without its NULs and with the lines that go on put together: an address in UTF-16, or cut in two. Blender follows none of these (heard); they only add to what is refused.
+                for t, more in ((d, True), *([(re.sub(rb'\0|' + joins, b'', d[:]), False)] if past else [])):
+                    for start, keep in starts:
+                        for m in re.finditer(start, t):
+                            a = t.rfind(b'\n', 0, m.start(1)) + 1; b = t.find(b'\n', a)
+                            if t[a:a + 1] != b'#': one(t[m.start(1):b if b > 0 else len(t)].decode('utf-8', 'replace').replace('"', '').strip(), to, keep and more)
                 for m in () if past else re.finditer(rb'mtllib((?:[^\n]*' + joins + rb')*[^\n]*)', d):
                     l = re.sub(joins, rb' \1 ', m[1])[1:].strip(b' \t\r\n').strip(b'"').split(b'\0')[0].lstrip(b'\\/')
-                    if len(l) > 500 or l.decode('utf-8', 'ignore').encode() != l: raise ValueError('the name of its .mtl cannot be read. Give the .mtl a short name without accents, and write the same in the .obj')      # Blender makes another name of it
+                    if len(l) > 500 or l.decode('utf-8', 'ignore').encode() != l: leave(error='the name of its .mtl cannot be read. Give the .mtl a short name without accents, and write the same in the .obj')      # Blender makes another name of it
                     yield l.decode()
         for l in dict.fromkeys([*words(file), short(file)[:-4] + '.mtl']):
             if one(l, keep=False) and os.path.isfile(os.path.join(home, l)): near.append(os.path.join(home, l)); [*words(near[-1], rb'[\x80-\xff+\d.eE"-]*')]
@@ -43,6 +46,15 @@ def needs():
         for x in [*g.get('images', []), *g.get('buffers', [])]:
             if x.get('uri') and not x['uri'].startswith('data:'): one(urllib.parse.unquote(x['uri']))
     return near, away
+codecs.register_error('old', lambda e: (e.object[e.start:e.end].decode('cp1252', 'replace'), e.end))
+def old_names():
+    """An old program writes a picture's name in Windows-1252. Blender keeps those bytes, finds no file, and Python cannot read them: the name is given as it was meant, and looked for there and beside the model, as Blender does."""
+    for i in bpy.data.images:
+        try: i.filepath
+        except UnicodeDecodeError as e:
+            p = e.object.decode('utf-8', 'old')
+            if N['_host'](p) not in N['_here'](file): not_followed(p)
+            i.filepath = next((q for q in (p, os.path.join(os.path.dirname(file), short(p))) if os.path.isfile(q)), p)
 def plaster(o):
     """A thing without a colour is drawn in the colours it was scanned with, when it has some, else in a pale plaster."""
     N['_paint'](o, '#d8d4cb', rough=.6); had = o.data.color_attributes.active_color
@@ -54,10 +66,10 @@ try:
         try: sides, away = needs()
         except OSError as e: leave(error=f'{short(e.filename or file)} could not be read: {e.strerror}')
         except (ValueError, TypeError, AttributeError) as e: leave(error=f'it is broken, or not a model: {e}')
-        if away: leave(error=f'it looks for "{short(away[0])}" on another computer, and that is not followed: put it beside the model')
+        if away: not_followed(away[0])
         if too(size_of(sides)): leave(heavy=size_of(sides))
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = FPS
-        if kind == '.obj': bpy.ops.wm.obj_import(filepath=file)
+        if kind == '.obj': bpy.ops.wm.obj_import(filepath=file); old_names()
         else: bpy.ops.import_scene.gltf(filepath=file, disable_bone_shape=True)
         [plaster(o) for o in bpy.context.scene.objects if o.type == 'MESH' and not any(m.material for m in o.material_slots)]; programs, drivers = N['_clean']()
         if not any(True for _ in N['_seenBy']()): leave(error='there is no thing in it to draw')
