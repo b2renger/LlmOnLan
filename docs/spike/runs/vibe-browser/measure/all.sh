@@ -16,6 +16,7 @@ bash run.sh "$1"
 for p in $(node -p 'require("./requests.json").requests.map((r) => r.id).join(" ")'); do
   [ -f "judges/$p.cjs" ] || { echo "$p: no judge written yet"; continue; }
   node blind.cjs "$p" | grep -v "already there"; ls results/blind 2>/dev/null | grep -q "^$p-" || continue
-  grep -qs "\"copy\":\"$p-" results/judged.jsonl || window node judge.cjs "$p"
+  # A judge that was cut is done again: "errors" is the last thing each copy is asked.
+  [ "$(grep -s "\"copy\":\"$p-....\",\"item\":\"errors\"" results/judged.jsonl | cut -c1-40 | sort -u | wc -l)" -ge "$(ls results/blind | grep -c "^$p-")" ] || window node judge.cjs "$p"
 done
 echo "$(date +%H:%M) what is left by hand:"; node -e 'const l=require("fs").readFileSync("results/judged.jsonl","utf8").trim().split("\n").map(JSON.parse),m=new Map();for(const v of l)m.set(v.copy+" "+v.item,v);for(const v of m.values())if(!["pass","fail"].includes(v.verdict)||v.verdict==="fail")console.log(v.verdict,"|",v.copy,v.item,"|",v.evidence)' 2>/dev/null

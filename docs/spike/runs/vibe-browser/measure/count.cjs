@@ -4,10 +4,12 @@ const ROWS = process.env.TRIAL_ROWS || path.join(__dirname, 'results'), lines = 
 const Q = JSON.parse(fs.readFileSync(process.env.TRIAL_REQUESTS || path.join(__dirname, 'requests.json'), 'utf8')).requests, key = JSON.parse(fs.readFileSync(path.join(ROWS, 'blind-key.json'), 'utf8'));
 const runs = lines('runs.jsonl').filter((r) => r.ok), last = new Map(); for (const v of lines('judged.jsonl')) last.set(v.copy + ' ' + v.item, v);
 const WAYS = ['make', 'reads', 'tries'], total = Object.fromEntries(WAYS.map((w) => [w, { pages: 0, left: [], faults: 0, s: [], steps: [], acts: [] }])), story = { fixed: { reads: [], tries: [] }, broke: { reads: [], tries: [] } };
+// Not settled: no verdict, one that waits for a look, or a judge that stopped. `node judge.cjs say …` settles it by hand (the last line counts).
+const open = (c, i) => { const v = last.get(c + ' ' + i); return !v || !['pass', 'fail', 'not tried'].includes(v.verdict) || /^the script stopped/.test(v.evidence); };
 let pages = 0;
 for (const q of Q) {
     const copies = Object.entries(key).filter(([, k]) => k.id === q.id); if (!copies.length) continue;
-    const items = [...q.must.map((_, i) => String(i + 1)), 'size', 'errors'], missing = copies.flatMap(([c]) => items.filter((i) => !last.has(c + ' ' + i)).map((i) => c + ' ' + i));
+    const items = [...q.must.map((_, i) => String(i + 1)), 'size', 'errors'], missing = copies.flatMap(([c]) => items.filter((i) => open(c, i)).map((i) => c + ' ' + i));
     if (missing.length) { console.log(q.id, 'not judged yet:', missing.join(', ')); continue; }
     pages++; const of = Object.fromEntries(WAYS.map((w) => [w, copies.find(([, k]) => k.ways.includes(w))[0]])), bad = {};
     for (const w of WAYS) {
