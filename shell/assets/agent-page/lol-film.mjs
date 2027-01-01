@@ -23,7 +23,7 @@
 // alone as an .mp4 ('film') or as pictures ('pictures'), for the program a person opens it in; and { lolMotion: { still: { n, by, at } } }, the film
 // stopped where it is, or `by` pictures from the moment `at`, and that picture, for a person who marks it.
 
-import { film, style, clip, picture } from './lol-motion.mjs';
+import { film, style, clip, picture, framesOf } from './lol-motion.mjs';
 import { FIVE, readColors } from './lol-colours.mjs';
 
 const FR = /^fr/i.test(document.documentElement.lang || '');
@@ -64,12 +64,24 @@ async function letters(name = 'bricolage') {
 
 /** An animated WebP with its transparency, the picture of any moment. @param {string} at */
 async function drawing(at) {
-  const r = await fetch(at); if (!r.ok) throw new Error(at);
+  const r = await fetch(at); if (!r.ok) throw new Error(at); if (!('ImageDecoder' in window)) return apart(await r.arrayBuffer());
   const d = new (/** @type {any} */ (window)).ImageDecoder({ data: await r.arrayBuffer(), type: 'image/webp' }); await d.tracks.ready; await d.completed;
   const n = d.tracks.selectedTrack.frameCount; /** @type {number[]} */ const ends = []; let end = 0;
   for (let i = 0; i < n; i += 1) { const { image } = await d.decode({ frameIndex: i }); end += (image.duration || 0) / 1e6; ends.push(end); image.close(); }
   let last = -1; /** @type {any} */ let now = null;
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
+}
+/** The same, in a browser without ImageDecoder: its pictures are put one over the other, as the file says. One call at a time: the film asks so (lol-motion.mjs ▸ alone). ponytail: going back starts from the first one, a few thousandths of a second each. @param {ArrayBuffer} data */
+async function apart(data) {
+  const { width, height, frames } = framesOf(data); const open = async (/** @type {any} */ bytes) => { const i = new Image(); i.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })); try { await i.decode(); } finally { URL.revokeObjectURL(i.src); } return i; };
+  if (!frames.length) { const p = await open(data); return { seconds: 0, at: async () => p }; }
+  await open(frames[0].file);      // a picture that does not open is said now, on the shot's line
+  const c = document.createElement('canvas'); c.width = width; c.height = height; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); let end = 0; const ends = frames.map((f) => (end += f.ms / 1000)); let last = -1;
+  return { seconds: end, async at(/** @type {number} */ t) {
+    const now = ends.findIndex((e) => t < e - 1e-6); const j = now < 0 ? frames.length - 1 : now; if (j < last) last = -1;
+    while (last < j) { const f = frames[last + 1]; const i = await open(f.file); const was = frames[last]; if (!was) g.clearRect(0, 0, width, height); else if (was.gone) g.clearRect(was.x, was.y, was.w, was.h); if (!f.mix) g.clearRect(f.x, f.y, f.w, f.h); g.drawImage(i, f.x, f.y); last += 1; }
+    return c;
+  } };
 }
 
 /** Lent to this page as it is opened, for a film with a table: what is read with it, before the program of a shot is loaded (src/main/studio.ts ▸ fileServer). '' on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || ''); const TABLE = KEY ? `/lol-table/${KEY}/` : '/lol-table/';

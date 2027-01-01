@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (01:15-02:20), by night: **a film in a real Safari: the trial, and two faults corrected before it runs** (branch `safari-trial`, for v0.2.39)
+
+The owner works on a Mac, and a shared film is opened in whatever browser the other person has; none of our tests had ever asked Safari. How to start it: [release](context/release.md) ▸ *A film in a real Safari*.
+
+- **The trial** (`docs/spike/mac-one/safari.mjs`, in `mac-one` while `safari.txt` is beside it): a film of ten shots served by the client's own `studio.js` and `tables.js`, opened at 127.0.0.1 and at the machine's own address by Safari (WebDriver over plain HTTP, no dependency) and by Electron. A table says for each shot: drawn, another picture than Chromium's, or not and why; each browser's pictures are kept, and what it has (`ImageDecoder`, `VideoDecoder`, the canvas's `filter`, WebGL 2, the page's key). It fails nothing.
+- **Read before it runs, in MDN's compatibility data and WebKit's source:** `ImageDecoder` is in Safari since 27.3 only (GitHub's Mac has 27.2), and a canvas's `filter` is behind a setting that is off: it is ignored without a word. `VideoDecoder`, WebGL 2 off the page and `serverTiming` are there.
+- **Corrected: an animated drawing** (`over.webp`) is taken apart and put together by hand where `ImageDecoder` is missing, so also in every browser at `http://…`, where the shot had played without it. **Corrected: the tones of a photo**, done on its pixels where `filter` is missing: a photo in "bd" or "riso" came out in its own colours.
+- **Checked, on Windows:** the drawing against Chromium's own `ImageDecoder` at 46 moments, in order and jumping back: 1 of 255 apart at most; the tones of seven styles against Chromium's own `filter`: 0.5 of 255 apart on average at most, where the tones themselves change the photo by 14 to 45. The trial's Electron half, drawn by the processor, then whole on the graphics card; the same on the library of before (`dcc24eb1`), where it finds both faults (87 and 25 apart, over 12); its Safari half against a stand-in that speaks WebDriver. 189 unit tests of the files touched and their neighbours, 0 failed; lint 0. **Not checked: Safari itself**, which is what the trial is for. In this tree a clip does not play at `http://…` (no `VideoDecoder`): `rev-share` corrects it.
+
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
