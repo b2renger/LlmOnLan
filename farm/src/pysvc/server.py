@@ -353,6 +353,36 @@ def _render_page(page, workdir, i):
     return png
 
 
+os.environ.setdefault("PYMUPDF_SUGGEST_LAYOUT_ANALYZER", "0")   # its advertisement for another package, at the first table searched
+
+
+def _pdf_text(page):
+    """A page's text, each table drawn on it written as rows. Left as it is: a frame around a text, mostly empty, and a table
+    where a line of the page runs over two cells. The cells are made of the page's own lines: nothing is lost."""
+    text, tables = page.get_text("text").strip(), []
+    try:
+        tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count] if text else []
+    except Exception as e:   # costs the page its tables, never the document its text
+        print(f"page {page.number + 1}: the search for tables failed ({e}); its text is kept", flush=True)
+    lines = [(pymupdf.Rect(l["bbox"]) * page.rotation_matrix, "".join(s["text"] for s in l["spans"]),
+              all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip()))
+             for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b.get("lines", [])] if tables else []
+    if "\n".join(l[1] for l in lines).strip() != text:   # no table, or a script (Arabic) whose lines lose a sign here
+        return text
+    for t in tables:
+        cells = [[[k for k, (b, _, _) in enumerate(lines) if c and c[0] - 3 < b.x0 and b.x1 < c[2] + 3 and c[1] <= (b.y0 + b.y1) / 2 < c[3]]
+                  for c in row.cells] for row in t.rows]
+        mine, box = sorted(k for row in cells for c in row for k in c), pymupdf.Rect(t.bbox)
+        rows = [[" ".join(" ".join(lines[k][1] for k in c).split()) for c in row] for row in cells]
+        if mine != [k for k, (b, _, _) in enumerate(lines) if (b.tl + b.br) / 2 in box] or 2 * sum(bool(c) for r in rows for c in r) < t.row_count * t.col_count:
+            continue
+        # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
+        names = all(len(c) < 100 for c in rows[0]) and (all(lines[k][2] for c in cells[0] for k in c) or not rows[0][0] and all(rows[0][1:]))
+        table = _sheet(rows).strip() if names else "\n".join(" | ".join(r) for r in rows if any(r))
+        lines = [(l[0], f"\n{table}\n", False) if k == mine[0] else l for k, l in enumerate(lines) if k not in mine[1:]]
+    return "\n".join(l[1] for l in lines).strip()
+
+
 def _extract_pdf(src, filename, workdir, stop=None):
     """Per page: the embedded text layer when it's substantial (born-digital),
     vision OCR when it isn't (scanned), and BOTH when a real text layer coexists
@@ -374,7 +404,7 @@ def _extract_pdf(src, filename, workdir, stop=None):
                 print(f"document: the client left; stopped after {i} of {doc.page_count} page(s)", flush=True)
                 raise HTTPException(status_code=499, detail="The client closed the request; extraction stopped.")
             page = doc[i]
-            text = page.get_text("text").strip()
+            text = _pdf_text(page)
             if OCR_PDF_ENGINE == "text":
                 mode = "text"
             elif OCR_PDF_ENGINE == "vision":

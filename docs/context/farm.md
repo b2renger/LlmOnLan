@@ -528,10 +528,13 @@
     each note at its call; a table is lines of `a | b`; the table of contents Word makes is left out. PowerPoint:
     `# Slide 3: its title`, groups of shapes and SmartArt read, the slide's number and the date not. Excel: under clear
     column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024), the names again on each part;
-    else lines. HTML: headings marked. In all: a no-break space is a space, or Open WebUI's cutter drops it and glues the
+    else lines. HTML: headings marked. PDF (`_pdf_text`): a table drawn with lines is rows in the same way, its cells made
+    of the page's own lines so that nothing is lost; a frame around a text, a table mostly empty, and one where a line of
+    the page runs over two cells stay text. A PDF's headers, feet and headings are left as they are: tried, they made the
+    search of a small farm worse. In all: a no-break space is a space, or Open WebUI's cutter drops it and glues the
     two words. Not read: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office
-    file. Measured on 40 questions in French
-    ([RESULTS](../spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938); the bench:
+    file. Measured on 46 questions in French
+    ([RESULTS](../spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938) and the section after it; the bench:
     [doc-bench](../spike/runs/doc-bench/README.md)); marking Word's headings and tables did not pass and is not in.
   - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON; its caches in memory through
     `pysvc/searxng_hook/sitecustomize.py` and its temp folder `farm/.searxng/tmp`, so no search reaches the disk,
