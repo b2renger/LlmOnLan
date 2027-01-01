@@ -10,6 +10,7 @@ import { install as installPictures } from '../../../renderer/chat/app/pictures.
 import { createTables } from '../../../renderer/chat/ui/film-tables.mjs';
 
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
+/** Until it is so (3 s at most), then one beat more for what should not come: a fixed wait was too short on GitHub's Mac (2027-01-01). */ const until = async (/** @type {() => any} */ ok) => { for (let i = 0; i < 300 && !ok(); i += 1) await tick(); await tick(30); };
 // The panel takes the preload's door once, for good: the same object for every test.
 /** @type {any} */ let main = null; /** @type {(m: any) => void} */ let say = () => {};
 const shots = { cards: async () => main.cards || { ok: false, message: 'off' }, guide: async (/** @type {string} */ id) => { main.guided.push(id); return main.guide || { ok: false, code: 'E_NOCARD', message: 'off' }; }, tables: async () => main.tables || [], blender: async () => ({ on: false, here: false }), of: async () => main.jobs, make: async (/** @type {any[]} */ ...a) => { main.made.push(a); return main.makes; }, stop: async (/** @type {string} */ p, /** @type {string} */ s) => { main.told.push(`stop ${p} ${s}`); return main.stops; }, took: async (/** @type {string} */ p, /** @type {string} */ s) => { main.read.push(`${p} ${s}`); return true; }, scenes: async () => [], scene: async () => ({ ok: false, code: 'E_ARGS', message: 'not here' }), sceneStop: async () => true, onEvent: (/** @type {any} */ fn) => { say = fn; } };
@@ -52,7 +53,7 @@ export default (/** @type {any} */ test) => {
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
         }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), app, /** The panel, brought back, with no film open. */ home: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread: null }); await tick(); return { at, gone: () => p.destroy(), type: (/** @type {string} */ sel, /** @type {string} */ v) => { const el = at.querySelector(sel); el.value = v; el.dispatchEvent({ type: 'input' }); }, click: async (/** @type {string} */ sel) => { at.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); } }; }, list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
       };
-      await body(l); panel.destroy();
+      try { await body(l); } finally { panel.destroy(); }   // a red test leaves no panel that answers in the next one
     } finally { [g.document, g.window] = was; }
   };
   const shot = (/** @type {string} */ id, /** @type {any} */ more = {}) => ({ id, name: id, ask: 'a red bicycle', seconds: 3, ...more }); const mine = shot('01-a', { maker: 'comfyq' }); const job = { shotId: '01-a', maker: 'comfyq' };
@@ -84,7 +85,7 @@ export default (/** @type {any} */ test) => {
 
   test('film panel: a film that was being prepared is there again when the panel comes back: its table, its sentence, its look, its colours; the film that is made gets the table, once', async () => open([shot('01-a')], [], async (l) => {
     Object.assign(gave, { kept: [], no: [] }); const one = await l.home(); one.type('.film-about', 'Nos visiteurs'); for (const id of ['riso', 'tall']) one.at.querySelectorAll('.film-pick').find((/** @type {any} */ b) => b.dataset.id === id).dispatchEvent({ type: 'click' }); one.at.querySelector('.film-length').value = '30';
-    main.box = async (/** @type {any} */ box) => { await answer(box, ROWS); return true; }; await one.click('.film-table-give'); await tick(30); const list = (/** @type {any} */ h) => h.at.querySelector('.film-table-list').textContent; const said = list(one); assert.match(said, /Mois, Vis\. 2 rows/);
+    main.box = async (/** @type {any} */ box) => { await answer(box, ROWS); return true; }; await one.click('.film-table-give'); const list = (/** @type {any} */ h) => h.at.querySelector('.film-table-list').textContent; await until(() => list(one)); const said = list(one); assert.match(said, /Mois, Vis\. 2 rows/);
     const pick = one.at.querySelector('.film-colours'); pick.value = 'own-edit'; pick.dispatchEvent({ type: 'change' }); await tick(30); const codes = (/** @type {any} */ h) => h.at.querySelectorAll('.film-own-code').map((/** @type {any} */ x) => x.value); one.type('.film-own-code', '#12'); const five = codes(one); assert.equal(five[0], '#12', 'half typed');
     one.gone(); const two = await l.home(); await tick(); const pressed = two.at.querySelectorAll('.film-pick').filter((/** @type {any} */ b) => b.getAttribute('aria-pressed') === 'true').map((/** @type {any} */ b) => b.dataset.id);
     assert.deepEqual([two.at.querySelector('.film-about').value, pressed, two.at.querySelector('.film-length').value, two.at.querySelector('.film-colours').value, two.at.querySelector('.film-own').hidden, codes(two), list(two)], ['Nos visiteurs', ['riso', 'tall'], '30', 'own', false, five, said]);
@@ -95,13 +96,13 @@ export default (/** @type {any} */ test) => {
   test('film panel: a table that could not be kept: its box opens again with the lines, their name and what was said of them', async () => open([shot('01-a')], [], async (l) => {
     Object.assign(gave, { kept: [], no: [{ ok: false, code: 'E_WRITE' }] }); const seen = /** @type {string[]} */ ([]); let n = 0;
     main.box = async (/** @type {any} */ box) => { n += 1; seen.push(await answer(box, n === 1 ? 'Mois;Vis\njanvier;1,234' : '')); if (n === 1) box.querySelector('.film-table-as').dispatchEvent({ type: 'click' }); return n < 3; };
-    await l.click('.film-table-give'); await tick(30); assert.deepEqual([seen, gave.kept], [['Mois;Vis\njanvier;1,234', 'Mois;Vis\njanvier;1,234'], [['p1', 'table-1', '', [['janvier', 1234]]]]]);
+    await l.click('.film-table-give'); await until(() => seen.length > 1 && gave.kept.length); assert.deepEqual([seen, gave.kept], [['Mois;Vis\njanvier;1,234', 'Mois;Vis\njanvier;1,234'], [['p1', 'table-1', '', [['janvier', 1234]]]]]);
   }));
 
   test('film panel: every table of a drop is opened, one after the other, and a picture dropped with them does not lose them', async () => open([shot('01-a')], [], async (l) => {
     Object.assign(gave, { kept: [], no: [] }); const g = /** @type {any} */ (globalThis); const names = /** @type {string[]} */ ([]); let open_ = 0; let most = 0; main.box = async (/** @type {any} */ box) => { open_ += 1; most = Math.max(most, open_); await tick(20); names.push(box.querySelector('.film-table-from').textContent); open_ -= 1; return true; };
     const app = { ...l.app, els: { main: g.document.createElement('main') }, SLOTS: {}, state: { ...l.app.state, threadId: 't1' } }; l.app.state.threadId = 't1'; installPictures(app); const csv = (/** @type {string} */ name) => new File([ROWS], name, { type: 'text/csv' }); const png = new File([new Uint8Array(4)], 'a.png', { type: 'image/png' });
-    app.els.main.dispatchEvent({ type: 'drop', preventDefault() {}, dataTransfer: { types: ['Files'], items: [], files: [csv('un.csv'), png, csv('deux.csv')] } }); await tick(120); assert.deepEqual([names, most, gave.kept.map((x) => x[2])], [['un.csv', 'deux.csv'], 1, ['un.csv', 'deux.csv']]);
+    app.els.main.dispatchEvent({ type: 'drop', preventDefault() {}, dataTransfer: { types: ['Files'], items: [], files: [csv('un.csv'), png, csv('deux.csv')] } }); await until(() => names.length > 1 && gave.kept.length > 1); assert.deepEqual([names, most, gave.kept.map((x) => x[2])], [['un.csv', 'deux.csv'], 1, ['un.csv', 'deux.csv']]);
   }));
 
   test('film panel: a shot given back to the agent by the menu takes its job out of ComfyQ\'s line: no line and no Stop would show it any more', async () => open([mine], [job], async (l) => {

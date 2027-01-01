@@ -176,11 +176,11 @@ export default (/** @type {any} */ test) => {
     const r = rig();
     try {
       await r.say('hello fill 15000');
-      const { recs } = await r.say('gets full');
-      assert.deepEqual(recs.map((x) => x.kind).slice(0, 2), ['compacting', 'compacted']);
+      const recs = (await r.say('gets full told late 300')).recs.filter((x) => /^compact/.test(x.kind));   // the plugin's channel and dsh's stdout promise no order between them: a step may be read in the middle (GitHub's Mac, 2027-01-01)
+      assert.deepEqual(recs.map((x) => x.kind), ['compacting', 'compacted']);
       const c = recs[1];
       assert.ok(c.before > 19000 && c.after < 5000 && /teal and sand/.test(c.summary), JSON.stringify(c));
-      const t = (await r.say('gets trimmed')).recs.filter((x) => x.kind === 'compacted');
+      const t = (await r.say('gets trimmed told late 0')).recs.filter((x) => x.kind === 'compacted');
       assert.equal(t.length, 1);
       assert.deepEqual([t[0].trimmed, t[0].before - t[0].after, t[0].summary], [true, 7500, '']);
     } finally { await r.over(); }
