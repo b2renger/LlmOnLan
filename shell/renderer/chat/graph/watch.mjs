@@ -10,9 +10,11 @@
 
 import { round4, drawFound } from './found.mjs';
 
-/** @typedef {import('./found.mjs').Found & {side?: string, points?: Record<string, {x: number, y: number}>, dots?: number[][]}} Seen */
+/** @typedef {import('./found.mjs').Found & {side?: string, points?: Record<string, {x: number, y: number}>, dots?: number[][], turn?: number, nod?: number, swing?: number, cm?: {x: number, y: number, away: number}}} Seen */
 
-export const WATCH_JOBS = Object.freeze(['hands', 'body', 'face', 'objects']);
+export const WATCH_JOBS = Object.freeze(['hands', 'body', 'face', 'objects', 'tags', 'picture']);
+/** What a tag's or a picture's own corners are called, in eye.js's order. */
+const CORNERS = ['top_left', 'top_right', 'bottom_right', 'bottom_left'];
 
 const BODY = 'nose left_eye_inner left_eye left_eye_outer right_eye_inner right_eye right_eye_outer left_ear right_ear mouth_left mouth_right left_shoulder right_shoulder left_elbow right_elbow left_wrist right_wrist left_pinky right_pinky left_index right_index left_thumb right_thumb left_hip right_hip left_knee right_knee left_ankle right_ankle left_heel right_heel left_foot_index right_foot_index'.split(' ');
 const HAND = 'wrist thumb_cmc thumb_mcp thumb_ip thumb_tip index_finger_mcp index_finger_pip index_finger_dip index_finger_tip middle_finger_mcp middle_finger_pip middle_finger_dip middle_finger_tip ring_finger_mcp ring_finger_pip ring_finger_dip ring_finger_tip pinky_mcp pinky_pip pinky_dip pinky_tip'.split(' ');
@@ -36,7 +38,8 @@ export const THINGS = Object.freeze('person,bicycle,car,motorcycle,airplane,bus,
 /**
  * The eye's bare answer, named. A point outside the picture, or a body's point the model does not see, has no name in
  * the answer: a sketch tests for it rather than follow a guess.
- * @param {string} job @param {any} seen eye.js's `seen` @param {{mirror?: boolean}} [o] `mirror`: as in a mirror
+ * @param {string} job @param {any} seen eye.js's `seen` @param {{mirror?: boolean, size?: number}} [o] `mirror`: as in a mirror;
+ *   `size`: a printed tag's black square, in cm
  * @returns {Seen[]}
  */
 export function namedOf(job, seen, o = {}) {
@@ -48,6 +51,16 @@ export function namedOf(job, seen, o = {}) {
   };
   const list = Array.isArray(seen) ? seen : [];
   if (job === 'objects') return list.map((f) => /** @type {any} */ ({ what: THINGS[f.c] || 'thing', ...boxed(f.box[0], f.box[1], f.box[2], f.box[3]), score: f.score, colours: f.colours }));
+  if (job === 'tags' || job === 'picture') return list.map((f) => {
+    const xs = f.corners.map((/** @type {number[]} */ p) => p[0]), ys = f.corners.map((/** @type {number[]} */ p) => p[1]);
+    return /** @type {any} */ ({
+      ...(job === 'tags' ? { what: 'tag', number: f.id } : { what: 'picture' }),
+      ...boxed(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)),
+      points: Object.fromEntries(CORNERS.map((name, i) => [name, { x: round4(flip(xs[i])), y: round4(ys[i]) }])),
+      ...anglesOf(f.R, !!o.mirror),
+      ...(job === 'tags' ? { cm: { x: round1(f.t[0] * (o.size || 5) * (o.mirror ? -1 : 1)), y: round1(f.t[1] * (o.size || 5)), away: round1(f.t[2] * (o.size || 5)) } } : {}),
+    });
+  });
   const kind = POINTS[job];
   if (!kind) return [];
   return list.map((f) => {
@@ -66,9 +79,25 @@ export function namedOf(job, seen, o = {}) {
   }).filter((f) => f.w > 0 && f.h > 0);
 }
 
+const round1 = (/** @type {number} */ n) => Math.round(n * 10) / 10 + 0;      // + 0: never "-0"
+/**
+ * How a flat thing is turned, in degrees, 0 0 0 when it is upright and faces the camera: `turn` on itself, as the hands of
+ * a clock go; `nod`, its top away from the camera; `swing`, its right side away. In three.js, with the camera at 0 0 0:
+ * rotation.set(-nod, swing, -turn, 'YXZ'), in radians.
+ * @param {number[]} R eye.js's eyePose: x right, y down, z away @param {boolean} mirror */
+export function anglesOf(R, mirror) {
+  // The same turn with y up and z towards the camera, as three.js has it; in a mirror, what goes left goes right.
+  const s = mirror ? -1 : 1, deg = 180 / Math.PI, m = [R[0], R[1] * s, R[2] * s, -R[3] * s, -R[4], -R[5], -R[6] * s, -R[7], -R[8]];
+  const nod = Math.asin(Math.max(-1, Math.min(1, m[5])));
+  return { turn: round1(-Math.atan2(m[3], m[4]) * deg), nod: round1(nod * deg), swing: round1(Math.atan2(m[2], m[8]) * deg) };
+}
+
 /** What goes into the graph: everything but the face's mesh and what the tracker compares. @param {string} job @param {Seen[]} list */
 export const valueOfSeen = (job, list) => ({
-  job, count: list.length, found: list.map(({ what, side, number, x, y, w, h, points }) => ({ what, ...(side ? { side } : {}), ...(number ? { number } : {}), x, y, w, h, ...(points ? { points } : {}) })),
+  job, count: list.length, found: list.map(({ what, side, number, x, y, w, h, points, turn, nod, swing, cm }) => ({
+    what, ...(side ? { side } : {}), ...(number !== undefined ? { number } : {}), x, y, w, h, ...(points ? { points } : {}),
+    ...(turn !== undefined ? { turn, nod, swing } : {}), ...(cm ? { cm } : {}),
+  })),
 });
 
 /** What a ▶ Live sketch hears many times a second, by `lol.on('watch', …)`: the same, with every point in `dots` (null where
@@ -83,6 +112,34 @@ export const eventOfSeen = (job, list, size) => ({
 export function drawSeen(g, w, h, job, list, colours) {
   if (job === 'objects') { drawFound(g, w, h, list, colours); return; }
   const thick = Math.max(2, w / 200);
+  if (job === 'tags' || job === 'picture') {
+    const size = Math.max(11, Math.round(Math.max(w, h) / 45));
+    g.save();
+    g.lineJoin = 'round';
+    g.font = `600 ${size}px sans-serif`;
+    g.textBaseline = 'top';
+    for (const f of list) {
+      const c = CORNERS.map((name) => { const p = /** @type {any} */ (f.points)[name]; return [p.x * w, p.y * h]; }), mid = [0, 1].map((i) => c.reduce((a, p) => a + p[i], 0) / 4);
+      // Its edge, and a line from its middle through its top: where "up" is.
+      for (const [colour, width] of /** @type {[string, number][]} */ ([[colours.ink, thick * 2], [colours.line, thick]])) {
+        g.strokeStyle = colour;
+        g.lineWidth = width;
+        g.beginPath();
+        c.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+        g.closePath();
+        g.moveTo(mid[0], mid[1]);
+        g.lineTo((c[0][0] + c[1][0]) / 2 * 1.3 - mid[0] * 0.3, (c[0][1] + c[1][1]) / 2 * 1.3 - mid[1] * 0.3);
+        g.stroke();
+      }
+      const name = f.cm ? `${f.what} ${f.number} · ${Math.round(f.cm.away)} cm` : f.what, wide = g.measureText(name).width + size * 0.6, x = Math.max(0, Math.min(f.x * w, w - wide)), y = Math.min(h - size * 1.4, (f.y + f.h) * h + thick * 2);
+      g.fillStyle = colours.line;
+      g.fillRect(x, y, wide, size * 1.4);
+      g.fillStyle = colours.ink;
+      g.fillText(name, x + size * 0.3, y + size * 0.2);
+    }
+    g.restore();
+    return;
+  }
   const at = (/** @type {number[]} */ p) => /** @type {[number, number]} */ ([p[0] * w, p[1] * h]);
   g.save();
   g.lineCap = 'round';
