@@ -510,7 +510,7 @@
  *   signal: AbortSignal, thread: Thread|null, cache: boolean,
  *   item?: {i: number, n: number}|null,
  *   sandbox?: (() => Promise<SandboxHost|null>)|null,
- *   iteration?: number, run?: {id: string, mode: 'all'|'from'|'button'} }} RunInput */
+ *   iteration?: number, run?: {id: string, mode: 'all'|'from'|'button', person?: boolean} }} RunInput */
 
 // ---------------------------------------------------------------------------------------------
 // K3 — one scheduler for push and pull: barriers, parks, loops and the run journal

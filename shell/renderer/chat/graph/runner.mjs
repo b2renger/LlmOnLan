@@ -955,7 +955,8 @@ export function createRunner(o) {
             // K-5: the sampling seed for THIS item of THIS iteration (item 0 of iteration 1 is the
             // base). A part that asks the farm passes it on; every other part ignores it.
             seed: seedFor(base, k, iteration),
-            run: { id: J.id, mode },
+            // `person`: a person started it (computer/host.mjs, runbar.mjs). A box that would send something new asks for it (parts/agent-folder.mjs).
+            run: { id: J.id, mode, person: opts.person === true },
             // C3 (§2.6 BJ): the panel's ONE sandbox, created on the first part that asks.
             // A part that never asks never pays for an iframe; there is at most one in the
             // process, which is what keeps a 500-part canvas at 60 fps.

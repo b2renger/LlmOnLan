@@ -66,6 +66,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(lost(graph(true), specs).map((x) => [x.part.id, x.stops]), [['voice', false], ['web', true]]);
     const out = leaving(graph(true), specs);
     assert.deepEqual(out.parts.find((/** @type {any} */ p) => p.id === 'web').settings, {}, 'no address');
+    // An Agent box with a folder of documents (EXPLORE_DOCUMENTS_PLAN step 2): named, and not even the folder's name leaves.
+    const g = graph(); g.parts.push(part('agent', 'agent', { task: 'PRIVATE task', folder: 'PRIVATE folder' })); g.wires.push(wire('agent', 'ask'));
+    assert.deepEqual(lost(g, specs).map((x) => [x.part.id, x.stops]), [['voice', false], ['agent', true]]); assert.ok(!JSON.stringify(leaving(g, specs)).includes('PRIVATE'));
   });
 
   test('a way in that no answer is made from stays one: the page gives it, and would be refused', () => {

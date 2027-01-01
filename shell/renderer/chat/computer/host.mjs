@@ -366,7 +366,8 @@ export function createHost(app, els) {
   const canvas = createCanvas({
     session,
     host: mount,
-    onRun: () => { start(); },
+    // `person`: these gestures, the run bar's and no other caller's (a Trigger, a Watch box, the MCP tools).
+    onRun: () => { start({ person: true }); },
     onStop: () => runner.stop(),
     // Critic R1, B7: Escape on the canvas walks this surface's cancel ladder (the drawer closes
     // before a run stops) instead of stopping the run outright. Resolved at call time: the
@@ -375,7 +376,7 @@ export function createHost(app, els) {
     // K3 kickoff (COMPUTER_PLAN §4.2, §11 K3-U3): the per-box ▶, and a Button's own face. Both
     // are the SAME gesture — `run({mode:'from', seeds:[partId]})` — so a part never reaches for
     // the runner itself and there is never a second scheduler on this surface.
-    onPlay: (/** @type {string} */ partId) => { start({ mode: 'from', seeds: [partId] }); },
+    onPlay: (/** @type {string} */ partId) => { start({ mode: 'from', seeds: [partId], person: true }); },
     // Owner, 2026-09-27: the ? on a box opens that box's example (computer/examples).
     hasHelp: (/** @type {any} */ part) => !!exampleByKey(exampleKeyOf(part)),
     onHelp: (/** @type {any} */ part) => {
@@ -383,7 +384,7 @@ export function createHost(app, els) {
       if (tut && typeof tut.openExample === 'function') void tut.openExample(exampleKeyOf(part));
     },
     // The cap banner's one button: finish THIS run at twice the cap it stopped at (§2.6 BH-4).
-    onRaiseCap: (/** @type {number} */ cap) => { start({ maxItems: cap }); },
+    onRaiseCap: (/** @type {number} */ cap) => { start({ maxItems: cap, person: true }); },
   });
 
   // Escape, and any other cancel gesture the surface grows, stop the run. The Computer has its own
@@ -570,7 +571,7 @@ export function createHost(app, els) {
     resumeOf = { graphId, runId: String(row.id) };
     resumeBar.hidden = false;
   }
-  resumeGo.addEventListener('click', () => { void start({ mode: 'all' }); });
+  resumeGo.addEventListener('click', () => { void start({ mode: 'all', person: true }); });
   resumeFresh.addEventListener('click', () => {
     const r = resumeOf;
     hideResume();
