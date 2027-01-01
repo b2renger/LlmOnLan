@@ -7,7 +7,7 @@
 // IT OPENS A WINDOW of VS Code: run it when nobody is at the computer. Nothing leaves: VS Code's way out is a recorder on this
 // computer that writes the name of each address and refuses it. The person's own VS Code, settings and home are not used.
 // It leaves <work>/results.json and the pictures of each step, and renderer/docs/img/cline.webp (under 155 KB).
-// Written for VS Code 1.151 and Cline 4.1.30, the labels read in their files. Never run yet (2027-01-01).
+// Written for VS Code 1.151 and Cline 4.1.30, the labels read in their files, then met for real on 2027-01-01.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
 const { getJson, sleep } = require('../chat-harness/cdp.js');
@@ -135,6 +135,7 @@ async function main() {
     const real = path.join(os.homedir(), 'Documents', 'Cline'); const before = fs.existsSync(real);
     const pid = start(); let w = null; let c = null;
     const shot = async (name, rings = []) => {
+        await w.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 900, y: 860, button: 'none' });      // off the side bar's edge, which turns blue under it
         await w.ev((rs) => {
             document.getElementById('docs-rings')?.remove(); const box = document.createElement('div'); box.id = 'docs-rings'; box.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none';
             for (const [n, [x, y, wd, ht]] of rs) {
@@ -185,7 +186,11 @@ async function main() {
         await c.ev(FIND, 'after', 'Base URL', 'show', `http://127.0.0.1:${FARM}/v1`);
         // that picture is the tutorial's as soon as it is taken: a fault in what follows does not lose it
         fs.writeFileSync(OUT, picture); say(`${OUT} written: look at it before it is committed`);
-        await click('Continue'); const TASK = 'textarea'; await at('css', TASK, 30000); await shot('3-ready');
+        await click('Continue'); const TASK = 'textarea';
+        // Before the message box, Cline asks whether the folder is trusted (met in the first run of this script, 2027-01-01: its program had not told).
+        for (let i = 0; i < 60 && !await there('css', TASK) && !await there('text', 'Trust folder'); i++) await sleep(250);
+        result.asksTrust = await there('text', 'Trust folder'); if (result.asksTrust) { await shot('3-trust'); await click('Trust folder'); }
+        await at('css', TASK, 30000); await shot('3-ready');
 
         // 5 and 6. Does it ask before it writes? Once as installed, once with "Edit files" cleared.
         const ask = async (name) => {
