@@ -255,7 +255,7 @@ function createPanel(host, app) {
   /** @param {string} label @param {Array<[string, string]>} options @param {string} cls @returns {HTMLSelectElement} */
   const choice = (label, options, cls) => { const s = make('select', `film-select ${cls}`); s.setAttribute('aria-label', label); s.append(...options.map(([v, words]) => { const o = make('option', '', words); o.value = v; return o; })); return s; };
 
-  let projectId = ''; let serveUrl = ''; let epoch = 0; let visible = false; let busy = false; /** The requests that left: one that leaves while the reply before it is being read keeps the panel at work. */ let turns = 0; let picked = '';
+  let projectId = ''; let serveUrl = ''; let epoch = 0; let visible = false; let busy = false; /** The requests that left: one that leaves while the reply before it is being read keeps the panel at work. */ let turns = 0; /** The one whose reply has ended: its list is being read, and the farm's tick has nothing to do there. */ let over = -1; let picked = '';
   /** @type {any} */ let film = null; let filmWhy = '';
   /** @type {any} */ let thread = null;
   /** @type {string[]} */ let paths = [];
@@ -1254,9 +1254,9 @@ function createPanel(host, app) {
   /** While the agent works, at the farm's tick (every 4 s): the list fills as its files arrive. */
   let came = false;
   async function watch() {
-    if (!visible || !busy || !projectId) return;
+    if (!visible || !busy || !projectId || over === turns) return;
     came = (await refresh()) || came;
-    if (came && busy && visible && app.now() - mountedAt > RELOAD_MS) { came = false; mount(); }
+    if (came && busy && over !== turns && visible && app.now() - mountedAt > RELOAD_MS) { came = false; mount(); }
   }
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
@@ -1264,12 +1264,12 @@ function createPanel(host, app) {
     app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); guides.clear(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
-      const id = thread.id; const turn = turns; await ending.get(id);
+      const id = thread.id; const turn = over = turns; await ending.get(id);
       if (!thread || thread.id !== id) return;
       unmount();      // with the page of before the reply goes what it said: read at the farm's tick in the moment before the new one, it sent back a mistake already corrected, and a new one never
       if (p.message.status !== 'done') for (const [k, j] of [...jobs]) if (agents.has(k) && j.state === 'waiting') void unbook(k);      // a stopped agent leaves nothing in ComfyQ's line
-      // At work until the agent's list is read: free with the one of before, whatever was written then (a shot that lands) put it back over the agent's.
-      await refresh(); if (!thread || thread.id !== id) return; if (turn === turns) busy = false;
+      // At work until the agent's list is read: free with the one of before, whatever is written then (a shot that lands) could put it back over the agent's.
+      await refresh().catch(() => false); if (!thread || thread.id !== id) return; if (turn === turns) busy = false;
       await refresh(); paint(); mount(); void landed().then(drain).then(bookNext);
     }),
   ];
