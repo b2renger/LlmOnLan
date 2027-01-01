@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (04:05), by night: **in the seven drawn styles, an arrow on a thing and a title that shines** (branch `marks-drawn`, for the version after v0.2.39)
+
+Both words existed in matter and light only. In cut paper the model drew stars round the title, and worked out an arrow by hand whose shaft lay on a seated person's face (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
+
+- **`k.mark(g, 'bike', { show })`**: an arrow, or `as: 'circle'`, on what the shot put. The kit notes where things, words and heads are as they are drawn; the library takes the side with room, once for the shot, never over a face it knows, and the mark follows. **`glow: true`** on `k.title` and `k.text`: each style's own light, seen in a still, with a dark line round letters that are light themselves. How: [client.md](context/client.md).
+- **Measured** ([RESULTS](spike/RESULTS.md)), the owner's two sentences on three films of three styles, three times each, Qwen4: 184 s to **78 s** a request, 12,443 to **4,632** tokens; a face covered 3 of 9 to **0 of 9**; the title itself shines 0 of 9 to **9 of 9**, readable in all.
+- **Found by drawing, and corrected:** light letters lost in their own light; an arrow that changed sides when `draw` makes its drawing anew for each picture; the first picture with a mark not quite the same as the next ones; an arrow on a school that crossed the legs of people walking by.
+- **Checked:** two units of their own, red without the code; 2,614 units, 0 failed; lint 0; harness `k47`, `k47-b`, `k51-b`, `k51-i` after the last change of the library, `k51-c` and `k68` before it; three films without the two words, 25 pictures and check lines the same point for point as with the library of before; the fourteen looks of the seven styles looked at, on films written by hand.
+- **Not checked:** the whole harness, Safari, a film made from nothing with the skill (shorter by about thirty words, to make room).
+
 ## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
 
 Found by the session that measures the films, in a film the farm's model made of a table of 24 months: with `{last}` in the title, the figure of December was written over October, the strongest month, whose peak it hid.

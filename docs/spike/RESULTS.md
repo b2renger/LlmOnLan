@@ -4430,3 +4430,26 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
+
+Three ready films in three drawn styles (*affiche*, *bd*, *papier*), and the same request to the coding agent: « Le titre du premier plan brille. Dans le plan 3, une flèche montre ce qui compte, et le suit s'il bouge. »
+Three times each with the skill and the library of before, three times each with `k.mark` and `glow: true`; Qwen4 (NVFP4, Basalt) through the farm of spark-59f9, two requests at once. Script `docs/spike/runs/motion/marks.cjs`; the
+pictures by `marks-look.mjs`, every film looked at by eye, six moments of each of the two shots.
+
+| Mean of 9 runs (from least to most) | Before | With the two words |
+|---|---|---|
+| Seconds for the request | 184 (74 to 475) | **78** (24 to 218) |
+| Tokens written, thinking and code | 12,443 (5,211 to 31,777) | **4,632** (1,445 to 12,663) |
+| Characters thought | 30,363 (10,970 to 84,304) | **11,935** (2,852 to 36,284) |
+| The mark is at the thing it points at | 9 of 9 | 9 of 9 |
+| The mark covers a face | **3 of 9** (each film in *papier*) | 0 of 9 |
+| The title itself shines | **0 of 9** (stars or glints drawn round it in all nine) | 9 of 9 |
+| The title can be read | 9 of 9 | 9 of 9 |
+
+- **What is saved is the working out.** With the words, the agent names the school or the heart and stops there: the three *papier* films took 24, 41 and 39 s. The long ones are *bd*: its hair tie is drawn by the film's own `look.mjs`, so it has no name, and the agent works out where it is to give
+  `{ x, y, size }`; 218 s once. A thing drawn by hand is still a calculation.
+- **The library was changed once after looking.** In the first film of *affiche* the arrow on the school crossed the legs of people walking by: on a large thing, an arrow may now end inside it. The nine films were drawn again with that library, and the table is of those pictures; what the agent wrote is as it was.
+- **Two arrows are less sharp than the others:** in one *affiche* the agent gave a place of 300 px for the door, and the arrow ends between the clock and the door; in two *bd* it ends just above the hair tie, not on it. Seen by a person, it is plain what they show.
+- The film's own check said nothing in the 18 runs: it does not say that a face is covered by what the agent draws by hand.
+- **Not measured:** *riso*, *carnet*, *argile* and *neon* with the model (looked at on films written by hand, in their two palettes each); a whole film made from nothing with the shorter skill (about thirty words went out to make room); a circle, asked for; Safari; another model.
