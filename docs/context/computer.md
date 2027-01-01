@@ -110,6 +110,8 @@
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
   p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
   `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default.
+  **On Muse Glimmer the JSON lane never sends `response_format`** (`ask.mjs` `ASKED_IN_WORDS`, v0.2.40): held by it, the model answered at random in valid JSON, which the ladder cannot see (RESULTS 2027-01-01).
+  The farm's gate repairs the same thing for every program from the release after farm-v0.0.74; this rule covers the farms before it.
   **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
   2026-12-07, since client v0.2.27): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
   will (`preview.mjs` `trySketch`, under the same `withGuest` turn); when the sketch fails on its own code (an error with
