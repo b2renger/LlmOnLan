@@ -74,7 +74,7 @@ export default [
 
             // Asked in words: the agent changes the chart's line; what else it did to the list is put back.
             await pick(h, 2); const wants = LIST({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: 'En {top}' }, { style: 'neon' }); wants.shots[0].ask = 'Autre chose.'; await fill(h, '.film-change', `write film.json: ${JSON.stringify(wants)}`); await press(h, '.film-redo');
-            const back = await until(h, (s) => !s.busy && s.checked && s.film.shots[1].chart.title === 'En {top}'); h.eq([back.film.style, back.film.shots[0].ask, back.film.shots[1].chart.kind], ['affiche', 'Une porte.', 'bars']); h.assert(/film\.json/.test(back.back), back.back); h.assert(/a chart of the person's table .* in film\.json/.test((await users(h)).pop()), 'asked as a chart');
+            await until(h, (s) => !s.busy && s.checked && s.film.shots[1].chart.title === 'En {top}'); await quiet(h); const back = await st(h); h.eq([back.film.style, back.film.shots[0].ask, back.film.shots[1].chart.kind], ['affiche', 'Une porte.', 'bars']); h.assert(/film\.json/.test(back.back), back.back); h.assert(/a chart of the person's table .* in film\.json/.test((await users(h)).pop()), 'asked as a chart');
 
             // A column that is not there goes back to the agent, twice at most, with the names of the columns; a table that is not there never does.
             const faults = async () => (await users(h)).filter((/** @type {string} */ x) => /^The film checked itself/.test(x)); await say(h, `write film.json: ${JSON.stringify(LIST({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Entrées', title: '' }))}`);
@@ -147,6 +147,26 @@ export default [
             await begin({ ...h, fresh: async () => {} }, 'Mois;Visiteurs\njanvier;21200\nfévrier;918273\nmars;312040', { table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }, SQUARE(500).replace('({ draw', "({ enter: 'tear', fade: 2, draw"), 2);
             await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking && /nothing to correct/.test(s.look), 60000); const images = await sent(h); const seen = await coloursOf(h, images);
             h.assert(images.length > 0 && seen.every((/** @type {number[]} */ x) => x[2] > 100), `the look was sent: ${JSON.stringify(seen)}`); h.eq(seen.filter((/** @type {number[]} */ x) => x[0] > 20 || x[1] > 20), [], 'red and blue are the chart\'s');
+        },
+    },
+    {
+        // At the end of a reply the list is read again, then the film's page opens again. On a slow computer the farm's tick comes between the two: it read there what the page of before had said,
+        // sent back a mistake the agent had just corrected, and never sent a new one (two reds on GitHub's Mac, 2027-01-01). Here the reading takes 400 ms and the tick comes each 60 ms. Red without `unmount()` at STREAM_END in film-panel.mjs.
+        name: 'k61-d-what-the-page-of-before-said-is-not-read-after-a-reply',
+        needsMock: true,
+        timeoutMs: 120000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await begin(h, 'Mois;Visiteurs\njanvier;212\nmars;1204', { table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }); await quiet(h);
+            await h.eval(() => {
+                const a = window.LolChat.app; let end = -1e9; a.bus.on('stream:end', () => { end = performance.now(); }); const read = a.projects.read.bind(a.projects);
+                a.projects.read = async (/** @type {any[]} */ ...x) => { const r = await read(...x); if (x[1] === 'film.json' && performance.now() - end < 1500) await new Promise((ok) => { setTimeout(ok, 400); }); return r; };
+                setInterval(() => a.bus.emit('farm:tick', { caps: a.farm.get(), now: Date.now() }), 60); return true;
+            });
+            const sentBack = async () => (await users(h)).filter((/** @type {string} */ x) => /^The film checked itself/.test(x)).length;
+            const turn = async (/** @type {any} */ chart) => { await say(h, `write film.json: ${JSON.stringify(LIST(chart))}`); await h.sleep(300); await quiet(h); };
+            await turn({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Entrées', title: '' }); h.eq(await sentBack(), 2, 'a mistake goes back to the agent, twice');
+            await turn({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: '' }); h.eq(await sentBack(), 2, 'corrected, it does not go back again');
         },
     },
 ];
