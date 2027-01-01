@@ -289,7 +289,8 @@ export function createDocuments(deps: DocumentsDeps) {
     /** What is being read ends by itself (`mine`, in start), and another reading may begin after it. */
     const end = (key: string): void => { jobs.get(key)?.stop.abort(); jobs.delete(key); };
 
-    /** The texts that are read, ready to be searched. */
+    /** The texts that are read, ready to be searched. ponytail: made whole, here, at the first question after a change: 0.4 s for 200 files of 30 pages (15 MB of text), 1.4 s and 320 MB of memory for
+     *  200 of 100 pages, and nothing else answers meanwhile. More files than LIMIT.files would want it file by file, in a worker. */
     function indexOf(key: string, f: Folder): Index {
         const have = f.files.filter((r) => r.what === 'read'); const ids = have.map((r) => `${r.id}:${r.mtime}`).join(); const was = made.get(key);
         if (was && was.f === f && was.ids === ids) return was.ix;
