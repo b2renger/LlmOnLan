@@ -9,11 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (20:28), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
+## 2027-01-01 (21:11), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
 - **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), step 2. All figures: [RESULTS](spike/RESULTS.md), *The same documents, PDF*. The mark was committed at 19:47, the two PDFs with tables and their six questions before any code.
-- **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 3), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before.
+- **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 6), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before. Two programmes with long cells, looked at after the code with six questions of their own: 5 of 6 found and 18 answers right of 18, before and after.
 - **Not kept, in three forms each** (two are patches beside the bench): what comes back on most pages, and headings by the size of the letters. None removes or marks a wrong line once corrected, and each pushes one or two questions out of the first 8. The charter's foot names its town: without it, the search no longer knows whose text a piece is.
-- **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines.
+- **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines. One page at a time, because an older pymupdf keeps the page in globals.
 - **Tests:** `check_extract.py` has a table on a straight page and on a turned one, red on the old reader. The whole farm suite was not run (after 23:30, one heavy program at a time this evening).
 - **Not done:** a client, a PDF in columns, tables drawn without lines.
 
