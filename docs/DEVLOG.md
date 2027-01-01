@@ -14,6 +14,7 @@ commit so the history records that a feature was tested + documented before it w
 - **Why:** the form opens first, then asks the store whether there are last colours, and its button was there until the answer. Pressed in that instant, it does nothing. On a quick computer nobody sees it.
 - **Corrected in `film-colours.mjs`:** the button is hidden until the store says that there are some. The scenario slows the store by 400 ms: red 2 times in 2 on the code before, green 3 times in 3 after.
 - **`mac-one` runs over three Macs now** (each takes one line in three of `what.txt`), so that 26 scenarios can be asked 12 times or more in about 25 minutes: the 22 that were red at least once in GitHub's last runs, and the five corrected for this version.
+- **The fourth correction, watched with the agent's real program** (its unit run twice, each step written down): a compaction during a reply is counted when it begins, its outcome brings the count back to 0, and the reply ends about 8 ms after, with no wait; one asked by hand is not counted. That had only been read in the code.
 
 ## 2027-01-01 (07:19), by day: **v0.2.39 takes four corrections; GitHub's Mac, asked the same scenarios many times, shows one of them one time in five** (`51d4894d`, then `e06f970c`)
 - **Three first** (`51d4894d`: `356ca5b1`, `51825618`, `d0d4f8dc`, brought from `next-240` with nothing else of it). On the code before, the two new checks are red (the drawing once in once, *press Project* 2 of 2); on this one, 2,617 units in one process and 530 scenarios of 530 here.
