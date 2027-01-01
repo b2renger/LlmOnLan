@@ -1,6 +1,6 @@
 # LlmOnLan in VS Code: LOL Vibe's agent, in the editor
 
-Status: proposed, 2027-01-01. Waiting on the owner. Nothing is built.
+Status: on hold, by the owner's word of 2027-01-02 (00:22): *"For now we wait on the vscode extension"*. Nothing is built, nothing is downloaded; its question is not asked again before they come back to it.
 
 The owner, 2027-01-01, 23:09: *"We should reuse what we have and what works. I want it to feel like claude code extension."* The facts, their sources and what was not
 checked: [VSCODE_EXTENSION](../research/VSCODE_EXTENSION_2027-01-01.md). Lines of our files: `d7ff9991`.
