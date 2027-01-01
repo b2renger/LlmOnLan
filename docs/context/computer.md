@@ -181,7 +181,9 @@
   **Voice persona** — 2026-10-12: a French museum guide's persona, Converse in French with Kokoro's `ff_siwis`, the **Voice
   face** p5 preset to ▶ Live, and an Instruction that reads the transcript;
   **See an edge** and **What changed?** — 2027-01-01, for the next client: computer vision in steps one can read, plain JavaScript in Code boxes, no model. Each Code box hands on its picture as the SVG its Preview shows; the next one
-  takes the picture out of it. Their two pictures are ours, `docs/spike/runs/vision-table/table.py`). A Preview folds the code of an SVG that carries a photo, and hands on a JPEG when the PNG passes 1 MB (harness `k71`),
+  takes the picture out of it. Their two pictures are ours, `docs/spike/runs/vision-table/table.py`). A Preview folds the code of an SVG that carries a photo, and hands on a JPEG when the PNG passes 1 MB (harness `k71`);
+  **Count what is on the table** and **The pose game** — 2027-01-01, for the next client, no farm: a Watch box with a Code box that counts by name and a ▶ Live sketch that remembers the last minute; a Watch box with
+  a ▶ Live sketch that compares the directions of limbs, `limbsOf` and `comparePoses`, legs optional; unit `computer-vision-graphs`, harness `k70`),
   and since 2026-09-27 an **MCP server** (`src/main/mcp.ts`, 127.0.0.1:41995,
   a per-install bearer, JSON responses over Streamable HTTP; since 2026-10-05 the same listener, Host check and bearer
   also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, released in v0.2.33:

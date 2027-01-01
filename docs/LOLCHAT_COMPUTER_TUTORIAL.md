@@ -55,7 +55,7 @@ picks for the most common boxes.
 
 ## The fastest way in: the Learn shelf
 
-The **Learn** shelf in the sidebar holds a tour, fourteen lessons and twelve templates. A lesson opens as
+The **Learn** shelf in the sidebar holds a tour, the lessons and the templates. A lesson opens as
 **your own copy** of a small graph, with a **step rail** docked at the bottom-left of the canvas.
 The rail shows one step at a time and **ticks it when you have really done it**: nothing is typed
 for you, and nothing ticks by accident.
@@ -84,6 +84,8 @@ for you, and nothing ticks by accident.
 | **Ask out loud** (template) | Lesson 7 as a ready graph. | about 1 |
 | **Talk to a board**, **A board on Wi-Fi** (templates) | An Arduino or ESP32 on the USB cable or the farm's message bus, both ways. | no generation (Wi-Fi: the farm's bus) |
 | **Voice persona** (template) | Design a voice bot: a persona (a French museum guide), a **Converse** box set to French, a **Voice face** to ▶ Live, and an Instruction that reads the conversation and says how to improve the persona. See [Talking with a voice bot](#talking-with-a-voice-bot-the-converse-box) below. | one per turn (12 at most), and one |
+| **Count what is on the table** (template) | The camera gives names, a **Code** box counts them, and a ▶ Live sketch remembers the last minute: a full square for what is there, an empty one for what was taken away. | no generation, no farm |
+| **The pose game** (template) | Copy the blue figure with your body: a ▶ Live sketch compares the directions of your limbs with its own, near or far, standing or seated (**Arms only**). | no generation, no farm |
 | **Morning briefing**, **Comfort advisor**, **Energy report** (templates) | Your Home Assistant's weather, calendar and room said as a briefing; CO2 and temperature judged by code, a suggestion said, and a fan turned on when the air is stuffy; a plug's day charted by code and described by a model. See [Your home](#your-home-the-home-and-home-command-boxes) below. | about 1 each |
 
 On the rail:

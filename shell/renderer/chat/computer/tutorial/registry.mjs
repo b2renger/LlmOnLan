@@ -16,7 +16,7 @@
 // the room (the Home box) · 14 switch the home (Home command), with the Morning briefing, Comfort advisor and Energy
 // report templates; then (2026-10-12, docs/archive/plans/COMPUTER_VOICE_PLAN.md §10) the Voice persona template. §10.3's
 // "many in, many out" is taught by
-// the Research → problematic template.
+// the Research → problematic template. Then (2027-01-01, docs/plans/COMPUTER_SENSES_PLAN.md step 5) the two camera graphs.
 // computer-lessons.test.mjs walks every lesson to its last tick, with and without the farm.
 
 import tour from './lessons/00-tour.mjs';
@@ -48,6 +48,8 @@ import energyReport from '../templates/energy-report.mjs';
 import voicePersona from '../templates/voice-persona.mjs';
 import seeAnEdge from '../templates/see-an-edge.mjs';
 import whatChanged from '../templates/what-changed.mjs';
+import countOnATable from '../templates/count-on-a-table.mjs';
+import poseGame from '../templates/pose-game.mjs';
 
 /** @typedef {import('../../core/types.mjs').Lesson} Lesson */
 /** @typedef {import('../../core/types.mjs').Template} Template */
@@ -56,7 +58,7 @@ import whatChanged from '../templates/what-changed.mjs';
 export const LESSONS = Object.freeze(/** @type {any[]} */ ([tour, l01, l02, l03, l04, l05, l06, l07, l08, l09, l10, l11, l12, l13, l14]));
 
 /** @type {readonly Template[]} */
-export const TEMPLATES = Object.freeze(/** @type {any[]} */ ([researchProblematic, creativeCoding, readTheNews, analyseADataset, askADataset, askOutLoud, talkToABoard, boardOnWifi, morningBriefing, comfortAdvisor, energyReport, voicePersona, seeAnEdge, whatChanged]));
+export const TEMPLATES = Object.freeze(/** @type {any[]} */ ([researchProblematic, creativeCoding, readTheNews, analyseADataset, askADataset, askOutLoud, talkToABoard, boardOnWifi, morningBriefing, comfortAdvisor, energyReport, voicePersona, seeAnEdge, whatChanged, countOnATable, poseGame]));
 
 /** @param {string} id @returns {Lesson|null} */
 export function lessonById(id) {
