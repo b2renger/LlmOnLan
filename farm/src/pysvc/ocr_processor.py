@@ -29,7 +29,8 @@ class OCRProcessor:
     def __init__(self, model_name: str = "llama3.2-vision:11b",
                  base_url: str = "http://localhost:11434/api/generate",
                  max_workers: int = 1,
-                 request_timeout=(10, 600)):
+                 request_timeout=(10, 600),
+                 off_card: bool = False):
 
         self.model_name = model_name
         self.base_url = base_url
@@ -40,6 +41,8 @@ class OCRProcessor:
         # and frees the worker. read is generous (a non-stream vision generate sends
         # nothing until done, so this bounds total generation time on a page).
         self.request_timeout = request_timeout
+        # LlmOnLan: with num_gpu 0, Ollama puts no part of the model on the graphics card.
+        self.extra = {"options": {"num_gpu": 0}} if off_card else {}
 
     def _encode_image(self, image_path: str) -> str:
         """Convert image to base64 string"""
@@ -192,7 +195,8 @@ class OCRProcessor:
                         "model": self.model_name,
                         "prompt": prompt,
                         "stream": False,
-                        "images": [image_base64]
+                        "images": [image_base64],
+                        **self.extra
                     }
 
                     # Make the API call to Ollama
@@ -283,7 +287,8 @@ class OCRProcessor:
                 "model": self.model_name,
                 "prompt": prompt,
                 "stream": False,
-                "images": [image_base64]
+                "images": [image_base64],
+                **self.extra
             }
 
             response = requests.post(self.base_url, json=payload, timeout=self.request_timeout)

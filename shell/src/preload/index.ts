@@ -279,6 +279,8 @@ expose('lol', {
         pull: (projectId: string) => ipcRenderer.invoke('lol:studio:pull', projectId),
         exportPlan: (projectId: string) => ipcRenderer.invoke('lol:studio:export-plan', projectId),
         exportApp: (projectId: string, o: unknown) => ipcRenderer.invoke('lol:studio:export', projectId, o),
+        /** The folder of documents of a project, or of an Agent box (src/main/documents.ts): state, choose, accept, stop, again, forget, open; of a box, refresh and ask; and boxes. It names whose it is, and never a place. */
+        documents: (what: string, id: string, ...args: unknown[]) => (/^[a-z]+$/.test(what) ? ipcRenderer.invoke(`lol:documents:${what}`, id, ...args) : Promise.resolve({ ok: false, message: 'bad arguments' })),
         install: () => ipcRenderer.invoke('lol:studio:install'),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
     },

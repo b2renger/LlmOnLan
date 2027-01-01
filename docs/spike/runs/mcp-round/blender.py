@@ -222,6 +222,8 @@ def main():
     try:
         for name, times in jobs:
             for _ in range(times):
+                if time.strftime("%H%M") >= os.environ.get("UNTIL", "9999"):      # no new try from this hour on (UNTIL=0540)
+                    break
                 n = 1
                 while (work / ("%s-%d" % (name, n))).exists():
                     n += 1
@@ -232,7 +234,7 @@ def main():
                 time.sleep(1)
                 look(d, "before")
                 (d / "task.json").write_text(json.dumps({
-                    "server": [str(Path(sys.executable).with_name("blender-mcp.exe"))], "tools": TOOLS, "instructions": False, "ask": ASK[name], "steps": 40, "seconds": 600, "max": 32768,
+                    "server": [str(Path(sys.executable).with_name("blender-mcp.exe"))], "tools": TOOLS, "instructions": False, "ask": ASK[name], "steps": int(os.environ.get("STEPS", 40)), "seconds": int(os.environ.get("SECONDS", 600)), "max": 32768,
                     "between": [sys.executable, str(Path(__file__).resolve()), "look", str(d)]}, ensure_ascii=False), encoding="utf-8")
                 env = {**os.environ, "BLENDER_MCP_HOST": "127.0.0.1", "BLENDER_MCP_PORT": str(PORT), "BLENDER_PATH": str(work / "no-background-blender"), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
                 lane("TAKE")

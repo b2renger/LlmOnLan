@@ -173,6 +173,27 @@ function withSampling(url, buf, byName) {
     return Buffer.concat([buf.subarray(0, end), Buffer.from(`,${JSON.stringify(sampling).slice(1)}`), buf.subarray(end + 1)]);
 }
 
+// A forced JSON form (`response_format`), said in words instead, for the one served name `name` whose engine holds the reply
+// from its first token: Muse Glimmer 1.5 on Basalt before v0.11.0 then writes no thought, and answers at random in valid
+// JSON (40 right of 72, no usable list of 6; in words 72 and 6, every reply strict JSON: RESULTS 2027-01-01). Here, so
+// that every program is repaired at once: LOL Vibe's pages, exported apps, a coding tool, a client from before.
+// ponytail: chat completions only; it leaves with the farm's Basalt pin (basalt.json `formsInWords`).
+function formToWords(url, buf, name) {
+    if (!name || !/^\/(v1\/)?chat\/completions\/?(\?|$)/.test(String(url || '')) || !buf.includes('response_format')) return buf;
+    const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
+    const form = j && j.model === name && Array.isArray(j.messages) ? j.response_format : null;
+    if (!form || (form.type !== 'json_schema' && form.type !== 'json_object')) return buf;
+    const schema = form.json_schema && form.json_schema.schema;
+    const words = ['Answer with JSON only: one JSON object. No prose, no explanation, no code fence.',
+        ...(schema ? ['The answer must match this JSON Schema exactly:', JSON.stringify(schema), 'Every required field must be present. Do not add fields the schema does not list.'] : [])].join('\n');
+    delete j.response_format;
+    const first = j.messages[0];
+    if (first && first.role === 'system' && typeof first.content === 'string') first.content += `\n\n${words}`;
+    else if (first && first.role === 'system' && Array.isArray(first.content)) first.content.push({ type: 'text', text: words });
+    else j.messages.unshift({ role: 'system', content: words });
+    return Buffer.from(JSON.stringify(j));
+}
+
 // The farm password (proxy.masterKey), checked BEFORE a seat is claimed (multi-user
 // plan 0.1). LiteLLM checks it too, but only after the gate had seated the caller,
 // so a keyless POST held a seat for the whole idle window on a passworded farm.
@@ -422,7 +443,7 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
     };
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, sampling = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, sampling = () => null, inWords = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
     let buffered = 0;   // bytes of generations being read now, across the gate
     const byAddress = new Map();   // the same, per caller's address
     const handle = (req, res) => {
@@ -519,7 +540,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 const body = Buffer.concat(chunks); chunks.length = 0;
                 const no = bodyRefusal(body);
                 if (no) { free(); return own(no.status, no.code, no.message); }
-                forward(req, res, withSampling(req.url, body, sampling()), true, t0, ip, free);
+                forward(req, res, withSampling(req.url, formToWords(req.url, body, inWords()), sampling()), true, t0, ip, free);
             } catch (e) {
                 console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
                 try { if (res.headersSent) res.destroy(); else own(500, 'lol_internal', 'The farm could not handle this request.', {}, 'api_error'); } catch { /* gone */ }
@@ -660,4 +681,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, withSampling, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, withSampling, formToWords, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };

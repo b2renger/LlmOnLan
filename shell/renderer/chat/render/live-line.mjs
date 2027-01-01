@@ -37,6 +37,7 @@ const TOOL_WORD = {
   write: 'render.liveToolWrite', edit: 'render.liveToolEdit', read: 'render.liveToolRead', look: 'render.liveToolLook',
   search: 'render.liveToolSearch', goal: 'render.liveToolGoal', computer: 'render.liveToolComputer',
   compact: 'render.liveToolCompact', run: 'render.liveToolRun', files: 'render.liveToolFiles', command: 'render.liveToolCommand',
+  documents: 'render.liveToolDocuments', document: 'render.liveToolRead',
 };
 
 /**
@@ -55,6 +56,8 @@ export function toolWords(name, target) {
   else if (n === 'command') kind = 'command';        // LlmOnLan's own tool: a person said yes to it
   else if (n === 'run') kind = 'run';                // LlmOnLan's own tool: the agent's code, in a closed window
   else if (/^(files|make folder|move|copy|delete)$/.test(n)) kind = 'files';   // LlmOnLan's own tool too (agentFiles.ts filesStep)
+  else if (n === 'search_documents') kind = 'documents';   // LlmOnLan's own two, on the person's folder of documents (documents.ts)
+  else if (n === 'read_document') kind = 'document';
   else if (/goal/.test(n)) kind = 'goal';            // before "create": dsh's create_goal sets a goal, writes no file
   else if (/read_image|screenshot/.test(n)) kind = 'look';
   else if (/^(write|create)/.test(n)) kind = 'write';
@@ -62,7 +65,7 @@ export function toolWords(name, target) {
   else if (/^(read|view|cat)/.test(n)) kind = 'read';
   else if (/grep|glob|search|find|^ls$|list/.test(n)) kind = 'search';
   if (!kind) return { text: t('render.liveTool', { name: String(name || '').trim() || '…' }), file: null };
-  const takesFile = kind === 'write' || kind === 'edit' || kind === 'read' || kind === 'look';
+  const takesFile = kind === 'write' || kind === 'edit' || kind === 'read' || kind === 'look' || kind === 'document';
   return { text: t(TOOL_WORD[kind]), file: takesFile ? file : null };
 }
 

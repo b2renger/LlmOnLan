@@ -89,6 +89,12 @@ function versionAtMost(a, b) {
     for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
     return true;
 }
+/** PURE: whether the seat gate says a forced JSON form in words (seats.js `formToWords`) for the external engine `ex`: a model's
+ *  `engine.formsInWords` is the last Basalt version that holds its reply before it has thought. */
+function formsInWords(ex) {
+    const m = ex && ex.basalt && modelOfPack(ex.basalt.pack);
+    return !!(m && m.engine.formsInWords && versionAtMost(versionOf(ex.basalt.root), m.engine.formsInWords));
+}
 /** PURE: whether the release at `root` runs this model (its minVersion). */
 const runsModel = (root, model) => versionAtMost(model.minVersion, versionOf(root) || '0.0.0');
 
@@ -298,5 +304,5 @@ async function setup({ hw, storageDir, farmDir, model = QWEN4, platform = proces
 module.exports = {
     VERSION, PUBLIC_KEY, ASSETS, PACKS, PACK_REPO, PACK_REV, LIBRARY,
     assetFor, assetUrl, folderOf, packFor, packUrl, blockFor, setupDir, pyDeps, verifyMinisign, runCapture, setup,
-    kindOf, modelPack, modelOfPack, noThinkSampling, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack, WINDOWS, settingsPatch,
+    kindOf, modelPack, modelOfPack, noThinkSampling, formsInWords, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack, WINDOWS, settingsPatch,
 };

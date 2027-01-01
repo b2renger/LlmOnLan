@@ -1,0 +1,2 @@
+# The documents are kept byte for byte: sources.json holds their sha256.
+files/** -text

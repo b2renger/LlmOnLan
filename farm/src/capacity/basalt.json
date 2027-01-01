@@ -188,6 +188,7 @@
         "kv": "int8",
         "ple": false,
         "presencePenalty": null,
+        "formsInWords": "0.10.99",
         "vision": true,
         "window": 262144,
         "maxWindow": 1048576,

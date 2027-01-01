@@ -36,6 +36,7 @@ registerStrings('render', {
   liveToolCompact: 'Compacting its memory',
   liveToolFiles: 'Arranging the files',
   liveToolCommand: 'Running a command',
+  liveToolDocuments: 'Searching your documents',
   liveAsking: 'Waiting for your answer: may it run this command?',
   liveTool: 'Using {name}',
   liveRound: 'round {n} of {max}',
