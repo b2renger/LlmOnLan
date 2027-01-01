@@ -40,7 +40,7 @@
   is rewritten by `design/svg-sanitize.mjs` before it leaves the box, as text with the `svg` format — a Preview draws it,
   a File saves it; busy and starting pause the run, as the Sound box's do, and Run all carries on), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
-  (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
+  (exact names, through `io.ts`), `laya`, `search_documents` and `read_document` in the folder a PERSON chose for the box (below), `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
   missing (2026-12-30), the last step only an answer, one generation per step on
   the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, released in v0.2.33: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
   every step and its result; no output tool, never arms), **Converse** (2026-10-12, `graph/parts/converse.mjs` + the pure
@@ -164,7 +164,7 @@
   typed — run in main (`src/main/io.ts`): http(s), never loopback/link-local/farm ports, ≤ 1 MB text, keeps
   its last copy offline; an **Open data** box sends GETs to www.data.gouv.fr and tabular-api.data.gouv.fr only,
   derived from the dataset link a person pasted (nothing from the graph), each through the same `io.ts`; an **Agent** box's prompts (its task, a sketch of its inputs and
-  results) go to the farm like an Instruction's, and its `fetch` steps GET addresses the MODEL picks, but only on the hosts a
+  results, the passages it read in its folder of documents and the names of the files there) go to the farm like an Instruction's, and its `fetch` steps GET addresses the MODEL picks, but only on the hosts a
   person listed on the box, through `io.ts` (a URL can carry what the model read — the listed hosts are the boundary); a
   **Send** box's value goes to the target a person set, only while the outputs are armed; a **Home** box asks the linked
   Home Assistant for the devices a person ticked, and a **Home command** box sends it its one command only while the
@@ -191,7 +191,7 @@
   also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, released in v0.2.33:
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
-  link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
+  link, an Agent's hosts and its folder of documents, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
   Since 2026-12-31 a setting the box does not have is not kept either: the answer names those it has (`not_settings`, `settings_of_this_box`), and `list_box_types` names them before.
   Since 2026-12-30 (released in v0.2.33) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
@@ -254,6 +254,15 @@
   plans, archived: [plan](../../docs/archive/plans/COMPUTER_PLAN.md), [live plan](../../docs/archive/plans/COMPUTER_LIVE_PLAN.md),
   [voice plan](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md), [ecosystem plan](../../docs/archive/plans/ECOSYSTEM_PLAN.md); a dated
   [status report](../../docs/archive/COMPUTER_STATUS.md) to 12 Oct; their leftovers go to [docs/plans/README.md](../../docs/plans/README.md).
+- **The folder of documents of an *Agent* box** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md) step 2, 2027-01-01, **in no release yet**; `graph/parts/agent-folder.mjs`, `ui/documents-box.mjs`, `src/main/documents.ts`,
+  which [client.md](client.md) ▸ *Documents…* explains): *Look in a folder…* on the box opens the sheet of LOL Vibe, in the words of a graph.
+  - **Whose it is:** main keeps the folder under the graph's id and the box's together. The graph has `settings.folder`, the folder's **name**, a label. What main has decides, never the label: a copy, an import or another computer has the name and no folder, its face says *Not chosen for this box on this computer*, and a run stops in words before the farm is asked.
+  - **The run** has two tools more, `search_documents` and `read_document`, by the document's number. Choosing a folder sets *Steps at most* to 12 when it was 6. What a search gave is shown to the model whole, the last one first, in half of the farm's window; what no longer fits is cut at 4,000 characters. Without a folder, the prompt and the answer's shape are what they were, to the letter.
+  - **`run.person`** (`graph/runner.mjs`): true for ▶, *Run all*, a *Button*, *Resume* and the run bar's own buttons. Only then is the folder looked through again and a changed file read, three seconds at most. A Trigger, a Watch box, the MCP tools, a page and a chat say nothing, and search what was read.
+  - **Cleared** with the files of the graphs, at the same moments (`computer/media.mjs` ▸ `sweep`: a graph opened or deleted): the text of a box that no saved graph, not the open one and not its Undo holds. Not within ten minutes of a folder given or read; not when the graphs cannot be read.
+  - **What stays after *Forget this folder*:** the answers of the box, each with the first 300 characters of what each step found. They are in the graph, in a `.lolgraph.json` exported with its results, and in what the MCP tools read. The *Record log* keeps the box's requests, as any other's, while a person has it on.
+  - **Who can ask:** whoever can run the graph (its page on the network, a chat, an MCP program), and the sheet says so. `folder` is a person's alone (`graph/person-only.mjs`). In an exported app the *Agent* box does not work, and neither its task nor the folder's name leaves (`graph/outside.mjs`).
+  - Units `documents`, `agent-part`, `computer-media`, `person-only`, `export-app`; harness `k73`.
 - **A box's input dots** (COMPUTER_DOTS_PLAN, 2026-11-28, in v0.2.22):
   - **Even spacing by default.** A box's input dots sit evenly down its left edge, in the order of its spec's
     `inputs`.

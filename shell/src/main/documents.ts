@@ -361,7 +361,7 @@ export function createDocuments(deps: DocumentsDeps) {
                 looking.has(f) ? 'The folder is still being looked through: what was changed or added in it just now may be missing here. If the answer could be there, say so to the person.' : '',
                 f.trouble === 'gone' ? 'The folder cannot be reached now: this is its text as it was last read.' : ''].filter(Boolean).join('\n\n') };
         },
-        /** The boxes of LOL Computer that have a folder. Only the page knows its graphs: it forgets those whose box is gone (computer/box-folders.mjs). Not one that was given, or read, in the last
+        /** The boxes of LOL Computer that have a folder. Only the page knows its graphs: it forgets those whose box is gone (graph/parts/agent-folder.mjs ▸ clearFolders). Not one that was given, or read, in the last
          *  minutes: its graph may not be saved yet. */
         boxes(ms = 10 * 60000): string[] {
             let have: string[] = []; try { have = fs.readdirSync(base()); } catch { return have; }

@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (21:47), by day: **Look in a folder…: the Agent box of LOL Computer searches your documents** (branch `explore-docs`, for v0.2.40)
+- **Why:** step 2 of [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), approved with it. The owner's yes to the sentence for [privacy.md](context/privacy.md) came at 21:41: it is in that file now, and steps 1 and 2 can go out.
+- **What a person sees:** on an *Agent* box, *Look in a folder…*: the sheet of LOL Vibe, in a small window by the box, with its own words for who can learn what is in the folder. Then the folder's name on the face, and the same progress, list and *Forget*. Tutorial 75.
+- **How:** one folder a box, under the graph's id and the box's together; the graph holds its name only, as a label. The state of `src/main/documents.ts` decides, never the label: a copy, an import, another computer have the name and no folder, and the run stops with a sentence. Two tools, `search_documents` and `read_document`, in the box's own loop; 12 steps where a box has 6. How it works: [computer.md](context/computer.md).
+- **Only a person's run** (▶, *Run*, a *Button*) looks through the folder again and may send a changed file to the farm. The runner had no word for that: `run.person` now.
+- **Measured, the rule written before:** the 20 hard questions of the French bench through the box's own code, one time each: **Qwen4 20 right of 20** (3 to 31 s), **Muse Glimmer 1.5 20 of 20** (9 to 47 s). On each, 14 by the bench's rule and the 6 without an answer read by hand, their figures looked for in the texts. `docs/spike/runs/explore_box.mjs`.
+- **`k73`**, by real clicks: the sheet, the reading, ▶ that sees a new file and a run with nobody there that does not; where the folder is, looked for in the saved graphs, the pictures, an exported file, the undo and what MCP reads: nowhere. MCP cannot fill in the setting. A copy is refused. A deleted box's text is cleared.
+- **Guards:** 28 taken out one by one, 28 red.
+- **Found on the way:** the plan said that what is in the folder never goes to a page on the network. True in LOL Vibe, false here: a published graph answers from it. The sheet and the *Publish* panel say so.
+- **Left:** the whole bench in LOL Vibe, the whole unit run and the whole harness (after 23:30); a Mac; OneDrive; 200 files; the box with the farm's real reader.
+
 ## 2027-01-01 (21:00), by day: **Documents…: LOL Vibe's agent looks in a folder of documents** (branch `explore-docs`, in no release yet)
 - **Why:** the owner's yes of 18:53 to [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), step 1. **Its release waits for the owner's yes to the sentence for [privacy.md](context/privacy.md)**, which is not in that file.
 - **What a person sees:** in a project's **⋯**, *Documents…*: a folder is chosen once, a sheet says what it holds and where it goes, *Read them*, *23 of 76 read*, *Stop*, *Forget this folder*. The steps of a reply name the document that was opened. Tutorial 75.

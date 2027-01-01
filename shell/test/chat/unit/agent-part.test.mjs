@@ -232,6 +232,9 @@ export default (test) => {
   test('agent: the older documents are cut when all of them no longer fit in half of the farm\'s window, the last one never first', () => {
     const at = (/** @type {number} */ n) => ({ tool: 'search_documents', why: '', query: `q${n}`, result: { ok: true, value: `${n}`.repeat(6000) } }); const o = { task: 'x', inputs: {}, hosts: [], k: 4, max: 6, tools: ['search_documents', 'answer'], steps: [at(1), at(2), at(3)] };
     const { prompt } = promptFor({ ...o, room: 13000 }); assert.ok(prompt.includes('3'.repeat(6000)) && prompt.includes('2'.repeat(6000))); assert.ok(!prompt.includes('1'.repeat(4001))); assert.match(prompt, /1… \(2000 more characters\)/);
+    // Three searches that find nothing are three tries, not a circle; the same one three times is.
+    const nothing = (/** @type {string} */ query, document = 0) => ({ tool: 'search_documents', query, document, result: { ok: true, value: 'Nothing holds these words.' } });
+    assert.equal(loopOf([nothing('a'), nothing('b'), nothing('c')]), null); assert.equal(loopOf([nothing('a', 1), nothing('a', 2), nothing('a', 3)]), null); assert.equal(/** @type {any} */ (loopOf([nothing('a'), nothing('a'), nothing('a')])).kind, 'same');
   });
 
   test('agent: a graph that names a folder this box does not have here (a copy, an import, another computer) is told so, and the farm is not asked', async () => {

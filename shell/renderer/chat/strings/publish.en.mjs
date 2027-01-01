@@ -27,6 +27,7 @@ registerStrings('publish', {
   whyHanded: 'This graph came from a file. Run it once yourself, after reading what it reaches, then publish it.',
   whyNoOutput: 'Tick one box that comes out.',
   privacy: 'A chat runs a copy: your boxes and their answers stay as they are. The name, the sentence and the names of what goes in and comes out go to the farm’s model with each message of a chat where the Computer’s tool is on, and to LOL Vibe’s agent with Use the Computer on. Send and Home command boxes only do a dry run. A File box does write its file.',
+  folder: 'An Agent box of this graph looks in your folder “{folder}”. Whoever opens a page that runs this graph, and any chat that runs it, can learn what is in that folder.',
   running: 'A chat is running “{name}”.',
   runningPage: 'A page is running “{name}”.',
   aPicture: 'a picture',

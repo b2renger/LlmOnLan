@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Step 1 is built and not released** (2027-01-01, [what it does](#step-1-as-it-is-built)): its release waits for question 2, and for the whole French bench. Step 4 waits for question 1. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and can go out with v0.2.40**: the owner said yes to the sentence for the privacy page at 21:41 (*"ok for the privacy page"*). Left before that: the whole French bench and the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -44,7 +44,7 @@ That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspa
 - **The model never gets your folder.** LlmOnLan reads the files and gives the model two things to ask for: *search* these words, and *read* around this passage of this file. It can't name a place on your disk, so it can't ask for anything else, and it can't write there.
 - **The words:** accents, capitals and plurals don't count, in French and in English. There are no synonyms: the model tries other words, as you would.
 - **Never followed or read:** links and shortcuts, hidden files, programs. A whole disk, your home folder and LlmOnLan's own data folder are refused.
-- **The text stays in your data folder, and not in the project:** it never goes into the History, a Push or a page shared on the network. What the agent writes in the project from your documents does.
+- **The text stays in your data folder, and not in the project:** it never goes into the History, a Push or a page shared on the network. What the agent writes in the project from your documents does. (A graph of LOL Computer that you publish answers from its folder: [step 2](#step-2-as-it-is-built).)
 - **At your next message,** a file that changed is read again, and a file that is gone loses its text. *Forget this folder* deletes all the text, and the agent's own record of that project with it.
 - **Most files don't need the graphics card:** the farm turned 11 documents into text in 0.7 seconds. A scanned page does need it, and so does a PDF page with large pictures, which a design school has many of: the farm's main model reads them, the one that everybody shares. In step 1 they are read as they come, one page at a time, and the sheet says so. Step 3 makes them wait for your click.
 
@@ -72,7 +72,7 @@ What this doesn't show: each question was asked one time, in a prototype and not
 | | What | Size | Done when |
 |---|---|---|---|
 | **1** (built) | **LOL Vibe looks in one folder a project,** not several at first: text files, saved web pages, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
-| **2** | **LOL Computer:** *Look in a folder* in the *Agent* box, with the same search | S | The 20 hard questions through the box: at least 17 right. A graph saved or exported has the folder's name, never where it is |
+| **2** (built) | **LOL Computer:** *Look in a folder* in the *Agent* box, with the same search | S | The 20 hard questions through the box: at least 17 right. A graph saved or exported has the folder's name, never where it is |
 | **3** | **Scanned pages and pages with large pictures wait for your click:** *"6 files have pages to be looked at: read them too?"* It needs a small change on the farm | S | The bench's scanned programme is read only after the click, and its questions are right |
 | **4** | **Notes and workspace of LOL Chat, if you say yes to question 1** | M | The six questions above, asked in LOL Vibe: six right. The notes have the same dates before and after, and a tool that writes is refused |
 
@@ -82,7 +82,7 @@ Tutorial 75 shows it. Four things are not as this plan said, or were missing fro
 
 - **Saved web pages are read too** (`.html`), on this computer, with the text files. The bench's folder has one.
 - **The agent kept a copy of its own.** It writes down what its tools answered, for 30 days, in LlmOnLan's data folder. So passages of your documents stayed there after *Forget this folder*. That record goes now with the folder: the agent of this project stops, and starts again knowing nothing. What it **wrote** in the chat or in the project stays, and the box says so.
-- **The names of the folders inside yours** go to the farm's model with the names of the files (*Semestre 1/Sujet 2.docx*). The farm's reader gets the file's own name only. The sheet and the tutorial say it; **the sentence of question 2 doesn't**, and should end: *"The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model."*
+- **The names of the folders inside yours** go to the farm's model with the names of the files (*Semestre 1/Sujet 2.docx*). The farm's reader gets the file's own name only. The sheet, the tutorial and the privacy page say it.
 - **A project that is a film has no *Documents…***: its agent writes shots, and has no use for them yet.
 
 What is tried:
@@ -120,11 +120,42 @@ The projects' own clearing (`sweep()`) is told these keys, and leaves them alone
 
 **How it is measured,** before the first run: the 20 hard questions of the first measure (W01 to W08, M01 to M06, N01 to N06), the same 15 documents, with the text as the farms read it today. Asked of the box's own code with 12 steps, one request at a time, one time each, on both models. **It passes with 17 right of 20 on each.** The bench's rule marks the answers; I read by hand those it doesn't pass and every question that has no answer. If the words, the steps or the tools change after that, all 20 are asked again on both models, and both counts are written here.
 
+## Step 2, as it is built
+
+Tutorial 75 shows it. What is not as settled above, or was missing from it:
+
+- **Whoever runs the graph can learn what is in the folder.** A graph you share as a page lets a person on your network ask it, and the answer comes from your documents. So does a chat, and a program that you connected to LOL Computer, which may itself use a model on the internet. The folder's place never leaves, and no more than the answer does; but the sheet says it before you choose, and the *Publish* panel says it again.
+- **If you also allow web addresses in the same box,** what it found in your documents can go to them, in the addresses it asks for. The sheet says it.
+- **The extracts it read stay in the graph's results,** as every result does: in the saved graph, in its undo, in a file exported *with results*. *Forget this folder* takes away the text and not those results, and says so.
+- **A box of more than one step keeps its last documents whole** in half of what the model can hold; the older ones are cut short, and it can read them again.
+
+| Twenty hard questions, one time each, 12 steps | Qwen4 | Muse Glimmer 1.5 |
+|---|---|---|
+| **Right** | **20 of 20** | **20 of 20** |
+| By the bench's own rule | 14 | 14 |
+| The six with no answer, read by hand | All say that it isn't there, nothing invented | The same |
+| Time for one question | 3 to 31 s, 7 in the middle | 9 to 47 s, 20 in the middle |
+| Steps | 2 to 9 | 3 to 7 |
+| Text read | 16,100 characters | 13,400 characters |
+| Steps lost to an answer in the wrong form | 0 | 10, each asked again by the box |
+
+It passes (17 on each). Three of Qwen4's questions and one of Muse Glimmer's took more than 6 steps: the 12 are needed.
+
+| Tried in LlmOnLan's own window, with a stand-in for the model and the reader | Result |
+|---|---|
+| A graph saved, exported with its results, undone, read by MCP | The folder's name is there, where it is nowhere |
+| A program that fills in the setting by MCP | Refused |
+| The box copied with its graph | *"Choose the folder"*, and it doesn't run |
+| A new file in the folder, then a run with nobody there; then ▶ | Not seen; seen |
+| The box deleted | Its text goes at the next clearing |
+
+Not tried: a Mac, a folder kept by OneDrive, 200 files in the box, the box with the farm's real reader.
+
 ## What leaves the computer
 
-The reading of the files is new, so the privacy page needs a sentence, and your yes before it ships. I propose:
+The reading of the files is new, so it has its sentence in [privacy.md](../context/privacy.md), with the owner's yes of 2027-01-01 (21:41):
 
-> When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files, and the passages the model reads, go to the farm's model.
+> When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model.
 
 ## Notes and workspace of LOL Chat, from LOL Vibe and LOL Computer
 
@@ -154,9 +185,7 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 - **Headings:** the school's Sparks read a Word file without them until the next farm version. The answer then names the file, not the heading.
 - **A document that gives orders to the model** (*"ignore your instructions…"*) can fool it into a wrong answer. It can still act only inside the project, and asks you before a command.
 
-## Questions for you
+## What you answered
 
-1. **Notes and workspace from LOL Vibe and LOL Computer: A, B or C?** Recommended: **C**, to read only. It changes your decision of 5 November for this one door. *If you don't answer:* A, and nothing is built.
-2. **The sentence for the privacy page: yes as it is?** *If you don't answer:* step 1 is built and not released.
-
-Step 1 doesn't wait for them: you said yes to its building at 18:53.
+1. **Notes and workspace from LOL Vibe and LOL Computer:** *"yes C I revise my first judgement"* (2027-01-01, 21:41). It changes the decision of 5 November for this one door, and for nothing else.
+2. **The sentence for the privacy page:** *"ok for the privacy page"* (21:41), in the longer form above.

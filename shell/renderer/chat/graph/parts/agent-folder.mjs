@@ -39,6 +39,30 @@ export async function folderFor(input) {
   return { ask: (what, args) => door.documents('ask', key, what, args) };
 }
 
+/**
+ * Main forgets the folders of the boxes that no graph here holds any more: not a saved one, not the open one, not what its Undo can bring back. Called with the
+ * clearing of files, at the same moments (computer/media.mjs). Only when the graphs can be read: where the page keeps none (memory), or a read fails, nothing
+ * goes. Main keeps back a folder given or read in the last minutes, whose graph may not be saved yet (documents.ts ▸ boxes).
+ * @param {any} app @returns {Promise<number>} how many were forgotten
+ */
+export async function clearFolders(app) {
+  const door = studioDoor();
+  const repo = app && app.repo;
+  if (!door || !repo) return 0;
+  await repo.ready;
+  if (repo.mode !== 'idb') return 0;
+  const had = await door.documents('boxes', '');
+  if (!had.ok || !had.boxes.length) return 0;
+  /** @type {Set<string>} */ const held = new Set();
+  const hold = (/** @type {any} */ g) => { for (const p of (g && g.parts) || []) if (p.type === 'agent') held.add(boxKey(g.id, p.id)); };
+  await repo.runTx(['graphs'], 'readonly', async (/** @type {any} */ tx) => { for (const g of await tx.getAll('graphs')) hold(g); });
+  const session = app.host.session;
+  for (const g of [session.doc(), ...(session.history ? session.history() : [])]) hold(g);
+  let n = 0;
+  for (const key of had.boxes) if (!held.has(key) && (await door.documents('forget', key)).ok) n += 1;
+  return n;
+}
+
 /** The row on the box's face: the folder's name, and the button that opens its sheet. @param {any} ctx the box's PartCtx @param {(name: string) => void} given what to write in the box: the folder's name, or '' */
 export function folderRow(ctx, given) {
   const row = document.createElement('div');

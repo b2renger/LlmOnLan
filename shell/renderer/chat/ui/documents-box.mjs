@@ -11,21 +11,24 @@ const size = (/** @type {number} */ n) => (n < 1e6 ? t('documents.kb', { n: Math
 /** @type {Record<string, string>} */ const TROUBLE = { gone: 'documents.trouble_gone', huge: 'documents.trouble_huge', farm: 'documents.trouble_farm', key: 'documents.trouble_key', disk: 'documents.trouble_disk' };
 /** What a project and a graph are not told in the same words. */
 /** @type {Record<string, string>} */ const CHAT = { intro: 'documents.intro', kept: 'documents.kept', reading: 'documents.reading', looked: 'documents.looked', tipForget: 'documents.tipForget', forgotten: 'documents.forgotten', farm: 'documents.trouble_farm', key: 'documents.trouble_key' };
-/** @type {Record<string, string>} */ const GRAPH = { intro: 'documents.graphIntro', kept: 'documents.graphKept', reading: 'documents.graphReading', looked: 'documents.graphLooked', tipForget: 'documents.graphTipForget', forgotten: 'documents.graphForgotten', farm: 'documents.graphFarm', key: 'documents.graphKey', who: 'documents.graphWho', out: 'documents.graphOut' };
+/** @type {Record<string, string>} */ const GRAPH = { intro: 'documents.graphIntro', kept: 'documents.graphKept', reading: 'documents.graphReading', looked: 'documents.graphLooked', tipForget: 'documents.graphTipForget', forgotten: 'documents.graphForgotten', farm: 'documents.graphFarm', key: 'documents.graphKey' };
+/** @typedef {(key: string, vars?: any) => string} Words */
+/** @type {Words} */ const inChat = (key, vars) => t(CHAT[key], vars);
+/** @type {Words} */ const inGraph = (key, vars) => t(GRAPH[key], vars);
 
-/** What a choice holds, in sentences. PURE. @param {any} c main's answer to `choose` @param {Record<string, string>} [w] @returns {string[]} */
-export function sheet(c, w = CHAT) {
+/** What a choice holds, in sentences. PURE. @param {any} c main's answer to `choose` @param {Words} [w] @returns {string[]} */
+export function sheet(c, w = inChat) {
   const all = c.here + c.farm + c.others + c.links + c.over;
   return [t('documents.found', { name: c.name, count: all }), ...(c.farm ? [t('documents.farm', { count: c.farm, size: size(c.farmBytes) }), t('documents.model')] : []), ...(c.here ? [t('documents.here', { count: c.here })] : []),
     ...(c.others ? [t('documents.others', { count: c.others })] : []), ...(c.links ? [t('documents.links', { count: c.links })] : []), ...(c.over ? [t('documents.over', { count: c.over })] : []),
-    t(w.kept), ...(w.who ? [t(w.who), t(w.out)] : []), ...(c.farm && !c.reader ? [t('documents.noFarm')] : [])];
+    w('kept'), ...(w === inGraph ? [t('documents.graphWho'), t('documents.graphOut')] : []), ...(c.farm && !c.reader ? [t('documents.noFarm')] : [])];
 }
-/** Where the reading is. PURE. @param {any} f main's folder @param {Record<string, string>} [w] */
-export function progress(f, w = CHAT) {
+/** Where the reading is. PURE. @param {any} f main's folder @param {Words} [w] */
+export function progress(f, w = inChat) {
   const n = f.files.filter((/** @type {any} */ x) => x.what === 'read').length; const all = f.files.length;
-  if (f.reading) return t(w.reading, { n, all, file: f.now || '…' });
+  if (f.reading) return w('reading', { n, all, file: f.now || '…' });
   const said = f.stopped && f.files.some((/** @type {any} */ x) => x.what === 'waits') ? t('documents.stopped', { n, all }) : t('documents.allRead', { n, all });
-  return Object.hasOwn(TROUBLE, f.trouble) ? `${said} ${t(w[f.trouble] || TROUBLE[f.trouble])}` : said;
+  return Object.hasOwn(TROUBLE, f.trouble) ? `${said} ${(Object.hasOwn(CHAT, f.trouble) ? w(f.trouble) : t(TROUBLE[f.trouble]))}` : said;
 }
 /** @param {any} x a file of it */
 const became = (x) => (Object.hasOwn(WHY, x.why) ? t(WHY[x.why], { n: x.pages }) : x.what === 'read' ? t('documents.isRead') : t('documents.isWaiting'));
@@ -38,7 +41,7 @@ const pressed = (label, cls, fn, tip) => { const b = /** @type {HTMLButtonElemen
 /** @param {{door: any, make?: (tag: string, cls: string, text?: string) => any, button?: (label: string, cls: string, fn: () => void, tip?: string) => HTMLButtonElement,
  *   graph?: {label: () => string, given: (name: string) => void}}} o `graph`: this is a box of a graph, which holds the folder's name: how to read it, and what to write in it */
 export function createDocumentsBox({ door, make = plain, button = pressed, graph }) {
-  const w = graph ? GRAPH : CHAT;
+  const w = graph ? inGraph : inChat;
   const el = make('section', 'chat-proj-skills-box chat-proj-docs');
   el.hidden = true;
   el.setAttribute('aria-label', t('documents.title'));
@@ -82,7 +85,7 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
     status.textContent = r.ok ? said : r.message;
     if (!f) {
       const name = graph ? graph.label() : '';   // the graph names a folder that this box does not have here
-      el.replaceChildren(title(t('documents.title')), make('p', 'chat-proj-note', name ? t('documents.graphNotHere', { name }) : t(w.intro)),
+      el.replaceChildren(title(t('documents.title')), make('p', 'chat-proj-note', name ? t('documents.graphNotHere', { name }) : w('intro')),
         name ? line(choose(project), button(t('documents.graphWithout'), 'chat-proj-docs-without', () => { /** @type {any} */ (graph).given(''); void show(project); })) : choose(project), status);
       return;
     }
@@ -95,10 +98,10 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
     files.append(make('summary', '', t('documents.files')), ul,
       ...(f.over ? [make('p', 'chat-proj-note', t('documents.more', { count: f.over }))] : []),
       ...(f.others ? [make('p', 'chat-proj-note', t('documents.notKind', { count: f.others, list: f.some.join(', ') + (f.others > f.some.length ? '…' : '') }))] : []));
-    el.replaceChildren(title(f.name), status, ...(f.reading ? [] : [files]), make('p', 'chat-proj-note', t(w.looked)), ...(w.who ? [make('p', 'chat-proj-note', t(w.who))] : []),
+    el.replaceChildren(title(f.name), status, ...(f.reading ? [] : [files]), make('p', 'chat-proj-note', w('looked')), ...(graph ? [make('p', 'chat-proj-note', t('documents.graphWho'))] : []),
       line(...(f.reading ? [act(t('documents.stop'), 'chat-proj-docs-stop', 'stop')] : left ? [act(t('documents.rest'), 'chat-proj-docs-rest', 'again')] : []),
         button(t('documents.open'), 'chat-proj-docs-open', () => void ask('open', project)), button(t('documents.other'), 'chat-proj-docs-other', () => void pick(project)),
-        act(t('documents.forget'), 'chat-proj-docs-forget', 'forget', t(w.tipForget), t(w.forgotten))));
+        act(t('documents.forget'), 'chat-proj-docs-forget', 'forget', w('tipForget'), w('forgotten'))));
     while (f.reading && mine === epoch) {
       await new Promise((ok) => setTimeout(ok, 1000));
       const now = mine === epoch ? await door.documents('state', project) : null;

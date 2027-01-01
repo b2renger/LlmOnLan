@@ -251,7 +251,7 @@ export function endGuest(name) {
  *   remote(projectId: string, url?: string): Promise<any>, token(projectId: string, token: string|null): Promise<any>,
  *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>, capture(rect: any): Promise<any>,
  *   answer(o: any): Promise<any>, canCommand(projectId: string): Promise<any>, commands(): Promise<any>, commandsOff(projectId: string): Promise<any>,
- *   onEvent(fn: (msg: any) => void): void}}
+ *   documents(what: string, id: string, ...args: any[]): Promise<any>, onEvent(fn: (msg: any) => void): void}}
  */
 export function studioDoor() {
   const api = preloadProp('studio', ['prompt', 'stop', 'status', 'serve', 'onEvent']);
