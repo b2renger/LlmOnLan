@@ -62,7 +62,8 @@ const READ = `(() => {
 
 /** A page's questions are answered yes, and said to who uses the window; a hidden window shows none (disableDialogs stays). */
 const ASKS = `{ const say = (s) => console.info('[the page] ' + s); window.alert = (m) => say('says: "' + m + '"'); window.confirm = (m) => { say('asks: "' + m + '" and is answered yes'); return true; };
-  window.prompt = (m, d) => { const a = d || 'Test'; say('asks for words: "' + m + '" and is given "' + a + '"'); return a; }; }`;
+  window.prompt = (m, d) => { const a = d || 'Test'; say('asks for words: "' + m + '" and is given "' + a + '"'); return a; };
+  Element.prototype.requestFullscreen = async function () { say('asks for the full screen: this window has none to give, the person\\'s browser has'); }; }`;
 /** For the judge only (TRIAL_SPEED=20): the page's clock goes that many times faster, so five minutes take fifteen seconds. */
 const FASTER = (k) => `{ const D = Date, d0 = D.now(), perf = performance.now.bind(performance), p0 = perf(), now = () => d0 + (D.now() - d0) * ${k};
   window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(now()); } static now() { return now(); } }; performance.now = () => p0 + (perf() - p0) * ${k};
@@ -81,7 +82,7 @@ async function size(width) {
 async function open(q) {
     if (!win) {
         const OFF = process.env.TRIAL_OFFSCREEN !== '0';   // draw in memory, at a rate we set: steadier than the consumer below (steady 60 a second, a key held for half a second seen whole)
-        class Hidden extends BrowserWindow { constructor(o) { super(OFF ? { ...o, webPreferences: { ...o.webPreferences, offscreen: true } } : o); win = this; wc = this.webContents; if (OFF) { wc.setFrameRate(60); wc.startPainting(); } } }
+        class Hidden extends BrowserWindow { constructor(o) { super(OFF ? { ...o, fullscreenable: false, webPreferences: { ...o.webPreferences, offscreen: true } } : o); win = this; wc = this.webContents; if (OFF) { wc.setFrameRate(60); wc.startPainting(); } } }
         void checkPage(URL0, { electron: { BrowserWindow: Hidden, session }, settleMs: 2e9, capMs: 2e9 });
         while (!wc || wc.getURL().split('#')[0] !== URL0) await sleep(30);
         // The check refuses every move; here a page may go to another page of its own project (a form sent, a link).

@@ -79,6 +79,9 @@ const TEXT = arm === 'make' ? asked : CHECKS ? `You made the page of this projec
         // A correction: a write or an edit that comes after something else than a write or an edit.
         const kinds = calls.map((c) => /^(write|edit)\b/.test(c)), rounds = kinds.filter((k, i) => k && !kinds[i - 1]).length;
         const row = { page, arm, ok, at: new Date().toISOString(), ended, end: end?.kind, why: ok ? undefined : JSON.stringify(end || null).slice(0, 300), s: Math.round(ms / 1000), steps: u.length, calls: calls.length, acts: calls.filter((c) => c.startsWith('mcp__page__')).length, looks: calls.filter((c) => c.startsWith('mcp__page__look')).length, rounds, main: arm === 'make' ? pageIn(dir) : main, same: arm === 'make' ? undefined : ok && same(dir, from), inputMax: Math.max(0, ...u.map((x) => (x.inputTokens || 0) + (x.cacheReadTokens || 0))), output: sum((x) => x.outputTokens), usage0: u[0], said: last.slice(0, 3000), list: calls };
+        // No path of this computer in a public repository.
+        const clean = (s) => s.replace(/[A-Z]:[^"\s]*?proj(\\+|\/)/g, './').replace(/[A-Z]:(\\+|\/)+Users[^"\s]*/g, '…');
+        row.said = clean(row.said); row.list = row.list.map(clean);
         fs.appendFileSync(path.join(process.env.TRIAL_ROWS || WORK, 'runs.jsonl'), JSON.stringify(row) + '\n');
         console.log(`${page} ${arm}: ${ok ? 'done' : 'to do again'}, ${row.s} s`); process.exit(ok ? 0 : 3);
     }
