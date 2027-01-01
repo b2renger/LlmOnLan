@@ -10,6 +10,7 @@
 //   4. Stop ends a running turn at once; the reply says it was stopped.
 
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
@@ -118,6 +119,18 @@ export default [
             h.eq(await h.eval(() => document.querySelector('#lolchat .chat-proj-share').getAttribute('aria-pressed')), 'true');
             await h.click('#lolchat .chat-proj-share');
             await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            // Shared again: the address typed in a headset still works. Its number held by another program: another one, and the line says so, the panel drawn again too.
+            await h.click('#lolchat .chat-proj-share');
+            h.eq(await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; return l.length ? l : null; }, { timeout: 20000 }), lan, 'the same address');
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            const other = http.createServer(); await new Promise((ok, no) => { other.once('error', no); other.listen(Number(new URL(lan[0]).port), '127.0.0.1', () => ok(true)); });
+            try {
+                await h.click('#lolchat .chat-proj-share');
+                const now = await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; const n = document.querySelector('#lolchat .chat-proj-share-note'); return l.length && n ? [l[0], n.textContent] : null; }, { timeout: 20000 });
+                h.assert(now[0] !== lan[0] && now[1].includes(now[0]) && /Another program on this computer uses the number it had before/.test(now[1]), now.join(' | '));
+                h.note(now[1]);
+            } finally { other.close(); }
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
 
             // 2. The agent writes the page.
             await send(h, 'write index.html: <h1 id="hi">hello</h1>');

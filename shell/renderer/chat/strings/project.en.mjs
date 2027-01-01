@@ -13,7 +13,8 @@ registerStrings('project', {
   browser: 'Open in browser',
   share: 'Share on the LAN',
   unshare: 'Stop sharing',
-  shared: 'Shared on the LAN, read-only: {urls} — anyone on this network can open it. It stops when LlmOnLan closes.',
+  shared: 'Shared on the LAN, read-only: {urls} — anyone on this network can open it. It stops when LlmOnLan closes; the number at the end is the same next time.',
+  sharedMoved: 'Another program on this computer uses the number it had before, so the one at the end is new: type this address again on the other devices.',
   sharedNoRefs: 'What you gave in the chat stays here (the folder refs/), so another computer does not see it, or hear it, in {shots}.', sharedNoSound: 'The film’s music was given in the chat too: another computer plays the film without it.',
   sharedNoLan: 'This computer has no network address right now, so there is nothing to share on.',
   // VIBE_REDESIGN_PLAN C3: the panel's header in one line; what a person sets less often sits under ⋯.

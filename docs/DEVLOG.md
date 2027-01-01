@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (17:46), by day: **Share on the LAN keeps its address; Stop sharing ends the visitors' connections** (branch `small-240`, for v0.2.40)
+
+- **Asked** (owner, 2027-01-01): *"yes for the same adress"*. Until now each press took the number the system gave, so a headset's address, and its line in `chrome://flags`, were typed again each time.
+- **Now** a project has its number, chosen once in 20000–32767 and kept in `DATA_DIR/lol-studio/share-ports.json`: below what Linux (32768), Windows and a Mac (49152) hand out by themselves, above the last one a browser refuses (10080),
+  away from the farm's, ComfyQ's and the block WSL takes here. Every number a project was given stays its own, so an old address never opens another project. Films go the same way: LOL Motion has no share of its own.
+- **Another program on that number:** another one is taken and kept, and the line under the button says it. On Windows a listen on every address **succeeds** beside a program that is on `::` (Node's own default) or on one address alone:
+  measured here, the visitor then gets our page and the other program loses its own, or the reverse. So each address is tried first (`heldElsewhere`).
+- **Found on the way, in every version until now:** *Stop sharing* closed the door to new visitors only. A connection that was loading a file was given the next ones for as long as it lasted (a stand-in server, then the real one: the connection still open 3 s after Off). It is cut now.
+- **Checked:** three units, red on the code of before (`studio.test.mjs`); `k24` (off and on, then another program on the number) and `k67` (a shared film); by hand on this computer's real address: off and on with a visitor's page open, two other starts of the program killed
+  with a visitor there, a program on `::`: the same address each time but the last. **Not checked:** a Mac, Linux, a headset, Windows' firewall (off on this computer).
+- **What the address protects:** nothing has changed there, it has no secret in it, only this computer's address and the number. What changes: an address given last week opens the same project again when the person shares it again; until now it opened nothing.
+
 ## 2027-01-01 (10:02), by day: Neon settled, and two faults of ours that its check brought out: a model picked at the wrong moment was put back, and a good shot was accused
 - **Neon was the cause.** On `1c105a7e`, three of GitHub's Macs ran `k51-b` then `k51-d` in one client, 30 times (run 53115030032): **no loss of the graphics program in 30 runs, 46 in 51 before.** `k51-d`, 30 of 30.
 - **One `k51-b` of the 30 was red, for another reason.** The note left in it for that day said so: the look at the film had its picture, and an answer that could not be read. It had gone to another model of the farm than the one just picked.
