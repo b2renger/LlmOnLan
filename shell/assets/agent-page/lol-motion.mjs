@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, own: ((text: string) => string)|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs); `own`, for a shot that LlmOnLan draws from a person's table (lol-chart.mjs): what may be said in place of a text of it. Nothing of such a shot is said to the page check, and it is in no picture the farm's model looks at */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, own: ((text: string) => string)|null, lettered: Function|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs); `own`, for a shot that LlmOnLan draws from a person's table (lol-chart.mjs): what may be said in place of a text of it. Nothing of such a shot is said to the page check, and it is in no picture the farm's model looks at */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -194,7 +194,7 @@ export async function film(o) {
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
     const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
-    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, own: /** @type {any} */ (s).own || null, grounds: new Set() });
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, own: /** @type {any} */ (s).own || null, lettered: /** @type {any} */ (s).lettered || null, grounds: new Set() });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -252,6 +252,7 @@ export async function film(o) {
     if (!s || (veiled && s.own)) return;
     const o = of(s);
     if (s.hand && hands) await s.hand(to.g, t, o, () => s.draw(to.g, at, o), hands); else await s.draw(to.g, at, o);
+    if (s.lettered && !one && !veiled) s.lettered(to.g, at);   // the words over a picture or a clip: not in what goes to another program, nor to the farm's model
     if (hands === 2) darken(to.g, dark = blackAt(t, s.seconds, s.black));   // not what a drawing is made over, or it would be there twice
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();

@@ -33,6 +33,13 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
 - **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the controller's and the film panel's units, 63 passed; lint 0.
 
+## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
+
+The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
+
+- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
+- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
+
 ## 2027-01-01 (02:05): **v0.2.39, what a reader found in LOL Motion: another computer hidden in a file's address, a film on the share, a dark logo, a picture's name** (branch `rev-share`)
 
 - **An address could still hide another computer.** The check knew two slashes; Blender takes off any number, takes `\??\` as Windows does, joins an address of two halves, plays a film or a row of pictures from its path even when it is packed, and follows a film that is a list of others (`.m3u8`, `.m3u`: those names only, heard with seven others). Its `.obj` reader takes any letter over 127, a `+` or a number too large in an `.mtl` for a blank. One rule now for `.blend`, `.obj` and `.gltf` (`_host`, [client.md](context/client.md)); in doubt, refused.
@@ -46,13 +53,6 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **Not a fault:** three.js missing in a film shared before its Preview was opened. Share is in the panel, whose opening shows the Preview, which copies it (`k67`, the copy taken away first).
 - **Checked:** each of these red on the code of before, then green (the sentence by Share and the forms' pattern are new names, red for want of them); 251 units of the ten files concerned, 1 failed (the picture of tutorial 70, still to be taken); harness `k24` (the share), `k51-c`, `k51-d`, `k51-o`, `k61`, `k62`, `k67`; lint 0. The turntable and the logo have no scenario in the harness: drawings and a unit. **Not looked at:** Safari, Firefox and a phone on the share; a second computer for real (the browser leads the address to this one); a Mac.
 
-## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
-
-The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
-
-- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
-- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
-
 ## 2027-01-01 (01:54), by night: **on a French computer, a film begins in French** (branch `film-language`, for v0.2.39)
 
 Found by the session that measures the films, in the real client on this computer (Windows in French): the ready-made films opened in English, always, and a new film began with `lang: "en"`.
@@ -61,6 +61,22 @@ Found by the session that measures the films, in the real client on this compute
 - **Also in v0.2.38,** for a new film: the language of its page decides the words of the player, the figures' comma and the language the faults are written in, unless the agent changed it.
 - **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
 - **Not checked:** a Mac in French, a computer whose first language is neither.
+
+## 2026-12-31 (23:36) to 2027-01-01 (02:18), by night: **words over a picture or a clip, in the film's style** (branch `motion-over`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 8, approved by the owner at 17:48. How it works, and what it leaves out: [client.md](context/client.md) ▸ *Words over a picture or a clip*.
+
+- **Built:** `"words"` in the line of a shot whose picture is a file, one field under **Words on screen** (also for a card of ComfyQ, and before the picture is there), and the film's page writes them over it. Typing asks nothing of the agent nor of the farm. They stay with a new take, another style, one's own colours, and a list the agent wrote without them. The guides did not grow by a byte: the agent is told in the message, only in a film that has such a shot.
+- **The ground is measured, once:** eight looks at what is under the words, from their arrival to the end of the shot; 95 % of the points at 4.5 to 1, for each size of letters, at every look, or the words get a ground. So nothing flickers while a clip moves.
+- **Seen on ten sources** made for it (night, snow, a market, bands, leaves, a dawn, a window, a stage, a sunset, a concrete wall; eight clips, two pictures; eight wide, two tall), in the sixteen palettes of the eight styles, and corrected from the sheets: at 3 to 1 the small line was weak on grey concrete; a stripe of the picture showed between the two grounds; in *Comic* the film's check said 16 times that a title was hard to read, which was on a ground already; in *Clay*, on a tall picture, the first and last letters of several lines stood out of their ground, whose corners were too round. Found by reading: a lamp behind the small line alone did not count.
+- **A film without `words` is what it was:** the same 3.9 million calls to the canvas with the library of before and with this one, over the ready-made films and every palette; and 198 pictures of films made of these clips, in six styles, pixel for pixel.
+- **The time:** a film of eight such shots is ready in 1.4 to 2 s on the processor, in place of 0.2 s without words: eight looks at each clip.
+- **Run on this computer:** the whole units on Electron's Node after the merge of `next-239` (01:31-01:34, before the corners of *Clay*; the units of the films again after): 2,598 green, 1 red, the pictures of the new tutorials that are not taken yet, red before this work too; lint 0; build. The harness, one scenario after another: `k68` by real clicks and keys, then `k51-c`, `e`, `f`, `k59` (both), `k61-a`, `k61-b`, `k62`, `k63`, `k64`, 11 green, drawn by the processor, before that merge. After it, on the graphics card: the same, with `k51-b`, `k60` and `k61-c`, green, but `k61-b`, green 2 times in 3: it counts the looks sent to the model and wants four, and found three. **The same, word for word, on `next-239` without this work** (1 time in 2): not corrected here. `k68` was red once: it waited for a picture that the film had asked ComfyQ for by itself.
+- **Over a clip that a card made of the person's table** (`k62`, after the merge): the words are in the film, and the clip stays what it was for the rest: read at the table's own address, its picture said to be of a table, and the look's picture the same with words and without.
+- **Words on a shot with a program, or on a chart,** are not read: these have their own. They wait in the line, and show if the shot gets a file.
+- **Seen in passing, not touched:** in *Comic*, the check judges a title by the colour of plain letters, not by its yellow, so a drawn title on a dark place can get a ground it does not need, or a remark that is false. Correcting it changes films of today.
+- **To know:** eight looks are 1.4 s apart in a shot of ten seconds: a flash between two of them is not seen.
+- **Not checked:** a real clip of ComfyQ or Blender; the farm's model told how to write such words; the ten clips on a graphics card; a Mac; EffectCraft and AniCraft on such a shot (the pictures they are given are the same with and without words, `k68`). **Not good enough yet:** one place for everyone, at the bottom left: on a tall picture a long title hides the lower half of it.
 
 
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
