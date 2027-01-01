@@ -1,0 +1,90 @@
+--- a/farm/src/pysvc/server.py
++++ b/farm/src/pysvc/server.py
+@@ -149,6 +149,35 @@
+     return s.strip()
+ 
+ 
++SHORT_SECTION = 500   # half of a piece
++
++
++def _table(rows):
++    """Rows of cells as a Markdown table, the first one naming the columns. One column is a frame around a text: the text alone."""
++    if max((sum(map(bool, r)) for r in rows), default=0) < 2:
++        return "\n".join(c for r in rows for c in r if c)
++    rows = [["<br>".join(c.replace("|", "\\|").split("\n")) for c in r] for r in rows if any(r)]
++    head = "| " + " | ".join(rows[0]) + " |\n" + "|---" * len(rows[0]) + "|"
++    return "\n".join([head, *("| " + " | ".join(r) + " |" for r in rows[1:])])
++
++
++def _mark_headings(parts):
++    """Lines as (level, text), 0 for the text, into Markdown. Open WebUI starts a new piece at every "#": a heading whose
++    section is short is in bold instead, or its three lines would be searched alone, without what they belong to."""
++    out = []
++    for i, (level, text) in enumerate(parts):
++        if level:
++            text = " ".join(text.split())
++            under = 0
++            for deeper, t in parts[i + 1:]:
++                if 0 < deeper <= level or under >= SHORT_SECTION:
++                    break
++                under += len(t)
++            text = f"\n{'#' * min(level, 6)} {text}" if under >= SHORT_SECTION else f"\n**{text}**"
++        out.append(text)
++    return "\n".join(out).strip()
++
++
+ def _word_tag(e):
+     return e.tag.rsplit("}", 1)[-1] if isinstance(e.tag, str) else ""
+ 
+@@ -211,6 +240,26 @@
+     return out
+ 
+ 
++def _word_cell(tc, notes):
++    """A cell's lines, a table inside it line by line. Its empty lines stay: they set the lines of two columns side by side."""
++    lines = []
++    for tag, e in _word_blocks(tc):
++        lines += [_word_text(p, notes).strip(" ") for p in ([e] if tag == "p" else e.iter(e.tag[:-3] + "p"))]
++    return "\n".join(lines).rstrip()
++
++
++def _word_level(p):
++    """A paragraph's place in the outline, its own or its style's: 1 to 9, 0 for the text, -1 for a line of the table of contents."""
++    found, style = p._p.xpath("./w:pPr/w:outlineLvl/@w:val"), p.style
++    if (style.name or "").lower().startswith("toc "):
++        return -1
++    if style.name == "Title":
++        return 1
++    while not found and style is not None:
++        found, style = style.element.xpath("./w:pPr/w:outlineLvl/@w:val"), style.base_style
++    return (int(found[0]) + 1) % 10 if found else 0   # 9 is Word's "body text"
++
++
+ def _extract_docx(path):
+     import docx  # python-docx
+     d = docx.Document(path)
+@@ -218,13 +267,19 @@
+     parts = []
+     for tag, e in _word_blocks(d.element.body):
+         if tag == "p":
+-            parts.append(_word_text(e, notes).strip())
++            text, level = _word_text(e, notes).strip(), _word_level(docx.text.paragraph.Paragraph(e, d))
++            if level >= 0 and text:
++                parts.append((level if len(text) <= 200 else 0, text))   # longer: a paragraph that was given a heading's look
+             continue
++        rows = []
+         for row in docx.table.Table(e, d).rows:
+-            cells = ["\n".join(filter(None, (_word_text(x, notes).strip() for k, x in _word_blocks(c._tc) if k == "p"))) for c in row.cells]
+-            if any(cells):
+-                parts.append(" | ".join(cells))
+-    return "\n".join(filter(None, parts))
++            cells, seen = [], None
++            for c in row.cells:   # python-docx gives a cell merged over three columns three times
++                cells.append("" if c._tc is seen else _word_cell(c._tc, notes))
++                seen = c._tc
++            rows.append(cells)
++        parts.append((0, f"\n{_table(rows)}\n"))
++    return _mark_headings(parts)
+ 
+ 
+ def _smartart(blob):

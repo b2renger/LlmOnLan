@@ -1,6 +1,6 @@
 # Better answers from a person's documents
 
-Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. **And, 2027-01-01 (18:53), for steps 3, 4 and 5**: *"yes for very large collections yes, but we need a switch not for a class but for individuals"* (step 4, so step 3 before it), *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"* (step 5, [its plan](EXPLORE_DOCUMENTS_PLAN.md)). **Steps 0 and 1 are done** (2027-01-01, on the branch of farm v0.0.75, [the page](../reports/2027-01-01-1947-forty-questions-in-french-on-documents.html)): with the whole text 39 then 40 right of 40, searched 27 then 30 found of 34; nine faults of the reader corrected; Excel, PowerPoint and web pages keep their shape; **Word’s headings and tables did not pass**, in three forms, and are not in. Step 2 (PDF) is being built.
+Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. **And, 2027-01-01 (18:53), for steps 3, 4 and 5**: *"yes for very large collections yes, but we need a switch not for a class but for individuals"* (step 4, so step 3 before it), *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"* (step 5, [its plan](EXPLORE_DOCUMENTS_PLAN.md)). **Steps 0 and 1 are done** (2027-01-01, on the branch of farm v0.0.75, [the page](../reports/2027-01-01-1947-forty-questions-in-french-on-documents.html)): with the whole text 39 then 40 right of 40, searched 27 then 30 found of 34; nine faults of the reader corrected; Excel, PowerPoint and web pages keep their shape; **Word’s headings and tables did not pass**, in three forms, and are not in. Step 2 (PDF) is done the same evening: a PDF’s tables are kept, its headers, feet and headings did not pass.
 
 The owner, 2026-12-31 22:28: *"have a look at weknora … see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent"*.
 The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). In short: not the product, not its agent, its ideas.
@@ -16,6 +16,8 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 
 - **On a small farm, a long file was sent whole:** 40,624 characters with the first question, now 10,175 (client v0.2.39).
 - **A Word document's tables were read at its end,** under the wrong heading (the next farm).
+- **Steps 0 and 1, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *A school's documents in French*; for the next farm): the bench is in [runs/doc-bench](../spike/runs/doc-bench/README.md). Excel, PowerPoint and HTML passed the rule and are in the reader, with nine faults corrected; **Word's headings and tables did not pass**, in three forms, and are not. With the whole text, the school's farms' way, the answers were right 39 times of 40 before: what is gained is for small farms.
+- **Step 2, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *The same documents, PDF*; for the next farm): **a PDF's tables are read as rows** and passed the rule (a table of crosses that no answer could read now is). **Headers and feet, and headings by the size of the letters, did not pass**, in three forms each, and are not in the reader: a foot that names the document is what lets a small farm find its passages.
 
 ## The steps
 
@@ -23,12 +25,27 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 |---|---|---|---|
 | **0** | **A bench in French.** 10 to 15 public documents (Word, PowerPoint, Excel, PDF, scanned), about 40 questions of five kinds: direct, over several passages, over several documents, in other words than the text, and **with no answer in the documents**. Kept in the repository | M | Today's state is measured: is the right passage in the first 5 and the first 8, is the answer right |
 | **1** | **The farm's reader keeps the shape.** Word: headings marked, tables as tables. Excel: the column names repeated every few rows. Then PowerPoint's titles and HTML's headings | S | The bench is better by more than three questions, or the same with nothing worse |
-| **2** | **PDF:** headings from the size of the letters, tables, repeated headers removed. If more than 40 % of the lines look like headings, none is marked (WeKnora's rule) | M | The same, and no wrong heading in the bench's PDFs |
+| **2** | **PDF:** headings from the size of the letters, tables, repeated headers removed. If more than 40 % of the lines look like headings, none is marked (WeKnora's rule). **Done 2027-01-01: the tables are kept; headers and feet, and headings, did not pass** | M | The same, and no wrong heading in the bench's PDFs |
 | **3** | **A knowledge base too big for the room is searched instead of failing.** It changes the owner's choice of 2026-11-20 (whole documents), so: measure, then ask | S to write, M to measure | The measure is in front of the owner |
 | **4** | **A reranker on the farm:** a small model that reads the question with thirty passages and keeps the best eight. The question and the passages would go to it, kept nowhere: **a new sentence in the privacy page, shown to the owner before it ships**. Off at first, behind a switch for one or a few people, not for a class (owner, 2027-01-01). Only after step 3 | M | The bench says it is worth its memory beside the main model |
-| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only, so the search sends nothing new; **the reading does:** the folder's Word, PowerPoint, Excel and PDF files go to the farm's reader, which needs a sentence in the privacy page, the owner's yes. Approved, plan and build (owner, 2027-01-01). **Its step 1, LOL Vibe, is built and not released** | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
+| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only, so the search sends nothing new; **the reading does:** the folder's Word, PowerPoint, Excel and PDF files go to the farm's reader, which needs a sentence in the privacy page, the owner's yes. Approved, plan and build (owner, 2027-01-01). **Its steps 1 and 2, LOL Vibe and LOL Computer, are built and not released** | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
 
 With 40 questions, one question is 2.5 points: a difference of two or three proves nothing.
+
+### Step 3, how it is measured (written 2027-01-01, before any run)
+
+**Read in Open WebUI 0.14.3** (`utils/tools.py`, `utils/middleware.py`): a collection attached with **#** is put in the conversation whole, because our setting is whole documents. A collection that is
+**not attached** is open to the model all the same, by seven tools of Open WebUI's own (`query_knowledge_bases`, `query_knowledge_files`, `grep_knowledge_files`, `view_file`…). So for a very large collection the
+answer may be a sentence in the tutorial, *name it, do not attach it*, with no code.
+
+The 200 documents and the 20 hard questions of [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md), in one collection, in the real client, on a school farm, each question in a new chat:
+- **A, attached,** as today. Expected: too big, and what the person then reads is written down.
+- **B, not attached,** its name in the question.
+- **C, attached, with the search** (`RAG_FULL_CONTEXT=false`, 8 passages): what a small farm does today.
+
+Counted: right answers, the tokens read, the seconds, and whether the document named as the source is the right one.
+**Rule:** B is the answer if it is right 16 times of 20 or more and within two of the better of B and C. Then step 3 is a tutorial, and the choice of 2026-11-20 (whole documents) stays. If only C passes, the
+question goes to the owner: search instead of whole documents when a collection is too big. Step 4's sorting model is then tried on the questions that the better way misses, and only if there are four or more.
 
 ## Not to copy
 
