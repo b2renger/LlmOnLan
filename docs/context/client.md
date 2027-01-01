@@ -369,7 +369,9 @@
   ends off. A page that goes away in the middle leaves no file open (`util.ts` ▸ `sendFile`, 2026-12-31, v0.2.37; until then
   Windows refused every later save of that file until LlmOnLan was closed). The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
   the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2; v0.2.25): a page that shows one of those
-  pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
+  pictures shows it on this computer only. **A film on the share** is opened at `http://…`, where a browser gives a page no `VideoDecoder` and no `ImageDecoder` (they are for https and for this computer): a clip, a shot of Blender or ComfyQ and an `effect.mp4` then play through a `<video>`
+  sent to each moment (`played` in `lol-motion.mjs`): slower, and a picture is that of its moment or the one beside it, where the decoder gives the exact one; a drawing of AniCraft shows its first picture, still; a music or a voice kept in `refs/` is left out (a shot with no `seconds`, as long as its voice, lasts 3 s there), and a shot that needs a picture of `refs/` says that it is not
+  there. The page cannot write an `.mp4` there. The line under **Share on the LAN** names the shots concerned (`staysHere` in `projects/film.mjs`). Harness `k67`. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 111–135 MB as v0.2.28 ships them, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
   the **Computer** (next bullet). **LOL Vibe was named LOL Chat until 2026-09-27** (owner): only what a person

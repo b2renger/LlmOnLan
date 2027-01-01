@@ -124,12 +124,13 @@ const bunny = () => import(/** @type {any} */ ('/lol-mediabunny.mjs'));
 /** A video of the project (mp4, webm, mov): `const c = await clip('vague.mp4')` before film(), then in draw, which becomes async,
  * `k.photo(g, await c.at(t))`. Every picture is the exact one of that moment. @param {string} file */
 export async function clip(file) {
-  const M = await bunny();
-  const input = new M.Input({ source: new M.BlobSource(await bytes(file)), formats: M.ALL_FORMATS });
+  const M = await bunny(); const blob = await bytes(file);
+  const input = new M.Input({ source: new M.BlobSource(blob), formats: M.ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
   if (!track) throw new Error(say.gone(file));
-  const sink = new M.CanvasSink(track);
   const seconds = await track.computeDuration();
+  if (typeof VideoDecoder === 'undefined') return played(blob, seconds, track.displayWidth, track.displayHeight);
+  const sink = new M.CanvasSink(track);
   /** @type {any} */ let frames = null; /** @type {any} */ let now = null; /** @type {any} */ let next = null;
   return {
     seconds, width: track.displayWidth, height: track.displayHeight,
@@ -147,6 +148,17 @@ export async function clip(file) {
       return now.canvas;
     },
   };
+}
+/** The same, by a <video>: a browser gives its decoder to https and to this computer only, and a film shared on the network is opened at http://… It is sent to each moment, and what it shows there is
+ * drawn: slower, and the picture where the browser stops, that of the moment or the one beside it. @param {Blob} blob @param {number} seconds @param {number} width @param {number} height */
+async function played(blob, seconds, width, height) {
+  const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; const c = document.createElement('canvas'); c.width = width; c.height = height; const g = /** @type {G} */ (c.getContext('2d')); let last = -1;
+  const till = (/** @type {string} */ on, /** @type {() => void} */ go) => new Promise((ok, no) => { v.addEventListener(on, ok, { once: true }); v.onerror = () => no(new Error((v.error && v.error.message) || 'video')); go(); });
+  await till('loadedmetadata', () => { v.src = URL.createObjectURL(blob); });
+  return { seconds, width, height, async at(/** @type {number} */ t) {
+    const want = clamp(t, 0, Math.max(0, seconds - 0.001)); if (want === last) return c;
+    await till('seeked', () => { v.currentTime = want + 0.001; }); g.clearRect(0, 0, width, height); g.drawImage(v, 0, 0, width, height); last = want; return c;      // a moment more: at 0.0333 it would still show the picture before
+  } };
 }
 
 /** @type {Map<string, Promise<AudioBuffer>>} */ const heard = new Map();

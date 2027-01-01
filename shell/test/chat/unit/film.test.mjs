@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, LETTERS, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
+import { staysHere, STYLES, LETTERS, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, askFaults, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, LOOK_WORDS, MOST, atOnce, onlyDraws, keepChanges, wantsComfyq, notesOf, notedIn, followed, withoutNotes } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -265,6 +265,15 @@ export default (/** @type {any} */ test) => {
     const now = followed({ shots: [{ ...s, notes: [{ at: 1, what: 'no people' }] }] }, [{ id: '01-a', at: 1, what: 'no people', picture: undefined }]).shots[0];
     assert.equal(toldOf(now, 'picture'), ''); const q = askTold({ ...film, shots: [now] }, now, 'picture'); assert.match(q, /number 1: A beach\.\n  Then the person asked for this[\s\S]*Seen at 1 s: no people[\s\S]*What was written before[\s\S]*Cut paper\. A beach\./);
     assert.equal(toldOf({ ...now, ...tellIt(now, 'picture', 'New.') }, 'picture'), 'New.');
+  });
+
+  test('share: what of a film another computer does not get: the shots that use refs/, by the look too, its music, and a drawing that moves', async () => {
+    const shot = (/** @type {string} */ id, more = {}) => ({ id, name: `Plan ${id}`, seconds: 2, ask: 'x', ...more }); const files = /** @type {Record<string, string>} */ ({ 'look.mjs': "export const ink = '#111'; // nothing of refs/ here", 'shots/a/shot.mjs': "const p = await picture('refs/logo.png', { cut: true });", 'shots/b/shot.mjs': "// the photo of refs/ is not used\nexport default () => ({ draw() {} });", 'shots/c/shot.mjs': 'const v = { sound: "./refs/voix-1.wav" };', 'shots/d/shot.mjs': "picture('refs/old.png')", 'shots/e/scene.py': "'refs/x.png'" });
+    const read = async (/** @type {string} */ at) => files[at] || ''; const film = { shots: [shot('a'), shot('b', { over: true }), shot('c'), shot('d', { file: 'clip-1.mp4', maker: 'comfyq' }), shot('e', { maker: 'blender', blender: { from: 'refs/blender/scene-1.md' } }), shot('f', { chart: { table: 'table-1' } })] };
+    assert.deepEqual(await staysHere(film, read), { shots: ['Plan a', 'Plan c'], sound: false, still: ['Plan b'] });
+    assert.equal((await staysHere({ ...film, sound: { file: 'refs/musique.mp3', volume: 0.2 } }, read)).sound, true); assert.equal((await staysHere({ ...film, sound: ['sounds/a.mp3', 'refs/b.mp3'] }, read)).sound, true); assert.equal((await staysHere({ ...film, sound: 'sounds/a.mp3' }, read)).sound, false);
+    files['look.mjs'] = 'export const logo = await picture(`refs/logo.png`);'; assert.deepEqual((await staysHere(film, read)).shots, ['Plan a', 'Plan b', 'Plan c'], 'the look is in every shot that is drawn here');
+    assert.deepEqual(await staysHere({ shots: [] }, read), { shots: [], sound: false, still: [] });
   });
 
   test('notes: the picture of a moment is taken from the page as a JPEG only', () => {
