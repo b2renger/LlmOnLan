@@ -10966,6 +10966,16 @@ test('Strata\'s setup of a second model: its engine and its files only, beside t
         assert.deepEqual([s.halfWay(root, qwen), s.behind(root), s.missingBytes(root, qwen) >= qwen.engine.bytes, s.halfWay(root, glimmer)], [true, true, true, false]);
         asked.length = 0; await assert.rejects(run(qwen, { serving: () => qwen }), /Switch to another engine first/); assert.deepEqual(asked, []);
         await run(qwen); assert.deepEqual([asked, s.halfWay(root, qwen), s.behind(root)], [[qwen.engine.file], false, false]);
+        // Just after a stop its own programs still hold their files: waited for, and the one before is never half deleted.
+        const held = (ms) => { const c = require('child_process').spawn(path.join(root, 'app', 'python', 'python.exe'), ['-e', `console.log(1); setTimeout(() => {}, ${ms})`], { cwd: path.join(root, 'app'), stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }); const over = new Promise((r) => c.on('close', r)); return new Promise((r) => c.stdout.once('data', () => r({ over }))); };
+        const older = () => { fs.writeFileSync(path.join(root, 'app', 'VERSION'), '0.1.98\r\n'); return path.join(root, 'app', 'VERSION'); };
+        const list = () => fs.readdirSync(path.join(root, 'app'), { recursive: true }).length;
+        let v = older(); let end = await held(1500);
+        await run(qwen); assert.deepEqual([fs.readFileSync(v, 'utf8').trim(), fs.existsSync(path.join(root, 'app.old'))], [s.VERSION, false]); await end.over;
+        if (process.platform === 'win32') {   // elsewhere a folder in use can be moved
+            v = older(); const whole = list(); end = await held(2500);
+            await assert.rejects(run(qwen, { heldMs: 300 }), /still in use \(E[A-Z]+\), so it was not replaced\. Wait a minute, then download again/); assert.deepEqual([list(), fs.readFileSync(v, 'utf8').trim()], [whole, '0.1.98']); await end.over;
+        }
         s.removeTree(path.join(root, 'app')); assert.equal(s.halfWay(root, qwen), true, 'its program gone: the same way back');
     } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
 });

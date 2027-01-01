@@ -433,7 +433,7 @@ function removeTree(p) {
 }
 
 // All the setup and Strata itself make in the farm's folder, beside the models.
-const MADE = ['app', 'app.part', 'data', 'home', 'local', 'roaming', 'tmp'];
+const MADE = ['app', 'app.part', 'app.old', 'data', 'home', 'local', 'roaming', 'tmp'];
 
 /** Delete one model from `root`: its files, its engine and what Strata prepared for it. The others stay. The mark first: a removal cut short never leaves it beside an engine half gone. */
 function removeModel(root, m) {
@@ -467,7 +467,7 @@ function removeFiles(root) {
  * (storage.js), ensurePack (basaltSetup.js), serving() (the model Strata runs now, else false; asked again before anything there is replaced), say(text, pct). Uses no graphics memory but for the seconds Strata tries an engine it installs.
  * Returns the `external` block. ponytail: a dropped download starts that file over, as Basalt's.
  */
-async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { download, extract, sha256File, freeBytes, ensurePack, serving = () => false, say = () => {} }) {
+async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { download, extract, sha256File, freeBytes, ensurePack, serving = () => false, say = () => {}, heldMs = 15000 }) {
     const why = whyNot(hw, platform, arch, model);
     if (why) throw new Error(why);
     const old = outdated(root);
@@ -494,9 +494,19 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
         const part = path.join(root, 'app.part');
         removeTree(part);
         await extract(zip, part);
-        if (serving()) { removeTree(part); fs.rmSync(zip, { force: true }); notUnder(true); }
-        removeTree(path.join(root, 'app'));
-        fs.renameSync(part, path.join(root, 'app'));
+        // The one before is put aside in one move, whole or not at all: for a moment after a stop, Strata's own programs still hold their files (seen on 2027-01-02), and a folder
+        // half deleted starts nothing.
+        const app = path.join(root, 'app'); const aside = path.join(root, 'app.old');
+        removeTree(aside);
+        for (const until = Date.now() + heldMs; fs.existsSync(app);) {
+            if (serving()) { removeTree(part); fs.rmSync(zip, { force: true }); notUnder(true); }
+            try { fs.renameSync(app, aside); } catch (e) {
+                if (Date.now() > until) throw new Error(`Strata's program in ${root} is still in use (${e.code}), so it was not replaced. Wait a minute, then download again.`);
+                await new Promise((r) => setTimeout(r, 250));
+            }
+        }
+        fs.renameSync(part, app);
+        try { removeTree(aside); } catch { /* still held: gone with the next update, or with Remove */ }
         fs.rmSync(zip, { force: true });
         if (!fs.existsSync(python(root))) throw new Error('Strata\'s archive did not hold its program.');
     }
