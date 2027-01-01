@@ -43,10 +43,13 @@ export default [{
         await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') && window.LolChat.app.farm.get().present ? true : null));
 
         // Before the film is made. The form begins with the colours that are on; Cancel is back to them.
-        h.eq(await options(h, `${HOME}.film-colours`), ['Red', 'Red', 'Night', 'Your colours…']); await last(h, `${HOME}.film-colours`);
+        h.eq(await options(h, `${HOME}.film-colours`), ['Red', 'Red', 'Night', 'Your colours…']);
+        // A slow computer: the form is there before the store has said whether there are last colours (GitHub's Mac, 2027-01-01: their button showed for an instant).
+        await h.eval(() => { const r = window.LolChat.app.repo; const was = r.kvGet; r.kvGet = async (/** @type {any[]} */ ...x) => { const v = await was.apply(r, x); await new Promise((ok) => setTimeout(ok, 400)); return v; }; window.kvQuick = () => { r.kvGet = was; }; return true; });
+        await last(h, `${HOME}.film-colours`);
         await h.waitFor((/** @type {string} */ s) => (document.querySelector(`${s}.film-own:not([hidden]) .film-own-code`) ? true : null), { args: [HOME] });
         h.eq(await codes(h, HOME), ['#f2ebdf', '#17151a', '#e4362b', '#1f4fa3', '#f5b61a']); h.eq(await says(h, HOME), '');
-        h.eq(await h.eval((/** @type {string} */ s) => [...document.querySelectorAll(`${s}.film-own .chat-proj-btn`)].filter((b) => !(/** @type {any} */ (b).hidden)).map((b) => b.textContent), HOME), ['Cancel'], 'no last ones yet, and nothing to draw');
+        h.eq(await h.eval((/** @type {string} */ s) => [...document.querySelectorAll(`${s}.film-own .chat-proj-btn`)].filter((b) => !(/** @type {any} */ (b).hidden)).map((b) => b.textContent), HOME), ['Cancel'], 'no last ones yet, and nothing to draw'); await h.eval(() => { window.kvQuick(); return true; }); await h.sleep(500);      // the form of then has had its answer
         await h.input.click(`${HOME}.film-own-cancel`); h.eq(await options(h, `${HOME}.film-colours`), ['Red', 'Red', 'Night', 'Your colours…']);
         await last(h, `${HOME}.film-colours`); await h.waitFor((/** @type {string} */ s) => (document.querySelector(`${s}.film-own:not([hidden])`) ? true : null), { args: [HOME] });
 
