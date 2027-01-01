@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Board</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f0f2f5; margin: 20px; }
+  h1 { margin: 0 0 16px; }
+  .board { display: flex; flex-wrap: wrap; gap: 16px; }
+  .column { background: #e2e4e9; border-radius: 8px; padding: 12px; width: 300px; max-width: 100%; box-sizing: border-box; }
+  .column h2 { margin: 0 0 10px; font-size: 16px; text-transform: uppercase; color: #555; }
+  .cards { min-height: 60px; display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 6px; padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.15); cursor: grab; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card.dragging { opacity: .4; }
+  .card button { border: none; background: none; color: #c00; cursor: pointer; font-size: 16px; }
+  form { margin-top: 10px; display: flex; gap: 6px; }
+  form input { flex: 1; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+  form button { padding: 6px 12px; border: none; background: #3b82f6; color: #fff; border-radius: 4px; cursor: pointer; }
+  .column.over { outline: 2px dashed #3b82f6; }
+  .card.ghost { position: fixed; pointer-events: none; z-index: 10; opacity: .8; width: 200px; }
+</style>
+</head>
+<body>
+<h1>Kanban Board</h1>
+<div class="board" id="board"></div>
+
+<script>
+const COLUMNS = ['To do', 'Doing', 'Done'];
+// ponytail: localStorage persistence, whole board rewritten on every change — fine for a small group board
+let cards = JSON.parse(localStorage.getItem('kanban') || '[]'); // [{id, text, col}]
+let draggedId = null;
+
+function save() { localStorage.setItem('kanban', JSON.stringify(cards)); }
+
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  COLUMNS.forEach(col => {
+    const el = document.createElement('div');
+    el.className = 'column';
+    el.dataset.col = col;
+    el.innerHTML = `<h2>${col} <span>(${cards.filter(c => c.col === col).length})</span></h2>`;
+    const list = document.createElement('div');
+    list.className = 'cards';
+    cards.filter(c => c.col === col).forEach(card => {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.draggable = true;
+      d.dataset.id = card.id;
+      const span = document.createElement('span');
+      span.textContent = card.text;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.title = 'Delete card';
+      del.onclick = () => { cards = cards.filter(c => c.id !== card.id); save(); render(); };
+      d.append(span, del);
+      d.addEventListener('dragstart', () => { draggedId = card.id; d.classList.add('dragging'); });
+      d.addEventListener('dragend', () => { draggedId = null; d.classList.remove('dragging'); });
+      list.appendChild(d);
+    });
+    el.appendChild(list);
+
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('over');
+      const card = cards.find(c => c.id === draggedId);
+      if (card) { card.col = col; save(); render(); }
+    });
+
+    const form = document.createElement('form');
+    form.innerHTML = `<input name="text" placeholder="New card…" required><button type="submit">Add</button>`;
+    form.onsubmit = e => {
+      e.preventDefault();
+      const t = form.text.value.trim();
+      if (!t) return;
+      cards.push({ id: Date.now() + Math.random(), text: t, col });
+      save(); render();
+    };
+    el.appendChild(form);
+    board.appendChild(el);
+  });
+}
+render();
+
+// Touch drag: HTML5 drag events never fire on touch screens, so mirror the mouse
+// behaviour with touch events. Listeners are delegated on #board (columns are rebuilt on every render).
+const board = document.getElementById('board');
+let touchDrag = null; // { id, text, startX, startY, dragging }
+function columnAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el && el.closest('.column');
+}
+function makeGhost(text, x, y) {
+  const g = document.createElement('div');
+  g.id = 'ghost';
+  g.className = 'card ghost';
+  g.textContent = text;
+  g.style.left = (x - 100) + 'px';
+  g.style.top = (y - 20) + 'px';
+  document.body.appendChild(g);
+}
+board.addEventListener('touchstart', e => {
+  const cardEl = e.target.closest('.card');
+  if (!cardEl || e.target.closest('button')) return; // a tap on ✕ deletes, it does not drag
+  const x = e.touches[0].clientX, y = e.touches[0].clientY;
+  touchDrag = { id: cardEl.dataset.id, text: cardEl.querySelector('span').textContent, startX: x, startY: y, dragging: false };
+  // long-press lifts the card; a quick swipe over a card scrolls the page instead
+  touchDrag.timer = setTimeout(() => { touchDrag.dragging = true; makeGhost(touchDrag.text, touchDrag.startX, touchDrag.startY); }, 300);
+}, { passive: true });
+board.addEventListener('touchmove', e => {
+  if (!touchDrag) return;
+  const t = e.touches[0];
+  if (!touchDrag.dragging) {
+    if (Math.hypot(t.clientX - touchDrag.startX, t.clientY - touchDrag.startY) < 10) return; // still waiting for the long-press
+    clearTimeout(touchDrag.timer);
+    touchDrag = null; // it was a scroll, not a drag
+    return;
+  }
+  e.preventDefault(); // stop the page scrolling once the card is lifted
+  const g = document.getElementById('ghost');
+  if (g) { g.style.left = (t.clientX - 100) + 'px'; g.style.top = (t.clientY - 20) + 'px'; }
+  board.querySelectorAll('.column.over').forEach(c => c.classList.remove('over'));
+  const colEl = columnAt(t.clientX, t.clientY);
+  if (colEl) colEl.classList.add('over');
+}, { passive: false });
+board.addEventListener('touchend', e => {
+  if (!touchDrag || !touchDrag.dragging) { clearTimeout(touchDrag?.timer); touchDrag = null; return; }
+  const t = e.changedTouches[0];
+  const colEl = columnAt(t.clientX, t.clientY);
+  const card = cards.find(c => String(c.id) === touchDrag.id); // ids round-trip through JSON as numbers, dataset ids are strings
+  if (colEl && card) { card.col = colEl.dataset.col; save(); }
+  document.getElementById('ghost')?.remove();
+  touchDrag = null;
+  render();
+});
+board.addEventListener('touchcancel', () => {
+  clearTimeout(touchDrag?.timer);
+  document.getElementById('ghost')?.remove();
+  touchDrag = null;
+});
+</script>
+</body>
+</html>

@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:57), by day: **the window for LOL Vibe's agent, asked a second time: ten pages of twenty, the second rule is not answered; reading again with the page check's words does as well as the window on two pages** (nothing of the product changes)
+
+- **Why:** the first run came out one page from the line (entry of 09:18). Both ways once more from the same pages as made, and a rule committed before the runs (54782885): two runs together, at least 8 fewer of 40.
+- **Done, 09:24 to 10:53:** read again 20 pages, tried in the window 10: the computer's windows were kept for the last checks of v0.2.39 most of the time. Only the ten pages with both ways count.
+- **Left with a fault on these ten: 5 and 5 after reading, 3 and 2 after the window; together 10 and 5 of 20.** Not forty pages, so **not answered**. With all of the first run the window has 6 fewer so far, and needs 2 more on ten pages where the first run found 1.
+- **Three pages of ten changed side from one run to the other:** one run says little about one page.
+- **Apart: reading again with the message of *Try to fix the errors*,** three times each for the portfolio and the open day's page: the error is repaired six times of six, in 4 steps and under half a minute, and what is left is what the window leaves (the open day's page is the same, byte for byte). The menu that covers a title stays: the message says *change nothing else*.
+- **Scripts:** `second.sh` (the second run; it goes on where it stopped), `both.cjs` (the two runs counted together), a way `words…` in `agent.cjs`, a copy the same byte for byte as one of the first run takes its verdicts (`blind.cjs`). One try was cut by our own mistake in changing lanes, and done again.
+- **Left:** ten tries and their judges, about an hour and a half. Figures: [RESULTS](spike/RESULTS.md), *The second run, the same morning*.
+
 ## 2027-01-01 (10:53), by day: **v0.2.39's final code on GitHub's Mac: 529 scenarios of 530, and the red one reads the film too early**
 - **The run** (53118345772, `0fbbb096`, the same `shell/` as `a3d31adc`): 2,617 units, 0 failed, 3 skipped; 529 of 530; no breakdown of the graphics program.
 - **The red:** `k61-a`, at *Asked in words: the agent changes the chart's line; what else it did to the list is put back*. Wanted *affiche*, *Une porte.*; read *neon*, *Autre chose.*, which are the agent's extra changes.
@@ -55,6 +65,17 @@ commit so the history records that a feature was tested + documented before it w
 - October has its own figure in three films of three. Still wrong: the hand of the egg, the pencil that rolls on its tip. The solid bar of light was the guide's fault (it did not say how): corrected on `next-240`, and seen through in the two poems asked again since.
 - FILM_THINGS_SEEN_PLAN's second rule, read once on these films: 4 of 8, no good shot named. Not met; the plan stays stopped.
 - Evidence: `docs/spike/runs/motion/again/` (the key, the readers' words, `count.cjs`), [RESULTS](spike/RESULTS.md).
+
+## 2027-01-01 (09:18), by day: **does a window help LOL Vibe's agent? Measured on twenty pages: 8 left with a fault after reading, 5 after the window; the rule asked for four fewer, so it is not built** (nothing of the product changes)
+
+- **Step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md), begun last night, is done.** The 18 tries that were missing ran from 07:10 to 09:04 on Qwen4, by the same build and the same words as in the night. Each page was judged on nameless copies, and the key opened after the last one.
+- **Left with a fault: 12 pages of 20 as made, 8 after reading again, 5 after the window.** Faults: 23, 12, 5. **The plan's rule, to the letter: three fewer, four were asked, the window is not built.** One run each way, and one page from the line: the owner decides.
+- **Only the window repaired** a portfolio that drew 2 works of 12, a dead countdown, a poster page drawn tiny on a phone, *Lives: 1* when the game is over, and on the palettes a button over another and codes hard to read. **Only reading repaired** the title hidden under a menu, and a palette that a phone could not change. Nobody repaired the timer's *Start* that does nothing at the end, the drawing page that forgets the brush when the window changes size, and the hangman that does not show how long its word is.
+- **The price:** 27 steps in the middle for 4 or 5, twice the tokens held.
+- **The page check that ships names two of these faults by itself,** the portfolio's and the countdown's: run on the pages as made and as read again, it finds these two and no other. Nothing else fails there after reading, so reading with those words in hand could come to 6 pages at best, against the window's 5. Not tried.
+- **Our judges let things pass,** seen once the key was open and not counted: the timer's bar, 0 points high (the window's agent had found it); two grids one over the other in the pixel editor on a phone, after reading. And three that reading had found and the window had not: a tap that ends the snake's game, arrows that leave the year chosen in the portfolio, a paddle that stops when the mouse leaves the drawing. With all of them it would be 9 pages and 8.
+- **Corrected in the scripts:** how four judges read a page (`folio`, `pad`, `frise`, `budget`), before the key was opened; each was run again on every copy.
+- Figures, the table of the pages and what was not checked: [RESULTS](spike/RESULTS.md), *does a window leave fewer faults than reading again?*
 
 ## 2027-01-01 (09:08), by day: **A third unit red on GitHub's Mac, one time in nine: a test that wanted an order that nobody promises**
 - **Asked there:** the whole unit suite, three times on each of three Macs (run 53109042490, the same code as `88f13f37`): 8 green of 9. The two units of the film panel, red in the whole run, were green all nine times.
@@ -387,7 +408,6 @@ MOTION_IDEAS_PLAN step 8, approved by the owner at 17:48. How it works, and what
 - **To know:** eight looks are 1.4 s apart in a shot of ten seconds: a flash between two of them is not seen.
 - **Not checked:** a real clip of ComfyQ or Blender; the farm's model told how to write such words; the ten clips on a graphics card; a Mac; EffectCraft and AniCraft on such a shot (the pictures they are given are the same with and without words, `k68`). **Not good enough yet:** one place for everyone, at the bottom left: on a tall picture a long title hides the lower half of it.
 
-
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
@@ -416,7 +436,6 @@ A reader of the candidate found them; none was in the way of a build, and no tes
 - Each piece was read and tested on its own branch. Four readers who wrote none of it read the joined code (`8325a8af`), each a part, while the computer had to stay calm: nothing ran but small Node programs.
 - **What is written against what is built:** no severe finding. Corrected: the agent's memory is also emptied by a message in another project (the card, tutorial 70, `client.md` and the owner's test 70 did not say it); *Use these colours* is not there for a new film, *Make the film* takes them (68); a line that is the total of a table is left out of the chart, the note said the opposite; tests 63, 69 and 70 and the Strata test expected things that do not happen.
 - **For the owner, before the release:** the card where a person says *Run it* promises that a command changes no file outside the project, without the exceptions the switch's own text gives.
-
 
 ## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
 
@@ -535,7 +554,6 @@ MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy senten
 - **Found on the way:** a film shared on the network does not play today. Its page asks for `/lol-film.mjs`, and the share answers 404 (`share` gives no `extras`; the test asserts it as it is). Not changed here: what the network may get is not this step's.
 - **Joined to the cards of ComfyQ** (the entry below; 22:40): a card takes the film's real table in place of a stand-in, whole, read by main at Book. `k62` gives a table with a marked row through the box: before Book the mark is in no call to ComfyQ and no request to the farm; after it, in the one booking, and to the end of the scenario in nothing else.
 - **Run on this Windows computer:** all the units on Electron's Node at 22:13 (2,513 green, one skipped), those near the two corrections again at 22:22 (240); the lint; in the harness `k60` (both), every `k51`, `k53`, `p2-tree`, `k57`, `h0`, `k34`, `k59` (words), and `k60` again. On the tree joined to the cards, at 23:00: 317 units (tables, film, shots, cards, studio, projects, composer, schedule, edit), the lint, `k24` (the schedule), `k51-f`, both `k53`, `k62` and `k60-b`; the long `k60` passed before the rule of the 30 days, and again after it at 23:23, on `next-239` with the charts, the cards and the colours in. **Not run:** the whole harness, a Mac, the real client with a real model, a real copy from Excel or Google Sheets (the paste is text with tabs, as they give it).
-
 
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 

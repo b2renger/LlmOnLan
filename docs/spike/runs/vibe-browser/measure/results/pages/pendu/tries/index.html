@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pendu de l'architecture</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f4f1ea; color: #2b2b2b;
+         display: flex; flex-direction: column; align-items: center; padding: 1rem; }
+  h1 { margin: .5rem 0; }
+  #mot { font-size: 2rem; letter-spacing: .5rem; margin: 1rem; min-height: 2.5rem; }
+  svg { background: #fff; border-radius: 8px; }
+  #lettres { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .35rem;
+         margin: 1rem 0; width: 100%; max-width: 26rem; }
+  #lettres button { font-size: 1.1rem; padding: .4rem 0; border: 1px solid #bbb; border-radius: 6px;
+         background: #fff; cursor: pointer; }
+  #lettres button:disabled { opacity: .35; cursor: default; }
+  #lettres button.ok { background: #cdeac0; border-color: #7ab55d; }
+  #lettres button.ko { background: #f5c6c6; border-color: #d97a7a; }
+  #message { font-size: 1.2rem; min-height: 1.5rem; margin-bottom: .5rem; }
+  #rejouer { display: none; font-size: 1.1rem; padding: .5rem 1rem; border-radius: 8px;
+         border: 1px solid #555; background: #2b2b2b; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>🏛️ Pendu de l'architecture</h1>
+<div id="mot"></div>
+<svg width="220" height="260" viewBox="0 0 220 260">
+  <g stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round">
+    <line x1="40" y1="250" x2="180" y2="250"/>
+    <line x1="70" y1="250" x2="70" y2="10"/>
+    <line x1="70" y1="10" x2="160" y2="10"/>
+    <line x1="160" y1="10" x2="160" y2="40"/>
+  </g>
+  <circle id="tete" cx="160" cy="65" r="25" stroke="#2b2b2b" stroke-width="3" fill="none"/>
+  <line id="corps" x1="160" y1="90" x2="160" y2="160" stroke="#2b2b2b" stroke-width="3"/>
+  <line id="brasG" x1="160" y1="110" x2="125" y2="140" stroke="#2b2b2b" stroke-width="3"/>
+  <line id="brasD" x1="160" y1="110" x2="195" y2="140" stroke="#2b2b2b" stroke-width="3"/>
+  <line id="jambeG" x1="160" y1="160" x2="125" y2="200" stroke="#2b2b2b" stroke-width="3"/>
+  <line id="jambeD" x1="160" y1="160" x2="195" y2="200" stroke="#2b2b2b" stroke-width="3"/>
+</svg>
+<div id="message"></div>
+<button id="rejouer">Rejouer avec un autre mot</button>
+<div id="lettres"></div>
+
+<script>
+const MOTS = [
+  "CORBUSIER", "LECORBUSIER", "FRANKGEHRY", "ZAHHADID", "RENZOPIANO", "CALATRAVA",
+  "OTALAMPITI", "MIESVANDERROHE", "TACTOGUHRAO", "KUMA", "STERN", "PORTCOPEAU",
+  "CHAPELLE", "FONDATEUR", "ARCHITRACTE", "MAITREDOEUVRAGE", "BETONARME", "VERANDA",
+  "ROTONDE", "ATELIER", "PLANLIBRE", "RAMPANTE", "BRISESOLEIL", "MODULOR",
+  "CORBUSIENNE", "PILEAU", "VOUTAIN", "ACROTERE", "METOPE", "FRIZE", "CORNICHE",
+  "ARCDOUBLEAU", "COLONNE", "CONTREFORTE", "TOITURE", "LUCARNE", "PERRON"
+];
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const DESSIN = ["tete", "corps", "brasG", "brasD", "jambeG", "jambeD"];
+const MAX_ERREURS = 6;
+
+let mot, trouvees, erreurs, fini;
+const motEl = document.getElementById("mot");
+const msgEl = document.getElementById("message");
+const rejouerBtn = document.getElementById("rejouer");
+const lettresEl = document.getElementById("lettres");
+
+for (const l of ALPHABET) {
+  const b = document.createElement("button");
+  b.textContent = l;
+  b.onclick = () => jouer(l, b);
+  lettresEl.appendChild(b);
+}
+document.addEventListener("keydown", e => {
+  const l = e.key.toUpperCase();
+  if (ALPHABET.includes(l)) jouer(l, null);
+});
+
+function nouveau() {
+  mot = MOTS[Math.floor(Math.random() * MOTS.length)];
+  trouvees = new Set(); erreurs = 0; fini = false;
+  motEl.textContent = ""; msgEl.textContent = ""; rejouerBtn.style.display = "none";
+  DESSIN.forEach(id => document.getElementById(id).style.visibility = "hidden");
+  for (const b of lettresEl.children) { b.disabled = false; b.className = ""; }
+}
+
+function jouer(l, btn) {
+  if (fini || trouvees.has(l) || erreurs >= MAX_ERREURS) return;
+  const cible = btn || [...lettresEl.children].find(b => b.textContent === l);
+  if (!cible || cible.disabled) return;
+
+  trouvees.add(l); cible.disabled = true;
+  if (mot.includes(l)) {
+    cible.classList.add("ok");
+    motEl.textContent = mot.split("").map(c => trouvees.has(c) ? c : "_").join(" ");
+    if ([...mot].every(c => trouvees.has(c))) fin(true);
+  } else {
+    cible.classList.add("ko");
+    document.getElementById(DESSIN[erreurs]).style.visibility = "visible";
+    erreurs++;
+    if (erreurs >= MAX_ERREURS) fin(false);
+  }
+}
+
+function fin(gagne) {
+  fini = true;
+  for (const b of lettresEl.children) b.disabled = true;
+  motEl.textContent = mot.split("").join(" ");
+  msgEl.textContent = gagne ? "Bravo, architecte !" : `Perdu ! Le mot était ${mot}.`;
+  rejouerBtn.style.display = "inline-block";
+}
+
+rejouerBtn.onclick = nouveau;
+nouveau();
+</script>
+</body>
+</html>
