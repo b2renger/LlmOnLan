@@ -140,6 +140,12 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
 - The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
 
+## 2027-01-01 (20:01), by day: **Show me and Ask in the Docs, for v0.2.40: what was checked**
+- **Show me** (COMPUTER_USE_PLAN steps 1 and 2): under a tutorial's step, a button that puts an orange ring round the real button, opens what has to be open first, or says what is missing. The ring goes with a press or Escape, and nothing is sent. In LOL Chat, which is Open WebUI, no ring: the tutorial's own picture. **102 places asked in the real client, all right** (from the tab and from the Docs' window). Tutorials 14 and 63 to 72 have theirs too; the rings of the film and project tutorials are still to be compared with their pictures.
+- **Ask** (step 3, with sentence A in privacy.md): the question and the tutorials' text go to the farm's model, which gives back a tutorial and a step, or none. The bar was 16 of 20 tutorials, 14 of 20 steps, 4 of 5 questions without an answer. **Qwen4: 19, 16 and 5 (2.3 to 2.7 s). Muse Glimmer 1.5: 17, 15 and 5 (6.1 s).** Twice the same at temperature 0. **Asked again the same evening with the form in words** (`next-240` `8ca6f1ff`: Glimmer fills a forced form at random), twice: **20, 17 and 5** both times, 7 to 9 s.
+- **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
+- **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
+
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
 - **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
@@ -980,7 +986,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

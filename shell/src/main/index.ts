@@ -825,7 +825,7 @@ function configureWebviewPermissions(): void {
 function registerIpc(): void {
     // VIBE_PAGE_PLAN step 2: LOL Vibe's page in a window of its own (its messages checked and routed in pageWindow.ts).
     pageWindows = installPageWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildPageWindow });
-    docsWindows = installDocsWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildDocsWindow });
+    docsWindows = installDocsWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildDocsWindow, workArea: (of) => screen.getDisplayMatching(of).workArea });
     ipcMain.handle('get-sidecar-state', () => sidecar.getState());
     ipcMain.handle('get-settings', () => loadSettings());
     // D-C7: a click on LOL Vibe's notification brings the window that raised it forward; from the page, window.focus()

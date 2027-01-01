@@ -52,7 +52,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       '**LOL Motion**: make a film, one shot at a time.',
       '**LOL Vibe**: build a web page, a 3D scene, slides, a small program. An agent writes the files, you see the result beside the chat.',
       '**LOL Computer**: wire boxes into a program that runs by itself, or that a page uses.',
-      '**Docs**: this page. **Open in a window** puts it beside what you are doing.'] },
+      '**Docs**: this page. **Open in a window** puts it beside what you are doing. **Show me**, under a step, puts a ring around the real button. **Ask** sends your question to the farm’s model, which finds the tutorial.'] },
   { n: 3, id: 'settings', group: 'start', tab: '', title: 'Your work, the updates, the look',
     what: 'All your work is in one folder of this computer. You can move it, and the app updates itself.',
     steps: ['Press the gear at the top right: **Preferences** opens.',

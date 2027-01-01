@@ -21,7 +21,7 @@ LlmOnLan/
                          #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file), tables (a film's tables, kept beside the projects)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
-      docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
+      docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, show.mjs ("Show me": the ring on the real button), window.html, img/ (its pictures);
                          #   main/docsWindow.ts opens the window
       chat/              #   LOL Vibe + the Computer — ES modules, no build; IndexedDB `lol-chat` (in DATA_DIR/lol-client)
         main.mjs         #     LOL Vibe entry (+ app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/)
