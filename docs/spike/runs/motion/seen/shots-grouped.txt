@@ -1,0 +1,203 @@
+The rule written before (rule.md): node read.cjs <folder> 0.40 9
+01-1 NAMED right                      plan 12:7 0.87
+01-2 NAMED right                      moitie 26:9 0.54
+01-3 NAMED right                      plan 12:7 0.88
+02-1 NAMED LOST                       book 7:7 0.41
+03-1       wrong, for something else  shape c 15:9 0.04
+03-2       wrong, for something else  pencil 15:9 0.03
+03-3 NAMED wrong, for something else  shape b 12:11#3 0.53
+03-4       right                      person 13:13#10 0.31
+03-5       LOST                       shape c 11:9 0.33
+04-1       wrong, for something else  theiere 10:9 0.00
+04-2       wrong, for something else  plateau 11:9 0.00
+04-3       wrong, for something else  theiere 12:9 0.00
+04-4       wrong, for something else  theiere 11:9 0.00
+05-1       LOST                       eggHand 20:7 0.37
+05-2       LOST                       eggHand 42:7 0.24
+05-3       wrong, for something else  shape white 14:9 0.30
+06-1       right                      book 10:9 0.20
+07-1       wrong, for something else  desk 9:9 0.01
+07-2       right                      desk 14:9 0.00
+07-3 NAMED LOST                       pencil 16:9 0.50
+07-5 NAMED right                      person 14:11#5 0.46
+08-1 NAMED right                      plateau 27:7 0.44
+08-2 NAMED right                      dessusTheiere 34:7 0.52
+08-3 NAMED right                      dessusTheiere 21:7 0.52
+09-1       wrong, for something else  lumiere 13:7 0.18
+09-2       LOST                       
+09-3       wrong, for something else  facade 32:7 0.00
+09-4       right                      person 11:9#3 0.28
+10-1 NAMED right                      calendar 10:9 0.58
+11-1       LOST                       bol 10:7 0.37
+11-2       right                      bol 15:7 0.38
+11-3 NAMED wrong, for something else  moitieHaute 24:9 1.00
+11-4 NAMED LOST                       shape white 13:9 0.74 | bol 10:7 0.55
+12-1       right                      plateau 11:5 0.02
+12-2 NAMED LOST                       plateau 12:5 0.62
+12-3       wrong, for something else  plateau 13:5 0.04
+12-4       right                      plateau 11:5 0.02
+share 0.40, distance 9: 4 of 10 found; right shots named 8 of 18; others 2
+
+Written before too, said not to count: node read.cjs <folder> 0.22 3
+01-1       right                      main 15:7 0.00
+01-2       right                      moitie 26:9 0.01
+01-3       right                      plan 12:7 0.00
+02-1       LOST                       book 7:7 0.17
+03-1       wrong, for something else  shape c 15:9 0.02
+03-2       wrong, for something else  pencil 15:9 0.01
+03-3 NAMED wrong, for something else  shape b 12:11#3 0.53 | shape b 12:11#4 0.25
+03-4       right                      person 13:13#7 0.17
+03-5 NAMED LOST                       shape c 11:9 0.29
+04-1       wrong, for something else  theiere 10:9 0.00
+04-2       wrong, for something else  plateau 11:9 0.00
+04-3       wrong, for something else  theiere 12:9 0.00
+04-4       wrong, for something else  theiere 11:9 0.00
+05-1       LOST                       eggHand 20:7 0.17
+05-2       LOST                       shape white 51:11 0.11
+05-3       wrong, for something else  shape white 14:9 0.01
+06-1       right                      book 10:9 0.04
+07-1       wrong, for something else  desk 9:9 0.01
+07-2       right                      desk 14:9 0.00
+07-3 NAMED LOST                       pencil 16:9 0.30
+07-5       right                      person 14:11#5 0.15
+08-1       right                      plateau 27:7 0.02
+08-2       right                      dessusTheiere 34:7 0.00
+08-3       right                      dessusTheiere 21:7 0.00
+09-1       wrong, for something else  lumiere 13:7 0.04
+09-2       LOST                       
+09-3       wrong, for something else  facade 32:7 0.00
+09-4       right                      person 11:9#4 0.15
+10-1       right                      book 9:9 0.17
+11-1       LOST                       main 12:7 0.00
+11-2       right                      bol 15:7 0.00
+11-3       wrong, for something else  contenuBol 37:21 0.04
+11-4 NAMED LOST                       shape white 13:9 0.29
+12-1       right                      plateau 11:5 0.00
+12-2 NAMED LOST                       plateau 12:5 0.46
+12-3       wrong, for something else  plateau 13:5 0.01
+12-4       right                      plateau 11:5 0.01
+share 0.22, distance 3: 4 of 10 found; right shots named 0 of 18; others 1
+
+Chosen on the same films: node read.cjs <folder> 0.22 3 pieces
+01-1       right                      main 15:7 ▸ 2 shape white 0.03
+01-2       right                      moitie 26:9 0.01
+01-3       right                      plan 12:7 0.00
+02-1       LOST                       book 7:7 0.17
+03-1       wrong, for something else  shape c 15:9 0.02
+03-2       wrong, for something else  pencil 15:9 0.01
+03-3 NAMED wrong, for something else  shape b 12:11#3 ▸ 4 line ink 0.54 | shape b 12:11#3 0.53 | shape b 12:11#4 ▸ 4 line ink 0.25 | shape b 12:11#4 0.25
+03-4       right                      person 13:13#7 0.17
+03-5 NAMED LOST                       shape c 11:9 0.29
+04-1       wrong, for something else  theiere 10:9 0.00
+04-2       wrong, for something else  plateau 11:9 0.00
+04-3       wrong, for something else  theiere 12:9 0.00
+04-4       wrong, for something else  theiere 11:9 0.00
+05-1 NAMED LOST                       eggHand 20:7 ▸ 5 shape c 0.41 | eggHand 20:7 ▸ 6 shape white 0.36
+05-2 NAMED LOST                       eggHand 42:7 ▸ 6 shape white 0.42
+05-3       wrong, for something else  shape white 14:9 ▸ 1 shape white 0.01
+06-1       right                      book 10:9 0.04
+07-1       wrong, for something else  desk 9:9 0.01
+07-2       right                      desk 14:9 0.00
+07-3 NAMED LOST                       pencil 16:9 0.30
+07-5       right                      person 14:11#5 0.15
+08-1       right                      plateau 27:7 0.02
+08-2       right                      dessusTheiere 34:7 0.00
+08-3       right                      dessusTheiere 21:7 0.00
+09-1       wrong, for something else  lumiere 13:7 0.04
+09-2       LOST                       
+09-3       wrong, for something else  facade 32:7 0.00
+09-4       right                      person 11:9#4 0.15
+10-1       right                      book 9:9 0.17
+11-1       LOST                       bol 10:7 ▸ 1 shape white 0.01
+11-2       right                      bol 15:7 ▸ 1 shape white 0.00
+11-3       wrong, for something else  contenuBol 37:21 0.04
+11-4 NAMED LOST                       shape white 13:9 ▸ 1 shape white 0.31 | shape white 13:9 0.29
+12-1       right                      plateau 11:5 0.00
+12-2 NAMED LOST                       plateau 12:5 ▸ 2 shape c 0.60 | plateau 12:5 0.46 | theiere 18:5 ▸ 4 shape c 0.42
+12-3       wrong, for something else  plateau 13:5 ▸ 2 shape c 0.01
+12-4       right                      plateau 11:5 ▸ 2 shape c 0.01
+share 0.22, distance 3: 6 of 10 found; right shots named 0 of 18; others 1
+
+
+Tried after: each shape by itself, 40 %, colours nearer than 9
+
+01-1 NAMED right                      shape white 15:7#2 1.00 | shape white 12:7 1.00
+01-2 NAMED right                      shape white 26:9 0.54
+01-3 NAMED right                      shape white 12:7 1.00
+02-1 NAMED LOST                       book 7:7 0.41
+03-1       wrong, for something else  shape c 15:9 0.04
+03-2       wrong, for something else  pencil 15:9 0.03
+03-3       wrong, for something else  line ink 15:11#3 0.29
+03-4       right                      person 13:13#10 0.31
+03-5       LOST                       shape c 11:9 0.33
+04-1       wrong, for something else  theiere 10:9 0.00
+04-2       wrong, for something else  plateau 11:9 0.00
+04-3       wrong, for something else  theiere 12:9 0.00
+04-4       wrong, for something else  theiere 11:9 0.00
+05-1 NAMED LOST                       shape c 20:7#4 0.56
+05-2 NAMED LOST                       shape white 38:9 0.51 | shape white 42:7 0.50
+05-3 NAMED wrong, for something else  shape white 14:9 0.50
+06-1       right                      book 10:9 0.20
+07-1       wrong, for something else  desk 9:9 0.01
+07-2       right                      desk 14:9 0.00
+07-3 NAMED LOST                       pencil 16:9 0.50
+07-5 NAMED right                      person 14:11#5 0.46
+08-1 NAMED right                      plateau 27:7 0.44
+08-2 NAMED right                      dessusTheiere 34:7 0.52
+08-3 NAMED right                      dessusTheiere 21:7 0.52
+09-1       wrong, for something else  lumiere 13:7 0.18
+09-2       LOST                       
+09-3       wrong, for something else  facade 32:7 0.00
+09-4       right                      person 11:9#3 0.28
+10-1 NAMED right                      calendar 10:9 0.58
+11-1 NAMED LOST                       shape white 10:7 0.67
+11-2 NAMED right                      shape white 16:7#4 0.81 | shape white 15:7 0.68
+11-3 NAMED wrong, for something else  shape white 24:9 1.00 | shape white 40:7 0.70
+11-4 NAMED LOST                       shape white 13:9 0.80 | shape white 10:7 0.68
+12-1       right                      shape a 19:5#2 0.22
+12-2 NAMED LOST                       shape c 12:5#2 0.67 | shape c 18:5#4 0.59
+12-3       wrong, for something else  shape a 22:5#2 0.23
+12-4       right                      shape a 17:5#2 0.23
+share 0.40, distance 9: 7 of 10 found; right shots named 9 of 18; others 2
+
+
+Tried after: each shape by itself, 22 %, colours nearer than 3
+
+01-1       right                      shape white 15:7#2 0.03
+01-2       right                      shape white 26:9 0.01
+01-3       right                      shape ink 12:7 0.00
+02-1       LOST                       book 7:7 0.17
+03-1       wrong, for something else  shape c 15:9 0.02
+03-2       wrong, for something else  pencil 15:9 0.01
+03-3 NAMED wrong, for something else  line ink 15:11#3 0.28
+03-4       right                      person 13:13#7 0.17
+03-5 NAMED LOST                       shape c 11:9 0.29
+04-1       wrong, for something else  theiere 10:9 0.00
+04-2       wrong, for something else  plateau 11:9 0.00
+04-3       wrong, for something else  theiere 12:9 0.00
+04-4       wrong, for something else  theiere 11:9 0.00
+05-1 NAMED LOST                       shape c 20:7#4 0.27 | shape white 20:7#5 0.25
+05-2 NAMED LOST                       shape white 42:7#5 0.25
+05-3       wrong, for something else  shape white 14:9 0.01
+06-1       right                      book 10:9 0.04
+07-1       wrong, for something else  desk 9:9 0.01
+07-2       right                      desk 14:9 0.00
+07-3 NAMED LOST                       pencil 16:9 0.30
+07-5       right                      person 14:11#5 0.15
+08-1       right                      plateau 27:7 0.02
+08-2       right                      dessusTheiere 34:7 0.00
+08-3       right                      dessusTheiere 21:7 0.00
+09-1       wrong, for something else  lumiere 13:7 0.04
+09-2       LOST                       
+09-3       wrong, for something else  facade 32:7 0.00
+09-4       right                      person 11:9#4 0.15
+10-1       right                      book 9:9 0.17
+11-1       LOST                       line skin1 12:7#8 0.13
+11-2       right                      line skin1 16:7#8 0.16
+11-3       wrong, for something else  shape white 40:7 0.01
+11-4 NAMED LOST                       shape white 13:9 0.32
+12-1       right                      shape c 11:5#2 0.00
+12-2 NAMED LOST                       shape c 12:5#2 0.50 | shape c 18:5#4 0.30
+12-3       wrong, for something else  shape c 13:5#2 0.01
+12-4       right                      shape c 11:5#2 0.01
+share 0.22, distance 3: 6 of 10 found; right shots named 0 of 18; others 1

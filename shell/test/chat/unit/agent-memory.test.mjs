@@ -88,11 +88,11 @@ export default (/** @type {any} */ test) => {
     /** @type {any[]} */ const got = [];
     const farm = 'farm' in o ? o.farm : { endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 };
     const now = { farm };
-    const studio = S.createStudio({ dataDir: () => data, projectsRoot: () => path.join(data, 'projects'), farm: () => now.farm, runtime: () => o.runtime || { node: NODE, bin: path.join(SHELL, 'test', 'mock-dsh.mjs') }, emit: (/** @type {any} */ m) => got.push(m) });
+    const studio = S.createStudio({ dataDir: () => data, projectsRoot: () => path.join(data, 'projects'), farm: () => now.farm, runtime: () => o.runtime || { node: NODE, bin: path.join(SHELL, 'test', 'mock-dsh.mjs') }, emit: (/** @type {any} */ m) => got.push({ ...m, at: Date.now() }), roundWaitMs: o.roundWaitMs });
     let n = 0;
-    const say = async (/** @type {string} */ text, threadId = 'th') => {
+    const say = async (/** @type {string} */ text, threadId = 'th', more = {}) => {
       const turnId = `t${++n}`;
-      const r = await studio.prompt({ projectId: PID, threadId, model: 'm', text, turnId });
+      const r = await studio.prompt({ projectId: PID, threadId, model: 'm', text, turnId, ...more });
       assert.equal(r.ok, true, JSON.stringify(r));
       for (let i = 0; i < 1500 && !got.some((m) => m.turnId === turnId && m.done); i++) await sleep(20);
       await sleep(50);   // the figures come by another way than the end of the turn
@@ -185,6 +185,60 @@ export default (/** @type {any} */ test) => {
       assert.deepEqual([t[0].trimmed, t[0].before - t[0].after, t[0].summary], [true, 7500, '']);
     } finally { await r.over(); }
   }, { timeoutMs: 30000 });
+
+  // k65, red about once in 40 runs (2027-01-01): what became of a compaction comes by the plugin's channel, the end of the turn by dsh's stdout.
+  /** @param {any} r @param {string} text */
+  const ends = async (r, text, more = {}) => {
+    const from = r.got.length;
+    await r.say(text, 'th', more);
+    const its = r.got.slice(from).filter((/** @type {any} */ m) => m.turnId);
+    const at = its.findIndex((/** @type {any} */ m) => m.done), last = its.filter((/** @type {any} */ m) => m.rec && m.rec.kind === 'end').pop();
+    return { compact: its.slice(0, at).map((/** @type {any} */ m) => m.rec && m.rec.kind).filter((/** @type {any} */ k) => /^compact/.test(k)), after: its.slice(at + 1).filter((/** @type {any} */ m) => m.rec).length, reason: its[at].done.reason, ms: its[at].at - last.at };
+  };
+  const BOTH = ['compacting', 'compacted'];
+
+  test('agent-memory: what became of a compaction is told before the reply ends, however late the plugin\'s channel is read; a goal goes on meanwhile', async () => {
+    const r = rig({ roundWaitMs: 1000 });
+    try {
+      for (const ms of [300, 1500]) {   // the end is read before the second of the two, then before both (the compaction takes 1 s)
+        const e = await ends(r, `fill 15000 gets full told late ${ms}`);
+        assert.deepEqual([e.compact, e.after, e.reason], [BOTH, 0, 'completed'], `${ms} ms late`);
+      }
+      const g = await ends(r, 'rounds 2 gets full told late 1500', { goal: true });
+      assert.deepEqual([g.compact, g.after, g.reason], [BOTH, 0, 'completed'], 'a goal');
+    } finally { await r.over(); }
+  }, { timeoutMs: 40000 });
+
+  test('agent-memory: never told, the reply ends by itself after two seconds, with a goal too; and at once when the agent dies meanwhile', async () => {
+    const r = rig({ roundWaitMs: 300 });
+    try {
+      const e = await ends(r, 'gets full never told');
+      assert.deepEqual([e.compact, e.reason], [[], 'completed']);
+      assert.ok(e.ms > 1800 && e.ms < 5000, `${e.ms} ms`);
+      const g = await ends(r, 'goal-stall gets full never told', { goal: true });
+      assert.deepEqual([g.compact, g.reason], [[], 'stalled']);
+      assert.ok(g.ms > 2100 && g.ms < 6000, `${g.ms} ms`);
+      const d = await ends(r, 'gets full never told then dies');
+      assert.equal(d.reason, 'completed', 'it had answered');
+      assert.ok(d.ms < 1500, `${d.ms} ms`);
+    } finally { await r.over(); }
+  }, { timeoutMs: 40000 });
+
+  test('agent-memory: Stop during a compaction, and while its outcome is waited for, ends the reply at once', async () => {
+    for (const kind of ['compacting', 'end']) {
+      const r = rig();
+      try {
+        await r.studio.prompt({ projectId: PID, threadId: 'th', model: 'm', text: `gets full${kind === 'end' ? ' never told' : ''}`, turnId: 's' });
+        for (let i = 0; i < 1000 && !r.got.some((m) => m.rec && m.rec.kind === kind); i++) await sleep(5);
+        const at = Date.now();
+        await sleep(50); await r.studio.stop();
+        for (let i = 0; i < 500 && !r.got.some((m) => m.done); i++) await sleep(10);
+        const done = r.got.filter((m) => m.done);
+        assert.deepEqual(done.map((m) => m.done.reason), ['stopped'], kind);
+        assert.ok(done[0].at - at < 1500, `${kind}: ${done[0].at - at} ms`);
+      } finally { await r.over(); }
+    }
+  }, { timeoutMs: 40000 });
 
   test('agent-memory: the REAL dsh loads the plugin: its meter reads the farm\'s count, it compacts by hand and by itself, and the next request goes on from the summary (when the runtime is built)', async () => {
     const node = path.join(DSH, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));

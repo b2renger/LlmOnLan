@@ -130,7 +130,7 @@ The contract for the ComfyQ session is at the end of this page.
 
 ## Seen on the way, for the next version
 
-- **A thing takes the colour of what is behind it:** the most frequent fault of the films' bench (2027-01-01), about nine of its 26 wrong shots: a yellow egg on a yellow disc, red books on red, a pencil, a lid, a stool. The film's check reads words only. An idea, not tried: the library knows what each place is painted with, so it can say that a thing cannot be seen, or give it an edge: [FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md), waiting on the owner. The classroom's own stools and clothes are corrected on `next-240`.
+- **A thing takes the colour of what is behind it:** the most frequent fault of the films' bench (2027-01-01), about nine of its 26 wrong shots: a yellow egg on a yellow disc, red books on red, a pencil, a lid, a stool. The film's check reads words only. An idea, not tried: the library knows what each place is painted with, so it can say that a thing cannot be seen, or give it an edge: [FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md), stopped at its measure on 2027-01-01 (a program does not tell a lost thing from a white one on cream yet). The classroom's own stools and clothes are corrected on `next-240`.
 - **The corrections after the look** are more than half of the wait, and 10 of the 17 shots they named are still wrong (same bench). Of the 26 wrong shots, 14 were named neither by the look nor by the check.
 - **A thing that turns on itself in a flat style** has no word in the guide: `turntable` is the 3D style's, and `turn` tips the thing over (three films of three).
 - **A length said of a movement (*“un tour complet, en 8 secondes”*) is not taken as the film's:** 20 seconds were made, three films of three.

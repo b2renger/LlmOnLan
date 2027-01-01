@@ -97,15 +97,15 @@ file stays the whole list.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **Client v0.2.39, first** (on `main` at `375811b2`; not offered on 2027-01-01, GitHub's Mac was not green: two runs of the same code, 529 then 528 scenarios of 530, three different ones red once each):
-   1. **Three corrections join it, in one new commit:** `356ca5b1` (a drawing called empty: `k5-creative-write-boxes…`, very likely that fault); the wait of `51825618` in `k51-i` (a small race we know, MOTION_IDEAS_PLAN ▸ *Seen on the way*: the line that came back on the Mac is the one just taken out); and `d0d4f8dc` (`k24-plan-first-changes-nothing-until-go-ahead`: a record read before the chat was bound, ending late on a slow computer, brought *press Project* back for about 12 ms; made again here, 2 times in 2).
+   1. **Five corrections join it:** `356ca5b1` (a drawing called empty: `k5-creative-write-boxes…`, very likely that fault); the wait of `51825618` in `k51-i` (a small race we know, MOTION_IDEAS_PLAN ▸ *Seen on the way*: the line that came back on the Mac is the one just taken out); and `d0d4f8dc` (`k24-plan-first-changes-nothing-until-go-ahead`: a record read before the chat was bound, ending late on a slow computer, brought *press Project* back for about 12 ms; made again here, 2 times in 2); and the line of LOL Vibe's agent that says that its memory was made smaller, lost when what the agent's program says by its own channel is read after the end of the reply (`k65`, red once there on 31 December and once here; made again in a unit, 5 times in 5), the memory being made smaller all the same; and a button of *Your colours…*, *My last colours*, there for an instant when a person had none (`k63`, red once there on 1 January; made again here with a store slowed by 400 ms, 2 times in 2).
    2. **Every check again on that exact commit:** the units in one process, the whole harness here, the packed client, a data folder of v0.2.38, GitHub's Mac.
-   3. **The rule for the Mac, written before its run:** a red whose cause is in the product blocks the release. A red shown to be in the test does not, if that scenario then passes 20 times of 20 through `mac-one` on the same commit. **A red whose cause is not found blocks it too** (added before the run). The whole run is not started again to have a green one. And whatever it says, the three scenarios corrected and `k65` (the agent's memory, red once there on 31 December, cause unknown) each run 20 times there: a red blocks, 20 green say only that it is rare.
+   3. **The rule for the Mac, written before its run:** a red whose cause is in the product blocks the release. A red shown to be in the test does not, if that scenario then passes 20 times of 20 through `mac-one` on the same commit. **A red whose cause is not found blocks it too** (added before the run). The whole run is not started again to have a green one. And whatever it says, the scenarios of these five corrections each run 20 times there or more: a red blocks, 20 green say only that it is rare.
    4. The owner's answer on the sentence for 3D files, then their go.
 
 **The client after v0.2.39: v0.2.40** (branch `next-240`, on this computer; its code joins `main` once v0.2.39 is out):
    1. **On the branch, with their tests:** an arrow, a circle and a title that shines in the seven drawn styles; the agent told what LlmOnLan put back; *Redo this shot*, *Go ahead* and *Try to fix the errors* pressed as a reply ends; a film's card opens the chat that holds its messages; *Plan first* answers in the person's language; the model's name on its own line in a narrow column; a class that never wears the colour of its room; Twinmotion 2027.1 found by the chat; a *Preview* or *Render* box whose closed page went away before its picture draws it again, once (branch `picture-again`; seen as `k5-creative-write-boxes…` red once on GitHub's Mac, 2027-01-01).
    2. **Then measured:** the four requests of the films' bench of 2027-01-01 again, three films each, judged the same way. 18 shots of 44 is the figure to beat ([RESULTS](../spike/RESULTS.md)).
-   3. **Each behind its own yes:** [FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md) steps 1 to 3; the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
+   3. **Each behind its own yes:** the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
    4. **Filed, rare, their cause not found or not proven** (2027-01-01):
       - `k65-the-memory-of-the-agent…`, once here and once on GitHub's Mac (2026-12-31): the agent compacts during a reply and the line under that reply is missing. Green 38 times of 38 since, ten of them in the order of the red run.
       - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
@@ -494,8 +494,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. In the films' bench 18 shots of 44 can be shown as they are, and the
-  most frequent fault is a thing in the colour of what is behind it. Measure first, then the style gives it an edge. Its yes. **S** to **M**.
 - **A few words for the Unreal Editor's own *Instructions*** (2027-01-01, built on the branch `mcp-windows`, in no version): 849 characters that the person pastes once, shown in
   Preferences ▸ Creative apps. A room was wrong 2 times in 2 without them, right 3 in 3 with them ([the page](../reports/2027-01-01-0547-blender-twinmotion-unreal.html)). Its yes. **Done**, to join. Its
   sentence on the sun was put right after the runs: run that request once more before it goes out.
@@ -716,6 +714,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 5. Parked or dropped
 
+- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. Stopped at its own step 0: by the mark written before the run, a program finds 4 of the 10 shots with a lost thing
+  and names 8 good ones of 18. A second rule (a smaller distance between the colours) is read once on the next films of the bench; if it fails too, the plan is dropped.
 - **HyperFlare as the farm's engine: measured and set aside** (2026-12-29, [RESULTS](../spike/RESULTS.md)): 32 whole replies at
   once, but a first word after 16 to 18 s when a class starts together (Basalt v0.10.0: 4.7 s). Look again if NVIDIA
   qualifies many people at once.

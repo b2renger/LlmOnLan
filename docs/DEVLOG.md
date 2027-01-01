@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:06), by day: **`k61-b` red once in 12 on GitHub's Mac: the scenario left the film too early; nothing of the product**
+- **The survey** (run 53101220618, `e06f970c`, three Macs): 26 scenarios, 327 runs, 326 green. `k65` is green 40 times of 40 with its correction (8 red of 40 before it).
+- **The one red,** `k61-b`: *3 requests, 3 pictures: the looks were sent*. Its last step waited for the film to be done, and a film reads as done for about 5 ms between a look and the correction it asks for (the states written down here at each step). Left in that instant for LOL Vibe, the film makes no second look: three looks in place of four.
+- **Shown to be the test:** made to catch that instant each time, it gives the same words; with a second of rest after it (`quiet`, as the other steps of the scenario have), it is green at the same forced instant.
+- **Looked for in the product:** a person who opens another film, or a new chat, in that very instant. The correction is dropped and nothing is sent to the other conversation (tried both here).
+
 ## 2027-01-01 (07:57), by day: LOL Vibe: a page that asks with `prompt()` is no longer silently broken; *Go back* works in a project with a link; a killed command's folder is cleaned (branch `vibe-small`, for the version after v0.2.39)
 Three faults that were written down and not corrected. Each was made to happen first.
 
@@ -31,6 +37,38 @@ Three faults that were written down and not corrected.
 **Seen, not touched:** *Pull* (History) has by its code the same hole as *Go back*. It waits for the network: the Film tab and the agent would wait with it, for as long as the network takes. The Code tab's **Save** of `film.json` has it too, for the few milliseconds of its write. `melt([a, b], p)`, both things in one list, melts nothing and says nothing.
 
 **Checked:** lint; the scenarios of k51 (20), k58, k59 (2), k60 (2), k64 and the one of k24 that uses *Go back*, 27 of 27; the whole chat unit run (2,626 passed, 0 failed, 1 skipped). **Not checked:** the model of a farm (the harness has a stand-in), a Mac, Linux.
+
+## 2027-01-01 (07:49), by day: **Things lost in the colour behind them: the pieces of one thing counted as one, and the pass mark is not met** (a measure; nothing of the product changes)
+
+- **What it is for:** step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films already judged. The rule, its threshold (from made-up pages) and the pass mark were written at 07:12, before the run ([rule.md](spike/runs/motion/seen/rule.md)).
+- **The result:** 4 of the 10 shots found, 8 of the 18 good ones named. It takes 7, and at most 2. The table and the causes: [RESULTS](spike/RESULTS.md), the last section.
+- **A fault of the first measure, of 06:34:** it also looked while one shot passes into the next, where the film draws both. Its *7 found, 7 good ones named* is 5 and 4 without those moments (7 and 8 at a share of 40 %), and four of its finds came from them.
+- **What the pictures say** (20 looked at, full size): seven of the eight good shots named are white on the cream page, which can be read (looked at again without the outline drawn on them); an egg lost whole on its disc is not named, because the hand around it is seen.
+- **The tool:** `seen.cjs` follows things, leaves out the passage and the black at the end, and draws the outline it found on the picture (`node made.cjs <folder> <out>` checks it on pages whose answer is known). Two runs gave the same figures, byte for byte.
+- **The pieces are not the cause:** run again with each shape by itself, the tool finds 7 and names 9. With a smaller distance between the colours (3 in place of 9), it finds 6 and names no good shot, with the pieces as one or not.
+- **Left:** that smaller distance was chosen after the result, on the same films: it needs new films and a new blind reading before anybody builds on it.
+
+## 2027-01-01 (07:44), by day: **a fifth correction joins v0.2.39: a button of a person's own colours that showed for an instant; and the scenarios once red are asked again on three Macs**
+- **Seen on GitHub's Mac** (run 53097778864 on `51d4894d`, 529 of 530): `k63-a-persons-own-colours…` found the button *My last colours* in a form that had none to give.
+- **Why:** the form opens first, then asks the store whether there are last colours, and its button was there until the answer. Pressed in that instant, it does nothing. On a quick computer nobody sees it.
+- **Corrected in `film-colours.mjs`:** the button is hidden until the store says that there are some. The scenario slows the store by 400 ms: red 2 times in 2 on the code before, green 3 times in 3 after.
+- **`mac-one` runs over three Macs now** (each takes one line in three of `what.txt`), so that 26 scenarios can be asked 12 times or more in about 25 minutes: the 22 that were red at least once in GitHub's last runs, and the five corrected for this version.
+- **The fourth correction, watched with the agent's real program** (its unit run twice, each step written down): a compaction during a reply is counted when it begins, its outcome brings the count back to 0, and the reply ends about 8 ms after, with no wait; one asked by hand is not counted. That had only been read in the code.
+
+## 2027-01-01 (07:19), by day: **v0.2.39 takes four corrections; GitHub's Mac, asked the same scenarios many times, shows one of them one time in five** (`51d4894d`, then `e06f970c`)
+- **Three first** (`51d4894d`: `356ca5b1`, `51825618`, `d0d4f8dc`, brought from `next-240` with nothing else of it). On the code before, the two new checks are red (the drawing once in once, *press Project* 2 of 2); on this one, 2,617 units in one process and 530 scenarios of 530 here.
+- **`mac-one` on that commit** (run 53097778983): the three scenarios, 20 of 20 each. **`k65`, asked with them because it had been red once there, was red 8 times of 40,** always in the same words: the reply done, and no line that says that the agent's memory was compacted.
+- **So a fourth correction joins** (`e06f970c`, the entry below on `k65`): the cause is ours, and the feature is new in this version. An agent had found it by reading, and made it happen in a unit, while the Mac ran. 2,620 units in one process, 0 failed, 1 skipped.
+- **Learnt:** 39 green runs of 39 on this computer said nothing; the same scenario 40 times on the slower computer said it in 13 minutes. A scenario red once goes through `mac-one` at once, before anybody looks for its cause here.
+
+## 2027-01-01 (07:13), by day: **the line that says the agent's memory was compacted could be lost** (`k65`, red once in about 40 runs here, 8 times in 40 on GitHub's Mac; branch `k65-cause`, for v0.2.39)
+
+- **Seen twice:** on GitHub's Mac (run 53054962795) and on this computer, in the whole harness of `next-240`. The reply was done, with no line under it and no word in its steps, after the second that the compaction takes.
+- **Why, in the product** (`studio.ts`): what became of a compaction comes by the plugin's own channel, the end of the turn by dsh's stdout, and nothing keeps the order of the two. Read the other way round, the turn was over and the record was dropped without a word. The memory itself was compacted. In nearly all of the green runs too, the plugin's very next message came after the end, 1 or 2 ms later.
+- **How rare for a person:** dsh asks the model again after a compaction by itself (read in its `dsh-compaction-basic`), so a whole request lies between the two; our stand-in ended the turn at once. The likeliest loss is the sentence that says it could not be compacted, when the next request fails at once.
+- **Corrected:** the beginning of a compaction is counted on stdout, where it keeps its order with the end of the turn; while one is owed, the end of the reply waits for what became of it, two seconds at most. Stop never waits, nor the death of the agent, and a turn with no compaction ends as before. Not chosen: to keep the ended turn's id for the late record, as the page no longer listens to a reply once it is done, and has saved it.
+- **Not covered:** long results only shortened (`compaction/prune`), where nothing says on stdout that a word is owed. dsh asks the model after that too, and the stand-in now leaves 50 ms there.
+- **Checked:** three new units in `agent-memory` (the whole channel 300 ms and 1.5 s late, also with a goal; never told, and the agent that dies meanwhile; Stop during and after the compaction): 3 red on the build before, the file 14 of 14 three times after it, one of them the real dsh with a scripted model; `studio` 88 of 88.
 
 ## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
 
