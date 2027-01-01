@@ -59,6 +59,7 @@ let planSeen = () => { };
 // PLAN_FIRST_NEW_CHAT_PLAN (b): *Plan first* pressed in a chat with no project yet. The Project panel opens and asks for
 // one; the chat gets *Plan first* once it is bound. Forgotten at restart, as *Plan first* itself is.
 /** @type {Set<string>} */ const planWish = new Set();
+/** *Go back*, by project, while it writes the whole folder: a Save waits for it. Out of the panel, which goes at each change of tab. @type {Map<string, Promise<any>>} */ const going = new Map();
 /** The open panel repaints its empty state with that sentence (createPanel sets it). */
 let paintWish = () => { };
 
@@ -631,7 +632,8 @@ function createPanel(host, app) {
     tokenNote,
     gitRow(
       button(t('project.push'), 'chat-proj-push', () => { if (door) void gitAct(() => door.push(projectId), t('project.pushed', { host: remoteHost() })); }, t('project.tipPush')),
-      button(t('project.pull'), 'chat-proj-pull', () => { if (door) void gitAct(() => door.pull(projectId), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
+      // Written by the person's hand, as Go back is: the film opened meanwhile, and a message, wait for what it brings.
+      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(() => writeByHand(of, () => door.pull(of)), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
     gitNote,
   );
   paneHistory.prepend(gitBox);
@@ -857,7 +859,7 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const of = projectId; const r = await writeByHand(of, () => door.restore(of, oid));
+    const of = projectId; const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
     if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
@@ -1127,11 +1129,14 @@ function createPanel(host, app) {
 
   async function saveFile() {
     if (!projectId || !openFile || area.disabled) return;
-    const text = area.value;
-    const r = await app.projects.write(projectId, openFile, text, openMtime ? { ifMtime: openMtime } : undefined);
+    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime;
+    // After a Go back at work, which wrote over it, in no version; not after a Pull, which can be long (it is refused then, and this is kept). Who reads the project, or writes it whole, waits for it.
+    const w = Promise.resolve(going.get(of)).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
+    const r = await w;
     if (r && r.ok) {
-      openMtime = r.mtime; openText = text; codeNote.textContent = t('project.saved'); reloads += 1; void refreshFiles();
-      if (door) void door.commit(projectId, openFile);   // a person's Save is a commit too
+      if (of === projectId && rel === openFile) { openMtime = r.mtime; openText = text; codeNote.textContent = t('project.saved'); }
+      reloads += 1; void refreshFiles();
+      if (door) void door.commit(of, rel);   // a person's Save is a commit too
       return;
     }
     codeNote.textContent = r && r.code === 'E_CONFLICT' ? t('project.conflict') : String((r && r.message) || '');

@@ -223,8 +223,8 @@ export async function push(dir: string, token: string | null, record = true): Pr
     if (!r.ok) throw new Error(r.error || 'the remote refused the push');
 }
 
-/** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. */
-export async function pull(dir: string, token: string | null, record = true): Promise<void> {
+/** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. `inLine`: what runs once the network has answered, in the caller's line of versions (studio.ts). */
+export async function pull(dir: string, token: string | null, record = true, inLine: (land: () => Promise<void>) => Promise<void> = (land) => land()): Promise<void> {
     if (record) await commitAll(dir, 'You: before pulling', PERSON, '', true);
     if (!(await history(dir, 1)).length) {
         // An empty project taking a remote's work: fetch, point main at it, check it out.
@@ -234,9 +234,14 @@ export async function pull(dir: string, token: string | null, record = true): Pr
         await git.checkout({ fs, dir, ref: 'main', force: true });
         return;
     }
-    await git.pull({
-        fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, fastForward: true, fastForwardOnly: true,
-        author: { ...PERSON }, ...auth(token),
+    const { fetchHead } = await git.fetch({ fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, ...auth(token) });
+    if (!fetchHead) throw new Error('the remote has no main branch yet');
+    // What git.pull does next, but the branch goes back when the files do not follow. One changed while the network worked stopped them, and the next
+    // version, on the branch moved, put every old file over what had just come: undone here, and on the server at the next Push (2027-01-01).
+    await inLine(async () => {
+        const ours = await git.resolveRef({ fs, dir, ref: 'refs/heads/main' });
+        await git.merge({ fs, dir, ours: 'main', theirs: fetchHead, fastForwardOnly: true });
+        try { await git.checkout({ fs, dir, ref: 'main' }); } catch (e) { await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: ours, force: true }); throw e; }
     });
 }
 
