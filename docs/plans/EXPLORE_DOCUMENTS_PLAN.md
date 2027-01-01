@@ -236,11 +236,13 @@ For this table the question was carried by a stand-in for Open WebUI's page, and
 | In the client's own window | Result |
 |---|---|
 | The six questions, asked in two runs | **6 of 6 right**, 9 to 21 seconds; then **6 of 6**, 12 to 29 seconds |
-| A question with the switch off | It does not know, and says so, in both runs |
-| *"Add a line to my note"*, with the words kept (below) | 17 seconds and 2 steps: it has no tool for that, and here is the line to put in |
+| A question in a project where the switch is off | It does not know, and says so, in both runs |
+| Answered, then the switch taken off, and asked again | In the same chat it repeats what it had answered there, and cannot read one thing more. In a new chat it does not know. (A new start of the agent is given the chat so far: `buildRecap`) |
+| A folder and LOL Chat together, one question on both | Right, 12 seconds: the note, and the PDF with its page |
+| *"Add a line to my note"* | It says that it cannot, both times: 104 seconds and 13 steps with the first words, 17 seconds and 2 steps with those kept (below). One request each |
 | The *Agent* box, a question on a note and on a document | Right in both runs, 8 seconds |
-| LOL Chat with nothing in it | The agent says so, six times of six, and so does the box. Once it then answered from memory, said so, and was wrong |
-| The switch pressed while LOL Chat starts | It stays off: *"It may still be starting: try again in a moment."* Once started, it goes on at the first press, even if LOL Chat was never opened |
+| LOL Chat with nothing in it | The agent says so, six times of six, and so does the box. Three times the agent then added something from memory, and said so; one of the three was wrong |
+| The switch pressed while LOL Chat starts | It stays off, and says so. The sentence now ends *"It may still be starting: try again in a moment"* (the new words are seen by units, not in the window). Once started, it goes on at the first press, even if LOL Chat was never opened |
 | The notes, before and after | The same, with the same dates, and as many |
 | Where a note's words are on the computer afterwards | In the saved answers of LOL Vibe, in the agent's own record of the project, and in Open WebUI, where the note is. Switching off takes the agent's record away (checked with no window) |
 
@@ -253,7 +255,9 @@ For this table the question was carried by a stand-in for Open WebUI's page, and
 | The same, with what to say and "when the person speaks of their notes, look here first" | 6 of 6, 9 to 15 s | 5 of 7: twice it did not look, and answered from memory |
 | **The same, with "their notes, their documents or their knowledge" (kept)** | **6 of 6, 7 to 19 s**; once it also looked among the files | **6 of 6** |
 
-With the words kept, the five other questions asked twice: 10 of 10. So what the words kept gain is time: the first ones were right too. These are small numbers.
+With the words kept, the five other questions asked twice: 10 of 10. The first words were right too. What the words kept gain is time, 12 seconds in the middle in place of 19, and fewer searches among the files. These are small numbers, and a long wait can still come: a question with nothing to find took 106 seconds in the window.
+
+Qwen4 sometimes puts a word of another language in a French answer: Chinese in 2 of 85 answers of that night, and in 1 of the 46 of step 1's bench, so it does not come from these words.
 
 Not tried: a Mac; Muse Glimmer 1.5; hundreds of notes; a knowledge base linked to an outside service; a real new version of Open WebUI (a stand-in with a tool renamed switches it off, as it must).
 

@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-02 · 00:44 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-02 · 00:52 · <a href="index.html">all the reports</a></p>
 <h1>LOL Chat’s notes and workspace, read from LOL Vibe and LOL Computer</h1>
 <p class="lead">You chose C on 1 January: a switch in <i>Documents</i>, off at first. It works, and goes out with v0.2.39 on Saturday 2 January. In the real client, the agent gave six right answers out of six from notes and a knowledge base, in two runs, and changed nothing in them.</p>
 </header>
@@ -25,15 +25,16 @@
 <table>
 <tr><th>In the real client, with Qwen4: three notes and a knowledge base of three documents</th><th>Result</th></tr>
 <tr><td>Six questions: on a note, on a document, on both, and one that has no answer</td><td><b>6 of 6 right</b>, in two runs, 9 to 29 seconds each</td></tr>
-<tr><td>The same question with the switch off</td><td>It does not know, and says so</td></tr>
-<tr><td><i>“Add a line to my note”</i></td><td>It says that it cannot, and gives the line for you to put in: 17 seconds</td></tr>
+<tr><td>A folder and LOL Chat together, one question on both</td><td>Right, 12 seconds: the note, and the PDF with its page</td></tr>
+<tr><td>The switch taken off after an answer</td><td>In a new chat, it does not know. In the same chat, it repeats what it had answered, and can read nothing more</td></tr>
+<tr><td><i>“Add a line to my note”</i></td><td>It says that it cannot, and gives the line for you to put in</td></tr>
 <tr><td>An <i>Agent</i> box of LOL Computer, one question on both</td><td>Right, in two runs, 8 seconds</td></tr>
 <tr><td>LOL Chat with nothing in it</td><td>It says that there is nothing</td></tr>
 <tr><td>The notes, before and after</td><td>The same, to the letter, with the same dates</td></tr>
 </table>
 <h2>What the window showed, and is corrected</h2>
 <ul>
-<li><b>The agent looked for your note as a file.</b> Asked to add a line, it took 104 seconds to say no. We tried four wordings of what it is told. Two were worse: it made a file and called it your note, or answered from memory without looking. With the one we kept it took 17 seconds, and was right six times out of six. So was the first one: what you gain is time.</li>
+<li><b>The agent looked for your note as a file.</b> Asked to add a line, it took 104 seconds to say no. We tried four wordings of what it is told. Two were worse: it made a file and called it your note, or answered from memory without looking. The one we kept was right six times out of six, in 12 seconds in the middle. The first one was right too, in 19: what you gain is time. A long wait can still come.</li>
 <li><b>The switch, pressed while LOL Chat is still starting,</b> stays off. It now says to try again in a moment.</li>
 </ul>
 <h2>What keeps it to reading</h2>
@@ -45,8 +46,9 @@
 </ul>
 <h2>What to know</h2>
 <ul>
-<li><b>LOL Vibe’s agent keeps what it read.</b> It is in its own record of the project, on this computer, for 30 days at most. Switch it off, and that record goes. The sheet says so; the privacy page does not yet, and the sentence for it is waiting for your yes.</li>
+<li><b>LOL Vibe’s agent keeps what it read.</b> It is in its own record of the project, on this computer, for 30 days at most. Switch it off, and that record goes; the answers stay in your chats. The sheet says the first part; the privacy page does not yet, and the sentence for it is waiting for your yes.</li>
 <li><b>When nothing is found, it can still answer from memory.</b> It says so, but can be wrong: it was, once, on the size of the project groups in NSI. An answer that names no document is not from your documents.</li>
+<li><b>Qwen4 sometimes puts a word of another language in a French answer.</b> We saw Chinese in 2 answers of 85. It did so before this work too.</li>
 <li><b>In a note, accents count.</b> Open WebUI finds <i>sérigraphie</i> and not <i>serigraphie</i>. The agent knows it, and searches again with other words.</li>
 </ul>
 <h2>What nobody has tried</h2>
