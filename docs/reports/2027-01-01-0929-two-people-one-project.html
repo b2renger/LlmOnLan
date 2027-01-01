@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When two people work on one project, a Pull no longer undoes the other’s work</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 09:29 · <a href="index.html">all the reports</a></p>
+<h1>When two people work on one project, a Pull no longer undoes the other’s work</h1>
+<p class="lead">Two people can share a film or a page of LlmOnLan through a git server: <b>Push</b> sends your work, <b>Pull</b> brings the other person’s. If you changed something at the very moment when a Pull arrived, LlmOnLan could put your old files back over the new ones. That fault is in v0.2.38, and v0.2.39 has it too: it is corrected for v0.2.40.</p>
+</header>
+<main>
+<h2>What could happen</h2>
+<table>
+<tr><th>You did this</th><th>What you lost</th><th>Before</th><th>Now</th></tr>
+<tr><td>You opened the <b>Film</b> tab while a Pull was working, then changed a word by hand</td><td>The shot that the other person had added left the film. It stayed in <b>History</b>.</td><td>It happened every time in our test</td><td>The film waits for the end of the Pull and says <i>Working…</i></td></tr>
+<tr><td>You changed a shot at the moment when the files of a Pull were being written</td><td>Everything that the Pull had just brought was put back as before, and your next <b>Push</b> sent that to the server.</td><td>12 times of 85, with a change made within a tenth of a second of the server’s last answer</td><td>0 of 65. The Pull is refused, and the other person’s work stays whole on the server</td></tr>
+<tr><td>You pressed <b>Save</b> in the <b>Code</b> tab while <b>Go back</b> was working</td><td>The tab said <i>Saved.</i>, and your text was gone from the file. Most often <b>History</b> still had it; at one moment of the eleven we tried, nothing did.</td><td>It happened every time in our test</td><td>Save waits for Go back, and says so if it cannot save. Your text stays in the editor</td></tr>
+<tr><td>You saved the list of the shots in the <b>Code</b> tab, then sent a message at once</td><td>The film’s next change wrote the old list over yours.</td><td>Only on a slow disk: writing takes 3 thousandths of a second here</td><td>The film and the agent wait for the Save</td></tr>
+</table>
+<p>The two in the middle are the serious ones. They are rare for one person alone. A class of 30 that shares its projects would meet them more often.</p>
+<h2>What you will notice</h2>
+<p>A message that you send during a Pull now waits for its end, in LOL Vibe too. If the server says nothing, LlmOnLan gives up after 5 seconds.</p>
+<h2>Until v0.2.40</h2>
+<p>Wait for the end of a Pull before you change something by hand. If a shot of the other person is missing after a Pull, do not Push: open <b>History</b>, where it still is.</p>
+<h2>What is left</h2>
+<ul>
+<li><b>A very small hole is still open.</b> A file that you save in the 2 or 3 thousandths of a second when a Pull writes that same file is written over: 3 times of 65 in our test, which aimed at that moment.</li>
+<li><b>Not tried:</b> a real Pull from GitHub, a Mac, and two people for real. The server in the test was a real git server, on this computer.</li>
+</ul>
+<p>The details: <code>docs/DEVLOG.md</code>, 1 January 2027, when v0.2.40’s code joins the main one.</p>
+</main>
+</body>
+</html>
