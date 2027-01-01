@@ -274,6 +274,14 @@ export default async (/** @type {any} */ test) => {
     for (const name of Object.keys(STYLES).filter((n) => n !== 'matiere')) for (const pose of ['hold', 'open', 'point']) { const k = style(name); const { g } = kept(); g.canvas = { width: 1920, height: 1080 }; let n = 0; g.fill = g.stroke = g.fillRect = g.drawImage = () => { n += 1; }; k.begin(g, 1); n = 0; k.put(g, 'hand', { x: 900, y: 700, size: 300, pose }); assert.ok(n >= 10, `${name}, ${pose}: ${n}`); }
   }));
 
+  test('lol-subjects: what a hand holds is measured out of sight: what its drawing paints on the canvas itself, writes or marks is there once, in the hand', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('affiche'); const { g } = kept(); g.canvas = { width: 1920, height: 1080 }; k.begin(g, 1);
+    /** An empty clip hides all that is drawn, until what was before it is back. */ let hidden = false; let rects = 0; /** @type {boolean[]} */ const was = []; const [save, restore, begin] = [g.save, g.restore, g.beginPath]; g.save = () => { was.push(hidden); save(); }; g.restore = () => { hidden = was.pop() || false; restore(); }; g.beginPath = () => { rects = 0; begin(); }; g.rect = g.ellipse = g.moveTo = g.lineTo = () => { rects += 1; }; g.clip = () => { if (!rects) hidden = true; };
+    /** @type {number[][]} */ const seen = []; const at = () => { const m = g.getTransform(); return [Math.round(m.e), Math.round(m.f)]; }; g.fillRect = () => { if (!hidden) seen.push(at()); }; /** @type {number[][]} */ const read = []; g.fillText = () => { if (!g.lolQuiet) read.push(at()); };
+    k.put(g, 'hand', { x: 900, y: 700, size: 300, t: 0, hold: (/** @type {any} */ q, /** @type {any} */ c) => { q.shape(c, 'M0 -300 L100 0 L-100 0 Z', 'c'); c.fillStyle = '#123456'; c.fillRect(-40, -60, 80, 30); c.fillText('12', 0, -100); q.mark(c, { x: 0, y: -45, size: 40 }); } });
+    const mine = seen.filter(([x, y]) => x < 1000 && y < 800); assert.deepEqual([mine, read], [[[900, 700]], [[900, 700]]]); assert.deepEqual(k.marked().marks.map((/** @type {any} */ m) => Math.round(m.place.x + m.place.w / 2)), [900]);
+  }));
+
   test('lol-subjects: in the classroom, nobody wears the colour of its floor or its wall, nor sits on it; what was asked stays', async () => {
     const { SUBJECTS, SETS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const g = new Proxy({}, { get: () => () => {}, set: () => true });
     const worn = (/** @type {string[]} */ behind, /** @type {any} */ o) => { /** @type {string[]} */ const l = []; SUBJECTS.person.draw({ behind, shape: (/** @type {any} */ _g, /** @type {any} */ _s, /** @type {string} */ c) => l.push(c), line() {}, put() {} }, g, o); return l; };
