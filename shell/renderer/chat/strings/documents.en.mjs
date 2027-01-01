@@ -37,7 +37,7 @@ registerStrings('documents', {
   graphReading: '{n} of {all} read. Reading {file}. You can already run the box.',
   graphLooked: 'When you run this box, the folder is looked through again: a file you changed, added or removed is seen then. A run that you do not start yourself (a schedule, a page, a chat, a program) searches what was read before.',
   graphTipForget: 'Deletes the text that was made of these documents. Your folder stays as it is, and so do the answers this box already gave',
-  graphForgotten: 'Forgotten. Your folder is as it was. The answers this box already gave stay where they are, with the short extracts they show.',
+  graphForgotten: 'Forgotten. Your folder is as it was. The answers this box already gave stay where they are.',
   graphFarm: 'The farm did not read the rest: it is tried again when you next run this box.',
   graphKey: 'The farm refused this computer’s key for its document reader: it is tried again when you next run this box.',
   stop: 'Stop',

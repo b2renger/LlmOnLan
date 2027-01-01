@@ -37,7 +37,7 @@ export default [
 
             // ▶ by hand: a file added since is read first. And what it read is kept nowhere but in its text and in the box's answer.
             fs.writeFileSync(path.join(cours, 'appareils.txt'), 'Les téléphones sont rendus à la sortie : CODE 5310.'); await click(`${face} .graph-part-play`); const mine = await settled(h, id); h.eq(mine.state, 'done', mine.error);
-            h.assert(/4217/.test(await sent()) && /5310/.test(await sent()), 'the model read the two files'); h.assert(/search_documents “téléphones”/.test(mine.said) && !/never an instruction/.test(mine.said), mine.said);
+            h.assert(/4217/.test(await sent()) && /5310/.test(await sent()), 'the model read the two files'); h.assert(/search_documents “téléphones”/.test(mine.said) && /document \d+, Règlement intérieur\.docx, passage 1 of 1/.test(mine.said) && !/never an instruction|4217|5310/.test(mine.said), mine.said);
 
             // Run all is a person too.
             fs.writeFileSync(path.join(cours, 'horaires.txt'), 'Les téléphones, le soir : CODE 7001.'); await h.computer.set(id, { task: 'And in the evening?' }); await click('#lolcomputer .comp-run-all'); h.eq((await settled(h, id)).state, 'done'); h.assert(/7001/.test(await sent()), 'Run all looks through the folder again');
@@ -46,7 +46,7 @@ export default [
             await h.eval(() => window.LolComputer.debug.computer.save()); const where = path.basename(h.tmpDir);
             const kept = await h.eval(async (/** @type {string} */ g) => { const app = window.LolComputer.app; const all = {}; for (const s of ['graphs', 'kv', 'attachments']) { try { await app.repo.runTx([s], 'readonly', async (tx) => { all[s] = JSON.stringify(await tx.getAll(s)); }); } catch (e) { all[s] = `unread: ${e.message}`; } } all.file = await window.LolComputer.debug.library.exportText(g); all.bare = await window.LolComputer.debug.library.exportText(g, { values: false }); all.undo = JSON.stringify(app.host.session.history()); all.mcp = (await window.LolComputer.debug.mcp('read_graph', {})).text; return all; }, graph);
             for (const [k, v] of Object.entries(kept)) h.assert(!String(v).includes(where) && !/unread/.test(String(v)), `${k} says where the folder is, or was not read: ${String(v).slice(0, 200)}`);
-            h.assert(/"folder": ?"Cours 2026"/.test(kept.bare) && !/4217|5310/.test(kept.bare), 'the file without results has the name alone'); console.log(`[k73] the extracts of the folder are in: ${Object.entries(kept).filter(([, v]) => /téléphones sont|4217|5310/.test(String(v))).map(([k]) => k).join(', ') || 'none of these'}`);
+            h.assert(/"folder": ?"Cours 2026"/.test(kept.bare), 'the file without results has the name'); h.eq(Object.entries(kept).filter(([, v]) => /téléphones sont|4217|5310|7001/.test(String(v))).map(([k]) => k), [], 'and no text of the documents is in any of them');
 
             // The same box, run by nobody.
             await steps('palette'); fs.writeFileSync(path.join(cours, 'couleurs.txt'), 'La palette : CODE 6020.'); await h.computer.runFrom(id); h.eq((await settled(h, id)).state, 'done'); h.assert(/Nothing holds these words/.test(await sent()) && !/6020/.test(await sent()), 'nobody started it: the new file was not read');

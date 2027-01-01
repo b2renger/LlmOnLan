@@ -225,6 +225,14 @@ export function promptFor(o) {
   return { system: t('parts.agentSystem'), prompt: lines.join('\n') };
 }
 
+/** Where a documents step looked, for the answer: the names and the passages' numbers, never the text. The answer is saved with the graph, and a page or a program that runs the graph gets it. @param {any} s */
+function placesOf(s) {
+  if (!askedOf(s)) return 'the list of the documents';
+  // What a search gives begins with a paragraph for the model (documents.ts ▸ SAYS), then each passage under its document's name.
+  const [first, ...more] = String(s.result.value).replace(/^.*\n\n/, '').split('\n\n---\n\n').map((b) => b.split('\n')[0]);
+  return [first, ...more.filter((l) => /^document \d+, .+, passage \d+ of \d+$/.test(l))].join('; ');
+}
+
 /** PURE: the box's answer — the model's words, then every step it took with a look at its result. @param {string} answer @param {any[]} steps */
 export function reportOf(answer, steps) {
   const out = [String(answer || '').trim(), '', '---', steps.length === 1 ? t('parts.agentHowOne') : t('parts.agentHow', { n: steps.length })];
@@ -234,8 +242,7 @@ export function reportOf(answer, steps) {
     if (s.tool === 'laya') what += ' — ' + s.question;
     if (DOCS.includes(s.tool)) what += ' ' + askedOf(s);
     out.push(`${i + 1}. **${what}** — ${String(s.why || '').replace(/\s+/g, ' ')}`);
-    // What a search gives begins with a paragraph for the model (documents.ts ▸ SAYS): a person reads what comes after it.
-    if (s.result) out.push('   → ' + (s.result.ok ? preview(DOCS.includes(s.tool) ? String(s.result.value).replace(/^.*\n\n/, '') : s.result.value, 300) : 'error: ' + s.result.error).replace(/\n/g, ' '));
+    if (s.result) out.push('   → ' + (!s.result.ok ? 'error: ' + s.result.error : DOCS.includes(s.tool) ? placesOf(s) : preview(s.result.value, 300)).replace(/\n/g, ' '));
   });
   return out.join('\n');
 }

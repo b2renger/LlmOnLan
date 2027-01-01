@@ -124,9 +124,9 @@ The projects' own clearing (`sweep()`) is told these keys, and leaves them alone
 
 Tutorial 75 shows it. What is not as settled above, or was missing from it:
 
-- **Whoever runs the graph can learn what is in the folder.** A graph you share as a page lets a person on your network ask it, and the answer comes from your documents. So does a chat, and a program that you connected to LOL Computer, which may itself use a model on the internet. The folder's place never leaves, and no more than the answer does; but the sheet says it before you choose, and the *Publish* panel says it again.
+- **Whoever runs the graph can learn what is in the folder.** A graph you share as a page lets a person on your network ask it, and the answer comes from your documents. So does a chat, and a program that you connected to LOL Computer, which may itself use a model on the internet. What they get is the box's answer: what the model wrote, the words it looked for and the names of the documents. Never where the folder is, nor a passage the model didn't copy itself. The sheet says it before you choose, and the *Publish* panel says it again.
 - **If you also allow web addresses in the same box,** what it found in your documents can go to them, in the addresses it asks for. The sheet says it.
-- **The extracts it read stay in the graph's results,** as every result does: in the saved graph, in its undo, in a file exported *with results*. *Forget this folder* takes away the text and not those results, and says so.
+- **The answers stay in the graph,** as every result does: in the saved graph, in its undo, in a file exported *with results*. *Forget this folder* takes away the text and not those answers, and says so. They no longer hold the first lines of each passage, as the box's other tools do: only the names.
 - **A box of more than one step keeps its last documents whole** in half of what the model can hold; the older ones are cut short, and it can read them again.
 
 | Twenty hard questions, one time each, 12 steps | Qwen4 | Muse Glimmer 1.5 |
