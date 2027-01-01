@@ -145,6 +145,7 @@ function spawnExtract(config, opts, spawnFn = spawn) {
             OCR_WORKDIR: WORK,
             OCR_MODEL: opts.model || '',
             OCR_OLLAMA_URL: opts.ollamaUrl,
+            OCR_OFF_CARD: opts.offCard ? '1' : '0',   // the room Strata leaves is for other programs (strata.js readsOffCard)
             OCR_FORMAT: config.ocr.format,
             OCR_PDF_ENGINE: config.ocr.pdfEngine,
             OCR_PREPROCESS: config.ocr.preprocess ? '1' : '0',

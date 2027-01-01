@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
+- **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
+- **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.
+- **Two things would have eaten the room, seen in the code before the setting was written.** Ollama's model for scanned pages goes wherever the card has space: it is now told to stay in the computer's memory. And the farm counted document search (1.5 GB) only while it was *not* running, though Strata counts from the whole card: with a room asked,
+  every plugin that is on is counted.
+- **With no room asked, nothing changes,** that count included: the owner's card stayed inside its 16 GB so, with one person. Whether two people on a real card of 12 or 16 GB go past it is not known.
+- **The panel** says before *Apply* how much the model keeps (*estimated*), whether the context fits and the longest that does, and what moves to the processor. No speed is promised. Past the most, it says the most. Afterwards: what was asked, and what the card has free.
+- **Tests:** four new ones in `farm/test/run.js`, red first, and one check in `check_extract.py` for the request sent to Ollama. `strata-models.mjs`, a real `lol up` with stand-ins on a card said to be of 16 GB: 45 checks, 13 of them new. Among them: 4 GB, then 7; a size that does not start puts the one before back; the farm stopped and started again;
+  another model; none again; Remove. The panel looked at in two widths.
+- **Not done:** the real Strata on a card, tonight, and the owner's 4080 (HUMAN_TESTS).
+
 ## 2027-01-01 (21:11), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
 - **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), step 2. All figures: [RESULTS](spike/RESULTS.md), *The same documents, PDF*. The mark was committed at 19:47, the two PDFs with tables and their six questions before any code.
 - **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 6), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before. Two programmes with long cells, looked at after the code with six questions of their own: 5 of 6 found and 18 answers right of 18, before and after.
