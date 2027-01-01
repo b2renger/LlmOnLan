@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-01 · 06:43 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-01 · 06:48 · <a href="index.html">all the reports</a></p>
 <h1>The next client, read by four who wanted it to fail</h1>
 <p class="lead">Before v0.2.39 goes out, four readers who had written none of it each took a part and looked for what breaks. They found two serious faults and about twenty smaller ones. The measure of the films found a third serious one; GitHub’s Mac, a second computer, and one film made from beginning to end in the real app found a few more. They are corrected, but for what is said at the end. Those that v0.2.38, the version you have, has too are marked below.</p>
 </header>
@@ -57,7 +57,7 @@
 <tr><th>Check</th><th>Result</th></tr>
 <tr><td>The small tests of every part, all in one go</td><td>2,616 passed, none failed, one left out</td></tr>
 <tr><td>The real app, driven by a program that presses its buttons, on this computer</td><td>530 scenarios of 530</td></tr>
-<tr><td>The same on a Mac of GitHub</td><td>Not green yet. Two runs of the same code: 529, then 528 of 530. Three different scenarios failed once each and passed in the other run. One is very likely a fault of ours, already corrected on the next branch; one is a small fault we knew; the third is not settled. So v0.2.39 is not offered yet.</td></tr>
+<tr><td>The same on a Mac of GitHub</td><td>Not green yet. Two runs of the same code: 529, then 528 of 530. Three different scenarios failed once each and passed in the other run. They come from small faults that a slow computer brings out: a drawing called empty (very likely its cause, corrected since), a text wrong for a hundredth of a second (corrected since), and a race we knew, where only the test is changed. So v0.2.39 is not offered yet.</td></tr>
 <tr><td>The program as it will be installed, started on an empty data folder</td><td>It starts, draws a ready-made film in French, has its 71 tutorials with their pictures, closes, is killed and starts again.</td></tr>
 <tr><td>A data folder made by v0.2.38, opened by the new version</td><td>The conversations, the film and its picture are the same. A shot asked again and one more message work.</td></tr>
 <tr><td>The farm’s tests</td><td>394 passed, 4 left out</td></tr>
