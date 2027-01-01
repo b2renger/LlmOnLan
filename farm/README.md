@@ -1551,8 +1551,8 @@ waits for a seat, and these programs give up.
 | Context | `200000` when the **Serving** card gives each person at least that much; else the card's own number |
 | Pictures | on, when the model reads them |
 
-**Cline** (an extension for VS Code, free, Apache 2.0). In its panel: *Bring my own API key*, then *OpenAI Compatible*, then
-the values above. The person's steps are tutorial *Use the farm from VS Code, with Cline* in the client's **Docs**. To know
+**Cline** (an extension for VS Code, free, Apache 2.0). In its panel: *Bring my own API key* if it asks (its first page
+depends on a word from its maker's server), then *OpenAI Compatible*, then the values above. The person's steps are tutorial *Use the farm from VS Code, with Cline* in the client's **Docs**. To know
 before you give it:
 - **What was tried** (2027-01-01, [the study](../docs/research/CLINE_2027-01-01.md)): its command-line version 3.0.77, on two
   farms that run Basalt, with Qwen4 35B-A3B and Muse Glimmer 1.5. Six small tasks, each done twice on each model, came right; one try was cut by
