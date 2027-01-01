@@ -1,0 +1,23 @@
+// The films that marks.cjs made, drawn by the real page in a Chrome without a window: what the film's check says, and six moments of shots 1 and 3.
+//   node docs/spike/runs/motion/marks-look.mjs <out folder> <folder of a film> [another …]          SHOTS=1,3  MOMENTS=6  WIDE=480
+// With TILES (look-number.mjs): the sheets LOL Motion shows the farm's model instead, [{first, times}].
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { spawn } from 'node:child_process'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const SHELL = fileURLToPath(new URL('../../../../shell', import.meta.url)); const { connect } = createRequire(import.meta.url)(path.join(SHELL, 'test/chat-harness/cdp.js')); const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const [out, ...films] = process.argv.slice(2); const SHOTS = (process.env.SHOTS || '1,3').split(',').map(Number); const MANY = Number(process.env.MOMENTS || 6); const WIDE = Number(process.env.WIDE || 480); fs.mkdirSync(out, { recursive: true });
+let dir = ''; const KIND = { '.html': 'text/html', '.mjs': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf' };
+const server = http.createServer((q, r) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); const f = /^\/lol-[a-z]+\.(mjs|ttf)$/.test(p) ? path.join(SHELL, 'assets/agent-page', p) : path.join(dir, p); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': KIND[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(e ? '' : b); }); });
+await new Promise((ok) => { server.listen(0, '127.0.0.1', () => ok()); }); const at = `http://127.0.0.1:${server.address().port}`; const CDP = Number(process.env.CDP || 9493); const prof = path.resolve(out, 'chrome'); const b = spawn(CHROME, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${CDP}`, `--user-data-dir=${prof}`, '--no-first-run', '--lang=fr', 'about:blank'], { stdio: 'ignore' });
+try {
+  const c = await connect({ port: CDP, match: /./, timeoutMs: 30000 }); const ev = async (s) => { const r = await c.send('Runtime.evaluate', { expression: s, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
+  for (const film of films) {
+    dir = path.resolve(film); const name = path.basename(film) === 'film' ? path.basename(path.dirname(film)) : path.basename(film); await c.send('Page.navigate', { url: `${at}/index.html` });
+    try {
+      for (let i = 0; ; i += 1) { await new Promise((ok) => { setTimeout(ok, 250); }); if (await ev('!!window.lolFilm').catch(() => false)) break; if (i > 120) throw new Error('no film'); }
+      if (process.env.TILES) { const all = JSON.parse(process.env.TILES); await ev('lolFilm.checked.then(() => 1)'); for (const [i, t] of all.entries()) fs.writeFileSync(path.join(out, `${process.env.NAME}-${i}.jpg`), Buffer.from((await ev(`lolFilm.tiles(${JSON.stringify(t.times)}, ${t.first}).then((c) => c.toDataURL('image/jpeg', 0.85))`)).split(',')[1], 'base64')); console.log(`${process.env.NAME}: ${all.length} sheet(s)`); continue; }
+      const r = await ev(`(async () => { const T0 = performance.now(); await lolFilm.checked; const took = performance.now() - T0; const W = ${WIDE}; const S = ${JSON.stringify(SHOTS)}.map((n) => lolFilm.shots[n - 1]).filter(Boolean); let k = null, g, H; let row = 0; for (const s of S) { for (let i = 0; i < ${MANY}; i += 1) { const p = await lolFilm.at(s.start + s.seconds * (i + 0.7) / ${MANY}); if (!k) { H = Math.round(W * p.height / p.width); k = document.createElement('canvas'); k.width = W * ${Math.min(MANY, 3)}; k.height = H * Math.ceil(${MANY} / 3) * S.length; g = k.getContext('2d'); } g.imageSmoothingQuality = 'high'; g.drawImage(p, (i % 3) * W, (row + Math.floor(i / 3)) * H, W, H); } row += Math.ceil(${MANY} / 3); } return { took: Math.round(took), faults: lolFilm.faults, url: k.toDataURL('image/jpeg', 0.88) }; })()`);
+      fs.writeFileSync(path.join(out, `${name}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); console.log(`${name}: checked in ${r.took} ms; ${r.faults.length ? r.faults.join(' | ') : 'nothing said'}`);
+    } catch (e) { console.log(`${name}: ${String(e.message).slice(0, 400)}`); }
+  }
+  c.close();
+} finally { b.kill(); server.close(); await new Promise((ok) => { setTimeout(ok, 1500); }); fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); }
+process.exit(0);

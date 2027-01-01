@@ -9,7 +9,7 @@
 /** @typedef {import('./lol-shapes.mjs').Shape} Shape */
 import { TAU, clamp, mix, rand, soft, wave, path, circle, box, poly, begun, shaky, bounds, lines } from './lol-shapes.mjs';
 import { SUBJECTS, SETS } from './lol-subjects.mjs';
-import { FIVE, asDrawn, blend, contrast, faint, reads, rgb } from './lol-colours.mjs';
+import { FAINT, FIVE, asDrawn, blend, contrast, faint, reads, rgb } from './lol-colours.mjs';
 
 const out = (/** @type {number} */ x) => 1 - (1 - x) ** 4;
 const inOut = (/** @type {number} */ x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
@@ -219,6 +219,8 @@ export function style(name, o = {}) {
   if (o.letters) { const face = (/** @type {string} */ own) => `"LOL letters", ${own}`; S = { ...S, font: face(S.font), text: BIG.includes(o.letters) ? S.text : face(S.text) }; }
   const own = o.colors && FIVE.every((x) => /** @type {any} */ (o.colors)[x]) ? ownPalette(name, S, o.colors) : null; const pal = own || S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
   const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...(own ? {} : o.colors) }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
+  /** What the picture being drawn holds, and the marks asked on it: k.mark says where it all goes. @type {Seen} */ let here = { now: 0, still: false, things: [], heads: [], marks: [] }; /** The outlines of the thing being put. @type {Box[]|null} */ let parts = null;
+  const words = (/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x, /** @type {any} */ b) => { if ((x.show ?? 1) > 0 && (x.gone ?? 0) < 1) here.things.push({ is: text, name: text, word: true, ...seen(g, { x: b.left, y: b.top, w: b.right - b.left, h: b.bottom - b.top }) }); return b; };
   const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqry][\d.]/.test(x) ? 'q1' : x; };
   /** A colour as '#rrggbb', whatever its name: two inks one over the other are the colour they make on the paper. For what draws elsewhere than on the canvas (lol-scene.mjs). */
   const hex = (/** @type {string} */ x) => { const v = colour(x); if (!S.inks || /^#/.test(v)) return v; return inksOf(v, inks).reduce((/** @type {string} */ on, /** @type {any} */ [ink, tint]) => { const w = blend('#ffffff', inks[ink], tint); return `#${[1, 3, 5].map((i) => Math.round(parseInt(on.slice(i, i + 2), 16) * parseInt(w.slice(i, i + 2), 16) / 255).toString(16).padStart(2, '0')).join('')}`; }, c.ground); };
@@ -229,7 +231,7 @@ export function style(name, o = {}) {
   const k = {
     name, colors: c, hex, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
     /** Called by film() around each picture. */
-    begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
+    begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; here = { now: t, still, things: [], heads: [], marks: [] }; parts = null; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
     finish(/** @type {G} */ g, /** @type {number} */ T) { g.resetTransform(); g.globalAlpha = 1; S.finish(g, c, Math.floor(T * 12)); },
 
     /** A place, in several planes. o.t moves it; its other words are its own (o.moon, o.color, o.x). */
@@ -238,10 +240,12 @@ export function style(name, o = {}) {
     front(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); inside = true; if (p.front) p.front(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
     /** Puts a subject: x its middle, y its foot (the floor of the place when left out), size its height in pixels, show 0 to 1, turn in radians. */
     put(/** @type {G} */ g, /** @type {any} */ n, /** @type {any} */ x = {}) {
-      if (n && typeof n === 'object') { k.put(g, 'person', { ...n, ...x }); return; }   // somebody, described once and put by name
+      const is = n; if (n && typeof n === 'object') { x = { ...n, ...x }; n = 'person'; }   // somebody, described once and put by name
       const s = typeof n === 'function' ? /** @type {any} */ ({ h: /** @type {any} */ (n).h || 300, w: /** @type {any} */ (n).w || 300, draw: n }) : known(SUBJECTS, n); const own = (/** @type {any} */ v) => (typeof v === 'function' ? v(x) : v); const sh = own(s.h); const sw = own(s.w); const z = (x.size || own(s.size) || sh) / sh; const p = x.show ?? 1; if (p <= 0) return;
       const at = { x: x.x ?? g.canvas.width / 2, y: x.y ?? g.canvas.height * k.floor, scale: z, turn: x.turn, show: p };
-      k.at(g, at, () => { const { x: _x, y: _y, size: _s, show: _p, turn: _t, ...rest } = x; s.draw(k, g, { t: now, ...rest }); const say = /** @type {any} */ (g).lolThing; if (say && p >= 1 && !s.holds && !inside) say(typeof n === 'string' ? n : /** @type {any} */ (n).name || 'dessin', -sw * 0.4, -sh * 0.95, sw * 0.8, sh * 0.9, x.pose === 'walk' ? { way: x.face === -1 ? -1 : 1, x: x.x ?? 0 } : null); });
+      k.at(g, at, () => { const { x: _x, y: _y, size: _s, show: _p, turn: _t, ...rest } = x; const outer = parts; /** @type {Box[]} */ const mine = parts = []; s.draw(k, g, { t: now, ...rest }); parts = outer; if (outer) outer.push(...mine);
+        // where its outlines are; of a person, their own size: an arm that waves would shake the arrow
+        here.things.push({ is, name: typeof n === 'string' ? n : /** @type {any} */ (n).name || 'dessin', at: x.x, inside, ...(n === 'person' || !mine.length ? seen(g, { x: -sw / 2, y: -sh, w: sw, h: sh }) : around(mine)) }); const say = /** @type {any} */ (g).lolThing; if (say && p >= 1 && !s.holds && !inside) say(typeof n === 'string' ? n : /** @type {any} */ (n).name || 'dessin', -sw * 0.4, -sh * 0.95, sw * 0.8, sh * 0.9, x.pose === 'walk' ? { way: x.face === -1 ? -1 : 1, x: x.x ?? 0 } : null); });
     },
     /** Puts what fn draws around its own 0, 0. */
     at(/** @type {G} */ g, /** @type {{x?: number, y?: number, scale?: number, turn?: number, show?: number}} */ v, /** @type {() => void} */ fn) { const p = v.show ?? 1; if (p <= 0) return; g.save(); g.translate(v.x || 0, v.y || 0); const s = (v.scale ?? 1) * (p < 1 ? (S.how === 'hand' ? soft(p) : Math.max(0.001, over(p))) : 1); g.rotate((v.turn || 0) + (S.how === 'pieces' ? (1 - p) * -0.35 : 0)); if (S.how === 'hand' && p < 1) { g.globalAlpha *= clamp(p * 2); g.scale(v.scale ?? 1, v.scale ?? 1); } else g.scale(s, s); fn(); g.restore(); },
@@ -249,13 +253,27 @@ export function style(name, o = {}) {
     camera(/** @type {G} */ g, /** @type {{x?: number, y?: number, zoom?: number, turn?: number}} */ cam, /** @type {number} */ depth, /** @type {() => void} */ fn) { const W = g.canvas.width; const H = g.canvas.height; const z = 1 + ((cam.zoom ?? 1) - 1) * depth; g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.rotate((cam.turn || 0) * depth); g.translate(-W / 2 - ((cam.x ?? W / 2) - W / 2) * depth, -H / 2 - ((cam.y ?? H / 2) - H / 2) * depth); fn(); g.restore(); },
 
     /** Fills an outline: an SVG path, or what path(), circle(), box(), poly() give. */
-    shape(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, /** @type {any} */ x = {}) { if (x.show !== undefined && x.show <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (away(g, q)) { count += 1; return; } if (x.solid) { trace(g, q); g.fillStyle = S.inks ? inks.q : colour(col); g.fill(); return; } g.save(); if (x.soft) g.globalAlpha *= x.soft; S.shape(g, q, colour(col), opts(x)); g.restore(); },
+    shape(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, /** @type {any} */ x = {}) { if (x.show !== undefined && x.show <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (parts) parts.push(seen(g, bounds(q))); if (x.head && !inside) here.heads.push(seen(g, bounds(q))); if (away(g, q)) { count += 1; return; } if (x.solid) { trace(g, q); g.fillStyle = S.inks ? inks.q : colour(col); g.fill(); return; } g.save(); if (x.soft) g.globalAlpha *= x.soft; S.shape(g, q, colour(col), opts(x)); g.restore(); },
     /** Draws an outline, as far as show (0 to 1) says. */
-    line(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, w = 8, /** @type {any} */ x = {}) { const p = x.show ?? 1; if (p <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (away(g, q, w)) { count += 1; return; } S.line(g, S.own ? q : begun(q, p), colour(col), w, opts(S.own ? x : { ...x, show: 1 })); },
+    line(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, w = 8, /** @type {any} */ x = {}) { const p = x.show ?? 1; if (p <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (parts) parts.push(seen(g, bounds(q))); if (away(g, q, w)) { count += 1; return; } S.line(g, S.own ? q : begun(q, p), colour(col), w, opts(S.own ? x : { ...x, show: 1 })); },
     /** Big letters: x (their left, middle or right, as align says), y (the top of the first line), size, color, show and gone 0 to 1. */
-    title(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return letters(g, S, c, colour, text, { font: S.font, weight: S.weight, lead: S.lead, space: S.space, how: S.how, dark, ...x }, now, opts); },
+    title(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return words(g, text, x, letters(g, S, c, colour, text, { font: S.font, weight: S.weight, lead: S.lead, space: S.space, how: S.how, dark, ...x }, now, opts)); },
     /** Words to read, smaller. */
-    text(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return letters(g, S, c, colour, text, { font: S.text, halo: true, weight: 600, lead: 1.24, space: 0, how: ['pieces', 'print', 'pop', 'slam'].includes(S.how) ? 'rise' : S.how, size: g.canvas.height / 19, dark, ...x }, now, opts); },
+    text(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return words(g, text, x, letters(g, S, c, colour, text, { font: S.text, halo: true, weight: 600, lead: 1.24, space: 0, how: ['pieces', 'print', 'pop', 'slam'].includes(S.how) ? 'rise' : S.how, size: g.canvas.height / 19, dark, ...x }, now, opts)); },
+    /** An arrow that points at a thing of the picture, or a circle round it (as: 'circle'), which follows it. on: what was put, by its name; a text on screen; or a place, { x, y, size } as in put. color, show 0 to 1; from: 'left',
+     * 'right', 'top' or 'bottom', for an arrow that must come from there. film() draws them last, over the whole picture: only then is it known where everything is. */
+    mark(/** @type {G} */ g, /** @type {any} */ on, /** @type {any} */ x = {}) {
+      const at = on && typeof on === 'object' && typeof on.size === 'number' ? on : x; const size = at.size || 0; if (x.from !== undefined && !(x.from in FROM)) throw new Error(`k.mark from: '${x.from}' ? ${Object.keys(FROM).join(', ')}.`);
+      here.marks.push({ as: 'arrow', color: 'a', show: 1, ...(at === on ? on : {}), ...x, on, near: x.x, place: typeof at.x === 'number' ? seen(g, { x: at.x - size / 2, y: (at.y ?? g.canvas.height * k.floor) - size, w: size, h: size }) : null });
+    },
+    /** What this picture holds, when a mark is asked on it. */
+    marked() { return here.marks.length ? here : null; },
+    /** Its marks, once all the rest is drawn. @param {Map<any, number[]>} ways from where each arrow of this shot comes: waysOf(), once for the shot */
+    marks(/** @type {G} */ g, /** @type {Seen} */ had, /** @type {Map<any, number[]>} */ ways) {
+      now = had.now; steady = had.still; g.save(); g.resetTransform(); g.globalAlpha = 1;
+      had.marks.forEach((m, i) => { const b = m.show > 0 && whole(target(had, m), g.canvas); if (!b) return; g.save(); for (const q of had.heads) { g.beginPath(); g.rect(0, 0, g.canvas.width, g.canvas.height); g.ellipse(q.x + q.w / 2, q.y + q.h / 2, q.w * 0.54, q.h * 0.54, 0, 0, TAU); g.clip('evenodd'); }      // where there is no other way, it goes behind a face
+        mark(k, g, m, b, ways.get(keyOf(m, i)) || waysOf([had], g.canvas).get(keyOf(m, i)) || [315, 1], 900 + i * 7); g.restore(); }); g.restore();
+    },
     /** Bars with their names and their numbers: data [['Lun', 212], …], in the box x, y, w, h; p 0 to 1 grows them, best is the one that matters. */
     bars(/** @type {G} */ g, /** @type {[string, number][]} */ data, /** @type {any} */ x = {}) {
       const W = g.canvas.width; const H = g.canvas.height; const { x: X = W * 0.08, y: Y = H * 0.3, w = W * 0.84, h = H * 0.58, p = 1, unit = '', color = 'b', accent = 'a' } = x; const most = Math.max(...data.map((d) => d[1])); const best = x.best ?? data.findIndex((d) => d[1] === most); const n = data.length; const gap = w / n; const size = Math.min(gap * 0.34, H / 16); const room = h - size * 3;
@@ -270,6 +288,7 @@ export function style(name, o = {}) {
       const image = (/** @type {string} */ filter) => { const tones = !x.plain && !('filter' in CanvasRenderingContext2D.prototype); const from = tones ? toned(src, sw, sh, filter) : src; const q = tones ? from.width / sw : 1; const r = tones ? from.height / sh : 1;      // never `in g`: a browser without it keeps what darken() writes there
         g.save(); g.filter = x.plain || tones ? 'none' : filter; g.drawImage(from, (sw - w * z) / 2 * q, (sh - h * z) / 2 * r, w * z * q, h * z * r, -w / 2, -h / 2, w, h); g.restore(); };
       const wash = (/** @type {GlobalCompositeOperation} */ how, /** @type {any} */ col, a = 1) => { if (x.plain) return; g.save(); g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); g.restore(); };
+      here.things.push({ is: src, name: 'photo', at: x.x, inside: full, ...seen(g, { x: (x.x ?? W / 2) - w / 2, y: (x.y ?? H / 2) - h / 2, w, h }) });
       k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? (full ? 0 : S.how === 'pieces' ? -0.035 : S.how === 'hand' ? 0.025 : 0), show: full ? 1 : p }, () => {
         if (!full && S.how === 'pieces') k.shape(g, box(-w / 2 - 22, -h / 2 - 22, w + 44, h + 44), 'white', { depth: 1.6 });
         if (!full && S.how === 'hand') k.shape(g, box(-w / 2 - 22, -h / 2 - 22, w + 44, h + 90), 'white');
@@ -285,6 +304,60 @@ export function style(name, o = {}) {
     },
   };
   return k;
+}
+
+// ---- an arrow, or a circle, on a thing ---------------------------------------------------------------------------------------
+
+/** @typedef {{x: number, y: number, w: number, h: number}} Box in the picture's pixels, after the camera */
+/** @typedef {{now: number, still: boolean, things: (Box & {is: any, name: string, at?: number, inside?: boolean, word?: boolean})[], heads: Box[], marks: any[]}} Seen `inside`: of the place itself */
+const around = (/** @type {Box[]} */ l) => { const [x, y] = [Math.min(...l.map((b) => b.x)), Math.min(...l.map((b) => b.y))]; return { x, y, w: Math.max(...l.map((b) => b.x + b.w)) - x, h: Math.max(...l.map((b) => b.y + b.h)) - y }; };
+/** Where a box drawn here is in the picture. */
+const seen = (/** @type {G} */ g, /** @type {Box} */ b) => { const m = g.getTransform(); return around([[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f, w: 0, h: 0 }))); };
+/** The part of it that is in the picture; null when none is. */
+const whole = (/** @type {Box|null|undefined} */ b, /** @type {{width: number, height: number}} */ { width: W, height: H }) => { if (!b) return null; const [x, y] = [Math.max(0, b.x), Math.max(0, b.y)]; const [w, h] = [Math.min(W, b.x + b.w) - x, Math.min(H, b.y + b.h) - y]; return w < 0 || h < 0 ? null : { x, y, w, h }; };
+const FROM = /** @type {Record<string, number>} */ ({ left: 180, right: 0, top: 270, bottom: 90 });
+/** A thing by what it says of itself: a shot's `draw` may make its drawing, or describe its person, anew for each picture. */
+const same = (/** @type {any} */ n) => (typeof n === 'function' ? n.name || n : n && Object.getPrototypeOf(n) === Object.prototype ? JSON.stringify(n) : n);
+const keyOf = (/** @type {any} */ m, /** @type {number} */ i) => (m.on && m.on === Object(m.on) && m.place ? i : same(m.on));
+/** What a mark is on in this picture: what was put by that name, the one nearest to the x it gives, else the last; what is of the place only when nobody put one. */
+function target(/** @type {Seen} */ had, /** @type {any} */ m) {
+  let all = had.things.filter((t) => t.is === m.on || t.name === m.on); if (!all.length) all = had.things.filter((t) => same(t.is) === same(m.on)); const own = all.filter((t) => !t.inside); const l = own.length ? own : all; if (!l.length) return m.place;
+  return m.near === undefined ? l[l.length - 1] : l.reduce((a, b) => (Math.abs((b.at ?? 1e6) - m.near) < Math.abs((a.at ?? 1e6) - m.near) ? b : a));
+}
+/** An arrow that comes from the angle a (in degrees, 270 from above), `long` of its length: its point, and its tail. It stops short of the thing, and stays whole in the picture. */
+function arrowAt(/** @type {Box} */ b, /** @type {number[]} */ [a, long], /** @type {{width: number, height: number}} */ { width: W, height: H }) {
+  const M = Math.min(W, H); const c = Math.cos(a * Math.PI / 180); const s = Math.sin(a * Math.PI / 180); const L = M * 0.22 * long; const far = Math.min(Math.abs(c) > 1e-6 ? b.w * 0.47 / Math.abs(c) : Infinity, Math.abs(s) > 1e-6 ? b.h * 0.47 / Math.abs(s) : Infinity) + M * 0.016;
+  const x = b.x + b.w / 2 + c * far; const y = b.y + b.h / 2 + s * far; const e = M * 0.055; const into = (/** @type {number} */ p, /** @type {number} */ q, /** @type {number} */ most) => Math.max(0, e - Math.min(p, q)) - Math.max(0, Math.max(p, q) - most + e);
+  const dx = into(x, x + c * L, W); const dy = into(y, y + s * L, H); return { x: x + dx, y: y + dy, c, s, L, moved: Math.hypot(dx, dy) };
+}
+/** From where each arrow of a shot comes, the same to its end: of twelve sides and two lengths, the one that covers least at those moments of the shot. A face first, then words, then the edge of the picture, then other things.
+ * A mark on what is at none of them is a mistake, and says what there is. @param {Seen[]} looks @param {{width: number, height: number}} size @returns {Map<any, number[]>} */
+export function waysOf(looks, size) {
+  const M = Math.min(size.width, size.height); /** @type {Map<any, number[]>} */ const ways = new Map(); const keys = new Set(looks.flatMap((l) => l.marks.map(keyOf)));
+  for (const key of keys) {
+    const all = looks.flatMap((l) => l.marks.map((m, i) => ({ l, m, i }))).filter(({ m, i }) => keyOf(m, i) === key); if (all.every(({ l, m }) => !target(l, m))) throw new Error(`k.mark '${typeof key === 'string' ? key : 'x'}' ? ${[...new Set(looks.flatMap((l) => l.things.map((t) => t.name)))].join(', ')}, { x, y, size }.`);
+    const on = all.map(({ l, m }) => ({ l, m, t: target(l, m), b: whole(target(l, m), size) })).filter((x) => x.b); const now = on.filter((x) => x.m.show > 0); let best = [315, 1]; let least = Infinity;
+    for (const long of [1, 0.65]) for (let a = 0; a < 360; a += 30) {
+      const from = all[0].m.from; if (from && Math.cos((a - FROM[from]) * Math.PI / 180) < 0.8) continue; let bad = (long < 1 ? 2 : 0) + (a > 0 && a < 180 ? 1.5 : a % 90 ? 0 : 0.4);
+      for (const { l, t, b } of now.length ? now : on) {
+        const q = arrowAt(/** @type {Box} */ (b), [a, long], size); /** How much of the arrow is over a box. */ const over = (/** @type {Box} */ o) => { const e = M * 0.05; let n = 0; for (let i = 0; i <= 8; i += 1) { const [x, y] = [q.x + q.c * q.L * i / 8, q.y + q.s * q.L * i / 8]; if (x > o.x - e && x < o.x + o.w + e && y > o.y - e && y < o.y + o.h + e) n += 1; } return n / 9; };
+        const sum = (/** @type {Box[]} */ o) => o.reduce((n, x) => n + over(x), 0); const other = l.things.filter((x) => x !== t && !(x.is === /** @type {any} */ (t).is && x.at === /** @type {any} */ (t).at) && x.w * x.h < size.width * size.height * 0.4);
+        bad += (100 * sum(l.heads) + 30 * sum(other.filter((x) => x.word)) + 10 * q.moved / q.L + 4 * sum(other.filter((x) => !x.word && !x.inside)) + sum(other.filter((x) => x.inside)) + 0.5 * (1 - Math.min(1, Math.min(q.x + q.c * q.L, size.width - q.x - q.c * q.L) / (0.3 * M)))) / on.length * 6;
+      }
+      if (bad < least - 1e-9) { least = bad; best = [a, long]; }
+    }
+    ways.set(key, best);
+  }
+  return ways;
+}
+/** One mark, made the way this style makes a shape or a line. */
+function mark(/** @type {any} */ k, /** @type {G} */ g, /** @type {any} */ m, /** @type {Box} */ b, /** @type {number[]} */ way, /** @type {number} */ seed) {
+  const M = Math.min(g.canvas.width, g.canvas.height); const p = clamp(m.show);
+  if (m.as === 'circle') { const e = M * 0.03; const [x0, y0, x1, y1] = [Math.max(e, b.x + b.w / 2 - b.w * 0.71 - e), Math.max(e, b.y + b.h / 2 - b.h * 0.71 - e), Math.min(g.canvas.width - e, b.x + b.w / 2 + b.w * 0.71 + e), Math.min(g.canvas.height - e, b.y + b.h / 2 + b.h * 0.71 + e)]; k.line(g, circle((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2), m.color, M * 0.014, { show: p, seed }); return; }
+  const q = arrowAt(b, way, g.canvas); const head = Math.min(M * 0.08, q.L * 0.5); const up = q.c > 0 ? -1 : 1; /** From its point: u along it, v across it. */ const at = (/** @type {number} */ u, /** @type {number} */ v) => [q.c * u - q.s * v, q.s * u + q.c * v]; const spine = Array.from({ length: 9 }, (_, i) => i / 8);
+  const side = (/** @type {number} */ s) => spine.map((u) => at(mix(head * 0.94, q.L, u), up * u * u * q.L * 0.13 + s * M * mix(0.019, 0.012, u)));
+  const s = poly([at(0, 0), at(head, head * 0.66), ...side(1), ...side(-1).reverse(), at(head, -head * 0.66)]);
+  k.at(g, { x: q.x, y: q.y, show: p }, () => { if (!['carnet', 'neon'].includes(k.name)) { trace(g, s); g.lineJoin = 'round'; g.lineWidth = M * 0.018; g.strokeStyle = k.colors.white || k.colors.ground; g.stroke(); } k.shape(g, s, m.color, { show: p, seed }); });      // a light edge: a red arrow is seen on a red wall
 }
 
 /** What a canvas's `filter` does to colours, by hand: grayscale, contrast, brightness, saturate, one after the other (Filter Effects, "shorthands"). @param {Uint8ClampedArray} px RGBA @param {string} filter */
@@ -348,6 +421,15 @@ function ground(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, 
   if (S.how === 'flicker') { trace(g, q); g.fillStyle = glass(col, 0.78); g.fill(); } else if (S.inks || S.how === 'hand') { trace(g, S.how === 'hand' ? shaky(q, size * 0.04, size, 1) : q); g.fillStyle = col; g.fill(); } else S.shape(g, q, col, opts({ depth: 0.5, flat: true, seed: 1 }));
   g.restore();
 }
+/** What is behind a line of letters that shines, in this style's own matter: a sheet of gold paper, dots round bare paper, a pen's rays, a light. `rim`: a dark line between letters that are light themselves and that light, or they are lost in it. @param {any} S @param {G} g @param {any} c @param {string} l @param {{x: number, y: number, w: number, size: number, much: number, light: string, rim: string, now: number, over: boolean}} a `over`: what touches the letters, once the light of every line is there @param {any} opts */
+function aura(S, g, c, l, { x, y, w, size, much, light, rim, now, over }, opts) {
+  const stroke = (/** @type {any} */ col, /** @type {number} */ wide) => { g.strokeStyle = col; g.lineWidth = size * wide; g.strokeText(l, x, y); }; g.lineJoin = 'round'; const wide = 0.2 * much + (rim ? 0.16 : 0);
+  if (over) { if (S.inks) stroke(light, rim ? 0.3 : 0.22); if (rim) stroke(rim, 0.16); return; }
+  if (S.inks) { const { inks } = opts({ seed: 1 }); stroke(screen(g, inks.y, 0.35, 'y'), 0.8 * much); stroke(screen(g, inks.y, 0.7, 'y'), 0.5 * much); }
+  else if (S.how === 'hand') for (let i = 0; i < 18; i += 1) { const a = (i + 0.5) / 18 * TAU; const [cx, cy] = [Math.cos(a), Math.sin(a)]; const far = Math.min(w / 2 / Math.max(1e-6, Math.abs(cx)), size * 0.5 / Math.max(1e-6, Math.abs(cy))) + size * 0.12; const to = far + size * (0.16 + 0.12 * (i % 2) + 0.05 * Math.sin(now * 5 + i * 2)) * much; const [mx, my] = [x + w / 2, y - size * 0.36]; S.line(g, poly([[mx + cx * far, my + cy * far], [mx + cx * to, my + cy * to]], false), light, size * 0.035, opts({ seed: 40 + i })); }
+  else if (S.how === 'pop' || S.how === 'flicker') { if (S.how === 'flicker') g.globalCompositeOperation = 'lighter'; g.shadowColor = light; for (const b of [0.9, 0.5]) { g.shadowBlur = size * b * much; stroke(glass(light, 0.4), 0.1); } }
+  else { if (S.how === 'pieces') { g.shadowColor = 'rgba(40,18,0,.42)'; g.shadowBlur = 10; g.shadowOffsetX = 5; g.shadowOffsetY = 8; } stroke(light, S.how === 'slam' ? wide + 0.14 : wide); g.shadowColor = 'transparent'; if (S.how === 'pieces') stroke(fixed(g, texture('fibre', 2)), wide); }
+}
 /** Words, letter by letter. Returns where they are, and what they are drawn with. `backed`: a ground behind them or none, whatever the check of the film would say (overPicture). */
 function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {any} */ colour, /** @type {string} */ text, /** @type {any} */ o, /** @type {number} */ now, /** @type {any} */ opts) {
   const W = g.canvas.width; const H = g.canvas.height; const align = o.align || 'left'; const x = o.x ?? (align === 'left' ? W * 0.07 : align === 'right' ? W * 0.93 : W / 2); const room = o.width || (align === 'left' ? W * 0.95 - x : align === 'right' ? x - W * 0.05 : 2 * Math.min(x, W - x) - W * 0.08);
@@ -356,27 +438,33 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
   /** @type {string[]} */ let rows = []; const fit = () => { rows = lines(text, 1e9, long); if (Math.max(...rows.map(long)) > room * 1.3) rows = lines(text, room, long); const wide = Math.max(...rows.map(long)); if (wide > room) { size *= room / wide; set(); } }; fit();   // a little too long: smaller; much too long: more lines
   if (o.height) while (rows.length * size * o.lead > o.height && size > H / 45) { size *= 0.94; set(); fit(); }   // the room has a height too: smaller until all of it is in
   /** @type {any} */ (g).lolQuiet = true; const high = rows.length * size * o.lead; const top = o.y ?? (H - high) / 2; const show = o.show ?? 1; const gone = o.gone ?? 0; const total = rows.join('').length; const inks = opts({}).inks; let col = o.color === undefined ? (o.dark ? c.white || c.ground : c.letters) : colour(o.color) || c.ground; if (inks && o.how !== 'print' && !/^#/.test(col)) col = inks[col[0]]; const shown = /^#/.test(col) ? col : inks ? inks[col[0]] : c.letters; const behind = /** @type {any} */ (g).lolBehind; let i = 0; let left = 1e9; let right = -1e9;
-  const put = /** @type {any} */ (g).lolGround; const block = text.replace(/\d+(?:[.,]\d+)?/g, '#');   // a number that counts up keeps one ground
-  if ((o.backed ?? (put && put(block))) && show > 0 && gone < 1) { const w = Math.max(...rows.map(long)); ground(g, S, c, o.how === 'slam' && o.color === undefined ? c.c : shown, { x: (align === 'left' ? x : align === 'right' ? x - w : x - w / 2) - size * 0.24, y: top - size * 0.1, w: w + size * 0.48, h: high + size * 0.22, over: o.backed }, size, clamp(show * 3) * clamp((1 - gone) * 3), opts); }
+  const put = /** @type {any} */ (g).lolGround; const shine = typeof o.glow === 'number' ? clamp(o.glow, 0, 2) : o.glow === true ? 1 : 0; const slam = o.how === 'slam'; const face = slam && o.color === undefined ? c.c : shown;
+  const light = S.how === 'flicker' ? (face === c.ink ? c.a : face) : S.how === 'hand' && !c.chalk ? c.a : S.how === 'slam' || S.how === 'pop' ? '#ffffff' : inks ? c.ground : c.c; const rim = shine && !slam && S.how !== 'hand' && S.how !== 'flicker' && contrast(face, light) < 3 ? [c.ground, c.ink, c.line, inks && inks.q].filter((v) => /^#/.test(v)).reduce((best, v) => (contrast(face, v) > contrast(face, best) ? v : best)) : '';
+  /** What passes over letters that shine: light, or gold when they are light themselves; less of it on dark letters, or they look cut in pieces. */ const ray = contrast(face, '#ffffff') > 1.35 ? '#ffffff' : c.c; const strong = (0.55 + 0.3 * shine) * (contrast(face, ray) > 7 ? 0.5 : 1); const block = text.replace(/\d+(?:[.,]\d+)?/g, '#');   // a number that counts up keeps one ground
+  if ((o.backed ?? (put && put(block))) && show > 0 && gone < 1) { const w = Math.max(...rows.map(long)); ground(g, S, c, face, { x: (align === 'left' ? x : align === 'right' ? x - w : x - w / 2) - size * 0.24, y: top - size * 0.1, w: w + size * 0.48, h: high + size * 0.22, over: o.backed }, size, clamp(show * 3) * clamp((1 - gone) * 3), opts); }
+  if (shine && show > 0 && gone < 1) for (const over of [false, true]) rows.forEach((l, n) => { const w = g.measureText(l).width; g.save(); g.globalAlpha = clamp(show * 3 - 2) * (1 - gone); aura(S, g, c, l, { x: align === 'left' ? x : align === 'right' ? x - w : x - w / 2, y: top + n * size * o.lead + size * 0.82, w, size, much: 0.6 + 0.4 * shine, light, rim, now, over }, opts); g.restore(); });
   rows.forEach((l, n) => {
     const w = g.measureText(l).width; const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2; const y = top + n * size * o.lead + size * 0.82; left = Math.min(left, x0); right = Math.max(right, x0 + w);
-    const words = l; const from = i; const faint = o.backed === undefined && behind && show >= 1 && gone <= 0 && w > 0 ? near(shown, behind(x0, y - size * 0.75, w, size * 0.95), o.how === 'print' && !/^#/.test(col)) && (o.how !== 'slam' || near(c.line, behind(x0, y - size * 0.75, w, size * 0.95))) : false; g.save();
+    const words = l; const from = i; const faint = o.backed === undefined && behind && show >= 1 && gone <= 0 && w > 0 ? near(shown, behind(x0, y - size * 0.75, w, size * 0.95), o.how === 'print' && !/^#/.test(col)) && (!slam || near(c.line, behind(x0, y - size * 0.75, w, size * 0.95))) && (!rim || contrast(face, rim) < FAINT) : false; g.save();
     if (o.how === 'rise') { g.beginPath(); g.rect(x0 - size * 0.2, y - size * 1.02, w + size * 0.4, size * 1.32); g.clip(); }
     if (o.how === 'hand') { const p = clamp((show * (rows.length + 0.15) - n) / 1); g.beginPath(); g.rect(x0 - 40, y - size * 1.3, (w + 80) * p, size * 1.9); g.clip(); }
-    for (const halo of o.halo ? [true, false] : [false]) { i = from; [...words].forEach((ch, j) => {
+    for (const halo of o.halo && !shine ? [true, false] : [false]) { i = from; [...words].forEach((ch, j) => {
       const at = x0 + g.measureText(words.slice(0, j + 1)).width - g.measureText(ch).width; const p = o.how === 'hand' ? 1 : clamp((show * (1 + total * 0.09) - i * 0.09) / 1) * 1; const q = clamp((gone * (1 + total * 0.05) - i * 0.05) / 1); i += 1; if (p <= 0 || q >= 1 || ch === ' ') return;
       const ww = g.measureText(ch).width; g.save(); g.fillStyle = col;
-      if (halo) { g.globalAlpha = 0.9 * clamp(p * 1.5 - 0.5) * (1 - q); g.lineJoin = 'round'; g.lineWidth = size * 0.26; g.strokeStyle = o.dark ? c.ink === c.letters ? c.ground : /^#/.test(c.ink) ? c.ink : inks.q : c.ground; g.strokeText(ch, at, y); } else if (o.how === 'rise') { g.translate(at, y + size * 1.25 * (1 - out(p)) - size * 1.3 * inOut(q)); g.fillText(ch, 0, 0); } else if (o.how === 'pieces') {
+      /** The light that passes over the letters, one every two letters or so, all along the line: some is there at any moment. lx, ly: where this letter is written. */
+      const gleam = (/** @type {number} */ lx, /** @type {number} */ ly) => { if (!shine || S.inks) return; const gap = size * 2.1; const off = (((now * size * 0.9 - (at - x0) - ww / 2 + n * size * 0.7) % gap) + gap) % gap; const q = lx + ww / 2 + (off > gap / 2 ? off - gap : off); const h = size * 0.34; const r = g.createLinearGradient(q - h, ly - h * 0.36, q + h, ly + h * 0.36); const hard = S.how === 'rise' || S.how === 'slam'; const a = clamp(strong);
+        for (const [p0, v] of hard ? [[0, 0], [0.22, 0], [0.22, a], [0.58, a], [0.58, 0], [0.68, 0], [0.68, a], [0.78, a], [0.78, 0], [1, 0]] : [[0, 0], [0.3, a * 0.35], [0.5, a], [0.7, a * 0.35], [1, 0]]) r.addColorStop(p0, glass(ray, v)); g.fillStyle = r; g.fillText(ch, lx, ly); };
+      if (halo) { g.globalAlpha = 0.9 * clamp(p * 1.5 - 0.5) * (1 - q); g.lineJoin = 'round'; g.lineWidth = size * 0.26; g.strokeStyle = o.dark ? c.ink === c.letters ? c.ground : /^#/.test(c.ink) ? c.ink : inks.q : c.ground; g.strokeText(ch, at, y); } else if (o.how === 'rise') { g.translate(at, y + size * 1.25 * (1 - out(p)) - size * 1.3 * inOut(q)); g.fillText(ch, 0, 0); gleam(0, 0); } else if (o.how === 'pieces') {
         const e = over(p) * (1 - inOut(q)); g.translate(at + ww / 2, y - size * 0.36 + (rand(i * 3) - 0.5) * size * 0.07 - (1 - p) * size * 0.8); g.rotate((rand(i) - 0.5) * 0.13 + (1 - e) * (rand(i + 5) - 0.5) * 2 + (Math.floor(now * 6 + i) % 2) * 0.008); g.scale(Math.max(0.001, e), Math.max(0.001, e));
-        g.shadowColor = 'rgba(40,18,0,.42)'; g.shadowBlur = 10; g.shadowOffsetX = 6; g.shadowOffsetY = 10; g.fillStyle = o.color === undefined && o.colors ? colour(o.colors[(i - 1) % o.colors.length]) : col; g.fillText(ch, -ww / 2, size * 0.36); g.shadowColor = 'transparent'; g.fillStyle = fixed(g, texture('fibre', 2), i * 37); g.fillText(ch, -ww / 2, size * 0.36);
+        g.shadowColor = 'rgba(40,18,0,.42)'; g.shadowBlur = 10; g.shadowOffsetX = 6; g.shadowOffsetY = 10; g.fillStyle = o.color === undefined && o.colors ? colour(o.colors[(i - 1) % o.colors.length]) : col; g.fillText(ch, -ww / 2, size * 0.36); g.shadowColor = 'transparent'; g.fillStyle = fixed(g, texture('fibre', 2), i * 37); g.fillText(ch, -ww / 2, size * 0.36); gleam(-ww / 2, size * 0.36);
       } else if (o.how === 'slam') {
-        const e = p < 1 ? mix(2.6, 1, out(p)) : 1; g.globalAlpha = clamp(p * 5) * (1 - q); g.translate(at + ww / 2, y - size * 0.36 + wave(i, 6) * size * 0.025); g.rotate(wave(i, 2) * 0.035); g.scale(e, e); g.lineJoin = 'round'; g.lineWidth = size * 0.13; g.strokeStyle = c.line; g.strokeText(ch, -ww / 2 + size * 0.025, size * 0.36 + size * 0.03); g.strokeText(ch, -ww / 2, size * 0.36); g.fillStyle = o.color === undefined ? c.c : col; g.fillText(ch, -ww / 2, size * 0.36);
+        const e = p < 1 ? mix(2.6, 1, out(p)) : 1; g.globalAlpha = clamp(p * 5) * (1 - q); g.translate(at + ww / 2, y - size * 0.36 + wave(i, 6) * size * 0.025); g.rotate(wave(i, 2) * 0.035); g.scale(e, e); g.lineJoin = 'round'; g.lineWidth = size * 0.13; g.strokeStyle = c.line; g.strokeText(ch, -ww / 2 + size * 0.025, size * 0.36 + size * 0.03); g.strokeText(ch, -ww / 2, size * 0.36); g.fillStyle = o.color === undefined ? c.c : col; g.fillText(ch, -ww / 2, size * 0.36); gleam(-ww / 2, size * 0.36);
       } else if (o.how === 'pop') {
-        const e = over(p) * (1 - inOut(q)); g.translate(at + ww / 2, y - size * 0.36); g.scale(Math.max(0.001, e), Math.max(0.001, e * (1 + (1 - p) * 0.5))); const deep = blend(col, '#2a1040', 0.45); g.lineJoin = 'round'; for (let d = 5; d > 0; d -= 1) { g.fillStyle = deep; g.fillText(ch, -ww / 2 + d * size * 0.004, size * 0.36 + d * size * 0.011); } g.fillStyle = col; g.fillText(ch, -ww / 2, size * 0.36); g.globalAlpha = 0.24; g.save(); g.beginPath(); g.rect(-ww, -size, ww * 2, size * 0.98); g.clip(); g.fillStyle = '#ffffff'; g.fillText(ch, -ww / 2, size * 0.345); g.globalAlpha = 1; g.fillStyle = col; g.fillText(ch, -ww / 2 + size * 0.006, size * 0.36 + size * 0.006); g.restore();
+        const e = over(p) * (1 - inOut(q)); g.translate(at + ww / 2, y - size * 0.36); g.scale(Math.max(0.001, e), Math.max(0.001, e * (1 + (1 - p) * 0.5))); const deep = blend(col, '#2a1040', 0.45); g.lineJoin = 'round'; for (let d = 5; d > 0; d -= 1) { g.fillStyle = deep; g.fillText(ch, -ww / 2 + d * size * 0.004, size * 0.36 + d * size * 0.011); } g.fillStyle = col; g.fillText(ch, -ww / 2, size * 0.36); g.globalAlpha = 0.24; g.save(); g.beginPath(); g.rect(-ww, -size, ww * 2, size * 0.98); g.clip(); g.fillStyle = '#ffffff'; g.fillText(ch, -ww / 2, size * 0.345); g.globalAlpha = 1; g.fillStyle = col; g.fillText(ch, -ww / 2 + size * 0.006, size * 0.36 + size * 0.006); g.restore(); g.globalAlpha = 1; gleam(-ww / 2, size * 0.36);
       } else if (o.how === 'print') {
         const e = out(p) * (1 - inOut(q)); if (/^#/.test(col)) { g.globalAlpha = clamp(e * 3); g.fillText(ch, at, y); } else for (const [ink, tint] of inksOf(col, inks)) { const [dx, dy] = { p: [-4, 3], q: [0, 0], y: [4, -2], r: [2, 4] }[/** @type {'p'|'q'|'y'|'r'} */ (ink)]; g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = clamp(e * 3); const m = g.getTransform(); g.setTransform(m.a, m.b, m.c, m.d, m.e + dx * (1 + (1 - e) * 12), m.f + dy); g.fillStyle = screen(g, inks[ink], tint, ink); g.fillText(ch, at, y); g.restore(); }
       } else if (o.how === 'flicker') {
-        const on = p >= 1 ? 1 : p > 0.75 ? 1 : p > 0.5 ? 0.15 : p > 0.35 ? 0.9 : p > 0.2 ? 0.1 : 0.6; g.globalAlpha = on * (1 - q); g.globalCompositeOperation = 'lighter'; g.shadowColor = o.glow ? colour(o.glow) : col === c.ink ? c.a : col; g.shadowBlur = size * 0.32; g.fillText(ch, at, y); g.shadowBlur = size * 0.09; g.fillText(ch, at, y);
+        const on = p >= 1 ? 1 : p > 0.75 ? 1 : p > 0.5 ? 0.15 : p > 0.35 ? 0.9 : p > 0.2 ? 0.1 : 0.6; g.globalAlpha = on * (1 - q); g.globalCompositeOperation = 'lighter'; g.shadowColor = typeof o.glow === 'string' ? colour(o.glow) : light; g.shadowBlur = size * 0.32; g.fillText(ch, at, y); g.shadowBlur = size * 0.09; g.fillText(ch, at, y);
       } else { g.fillStyle = c.chalk ? tinted(g, col, 1) : col; g.globalAlpha = 1 - q; g.translate(at, y + wave(i * 0.7, 4) * size * 0.03); g.rotate(wave(i, 8) * 0.03); g.fillText(ch, 0, 0); }
       g.restore();
     }); }
