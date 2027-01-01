@@ -38,6 +38,18 @@ Whoever judges does not read `results/runs.jsonl` first: it holds what the agent
 6. A page that loads its code from the internet: judged with that address closed, as the page check does, so what needs it fails, in the three ways alike; said in the results.
 7. A run that did not start, or that the farm refused, is done again. A run cut at 15 minutes counts, with the page as it was left. A run is never done again because of its result.
 
+## A second run, its rule written before it (2027-01-01, 09:22)
+
+The first run came out one page from the line, with one run each way. So both ways are asked once more, from the **same** twenty pages as made (none is made again).
+
+1. **The rule: two runs together, 40 pages a way: the window is built only if at least 8 fewer pages are left with a fault than after reading.** The first run's rule (4 of 20) stays as it was answered: not met.
+2. What is seen outside the lists stays uncounted, as in the first run.
+3. No judge changes, unless it misreads a page on every way alike: then it is run again on every copy, before the key is opened.
+4. New random names, a new key, opened after the last page is judged. A page left exactly, byte for byte, as a copy judged in the first run takes that copy's verdicts (rule 1 of the judging).
+5. **If the time ends before the twentieth page, only the pages that have both ways count, and the rule is not answered.** The order is fixed now, by time alone: the pages that took the least in the first run come first, so that the most pairs are done:
+   `portes pad budget atelier pendu folio quiz affiche frise pixel moyenne bricks kanban photos palette points month serpent memory crit`.
+6. **Apart, and out of the rule:** reading again **with the words of the page check that ships**, for the two pages where it names an error as made (`folio`, `portes`): the words of `reads`, then the message that *Try to fix the errors* sends. Three runs for each page, judged among the other copies.
+
 ## To run it
 
 | | |
