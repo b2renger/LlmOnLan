@@ -222,4 +222,11 @@ export default async (/** @type {any} */ test) => {
     assert.equal(crypto.createHash('sha256').update(file).digest('hex'), 'e3792bdb58f6ea8de3d74a30b380057661a7621447a54df21090a0b3c8da8d8b', 'npm mediabunny@1.66.8, dist/bundles/mediabunny.min.mjs');
     assert.match(fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-mediabunny.LICENSE.txt'), 'utf8'), /^Mozilla Public License Version 2\.0/);
   });
+  test('lol-subjects: in the classroom, nobody wears the colour of its floor or its wall, nor sits on it; what was asked stays', async () => {
+    const { SUBJECTS, SETS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const g = new Proxy({}, { get: () => () => {}, set: () => true });
+    const worn = (/** @type {string[]} */ behind, /** @type {any} */ o) => { /** @type {string[]} */ const l = []; SUBJECTS.person.draw({ behind, shape: (/** @type {any} */ _g, /** @type {any} */ _s, /** @type {string} */ c) => l.push(c), line() {}, put() {} }, g, o); return l; };
+    const behind = SETS.classe.behind({}); assert.deepEqual([behind, SETS.classe.behind({ wall: 'b' })], [['c', 'd'], ['c', 'b']]); let same = 0;
+    for (let who = 0; who < 200; who += 1) for (const pose of ['sit', 'stand']) { const [free, there] = [worn([], { who, pose }), worn(behind, { who, pose })]; assert.ok(!there.some((c) => behind.includes(c)), `${pose} ${who}: ${there}`); if (!free.some((c) => behind.includes(c))) { same += 1; assert.deepEqual(there, free); } }
+    assert.ok(same > 40, 'who was seen already is drawn as before'); assert.ok(worn(behind, { who: 1, pose: 'sit', legs: 'c', seat: 'd' }).includes('c'), 'asked for, it is theirs');
+  });
 };

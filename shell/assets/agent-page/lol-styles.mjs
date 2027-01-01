@@ -229,13 +229,13 @@ export function style(name, o = {}) {
   const opts = (/** @type {any} */ x) => ({ ...x, c, inks, seed: x.seed ?? (count += 1), boil: steady ? 0 : Math.floor(now * 8) % 3 * 17 });
   const known = (/** @type {any} */ list, /** @type {string} */ n) => { if (!list[n]) throw new Error(`'${n}' ? ${Object.keys(list).join(', ')}.`); return list[n]; };
   const k = {
-    name, colors: c, hex, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
+    name, colors: c, hex, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9, behind: [],
     /** Called by film() around each picture. */
-    begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; here = { now: t, still, things: [], heads: [], marks: [] }; parts = null; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
+    begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; here = { now: t, still, things: [], heads: [], marks: [] }; parts = null; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; k.behind = []; S.ground(g, c, still ? 0 : t); },
     finish(/** @type {G} */ g, /** @type {number} */ T) { g.resetTransform(); g.globalAlpha = 1; S.finish(g, c, Math.floor(T * 12)); },
 
     /** A place, in several planes. o.t moves it; its other words are its own (o.moon, o.color, o.x). */
-    set(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); k.floor = p.floor; dark = !!p.dark; inside = true; p.draw(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
+    set(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); k.floor = p.floor; k.behind = p.behind ? p.behind(x) : []; dark = !!p.dark; inside = true; p.draw(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
     /** What passes in front of the subjects in that place, when it has something. */
     front(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); inside = true; if (p.front) p.front(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
     /** Puts a subject: x its middle, y its foot (the floor of the place when left out), size its height in pixels, show 0 to 1, turn in radians. */
