@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:08), by day: **A third unit red on GitHub's Mac, one time in nine: a test that wanted an order that nobody promises**
+- **Asked there:** the whole unit suite, three times on each of three Macs (run 53109042490, the same code as `88f13f37`): 8 green of 9. The two units of the film panel, red in the whole run, were green all nine times.
+- **The red one,** `agent-memory: dsh compacts by itself during a reply`: a step of the agent was read between *compacting* and *compacted*. Those two come by our plugin's own channel, the steps by the agent's stdout; the test wanted nothing between them.
+- **Nothing is lost for a person:** the window takes the two lines wherever they come, and with the real agent a whole request to the model stands between a compaction and the next step.
+- **Shown here:** with that channel 300 ms late, the same red in the same words; the corrected test reads the two lines alone, with that delay on, and is green 3 times of 3. The stand-in agent waits 300 ms in place of 50 after it only shortens what it read, as a request would take.
+
 ## 2027-01-01 (09:00), by day: **v0.2.39's last code on GitHub's Mac: 530 scenarios of 530, and two units of the film panel red, both by one fixed wait of a test**
 - **On `88f13f37`, here:** 2,620 units in one process, 0 failed, 1 skipped; 530 scenarios of 530; the packed client through its release check; a data folder made by v0.2.38 opened by this code, the same.
 - **The scenarios once red, on GitHub's Macs** (run 53106332958): 180 runs of 180, `k51-b` 20 of 20 (7 red of 20 before its correction), `k65` 40 of 40.
