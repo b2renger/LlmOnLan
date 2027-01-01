@@ -18,11 +18,12 @@ import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
 import { readyRow } from './film-ready.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, filmLanguage, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours, MOST_OVER, takesWords, aboutOver } from '../projects/film.mjs';
 import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
-import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
+import { MOST_CARD, PICTURE, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
 import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, aboutTables } from '../projects/charts.mjs';
+import { wordsOver } from '../../../assets/agent-page/lol-shapes.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor, tablesOf } from '../projects/bridge.mjs';
 import { createTables, tableLabel, install as installTables } from './film-tables.mjs';
@@ -66,6 +67,7 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 // A turn asked by this panel: what the agent must leave alone, as it was, by chat. Kept here, not in the panel, which may be
 // closed before the turn ends.
 /** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[], notes?: any[], change?: string}>} `notes`: those of the shots asked for; `change`: what the person wrote */ const guards = new Map();
+/** Who hears that a request leaves, or never left. Out of the panel, as `guards`: *Make the film* opens the film in a panel made anew. @type {Set<(id: string, on: boolean) => void>} */ const workHears = new Set(); /** The person's requests being written. */ let asking = 0;
 /** @type {Map<string, Promise<void>>} */ const ending = new Map();
 /** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
 /** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
@@ -106,7 +108,7 @@ export function install(app) {
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = listOf(app, id).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {}), tellOver(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id); const list = listThen.get(id); listThen.delete(id);
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
@@ -167,6 +169,8 @@ async function tellCards(app, m, also) {
 }
 /** The tables of the film, as their columns, and how a chart of one is written: never a row. @param {any} app @param {any} m the reply that begins @param {string[]} also */
 async function tellTables(app, m, also) { const of = await filmOf(app, m.threadId); const words = of ? aboutTables(await tablesOf(of)) : ''; if (words) also.push(words); }
+/** That a picture or a clip of the film can carry words, when it has one; not beside a request of the panel, which is for its shots alone. @param {any} app @param {any} m the reply that begins @param {string[]} also */
+async function tellOver(app, m, also) { const l = guards.has(m.threadId) ? null : await onlyList(app, await filmOf(app, m.threadId)); const words = l ? aboutOver(l) : ''; if (words) also.push(words); }
 /** @param {any} app @param {string} threadId */
 async function unknownScenes(app, threadId) {
   const of = await filmOf(app, threadId); if (!of) return null;
@@ -306,7 +310,7 @@ function createPanel(host, app) {
   form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, filmTables.el, styles, line, newOwn.el, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
   // The ready-made films, between the form and the person's own films (ui/film-ready.mjs).
-  const ready = readyRow({ app, door, doc, lang: () => String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase(), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
+  const ready = readyRow({ app, door, doc, lang: () => filmLanguage(win), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
   home.append(form, ready, mineTitle, mine);
 
   // ---- a film ---------------------------------------------------------------------------------------------------------------
@@ -384,15 +388,13 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = filmLanguage(win);
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
       const list = newFilm({ lang, format, style, palette: colors ? paletteThen : colours.value, colors });
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(list)]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
       settled(); Object.assign(begun, { about: '', own: null }); newOwn.close(); paintColours(colours, style, list.palette); about.value = '';
-      const th = await openFilm(id, name);
-      guards.set(th.id, { projectId: id, files, ids: [] });
-      void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value), list) });
+      asking += 1; try { const th = await openFilm(id, name); leave(th.id, askFilm(words, Number(length.value), list), { projectId: id, files, ids: [] }); } finally { asking -= 1; }
     } catch (e) { homeNote.textContent = t('film.failed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }); }
     go.disabled = false;
   });
@@ -479,19 +481,23 @@ function createPanel(host, app) {
     const subject = files.includes('subject.md') ? await app.projects.read(of, 'subject.md') : null; const wrote = wroteFor(list_, files, (subject && subject.ok && subject.text) || '', thread ? await app.repo.getPath(thread.id) : []);
     if (mine !== reads || of !== projectId || busy) return;
     texts = new Map(got); againWords();
-    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: isChart(s) ? /** @type {any} */ ([{ text: titleWords(s.chart) }]) : (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
+    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: isChart(s) || takesWords(s) ? /** @type {any} */ ([{ text: isChart(s) ? titleWords(s.chart) : wordsOver(s) }]) : (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
     unsaid.replaceChildren(make('span', '', t('film.unsaid')), ...l.slice(0, 8).map((x) => button(t('film.unsaidOne', { what: x.what, n: x.n }), 'film-unsaid-one', () => { if (picked !== x.id) pick(x.id); showWords(x.id); const row = rows.get(x.id); const el = row && row.li.querySelectorAll('.film-word')[x.i]; if (el) /** @type {any} */ (el).focus(); }, t('film.tipUnsaid')))); unsaid.hidden = !l.length;
   }
   /** Those fields again, and only them: what a person is writing stays. */
   function againWords() {
     const row = rows.get(picked); const old = row && row.li.querySelector('.film-words'); const s = film && film.shots.find((/** @type {any} */ x) => x.id === picked); if (!old || !s) return;
-    const now = texts.get(picked); const a = doc.activeElement; const all = /** @type {any[]} */ ([...old.querySelectorAll('.film-word')]);
+    const now = texts.get(picked); const a = doc.activeElement; const all = /** @type {any[]} */ ([...old.querySelectorAll('.film-word')]); if (takesWords(s) && all.includes(a)) return;
     if (now && all.includes(a) && all.length === now.words.length) all.forEach((el, i) => { if (el !== a) el.value = now.words[i].text; }); else old.replaceWith(wordsBox(s));
   }
   /** @param {any} s */
   function wordsBox(s) {
     const box = make('div', 'film-words'); const now = texts.get(s.id); const tell = (/** @type {string} */ words) => box.append(make('p', 'chat-proj-note', words));
-    if (cardOf(s)) { box.hidden = true; return box; } if (s.file && s.maker !== 'blender') tell(t('film.wordsFile')); else if (s.maker === 'blender' && paths.includes(sourceOf(s))) tell(t('film.wordsBlender'));
+    if (takesWords(s)) {
+      const { box: el, note: long, fits } = roomy('film-in film-word', MOST_OVER); el.rows = 1; el.value = wordsOver(s); el.placeholder = t('film.overPlaceholder'); el.title = t('film.tipWordsOver'); el.disabled = busy; el.setAttribute('aria-label', t('film.words'));
+      el.addEventListener('change', () => { if (fits()) void typeOver(s.id, el.value.trim()); }); box.append(make('span', 'film-label', t('film.words')), el, long);
+      if (s.maker === 'blender' ? paths.includes(sourceOf(s)) : !cardOf(s)) tell(s.maker === 'blender' ? t('film.wordsBlender') : t('film.wordsFile'));      // a card has its own words in its form
+    }
     else if (now) {
       if (now.words.length) box.append(make('span', 'film-label', t('film.words')));
       now.words.forEach((w, i) => {
@@ -504,6 +510,11 @@ function createPanel(host, app) {
       if (s.effect === true && now.words.length) tell(t('film.wordsEffect')); if (now.more) tell(now.words.length ? t('film.wordsMore') : t('film.wordsAway')); else if (!now.words.length) tell(t('film.wordsNone'));
     }
     box.hidden = !box.childElementCount; return box;
+  }
+  /** The words over a picture or a clip: a line of the list, and the film is loaded again. @param {string} id @param {string} words */
+  async function typeOver(id, words) {
+    const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); if (!s || busy || words === wordsOver(s)) return;
+    byHandNow.add(id); stopOn = id; backNote.delete(projectId); await save(setShot(film, id, /** @type {any} */ ({ words: words || undefined, wordsByHand: words ? true : undefined })), true, true);
   }
   /** @param {string} id @param {number} i @param {any} el its field @param {HTMLElement} why the line under it */
   async function typeWord(id, i, el, why) {
@@ -674,7 +685,7 @@ function createPanel(host, app) {
   /** The film's own pictures, by the words a person knows them by: this shot's first, then the others', then those given in the chat. @param {any} s @returns {[string, string][]} */
   function picturesOf(s) {
     const own = (/** @type {any} */ x) => takesOf(paths, x.id).filter((y) => y.what === 'picture').map((y) => /** @type {[string, string]} */ ([`shots/${x.id}/${y.file}`, x.id === s.id ? t('film.cdThisShot', { n: y.n }) : t('film.cdThatShot', { shot: x.name || x.id, n: y.n })]));
-    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => /^refs\/(?!annotations\/).+\.(png|jpe?g|webp)$/i.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
+    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => p.startsWith('refs/') && PICTURE.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
   }
   /** One field of a form: what it shows, and what is read in it. @param {any} s @param {any} f @param {boolean} off @returns {{el: any, row: HTMLElement, show: (v: any) => void, read: () => any, was?: any}} */
   function cardField(s, f, off) {
@@ -1076,26 +1087,34 @@ function createPanel(host, app) {
   /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
   /** Why the last press was refused: on screen until the agent is free (the farm's tick), whatever the film's page says meanwhile. */ let refused = '';
   /** The requests the person made with the panel: one that the film was preparing by itself gives way to them. */ let wished = 0;
-  async function ask(ids, change, found) {
+  /** A request on its way to the agent: the panel is at work from now, not from the first word. @param {string} id its chat @param {string} text @param {any} guard */
+  function leave(id, text, guard) {
+    guards.set(id, guard); const tell = (/** @type {boolean} */ on) => { for (const f of [...workHears]) f(id, on); }; tell(true);
+    void Promise.resolve(app.controller.send({ threadId: id, text })).catch(() => {}).then(() => { if (guards.get(id) !== guard || app.controller.isStreaming()) return; guards.delete(id); tell(false); });
+  }
+  const onWork = (/** @type {string} */ id, /** @type {boolean} */ on) => { if (thread && thread.id === id) { busy = on; paint(); } }; workHears.add(onWork);
+  /** @type {(ids: string[], change?: string, found?: any) => Promise<boolean>} */ const ask = async (...a) => { if (a[2]) return askNow(...a); asking += 1; try { return await askNow(...a); } finally { asking -= 1; } };
+  async function askNow(/** @type {string[]} */ ids, /** @type {string} */ change = '', /** @type {any} */ found = undefined) {
     if (!film || !thread || !ids.length) return false;
     // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so.
     if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
-    await writing;
+    await writing; if (!film) return false;
     const its = change && film.shots.find((/** @type {any} */ x) => x.id === ids[0]);
     if (its && !await save(setShot(film, its.id, /** @type {any} */ (keepChanges([...changesOf(its), change]))), false, true)) return false;      // kept with the shot: the look reads it, and so does the next redo
-    const page = await app.projects.read(projectId, 'index.html');
-    const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
-    for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
-    if (busy || wish !== wished || !thread || app.controller.isStreaming()) return false;      // another request left while this one was being written
+    /** @type {Map<string, string>} */ const files = new Map(); let then = film;
+    do {      // read again when the list changed meanwhile: what a person sets until the request leaves is theirs, and is not put back after it
+      then = film; await writing; files.clear(); const page = await app.projects.read(projectId, 'index.html');
+      files.set('index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(then.lang));
+      for (const rel of guarded(paths, then, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
+    } while (film && film !== then);
+    if (!film || busy || wish !== wished || !thread || app.controller.isStreaming()) return false;      // another request left while this one was being written
     const id = thread.id; const guard = { projectId, files, ids, change: found ? '' : change || '', notes: found ? [] : film.shots.filter((/** @type {any} */ x) => ids.includes(x.id)).flatMap((/** @type {any} */ x) => notesOf(x).map((n) => ({ ...n, id: x.id, source: sourceOf(x) }))) };
-    guards.set(id, guard); backNote.delete(projectId); refused = ''; if (found) mending.set(id, found.then);
+    backNote.delete(projectId); refused = ''; if (found) mending.set(id, found.then);
     const one = ids.length === 1 && film.shots.find((/** @type {any} */ x) => x.id === ids[0]); const made = !!one && paths.includes(sourceOf(one));
     const text = found ? found.text : askShots(film, ids, { change, made, pictures: seesPictures(app.farm, chatModel()) ? paths : [] });
-    busy = true; paint();      // from now, not from the first word: a second press would be lost
-    void Promise.resolve(app.controller.send({ threadId: id, text })).catch(() => {}).then(() => { if (guards.get(id) !== guard || app.controller.isStreaming()) return; guards.delete(id); if (thread && thread.id === id) { busy = false; paint(); } });      // it never left
-    return true;
+    leave(id, text, guard); return true;
   }
 
   styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true).then(() => { if (inOwn.open) inOwn.tell(); }); });      // a person's own colours stay
@@ -1145,7 +1164,8 @@ function createPanel(host, app) {
     const ids = drawnBy(of, due.files).filter((/** @type {string} */ s) => (!due.ids.length || due.ids.includes(s)) && !byHandNow.has(s));
     // First what the page found by itself: the agent corrects it before any picture is looked at, LOOKS times at most.
     const wrote = due.files.some((/** @type {string} */ f) => /(^|[\\/])film\.json$/.test(f)); const charts = of.shots.filter((/** @type {any} */ s) => wrote && isChart(s) && (!due.ids.length || due.ids.includes(s.id))).map((/** @type {any} */ s) => s.id);      // of a chart, only a mistake in its line
-    const faulty = [...said.values()].filter((s) => ids.includes(s.id) || (s.state === 'broken' && charts.includes(s.id))).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
+    const worded = of.shots.filter((/** @type {any} */ s) => takesWords(s) && wordsOver(s)).map((/** @type {any} */ s) => s.id);      // what the page finds on them is about the words over them, and those are not in the scene the agent writes
+    const faulty = [...said.values()].filter((s) => ids.includes(s.id) || (s.state === 'broken' && charts.includes(s.id))).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : worded.includes(s.id) ? [] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
     if (faulty.length && due.mend > 0) {
       if (!app.gov.canStart('background')) return;       // every seat is taken: asked at the farm's next tick
       owed.delete(id);
@@ -1256,7 +1276,7 @@ function createPanel(host, app) {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); workHears.delete(onWork); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy: busy || asking > 0, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

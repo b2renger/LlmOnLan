@@ -37,6 +37,27 @@ export default async (/** @type {any} */ test) => {
     M.darken(g, 0.4); assert.deepEqual([did.at(-2), did.at(-1), /** @type {any} */ (g).globalAlpha], ['reset', [0.4, '#000000', 0, 0, 192, 108], 1], 'the whole picture, whatever camera the shot left');
   });
 
+  test('lol-motion: a text that goes before it is read is said, by what is missing, and a text with the time to read it never is', async () => {
+    /** Each text whole from one moment to another, in a shot looked at eight times as the film's check does. */
+    const read = async (/** @type {Record<string, number[]>} */ texts, seconds = 4, from = 0, after = 0) => {
+      let asked = 0; const at = (/** @type {number} */ t) => new Map(Object.entries(texts).filter(([, [a, b]]) => t >= a && t < b).map(([s]) => [s, s]));
+      const all = await M.hurried(Array.from({ length: 8 }, (_, k) => seconds * (k + 0.5) / 8).map((t) => ({ t, whole: at(t) })), seconds, async (t) => { asked += 1; return new Set(at(t).keys()); }, from, after); return { all, said: all.map((x) => x.text), asked };
+    };
+    const S = 'She writes in her notebook.';
+    const [x] = (await read({ [S]: [3.2, 9] })).all; assert.deepEqual([x.text, x.words, Math.round(x.must * 10)], [S, 5, 15]); assert.ok(x.whole >= 0.8 && x.whole < 0.9, String(x.whole));
+    assert.deepEqual((await read({ [S]: [0.6, 1.5] })).said, [S], 'gone early');
+    assert.deepEqual((await read({ [S]: [2.7, 9] })).said, [], 'one word short is not worth a word');
+    assert.deepEqual((await read({ 'The dough rises before the town does.': [2.3, 9] })).said, [], 'nor is a fifth of a longer text: an adult has read it');
+    const long = await read({ [S]: [0.4, 3.7], 'The end': [1, 3] }); assert.deepEqual([long.said, long.asked], [[], 0], 'what the looks show long enough costs no picture');
+    assert.deepEqual((await read({ 'Tonight!': [3.7, 9], '2026 …': [0.2, 0.3] })).said, [], 'one word is read as it comes');
+    assert.deepEqual((await read({ 'She writes': [0.7, 0.9], 'She writes in her': [1.2, 1.4], [S]: [1.6, 9] })).said, [], 'the steps of a text written by hand are no texts');
+    assert.deepEqual((await read({ 'She writes in|': [0.7, 0.9], 'She writes in her note|': [1.2, 1.4], [S]: [1.6, 9] })).said, [], 'nor behind a cursor');
+    assert.deepEqual((await read({ 'We open at #': [3.7, 9], 'We open at the school': [0.2, 3] })).said, ['We open at #'], 'a figure is no cursor');
+    assert.deepEqual([(await read({ [S]: [0, 1.5] })).said, (await read({ [S]: [0, 1.5] }, 4, 0.5)).said], [[], [S]], 'not read under the shot that leaves');
+    assert.deepEqual([(await read({ [S]: [3, 9] })).said, (await read({ [S]: [3, 9] }, 4, 0, 0.4)).said], [[S], []], 'still read while the shot goes');
+    assert.deepEqual((await read({ 'One two three four': [3.4, 9], [S]: [3.5, 9] })).said, [S, 'One two three four'], 'the worst first');
+  });
+
   test('lol-motion: a logo is cut out from its edges only: the ground goes, what it encloses stays white, the rim keeps the mark\'s colour; a picture with no plain ground is left alone', () => {
     const N = 48; const at = (/** @type {number} */ x, /** @type {number} */ y) => (y * N + x) * 4; const mark = [32, 112, 92]; const px = new Uint8ClampedArray(N * N * 4);
     // a ring, drawn sixteen times finer so that its edge is soft, white outside and inside; and one line a single point wide
@@ -63,6 +84,15 @@ export default async (/** @type {any} */ test) => {
     assert.deepEqual([t([255, 0, 0], 'grayscale(1)'), t([100, 20, 240], 'contrast(1.5)'), t([100, 20, 240], 'brightness(1.15)'), t([100, 20, 240], 'saturate(1)'), t([100, 20, 240], 'none')], [[54, 54, 54, 200], [86, 0, 255, 200], [115, 23, 255, 200], [100, 20, 240, 200], [100, 20, 240, 200]]);
     assert.deepEqual(t([90, 90, 90], 'saturate(1.45)'), [90, 90, 90, 200], 'a grey has no colour to push'); assert.notDeepEqual(t([40, 90, 200], 'contrast(1.35) grayscale(1)'), t([40, 90, 200], 'grayscale(1) brightness(1.35)'));
     const src = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-styles.mjs'), 'utf8'); const used = [...src.matchAll(/image\('([^']+)'\)/g)].flatMap((m) => m[1].match(/[a-z]+\(/g) || []); assert.ok(used.length > 8); assert.deepEqual([...new Set(used)].filter((x) => !['grayscale(', 'contrast(', 'brightness(', 'saturate('].includes(x)), [], 'a tone that tint() does not know');
+  });
+
+  test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
+    const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;
+    for (const mark of [[0, 0, 0], [20, 24, 48], [50, 50, 50], [32, 112, 92]]) for (const white of [0, N / 2]) {
+      const px = new Uint8ClampedArray(N * N * 4); for (let i = 0; i < N * N; i += 1) px.set(inside(i) ? [...mark, 255] : i % N >= N - white ? [255, 255, 255, 255] : [0, 0, 0, 0], i * 4);
+      const was = px.slice(); assert.equal(M.cutOut(px, N, N), true); if (!white) assert.deepEqual(px, was, `${mark}: as it was`);
+      for (let i = 0; i < N * N; i += 1) assert.equal(px[i * 4 + 3], inside(i) ? 255 : 0, `${mark}, ${white ? 'half on white' : 'on nothing'}: the point ${i % N}, ${Math.floor(i / N)}`);
+    }
   });
 
   test('lol-shapes: lines of about the same length, every word in order, and never a break French forbids', async () => {

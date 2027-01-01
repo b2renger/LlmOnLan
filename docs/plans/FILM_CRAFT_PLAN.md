@@ -88,7 +88,7 @@ The model chooses a verb (*arrive, leave, jump, land, hit, turn, look, hesitate*
 No source we found gives a figure for the twelve principles themselves. The nearest are the rules of interface motion: an arrival under 0.8 s, a departure in three quarters of it, a cascade under 0.5 s in all, a pause of 0.3 to 0.75 s between a big action and its result (HyperFrames), and the curves of Material and Carbon. We start from
 those and correct them by eye.
 
-What code can check, it checks and says to the agent: a movement at constant speed, a thing that starts or stops dead, everything that arrives at the same instant, a picture where nothing lives.
+What code can check, it checks and says to the agent: a movement at constant speed, a thing that starts or stops dead, everything that arrives at the same instant, a picture where nothing lives. (2027-01-01: *the same instant* and *a thing that jumps* were measured on 88 films and are not built, no remark was of use: [RESULTS.md](../spike/RESULTS.md) ▸ *What comes at the same instant*.)
 
 ### Matter and light, by shaders
 

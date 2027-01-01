@@ -22,7 +22,8 @@ const HAS_DEBUGLOG = process.argv.includes('--lol-debuglog=1');
 const debugLog = {};
 for (const op of ['start', 'append', 'stop', 'mark', 'reveal', 'status']) debugLog[op] = (...args) => ipcRenderer.invoke(`lol:debugLog:${op}`, ...args);
 
-const api = { getBlenderConnection: () => ipcRenderer.invoke('harness:blender') };
+// The computer's language, by an argument as in the app; English unless LOL_HARNESS_LANGUAGE says another.
+const api = { getBlenderConnection: () => ipcRenderer.invoke('harness:blender'), language: (process.argv.find((a) => a.startsWith('--lol-language=')) || '').slice('--lol-language='.length) };
 if (HAS_PROJECTS) api.projects = projects;
 if (HAS_DEBUGLOG) api.debugLog = debugLog;
 // Ecosystem plan v2 §4.2: the additive `io` property (the Fetch box), present only when main.cjs wired
@@ -131,6 +132,7 @@ if (process.isMainFrame === true) {
         runBoth: (q) => ipcRenderer.invoke('harness:run-both', q),
         // LOL Vibe's page in its own window (k12-sandbox-a-loop-and-the-page-in-its-own-window).
         pageWindow: (op, arg) => ipcRenderer.invoke('harness:page-window', op, arg),
+        otherComputer: (op, arg) => ipcRenderer.invoke('harness:other-computer', op, arg),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),

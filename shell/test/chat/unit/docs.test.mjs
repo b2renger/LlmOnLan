@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { GROUPS, AIMS, TUTORIALS } from '../../../renderer/docs/tutorials.mjs';
-import { find, TABS } from '../../../renderer/docs/docs.mjs';
+import { find, TABS, TUTORIALS as SHOWN } from '../../../renderer/docs/docs.mjs';
+import { offered } from '../../../renderer/chat/projects/offered.mjs';
 
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const textOf = (/** @type {any} */ t) => [t.what, ...t.steps.map((/** @type {any} */ s) => (Array.isArray(s) ? s[0] : s)), ...(t.fail || []).flat(), t.leaves || ''].join('\n');
@@ -56,7 +57,7 @@ export default (/** @type {any} */ test) => {
   });
 
   test('docs: a search takes any word, in French or English, without its accents; a title comes first', () => {
-    assert.equal(find('').length, TUTORIALS.length); assert.equal(find('zzzz').length, 0);
+    assert.equal(find('').length, SHOWN.length); assert.deepEqual(TUTORIALS.filter((t) => !SHOWN.includes(t)).map((t) => t.needs), TUTORIALS.map((t) => t.needs || '').filter((n) => n && !offered[n]), 'only what waits for the owner’s word is left out'); assert.equal(find('zzzz').length, 0);
     assert.equal(find('serigraphie')[0].id, 'ask'); assert.equal(find('github')[0].id, 'github'); assert.equal(find('17')[0].n, 17);
     assert.ok(find('stl imprimer').some((t) => t.id === 'solid'));
   });

@@ -260,9 +260,7 @@ export default [
                 const f = await face(h, id);
                 h.eq({ state: f.state, note: f.note }, { state: 'Stopped', note: await h.eval(() => window.LolComputer.app.t('parts.errWatchLate')) }, 'the box says so');
                 await isOff(h, id, 'a look that takes too long');
-                const a = await sketch();
-                await sleep(1500);
-                const b = await sketch();
+                const a = await sketch(); let b = a; for (let i = 0; i < 20 && b.last <= a.last; i += 1) { await sleep(750); b = await sketch(); }      // it writes a line every 30 pictures: more than 1.5 s on a slow Mac
                 h.eq({ state: b.state, same: b.same }, { state: 'running', same: true }, 'the sketch is the same one, running');
                 h.assert(b.last > a.last && a.last > 60, `and it goes on drawing: picture ${a.last}, then ${b.last}`);
             } finally { srv.close(); }

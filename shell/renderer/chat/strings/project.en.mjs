@@ -14,6 +14,7 @@ registerStrings('project', {
   share: 'Share on the LAN',
   unshare: 'Stop sharing',
   shared: 'Shared on the LAN, read-only: {urls} — anyone on this network can open it. It stops when LlmOnLan closes.',
+  sharedNoRefs: 'What you gave in the chat stays here (the folder refs/), so another computer does not see it, or hear it, in {shots}.', sharedNoSound: 'The film’s music was given in the chat too: another computer plays the film without it.',
   sharedNoLan: 'This computer has no network address right now, so there is nothing to share on.',
   // VIBE_REDESIGN_PLAN C3: the panel's header in one line; what a person sets less often sits under ⋯.
   more: 'More',

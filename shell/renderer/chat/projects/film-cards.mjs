@@ -12,6 +12,8 @@ import { askOf, brief, plainCard as plain, since, TYPEFACES } from './film.mjs';
 /** As src/main/shotJobs.ts has them (MOST_CARD): a form over that is not sent. */
 export const MOST_CARD = Object.freeze({ settings: 40, text: 4000, table: 50000 });
 /** @typedef {{key: string, label: string, type: 'text'|'number'|'choice'|'switch'|'colour'|'picture'|'table', role: string, value: any, prompt: boolean, needed: boolean, options: {value: string, label: string}[], min?: number, max?: number, step?: number}} Field `value`: the card's own; `needed`: it cannot be booked without */
+/** A picture that a card may be given, as src/main/shotJobs.ts has it (OURS): what is offered here is taken there. */
+export const PICTURE = /^(?:shots\/[a-z0-9][a-z0-9-]{0,60}|refs(?!\/annotations\/)(?:\/[^\\/:*?"<>|~\0-\x1f.][^\\/:*?"<>|~\0-\x1f]{0,100}(?<![. ]))*)\/[^\\/:*?"<>|~\0-\x1f.][^\\/:*?"<>|~\0-\x1f]{0,100}\.(png|jpe?g|webp)$/i;
 /** @typedef {{fields: Field[], no: ''|'file'|'shown'}} Form `no`: why a film cannot use this card: it needs another kind of file, or it would show the table on its queue */
 /** @typedef {{width: number, height: number, seconds: number, colours: {ground: string, ink: string, accent: string}, face: string}} Gives what the film gives */
 

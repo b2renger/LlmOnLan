@@ -34,6 +34,8 @@ if (process.isMainFrame === true) {
 }
 
 expose('lol', {
+    // The computer's own language (`fr-FR`): navigator.language is always English here (main, `lang`).
+    language: (process.argv.find((a) => a.startsWith('--lol-language=')) || '').slice('--lol-language='.length),
     // Sidecar (Open WebUI) lifecycle state — push + pull.
     onSidecarState: (cb: (s: unknown) => void) =>
         ipcRenderer.on('sidecar-state', (_e, s) => cb(s)),

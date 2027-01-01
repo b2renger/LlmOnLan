@@ -575,6 +575,31 @@ export default [
         },
     },
     {
+        // A slow computer (GitHub's Mac, 2027-01-01): between a press and the agent's first word the panel said it was free. A message sent then had no answer, and letters chosen then were put
+        // back at the end of the reply, as if the agent had changed them.
+        name: 'k51-s-what-a-person-sets-while-a-request-is-leaving-stays',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            // Make the film: its chat is read slowly. The film is on the screen, and the panel is at work already.
+            await h.eval(() => { const r = window.LolChat.app.repo; const was = r.getThread.bind(r); r.getThread = async (/** @type {any[]} */ ...a) => { await new Promise((k) => setTimeout(k, 400)); return was(...a); }; window.__quick = () => { r.getThread = was; return true; }; return true; });
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && s.film); h.eq([first.film.shots.length, first.busy], [0, true], 'open, and the request on its way');
+            const made = await until(h, (s) => s.film && !s.busy); h.eq(made.film.shots.length, 2, 'not free before the agent has answered'); await until(h, (s) => s.checked && !s.busy);
+            // One that never leaves (the farm's place is taken): at work, then free again, in the panel that the film opened in.
+            await press(h, '.film-back'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await h.eval(() => { const g = window.LolChat.app.gov; const was = g.acquire.bind(g); g.acquire = (/** @type {any[]} */ ...a) => { if (a[0] !== 'foreground') return was(...a); g.acquire = was; window.__refused = a[0]; return null; }; return true; });
+            await fill(h, '.film-about', 'another one'); await press(h, '.film-make'); await until(h, (s) => s.projectId && s.film && s.busy); await until(h, (s) => s.projectId && s.film && !s.busy, 8000); h.eq(await h.eval(() => window.__refused), 'foreground');
+            await press(h, '.film-back'); await h.eval(() => window.__quick()); await h.waitFor(() => { const c = [...document.querySelectorAll('#lolchat .film-home:not([hidden]) .film-card')]; const b = /** @type {any} */ (c.find((x) => !/another one/i.test(x.textContent || ''))); if (c.length < 2 || !b) return null; b.click(); return true; }); await until(h, (s) => s.checked && !s.busy && s.film && s.film.shots.length === 2);
+            // Redo: what it keeps aside is read slowly. Letters are chosen meanwhile.
+            await h.eval(() => { const p = window.LolChat.app.projects; const was = p.read.bind(p); window.__read = 0; p.read = async (/** @type {any[]} */ ...x) => { const r = await was(...x); if (x[1] === 'film.json' && /\bask/.test(String(new Error().stack))) { window.__read += 1; await new Promise((k) => setTimeout(k, 800)); } return r; }; return true; });
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo');
+            await h.waitFor(() => window.__read || null); h.eq((await st(h)).busy, true); await fill(h, '.film-letters-now', 'anton');
+            const end = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made'); h.eq([end.film.letters, end.back, await h.eval(async (/** @type {string} */ id) => JSON.parse((await window.LolChat.app.projects.read(id, 'film.json')).text).letters, end.projectId)], ['anton', '', 'anton']);
+        },
+    },
+    {
         // *Make the picture*, pressed, then something that comes while the farm's model writes what ComfyQ is told:
         // another sentence used to make the press vanish, without a word. (The agent cannot start then: that model holds the farm's place. A redo pressed then says so.)
         name: 'k51-q-a-picture-asked-of-comfyq-is-not-lost-when-its-sentence-changes',

@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Defaults taken, 2027-01-01** (the sum-up of 31 December, 23:33, and the chat of 00:13; no answer by 02:01). Each question stays open, and the owner can overturn each default:
+  - (1) **The commands of LOL Vibe's agent** wait for the longer privacy sentence and the words of the *Run it* card: the switch and its tutorial stay out of client v0.2.39.
+  - (2) **Blender files and 3D models:** both sentences stay in `privacy.md`, side by side.
+  - (3) **The document test** (about 40 questions), then the reading of Word, Excel and PDF files: not built.
+  - (4) **The project export** ([EXPORT_PROJECT_PLAN](../plans/EXPORT_PROJECT_PLAN.md)): not built.
+  - (5) **spark-59f9's admin key** is unchanged, and its farm is not restarted for it.
+  - (6) **LOL Vibe's agent looking at its own page** ([VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md)): not in a release before its sentence has a yes.
 - **2026-12-31, the chat (22:28), by day; recorded at 22:32.** *"Can you have a look at weknora fro tencent, open source llm knowledge plateform. And see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent.. You should continue testing and improving the mcp. About the coding agent and its skills, what kind of skills do we have I gave you a list a few weeks back. What about the computer vision and exports ? Btw in lol vibe we should have a way to manage context and compact"* So:
   - (1) **WeKnora (Tencent): a study** of what it is for us, what our document search can borrow, whether its agent serves. Reading only.
   - (2) **The tool servers (MCP): another round** of tests with the farm's model, with the repairs it calls for.

@@ -11,6 +11,8 @@
 //                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
 //                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
+//   "words": "A title\nA line"  over that film or picture, whoever made it, the page writes these words in the film's style; a shot with a program or a
+//                        chart has its own words, and this is not read there
 //   "chart": { … }       or no file at all: a line with a chart is drawn from a table the person gave (lol-chart.mjs). The table is on this computer
 //                        only, its rows go to nobody, and what is wrong with one is said with the names of its columns
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
@@ -25,6 +27,8 @@
 
 import { film, style, clip, picture, framesOf } from './lol-motion.mjs';
 import { FIVE, readColors } from './lol-colours.mjs';
+import { overPicture } from './lol-styles.mjs';
+import { wordsOver } from './lol-shapes.mjs';
 
 const FR = /^fr/i.test(document.documentElement.lang || '');
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -103,6 +107,15 @@ async function byHand(s, name) {
     } };
 }
 
+/** The words of a line over its picture or its clip (lol-styles.mjs ▸ overPicture), over all that was made by hand. What is too long for the picture, the check of the film says; too long for the
+ * seconds, this says on the shot's line, to the person. @param {any} s the shot, made @param {any} k @param {number} width @param {number} height @param {boolean} first */
+async function written(s, k, width, height, first) {
+  const w = await overPicture(k, s.lettered, { width, height, seconds: s.seconds, from: first ? 0.1 : 0.5, paint: (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => (s.hand ? s.hand(g, t, o, () => s.draw(g, t, o), 2) : s.draw(g, t, o)) }); const n = Math.ceil(w.need * 2) / 2;
+  const why = [s.why, w.long && s.own ? (FR ? 'Les mots sont trop longs pour l\'image.' : 'The words are too long for the picture.') : '',      // of a card made from a table the check says nothing
+    s.seconds < w.need - 0.05 ? (FR ? `Il y a beaucoup à lire : ${n} s lui iraient mieux.` : `There is a lot to read: ${n} s would suit it better.`) : ''].filter(Boolean).join(' ');
+  return { why, lettered: w.draw };
+}
+
 /** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
 async function charted(s, k, i, name, lang) {
   const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
@@ -114,6 +127,7 @@ async function charted(s, k, i, name, lang) {
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
+/** The share never gives refs/ (studio.ts): opened from another computer, a film plays without the sounds that are there. */ const mute = (/** @type {any} */ x) => !isSecureContext && /^(\.\/)?refs\//.test(String((x && x.file) || x));
 /** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang @param {() => any} ready it has what it plays of the film, but its program: wait for the others */
 async function load(line, k, i, name, lang, ready) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
@@ -129,10 +143,10 @@ async function load(line, k, i, name, lang, ready) {
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made', lettered: wordsOver(s) };
     await ready(); const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
-    const shot = typeof made === 'function' ? { draw: made } : made;
+    let shot = typeof made === 'function' ? { draw: made } : made; if (shot && mute(shot.sound)) shot = { ...shot, sound: undefined };
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
     return { ...shot, black: shot.black ?? s.black, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
@@ -155,8 +169,9 @@ async function start() {
   let shots = rows.length ? await Promise.all(rows.map(one)) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
+  for (const s of shots) if (s.state === 'made' && s.lettered) Object.assign(s, await written(s, k, width, height, s === shots[0]));
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });
-  const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
+  const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: [].concat(list.sound).filter((x) => !mute(x)) } : {}), bare: inside });
   if (parent === window) return;
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));
   tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });

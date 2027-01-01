@@ -11,6 +11,7 @@ import { profileFor } from './models.mjs';
 import { classifyHttp } from '../net/errors.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/agent.en.mjs';
+import { offered } from './offered.mjs';
 
 const RECAP_MAX = 6000;   // characters of earlier turns a fresh agent session starts with
 
@@ -181,7 +182,7 @@ const commanders = new Set();
 /** @param {string} projectId @param {boolean} on */
 export function setRunCommands(projectId, on) { if (on) commanders.add(String(projectId)); else commanders.delete(String(projectId)); }
 /** @param {string} projectId */
-export function runCommands(projectId) { return commanders.has(String(projectId)); }
+export function runCommands(projectId) { return offered.commands && commanders.has(String(projectId)); }
 
 /** "Plan first", per thread (STUDENT_PLAN_MODE_PLAN as approved: beside the message box, one per chat; the default of
  *  n° 11's question 7, taken 2026-11-21): each message gets a plan and changes nothing — main's fence refuses every

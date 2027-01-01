@@ -7,6 +7,7 @@
 //   tab      the surface it happens in ('owui' 'motion' 'chat' 'computer'), or '' : its button opens it
 //   steps    a sentence, or [sentence, { fr, en }] with the words to type, each with its Copy button
 //   img      renderer/docs/img/<id>.webp, taken by test/docs-pictures: the real app, never a drawing
+//   needs    a feature that waits for the owner's word (chat/projects/offered.mjs): written here, and not shown
 //   **Name** a button or a label of ours: test/chat/unit/docs.test.mjs looks for it in the code.
 //   __Name__ a button of Open WebUI or of another program: read in the picture, not in our code.
 
@@ -30,7 +31,7 @@ export const AIMS = Object.freeze([
   { want: 'Make a machine that works by itself', ids: ['tour', 'graph', 'publish', 'voicebot', 'world', 'schedule'] },
 ]);
 
-/** @typedef {{ n: number, id: string, group: string, tab: string, title: string, what: string, steps: Array<string | [string, {fr: string, en: string}]>, fail?: Array<[string, string]>, leaves?: string, more?: string }} Tutorial */
+/** @typedef {{ n: number, id: string, needs?: string, group: string, tab: string, title: string, what: string, steps: Array<string | [string, {fr: string, en: string}]>, fail?: Array<[string, string]>, leaves?: string, more?: string }} Tutorial */
 
 /** @type {ReadonlyArray<Tutorial>} */
 export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
@@ -215,8 +216,8 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   { n: 28, id: 'screens', group: 'chat', tab: 'chat', title: 'On a phone, and in front of the class',
     what: 'See the page at the size of a phone, a tablet or a projector, then let the room open it.',
     steps: ['Over the **Preview**, choose a size: **Phone**, **Tablet**, **Projector**…', 'The arrow beside the project’s name, **Open in browser**, opens it in your usual browser.', 'The joined dots, **Share on the LAN**, give an address: anyone on the school’s network can open the page, and nobody can change it.', '**Stop sharing**, or close LlmOnLan, and it is over.'],
-    fail: [['The others cannot open the address', 'Say yes when the computer asks about the network. Give the address exactly as written, with its numbers.']],
-    leaves: 'While you share, anyone on your network can read this project’s files.' },
+    fail: [['The others cannot open the address', 'Say yes when the computer asks about the network. Give the address exactly as written, with its numbers.'], ['A film there has no music, or a shot says a picture is not there', 'What you gave in the chat (the folder `refs`) stays on this computer. The line over the Preview names the shots. To give the whole film, save it (tutorial 21) and send the .mp4.']],
+    leaves: 'While you share, anyone on your network can read this project’s files, except the folder `refs`.' },
   { n: 29, id: 'solid', group: 'chat', tab: 'chat', title: 'An object to print in 3D',
     what: 'A closed, exact object in millimetres, saved for a 3D printer, or for Blender, Rhino and the like. No program to install.',
     steps: ['In a project, ask for the object with its sizes.', ['For example:', { fr: 'Un support de téléphone à imprimer en 3D : 80 mm de large, incliné à 65°, un passage pour le câble.', en: 'A phone stand to print in 3D: 80 mm wide, tilted 65°, with a way through for the cable.' }],
@@ -436,7 +437,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'To read first what it would do, turn on **Plan first**: it looks at the files, and moves nothing.'],
     fail: [['A step says that the name is taken', 'Nothing is ever written over. Ask for another name, or say which of the two to delete.'], ['It leaves a file where it is', 'The project’s __.gitignore__ keeps that one out of **History**: deleted, it could not come back; moved, it would enter it. Do it yourself, with **Open folder**.'], ['A Blender file did not move', 'It stays where you put it. In **LOL Motion**, so do the shots and the pictures that the film uses: the agent puts the other files in order.']],
     leaves: 'The names, folders, sizes and dates of the project’s files go to the farm’s model when the agent lists them. The farm keeps nothing.' },
-  { n: 63, id: 'commands', group: 'chat', tab: 'chat', title: 'Let the agent run a command',
+  { n: 63, id: 'commands', needs: 'commands', group: 'chat', tab: 'chat', title: 'Let the agent run a command',
     what: 'An archive to hand in, a Python script, the build of a project: the agent asks to run a command on your computer, and you say yes or no to each one. On Windows only, for now.',
     steps: ['In a project of **LOL Vibe**, press **⋯** and turn on **Let the agent run commands**. Read the note.',
       ['Ask for something that takes a command.', { fr: 'Fais une archive rendu.zip avec la page, les styles et les images, sans le dossier brouillons.', en: 'Make an archive called rendu.zip with the page, the styles and the pictures, without the folder drafts.' }],
@@ -451,10 +452,11 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     what: 'A name, a date or an hour on the screen is wrong: type over it. The film shows the right one at once. No agent, no wait.',
     steps: ['Click a shot in the list. Under **Words on screen**, each text of the shot has its field.',
       'Type over the word, then click beside the field. The film is loaded again, and stops on this shot.',
+      'On a picture or a clip (yours, ComfyQ’s or Blender’s), there is one empty field: what you type there is written over it, in the film’s style. A second line is smaller.',
       'Under the film, the line **On screen, and not in what you wrote** gives the hours, dates and figures that you never wrote: the agent may have invented them. Press one to go to its field.',
-      'Your words stay when the agent draws the shot again, and when you change the style.',
+      'Your words stay when the agent draws the shot again, when a clip is made again, and when you change the style.',
       'To have the first word back, type it again. Or open **History**, click the version before, then **Go back to this version**.'],
-    fail: [['A word on the screen has no field', 'The shot’s program works it out, as for a number that counts up. Say what it must be in **What to change**, then press **Redo this shot**.'], ['The shot says “to look at”', 'Your word is too long for its place, and the edge of the picture cuts it. Choose a shorter one, or ask for more room in **What to change**. Nothing goes to the agent before you press.'], ['The film still shows the old word', 'You changed this shot in EffectCraft (tutorial 53). Your word shows once EffectCraft has drawn the shot again: it does so by itself, on a computer that has it.'], ['A figure under the film is right', 'The line only says that you did not write it. If it is right, there is nothing to do.'], ['The shot was made by Blender or ComfyQ, or is a clip of yours', 'The words are in its picture: they have no field here.']],
+    fail: [['A word on the screen has no field', 'The shot’s program works it out, as for a number that counts up. Say what it must be in **What to change**, then press **Redo this shot**.'], ['The shot says “to look at”', 'Your word is too long for its place, and the edge of the picture cuts it. Choose a shorter one, or ask for more room in **What to change**. Nothing goes to the agent before you press.'], ['The film still shows the old word', 'You changed this shot in EffectCraft (tutorial 53). Your word shows once EffectCraft has drawn the shot again: it does so by itself, on a computer that has it.'], ['A figure under the film is right', 'The line only says that you did not write it. If it is right, there is nothing to do.'], ['The wrong word is in the picture itself', 'In a clip of yours, or in what ComfyQ or Blender made, it cannot be changed here: the field writes other words, over it. Have the picture made again.'], ['“There is a lot to read”', 'Your words over a clip are gone before one can read them. The shot says how many seconds it needs: change them in the list, or write less.']],
     leaves: 'Nothing, when you change a word. If you ask the agent for this shot later, your words go to the farm’s model with the rest of the film.' },
   { n: 65, id: 'film-turntable', group: 'motion', tab: 'motion', title: 'A model that turns, as in a studio',
     what: 'A chair, a screw, a building: give the file of its 3D model, and the film shows it whole on a clean ground, in a soft light, while it turns once.',

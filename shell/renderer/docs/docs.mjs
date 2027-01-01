@@ -2,7 +2,8 @@
 // The Docs tab, and the same page in its own window (window.html): the tutorials of tutorials.mjs, drawn. It needs no farm, no
 // Open WebUI and no network. The last tutorial read is kept in localStorage, which the two windows share: so one goes on where
 // the other stopped, with nothing said between them.
-import { GROUPS, AIMS, TUTORIALS } from './tutorials.mjs';
+import { GROUPS, AIMS, TUTORIALS as ALL } from './tutorials.mjs';
+import { offered } from '../chat/projects/offered.mjs';
 
 export const TABS = Object.freeze({ owui: 'LOL Chat', motion: 'LOL Motion', chat: 'LOL Vibe', computer: 'LOL Computer' });
 const KEY = 'lol:docs';
@@ -11,6 +12,7 @@ const keep = (/** @type {string} */ id) => { try { localStorage.setItem(KEY, id)
 
 /** What a search looks in: every word of the tutorial, accents aside. @param {string} s */
 export const plain = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[*_`’']/g, ' ').replace(/\s+/g, ' ');
+/** Those of what people have: a feature that waits has its tutorial written, and not shown. */ export const TUTORIALS = ALL.filter((t) => !t.needs || offered[t.needs]);
 const WORDS = new Map(TUTORIALS.map((t) => [t.id, plain([t.n, t.title, t.what, ...t.steps.map((s) => (Array.isArray(s) ? `${s[0]} ${s[1].fr} ${s[1].en}` : s)), ...(t.fail || []).flat(), t.leaves || ''].join(' '))]));
 /** The tutorials that have every word asked for; those whose title has them come first. @param {string} q */
 export function find(q) {
