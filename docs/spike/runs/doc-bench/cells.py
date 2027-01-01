@@ -27,7 +27,7 @@ def one(j):
     if k in have: return
     a = chat(url, m)
     with lock: have[k] = {**a, "want": want}; save(path, have)
-random.Random(3).shuffle(jobs)
+random.Random(3).shuffle(jobs); jobs = [j for j in jobs if j[0] not in have][:int(os.environ.get('CELLS', 999))]   # a batch: the Spark is shared
 with concurrent.futures.ThreadPoolExecutor(2) as pool: list(pool.map(one, jobs))
 def right(k, a):
     said = [x.strip(" .*\n").lower() for x in a["text"].split(";") if x.strip(" .*\n")]

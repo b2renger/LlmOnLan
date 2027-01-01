@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:42), by night: **PDFs made with a layout program, and the questions asked in LOL Chat itself** (branch `pdf-tries`, for farm-v0.0.75)
+The owner, on the page about the tables of a PDF: *"we need to try it"*. Everything is in [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+- **Six public PDFs from InDesign and QuarkXPress, 20 questions.** Seven faults of the reader found by reading its text beside the pages, mended (`4522a0a2`, `5b41127f`), each with
+  its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
+  The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
+- **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells gained too little to be kept (its rule was written first).
+- Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
+
 ## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
 The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
 `check_extract.py`, red on the reader of `main` (c81f661f).
