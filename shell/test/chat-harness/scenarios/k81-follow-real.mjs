@@ -62,20 +62,28 @@ async function serveHere(h) {
     fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({ base: `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}/`, files: { 'opencv-4.14.0.js': PIN } }));
     return { asked, close: () => srv.close() };
 }
-/** The camera: a drawing on a canvas 1280 wide. `draw` is the body of a function of (g, seconds, pictures), with the app's own tagCells at hand.
- * @param {any} h @param {string} draw @param {string[]} [files] */
-const camera = (h, draw, files = []) => h.eval(async (body, urls) => {
+/** The camera: a drawing on a canvas 1280 wide: printed tags that stay, each [number, x, y, degrees] and 125 points wide, or a picture of
+ * art.mjs that sways. @param {any} h @param {{tags?: number[][], picture?: string}} o */
+const camera = (h, o) => h.eval(async (tags, url) => {
     const w = /** @type {any} */ (window), c = document.createElement('canvas');
     c.width = 1280; c.height = 720;
-    const { tagCells } = await import('../../renderer/chat/graph/tag-sheet.mjs'), g = /** @type {any} */ (c.getContext('2d'));
-    const pictures = await Promise.all(urls.map(async (/** @type {string} */ u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
-    const fn = new Function('g', 's', 'pictures', 'tagCells', body), t0 = performance.now();
+    const { tagCells } = await import('../../renderer/chat/graph/tag-sheet.mjs'), g = /** @type {any} */ (c.getContext('2d')), p = new Image(), t0 = performance.now();
+    if (url) { p.src = url; await p.decode(); }
+    const draw = () => {
+        g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 1280, 720);
+        for (const [n, x, y, turn] of tags) {
+            g.setTransform(1, 0, 0, 1, x, y); g.rotate(turn * Math.PI / 180);
+            g.fillStyle = '#fff'; g.fillRect(-85, -85, 170, 170); g.fillStyle = '#000';
+            tagCells(n).forEach((row, j) => row.forEach((on, i) => { if (on) g.fillRect(-62.5 + i * 15.625, -62.5 + j * 15.625, 16, 16); }));
+        }
+        if (url) { const s = (performance.now() - t0) / 1000, k = 420 / p.height; g.translate(640 + 120 * Math.sin(s), 360); g.rotate(0.3 * Math.sin(s * 0.7)); g.drawImage(p, -p.width * k / 2, -210, p.width * k, 420); }
+    };
     clearInterval(w.__film);
     w.__cams = []; w.__asked = 0;
-    w.__film = setInterval(() => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 1280, 720); fn(g, (performance.now() - t0) / 1000, pictures, tagCells); }, 50);
+    w.__film = setInterval(draw, 50);
     navigator.mediaDevices.getUserMedia = async () => { w.__asked++; const s = c.captureStream(); w.__cams.push(s); return s; };
     return true;
-}, draw, files.map((f) => `data:image/png;base64,${fs.readFileSync(path.join(ART, `${f}.png`)).toString('base64')}`));
+}, o.tags || [], o.picture ? `data:image/png;base64,${fs.readFileSync(path.join(ART, `${o.picture}.png`)).toString('base64')}` : '');
 const at = (/** @type {string} */ id, /** @type {string} */ sel) => `#lolcomputer .graph-part[data-id="${id}"] ${sel}`;
 const text = (/** @type {any} */ h, /** @type {string} */ id, /** @type {string} */ sel) => h.eval((s) => { const e = /** @type {any} */ (document.querySelector(s)); return e && !e.hidden ? e.textContent : ''; }, at(id, sel));
 const valueOf = async (/** @type {any} */ h, /** @type {string} */ id) => { const p = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === id); return p && p.value ? p.value.data : null; };
@@ -146,7 +154,7 @@ export default [
         try {
             await h.fresh(); await h.view('computer');
             // Tag 7, 125 points wide, turned by 30 degrees: 40 cm away for somebody who believes that the camera sees 65 degrees.
-            await camera(h, "g.translate(640, 360); g.rotate(Math.PI / 6); g.fillStyle = '#fff'; g.fillRect(-85, -85, 170, 170); g.fillStyle = '#000'; tagCells(7).forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(-62.5 + x * 15.625, -62.5 + y * 15.625, 16, 16); }));");
+            await camera(h, { tags: [[7, 640, 360, 30]] });
             const id = await h.computer.place('watch', 40, 40);
             await h.computer.set(id, { job: 'tags', mirror: false });
             await h.waitFor((s) => /11 MB/.test(document.querySelector(s).textContent) || null, { timeout: 10000, args: [at(id, '.graph-converse-noface')] });
@@ -166,7 +174,7 @@ export default [
             h.assert(Number(await text(h, id, '.graph-converse-state').then((s) => /(\d+) pictures/.exec(s)?.[1])) >= 5, 'it keeps looking');
             await stop(h, id);
             // Two tags are no measure.
-            await camera(h, "for (const [n, x] of [[1, 400], [2, 880]]) { g.setTransform(1, 0, 0, 1, x, 360); g.fillStyle = '#fff'; g.fillRect(-85, -85, 170, 170); g.fillStyle = '#000'; tagCells(n).forEach((row, j) => row.forEach((on, i) => { if (on) g.fillRect(-62.5 + i * 15.625, -62.5 + j * 15.625, 16, 16); })); }");
+            await camera(h, { tags: [[1, 400, 360, 0], [2, 880, 360, 0]] });
             await start(h, id);
             await soon(h, id, (x) => x.count === 2, 'two tags');
             await h.input.click(at(id, '.graph-watch-measure'));
@@ -180,8 +188,7 @@ export default [
         const srv = await serveHere(h);
         try {
             await h.fresh(); await h.view('computer');
-            const MOVES = "const p = pictures[0], k = 420 / p.height; g.translate(640 + 120 * Math.sin(s), 360); g.rotate(0.3 * Math.sin(s * 0.7)); g.drawImage(p, -p.width * k / 2, -210, p.width * k, 420);";
-            await camera(h, MOVES, ['busy']);
+            await camera(h, { picture: 'busy' });
             const id = await h.computer.place('watch', 40, 40);
             await h.computer.set(id, { job: 'picture', mirror: false });
             await h.waitFor((s) => (document.querySelector(s).disabled ? true : null), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
@@ -205,7 +212,7 @@ export default [
             h.eq([v.job, v.count, v.found[0].what, Object.keys(v.found[0].points).join()], ['picture', 1, 'picture', 'top_left,top_right,bottom_right,bottom_left'], 'its four corners');
             await h.screenshot('k81-followed');
             // Another poster of the same series in its place.
-            await camera(h, MOVES, ['twin']);
+            await camera(h, { picture: 'twin' });
             await h.input.click(at(id, '.graph-converse-end'));
             await new Promise((r) => setTimeout(r, 300));
             await start(h, id);

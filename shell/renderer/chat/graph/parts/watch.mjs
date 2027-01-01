@@ -428,6 +428,7 @@ export const watchPart = /** @type {any} */ ({
     const take = (/** @type {any} */ out) => {
       if (destroyed || !out) return;
       if (on && on.id === id) on.stop();
+      snaps.delete(id);                           // what was said of the picture before
       problem = out.error ? String(out.error) : '';
       if (!out.error) { ctx.update({ dataUrl: out.dataUrl, name: out.name }); ctx.commit(t('parts.watchJobPicture')); }
       paint(snaps.get(id) || OFF);
@@ -454,7 +455,7 @@ export const watchPart = /** @type {any} */ ({
       g.drawImage(img, 0, 0, shot.width, shot.height);
       img.close();
       const { line, ink } = foundColours(shot);
-      for (const [x, y] of known ? j.dots : []) for (const [colour, r] of /** @type {[string, number][]} */ ([[ink, 5], [line, 3.5]])) { g.fillStyle = colour; g.beginPath(); g.arc(x * shot.width, y * shot.height, r, 0, 7); g.fill(); }
+      for (const [x, y] of known ? j.dots : []) for (const [colour, r] of /** @type {[string, number][]} */ ([[ink, 3.5], [line, 2.2]])) { g.fillStyle = colour; g.beginPath(); g.arc(x * shot.width, y * shot.height, r, 0, 7); g.fill(); }
       if (!known) { await judge(id, dataUrl); paint(snaps.get(id) || OFF); }
     }
     const jobPick = pickerRow(t('parts.watchJob'), WATCH_JOBS.map((j) => ({ value: j, label: t(/** @type {any} */ (JOB_KEY)[j]) })), read(part.settings).job, (v) => { ctx.update({ job: v }); ctx.commit(t('parts.watchJob')); void first(); });
@@ -480,6 +481,7 @@ export const watchPart = /** @type {any} */ ({
     function paint(s, draw, size) {
       if (destroyed) return;
       const going = s.state === 'getting' || s.state === 'starting' || s.state === 'on';
+      if (s.state === 'starting' || s.state === 'on') toGet = 0;      // it is here now
       if (draw && size) {
         if (picture.width !== size.width || picture.height !== size.height) { picture.width = size.width; picture.height = size.height; }
         draw(picture.getContext('2d'), size.width, size.height);

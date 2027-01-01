@@ -113,7 +113,7 @@ export function drawSeen(g, w, h, job, list, colours) {
   if (job === 'objects') { drawFound(g, w, h, list, colours); return; }
   const thick = Math.max(2, w / 200);
   if (job === 'tags' || job === 'picture') {
-    const size = Math.max(11, Math.round(Math.max(w, h) / 45));
+    const size = Math.max(11, Math.round(Math.max(w, h) / 30));
     g.save();
     g.lineJoin = 'round';
     g.font = `600 ${size}px sans-serif`;
