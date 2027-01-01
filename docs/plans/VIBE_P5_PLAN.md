@@ -1,6 +1,6 @@
 # p5.js given to a LOL Vibe project, and its page checked
 
-Status: proposed, 2027-01-01. Nothing is built: it waits for the owner's yes.
+Status: approved by the owner, 2027-01-01 (21:59), both steps. Nothing is built yet.
 
 ## Why
 
