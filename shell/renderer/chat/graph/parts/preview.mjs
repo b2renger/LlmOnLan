@@ -447,7 +447,10 @@ export async function svgToPng(svg, maxPx) {
   g.fillStyle = 'rgb(255, 255, 255)';
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.drawImage(img, 0, 0, canvas.width, canvas.height);
-  try { return { dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }; } catch { return null; }
+  try {
+    const png = canvas.toDataURL('image/png');       // an SVG round a photo is over the cap as a PNG, and the box then handed on nothing
+    return { dataUrl: png.length <= MAX_VALUE_BYTES ? png : canvas.toDataURL('image/jpeg', 0.9), w: canvas.width, h: canvas.height };
+  } catch { return null; }
 }
 
 /**
@@ -1067,8 +1070,9 @@ export const preview = /** @type {any} */ ({
       kept.hidden = !said;
       kept.setAttribute('data-why', why);
 
-      // the code: always there for code, folded away for a markdown report that arrived
-      const folded = fromInput && mode === 'markdown';
+      // the code: always there for code, folded away for a markdown report that arrived, and for a photo that did (an SVG round
+      // a data: picture is a wall of letters nobody reads: the picture takes its place)
+      const folded = fromInput && (mode === 'markdown' || (mode === 'svg' && /<image\b[^>]*href="data:image\//.test(String((shot && shot.svg) || ''))));
       codeToggle.hidden = !folded;
       codeToggle.textContent = codeOpen ? t('parts.previewHideCode') : t('parts.previewShowCode');
       area.hidden = folded && !codeOpen;
@@ -1543,7 +1547,7 @@ export const preview = /** @type {any} */ ({
         }
       },
       /** K-2: a double-click inside the box, or Enter/F2 with it selected, puts the caret in the
-       * code — unfolding it first when a markdown report that arrived has it folded away.
+       * code — unfolding it first when what arrived has it folded away.
        * @returns {boolean} */
       edit() {
         if (destroyed || wordPick) return false;
@@ -1619,7 +1623,7 @@ export const preview = /** @type {any} */ ({
     // A markdown page has no picture; everything else hands on the PNG it drew, so an Instruction
     // wired to this box (a vision model) sees exactly what is on screen.
     return picture && picture.dataUrl.length <= MAX_VALUE_BYTES
-      ? valueOf('image', { dataUrl: picture.dataUrl, w: picture.w, h: picture.h, name: `preview-${mode}.png`, mode })
+      ? valueOf('image', { dataUrl: picture.dataUrl, w: picture.w, h: picture.h, name: `preview-${mode}.${/^data:image\/jpeg/.test(picture.dataUrl) ? 'jpg' : 'png'}`, mode })
       : null;
   },
 });
