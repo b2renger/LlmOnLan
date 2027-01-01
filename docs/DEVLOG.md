@@ -9,7 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (07:13), by day: **the line that says the agent's memory was compacted could be lost** (`k65`, red once in about 40 runs; branch `k65-cause`, for v0.2.39)
+## 2027-01-01 (07:19), by day: **v0.2.39 takes four corrections; GitHub's Mac, asked the same scenarios many times, shows one of them one time in five** (`51d4894d`, then `e06f970c`)
+- **Three first** (`51d4894d`: `356ca5b1`, `51825618`, `d0d4f8dc`, brought from `next-240` with nothing else of it). On the code before, the two new checks are red (the drawing once in once, *press Project* 2 of 2); on this one, 2,617 units in one process and 530 scenarios of 530 here.
+- **`mac-one` on that commit** (run 53097778983): the three scenarios, 20 of 20 each. **`k65`, asked with them because it had been red once there, was red 8 times of 40,** always in the same words: the reply done, and no line that says that the agent's memory was compacted.
+- **So a fourth correction joins** (`e06f970c`, the entry below on `k65`): the cause is ours, and the feature is new in this version. An agent had found it by reading, and made it happen in a unit, while the Mac ran. 2,620 units in one process, 0 failed, 1 skipped.
+- **Learnt:** 39 green runs of 39 on this computer said nothing; the same scenario 40 times on the slower computer said it in 13 minutes. A scenario red once goes through `mac-one` at once, before anybody looks for its cause here.
+
+## 2027-01-01 (07:13), by day: **the line that says the agent's memory was compacted could be lost** (`k65`, red once in about 40 runs here, 8 times in 40 on GitHub's Mac; branch `k65-cause`, for v0.2.39)
 
 - **Seen twice:** on GitHub's Mac (run 53054962795) and on this computer, in the whole harness of `next-240`. The reply was done, with no line under it and no word in its steps, after the second that the compaction takes.
 - **Why, in the product** (`studio.ts`): what became of a compaction comes by the plugin's own channel, the end of the turn by dsh's stdout, and nothing keeps the order of the two. Read the other way round, the turn was over and the record was dropped without a word. The memory itself was compacted. In nearly all of the green runs too, the plugin's very next message came after the end, 1 or 2 ms later.
