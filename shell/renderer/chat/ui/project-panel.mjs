@@ -785,7 +785,7 @@ function createPanel(host, app) {
     const list = readFilm(await read('film.json')); if (!list.ok) return;
     const no = await staysHere(list.film, read); if (of !== projectId || urls !== lanUrls) return;
     const names = (/** @type {string[]} */ l) => l.slice(0, 5).map((x) => `“${x}”`).join(', ') + (l.length > 5 ? '…' : '');
-    const said = [no.shots.length ? t('project.sharedNoRefs', { shots: names(no.shots) }) : '', no.sound ? t('project.sharedNoSound') : '', no.still.length ? t('project.sharedStill', { shots: names(no.still) }) : ''].filter(Boolean);
+    const said = [no.shots.length ? t('project.sharedNoRefs', { shots: names(no.shots) }) : '', no.sound ? t('project.sharedNoSound') : ''].filter(Boolean);
     if (said.length) shareNote.append(` ${said.join(' ')}`);
   }
 

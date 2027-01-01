@@ -66,12 +66,12 @@ export function readFilm(text) {
   } catch (e) { return { ok: false, why: String(/** @type {any} */ (e).message || e) }; }
 }
 
-/** What of a film another computer does not get when it is shared on the network: the share never gives refs/ (studio.ts), and a drawing that moves needs what a page at http://… has not (lol-film.mjs ▸ drawing).
- * @param {any} film @param {(at: string) => Promise<string>} read @returns {Promise<{shots: string[], sound: boolean, still: string[]}>} */
+/** What of a film another computer does not get when it is shared on the network: the share never gives refs/ (studio.ts).
+ * @param {any} film @param {(at: string) => Promise<string>} read @returns {Promise<{shots: string[], sound: boolean}>} */
 export async function staysHere(film, read) {
   const refs = /['"`(](?:\.\/)?refs\/(?!blender\/)/; const name = (/** @type {any} */ s) => String(s.name || s.id); const drawn = film.shots.filter((/** @type {any} */ s) => !s.file && !isChart(s) && !['blender', 'comfyq'].includes(s.maker));
   const look = refs.test(await read('look.mjs')); const own = await Promise.all(drawn.map(async (/** @type {any} */ s) => look || refs.test(await read(`shots/${s.id}/shot.mjs`))));
-  return { shots: drawn.filter((/** @type {any} */ _s, /** @type {number} */ i) => own[i]).map(name), sound: refs.test(JSON.stringify(film.sound || '')), still: film.shots.filter((/** @type {any} */ s) => s.over === true).map(name) };
+  return { shots: drawn.filter((/** @type {any} */ _s, /** @type {number} */ i) => own[i]).map(name), sound: refs.test(JSON.stringify(film.sound || '')) };
 }
 
 /** A person's own five colours (MOTION_IDEAS_PLAN step 6), in the place of the palette, or null. The palette's name stays in the list beside them. @param {any} film */

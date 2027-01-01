@@ -170,6 +170,23 @@ function hear(/** @type {string} */ file) {
   return p;
 }
 
+/** An animated WebP (AniCraft's) taken apart: each of its pictures as a file of its own, its place, its milliseconds, whether it is mixed with what is there, and whether its place is emptied after it. No pictures in it: a still.
+ * For a browser that cannot be asked for them (ImageDecoder: Safari has it since 27.3, and no browser gives it to a page at http://…). @param {ArrayBuffer} data */
+export function framesOf(data) {
+  const b = new Uint8Array(data); const v = new DataView(data); const word = (/** @type {number} */ i) => String.fromCharCode(...b.subarray(i, i + 4)); const three = (/** @type {number} */ i) => b[i] | b[i + 1] << 8 | b[i + 2] << 16;
+  if (b.length < 30 || word(0) !== 'RIFF' || word(8) !== 'WEBP') throw new Error('WebP?');
+  let size = [0, 0]; const frames = [];
+  for (let i = 12; i + 8 <= b.length;) {
+    const n = v.getUint32(i + 4, true); const at = i + 8; const is = word(i); i = at + n + (n & 1);
+    if (is === 'VP8X') size = [three(at + 4) + 1, three(at + 7) + 1];
+    if (is !== 'ANMF') continue;
+    const body = b.subarray(at + 16, at + n); const file = new Uint8Array(30 + body.length); const w = new DataView(file.buffer);
+    file.set([...'RIFF\0\0\0\0WEBPVP8X'].map((x) => x.charCodeAt(0))); w.setUint32(4, 22 + body.length, true); w.setUint32(16, 10, true); file[20] = 16; file.set(b.subarray(at + 6, at + 12), 24); file.set(body, 30);      // its width and height are written there as here
+    frames.push({ file, x: three(at) * 2, y: three(at + 3) * 2, w: three(at + 6) + 1, h: three(at + 9) + 1, ms: three(at + 12), mix: !(b[at + 15] & 2), gone: !!(b[at + 15] & 1) });
+  }
+  return { width: size[0], height: size[1], frames };
+}
+
 /**
  * The texts of a shot that go before they are read, the worst first: 0.4 s to see one, which it has while it comes, then 0.3 s a word while it is whole. Said when a quarter of that is missing, and one word's time at least.
  * `looks`: which texts are whole at some moments of the shot, each by its key; `there(t)`: the keys at one more moment, asked only for a text those looks don't show long enough. A doubt counts as time to read.

@@ -267,7 +267,8 @@ export function style(name, o = {}) {
       const W = g.canvas.width; const H = g.canvas.height; const w = x.w || W; const h = x.h || (x.w ? x.w * 0.62 : H); const full = !x.w; const p = x.show ?? 1; if (p <= 0) return;
       const sw = src.naturalWidth || src.videoWidth || src.width; const sh = src.naturalHeight || src.videoHeight || src.height; const z = Math.min(sw / w, sh / h) / Math.max(1, x.zoom || 1);
       if (src.lolCut) { const b = x.w || Math.min(W, H) * 0.6; const u = b * sh / sw; k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? 0, show: p }, () => g.drawImage(src, -b / 2, -u / 2, b, u)); return; }   // a logo cut out: whole, in its own colours, on no card
-      const image = (/** @type {string} */ filter) => { g.save(); g.filter = x.plain ? 'none' : filter; g.drawImage(src, (sw - w * z) / 2, (sh - h * z) / 2, w * z, h * z, -w / 2, -h / 2, w, h); g.restore(); };
+      const image = (/** @type {string} */ filter) => { const tones = !x.plain && !('filter' in CanvasRenderingContext2D.prototype); const from = tones ? toned(src, sw, sh, filter) : src; const q = tones ? from.width / sw : 1; const r = tones ? from.height / sh : 1;      // never `in g`: a browser without it keeps what darken() writes there
+        g.save(); g.filter = x.plain || tones ? 'none' : filter; g.drawImage(from, (sw - w * z) / 2 * q, (sh - h * z) / 2 * r, w * z * q, h * z * r, -w / 2, -h / 2, w, h); g.restore(); };
       const wash = (/** @type {GlobalCompositeOperation} */ how, /** @type {any} */ col, a = 1) => { if (x.plain) return; g.save(); g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); g.restore(); };
       k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? (full ? 0 : S.how === 'pieces' ? -0.035 : S.how === 'hand' ? 0.025 : 0), show: full ? 1 : p }, () => {
         if (!full && S.how === 'pieces') k.shape(g, box(-w / 2 - 22, -h / 2 - 22, w + 44, h + 44), 'white', { depth: 1.6 });
@@ -284,6 +285,19 @@ export function style(name, o = {}) {
     },
   };
   return k;
+}
+
+/** What a canvas's `filter` does to colours, by hand: grayscale, contrast, brightness, saturate, one after the other (Filter Effects, "shorthands"). @param {Uint8ClampedArray} px RGBA @param {string} filter */
+export function tint(px, filter) {
+  const steps = [...filter.matchAll(/([a-z]+)\(([\d.]+)\)/g)].map(([, how, by]) => { const v = Number(by); const grey = how === 'grayscale' ? 1 - v : how === 'saturate' ? v : 1; const l = how === 'grayscale' ? [0.2126, 0.7152, 0.0722] : [0.213, 0.715, 0.072]; return [grey, ...l.map((n) => n * (1 - grey)), how === 'contrast' || how === 'brightness' ? v : 1, how === 'contrast' ? 127.5 * (1 - v) : 0]; });
+  for (const [own, lr, lg, lb, times, plus] of steps) for (let i = 0; i < px.length; i += 4) { const grey = (px[i] * lr + px[i + 1] * lg + px[i + 2] * lb) * times + plus; const k = own * times; px[i] = px[i] * k + grey; px[i + 1] = px[i + 1] * k + grey; px[i + 2] = px[i + 2] * k + grey; }      // the array keeps each between 0 and 255
+}
+/** @type {WeakMap<object, Map<string, HTMLCanvasElement>>} */ const TONED = new WeakMap();
+/** The whole picture in those tones, for a browser whose canvas has no `filter` (Safari): a photo once for all, a clip at each of its pictures. ponytail: 1,920 points wide at most, some 15 ms a picture; a shader if a clip is too slow. @param {any} src @param {number} sw @param {number} sh @param {string} filter @returns {HTMLCanvasElement} */
+function toned(src, sw, sh, filter) {
+  const kept = src.naturalWidth ? TONED.get(src) || new Map() : null; const had = kept && kept.get(filter); if (had) return had;
+  const q = Math.min(1, 1920 / Math.max(sw, sh)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * q)); c.height = Math.max(1, Math.round(sh * q)); const g = /** @type {G} */ (c.getContext('2d', { willReadFrequently: true }));
+  g.drawImage(src, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height); tint(d.data, filter); g.putImageData(d, 0, 0); if (kept) TONED.set(src, kept.set(filter, c)); return c;
 }
 
 /** Words over a picture or a clip somebody else made (film.json, "words"): the first line large and the others small, or all of them small when the first one is a sentence. At the bottom

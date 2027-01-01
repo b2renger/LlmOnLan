@@ -68,6 +68,24 @@ export default async (/** @type {any} */ test) => {
     const photo = new Uint8ClampedArray(px.length).map((_, i) => (i % 4 === 3 ? 255 : (i * 7919) % 256)); const kept = photo.slice(); assert.equal(M.cutOut(photo, N, N), false); assert.deepEqual(photo, kept);
   });
 
+  // Safari (read in MDN's and WebKit's sources, 2027-01-01): ImageDecoder since 27.3 only, and a canvas's `filter` behind a setting: it is ignored, and says nothing. Against Chromium's own: docs/spike/mac-one/safari.mjs.
+  test('lol-motion: an animated drawing is taken apart, for a browser without ImageDecoder: each picture a whole file, its place, its time, what it goes over; a still is no fault, another file is', () => {
+    const file = fs.readFileSync(path.join(ASSETS, '..', 'test', 'fixtures', 'hand', 'over.webp')); const own = (/** @type {Buffer} */ b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length); const all = M.framesOf(own(file));
+    assert.deepEqual([all.width, all.height, all.frames.length, all.frames.reduce((n, f) => n + f.ms, 0)], [320, 180, 36, 3000]); assert.ok(all.frames.every((f) => !f.mix && !f.gone && f.x + f.w <= 320 && f.y + f.h <= 180 && !(f.x % 2)));
+    for (const f of all.frames) { const b = Buffer.from(f.file); assert.deepEqual([b.toString('latin1', 0, 4), b.readUInt32LE(4), b.toString('latin1', 8, 16), b.readUInt32LE(16), b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.toString('latin1', 30, 34)], ['RIFF', b.length - 8, 'WEBPVP8X', 10, f.w, f.h, 'VP8L']); }
+    const chunk = (/** @type {string} */ name, /** @type {number[]} */ body) => { const h = Buffer.alloc(8); h.write(name, 'latin1'); h.writeUInt32LE(body.length, 4); return Buffer.concat([h, Buffer.from(body), Buffer.alloc(body.length % 2)]); }; const webp = (/** @type {Buffer[]} */ ...c) => { const body = Buffer.concat([Buffer.from('WEBP'), ...c]); const h = Buffer.alloc(8); h.write('RIFF'); h.writeUInt32LE(body.length, 4); return own(Buffer.concat([h, body])); };
+    const canvas = chunk('VP8X', [18, 0, 0, 0, 9, 0, 0, 7, 0, 0]); const frame = (/** @type {number} */ flags) => chunk('ANMF', [2, 0, 0, 1, 0, 0, 3, 0, 0, 1, 0, 0, 40, 0, 0, flags, ...chunk('ALPH', [1, 2, 3]), ...chunk('VP8 ', [9, 9])]);
+    const two = M.framesOf(webp(canvas, chunk('ICCP', [1, 2, 3]), frame(1), frame(2))); assert.deepEqual([two.width, two.height, two.frames.map(({ x, y, w, h, ms, mix, gone }) => [x, y, w, h, ms, mix, gone])], [10, 8, [[4, 2, 4, 2, 40, true, true], [4, 2, 4, 2, 40, false, false]]], 'a chunk of odd length is followed by one byte more');
+    assert.deepEqual(M.framesOf(webp(canvas, chunk('VP8 ', Array(8).fill(0)))).frames, []); for (const bad of [Buffer.alloc(0), Buffer.from('<svg></svg>'), Buffer.alloc(64)]) assert.throws(() => M.framesOf(own(bad)), /WebP/);
+  });
+
+  test('lol-styles: the tones of a photo are the same by hand, where a canvas has no filter', async () => {
+    const { tint } = await import('../../../assets/agent-page/lol-styles.mjs'); const t = (/** @type {number[]} */ rgb, /** @type {string} */ how) => { const px = new Uint8ClampedArray([...rgb, 200]); tint(px, how); return [...px]; };
+    assert.deepEqual([t([255, 0, 0], 'grayscale(1)'), t([100, 20, 240], 'contrast(1.5)'), t([100, 20, 240], 'brightness(1.15)'), t([100, 20, 240], 'saturate(1)'), t([100, 20, 240], 'none')], [[54, 54, 54, 200], [86, 0, 255, 200], [115, 23, 255, 200], [100, 20, 240, 200], [100, 20, 240, 200]]);
+    assert.deepEqual(t([90, 90, 90], 'saturate(1.45)'), [90, 90, 90, 200], 'a grey has no colour to push'); assert.notDeepEqual(t([40, 90, 200], 'contrast(1.35) grayscale(1)'), t([40, 90, 200], 'grayscale(1) brightness(1.35)'));
+    const src = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-styles.mjs'), 'utf8'); const used = [...src.matchAll(/image\('([^']+)'\)/g)].flatMap((m) => m[1].match(/[a-z]+\(/g) || []); assert.ok(used.length > 8); assert.deepEqual([...new Set(used)].filter((x) => !['grayscale(', 'contrast(', 'brightness(', 'saturate('].includes(x)), [], 'a tone that tint() does not know');
+  });
+
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
     const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;
     for (const mark of [[0, 0, 0], [20, 24, 48], [50, 50, 50], [32, 112, 92]]) for (const white of [0, N / 2]) {

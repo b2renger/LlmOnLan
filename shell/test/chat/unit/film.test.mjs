@@ -276,13 +276,13 @@ export default (/** @type {any} */ test) => {
     assert.equal(toldOf({ ...now, ...tellIt(now, 'picture', 'New.') }, 'picture'), 'New.');
   });
 
-  test('share: what of a film another computer does not get: the shots that use refs/, by the look too, its music, and a drawing that moves', async () => {
+  test('share: what of a film another computer does not get: the shots that use refs/, by the look too, and its music', async () => {
     const shot = (/** @type {string} */ id, more = {}) => ({ id, name: `Plan ${id}`, seconds: 2, ask: 'x', ...more }); const files = /** @type {Record<string, string>} */ ({ 'look.mjs': "export const ink = '#111'; // nothing of refs/ here", 'shots/a/shot.mjs': "const p = await picture('refs/logo.png', { cut: true });", 'shots/b/shot.mjs': "// the photo of refs/ is not used\nexport default () => ({ draw() {} });", 'shots/c/shot.mjs': 'const v = { sound: "./refs/voix-1.wav" };', 'shots/d/shot.mjs': "picture('refs/old.png')", 'shots/e/scene.py': "'refs/x.png'" });
     const read = async (/** @type {string} */ at) => files[at] || ''; const film = { shots: [shot('a'), shot('b', { over: true }), shot('c'), shot('d', { file: 'clip-1.mp4', maker: 'comfyq' }), shot('e', { maker: 'blender', blender: { from: 'refs/blender/scene-1.md' } }), shot('f', { chart: { table: 'table-1' } })] };
-    assert.deepEqual(await staysHere(film, read), { shots: ['Plan a', 'Plan c'], sound: false, still: ['Plan b'] });
+    assert.deepEqual(await staysHere(film, read), { shots: ['Plan a', 'Plan c'], sound: false });
     assert.equal((await staysHere({ ...film, sound: { file: 'refs/musique.mp3', volume: 0.2 } }, read)).sound, true); assert.equal((await staysHere({ ...film, sound: ['sounds/a.mp3', 'refs/b.mp3'] }, read)).sound, true); assert.equal((await staysHere({ ...film, sound: 'sounds/a.mp3' }, read)).sound, false);
     files['look.mjs'] = 'export const logo = await picture(`refs/logo.png`);'; assert.deepEqual((await staysHere(film, read)).shots, ['Plan a', 'Plan b', 'Plan c'], 'the look is in every shot that is drawn here');
-    assert.deepEqual(await staysHere({ shots: [] }, read), { shots: [], sound: false, still: [] });
+    assert.deepEqual(await staysHere({ shots: [] }, read), { shots: [], sound: false });
   });
 
   test('notes: the picture of a moment is taken from the page as a JPEG only', () => {

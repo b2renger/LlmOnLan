@@ -1,6 +1,6 @@
 // @ts-check
 // A film shared on the network, opened as another computer opens it: at http://<an address>, which no browser takes for a secure page, so with no VideoDecoder and no ImageDecoder
-// (review of v0.2.39, 2027-01-01). Its clips are drawn all the same, by a <video>, at the moment that is asked; what is in refs/ is not given, and the panel says it by Share.
+// (review of v0.2.39, 2027-01-01). Its clips are drawn all the same, by a <video>, at the moment that is asked, and a drawing of AniCraft moves as here, put together by hand; what is in refs/ is not given, and the panel says it by Share.
 // In the real page with the real runner over the mock dsh. The address is one of the documentation (192.0.2.10), led to this computer by the browser: nothing listens on the network.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,8 +52,8 @@ export default [
             // three.js is copied into a film by its Preview; the film's own page had it copied already: taken away here, as from a film that is received, it is there again before anybody can press Share.
             const three = path.join(dir, 'vendor', 'three', 'three.module.js'); h.assert(fs.existsSync(three), 'the film in LOL Motion'); fs.rmSync(path.join(dir, 'vendor'), { recursive: true });
             await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-share') && window.LolChat.debug.project.state().serveUrl ? true : null), { timeout: 20000 }); await h.click('#lolchat .chat-proj-share');
-            const note = await h.waitFor(() => { const n = document.querySelector('#lolchat .chat-proj-share-note'); return n && /AniCraft/.test(n.textContent || '') ? n.textContent : null; }, { timeout: 20000 });
-            h.assert(/does not see it, or hear it, in “La plage”\./.test(note) && /plays the film without it\./.test(note) && /stays still in “Le dessin”\./.test(note), note); await h.screenshot('k67-share');
+            const note = await h.waitFor(() => { const n = document.querySelector('#lolchat .chat-proj-share-note'); return n && /La plage/.test(n.textContent || '') ? n.textContent : null; }, { timeout: 20000 });
+            h.assert(/does not see it, or hear it, in “La plage”\./.test(note) && /plays the film without it\./.test(note) && !/Le dessin/.test(note), note); await h.screenshot('k67-share');
             const { serveUrl: url, lan } = await h.eval(() => window.LolChat.debug.project.state()); h.assert(/^http:\/\/192\.0\.2\.10:\d+\/$/.test(lan[0]), lan[0]);
 
             for (let i = 0; i < 200 && !fs.existsSync(three); i += 1) await new Promise((ok) => setTimeout(ok, 100)); h.assert(fs.existsSync(three), 'three.js, by the Preview of the panel alone');
@@ -69,7 +69,7 @@ export default [
             const want = AT.map((t) => Math.min(44, Math.floor(t * 30 + 1e-6))); h.eq(near.seen, want, 'by the decoder, the picture of each moment'); const off = [...want.map((w, i) => Math.abs(w - far.seen[i])), ...far.row.map((/** @type {number} */ x, /** @type {number} */ i) => Math.abs(x - i))]; h.assert(Math.max(...off) <= 1, `by the <video>, that picture or the one beside it: ${off}`);
             const apart = nearPage.seen.map((/** @type {number[]} */ p, /** @type {number} */ i) => p.reduce((n, v, j) => n + Math.abs(v - farPage.seen[i][j]), 0) / p.length).map((/** @type {number} */ x) => Math.round(x * 10) / 10); const red = farPage.seen[3].slice((9 * 32 + 16) * 4, (9 * 32 + 16) * 4 + 3);
             h.note(`its five shots there, away from here: ${apart} of 255; the middle of the drawing: ${red}`); h.eq([farPage.seconds, farPage.three], ['10', 200], 'the film plays, without the music that stayed here');
-            h.assert(apart[0] < 4 && apart[1] < 6 && apart[4] < 4, `the square, the clip and the 3D are as here: ${apart}`); h.assert(apart[2] > 8, 'the photo is not there, and the shot says it'); h.assert(red[0] > 180 && red[1] < 90 && red[2] < 90, `the drawing of AniCraft, still, over its shot: ${red}`);
+            h.assert(apart[0] < 4 && apart[1] < 6 && apart[4] < 4, `the square, the clip and the 3D are as here: ${apart}`); h.assert(apart[2] > 8, 'the photo is not there, and the shot says it'); h.assert(red[0] > 180 && red[1] < 90 && red[2] < 90, `the drawing of AniCraft, over its shot: ${red}`); h.assert(apart[3] < 0.5, `and at the same moment of its movement: ${apart}`);
         },
     },
 ];
