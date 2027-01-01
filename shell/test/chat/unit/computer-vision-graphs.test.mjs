@@ -1,21 +1,19 @@
 // @ts-check
 // The two graphs that look through the camera (docs/plans/COMPUTER_SENSES_PLAN.md step 5): what their own code works out, run
-// here as the boxes carry it. Count what is on the table: the names, what is left out, the drawing, the last minute. The pose
+// here as the boxes carry it. Count what is on the table: the names, what is left out, the last minute. The pose
 // game: each figure is itself and no other one, near or far, in a mirror or not, and an arm that is not seen is never right.
 import assert from 'node:assert/strict';
 import { templateById } from '../../../renderer/chat/computer/tutorial/registry.mjs';
-import { sanitizeSvg } from '../../../renderer/chat/design/svg-sanitize.mjs';
 import { namedOf, valueOfSeen, eventOfSeen, THINGS } from '../../../renderer/chat/graph/watch.mjs';
 
 const partOf = (/** @type {string} */ id, /** @type {string} */ part) => /** @type {any} */ (templateById(id)).doc.parts.find((/** @type {any} */ p) => p.id === part);
-const program = (/** @type {string} */ part) => /** @type {(inputs: any) => any} */ (new Function('inputs', partOf('count-on-a-table', part).settings.code));
 const thing = (/** @type {string} */ what, /** @type {number} */ number) => ({ what, ...(number ? { number } : {}), x: 0.1, y: 0.1, w: 0.1, h: 0.1 });
 
 /** A sketch's own code, with the few words of p5 it uses while it listens. `hear` gives it an event at a time. */
 function sketch(/** @type {string} */ source, /** @type {string} */ names) {
   /** @type {any} */ let hear;
   let clock = 0;
-  const made = new Function('lol', 'millis', 'max', `${source}\nreturn { ${names} };`)({ on: (/** @type {string} */ _t, /** @type {any} */ f) => { hear = f; } }, () => clock, Math.max);
+  const made = new Function('lol', 'millis', `${source}\nreturn { ${names} };`)({ on: (/** @type {string} */ _t, /** @type {any} */ f) => { hear = f; } }, () => clock);
   return { ...made, hear: (/** @type {any} */ e, /** @type {number} */ at = clock) => { clock = at; hear(e); } };
 }
 const game = () => sketch(partOf('pose-game', 'g_game').settings.source, 'POSES, limbsOf, comparePoses, CLOSE, mine: () => mine');
@@ -35,49 +33,42 @@ function body(limbs, o = {}) {
   return { points: p, width, height };
 }
 
+/** The table as the box after the Code box gets it. @param {string} md @returns {Record<string, number>} */
+const table = (md) => Object.fromEntries(md.split('\n').slice(2).map((l) => l.split('|').map((c) => c.trim())).map(([, name, n]) => [name, Number(n)]));
+
 export default (/** @type {any} */ test) => {
   test('count on a table: by name, without the people, the table, and what was seen for an instant; nothing before the camera', () => {
-    const count = program('t_count');
-    assert.deepEqual(count({ in: [] }), {}, 'Run all before Start');
-    assert.deepEqual(count({ in: [{ job: 'objects', count: 0, found: [] }] }), {});
+    const count = /** @type {(inputs: any) => string} */ (/** @type {any} */ (new Function('inputs', partOf('count-on-a-table', 't_count').settings.code)));
+    const none = 'Nothing I know. Put a cup down.';
+    assert.equal(count({ in: [] }), none, 'Run all before Start');
+    assert.equal(count({ in: [{ job: 'objects', count: 0, found: [] }] }), none);
     const found = [thing('cup', 1), thing('book', 1), thing('cup', 2), thing('cup', 0), thing('person', 1), thing('dining table', 1)];
-    assert.deepEqual(count({ in: [{ job: 'objects', count: 6, found }] }), { cup: 2, book: 1 });
+    const said = count({ in: [{ job: 'objects', count: 6, found }] });
+    assert.deepEqual(table(said), { cup: 2, book: 1 });
+    assert.ok(said.indexOf('book') < said.indexOf('cup'), 'by name, so that no line jumps');
     // What the eye says, through Watch's own shape, before the follower has given a number: nothing yet.
     const seen = valueOfSeen('objects', namedOf('objects', [{ c: THINGS.indexOf('cup'), box: [0.1, 0.1, 0.2, 0.2], score: 0.9 }]));
-    assert.deepEqual(count({ in: [seen] }), {});
+    assert.equal(count({ in: [seen] }), none);
     for (const what of ['person', 'dining table', 'cup', 'bottle', 'book', 'scissors', 'keyboard', 'mouse', 'laptop', 'cell phone', 'bowl', 'spoon', 'apple', 'banana', 'clock', 'vase']) assert.ok(THINGS.includes(what), `${what} is a name it knows`);
     for (const what of ['pen', 'pencil', 'paper']) assert.ok(!THINGS.includes(what), `${what} is not, as the note says`);
   });
 
-  test('count on a table: one square for each thing, in an order that does not move, a picture the box accepts', () => {
-    const draw = program('t_draw');
-    const squares = (/** @type {string} */ svg) => (svg.match(/<rect x=/g) || []).length;
-    const svg = draw({ in: [{ cup: 3, book: 1, zebra: 1 }] });
-    assert.equal(squares(svg), 5);
-    assert.ok(svg.indexOf('>book<') < svg.indexOf('>cup<') && svg.indexOf('>cup<') < svg.indexOf('>zebra<'));
-    assert.match(svg, />5<\/text>/, 'the total');
-    for (const s of [svg, draw({ in: [] }), draw({ in: [Object.fromEntries(THINGS.map((n) => [n, 12]))] })]) { const r = sanitizeSvg(s); assert.ok(r.ok, r.error); assert.deepEqual(r.removed || [], []); }
-    assert.match(draw({ in: [{}] }), /Put a cup down/);
-    assert.equal(squares(draw({ in: [{ cup: 30 }] })), 9, 'a long line stops, the number says the rest');
-    assert.match(draw({ in: [Object.fromEntries(THINGS.slice(0, 9).map((n) => [n, 1]))] }), /and 2 more names/);
-    // The still example is this same code's drawing.
-    assert.equal(partOf('count-on-a-table', 't_chart').settings.source, draw({ in: [{ book: 1, cup: 3, scissors: 2 }] }).replace('On the table now', 'On the table, for example'));
-  });
-
-  test('count on a table: the last minute keeps the most at once, and one bad picture is not a change', () => {
-    const s = sketch(partOf('count-on-a-table', 't_minute').settings.source, 'now: () => now, most: () => most, steps: () => steps, started: () => started');
-    const see = (/** @type {number} */ n, /** @type {number} */ at) => s.hear({ type: 'watch', job: 'objects', found: [...Array.from({ length: n }, (_, i) => thing('cup', i + 1)), thing('person', 1), thing('book', 0)] }, at);
+  test('count on a table: the sketch remembers the last minute and the most at once, and one bad picture is not a change', () => {
+    const s = sketch(partOf('count-on-a-table', 't_drawing').settings.source, 'now: () => now(steps), most: () => mostOf(steps), steps: () => steps, started: () => started, EXAMPLE, mostOf');
+    const see = (/** @type {Record<string, number>} */ on, /** @type {number} */ at) => s.hear({ type: 'watch', job: 'objects', found: [...Object.entries(on).flatMap(([what, n]) => Array.from({ length: n }, (_, i) => thing(what, i + 1))), thing('person', 1), thing('book', 0)] }, at);
     assert.equal(s.started(), false, 'the example, until the camera speaks');
-    for (let at = 0; at <= 1000; at += 100) see(3, at);
-    assert.deepEqual([s.now(), s.most()], [3, 3]);
-    see(5, 1100); see(3, 1200); see(0, 1300); see(3, 1400); see(3, 2500);
-    assert.deepEqual([s.now(), s.most(), s.steps().length], [3, 3, 1], 'two pictures of five cups, and one of none, are mistakes');
-    for (let at = 3000; at <= 3600; at += 100) see(1, at);
-    assert.deepEqual([s.now(), s.most()], [1, 3], 'two are taken away: the most stays');
+    assert.deepEqual(s.mostOf(s.EXAMPLE), { book: 1, cup: 4, scissors: 1 });
+    for (let at = 0; at <= 1000; at += 100) see({ cup: 3 }, at);
+    assert.deepEqual([s.now(), s.most()], [{ cup: 3 }, { cup: 3 }]);
+    see({ cup: 5 }, 1100); see({ cup: 3 }, 1200); see({}, 1300); see({ cup: 3, vase: 1 }, 1400); see({ cup: 3 }, 2500);
+    assert.deepEqual([s.now(), s.most(), s.steps().length], [{ cup: 3 }, { cup: 3 }, 1], 'five cups for a picture, none for another, a vase for a third: mistakes');
+    // A thing that comes and goes in every other picture does not hold back the others.
+    for (let at = 3000; at <= 3600; at += 100) see({ cup: 1, book: 1, ...(at % 200 ? { vase: 1 } : {}) }, at);
+    assert.deepEqual([s.now(), s.most()], [{ cup: 1, book: 1 }, { cup: 3, book: 1 }], 'two are taken away, a book is put down: the most stays');
     s.hear({ type: 'watch', job: 'objects', count: 0, width: 0, height: 0, found: [], ended: true }, 3700);
-    assert.deepEqual([s.now(), s.most()], [0, 3], 'Stop');
-    for (let i = 0; i < 300; i += 1) see(i % 2, 5000 + i * 600);
-    assert.ok(s.steps().length < 120, `a minute is kept, not the whole lesson: ${s.steps().length}`);
+    assert.deepEqual([s.now(), s.most()], [{}, { cup: 3, book: 1 }], 'Stop');
+    for (let i = 0; i < 300; i += 1) see({ cup: i % 2 }, 5000 + i * 600);
+    assert.ok(s.steps().length <= 102 && !s.most().book, `a minute is kept, not the whole lesson: ${s.steps().length} steps, ${JSON.stringify(s.most())}`);
   });
 
   test('the pose game: each figure is right for itself, and wrong for every other one', () => {
