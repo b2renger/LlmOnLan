@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:00), by day: **v0.2.39's last code on GitHub's Mac: 530 scenarios of 530, and two units of the film panel red, both by one fixed wait of a test**
+- **On `88f13f37`, here:** 2,620 units in one process, 0 failed, 1 skipped; 530 scenarios of 530; the packed client through its release check; a data folder made by v0.2.38 opened by this code, the same.
+- **The scenarios once red, on GitHub's Macs** (run 53106332958): 180 runs of 180, `k51-b` 20 of 20 (7 red of 20 before its correction), `k65` 40 of 40.
+- **The whole run there** (53106332902): **530 scenarios of 530, for the first time**; of the units, 2,612 passed and 2 failed, both in `film-panel`.
+- **Why:** one test waited 40 ms for three dialogs, each on a timer, and read the table kept before it was. Red, it did not close its panel, which then answered in a later test: three stops in place of two. Made again here with each dialog 15 ms later: both red, in the same words.
+- **Corrected in the test only:** it waits for the thing itself (3 s at most), and a red test closes its panel too. Green with each dialog 190 ms later, where a third test, corrected the same way, was red. Nothing of the product changes.
+- **`mac-one` can ask units too** (`docs/spike/mac-one/units.txt`).
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
