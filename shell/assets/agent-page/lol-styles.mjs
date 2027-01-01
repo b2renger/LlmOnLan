@@ -260,11 +260,11 @@ export function style(name, o = {}) {
     title(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return words(g, text, x, letters(g, S, c, colour, text, { font: S.font, weight: S.weight, lead: S.lead, space: S.space, how: S.how, dark, ...x }, now, opts)); },
     /** Words to read, smaller. */
     text(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return words(g, text, x, letters(g, S, c, colour, text, { font: S.text, halo: true, weight: 600, lead: 1.24, space: 0, how: ['pieces', 'print', 'pop', 'slam'].includes(S.how) ? 'rise' : S.how, size: g.canvas.height / 19, dark, ...x }, now, opts)); },
-    /** An arrow that points at a thing of the picture, or a circle round it (as: 'circle'), which follows it. on: what was put, by its name; a text on screen; or a place, { x, y, size } as in put. color, show 0 to 1; from: 'left',
+    /** An arrow that points at a thing of the picture, or a circle round it (as: 'circle'), which follows it. on: what was put, by its name; a text on screen; or a place, { x, y, size }, x and y its middle. color, show 0 to 1; from: 'left',
      * 'right', 'top' or 'bottom', for an arrow that must come from there. film() draws them last, over the whole picture: only then is it known where everything is. */
     mark(/** @type {G} */ g, /** @type {any} */ on, /** @type {any} */ x = {}) {
       const at = on && typeof on === 'object' && typeof on.size === 'number' ? on : x; const size = at.size || 0; if (x.from !== undefined && !(x.from in FROM)) throw new Error(`k.mark from: '${x.from}' ? ${Object.keys(FROM).join(', ')}.`);
-      here.marks.push({ as: 'arrow', color: 'a', show: 1, ...(at === on ? on : {}), ...x, on, near: x.x, place: typeof at.x === 'number' ? seen(g, { x: at.x - size / 2, y: (at.y ?? g.canvas.height * k.floor) - size, w: size, h: size }) : null });
+      here.marks.push({ as: 'arrow', color: 'a', show: 1, ...(at === on ? on : {}), ...x, on, near: x.x, place: typeof at.x === 'number' ? seen(g, { x: at.x - size / 2, y: at.y === undefined ? g.canvas.height * k.floor - size : at.y - size / 2, w: size, h: size }) : null });
     },
     /** What this picture holds, when a mark is asked on it. */
     marked() { return here.marks.length ? here : null; },

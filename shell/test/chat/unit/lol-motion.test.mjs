@@ -111,6 +111,7 @@ export default async (/** @type {any} */ test) => {
       }
       assert.ok(Math.max(...off) - Math.min(...off) < 30, `${name}: it does not follow (${off.map(Math.round)})`);
       const anew = (/** @type {number} */ x) => { g.reset(); k.begin(g, 1); const top = (/** @type {any} */ q, /** @type {any} */ c) => q.shape(c, 'M0 0L90 0L90 -300Z', 'a'); k.put(g, top, { x }); k.put(g, { top: 'b' }, { x: 1500 }); k.mark(g, top); k.mark(g, { top: 'b' }); return k.marked(); }; assert.equal(waysOf([anew(400), anew(1200)], size).size, 2, 'a drawing made anew in each picture is the same one');
+      g.reset(); k.begin(g, 1); k.mark(g, { x: 900, y: 500, size: 200 }, { from: 'top' }); const spot = k.marked(); paths.length = 0; k.marks(g, spot, waysOf([spot], size)); const tip = Math.max(...paths[0].map(([, y]) => y)); assert.ok(tip > 370 && tip < 410, `${name}: a place is given by its middle, and the arrow ends at ${Math.round(tip)}`);
       g.reset(); k.begin(g, 1); k.mark(g, 'velo'); k.put(g, 'bike', { x: 900 }); assert.throws(() => waysOf([k.marked()], size), /k\.mark 'velo' \? bike/, 'what is not there is said, with what is');
       g.reset(); k.begin(g, 1); k.put(g, 'bike', { x: 900 }); assert.equal(k.marked(), null, 'a shot without a mark is not looked at again');
     }

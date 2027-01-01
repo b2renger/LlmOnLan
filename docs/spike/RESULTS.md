@@ -4442,14 +4442,17 @@ pictures by `marks-look.mjs`, every film looked at by eye, six moments of each o
 | Seconds for the request | 184 (74 to 475) | **78** (24 to 218) |
 | Tokens written, thinking and code | 12,443 (5,211 to 31,777) | **4,632** (1,445 to 12,663) |
 | Characters thought | 30,363 (10,970 to 84,304) | **11,935** (2,852 to 36,284) |
-| The mark is at the thing it points at | 9 of 9 | 9 of 9 |
+| The mark ends at what the agent says it shows, on it or beside it | 9 of 9 | 9 of 9 |
+| It follows its thing when the camera moves (read in the code) | 9 of 9 | 8 of 9 |
 | The mark covers a face | **3 of 9** (each film in *papier*) | 0 of 9 |
 | The title itself shines | **0 of 9** (stars or glints drawn round it in all nine) | 9 of 9 |
 | The title can be read | 9 of 9 | 9 of 9 |
 
 - **What is saved is the working out.** With the words, the agent names the school or the heart and stops there: the three *papier* films took 24, 41 and 39 s. The long ones are *bd*: its hair tie is drawn by the film's own `look.mjs`, so it has no name, and the agent works out where it is to give
   `{ x, y, size }`; 218 s once. A thing drawn by hand is still a calculation.
-- **The library was changed once after looking.** In the first film of *affiche* the arrow on the school crossed the legs of people walking by: on a large thing, an arrow may now end inside it. The nine films were drawn again with that library, and the table is of those pictures; what the agent wrote is as it was.
-- **Two arrows are less sharp than the others:** in one *affiche* the agent gave a place of 300 px for the door, and the arrow ends between the clock and the door; in two *bd* it ends just above the hair tie, not on it. Seen by a person, it is plain what they show.
+- **The library was changed twice after looking, and the films drawn again with it; what the agent wrote is as it was.** In the first film of *affiche* the arrow on the school crossed the legs of people walking by: on a large thing, an arrow may now end inside it. And the library read the `y` of a place as its foot,
+  as `k.put` does, while the agent gave its middle all four times (the door of the school, the hair, the hair tie twice): three of those arrows ended above their thing. A place is now given by its middle, and the four arrive. Counted with the library as first written, *at the thing* would be 6 of 9.
+- **One arrow does not follow:** in one *affiche* the agent gave the door's place outside `k.camera`, so the arrow stays where it is while the camera moves; the school goes by a few points only, and the arrow is still at the door at the end. By its name, a thing is followed from wherever `k.mark` is written.
+- Before, the black arrow of one *affiche* ends on the black door: counted as being at it, though it can hardly be told from it.
 - The film's own check said nothing in the 18 runs: it does not say that a face is covered by what the agent draws by hand.
 - **Not measured:** *riso*, *carnet*, *argile* and *neon* with the model (looked at on films written by hand, in their two palettes each); a whole film made from nothing with the shorter skill (about thirty words went out to make room); a circle, asked for; Safari; another model.
