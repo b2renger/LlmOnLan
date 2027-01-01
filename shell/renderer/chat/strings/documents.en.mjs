@@ -1,5 +1,6 @@
 // @ts-check
-// "Documents…" in LOL Vibe's Project panel (ui/documents-box.mjs): one folder of a person's documents, which the agent may look into.
+// "Documents…" in LOL Vibe's Project panel (ui/documents-box.mjs): one folder of a person's documents, which the agent may look into. And the same on the
+// Agent box of LOL Computer, where the words that are not a project's begin with "graph".
 import { registerStrings } from '../core/i18n.mjs';
 
 registerStrings('documents', {
@@ -19,14 +20,26 @@ registerStrings('documents', {
   links: { one: 'One is a link: it is not followed.', other: '{count} are links: they are not followed.' },
   over: { one: 'One more is past the 200 files that are read, in the order of their names.', other: '{count} more are past the 200 files that are read, in the order of their names.' },
   kept: 'The text is kept on this computer, in LlmOnLan’s data folder and not in the project. The names of the files and of the folders inside this one, and the passages the agent looks at, go to the farm’s model. LlmOnLan never changes this folder.',
+  graphKept: 'The text is kept on this computer, in LlmOnLan’s data folder and not in the graph, which keeps the folder’s name and not where it is. The names of the files and of the folders inside this one, and the passages the agent looks at, go to the farm’s model. LlmOnLan never changes this folder.',
+  graphWho: 'Whoever can run this graph can learn what is in the folder: a person who opens its page on your network, a chat, or a program that you connected to LOL Computer.',
+  graphOut: 'If you list web hosts on this box too, what it found in your documents can go to them, in the addresses it asks for. In an exported app the Agent box does not work, so the folder is not looked into there.',
   noFarm: 'No farm that reads documents is connected now: these files will wait for one.',
   read: 'Read them',
   cancel: 'Cancel',
+  graphIntro: 'Choose a folder of your documents, then write a task that needs them. The agent looks for words in them, reads around what it finds, and names the document each fact comes from. LlmOnLan never changes this folder.',
+  graphNotHere: 'This graph names the folder “{name}”, and it was not chosen for this box on this computer: a copied or imported graph has the name only. Choose the folder here, or let the box work without one.',
+  graphWithout: 'Work without a folder',
   // Once it is the project's.
   reading: '{n} of {all} read. Reading {file}. You can already ask.',
   allRead: '{n} of {all} read.',
   stopped: '{n} of {all} read. You stopped the reading.',
   looked: 'It is looked through again at each of your messages: a file you change, add or remove is seen then.',
+  graphReading: '{n} of {all} read. Reading {file}. You can already run the box.',
+  graphLooked: 'When you run this box, the folder is looked through again: a file you changed, added or removed is seen then. A run that you do not start yourself (a schedule, a page, a chat, a program) searches what was read before.',
+  graphTipForget: 'Deletes the text that was made of these documents. Your folder stays as it is, and so do the answers this box already gave',
+  graphForgotten: 'Forgotten. Your folder is as it was. The answers this box already gave stay where they are, with the short extracts they show.',
+  graphFarm: 'The farm did not read the rest: it is tried again when you next run this box.',
+  graphKey: 'The farm refused this computer’s key for its document reader: it is tried again when you next run this box.',
   stop: 'Stop',
   rest: 'Read the rest',
   open: 'Open the folder',

@@ -300,8 +300,9 @@ export function studioDoor() {
     // "Export as an app…" (src/main/exportApp.ts): what would go, then the folder; the page never learns where.
     exportPlan: (projectId) => opt('exportPlan', [String(projectId)]),
     exportApp: (projectId, o) => opt('exportApp', [String(projectId), o]),
-    // The project's folder of documents (src/main/documents.ts): state, choose, accept, stop, again, forget, open. This page never learns where it is.
-    documents: (what, projectId) => opt('documents', [String(what), String(projectId)]),
+    // The folder of documents of a project, or of an Agent box (src/main/documents.ts): state, choose, accept, stop, again, forget, open; refresh, ask and boxes
+    // for LOL Computer. This page never learns where it is.
+    documents: (what, id, ...args) => opt('documents', [String(what), String(id), ...args]),
     // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
     capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),

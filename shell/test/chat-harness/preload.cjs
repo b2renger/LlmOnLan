@@ -78,7 +78,7 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     pull: (projectId) => ipcRenderer.invoke('lol:studio:pull', projectId),
     exportPlan: (projectId) => ipcRenderer.invoke('lol:studio:export-plan', projectId),
     exportApp: (projectId, o) => ipcRenderer.invoke('lol:studio:export', projectId, o),
-    documents: (what, projectId) => ipcRenderer.invoke(`lol:documents:${what}`, projectId),
+    documents: (what, id, ...args) => ipcRenderer.invoke(`lol:documents:${what}`, id, ...args),
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };

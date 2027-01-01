@@ -233,4 +233,33 @@ export default (/** @type {any} */ test) => {
     assert.match(D.find(ix, { query: 'telephone atelier' }), /^document 1, Règlement intérieur\.docx, passage 1 of 1\n\[1\] \(Téléphones\)[\s\S]*---[\s\S]*document 2/); assert.ok(!/document 1/.test(D.find(ix, { query: 'telephone', document: 2 })));
     assert.match(D.find(ix, { query: 'téléphone portable' }), /In no document: portable\./); assert.match(D.find(ix, { query: 'reglement' }), /document 1/, 'the name of a file counts'); assert.equal(D.find(ix, {}), 'document 1, Règlement intérieur.docx: 1 passages\ndocument 2, salles.txt: 1 passages'); assert.match(D.find(ix, { query: 'le de' }), /too common/);
   });
+
+  // Step 2: an Agent box of LOL Computer has a folder of its own, under its graph's id and its own.
+  const BOX = 'box-0mh5k2p1qabcd1234-0mh5k2p1qefgh5678';
+  /** The app's doors, as index.ts opens them. @param {any} w @param {any} [o] */
+  const doors = (w, o = {}) => { /** @type {any} */ const on = {}; D.installDocuments(w.d, { not: (/** @type {string} */ id) => (fs.existsSync(path.join(w.projects, id)) ? '' : 'That project is not on this computer.'), forgot: async () => { w.forgot = (w.forgot || 0) + 1; return { ok: true }; }, open: () => {}, ...o }, (/** @type {string} */ c, /** @type {any} */ fn) => { on[c.replace('lol:documents:', '')] = fn; }); return on; };
+
+  test('an Agent box: its folder by the same doors, asked and looked through again from the page; a project\'s text has no such door', async () => {
+    const w = world({ 'a.txt': 'le vernissage est le 12 mai' });
+    try {
+      const on = doors(w); assert.equal((await on.choose(BOX)).name, 'Cours 2026'); assert.deepEqual(await on.accept(BOX), { ok: true }); await w.read(BOX);
+      const found = on.ask(BOX, 'search_documents', { query: 'vernissage' }); assert.equal(found.ok, true); assert.match(found.text, /a\.txt[\s\S]*le 12 mai/); assert.ok(!found.text.includes(w.top));
+      assert.match(on.ask(BOX, 'read_document', { document: 1 }).text, /all of it/); put(w.dir, { 'b.txt': 'la remise des prix' }); assert.deepEqual(await on.refresh(BOX), { ok: true }); assert.match(on.ask(BOX, 'search_documents', { query: 'remise' }).text, /b\.txt/);
+      assert.equal(on.ask(BOX, 'place', {}).ok, false, 'two things to ask for, and no other');
+      await w.take(); for (const id of [KEY, 'box-x', '../projects', null, `${BOX}/..`]) { assert.equal(on.ask(id, 'search_documents', { query: 'vernissage' }).ok, false, String(id)); assert.equal((await on.refresh(id)).ok, false, String(id)); }
+      const other = BOX.replace('5678', '9999'); assert.equal(on.ask(other, 'search_documents', { query: 'vernissage' }).ok, false, 'a copy of the box has other ids, and nothing'); assert.equal((await on.state(other)).folder, null);
+      assert.deepEqual(await on.forget(BOX), { ok: true }); assert.equal(w.forgot, undefined, 'there is no coding agent to stop'); assert.equal((await on.state(BOX)).folder, null); assert.equal((await on.state(KEY)).folder.name, 'Cours 2026');
+      await on.forget(KEY); assert.equal(w.forgot, 1);
+    } finally { w.done(); }
+  });
+
+  test('a box\'s text is not taken for that of a project that is gone; the page is told which boxes have one, but not one just given', async () => {
+    const w = world({ 'a.txt': 'un' });
+    try {
+      const on = doors(w); await on.choose(BOX); await on.accept(BOX); await w.read(BOX); await w.take(); const at = path.join(path.dirname(w.store), BOX); fs.rmSync(path.join(w.projects, KEY), { recursive: true }); w.d.sweep();
+      assert.equal(fs.existsSync(w.store), false, 'the project is gone'); assert.ok(fs.existsSync(path.join(at, '1.json')), 'the box is none of its business');
+      assert.deepEqual(on.boxes(), { ok: true, boxes: [] }, 'its graph may not be saved yet'); const old = new Date(Date.now() - 11 * 60000); fs.utimesSync(path.join(at, 'folder.json'), old, old); assert.deepEqual(on.boxes(), { ok: true, boxes: [BOX] });
+      fs.rmSync(path.join(at, 'folder.json')); assert.deepEqual(w.d.boxes(), [BOX], 'what is left of one');
+    } finally { w.done(); }
+  });
 };
