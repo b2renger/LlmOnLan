@@ -480,6 +480,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. In the films' bench 18 shots of 44 can be shown as they are, and the
+  most frequent fault is a thing in the colour of what is behind it. Measure first, then the style gives it an edge. Its yes. **S** to **M**.
 - **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)** (asked by the owner, 2026-12-31 22:28): better answers from a person's documents, with ideas from Tencent's
   WeKnora. A bench in French, then a reader on the farm that keeps headings and tables (**S** to **M**). Its yes, and whether people attach whole knowledge bases.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
