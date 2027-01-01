@@ -94,7 +94,7 @@ page**, where any visitor could read it. It answers this computer only, unless a
 ## Questions
 
 1. **Is this the right form:** a folder you double-click, with the AI from Ollama? Default: yes.
-2. **May an exported app be pointed at a paid service with the person's own key?** Recommended: yes, with the README's warning; empty by
-   default.
+2. ~~**May an exported app be pointed at a paid service with the person's own key?**~~ **No** (the owner, 2027-01-01 21:41: *"I agree it stays out"*): LlmOnLan is local, and a
+   visitor's photo would go to that service. The third choice above is not offered until an exhibition needs it, and the owner says so.
 3. **Who is it for first?** An exhibition on one computer (my guess), a student's portfolio on the web, or a phone? It changes what
    comes after step 1. Default: the exhibition.
