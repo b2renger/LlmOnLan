@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (11:14), by day: **v0.2.39 is not ready by the rule: `k61-a` 82 of 84 on GitHub's Macs, and its two reds are a fault of LOL Motion**
+- **The 84 runs** (run 53121561560, `a3d31adc`'s product and test as they were): 82 green, 2 red, no breakdown of the graphics program. Both reds are on other lines than the first: *got [3, broken], want [2, broken]* and *got [8, made], want [7, made]*. Both are one message too many: *The film checked itself…*, which LOL Motion sends to the agent, twice at most.
+- **What the entry of 10:53 said was true and too short.** It explained the first red by a test that reads in the moment between "the panel is free" and the new reading of the list. The product itself reads in that same moment.
+- **The fault** (`film-panel.mjs`, at STREAM_END): `busy` becomes false, the list is read again, and only then the film's page is opened again. Until then `checked` and what the page said are those of the page **before** the reply. The farm's tick (4 s) calls `look()`, which trusts them, and spends the count of the reply just ended.
+- **Made again here on v0.2.39's code,** the list's reading 400 ms longer after a reply and a tick every 60 ms: a column that does not exist goes back to the agent 0 times, for 2 wanted (3 of 3); once corrected, that old mistake is sent (3 of 3); and a name that LOL Motion had put right by itself is sent at the film's making (3 of 3), which with the two expected ones makes the 3 of the other red. At the usual speed, none of it.
+- **What it costs a person:** a turn of the agent for nothing, or a broken shot that waits for them, with its reason under it. No file is lost by what was read. **v0.2.38 has the same lines in the same order** (read, not run there).
+- **Corrected:** the old page goes at the moment the panel says it is free (`unmount()`): 2 and 0, as wanted, each time. `k61-d`, new: red on the old code (*got 0, want 2*), green on the new. Branch `pick-239` (`d84c338d`; its message counts three reds for this fault, two are), joined to `next-240`. **Not on `main`:** its `shell/` stays what was tested, and this correction empties the film's page for a moment after every reply, so it asks for the whole chain.
+- **Pages:** [seven faults](reports/2027-01-01-1114-seven-faults-only-a-slow-computer-shows.html), [the review](reports/2027-01-01-1114-v0239-read-by-four-who-wanted-it-to-fail.html).
+- **The film never checked** (`k60`, once in about 63 runs): asked 93 times here on `next-240`, never red. Its cause is still unknown.
+
 ## 2027-01-01 (10:57), by day: **the window for LOL Vibe's agent, asked a second time: ten pages of twenty, the second rule is not answered; reading again with the page check's words does as well as the window on two pages** (nothing of the product changes)
 
 - **Why:** the first run came out one page from the line (entry of 09:18). Both ways once more from the same pages as made, and a rule committed before the runs (54782885): two runs together, at least 8 fewer of 40.
