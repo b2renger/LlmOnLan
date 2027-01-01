@@ -91,6 +91,9 @@ home; a farm is shared.
   folders further down (`data/packs/qwen4-35b-a3b/main/balanced-…/pack`), so it doesn't. Read in the sources of 0.2.45, 0.2.46 and 0.2.47; the real run of 2026-12-30 left no such folder. **Never move or rename
   those folders,** and read this again for another model than Qwen4 (the presets' Nano and Glimmer).
 
+**0.2.48, read on 2027-01-01** ([that day's watch](../research/TOOL_UPDATES_2027-01-01.md)): finding the conversations again after a restart is no longer the default, in its notes, its source and a test of its own.
+Its server still gives the engine the folder, for a memory that runs short. So the proof below is still needed, and it is the version to try.
+
 **What a move needs:** a way to give the switch that reaches the engine for sure (the `user_args` of the settings file Strata writes for the model is the one to try, or a later version that lists the switch);
 a start that is refused if the engine's log says `SSD tier in`; then step 3's proof, a search of the whole disk place for the words of a chat, after 30 seconds without a question and after a stop. It needs an
 evening with this computer's farm closed.
