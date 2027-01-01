@@ -33,7 +33,7 @@ const GRAPH_RE = /(^|\/)[^/]*graph\.json$/i;
 import '../strings/project.en.mjs';
 import '../strings/film.en.mjs';
 /** Whether a message may leave now. A turn goes on in the chat it began in when another is opened: a press refused for that says so. @param {any} ap */
-const free = (ap) => { const yes = !ap.controller.isStreaming() && (!ap.gov || ap.gov.canStart('foreground')); if (!yes && ap.dialogs) ap.dialogs.toast((ap.gov && ap.gov.holdNote && ap.gov.holdNote()) || t('core.alreadyRunning')); return yes; };
+export const free = (ap) => { const yes = !ap.controller.isStreaming() && (!ap.gov || ap.gov.canStart('foreground') || ap.controller.isEnding()); if (!yes && ap.dialogs) ap.dialogs.toast((ap.gov && ap.gov.holdNote && ap.gov.holdNote()) || t('core.alreadyRunning')); return yes; };
 /** One of our own messages, sent at a press in the person's place, under a reply. @param {any} ap @param {any} msg @param {string} text */
 const sendOurs = async (ap, msg, text) => {
   // A seat wait holds the slot without streaming: a send then would leave the message with no reply (continue.mjs). Asked again after the read: a second press meanwhile sends nothing more.

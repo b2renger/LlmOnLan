@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:49), by night: **LOL Vibe: *Go ahead* and *Try to fix the errors*, pressed in the instant a reply ends, leave** (branch `next-240`, for the version after v0.2.39)
+
+- The same instant as *Redo this shot* (the entry of `film-filed`): the farm's place is given back a moment after a reply has said its end, and a press in that moment was refused with *another reply is being written*. The rule that says whether a message may leave (`free` in `project-panel.mjs`) asks the controller's `isEnding` too; the message waits for the place, as a typed one does.
+- **Checked:** the unit that holds that very instant with the real controller, red on the old rule, green now.
+
 ## 2027-01-01 (05:40), by night: **in the classroom nobody wears the colour of its floor; the units leave nothing behind** (branch `next-240`, for the version after v0.2.39)
 
 - **Seen by the films' bench:** all three poems end on a class that sits on yellow stools, on a yellow floor, with yellow legs. A place now says which colours it is painted with (`behind` in `SETS`, only the classroom so far, its floor and its wall), and a person whose colour nobody chose takes another (`clear` in `lol-subjects.mjs`). A colour that was asked for stays. Of 200 seated people 200 had one of those two colours on them before, 0 now; who was seen already is drawn as before.

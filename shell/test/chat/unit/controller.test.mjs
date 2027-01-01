@@ -267,7 +267,7 @@ export default (test) => {
     const calls = stubFetch(sseResponse([chunk({ content: 'Hello' }), usageChunk(1)]));
     try {
       let slow = 30; app.registry.add(SLOTS.SIBLINGS, { id: 'test', provide: async () => { await sleep(slow); return new Map(); } });
-      /** @type {any} */ let second = null; const off = app.bus.on(EV.STREAM_END, () => { off(); assert.deepEqual([controller.isStreaming(), app.gov.state().foreground, controller.isEnding()], [false, 'streaming', true]); second = controller.send({ text: 'A second', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true); });
+      const { free } = await import('../../../renderer/chat/ui/project-panel.mjs'); /** @type {any} */ let second = null; const off = app.bus.on(EV.STREAM_END, () => { off(); assert.deepEqual([controller.isStreaming(), app.gov.state().foreground, controller.isEnding(), free(app)], [false, 'streaming', true, true], 'Go ahead and Try to fix the errors leave too'); second = controller.send({ text: 'A second', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true); });
       await controller.send({ text: 'One', parts: [], model: 'assistant' }); await second; await settle();
       const path = await app.repo.getPath(app.state.threadId); assert.deepEqual([path.map((m) => [m.role, m.status]), calls.length, toasts.length], [[['user', 'done'], ['assistant', 'done'], ['user', 'done'], ['assistant', 'done']], 2, 0]);
       // Stop, while it waits: it ends without asking the farm anything.
