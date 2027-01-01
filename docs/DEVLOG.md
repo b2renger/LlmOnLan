@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
+
+Found by the session that measures the films, in a film the farm's model made of a table of 24 months: with `{last}` in the title, the figure of December was written over October, the strongest month, whose peak it hid.
+
+- **Now** (`spot` in `lol-chart.mjs`): the figure stands over the line, as wide as it is, and a thread ties it to its point when it is lifted; under its point only when the row is the lowest and there is room above the ground. The second half was seen by drawing six charts after the first: the *3* of a first week was on the axis and on *sem. 1*. In matter and light the thread follows the same rule.
+- **Checked:** a unit of its own, seven charts in two formats, red twice before each half; 68 units of the files concerned; six flat styles and four charts in matter and light, looked at. Bars and the big number have no such figure.
+
 ## 2027-01-01 (01:15-02:36), by night: **a film in a real Safari: the trial, and two faults corrected before it runs** (branch `safari-trial`, for v0.2.39)
 
 The owner works on a Mac, and a shared film is opened in whatever browser the other person has; none of our tests had ever asked Safari. How to start it: [release](context/release.md) ▸ *A film in a real Safari*.

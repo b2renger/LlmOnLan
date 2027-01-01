@@ -128,6 +128,12 @@ The contract for the ComfyQ session is at the end of this page.
 4. **The 3D model's sentence, so that a `.glb` or an `.obj` is taken like a `.blend`?** *Recommended: yes.* *Without an answer:* the turntable takes a `.blend` only, under the sentence you approved.
 5. **Six ready-made films of ours, each kept or thrown out by your eye?** *Recommended: yes.* *Without an answer:* step 7 waits.
 
+## Seen on the way, for the next version
+
+- **A correction whose cause is in `look.mjs` is undone, and the agent is not told** (in v0.2.38 too). The look finds a fault in a shot; the agent repairs what the shots share; LlmOnLan puts `look.mjs` back, because only the shot was asked for; the fault stays, and the next correction begins again. Seen once in the films' bench, 2027-01-01: 733 s for two corrections, and the egg still wrong. To choose: say it in the request (*what must change is written in the shot's own file*), or let a correction change `look.mjs` when every shot is checked again after. The film of the bench is the test.
+- **The Film button of LOL Motion's chat** is partly under the name of the model when that column is narrow. Its word can be read and it works.
+- **Redo this shot pressed in the instant a reply ends** is refused with a sentence; it could wait, as a message does.
+
 ## Not checked
 
 - Nothing was run: no window, no model, no Blender, no job. The counts come from a search line by line in the films' files; one trial folder held no film.

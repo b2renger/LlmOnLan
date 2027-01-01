@@ -98,6 +98,23 @@ export default async (test) => {
       same(d, here, 2, show);
     }
   });
+  await test('a chart: the figure pointed at never stands on the line, on the ground nor on another name', () => {
+    /** What is drawn at the end: the line's corners, and where the figure stands. */ const end = (rows, title, W, H) => {
+      const d = chartOf(line({ kind: 'line', title }), table(rows), fr); const lines = []; const texts = []; const box = (x, o) => ({ left: o.x, right: o.x + x.length * o.size * 0.5, top: o.y, bottom: o.y + o.size * 1.2, size: o.size });
+      const k = { name: 'affiche', colors: { a: '#aa0000', ground: '#ffffff', letters: '#000000' }, hex: () => '#336699', title: (g, x, o) => box(x, o), text: (g, x, o) => { if (o.show > 0) texts.push([x, o]); return box(x, o); }, shape() {}, line: (g, s) => { lines.push(s[0].p); } };
+      flatChart(d, k)({ save() {}, restore() {}, beginPath() {}, rect() {}, clip() {} }, 4.9, { seconds: 5, width: W, height: H }); const r = d.rows.find((x) => d.focus.has(x.i));
+      return { curve: lines.filter((l) => l.length > 2), lines, all: texts, said: texts.filter(([x, o]) => o.align === 'center' && (x === d.write(r.v) || x === r.name) && o.y < H * 0.85) };
+    };
+    const months = [1312, 1300, 1400, null, 1600, 1800, 1450, 1500, 1620, 1580, 1400, 900, 1950, 2876, 2500, 1987].map((v, i) => [`mois ${i + 1}`, v]); const climb = [3, 5, 4, 9, 14, 20, 26, 31].map((v, i) => [`${i}`, v]);
+    for (const [rows, title] of [[months, 'Jusqu’à {last}'], [climb, 'Depuis {first}'], [[...climb].reverse(), 'Jusqu’à {last}'], [months, 'Le plus fort : {top}'], [months, 'Le plus faible : {low}'], [[['a', 1000], ['b', 1012], ['c', 1005], ['d', 1009]], 'Le moins : {low}'], [[['a', 3], ['b', -6], ['c', 5], ['d', 2]], 'Le moins : {low}']]) for (const [W, H] of [[1920, 1080], [1080, 1920]]) {
+      const { curve, lines, all, said } = end(rows, title, W, H); assert.ok(curve.length && said.length, title); const u = Math.min(W, H) / 1080;
+      for (const [x, o] of said) { const half = x.length * o.size * 0.25; for (const l of curve) for (let i = 1; i < l.length; i += 1) for (let j = 0; j <= 20; j += 1) { const [px, py] = [0, 1].map((n) => l[i - 1][n] + (l[i][n] - l[i - 1][n]) * j / 20); assert.ok(!(px > o.x - half && px < o.x + half && py > o.y && py < o.y + o.size * 1.1), `${title} ${W}x${H}: the line goes through “${x}”`); } assert.ok(o.y > 0, 'in the picture');
+        const box = ([y, p]) => { const w = y.length * p.size * 0.5; const l = p.align === 'center' ? p.x - w / 2 : p.align === 'right' ? p.x - w : p.x; return [l, p.y, l + w, p.y + p.size]; }; const a = box([x, o]);
+        for (const other of all) { if (other[1] === o) continue; const b = box(other); assert.ok(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], `${title} ${W}x${H}: “${x}” is over “${other[0]}”`); }
+        for (const l of lines) if (l.length === 2 && l[0][1] === l[1][1]) assert.ok(l[0][1] >= a[3] || l[0][1] <= a[1], `${title} ${W}x${H}: “${x}” is on the ground`); }
+      if (title.includes('{last}') && rows === months) assert.ok(lines.some((l) => l.length === 2 && Math.abs(l[0][0] - l[1][0]) < 1 && l[1][1] < l[0][1] - 30 * u), 'a thread from the point up to its figure');
+    }
+  });
   await test('a chart: what the film\'s check quotes holds no cell, a name nor a figure', () => {
     const d = chartOf(line({ title: 'Le mois le plus fort : {top}' }), table(year), {}); const as = aliasOf(d); assert.equal(as('Le mois le plus fort : mars'), 'Le mois le plus fort : {top}'); assert.equal(as('plus fort : mars'), 'Le mois le plus fort : {top}', 'one of its lines');
     for (const s of ['janvier', 'mars', 'avril', `1${NB}204`, '1 204', '212', 'jan…ier', 'Visiteurs']) assert.doesNotMatch(as(s), /jan|mars|avril|1.?204|212/, s); assert.match(as('mars'), /^label \d+ of the chart$/); assert.equal(as('mars'), as('mars'));
