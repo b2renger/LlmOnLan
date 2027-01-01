@@ -78,9 +78,9 @@ file stays the whole list.
       film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both **released in v0.2.38**, with the notes on the shots and the style *Matter and light*.
       Then **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md)** (approved the same minute): the ArtCraft apps and a person's own Blender file, by words, on a film's shots. Step 0, a measure on the card, comes first.
       Then, approved on 2026-12-31 (15:53):
-      **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)**, step 0 (a list of more than 100 files, **released in v0.2.38**), step 1 (files, in LOL Vibe and LOL Motion, no question to answer; **released in v0.2.38**, its ten jobs with the farm's model right three times of three; a Mac to try), step 2 (commands in LOL Vibe, each after the person's yes; built, on the branch `next-239`, for the version after v0.2.38, on Windows only until a Mac has been tried);
+      **[AGENT_COMMANDS_PLAN](AGENT_COMMANDS_PLAN.md)**, step 0 (a list of more than 100 files, **released in v0.2.38**), step 1 (files, in LOL Vibe and LOL Motion, no question to answer; **released in v0.2.38**, its ten jobs with the farm's model right three times of three; a Mac to try), step 2 (commands in LOL Vibe, each after the person's yes; built and on `main`, on Windows only until a Mac has been tried, and **hidden until the owner's yes to a sentence** (`offered.commands`));
       **[COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md) step 0**, the trial of cua-driver on Chrome, Blender, Twinmotion and Unreal: its figures decide the rest. The owner chose on 2026-12-31 (18:34): cua for the system's settings, *show and tell* in our own app for the tutorials, and Playwright MCP for LOL Vibe's agent ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)). **Show and tell is written** (four questions to the owner, 2026-12-31); LOL Vibe's browser is written and tried ([its page](../reports/2026-12-31-2152-lol-vibe-tries-its-pages.html), four questions; it recommends a window of our own); nothing is built before the owner has read them;
-      **the ideas of [ComfyUI-Code2Video](../research/CODE2VIDEO_2026-12-31.md) for LOL Motion, and its cards on ComfyQ for a shot** (the ComfyQ session makes the cards): the plan is [MOTION_IDEAS_PLAN](MOTION_IDEAS_PLAN.md), **approved by the owner 2026-12-31 17:48, for client v0.2.39**: the words in fields and the turntable are built, on the branch `next-239`; then the charts, ComfyQ's cards, the smaller ones.
+      **the ideas of [ComfyUI-Code2Video](../research/CODE2VIDEO_2026-12-31.md) for LOL Motion, and its cards on ComfyQ for a shot** (the ComfyQ session makes the cards): the plan is [MOTION_IDEAS_PLAN](MOTION_IDEAS_PLAN.md), **approved by the owner 2026-12-31 17:48, for client v0.2.39**: the words in fields, the turntable, the charts, ComfyQ's cards, the colours, the six ready-made films and words over a picture are all built and on `main`, not released yet.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **The LOL Motion tab** (the owner,
@@ -95,6 +95,20 @@ file stays the whole list.
    4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Released in v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **released in v0.2.35.**
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Released in v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
+
+**Client v0.2.39, first** (on `main` at `375811b2`; not offered on 2027-01-01, GitHub's Mac was not green: two runs of the same code, 529 then 528 scenarios of 530, three different ones red once each):
+   1. **Five corrections join it:** `356ca5b1` (a drawing called empty: `k5-creative-write-boxes…`, very likely that fault); the wait of `51825618` in `k51-i` (a small race we know, MOTION_IDEAS_PLAN ▸ *Seen on the way*: the line that came back on the Mac is the one just taken out); and `d0d4f8dc` (`k24-plan-first-changes-nothing-until-go-ahead`: a record read before the chat was bound, ending late on a slow computer, brought *press Project* back for about 12 ms; made again here, 2 times in 2); and the line of LOL Vibe's agent that says that its memory was made smaller, lost when what the agent's program says by its own channel is read after the end of the reply (`k65`, red once there on 31 December and once here; made again in a unit, 5 times in 5), the memory being made smaller all the same; and a button of *Your colours…*, *My last colours*, there for an instant when a person had none (`k63`, red once there on 1 January; made again here with a store slowed by 400 ms, 2 times in 2). **Two reds there were in the scenarios themselves** and are corrected there: `k61-b` (it left the film between a look and its correction) and `k51-b` (it took the check of the page before for the new one’s).
+   2. **Every check again on that exact commit:** the units in one process, the whole harness here, the packed client, a data folder of v0.2.38, GitHub's Mac.
+   3. **The rule for the Mac, written before its run:** a red whose cause is in the product blocks the release. A red shown to be in the test does not, if that scenario then passes 20 times of 20 through `mac-one` on the same commit. **A red whose cause is not found blocks it too** (added before the run). The whole run is not started again to have a green one. And whatever it says, the scenarios of these five corrections each run 20 times there or more: a red blocks, 20 green say only that it is rare.
+   4. The owner's answer on the sentence for 3D files, then their go.
+
+**The client after v0.2.39: v0.2.40** (branch `next-240`, on this computer; its code joins `main` once v0.2.39 is out):
+   1. **On the branch, with their tests:** an arrow, a circle and a title that shines in the seven drawn styles; the agent told what LlmOnLan put back; *Redo this shot*, *Go ahead* and *Try to fix the errors* pressed as a reply ends; a film's card opens the chat that holds its messages; *Plan first* answers in the person's language; the model's name on its own line in a narrow column; a class that never wears the colour of its room; Twinmotion 2027.1 found by the chat; a *Preview* or *Render* box whose closed page went away before its picture draws it again, once (branch `picture-again`; seen as `k5-creative-write-boxes…` red once on GitHub's Mac, 2027-01-01).
+   2. **Then measured:** the four requests of the films' bench of 2027-01-01 again, three films each, judged the same way. 18 shots of 44 is the figure to beat ([RESULTS](../spike/RESULTS.md)).
+   3. **Each behind its own yes:** the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
+   4. **Filed, rare, their cause not found or not proven** (2027-01-01):
+      - `k65-the-memory-of-the-agent…`, once here and once on GitHub's Mac (2026-12-31): the agent compacts during a reply and the line under that reply is missing. Green 38 times of 38 since, ten of them in the order of the red run.
+      - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
 
 **The farm release after v0.0.72:**
    1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73.** The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
@@ -480,6 +494,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **A few words for the Unreal Editor's own *Instructions*** (2027-01-01, built on the branch `mcp-windows`, in no version): 849 characters that the person pastes once, shown in
+  Preferences ▸ Creative apps. A room was wrong 2 times in 2 without them, right 3 in 3 with them ([the page](../reports/2027-01-01-0547-blender-twinmotion-unreal.html)). Its yes. **Done**, to join. Its
+  sentence on the sun was put right after the runs: run that request once more before it goes out.
+- **A relay between the chat and the Unreal Editor** (2027-01-01, an idea, no plan yet): Epic's server refuses a call in four (63 of 252) for a tool's name that its own help teaches.
 - **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)** (asked by the owner, 2026-12-31 22:28): better answers from a person's documents, with ideas from Tencent's
   WeKnora. A bench in French, then a reader on the farm that keeps headings and tables (**S** to **M**). Its yes, and whether people attach whole knowledge bases.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
@@ -696,6 +714,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 5. Parked or dropped
 
+- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. Stopped at its own step 0: by the mark written before the run, a program finds 4 of the 10 shots with a lost thing
+  and names 8 good ones of 18. A second rule (a smaller distance between the colours) is read once on the next films of the bench; if it fails too, the plan is dropped.
 - **HyperFlare as the farm's engine: measured and set aside** (2026-12-29, [RESULTS](../spike/RESULTS.md)): 32 whole replies at
   once, but a first word after 16 to 18 s when a class starts together (Basalt v0.10.0: 4.7 s). Look again if NVIDIA
   qualifies many people at once.

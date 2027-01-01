@@ -117,7 +117,7 @@ For each message, the agent then reads the project and answers with a **plan**: 
 what each change does, and how to check it worked. It changes **nothing** while it plans (LlmOnLan refuses its writes,
 and its steps say so: *planning: nothing is changed until the person approves the plan*). Under the plan:
 
-- **Go ahead** sends *Carry out the plan above.* and the agent makes the changes, in one reply, like any other.
+- **Go ahead** sends *Carry out the plan above.*, with a line that quotes your first words so that the agent answers in your language, and the agent makes the changes, in one reply, like any other.
 - **Change the plan** puts the cursor in the message box, whose hint then reads *Say what to change in the plan, then
   send it: the agent plans again.*: say what to change, and the agent plans again.
 

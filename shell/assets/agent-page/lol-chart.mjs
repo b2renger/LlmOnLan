@@ -168,10 +168,10 @@ export function aliasOf(d) {
 
 /** The colour of the big figure: the accent, or that of the letters where the accent can hardly be read on its ground (a pencil's peach on cream: 2.4). @param {any} c the style's colours */
 export const figureIn = (c) => (/^#/.test(c.a) && /^#/.test(c.ground) && contrast(c.a, c.ground) < 2.6 ? {} : { color: 'a' });
-/** The shot of a chart, for lol-film.mjs. An error in a drawing would quote what it was drawing: it is said in our words. @param {any} d @param {any} k @param {{first?: boolean}} [o] */
+/** The shot of a chart, for lol-film.mjs. An error in a drawing would quote what it was drawing: it is said in our words, but for the two that are ours already (no 3D in this window, or stopped for some minutes: what to do about it). @param {any} d @param {any} k @param {{first?: boolean}} [o] */
 export async function chartShot(d, k, o = {}) {
   const draw = flatChart(d, k, { ...o, solid: k.name === 'matiere' ? await Promise.all([import('./lol-stage.mjs'), import('./lol-matter.mjs')]).then(([a, b]) => solidOf(a, b)) : null });
-  return { own: aliasOf(d), draw: (/** @type {G} */ g, /** @type {number} */ t, /** @type {any} */ s) => { try { draw(g, t, s); } catch { throw new Error(d.say.stops); } } };
+  return { own: aliasOf(d), draw: (/** @type {G} */ g, /** @type {number} */ t, /** @type {any} */ s) => { try { draw(g, t, s); } catch (e) { throw /** @type {any} */ (e)?.ours ? e : new Error(d.say.stops); } } };
 }
 
 // ---- what is drawn --------------------------------------------------------------------------------------------------------------------

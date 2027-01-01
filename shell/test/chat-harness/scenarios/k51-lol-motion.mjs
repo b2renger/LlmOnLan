@@ -30,6 +30,13 @@ const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string
 const LIST = '{"title":"Lina","lang":"en","width":1920,"height":1080,"style":"papier","palette":"mer","shots":[{"id":"01-town","name":"The town","seconds":2,"ask":"Lina walks."},{"id":"02-bike","name":"The bike","seconds":2,"ask":"She finds a bike."}]}';
 const SHOT = "export default (k) => ({ draw(g, t, s) { const cam = { x: 900 + t * 60, zoom: 1.05 }; k.set(g, 'paysage', { cam }); k.camera(g, cam, 1, () => k.put(g, { hair: 'long', top: 'a' }, { x: 700 + t * 120, size: 520, pose: 'walk' })); k.front(g, 'paysage', { cam }); } });";
 
+/** The film in neon, its new page checked: "checked" alone is the page before, and the next step then waits for this one's drawing, 20 s and more on GitHub's Mac (2027-01-01). */
+const neon = async (/** @type {any} */ h) => {
+    const n = await h.eval(() => window.LolChat.debug.film.state().reloads);
+    await fill(h, '.film-style-now', 'neon');
+    await h.waitFor((/** @type {number} */ was) => { const s = window.LolChat.debug.film.state(); return s.reloads > was && s.checked && s.film.style === 'neon' ? true : null; }, { timeout: 60000 * SLOW, args: [n] });
+};
+
 export default [
     {
         name: 'k51-a-film-is-made-shot-by-shot-and-changed-without-the-agent',
@@ -202,8 +209,10 @@ export default [
             await sees(true);
             const FIXED = "export default (k) => ({ draw(g, t) { k.set(g, 'ville'); k.put(g, 'robot', { x: 500 + t * 200, size: 400 }); } });";
             await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: `Lina is not there: write shots/01-town/shot.mjs: ${FIXED}` }, { picture: 77, what: 'no such picture' }] }) });
+            // What the page gave and what the model answered, for the day it fails: a look that ends with nothing says nothing (GitHub's Mac, run 53081760845, one time in many).
+            await h.eval(() => { const w = /** @type {any} */ (window); const k = w.LolChat.app.ask; const was = k.json; w.__told = []; k.json = async (/** @type {any} */ o) => { const r = await was(o); w.__told.push([o.task, r.ok, r.error && r.error.kind]); return r; }; w.addEventListener('message', (/** @type {any} */ e) => { const s = e.data && ((e.data.lolFilm || {}).sheet || (e.data.lolMotion || {}).sheet); if (s) w.__told.push(['sheet', String(s.url || '').length]); }); return true; });
             await say(`write shots/01-town/shot.mjs: ${SHOT}`);
-            const twice = await until(h, (s) => !s.busy && s.checked && !s.owed && /twice/.test(s.look), 60000);
+            const twice = await until(h, (s) => !s.busy && s.checked && !s.owed && /twice/.test(s.look), 60000).catch(async (/** @type {Error} */ e) => { throw new Error(`the looks: ${JSON.stringify(await h.eval(() => /** @type {any} */ (window).__told))}\n${e.message}`); });
             h.eq(twice.states[0], ['01-town', 'made'], JSON.stringify(twice.faults));
             const all = await users(); const looked = all.filter((/** @type {string} */ x) => /The farm's model looked at small pictures of the film/.test(x));
             h.eq(looked.length, 2, JSON.stringify(all)); h.assert(/shot 1 of 2, “The town”, in shots\/01-town\/shot\.mjs, [\d.]+ s after it starts: Lina is not there/.test(looked[0]) && !/no such picture/.test(looked[0]), looked[0]);
@@ -228,7 +237,7 @@ export default [
             h.eq([(await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length, await h.eval(() => /** @type {any} */ (window).__sheets)], [3, 2, 1]);
 
             // The person sees it look, and stops it: no answer is waited for, nothing is sent, and it does not start again.
-            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }), askDelayMs: 6000, streamRate: { tickMs: 400, perTick: 1 } });
+            await h.mock.state({ codeReply: JSON.stringify({ faults: [{ picture: 1, what: 'x' }] }), askDelayMs: 30000, streamRate: { tickMs: 400, perTick: 1 } });      // longer than all that is done meanwhile, on a slow Mac too: it is stopped, never waited for
             await say(`write shots/01-town/shot.mjs: ${FIXED}`);
             await until(h, (s) => s.looking, 60000);
             await h.screenshot('k51-b-looking');
@@ -237,7 +246,7 @@ export default [
             // The film plays meanwhile: a real press on its Play button, inside its own page, and the second shot comes.
             const play = await h.eval(() => { const r = /** @type {HTMLElement} */ (document.querySelector('.film-page')).getBoundingClientRect(); return { x: r.left + 24, y: r.top + r.width * 9 / 16 + 28 }; });
             for (const type of ['mousePressed', 'mouseReleased']) await h.cdp.send('Input.dispatchMouseEvent', { type, x: play.x, y: play.y, button: 'left', clickCount: 1 });
-            h.eq(await h.waitFor(() => (document.querySelector('.film-shot:nth-child(2).is-now') ? window.LolChat.debug.film.state().looking : null), { timeout: 5000 }), true, 'the film plays while the model looks');
+            h.eq(await h.waitFor(() => (document.querySelector('.film-shot:nth-child(2).is-now') ? window.LolChat.debug.film.state().looking : null), { timeout: 20000 }), true, 'the film plays while the model looks');
             await press(h, '.film-look-stop');
             const stopped = await until(h, (s) => !s.looking && !s.owed);
             h.eq(stopped.look, '', 'stopped: nothing more is said');
@@ -245,8 +254,7 @@ export default [
             h.eq((await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length, 2, 'and nothing was asked of the agent');
             // A list changed by hand is no turn of the agent: no look.
             const n = (await asked()).length;
-            await fill(h, '.film-style-now', 'neon');
-            await until(h, (s) => s.checked && s.film.style === 'neon');
+            await neon(h);
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
 
             // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 1.5 here.
@@ -372,7 +380,7 @@ export default [
             h.assert(await share(10) > 0.02, `a ball in the red of “mer”: ${await share(10)}`);
             await h.screenshot('k51-d-3d');
             // Another style: the same shot, in the other film's colours. Nothing is asked of the agent.
-            await fill(h, '.film-style-now', 'neon'); await until(h, (s) => s.film.style === 'neon' && s.checked && s.pictures.length === 2);
+            await neon(h); await until(h, (s) => s.pictures.length === 2);
             for (let i = 0; i < 40 && await share(334) < 0.02; i += 1) await new Promise((r) => setTimeout(r, 150));
             h.assert(await share(334) > 0.02, `and in the pink of “neon”: ${await share(334)}`);
 
@@ -808,7 +816,7 @@ export default [
 
             // They are in the film's list, a person sees them and takes one out, and an agent that writes the list again does not lose them.
             h.eq((await st(h)).film.shots[0].changes.map((/** @type {string} */ x) => x.slice(0, 13)), ['Close on her ', 'And it snows.']); await h.screenshot('k51-i-asked-before');
-            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1);
+            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1); await h.waitFor(async (/** @type {string} */ p) => (JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).shots[0].changes.length === 1 ? true : null), { args: [(await st(h)).projectId] });      // written down too: a message sent before that gives the line back (MOTION_IDEAS_PLAN, seen on the way)
             await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `linger. More snow, please. write film.json: ${LIST}`); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 40000);
             h.eq((await st(h)).film.shots[0].changes, ['And it snows.']); const talk = (await looks()).pop() || ''; h.assert(/newest and strongest[\s\S]*More snow, please/.test(talk), talk);
         },

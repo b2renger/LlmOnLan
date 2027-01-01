@@ -2,9 +2,9 @@
 // TRIAL_PLAYWRIGHT: the cli.js of @playwright/mcp 0.0.88 (npm install --ignore-scripts, in a folder of its own; nothing else is fetched).
 const fs = require('fs'), http = require('http'), path = require('path'), { spawn } = require('child_process');
 const need = (n) => { if (!process.env[n]) { console.log('set ' + n); process.exit(1); } return process.env[n]; };
-const REPO = need('LOL_REPO'), WORK = need('TRIAL_WORK'), PW = need('TRIAL_PLAYWRIGHT');
+const REPO = need('LOL_REPO'), WORK = need('TRIAL_WORK'), PW = process.env.TRIAL_PLAYWRIGHT || '';
 const ELECTRON = path.join(REPO, 'shell', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'Electron.app/Contents/MacOS/Electron');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
+const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
 /** The project's own server, as the Preview's: this computer only, that folder only. */
 function serve(dir, hook) {
     return new Promise((ok) => {

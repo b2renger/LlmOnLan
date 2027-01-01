@@ -9,6 +9,110 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
+- **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
+- **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
+- **Corrected in the scenarios only** (`k51-b`, `k51-d`, `k59`): `neon()` waits for the new page's own check. The step that was red takes 0.1 s in place of 3.6 s, here without the card.
+- **What it was not:** the graphics process of GitHub's Mac dies during `k51-b` in 8 of the 9 whole runs whose log is kept, green ones too. Ended here on purpose at about 20 moments of the scenario, it was green each time. 151 scenarios in one client leave no graphics memory behind (263 MB at most, back to 81). Why it dies there is not known; filed.
+- **Before and after:** the scenario as it was, 20 times on GitHub's Mac (run 53104743778, `a872ce3c`): 7 red. Six are this wait.
+- **The seventh is another thing:** the second shot did not come within 20 s of a real press on Play. That window drew nothing at all: Chromium's own picture of it had failed twice just before (12 s), while its scripts answered. From the lengths of the runs, it stopped within several seconds of the death of the graphics process of the *other* client of that Mac, which shares the virtual graphics card. No other run kept in a log has that note (*screenshot unavailable*). Not made again here: this computer's card does not do it.
+- **Learnt:** time each step before blaming what stands next to the red in the log. A wait that ends in 0.0 s has read the state before.
+
+## 2027-01-01 (08:06), by day: **`k61-b` red once in 12 on GitHub's Mac: the scenario left the film too early; nothing of the product**
+- **The survey** (run 53101220618, `e06f970c`, three Macs): 26 scenarios, 327 runs, 326 green. `k65` is green 40 times of 40 with its correction (8 red of 40 before it).
+- **The one red,** `k61-b`: *3 requests, 3 pictures: the looks were sent*. Its last step waited for the film to be done, and a film reads as done for about 5 ms between a look and the correction it asks for (the states written down here at each step). Left in that instant for LOL Vibe, the film makes no second look: three looks in place of four.
+- **Shown to be the test:** made to catch that instant each time, it gives the same words; with a second of rest after it (`quiet`, as the other steps of the scenario have), it is green at the same forced instant.
+- **Looked for in the product:** a person who opens another film, or a new chat, in that very instant. The correction is dropped and nothing is sent to the other conversation (tried both here).
+
+## 2027-01-01 (07:49), by day: **Things lost in the colour behind them: the pieces of one thing counted as one, and the pass mark is not met** (a measure; nothing of the product changes)
+
+- **What it is for:** step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films already judged. The rule, its threshold (from made-up pages) and the pass mark were written at 07:12, before the run ([rule.md](spike/runs/motion/seen/rule.md)).
+- **The result:** 4 of the 10 shots found, 8 of the 18 good ones named. It takes 7, and at most 2. The table and the causes: [RESULTS](spike/RESULTS.md), the last section.
+- **A fault of the first measure, of 06:34:** it also looked while one shot passes into the next, where the film draws both. Its *7 found, 7 good ones named* is 5 and 4 without those moments (7 and 8 at a share of 40 %), and four of its finds came from them.
+- **What the pictures say** (20 looked at, full size): seven of the eight good shots named are white on the cream page, which can be read (looked at again without the outline drawn on them); an egg lost whole on its disc is not named, because the hand around it is seen.
+- **The tool:** `seen.cjs` follows things, leaves out the passage and the black at the end, and draws the outline it found on the picture (`node made.cjs <folder> <out>` checks it on pages whose answer is known). Two runs gave the same figures, byte for byte.
+- **The pieces are not the cause:** run again with each shape by itself, the tool finds 7 and names 9. With a smaller distance between the colours (3 in place of 9), it finds 6 and names no good shot, with the pieces as one or not.
+- **Left:** that smaller distance was chosen after the result, on the same films: it needs new films and a new blind reading before anybody builds on it.
+
+## 2027-01-01 (07:44), by day: **a fifth correction joins v0.2.39: a button of a person's own colours that showed for an instant; and the scenarios once red are asked again on three Macs**
+- **Seen on GitHub's Mac** (run 53097778864 on `51d4894d`, 529 of 530): `k63-a-persons-own-colours…` found the button *My last colours* in a form that had none to give.
+- **Why:** the form opens first, then asks the store whether there are last colours, and its button was there until the answer. Pressed in that instant, it does nothing. On a quick computer nobody sees it.
+- **Corrected in `film-colours.mjs`:** the button is hidden until the store says that there are some. The scenario slows the store by 400 ms: red 2 times in 2 on the code before, green 3 times in 3 after.
+- **`mac-one` runs over three Macs now** (each takes one line in three of `what.txt`), so that 26 scenarios can be asked 12 times or more in about 25 minutes: the 22 that were red at least once in GitHub's last runs, and the five corrected for this version.
+- **The fourth correction, watched with the agent's real program** (its unit run twice, each step written down): a compaction during a reply is counted when it begins, its outcome brings the count back to 0, and the reply ends about 8 ms after, with no wait; one asked by hand is not counted. That had only been read in the code.
+
+## 2027-01-01 (07:19), by day: **v0.2.39 takes four corrections; GitHub's Mac, asked the same scenarios many times, shows one of them one time in five** (`51d4894d`, then `e06f970c`)
+- **Three first** (`51d4894d`: `356ca5b1`, `51825618`, `d0d4f8dc`, brought from `next-240` with nothing else of it). On the code before, the two new checks are red (the drawing once in once, *press Project* 2 of 2); on this one, 2,617 units in one process and 530 scenarios of 530 here.
+- **`mac-one` on that commit** (run 53097778983): the three scenarios, 20 of 20 each. **`k65`, asked with them because it had been red once there, was red 8 times of 40,** always in the same words: the reply done, and no line that says that the agent's memory was compacted.
+- **So a fourth correction joins** (`e06f970c`, the entry below on `k65`): the cause is ours, and the feature is new in this version. An agent had found it by reading, and made it happen in a unit, while the Mac ran. 2,620 units in one process, 0 failed, 1 skipped.
+- **Learnt:** 39 green runs of 39 on this computer said nothing; the same scenario 40 times on the slower computer said it in 13 minutes. A scenario red once goes through `mac-one` at once, before anybody looks for its cause here.
+
+## 2027-01-01 (07:13), by day: **the line that says the agent's memory was compacted could be lost** (`k65`, red once in about 40 runs here, 8 times in 40 on GitHub's Mac; branch `k65-cause`, for v0.2.39)
+
+- **Seen twice:** on GitHub's Mac (run 53054962795) and on this computer, in the whole harness of `next-240`. The reply was done, with no line under it and no word in its steps, after the second that the compaction takes.
+- **Why, in the product** (`studio.ts`): what became of a compaction comes by the plugin's own channel, the end of the turn by dsh's stdout, and nothing keeps the order of the two. Read the other way round, the turn was over and the record was dropped without a word. The memory itself was compacted. In nearly all of the green runs too, the plugin's very next message came after the end, 1 or 2 ms later.
+- **How rare for a person:** dsh asks the model again after a compaction by itself (read in its `dsh-compaction-basic`), so a whole request lies between the two; our stand-in ended the turn at once. The likeliest loss is the sentence that says it could not be compacted, when the next request fails at once.
+- **Corrected:** the beginning of a compaction is counted on stdout, where it keeps its order with the end of the turn; while one is owed, the end of the reply waits for what became of it, two seconds at most. Stop never waits, nor the death of the agent, and a turn with no compaction ends as before. Not chosen: to keep the ended turn's id for the late record, as the page no longer listens to a reply once it is done, and has saved it.
+- **Not covered:** long results only shortened (`compaction/prune`), where nothing says on stdout that a word is owed. dsh asks the model after that too, and the stand-in now leaves 50 ms there.
+- **Checked:** three new units in `agent-memory` (the whole channel 300 ms and 1.5 s late, also with a goal; never told, and the agent that dies meanwhile; Stop during and after the compaction): 3 red on the build before, the file 14 of 14 three times after it, one of them the real dsh with a scripted model; `studio` 88 of 88.
+
+## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
+
+- **Seen on GitHub's Mac** (second attempt of 53089610613): `k24-plan-first-changes-nothing-until-go-ahead` read the empty chat's text, and it pointed to *Project* although the chat had just been bound to one.
+- **Why:** `follow` reads the chat's record from the store; begun before the panel binds the chat and ending after, its old answer was painted over the right one, until the next reading (about 12 ms with a reading slowed by 400 ms).
+- **Corrected in `project-panel.mjs`:** a reading begun before the panel's last word does not speak. The scenario slows the reading and watches every change of the text: 2 of 2 red on the code before, 2 of 2 green after. A first version of that check looked every 4 ms and missed it; thrown away.
+
+## 2027-01-01 (06:43), by night: **v0.2.39 is not offered: GitHub's Mac is not green** (`375811b2`, run 53089610613, two attempts)
+
+- **On this computer, all of it passes on that commit:** 2,616 units in one process, 530 scenarios of 530, the packed client's release check, a data folder of v0.2.38 opened by it.
+- **On the Mac:** 529 of 530, then 528. Three scenarios, red once each, green in the other attempt; none of them had been red there for these reasons before.
+  - `k5-creative-write-boxes…`: very likely a fault of the product, made again in a unit and corrected on `next-240` (`356ca5b1`).
+  - `k51-i…`: the race already filed. The line that came back (*Close on her face, with a yellow scarf*) is the one the scenario had just taken out. `next-240` waits for the disk in the test; the race itself stays, for somebody who sends within milliseconds.
+  - `k24-plan-first-changes-nothing-until-go-ahead`: the empty chat still said *press Project* in a chat just bound to a project. **Settled at 06:48:** `follow` in `project-panel.mjs` reads the new chat's record; begun before the panel binds the chat and ending after, its old answer won for about 12 ms, until the next reading. Made again here with a reading slowed by 400 ms (2 of 2 red), and corrected: an answer older than the panel's word does not speak (2 of 2 green). On `next-240`, `d0d4f8dc`.
+- **Decided with the advisor:** no offer on that; the owner tests on a Mac. The corrections join v0.2.39 in one commit and every check is done again on it. The rule for what may still be red on the Mac is written before that run: [plans](plans/README.md) ▸ *Client v0.2.39, first*.
+
+## 2027-01-01 (06:35), by night: **v0.2.40's scenarios, a class rehearsed, and a program that looks for things lost in the colour behind them** (documents and a measure; nothing of the product changes on `main`)
+
+- **`next-240`, every scenario run on this computer:** 529 of 530 green, and `k65-the-memory-of-the-agent…` red once, then green 39 times of 39 (ten of them in the order of the red run). Its cause is not found; it was red once on GitHub's Mac too, on 31 December. Not run at GitHub yet.
+- **Then one more correction there,** a *Preview* whose closed page goes away before its picture (its own entry is on the branch): the 84 scenarios of the sandbox and the previews, all green.
+- **The class rehearsal** on the code of v0.2.39 (`rehearsal-2027-01-010524-2c.json`): two clients, no farm move, ready after 27.8 and 43.0 s, first answers after 28.7 and 32.5 s.
+- **Step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md):** of ten shots where a thing is lost in the colour behind it, the program finds seven; it names seven good ones of eighteen too. Kept to the letter of its rule, not good enough to act by itself ([RESULTS](spike/RESULTS.md), the last section).
+
+## 2027-01-01 (06:26), by night: **a drawing whose page went away before its picture is drawn again, once** (`picture-again`; it joins v0.2.39)
+
+- **Seen on GitHub's Mac** (the first attempt of 53089610613 on `375811b2`, 529 of 530): a *Preview* said *the sandbox ran it but there was nothing to photograph*, of a page that had drawn.
+- **Why, read in the code and made again in a unit:** the closed page that draws can go between its drawing and its picture, when it misses two pings of a second on a slow computer, or when another page's loop ends the process they share. A new one is started, which has drawn nothing; its picture was asked, or none at all, and the box blamed the code. That this is what happened on that Mac is likely, not proven: its log does not say it.
+- **Corrected in `host.mjs` ▸ `snapshot`,** for the *Preview* and the *Render* boxes alike: it remembers what `run` drew and in which page; asked of another one, it draws again there, once. The test fails on the code of before; 1,008 units of the sandbox, the graph and the Computer pass, and lint.
+- **What it costs:** a sketch that draws and then loops spends two of the three restarts that pause the sandbox for a minute, instead of one. A loop in its first lines spends one, as before.
+- **Also measured, nothing to change:** after our words on a cut reply, 12 answers of Qwen4 and 8 of Muse Glimmer, half of them with *in the language of my request* added: none came in English.
+
+## 2027-01-01 (06:14), by night: **does a window help LOL Vibe's agent? The measure is begun: twenty pages made and read again, 2 tried in the window** (nothing of the product changes)
+
+- **What it is for:** step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md). The window is built only if at least four fewer pages of twenty are left with a fault than after reading again. Requests, lists and rules were committed before any page (449d9bc9).
+- **Done:** 20 pages made, 20 read again and corrected from a copy (17 changed), 2 tried in the window and corrected from another copy (1 changed), by the product's agent on Qwen4; no run failed.
+- **Judged:** **2 pages in the three ways** (the memory game, the timer). Left with a fault, as made, after reading and after the window: 1, 1 and 1 (the timer); faults: 2, 1 and 1. The rule asks for twenty: it is not applied.
+- **The trial's window** (scripts only, `docs/spike/runs/vibe-browser/`) can now drag in a drawing and drag a card, answers a page's question and says so, says when a page saves or asks for a file, sets colours and sliders, and is a phone with a finger at 390 wide: 15 things of 15 on `window-test.cjs`. Its first try found that a finger landed beside its place on a page drawn small; corrected.
+- **To go on:** `measure/all.sh`, one command. Figures: [RESULTS](spike/RESULTS.md), the last section.
+
+## 2027-01-01 (03:39-05:40), by night: **Blender's window, the Unreal Editor and Twinmotion, asked the nine things that waited** (branch `mcp-windows`, for the version after v0.2.39)
+
+Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again by the program's own tools: RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion, asked nine things*.
+
+- **Good three times of three:** frame the chair, the vase to print (Blender); the house in autumn, the triangles (Twinmotion). **Two of three:** early morning, the dark lamp (Unreal). **One of three:** a render then warmer light (the lamp also made stronger, and said), the five birches, and their trunks go through the path (very likely because our scene has no ground beside it). **None of two:** the room of 6 by 4 m in Unreal (a third try began in the wrong level, by our runner, and is not counted).
+- **Corrected: a chat never offered Twinmotion 2027.1**, which Epic's launcher puts in the person's own folder under another program name (`appsDoor.ts`; its unit fails on the code of before; the real one is found here).
+- **Added: a few words to paste in the Unreal Editor's own *Instructions*** (Preferences ▸ *Creative apps* ▸ *Set up the Unreal Editor*): Open WebUI gives the model what a server says of itself and never our entry's description, and Epic's server says nothing. The room: 0 of 2 without, 3 of 3 with. **The owner has not seen it yet:** it is a new box in Preferences, and waits for their yes. The low sun: 2 of 3, then 3 of 3. Ten stairs, which the words were not written for: no difference.
+- **Left:** Epic's tools teach a name that its own `call_tool` refuses (63 of 252 calls); only something of ours between Open WebUI and the editor could put it right, which is a plan for the owner. The birches in a scene with a ground.
+- **Checked:** the whole unit suite after the code (2615 passed, one skipped), then again the files the last words touch (`shell-main`, `apps-door`, `docs`) and lint; an earlier version of the help's box looked at in a window, never the one that is there now. The sun's sentence in the words was put right after the runs and not run again. Not tried in a chat of Open WebUI itself.
+- **On `main`:** these words, the figures and the bench. The correction of Twinmotion is on `next-240`; the help of the Unreal Editor stays on `mcp-windows` until the owner's yes.
+
+## 2027-01-01 (05:40), by night: **a message being changed stays in sight; the final code of v0.2.39 is a new commit** (`375811b2`)
+
+- **Found by the whole harness on `38804451`, the commit that was to be the last:** 529 of 530, and `k60-the-rows-of-a-table-stay-on-this-computer` was then red 24 times in 24 when run alone, so it was no flake. The Up key in an empty message box opens the last message to change it; 48 ms later its box was out of sight.
+- **Why, measured frame by frame:** the messages that were never on the screen are counted for a guessed height (`content-visibility: auto`, `thread.css`). Opening the box shows some of them, they take their true height (20 and 0 px became 536 and 1,222), and everything under them goes down: the box went from 354 to 2,143 px, and the scroll did not move. The chat turns the browser's scroll anchor off for its messages, because it fights with following a reply.
+- **Corrected in one rule:** the anchor is given back to the message being changed (`.chat-msg[data-editing]`). The box stays at 354 px and the scroll goes from 707 to 2,496. `k60` says it by itself now: red without the rule (2 of 2), green with it (8 of 9; the ninth stopped earlier, next line). The ten scenarios of the scroll and of changed messages: 20 of 20.
+- **How old it is:** the two rules that make it are of 2026-09-21; it was not looked for on v0.2.38. Why the scenario passed until tonight is likely a matter of milliseconds (the harness clicks once the box has not moved for 25 ms), not proven.
+- **Not explained:** in that ninth run, a film just made was never checked: its page said nothing for 40 s, no picture and no fault. Once in about 45 runs of `k60` tonight; no other scenario showed it. The harness kept no trace, for it hides the errors that a scenario allows; on `next-240` it prints them when the scenario fails.
+
 ## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
 
 From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
@@ -21,6 +125,87 @@ From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothin
 - **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
 - **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
 - **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
+
+## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
+
+- **A true figure in a false sentence.** In the films' bench, the three films of the table end on *“Le mois le plus fort : octobre 2026, au total 38 023 entrées”*, over a big 38 023: October had 2 876. The agent writes the sentence from words in braces; nothing told it that `{max}` is the figure of `{top}`. What it is told of a table (`charts.mjs` ▸ `aboutTables`) now says so, and that the total has its own sentence. Measured on Qwen4 (spark-59f9), the same request, the two ways in turn: the two kept apart 4 times of 4, against once of 4 before (the last one: *“Le mois le plus fort : octobre 2026, 38 023 entrées en tout”*, over the bars). A unit holds the sentence.
+- **GitHub's Mac refused two scenarios of 530** on `ab5ec183` (run 53081760845), which its run before had passed. `p1-stop` looked for Send a moment after the row was done and before the seat was free: it waits for that, like the others. Then `k51-b` ended once with no look and no word. Run alone on a real Mac, 24 times each (`mac-one`, run 53085388987): `p1-stop` 24 of 24; `k51-b` 23 of 24, and the one that failed is another step, a film that had five seconds to come to its second shot while the model answers in six: both are longer now.
+- **Not explained:** the run in which no look came at all. It did not come back in 24 tries. The scenario now says what the page gave and what the model answered, for the day it does.
+
+## 2027-01-01 (01:36-04:49), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
+
+Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults and what was not checked: [RESULTS](spike/RESULTS.md) ▸ *LOL Motion: the films' bench*.
+
+- **The runner** (`docs/spike/runs/motion/films-bench.cjs`, its sentences in `films-bench.json`) makes one film in the real client, as a person gets it, and keeps its folder, the film as it was first drawn, a sheet of six moments a shot, the talk and the times; `count` says the words kept and every figure on screen.
+- **Twelve films:** no shot broke, every asked word is kept and every figure is right, but the three table films end on a sentence that gives October the total of two years. 18 shots of 44 can be shown as they are, with the repair of the arcs (below). The charts are good; what moves mostly is not. Drawn in 3 minutes, finished in 6 min 36 (medians): the corrections are more than half of the wait.
+- **Found on the way:** `path()` read an arc's flags inside its end point, and a drop of 14 pixels came out taller than a bowl (repaired in v0.2.39, on another branch). Reported, not repaired here: the classroom's stools have the colour of its floor; a correction whose cause is in `look.mjs` is undone and the agent not told; a pasted table is cut at a row with one cell; a label of the chart can hide its peak; the client says `en-US` on a French computer (repaired on another branch).
+- **Mistakes of mine:** the first two films were made in a folder whose name said *bench*, and the agent read it: they are set apart. The runner pressed *Leave it in the text* once, and there were two offers.
+
+## 2027-01-01 (04:46), by night: **LOL Motion: rows of a pasted table could go to the farm's model; the table is taken whole now** (for v0.2.39; found by the films' bench)
+
+- **The fault.** A table pasted in a sentence is offered as a table before the sentence goes, because its rows never go to the farm's model. Where “;” or “,” part the cells, a row with one cell filled (*août 2025;;*, a month with no figure)
+  ended the table there. With three rows or more under it a second table was offered, without its names. **With one or two, nothing was offered: they stayed in the sentence, and went to the model.** The same after an empty row (*;;*) or a name alone (*août 2025*), and for
+  some of them with tabs too. Only in the code of v0.2.39: no released client has tables.
+- **Corrected** (`firstIn`, tables.mjs): a line with no figure is of the table when a row of the same width follows, three such lines at most; an empty row parts nothing; a sentence does, and so do names over new rows. A last line with its name only is kept where “;” parts the cells,
+  and left where “,” does (*“Merci,”*).
+- **Measured.** Eight kinds of broken row, three separators, one or two rows over and none to three under: of 192 tables, rows stayed or a second table was offered in 85 before, in 13 now. Those 13 are two lines in all, which were never offered as a table. On 173,523 pieces of our own documents, code and films,
+  a table is offered in 1,757 places and 1,662 before: an offer too many asks a question, one too few sends the rows.
+- **Left as it is:** a table whose cells are parted by spaces is not seen as one, and two lines alone neither.
+
+## 2027-01-01 (04:28), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
+
+- **A person who writes in French could be answered in English** after *Try to fix the errors* (v0.2.38 too): this message is ours, and in English. Measured on the real coding agent, in one live conversation each time, a page asked in French and then our message: as it was, 2 of 4 in English with Muse Glimmer 1.5 and 0 of 4 with Qwen4; now, 0 of 4 and 0 of 4. After *Go ahead* under a plan: as it was, 0 of 4 in English with Muse Glimmer 1.5 and 0 of 4 with Qwen4; now, 0 of 4 and 0 of 4.
+- **So a last line quotes the person's first words** (`inTheirLanguage`, `projects/agent.mjs`), 80 letters at most, added at the press of the two buttons. *Answer in the language of my other messages* had failed in the one live conversation it was tried in. A film of LOL Motion, whose first message is ours, gives its language instead. `isGoAhead` knows its message with or without the line.
+- **Found beside, not corrected:** with *Plan first* on, Qwen4 wrote the plan itself in English 1 time in 8 to a request in French, with no message of ours before it (Muse Glimmer 1.5: 0 in 8). The words that ask for a plan are ours, and in English too. To look at for v0.2.40.
+- **A measure thrown away:** the first one started the agent again between the two messages without the recap the app gives then, so the agent had never read a word of French. Found because its *Go ahead* had no plan to carry out.
+- **The switch *Let the agent run commands*,** which waits for the owner's yes, was there unhidden between the building of the panel and its first painting: GitHub's Mac saw it once in 8 (`k59`, run 53077975058). It starts hidden.
+- **Films made before, drawn with v0.2.38's library and with this one,** four pictures a shot: 41 of 52 trial films are the same picture for picture, the eleven in matter and light among them (these on the graphics card, the others on the processor). The 11 others use what is new (a chart, an end in black, the letters' sizes), or had the giant circle.
+- **The farm's tests had one refusal since last night:** one of them reads a figure in the client's code, which had moved to another file. Corrected; nothing in the farm changes.
+- **GitHub's Mac on `94dda6f1` (run 53077974975): 530 scenarios of 530, and one unit refused,** the chart without 3D. It runs every file of units in one process, where ours runs them in five: `lol-cells` left its stand-in of a graphics card in the library, and the next file had it for its own. The test gives it back now, by a case that had none: after a card was reset, the next picture takes its prints to the new one. Every file in one process here too: 2616 passed, 0 failed, 1 skipped. And the whole harness here, on `10e6fab9`: 530 of 530.
+- **Tests:** two units; `k24-plan-first`, `k32` (the message as sent) and `k59` in the real client. The stand-in agent no longer acts out the words we quote.
+
+## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
+
+- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
+- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
+- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+
+## 2027-01-01 (03:51), by night: **a film of LOL Motion seen in a real Safari for the first time: ten shots of ten** (nothing to correct)
+
+- **Where:** Safari 27.2 on two of GitHub's Macs, `macos-15` (15.8.3) and `macos-26`, run 53077975058 on `94dda6f1`. Three charts, two clips, an animated drawing over a shot, matter and light, 3D, a photo with words, a photo in a style's tones; then the first six and the two photos once more in a drawn style, without WebGL.
+- **The pictures beside Chromium's**, looked at: the same. 0 to 0.9 % of the pixels are far (over 40 of 255), only in the shots with letters, at their edges: Safari smooths them another way. The table calls these *another picture*, because it keeps the one place that differs the most.
+- **So the two corrections made for Safari from its documents are right in it:** the tones of a photo made by hand (Safari has no canvas `filter`), and a drawing taken apart where `ImageDecoder` is missing.
+- **What it does not say:** those Macs give no page the graphics card's memory, for any project, so each canvas is asked of the processor and a WebGL canvas is copied by hand. Nothing on speed, on the card, nor on a person's Mac; the film was at 127.0.0.1, not at a network address.
+
+## 2027-01-01 (03:27-03:43), by night: **the film in GitHub's Safari, its canvases drawn by the processor** (branch `safari-trial`, tests only)
+
+The run on three Macs (`mac-one` 53075132169, on `21ecfba0`) settles what the entry below took from others: on a plain page, with no film, Safari 27.2 fails on `macos-15` and `macos-26` alike. On `macos-26-intel` it does not start.
+
+- **What fails, exactly** (it corrects the entry below: the canvases are not without a buffer): a canvas without `willReadFrequently` is drawn, and copied in another one, but the page may not read it back (`getImageData` and `createPattern` throw InvalidStateError, `toDataURL` gives nothing); the Mac's log says "IOSurface open failed (likely sandbox violation)" of the page's process. With that option everything is right. A WebGL canvas is drawn and read in WebGL, but its copy in a 2D canvas gives nothing after 15 s, even with the option. It probably takes the page's other canvases with it (WebKit ends a graphics process that does not answer): that would be why the clips, the photo and the drawing were black too. The film without WebGL, below, is what will tell.
+- **So the trial opens the film once more, through a relay of its own** (`relay` and `LINE` in `safari.mjs`): one line put first in the page makes each 2D canvas ask `willReadFrequently` and copies a WebGL canvas by hand, with `readPixels`. And once in a drawn style without WebGL at all, which a WebGL that fails cannot spoil. Both are asked before the ordinary plain page, which ends with that copy. Chromium plays both too, for the comparison, and a plain page is asked with the same line. The product is not touched.
+- **Looked for and not taken:** a setting of Safari. WebKit reads some of its own from `defaults` ([WebPreferencesCocoa.mm](https://github.com/WebKit/WebKit/blob/d953bbedb514f5e274f9fa2465a8bc75391e891a/Source/WebKit/UIProcess/Cocoa/WebPreferencesCocoa.mm)), but only those marked `defaultsOverridable`, and neither `CanvasUsesAcceleratedDrawing` nor `UseGPUProcessForCanvasRenderingEnabled` is; Apple [names](https://developer.apple.com/documentation/webkit/about-webdriver-for-safari) no such capability of `safaridriver`, and says that its windows do not follow the user's settings. Safari Technology Preview was seen to draw a page on `macos-26` by another project; not tried: it is not the Safari that people have.
+- **Checked on Windows:** against a stand-in for Safari that fails as those two Macs did, and loses its canvases (supposed, not seen): the same film, ten shots of ten like Chromium's, and the film without WebGL, eight of eight; the two ordinary columns are then not asked, with the reason. Against a stand-in that is well: all four are asked. The relay by plain requests: one line, before the film's program; the page's key, its policy, its files and its table as the studio gives them. The first lines of the table from the Macs' own answers. **Not checked:** the two new columns in a real Safari.
+
+## 2027-01-01 (03:42), by night: **a round shape in a film is never drawn three times its size again** (for v0.2.39; the fault is in v0.2.33 to v0.2.38)
+
+- **Seen on the films' bench:** two drops in a bowl came out as discs taller than the bowl, and the agent lost about six minutes looking for its own mistake. It had written a right circle, `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z`; the library's `path()` made it 315 × 211 in place of 98 × 98.
+- **Why:** an SVG arc is seven numbers, and two of them are flags that may be glued to the next one. `ARC` in `lol-shapes.mjs` read the first five and stopped, so the next search could begin inside the arc's own end point: the figures 1 and 1 of 118 passed for flags. It reads the seven now.
+- **How often:** of 20,000 circles in whole numbers, 532 were wrong written in two arcs, 1,961 in four glued ones; none and none after. The bench counted more with decimals (28 % with coordinates as a program computes them).
+- **Test:** `lol-motion.test.mjs`, the circle above and 400 others written both ways; red before, green after.
+
+## 2027-01-01 (03:31), by night: **a shared film opened on a real second computer; Safari at GitHub says nothing of ours yet; a chart without 3D says what to do** (for v0.2.39)
+
+- **A second computer, for the first time.** The trial film of ten shots, served by the client's own share on this computer (10.10.17.145), opened by Firefox 161 on one of the Sparks (10.10.16.218, Linux, another part of the network), driven from here. Eight shots are drawn, pictures looked at one by one: three charts, two clips, an animated drawing, a photo with words, a photo in the tones of a style. The two that need 3D say so: a Firefox without a screen has no WebGL there. Seen on the way: a film that its owner never looked at lacks three.js on the share (the library is copied at their first look, never by somebody else's). No person meets that: the panel draws every film.
+- **GitHub's Mac, the three corrected scenarios:** 24 of 24 (run 53075132169, two clients at a time).
+- **Safari at GitHub** (the same run, three Macs): on `macos-26-intel` it never started; on `macos-26` it draws no plain page; on `macos-15` (Safari 27.2) a plain page is drawn, but every canvas that the graphics card would draw is refused, with no film in it ("The object is in an invalid state", "likely sandbox violation"). So the film's columns there say nothing of a person's Mac. The canvases drawn by the processor do work: a round with those only is the next trial.
+- **Corrected, seen on the Intel Mac, which has no 3D:** a chart in *Matter and light* said only "the chart could not be drawn", because a chart hides every error that could quote a cell of the table. The two sentences that are ours alone (no 3D in this window: take another style; the 3D has stopped for some minutes) now pass. A unit, red before. Seen again in that Firefox: the chart says *take another style*.
+
+## 2027-01-01 (03:25), by night: **the joined code of v0.2.39 through every check; three tests made right for a slow Mac** (tests only)
+
+- **Here, on `56dd8730`:** build, lint, 2,614 units (1 skipped), and 528 of the client's scenarios of 529. The one that failed, `k59` (the agent asks to run a command), is a test that opened a second project in the same page; it takes a page of its own now.
+- **GitHub's Mac, on `6d32676f`** (run 53070433464): every unit, and three scenarios refused. `k59`, the same. `k68` chose *Your colours…* with the End key, which chooses nothing in a menu of a Mac: by its first letter now, as `k63` does. `k51-q` made the model slow by a wait *after* its answer, when LlmOnLan had already let the agent go: on that slower Mac the press of *Redo this shot* then left, rightly, and the test expected a refusal. The stand-in model itself is slow now (`askDelayMs`). The program had no fault in any of the three. All three pass here.
+- **The release check opens a ready-made film** in the packed client, and compares its language with the computer's (`release-check/run.js`): its programs, its page and its letters are files of the package, and nothing else would see one missing.
+- **The language of the agent's answers, measured** (a new film, a correction LlmOnLan asks for, a request in French; three times before and three after, on each farm model): before, one answer of 18 in English, to a correction of ours, on Qwen4; after, none. It is the fault of the walk of 03:04, and it is rare: the count alone proves nothing, the sentence costs four words.
 
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 
@@ -38,7 +223,6 @@ The first run on a real Safari (`mac-one` 53070433526, on `6d32676f`): six shots
 - **WebKit's source of that Safari** (branch `safari-7625.2.8.18-branch`, `d953bbed`) gives the same picture: `createPattern` throws InvalidStateError when the canvas has no buffer, `drawImage` draws nothing and says nothing, `getImageData` gives an empty picture, and a page waits up to 15 s for a buffer that does not come, which would explain the 16 s of five of our shots. There is no limit on the memory of all canvases together since 2023 ([265628@main](https://commits.webkit.org/265628@main)), only 16384 x 16384 for one.
 - **The trial now asks a plain page first** (`PROBE` in `safari.mjs`), each answer judged by a colour put there and read again, never by "no error"; an error comes back with its file and line; and the first line of the table says what the film's columns are worth. A picture of the window is read for its colours (a PNG, by hand: no dependency).
 - **Checked on Windows:** Electron's half, all drawn; and the WebDriver half against a stand-in, well, without memory for its canvases, with a white window, and with canvases that stop after a number: each gets its own first line (so does a page that is drawn before the film and not after it, from edited data). **Not checked:** the new questions in a real Safari, and our film in a Safari that draws. Nothing in the library was changed: nothing says that the fault is ours, and nothing yet says that the film plays in a person's Safari.
-
 
 ## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
 
@@ -155,7 +339,6 @@ MOTION_IDEAS_PLAN step 8, approved by the owner at 17:48. How it works, and what
 - **To know:** eight looks are 1.4 s apart in a shot of ten seconds: a flash between two of them is not seen.
 - **Not checked:** a real clip of ComfyQ or Blender; the farm's model told how to write such words; the ten clips on a graphics card; a Mac; EffectCraft and AniCraft on such a shot (the pictures they are given are the same with and without words, `k68`). **Not good enough yet:** one place for everyone, at the bottom left: on a tall picture a long title hides the lower half of it.
 
-
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
@@ -184,7 +367,6 @@ A reader of the candidate found them; none was in the way of a build, and no tes
 - Each piece was read and tested on its own branch. Four readers who wrote none of it read the joined code (`8325a8af`), each a part, while the computer had to stay calm: nothing ran but small Node programs.
 - **What is written against what is built:** no severe finding. Corrected: the agent's memory is also emptied by a message in another project (the card, tutorial 70, `client.md` and the owner's test 70 did not say it); *Use these colours* is not there for a new film, *Make the film* takes them (68); a line that is the total of a table is left out of the chart, the note said the opposite; tests 63, 69 and 70 and the Strata test expected things that do not happen.
 - **For the owner, before the release:** the card where a person says *Run it* promises that a command changes no file outside the project, without the exceptions the switch's own text gives.
-
 
 ## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
 
@@ -303,7 +485,6 @@ MOTION_IDEAS_PLAN step 3, approved by the owner at 17:48 with its privacy senten
 - **Found on the way:** a film shared on the network does not play today. Its page asks for `/lol-film.mjs`, and the share answers 404 (`share` gives no `extras`; the test asserts it as it is). Not changed here: what the network may get is not this step's.
 - **Joined to the cards of ComfyQ** (the entry below; 22:40): a card takes the film's real table in place of a stand-in, whole, read by main at Book. `k62` gives a table with a marked row through the box: before Book the mark is in no call to ComfyQ and no request to the farm; after it, in the one booking, and to the end of the scenario in nothing else.
 - **Run on this Windows computer:** all the units on Electron's Node at 22:13 (2,513 green, one skipped), those near the two corrections again at 22:22 (240); the lint; in the harness `k60` (both), every `k51`, `k53`, `p2-tree`, `k57`, `h0`, `k34`, `k59` (words), and `k60` again. On the tree joined to the cards, at 23:00: 317 units (tables, film, shots, cards, studio, projects, composer, schedule, edit), the lint, `k24` (the schedule), `k51-f`, both `k53`, `k62` and `k60-b`; the long `k60` passed before the rule of the 30 days, and again after it at 23:23, on `next-239` with the charts, the cards and the colours in. **Not run:** the whole harness, a Mac, the real client with a real model, a real copy from Excel or Google Sheets (the paste is text with tabs, as they give it).
-
 
 ## 2026-12-31 (21:38-22:10), by day: **told what is wrong in its picture, the farm's model corrects nothing**
 

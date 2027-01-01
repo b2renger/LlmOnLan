@@ -9,9 +9,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const on = { type: 'string', description: 'The mark of the element, like e4' };
 const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, properties, required });
 export const TOOLS = [
-    { name: 'open', description: 'Open the project\'s page in a hidden browser window, as a first visit, and read what a person sees: texts, buttons, links and fields, each with its mark. Every other tool here acts on that page and says what changed after. Only the pages of this project open.', inputSchema: obj({ page: { type: 'string', description: 'A page of the project; index.html if left out' }, width: { type: 'number', description: '390 for a phone; a computer if left out' }, fresh: { type: 'boolean', description: 'false: a reload, what the page kept in the browser stays' } }) },
-    { name: 'click', description: 'Click an element with the mouse, like a person. It says so when something else covers it.', inputSchema: obj({ on }, ['on']) },
-    { name: 'type', description: 'Write in a field (what it held is replaced), or choose in a list by the words of the choice.', inputSchema: obj({ on, text: { type: 'string' } }, ['on', 'text']) },
+    { name: 'open', description: 'Open the project\'s page in a hidden browser window, as a first visit, and read what a person sees: texts, buttons, links and fields, each with its mark. Every other tool here acts on that page and says what changed after. Only the pages of this project open.', inputSchema: obj({ page: { type: 'string', description: 'A page of the project; index.html if left out' }, width: { type: 'number', description: '390 for a phone, used with a finger; a computer if left out' }, fresh: { type: 'boolean', description: 'false: a reload, what the page kept in the browser stays' } }) },
+    { name: 'click', description: 'Click an element with the mouse (on a phone, tap it), like a person. It says so when something else covers it.', inputSchema: obj({ on }, ['on']) },
+    { name: 'type', description: 'Write in a field (what it held is replaced), choose in a list by the words of the choice, or set a slider, a date or a colour (#ff8800).', inputSchema: obj({ on, text: { type: 'string' } }, ['on', 'text']) },
+    { name: 'drag', description: 'Hold the mouse (on a phone, the finger) down along a way and let go: to draw, to move a thing onto another. Or press at one point of a drawing (a path of one point).', inputSchema: obj({ on: { type: 'string', description: 'The mark of the thing that is moved or drawn on; left out, the points are those of the window, as in the picture of look' }, to: { type: 'string', description: 'The mark of the place where it is let go' }, path: { type: 'array', description: 'Points [x, y] in pixels from the top left corner of on', items: { type: 'array', items: { type: 'number' } } } }) },
     { name: 'press', description: 'Press a key of the keyboard: a letter, Enter, Tab, Escape, Space, ArrowLeft…', inputSchema: obj({ key: { type: 'string' }, hold: { type: 'number', description: 'Seconds to keep it down (a game); at most 5' } }, ['key']) },
     { name: 'scroll', description: 'Turn the mouse wheel.', inputSchema: obj({ by: { type: 'number', description: 'Pixels, down; negative for up' } }, ['by']) },
     { name: 'wait', description: 'Wait, then read what changed.', inputSchema: obj({ seconds: { type: 'number', description: 'At most 30' } }, ['seconds']) },
@@ -48,7 +49,7 @@ lines.on('line', async (l) => {
     if (m.method === 'tools/list') return say({ id: m.id, result: { tools: TOOLS } });
     if (m.method === 'ping') return say({ id: m.id, result: {} });
     if (m.method === 'tools/call') {
-        const known = TOOLS.some((t) => t.name === m.params.name) || (process.env.TRIAL_PROBE && m.params.name === 'probe');
+        const known = TOOLS.some((t) => t.name === m.params.name) || (process.env.TRIAL_PROBE && ['probe', 'size'].includes(m.params.name));
         return say({ id: m.id, result: known ? await call(m.params.name, m.params.arguments || {}) : { content: [{ type: 'text', text: 'no such tool' }], isError: true } });
     }
     say({ id: m.id, error: { code: -32601, message: 'not here' } });

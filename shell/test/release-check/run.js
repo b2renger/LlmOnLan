@@ -571,6 +571,11 @@ async function main() {
             const press = (inBar, words) => `[...document.querySelectorAll('${inBar} button')].find((b) => b.textContent === '${words}').click(), true`;
             await ev(`document.getElementById('view-motion').click(), true`);
             const styles = await until('LOL Motion and the pictures of its styles', `(() => { const i = [...document.querySelectorAll('.film-styles img')]; return document.body.dataset.view === 'motion' && i.length && i.every((x) => x.complete && x.naturalWidth) ? i.length : null; })()`, 60000);
+            // One ready-made film, by its button: its programs, its page and its letters are files of the package, and it opens in the computer's own language (the app's page always says English).
+            await ev(`document.querySelector('.film-ready-row [data-ready="open-day"]').click(), true`);
+            const ready = await until('a ready-made film, every shot drawn', `(() => { const s = window.LolChat.debug.film.state(); return s && s.film && s.checked && s.states.length === 5 && s.states.every((x) => x[1] === 'made') ? { lang: s.film.lang, mine: window.lol.language, faults: s.faults.length } : null; })()`, 60000);
+            if (ready.faults || ready.lang !== String(ready.mine).slice(0, 2)) result.errors.push(`a ready-made film: ${JSON.stringify(ready)}`);
+            await ev(`document.querySelector('.film-back').click(), true`); await until('LOL Motion, its films', `(document.querySelector('.film-home:not([hidden]) .film-about') && true) || null`, 30000);
             await ev(`document.getElementById('view-chat').click(), true`);
             await until('LOL Vibe', `(document.body.dataset.view === 'chat' && document.getElementById('lolchat').offsetWidth > 0) || null`, 30000);
             await ev(`document.getElementById('view-docs').click(), true`);
@@ -597,7 +602,7 @@ async function main() {
             try { own.close(); } catch { /* gone with its window */ }
             await until('the Docs back in their tab', `(document.body.dataset.view === 'docs' && !!document.querySelector('#loldocs .docs-page h1')) || null`, 15000);
             result.tabs = { names, styles, tutorials: docs.n, ownWindow: page };
-            log(`tabs: ${names}; ${styles} styles in LOL Motion, ${docs.n} tutorials with ${docs.n - docs.without.length} pictures, the Docs in a window of ${page && page.w} px and back`);
+            log(`tabs: ${names}; ${styles} styles in LOL Motion, a ready-made film in "${ready.lang}" (this computer says ${ready.mine}), ${docs.n} tutorials with ${docs.n - docs.without.length} pictures, the Docs in a window of ${page && page.w} px and back`);
             await ev(`document.getElementById('view-computer').click(), true`);
         }
         const stray = fs.readdirSync(work);

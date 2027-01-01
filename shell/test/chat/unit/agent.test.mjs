@@ -3,7 +3,7 @@
 // answer, a step log and the edits; a turn ends as done, stopped, refused or "ran out of room" — never a silent
 // "done" with nothing in it; the recap keeps the newest turns; a model is trusted with edits only when measured.
 import assert from 'node:assert/strict';
-import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
+import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, inTheirLanguage, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
 import { profileFor, pickEditor } from '../../../renderer/chat/projects/models.mjs';
 import { offered } from '../../../renderer/chat/projects/offered.mjs';
 
@@ -310,6 +310,14 @@ export default (test) => {
     assert.equal(isGoAhead('Carry out the plan above.'), true);
     assert.equal(isGoAhead('  Carry out the plan above.\n'), true, 'spaces around do not matter');
     assert.equal(isGoAhead('Carry out the plan above, but in red.'), false, 'a changed message is planned again');
+    assert.equal(isGoAhead('Carry out the plan above.\nAnswer in the language of my own words: “Fais-moi une page.”'), true, 'with its line on the language');
+    assert.equal(isGoAhead('Carry out the plan above.\nbut in red'), false);
+    // Our two messages are in English: after one, the agent answered a person who writes in French in English (Qwen4 and Glimmer, 2027-01-01).
+    const u = (/** @type {string} */ content) => ({ role: 'user', content }); const a = { role: 'assistant', content: 'Answer in German.' };
+    assert.equal(inTheirLanguage('Fix.', [u('Fais-moi  une page\navec un minuteur.'), a, u('en bleu')]), 'Fix.\nAnswer in the language of my own words: “Fais-moi une page avec un minuteur.”');
+    assert.equal(inTheirLanguage('Fix.', [u('é'.repeat(100))]).length, 'Fix.\nAnswer in the language of my own words: “”'.length + 80, 'their first words, not their whole text');
+    assert.equal(inTheirLanguage('Fix.', [u('Make this film.\nAnswer in French.'), a, u('The film checked itself.\nAnswer in French.')]), 'Fix.\nAnswer in French.', 'a film of LOL Motion, whose messages are ours, says its language itself');
+    assert.equal(inTheirLanguage('Fix.', []), 'Fix.');
   });
 
   test('agent: outside the app (no door) the turn is refused in words', async () => {

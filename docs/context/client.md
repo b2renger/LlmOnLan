@@ -270,7 +270,8 @@
   Computer*, every `mcp__computer__*` tool (a second PreToolUse group, `^mcp__computer__`). Not in the runtime's key, so
   the plan and its *Go ahead* share one dsh session. The reply carries `planning: true` and two actions
   (`ui/project-panel.mjs`): **Go ahead** sends `agent.goAheadText`, which `isGoAhead` never plans (not while a seat
-  wait holds the slot); **Change the plan** focuses the message box and sets its hint (`agent.changePlanHint`) until
+  wait holds the slot). This message and the one of *Try to fix the errors* are ours, in English: the press adds a line that quotes the person's first words,
+  80 letters at most, and asks for their language (`inTheirLanguage`; a film of LOL Motion names its language instead); **Change the plan** focuses the message box and sets its hint (`agent.changePlanHint`) until
   the next reply starts or another chat opens. On the newest reply the two show without a hover, as buttons (Go ahead
   in the accent); an older plan shows neither (`css/thread.css`, `:has()`; G14, the owner 2026-11-23). Tests: studio unit (the fence, the marker's life,
   the real dsh refusing in its sandbox, and the tools the real dsh offers: a new one fails the test),
@@ -295,7 +296,7 @@
   where dsh compacts by itself (`compactsAt`, the same sum as dsh's: the smaller of 0.8 × window and window − reply − 4096), and amber above 0.8 of the way.
   *Compact now* is dsh's own `compactNow`, asked over the same channel (`lol:studio:compact`, `lol:studio:compact-stop`): refused while the agent works, and when the next message would start the agent again (the farm, the model or a switch was changed: `studio.ts` `needs`, one key for a message and for this): it would sum up for nothing, on the farm the person left. The chat's place is held meanwhile (a scheduled message is skipped), and Stop ends it with the memory as it was. **LlmOnLan makes no request of its own:**
   dsh asks the farm's model for the summary, from the same conversation, with 4,096 to 8,192 tokens for it, by the room of a reply, its thinking counted (`summaryRoom`; 4,096 up to v0.2.38, where a model that thinks long was cut and nothing was compacted, without a word). dsh's own compaction, and its shortening of tool results over 8,192 characters, are told too: a line under the reply (`compacted`, a message field: `[{before, after, trimmed, by, id}]`), and *What it kept*, the summary, which is
-  **not saved with the chat**: it can be read until the window is loaded again. The memory ends with dsh's process (Stop, another model, a switch, a message in another project or film, a restart): the ring is empty and the card says so. Tests: `agent-memory.test.mjs` (with the real dsh and a scripted model), the harness's `k65`.
+  **not saved with the chat**: it can be read until the window is loaded again. A compaction begins on dsh's stdout, as the end of the turn does, and what became of it comes by the plugin's channel: nothing keeps the order of the two, so the end of a reply waits for it, two seconds at most (`studio.ts` `Turn.owed`). The memory ends with dsh's process (Stop, another model, a switch, a message in another project or film, a restart): the ring is empty and the card says so. Tests: `agent-memory.test.mjs` (with the real dsh and a scripted model), the harness's `k65`.
   **The agent looks after the files** (built 2026-12-31, released in v0.2.38; [AGENT_COMMANDS_PLAN](../plans/AGENT_COMMANDS_PLAN.md)
   step 1), in LOL Vibe and in LOL Motion, with no switch and no question: one more tool, `files`: list (folders, sizes, dates), make a folder, move
   or rename, copy, delete, one act a call. A dsh plugin of ours (`studio.ts` `FILES_JS`, written as `lol-files.mjs` at every start), which does nothing: it asks

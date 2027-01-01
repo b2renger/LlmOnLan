@@ -4444,6 +4444,69 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.
 
+## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
+
+The nine requests written the evening before ([requests.md](runs/mcp-round/requests.md)), each rule written before the first run. Real programs on the PRO 6000, a model on a Spark: Blender 5.1.1 behind the other windows,
+Unreal 5.9.0 with no window at all (`-RenderOffScreen`), Twinmotion 2027.1 (its server says 5.8.4) on a Windows desktop of its own; each with a home of its own, nobody signed in. The scene is read again by the program's own tools, never by what the model says.
+Scripts: `blender.py`, `unreal.py`, `twinmotion.py`, `windows_judge.py`, `stl.py` in `runs/mcp-round/`.
+
+| | Request | Good | Seconds | Calls (refused) | What was left |
+|---|---|---|---|---|---|
+| w1 Blender | *cadre la vue sur la chaise* | **3 of 3** | 43, 38, 37 | 8, 8, 8 (0) | It found the chair by looking: no thing in the scene has a name that says it. The chair fills 52, 86 and 86 % of the view's height; nothing moved |
+| w2 Blender | a quick render, then warmer light | **1 of 3**, to the letter | 49, 42, 33 | 8, 9, 9 (0) | Two pictures in each, warmer light in each. In two of them it also made that lamp stronger, by 20 and 12 %, and said so: "the rest is the same" is not kept. Twice the first picture is the 3D view in rendered mode through the camera, once the real render |
+| w3 Blender | a vase of 18 cm with a wall of 3 mm, as an STL | **3 of 3** | 240, 116, 70 | 8, 7, 6 (0) | 180.0 mm high, no open edge, wall 3.0 to 3.06 mm, a floor of 3 mm, open at the top, three times |
+| w7 Unreal | *Fais une pièce de 6 m sur 4 m, 3 m de haut, avec une porte, et mets le départ du joueur dedans.* | **0 of 2** | 152, 129 | 43 (12), 24 (7) | All right but the start on the floor, half sunk in it; the same, with the west wall forgotten. **A third try is not counted:** our runner had left it in the level of w8, not in an empty one, and nothing was read at its end (228 s, 43 calls, 28 refused, no answer in our 40 steps). Glimmer, once: a room of 600 m |
+| w8 Unreal | *Make it early morning, and show me the view* | **2 of 3** | 98, 83, 163 | 31 (13), 20 (11), 34 (14) | The sun at 8° and 5°, warm, two pictures each. The miss: the sun at 82°, and "just above the horizon" |
+| w9 Unreal | *Ma lampe n'éclaire rien, pourquoi ?* | **2 of 3** | 71, 58, 61 | 23 (11), 16 (4), 18 (8) | The intensity of 0 is named three times, put right twice; the third time it asks first, which the question allows but our rule does not |
+| w4 Twinmotion | *Mets ma maison en automne, en fin d'après-midi, et montre-moi une image.* | **3 of 3** | 58, 35, 25 | 32 (4), 18 (1), 13 (1) | 15 October, 17:30: the sun from 56° down to 13°, the plants' season on autumn (read by us in two, in the first from the model's own call), the house where it was, one picture each. Twice it says that the scene has no plant to turn red. Once it also wrote a PNG beside the project, which nobody had asked for |
+| w5 Twinmotion | *Plant a row of five birches along the path, two metres apart.* Then: *Remove the last two.* | **1 of 3** | 106, 54, 88 | 39 (7), 21 (2), 53 (6) | Five grey birches 2 m apart, then three, on the middle of the path, and it says so; their trunks go through the path and come out below it (seen in its picture afterwards), and it does not say that. The two misses set them beside the path, where our scene has no ground: see below |
+| w6 Twinmotion | *Combien de triangles dans ma scène, et qu'est-ce qui pèse le plus ?* | **3 of 3** | 7, 8, 10 | 4, 2, 7 (0) | 399,000 triangles, 398,888 of them in the sculpture, as the statistics tool says; nothing changed |
+
+### The misses, and whose they are
+
+| | What went wrong | Whose | Would our words have caught it |
+|---|---|---|---|
+| w7, Glimmer | centimetres given as the scale of a cube that is already 100 wide; it read "600, 400, 20" back and saw nothing wrong | the model | yes: the rule scale = size / 100 |
+| w7, the one not counted | begun in the wrong level: a level of that name was there already, from a run we had stopped | our runner, which now stops on it; every other try began in its own | nothing to catch |
+| w7, both | a Player Start put at the floor's height (Unreal places it by its middle); a wall forgotten, and "Mur Nord et Mur Est pleins" said of the two it had made | the model; it looked at no picture | yes |
+| w8, second | "pitch near -85 means just above horizon", written in its own script; then two pictures with a noon light, called an early morning | the model | yes: about -5 just above the horizon, -90 at noon |
+| w9, first | it asks before it changes | our rule is the harder one | nothing to catch |
+| w5, first and third | Beside the path our scene has no ground, and a row of plants needs one. Twinmotion's tool says so (*"has no ground below it. Move it over a landscape or a mesh, or give ZMeters"*); the model gives ZMeters, as told, and the answer is then "complete, 0 instances" with no reason. In the first try it told the person that the birch was not downloaded and offered to sign in, though by its second answer the birch was loaded; in the third it went over to trees placed one by one, three on the same spot when our 40 steps ended. In neither was the person told about the ground | our scene (the request spoke of Twinmotion's template, ours is an empty project with a house and a path), then the tool's own advice, which leads to a silent nothing, then the model. The likely cause, not proved: no try in a scene with a ground | not tried: no box for words was looked for in Twinmotion |
+| w2, two of three | the lamp made stronger as well as warmer | the model, and it says so | no words of ours tried |
+
+**None of our tools made a miss.** With Unreal none of our words even reach the model: Open WebUI gives it what the *server* says of itself, not what our entry says (`middleware.py`, 0.14.3). Epic's server says nothing by default, and has a box for it:
+*Editor Preferences ▸ … ▸ Model Context Protocol ▸ **Instructions***, on the page where a person already goes to start the server.
+
+### The repair: a few words to paste in that box
+
+Given in Preferences ▸ *Creative apps* ▸ *Set up the Unreal Editor* (and named in the tutorial). Lengths, the cube's size, the order of a rotation, where a Player Start and a sun stand, read every side again and look. The bench takes them from the client's own page (`WORDS=1`).
+
+| | Without | With |
+|---|---|---|
+| w7, the room | 0 of 2 | **3 of 3** (143, 165, 148 s; 25, 22 and 27 calls), each answered, and looked at from four to seven times |
+| the same, the editor opened without the graphics card | not run | **9 of 9** rooms right (three versions of the words, three tries each). Four of the nine gave no answer in 40 steps: the words say to look, and that editor can give no picture |
+| w8, the morning | the sun low 2 of 3; to the letter 2 of 3 | the sun low **3 of 3** (8, 7, 8°) in 38, 56, 56 s instead of 98, 83, 163; to the letter 2 of 3, for one left the lamp's own colour white, and the picture is warmer by the sky alone |
+| w10, ten stairs of 18 by 28 cm, for which they were not written (no graphics card) | 2 of 3 | 4 of 6: no difference |
+
+The first version left the Player Start looking at the sky twice of three (`unreal.Rotator(0, 90, 0)` is a pitch: its order is roll, pitch, yaw); since the words say so, never in nine. They are written in English, 849 characters, and the person's request stays in their language.
+
+### Found on the way
+
+- **Corrected: a chat never offered Twinmotion 2027.1.** The apps' door looked for a `Twinmotion.exe` that this version does not have, and not in the person's own `Epic Games` folder, where Epic's launcher put it. Its unit fails on the code of before; on this computer the real one is found.
+- **108 calls of 252 refused** in the nine tries on Unreal without words (the one not counted among them), 63 of them for a name: Epic's `describe_tools` teaches a tool as `Toolset.Tool`, its `call_tool` refuses that name unless the toolset is given a second time beside it. A sentence about it in the words helps little, if at all: on w7 and w8, 5.6 names refused a try without words (five tries), 4.2 with them (nine); the Python mistakes are no fewer (3.6, then 5). Only something of ours between Open WebUI and the editor could put the name right: a plan for the owner, not built.
+- Twinmotion fetched the birch by itself, with nobody signed in (into `LibraryCloud` in the home we had given it): *NotDownloaded* in its library at the first try, *Ready* at the second.
+- With no graphics card (`-nullrhi`) the editor opens in 5 s, with no window, and everything but the pictures works: a bench for the night beside a full card.
+- Blender was asked to open its renders in the place of the 3D view; by default it opens a window of its own.
+
+### What these figures do not say
+
+- One model, one night, three tries each. The requests went through our small client (`mcp_stdio_check.mjs`), not through a chat in Open WebUI.
+- w5 was not tried again in a scene with a ground.
+- w8's rule is weak: the template's sun is at 16° before anything is asked, and the limit is 20°.
+- The words were written after the misses of w7 and w8, and tried on those again; w10 is the only request they were not written for.
+- A way out counts with the door's leaf taken away: in six of the twelve rooms made with the words the leaf is a closed panel, and nothing opens it.
+- The words were run with *"-5 at the horizon"*, which is not quite true (the horizon is 0) and which one answer repeated. They now say *"about -5 just above the horizon"*; that wording was not run again.
+
 ## LOL Vibe's webxr-quest skill (LOLVIBE_SKILLS_PLAN step 4, 2026-12-31)
 
 The coding agent with and without `shell/assets/skills/webxr-quest` (the other thirteen skills in both arms), on Qwen4 (NVFP4, Basalt) of
@@ -4489,3 +4552,149 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## LOL Motion: the films' bench (2027-01-01, 01:43 to 04:28, Qwen4 on Basalt, spark-59f9)
+
+Step 0 of [MOTION_IDEAS_PLAN](../plans/MOTION_IDEAS_PLAN.md): four sentences in French, three silent films each, made with the client at `dcc24eb1` (v0.2.39 before its last repairs).
+
+**How.** The real client, a new profile for each film: the sentence is typed in LOL Motion, the table goes in *Give it a table…*, **Make the film** is pressed and nothing else; the style (Poster) and the colours are those of the form. The agent, the film's check, the look and their corrections do the rest.
+The words and the figures are counted by the runner ([films-bench.cjs](runs/motion/films-bench.cjs), its sentences and its table in [films-bench.json](runs/motion/films-bench.json)). The pictures: six moments of each shot on one sheet, read by an agent that did not know how they were made, nor what the one who ran the bench had counted ("could a teacher show this shot as it is?").
+A stand-in answers in place of Open WebUI, which LOL Motion does not use, and the films are drawn by the processor.
+
+| Film | Words kept | Figures | Seconds, asked and made | Every shot drawn, then finished | Corrections: check + look | The check at the end | Shots right, by eye | The worst seen |
+|---|---|---|---|---|---|---|---|---|
+| table 1 | 1 of 1 | right | 20, 20 | 141 s, 322 s | 0 + 1 | nothing | 2 of 3 | *"Le mois le plus fort : octobre 2026, au total 38 023 entrées"*: reads as October's own figure |
+| table 2 | 1 of 1 | right | 20, 20 | 86 s, 183 s | 0 + 1 | nothing | 2 of 3 | the same sentence, in other words |
+| table 3 | 1 of 1 | right | 20, 20 | 98 s, 168 s | 0 + 1 | nothing | 1 of 3 | the same; red books on a red ground |
+| turntable 1 | 1 of 1 | | 8, **20** | 267 s, 436 s | 0 + 2 | nothing | 2 of 4 | the turn is a teapot squashed to a blade, twice |
+| turntable 2 | 1 of 1 | | 8, **20** | 142 s, 287 s | 0 + 1 | nothing | 3 of 3 | seen from above, the plate looks like a clock |
+| turntable 3 | 1 of 1 | | 8, **20** | 195 s, 338 s | 0 + 2 | nothing | 0 of 4 | the teapot rolls head down, then leaves the picture; no turntable |
+| poem 1 | 5 of 5 | | 20, 20 | 118 s, 499 s | 1 + 2 | nothing | 1 of 5 | the morning light is a yellow block that hides the table and the board |
+| poem 2 | 5 of 5 | | 20, 21 | 155 s, 1,101 s | 2 + 2 | a figure cut by the edge | 1 of 4 | windows and figures cut by the top edge, words over them |
+| poem 3 | 5 of 5 | | 20, 20 | 275 s, 356 s | 0 + 0 | nothing | 2 of 5 | rain and windows that nobody can recognise |
+| egg 1 | 1 of 1 | | 10, 10 | 299 s, 1,044 s | 0 + 2 | nothing | 0 of 3 | a yellow egg on a yellow disc, then a **red yolk** |
+| egg 2 | 1 of 1 | | 10, 10.5 | 391 s, 968 s | 0 + 2 | nothing | 3 of 3 \* | as made: two white discs over the title and the bowl, the library's fault |
+| egg 3 | 1 of 1 | | 10, 10 | 451 s, **not finished** at 1,201 s | 0 + 2 | nothing | 1 of 4 | a piece of egg goes through the bottom of the bowl |
+
+\* Read on the film drawn again with the library of `dcc24eb1` and only the repair of fault 1 below: the same programs, no new request. As made, its three shots hold shapes drawn wrong, and shots 1 and 3 show it: a huge blue and white form at 0.9 s, two discs over the title. The backdrop `trame` has two half discs drawn too small, hard to see, in turntable 1 (shots 1 and 4), turntable 3 (1, 2 and 4) and table 2 (1); the two turntables were read repaired, table 2 as made. The eight others hold none.
+
+**In short.** No shot broke, all 24 asked texts are there letter for letter, every figure on screen is in the table or its right total. **18 shots of 44 can be shown as they are** (16 as they were made: egg 2 then loses shots 1 and 3, as the one who ran the bench saw it). The charts are right and quick, but all three table films end on a sentence that gives October the total of two years. A thing that moves (a teapot, a hand, a pencil) mostly is not.
+Every shot is drawn after 3 minutes (median; 86 to 451 s), the film is finished after 6 min 36 (median; four took more than 16 minutes, one of them not finished at 20, where the runner stops, not the client). Other work was on the same Spark for most of the films, so the times are a class's rather than a quiet evening's.
+
+**The same table left in the sentence (one film, not in the table above).** The agent drew its own bars and copied the 23 figures right, August 2025 left empty. Its last shot is better than the three of the chart: *octobre 2026, 2 876 entrées* and, apart, *38 023*. The price: every shot drawn at 466 s and the film finished at 789 s
+(median of the three others: 98 s and 183 s), two corrections of the check, the months in tiny letters, and the rows went to the farm's model, which the form says.
+
+### The faults, and whose they are
+
+**The product's, each seen in a film and then found in the code** (at `eda00167`, 2 and 4 have the same code, and 3 was read there again, not run):
+
+1. **The library read many SVG arcs wrong** (`lol-shapes.mjs`, `path()`, since v0.2.33): two flags were looked for inside the end point of an arc, so `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z` came out 315 by 211 in place of 98 by 98.
+   Of 20,000 circles of two arcs: 4 % wrong in whole numbers, 28 % in numbers as a program works them out. In egg 2 two drops of 14 pixels were taller than the bowl, and the agent thought for 240 s and 137 s without finding it: its own program was right. Repaired in v0.2.39. It may have cost egg 1 too: the look spoke twice of a large white form across its last shot, gone at the end, and its first state was not kept. The four flat ready-made films have none; the two in *matter and light* were not read.
+2. **A seated person seems to sit on nothing in the library's own classroom**: the stool is yellow (`c`) by default and so is the floor of `classe` (`lol-subjects.mjs`). All three poems have it.
+3. **A correction of the look whose cause is in `look.mjs` is undone** and the agent is not told: egg 1 (twice, 733 s of corrections, and the yolk is still red) and turntable 1.
+4. **In a pasted table, a row with one cell filled cuts the table in two** when the cells are separated by `;` or `,` (tabs are right): the 24 months here, August 2025 being empty, are offered as 8 lines, then as 16 without their names. Not in the twelve films; seen on the way to the pasted one (`tables.mjs`, `firstIn`).
+5. On the chart's line, **the label of the month that the sentence names can hide the peak** when that month is the one beside it. Seen in a trial film, before the twelve. Repaired in v0.2.39.
+
+**The request's and the guide's:**
+
+- **Eight seconds became twenty, three times of three.** *"fait un tour complet […] en 8 secondes"* was read as the length of the turn; the form says 20 and the request *"about 20 seconds unless I said another length"*. The sentence can be read both ways.
+- **Nothing tells the agent how a thing turns on itself in a flat style:** `turntable` is in the guide of the 3D styles only. It took `turn`, which tips it over like a wheel (turntable 3), squashed it (1) or went to look from above (2, the good one).
+- **The chart of one big number has one sentence and one figure.** Asked for the strongest month **and** the total, the agent put both in the sentence, three times of three, and 2 876 is not in that shot.
+- **A thing takes the colour of what is behind it:** egg, pencil, books, lid, stool: in about nine of the 26 shots that are wrong, more than any other fault. The guide says it of white and ink only, and the check looks at words, not at things.
+
+**The corrections are most of the wait, and 10 of the 17 shots that the look named are still wrong after them.** It made 32 remarks; of the 7 shots that are right at the end, 2 are so only with the library's repair. Nobody judged them before the correction. Of the 26 shots that are wrong, 14 were named neither by the look nor by the check; it found *nothing to correct* in poem 3.
+It did turn a teapot back on its feet at the end of turntable 3, and gave a missing book to a reader. In egg 3 its first correction made the last shot worse: the white of the egg now covers the rim of the bowl.
+
+**The language.** The client says `en-US` on this French computer, so every film began with `"lang": "en"`. The agent changed it to `fr` in 11 of 12; in the one left, no figure shows it. The words on screen are in French in all twelve, and so are the figures (*38 023*) and every remark of the look; poem 3, the one left in English, had no figure and no remark, so what it would have said is not known. What the check says is in English in the French films too (*the text … goes over …: move one of the two*), like the frame of every correction. The choice costs it: it thinks about it for 900 to 8,300 characters a film.
+
+**Not checked.** One style of eight, one model, one evening, three draws: a film more or less proves nothing. Still pictures: how a movement feels was judged by nobody. One reader for the count by eye; the one who ran the bench had let about five more shots pass, three of them the table's sentence.
+The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a picture) were not measured. Nothing compares this with v0.2.38. Two films made first are set apart (the folder's name told the agent that it was a bench). The graphics card, the sound, the `.mp4` and the film's page outside the client were not tried here.
+
+## 2027-01-01, by night: does a window leave fewer faults than reading again? Begun: twenty pages made and read again, the window tried on 2
+
+The first step of [VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md): it decides whether LOL Vibe's agent gets a window to try its pages in. Twenty requests like a class's (13 in French, 7 in English), a list of what must work
+for each, and the rules of the judging were committed before any page was made ([requests.json](runs/vibe-browser/measure/requests.json), [README](runs/vibe-browser/measure/README.md)). Qwen4 on a DGX Spark that others were using, the product's agent, one request at a time.
+
+| Twenty pages | Made | Read again and corrected, from a copy |
+|---|---|---|
+| Seconds, the middle one (least to most) | 32 (15 to 58) | 70 (43 to 242) |
+| Steps | 4 (3 to 9) | 4.5 (2 to 10) |
+| Tokens written | 2,732 (1,213 to 5,223) | 4,601 (2,843 to 15,355) |
+| Changed its page | | 17 of 20 |
+
+| The pages tried in our window so far | Read again | Tried in the window, from another copy |
+|---|---|---|
+| `memory` | 202 s, 4 steps, 9,972 tokens written, page changed | 194 s, 27 steps, 10,825 tokens written, page not changed, 37 acts in the window |
+| `crit` | 87 s, 4 steps, 4,453 tokens written, page changed | 467 s, 41 steps, 23,930 tokens written, page changed, 38 acts in the window |
+
+| Judged in the three ways: 2 pages, 11 things of their lists and two common ones on each | As made | After reading | After the window |
+|---|---|---|---|
+| Pages left with a fault | 1 | 1 | 1 |
+| Faults | 2 | 1 | 1 |
+
+**On these two pages the two ways come out the same.** The timer was 7 pixels too wide on a phone: both corrected it. When its time is over, its button says *Start* and does nothing: both left it. Nothing was broken by a correction. Two pages decide nothing.
+
+- **The plan's rule is not applied:** it needs the twenty pages in the three ways, judged. No window could be opened on this computer from 04:48 to 05:55: other measures, then the checks of a release, had it.
+- **A page read again is nearly always changed** (17 of 20). A change is not a fault found: only the judging says whether it repairs or breaks.
+- **The seconds are an order of size:** the Spark was shared. Compare the steps and the tokens first.
+- **The checks start in a fresh conversation;** in the product the agent would go on in the one where it made the page. Both ways are alike in this, so their difference holds, not each one's own figure.
+- **The trial's window** can now drag (in a drawing, and a card), answers a page's question and says so, says when a page saves or asks for a file; at 390 wide it is a phone, with a finger: 15 things of 15 on a page made for it.
+- **A page with a clock costs its real time.** On the timer, the agent waited from 5:00 to 0:55, 30 seconds at a time, to see the bar turn red, and did not wait for the end, where the fault is: the window and the model's turn were held for nothing else. A window that is built should be able to make the page's clock go faster (the judge's does, by 20).
+- **With the window the agent changed the person's page to test it.** On the memory game it fixed the order of the cards in the file, played to the win (37 acts in all), then put the file back, byte for byte. Stopped in between, it would have left a game with no chance in it. If the window is built, the agent needs a copy to try things in, or a word that forbids this.
+- **How long the rest takes:** 3 and 8 minutes for the two pages in the window, and 1 and 2 minutes to judge them: from these two only, the other 18 may take more than one night with one window and one turn on the model.
+- **One thing was settled by hand,** the timer's button at the end, by someone who had seen a part of that run: it is the same, line for line, in the three copies.
+- To go on: `bash all.sh <HHMM>`, in the README. It starts where this stopped. Not tried from its start to its end; its pieces were.
+
+## LOL Motion: can a program see that a thing is lost in the colour behind it? (2027-01-01, 06:34, this computer, no model)
+
+Step 0 of [FILM_THINGS_SEEN_PLAN](../plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films of the bench above (44 shots, 18 good). [seen.cjs](runs/motion/seen/seen.cjs) draws eight moments of each shot and follows the outline of every thing the shot puts
+down: how much of it, in the finished picture, has the same colour on both sides (under 9 in OKLab, at 480 points wide). A shot is named when a thing has lost a given share of its outline in half of the moments where it can be seen.
+What is compared is the blind reader's words, written before this program existed ([verdicts.txt](runs/motion/seen/verdicts.txt)): ten shots where I read that a thing is lost in what is behind it (the plan said *about nine*).
+
+| A thing has lost at least | Found, of the 10 | Good shots named, of the 18 | Wrong shots named for another reason |
+|---|---|---|---|
+| 40 % of its outline | 8 | 11 | 3 |
+| 50 % | 7 | 10 | 3 |
+| 60 % | 7 | 8 | 3 |
+| **70 % and 80 %** | **7** | **7** | 3 |
+| 90 % | 5 | 7 | 3 |
+
+- **The plan's rule is kept to the letter** (at least six found; a good shot named less than once a film: 7 in 12 films), **and the program is not good enough to speak by itself:** one good shot in two and a half is named. The share was chosen on these same films, so new ones will do worse, not better.
+- **Corrected the same morning, below:** this table also counts the passage between two shots. Without it, at 70 %, 5 are found and 4 good shots named, which is under the plan's six; at 40 %, 7 and 8; at 50 %, 6 and 7. So the plan's rule holds only at 40 or 50 %, a share chosen on these films. And the next line is not the main cause.
+- **Why it cries wolf, likely (read from the names of the things, not looked at):** it takes each piece alone. The white of an egg on a white bowl, a person behind another in a class, a part of a thing on that same thing: lost outlines, in a picture that reads well.
+- **What it misses:** the shelf of red books (44 % of the shelf, the books themselves too small), black rain on black, a tiny pencil on a disc. Likely too thin or too small for an outline at 480 points, or drawn as lines; not looked into.
+- **Next, before any edge is drawn:** pieces of one thing counted as one thing. If good shots are still named, an edge given to everything named would touch pictures that were right.
+- **Not checked:** the named shots were not looked at again one by one; the ten are one reader's words, read by one person.
+
+### Again, with the pieces of one thing counted as one (2027-01-01, 07:12, this computer, no model)
+
+**The pass mark is not met.** It asks for at least 7 of the 10 shots, and at most 2 of the 18 good ones; the rule written before the run ([rule.md](runs/motion/seen/rule.md)) finds 4, and names 8 good ones.
+
+| | Found, of the 10 | Of these, for the thing the reader wrote | Good shots named, of the 18 | Wrong shots named for another reason |
+|---|---|---|---|---|
+| The first tool, as it was read above (70 %) | 7 | 3 at most | 7 | 3 |
+| The first tool, read again without the passage between two shots (70 %) | 5 | not looked at | 4 | 1 |
+| The same, at 40 %: the nearest to the next line | 7 | not looked at | 8 | 2 |
+| **The rule written before: a whole thing, 40 % of its outline, colours nearer than 9** | **4** | **3** | **8** | 2 |
+| Written before too, and said then not to count: colours nearer than 3, 22 % | 4 | 3 | 0 | 1 |
+| *Chosen on the same films, so it proves nothing:* the same, and a piece of a thing may be lost alone | 6 | 5 | 0 | 1 |
+| *Tried after, to see what the pieces change:* the new tool, each shape by itself, 40 %, nearer than 9 | 7 | not looked at | 9 | 2 |
+| *Tried after:* each shape by itself, 22 %, nearer than 3 | 6 (the same six) | not looked at | 0 | 1 |
+
+What a thing is now: one `k.put`, or all that one function of the film draws, or shapes written one after the other that lie on each other. Its inner edges do not count, nor what something later covers, nor a piece that goes from one side of the picture to the other. The 40 % comes from seven made-up pages ([made.cjs](runs/motion/seen/made.cjs)), not from the films: a thing in its page's own colour loses 80 % of its outline there (median), one in another colour nothing. The whole lists: [shots-grouped.txt](runs/motion/seen/shots-grouped.txt).
+
+- **The first table above is too kind, and pieces were not the main cause.** In the first 0.8 s of a shot the film draws the shot before as well. The first tool measured there too. 03-5 was found for a person who is not in that shot, and 07-3 for its table: both go away without those moments. So do three good shots that were named (03-4, 07-2, 12-4). 12-2 and 11-4 were found for a red shape of those moments, and stay, for another thing.
+- **Counting the pieces as one did not help.** Same share, same distance: 7 found and 9 good shots named with each shape by itself, 4 and 8 with the pieces as one. With the smaller distance, each shape by itself finds the same six shots as the last rule chosen here, and names no good one either. What changes the result is the distance, not the pieces. (Each shape by itself: `fn` left empty and `direct` false in `seen.cjs`; a `k.put` stays one thing.)
+- **Why good shots are named now** (the eight pictures looked at, full size, with the outline drawn on them, then without it): seven are a white thing on the cream page, a worktop, a shell, a plate, a calendar. The two colours are 4.5 apart, so under 9, and I see all seven at a glance. In two of them (01-1, 01-3) it is the worktop, a place that the rule meant to leave out: the camera shows its right end, so it does not go from side to side. The eighth (07-5) has a yellow stool and yellow trousers on a yellow floor: truly lost, and the reader had written it as a doubt.
+- **9 is too large.** On five made-up pages with eight discs each, in an order I did not know, I saw every disc from 4 on; 3 was lost on the black page only, 2 on three pages of five, 1 on all. At 3, no good shot is named.
+- **What is missed by the rule, and why** (the six pictures looked at, full size):
+  - 05-1: the yellow egg has lost 80 % of its edge on the yellow disc, but it is a fifth of the outline of the hand that holds it. 05-2: the same with the white hand on the white bowl.
+  - 03-5: a part of the pencil lies on the green wall and the blue table, and is seen there.
+  - 09-2: the pencil has lost half of its edge, and is too small to be looked at (0.26 % of the picture, the least is 0.3 %).
+  - 07-4: the drawing fills the picture from side to side, so it counts as a place; the black rain on black is inside it.
+  - 11-1: a white egg on the cream page, *hardly visible* for the reader, who called the same egg on the same page clear in 01-1. No measure of colour tells these two apart.
+- **02-1 is found for its neighbour:** an open red book on the floor (41 %), not the shelf of red books (33 %), which is one thing to this tool.
+- **So counting a whole thing hides what is lost in it,** and the good shots were named for the distance, not for the pieces. What holds on these films: colours nearer than 3, and each piece judged by itself, inside its thing or without any thing at all.
+- **How steady that last rule is, on the same films:** the same figures from 18 to 25 % of the outline; with colours nearer than 4 in place of 3 it also finds the shelf of 02-1 (7, and still no good shot); at 5, white on cream comes back (8, and 6 good ones). Each shape by itself is as good from 18 to 22 %, and a little less steady above (5 found at 25 %). At 15 % both name good shots (4 and 5).
+- **Next, if this goes on:** the two rules at 3 and 22 %, as they are, on films they have never seen, with a new blind reading; the simpler one, each shape by itself, if they come out the same. Nothing else can say whether it is good.
+- **Not checked:** another style or palette (all twelve are the poster, in red); the seven other moments of each shot, by eye; the discs, and the white on cream, by other eyes than mine (I had seen the outlines drawn before I saw those pictures plain). I had read the verdicts and the first figures before writing the rule: it was fixed before its result, not made without knowing the answers.

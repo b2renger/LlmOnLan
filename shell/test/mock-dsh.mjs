@@ -26,6 +26,8 @@
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
 //   "fill N"                           → the session holds N tokens more, as a long chat does (dsh's meter, in a few lines)
 //   "gets full"                        → before the first step dsh compacts the session by itself, 1 s; "gets trimmed": it only shortens what it read
+//   "told late N", "never told"        → from now on, what LlmOnLan's plugins say by their own channel comes N ms late, in its order; or never
+//   "then dies"                        → the process dies 0.1 s after the end of the turn
 // LlmOnLan's plugin lol-memory.mjs is loaded too, on a stand-in for dsh's meter and compaction ("Compact now": 1.5 s; nothing to gain twice in a
 // row, as on the real one; after "then no farm", the summary's request fails).
 // Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
@@ -161,6 +163,7 @@ async function goalTurn(sessionId, text) {
   });
   status(sessionId, 'running');
   event(sessionId, 'turn/start', { turn: 1 });
+  if (/gets full/.test(text)) await compactIt(sessionId, 1, 1000);
   await tool(sessionId, 1, 'create_goal', { objective: goal.objective }, () => { change('create', 0); return { text: JSON.stringify({ goal }) }; });
   if (/goal-maxtokens/.test(text)) {
     event(sessionId, 'turn/end', { turn: 1, reason: { kind: 'max-tokens' } });
@@ -193,8 +196,17 @@ async function goalTurn(sessionId, text) {
   }
 }
 
+/** The plugins' channel and stdout are two roads: nothing keeps their order, and a busy computer reads one before the other. */
+const sayNow = process.send && process.send.bind(process);
+function sayLate(text) {
+  const n = /told late (\d+)/.exec(text);
+  if (n) process.send = (...a) => { setTimeout(() => sayNow(...a), Number(n[1])); return true; };
+  else if (/never told/.test(text)) process.send = () => true;
+}
+
 async function turn(sessionId, text) {
   await loadMemory();
+  sayLate(asksNow(text));
   if (/Take this on as a goal/.test(text)) return goalTurn(sessionId, text);
   status(sessionId, 'running');
   event(sessionId, 'turn/start', { turn: 1 });
@@ -202,7 +214,7 @@ async function turn(sessionId, text) {
   s.talk += Number((/fill (\d+)/.exec(asksNow(text)) || [])[1] || 0);
   s.farm = !/then no farm/.test(text);
   if (/gets full/.test(asksNow(text))) await compactIt(sessionId, 1, 1000).catch(() => { /* dsh goes on */ });
-  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(0); }
+  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(50); }   // dsh asks the model next: never the end at once
   if (/crash/.test(text)) { await sleep(50); process.exit(3); }
   if (/slow/.test(asksNow(text))) await sleep(60000);
   if (/farm-full/.test(text)) {
@@ -252,6 +264,7 @@ async function turn(sessionId, text) {
   if (/late-end/.test(now)) await sleep(1500);
   event(sessionId, 'turn/end', { turn: 1, reason: { kind: 'completed' } });
   status(sessionId, 'idle');
+  if (/then dies/.test(now)) setTimeout(() => process.exit(3), 100);
 }
 
 /** A fresh session's prompt opens with the recap (agent.mjs buildRecap): what it says was done is not asked again. */
@@ -318,7 +331,8 @@ process.stdin.on('data', (d) => {
       const p = m.params || {};
       sessions.add(p.sessionId);
       send({ id: m.id, result: { messageId: `msg-${seq}` } });
-      let text = (p.contentBlocks || []).map((b) => b.text || '').join('');
+      // The person's first words, quoted for their language alone (agent.mjs inTheirLanguage): never acted out a second time.
+      let text = (p.contentBlocks || []).map((b) => b.text || '').join('').replace(/\nAnswer in the language of my own words: “[^\n]*”/, '');
       // DROP_TO_MESSAGE_PLAN: the pictures sent with the message, said back so a scenario can see they arrived.
       const pics = (p.contentBlocks || []).filter((b) => b && b.type === 'image');
       if (pics.length) text += ` [pictures: ${pics.length} ${pics.map((b) => `${b.mimeType}:${String(b.data || '').length > 100 ? 'data' : 'empty'}`).join(',')}]`;

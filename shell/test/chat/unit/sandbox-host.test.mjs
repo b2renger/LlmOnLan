@@ -380,6 +380,38 @@ export default (test) => {
     bare.sb.destroy();
   });
 
+  test('a drawing whose guest goes away before its picture is drawn again in the new one, once: a slow computer is not the code\'s fault', async () => {
+    // Seen on GitHub's Mac (2027-01-01, k5-creative): the sketch had drawn, its guest missed two pings while the picture was asked, and the
+    // box said that there was nothing to photograph.
+    const world = (/** @type {(n: number, msg: any) => boolean} */ silent) => {
+      const byFrame = new Map(); const ran = new Set(); const gone = new Set();
+      return boot((msg, frame) => {
+        if (!byFrame.has(frame)) byFrame.set(frame, byFrame.size + 1);
+        if (silent(byFrame.get(frame), msg)) gone.add(frame);
+        if (gone.has(frame)) return null;
+        if (msg.cmd === 'snapshot' && !ran.has(frame)) return [{ v: 1, tok: msg.tok, kind: 'ran', id: msg.id, ok: false, ms: 0, error: { message: 'nothing to photograph' } }];
+        if (msg.cmd === 'run') ran.add(frame);
+        return politeGuest(msg);
+      });
+    };
+    const during = world((n, msg) => n === 1 && msg.cmd === 'snapshot');
+    assert.equal((await during.sb.run({ kind: 'canvas', code: 'noop()' })).ok, true);
+    assert.ok((await during.sb.snapshot({ maxPx: 256 }))?.dataUrl, 'lost while the picture was asked: drawn again');
+    assert.equal(during.sb.runs(), 2); during.sb.destroy();
+
+    let rest = false;
+    const before = world((n, msg) => n === 1 && rest && msg.cmd === 'ping');
+    assert.equal((await before.sb.run({ kind: 'canvas', code: 'noop()' })).ok, true);
+    rest = true; await tick(150);
+    assert.ok((await before.sb.snapshot({}))?.dataUrl, 'lost before the picture was asked: drawn again');
+    before.sb.destroy();
+
+    const never = world((_n, msg) => msg.cmd === 'snapshot');
+    assert.equal((await never.sb.run({ kind: 'canvas', code: 'noop()' })).ok, true);
+    assert.equal(await never.sb.snapshot({}), null, 'twice without an answer: an honest null');
+    assert.equal(never.sb.runs(), 2, 'and no third try'); never.sb.destroy();
+  });
+
   test('hide() keeps the frame through its grace period and then drops it', async () => {
     const { sb, mount, frames } = boot();
     await sb.ready();

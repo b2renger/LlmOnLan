@@ -372,6 +372,10 @@ export default [
             h.eq(await h.eval(() => (document.querySelector('#lolchat .chat-composer-tools .chat-plan-first') || { getAttribute: () => null }).getAttribute('aria-pressed')), 'false', 'a plain chat offers the switch, off');
             const emptyText = () => h.eval(() => (document.querySelector('#chat-empty') || {}).textContent || '');
             h.assert(/press Project/.test(await emptyText()), 'a plain chat\'s empty state points to Project');
+            // A slow computer reads the new chat's record after the panel has bound it: that old reading must not win, even for
+            // an instant (GitHub's Mac, 2027-01-01: "press Project" came back, 12 ms long here).
+            await h.eval(() => { const r = window.LolChat.app.repo; const was = r.getThread; r.getThread = async (/** @type {any[]} */ ...x) => { const th = await was.apply(r, x); await new Promise((ok) => setTimeout(ok, 400)); return th; }; window.slowGone = () => { r.getThread = was; };
+                window.emptyTold = []; const el = document.querySelector('#chat-empty'); new MutationObserver(() => window.emptyTold.push(/press Project/.test(el.textContent || '') ? 'press Project' : 'the agent')).observe(el, { childList: true, subtree: true, characterData: true }); return true; });
             await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
             await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
             await h.eval(() => {
@@ -384,6 +388,8 @@ export default [
             // The switch sits beside the message box, for this chat (STUDENT_PLAN_MODE_PLAN as approved, 2026-11-21).
             await h.waitFor(() => (document.querySelector('#lolchat .chat-composer-tools .chat-plan-first') ? true : null), { timeout: 10000 });
             const bound = await emptyText();
+            await new Promise((ok) => setTimeout(ok, 1000)); const told = await h.eval(() => { window.slowGone(); return window.emptyTold; });
+            h.assert(told.includes('the agent') && !told.slice(told.indexOf('the agent')).includes('press Project'), `an old reading of the chat brought "press Project" back: ${told.join(', ')}`);
             h.assert(/coding agent answers it/.test(bound) && !/press Project/.test(bound), `a bound chat's empty state names the coding agent: ${bound}`);
             const flip =() => h.eval(() => { /** @type {HTMLButtonElement} */ (document.querySelector('#lolchat .chat-composer-tools .chat-plan-first')).click(); return true; });
             h.eq((await panel(h)).planFirst, false, 'off by default');
@@ -436,7 +442,7 @@ export default [
                 const path = await app.repo.getPath(app.state.threadId, undefined);
                 return path.filter((/** @type {any} */ m) => m.role === 'user').map((/** @type {any} */ m) => String(m.content || ''));
             });
-            h.eq(asked[asked.length - 1], 'Carry out the plan above.', 'Go ahead sent its one sentence');
+            h.assert(/^Carry out the plan above\.\nAnswer in the language of my own words: “/.test(asked[asked.length - 1]) && asked[asked.length - 1].includes(asked[0].slice(0, 20)), `Go ahead sent its one sentence, and the person's first words: ${asked[asked.length - 1]}`);
             const second = await actions(1);
             h.assert(!second.includes('plan-go-ahead'), `the carried-out reply has no Go ahead: ${second}`);
             h.assert(!(await look(0)).shown, 'an older plan offers no Go ahead: it would carry out the newest plan, not that one');

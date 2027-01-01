@@ -124,6 +124,13 @@ export default async (/** @type {any} */ test) => {
     const round = size(path('M0 50A50 50 0 0 1 100 50A50 50 0 0 1 0 50Z'));   // a circle in two arcs
     assert.ok(round.every((v, i) => Math.abs(v - [0, 0, 100, 100][i]) < 1), JSON.stringify(round));
     assert.deepEqual(size(path('M0 50a50 50 0 01100 0a50 50 0 01-100 0z')), round, 'the same, with its flags glued');
+    // the next arc's numbers are not flags: "118 A49 49 0 1 0" once read 118's first two figures as the flags of a wrong arc, and a drop came out three times its size
+    assert.deepEqual(size(path('M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z')).slice(2), [98, 98], 'a circle whose numbers hold 0 and 1');
+    const wrong = []; for (let i = 0; i < 400; i += 1) {
+      const r = 5 + (i * 37) % 200; const x = r + (i * 101) % 1500; const y = r + (i * 53) % 800; const ok = (/** @type {number[]} */ q) => Math.abs(q[2] - 2 * r) < 1 + r / 50 && Math.abs(q[3] - 2 * r) < 1 + r / 50;
+      for (const d of [`M${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} Z`, `M${x - r} ${y}a${r} ${r} 0 01${r}-${r}a${r} ${r} 0 01${r} ${r}a${r} ${r} 0 01-${r} ${r}a${r} ${r} 0 01-${r}-${r}z`]) if (!ok(size(path(d)))) wrong.push(d);
+    }
+    assert.deepEqual(wrong, [], 'circles of every size and place, written in two arcs or in four glued ones');
     assert.deepEqual(path('M0 0L10 0ZM20 20L30 20').map((/** @type {any} */ p) => p.z), [true, false], 'two outlines, one closed');
     for (const d of ['M0 0C0 50 100 50 100 0S200 -50 200 0', 'M0 0Q50 80 100 0T200 0']) { const q = size(path(d)); assert.ok(q[2] === 200 && q[1] < -5 && q[3] > 20, `${d}: ${q}`); }
     const from = circle(0, 0, 50); const to = box(0, 0, 200, 100);

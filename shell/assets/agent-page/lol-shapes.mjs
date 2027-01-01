@@ -25,8 +25,8 @@ export const soft = (/** @type {number} */ x) => x * x * (3 - 2 * x);
 export const wave = (/** @type {number} */ x, /** @type {number} */ seed) => { const i = Math.floor(x); return mix(rand(i + seed * 57.3), rand(i + 1 + seed * 57.3), soft(x - i)) * 2 - 1; };
 
 /** @type {Map<string, Shape>} */ const kept = new Map();
-/** An arc's two flags may be glued to what follows: 'a5 5 0 01100 0'. */
-const ARC = (() => { const n = '(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e-?\\d+)?)'; const s = '[\\s,]*'; return new RegExp(`${n}${s}${n}${s}${n}${s}([01])${s}([01])${s}(?=[-.\\d])`, 'gi'); })();
+/** An arc whole, its seven numbers: its two flags may be glued to what follows ('a5 5 0 01100 0'), and the next arc starts after its point, not inside it. */
+const ARC = (() => { const n = '(-?(?:\\d+\\.?\\d*|\\.\\d+)(?:e-?\\d+)?)'; const s = '[\\s,]*'; return new RegExp(`${n}${s}${n}${s}${n}${s}([01])${s}([01])${s}${n}${s}${n}`, 'gi'); })();
 /** The outlines of an SVG path ("M0 0 L10 0 C…"), as points. @param {string} d @returns {Shape} */
 export function path(d) {   // ponytail: an unknown command is skipped, not reported
   const had = kept.get(d); if (had) return had;
@@ -35,7 +35,7 @@ export function path(d) {   // ponytail: an unknown command is skipped, not repo
   const to = (/** @type {number} */ a, /** @type {number} */ b) => { now.p.push([a, b]); x = a; y = b; };
   const curve = (/** @type {number[]} */ c) => { const [x0, y0] = [x, y]; const [x1, y1, x2, y2, x3, y3] = c; const n = clamp(Math.ceil(Math.hypot(x3 - x0, y3 - y0) / 6 + Math.hypot(x1 - x0, y1 - y0) / 8), 10, 40); for (let i = 1; i <= n; i += 1) { const t = i / n; const u = 1 - t; to(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3); } };
   for (const [, c, rest] of d.matchAll(/([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi)) {
-    const n = ((/a/i.test(c) ? rest.replace(ARC, '$1 $2 $3 $4 $5 ') : rest).match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []).map(Number); const C = c.toUpperCase(); const r = c !== C;
+    const n = ((/a/i.test(c) ? rest.replace(ARC, '$1 $2 $3 $4 $5 $6 $7 ') : rest).match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || []).map(Number); const C = c.toUpperCase(); const r = c !== C;
     const size = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }[C]; if (size === undefined) continue;
     if (C === 'Z') { now.z = true; x = sx; y = sy; last = C; if (now.p.length) all.push(now); now = { p: [], z: false }; continue; }
     for (let i = 0; i + size <= n.length; i += size) {
@@ -123,7 +123,7 @@ export function bounds(s) { let [a, b, c, d] = [1e9, 1e9, -1e9, -1e9]; for (cons
 export function rests() {
   const w = /** @type {any} */ (globalThis);
   if (!w.lolRests) { w.lolRests = setInterval(() => { if (document.createElement('canvas').getContext('webgl2')) location.reload(); }, 5000); w.dispatchEvent(new Event('lol-rests')); }
-  return new Error(/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'la 3D de cet ordinateur est arrêtée pour quelques minutes : il n\'y a rien à changer dans ce plan, le film revient tout seul.' : 'the 3D of this computer has stopped for a few minutes: there is nothing to change in this shot, the film comes back by itself.');
+  return Object.assign(new Error(/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'la 3D de cet ordinateur est arrêtée pour quelques minutes : il n\'y a rien à changer dans ce plan, le film revient tout seul.' : 'the 3D of this computer has stopped for a few minutes: there is nothing to change in this shot, the film comes back by itself.'), { ours: true });
 }
 /** To call BEFORE 3D is asked for on this canvas: getContext only answers null, its reason comes in an event. What it returns, once refused: the error to throw, or null for a window that has no 3D at all.
  * @param {HTMLCanvasElement} canvas @returns {() => Error|null} */

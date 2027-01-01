@@ -42,7 +42,7 @@ export function coloursForm(doc, app, o) {
     at[x] = { pick, code }; const both = make('span', 'film-own-both'); both.append(pick, code); const cell = make('div', 'film-field'); cell.append(make('span', '', nameOf(x)), both); row.append(cell);
   }
   const go = button(t('filmcol.use'), 'film-own-use btn-accent', () => { void use(); }, t('filmcol.tipUse')); go.hidden = !o.use;
-  const last = button(t('filmcol.last'), 'film-own-last', () => { void app.repo.kvGet(LAST, null).then((/** @type {any} */ v) => { const { five } = readColors(v); if (five) fill(five); }); }, t('filmcol.tipLast'));
+  const last = button(t('filmcol.last'), 'film-own-last', () => { void app.repo.kvGet(LAST, null).then((/** @type {any} */ v) => { const { five } = readColors(v); if (five) fill(five); }); }, t('filmcol.tipLast')); last.hidden = true;      // until the store says that there are some (lastToo)
   const acts = make('div', 'film-acts'); acts.append(go, last, button(t('filmcol.cancel'), 'film-own-cancel', () => leave()));
   el.append(row, says, acts); el.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Escape') { e.stopPropagation(); leave(); } });
   const leave = () => { el.hidden = true; o.left(); };

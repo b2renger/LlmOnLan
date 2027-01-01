@@ -104,7 +104,7 @@ export default [
                 const u = path.filter((x) => x.role === 'user')[1];
                 return u ? u.content : '';
             });
-            h.assert(/:\n- index\.html:1: Uncaught ReferenceError: notDefinedAnywhere is not defined$/.test(asked), `the message as sent, one error a line: ${JSON.stringify(asked)}`);
+            h.assert(/:\n- index\.html:1: Uncaught ReferenceError: notDefinedAnywhere is not defined\nAnswer in the language of my own words: “write index\.html: [^\n]*”$/.test(asked), `the message as sent, one error a line, then the person's first words: ${JSON.stringify(asked)}`);
             const second = await row(h, 2);
             h.eq(second.status, 'done');
             h.eq((await row(h, 1)).fixShown, false, 'the older reply\'s button is gone');

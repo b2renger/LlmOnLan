@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Game</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 12px;
+    font-family: system-ui, sans-serif; background: #1e2430; color: #eee;
+  }
+  h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.8rem); }
+  #status { min-height: 1.4em; font-size: 1.05rem; text-align: center; }
+  #board {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: min(2.5vw, 10px); width: min(92vw, 440px);
+  }
+  .card {
+    aspect-ratio: 1; perspective: 600px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  .inner {
+    position: relative; width: 100%; height: 100%;
+    transition: transform .35s; transform-style: preserve-3d;
+  }
+  .card.flip .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; border-radius: 12%; backface-visibility: hidden;
+  }
+  .back { background: linear-gradient(135deg, #4f6df0, #7a4ff0); font-size: 1.6rem; color: #ffffff55; }
+  .front { background: #2b3342; transform: rotateY(180deg); border: 2px solid #4f6df0; }
+  .card.done .front { border-color: #4fc07a; }
+  svg { width: 70%; height: 70%; }
+  button {
+    font: inherit; padding: 10px 22px; border: 0; border-radius: 8px;
+    background: #4f6df0; color: #fff; cursor: pointer;
+  }
+  button:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+<h1>Memory Game</h1>
+<div id="status">Moves: 0</div>
+<div id="board"></div>
+<button id="restart">Start again</button>
+
+<script>
+// Eight drawings made in code — one SVG string per symbol, each used twice.
+const C = '#7fd4ff', S = 'none';
+const DRAWINGS = [
+  c => `<circle cx="50" cy="50" r="32" fill="${c}"/>`,                                             // circle
+  c => `<path d="M50 15 L85 80 H15 Z" fill="${c}"/>`,                                              // triangle
+  c => `<rect x="20" y="20" width="60" height="60" rx="8" fill="${c}"/>`,                          // square
+  c => `<path d="M50 10 L61 38 L90 38 L67 56 L76 85 L50 67 L24 85 L33 56 L10 38 L39 38 Z" fill="${c}"/>`, // star
+  c => `<path d="M50 85 C10 55 15 20 38 25 C45 27 50 34 50 34 C50 34 55 27 62 25 C85 20 90 55 50 85 Z" fill="${c}"/>`, // heart
+  c => `<path d="M50 12 L88 50 L50 88 L12 50 Z" fill="${c}"/>`,                                    // diamond
+  c => `<g stroke="${c}" stroke-width="14" stroke-linecap="round"><path d="M50 20 V80 M20 50 H80"/></g>`, // plus
+  c => `<circle cx="50" cy="50" r="30" fill="${c}"/><circle cx="63" cy="42" r="24" fill="#2b3342"/>`, // crescent moon
+];
+
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+let first, lock, moves, matched;
+
+function svg(i) { return `<svg viewBox="0 0 100 100" aria-hidden="true">${DRAWINGS[i](C)}</svg>`; }
+
+function start() {
+  const deck = [...DRAWINGS.keys(), ...DRAWINGS.keys()].sort(() => Math.random() - .5);
+  first = null; lock = false; moves = 0; matched = 0;
+  status.textContent = 'Moves: 0';
+  board.innerHTML = '';
+  deck.forEach(sym => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<div class="inner"><div class="face back">?</div><div class="face front">${svg(sym)}</div></div>`;
+    el.addEventListener('click', () => flip(el, sym));
+    board.appendChild(el);
+  });
+}
+
+function flip(el, sym) {
+  if (lock || el.classList.contains('flip')) return;
+  el.classList.add('flip');
+  if (!first) { first = [el, sym]; return; }
+
+  moves++; status.textContent = `Moves: ${moves}`;
+  const [a, as] = first; first = null;
+  if (as === sym) {
+    a.classList.add('done'); el.classList.add('done');
+    if (++matched === 8) status.textContent = `🎉 You won in ${moves} moves!`;
+  } else {
+    lock = true;
+    setTimeout(() => {
+      if (!a.isConnected) return; // game was restarted meanwhile
+      a.classList.remove('flip'); el.classList.remove('flip'); lock = false;
+    }, 750);
+  }
+}
+
+document.getElementById('restart').addEventListener('click', start);
+start();
+</script>
+</body>
+</html>
