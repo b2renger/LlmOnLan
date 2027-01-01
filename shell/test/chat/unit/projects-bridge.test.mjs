@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createMemoryProjects, validateRel as memValidateRel } from '../../../renderer/chat/projects/memory.mjs';
-import { createProjects, renderNotice, install, saveAtQuit, windowDoor, writeByHand, lastByHand } from '../../../renderer/chat/projects/bridge.mjs';
+import { createProjects, renderNotice, install, saveAtQuit, windowDoor, writeByHand, lastByHand, ending, lastEnding } from '../../../renderer/chat/projects/bridge.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { createApp } from '../../../renderer/chat/core/app.mjs';
 import { EV } from '../../../renderer/chat/core/events.mjs';
@@ -309,5 +309,13 @@ export default (test) => {
     const bad = writeByHand('p1', async () => { await slow('first'); throw new Error('no disk'); }); const good = writeByHand('p1', () => slow('second'));
     await assert.rejects(bad, /no disk/); await lastByHand('p1'); assert.deepEqual([done, await good, lastByHand('p2')], [['first', 'second'], 'second', undefined]);
     await writeByHand('p1', async () => { throw new Error('no disk'); }).catch(() => {}); await lastByHand('p1');
+  });
+  test('bridge: who waits for what a reply gives back waits for all of it, one that fails included, and for nothing once it is over; a whole folder written after it, with a Save behind, ends', async () => {
+    /** @type {string[]} */ const done = []; const slow = (/** @type {string} */ x, /** @type {number} */ ms) => new Promise((k) => setTimeout(() => { done.push(x); k(x); }, ms)); assert.equal(lastEnding(), undefined);
+    void ending(slow('a', 30)); void ending(slow('b', 10).then(() => { throw new Error('no disk'); })); await lastEnding(); assert.deepEqual([done, lastEnding()], [['b', 'a'], undefined]);
+    // As the two panels do it: the giving back waits for the last write by hand, Go back for the giving back, and a Save, which waits for Go back, is in the line of those writes.
+    void ending((async () => { await slow('read', 10); await lastByHand('p3'); await slow('given', 10); })()); /** @type {any} */ let going = null;
+    const back = (async () => { await lastEnding(); const w = writeByHand('p3', () => slow('went back', 10)); going = w; await w; })(); const save = (async () => { await lastEnding(); const w = Promise.resolve(going).then(() => slow('saved', 1)); void writeByHand('p3', () => w); await w; })();
+    await Promise.all([back, save]); assert.deepEqual(done.slice(2), ['read', 'given', 'went back', 'saved']);
   });
 };
