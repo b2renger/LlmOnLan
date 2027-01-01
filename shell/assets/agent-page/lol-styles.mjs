@@ -353,12 +353,12 @@ export function waysOf(looks, size, ways = new Map()) {
   }
   if (lost) throw new Error(lost); return ways;
 }
-/** The ways of the marks of this picture, kept with its shot: looked for at six moments of it, and once more at every tenth of a second when a mark, or its thing, was at none of the six. The moments are the shot's, never this picture's: the
+/** The ways of the marks of this picture, kept with its shot: looked for at six moments of it, and when a mark, or its thing, was at none of the six, at every half second, then at every tenth: this can fall in the middle of the film as it plays. The moments are the shot's, never this picture's: the
  * same picture, whatever was drawn before it. Only then is a mark on nothing a mistake, and it is one in every picture of the shot with a mark. ponytail: what is there for less than a tenth of a second is missed; more moments if a film shows one.
  * @param {{seconds: number, ways?: Map<any, number[]>, looked?: number, lost?: any}} s @param {Seen} had @param {(n: number) => Promise<Seen[]>} look that many moments of the shot, one after the other @param {{width: number, height: number}} size */
 export async function waysFor(s, had, look, size) {
   const ways = s.ways ||= new Map();
-  for (const n of [6, Math.max(7, Math.round(s.seconds * 10))]) if ((s.looked || 0) < n && (s.lost || had.marks.some((m) => !ways.has(m.key)))) { const looks = await look(n); s.looked = n; s.lost = null; try { waysOf(looks, size, ways); } catch (e) { s.lost = e; } }
+  for (const n of [6, Math.max(7, Math.round(s.seconds * 2)), Math.max(8, Math.round(s.seconds * 10))]) if ((s.looked || 0) < n && (s.lost || had.marks.some((m) => !ways.has(m.key)))) { const looks = await look(n); s.looked = n; s.lost = null; try { waysOf(looks, size, ways); } catch (e) { s.lost = e; } }
   if (s.lost) throw s.lost; return ways;
 }
 /** One mark, made the way this style makes a shape or a line. */

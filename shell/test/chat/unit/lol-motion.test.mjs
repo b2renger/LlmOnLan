@@ -130,11 +130,12 @@ export default async (/** @type {any} */ test) => {
   // A correct shot stopped at some of its moments, and its .mp4 with it (the review of 2027-01-01, 3): the arrow was not asked at any of the six looks, or its thing was not there at any.
   test('lol-styles: a mark that is short, or whose thing is there for a moment only, is drawn and stops nothing; one on what is never there says so, and is looked for once', () => drawn(async () => {
     const two = await marked((k, g, t) => { k.put(g, 'bike', { x: 500, y: 900, size: 300 }); k.put(g, 'cat', { x: 1400, y: 900, size: 300, show: M.prog(t, 4, 4.4) }); if (t > 2.6 && t < 3.4) k.mark(g, 'bike'); k.mark(g, 'cat', { show: M.prog(t, 4.2, 4.6) }); });
-    for (const t of during(0, 5.95)) assert.equal((await two.at(t)).length, (t > 2.6 && t < 3.4) || t > 4.2 ? 1 : 0, `at ${t}`); assert.equal(two.looked, 66, 'six moments, and the sixty once');
+    for (const t of during(0, 5.95)) assert.equal((await two.at(t)).length, (t > 2.6 && t < 3.4) || t > 4.2 ? 1 : 0, `at ${t}`); assert.equal(two.looked, 18, 'six moments, then one every half second, once: it can fall while the film plays');
+    const blink = await marked((k, g, t) => { k.put(g, 'bike', { x: 500 }); if (t > 2.8 && t < 3.2) k.mark(g, 'bike'); }); for (const t of during(0, 5.95)) assert.equal((await blink.at(t)).length, t > 2.8 && t < 3.2 ? 1 : 0, `at ${t}`); assert.equal(blink.looked, 78, 'a shorter one: every tenth too, once');
     const star = await marked((k, g, t) => { k.put(g, 'bike', { x: 500 }); if (t > 2.6 && t < 3.4) k.put(g, 'star', { x: 1400, y: 500, size: 200 }); k.mark(g, 'star', { show: M.prog(t, 2.7, 3) }); });
     for (const t of during(0, 5.95)) assert.equal((await star.at(t)).length, t > 2.7 && t < 3.4 ? 1 : 0, `at ${t}`);
     const wrong = await marked((k, g, t) => { k.put(g, t < 3 ? 'bike' : 'cat', { x: 500 }); k.mark(g, 'bike'); if (t > 2.6 && t < 3.4) k.mark(g, 'velo'); }); assert.equal((await wrong.at(0.3)).length, 1);
-    for (const t of [3.2, 3.2, 0.3]) await assert.rejects(wrong.at(t), /k\.mark 'velo' \? bike, cat, \{ x, y, size \}\./); assert.equal(wrong.looked, 66, 'said at each picture, looked for once');
+    for (const t of [3.2, 3.2, 0.3]) await assert.rejects(wrong.at(t), /k\.mark 'velo' \? bike, cat, \{ x, y, size \}\./); assert.equal(wrong.looked, 78, 'said at each picture, looked for once');
     const often = await marked((k, g) => { k.put(g, 'bike', { x: 900 }); k.mark(g, 'bike'); }); await often.at(1); await often.at(5); assert.equal(often.looked, 6, 'a mark that is always there costs what it did');
   }));
   // It jumped (the same review, 7): a short one chose its side at each picture, one on a place changed with the number of marks before it, and two on one name shared the first one's `from`.
