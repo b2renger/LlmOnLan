@@ -46,26 +46,22 @@ That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspa
 - **Never followed or read:** links and shortcuts, hidden files, programs. A whole disk, your home folder and LlmOnLan's own data folder are refused.
 - **The text stays in your data folder, and not in the project:** it never goes into the History, a Push or a page shared on the network. What the agent writes in the project from your documents does.
 - **At your next message,** a file that changed is read again, and a file that is gone loses its text. *Forget this folder* deletes all the text.
-- **Most files don't need the graphics card.** A scanned page does, and so does a PDF page with large pictures, which a design school has many of: the farm's main model reads them, the one that everybody shares. In step 1 they are read as they come, one page at a time, and the sheet says so. Step 3 makes them wait for your click.
+- **Most files don't need the graphics card:** the farm turned 11 documents into text in 0.7 seconds. A scanned page does need it, and so does a PDF page with large pictures, which a design school has many of: the farm's main model reads them, the one that everybody shares. In step 1 they are read as they come, one page at a time, and the sheet says so. Step 3 makes them wait for your click.
 
 ## What I measured
 
-Two ways to let the model look: **the tools LOL Vibe's agent already has** for a project's files, or **a search of our own**, which gives passages with their file and headings. I asked the 20 hard questions of the French bench each time: in other words than the text, over several documents, or with no answer. My rule, written before the runs: our own search is worth building if it gives more than three right answers more, or as many with a third less text to read.
+Two ways to let the model look: **the tools LOL Vibe's agent has today** for a project's files, or **a search of our own**. I asked the 20 hard questions of the French bench: in other words than the text, over several documents, or with no answer. My rule, written before the runs: our own search is worth it with more than three right answers more, or as many with a third less text to read.
 
-| Qwen4, for one question | LOL Vibe's tools of today | Our own search |
+| Qwen4, for one question | The tools of today | Our own search |
 |---|---|---|
-| **15 files with clear names:** right | 20 of 20 | 20 of 20 |
-| Text that the model read | 19,900 characters | 15,700 characters |
-| **200 files with names that say nothing:** right | 20 of 20 | 20 of 20 |
-| Text that the model read | 41,400 characters | 23,800 characters |
-| Time | 17 s | 12 s |
+| **15 files with clear names** | 20 of 20 right, 19,900 characters read | 20 of 20 right, 15,700 |
+| **200 files with names that say nothing** | 20 of 20 right, 41,400 characters read | 20 of 20 right, 23,800 |
 
-Both ways find everything. By my rule our own search wins in the large folder (two fifths less text) and not in the small one (one fifth). **But most of that gain is the list of the 200 files,** which I made too long for the tools of today: without the lists it is 17,700 against 15,600. So I count the two as equal, and something else decides. **I recommend our own search:** LOL Computer has no tools for files and needs one in any case, so it is written once for both, and the agent doesn't get the right to read one more place on your disk.
+Both find everything. In the large folder our own search passes my rule, **but most of that gain is the list of the 200 files,** which I made too long for the tools of today: without the lists it is 17,700 against 15,600. So I count them as equal, and something else decides. **I recommend our own search:** LOL Computer has no tools for files and needs one in any case, so it is written once for both, and the agent doesn't get the right to read one more place on your disk.
 
-- **Muse Glimmer 1.5:** 20 of 20 both ways in the small folder, and 40 of 40 both ways with the 20 easier questions. In the large folder, 20 of 20 with the tools of today; our own search is still running.
-- **With the text as the school's farms read it today:** 20 of 20 both ways (Qwen4, the small folder).
-- **Without a model,** the words of the question as it is typed put the right passage in the first five for about 20 of 34 questions. So the model must choose its words, and I don't propose a box that searches alone.
-- **Reading is fast when no page has to be looked at:** the farm turned 11 documents into text in 0.7 seconds.
+- Muse Glimmer 1.5: 20 of 20 both ways in both folders, and 40 of 40 both ways in the small one with the 20 easier questions.
+- The same 20 of 20 both ways with the text as the school's farms read it today (Qwen4, small folder).
+- The model must choose its words: a search with the question as it is typed puts the right passage in the first five for about 20 of 34 questions. So I don't propose a box that searches alone.
 
 What this doesn't show: each question was asked one time, in a prototype and not in LOL Vibe, and the 185 other files of the large folder are in English.
 
@@ -101,6 +97,7 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 ## What is not done
 
 - No search by meaning: every text would go to the farm in advance. LOL Chat's knowledge bases have it.
+- No new entry for this folder in LOL Chat: its own *Knowledge* does it. (It could be one more tool server in the list that LlmOnLan already gives it, with no new call.)
 - No folder shared between people, and no Google Drive or OneDrive by their own doors: [on hold](CLOUD_SOURCES_PLAN.md).
 - Old files (`.doc`, `.xls`, `.ppt`), pictures and films are listed as not read.
 - One file dropped in a project chat is still the question of [this plan](FILES_IN_PROJECT_CHAT_PLAN.md).
