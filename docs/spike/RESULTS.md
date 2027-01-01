@@ -3377,7 +3377,8 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. This class brings about 128,000 (32 × 4,000), so half of it may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
