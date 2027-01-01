@@ -89,6 +89,7 @@ OCR = OCRProcessor(model_name=OCR_MODEL, base_url=OCR_OLLAMA_URL, request_timeou
 # text upload waits for a thread too. A real queue outside the threadpool if that ever bites.
 OCR_CONCURRENCY = max(1, int(os.environ.get("OCR_CONCURRENCY", "1")))
 _vision_turn = threading.BoundedSemaphore(OCR_CONCURRENCY)
+_tables_turn = threading.Lock()   # an older pymupdf keeps the page it searches for tables in globals, and two documents can be read at once
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp", ".gif"}
 TEXT_EXTS = {".txt", ".md", ".markdown", ".csv", ".tsv", ".log", ".rst"}
@@ -361,7 +362,8 @@ def _pdf_text(page):
     where a line of the page runs over two cells. The cells are made of the page's own lines: nothing is lost."""
     text, tables = page.get_text("text").strip(), []
     try:
-        tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count] if text else []
+        with _tables_turn:
+            tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count] if text else []
     except Exception as e:   # costs the page its tables, never the document its text
         print(f"page {page.number + 1}: the search for tables failed ({e}); its text is kept", flush=True)
     lines = [(pymupdf.Rect(l["bbox"]) * page.rotation_matrix, "".join(s["text"] for s in l["spans"]),
