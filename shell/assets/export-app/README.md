@@ -71,5 +71,9 @@ If the page itself loads something from the internet, it says so in its own file
 - `graphs`: the graphs it runs.
 - `engine`: the part of LlmOnLan that runs them, with three.js, p5.js, Matter.js and D3.
 <!-- /graphs -->
-- `LICENSES`: LlmOnLan's licence (MIT) and each library's. Keep this folder when you share the app. p5.js is under the LGPL: it is a
-  file of its own, as its authors made it, and you can put your own version in its place.
+- `LICENSES`: LlmOnLan's licence (MIT) and each library's. Keep this folder when you share the app.
+<!-- graphs -->
+
+p5.js is under the LGPL: it is a file of its own, `engine/chat/sandbox/lib/p5.min.js`, as its authors made it, and you can put your
+own version in its place.
+<!-- /graphs -->

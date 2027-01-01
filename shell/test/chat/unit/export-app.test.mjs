@@ -95,6 +95,16 @@ export default (/** @type {any} */ test) => {
     } finally { p.done(); }
   });
 
+  test('a file is judged as the disk has it: other capitals, or a link, do not take out what stays', async () => {
+    const p = project({ 'index.html': "fetch('project.json'); fetch('Project.JSON'); fetch('.gitignore'); fetch('KEYS.json'); fetch('pics/given.png'); fetch('hist/config')", '.gitignore': 'keys.json\n', 'keys.json': 'PRIVATE', 'refs/given.png': 'PRIVATE', '.git/config': 'PRIVATE' });
+    const links = [['refs', 'pics'], ['.git', 'hist']].map(([to, at]) => { fs.symlinkSync(path.join(p.dir, to), path.join(p.dir, at), 'junction'); return path.join(p.dir, at); });
+    try {
+      const plan = await X.pagePlan(p.root, ID);
+      assert.deepEqual([paths(plan.copy), plan.others], [['index.html'], []]);
+      assert.deepEqual(plan.refused.filter((/** @type {any} */ f) => f.why === 'refs'), [{ path: 'pics/given.png', why: 'refs' }]);
+    } finally { for (const l of links) fs.rmdirSync(l); p.done(); }
+  });
+
   test('a link of the project that leads out of it is not followed', async () => {
     const p = project({ 'index.html': '<script src="out/secret.js"></script>' });
     try {

@@ -13,12 +13,12 @@ import { createFarmModel } from '../net/farm.mjs';
 import { createGovernor } from '../net/governor.mjs';
 import { install as installAsk } from '../app/ask.mjs';
 import { install as installIntake } from '../computer/intake.mjs';
-import { boxName, givenBy, RUN_MS, runCopy } from '../computer/run-copy.mjs';
+import { givenBy, RUN_MS, runCopy } from '../computer/run-copy.mjs';
 import { normaliseDoc } from '../graph/model.mjs';
 import { OUTSIDE } from '../graph/outside.mjs';
 import { openCamera } from '../graph/parts/capture.mjs';
 import { specMap } from '../graph/parts/index.mjs';
-import { byName, toolOf } from '../graph/publish.mjs';
+import { boxName, byName, toolOf } from '../graph/publish.mjs';
 import { createSandbox } from '../sandbox/host.mjs';
 
 // The same sentences, without the farm and the windows that are not here.
@@ -31,7 +31,7 @@ registerStrings('publish', {
   pageNoGraph: 'This app holds no graph named “{name}”.',
   pageExtra: 'The graph “{name}” does not take: {list}.',
 });
-registerStrings('export', {
+registerStrings('outside', {
   notHere: '“{box}” does not work outside LlmOnLan.',
   busy: 'One thing at a time: wait for the answer before this one.',
   stopped: 'It was stopped.',
@@ -45,7 +45,7 @@ registerStrings('export', {
 export function createEngine(graphs) {
   const specs = specMap();
   for (const [type, spec] of specs) {
-    if (!OUTSIDE.has(type) && !/** @type {any} */ (spec).inert) specs.set(type, /** @type {any} */ ({ ...spec, run: async (/** @type {any} */ { part }) => { throw new Error(t('export.notHere', { box: boxName(part, specs) })); } }));
+    if (!OUTSIDE.has(type) && !/** @type {any} */ (spec).inert) specs.set(type, /** @type {any} */ ({ ...spec, run: async (/** @type {any} */ { part }) => { throw new Error(t('outside.notHere', { box: boxName(part, specs) })); } }));
   }
   const app = /** @type {any} */ (createApp({ root: document.body, els: /** @type {any} */ ({}) }));
   app.state.visible = true; app.state.pageVisible = true;   // in LlmOnLan a hidden window leaves its place on the farm; here the page is the app
@@ -75,7 +75,7 @@ export function createEngine(graphs) {
   let busy = false;
   /** One thing at a time, as in LlmOnLan. @template T @param {() => Promise<T>} what @returns {Promise<T>} */
   const alone = async (what) => {
-    if (busy) throw new Error(t('export.busy'));
+    if (busy) throw new Error(t('outside.busy'));
     busy = true;
     try { return await what(); } finally { busy = false; }
   };
@@ -88,7 +88,7 @@ export function createEngine(graphs) {
       const from = tool && held.find((g) => g.name === tool.name);
       if (!from) throw new Error(t('publish.pageNoGraph', { name: graph }));
       prefs = { [KV_KEYS.prefComputeMaxItems]: from.maxItems, [KV_KEYS.prefComputeThink]: from.think };
-      const given = await givenBy(tool, inputs, app.intake);
+      const given = await givenBy(tool, Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v ?? '')])), app.intake);   // as src/main/pageGraphs.ts carries them
       const gone = o.signal;
       /** @type {any} */ let live = null;
       const stop = () => { if (live) live.runner.stop(); };
@@ -96,7 +96,7 @@ export function createEngine(graphs) {
       try {
         const out = await runCopy(from.doc, given, {
           app, specs, until: Date.now() + RUN_MS, pictures: true, onStep: o.onStep, sandbox: openSandbox, sandboxNow: () => sandbox,
-          onLive: (/** @type {any} */ r) => { live = r; }, stopped: () => (gone && gone.aborted ? t('export.stopped') : ''),
+          onLive: (/** @type {any} */ r) => { live = r; }, stopped: () => (gone && gone.aborted ? t('outside.stopped') : ''),
         });
         if (gone && gone.aborted) throw gone.reason || new DOMException('aborted', 'AbortError');   // as a fetch that is given up
         if (out.isError) throw new Error(out.text);
@@ -112,10 +112,10 @@ export function createEngine(graphs) {
       const button = (/** @type {string} */ words, /** @type {string} */ value) => { const b = document.createElement('button'); b.textContent = words; b.style.font = '16px system-ui'; b.style.padding = '8px 16px'; b.addEventListener('click', () => box.close(value)); return b; };
       Object.assign(video.style, { display: 'block', width: 'min(640px, 80vw)', background: '#000' });
       Object.assign(row.style, { display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '12px' });
-      row.append(button(t('export.cancel'), ''), button(t('export.take'), 'yes'));
+      row.append(button(t('outside.cancel'), ''), button(t('outside.take'), 'yes'));
       box.append(video, row);
       /** @type {any} */ let cam = null;
-      try { cam = await openCamera(video); } catch (e) { throw new Error(/** @type {any} */ (e).code === 'refused' ? t('export.cameraRefused') : t('export.noCamera')); }
+      try { cam = await openCamera(video); } catch (e) { throw new Error(/** @type {any} */ (e).code === 'refused' ? t('outside.cameraRefused') : t('outside.noCamera')); }
       try {
         document.body.appendChild(box);
         const closed = new Promise((ok) => box.addEventListener('close', ok, { once: true }));

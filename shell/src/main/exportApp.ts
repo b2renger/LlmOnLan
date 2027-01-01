@@ -58,7 +58,7 @@ export async function pagePlan(root: string, id: string, bundles: { three?: stri
     const add = async (rel: string): Promise<void> => {
         if (copy.has(rel) || refused.has(rel)) return;
         const abs = fileAt(rel); if (!abs) return;
-        const why = await staysHere(dir, rel); if (why) { refused.set(rel, why); return; }
+        const why = await staysHere(dir, abs); if (why) { refused.set(rel, why); return; }
         copy.set(rel, fs.statSync(abs).size);
         if (!TEXT_EXT.includes(extOf(rel))) return;
         const text = fs.readFileSync(abs, 'utf8');
@@ -80,14 +80,14 @@ export async function pagePlan(root: string, id: string, bundles: { three?: stri
     // The licence that lies beside a library goes with it.
     for (const at of new Set([...copy.keys()].map((r) => path.posix.dirname(r)))) {
         for (const n of fs.readdirSync(path.join(dir, at))) {
-            const rel = path.posix.join(at, n);
-            if (LICENCE.test(n) && !copy.has(rel) && own(root, id, rel, true) && !await staysHere(dir, rel)) copy.set(rel, fs.statSync(path.join(dir, rel)).size);
+            const rel = path.posix.join(at, n); if (!LICENCE.test(n) || copy.has(rel)) continue;
+            const abs = own(root, id, rel, true); if (abs && !await staysHere(dir, abs)) copy.set(rel, fs.statSync(abs).size);
         }
     }
     const others: PagePlan['others'] = [];
     for (const rel of walk(dir, 4)) {
-        if (copy.has(rel) || refused.has(rel) || rel === 'project.json' || LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel) || others.length >= 300) continue;
-        const abs = own(root, id, rel); if (!abs || await staysHere(dir, rel)) continue;
+        if (copy.has(rel) || refused.has(rel) || LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel) || others.length >= 300) continue;
+        const abs = own(root, id, rel); if (!abs || await staysHere(dir, abs)) continue;
         others.push({ path: rel, bytes: fs.statSync(abs).size });
     }
     return { copy: [...copy].map(([p, bytes]) => ({ path: p, bytes })), refused: [...refused].map(([p, why]) => ({ path: p, why })), others, ours: [...ours].sort(), sites: [...sites].sort(), words: [...words], asks };
@@ -102,19 +102,25 @@ function relOf(base: string, said: string): string {
     return rel === '.' || rel.startsWith('..') ? '' : rel;
 }
 
+/** A file's name from the project's folder, as the disk has it. `abs`: a real path. Each rule reads THIS name: Windows gives the same
+ *  file for other capitals, and a link for another name. */
+const onDisk = (dir: string, abs: string): string => path.relative(fs.realpathSync.native(dir), abs).split(path.sep).join('/');
+
 /** The real place of a file of the project, or '' : a file the Preview may serve, in the project as written and as the disk has
- *  it (a link of a pulled repository could lead to any file of this account). `licence`: one without an extension we know. */
+ *  it (a link of a pulled repository could lead to any file of this account), and none of LlmOnLan's own (.git, .gitignore,
+ *  project.json). `licence`: one without an extension we know. */
 function own(root: string, id: string, rel: string, licence = false): string {
     const r = resolveIn(root, id, licence ? `${rel}.txt` : rel, { exts: SERVED }); if (!r.ok) return '';
     const fold = (p: string) => (process.platform === 'win32' ? p.toLowerCase() : p);
     try {
-        const at = path.join(projectDir(root, id), ...rel.split('/')); const real = fs.realpathSync.native(at); const top = fs.realpathSync.native(projectDir(root, id));
-        return fold(real).startsWith(fold(top) + path.sep) && fs.statSync(real).isFile() ? real : '';
+        const dir = projectDir(root, id); const real = fs.realpathSync.native(path.join(dir, ...rel.split('/')));
+        return fold(real).startsWith(fold(fs.realpathSync.native(dir)) + path.sep) && !/(^|\/)\.|^project\.json$/i.test(onDisk(dir, real)) && fs.statSync(real).isFile() ? real : '';
     } catch { return ''; }
 }
 
 /** Why a file that is there never leaves: what a person gave the agent, and what .gitignore keeps out. */
-async function staysHere(dir: string, rel: string): Promise<'refs' | 'ignored' | ''> {
+async function staysHere(dir: string, abs: string): Promise<'refs' | 'ignored' | ''> {
+    const rel = onDisk(dir, abs);
     if (/^refs\//i.test(rel)) return 'refs';   // as on the LAN share
     return await git.isIgnored({ fs, dir, filepath: rel }).catch(() => false) ? 'ignored' : '';
 }

@@ -7,20 +7,12 @@
 import { t } from '../core/i18n.mjs';
 import { createRunner } from '../graph/runner.mjs';
 import { partById, patchPart } from '../graph/model.mjs';
-import { answerText, copyFor, resultOf, slug } from '../graph/publish.mjs';
+import { answerText, boxName, copyFor, resultOf, slug } from '../graph/publish.mjs';
 import { outcomeText } from './runbar.mjs';
 import '../strings/publish.en.mjs';
 
 /** The longest a run lasts, its wait in the line included. */
 export const RUN_MS = 20 * 60 * 1000;
-
-/** A box's name in a list: its kind, and its first words. @param {any} p @param {Map<string, any>} specs */
-export function boxName(p, specs) {
-  const s = p.settings || {};
-  const words = String(s.title || s.instruction || s.task || s.text || '').replace(/\s+/g, ' ').trim();
-  const kind = (specs.get(p.type) || {}).label || p.type;
-  return words ? `${kind}: ${words.length > 42 ? `${words.slice(0, 42)}…` : words}` : kind;
-}
 
 /** An input or an output, in words: "photo (a picture)". @param {any} x */
 export const doorWords = (x) => `${x.name} (${x.kind === 'picture' ? t('publish.aPicture') : t('publish.aText')})`;

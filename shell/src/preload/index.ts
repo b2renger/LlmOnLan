@@ -277,6 +277,8 @@ expose('lol', {
         token: (projectId: string, token: string | null) => ipcRenderer.invoke('lol:studio:token', projectId, token),
         push: (projectId: string) => ipcRenderer.invoke('lol:studio:push', projectId),
         pull: (projectId: string) => ipcRenderer.invoke('lol:studio:pull', projectId),
+        exportPlan: (projectId: string) => ipcRenderer.invoke('lol:studio:export-plan', projectId),
+        exportApp: (projectId: string, o: unknown) => ipcRenderer.invoke('lol:studio:export', projectId, o),
         install: () => ipcRenderer.invoke('lol:studio:install'),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
     },

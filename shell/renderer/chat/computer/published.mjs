@@ -26,8 +26,8 @@ import { t } from '../core/i18n.mjs';
 import { SLOTS } from '../core/registry.mjs';
 import { mcpDoor, outputsDoor, windowDoor } from '../projects/bridge.mjs';
 import { openCamera } from '../graph/parts/capture.mjs';
-import { blocked, byName, canComeOut, canGoIn, doorName, forChat, NAME_MAX, namedTools, publishOf, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
-import { boxName, doorWords, givenBy, RUN_MS, runCopy } from './run-copy.mjs';
+import { blocked, boxName, byName, canComeOut, canGoIn, doorName, forChat, NAME_MAX, namedTools, PAGES_KEY, publishOf, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
+import { doorWords, givenBy, RUN_MS, runCopy } from './run-copy.mjs';
 import { storeOpened } from './docstore.mjs';
 import '../strings/publish.en.mjs';
 
@@ -41,8 +41,6 @@ const ALONE_MS = 5 * 60 * 1000;
 const STOPPED = 'The person stopped it. Do not call it again unless they ask.';
 /** The same to a page: a person reads it. */
 const STOPPED_PAGE = 'It was stopped in the Computer.';
-/** The pages a person said yes to: {graph id: [{project, created, name}]}. */
-const PAGES_KEY = 'computer:pages';
 /** After a No, a page that asks again at once is told so, without another question on the screen. */
 const REFUSED_MS = 30 * 1000;
 /** The camera window closed: a click of the person on the page comes later than this, a page in a loop does not. */
