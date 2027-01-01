@@ -972,7 +972,7 @@ async function run(args) {
     // public. While it runs, vLLM's Automatic memory finds it already taken (embedReserveGib).
     const services = makeServices();
     const svcById = Object.fromEntries(services.map((s) => [s.id, s]));
-    const pluginRuntime = { log, pluginKey, resolveOcrModel: (c) => resolveOcrModel(c, ocrInstalled), isLocalHost, reachable: oll.reachable, fillsCard: (c) => strataMod.fillsCard(c, hw) };
+    const pluginRuntime = { log, pluginKey, resolveOcrModel: (c) => resolveOcrModel(c, ocrInstalled), isLocalHost, reachable: oll.reachable, fillsCard: (c) => strataMod.fillsCard(c, hw), readsOffCard: (c) => strataMod.readsOffCard(c, hw) };
     for (const svc of services) {
         if (!svc.enabled(config) || !svc.isEarly(config)) continue;
         const res = await svc.start(config, pluginRuntime);
@@ -1540,16 +1540,19 @@ async function run(args) {
         progress('starting Strata (its first start prepares the model: a few minutes)', null);
         Object.assign(strataState, { up: false, starting: true, bootError: null });
         recordRuntime();
-        // Document search leaves a small card first. At a boot it is there already (config says Strata). ponytail: it goes back to the card at the farm's
-        // next start, not when another engine takes over.
-        if (strataMod.fillsCard(config, hw) && svcById.embed.up && !svcById.embed.ctx.onCpu) {
-            progress('moving document search from the card to the processor', null);
+        // Document search leaves a card that Strata fills first, and comes back to one with room for it (Leave room for other programs, asked or not any more). At a boot
+        // it is in its place already (config says Strata). ponytail: when another engine takes over, it comes back at the farm's next start only.
+        const off = strataMod.fillsCard(config, hw);
+        if (svcById.embed.up && off !== !!svcById.embed.ctx.onCpu) {
+            progress(off ? 'moving document search from the card to the processor' : 'moving document search back to the card', null);
             await svcById.embed.stop();
             await bringUp(svcById.embed);
         }
         // The plugins' share of the card, as for Basalt. Document reading's 9 GB only on a card that has them to give: on a
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
-        const plugins = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
+        // ponytail: with no room asked, a plugin that already runs is not counted, as before 2027-01-01: on the owner's 16 GB card it held 15.1 at most so. When a room is
+        // asked every plugin that is on is: what its engine leaves is counted from the whole card.
+        const plugins = ex.leaveGb ? strataMod.pluginsGib(config, hw) : (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
             + embedReserveGib() + sttReserveGib() + svgReserveGib();
         const r = await strataMod.start(ex, { ...strataMod.cardPlan(ex, hw.vramGb, plugins), onLine: (l) => progress(`Strata: ${l}`, null) });
         strataState.starting = false;
@@ -1654,6 +1657,7 @@ async function run(args) {
         }
         setEngineUp(true);
         const proxy = await restartProxy();
+        await refreshOcrModel();
         if (beacon) beacon.kick();
         return proxy ? { ok: true, message: `${said}${warn || ''}.` } : { ok: false, error: `${said}, but the proxy did not come back: see the farm log.` };
     }
@@ -1697,7 +1701,7 @@ async function run(args) {
         if (r.ok) setEngineUp(true);
         return r.ok ? { ok: true, message: 'Strata serves again.' } : { ok: false, error: r.message };
     }
-    // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', contextLength, parallel, vision},
+    // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', contextLength, parallel, vision, leaveGb},
     // {action: 'remove'}. Settings restart it once when it serves; ones that do not start are put back.
     function strataAction(body) {
         const ex = config.external; const b = body && typeof body === 'object' ? body : {};
@@ -1709,13 +1713,13 @@ async function run(args) {
             return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
-            const p = strataMod.settingsPatch(b, ex, hw);
+            const p = strataMod.settingsPatch(b, ex, hw, strataMod.mostLeft(config, hw));
             if (p.error) return { ok: false, error: p.error };
             if (p.same) return { ok: true, already: true, message: 'Strata already has these settings.' };
             const want = p.patch;
             return runJob('engine', 'Applying Strata\'s settings', (progress) => applyStrata(want, progress, {
                 later: 'Saved: Strata starts with them when it serves',
-                said: `Strata restarted: ${strataMod.sizeText(want.contextLength)} tokens each, ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}`,
+                said: `Strata restarted: ${strataMod.sizeText(want.contextLength)} tokens each, ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}${(want.leaveGb ?? ex.leaveGb) ? `, ${want.leaveGb ?? ex.leaveGb} GB left for other programs` : ''}`,
             }));
         }
         if (b.action === 'remove') {
@@ -1729,7 +1733,7 @@ async function run(args) {
                 progress(`deleting its files in ${root}`, null);
                 // The place in the settings first: a file that cannot be deleted must not leave an engine half there.
                 const r = patchConfigFile(configPath, (raw) => {
-                    const { strata, contextLength, parallel, vision, presencePenalty, model, label, ...rest } = raw.external || {};
+                    const { strata, contextLength, parallel, vision, leaveGb, presencePenalty, model, label, ...rest } = raw.external || {};
                     if (rest.baseUrl) raw.external = rest; else delete raw.external;   // a developer's own server, named there before
                     return raw;
                 });
@@ -2236,9 +2240,9 @@ async function run(args) {
     async function refreshOcrModel() {
         const svc = svcById.ocr;
         if (!config.ocr.enabled || !svc || !svc.pid || !svc.ctx) return;
-        const want = resolveOcrModel(config, ocrInstalled);
-        if (svc.ctx.model === want) return;
-        log.step(`Document reading now uses ${want} …`);
+        const want = resolveOcrModel(config, ocrInstalled); const { offCard } = svc.desc.makeCtx(config, pluginRuntime);
+        if (svc.ctx.model === want && !!svc.ctx.offCard === offCard) return;
+        log.step(`Document reading now uses ${want}${offCard ? ', in the computer\'s memory' : ''} …`);
         await bringDown(svc);
         await bringUp(svc);
         writeRuntimeState();
@@ -3174,6 +3178,8 @@ async function run(args) {
                 contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.maxSeatsFor(hw, strataMod.modelOf(config.external.strata)), vision: !!config.external.vision,
                 // What a full context takes was measured with Qwen4 only.
                 windows: strataMod.WINDOWS, room: strataMod.modelOf(config.external.strata) === strataMod.QWEN4 ? { ...strataMod.ROOM, vramGb: hw.vramGb, ramGb: hw.ramGb } : null,
+                // Leave room for other programs: asked, the most, and what each size costs.
+                leave: strataMod.leaveView(config, hw),
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
                 && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {
