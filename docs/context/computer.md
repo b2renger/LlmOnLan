@@ -129,7 +129,8 @@
   `allow-scripts` only, no network, vendored three r160 / p5 / matter, and d3 7.9 (2026-09-27, loaded for code that names
   `d3.`, an HTML page's scripts too since 2026-12-30); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
   `runner.html`, compared without regard to case on Windows, `util.ts sameFileUrl`: an app path spelt `c:\` refused it
-  and no sandbox started, review 2026-11-15, v0.2.18). A guest that stops answering (a loop) is torn down and rebuilt,
+  and no sandbox started, review 2026-11-15, v0.2.18). The iframe is a child of `<body>`, out of sight, not of the Computer: that one has no layout while
+  LOL Vibe is on screen, and a graph run by a page then drew in a frame of 0 × 0: the picture of an HTML page came back half empty (2027-01-01, for v0.2.40). A guest that stops answering (a loop) is torn down and rebuilt,
   never re-run; three such stalls in a minute pause it until a person runs again. Main ends its process at that moment (2026-12-30, `pageWindow.ts` `endGuest`, by the frame's name): left alone it spun a core for about 12 s, and after a sketch that had tried to leave for a website it never ended, with every new guest put into it: no box could draw until the app restarted.
   **All guests share one process**, those of LOL Vibe's page in its own window too (measured 2026-12-31), so a loop in one
   stops them all, and nothing tells whose it was: the first watchdog to fire has the process ended, and `host.mjs`
@@ -189,7 +190,7 @@
   Since 2026-12-30 (released in v0.2.33) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
-  panel (`computer/published.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
+  panel (`computer/published.mjs`, the run itself in `computer/run-copy.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
   boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
   *Use the Computer* is on. The record is `doc.settings.publish`: no tool can write it, and a copy or an imported file arrives unpublished. A call runs a
   **copy** with a runner of its own, the Computer hidden or not: the person's graph, texts, answers and run history stay as they are. One run at a time:
@@ -209,7 +210,14 @@
   shown in the Publish panel with *Take back*, and goes with the graph. After a No, the same page is refused for 30 s without a question. Refused before the Computer hears of
   it: another web site (the request's `Origin` is checked), an input the graph does not take (named, with where to tick it), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
   LlmOnLan's own camera window, since a page in the Preview cannot open the camera: after the question of the turn, never behind it, and not for 1.5 s after a *Cancel*. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
-  *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`. Since 2026-09-30 the MCP
+  *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`.
+  **The same graph outside LlmOnLan** (EXPORT_PROJECT_PLAN step 1, for v0.2.40; the button and the folder are in [client.md](client.md)): in an exported app it runs in
+  the page, by these same files, copied at the export (`renderer/chat/export/engine.mjs` and every module it imports; nothing in LlmOnLan loads that one). `run-copy.mjs` is the part
+  both share: what the page gives goes into the boxes, a copy runs, what the ticked outputs hold comes back. So **a box that imports something new, or reads a new `window.lol…`,
+  is also a change to the exported apps**. `graph/outside.mjs` has the list of the boxes that work there (Text, Image, Instruction, Split, Repeat, Filter, Collect, Condition, Toggle,
+  Timer, Code, Preview, Render) and decides what leaves: the boxes that an output is made from, without the words and pictures they were tried with, without any result.
+  Another box refuses there in its own name; the export names it first. One thing at a time there too; no question, since the person who exported said yes; the camera
+  is a small window over the page. Every Instruction asks the one model of `settings.json`, whatever model the box names here. Tests: `export-app`, harness `k69`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only
   while a home is linked in **Preferences ▸ Home Assistant** (a person-typed address + long-lived token, the token `safeStorage`-encrypted in
   `<userData>/home-assistant.json`, never handed back to the page): `home_devices`, `home_state`, `home_command` — reading free, a command a

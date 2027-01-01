@@ -792,7 +792,22 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
 - *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line, or has a line of its own in a column too narrow for both (under about 550 px: LOL Motion's chat, a split).
 - *The Project panel* (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
   project), three icon buttons (Open folder, Open in browser, Share on the LAN: `iconize`, their words in a visually
-  hidden span, `setWords` for Share's two states) and **⋯** opening a small menu holding the same Schedule…, Skills… and
+  hidden span, `setWords` for Share's two states) and **⋯** opening a small menu: Export as an app… (next bullet), and the same Schedule…, Skills… and
   Use the Computer buttons; the tabs as one segmented control with **Files ▾** at the end of their line (the file list
   in a dropdown, no longer a column); Reload, Annotate and ⟲ as icons. The model note goes into the chip's menu
   (`app.modelChip.setNote`); a *weak at editing code* warning also stays in sight in the panel.
+- *Export as an app…* (EXPORT_PROJECT_PLAN step 1, for v0.2.40; `ui/export-app.mjs`, `src/main/exportApp.ts`, `assets/export-app/`): first in the **⋯** of a project that
+  is no film. It makes a folder that shows the page, and runs the graphs behind it, on a computer without LlmOnLan. Two calls. `export-plan` writes nothing (but the three.js or
+  sculta that the Preview would have copied in): main follows index.html file by file (what is between quotes, in `url(…)`, in an import map) and gives back the files that go, those it names
+  and that stay (`refs/`, what `.gitignore` names), the other files of the project (each stays, unless the person ticks it), our own files that do not go yet
+  (`lol-agent.mjs`, `lol-motion.mjs`), and the sites it names. The panel adds the graphs that the page names, or was allowed to run, and the boxes that will not work outside.
+  `export` makes the list again and refuses if it changed since the person read it, asks for a place in the system's window, and makes a **new** folder there: never over one that exists,
+  never inside the projects, removed whole if a file fails. The page learns the folder's name, not its path. Nothing leaves the computer then.
+  - **The folder:** `page/`, `graphs/graphs.json`, `engine/` (the Computer's modules, found by their imports, 3.9 MB with the sandbox's libraries), `server.mjs`, `settings.json`, `start.cmd`
+    (Windows line ends: cmd.exe misreads a label without them), `start.command` (executable; the bit is lost on a disk of Windows, and README.md gives the way out), `README.md`, `LICENSES/`. A page with no graph gets
+    no engine and is asked for no AI.
+  - **`server.mjs`** (Node alone, no package): the page's files, ours under `/lol-engine/` and `/lol-graphs/`, and `POST /lol-ai/chat/completions`, passed on to the address, the model and the key of
+    `settings.json`, which the page never sees. 127.0.0.1 only unless `"network": true`. Host, Origin, type, size and a path's real place are checked as the Preview's server does: one table of hostile
+    requests is asked of both (`export-app.test.mjs`). It is a second, small program and not `studio.ts`, which needs Electron.
+  - **The AI:** Ollama on that computer (`gemma4:e4b` proposed), or a farm by its address. An `https://` address and a model of Ollama's cloud are refused on both sides. A farm's password is not written: the person types it in `settings.json`.
+  - **Not there, unlike here:** the closed frame of a Code box has neither the preload that takes WebRTC out of it nor main's watch on its processes (`endGuest`): in a browser, its own policy is what holds.

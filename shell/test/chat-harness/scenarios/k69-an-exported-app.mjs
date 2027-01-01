@@ -42,7 +42,7 @@ export default [
             // "Words": a text, an Instruction, a Code box and the page it draws. "Look at it": a picture, an Instruction, a picture out, and a voice at its end.
             const text = await h.computer.place('note', 40, 40); const say = await h.computer.place('ask', 360, 40); const code = await h.computer.place('code', 680, 40); const drawn = await h.computer.place('preview', 1000, 40);
             await h.computer.set(text, { text: 'PRIVATE: what I tried it with' }); await h.computer.set(say, { instruction: 'Say it again.', model: MODEL });
-            await h.computer.set(code, { code: 'return `<body style="margin:0;background:#2255cc"><div style="width:${String(inputs.in[0]).length}px;height:60px;background:#fff"></div></body>`;' }); await h.computer.set(drawn, { mode: 'html' });
+            await h.computer.set(code, { code: 'return `<h1>${String(inputs.in[0]).length}</h1><div style="width:60%;height:60px;background:#2255cc"></div>`;' }); await h.computer.set(drawn, { mode: 'html' });
             for (const [a, b, port] of [[text, say, 'in'], [say, code, 'in'], [code, drawn, 'content']]) h.eq((await h.computer.wire(a, b, port)).ok, true, `${port} is wired`);
             await publish(h, 'Words');
             const first = await h.eval(() => window.LolComputer.debug.computer.docId());
@@ -110,7 +110,7 @@ export default [
                 let url = ''; for (let i = 0; i < 100 && !url; i += 1) { await new Promise((ok) => setTimeout(ok, 100)); url = (/is open at (\S+)/.exec(words) || [])[1] || ''; } h.assert(!!url, words);
                 await h.eval(() => { window.LolChat.debug.project && window.LolChat.app.work.close && window.LolChat.app.work.close(); return true; });
                 await other(h, 'open', url); const outside = await all();
-                h.eq(outside.out.slice(0, 2), inside.out.slice(0, 2), 'the same answers, pictures and steps'); h.eq(outside.bodies, inside.bodies, 'from the same questions'); h.eq(outside.out[2], inside.out[2], 'the same sentence for a missing text');
+                h.eq(outside.out[0], inside.out[0], 'the same answers, pictures and steps'); h.eq(outside.out[1].out, inside.out[1].out, 'the same answer and the same picture'); h.eq([inside.out[1].steps.length, outside.out[1].steps.length], [8, 6], 'the voice stayed at home: two steps less'); h.eq(outside.bodies, inside.bodies, 'from the same questions'); h.eq(outside.out[2], inside.out[2], 'the same sentence for a missing text');
                 h.assert(/does not take: mood/.test(outside.out[3].error) && !/Publish/.test(outside.out[3].error), outside.out[3].error);
                 h.assert(/^data:image\/png/.test(Object.values(outside.out[0].out).find((x) => String(x).startsWith('data:'))), 'the drawing of a Preview box came out');
                 const loaded = await other(h, 'eval', 'performance.getEntriesByType("resource").map((e) => [new URL(e.name).origin === location.origin, e.responseStatus, e.name])'); h.assert(loaded.length > 100 && loaded.every((/** @type {any} */ x) => x[0] && x[1] < 400), JSON.stringify(loaded.filter((/** @type {any} */ x) => !x[0] || x[1] >= 400)));

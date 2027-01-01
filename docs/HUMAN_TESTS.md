@@ -311,6 +311,13 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   8. At the end, take the address out of `chrome://flags`, and **Stop sharing**.
   *Only you can say:* did the page open, at which step did it stop if not? Do you see your room, and does the ball feel as if it were in it? **Does it pass behind a real thing?** Is step 4 something a teacher could do alone?
   *Step 4 has no such field, or changes nothing:* tell me the version of the browser (its menu ▸ Settings ▸ About). The second way is a cable and developer mode: [the guide](LOLVIBE_IDE_GUIDE.md) ▸ *A scene for a headset*.
+- **72, your page without LlmOnLan** (your Mac; 15 minutes, and a download of 7 to 10 GB, once). Nobody has run an exported app with Ollama, nor on a Mac. Needs Node.js (nodejs.org, *LTS*) and Ollama (ollama.com).
+  1. In LOL Vibe, a project whose page asks a graph with a photo (tutorial 37). **⋯** ▸ **Export as an app…**, leave **On the computer itself, with Ollama**, then **Choose where to put it…**: your Desktop. Expected: the folder opens.
+  2. In the Terminal: `ollama pull gemma4:e4b`, and wait for its end. Close LlmOnLan.
+  3. Double-click `start.command`. Expected: a window with an address, and your page in the browser. The Mac refuses? Write its words; the README has the other way.
+  4. The same photo as in LlmOnLan. Expected: an answer, slow the first time. Write how many seconds the first and the second took.
+  5. Quit Ollama and ask again. Expected: one sentence on the page that says to start it.
+  *Only you can say:* is the answer of the small model good enough for a visitor? Could a student do steps 1 to 3 alone with the README? What stayed unclear?
 
 ### With farm-v0.0.74, when somebody has the computer for it
 

@@ -5,6 +5,31 @@ project to reproduce outside the environment it is a factory of apps."* The last
 [the Computer as a backend](COMPUTER_BACKEND_PLAN.md): it needs that plan's steps 2 and 3. The research is in
 [LIVE_TEACH_EXPORT](../research/LIVE_TEACH_EXPORT_2026-12-29.md).
 
+## Where it stands (2027-01-01)
+
+**Step 1 is built, for client v0.2.40**: *Export as an app…* in the **⋯** of a project, tutorial 72 ([client.md](../context/client.md) has how it works).
+**Step 0 is not done by its own words:** the folder has run with a stand-in for the model, in a browser that knows nothing of LlmOnLan, on this computer only. No Ollama,
+no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
+
+What step 0 by hand found:
+- **Nothing of the engine was missing**: 139 modules found by their imports, and the sandbox's page and libraries. 154 files, 4.1 MB with the page and two graphs.
+- **The model's name.** A box may name a model of the farm, which no other computer has: the small server writes the one of `settings.json` over it.
+- **"Do not think first"** is said differently to Ollama (`reasoning_effort`) and to a farm (`think`): the server asks which one it talks to.
+- **The camera** needed a window of its own: in LlmOnLan it is the Computer's.
+- **Some sentences named the farm, or a window that is not there**: five are said otherwise in an exported app.
+- **Double-clicks**: cmd.exe wants Windows line ends in `start.cmd`; a Mac wants an executable `start.command`, a bit that a disk of Windows does not keep. The README has the line to type then.
+
+### Step 0, what is left: Ollama and a small model, elsewhere (15 min, and the download)
+
+On a computer without LlmOnLan, or with LlmOnLan closed.
+1. Here: a graph *Caption my photo* (Image → Instruction → Preview, published), a page in front of it (tutorial 37), then *Export as an app…* with what it proposes (Ollama, `gemma4:e4b`), onto a USB stick.
+2. There: Node.js (LTS) and Ollama, then `ollama pull gemma4:e4b` ([6.6 to 9.5 GB, text and pictures](https://ollama.com/library/gemma4), read 2027-01-01).
+3. Double-click *start*. Expected: the browser opens the page, and the black window says its address and nothing else. On a Mac, from the stick and then from a folder: does it open, or refuse?
+4. A photo. Expected: a caption. Write down the seconds of the first one (the model is loaded) and of the second.
+5. Stop Ollama, ask again: one sentence on the page that says to start it. Start it, ask again: an answer, without closing anything.
+6. Two things only a real Ollama can say: an Instruction whose answer is **a list** (the app asks for it with `response_format`; [Ollama's page](https://docs.ollama.com/capabilities/structured-outputs) says that it is read, not with which of its forms), and a **text of ten pages** (by default Ollama
+   gives a model [4,096 tokens under 24 GB of graphics memory](https://docs.ollama.com/context-length): the end is probably cut, and the README says where to change it).
+
 ## The chain, whole
 
 ```
@@ -50,9 +75,8 @@ libraries inside go with it, in a file: MIT for three.js and Matter, ISC for D3,
 The model isn't in the folder: Qwen4 weighs 35 GB. `settings.json` says where to ask:
 - **[Ollama](https://ollama.com) on that computer (the default).** The README gives the one line to type.
 - **A LlmOnLan farm**, at school.
-- **Another service, with the person's own key.** Possible, because they all speak the same format. The README says that the data
-  then leaves the computer. It is no longer LlmOnLan, so our *Local only* rule isn't touched, but I'd like your yes on it
-  (question 2).
+- **Another service, with the person's own key**: not approved, and not there (question 2). An address in `https://` and a model of Ollama's own cloud are refused, by the export and by
+  the app.
 
 A small model answers less well than Qwen4. The export says it, and suggests trying the app with the smaller model **before**
 leaving.
@@ -106,8 +130,8 @@ page**, where any visitor could read it. It answers this computer only, unless a
 
 ## Questions
 
-1. **Is this the right form:** a folder you double-click, with the AI from Ollama? Default: yes.
-2. **May an exported app be pointed at a paid service with the person's own key?** Recommended: yes, with the README's warning; empty by
-   default.
+1. **Is this the right form:** a folder you double-click, with the AI from Ollama? Yes (2027-01-01).
+2. **May an exported app be pointed at a paid service with the person's own key?** Not answered. It would take: `https://` allowed in `server.mjs` and in the export, a third line in *Where is the AI*,
+   the README's warning that what people give the page then leaves the computer, and a sentence in [privacy.md](../context/privacy.md).
 3. **Who is it for first?** An exhibition on one computer (my guess), a student's portfolio on the web, or a phone? It changes what
-   comes after step 1. Default: the exhibition.
+   comes after step 1. The exhibition (2027-01-01).
