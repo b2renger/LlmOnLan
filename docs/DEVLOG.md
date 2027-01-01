@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:16), by night: **The check of a page says when a drawing has no place** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 2, for v0.2.39)
+- **Why:** a canvas that is given `NaN` draws nothing, and the browser says nothing. Five sketches of 2027-01-01 had no ball, and no line under the reply.
+- **What a person sees:** *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."*, in the list that exists, with **Try to fix the errors**. The page they look at is not touched; nothing goes to the agent without their press.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 566 other pages (films, older sketches, the repository's own).
+- **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. The line named is the project's, never p5's.
+- **Tests:** four units, each red on the code before, two cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
+
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 
 - **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
@@ -50,7 +57,7 @@ Checked: harness `k75` by real clicks, with a small home of its own and two stan
 - **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
 - **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
 - **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
-- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+- **Tests:** two units, red on the build before; harness `k76`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
 
 ## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
 The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in

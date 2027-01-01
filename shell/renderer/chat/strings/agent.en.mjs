@@ -68,6 +68,10 @@ registerStrings('agent', {
   pageErrorsMany: 'The page shows {n} errors when it runs:',
   pageErrorsMore: 'and {n} more',
   pageStalled: 'The page did not answer in time — the code may be looping.',
+  // VIBE_P5_PLAN step 2: a canvas draws nothing then, and the browser says nothing.
+  pageLost: 'A drawing was given a position or a size that is not a number, so it does not show',
+  pageLostMove: 'A drawing was moved, turned or resized by a value that is not a number, so it is not where it should be',
+  pageLostAt: ' ({file}, line {line}).',
   pageReached: 'The check runs the page offline: what it gets from outside this computer was not loaded, and the code that uses it did not run.',
   pageReachedFrom: 'The check runs the page offline: what it gets from {hosts} was not loaded, and the code that uses it did not run.',
   pageOutside: 'This page loads code from the internet ({host}): it was not checked.',

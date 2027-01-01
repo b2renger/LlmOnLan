@@ -8,11 +8,12 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { pageNote } from '../../../renderer/chat/projects/agent.mjs';
 
 const require = createRequire(import.meta.url);
-const { summarise, sourceOf, refusedHost, checkPage } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
+const { summarise, sourceOf, refusedHost, checkPage, watchDrawings, lineOf } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
 const ORIGIN = 'http://127.0.0.1:41234';
 const seen = (/** @type {any} */ o) => ({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false, ...o });
 
@@ -98,6 +99,41 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(r, { errors: [], outside: 'cdn.jsdelivr.net', reached: false, reachedHosts: [], stalled: false });
   });
 
+  // VIBE_P5_PLAN step 2: what the check's window looks at, on stand-ins for the browser's classes and its clock.
+  const canvas = () => {
+    /** @type {any} */ const page = vm.createContext({ Error, console }); let beat = () => {};
+    page.window = page; page.setInterval = (/** @type {() => void} */ f) => { beat = f; };
+    vm.runInContext('class CanvasRenderingContext2D {} ; class OffscreenCanvasRenderingContext2D {} ; class Path2D {}; const did = [];'
+      + 'for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D, Path2D]) for (const n of ["arc", "fillRect", "fillText", "drawImage", "translate", "setTransform", "lineTo", "clearRect"]) C.prototype[n] = function (...a) { did.push([n, ...a]); return n; };'
+      + `(${watchDrawings})(); const g = new CanvasRenderingContext2D();`, page);
+    return { run: (/** @type {string} */ code) => vm.runInContext(code, page), lost: () => vm.runInContext('__lolLost()', page), wait: (/** @type {number} */ quarters) => { for (let i = 0; i < quarters; i += 1) beat(); } };
+  };
+
+  test('a canvas given a value that is not a number: seen, and the drawing goes on as it was asked', () => {
+    const c = canvas();
+    assert.equal(c.run('g.arc(1, 2, 3, 0, 6.28); g.arc(1, 2, 3, 0, 6.28, undefined); g.fillText("a", "12", null); g.fillText("no number", 1, 2, undefined); g.drawImage({}, 1, 2); g.setTransform({}); g.clearRect(NaN, 0, 1, 1)'), 'clearRect');
+    assert.equal(c.lost(), null, 'what the browser takes as a number, what it lets out, and what draws nothing anyway');
+    for (const [code, moved] of [['g.arc(NaN, 2, 3, 0, 6)', false], ['g.fillRect(0, undefined, 1, 1)', false], ['g.fillText("a", 1, {})', false], ['g.drawImage({}, 1, NaN)', false], ['g.translate(0, "a")', true], ['new Path2D().lineTo(NaN, 1)', false], ['new OffscreenCanvasRenderingContext2D().arc(1, 2, NaN, 0, 6)', false]]) {
+      const p = canvas(); assert.ok(p.run(String(code)), 'its own answer comes back'); assert.equal(p.lost()?.moved, moved, String(code)); assert.equal(p.run('did.length'), 1);
+    }
+  });
+
+  test('said when it lasts, or when the canvas draws once; not when the first pictures alone had no value yet', () => {
+    const once = canvas(); once.run('g.arc(NaN, 0, 1, 0, 6)'); once.wait(16); assert.ok(once.lost(), 'a page that draws once');
+    const first = canvas(); first.run('g.arc(NaN, 0, 1, 0, 6)'); for (let i = 0; i < 16; i += 1) { first.wait(1); first.run('g.arc(1, 0, 1, 0, 6)'); } assert.equal(first.lost(), null, 'right since');
+    const always = canvas(); for (let i = 0; i < 16; i += 1) { always.run('g.arc(5, 5, 1, 0, 6); g.arc(NaN, 0, 1, 0, 6)'); always.wait(1); } assert.ok(always.lost());
+    const other = canvas(); other.run('const h = new CanvasRenderingContext2D(); h.arc(NaN, 0, 1, 0, 6)'); for (let i = 0; i < 16; i += 1) { other.wait(1); other.run('g.arc(1, 0, 1, 0, 6)'); } assert.ok(other.lost(), 'a still canvas beside one that moves');
+  });
+
+  test('the line named is the project\'s own, not its library\'s', () => {
+    const stack = (/** @type {string[]} */ ...at) => `Error\n    at Object.fn (<anonymous>:9:9)\n${at.map((a) => `    at draw (${ORIGIN}/${a}:7)`).join('\n')}`;
+    assert.equal(lineOf(stack('vendor/p5/p5.min.js:3', 'sketch.js:24', 'vendor/p5/p5.min.js:3'), ORIGIN), 'sketch.js:24');
+    assert.equal(lineOf(stack('p5.js:60000', 'lib/shapes.js:3', 'lol-chart.mjs:4', 'js/ball.js:8'), ORIGIN), 'js/ball.js:8');
+    assert.equal(lineOf(stack('vendor/p5/p5.min.js:3'), ORIGIN), 'vendor/p5/p5.min.js:3', 'nothing else to name');
+    assert.equal(lineOf(`Error\n    at ${ORIGIN}/:12:3`, ORIGIN), 'index.html:12');
+    assert.equal(lineOf('Error\n    at eval (<anonymous>:1:1)', ORIGIN), '');
+  });
+
   test('the errors are capped at 2,000 characters', () => {
     const r = summarise(seen({ consoleErrors: Array.from({ length: 40 }, (_, i) => `e${i}: ${'x'.repeat(90)}`) }));
     assert.ok(r.errors.join('').length <= 2000 && r.errors.length > 10);
@@ -114,6 +150,10 @@ export default (/** @type {any} */ test) => {
     assert.ok(seven);
     assert.match(seven.note, /^The page shows 7 errors when it runs:\n• a\n• b\n• c\n• d\n• e\nand 2 more\nThe check runs the page offline/);
     assert.match(String(seven.fix), /- g$/, 'the message carries every error, not the five shown');
+    const gone = pageNote({ errors: [], lost: { at: 'sketch.js:24', moved: false } });
+    assert.equal(gone?.note, 'The page shows 1 error when it runs:\n• A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24).');
+    assert.match(String(gone?.fix), /\n- A drawing was given a position or a size that is not a number, so it does not show \(sketch\.js, line 24\)\.$/);
+    assert.match(String(pageNote({ errors: ['a'], lost: { at: '', moved: true } })?.note), /^The page shows 2 errors when it runs:\n• a\n• A drawing was moved, turned or resized by a value that is not a number, so it is not where it should be\.$/);
     const loop = pageNote({ errors: [], stalled: true });
     assert.ok(loop);
     assert.match(loop.note, /did not answer in time — the code may be looping/);

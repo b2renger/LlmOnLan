@@ -74,7 +74,7 @@ file stays the whole list.
 ## 1. Now
 
 **For v0.2.39: p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), approved by the owner 2027-01-01, 21:59). Step 1, the project's own copy, is built: 10 pages of 10 use it with Qwen4, 10 of 10 with Muse Glimmer.
-Step 2, a check that says when a drawing is given a value that is not a number, is being built.
+Step 2, the check that says when a drawing is given a value that is not a number, is built too: the five silent sketches are named, and nothing is said of 636 other pages.
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the

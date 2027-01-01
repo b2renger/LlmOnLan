@@ -1,0 +1,14 @@
+<!doctype html>
+<title>The first picture has no time yet</title>
+<canvas id="c" width="300" height="200"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+function draw(time) {
+  g.clearRect(0, 0, 300, 200);
+  g.beginPath();
+  g.arc(150 + 50 * Math.sin(time / 500), 100, 20, 0, 7);
+  g.fill();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>

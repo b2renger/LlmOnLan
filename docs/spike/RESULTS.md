@@ -4544,6 +4544,24 @@ before the names were opened.
 - **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
 - **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
 
+### Step 2: the check says when a drawing gets a value that is not a number (2027-01-01, 23:06, to 2027-01-02, 00:12)
+
+**Kept.** In the check's hidden window only, the calls of a 2D canvas that draw or move are looked at; the first one given `NaN` is named under the reply, with the line of the project's own code. The rule was written before the first run: the five silent sketches found, and nothing said of a page that works.
+On this computer, by the processor, with the code that ships (`pageCheck.ts`).
+
+| Pages | How many | The new line | Any line of the check |
+|---|---|---|---|
+| the five silent sketches of the evening | 5 | **5**, each with its line | 5 |
+| the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
+| the 70 right ones | 70 | **0** | **0** |
+| the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
+| other pages with a 2D canvas: 55 of this repository, 471 kept from older benches (78 films among them all, 286 older ball sketches that their own check passes) | 526 | **0** | not counted |
+
+- **Of the 18 wrong sketches the check now names 16** (11 before). The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts. Two cases are kept in `ide/pictures/page-check-cases/` (9 and 10).
+- **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click.
+
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
 The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
