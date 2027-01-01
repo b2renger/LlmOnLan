@@ -22,13 +22,13 @@ beside the chat and its check after each reply, which VS Code will not have.
 ## What "feels like Claude Code's extension" is made of
 
 From its public pages ([overview](https://code.claude.com/docs/en/vs-code), [guide](https://code.claude.com/docs/en/vs-code-guide)) only. Nothing of its code, its name, its logo or its colour
-is taken: the look is [LlmOnLan's](../context/design.md). *As is*: seen working in the trial of this evening. *To adapt*: the code exists, in another place or for another use. S is less than an evening, M one or two sessions.
+is taken: the look is [LlmOnLan's](../context/design.md). *As is*: seen working in the trial of this evening. *To adapt*: the code exists, in another place or for another use. Sizes as in [the list of plans](README.md): S under a day, M a few days.
 
 | What makes the feel | LOL Vibe has it | For VS Code | Size |
 |---|---|---|---|
 | An icon opens a panel beside the code, in the side bar or a tab | no | new: a few lines of the manifest | S |
 | The conversation, written as it comes, with each step it takes | `render/thread-view.mjs` | **as is** | – |
-| The message box: Enter, Shift+Enter, one button that becomes Stop | `ui/composer.mjs`, `app/controller.mjs:965` | **as is** (Stop: read, not pressed) | – |
+| The message box: Enter, Shift+Enter, one button that becomes Stop | `ui/composer.mjs`, `app/controller.mjs:965` | **as is** (Stop: pressed from Node, not on the panel) | – |
 | A word to it while it works | *Tell it*, `ui/composer.mjs:313` | as is (seen on the screen, not pressed) | – |
 | The ring of what the conversation holds, and `/compact` | `ui/agent-memory.mjs:46` | **as is** (`/compact`: read, not typed) | – |
 | A picture pasted in a message | `app/pictures.mjs` | as is (read, not run) | – |
@@ -36,7 +36,7 @@ is taken: the look is [LlmOnLan's](../context/design.md). *As is*: seen working 
 | **@** names a file or a folder | no | new: a list that filters, over the files VS Code knows | S |
 | Right click ▸ add to the chat; a key to go to the panel and back | no | new: the manifest, two commands | S |
 | A change shown in the editor as a diff | our own small diff, `ui/project-panel.mjs:860` | new, and simpler: VS Code draws it | S |
-| Yes or No before each change | for commands only: the card (`render/thread-view.mjs:380`), the question and its answer (`studio.ts:939`) | **to adapt**: the same card and channel, for changes. Asked and answered from Node, not yet in the panel | M |
+| Yes or No before each change | for commands only: the card (`render/thread-view.mjs:380`), the question and its answer (`studio.ts:939`) | **to adapt**: the same card and channel, for changes. Seen in the trial: the card showed the change, and its Yes was heard | M |
 | Keep a part of a change, or correct it in the diff | no | left for later: our agent's step takes the whole change or nothing | – |
 | Plan first, then your go-ahead | `projects/agent.mjs:194`, `app/controller.mjs:725`; its button is in the Project panel (`:155`) | to adapt: the button goes to the message box | S |
 | A mode with a name: ask, plan, change by itself | two switches of the three | to adapt: one menu | S |
@@ -46,7 +46,7 @@ is taken: the look is [LlmOnLan's](../context/design.md). *As is*: seen working 
 | The errors the editor underlines given to the agent | LOL Vibe looks at the page instead (`pageCheck.ts`, needs its window) | new | S |
 | **And what Claude Code's has no need of:** the farm found by itself, the free places, the wait for one (`app/seat-wait.mjs`) | yes | as is (found: run; the wait: read, not run), and a line in the status bar | S |
 
-Left out on purpose: several conversations at once in tabs (our agent does one thing at a time, and each one takes a place on the farm), a second model that
+Left out on purpose: several conversations at once in tabs (our agent does one thing at a time), a second model that
 approves by itself, the cloud, plugins, a browser.
 
 ## One code, two houses
@@ -58,16 +58,16 @@ shell/vscode/          new, and small: the manifest, the extension (finds the fa
 ```
 
 - **No copy in the repository.** `node scripts/build-vscode.mjs` compiles as today and puts the same files in the extension's package. One version number, one release, one set of tests.
-- **The door is the only thing that differs.** LOL Vibe's panel asks everything through `projects/bridge.mjs`; behind it, LlmOnLan answers from Electron, and the extension by messages. In the trial that was 24 lines.
+- **The door is the only thing that differs.** LOL Vibe's panel asks everything through `projects/bridge.mjs`; behind it, LlmOnLan answers from Electron, and the extension by messages. In the trial that was 17 lines.
 - **A check in `npm test`** that fails if one of the 17 files starts to need Electron, or a module of the panel goes round the door (the second exists: lint rule 10).
 - **The runtime (111 to 135 MB to download)** is not in the package. The extension takes the one of an installed LlmOnLan when its version is the right one (it is only read, never written). Else the panel shows
   the button LOL Vibe has, **Install the coding agent**, which fetches the same file from the same GitHub release, once.
-- **A data folder of its own**, with one agent folder for each folder that is open: LlmOnLan and VS Code open together never write over each other. Conversations are not shared between the two.
+- **A data folder of its own, on this computer, that the person can choose** (the rule of LlmOnLan's own data), with one agent folder for each folder that is open: LlmOnLan and VS Code open together never write over each other. Conversations are not shared between the two.
 - **One place on the farm, not two:** the farm counts by computer, so LlmOnLan and VS Code on the same one share it.
 
 ## Steps
 
-Each one is useful alone. Sizes are this repository's (S, M, L); no count of days, as nothing like it was built here before.
+Each one is useful alone. The sizes are a guess from what the trial needed: nothing like it was built here before.
 
 ### Step 1: it answers, and it works in your folder (M)
 
@@ -82,7 +82,7 @@ are what they were. And the release check of the client still passes with the sh
 
 ### Step 2: you see each change before it is made (M)
 
-- Three ways to work, by name in the message box: **Ask before each change**, **Plan first**, **Change by itself**. The first is the default here, as it is the person's own code.
+- Three ways to work, by name in the message box: **Ask first** (before each change), **Plan first**, **Change by itself**. The first is the default here, as it is the person's own code.
 - The question opens the change as a diff in the editor, the new side not yet on the disk. **Yes** or **No** in the panel. A *No* may say why.
 - Moving and deleting ask too, and *Stop* counts as a *No*.
 - After a reply: *See what changed*, the same diffs, read only.
@@ -108,7 +108,7 @@ A line in the project's **⋯** menu. It opens the project's folder by the addre
 
 ## What leaves the computer
 
-To the farm and nowhere else, by LOL Vibe's rule: the message, and what the agent reads of the folder. No count, no report of ours. VS Code has [its own](https://code.visualstudio.com/docs/configure/telemetry), which this does not change.
+To the farm and nowhere else, by LOL Vibe's rule: the message, and what the agent reads of the folder. No count, no report of ours. One download, if LlmOnLan is not installed: the agent's runtime, from our GitHub release, when the person asks for it. VS Code has [its own](https://code.visualstudio.com/docs/configure/telemetry), which this does not change.
 
 **Two things would be new.** [privacy.md](../context/privacy.md) is the owner's: these sentences are proposed, not written there.
 
@@ -117,7 +117,7 @@ To the farm and nowhere else, by LOL Vibe's rule: the message, and what the agen
 
 ## What it costs to keep
 
-- VS Code publishes a version a month. What we stand on (webview, diff, status bar, files) is the old, steady part; its AI part, which moves, is not used.
+- VS Code publishes a version a week. What we stand on (webview, diff, status bar, files) is the old, steady part; its AI part, which moves, is not used.
 - Each change in LOL Vibe's chat is in the extension too: one more thing to look at before a release, in one more window. This is the real price.
 - Someone who installs the file (step 1) has to install each new one by hand, until step 4.
 
@@ -126,14 +126,15 @@ To the farm and nowhere else, by LOL Vibe's rule: the message, and what the agen
 | Risk | What is done |
 |---|---|
 | The panel does not behave in a real webview as in tonight's browser | Step 1 starts by that, in a test VS Code of its own, before anything else is written |
-| The panel was drawn for a wide window | Seen: at 460 pixels the list of chats takes half of it. It goes behind a button (two lines of style); tables and wide code are looked at in step 1 |
+| The panel was drawn for a wide window | Seen: at 460 pixels the list of chats takes half of it. It goes behind a button (two lines of style in the trial); tables and wide code are looked at in step 1 |
 | The agent changes a person's real work | Step 1 keeps versions, step 2 asks. Until step 2 is there, step 1 is for the owner's trials and not for a class |
 | A folder with secrets (`.env`) | As with any coding agent, what it reads goes to the model; here the model is the school's. A `.env` that `.gitignore` names is in no version |
 | A folder of films | `.gitignore`, and a limit that says so and asks: no version of a folder over 1 GB without a yes |
 | The school forbids extensions | Ask the IT team before step 4. Not known today |
 
-## Questions to the owner
+## The question to the owner
 
-1. **Build step 1?** Recommended: yes, with step 2 right behind it, as the two together are what you asked to feel. *Without an answer: nothing is built.*
-2. **The two sentences for privacy.md?** Recommended: yes to both. *Without an answer: step 1 waits, as it needs the second.*
-3. **First as a file in our release, or in VS Code's Marketplace at once?** Recommended: the file, for you and a few people; the Marketplace after step 2, under an account that is yours and a name that can never be changed. *Without an answer: the file.*
+**Do we build step 1, and step 2 right behind it?** Recommended: yes, as the two together are what you asked to feel. *Without an answer: nothing is built.* The yes would also mean:
+
+- the two sentences above go in privacy.md, in these words or yours;
+- it is first a file in our release, for you and a few people. The Marketplace is step 4, and asks you again: it needs an account of yours and a name that can never be changed.

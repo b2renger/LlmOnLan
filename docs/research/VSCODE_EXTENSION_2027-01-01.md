@@ -13,8 +13,8 @@ Yes, and most of it exists. LOL Vibe's agent was started this evening from a pla
 blue, on a real Spark, with **no change to our code**. Three small changes (13 lines on a copy) then let it work in any folder without touching the person's own
 git, and ask before each change.
 
-LOL Vibe's chat, its files unchanged, ran in a page under the security rules VS Code asks of a panel, with that agent behind it. It asks the extension by 24 lines of messages and never saw the
-difference. So the extension is LOL Vibe in another house, not a second program.
+LOL Vibe's chat, its files unchanged, ran in a page under the security rules VS Code asks of a panel, with that agent behind it. Seventeen lines answer it in the place of LlmOnLan's window.
+So the extension is LOL Vibe in another house, not a second program.
 
 ## 1. What VS Code allows today
 
@@ -77,17 +77,18 @@ would write over each other. So the extension has a data folder of its own, with
 
 ## 3. Our panel, in a page with a webview's rules
 
-What a panel needs of `shell/renderer/chat`: **78 files, 19,398 lines** of the 219 that LOL Vibe loads (counted from the imports). No Node, no frame, no worker in them. Everything
+LOL Vibe's panel is plain modules for a browser: no Node, no frame, no worker in the part that an editor needs. Everything
 they ask of LlmOnLan goes through **one file**, `projects/bridge.mjs` (424 lines; a lint rule forbids any other), so what changes is what answers behind that door.
 
 **Run, in headless Chrome** standing for the webview, the files served as an extension serves them and the page's rules closed to all but them (`default-src 'none'`; scripts and styles from the
-extension only; no connection at all). Styles written in the page were allowed, as most extensions do; the strictest form was not tried.
+extension only; no connection at all). Styles written in the page were allowed; the strictest form was not tried.
 
-- **Ready in 0.7 s, no module missing**, 115 of our files read (scripts and styles). Six modules were left out by the list that exists for that (films, ComfyQ, the page beside the chat, the Project panel, Preferences, the old chats).
+- **Ready in 0.7 s, no module missing**, 114 of our files read: 94 modules (23,719 lines) and 20 style sheets. Six modules were left out by the list that exists for that (films, ComfyQ, the page beside the chat, the Project panel, Preferences, the old chats).
 - Two messages typed and sent with Enter; the agent in the Node program behind it, a stand-in for the model. The steps, the live line, the ring, *Tell it* and *Stop* were on the screen; the file was right on the disk.
-- What answers in the place of Electron is **24 lines** (`window.lol`, each call a message and its answer). In these two requests the panel made four calls: two `prompt`, one `meta`, and the list of models.
+- What answers in the place of Electron is **17 lines** (`window.lol`, each call a message and its answer). In these two requests the panel made five calls: two `prompt`, one `answer`, one `meta`, and the list of models.
 - One thing was refused: the panel asks the farm about its models by itself. One address of two went by the extension; the other (`/model_group/info`) was not in the trial's list. One line.
-- **The width is the one thing to draw again.** At 460 pixels the list of chats takes half of it. It has to go behind a button.
+- **The width is the one thing to draw again.** At 460 pixels the list of chats takes half of it. With the list put away by two lines of style, the chat reads well in one column, in dark and in light (460 pixels, then 320: nothing goes past the edge).
+- **The question before a change**: our card for commands showed the change, *Yes* was clicked, and only then was the file written. Its words are those of a command (*Run it*) and must be written for a change.
 
 ## 4. The other extensions
 
@@ -129,4 +130,5 @@ Without administrator rights: VS Code's *User* installer for Windows asks for no
 - Whether our panel reads well in a narrow side bar with long answers, tables and wide code.
 - The search for an extension that finds a server on the network was one search, no more.
 - Whether VS Code's own chat without a GitHub sign-in survives February: its page speaks of the separate *Agents* window only.
+- What the real models do after a *No*: the trials of it had a stand-in. Step 2 of the plan measures it.
 - The trial scripts stayed in a scratch folder: they are not in the repository.
