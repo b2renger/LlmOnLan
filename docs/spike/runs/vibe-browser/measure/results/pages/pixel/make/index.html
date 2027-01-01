@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Éditeur de pixel art</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #2b2b33; color: #eee;
+         display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; }
+  h1 { font-size: 20px; margin: 0; }
+  #board { position: relative; width: 512px; height: 512px; cursor: crosshair; touch-action: none;
+           /* damier pour voir la transparence */
+           background: repeating-conic-gradient(#9aa 0% 25%, #dde 0% 50%) 0 0 / 64px 64px; }
+  #grid { position: absolute; inset: 0; pointer-events: none;
+          background-image: linear-gradient(#0003 1px, transparent 1px),
+                            linear-gradient(90deg, #0003 1px, transparent 1px);
+          background-size: 32px 32px; }
+  canvas { position: absolute; inset: 0; image-rendering: pixelated; }
+  #toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 560px; }
+  #palette { display: flex; gap: 4px; flex-wrap: wrap; }
+  .swatch { width: 32px; height: 32px; border: 2px solid #555; border-radius: 4px; cursor: pointer; padding: 0; }
+  .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #555; border-radius: 4px;
+           background: #3a3a44; color: #eee; cursor: pointer; }
+  button.selected { background: #fff; color: #222; }
+</style>
+</head>
+<body>
+<h1>Éditeur de pixel art — 16 × 16</h1>
+
+<div id="board">
+  <canvas id="c" width="512" height="512"></canvas>
+  <div id="grid"></div>
+</div>
+
+<div id="toolbar">
+  <span id="palette"></span>
+  <button id="eraser" title="Gomme">🧽 Gomme</button>
+  <button id="clear">Tout effacer</button>
+  <button id="download">Télécharger PNG</button>
+</div>
+
+<script>
+const N = 16, CELL = 512 / N;
+const COLORS = ['#000000','#ffffff','#e02f2f','#f08a1d','#f7d308','#3fa34d',
+                '#1f6fd0','#7a3fc0','#d05fb0','#8a5a2b','#c9a06c','#4dd0e1',
+                '#9aa7b0','#5c5470','#2e7d32','#ff7043'];
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const board = document.getElementById('board');
+let color = COLORS[0];      // couleur courante ; null = gomme
+let painting = false;
+let lastCell = -1;
+
+// Palette
+const palette = document.getElementById('palette');
+COLORS.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.className = 'swatch' + (i === 0 ? ' selected' : '');
+  b.style.background = c;
+  b.title = c;
+  b.onclick = () => select(b);
+  palette.appendChild(b);
+});
+const eraserBtn = document.getElementById('eraser');
+
+function select(btn) {
+  document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function paint(e) {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / CELL);
+  const y = Math.floor((e.clientY - r.top) / CELL);
+  if (x < 0 || y < 0 || x >= N || y >= N) return;
+  const i = y * N + x;
+  if (i === lastCell) return;
+  lastCell = i;
+  if (color === null) ctx.clearRect(x * CELL, y * CELL, CELL, CELL);
+  else { ctx.fillStyle = color; ctx.fillRect(x * CELL, y * CELL, CELL, CELL); }
+}
+
+board.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  painting = true; lastCell = -1;
+  board.setPointerCapture(e.pointerId);   // paint continue même hors du canvas
+  paint(e);
+});
+board.addEventListener('pointermove', e => { if (painting) paint(e); });
+window.addEventListener('pointerup', () => { painting = false; lastCell = -1; });
+
+eraserBtn.onclick = () => { color = null; select(eraserBtn); };
+
+document.getElementById('clear').onclick = () => ctx.clearRect(0, 0, 512, 512);
+
+document.getElementById('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');   // fond transparent conservé
+  a.download = 'dessin.png';
+  a.click();
+};
+</script>
+</body>
+</html>

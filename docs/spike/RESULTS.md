@@ -4550,3 +4550,38 @@ It did turn a teapot back on its feet at the end of turntable 3, and gave a miss
 
 **Not checked.** One style of eight, one model, one evening, three draws: a film more or less proves nothing. Still pictures: how a movement feels was judged by nobody. One reader for the count by eye; the one who ran the bench had let about five more shots pass, three of them the table's sentence.
 The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a picture) were not measured. Nothing compares this with v0.2.38. Two films made first are set apart (the folder's name told the agent that it was a bench). The graphics card, the sound, the `.mp4` and the film's page outside the client were not tried here.
+
+## 2027-01-01, by night: does a window leave fewer faults than reading again? Begun: twenty pages made and read again, the window tried on 2
+
+The first step of [VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md): it decides whether LOL Vibe's agent gets a window to try its pages in. Twenty requests like a class's (13 in French, 7 in English), a list of what must work
+for each, and the rules of the judging were committed before any page was made ([requests.json](runs/vibe-browser/measure/requests.json), [README](runs/vibe-browser/measure/README.md)). Qwen4 on a DGX Spark that others were using, the product's agent, one request at a time.
+
+| Twenty pages | Made | Read again and corrected, from a copy |
+|---|---|---|
+| Seconds, the middle one (least to most) | 32 (15 to 58) | 70 (43 to 242) |
+| Steps | 4 (3 to 9) | 4.5 (2 to 10) |
+| Tokens written | 2,732 (1,213 to 5,223) | 4,601 (2,843 to 15,355) |
+| Changed its page | | 17 of 20 |
+
+| The pages tried in our window so far | Read again | Tried in the window, from another copy |
+|---|---|---|
+| `memory` | 202 s, 4 steps, 9,972 tokens written, page changed | 194 s, 27 steps, 10,825 tokens written, page not changed, 37 acts in the window |
+| `crit` | 87 s, 4 steps, 4,453 tokens written, page changed | 467 s, 41 steps, 23,930 tokens written, page changed, 38 acts in the window |
+
+| Judged in the three ways: 2 pages, 11 things of their lists and two common ones on each | As made | After reading | After the window |
+|---|---|---|---|
+| Pages left with a fault | 1 | 1 | 1 |
+| Faults | 2 | 1 | 1 |
+
+**On these two pages the two ways come out the same.** The timer was 7 pixels too wide on a phone: both corrected it. When its time is over, its button says *Start* and does nothing: both left it. Nothing was broken by a correction. Two pages decide nothing.
+
+- **The plan's rule is not applied:** it needs the twenty pages in the three ways, judged. No window could be opened on this computer from 04:48 to 05:55: other measures, then the checks of a release, had it.
+- **A page read again is nearly always changed** (17 of 20). A change is not a fault found: only the judging says whether it repairs or breaks.
+- **The seconds are an order of size:** the Spark was shared. Compare the steps and the tokens first.
+- **The checks start in a fresh conversation;** in the product the agent would go on in the one where it made the page. Both ways are alike in this, so their difference holds, not each one's own figure.
+- **The trial's window** can now drag (in a drawing, and a card), answers a page's question and says so, says when a page saves or asks for a file; at 390 wide it is a phone, with a finger: 15 things of 15 on a page made for it.
+- **A page with a clock costs its real time.** On the timer, the agent waited from 5:00 to 0:55, 30 seconds at a time, to see the bar turn red, and did not wait for the end, where the fault is: the window and the model's turn were held for nothing else. A window that is built should be able to make the page's clock go faster (the judge's does, by 20).
+- **With the window the agent changed the person's page to test it.** On the memory game it fixed the order of the cards in the file, played to the win (37 acts in all), then put the file back, byte for byte. Stopped in between, it would have left a game with no chance in it. If the window is built, the agent needs a copy to try things in, or a word that forbids this.
+- **How long the rest takes:** 3 and 8 minutes for the two pages in the window, and 1 and 2 minutes to judge them: from these two only, the other 18 may take more than one night with one window and one turn on the model.
+- **One thing was settled by hand,** the timer's button at the end, by someone who had seen a part of that run: it is the same, line for line, in the three copies.
+- To go on: `bash all.sh <HHMM>`, in the README. It starts where this stopped. Not tried from its start to its end; its pieces were.

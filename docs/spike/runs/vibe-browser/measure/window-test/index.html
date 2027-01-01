@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>What the window must be able to do</title>
+<style>body{margin:10px;font:16px sans-serif} .col{display:inline-block;width:180px;min-height:60px;border:1px solid;vertical-align:top} .card{padding:6px;border:1px solid #888} #box{position:absolute;left:600px;top:20px;width:80px;height:40px;background:#fc0;cursor:grab}#f{display:none} @media (pointer:coarse){#f{display:inline-block}} #k{touch-action:none}</style>
+<div class="col" id="a" role="list">To do<div class="card" id="c" draggable="true">Draw the plan <button onclick="document.title='deleted'">x</button></div></div>
+<div class="col" id="b" role="list" tabindex="0">Done</div>
+<canvas id="k" width="300" height="200" aria-label="paper" style="display:block;border:1px solid"></canvas>
+<button onclick="if(confirm('Clear the whole drawing?')){g.clearRect(0,0,300,200);say('cleared')}">Clear</button>
+<button onclick="k.toBlob(b=>{const a=document.createElement('a');a.href=window.URL.createObjectURL(b);a.download='drawing.png';a.click()})">Save</button>
+<input type="file" aria-label="photo"><input type="color" aria-label="colour" oninput="say('colour '+this.value)"><input type="range" min="1" max="50" value="5" aria-label="size" oninput="say('size '+this.value)">
+<label>pick<input type="color" style="width:0;height:0;opacity:0"></label>
+<button id="f" ontouchstart="t=1" onclick="say((t?'touched and ':'')+'clicked')">finger</button><p id="p">nothing</p><div id="box" aria-label="box"></div>
+<script>
+let t=0;const say=(s)=>p.textContent=s, g=k.getContext('2d');let on=false;
+k.onpointerdown=(e)=>{on=true;k.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(e.offsetX,e.offsetY)};k.onpointermove=(e)=>{if(on){g.lineTo(e.offsetX,e.offsetY);g.stroke()}};k.onpointerup=()=>on=false;
+c.ondragstart=(e)=>{e.dataTransfer.setData('text/plain','c')};c.ondragend=()=>document.body.dataset.end='1';
+for(const x of [a,b]){x.ondragover=(e)=>e.preventDefault();x.ondrop=(e)=>{e.preventDefault();x.append(document.getElementById(e.dataTransfer.getData('text/plain')));say('dropped in '+x.id)}}
+let m=null;box.onmousedown=(e)=>{m=[e.clientX-box.offsetLeft,e.clientY-box.offsetTop]};onmousemove=(e)=>{if(m){box.style.left=e.clientX-m[0]+'px';box.style.top=e.clientY-m[1]+'px'}};onmouseup=()=>{if(m)say('box at '+box.offsetLeft+','+box.offsetTop);m=null};
+</script>

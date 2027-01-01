@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points qui fuient</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b12; font-family: system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #ui {
+    position: fixed; left: 12px; bottom: 12px; display: flex; gap: 14px; align-items: center;
+    background: rgba(20,20,30,.75); padding: 10px 14px; border-radius: 12px; color: #eee; font-size: 13px;
+  }
+  #ui label { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+  input[type=range] { width: 120px; }
+  button {
+    background: #2d2d44; color: #eee; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 15px; cursor: pointer;
+  }
+  button:hover { background: #3d3d5c; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <label>Points <input id="count" type="range" min="50" max="1500" value="400"><span id="n">400</span></label>
+  <label>Vitesse <input id="speed" type="range" min="10" max="300" value="100"></label>
+  <button id="pause" title="Pause / reprise">⏸</button>
+</div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H;
+const fit = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+fit(); addEventListener('resize', fit);
+
+const pointer = { x: -9999, y: -9999 };
+const setP = e => { const t = e.touches ? e.touches[0] : e; pointer.x = t.clientX; pointer.y = t.clientY; };
+const clearP = () => { pointer.x = -9999; pointer.y = -9999; };
+cv.addEventListener('mousemove', setP); cv.addEventListener('mouseleave', clearP);
+cv.addEventListener('touchstart', e => { setP(e); }, { passive: true });
+cv.addEventListener('touchmove', setP, { passive: true });
+cv.addEventListener('touchend', clearP);
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const make = () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-1, 1), vy: rnd(-1, 1), hue: rnd(0, 360), wander: rnd(0, Math.PI * 2) });
+
+const countEl = document.getElementById('count');
+const speedEl = document.getElementById('speed');
+const nEl = document.getElementById('n');
+const pauseBtn = document.getElementById('pause');
+let paused = false;
+pauseBtn.onclick = () => { paused = !paused; pauseBtn.textContent = paused ? '▶' : '⏸'; };
+
+let pts = Array.from({ length: +countEl.value }, make);
+countEl.oninput = () => {
+  nEl.textContent = countEl.value;
+  const n = +countEl.value;
+  while (pts.length < n) pts.push(make());
+  pts.length = Math.min(pts.length, n);
+};
+
+const RADIUS = 180, FLEE = 0.9, DAMP = 0.96;
+
+function step() {
+  const k = +speedEl.value / 100;
+  ctx.fillStyle = 'rgba(11,11,18,0.35)';           // léger filé des traînées
+  ctx.fillRect(0, 0, W, H);
+
+  for (const p of pts) {
+    // fuite du pointeur
+    const dx = p.x - pointer.x, dy = p.y - pointer.y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < RADIUS * RADIUS && d2 > 0.01) {
+      const d = Math.sqrt(d2), f = FLEE * (1 - d / RADIUS) / d;
+      p.vx += dx * f * k; p.vy += dy * f * k;
+    }
+    // dérive autonome pour qu'ils bougent tout seuls
+    p.wander += rnd(-0.3, 0.3);
+    p.vx += Math.cos(p.wander) * 0.05 * k;
+    p.vy += Math.sin(p.wander) * 0.05 * k;
+
+    p.vx *= DAMP; p.vy *= DAMP;
+    p.x += p.vx * k; p.y += p.vy * k;
+
+    // rebondir sur les bords
+    if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+    if (p.x > W) { p.x = W; p.vx = -Math.abs(p.vx); }
+    if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+    if (p.y > H) { p.y = H; p.vy = -Math.abs(p.vy); }
+
+    ctx.fillStyle = `hsl(${p.hue},90%,65%)`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+(function loop() {
+  if (!paused) step();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

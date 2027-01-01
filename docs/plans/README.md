@@ -96,6 +96,15 @@ file stays the whole list.
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Released in v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
+**The client after v0.2.39: v0.2.40** (branch `next-240`, on this computer; its code joins `main` once v0.2.39 is out):
+   1. **On the branch, with their tests:** an arrow, a circle and a title that shines in the seven drawn styles; the agent told what LlmOnLan put back; *Redo this shot*, *Go ahead* and *Try to fix the errors* pressed as a reply ends; a film's card opens the chat that holds its messages; *Plan first* answers in the person's language; the model's name on its own line in a narrow column; a class that never wears the colour of its room; Twinmotion 2027.1 found by the chat.
+   2. **Then measured:** the four requests of the films' bench of 2027-01-01 again, three films each, judged the same way. 18 shots of 44 is the figure to beat ([RESULTS](../spike/RESULTS.md)).
+   3. **Each behind its own yes:** [FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md) steps 1 to 3; the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
+   4. **Filed, rare, their cause not found or not proven** (2027-01-01):
+      - `k5-creative-write-boxes…`, once on GitHub's Mac: *Preview* said *the sandbox ran it but there was nothing to photograph*. Read in the code, not proven: `host.mjs` drops a page that misses two pings of one second, a picture asked at that moment comes back empty, and the sentence then names the wrong cause. To do: say that the preview took too long, or take the picture once more.
+      - `k65-the-memory-of-the-agent…`, once here and once on GitHub's Mac (2026-12-31): the agent compacts during a reply and the line under that reply is missing. Green 38 times of 38 since, ten of them in the order of the red run.
+      - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
+
 **The farm release after v0.0.72:**
    1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73.** The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: released in farm-v0.0.73. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.

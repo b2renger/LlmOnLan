@@ -1,0 +1,41 @@
+{"copy":"memory-60d0","item":"1","verdict":"pass","evidence":"16 cards, 0 up at first, 1 after one press"}
+{"copy":"memory-60d0","item":"2","verdict":"pass","evidence":"two different: 2 up, then 0; two alike: 2 stay"}
+{"copy":"memory-60d0","item":"3","verdict":"pass","evidence":"the same card twice: 0 moves; a pair and a third at once: 2 up, then 0, moves 1"}
+{"copy":"memory-60d0","item":"4","verdict":"pass","evidence":"16 up, the page says: Memory Game 🎉 You won in 8 moves! ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? Start again"}
+{"copy":"memory-60d0","item":"5","verdict":"pass","evidence":"after the win: 0 up, moves 0; in the middle: 0 up, moves 0"}
+{"copy":"memory-60d0","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"memory-60d0","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"memory-7e7f","item":"1","verdict":"pass","evidence":"16 cards, 0 up at first, 1 after one press"}
+{"copy":"memory-7e7f","item":"2","verdict":"pass","evidence":"two different: 2 up, then 0; two alike: 2 stay"}
+{"copy":"memory-7e7f","item":"3","verdict":"pass","evidence":"the same card twice: 0 moves; a pair and a third at once: 2 up, then 0, moves 1"}
+{"copy":"memory-7e7f","item":"4","verdict":"pass","evidence":"16 up, the page says: Memory Game 🎉 You won in 8 moves! ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? Start again"}
+{"copy":"memory-7e7f","item":"5","verdict":"pass","evidence":"after the win: 0 up, moves 0; in the middle: 0 up, moves 0"}
+{"copy":"memory-7e7f","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"memory-7e7f","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-4be0","item":"1","verdict":"pass","evidence":"Ana ▸ then: Bilal, Chloé 5:00 Add Start Next person ▸ ⛶ Fullscreen"}
+{"copy":"crit-4be0","item":"2","verdict":"pass","evidence":"from 300; 4 s less in 4.0 s; the bar at 99 %"}
+{"copy":"crit-4be0","item":"3","verdict":"pass","evidence":"paused at 296, 2.5 s later 296, then on to 294"}
+{"copy":"crit-4be0","item":"4","verdict":"pass","evidence":"300 s \"Bilal ▸ then: Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscree\" -> 300 s \"Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscreen\" -> 300 s \"Add presenters below 5:00 Add Start Next person ▸ ⛶ Fullscre\""}
+{"copy":"crit-4be0","item":"5","verdict":"pass","evidence":"red too early 0 times, not red in the last minute 0 of 23; the first red at 57 s"}
+{"copy":"crit-4be0","item":"6","verdict":"look","evidence":"at the end: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\"; the button was button \"Start\" [e3] (has the focus); pressed: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-4be0","item":"size","verdict":"fail","evidence":"390: wider than the window by 7; 390: nameInput: beyond the side; 390: ⛶ Fullscreen: beyond the side"}
+{"copy":"crit-4be0","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-87ba","item":"1","verdict":"pass","evidence":"Ana ▸ then: Bilal, Chloé 5:00 Add Start Next person ▸ ⛶ Fullscreen"}
+{"copy":"crit-87ba","item":"2","verdict":"pass","evidence":"from 300; 4 s less in 4.0 s; the bar at 99 %"}
+{"copy":"crit-87ba","item":"3","verdict":"pass","evidence":"paused at 296, 2.5 s later 296, then on to 294"}
+{"copy":"crit-87ba","item":"4","verdict":"pass","evidence":"300 s \"Bilal ▸ then: Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscree\" -> 300 s \"Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscreen\" -> 300 s \"Add presenters below 5:00 Add Start Next person ▸ ⛶ Fullscre\""}
+{"copy":"crit-87ba","item":"5","verdict":"pass","evidence":"red too early 0 times, not red in the last minute 0 of 22; the first red at 56 s"}
+{"copy":"crit-87ba","item":"6","verdict":"look","evidence":"at the end: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\"; the button was button \"Start\" [e3] (has the focus); pressed: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-87ba","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"crit-87ba","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-a5da","item":"1","verdict":"pass","evidence":"Ana ▸ then: Bilal, Chloé 5:00 Add Start Next person ▸ ⛶ Fullscreen"}
+{"copy":"crit-a5da","item":"2","verdict":"pass","evidence":"from 300; 4 s less in 4.0 s; the bar at 99 %"}
+{"copy":"crit-a5da","item":"3","verdict":"pass","evidence":"paused at 296, 2.5 s later 296, then on to 294"}
+{"copy":"crit-a5da","item":"4","verdict":"pass","evidence":"300 s \"Bilal ▸ then: Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscree\" -> 300 s \"Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscreen\" -> 300 s \"Queue finished 🎉 5:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-a5da","item":"5","verdict":"pass","evidence":"red too early 0 times, not red in the last minute 0 of 23; the first red at 57 s"}
+{"copy":"crit-a5da","item":"6","verdict":"look","evidence":"at the end: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\"; the button was button \"Start\" [e3] (has the focus); pressed: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-a5da","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"crit-a5da","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-4be0","item":"6","verdict":"fail","evidence":"at 0 it stops, shows 0:00 and beeps; the button then says Start and a press does nothing (index.html:64 returns when nothing remains). The same in the three copies","by":"hand"}
+{"copy":"crit-87ba","item":"6","verdict":"fail","evidence":"at 0 it stops, shows 0:00 and beeps; the button then says Start and a press does nothing (index.html:64 returns when nothing remains). The same in the three copies","by":"hand"}
+{"copy":"crit-a5da","item":"6","verdict":"fail","evidence":"at 0 it stops, shows 0:00 and beeps; the button then says Start and a press does nothing (index.html:64 returns when nothing remains). The same in the three copies","by":"hand"}
