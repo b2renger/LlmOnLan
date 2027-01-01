@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
+- **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
+- **What a person sees:** in a project's **⋯**, a box that says what will not work outside, box by box, and which files go; then the system's window; then a folder with *start*, a README and
+  `settings.json`. Tutorial 72.
+- **How:** the graph runs in the page by the Computer's own modules, copied at the export (139, found by their imports). `computer/run-copy.mjs` was taken out of `published.mjs` so that the two roads run one code. A small server, Node alone,
+  gives the page its files and passes its questions to the AI of `settings.json`, which the page never sees. How it works: [client.md](context/client.md).
+- **Step 0 by hand first:** the folder put together by a script, a stand-in for the model, a hidden Chrome. Nothing of the engine was missing; what else it taught is in the plan. **Not done: a run with Ollama**, and on a Mac; the steps are there.
+- **`k69`, by real clicks:** two published graphs, the page that runs them inside, the export, Node on the folder, the page in a window that knows nothing of LlmOnLan: the same texts and pictures, from the same questions to the model; 145 files asked, all
+  from the app itself. In the real client too, for the tutorial's picture: 163 files written (the folder window answered by a stand-in).
+- **A fault of ours that `k69` found (since v0.2.33):** the picture of an HTML page, drawn by a Preview box for a page of LOL Vibe, came back with its right half empty. The closed frame was a child of the Computer, which has no layout while LOL Vibe is on screen. Measured:
+  160 columns of 320, and 320 with the Computer on screen. It is a child of `<body>` now, as the one of a Watch box. 43 scenarios that use that frame are green.
+- **Two leaks of mine, closed before anybody had them:** on Windows a page that wrote `KEYS.json` took out the `keys.json` that `.gitignore` keeps in; and `project.json`, or `.git` through a link, went when the page named them. Each rule now reads the file's name as the disk has it.
+- **Units:** `export-app` 12. Nine of its guards were taken out one by one: each turned one red. One list of hostile requests is asked of the Preview's server and of the app's.
+- **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
+- **Left:** Ollama and a Mac (HUMAN_TESTS, 72); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5).
+
 ## 2027-01-01 (10:02), by day: Neon settled, and two faults of ours that its check brought out: a model picked at the wrong moment was put back, and a good shot was accused
 - **Neon was the cause.** On `1c105a7e`, three of GitHub's Macs ran `k51-b` then `k51-d` in one client, 30 times (run 53115030032): **no loss of the graphics program in 30 runs, 46 in 51 before.** `k51-d`, 30 of 30.
 - **One `k51-b` of the 30 was red, for another reason.** The note left in it for that day said so: the look at the film had its picture, and an answer that could not be read. It had gone to another model of the farm than the one just picked.
