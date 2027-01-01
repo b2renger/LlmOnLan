@@ -22,7 +22,7 @@ import { initAutoUpdate, checkForAppUpdate, quitAndInstallUpdate, setUpdateNotif
 import { OWUI_ENABLED } from './clientMode';
 import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
-import { checkPictures, createStudio, resolveRuntime, Studio } from './studio';
+import { checkPictures, createStudio, p5Files, resolveRuntime, Studio } from './studio';
 import { checkPage } from './pageCheck';
 import { createProgramRunner, RUN_SCHEME, type RunRequest } from './runProgram';
 import { captureSelf } from './capture';
@@ -968,6 +968,7 @@ function registerIpc(): void {
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),
+                p5Lib: p5Files(path.join(app.getAppPath(), 'renderer', 'chat')),
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
                 checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),

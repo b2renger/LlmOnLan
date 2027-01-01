@@ -365,7 +365,10 @@
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendor`: the
   bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
   ask), so the files are the project's from then on (committed, shared, pushed; the panel's **Files ▾** lists them once the
-  Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, since v0.2.32) — and the **agent-page** skill has the agent write
+  Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, since v0.2.32). **p5.js the same way** (since v0.2.39, [VIBE_P5_PLAN](../plans/VIBE_P5_PLAN.md) step 1): a request under `/vendor/p5/`
+  copies p5.js 1.11.13 and its LGPL licence out of the Computer's own libraries (`sandbox/lib`, `p5Files`; the installer holds it once), and *Export as an app* takes both. The agent learns the path from one line in its first words
+  (`studio.ts` `P5_LINE`, 86 tokens, in every project but a film), not from a skill: a skill's line in the list costs more in every conversation, and its text comes on top ([RESULTS](../spike/RESULTS.md), *p5.js in a LOL Vibe project*). A page that loads p5
+  from the internet is left as it is, and is still not checked. Harness `k74`. And the **agent-page** skill has the agent write
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that

@@ -32,7 +32,7 @@ LlmOnLan/
         graph/           #     engine + canvas: model, topo, runner, bind, undo, serialize, canvas.mjs,
                          #     wires, palette, parts/ (one file per box type)
         sandbox/         #     host.mjs (the ONLY iframe maker), runner.html (opaque-origin guest,
-                         #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3)
+                         #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3; p5 also copied into a project's vendor/p5/)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
                          #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
                          #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs), film-cards.mjs (the form of a ComfyQ card),

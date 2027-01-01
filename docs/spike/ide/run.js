@@ -189,6 +189,8 @@ async function runTask(task) {
         const c = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
         try { return JSON.parse(c.stdout.trim().split('\n').pop()); } catch { return { pass: false, raw: c.stdout + c.stderr }; }
     };
+    // p5.js, as the Preview copies it (VIBE_P5_PLAN): when a page of the project names it.
+    if (fs.readdirSync(dir).some((f) => /\.html?$/.test(f) && fs.readFileSync(path.join(dir, f), 'utf8').includes(S.VENDOR_P5))) S.ensureVendor(dir, `${S.VENDOR_P5}/p5.min.js`, S.VENDOR_P5, S.p5Files(path.join(ROOT, 'shell', 'renderer', 'chat')));
     // The Preview copies three.js into the project when the page asks for vendor/three/: the same here, before the
     // checks, so a page written the threejs skill's way can draw (a page that asks a CDN gets nothing, as in the client).
     if (/vendor\/three\//.test((() => { try { return fs.readFileSync(path.join(dir, 'index.html'), 'utf8'); } catch { return ''; } })())) {

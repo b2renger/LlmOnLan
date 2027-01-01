@@ -1,6 +1,6 @@
 # p5.js given to a LOL Vibe project, and its page checked
 
-Status: approved by the owner, 2027-01-01 (21:59), both steps. Nothing is built yet.
+Status: approved by the owner, 2027-01-01 (21:59), both steps. **Step 1 is built** (2027-01-01, for v0.2.39); step 2 is being built.
 
 ## Why
 
@@ -42,9 +42,19 @@ exhibition), and **Export as an app** gives a page that still needs it.
 - The agent has to write that path: one line where it already reads what three.js's path is. Which place costs the
   least is measured, not chosen here: a skill for p5 (read only when needed), or a line that every conversation pays.
 - A project that already loads p5 from the internet stays as it is. Nobody's page is rewritten.
+- Not promised: p5.sound (it is another library, not in the app), a picture, a font or a sound.
+
+**Built.** The path is one line in the agent's first words (`P5_LINE`, `studio.ts`): 86 tokens, where a skill costs 121 in every conversation and 463 more when it is read.
 
 **Kept if:** of 10 requests for a sketch on each of the two models, at least 9 pages use the project's copy, and the
 pages right when played are not fewer than today (the same 10 requests, both ways, read without knowing which).
+
+| 2027-01-01 | Use the project's copy | Right when played, before | Right when played, with the copy |
+|---|---|---|---|
+| Qwen4 | **10 of 10** | 9 of 10 | 9 of 10 |
+| Muse Glimmer 1.5 | **10 of 10** | 8 of 10 | 10 of 10 |
+
+**Kept.** The whole measure: [RESULTS](../spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*.
 
 ## Step 2: the check says when a drawing gets a value that is not a number
 

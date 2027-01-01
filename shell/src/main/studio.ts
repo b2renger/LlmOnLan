@@ -285,6 +285,11 @@ export interface StudioEmit { memory?: { threadId: string | null; now: AgentMemo
 const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not a whole file
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
+/** The one thing every conversation is told about p5.js (VIBE_P5_PLAN step 1): where the project's own copy is. Here, and not a skill: a skill's
+ *  line in the list of skills is paid by every conversation too, and was longer (RESULTS ▸ p5.js in a LOL Vibe project). Not in a film. */
+export const P5_LINE = 'p5.js in a page: <script src="vendor/p5/p5.min.js"></script>, never from the internet. LlmOnLan puts that file (p5.js 1.11) there when the page opens: '
+    + 'never create, read or search it. No p5.sound, picture or font comes with it. A page that already loads p5 from the internet stays as it is.';
+
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
 export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; maxTokens?: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; documentsPlugins?: string[]; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
@@ -370,6 +375,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
         '  config:',
         '    provider: lolfarm',
         `    model: ${q(o.model)}`,
+        // dsh's own suffix (the folder) after ours: what is the same for everybody comes first, and the engine reads it once.
+        ...(o.film ? [] : ['- id: system-prompt', '  config:', `    personaSuffix: ${q(`${P5_LINE}\n\nYour working directory is {{cwd}}.`)}`]),
         '- id: skill-filesystem',
         '  config:',
         '    includeDefaultRoots: false',
@@ -643,6 +650,8 @@ export interface StudioDeps {
     threeLib?: string;
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
+    /** The p5.js that LOL Computer draws with, copied into vendor/p5/ the same way (VIBE_P5_PLAN): p5Files(). */
+    p5Lib?: Bundle;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
     tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean; /** A film that was given a table, or has something made of one. */ within(projectId: string): boolean };
     /** The folder of documents a person gave a project (documents.ts), which is never in it. `mark`: '' without one. */
@@ -1365,7 +1374,7 @@ export function createStudio(deps: StudioDeps) {
                 const want = readPorts()[idv.id];
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
-                const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); return agentPageExtras(rel); };
+                const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); ensureVendor(dir, rel, VENDOR_P5, deps.p5Lib); return agentPageExtras(rel); };
                 const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, [want], false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
@@ -1941,9 +1950,15 @@ export function seedSkills(bundled: string, dir: string, stampFile: string): voi
 export const VENDOR_THREE = 'vendor/three';
 /** And sculta, for solid objects and parts to print: ./vendor/sculta/solid.mjs. */
 export const VENDOR_SCULTA = 'vendor/sculta';
+/** And p5.js: ./vendor/p5/p5.min.js (P5_LINE). */
+export const VENDOR_P5 = 'vendor/p5';
+/** A library to copy: a folder, whole, or its files one by one: { the name in the project: where it is }. */
+export type Bundle = string | Record<string, string>;
+/** p5.js and its licence, out of the folder where the Computer's four libraries lie: nothing is added to the installer. `chat`: renderer/chat. */
+export const p5Files = (chat: string): Record<string, string> => ({ 'p5.min.js': path.join(chat, 'sandbox', 'lib', 'p5.min.js'), LICENSE: path.join(chat, 'sandbox', 'lib', 'p5.LICENSE.txt') });
 
 /**
- * A bundled library (three.js r187, sculta) into a project's vendor/<name>/, when a request under it names a file the
+ * A bundled library (three.js r187, sculta, p5.js) into a project's vendor/<name>/, when a request under it names a file the
  * project lacks (LOLVIBE_SKILLS_PLAN step 2). From then on the files are the project's: committed, shared, pushed. The request only
  * decides WHETHER to copy; the files written are the bundle's own list. Only missing files, created with 'wx', so a
  * person's edit is never replaced. Synchronous: the server answers one request at a time while this runs, so a page
@@ -1951,21 +1966,21 @@ export const VENDOR_SCULTA = 'vendor/sculta';
  * (a pulled repository can carry one) stops the copy: nothing is written outside the project. Never throws (it runs in
  * the server's handler). Returns how many files were written.
  */
-export function ensureVendor(project: string, rel: string, vendor: string, bundle: string | undefined): number {
+export function ensureVendor(project: string, rel: string, vendor: string, bundle: Bundle | undefined): number {
     if (!bundle || !rel.startsWith(vendor + '/') || rel.includes('\\') || rel.split('/').some((p) => p === '..' || p === '.' || p === '')) return 0;
     let written = 0;
     try {
         if (fs.existsSync(path.join(project, ...rel.split('/')))) return 0;
         const top = fs.realpathSync.native(project);
-        const files: string[] = [];
+        const files: Record<string, string> = typeof bundle === 'string' ? {} : bundle;
         const walk = (dir: string, pre: string): void => {
             for (const name of fs.readdirSync(dir)) {
                 const abs = path.join(dir, name);
                 if (fs.statSync(abs).isDirectory()) walk(abs, `${pre}${name}/`);
-                else files.push(pre + name);
+                else files[pre + name] = abs;
             }
         };
-        walk(bundle, '');
+        if (typeof bundle === 'string') walk(bundle, '');
         // Each folder from the project down: made here, or a real folder inside the project — never a link.
         const folder = (parts: string[]): boolean => {
             let at = project;
@@ -1981,15 +1996,15 @@ export function ensureVendor(project: string, rel: string, vendor: string, bundl
             }
             return true;
         };
-        for (const f of files) {
+        for (const [f, from] of Object.entries(files)) {
             const parts = [...vendor.split('/'), ...f.split('/')];
             if (!folder(parts.slice(0, -1))) { console.warn(`[studio] ${vendor} not copied: it is a link or leaves the project`); return written; }
             const target = path.join(project, ...parts);
             if (fs.existsSync(target)) continue;
-            try { fs.writeFileSync(target, fs.readFileSync(path.join(bundle, ...f.split('/'))), { flag: 'wx' }); written++; }
+            try { fs.writeFileSync(target, fs.readFileSync(from), { flag: 'wx' }); written++; }
             catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
         }
-        if (written) console.info(`[studio] ${path.basename(bundle)} copied into a project's ${vendor} (${written} files)`);
+        if (written) console.info(`[studio] a project was given its ${vendor} (${written} files)`);
     } catch (e) {
         console.warn(`[studio] ${vendor} not copied:`, (e as Error).message);
     }

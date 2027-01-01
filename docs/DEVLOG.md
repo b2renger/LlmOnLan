@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:18), by night: **p5.js is given to a LOL Vibe project, as three.js is** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 1, for v0.2.39)
+- **What a person gets:** a p5 sketch works without the internet, *Export as an app* and the share take p5 with it, and the page is checked after the reply: it was *not checked* until now.
+- **How:** a page that asks for `vendor/p5/p5.min.js` gets p5.js 1.11.13 and its LGPL licence, copied from the files LOL Computer draws with: the installer does not grow. The agent learns the path from one line in its first words, 86 tokens; a skill would have cost 121 in every conversation, and 463 more when read.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
+- **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
+- **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
+- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.

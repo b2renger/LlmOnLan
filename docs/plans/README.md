@@ -73,6 +73,9 @@ file stays the whole list.
 
 ## 1. Now
 
+**For v0.2.39: p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), approved by the owner 2027-01-01, 21:59). Step 1, the project's own copy, is built: 10 pages of 10 use it with Qwen4, 10 of 10 with Muse Glimmer.
+Step 2, a check that says when a drawing is given a value that is not a number, is being built.
+
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
       film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both **released in v0.2.38**, with the notes on the shots and the style *Matter and light*.
@@ -489,7 +492,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), 2027-01-01): LOL Vibe looks at the page it made, and a p5 sketch is the one it cannot look at. With p5 beside them, the check that ships named 11 of 18 wrong sketches with the line, and none of 70 right ones. p5 is already in the installer. Asked on 2027-01-01. **S**.
 - **[UNREAL_RELAY_PLAN](UNREAL_RELAY_PLAN.md)** (asked by the owner, 2027-01-01): a small piece of LlmOnLan between Open WebUI and the Unreal Editor: a tool's name put right, our few words given without pasting them, the editor's pictures shown in the answer. Measured for the name only (36 tries): fewer calls, no more right answers, so not worth building alone. Its yes, and a sentence in privacy.md for the pictures. **S** to **M**.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
