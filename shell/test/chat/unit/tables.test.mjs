@@ -115,6 +115,13 @@ export default (/** @type {any} */ test) => {
     for (const sep of [';', ',', '\t']) for (const gap of [`août 2025${sep}${sep}`, `${sep}12${sep}`]) {
       const whole = ['mois', 'entrées', 'prêts'].join(sep) + `\njuin 2025${sep}120${sep}14\njuillet 2025${sep}80${sep}9\n${gap}\nseptembre 2025${sep}210${sep}31`; assert.equal(tableIn(`Un film avec ça :\n${whole}\nMerci.`)?.text, whole, JSON.stringify(gap));
     }
+    // The same with its marks lost, and with one or two rows under it: no second table to offer then, and those rows went to the farm's model without a word.
+    for (const sep of [';', ',', '\t']) for (const gap of [['août 2025', '', ''], ['août 2025', ''], ['août 2025'], ['', '', ''], ['', '12', ''], ['août 2025', '12'], ['août 2025', '12', '3', '']]) for (const under of [1, 2, 3]) {
+      const rows = [['mois', 'entrées', 'prêts'], ['juillet 2025', '1120', '14'], gap, ...[['septembre 2025', '1121', '15'], ['octobre 2025', '1122', '16'], ['novembre 2025', '1123', '17']].slice(0, under)].map((r) => r.join(sep)).join('\n'); const said = `Un film avec ça :\n${rows}\nMerci.`; const at = tableIn(said);
+      assert.equal(at && without(said, at), 'Un film avec ça :\nMerci.', JSON.stringify([gap.join(sep), under])); const r = readTable(at.text); assert.ok(r.ok || gap.length > 3, 'and it is read');
+    }
+    const tables = 'a;1\nb;2\nc;3\nPrêts\nmois;prêts\nmai;4\njuin;5'; assert.equal(tableIn(tables)?.text, 'a;1\nb;2\nc;3', 'two tables, each with its names, stay two');
+    assert.equal(tableIn('a;1\nb;2\nc;3\nPuis un plan sur la mer.\nd;4\ne;5\nf;6')?.text, 'a;1\nb;2\nc;3', 'a sentence between them parts them too');
     assert.equal(tableIn('mois;entrées\nmai;12\njuin;14\njuillet;')?.text, 'mois;entrées\nmai;12\njuin;14\njuillet;', 'the month that is not over');
     assert.equal(tableIn('Paris,12\nLyon,15\nNice,9\nMerci,\nLéa')?.text, 'Paris,12\nLyon,15\nNice,9', 'and not the end of a letter');
     assert.equal(tableIn('Ô temps ; suspends ton vol\nEt vous ;\nHeures propices ; suspendez'), null, 'two lines in two parts, and one that ends there, are no table');

@@ -9,12 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (04:43), by night: **LOL Motion: a pasted table with an empty cell is taken whole** (for v0.2.39; found by the films' bench)
+## 2027-01-01 (04:46), by night: **LOL Motion: rows of a pasted table could go to the farm's model; the table is taken whole now** (for v0.2.39; found by the films' bench)
 
-A row with one cell filled (*août 2025;;*, the month with no figure) ended the table there when the cells are parted by “;” or “,” (tabs were right): 24 months were offered as 8 lines, then as 16
-without their names, and a person who let the second offer go left those rows in their sentence. `firstIn` (tables.mjs) now keeps in a table a line that has its number of cells, even with one filled; such a line makes no table by
-itself, and under a list with commas the last one (*“Merci,”*) is left in the letter. The test: an empty month in the middle, a row with its figure only, with each of the three separators, a last month that is not over, the end of a letter, two lines of
-a poem. Red before, green after; the bench's own table comes out with its 24 rows and its three names in the three ways.
+- **The fault.** A table pasted in a sentence is offered as a table before the sentence goes, because its rows never go to the farm's model. Where “;” or “,” part the cells, a row with one cell filled (*août 2025;;*, a month with no figure)
+  ended the table there. With three rows or more under it a second table was offered, without its names. **With one or two, nothing was offered: they stayed in the sentence, and went to the model.** The same after an empty row (*;;*) or a name alone (*août 2025*), and for
+  some of them with tabs too. Only in the code of v0.2.39: no released client has tables.
+- **Corrected** (`firstIn`, tables.mjs): a line with no figure is of the table when a row of the same width follows, three such lines at most; an empty row parts nothing; a sentence does, and so do names over new rows. A last line with its name only is kept where “;” parts the cells,
+  and left where “,” does (*“Merci,”*).
+- **Measured.** Eight kinds of broken row, three separators, one or two rows over and none to three under: of 192 tables, rows stayed or a second table was offered in 85 before, in 13 now. Those 13 are two lines in all, which were never offered as a table. On 173,523 pieces of our own documents, code and films,
+  a table is offered in 1,757 places and 1,662 before: an offer too many asks a question, one too few sends the rows.
+- **Left as it is:** a table whose cells are parted by spaces is not seen as one, and two lines alone neither.
 
 ## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
 

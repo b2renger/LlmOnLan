@@ -178,21 +178,25 @@ export function idFor(film, have, columns) {
 /** The lines of a text that are a table: tabs on two lines, “;” on three, or “,” on three when half of them hold a number. A poem, a list of things and a script are none.
  *  @param {string} text @param {Set<string>} [left] those that stay in it: they are passed over @returns {{start: number, end: number, text: string} | null} */
 export function tableIn(text, left) {
-  const t = firstIn(String(text || '')); return t && left && left.has(t.text) ? tableIn(`${text.slice(0, t.start)}${'x'.repeat(t.end - t.start)}${text.slice(t.end)}`, left) : t;
+  const t = firstIn(String(text || '')); return t && left && left.has(t.text) ? tableIn(`${text.slice(0, t.start)}${'.'.repeat(t.end - t.start)}${text.slice(t.end)}`, left) : t;
 }
-/** @param {string} src @returns {{start: number, end: number, text: string} | null} */
+/** What is cut in two here leaves rows in the sentence, and the sentence goes to the farm's model: so a line with no figure (août 2025;; or août 2025, its “;” lost) is of the table, when a row of the same width follows.
+ *  @param {string} src @returns {{start: number, end: number, text: string} | null} */
 function firstIn(src) {
-  /** @type {{from: number, to: number, line: string}[]} */ const lines = []; let from = 0;
+  /** @typedef {{from: number, to: number, line: string}} Line */ /** @type {Line[]} */ const lines = []; let from = 0;
   for (const line of src.split('\n')) { lines.push({ from, to: from + line.length, line }); from += line.length + 1; }
-  const parts = (/** @type {string} */ line, /** @type {string} */ sep) => { const l = line.replace(/"(?:[^"]|"")*"/g, 'q'); return sep === ',' && (l.match(/,/g) || []).length === 1 ? l.split(/(?<!\d),|,(?!\d)/) : l.split(sep); };      // 1,5 kg is one number
+  const filled = (/** @type {string[]} */ c) => c.filter((x) => x.trim()).length; const figure = (/** @type {string[]} */ c) => c.some((x) => numberOf(clean(x)));
   for (const [sep, least] of /** @type {[string, number][]} */ ([['\t', 2], [';', 3], [',', 3]])) {
-    /** @type {typeof lines} */ let run = []; const full = (/** @type {string} */ line) => parts(line, sep).filter((c) => c.trim()).length > (sep === '\t' ? 0 : 1);
-    for (const l of [...lines, { from: 0, to: 0, line: 'x' }]) {
-      // août 2025;; is a line of the table it is in, by its number of cells: it makes none by itself
-      if (!l.line.trim() && run.length) continue; const cells = parts(l.line, sep); if (cells.length > 1 && (full(l.line) || (run.length && cells.length === parts(run[0].line, sep).length && cells.some((c) => c.trim())))) { run.push(l); continue; }
-      while (sep === ',' && run.length && !full(run[run.length - 1].line)) run.pop();      // “Merci,” under it
-      if (run.filter((x) => full(x.line)).length >= least && (sep !== ',' || run.filter((x) => parts(x.line, sep).some((c) => numberOf(clean(c)))).length * 2 >= run.length)) { const start = run[0].from; const end = run[run.length - 1].to; return { start, end, text: src.slice(start, end) }; }
-      run = [];
+    const bare = (/** @type {Line} */ l) => l.line.replace(/"(?:[^"]|"")*"/g, 'q'); const split = (/** @type {Line} */ l) => bare(l).split(sep); const most = sep === '\t' ? 0 : 1;
+    const sure = (/** @type {Line} */ l) => { const c = split(l); return c.length > 1 && filled(c) > most && !(sep === ',' && c.length === 2 && /\d,\d/.test(bare(l))); };      // alone, 1,5 kg is one number
+    /** @type {Line[]} */ let run = []; /** @type {Line[]} */ let wait = [];
+    for (const l of [...lines, null]) {
+      const c = l ? split(l) : []; if (l && run.length && !filled(c)) continue; const wide = run.length ? split(run[0]).length : 0;
+      const row = !!l && (sure(l) || (run.length > 0 && c.length > 1 && (filled(c) > most || c.length === wide)));
+      if (l && run.length && (row ? !wait.length || (c.length === wide && (figure(c) || !figure(split(run[run.length - 1])))) : wait.length < 3 && l.line.length < 40 && !/[.!?:…]\s*$/.test(l.line))) { if (row) { run.push(...wait, l); wait = []; } else wait.push(l); continue; }      // names over new rows begin another table
+      while (sep === ',' && run.length && filled(split(run[run.length - 1])) < 2 && !figure(split(run[run.length - 1]))) run.pop();      // “Merci,” under it
+      if (run.filter(sure).length >= least && (sep !== ',' || run.filter((x) => figure(split(x))).length * 2 >= run.length)) { const start = run[0].from; const end = run[run.length - 1].to; return { start, end, text: src.slice(start, end) }; }
+      run = l && sure(l) ? [l] : []; wait = [];
     }
   }
   return null;
