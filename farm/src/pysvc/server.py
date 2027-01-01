@@ -142,6 +142,8 @@ def _read_text(path):
 
 def _strip_html(s):
     s = re.sub(r"(?is)<(script|style).*?</\1>", " ", s)
+    s = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>",
+               lambda m: f"\n\n{'#' * int(m[1])} {' '.join(re.sub(r'(?s)<[^>]+>', ' ', m[2]).split())}\n", s)
     s = html.unescape(re.sub(r"(?s)<[^>]+>", " ", s)).replace("\xa0", " ")
     s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()

@@ -81,6 +81,8 @@ check("Excel: numbers alone name no column", read("numbers.xlsx", x.save), ["# S
 
 # ---- HTML: what a browser shows; and in every format a no-break space is a space (Open WebUI's cutter drops it: "350millions")
 check("HTML: entities are the characters they stand for", read("page.html", lambda b: b.write("<p>Un&nbsp;outil&#39;s &gt; 3</p>".encode())), ["Un outil's > 3"])
+check("HTML: headings are marked", [l.strip() for l in read("h.html", lambda b: b.write("<h1 class=a>Règlement <b>intérieur</b></h1><p>Voici</p><h3>\n Qui le vote ?</h3>Le conseil".encode()))],
+      ["# Règlement intérieur", "Voici", "### Qui le vote ?", "Le conseil"])
 check("a no-break space is a space", read("note.txt", lambda b: b.write("350\u00a0millions et 3\u202f300".encode())), ["350 millions et 3 300"])
 
 # ---- PowerPoint: shapes in a group, a SmartArt drawing (its text is in a part of its own, in the order of its tree), a line break
