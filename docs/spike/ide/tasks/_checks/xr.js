@@ -19,8 +19,8 @@ function xrFails(dir, kind) {
         if (!/usagePreference/.test(all) || !/gpu-optimized/.test(all) || !/dataFormatPreference/.test(all)) fails.push('depth not asked for as three.js draws it (gpu-optimized, and both preferences)');
     } else {
         if (!/["']hand-tracking["']/.test(all)) fails.push('hand-tracking not asked for');
-        if (!/getHand\(|getController\(/.test(all)) fails.push('no hand and no controller');
-        if (!/selectstart|pinchstart/.test(all)) fails.push('nothing happens at a pinch');
+        if (!/getHand\(|getController\(|inputSources/.test(all)) fails.push('no hand and no controller');
+        if (!/selectstart|pinch/i.test(all)) fails.push('nothing happens at a pinch');
     }
     return fails;
 }

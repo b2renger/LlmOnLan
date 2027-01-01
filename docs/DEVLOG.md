@@ -9,14 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-31 (22:32-23:35) and 2027-01-01 (01:36-02:30), by night: **a scene for a Quest headset: the skill `webxr-quest`** (branch `skill-webxr`, for v0.2.39)
+## 2026-12-31 (22:32-23:35) and 2027-01-01 (01:36-02:31), by night: **a scene for a Quest headset: the skill `webxr-quest`** (branch `skill-webxr`, for v0.2.39)
 
 LOLVIBE_SKILLS_PLAN step 4, which waited by mistake since its question was answered on 8 December. Figures: [RESULTS](spike/RESULTS.md) ▸ *LOL Vibe's webxr-quest skill*. How it works: [client](context/client.md) ▸ *A headset and the LAN share*.
 
 - **What it does:** "a mixed reality scene for the Quest 3, where a ball passes behind the real furniture" gives a page with its own button, hands, controllers, and the real room in front; on a screen, an ordinary 3D scene. Our own words and code; no file added to `three-r187`.
-- **Kept:** loaded in 6 runs of 6, never on the plain 3D page; pages that pass, 0 of 6 without it, 6 of 6 with it (Qwen4, spark-59f9).
+- **Kept:** loaded in 6 runs of 6, never on the plain 3D page; 6 pages of 6 pass with it (Qwen4, spark-59f9). What it brings: real things that hide the scene, 0 of 3 to 3 of 3, and the words on the address to trust. Qwen4 writes a VR room with hands without it.
 - **Two faults that only a stand-in for the headset showed.** three.js r187's own depth hides nothing in Chromium 156: WebGL 2 refuses a drawing that writes no colour, with a warning only; one line of the page repairs it. And a page with one button stopped in a browser without WebXR.
-- **My first reading was wrong:** the first run said that the ball was hidden behind the wall; it was only on the other side at that moment. The same session without depth, as a control, showed it.
+- **My first reading was wrong:** the first run said that the ball was hidden behind the wall; it was only on the other side at that moment. The same session without depth, as a control, showed it. Later, a table hidden by the floor in two pictures: the stand-in's head stood exactly above the floor's centre, not a fault of the pages.
+- **The owner's test named a chair:** too low, one sees the ball over it. It is the edge of an open door now.
 - **The address:** the share is plain `http`, so the headset's browser is told to trust it (`chrome://flags`), with its port, which changes at each share: a question for the owner in the plan (7).
 - **Checked:** `tsc`; the skills' unit file 19 of 19; the docs' 6 of 7, the seventh waits for the pictures of tutorials 66 to 71; the flag in Chromium 156 with a made-up address. **Nobody has seen it in a headset:** HUMAN_TESTS 71.
 

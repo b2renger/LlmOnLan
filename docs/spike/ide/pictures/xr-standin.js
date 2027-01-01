@@ -57,13 +57,14 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.colorMask(true, true, true, true); gl.depthMask(true); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.bindFramebuffer(gl.FRAMEBUFFER, was); gl.clearColor(...colour); gl.colorMask(...mask); gl.depthMask(deep); if (cut) gl.enable(gl.SCISSOR_TEST);
     }
-    // Both eyes at the same place, 1.6 m high, looking straight ahead: what a point of the view shows can then be computed.
+    // Both eyes at the same place, 1.6 m high, looking straight ahead: what a point of the view shows can then be computed. A few centimetres
+    // off the middle, as a person is: exactly above the centre of a round floor, one corner of its triangles has no depth and hid a table.
     const projection = (near, far) => { const f = 1 / Math.tan(Math.PI / 4); return new Float32Array([f, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]); };
     function frame(session) {
         const has = (f) => session.enabledFeatures.includes(f);
         const f = {
             session, predictedDisplayTime: performance.now(),
-            getViewerPose: () => pose(0, 1.6, 0, { views: ['left', 'right'].map((eye) => ({ eye, ...pose(0, 1.6, 0), projectionMatrix: projection(session.renderState.depthNear, session.renderState.depthFar) })) }),
+            getViewerPose: () => pose(0.01, 1.6, 0.03, { views: ['left', 'right'].map((eye) => ({ eye, ...pose(0.01, 1.6, 0.03), projectionMatrix: projection(session.renderState.depthNear, session.renderState.depthFar) })) }),
             getPose: (s) => ('ray' in s ? pose(s.ray ? 0.25 : -0.25, 1.2, -0.3) : 'grip' in s ? pose(s.grip ? 0.25 : -0.25, 1.2, -0.25) : pose(0, 0, -1)),
             getJointPose: (j) => pose((j.hand ? 0.25 : -0.25) + (j.n % 5) * 0.02, 1.2, -0.35 - Math.floor(j.n / 5) * 0.03, { radius: 0.008 }),
             fillPoses: () => true, fillJointRadii: () => true,

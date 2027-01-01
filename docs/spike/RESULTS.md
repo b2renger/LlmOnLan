@@ -4358,7 +4358,7 @@ runs that pass both measures with it are at least as many as without it, task by
 |---|---|---|---|---|
 | `t41`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
 | `t41`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
-| `t41`: on the stand-in, all but the depth | 2 of 3 | 1 of 3 | 1 of 3 | **3 of 3** |
+| `t41`: on the stand-in, all but the depth | 3 of 3 | 1 of 3 | 1 of 3 | **3 of 3** |
 | `t41`: the ball hidden behind the wall | 0 of 3 | 0 of 3 | 2 of 3 measured, the third read in its code | **3 of 3** |
 | `t42`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
 | `t42`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
@@ -4366,8 +4366,9 @@ runs that pass both measures with it are at least as many as without it, task by
 | `t18`: loads `threejs`, not this one; static check | 3 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
 | Tokens written, mean: `t41`, `t42`, `t18` | 12,842; 7,742; 2,693 | 2,676; 4,486; 2,559 | 3,595; 2,930; 3,235 | 3,014; 3,292; 2,836 |
 
-- **The static check is partly the skill's own list.** No model can know that our share is plain `http`: without the line on the trusted address, `t42` passes 1 of 3 without the
-  skill, `t41` still 0 of 3 (depth asked for the processor, which three.js does not draw, twice; not asked for once).
+- **What the skill really brings.** The static check is partly the skill's own list: no model can know that our share is plain `http`. Without that one line, `t42` passes **3 of 3 with no skill at all**: Qwen4 writes a VR
+  room with hands by itself, and the skill brings it the words on the address and pages half as long. `t41` stays at 0 of 3 without it: the depth asked for the processor, which three.js does not draw, twice, and not asked for once. The gain is there:
+  real things hide the scene, 0 of 3 to 3 of 3. (The check first refused two good ways of taking a cube in `t42`; corrected, and every page scored again: no total changed.)
 - **three.js r187 hides nothing by itself in today's Chromium.** The same session with and without depth gave the same picture. Its drawing of the room's depth writes no colour, and WebGL 2
   refuses that (*Draw Buffers*: no output for a colour buffer whose mask is open): a warning in the console at every frame, no error for the page. Seen alone in Chromium 156: depth only, refused; the same with the colour
   masked, drawn. The skill's page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`: 4 points of the ball left behind the wall, 722 without depth, 695 and 694 on the open side (mean of a frame, each eye).
@@ -4376,5 +4377,9 @@ runs that pass both measures with it are at least as many as without it, task by
   Firefox). LOL Vibe's Preview has one: the client's own page check saw nothing. The guard is now inside the function: 0 of 6.
 - One page of the first text wrote `addEventListener("sessionstart", say(…))` and never entered: the model's own slip, seen on the stand-in only.
 - **The client's own page check** (`page-check.js`): no error and no stall on the 36 pages and the skill's own.
+- **Seen on pictures, the three rooms of the final text:** the table, the five cubes, both hands. The count of drawn points says nothing in VR (the background is drawn). Two of the first pictures had a table hidden by the floor: the stand-in's
+  head was exactly above the centre of a round floor; a few centimetres aside, as a person is, and all is there.
+- "Hidden" means that at least a fifth of what is drawn on the wall's side goes, and much less on the other; this limit was set after the first results. The three pages: 63 %, 100 % and 27 % gone (the last ball comes nearer than the wall for a part of its way).
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
+  The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
