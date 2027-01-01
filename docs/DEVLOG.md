@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
+
+- **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
+- **Now** (`askLook` in `film.mjs`): each line begins with the shot's number in the whole film, *shot 3 of 5*. Measured on the real look, 12 each way ([RESULTS](spike/RESULTS.md)): the arrow asked on the wrong shot 12 times of 12, then **never**; the true faults are said as often or more; a look takes about a quarter longer.
+- **Checked:** the two units that hold the text, red without it; harness `k51-b`, `k51-i`; 2,614 units, 0 failed.
+
 ## 2027-01-01 (04:05), by night: **in the seven drawn styles, an arrow on a thing and a title that shines** (branch `marks-drawn`, for the version after v0.2.39)
 
 Both words existed in matter and light only. In cut paper the model drew stars round the title, and worked out an arrow by hand whose shaft lay on a seated person's face (MOTION_IDEAS_PLAN ▸ *Seen on the way*).

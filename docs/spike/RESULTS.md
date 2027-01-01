@@ -4456,3 +4456,21 @@ pictures by `marks-look.mjs`, every film looked at by eye, six moments of each o
 - Before, the black arrow of one *affiche* ends on the black door: counted as being at it, though it can hardly be told from it.
 - The film's own check said nothing in the 18 runs: it does not say that a face is covered by what the agent draws by hand.
 - **Not measured:** *riso*, *carnet*, *argile* and *neon* with the model (looked at on films written by hand, in their two palettes each); a whole film made from nothing with the shorter skill (about thirty words went out to make room); a circle, asked for; Safari; another model.
+
+## The look of a film is told each shot's number (2027-01-01)
+
+The look (`askLook`) is shown only the shots the agent has just drawn. Of the film in cut paper of that night they were shots 1, 3 and 5, listed without a number, and the person had said « Dans le plan 3, une flèche… »: the look asked the arrow of the third line, which is shot 5, and the agent drew again a shot nobody had spoken of.
+Each line now begins with the shot's own number: *shot 5 of 5*. The same two sheets (the film before that request, and after it), six looks each, with and without the number; Qwen4, two at once; the rule was written in the head of `docs/spike/runs/motion/look-number.mjs` before the first question.
+
+| Of 12 looks (6 a sheet) | Without the number | With it |
+|---|---|---|
+| The arrow is asked on a shot that is not shot 3 | **12** (shot 1: 7, shot 5: 5) | **0** |
+| No arrow in shot 3, said of shot 3 (first sheet, 6 looks: true) | 0 | 6 |
+| The title of shot 1 does not shine, said (true in both sheets) | 6 | 7 |
+| The hand of shot 5 on the last letter of the title, said (true in both) | 0 | 0 |
+| Seconds a look: first sheet, second sheet | 63, 82 | 71, 105 |
+| Tokens written | 3,088, 4,632 | 4,027, 5,723 |
+
+- **Kept.** The look thinks a quarter longer, since it now looks for the arrow where it must be.
+- On the second sheet, where shot 3 has its arrow, four looks of six with the number still find a fault in it: three that it points at the heart and not at the drawing on the table, one that it disappears (and the title with it). The first is a matter of taste, the second is false of the arrow in these three pictures; the agent is at least sent to the right shot. Nobody, with or without, said that this arrow lies over the clock.
+- One film, one request, two sheets, one model.
