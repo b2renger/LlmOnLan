@@ -26,7 +26,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 | **2** | **PDF:** headings from the size of the letters, tables, repeated headers removed. If more than 40 % of the lines look like headings, none is marked (WeKnora's rule) | M | The same, and no wrong heading in the bench's PDFs |
 | **3** | **A knowledge base too big for the room is searched instead of failing.** It changes the owner's choice of 2026-11-20 (whole documents), so: measure, then ask | S to write, M to measure | The measure is in front of the owner |
 | **4** | **A reranker on the farm:** a small model that reads the question with thirty passages and keeps the best eight. The question and the passages would go to it, kept nowhere: **a new sentence in the privacy page, shown to the owner before it ships**. Off at first, behind a switch for one or a few people, not for a class (owner, 2027-01-01). Only after step 3 | M | The bench says it is worth its memory beside the main model |
-| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only at first, which sends nothing new. Approved, plan and build (owner, 2027-01-01) | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
+| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only, so the search sends nothing new; **the reading does:** the folder's Word, PowerPoint, Excel and PDF files go to the farm's reader, which needs a sentence in the privacy page, the owner's yes. Approved, plan and build (owner, 2027-01-01) | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
 
 With 40 questions, one question is 2.5 points: a difference of two or three proves nothing.
 
@@ -42,6 +42,6 @@ The server for many people with its accounts, the graph, the wiki written by its
 
 ## Not known
 
-- Whether the model searches the knowledge bases by itself in our client (Open WebUI 0.14 offers it the tools, by its code).
+- ~~Whether the model searches the knowledge bases by itself in our client.~~ It does, and the notes too: six questions, six right, nothing switched on, Muse Glimmer 1.5, one time each (2027-01-01, [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md)).
 - What a person sees when a knowledge base is larger than the room.
 - The quality in French of any reranker: neither `bge-reranker-v2-m3` nor `Qwen3-Reranker-0.6B` gives a figure.

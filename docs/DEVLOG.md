@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:15), by day: A folder of documents explored: the plan in front of the owner
+- [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), written by an agent, read whole, and **the measure counted again from the raw answers:** the same figures. 200 files, 20 hard questions: 20 of 20 both ways on both models; text read for a question 41,400 against 23,800 characters on Qwen4 (42 % less), 49,400 against 33,600 on Muse Glimmer 1.5 (32 % less).
+- **By the rule written before the runs, the tools of today win** (a third less was needed with both models). The plan said "I count them as equal"; it now says that the rule picks the other way and why our own search is recommended all the same: LOL Computer's *Agent* box has no tools for files (`toolsFor` in `graph/parts/agent.mjs`: run_code, fetch, laya, answer).
+- LOL Chat already finds its own notes and knowledge bases, nothing switched on: six questions, six right (Muse Glimmer 1.5, one time each).
+- **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
+- The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
+
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
 - **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
