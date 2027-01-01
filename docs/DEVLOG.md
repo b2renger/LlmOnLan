@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
+- **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
+- **What a person sees:** in a project's **⋯**, a box that says what will not work outside, box by box, and which files go; then the system's window; then a folder with *start*, a README and
+  `settings.json`. Tutorial 73.
+- **How:** the graph runs in the page by the Computer's own modules, copied at the export (139, found by their imports). `computer/run-copy.mjs` was taken out of `published.mjs` so that the two roads run one code. A small server, Node alone,
+  gives the page its files and passes its questions to the AI of `settings.json`, which the page never sees. How it works: [client.md](context/client.md).
+- **Step 0 by hand first:** the folder put together by a script, a stand-in for the model, a hidden Chrome. One thing of the engine was missing (the third graph of `k69`, below); what else it taught is in the plan. **Not done: a run with Ollama**, and on a Mac; the steps are there.
+- **`k69`, by real clicks:** three published graphs that hold each of the thirteen boxes that go (*Filter* and *Condition* by their text rule), the page that runs them inside, the export, Node on the folder, the page in a window that knows nothing of LlmOnLan: the same texts and pictures, from the same
+  questions to the model; 146 files asked, all from the app itself. In the real client too, for the tutorial's picture: 163 files written (the folder window answered by a stand-in).
+- **A fault of ours that `k69` found (since v0.2.33):** the picture of an HTML page, drawn by a Preview box for a page of LOL Vibe, came back with its right half empty. The closed frame was a child of the Computer, which has no layout while LOL Vibe is on screen. Measured:
+  160 columns of 320, and 320 with the Computer on screen. It is a child of `<body>` now, as the one of a Watch box. 97 scenarios around that frame are green.
+- **What `k69` found in the new code, each red first:** outside, a *Render* box gave a smaller picture, for the closed frame had no style sheet there, and a browser then makes it 300 × 150: it takes the app's own now. The page's own rules (every `div`, every `iframe`) changed it too: it is in a shadow root. And a page that writes its `<body>` again between two questions took the frame away, and the second photo said “The sandbox is not running”: it is beside `<body>` now.
+- **The list of files took 6.6 s** in a project with three.js: each of the library's 3,000 words was looked for on the disk. 0.19 s now. A unit had been red once, its text not kept: the likely cause is this one's 6.5 s against a limit of 10.
+- **A model that is slow to start:** the small server waited 320 s for a first word, and the page got its answer (a stand-in). After 20 minutes the run is stopped, as in LlmOnLan.
+- **Two leaks of mine, closed before anybody had them:** on Windows a page that wrote `KEYS.json` took out the `keys.json` that `.gitignore` keeps in; and `project.json`, or `.git` through a link, went when the page named them. Each rule now reads the file's name as the disk has it.
+- **Units:** `export-app` 12. Nine of its guards were taken out one by one: each turned one red. One list of hostile requests is asked of the Preview's server and of the app's.
+- **With a real model (Qwen4, on a farm), the exported page in a hidden Chrome:** five graphs, each answer right: a photo's caption (1.5 and 1.7 s), three titles through a *Code* box and an HTML picture, a pictogram (5.5 s), three questions as a list, a list of fruits by *Filter* and *Condition* in the model's mode. The page asked its own address only. **On a farm with another model** the lists and the verdicts were almost random: 0 fruit lists right in 5, 2 lists of three questions in 5 (Qwen4: 5 and 5, same program, same requests). It wrote no thought when a form was forced. That is the model and its settings, in LlmOnLan as outside.
+- **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
+- **Left:** Ollama and a Mac (HUMAN_TESTS, 73); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5). Seen in the code, and the same inside: a graph whose *yes* and *no* branches are both outputs always answers with an error, for one of the two gives nothing (`run-copy.mjs`). For the owner.
+## 2027-01-01: two graphs that show how a computer sees a picture
+
+The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
+
+- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
+- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
+
+The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
+
+**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
+
+**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
+
+Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
+
 ## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
 
 - **Asked** (owner, 2027-01-01): *"we should mention that and explain how to use that in the doc"*. The branch `mcp-windows` is joined; tutorial 14 has a step for it (where the box is, what to press), a line on what the words change and how to take them out, and a new picture, by the real client with the help open.

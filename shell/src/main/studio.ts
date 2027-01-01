@@ -559,7 +559,7 @@ const MIME: Record<string, string> = {
 };
 /** What a page may load from its project: the files the app reads and writes, and the clips (motion) and models (threejs) a
  *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
-const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
+export const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
 
 /** What the page says of a message besides its words (projects/agent.mjs ▸ agentNeeds). */
 export interface AgentNeeds { projectId: string; model: string; maxTokens?: number; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; vision?: boolean }

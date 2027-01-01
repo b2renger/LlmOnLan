@@ -24,6 +24,7 @@ import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/p
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
 import { installRow } from './agent-install.mjs';
+import { createExportBox } from './export-app.mjs';
 import { servedFrame, servedTalk, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -367,6 +368,9 @@ function createPanel(host, app) {
     skillsBox.hidden = !skillsBox.hidden;
     if (!skillsBox.hidden) void loadSkills();
   }, t('project.tipSkills'));
+  // Export as an app… (EXPORT_PROJECT_PLAN step 1): a folder that runs without LlmOnLan; a box under the bar says first what goes. Not for a film, which is saved as a video.
+  const exporting = createExportBox({ app, door, make, button });
+  const exportBtn = button(t('export.button'), 'chat-proj-export-btn', () => { if (projectId) exporting.toggle(projectId); }, t('export.tip'));
   // VIBE_REDESIGN_PLAN C3: one line — the name and its ▾ (Other project), three icons, and ⋯ for what a person sets
   // less often (the same buttons, in a small menu). Keep going until done moved beside the message box (a composer
   // action below), with Plan first.
@@ -380,7 +384,7 @@ function createPanel(host, app) {
   const moreMenu = make('div', 'chat-proj-more-menu');
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
-  moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
+  moreMenu.append(exportBtn, schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
   cmdBtn.hidden = cmdListBtn.hidden = true;   // from the first instant: painted only once the project is read (below), and on a slow Mac they were there before that (projects/offered.mjs)
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
@@ -659,7 +663,7 @@ function createPanel(host, app) {
   tabsRow.append(tabs, filesWrap);
   view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(view);
-  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, exporting.el, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -1100,6 +1104,7 @@ function createPanel(host, app) {
     const r = await app.projects.listFiles(projectId);
     if (mine !== epoch) return;
     files = r && r.ok ? r.files.slice().sort((a, b) => a.path.localeCompare(b.path)) : [];
+    exportBtn.hidden = files.some((f) => f.path === 'film.json');
     paintFiles();
   }
 
@@ -1228,7 +1233,7 @@ function createPanel(host, app) {
     const own = ctx && ctx.thread;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
     // The git address too: one typed for the last project is not this one's (loadRemote fills an empty field).
-    if (id !== projectId) { projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
+    if (id !== projectId) { exporting.close(); projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
     planSeen(app.state && app.state.threadId, !!projectId);
     empty.hidden = !!projectId;
     main.hidden = !projectId;

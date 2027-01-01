@@ -301,6 +301,21 @@ const scenes = {
         await c.shoot([[1, await c.at('.chat-search-input')], [2, await c.at('.chat-thread-more')], [3, await c.at('.chat-new-menu')], [4, await c.at('.chat-header-system')]], { all: true });
     },
     async front(c) { await project(c, 'Exposition'); const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.sleep(300); await c.shoot([[2, more], [2, await c.at('.chat-proj-more-menu button', 'Use the Computer')]]); await c.w.click('.chat-proj-more'); },
+    async 'export-app'(c) {
+        await newProject(c, 'Photomaton');
+        await c.w.ev(async () => {
+            const box = (id, type, settings, y) => ({ id, type, x: 0, y, w: 240, h: 180, settings, state: 'idle', value: null, error: null, stats: null }); const wire = (from, to, port) => ({ id: `${from}-${to}`, from, to, port, label: '', back: false });
+            await window.LolChat.app.repo.putGraph({ id: 'docs-export', threadId: null, title: 'Légende ma photo', createdAt: 1, updatedAt: 1, rev: 1, view: { x: 0, y: 0, zoom: 1 },
+                parts: [box('photo', 'image', {}, 0), box('say', 'ask', { instruction: 'Écris une légende courte.' }, 200), box('shown', 'preview', { mode: 'markdown' }, 400), box('voice', 'speak', {}, 600)],
+                wires: [wire('photo', 'say', 'in'), wire('say', 'shown', 'content'), wire('say', 'voice', 'in')],
+                settings: { publish: { on: true, name: 'Légende ma photo', what: '', inputs: [{ part: 'photo', name: 'photo' }], outputs: [{ part: 'shown', name: 'legende' }] } } });
+            const id = window.LolChat.debug.project.state().projectId; const p = window.lol.projects;
+            await p.write(id, 'index.html', '<!doctype html><meta charset="utf-8"><title>Photomaton</title><link rel="stylesheet" href="style.css"><h1>Photomaton</h1><script type="module">import { run } from "/lol-computer.mjs"; const legende = (photo) => run("Légende ma photo", { photo });</script>');
+            await p.write(id, 'style.css', 'h1 { font: 700 40px sans-serif }'); await p.write(id, 'idees.txt', 'à revoir');
+        });
+        const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-export-btn'); await c.w.until(() => document.querySelector('.chat-proj-export-write') && 1); await c.sleep(400);
+        await c.shoot([[1, more], [2, await c.at('.chat-proj-export-not')], [3, await c.at('.chat-proj-export-where')], [4, await c.at('.chat-proj-export-write')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+    },
     // ---- LOL Computer
     async tour(c) { await computer(c); const learn = await c.at('.comp-learn'); await c.w.click('.comp-lesson', 'The tour'); await c.w.until(() => document.querySelector('.comp-rail-card, .comp-rail') && 1); await c.sleep(1200); await c.shoot([[1, learn], [2, await c.at('.comp-lesson', 'The tour')], [3, await c.at('.comp-rail-card')]], { all: true }); },
     async graph(c) {
@@ -310,6 +325,10 @@ const scenes = {
     },
     async example(c) { await computer(c); await newGraph(c); await add(c, 'Timer'); const q = await c.at('.graph-part button', '?'); await c.w.press(q); await c.sleep(1500); await c.w.click('.graph-fit'); await c.sleep(600); await c.shoot([[1, await c.at('.graph-part:last-of-type button', '?')], [2, await c.at('.graph-sticky-text')], [3, await c.at('.comp-run-all')]], { all: true }); },
     async template(c) { await computer(c); await c.w.click('.comp-template', 'Creative coding'); await c.sleep(1200); await run(c); await c.w.click('.graph-fit'); await c.sleep(1200); await c.shoot([[1, await c.at('.comp-learn')], [2, await c.at('.comp-template', 'Creative coding')], [3, await c.at('.comp-run-all')], [4, await c.at('.graph-preview-edit, button', 'Edit code')]], { all: true }); },
+    async 'picture-graphs'(c) {
+        await computer(c); const learn = await c.at('.comp-learn'); await c.w.click('.comp-template', 'See an edge'); await c.sleep(1200); const row = await c.at('.comp-template', 'See an edge'); await run(c); await c.w.click('.graph-fit'); await c.sleep(1200);
+        await c.shoot([[1, learn], [1, row], [2, await c.at('.comp-run-all')], [3, await c.at('.graph-part[data-type="note"]')], [4, await c.at('.graph-part button', 'Show the code')], [5, await c.at('.graph-part[data-type="image"]')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+    },
     async publish(c) {
         await computer(c); await c.w.click('.comp-card-open', '2 boxes · last run'); await c.sleep(600); await c.w.click('.comp-pub-open'); await c.sleep(500); const pub = await c.at('.comp-pub-open'); await c.w.click('.comp-pub-field input'); await c.w.ev(() => /** @type {any} */ (document.activeElement).select()); await c.w.type('Cinq couleurs'); await c.w.click('.comp-pub-field textarea'); await c.w.ev(() => /** @type {any} */ (document.activeElement).select()); await c.w.type('Propose cinq couleurs pour une affiche, à partir d’un brief.'); await c.sleep(300);
         await c.shoot([[1, pub], [2, await c.at('.comp-pub-field input')], [2, await c.at('.comp-pub-field textarea')], [3, await c.at('.comp-pub-doors')], [4, await c.at('.comp-pub-switch, .comp-pub-on')]], { all: true });
@@ -341,6 +360,21 @@ const scenes = {
         await c.w.click('.graph-preview-live'); await c.sleep(1500); await c.w.click('.graph-watch .graph-converse-start');
         await c.w.until(() => { const e = /** @type {any} */ (document.querySelector('.graph-watch-picture')); return e && !e.hidden && 1; }, 60000); await c.sleep(6000);
         await c.shoot([[1, await c.at('.graph-part', 'Watch')], [2, await c.at('.graph-preview-live')], [3, await c.at('.graph-converse-mic')], [5, await c.at('.graph-watch .graph-converse-end')], [5, await c.at('.graph-watch select')]], { all: true });
+        await c.w.click('.graph-watch .graph-converse-end');
+    },
+    // Three drawings of a table, one after the other, as if somebody took a cup away: nobody is on this picture either.
+    async 'camera-graphs'(c) {
+        await computer(c); await c.w.click('.comp-template', 'Count what is on the table'); await c.sleep(1500);
+        await c.w.ev(async (pics) => {
+            const w = /** @type {any} */ (window); w.__lolChatTestFlags = { ...w.__lolChatTestFlags, eyeOnCpu: true }; w.__table = 0;
+            const imgs = await Promise.all(pics.map(async (b64) => { const i = new Image(); i.src = `data:image/jpeg;base64,${b64}`; await i.decode(); return i; }));
+            const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const g = /** @type {any} */ (cv.getContext('2d'));
+            setInterval(() => g.drawImage(imgs[w.__table], 0, 0, 640, 480), 66); navigator.mediaDevices.getUserMedia = async () => cv.captureStream();
+        }, [1, 2].map((n) => require('fs').readFileSync(`${c.files}/drawn-cups-${n}.jpg`).toString('base64')));
+        await c.w.click('.graph-preview-live'); await c.sleep(1500); await c.w.click('.graph-watch .graph-converse-start');
+        const table = (n) => c.w.until((x) => [...document.querySelectorAll('.graph-part td')].some((e) => e.textContent === x) && 1, 60000, n);
+        await table('2'); await c.sleep(8000); await c.w.ev(() => { /** @type {any} */ (window).__table = 1; }); await table('1'); await c.sleep(6000);
+        await c.shoot([[1, await c.at('.comp-template', 'Count what is on the table')], [2, await c.at('.graph-preview-live')], [2, await c.at('.graph-watch .graph-converse-end')], [3, await c.at('.graph-part iframe')], [6, await c.at('.graph-code-text')]], { all: true });
         await c.w.click('.graph-watch .graph-converse-end');
     },
 };
