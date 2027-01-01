@@ -24,6 +24,9 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 200px;
 }
+/* A message being changed stays where it is: the ones above it, never seen yet, take their true height as it opens, and pushed
+   its box out of sight (1,789 px, 2027-01-01). Chromium's own anchor holds that one row. */
+#lolchat .chat-msg[data-editing] { overflow-anchor: auto; }
 #lolchat .chat-msg.user {
   align-self: flex-end;
   background: var(--chat-bubble);
