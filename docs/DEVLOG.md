@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:06), by day: **`k61-b` red once in 12 on GitHub's Mac: the scenario left the film too early; nothing of the product**
+- **The survey** (run 53101220618, `e06f970c`, three Macs): 26 scenarios, 327 runs, 326 green. `k65` is green 40 times of 40 with its correction (8 red of 40 before it).
+- **The one red,** `k61-b`: *3 requests, 3 pictures: the looks were sent*. Its last step waited for the film to be done, and a film reads as done for about 5 ms between a look and the correction it asks for (the states written down here at each step). Left in that instant for LOL Vibe, the film makes no second look: three looks in place of four.
+- **Shown to be the test:** made to catch that instant each time, it gives the same words; with a second of rest after it (`quiet`, as the other steps of the scenario have), it is green at the same forced instant.
+- **Looked for in the product:** a person who opens another film, or a new chat, in that very instant. The correction is dropped and nothing is sent to the other conversation (tried both here).
+
 ## 2027-01-01 (07:49), by day: **Things lost in the colour behind them: the pieces of one thing counted as one, and the pass mark is not met** (a measure; nothing of the product changes)
 
 - **What it is for:** step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films already judged. The rule, its threshold (from made-up pages) and the pass mark were written at 07:12, before the run ([rule.md](spike/runs/motion/seen/rule.md)).
