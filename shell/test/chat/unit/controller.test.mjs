@@ -818,6 +818,17 @@ export default (test) => {
       assert.equal(path.length, 0, 'preview writes nothing');
     } finally { calls.restore(); }
   });
+  // The ring beside Send shows the last one heard: a slow count of a long text, heard after the count of the short one that replaced it, left "too long" on a message that fits (GitHub's Mac, 2027-01-02).
+  test('preview(): of two at once, only the newest is heard, whichever ends last', async () => {
+    const { app, controller } = await makeWorld();
+    controller.newThread(); let free = () => {}; const slow = new Promise((ok) => { free = () => ok(null); });
+    app.registry.add(SLOTS.REQUEST_TRANSFORMS, { id: 'slow', order: 900, apply: async (req) => { if (req.messages[0].blocks[0].text === 'long') await slow; } });
+    const heard = []; app.bus.on(EV.REQUEST_PREVIEW, (p) => heard.push(p.request.messages[0].blocks[0].text));
+    const say = (text) => controller.preview({ draft: { text, parts: [], model: 'assistant' } });
+    const first = say('long'); await new Promise((ok) => setTimeout(ok, 20)); await say('short'); free();
+    assert.equal((await first).messages[0].blocks[0].text, 'long', 'who asked has its answer all the same');
+    assert.deepEqual(heard, ['short']);
+  });
   // ------------------------------------------------- fix round: the slot, the stutter, the draft
   test('a throw between acquire() and the stream still releases the foreground slot', async () => {
     // Everything after gov.acquire() used to run OUTSIDE the try/finally that releases it: one
