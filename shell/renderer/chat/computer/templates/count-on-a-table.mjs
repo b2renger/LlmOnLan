@@ -165,7 +165,7 @@ export default {
         id: 't_change', type: 'sticky', x: 40, y: 770, w: 340, h: 306,
         settings: {
           colour: 'yellow',
-          text: 'What to change first\n\n1. Point the camera at a table. Press ▶ Live on the big box, then ● Start on the Watch box.\n2. Put a cup down, then a book. Take one away: its square is empty now.\n3. In the Code box, write "book" in leaveOut: books are no longer counted. The sketch has the same list.\n4. Give the cups another colour, in the code of the sketch.',
+          text: 'What to change first\n\n1. Point the camera at a table. Press ▶ Live on the big box, then ● Start on the Watch box.\n2. Put a cup down, then another. Take one away: its square is empty now.\n3. In the Code box, write "cup" in leaveOut: cups are no longer counted. The sketch has the same list.\n4. Give the cups another colour, in the code of the sketch.',
         },
       },
       {
