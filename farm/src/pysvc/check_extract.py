@@ -101,8 +101,8 @@ rid = s.part.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2
 s.shapes._spTree.append(pptx.oxml.parse_xml(
     f'<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" {NS}><p:nvGraphicFramePr><p:cNvPr id="77" name="d"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>'
     f'<p:xfrm><a:off x="0" y="0"/><a:ext cx="9" cy="9"/></p:xfrm><a:graphic><a:graphicData uri="{DGM}"><dgm:relIds r:dm="{rid}"/></a:graphicData></a:graphic></p:graphicFrame>'))
-check("PowerPoint: groups, drawings and line breaks are read", read("deck.pptx", p.save)[1:],
-      ["Chercher une image", "Étape 1 : choisir ses mots", "Le contenu", "100 articles par mois", "Le droit", "Un embargo"])
+check("PowerPoint: titles, groups, drawings and line breaks are read", read("deck.pptx", p.save),
+      ["# Slide 1: Chercher une image", "Étape 1 : choisir ses mots", "Le contenu", "100 articles par mois", "Le droit", "Un embargo"])
 
 print(f"{len(wrong)} wrong" if wrong else "PASS")
 sys.exit(bool(wrong))

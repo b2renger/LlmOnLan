@@ -269,7 +269,10 @@ def _extract_pptx(path):
     prs = Presentation(path)
     slides = []
     for i, slide in enumerate(prs.slides, 1):
-        slides.append("\n".join([f"# Slide {i}", *filter(None, _shape_lines(slide.shapes))]))
+        title = slide.shapes.title
+        name = " ".join(_shape_lines([title])).strip() if title is not None else ""
+        rest = [s for s in slide.shapes if title is None or s._element is not title._element]
+        slides.append("\n".join([f"# Slide {i}" + (f": {name}" if name else ""), *filter(None, _shape_lines(rest))]))
     return "\n\n".join(slides)
 
 
