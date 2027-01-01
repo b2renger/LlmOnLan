@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, own: ((text: string) => string)|null, grounds: Set<string>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs); `own`, for a shot that LlmOnLan draws from a person's table (lol-chart.mjs): what may be said in place of a text of it. Nothing of such a shot is said to the page check, and it is in no picture the farm's model looks at */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -37,13 +37,14 @@ const say = FR ? {
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » est coupé par le bord de l'image à ${at}.`,
   faint: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » se détache mal du fond à ${at} : change sa couleur ou sa place.`,
   on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `le texte « ${a} » passe sur « ${b} » à ${at} : déplace l'un des deux.`,
-  back: (/** @type {string} */ at) => `une personne marche à reculons à ${at} : elle va d'un côté et regarde de l'autre. Vers la gauche il faut face: -1, vers la droite aucun face.`,
+  backwards: (/** @type {string} */ at) => `une personne marche à reculons à ${at} : elle va d'un côté et regarde de l'autre. Vers la gauche il faut face: -1, vers la droite aucun face.`,
   head: (/** @type {string} */ at) => `la tête de la personne est coupée par le haut de l'image à ${at} : baisse-la (y plus grand), ou recule la caméra.`,
   away: (/** @type {string} */ s) => `« ${s} » n'est jamais dans l'image. x et y se comptent en pixels depuis le coin en haut à gauche ; y, ses pieds, vers le bas.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `les textes « ${a} » et « ${b} » sont l'un sur l'autre à ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
+  ofTable: (/** @type {string} */ f) => `${f} a été fait avec un tableau de la personne : aucun programme ne le montre. Son plan est une ligne de film.json, avec "file", et rien d'autre.`,
   plain: (/** @type {string} */ f) => `cut: true enlève un fond uni, et celui de ${f} ne l'est pas : montre l'image entière, ou demande une image sur fond uni.`,
 } : {
   play: 'Play', pause: 'Pause', time: 'Moment of the film', sheet: 'Contact sheet', back: 'Back to the film', make: 'Make the film (.mp4)', stop: 'Stop',
@@ -58,13 +59,14 @@ const say = FR ? {
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” is cut by the edge of the picture at ${at}.`,
   faint: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” hardly stands out from what is behind it at ${at}: change its colour or its place.`,
   on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the text “${a}” goes over “${b}” at ${at}: move one of the two.`,
-  back: (/** @type {string} */ at) => `a person walks backwards at ${at}: they go one way and look the other. To the left it takes face: -1, to the right no face.`,
+  backwards: (/** @type {string} */ at) => `a person walks backwards at ${at}: they go one way and look the other. To the left it takes face: -1, to the right no face.`,
   head: (/** @type {string} */ at) => `the person's head is cut by the top of the picture at ${at}: put them lower (a larger y), or move the camera back.`,
   away: (/** @type {string} */ s) => `“${s}” is never in the picture. x and y count in pixels from the top left corner; y, its foot, goes down.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the texts “${a}” and “${b}” are on top of each other at ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
+  ofTable: (/** @type {string} */ f) => `${f} was made of a table of the person's: no program shows it. Its shot is a line of film.json, with "file", and nothing else.`,
   plain: (/** @type {string} */ f) => `cut: true takes away a plain ground, and the one of ${f} is not: show the whole picture, or ask for one on a plain ground.`,
 };
 const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',') : t.toFixed(1)} s`;
@@ -84,7 +86,7 @@ export const blackAt = (t, seconds, black) => (black > 0 ? prog(t, seconds - 0.0
 export function darken(g, p) { if (!p) return; for (let i = 0; i < 40; i += 1) g.restore(); g.resetTransform(); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = p; g.fillStyle = '#000000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 const bytes = async (/** @type {string} */ file) => {
   const r = await fetch(file).catch(() => null);
-  if (!r || !r.ok) throw new Error(say.gone(file));
+  if (!r || !r.ok) throw new Error(r && r.status === 403 ? say.ofTable(file) : say.gone(file));
   return r.blob();
 };
 /**
@@ -179,7 +181,7 @@ export async function film(o) {
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
     const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
-    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, black: clamp(Number(s.black) || 0, 0, seconds), draw: s.draw, check: /** @type {any} */ (s).check || null, hand: /** @type {any} */ (s).hand || null, own: /** @type {any} */ (s).own || null, grounds: new Set() });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -220,9 +222,10 @@ export async function film(o) {
   function put(/** @type {G} */ g, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number[][]} */ box, /** @type {number} */ size) {
     const k = g.getTransform(); const at = box.map(([a, b]) => k.transformPoint(new DOMPoint(x + a, y + b)));
     const l = Math.min(...at.map((p) => p.x)); const t = Math.min(...at.map((p) => p.y));
-    /** @type {any[]} */ (texts).push({ s, x: l, y: t, w: Math.max(...at.map((p) => p.x)) - l, h: Math.max(...at.map((p) => p.y)) - t, size: size * Math.hypot(k.c, k.d), ox: x, oy: y });
+    /** @type {any[]} */ (texts).push({ s: whose && whose.own ? whose.own(s) : s, x: l, y: t, w: Math.max(...at.map((p) => p.x)) - l, h: Math.max(...at.map((p) => p.y)) - t, size: size * Math.hypot(k.c, k.d), ox: x, oy: y });
   }
   const work = sheet(); const under = sheet(); const over = sheet();
+  /** @type {Shot|null} */ let whose = null; /** While the farm's model is shown a picture: a chart of the person's table is left out of it. */ let veiled = false;
   let bare = false;   // while the check looks: the ground still, no grain
   /** How much of the work done by hand is drawn: 2 all of it (the film), 1 the effects without the drawing (what a drawing is made over), 0 none of it (what the agent drew). */ let hands = 2;
   let dark = 0;       // how black the picture just painted is: a shot may end in black
@@ -230,10 +233,10 @@ export async function film(o) {
   /** @type {Shot|null} */ let one = null;   // this shot alone, from its own start: no passage from the shot before, no grain
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
-    to.g.reset(); to.s = s; dark = 0;
+    to.g.reset(); to.s = whose = s; dark = 0;
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
-    if (!s) return;
+    if (!s || (veiled && s.own)) return;
     const o = of(s);
     if (s.hand && hands) await s.hand(to.g, t, o, () => s.draw(to.g, at, o), hands); else await s.draw(to.g, at, o);
     if (hands === 2) darken(to.g, dark = blackAt(t, s.seconds, s.black));   // not what a drawing is made over, or it would be there twice
@@ -293,8 +296,9 @@ export async function film(o) {
   const same = (/** @type {Uint8ClampedArray} */ a, /** @type {Uint8ClampedArray} */ b) => { for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false; return true; };
   const oneColour = (/** @type {Uint8ClampedArray} */ a) => { for (let i = 4; i < a.length; i += 4) if (Math.abs(a[i] - a[0]) > 3 || Math.abs(a[i + 1] - a[1]) > 3 || Math.abs(a[i + 2] - a[2]) > 3) return false; return true; };
 
-  /** @type {string[]} */ const faults = [];
+  /** @type {string[]} */ const faults = []; /** What is said of a chart: nobody wrote its program, and it stays in this page. @type {string[]} */ const kept = []; /** @type {Shot|null} */ let judged = null;
   function fault(/** @type {string} */ s) {
+    if (judged && judged.own) { kept.push(s); return; }
     if (faults.includes(s)) return;
     faults.push(s);
     setTimeout(console.error, 0, s);   // from the browser's own timer: the line names no file, since the fault is in the film, not here
@@ -308,7 +312,7 @@ export async function film(o) {
     /** @type {typeof strip} */ const all = [];
     for (const s of shots) {
       // A text hard to read gets a ground: the shot is then looked at again, with it.
-      for (let more = true; more;) { const had = s.grounds.size; const first = all.length; await checkShot(s); more = s.grounds.size > had; if (more) all.length = first; }
+      judged = s; for (let more = true; more;) { const had = s.grounds.size; const first = all.length; await checkShot(s); more = s.grounds.size > had; if (more) all.length = first; }
     }
     async function checkShot(/** @type {Shot} */ s) {      // what the agent drew: the work done by hand is not its to correct
       const n = Math.max(4, Math.min(10, Math.round(s.seconds * 2 / every)));
@@ -347,7 +351,7 @@ export async function film(o) {
       if (empty) fault(`${who} ${say.blank}`);
       else if (most >= 0 && most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
     }
-    bare = false;
+    bare = false; judged = null;
     const take = Math.min(STRIP, all.length);
     for (let i = 0; i < take; i += 1) strip.push(all[Math.round(i * (all.length - 1) / Math.max(1, take - 1))]);
     ui.strip();
@@ -358,7 +362,7 @@ export async function film(o) {
     const least = Math.round(H / 45);
     const tell = (/** @type {string} */ kind, /** @type {string} */ s) => { if (!told.has(kind)) { told.add(kind); fault(`${who}${FR ? ' : ' : ': '}${s}`); } };
     const feet = (/** @type {any[]} */ l) => l.filter((x) => x.s === 'person'); const then = feet(was);
-    feet(is).forEach((a, i) => { const b = then[i]; if (a.walks && b && b.walks && then.length === feet(is).length && a.walks.way === b.walks.way && (a.walks.x - b.walks.x) * a.walks.way < -W * 0.01) tell('back', say.back(secs(T))); });
+    feet(is).forEach((a, i) => { const b = then[i]; if (a.walks && b && b.walks && then.length === feet(is).length && a.walks.way === b.walks.way && (a.walks.x - b.walks.x) * a.walks.way < -W * 0.01) tell('back', say.backwards(secs(T))); });
     for (const a of rest) {
       if (a.thing) { if (a.s === 'person' && a.y < -H * 0.02 && a.y + a.h > H * 0.3 && a.x + a.w > 0 && a.x < W) tell('head', say.head(secs(T))); continue; }
       if (a.x < -2 || a.y < -2 || a.x + a.w > W + 2 || a.y + a.h > H + 2) tell('cut', say.cut(a.s, secs(T)));
@@ -430,14 +434,15 @@ export async function film(o) {
     g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height);
     for (const [i, t] of times.entries()) {
       const x = (i % 3) * (w + gap); const y = Math.floor(i / 3) * (h + gap);
-      await alone(async () => { hands = 0; pace('draft'); try { await seek(t); } finally { hands = 2; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
+      await alone(async () => { hands = 0; veiled = true; pace('draft'); try { await seek(t); } finally { hands = 2; veiled = false; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
       g.fillStyle = '#000000'; g.fillRect(x, y, 26, 24); g.fillStyle = '#ffffff'; g.font = '700 17px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(first + i), x + 13, y + 13);
       await breathe();
     }
     return c;
   }
 
-  const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip,
+  const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, kept, strip,
+    /** Is a chart in the picture of that moment, alone or under the passage to the next shot? @param {number} T */ own: (T) => { const i = Math.max(0, shots.findLastIndex((s) => s.start <= T + 1e-6)); return !!(shots[i].own || (i && T - shots[i].start < shots[i].fade + 0.05 && shots[i - 1].own)); },
     /** @param {number} t @param {boolean} [playing] @returns {Promise<HTMLCanvasElement>} */ at: (t, playing = false) => alone(async () => { pace(playing ? 'play' : 'film'); await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
   const ui = player(api, sound, !!o.bare); Object.assign(api, { go: ui.go, still: ui.still });
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty

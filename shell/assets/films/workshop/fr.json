@@ -1,0 +1,7 @@
+{ "title": "Les règles de l’atelier", "shots": {
+  "01-title": { "name": "Le titre", "ask": "Une grande roue tourne, et quelqu’un surgit et montre le titre.", "words": ["Les règles\nde l’atelier"] },
+  "02-first": { "name": "Règle 1", "ask": "La première règle : des lunettes de protection se posent sur un visage.", "words": ["1", "Lunettes au nez"] },
+  "03-second": { "name": "Règle 2", "ask": "La deuxième règle, de l’autre côté : quelqu’un resserre l’élastique de ses cheveux longs.", "words": ["2", "Cheveux attachés"] },
+  "04-third": { "name": "Règle 3", "ask": "La troisième règle : la grande roue tremble, puis s’arrête.", "words": ["3", "Mains loin\nquand ça tourne"] },
+  "05-ask": { "name": "Une question ?", "ask": "Tout le monde est content, et l’un d’eux dit le dernier mot dans une bulle.", "words": ["Un doute ? Demande !"] }
+} }

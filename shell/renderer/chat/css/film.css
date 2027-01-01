@@ -51,6 +51,7 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-shape.is-square { width: 13px; height: 13px; }
 .film-make { margin-left: auto; padding: 8px 18px; font-size: 14px; }
 .film-mine-title { margin: 8px auto; font-size: 13px; }
+.film-ready { padding-bottom: 14px; } .film-ready-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; } .film-ready-row .film-pick { flex-direction: column; align-items: stretch; text-align: center; gap: 4px; } .film-ready-row img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; display: block; }
 .film-mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding-bottom: 28px; }
 .film-card { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; white-space: normal; }
 .film-card img, .film-nocover { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 5px; background: var(--bg); }
@@ -83,6 +84,9 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-why { margin: 0; padding: 0 8px 8px; font-size: 12px; line-height: 1.4; color: var(--amber); overflow-wrap: anywhere; }
 .film-edit { display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 8px; }
 .film-two { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
+.film-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.film-chart > .is-wide { grid-column: 1 / -1; }
+.film-chart > [hidden] { display: none; }
 .film-words { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 6px; font-size: 11px; }
 .film-words > * { flex: 1 1 100%; min-width: 0; margin: 0; }
 .film textarea.film-word { min-height: calc(1lh + 16px); }
@@ -93,6 +97,15 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .film-comfyq, .film-blender { display: flex; flex-direction: column; gap: 8px; }
 .film-comfyq .btn-accent, .film-cq-stop { flex: 1 1 100%; justify-content: center; padding: 6px 10px; }
+.film-cd-fields { display: flex; flex-direction: column; gap: 8px; }
+.film-cd-more > label { margin-top: 8px; }
+.film-cd-more { font-size: 12px; }
+.film-cd-more > summary { cursor: pointer; color: var(--muted); }
+.film-comfyq .chat-proj-note { margin: 0; }
+.film .film-cd-warn { color: var(--amber); }
+.film .film-cd-text { min-height: calc(1lh + 16px); }
+.film .film-cd-colour { height: 30px; padding: 3px; }
+.film-cd-pic { max-width: 100%; max-height: 120px; align-self: flex-start; border-radius: 4px; }
 .film-cost { margin: 0; }
 .film-hand { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .film-label { color: var(--muted); }
@@ -118,3 +131,52 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-note-row { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
 .film-note-row > .film-note { flex: 1; min-width: 0; }
 @media (max-width: 1000px) { .film-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .film-side { grid-row: 2; border-right: none; border-top: 1px solid var(--border); } }
+
+/* ---- a table given to the film (ui/film-tables.mjs): its lines in the panel, the offer under a field, the box ---- */
+.film-tables { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.film-side > .film-tables { padding: 0 8px 8px; }
+.film-tables > p { margin: 0; }
+.film-table-list { width: 100%; margin: 0; padding: 0; list-style: none; }
+.film-table-list:empty { display: none; }
+.film-table-list li { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.film-table-list li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.film-table-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; padding: 8px 10px; font-size: 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--accent); border-radius: 8px; }
+.film-table-offer[hidden] { display: none; }
+#lolchat .film-table-offer .film-table-make { padding: 4px 10px; font-size: 12px; }
+.film-table-offer > p { flex: 1 1 100%; margin: 0; }
+.chat-layer.chat-dialog:has(.film-table) { width: min(720px, calc(100vw - 32px)); }
+.film-table { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 170px); overflow-y: auto; font-size: 13px; }
+.film-table [hidden] { display: none; }
+.film-table p { margin: 0; color: var(--muted); }
+.film-table-top { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.film-table-paste { width: 100%; flex: none; padding: 7px 9px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; line-height: 1.45; resize: vertical; tab-size: 12; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+.film-table-first { display: flex; align-items: center; gap: 6px; }
+.film-table-why, .film-table-marks, .film-table-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.film-table-why:empty, .film-table-marks:empty, .film-table-notes:empty { display: none; }
+.film-table-why > *, .film-table .film-table-mark > p { color: var(--amber); }
+.film-table-told { padding: 0; text-align: left; white-space: normal; background: none; border: none; }
+.film-table-told:hover { text-decoration: underline; }
+.film-table-as[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.film-table-room { flex: none; overflow-x: auto; }
+.film-table-room table { border-collapse: collapse; }
+.film-table-room :is(th, td) { padding: 3px 8px; text-align: left; font-weight: 400; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--border); }
+.film-table-room thead :is(th, td) { padding-inline: 2px; }
+.film-table-room .is-number { text-align: right; font-variant-numeric: tabular-nums; }
+.film-table-room .is-empty { color: var(--muted); }
+.film-table-room .is-open { color: var(--amber); }
+.film-table-name { width: 100%; min-width: 110px; padding: 4px 6px; font: inherit; font-weight: 600; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; }
+.film-table-notes { margin: 0; padding: 0; list-style: none; }
+.film-table-notes .film-table-told { color: var(--muted); }
+.film-table-goes { display: flex; flex-direction: column; gap: 4px; }
+.film-table .film-table-line { padding: 7px 9px; color: var(--text); background: var(--surface-2); border-left: 2px solid var(--accent); overflow-wrap: anywhere; }
+
+/* ---- a person's own colours: five fields, what is said of them, the buttons (ui/film-colours.mjs) ---- */
+.film-own { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.film-main > .film-own { border-width: 0 0 1px; border-radius: 0; }
+.film-own[hidden], .film-own-says:empty { display: none; }
+.film-own-row { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.film-own-both { display: flex; align-items: center; gap: 5px; }
+.film-own-pick { width: 34px; height: 30px; flex: none; padding: 2px; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+.film .film-own .film-own-code { width: 10ch; box-sizing: content-box; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.film-own-code[aria-invalid="true"] { border-color: var(--amber); }
+.film .film-own-says { margin: 0; color: var(--amber); }

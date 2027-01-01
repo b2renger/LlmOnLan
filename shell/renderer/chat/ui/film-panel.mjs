@@ -17,21 +17,29 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor } from '../projects/film.mjs';
+import { readyRow } from './film-ready.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
+import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
+import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
+import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, aboutTables } from '../projects/charts.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
-import { handDoor, shotsDoor } from '../projects/bridge.mjs';
+import { handDoor, shotsDoor, tablesOf } from '../projects/bridge.mjs';
+import { createTables, tableLabel, install as installTables } from './film-tables.mjs';
 import '../strings/film.en.mjs';
 
 // t() takes a literal or a same-file literal map (lint rule 5).
 /** @type {Record<string, string>} */ const APP_NAME = { effectcraft: 'EffectCraft', anicraft: 'AniCraft' };
 /** @type {Record<string, string>} */ const OPEN_TIP = { effectcraft: 'film.tipEffect', anicraft: 'film.tipOver' };
 /** @type {Record<string, string>} */ const WITH = { effectcraft: 'film.withEffect', anicraft: 'film.withOver' };
-/** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d', blender: 'film.maker_blender', comfyq: 'film.maker_comfyq' };
+/** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d', blender: 'film.maker_blender', comfyq: 'film.maker_comfyq', chart: 'film.maker_chart' };
+/** @type {Record<string, string>} */ const CHART_KIND = { bars: 'film.chart_bars', line: 'film.chart_line', number: 'film.chart_number' };
+/** @type {Record<string, string>} */ const CHART_SHOW = { max: 'film.chart_max', min: 'film.chart_min', total: 'film.chart_total', mean: 'film.chart_mean', last: 'film.chart_last' };
 /** @type {Record<string, string>} */ const TAKE_NAME = { picture: 'film.cqTakePicture', clip: 'film.cqTakeClip' };
 /** @type {Record<string, string>} */ const TOLD_NAME = { picture: 'film.cqToldPicture', clip: 'film.cqToldClip' };
 /** @type {Record<string, string>} */ const COST = { picture: 'film.cqCostPicture', clip: 'film.cqCostClip' };
 /** @type {Record<string, string>} */ const NOT_BOOKED = { E_BUSY: 'film.cqBusy', E_SILENT: 'film.cqSilent', E_LEFT: 'film.cqLeft' };
+/** Why a ready-made card was not booked: nothing was sent. @type {Record<string, string>} */ const NOT_SENT = { E_LOST: 'film.cdLost', E_NOCARD: 'film.cdNoCard', E_NOTABLE: 'film.cdTableGone', E_LONGTABLE: 'film.cdTableLong', E_NOPICTURE: 'film.cdPictureGone', E_SHOWN: 'film.cdShown' };
 /** @type {Record<string, string>} */ const NOT_DRAWN = { E_PROGRAM: 'film.blProgram', E_FAULTS: 'film.blFaults', E_LATE: 'film.blLate', E_CLOSED: 'film.blClosed', E_BUSY: 'film.blBusy', E_NOCOPY: 'film.blNoCopy', E_THEIRS: 'film.blTheirs' };
 /** @type {Record<string, string>} */ const HAND_HELD = { E_NETWORK: 'film.handNetwork', E_OUTSIDE: 'film.handOutside', E_LINK: 'film.handLink' };
 /** Why a work is not drawn or opened: a sentence of ours, or the program's own words. @param {any} m @param {string} app_ */
@@ -76,10 +84,15 @@ const hereKey = (projectId) => `film-here:${projectId}`;
 /** As a turn of LOL Motion begins: the shots its film already gives to ComfyQ. @type {Map<string, Promise<string[]|null>>} */ const hadComfyq = new Map();
 /** The shots whose picture the agent asked for, by chat. The panel books them, one at a time; one that fails, is refused or stopped, a stopped agent, or a ComfyQ that is gone, empties the line. @type {Map<string, string[]>} */ const toBook = new Map();
 /** As a turn begins, by chat: the shots of its film with words a person typed. The agent may write the list again without them. @type {Map<string, Promise<any[]|null>>} */ const typedThen = new Map();
+/** As a turn begins, by chat: the film's list, with the person's own colours, charts and cards, and its files. The agent may write it again without them. @type {Map<string, Promise<{film: any, paths: string[]}|null>>} */ const listThen = new Map();
 /** Blender's shots to draw, by film. @type {Map<string, Map<string, {n: number, asked: boolean}>>} */ const inLine = new Map();
+
+/** The film a person was preparing when the panel went: the workbench takes it away ten seconds after they look elsewhere. Its tables: ui/film-tables.mjs. */
+const begun = { about: '', style: 'affiche', format: 'wide', length: '20', palette: '', own: /** @type {Record<string, string>|null} */ (null) };
 
 /** @param {any} app */
 export function install(app) {
+  installTables(app);
   app.registry.add(SLOTS.WORKBENCH_PANELS, {
     id: 'film',
     order: 90,          // after the others: Ctrl+1 stays the Project panel's
@@ -91,9 +104,11 @@ export function install(app) {
   });
 
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = listOf(app, id).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
-    const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id);
+    const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id); const list = listThen.get(id); listThen.delete(id);
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
     const files = m.status === 'done' && !m.planning ? [...(m.changes || []).map((/** @type {any} */ c) => String(c.path)), ...(m.created || []).map(String)] : [];
     const ids = g ? g.ids : [];
@@ -102,7 +117,7 @@ export function install(app) {
     const had = hadComfyq.get(id); hadComfyq.delete(id); if (m.status !== 'done') toBook.delete(id);
     const gives = !!had && !ids.length && files.some((f) => /(^|[\\/])film\.json$/.test(f));
     if (!g && !scenes.length && !gives && !typed) return;
-    ending.set(id, (async () => { if (g) await putBack(app, g); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); })().catch(() => {}).then(() => { ending.delete(id); }));
+    ending.set(id, (async () => { if (g) await putBack(app, g); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
   });
 
   // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
@@ -140,9 +155,18 @@ async function listOf(app, threadId) {
 /** The shots the agent has just given to ComfyQ, because the person asked for it: their first picture is in line. @param {any} app @param {any} m the agent's reply @param {string[]|null} had */
 async function given(app, m, had) {
   const now = had && await listOf(app, m.threadId); if (!had || !now || !wantsComfyq([...await app.repo.getPath(m.threadId, m.parentId), m])) return;
-  const ids = now.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq' && !had.includes(s.id) && !keptPicture(s, now.paths)).map((/** @type {any} */ s) => s.id);
+  const ids = now.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq' && !cardOf(s) && !had.includes(s.id) && !keptPicture(s, now.paths)).map((/** @type {any} */ s) => s.id);
   if (ids.length) toBook.set(m.threadId, [...(toBook.get(m.threadId) || []).filter((x) => !ids.includes(x)), ...ids]);
 }
+/** Whether the farm has a ComfyQ. @param {any} app */
+const farmComfyq = (app) => { const c = app.farm && app.farm.get ? app.farm.get() : null; return !!(c && c.comfyq && c.comfyq.models > 0); };
+/** The ready-made cards of ComfyQ, named to the agent only when the person's own words name ComfyQ. It may give a shot to one; it never books. A ComfyQ that is slow to answer does not hold the message. @param {any} app @param {any} m the reply that begins @param {string[]} also */
+async function tellCards(app, m, also) {
+  const its = shots || shotsDoor(); if (!its || !farmComfyq(app) || !await filmOf(app, m.threadId) || !wantsComfyq([...await app.repo.getPath(m.threadId, m.parentId), m])) return;
+  const r = await Promise.race([its.cards(), new Promise((k) => setTimeout(k, 4000, null))]); const words = r && r.ok ? cardsLine((r.cards && r.cards.made) || []) : ''; if (words) also.push(words);
+}
+/** The tables of the film, as their columns, and how a chart of one is written: never a row. @param {any} app @param {any} m the reply that begins @param {string[]} also */
+async function tellTables(app, m, also) { const of = await filmOf(app, m.threadId); const words = of ? aboutTables(await tablesOf(of)) : ''; if (words) also.push(words); }
 /** @param {any} app @param {string} threadId */
 async function unknownScenes(app, threadId) {
   const of = await filmOf(app, threadId); if (!of) return null;
@@ -157,14 +181,14 @@ async function written(app, threadId, scenes, strange, tries) {
   for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); if (here) line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
 }
 
-/** The other files of the film, as they were before the turn. @param {any} app @param {{projectId: string, files: Map<string, string>}} g */
+/** The other files of the film, as they were before the turn; of the list, the charts it was asked for stay as it wrote them. @param {any} app @param {{projectId: string, files: Map<string, string>, ids: string[]}} g */
 async function putBack(app, g) {
   const moved = [];
-  for (const [rel, was] of g.files) {
-    const r = await app.projects.read(g.projectId, rel);
+  for (const [rel, old] of g.files) {
+    const r = await app.projects.read(g.projectId, rel); const was = rel === 'film.json' && r && r.ok ? chartsKept(old, r.text, g.ids) : old;
     if (r && r.ok && r.text === was) continue;
     const w = await app.projects.write(g.projectId, rel, was);
-    if (w && w.ok) moved.push(rel);
+    const now = was !== old && readFilm(r.text); if (w && w.ok && !(now && now.ok && filmText(now.film) === was)) moved.push(rel);      // only written otherwise: nothing was put back
   }
   if (!moved.length) return;
   backNote.set(g.projectId, t('film.putBack', { files: moved.join(', ') }));
@@ -206,6 +230,13 @@ async function keepWords(app, m, typed, g) {
   const say = [g ? backNote.get(of) : '', back.length ? t('film.wordsBack', { words: words(back) }) : '', gone.length ? t('film.wordsGone', { words: words(gone) }) : ''].filter(Boolean); if (say.length) backNote.set(of, say.join(' '));
 }
 
+/** What the person set, when the agent wrote the list again without it, wherever they are by now: their charts, the forms of the cards, their notes (withHands), and their own colours. It took another palette of the same style: that is what it was asked, and the colours go. @param {any} app @param {any} m the agent's reply @param {{film: any, paths: string[]}|null} was as the turn began */
+async function keepOwn(app, m, was) {
+  const l = was && await listOf(app, m.threadId); if (!was || !l) return; const of = await filmOf(app, m.threadId); const had = was.film; const own = ownColours(had);
+  let now = withHands(l.film, l.paths, had, was.paths); if (own && !ownColours(now) && (now.style !== had.style || now.palette === had.palette)) now = { ...now, colors: own };
+  if (now === l.film) return; const w = await app.projects.write(of, 'film.json', filmText(now)); const door = getDoor(); if (w && w.ok && door) await door.commit(of, 'film.json');
+}
+
 /** @param {HTMLElement} host @param {any} app */
 function createPanel(host, app) {
   const doc = host.ownerDocument || document;
@@ -226,7 +257,7 @@ function createPanel(host, app) {
   /** @type {string[]} */ let paths = [];
   /** @type {HTMLIFrameElement|null} */ let frame = null; let reloads = 0; let mountedAt = 0;
   /** What the page said: its shots by id, and what it found. @type {Map<string, any>} */ let said = new Map();
-  /** @type {string[]} */ let faults = []; let checked = false;
+  /** @type {string[]} */ let faults = []; let checked = false; /** The film's page waits for the computer's 3D (lol-shapes.mjs ▸ rests): it is not checked, and nothing is asked of the agent. */ let rests = false;
   /** @type {Map<string, string>} */ const pictures = new Map();
   /** The fields of the picked shot, written down. @type {any} */ let kept = null;
   /** @type {Map<string, {li: HTMLElement, img: HTMLImageElement, state: HTMLElement, why: HTMLElement, keep: any}>} */ let rows = new Map();
@@ -236,40 +267,47 @@ function createPanel(host, app) {
   let noAgent = false;
   const agent = installRow(doc, door, (missing) => { noAgent = missing; go.textContent = missing ? t('film.makeInstall') : t('film.make'); go.title = missing ? t('film.tipInstall') : t('film.tipMake'); });
 
+  /** The tables a person gives to the film, and the offer to make one of the lines pasted in a field (ui/film-tables.mjs). */ const filmTables = createTables(app, doc, () => projectId, () => { chartTables(); if (shots) void seeTables(); });
+
   // ---- the start ------------------------------------------------------------------------------------------------------------
   const home = make('div', 'film-home');
   const form = make('form', 'film-new');
-  /** A box as tall as what is in it (film.css), and the line under it that says when that is more than it takes: nothing is cut off, and nothing too long is sent.
+  /** A box as tall as what is in it (film.css), and the line under it that says when that is more than it takes: nothing is cut off, and nothing too long is sent. Nor the lines of a table, before the person has said what to do with them.
    *  @param {string} cls @param {number} most @returns {{box: any, note: HTMLElement, fits: () => boolean}} */
   const roomy = (cls, most) => {
-    const box = make('textarea', cls); const note = make('p', 'chat-proj-note film-long'); note.hidden = true; note.setAttribute('role', 'status');
-    const fits = () => { const n = box.value.trim().length; note.hidden = n <= most; note.textContent = n > most ? t('film.tooLong', { n: n.toLocaleString('en'), most: most.toLocaleString('en') }) : ''; return n <= most; };
+    const box = make('textarea', cls); const note = make('p', 'chat-proj-note film-long'); note.hidden = true; note.setAttribute('role', 'status'); const offer = filmTables.offer(box, note);
+    const fits = () => { const n = box.value.trim().length; note.hidden = n <= most; note.textContent = n > most ? t('film.tooLong', { n: n.toLocaleString('en'), most: most.toLocaleString('en') }) : ''; return !offer.holds() && n <= most; };
     box.addEventListener('input', fits); return { box, note, fits };
   };
   const { box: about, note: aboutLong, fits: aboutFits } = roomy('film-about', MOST.about); about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
   const ideas = make('p', 'film-ideas chat-proj-note', t('film.ideas'));
   ideas.append(...Object.keys(IDEAS).map((k) => { const words = t(/** @type {any} */ (IDEAS[k])); return button(words, 'film-idea', () => { about.value = words; aboutFits(); about.focus(); }); }));
-  let style = 'affiche'; let format = 'wide';
+  let { style, format } = begun; about.value = begun.about;
   const colours = choice(t('film.colours'), [], 'film-colours');
-  const paintColours = (/** @type {HTMLSelectElement} */ s, /** @type {string} */ of, /** @type {string} */ now) => { s.replaceChildren(...(/** @type {any} */ (STYLES)[of] || []).map((/** @type {string} */ p) => { const o = make('option', '', t(/** @type {any} */ (PALETTE_NAME[p]))); o.value = p; return o; })); if (now) s.value = now; };
+  const paintColours = (/** @type {HTMLSelectElement} */ s, /** @type {string} */ of, /** @type {string} */ now) => { s.replaceChildren(...[...(/** @type {any} */ (STYLES)[of] || []).map((/** @type {string} */ p) => [p, t(/** @type {any} */ (PALETTE_NAME[p]))]), ...ownLines(now === OWN)].map(([v, words]) => { const o = make('option', '', words); o.value = v; return o; })); if (now) s.value = now; };
+  // Your colours…, for a film to make: its list has them from the start. The palette it had is what Cancel goes back to.
+  let paletteThen = begun.palette; const newOwn = coloursForm(doc, app, { style: () => style, left: () => { paintColours(colours, style, paletteThen); colours.focus(); } });
+  colours.addEventListener('change', async () => { if (colours.value !== EDIT) { if (colours.value !== OWN) { newOwn.close(); paletteThen = colours.value; paintColours(colours, style, paletteThen); } return; } const from = await fiveOf(style, paletteThen); paintColours(colours, style, OWN); void newOwn.show(from); });
   /** Buttons of which one is pressed. @param {string} label @param {string[]} ids @param {(id: string) => any[]} inside @param {(id: string) => void} pick @param {string} now @param {string} cls */
   const group = (label, ids, inside, pick, now, cls) => {
     const g = make('div', cls); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
     const all = ids.map((id) => { const b = make('button', 'film-pick'); b.type = 'button'; b.dataset.id = id; b.append(...inside(id)); b.setAttribute('aria-pressed', String(id === now)); b.addEventListener('click', () => { for (const x of all) x.setAttribute('aria-pressed', String(x === b)); pick(id); }); return b; });
     g.append(...all); return g;
   };
-  const styles = group(t('film.style'), Object.keys(STYLES), (id) => { const img = make('img'); img.src = new URL(`../../assets/motion/${id}.webp`, import.meta.url).href; img.alt = ''; return [img, make('span', '', t(/** @type {any} */ (STYLE_NAME[id])))]; }, (id) => { style = id; paintColours(colours, id, ''); }, style, 'film-styles');
+  const styles = group(t('film.style'), Object.keys(STYLES), (id) => { const img = make('img'); img.src = new URL(`../../assets/motion/${id}.webp`, import.meta.url).href; img.alt = ''; return [img, make('span', '', t(/** @type {any} */ (STYLE_NAME[id])))]; }, (id) => { style = id; paletteThen = ''; paintColours(colours, id, newOwn.open ? OWN : ''); if (newOwn.open) newOwn.tell(); }, style, 'film-styles');
   const formats = group(t('film.format'), Object.keys(FORMATS), (id) => [make('span', `film-shape is-${id}`), make('span', '', t(/** @type {any} */ (FORMAT_NAME[id])))], (id) => { format = id; }, format, 'film-formats');
-  const length = choice(t('film.length'), LENGTHS.map((n) => [String(n), t('film.seconds', { n })]), 'film-length'); length.value = '20';
-  paintColours(colours, style, '');
+  const length = choice(t('film.length'), LENGTHS.map((n) => [String(n), t('film.seconds', { n })]), 'film-length'); length.value = begun.length;
+  paintColours(colours, style, begun.own ? OWN : begun.palette); if (begun.own) newOwn.again(begun.own);
   const go = make('button', 'btn-accent film-make', t('film.make')); go.type = 'submit'; go.title = t('film.tipMake');
   const line = make('div', 'film-line');
   const field = (/** @type {string} */ words, /** @type {HTMLElement[]} */ ...el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), ...el); return l; };
   line.append(formats, field(t('film.colours'), colours), field(t('film.length'), length), go);
   const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
-  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, styles, line, homeNote);
+  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, aboutLong, ideas, filmTables.el, styles, line, newOwn.el, homeNote);
   const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
-  home.append(form, mineTitle, mine);
+  // The ready-made films, between the form and the person's own films (ui/film-ready.mjs).
+  const ready = readyRow({ app, door, doc, lang: () => String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase(), here: (id) => app.repo.kvSet(hereKey(id), true), open: (id, name) => openFilm(id, name), say: (words) => { homeNote.textContent = words; } });
+  home.append(form, ready, mineTitle, mine);
 
   // ---- a film ---------------------------------------------------------------------------------------------------------------
   const main = make('div', 'film-main');
@@ -293,7 +331,9 @@ function createPanel(host, app) {
   const noteBox = make('div', 'film-noting'); noteBox.hidden = true; const both = make('div', 'film-screen'); both.append(frameBox, noteBox);
   noteRow.append(note, stopLook, annotate); stage.append(both, noteRow);
   const body = make('div', 'film-body'); body.append(side, stage);
-  main.append(bar, body);
+  // Your colours…, for the film on screen: drawn again at once, and nothing asked of the agent.
+  const inOwn = coloursForm(doc, app, { style: () => (film && film.style) || 'affiche', use: async (five) => !!film && await save({ ...film, colors: five }, true), left: () => { if (film) paint(); colourSel.focus(); } });
+  main.append(bar, inOwn.el, body);
   root.append(home, main);
 
   // ---- the films --------------------------------------------------------------------------------------------------------------
@@ -333,6 +373,7 @@ function createPanel(host, app) {
     ev.preventDefault();
     const words = about.value.trim();
     if (!words || !aboutFits()) { about.focus(); return; }
+    const colors = newOwn.open ? newOwn.value() : null; if (newOwn.open && !colors) return;
     if (!app.projects || !door) { homeNote.textContent = t('film.noApp'); return; }
     if (app.controller.isStreaming()) { homeNote.textContent = t('film.elsewhere'); return; }      // said before the download, and looked at again after it
     go.disabled = true; homeNote.textContent = '';
@@ -343,14 +384,15 @@ function createPanel(host, app) {
       const name = titleFrom(words) || t('film.label');
       const made = await app.projects.create({ name, kind: 'film' });
       if (!made || !made.ok) throw new Error((made && made.message) || '?');
-      const id = made.project.id; await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const id = made.project.id; const settled = await filmTables.settle(id); await app.repo.kvSet(hereKey(id), true); const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
       // Their words whole, for them and for an agent that starts again: its recap has the beginning only (agent.mjs buildRecap).
+      const list = newFilm({ lang, format, style, palette: colors ? paletteThen : colours.value, colors });
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
-      for (const [rel, text] of [...files, ['film.json', filmText(newFilm({ lang, format, style, palette: colours.value }))]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
+      for (const [rel, text] of [...files, ['film.json', filmText(list)]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
+      settled(); Object.assign(begun, { about: '', own: null }); newOwn.close(); paintColours(colours, style, list.palette); about.value = '';
       const th = await openFilm(id, name);
       guards.set(th.id, { projectId: id, files, ids: [] });
-      about.value = '';
-      void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value)) });
+      void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value), list) });
     } catch (e) { homeNote.textContent = t('film.failed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }); }
     go.disabled = false;
   });
@@ -359,13 +401,14 @@ function createPanel(host, app) {
   const total = () => film.shots.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + (Number(s.seconds) || 0), 0);
   function paint() {
     home.hidden = !!projectId; main.hidden = !projectId;
+    if (projectId && filmTables.el.parentNode !== side) side.append(filmTables.el); else if (!projectId && filmTables.el.parentNode !== form) form.insertBefore(filmTables.el, styles);      // only when it is elsewhere: put again at the same place, a press under way is lost
     if (projectId) main.prepend(agent.el); else form.insertBefore(agent.el, homeNote);      // where the person looks: beside Make the film, or over the film
     if (app.root) app.root.classList.toggle('is-film-start', !projectId);      // no film: no chat beside it either (css/film.css)
     if (!projectId) return;
     nameEl.textContent = nameEl.title = (film && film.title) || projectName;
     count.textContent = film && film.shots.length ? t('film.shots', { n: film.shots.length, s: Math.round(total() * 10) / 10 }) : '';
-    if (film) { styleSel.value = film.style in STYLES ? film.style : 'affiche'; paintColours(colourSel, styleSel.value, film.palette); letterSel.value = LETTERS.includes(film.letters) ? film.letters : ''; }
-    for (const el of [styleSel, colourSel, letterSel, add, rest]) /** @type {any} */ (el).disabled = busy || !film;
+    if (film) { styleSel.value = film.style in STYLES ? film.style : 'affiche'; paintColours(colourSel, styleSel.value, ownColours(film) ? OWN : film.palette); letterSel.value = LETTERS.includes(film.letters) ? film.letters : ''; }
+    for (const el of [styleSel, colourSel, letterSel, add, rest, inOwn.go]) /** @type {any} */ (el).disabled = busy || !film;
     if (!film) { list.replaceChildren(); rows = new Map(); say(filmWhy); return; }
     rows = new Map();
     list.replaceChildren(...film.shots.map(shotRow));
@@ -398,15 +441,15 @@ function createPanel(host, app) {
     const secs = make('input', 'film-in film-secs'); secs.type = 'number'; secs.min = '0.5'; secs.max = '60'; secs.step = '0.5'; secs.value = String(Number(s.seconds) || 3);
     const { box: what, note: whatLong, fits: whatFits } = roomy('film-in film-ask', MOST.shot); what.value = s.ask || '';
     const { box: change, note: changeLong, fits: changeFits } = roomy('film-in film-change', MOST.shot); change.placeholder = t('film.changePlaceholder');
-    const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
-    const by = choice(t('film.maker'), ['', ...MAKERS].filter((m) => (m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = MAKERS.includes(s.maker) ? s.maker : ''; by.title = t('film.tipMaker');
-    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value || undefined, ...(what.value.trim() !== (s.ask || '') ? { byHand: true } : {}) });      // a sentence they wrote again is theirs, and not the agent's any more (film.mjs ▸ wroteFor)
+    const own = isChart(s); const there = paths.includes(sourceOf(s)); const brought = !!s.file && !s.maker; const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender';
+    const by = choice(t('film.maker'), ['', ...MAKERS, 'chart'].filter((m) => (m === 'chart' ? own || heads.some(firstChart) : m === 'comfyq' ? theirs || (shots && hasComfyq()) : m === 'blender' ? blend || (bl.on && bl.here) : true)).map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = own ? 'chart' : MAKERS.includes(s.maker) ? s.maker : ''; const made = by.value; by.title = t('film.tipMaker');
+    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value === 'chart' ? undefined : by.value || undefined, ...(what.value.trim() !== (s.ask || '') ? { byHand: true } : {}) });      // a sentence they wrote again is theirs, and not the agent's any more (film.mjs ▸ wroteFor)
     /** To ComfyQ, on the last thing it made for this shot; or away from it, or from Blender: their files stay in the folder. A shot.mp4 found there is not taken for Blender's: it may be the one EffectCraft was given. */
-    const moved = () => (brought || by.value === (s.maker || '') ? {} : { blender: undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
-    const keep = () => { if (!whatFits()) return Promise.resolve(false); const n = { ...now(), ...moved() }; const other = n.maker !== (s.maker || undefined); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
-    kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
+    const moved = () => (brought || by.value === made ? {} : { blender: undefined, chart: by.value === 'chart' ? firstChart(heads.find(firstChart)) : undefined, ...(by.value === 'comfyq' ? showTake(s, (takesOf(paths, s.id).pop() || { file: '' }).file) : { file: undefined }) });
+    const keep = () => { if (!whatFits()) return Promise.resolve(false); const m = moved(); const n = { ...now(), ...m }; const other = Object.keys(m).length > 0; if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && !other) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer || other, !other); };
+    kept = keep; for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep().then(() => { if (cardOf(s) && picked === s.id) again(s.id); }); });
     const redo = button(notesOf(s).length ? t('film.fix1') : there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { if (!changeFits()) { change.focus(); return; } const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
-    redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
+    if (own) redo.title = t('film.tipRedoChart'); redo.classList.add('btn-accent'); redo.hidden = brought || theirs;
     const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
     const late = button('↓', 'film-down', () => { void save(moveShot(film, s.id, 1), true); }, t('film.down')); late.setAttribute('aria-label', t('film.down')); late.disabled = i === film.shots.length - 1;
     const drop = button(t('film.drop'), 'film-drop', () => { void app.dialogs.confirm({ title: t('film.dropTitle', { name: s.name || s.id }), body: t('film.dropBody'), ok: t('film.dropOk') }).then((/** @type {boolean} */ yes) => { if (yes) { picked = ''; void save(dropShot(film, s.id), true); } }); });
@@ -417,8 +460,8 @@ function createPanel(host, app) {
     since.addEventListener('change', () => { if (!sinceFits()) return; const now = film.shots.find((/** @type {any} */ x) => x.id === s.id); if (now) void save(setShot(film, s.id, /** @type {any} */ (keepChanges(since.value.split('\n')))), false, true); });
     const sinceField = field(t('film.changes'), since, sinceLong); sinceField.hidden = !since.value || brought;
     const byField = field(t('film.maker'), by); byField.hidden = brought;
-    box.append(two, field(t('film.ask'), what, whatLong), wordsBox(s), byField, sinceField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts);
-    if (hand && (blend ? !!s.file : there)) box.append(byHand(s));
+    box.append(two, field(t('film.ask'), what, whatLong), wordsBox(s), byField, sinceField, changeField, ...(theirs ? [byComfyq(s, keep)] : blend ? [byBlender(s)] : []), acts); if (own) byField.after(chartBox(s));
+    if (hand && !own && (blend ? !!s.file : there)) box.append(byHand(s));
     if (busy) for (const el of box.querySelectorAll('input,textarea,select,button')) /** @type {any} */ (el).disabled = !el.classList.contains('film-cq-stop');
     return box;
   }
@@ -436,7 +479,7 @@ function createPanel(host, app) {
     const subject = files.includes('subject.md') ? await app.projects.read(of, 'subject.md') : null; const wrote = wroteFor(list_, files, (subject && subject.ok && subject.text) || '', thread ? await app.repo.getPath(thread.id) : []);
     if (mine !== reads || of !== projectId || busy) return;
     texts = new Map(got); againWords();
-    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
+    const l = wrote ? invented(list_.shots.map((/** @type {any} */ s) => ({ id: s.id, words: isChart(s) ? /** @type {any} */ ([{ text: titleWords(s.chart) }]) : (texts.get(s.id) || { words: [] }).words, typed: typedNow(s) })), wrote) : [];
     unsaid.replaceChildren(make('span', '', t('film.unsaid')), ...l.slice(0, 8).map((x) => button(t('film.unsaidOne', { what: x.what, n: x.n }), 'film-unsaid-one', () => { if (picked !== x.id) pick(x.id); showWords(x.id); const row = rows.get(x.id); const el = row && row.li.querySelectorAll('.film-word')[x.i]; if (el) /** @type {any} */ (el).focus(); }, t('film.tipUnsaid')))); unsaid.hidden = !l.length;
   }
   /** Those fields again, and only them: what a person is writing stays. */
@@ -448,7 +491,7 @@ function createPanel(host, app) {
   /** @param {any} s */
   function wordsBox(s) {
     const box = make('div', 'film-words'); const now = texts.get(s.id); const tell = (/** @type {string} */ words) => box.append(make('p', 'chat-proj-note', words));
-    if (s.file && s.maker !== 'blender') tell(t('film.wordsFile')); else if (s.maker === 'blender' && paths.includes(sourceOf(s))) tell(t('film.wordsBlender'));
+    if (cardOf(s)) { box.hidden = true; return box; } if (s.file && s.maker !== 'blender') tell(t('film.wordsFile')); else if (s.maker === 'blender' && paths.includes(sourceOf(s))) tell(t('film.wordsBlender'));
     else if (now) {
       if (now.words.length) box.append(make('span', 'film-label', t('film.words')));
       now.words.forEach((w, i) => {
@@ -476,16 +519,43 @@ function createPanel(host, app) {
     const row = rows.get(id); const line_ = row && /** @type {any} */ (row.li.querySelectorAll('.film-words .film-long')[i]); if (line_) { line_.textContent = no || t('film.wordNotKept', { why: 'film.json' }); line_.hidden = false; }
   }
 
+  // ---- a chart of the person's table (MOTION_IDEAS_PLAN step 4): its menus and its title, each saved when it is changed; nothing is asked of the agent -------
+  /** The film's tables, as their columns. @type {import('../projects/charts.mjs').Table[]} */ let heads = [];
+  /** A table came, or went: the menus of the open shot know it at once, and the charts are drawn again. Only those parts of its fields: what a person is writing beside them is kept nowhere else. */
+  function chartTables() {
+    const l = filmTables.shown(); if (!projectId || !film || JSON.stringify(l) === JSON.stringify(heads)) return; heads = l;
+    const row = rows.get(picked); const s = film.shots.find((/** @type {any} */ x) => x.id === picked); const old = row && row.li.querySelector('.film-chart'); if (old && s && isChart(s)) old.replaceWith(chartBox(s));
+    const by = row && /** @type {HTMLSelectElement|null} */ (row.li.querySelector('.film-maker')); const its = by && by.querySelector('option[value="chart"]'); const has = isChart(s) || heads.some(firstChart);
+    if (by && its && !has) its.remove(); else if (by && !its && has) by.append(new Option(t('film.maker_chart'), 'chart'));
+    if (frame && film.shots.some(isChart)) mount();
+  }
+  /** @param {any} s */
+  function chartBox(s) {
+    const box = make('div', 'film-chart'); const c = s.chart; const table = heads.find((x) => x.id === c.table); const columns = table ? table.columns : [];
+    const set = (/** @type {any} */ patch, /** @type {boolean} */ quiet) => { const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); if (!now) return; stopOn = s.id; void save(setShot(film, s.id, /** @type {any} */ ({ chart: { ...now.chart, ...patch } })), true, quiet); };
+    const menu = (/** @type {string} */ words, /** @type {string} */ cls, /** @type {Array<[string, string]>} */ options, /** @type {any} */ now, /** @type {(v: string) => any} */ patch, quiet = true) => {
+      const all = options.some(([v]) => v === now) ? options : [.../** @type {Array<[string, string]>} */ ([[String(now || ''), String(now || '–')]]), ...options]; const el = choice(words, all, `film-in ${cls}`); el.value = String(now || ''); el.addEventListener('change', () => { set(patch(el.value), quiet); }); const f = field(words, el); box.append(f); return f; };
+    if (!table || heads.length > 1) menu(t('film.chartTable'), 'film-chart-table', [...(table ? [] : /** @type {Array<[string, string]>} */ ([[c.table, t('film.chartAway', { id: c.table })]])), ...heads.filter(firstChart).map((x) => /** @type {[string, string]} */ ([x.id, x.name || x.id]))], c.table, (v) => { const first = firstChart(heads.find((x) => x.id === v)); return { table: v, names: first && first.names, values: first && first.values }; }, false);
+    const show = () => { showField.hidden = kind() !== 'number'; }; const kind = () => (film.shots.find((/** @type {any} */ x) => x.id === s.id) || s).chart.kind;
+    menu(t('film.chartKind'), 'film-chart-kind', KINDS.map((k) => [k, t(/** @type {any} */ (CHART_KIND[k]))]), c.kind, (v) => ({ kind: v })).addEventListener('change', show);
+    const showField = menu(t('film.chartShow'), 'film-chart-show', SHOWS.map((k) => [k, t(/** @type {any} */ (CHART_SHOW[k]))]), c.show || 'max', (v) => ({ show: v }));
+    menu(t('film.chartNames'), 'film-chart-names', columns.map((x) => [x.name, x.name]), c.names, (v) => ({ names: v }));
+    menu(t('film.chartValues'), 'film-chart-values', columns.filter(holdsNumbers).map((x) => [x.name, x.name]), c.values, (v) => ({ values: v })); show();
+    const title = make('input', 'film-in film-word film-chart-title'); title.value = c.title || ''; title.maxLength = 160; title.title = t('film.tipChartTitle'); title.addEventListener('change', () => { set({ title: title.value.trim() }, true); });
+    const wide = field(t('film.chartTitle'), title, make('p', 'chat-proj-note', t('film.chartHint'))); wide.classList.add('is-wide'); box.append(wide); return box;
+  }
+
   // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6): a picture, then a clip that starts on it. Booked at a press here, but for the first picture the person asked the agent for -------
-  const hasComfyq = () => { const c = app.farm && app.farm.get ? app.farm.get() : null; return !!(c && c.comfyq && c.comfyq.models > 0); };
+  const hasComfyq = () => farmComfyq(app);
   /** Whether the farm had it at its last word: a film may be open before the farm is found. */ let could = hasComfyq();
   /** A shot's job, as main says it, or what comes before it. @type {Map<string, any>} */ const jobs = new Map();
   /** What a picture and a clip cost now, by ComfyQ's own list. @type {{at: number, cards: any, why: string}} */ let costs = { at: 0, cards: null, why: '' };
   const COSTS_MS = 30000;
   async function price() {
     if (!shots || !hasComfyq() || app.now() - costs.at < COSTS_MS) return;
-    costs = { ...costs, at: app.now() };
+    costs = { ...costs, at: app.now() }; const had = JSON.stringify(madeNow());
     const r = await shots.cards(); costs = { at: app.now(), cards: r && r.ok ? r.cards : null, why: r && r.ok ? '' : String((r && r.message) || '?') };
+    if (!film) return; const s = film.shots.find((/** @type {any} */ x) => x.id === picked); if (s && (cardOf(s) || had !== JSON.stringify(madeNow()))) { again(picked); return; }
     for (const [id, row] of rows) { const el = id === picked && row.li.querySelector('.film-cost'); if (el) el.textContent = costWords(film.shots.find((/** @type {any} */ x) => x.id === id)); }
   }
   /** @param {any} s */
@@ -496,11 +566,12 @@ function createPanel(host, app) {
   }
   /** @param {any} s @param {() => Promise<any>} keep its fields, written down */
   function byComfyq(s, keep) {
-    const box = make('div', 'film-comfyq'); const takes = takesOf(paths, s.id); const from = keptPicture(s, paths); const job = jobs.get(s.id); const works = (!!job && job.state !== 'failed') || lined(s.id); const can = !!shots && hasComfyq() && !busy;
+    const box = make('div', 'film-comfyq'); const card = cardOf(s); const what_ = whatMakes(s); if (what_) box.append(what_); const takes = takesOf(paths, s.id); const from = keptPicture(s, paths); const job = jobs.get(s.id); const works = (!!job && job.state !== 'failed') || lined(s.id); const can = !!shots && hasComfyq() && !busy;
     if (takes.length) {
       const one = choice(t('film.cqShown'), takes.map((x) => [x.file, t(/** @type {any} */ (TAKE_NAME[x.what]), { n: x.n })]), 'film-in film-take'); one.value = s.file || ''; one.title = t('film.tipTake'); one.disabled = busy;
       one.addEventListener('change', () => { void save(setShot(film, s.id, /** @type {any} */ (showTake(film.shots.find((/** @type {any} */ x) => x.id === s.id) || s, one.value))), true); }); box.append(field(t('film.cqShown'), one));
     }
+    if (card) { box.append(...byCard(s, keep)); void price(); return box; }
     for (const what of /** @type {('picture'|'clip')[]} */ (['picture', 'clip'])) {
       const words = toldOf(s, what); if (!words) continue;
       const { box: told, note: toldLong, fits: toldFits } = roomy(`film-in film-told-${what}`, 4000); told.value = words; told.title = t('film.tipTold'); told.disabled = busy;
@@ -521,8 +592,8 @@ function createPanel(host, app) {
   function again(id) {
     paintStates(); const row = rows.get(id); const old = row && row.li.querySelector('.film-comfyq, .film-blender'); const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); if (!old || !row.keep || !s) return;
     if (s.maker === 'blender') { old.replaceWith(byBlender(s)); return; } if (s.maker !== 'comfyq') return;
-    const a = /** @type {any} */ (doc.activeElement); const next = byComfyq(s, row.keep); const mine = a && a.tagName === 'TEXTAREA' && old.contains(a) ? a : null; old.replaceWith(next);
-    const same = mine && next.querySelector(`.${mine.className.split(' ').pop()}`); if (same) { same.value = mine.value; same.focus(); }
+    const a = /** @type {any} */ (doc.activeElement); const next = byComfyq(s, row.keep); const mine = a && old.contains(a) && (a.tagName === 'TEXTAREA' || a.dataset.key) ? a : null; old.replaceWith(next);
+    const same = mine && next.querySelector(mine.dataset.key ? `[data-key="${mine.dataset.key}"]` : `.${mine.className.split(' ').pop()}`); if (same) { same.value = mine.value; same.focus(); }
   }
   /** The jobs that were asked for by the agent, and are not over. @type {Set<string>} */ const agents = new Set();
   const lined = (/** @type {string} */ id) => !!thread && (toBook.get(thread.id) || []).includes(id);
@@ -535,13 +606,13 @@ function createPanel(host, app) {
     if (!hasComfyq()) { toBook.delete(id); again(picked); return; }
     if (busy || looking || !visible || !app.state.pageVisible || !film || !shots || owed.has(id) || app.controller.isStreaming() || !app.gov.canStart('foreground') || [...jobs.values()].some((j) => j.maker !== 'blender' && j.state !== 'failed')) return;
     const next = /** @type {string} */ (line.shift()); if (!line.length) toBook.delete(id);
-    const s = film.shots.find((/** @type {any} */ x) => x.id === next); if (!s || s.maker !== 'comfyq' || keptPicture(s, paths)) { await bookNext(); return; }
+    const s = film.shots.find((/** @type {any} */ x) => x.id === next); if (!s || s.maker !== 'comfyq' || cardOf(s) || keptPicture(s, paths)) { await bookNext(); return; }
     booking = true; agents.add(next); try { await book(next, 'picture', true); } finally { booking = false; }
   }
   /** What ComfyQ is told, by the farm's model when nobody has written it for the sentence of now; then the booking. @param {string} id @param {'picture'|'clip'} what @param {boolean} [byAgent] */
   async function book(id, what, byAgent) {
     const of = projectId; const shot = () => film && film.shots.find((/** @type {any} */ x) => x.id === id); const mine = () => projectId === of && !!shot();
-    let s = shot(); if (!s || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    let s = shot(); if (!s || cardOf(s) || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;      // a ready-made card is booked by its own form only (bookCard)
     const left = notesOf(s).map((n) => ({ ...n, id })); if (left.length) { if (!await save(followed(film, left), false)) return; for (const n of left) if (n.picture) void app.projects.remove(of, n.picture); s = shot(); if (!s) return; }      // what they wrote on its pictures is what ComfyQ is told now
     void shots.took(of, id);      // the one that failed has been read
     let words = toldOf(s, what); const ctl = new AbortController();
@@ -557,12 +628,121 @@ function createPanel(host, app) {
     }
     const now = shot(); const from = keptPicture(now, paths);
     jobSaid(id, { state: 'booking', what });
-    const r = await shots.make(of, id, 'comfyq', { what, prompt: words, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, ...(what === 'clip' ? { from } : {}) });
+    await goes(of, id, what, { what, prompt: words, film: shapeOf(now), ...(what === 'clip' ? { from } : {}) }, byAgent);
+  }
+  const shapeOf = (/** @type {any} */ s) => ({ width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(s.seconds) || 3 });
+  /** The booking, and what main says of it. @param {string} of @param {string} id @param {string} what @param {any} ask_ @param {boolean} [byAgent] */
+  async function goes(of, id, what, ask_, byAgent) {
+    const r = await shots.make(of, id, 'comfyq', ask_);
     costs.at = 0; if (projectId !== of || (jobs.get(id) || {}).maker) return;      // main has said more of it since, or it is another maker's shot by now
     if (r && r.code === 'E_STOPPED') jobSaid(id, null);
     else if (r && r.code === 'E_BUSY' && byAgent && thread) { toBook.set(thread.id, [id, ...(toBook.get(thread.id) || [])]); jobSaid(id, null); }      // another film's: asked again at the farm's next tick
     else if (!r || !r.ok) jobSaid(id, { state: 'failed', what, why: String((r && r.message) || '?'), code: r && r.code });
     else if ((jobs.get(id) || {}).state === 'booking') jobSaid(id, { state: 'waiting', what });
+  }
+  // ---- a shot made by a ready-made card of ComfyQ (MOTION_IDEAS_PLAN step 5): its form, filled in once by the farm's model, corrected by the person, booked at their press only -------
+  /** @returns {any[]} */ const madeNow = () => (costs.cards && costs.cards.made) || [];
+  /** The cards' forms, by card, read once in this panel, and again when ComfyQ refuses one. `here`: ComfyQ gave it now; if not it is the one kept on this computer. @type {Map<string, any>} */ const guides = new Map();
+  /** Shots whose *More* is open. @type {Set<string>} */ const unfolded = new Set();
+  /** Shots whose form the model has filled in or tried to, with the card. @type {Set<string>} */ const tried = new Set();
+  /** What is said beside *Book*, by shot. @type {Map<string, string>} */ const said_ = new Map();
+  /** The film's tables. @type {{id: string, name: string}[]} */ let tables = [];
+  /** The styles of the films, for their colours. @type {any} */ let styled = null;
+  /** The card's id, without a machine's name: an agent may have written its title. @param {any} s */
+  const cardId = (s) => { const c = findCard(madeNow(), cardOf(s)); return c ? c.card : cardOf(s).split('@')[0]; };
+  /** @param {any} s @returns {string} */ const cardName = (s) => (findCard(madeNow(), cardOf(s)) || {}).title || (s.comfyq || {}).title || cardOf(s);
+  /** @param {string} id @param {string[]} keys */ const labelsOf = (id, keys) => { const s = film && film.shots.find((/** @type {any} */ x) => x.id === id); const g = s && guides.get(cardId(s)); return keys.map((k) => `“${(g && g.labels[k]) || k}”`).join(', '); };
+  /** What the film gives to a form. @param {any} s */
+  const givesOf = (s) => { const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette, colors: ownColours(film) || undefined }); return { ...shapeOf(s), colours: { ground: kit.hex('ground'), ink: kit.hex('letters'), accent: kit.hex('a') }, face: faceOf(film) }; };
+  /** A picture, then a movement; or one of the cards. Null: there is no card to choose. @param {any} s */
+  function whatMakes(s) {
+    const made = madeNow(); const now = cardOf(s) && cardId(s); if (!made.length && !now) return null; const job = jobs.get(s.id);
+    const one = choice(t('film.cdWhat'), [['', t('film.cdTwo')], ...made.map((c) => /** @type {[string, string]} */ ([c.card, c.title])), ...(now && !made.some((c) => c.card === now) ? [/** @type {[string, string]} */ ([now, cardName(s)])] : [])], 'film-in film-cd-what'); one.value = now; one.title = t('film.tipCdWhat'); one.disabled = busy || (!!job && job.state !== 'failed');
+    one.addEventListener('change', () => { const x = film.shots.find((/** @type {any} */ y) => y.id === s.id); said_.delete(s.id); if (job) { void shots.took(projectId, s.id); jobs.delete(s.id); } if (x) void save(setShot(film, s.id, /** @type {any} */ (giveCard(x, made.find((c) => c.card === one.value) || null))), false); });
+    return field(t('film.cdWhat'), one);
+  }
+  /** @param {string} id a card @param {boolean} [fresh] read it again */
+  async function seeGuide(id, fresh) {
+    const had = guides.get(id); if (had && (had.asking || !fresh)) return; guides.set(id, { labels: {}, ...had, asking: true });
+    const kept = had && had.form ? had : await app.repo.kvGet(`film-card:${id}`, null); const r = await shots.guide(id).catch((/** @type {any} */ e) => ({ ok: false, message: String(e.message || e) }));
+    styled = styled || (await import('../../../assets/agent-page/lol-styles.mjs')).style; const guide = r && r.ok ? r.guide : (kept && kept.guide) || null; const form = guide && formOf(guide);
+    const labels = { ...((kept && kept.labels) || {}), ...(form ? Object.fromEntries(form.fields.map((f) => [f.key, f.label])) : {}) }; guides.set(id, { guide, form, labels, here: !!(r && r.ok), why: r && r.ok ? '' : String((r && r.message) || '?'), code: r && r.code });
+    if (r && r.ok) void app.repo.kvSet(`film-card:${id}`, { guide, labels });      // its names of today: what a card lost is told by them, and a shot opened without ComfyQ shows what was written
+    again(picked);
+  }
+  async function seeTables() { const of = projectId; const l = await shots.tables(of); if (of !== projectId || !Array.isArray(l) || JSON.stringify(l) === JSON.stringify(tables)) return; tables = l; again(picked); }
+  /** The film's own pictures, by the words a person knows them by: this shot's first, then the others', then those given in the chat. @param {any} s @returns {[string, string][]} */
+  function picturesOf(s) {
+    const own = (/** @type {any} */ x) => takesOf(paths, x.id).filter((y) => y.what === 'picture').map((y) => /** @type {[string, string]} */ ([`shots/${x.id}/${y.file}`, x.id === s.id ? t('film.cdThisShot', { n: y.n }) : t('film.cdThatShot', { shot: x.name || x.id, n: y.n })]));
+    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => /^refs\/(?!annotations\/).+\.(png|jpe?g|webp)$/i.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
+  }
+  /** One field of a form: what it shows, and what is read in it. @param {any} s @param {any} f @param {boolean} off @returns {{el: any, row: HTMLElement, show: (v: any) => void, read: () => any, was?: any}} */
+  function cardField(s, f, off) {
+    /** @type {HTMLElement[]} */ let under_ = [];
+    /** @type {any} */ let el; const list_ = f.type === 'picture' ? picturesOf(s) : f.type === 'table' ? tables.map((x) => /** @type {[string, string]} */ ([x.id, tableLabel(x)])) : f.options.map((/** @type {any} */ o) => [o.value, o.label]);
+    if (f.type === 'text') { const r = roomy('film-in film-cd-text', MOST_CARD.text); el = r.box; el.rows = 1; under_ = [r.note]; } else if (['choice', 'picture', 'table'].includes(f.type)) el = choice(f.label, f.type === 'choice' ? list_ : [['', f.needed ? t('film.cdChoose') : t('film.cdNone')], ...list_], 'film-in film-cd-one');
+    else { el = make('input', f.type === 'switch' ? '' : `film-in film-cd-${f.type}`); el.type = f.type === 'switch' ? 'checkbox' : f.type === 'colour' ? 'color' : 'number'; if (f.type === 'number') for (const k of ['min', 'max', 'step']) if (f[k] !== undefined) el[k] = String(f[k]); }
+    el.dataset.key = f.key; el.disabled = off; const pic = f.type === 'picture' ? make('img', 'film-cd-pic') : null; if (pic) { pic.alt = ''; under_.push(pic); }
+    if (f.type === 'picture' && !list_.length) under_.push(make('p', 'chat-proj-note', t('film.cdNoPicture'))); if (f.type === 'table') under_.push(make('p', 'chat-proj-note', list_.length ? t('film.cdTableGoes') : t('film.cdNoTable')));
+    const show = (/** @type {any} */ v) => {
+      if (f.type === 'switch') { el.checked = v === true; return; } const x = String(v ?? ''); if (el.tagName === 'SELECT' && x && ![...el.children].some((o) => o.value === x)) { const o = make('option', '', x); o.value = x; el.append(o); }
+      el.value = x; if (pic) seePicture(pic, x);
+    };
+    const row = f.type === 'switch' ? make('label', 'film-with') : field(f.label, el, ...under_); if (f.type === 'switch') row.append(el, make('span', '', f.label));
+    return { el, row, show, read: () => (f.type === 'switch' ? el.checked : f.type === 'number' ? (el.value === '' ? undefined : Number(el.value)) : el.value) };
+  }
+  /** The form of a shot's card, and its button. @param {any} s @param {() => Promise<any>} keep the shot's own fields, written down @returns {HTMLElement[]} */
+  function byCard(s, keep) {
+    const tell = (/** @type {string} */ words, cls = '') => make('p', `chat-proj-note${cls}`, words); const id = cardId(s); const made = findCard(madeNow(), id); const c = s.comfyq || {}; const job = jobs.get(s.id); const works = !!job && job.state !== 'failed'; const stop_ = button(t('film.cqStop'), 'film-cq-stop', () => { void unbook(s.id); }, t('film.tipCqStop'));
+    const away = !shots || !hasComfyq() ? t('film.cqNone') : costs.why ? t('film.cqAway', { why: costs.why }) : ''; if (shots && (costs.cards || away)) void seeGuide(id); const g = guides.get(id);
+    const look_ = button(t('film.cdRetry'), 'film-cd-retry', () => { costs.at = 0; void price(); void seeGuide(id, true); }); const gone = away || (made && g && g.why && g.code !== 'E_NOCARD' ? t('film.cqAway', { why: g.why }) : t('film.cdGone', { card: cardName(s) }));
+    if (!g || !g.form) return [tell(!g || g.asking ? t('film.cdLooking') : gone), ...(works ? [stop_] : g && !g.asking ? [look_] : [])];
+    const form = /** @type {import('../projects/film-cards.mjs').Form} */ (g.form); const here = !!made && g.here && !away; const no = form.no === 'shown' ? t('film.cdShown') : form.no ? t('film.cdNeeds') : ''; const fixed = busy || (works && ['writing', 'booking'].includes(job.state));
+    const now = () => film.shots.find((/** @type {any} */ x) => x.id === s.id) || s; const values = (/** @type {any} */ x) => valuesOf(form, x.comfyq, givesOf(x)); const v = values(s);
+    if (here && !no && !works && !busy && !c.of && !tried.has(`${s.id} ${id}`) && app.gov.canStart('foreground')) { tried.add(`${s.id} ${id}`); queueMicrotask(() => { void fillCard(s.id); }); }
+    const why = tell(said_.get(s.id) || '', ' film-cd-says film-cd-warn'); why.setAttribute('role', 'status'); why.hidden = !why.textContent;
+    /** @type {Map<any, ReturnType<typeof cardField>>} */ const all = new Map(); const front = make('div', 'film-cd-fields'); const more = make('details', 'film-cd-more'); more.append(make('summary', '', t('film.cdMore'))); more.open = unfolded.has(s.id); more.addEventListener('toggle', () => { if (more.open) unfolded.add(s.id); else unfolded.delete(s.id); });
+    const showAll = (/** @type {Map<string, any>} */ x) => { for (const [f, e] of all) { e.show((x.get(f.key) || {}).value); e.was = e.read(); } };
+    /** What the fields say, in the film's list: what is as the film or the card has it is not kept. */
+    const commit = () => {
+      let x = now(); let any = false; let drawn_ = false; if (busy) return;
+      for (const [f, e] of all) {
+        const said1 = e.read(); if (said1 === e.was) continue; any = true; drawn_ = drawn_ || f.type === 'picture'; const own = { ...x, ...writeField(x, f, undefined) }; const its = (values(own).get(f.key) || {}).value; const v1 = said1 === undefined ? null : fits(f, said1);
+        x = v1 == null || String(v1).toLowerCase() === String(its).toLowerCase() ? own : { ...x, ...writeField(x, f, v1) };
+      }
+      if (!any) return; said_.delete(s.id); why.hidden = true; void save(setShot(film, s.id, /** @type {any} */ ({ comfyq: { ...x.comfyq, card: id, title: cardName(s) } })), false, true); showAll(values(now())); if (drawn_) again(s.id);
+    };
+    for (const f of form.fields) { const e = cardField(s, f, fixed); all.set(f, e); for (const on of ['change', 'blur']) e.el.addEventListener(on, commit); (upFront(f, /** @type {any} */ (v.get(f.key))) ? front : more).append(e.row); } showAll(v); if (form.fields.some((f) => f.type === 'table')) void seeTables();
+    const by = (/** @type {string} */ role) => form.fields.some((f) => (f.role === role || (role === 'color' && f.role.startsWith('color-'))) && (v.get(f.key) || {}).by === 'film');
+    const gives = [by('size') ? `${film.width} × ${film.height}` : '', by('seconds') || by('each') ? t('film.seconds', { n: Number(s.seconds) || 3 }) : '', by('color') ? t('film.cdColours') : '', by('typeface') ? t('film.cdLetters') : ''].filter(Boolean); const ownFace = form.fields.some((f) => f.role === 'typeface' && (v.get(f.key) || {}).by === 'card');
+    const lost_ = lostOf(form, c); const out = []; const does = String(g.guide.does || g.guide.about || ''); if (does) { const p = tell(does, ' film-cd-does'); p.title = String(g.guide.about || does).slice(0, 600); out.push(p); }
+    if (lost_.length && !(job && job.code === 'E_LOST')) out.push(tell(t('film.cdLostWas', { fields: lost_.map((x) => `“${g.labels[x.key] || x.key}”${form.fields.some((f) => f.key === x.key) ? ` (${x.value})` : ''}`).join(', ') }), ' film-cd-warn'));
+    out.push(front); if (more.childElementCount > 1) out.push(more); if (gives.length || ownFace) out.push(tell([gives.length ? t('film.cdGives', { what: gives.join(', ') }) : '', ownFace ? t('film.cdOwnLetters') : ''].filter(Boolean).join(' ')));
+    const line = make('div', 'film-acts'); const stale = !!c.of && !filledFor(s); if (stale && !works) out.push(tell(t('film.cdStale')));
+    if (works) line.append(stop_);
+    else {
+      const b = button(takesOf(paths, s.id).length ? t('film.cdBookAgain') : t('film.cdBook'), 'film-cd-book btn-accent', () => { commit(); void keep().then((ok) => { if (ok) void bookCard(s.id); }); }, t('film.tipCdBook')); b.disabled = !here || !!no || busy; line.append(b);
+      if (Object.keys(cardSchema(form).properties).length) { const f = button(c.of ? t('film.cdRefill') : t('film.cdFill'), 'film-cd-fill', () => { commit(); void keep().then((ok) => { if (ok) void fillCard(s.id); }); }, t('film.tipCdFill')); f.disabled = !here || !!no || busy; line.append(f); } if (!here && !g.asking) line.append(look_);
+    }
+    const cost = tell(no || (!here ? (g.asking ? t('film.cdLooking') : gone) : t('film.cdCost', { typical: made.typical || '?', queue: made.queue || '?' })), ' film-cost'); return [...out, why, line, cost];
+  }
+  /** The form, by the farm's model, from the shot's sentence: once by itself, then at a press. What fails leaves the form as the card has it. @param {string} id */
+  async function fillCard(id) {
+    const of = projectId; const shot = () => film && film.shots.find((/** @type {any} */ x) => x.id === id); const s = shot(); const card = s && cardId(s); const g = card && guides.get(card); if (!s || !g || !g.form || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    if (jobs.has(id)) void shots.took(of, id); tried.add(`${id} ${card}`); said_.delete(id); const schema = cardSchema(g.form); const about_ = { title: cardName(s), about: g.guide.about }; const asked_ = askOf(s); const ctl = new AbortController(); const mine = () => projectId === of && !!shot() && cardId(shot()) === card;
+    if (!Object.keys(schema.properties).length) return; jobSaid(id, { state: 'writing', what: 'card', ctl });
+    const r = await app.ask.json({ task: 'film-card', prompt: askCard(film, s, about_, g.form), schema, maxTokens: 2000, model: chatModel() || null, signal: ctl.signal, cache: false }); if (!mine() || ctl.signal.aborted) return; jobs.delete(id);
+    if (!r || !r.ok) said_.set(id, t('film.cdNotFilled', { why: String((r && r.error && r.error.message) || '?').replace(/\.+$/, '') })); else await save(setShot(film, id, /** @type {any} */ ({ comfyq: { ...fillIn(shot(), g.form, readFilled(g.form, r.value), asked_).comfyq, card, title: cardName(shot()) } })), false, true);
+    if (projectId === of) again(id);
+  }
+  /** What the form shows, to ComfyQ. The only place that books a card: at a press on *Book*. @param {string} id */
+  async function bookCard(id) {
+    const of = projectId; let s = film && film.shots.find((/** @type {any} */ x) => x.id === id); const card = s && cardId(s); const g = card && guides.get(card); if (!s || !g || !g.form || !g.here || g.form.no || busy || (jobs.has(id) && jobs.get(id).state !== 'failed')) return;
+    const gone = lostOf(g.form, s.comfyq); if (gone.length) { if (!await save(setShot(film, id, /** @type {any} */ (dropLost(s, gone))), false, true)) return; s = film.shots.find((/** @type {any} */ x) => x.id === id) || s; }
+    const out = toSend(g.form, valuesOf(g.form, s.comfyq, givesOf(s))); const names = (/** @type {string[]} */ l) => l.map((x) => `“${x}”`).join(', ');
+    said_.set(id, [out.missing.length ? t('film.cdMissing', { fields: names(out.missing) }) : '', out.long.length ? t('film.cdTooLong', { fields: names(out.long), most: MOST_CARD.text.toLocaleString('en') }) : ''].filter(Boolean).join(' ')); if (said_.get(id)) { again(id); return; }
+    void shots.took(of, id); jobSaid(id, { state: 'booking', what: g.guide.what }); await goes(of, id, g.guide.what, { what: g.guide.what, film: shapeOf(s), card: { id: card, settings: out.settings, files: out.files, ...(out.table ? { table: out.table } : {}) } });
+    if (projectId === of && (jobs.get(id) || {}).state === 'failed') void seeGuide(card, true);      // the card is not what the form shows any more, perhaps
   }
   /** @param {string} id */
   async function unbook(id) {
@@ -610,8 +790,8 @@ function createPanel(host, app) {
   /** The line under a shot, while ComfyQ or Blender works for it. @param {any} j */
   function jobWords(j) {
     if (j.maker === 'blender' && j.state !== 'made') return j.state === 'failed' ? t(/** @type {any} */ (NOT_DRAWN[j.code] || 'film.blFailed'), { why: j.why || '?' }) : j.of ? t('film.blRunning', { n: j.done || 0, of: j.of }) : t('film.blStarting');
-    if (j.state === 'writing') return t('film.cqWriting'); if (j.state === 'booking') return t('film.cqBooking'); if (j.state === 'made') return t('film.cqMade');
-    if (j.state === 'failed') return j.code && NOT_BOOKED[j.code] ? t(/** @type {any} */ (NOT_BOOKED[j.code]), { why: j.why }) : j.code === 'E_WORDS' ? t('film.cqNoWords', { why: j.why }) : t('film.cqFailed', { why: j.why || '?' });
+    if (j.state === 'writing') return j.what === 'card' ? t('film.cdFilling') : t('film.cqWriting'); if (j.state === 'booking') return t('film.cqBooking'); if (j.state === 'made') return t('film.cqMade');
+    if (j.state === 'failed') return j.code && (NOT_BOOKED[j.code] || NOT_SENT[j.code]) ? t(/** @type {any} */ (NOT_BOOKED[j.code] || NOT_SENT[j.code]), { why: j.code === 'E_LOST' ? labelsOf(([...jobs].find(([, x]) => x === j) || [''])[0], String(j.why).split(', ')) : j.why }) : j.code === 'E_WORDS' ? t('film.cqNoWords', { why: j.why }) : t('film.cqFailed', { why: j.why || '?' });
     if (j.state === 'running') return j.typical ? t('film.cqRunning', { typical: j.typical }) : t('film.cqRunningNow');
     return j.why ? t('film.cqLost', { why: j.why }) : j.ahead ? t('film.cqWaiting', { n: j.ahead, start: j.start || '?' }) : t('film.cqNext');
   }
@@ -701,7 +881,7 @@ function createPanel(host, app) {
       await app.repo.kvSet(sceneKey(of, id), f.text); await app.repo.kvSet(hereKey(of), true);
     }
     const { style: styled } = await import('../../../assets/agent-page/lol-styles.mjs'); if (!here()) return later();
-    const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette }); const now = film.shots.find((/** @type {any} */ x) => x.id === id) || s;
+    const kit = styled(film.style in STYLES ? film.style : 'affiche', { palette: film.palette, colors: ownColours(film) || undefined }); const now = film.shots.find((/** @type {any} */ x) => x.id === id) || s;
     hows.set(id, { ...how, as: drawnAs(film, now) }); wrong.delete(id); jobSaid(id, { state: 'booking', what: 'film', maker: 'blender' });
     const r = await shots.make(of, id, 'blender', { what: 'film', prompt: f.text, film: { width: Number(film.width) || 1920, height: Number(film.height) || 1080, seconds: Number(now.seconds) || 3 }, ...(ownScene(now) ? { theirs: ownScene(now) } : {}), colours: Object.fromEntries(['a', 'b', 'c', 'd', 'ink', 'white', 'ground'].map((c) => [c, kit.hex(c)])), strict: !how.asked && how.n < MENDS });
     if (projectId !== of) return true;
@@ -759,7 +939,7 @@ function createPanel(host, app) {
   /** After the film has played: a shot that a program holds, and that was made again, is given to it again. */
   async function rebase() {
     if (!hand || busy || !film) return; const at = epoch; const page = frame;
-    for (const s of film.shots) if (paths.includes(`shots/${s.id}/${HANDS.effectcraft.work}`) && (said.get(s.id) || {}).state === 'made') { const why = await base(s); if (at !== epoch || frame !== page) return; if (why) { work.set(s.id, { app: 'effectcraft', state: 'failed', why }); paintStates(); } }
+    for (const s of film.shots) if (!isChart(s) && paths.includes(`shots/${s.id}/${HANDS.effectcraft.work}`) && (said.get(s.id) || {}).state === 'made') { const why = await base(s); if (at !== epoch || frame !== page) return; if (why) { work.set(s.id, { app: 'effectcraft', state: 'failed', why }); paintStates(); } }
   }
   const onHand = (/** @type {any} */ m) => {
     if (!m || m.projectId !== projectId || !film) return;
@@ -771,7 +951,7 @@ function createPanel(host, app) {
   handHears.add(onHand);
 
   // ---- a person's notes (FILM_CRAFT_PLAN step 1): the film stops, they mark its picture and write what to change; the note stands under its shot until the agent has followed it
-  /** The note being written: over the film, which may be loaded again under it. @type {{id: string, at: number, moment: number, img: HTMLImageElement, box: HTMLElement, where: HTMLElement, why: HTMLElement, marks: any[], layer: any}|null} */ let noting = null;
+  /** The note being written: over the film, which may be loaded again under it. @type {{id: string, at: number, moment: number, img: HTMLImageElement, box: HTMLElement, where: HTMLElement, why: HTMLElement, marks: any[], layer: any, chart?: boolean}|null} */ let noting = null;
   /** The picture the page was asked for. @type {{n: number, done: (s: any) => void}|null} */ let waited = null; let stills = 0;
   /** The film's own picture, where it is or `by` pictures further. @param {number} by */
   async function stop(by) {
@@ -789,7 +969,7 @@ function createPanel(host, app) {
       /** @type {any[]} */ const marks = []; const layer = createLayer(doc, box, bar_, { marks, words: { comment: t('film.notePlaceholder'), send: t('film.noteKeep') }, onSend: (words) => { void keepNote(words); }, onClose: closeNote });
       noting = { id: '', at: 0, moment: 0, img, box, where, why, marks, layer };
     }
-    noting.img.src = s.url; noting.moment = s.at; noting.id = on.id; noting.at = Math.round((s.at - on.start) * 100) / 100; paintNote(); paintStates();
+    noting.img.src = s.url; noting.chart = s.chart; noting.moment = s.at; noting.id = on.id; noting.at = Math.round((s.at - on.start) * 100) / 100; paintNote(); paintStates();
   }
   function closeNote() { if (!noting) return; const n = noting; noting = null; n.layer.destroy(); noteBox.hidden = true; noteBox.replaceChildren(); paintStates(); }
   noteBox.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { const by = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; const at = /** @type {any} */ (e.target); if (!by || (at.tagName === 'TEXTAREA' && at.value)) return; e.preventDefault(); void stop(by); });
@@ -802,16 +982,16 @@ function createPanel(host, app) {
   }
   /** @param {string} words */
   async function keepNote(words) {
-    const n = noting; const what = words.replace(/\s+/g, ' ').trim(); if (!n || !film || busy) return; if (!what) { n.layer.comment.focus(); return; }
+    const n = noting; const what = words.replace(/\s+/g, ' ').trim(); if (!n || !film || busy || await app.filmTables.stops(n.layer.comment) || noting !== n) return; if (!what) { n.layer.comment.focus(); return; }
     if (what.length > MOST.shot) { n.why.textContent = t('film.tooLong', { n: what.length.toLocaleString('en'), most: MOST.shot.toLocaleString('en') }); return; }
     const of = projectId; const s = film.shots.find((/** @type {any} */ x) => x.id === n.id); if (!s) return; n.layer.busy(true);
     const c = make('canvas'); const k = Math.min(1, NOTE_EDGE / Math.max(n.img.naturalWidth, n.img.naturalHeight)); c.width = Math.round(n.img.naturalWidth * k); c.height = Math.round(n.img.naturalHeight * k);
-    const g = c.getContext('2d'); g.drawImage(n.img, 0, 0, c.width, c.height); g.scale(c.width / n.box.clientWidth, c.height / n.box.clientHeight); drawMarks(g, n.marks); const where = placesOf(n.marks, n.box.clientWidth, n.box.clientHeight); const picture = annotationName(new Date(), paths);
-    const w = await aside(of, picture, c.toDataURL('image/jpeg', 0.85)); if (projectId !== of || noting !== n) return;
+    const g = c.getContext('2d'); g.drawImage(n.img, 0, 0, c.width, c.height); g.scale(c.width / n.box.clientWidth, c.height / n.box.clientHeight); drawMarks(g, n.marks); const where = placesOf(n.marks, n.box.clientWidth, n.box.clientHeight); const seen = !!n.chart || isChart(s); const picture = seen ? '' : annotationName(new Date(), paths);      // a picture where a chart is seen would show the person's table to the model: the words and the place are enough
+    const w = seen ? { ok: true } : await aside(of, picture, c.toDataURL('image/jpeg', 0.85)); if (projectId !== of || noting !== n) return;
     if (!w.ok) { n.layer.busy(false); n.why.textContent = t('film.noteFailed', { why: String(w.message || '?').replace(/\.+$/, '') }); return; }
-    paths.push(picture); const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); const ok = !!now && await save(setShot(film, s.id, /** @type {any} */ ({ notes: [...notesOf(now), { at: n.at, what, ...(where ? { where } : {}), picture }] })), false);
-    if (!ok) void app.projects.remove(of, picture); if (noting !== n) return; if (!ok) { n.layer.busy(false); paintNote(); return; }
-    closeNote(); if (s.maker === 'comfyq') say(t('film.noteComfyq'));
+    if (picture) paths.push(picture); const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); const ok = !!now && await save(setShot(film, s.id, /** @type {any} */ ({ notes: [...notesOf(now), { at: n.at, what, ...(where ? { where } : {}), ...(picture ? { picture } : {}) }] })), false);
+    if (!ok && picture) void app.projects.remove(of, picture); if (noting !== n) return; if (!ok) { n.layer.busy(false); paintNote(); return; }
+    closeNote(); if (seen) say(t('film.noteChart')); else if (s.maker === 'comfyq') say(cardOf(s) ? t('film.cdNote') : t('film.noteComfyq'));
   }
   /** A marked picture, in the film's folder but not in its saved versions: it goes when the note is followed. @param {string} of @param {string} rel @param {string} url @returns {Promise<{ok: boolean, message?: string}>} */
   async function aside(of, rel, url) {
@@ -820,12 +1000,17 @@ function createPanel(host, app) {
     return await app.projects.writeBinary(of, rel, url.replace(/^data:[^,]*,/, '')) || { ok: false };
   }
   /** The marked pictures, read once. @type {Map<string, string>} */ const shown = new Map();
+  /** @param {HTMLImageElement} img @param {string} rel a picture of the film's folder, or none */
+  function seePicture(img, rel) {
+    const of = projectId; img.hidden = !rel || !paths.includes(rel); if (img.hidden) return; img.dataset.rel = rel; if (shown.has(rel)) { img.src = /** @type {string} */ (shown.get(rel)); return; }
+    void app.projects.readBinary(of, rel).then((/** @type {any} */ r) => { if (!r || !r.ok || projectId !== of) return; const url = `data:image/jpeg;base64,${r.base64}`; shown.set(rel, url); if (img.dataset.rel === rel) img.src = url; });
+  }
   /** @param {any} s @param {any[]} notes */
   function notesUnder(s, notes) {
     const ul = make('ul', 'film-notes'); const of = projectId;
     for (const n of notes) {
       const li = make('li', 'film-note-line'); const img = make('img', 'film-note-pic'); img.alt = ''; img.hidden = !n.picture || !paths.includes(n.picture);
-      if (!img.hidden) { if (shown.has(n.picture)) img.src = shown.get(n.picture); else void app.projects.readBinary(of, n.picture).then((/** @type {any} */ r) => { if (!r || !r.ok || projectId !== of) return; const url = `data:image/jpeg;base64,${r.base64}`; shown.set(n.picture, url); img.src = url; }); }
+      if (!img.hidden) seePicture(img, n.picture);
       const off = button('×', 'film-note-off', () => { const now = film && film.shots.find((/** @type {any} */ x) => x.id === s.id); if (now) void save(setShot(film, s.id, /** @type {any} */ (withoutNotes(now, [n]))), false).then((ok) => { if (ok && n.picture) void app.projects.remove(of, n.picture); }); }, t('film.noteOff')); off.setAttribute('aria-label', t('film.noteOff')); off.disabled = busy;
       const words = make('span', 'film-note-what'); words.append(make('b', '', t('film.seconds', { n: n.at })), ` ${n.what}`); li.append(img, words, off); ul.append(li);
     }
@@ -835,7 +1020,7 @@ function createPanel(host, app) {
   function pick(/** @type {string} */ id) {
     picked = picked === id ? '' : id;
     const s = said.get(id);
-    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + Math.max(settled(s.seconds), Math.min(s.seconds * 0.4, 1.5)) } });
+    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + (film && film.shots.some((/** @type {any} */ x) => x.id === id && isChart(x)) ? s.seconds * 0.75 : Math.max(settled(s.seconds), Math.min(s.seconds * 0.4, 1.5))) } });
     paint();
   }
 
@@ -845,11 +1030,11 @@ function createPanel(host, app) {
     for (const s of film.shots) {
       const row = rows.get(s.id); if (!row) continue;
       let { state, why } = stateOf(s, paths, said.get(s.id) || null, faults);
-      const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender'; const job = theirs || blend ? jobs.get(s.id) : null; const next = !job && (blend ? canBlend() && waits(s.id) : theirs && lined(s.id)); const calm = job ? job.state !== 'failed' : blend ? !why && !flaws.has(s.id) : next;
+      const theirs = s.maker === 'comfyq'; const blend = s.maker === 'blender'; const job = theirs || blend ? jobs.get(s.id) : null; const next = !job && (blend ? canBlend() && waits(s.id) : theirs && lined(s.id)); const calm = job ? job.state !== 'failed' : blend ? !why && !flaws.has(s.id) : next || (!!cardOf(s) && !s.file);
       if (busy && !theirs && ((g && g.ids.includes(s.id)) || (state === 'todo' && !(g && g.ids.length)))) { state = 'busy'; why = ''; }
       if (next || (job && job.state !== 'failed')) state = 'busy';
       if (blend && !why && !busy) why = next ? t('film.blNext') : !s.file ? (ownScene(s) && !paths.includes(ownScene(s).replace(/md$/, 'blend')) ? t('film.blNoCopy') : paths.includes(sourceOf(s)) ? (!bl.here ? t('film.blMissing') : !bl.on ? t('film.blOff') : t('film.blReady')) : '') : flaws.has(s.id) ? t('film.blFlaws', { why: flaws.get(s.id) || '' }) : s.blender && s.blender.as && s.blender.as !== drawnAs(film, s) ? t('film.blStale') : '';
-      if (theirs && next) why = t('film.cqLined');
+      const card = cardOf(s); if (theirs && next) why = t('film.cqLined'); else if (card && !why && !s.file && !job && s.id !== picked) why = t('film.cdWaits', { card: cardName(s) });
       row.state.textContent = t(/** @type {any} */ (STATE_NAME[state])); row.state.dataset.state = state;
       const w = work.get(s.id); const long = handLength(s, said.get(s.id)); const app_ = w ? APP_NAME[w.app] : '';
       if (w) why = w.state === 'failed' ? t('film.handFailed', { app: app_, why: w.why }) : t(/** @type {any} */ (HAND_STATE[w.state]), { app: app_ });
@@ -861,7 +1046,7 @@ function createPanel(host, app) {
     const due = notedIn(film); fix.hidden = !due.length || busy; fix.textContent = due.length === 1 ? t('film.fix1') : t('film.fix', { n: due.length }); blind.hidden = fix.hidden || seesPictures(app.farm, chatModel());
     stopLook.hidden = !looking; annotate.disabled = busy || !frame || !!noting; paintNote();
     if (busy) say(t('film.busy'));
-    else say([refused, backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
+    else say([refused, rests ? t('film.rests') : '', wrongIn(film), backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
   }
 
   /** The last write of the list: the next one, and a message to the agent, wait for it. @type {Promise<any>} */ let writing = Promise.resolve();
@@ -913,12 +1098,15 @@ function createPanel(host, app) {
     return true;
   }
 
-  styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true); });
-  colourSel.addEventListener('change', () => { if (film) void save({ ...film, palette: colourSel.value }, true); });
+  styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true).then(() => { if (inOwn.open) inOwn.tell(); }); });      // a person's own colours stay
+  colourSel.addEventListener('change', async () => {
+    if (!film || colourSel.value === OWN) return; const v = colourSel.value; if (v !== EDIT) { inOwn.close(); void save({ ...film, palette: v, colors: undefined }, true); return; }
+    const mine = ownColours(film); const from = mine || await fiveOf(film.style in STYLES ? film.style : 'affiche', film.palette); if (!film) return; paintColours(colourSel, styleSel.value, mine ? OWN : film.palette); void inOwn.show(from);
+  });
   letterSel.addEventListener('change', () => { if (film) void save({ ...film, letters: letterSel.value || undefined }, true); });
 
   // ---- the film, playing --------------------------------------------------------------------------------------------------------
-  function unmount() { endLook(); if (waited) waited.done(null); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
+  function unmount() { endLook(); if (waited) waited.done(null); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; rests = false; }
   function mount() {
     unmount(); void seeWords();
     if (!visible || !serveUrl || !film || !film.shots.length || !paths.includes('index.html')) { paintStates(); return; }
@@ -937,7 +1125,8 @@ function createPanel(host, app) {
       if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
     }
     if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
-    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); void rebase(); }
+    if (m.rests) { rests = true; checked = false; paintStates(); }
+    if (m.checked) { checked = true; rests = false; faults = m.faults || []; paintStates(); void look(); void rebase(); }
     if (m.shot) { const f = drawn.get(m.shot.n); drawn.delete(m.shot.n); if (f) f(m.shot); }
     if (m.sheet && looking) looking.sheet(m.sheet);
     if (m.still && waited && waited.n === m.still.n) waited.done(m.still);
@@ -955,7 +1144,8 @@ function createPanel(host, app) {
     const model = chatModel();
     const ids = drawnBy(of, due.files).filter((/** @type {string} */ s) => (!due.ids.length || due.ids.includes(s)) && !byHandNow.has(s));
     // First what the page found by itself: the agent corrects it before any picture is looked at, LOOKS times at most.
-    const faulty = [...said.values()].filter((s) => ids.includes(s.id)).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
+    const wrote = due.files.some((/** @type {string} */ f) => /(^|[\\/])film\.json$/.test(f)); const charts = of.shots.filter((/** @type {any} */ s) => wrote && isChart(s) && (!due.ids.length || due.ids.includes(s.id))).map((/** @type {any} */ s) => s.id);      // of a chart, only a mistake in its line
+    const faulty = [...said.values()].filter((s) => ids.includes(s.id) || (s.state === 'broken' && charts.includes(s.id))).flatMap((s) => (s.state === 'broken' ? [String(s.why || '')] : faultsOf(s, faults)).map((what) => ({ id: s.id, what })));      // a shot that stopped with an error says it itself
     if (faulty.length && due.mend > 0) {
       if (!app.gov.canStart('background')) return;       // every seat is taken: asked at the farm's next tick
       owed.delete(id);
@@ -997,10 +1187,10 @@ function createPanel(host, app) {
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
-    const works = async () => { if (film && !busy) { const h = withHands(film, paths, before || was, before ? hadFiles : undefined); before = null; if (h !== film) await save(h, false); } };
+    const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), heads); before = null; if (h !== film) await save(h, false); } };
     const was = film; const at = epoch; const id = projectId;
-    const r = await app.projects.listFiles(id);
-    if (at !== epoch) return false;
+    const r = await app.projects.listFiles(id); const l = await tablesOf(id);
+    if (at !== epoch) return false; heads = l;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
     paths = next;
@@ -1022,14 +1212,14 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); closeNote(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; refused = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); notTaken.clear(); scenes = []; serveUrl = ''; pictures.clear(); rows = new Map(); texts = new Map(); byHandNow.clear(); stopOn = ''; unsaid.hidden = true; }
+    if (id !== projectId) { unmount(); closeNote(); inOwn.close(); shown.clear(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; refused = ''; work.clear(); jobs.clear(); agents.clear(); hows.clear(); wrong.clear(); flaws.clear(); notTaken.clear(); scenes = []; serveUrl = ''; pictures.clear(); rows = new Map(); texts = new Map(); byHandNow.clear(); stopOn = ''; unsaid.hidden = true; unfolded.clear(); tried.clear(); said_.clear(); tables = []; }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
       projectName = meta && meta.ok ? meta.project.name : '';
       if (!meta || !meta.ok || meta.project.kind !== 'film') { projectId = ''; homeNote.textContent = meta && !meta.ok ? t('film.gone') : t('film.notFilm'); }
     }
-    if (hand) void hand.watch(visible ? projectId : '');
+    if (hand) void hand.watch(visible ? projectId : ''); void filmTables.paint();
     if (!projectId) { unmount(); paint(); await paintHome(); return; }
     void agent.check();
     busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
@@ -1051,7 +1241,7 @@ function createPanel(host, app) {
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
     app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; if (!mending.has(thread.id)) byHandNow.clear(); unsaid.hidden = true; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
-    app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); if (picked) again(picked); } }),
+    app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); guides.clear(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
       const id = thread.id; await ending.get(id);
@@ -1066,7 +1256,7 @@ function createPanel(host, app) {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

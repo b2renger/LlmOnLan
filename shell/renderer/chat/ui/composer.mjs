@@ -251,6 +251,9 @@ export function createComposer(app, els) {
   /** @returns {Promise<boolean>} true when controller.send was reached */
   async function doSubmit() {
     if (locked) return false;
+    // "/compact" is not a message, and not a word to the agent at work either (VIBE_CONTEXT_PLAN).
+    const compact = app.memory ? app.memory.typed(els.input.value) : 'no';
+    if (compact !== 'no') { if (compact === 'taken') { els.input.value = ''; autogrow(); draftChanged(); } return false; }
     if (app.controller && app.controller.canTell && app.controller.canTell()) return tellAgent();
     if (app.gov && app.gov.state().foreground !== 'idle') {
       // Enter during a running reply used to do NOTHING visible: no toast, no shake, and the
@@ -306,6 +309,7 @@ export function createComposer(app, els) {
     if (!text) return false;
     lock();
     try {
+      for (const item of app.registry.list(SLOTS.BEFORE_SEND)) if (item.tells && !(await item.run(api.getDraft(), app, { fingerprint: '' }))) return false;      // a gate that looks at these words too
       const r = await app.controller.tell(text);
       if (!r || r.ok !== true) { afterReply = { text, thread: app.state.threadId }; if (r && r.code !== 'E_IDLE' && r.message && app.dialogs) app.dialogs.toast(r.message); sendLeft(); return false; }
       if (kept.length && app.dialogs) app.dialogs.toast(t('composer.tellWordsOnly'));

@@ -128,6 +128,14 @@ const scenes = {
         await put(was.replace(/[ .!?…]+$/, '') + ' !'); await madeFilm(c); await shot(c, at);
         await rings(c, [[1, `.film-shot:nth-child(${at}) .film-shot-head`], [2, word], ...(await c.w.ev(() => !!document.querySelector('.film-unsaid-one')) ? [[3, '.film-unsaid-one']] : []), [4, '.film-redo']]); await put(was); await madeFilm(c);
     },
+    /** The film takes five colours, then the form is opened again for the picture: the film behind it is in them. Its palette is put back after: the film of the scenes that follow is the same. */
+    async 'film-colours'(c) {
+        await madeFilm(c); const menu = '.film-main .film-colour-now'; const form = '.film-main .film-own'; const was = await c.w.ev((q) => document.querySelector(q).value, menu);
+        const open = async () => { await choose(c, menu, 'own-edit'); await c.w.until((q) => { const e = document.querySelector(q); return e && !e.hidden && 1; }, 5000, form); };
+        await open(); for (const [x, v] of [['ground', '#f3f6f4'], ['ink', '#14213d'], ['a', '#d7263d'], ['b', '#1b7f79'], ['c', '#f4a300']]) await said(c, `${form} .film-own-code[data-of="${x}"]`, v);
+        await c.w.click(`${form} .film-own-use`); await c.sleep(1500); await madeFilm(c); await open();
+        await rings(c, [[1, menu], [2, `${form} .film-own-code[data-of="ground"]`], [4, `${form} .film-own-use`], [6, `${form} .film-own-last`]]); await c.w.click(`${form} .film-own-cancel`); await choose(c, menu, was); await madeFilm(c);
+    },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
@@ -141,6 +149,12 @@ const scenes = {
     },
     async 'film-own-blend'(c) { await ownFile(c, 'chaise.blend', 4, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [5, '.film-bl-from'], [6, '.film-bl-draw']]); },
     async 'film-turntable'(c) { await ownFile(c, 'chaise.glb', 5, [[1, '.film-maker'], [2, '.film-bl-pick'], [3, '.film-ask'], [3, '.film-redo'], [5, '.film-change']]); },
+    /** The start of LOL Motion, its six ready-made films in view; none is opened, so the film of the other scenes stays the one that is open. */
+    async 'film-ready'(c) {
+        await films(c); await c.w.until(() => { const i = [...document.querySelectorAll('.film-ready-row img')]; return i.length === 6 && i.every((x) => x.complete) && 1; }, 20000);
+        await c.w.ev(() => { document.querySelector('.film-ready').scrollIntoView({ block: 'center' }); }); await c.sleep(500);
+        await c.shoot([[1, await c.at('.film-ready-row [data-ready="thanks"]')]], { all: true });
+    },
     /** A film of its own, by the farm's model, so the last of LOL Motion: the scenes above work on the film that is open, which is opened again after it. Look at its shots first (--keep), then choose here the one that shows the style best. */
     async 'film-matter'(c) {
         await c.view('motion'); const was = await c.w.ev(async () => { const id = window.LolChat.debug.film.state().projectId; const p = id && (await window.LolChat.app.projects.list()).projects.find((x) => x.id === id && x.kind === 'film'); return p ? p.name : ''; });
@@ -174,6 +188,16 @@ const scenes = {
         await c.shoot([[2, await c.at('#chat-input')], [3, await c.at('#chat-tell')], [4, await c.at('.chat-told-one')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] }); await replied(c);
         const page = await c.w.ev(async () => (await fetch(`${window.LolChat.debug.project.state().serveUrl}index.html`)).text()); if (/<table/i.test(page) || !/Neptune/.test(page)) throw new Error('the page did not follow the sentence');
         const mark = await c.w.ev(() => [...document.querySelectorAll('.chat-told-mark')].map((x) => x.textContent).join()); if (mark !== 'read') throw new Error('its mark: ' + mark);
+    },
+    // Two replies, then Compact now: the line must say that room came back, and hold a summary: that is the check.
+    async 'agent-memory'(c) {
+        await newProject(c, 'Marées'); await say(c, 'Fais index.html : une page sur les marées, avec un dessin en SVG de la Terre, de la Lune et du Soleil. Les couleurs de la classe sont le bleu nuit et le sable.'); await replied(c);
+        await say(c, 'Relis la page en entier, puis ajoute une partie sur les marées vives et les marées mortes.'); await replied(c, 2);
+        await c.w.click('.chat-meter'); await c.sleep(300); await c.w.click('.chat-mem-now'); await c.w.until(() => document.querySelector('.chat-compacted-one summary') && 1, 180000); await c.sleep(500);
+        const n = await c.w.ev(() => { const m = window.LolChat.app.controller.current().path.filter((x) => x.compacted).pop().compacted.pop(); return { ...m, holds: document.querySelector('.chat-compacted-text').textContent.length }; });
+        console.log(JSON.stringify(n)); if (!(n.after < n.before) || n.holds < 100) throw new Error('no room came back, or no summary');
+        const line = await c.at('.chat-compacted-one summary'); await c.w.click('.chat-meter'); await c.sleep(300);
+        await c.shoot([[1, await c.at('.chat-meter')], [3, await c.at('.chat-mem-now')], [4, line], [5, await c.at('.chat-mem-new')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
     },
     // The tests must have been run by the agent, and gone well at the end: that is the check.
     async 'run-its-code'(c) {

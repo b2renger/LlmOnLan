@@ -214,6 +214,9 @@ expose('lol', {
     // a clip starts on. main chooses the card, books it as LlmOnLan and follows the job.
     shots: {
         cards: () => ipcRenderer.invoke('lol:shots:cards'),
+        // A ready-made card of ComfyQ: its guide by the card's id, and the tables this film was given (their names only: main reads a table when a card is booked).
+        guide: (card: string) => ipcRenderer.invoke('lol:shots:guide', card),
+        tables: (projectId: string) => ipcRenderer.invoke('lol:shots:tables', projectId),
         blender: () => ipcRenderer.invoke('lol:shots:blender'),
         of: (projectId: string) => ipcRenderer.invoke('lol:shots:of', projectId),
         make: (projectId: string, shotId: string, maker: string, ask: unknown) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
@@ -225,12 +228,22 @@ expose('lol', {
         sceneStop: (projectId: string) => ipcRenderer.invoke('lol:shots:sceneStop', projectId),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
     },
+    // The tables a person gave to a film (src/main/tables.ts): the rows go in, and never out.
+    tables: {
+        of: (projectId: string) => ipcRenderer.invoke('lol:tables:of', projectId),
+        add: (projectId: string, id: string, table: unknown) => ipcRenderer.invoke('lol:tables:add', projectId, id, table),
+        remove: (projectId: string, id: string) => ipcRenderer.invoke('lol:tables:remove', projectId, id),
+        // Is there, in this project, a picture or a clip that was made of a table?
+        seen: (projectId: string) => ipcRenderer.invoke('lol:tables:seen', projectId),
+    },
     // The IDE's coding agent (src/main/studio.ts): a prompt names a project id, a thread and a model — never a path
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
     studio: {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
         tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
+        compact: (o: unknown) => ipcRenderer.invoke('lol:studio:compact', o),
+        compactStop: () => ipcRenderer.invoke('lol:studio:compact-stop'),
         // "Let the agent run commands" (agentCommand.ts): the answer to one question by its number, whether this computer can, the list, off.
         answer: (o: unknown) => ipcRenderer.invoke('lol:studio:answer', o),
         canCommand: (projectId: string) => ipcRenderer.invoke('lol:studio:can-command', projectId),

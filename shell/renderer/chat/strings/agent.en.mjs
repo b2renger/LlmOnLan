@@ -19,6 +19,9 @@ registerStrings('agent', {
   // the next message when it never did.
   heard: '← It has read what you wrote meanwhile.',
   toldBefore: '(Said while you were working, and not read then: {text})',
+  // Its memory filled up while it worked (VIBE_CONTEXT_PLAN).
+  compacted: '← Its memory was nearly full: it was compacted, and it goes on from the summary.',
+  compactFailed: '← Its memory is nearly full, and could not be compacted: the model wrote no summary that is short enough.',
   stepChanges: '({n} change)',
   stepChangesMany: '({n} changes)',
 
@@ -66,6 +69,7 @@ registerStrings('agent', {
   pageReached: 'The check runs the page offline: what it gets from outside this computer was not loaded, and the code that uses it did not run.',
   pageReachedFrom: 'The check runs the page offline: what it gets from {hosts} was not loaded, and the code that uses it did not run.',
   pageOutside: 'This page loads code from the internet ({host}): it was not checked.',
+  pageNo3d: 'The 3D of this computer has stopped for a few minutes: this page was not checked. There is nothing to change in it.',
   pageFix: 'Try to fix the errors',
   tipPageFix: 'Send these errors to the coding agent, as your message',
   pageFixText: 'The page shows these errors when it runs. Fix them, and change nothing else:\n{errors}',

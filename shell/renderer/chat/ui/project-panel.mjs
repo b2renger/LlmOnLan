@@ -16,6 +16,9 @@ import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
 import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
+import { readFilm } from '../projects/film.mjs';
+import { isChart } from '../projects/charts.mjs';
+import { madeOfTable } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
@@ -481,7 +484,7 @@ function createPanel(host, app) {
   schedText.rows = 2;
   schedText.placeholder = t('project.schedPlaceholder');
   schedText.setAttribute('aria-label', t('project.schedTextLabel'));
-  const schedStart = button(t('project.schedStart'), 'chat-proj-sched-start', () => startSched(), t('project.tipSchedStart'));
+  const schedStart = button(t('project.schedStart'), 'chat-proj-sched-start', () => { void startSched(); }, t('project.tipSchedStart'));
   const schedStop = button(t('project.schedStop'), 'chat-proj-sched-stop', () => { if (projectId) clearSchedule(projectId); }, t('project.tipSchedStop'));
   const schedNote = make('p', 'chat-proj-note chat-proj-sched-note');
   schedNote.setAttribute('role', 'status');
@@ -696,8 +699,9 @@ function createPanel(host, app) {
   /** Why a schedule could not start (chat-lint rule 5: a literal map). */
   const SCHED_WHY = { text: 'project.schedNoText', thread: 'project.schedNoThread', spec: 'project.schedBadTime' };
 
-  function startSched() {
+  async function startSched() {
     if (!projectId) return;
+    if (schedText.value.trim() && app.filmTables && await app.filmTables.stops(schedText)) return;      // in a film's chat: the lines of a table do not go in silence
     const spec = schedKind.value === 'at' ? { at: schedTime.value } : { every: Number(schedMin.value) };
     // The model the picker shows now: a typed message carries it in its draft, and a scheduled one must too (on a farm
     // known only by its address there is no default to fall back on — the real run on qwen3.8 found it).
@@ -976,6 +980,12 @@ function createPanel(host, app) {
   /** @param {string} text */
   const toastOf = (text) => { if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(text, { kind: 'error' }); };
 
+  /** Could a table of the person's be read in a picture of this project? A list that cannot be read may hold a chart. @param {string} id */
+  async function showsTable(id) {
+    const list = await app.projects.read(id, 'film.json'); const film = list && list.ok ? readFilm(list.text) : null;
+    return await madeOfTable(id) || (film ? !film.ok || film.film.shots.some(isChart) : !list || list.code !== 'E_MISSING');
+  }
+
   async function toggleAnnotate() {
     if (layer) { closeAnnotate(); return; }
     if (!frame || !projectId) return;
@@ -983,7 +993,9 @@ function createPanel(host, app) {
     const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
     // The chat as stored now: the model menu may have changed since the panel loaded it.
     const th = thread && app.repo ? await app.repo.getThread(thread.id) : thread;
+    const seen = !!app.projects && await showsTable(projectId);
     if (layer || !frame) return;
+    if (seen) { toastOf(t('project.annotChart')); return; }
     if (!seesPictures(app.farm, chatModel(th, caps))) { toastOf(t('project.annotBlind')); return; }
     const marks = annotMarks.get(projectId) || [];
     annotMarks.set(projectId, marks);
@@ -999,6 +1011,7 @@ function createPanel(host, app) {
     const page = pagePath();
     layer.busy(true);
     try {
+      if (await showsTable(pid)) { closeAnnotate(); toastOf(t('project.annotChart')); return; }      // a clip of a table may have come since the layer was opened
       await layer.painted();
       const box = frameWrap.getBoundingClientRect();
       const cap = door && typeof door.capture === 'function'

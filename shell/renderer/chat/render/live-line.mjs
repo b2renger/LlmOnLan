@@ -12,7 +12,7 @@ import '../strings/render.en.mjs';
 
 /**
  * @typedef {{
- *   phase: 'waiting'|'reading'|'thinking'|'writing'|'tool'|'asking'|'checking',
+ *   phase: 'waiting'|'reading'|'thinking'|'writing'|'tool'|'asking'|'checking'|'compacting',
  *   agent?: boolean,                      // the coding agent's reply: its first step arrives whole
  *   since?: number,                       // when this reply (or this wait) started, app.now() ms
  *   seats?: {used: number, slots: number}|null,
@@ -36,7 +36,7 @@ const AGENT_READS_MS = 10_000;
 const TOOL_WORD = {
   write: 'render.liveToolWrite', edit: 'render.liveToolEdit', read: 'render.liveToolRead', look: 'render.liveToolLook',
   search: 'render.liveToolSearch', goal: 'render.liveToolGoal', computer: 'render.liveToolComputer',
-  run: 'render.liveToolRun', files: 'render.liveToolFiles', command: 'render.liveToolCommand',
+  compact: 'render.liveToolCompact', run: 'render.liveToolRun', files: 'render.liveToolFiles', command: 'render.liveToolCommand',
 };
 
 /**
@@ -51,6 +51,7 @@ export function toolWords(name, target) {
   /** @type {keyof typeof TOOL_WORD|null} */
   let kind = null;
   if (/^computer:/.test(n)) kind = 'computer';
+  else if (n === 'compact') kind = 'compact';        // not a tool: dsh sums up a memory that is nearly full
   else if (n === 'command') kind = 'command';        // LlmOnLan's own tool: a person said yes to it
   else if (n === 'run') kind = 'run';                // LlmOnLan's own tool: the agent's code, in a closed window
   else if (/^(files|make folder|move|copy|delete)$/.test(n)) kind = 'files';   // LlmOnLan's own tool too (agentFiles.ts filesStep)
@@ -95,6 +96,8 @@ export function liveLine(s, now) {
       const w = toolWords(s.tool ? s.tool.name : '', s.tool ? s.tool.target : '');
       return { text: w.text, file: w.file, sub: [...round, elapsed], tone: 'green' };
     }
+    case 'compacting':
+      return { text: t('render.liveToolCompact'), file: null, sub: [elapsed], tone: 'green' };
     case 'asking':
       return { text: t('render.liveAsking'), file: null, sub: round, tone: 'amber' };
     case 'checking':

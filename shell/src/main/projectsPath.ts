@@ -22,6 +22,10 @@ export const BIN_EXT: readonly string[] = Object.freeze([
 /** The only extensionless name that is allowed anywhere in a project. */
 export const ALLOWED_DOTFILE = '.gitignore';
 
+/** What a command brings by the thousand, and that a command brings back (npm install, python -m venv): in no version of the project
+ *  (projectGit.ts ▸ keepOut), and neither listed nor counted among its files. */
+export const BROUGHT: readonly string[] = Object.freeze(['node_modules', '.venv', 'venv', '__pycache__']);
+
 /** `id = <slug(name, 48)>-<8 random base36>` — minted by create(), never by the renderer. */
 export const ID_RE = /^[a-z0-9][a-z0-9-]{0,47}-[a-z0-9]{8}$/;
 

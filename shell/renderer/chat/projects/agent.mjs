@@ -7,6 +7,7 @@
 //   reasoning = its steps, one line each ("→ edit index.html ✓ (1 change)") — the reply's collapsible block
 //   changes   = every edit it made ({path, oldText, newText}) and created: the files it made — the Changes tab
 import { studioDoor } from './bridge.mjs';
+import { profileFor } from './models.mjs';
 import { classifyHttp } from '../net/errors.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/agent.en.mjs';
@@ -66,6 +67,9 @@ export function emptyTurn() {
     // "Let the agent run commands": each command it asked for, in main's words, and what became of it. `printed` is never saved with the chat
     // (docs/context/privacy.md: what it printed stays with the farm's conversation and the agent's copy, not in a third place).
     /** @type {Array<{id: string, state: 'asked'|'running'|'no'|'done', command: string, why: string, project: string, ok?: boolean, how?: string, printed?: string}>} */ commands: [],
+    // Its memory filled up and dsh compacted it by itself (VIBE_CONTEXT_PLAN). `summary`, what it goes on from, is never saved with the chat: it can quote
+    // what a command printed, and after a restart the agent does not hold it any more.
+    /** @type {Array<{id: string, by: 'itself'|'person', before: number, after: number, trimmed: boolean, summary?: string}>} */ compacted: [],
     /** @type {Record<string, {name: string, target: string}>} */ calls: {},
     // The tool call under way, for the live line (VIBE_REDESIGN_PLAN B): set by its call, cleared by its result.
     /** @type {{name: string, target: string}|null} */ current: null,
@@ -105,6 +109,13 @@ export function applyRecord(s, rec) {
     } else {
       line(t('agent.stepFailed', { name: c.name, target: c.target, error: String(rec.error || '').split('\n')[0] }));
     }
+  } else if (rec.kind === 'compacting') {
+    s.current = { name: 'compact', target: '' };
+  } else if (rec.kind === 'compacted') {
+    s.current = null;
+    if (rec.why) { if (!s.reasoning.includes(t('agent.compactFailed'))) line(t('agent.compactFailed')); return s; }   // dsh tries again at each step
+    s.compacted.push(compactedOf(rec, 'itself'));
+    line(t('agent.compacted'));
   } else if (rec.kind === 'end') {
     s.end = String(rec.reason || '');
     // Cut at its token limit: main tells the agent, which goes on (studio.ts CUT_PROMPT); the step log says why nothing came.
@@ -130,6 +141,11 @@ export function applyRecord(s, rec) {
     for (const k of ['state', 'command', 'why', 'project', 'ok', 'how', 'printed']) if (rec[k] !== undefined) /** @type {any} */ (c)[k] = rec[k];
   }
   return s;
+}
+
+/** One compaction, for the line under a reply. @param {any} r main's figures @param {'itself'|'person'} by */
+export function compactedOf(r, by) {
+  return { id: `c${Math.random().toString(36).slice(2, 12)}`, by, before: Number(r.before) || 0, after: Number(r.after) || 0, trimmed: r.trimmed === true, summary: String(r.summary || '') };
 }
 
 /** Main's cap on a loop's rounds (studio.ts GOAL_ROUNDS): the step log says "Round n of 10" even if the model asked for more. */
@@ -219,6 +235,10 @@ const pageWaits = new Map();
 /** VIBE_REDESIGN_PLAN B: who shows "Checking the page" for a turn: main says when its check starts (true) and ends (false).
  *  @type {Map<string, (on: boolean) => void>} */
 const checkingWaits = new Map();
+/** VIBE_CONTEXT_PLAN: who shows how full the agent's memory is (ui/agent-memory.mjs). @type {(m: {threadId: string|null, now: any}) => void} */
+let memoryTo = () => {};
+/** @param {(m: {threadId: string|null, now: any}) => void} fn */
+export function onMemory(fn) { getDoor(); memoryTo = fn; }
 /** @type {ReturnType<typeof studioDoor>|false|null} */
 let door = null;
 
@@ -228,6 +248,7 @@ export function getDoor() {
     door = studioDoor() || false;
     if (door) door.onEvent((m) => {
       if (m && m.install) { for (const f of installers) f(m.install); return; }
+      if (m && m.memory) { memoryTo(m.memory); return; }
       if (m && typeof m.pageChecking === 'boolean') {
         const f = checkingWaits.get(m.turnId);
         if (f) { if (!m.pageChecking) checkingWaits.delete(m.turnId); f(m.pageChecking); }
@@ -271,6 +292,7 @@ export function onPageCheck(turnId, fn) {
 export function pageNote(c) {
   if (!c) return null;
   if (c.outside) return { note: t('agent.pageOutside', { host: c.outside }), fix: null };
+  if (c.no3d) return { note: t('agent.pageNo3d'), fix: null };
   const errors = (c.errors || []).slice();
   if (c.stalled) errors.push(t('agent.pageStalled'));
   // Named when the check said where (a reply saved before 2026-12-09 has no hosts: the general sentence).
@@ -303,6 +325,25 @@ export function seesPictures(farm, model) {
   const ids = [model, info && info.underlying].filter(Boolean);
   const verdicts = ids.map((id) => farm.cap(id, 'vision'));
   return !verdicts.includes('no') && verdicts.includes('yes');
+}
+
+/**
+ * What a message of this project starts the agent for. While none of it changes, main keeps the agent's process, and with it what the agent
+ * remembers (studio.ts ▸ needs): Send gives it, and "Compact now", which is refused when the next message would start the agent again.
+ * @param {any} farm app.farm @param {string} projectId @param {string} model
+ */
+export function agentNeeds(farm, projectId, model) {
+  const info = model && farm.modelInfo ? farm.modelInfo(model) : null;
+  return {
+    projectId, model,
+    // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know gets the farm's own reply limit.
+    maxTokens: profileFor((info && info.underlying) || model, (farm.get() || {}).replyTokens, info).maxTokens,
+    // A person's switches in the Project panel, off by default and forgotten at restart: "Keep going until done", "Use the Computer", "Let the
+    // agent run its code", and "Let the agent run commands", where each one still waits for a yes.
+    goal: keepGoing(projectId), computer: useComputer(projectId), run: runCode(projectId), commands: runCommands(projectId),
+    // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
+    vision: seesPictures(farm, model),
+  };
 }
 
 /**

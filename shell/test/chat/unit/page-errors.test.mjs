@@ -2,19 +2,56 @@
 // VIBE_PAGE_ERRORS_PLAN, the pure halves: what main's page check keeps from what a run saw (build/main/pageCheck.js
 // summarise, sourceOf), and what goes under the reply from it (projects/agent.mjs pageNote): the note, and the message
 // "Try to fix the errors" sends — none when there is nothing to fix. The run itself (a hidden window, the network
-// cancelled) is checked for real in the client's Electron: docs/spike/ide/pictures/page-check.js.
+// cancelled) is checked for real in the client's Electron: docs/spike/ide/pictures/page-check.js; here, over a window that is
+// not one, only its clocks: when a page is said to have stopped answering.
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { pageNote } from '../../../renderer/chat/projects/agent.mjs';
 
 const require = createRequire(import.meta.url);
-const { summarise, sourceOf, refusedHost } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
+const { summarise, sourceOf, refusedHost, checkPage } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
 const ORIGIN = 'http://127.0.0.1:41234';
 const seen = (/** @type {any} */ o) => ({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false, ...o });
 
+/** checkPage over a stand-in for Electron: a page that loads after `loads` ms and answers after `answers` ms (null: never). */
+const run = async (/** @type {{ loads: number|null, answers: number|null, settleMs?: number, capMs?: number }} */ { loads, answers, ...o }) => {
+  const nothing = () => {};
+  const ended = { crashed: 0, destroyed: 0 };
+  class Window {
+    constructor() {
+      this.webContents = Object.assign(new EventEmitter(), {
+        debugger: { attach: nothing, sendCommand: async () => ({}) },
+        setWebRTCIPHandlingPolicy: nothing, setAudioMuted: nothing, setWindowOpenHandler: nothing,
+        loadURL: async (/** @type {string} */ url) => { if (url !== 'about:blank' && loads !== null) setTimeout(() => this.webContents.emit('did-finish-load'), loads); },
+        executeJavaScript: () => new Promise((r) => { if (answers !== null) setTimeout(r, answers); }),
+        forcefullyCrashRenderer: () => { ended.crashed++; },
+      });
+    }
+    destroy() { ended.destroyed++; }
+  }
+  const session = Object.assign(new EventEmitter(), { clearStorageData: async () => {}, clearCache: async () => {}, webRequest: { onBeforeRequest: nothing, onHeadersReceived: nothing, onCompleted: nothing },
+    setPermissionRequestHandler: nothing, setPermissionCheckHandler: nothing, setDevicePermissionHandler: nothing });
+  const found = await checkPage(`${ORIGIN}/`, { electron: /** @type {any} */ ({ BrowserWindow: Window, session: { fromPartition: () => session } }), settleMs: 20, ...o });
+  return { stalled: found && found.stalled, ...ended };
+};
+
 export default (/** @type {any} */ test) => {
+  test('a page slow to answer after its run (a heavy one, on a small computer) is not said to have stopped', async () => {
+    assert.deepEqual(await run({ loads: 1, answers: 1500 }), { stalled: false, crashed: 0, destroyed: 1 });
+  });
+
+  test('nor is a page that loaded just before the most a load may take: that clock ends with the load', async () => {
+    assert.deepEqual(await run({ loads: 150, answers: 150, capMs: 200 }), { stalled: false, crashed: 0, destroyed: 1 });
+  });
+
+  test('a page that never answers is said to have stopped, and its renderer is ended; so is one that never loads', async () => {
+    assert.deepEqual(await run({ loads: 1, answers: null }), { stalled: true, crashed: 1, destroyed: 1 }, 'a loop after the load');
+    assert.deepEqual(await run({ loads: null, answers: 1, capMs: 50 }), { stalled: true, crashed: 1, destroyed: 1 }, 'a loop at the load');
+  });
+
   test('where an error came from, as a path in the project; another origin names no file', () => {
     assert.equal(sourceOf(`${ORIGIN}/sketch.js?r=3`, ORIGIN, 12), 'sketch.js:12');
     assert.equal(sourceOf(`${ORIGIN}/`, ORIGIN, 4), 'index.html:4');
@@ -48,6 +85,11 @@ export default (/** @type {any} */ test) => {
   test('what the check cancelled is not an error: the network noise goes when a request was cancelled, and only then', () => {
     const noise = ['Uncaught (in promise) TypeError: Failed to fetch', "WebSocket connection to 'ws://127.0.0.1:4000/' failed", 'index.html:3: real bug'];
     assert.deepEqual(summarise(seen({ consoleErrors: noise, reached: true })).errors, ['index.html:3: real bug']);
+    // The computer's 3D stopped, and the browser refuses it to every page: nothing to correct in this one, and no button to do it.
+    const blocked = summarise(seen({ consoleErrors: ['vendor/three/three.core.js:2053: THREE.WebGLRenderer: A WebGL context could not be created. Reason:  Web page caused context loss and was blocked', 'index.html:9: Uncaught TypeError: null'] }));
+    assert.deepEqual([blocked.errors, blocked.no3d], [[], true]);
+    assert.equal(pageNote(blocked).fix, null); assert.match(pageNote(blocked).note, /nothing to change in it/);
+    assert.equal(summarise(seen({ consoleErrors: ['THREE.WebGLRenderer: A WebGL context could not be created. Reason:  WebGL is disabled'] })).errors.length, 1, 'a computer without 3D is still said');
     assert.equal(summarise(seen({ consoleErrors: noise })).errors.length, 3, 'nothing was cancelled: a failed fetch is the page\'s own');
   });
 

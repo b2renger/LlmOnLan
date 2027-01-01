@@ -56,6 +56,8 @@ processed in a cloud; the code follows the ponytail ladder.
   Computer as a backend, vision and sound, LOL Motion, helper models, Pi; and since 20:22 a local live conversation,
   teaching a model, exporting an app; Gemini Live is set aside). The first steps of four are
   approved (2026-12-29 20:22): section 1, first item. The rest: section 4.
+- [VIBE_CONTEXT_PLAN.md](VIBE_CONTEXT_PLAN.md) — **the memory of LOL Vibe's agent: a ring, Compact now, a line when it compacted** (the owner,
+  2026-12-31 22:28). Built the same night, not released. Left to the owner: a sentence of what must be kept; the last summary in the reminder after a Stop.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): only the variables a program needs, by name, **approved by the owner, 2026-12-21**; built, released
   in v0.2.31; the check with a hostile environment passed; the Mac left.
@@ -478,7 +480,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[MOTION_APPS_PLAN](MOTION_APPS_PLAN.md) steps 1 to 3** (asked by the owner, 2026-12-31 12:23): the ArtCraft apps and Blender by words, inside LOL Motion. Its two sentences for the privacy page, and one choice: a copy of your Blender file drawn without a window (recommended), or your open window. **M**, **S**, **M**.
+- **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)** (asked by the owner, 2026-12-31 22:28): better answers from a person's documents, with ideas from Tencent's
+  WeKnora. A bench in French, then a reader on the farm that keeps headings and tables (**S** to **M**). Its yes, and whether people attach whole knowledge bases.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.

@@ -21,12 +21,13 @@ import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
 import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
+import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, summaryRoom, type AgentMemory, type Compacted } from './agentMemory';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull, merging, keepOut,
 } from './projectGit';
 import { metaWritten } from './projects';
-import type { PageCheck } from './pageCheck';
+import { INSIDE, type PageCheck } from './pageCheck';
 import { projectFiles, runArgv, runWords, type RunRequest, type RunResult } from './runProgram';
 import { PAGE_GRAPHS_PATH } from './pageGraphs';
 
@@ -51,7 +52,10 @@ export type StudioRecord =
     // "Tell it": the sentence (by its id) is in the request the model gets now.
     | { kind: 'heard'; id: string }
     // "Let the agent run commands": what it asks (the words of plainly: nothing hidden), then the answer, or how it ended. `printed` is what the model gets too.
-    | { kind: 'command'; id: string; state: 'asked' | 'running' | 'no' | 'done'; command?: string; why?: string; project?: string; ok?: boolean; how?: string; printed?: string };
+    | { kind: 'command'; id: string; state: 'asked' | 'running' | 'no' | 'done'; command?: string; why?: string; project?: string; ok?: boolean; how?: string; printed?: string }
+    // Its memory was nearly full, so it compacts it by itself (agentMemory.ts); then what became of it (`why`: it could not).
+    | { kind: 'compacting' }
+    | ({ kind: 'compacted' } & (Compacted | { why: string }));
 
 /** "Keep going until done": at most this many rounds, whatever the model asks for (a round is a whole agent turn).
  *  ponytail: a constant; a per-project setting if people need longer loops. */
@@ -245,8 +249,6 @@ export function checkPictures(x: unknown): { type: 'image'; data: string; mimeTy
 /** `model`: the farm's default model id (an agent page's model when it names none) — never a credential. */
 export interface StudioFarm { endpoint: string; key: string | null; ctxPerSlot: number | null; model?: string | null }
 
-/** Compaction's headroom in the patch (the P5-L spike: dsh's 65536 default never compacted a 32k window). */
-const COMPACT_HEADROOM = 4096;
 /** "Keep going": a turn cut on max-tokens disarms dsh's goal, and 8192 cut real goal work (the P5-L spike). */
 const GOAL_MAX_TOKENS = 16384;
 
@@ -275,13 +277,14 @@ export function agentMaxTokens(asked: unknown, window: number, goals: boolean): 
 
 export interface StudioRuntime { node: string; bin: string }
 /** `pageCheck` comes after `done`, a few seconds later, for a turn that changed files (VIBE_PAGE_ERRORS_PLAN). */
-export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck; pageChecking?: boolean }
+/** `memory`: how full the agent's memory of a chat is; with `threadId: null`, it has none left of any chat (its program ended). */
+export interface StudioEmit { memory?: { threadId: string | null; now: AgentMemory | null }; turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck; pageChecking?: boolean }
 
 const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not a whole file
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; listsDir?: string; hooksConfig?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; maxTokens?: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -296,6 +299,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     }
     // "Tell it": a plugin of ours (TELL_JS), which gives the agent what the person wrote since its last step.
     if (o.tellPlugin) inserts.push('    - id: lol-tell', `      name: ${q(pathToFileURL(o.tellPlugin).href)}`);
+    // How full its memory is, and "Compact now" (VIBE_CONTEXT_PLAN): a plugin of ours too (MEMORY_JS).
+    if (o.memoryPlugin) inserts.push('    - id: lol-memory', `      name: ${q(pathToFileURL(o.memoryPlugin).href)}`);
     // The tool `files` (AGENT_COMMANDS_PLAN step 1): list, move, copy, delete, a plugin of ours too (FILES_JS).
     if (o.filesPlugin) inserts.push('    - id: lol-files', `      name: ${q(pathToFileURL(o.filesPlugin).href)}`);
     // "Let the agent run its code" (a person's switch): the tool `run`, a plugin of ours too (RUN_JS).
@@ -371,7 +376,7 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
         '- id: compaction-basic',
         '  config:',
         `    headroomTokens: ${COMPACT_HEADROOM}`,
-        '    maxTokens: 4096',
+        `    maxTokens: ${summaryRoom(o.maxTokens || 0)}`,
         // A film's list (film.json) is one line a shot, and a person may write 20,000 characters in one. dsh's reader cuts a line at 2,000,
         // and the agent that writes the list again would lose the rest: in a film's folder it reads them whole.
         ...(o.film ? ['- id: tool-fs', '  config:', '    readMaxLineLength: 40000'] : []),
@@ -555,14 +560,20 @@ const MIME: Record<string, string> = {
  *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
 const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
 
+/** What the page says of a message besides its words (projects/agent.mjs ▸ agentNeeds). */
+export interface AgentNeeds { projectId: string; model: string; maxTokens?: number; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; vision?: boolean }
 interface Rt {
-    child: ChildProcess; key: string; buf: string; stderr: string; dead: boolean;
+    child: ChildProcess; key: string; project: string; buf: string; stderr: string; dead: boolean;
     /** Started with "Let the agent run its code" on: only then has it the tool, and only then is a run answered. */
     run: boolean;
     /** The same for "Let the agent run commands". */
     commands: boolean;
     runtime: StudioRuntime;
     next: number; pending: Map<number, (m: any) => void>; sessions: Map<string, string>;
+    /** How full its memory of each chat is, by thread; the window the model has, and where dsh compacts by itself. */
+    memory: Map<string, AgentMemory>; window: number; compactAt: number | null;
+    /** "Compact now" under way: ends it. */
+    compact: { stop: () => void; done: (m: any) => void } | null;
 }
 interface Turn {
     id: string; sessionId: string; running: boolean; end: string | null; error: string | null; dir: string; prompt: string;
@@ -590,7 +601,7 @@ interface Asked { id: string; callId: string; turnId: string; say: (a: Answer) =
 const NOT_RUN: Record<Exclude<Answer, 'yes'>, { how: string; told: string }> = {
     no: { how: 'You said no.', told: 'The person said no: the command was not run. Do not ask for the same thing in other words. Go on without it, or tell them what you need it for.' },
     newer: { how: 'Not run: the agent asked for another one before you answered.', told: 'You asked for another command before the person answered this one, so it was not run. Ask for one at a time.' },
-    left: { how: 'Not run: you left the project before you answered.', told: 'The person left the project before they answered: the command was not run.' },
+    left: { how: 'Not run: you left the project, or began a new chat, before you answered.', told: 'The person left the project, or began a new chat, before they answered: the command was not run.' },
     off: { how: 'Not run: you switched the commands off.', told: 'The person switched the commands off: the command was not run, and none will be. Go on without them.' },
     stopped: { how: 'Not run: the reply was stopped.', told: 'It was stopped.' },
 };
@@ -624,6 +635,8 @@ export interface StudioDeps {
     threeLib?: string;
     /** assets/sculta-0.6.0: sculta's web engine, copied into vendor/sculta/ the same way (LOL_MOTION_PLAN step 7b). */
     scultaLib?: string;
+    /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
+    tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean; /** A film that was given a table, or has something made of one. */ within(projectId: string): boolean };
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -686,6 +699,9 @@ export function createStudio(deps: StudioDeps) {
         }
         return null;
     }
+    /** What the LAN share adds to a project: what draws a film (its page is one line that loads it), and nothing that
+     *  calls the farm or the Computer. Without it, a film shared on the network was an empty page (2026-12-31). */
+    const sharedExtras = (rel: string) => (rel === 'lol-farm.json' || /^lol-(?:agent|computer)\./.test(rel) ? null : agentPageExtras(rel));
     const skillsOf = () => path.join(deps.dataDir(), 'skills');
 
     /** The turn is over: what it changed becomes one commit (projectGit.ts), THEN the page hears it is done — so the
@@ -842,8 +858,23 @@ export function createStudio(deps: StudioDeps) {
         return true;
     }
 
+    /** What MEMORY_JS says. It comes by another way than the turn's events, so a figure may come after the end of the turn: it is the chat's, not the turn's. */
+    function memoryOf(r: Rt, m: any): void {
+        if (m.lol === 'compact-done') { r.compact?.done(m); return; }
+        const threadId = [...r.sessions].find(([, id]) => id === m.session)?.[0];
+        if (!threadId) return;
+        if (m.lol === 'memory') {
+            const now = readMemory(m, r.window, r.compactAt);
+            r.memory.set(threadId, now);
+            deps.emit({ turnId: '', memory: { threadId, now } });
+        } else if (turn && turn.sessionId === m.session) {
+            deps.emit({ turnId: turn.id, rec: m.lol === 'compacting' ? { kind: 'compacting' } : { kind: 'compacted', ...(m.why ? { why: String(m.why).slice(0, 400) } : readCompacted(m)) } });
+        }
+    }
+
     /** A tool of ours (askTool) asks by the runtime's own channel, and is answered there. */
     async function toolFor(r: Rt, m: any): Promise<void> {
+        if (m && (m.lol === 'memory' || m.lol === 'compacting' || m.lol === 'compacted' || m.lol === 'compact-done')) { memoryOf(r, m); return; }
         if (!m || typeof m.id !== 'string') return;
         // dsh gave the call up: a question still on the screen is a No, and what runs ends.
         if (m.lol === 'dropped') { const q = asked; if (q && q.callId === m.id) q.say('stopped'); else if (m.id.startsWith('command-')) turn?.command?.abort(); return; }
@@ -972,7 +1003,15 @@ export function createStudio(deps: StudioDeps) {
         r.dead = true;
         for (const res of r.pending.values()) res({ error: { message: 'stopped' } });
         r.pending.clear();
+        forgot(r);
         await killTree(r.child.pid);
+    }
+
+    /** Its program ended, and its memory of every chat with it: the next message starts from a short reminder (the page's recap). */
+    function forgot(r: Rt): void {
+        r.compact?.done({ ok: false, code: 'gone' });
+        if (r.memory.size) deps.emit({ turnId: '', memory: { threadId: null, now: null } });
+        r.memory.clear();
     }
 
     /** The bundled skills into DATA_DIR/skills (seedSkills below); a person's own edits are never touched. */
@@ -982,7 +1021,26 @@ export function createStudio(deps: StudioDeps) {
         if (deps.seedSkills && fs.existsSync(deps.seedSkills)) seedSkills(deps.seedSkills, dir, path.join(deps.dataDir(), 'lol-studio', 'skills-seeded.json'));
     }
 
-    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
+    /** What a message starts the agent for. While its key is the same, the process goes on, with what it remembers; another starts it again (prompt), and
+     *  to compact its memory before that would be for nothing, on the farm the person left (compact). */
+    function needs(id: string, o: AgentNeeds, farm: StudioFarm, runtime: StudioRuntime) {
+        // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
+        // — 16384, unless the window is too small to compact around it (agentMaxTokens).
+        const goals = o.goal === true;
+        const maxTokens = agentMaxTokens(o.maxTokens, agentWindow(farm.ctxPerSlot), goals);
+        // "Use the Computer": only when a person switched it on AND this session holds the MCP server's port.
+        const computer = o.computer === true && deps.computer ? deps.computer() : null;
+        // Whether the model sees pictures (PICTURE_TO_PAGE): the farm's verdict, read by the page at each Send.
+        const vision = o.vision === true;
+        // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
+        const run = o.run === true && !!deps.runProgram;
+        // "Let the agent run commands": the same, and never in a film, whatever the page says.
+        const commands = o.commands === true && !isFilm(projectDir(deps.projectsRoot(), id));
+        const key = JSON.stringify([id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
+        return { key, goals, maxTokens, computer, vision, run, commands };
+    }
+
+    async function startRuntime(o: { key: string; project: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
         const home = homeOf();
         try {
             seed();
@@ -996,6 +1054,8 @@ export function createStudio(deps: StudioDeps) {
             const check = path.join(home, 'lol-check.mjs');
             const tellPlugin = path.join(home, 'lol-tell.mjs');
             fs.writeFileSync(tellPlugin, TELL_JS);
+            const memoryPlugin = path.join(home, 'lol-memory.mjs');
+            fs.writeFileSync(memoryPlugin, MEMORY_JS);
             const filesPlugin = path.join(home, 'lol-files.mjs');
             fs.writeFileSync(filesPlugin, FILES_JS);
             const runPlugin = path.join(home, 'lol-run.mjs');
@@ -1006,7 +1066,7 @@ export function createStudio(deps: StudioDeps) {
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), maxTokens: o.maxTokens, skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -1024,7 +1084,8 @@ export function createStudio(deps: StudioDeps) {
             windowsHide: true,
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
-        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime };
+        const window = Math.max(4096, agentWindow(o.farm.ctxPerSlot));   // what the patch tells dsh
+        const r: Rt = { child, key: o.key, project: o.project, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime, memory: new Map(), window, compactAt: compactsAt(window, o.maxTokens), compact: null };
         child.stdout!.setEncoding('utf8');
         child.stdout!.on('data', (d: string) => {
             r.buf += d;
@@ -1045,6 +1106,7 @@ export function createStudio(deps: StudioDeps) {
             r.dead = true;
             for (const res of r.pending.values()) res({ error: { message: 'the coding agent stopped' } });
             r.pending.clear();
+            forgot(r);
             if (rt === r) { rt = null; finish('error', lastLine(r.stderr) || 'The coding agent stopped.'); }
         });
         rt = r;
@@ -1059,7 +1121,7 @@ export function createStudio(deps: StudioDeps) {
 
     const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
-        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
+        async prompt(o: AgentNeeds & { threadId: string; text: string; recap?: string; turnId?: string; plan?: boolean; images?: unknown }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
             const idv = validateId(o.projectId);
             if (!idv.ok || !o.threadId || !o.text) return err('E_ARGS', 'bad arguments');
@@ -1075,6 +1137,7 @@ export function createStudio(deps: StudioDeps) {
             const runtime = deps.runtime();
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
+            if (rt?.compact) return err('E_BUSY', 'The agent is compacting its memory. Send your message when it is done, or press Stop.');
             // A page still being checked after the last reply: this turn will change it again.
             if (checking) { checking.abort(); checking = null; }
             const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
@@ -1084,24 +1147,13 @@ export function createStudio(deps: StudioDeps) {
             // out a minute later, failing that Send or killing the other's runtime. A Stop during the wait still counts.
             while (starting) await starting;
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
-            // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
-            // — 16384, unless the window is too small to compact around it (agentMaxTokens).
-            const goals = o.goal === true;
-            const maxTokens = agentMaxTokens(o.maxTokens, agentWindow(farm.ctxPerSlot), goals);
-            // "Use the Computer": only when a person switched it on AND this session holds the MCP server's port.
-            const computer = o.computer === true && deps.computer ? deps.computer() : null;
-            // Whether the model sees pictures (PICTURE_TO_PAGE): the farm's verdict, read by the page at each Send.
-            const vision = o.vision === true;
-            // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
-            const run = o.run === true && !!deps.runProgram;
-            // "Let the agent run commands": the same, and never in a film, whatever the page says.
-            const commands = o.commands === true && !isFilm(dir);
-            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
+            const need = needs(idv.id, o, farm, runtime);
+            const { key, goals, maxTokens, commands } = need;
             if (!rt || rt.dead || rt.key !== key) {
                 if (goals && maxTokens < GOAL_MAX_TOKENS) {
                     console.info(`[studio] keep going on a ${agentWindow(farm.ctxPerSlot)}-token window: each reply may write ${maxTokens} tokens, not ${GOAL_MAX_TOKENS}, so the agent can still compact`);
                 }
-                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision, run, commands }); })();
+                const go = (async () => { await stopRuntime(); return startRuntime({ ...need, project: idv.id, dir, model: o.model, farm, runtime }); })();
                 starting = go.then(() => undefined, () => undefined);
                 let started: Rt | StudioErr;
                 try { started = await go; } finally { starting = null; }
@@ -1149,6 +1201,29 @@ export function createStudio(deps: StudioDeps) {
             return { ok: true, turnId: id, fresh };
         },
 
+        /** "Compact now" (VIBE_CONTEXT_PLAN): dsh sums up what it holds of this chat, and goes on from the summary. Nothing else changes: not the chat on
+         *  the screen, not a file. A failure leaves its memory as it was. `o`: the chat, and what its next message would be sent with. */
+        async compact(o: AgentNeeds & { threadId: string }): Promise<({ ok: true } & Compacted) | StudioErr> {
+            const no = (code: string, why = '') => err(code === 'busy' ? 'E_BUSY' : code === 'none' || code === 'again' ? 'E_IDLE' : 'E_RUNTIME', notCompacted(code, why));
+            if (turn || starting || rt?.compact) return no('busy');
+            const r = rt;
+            const session = r?.sessions.get(o.threadId);
+            if (!r || r.dead || !session || !r.memory.has(o.threadId)) return no('none');
+            const farm = deps.farm(); const runtime = deps.runtime();
+            if (!farm) return err('E_FARM', 'No farm is connected, so there is no model to write the summary. Its memory is as it was.');
+            if (!runtime || o.projectId !== r.project || needs(r.project, o, farm, runtime).key !== r.key) return no('again');
+            const id = randomBytes(8).toString('hex');
+            const m = await new Promise<any>((done) => {
+                r.compact = { done, stop: () => { if (r.child.connected) r.child.send({ lol: 'compact-stop', id }, () => { /* gone meanwhile */ }); } };
+                r.child.send({ lol: 'compact', id, session, ms: COMPACT_MS }, (e) => { if (e) done({ ok: false, code: 'gone' }); });
+            });
+            r.compact = null;
+            if (m.ok !== true) return m.code === 'gone' ? err('E_RUNTIME', 'The coding agent stopped before it was done.') : no(String(m.code), String(m.why || ''));
+            return { ok: true, ...readCompacted(m) };
+        },
+        /** The person's Stop while it compacts: its memory stays as it was, and so does the agent. */
+        compactStop(): { ok: true } { rt?.compact?.stop(); return { ok: true }; },
+
         /** "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): a sentence for the turn that runs. The agent takes it at its next step
          *  (TELL_JS), or gets it at its end (sayTheRest); a `heard` record says when. */
         tell(o: { turnId: string; id: string; text: string }): { ok: true } | StudioErr {
@@ -1193,7 +1268,7 @@ export function createStudio(deps: StudioDeps) {
         /** The switch goes off: a command that waits is a No, one that runs ends, and the agent at work gets no other. The next message starts it without the tool. */
         commandsOff(projectId: string): { ok: true } {
             offs.set(projectId, (offs.get(projectId) || 0) + 1);
-            if (!rt || !rt.commands || (turn && turn.projectId !== projectId)) return { ok: true };
+            if (!rt || !rt.commands || rt.project !== projectId) return { ok: true };
             rt.commands = false; rt.key = '';
             asked?.say('off'); turn?.command?.abort();
             return { ok: true };
@@ -1216,7 +1291,7 @@ export function createStudio(deps: StudioDeps) {
         /** Switch a skill on or off. Never during a turn or a start; then the agent stops when idle, so every chat's next
          * message starts a session with the new list (an open session keeps the one it began with: step 0). */
         async switchSkill(name: unknown, on: boolean): Promise<{ ok: true; skills: SkillInfo[] } | StudioErr> {
-            if (turn || starting) return err('E_BUSY', 'The coding agent is working: switch the skill when its reply is done.');
+            if (turn || starting || rt?.compact) return err('E_BUSY', 'The coding agent is working: switch the skill when its reply is done.');
             try { seed(); } catch { /* the move below says what is wrong */ }
             const r = moveSkill(deps.dataDir(), name, on === true);
             if (r.ok !== true) return r;
@@ -1249,7 +1324,7 @@ export function createStudio(deps: StudioDeps) {
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
                 const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); return agentPageExtras(rel); };
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)));
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
@@ -1278,7 +1353,7 @@ export function createStudio(deps: StudioDeps) {
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
                 if (had) return { ok: true as const, urls: had.urls() };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, undefined, undefined, true);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, undefined, true, undefined, deps.tables);
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
                 shared.set(idv.id, { server, urls });
                 return { ok: true as const, urls: urls() };
@@ -1383,6 +1458,7 @@ const LISTS_DIR = 'lol-lists';
 export const FENCE_JS = `// LlmOnLan: the IDE's coding agent reads and changes files ONLY inside its project (a dsh PreToolUse hook).
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const WIN = process.platform === 'win32';
 const fold = (p) => (WIN ? p.toLowerCase() : p);
@@ -1391,6 +1467,8 @@ const deny = (why) => { process.stderr.write('LOL Vibe: ' + why); process.exit(2
 const PLANNING = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lol-planning');
 // Where dsh saves an answer too long for one message (buildPatch, spill-local): the agent may read it there, nothing else.
 const LISTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '${LISTS_DIR}');
+// The digests of what was made of a person's table, beside the fence's own folder (tables.ts).
+const MADE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'made-of-tables');
 /** The real path of p, or of its nearest existing parent joined with the rest (a file about to be made). */
 function real(p) {
   let cur = path.resolve(p);
@@ -1432,6 +1510,16 @@ process.stdin.on('end', () => {
   for (const p of [args.file_path, args.path]) {
     if (typeof p === 'string' && real(path.resolve(root, p)).toLowerCase().match(/\\.blend(\\.[0-9a-f]{8}\\.tmp)?$/)) deny('a Blender file is not read here, nor changed: read the list beside it (the same name, .md).');
   }
+  // A picture or a clip made of a table of the person's shows its rows: it is known by its bytes, under any name (tables.ts ▸ mark). No list yet: none was made.
+  if (name === 'read_image' || name === 'read') for (const p of [args.file_path, args.path]) if (typeof p === 'string' && p) {
+    const at = real(path.resolve(root, p)); let list = null; let shows = false;
+    try { list = fs.readFileSync(MADE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') list = ''; }
+    if (list === null || !/^(\\d+ [0-9a-f]{64}\\n)*$/.test(list)) shows = /\\.(png|jpe?g|webp|gif|avif|bmp|mp4|m4v|mov|webm|mkv)$/i.test(at);      // it cannot be known: counted as such
+    else try { const n = fs.statSync(at).size + ' '; shows = list.includes(n) && list.includes(n + createHash('sha256').update(fs.readFileSync(at)).digest('hex')); } catch { /* no such file: the tool says it */ }
+    if (shows) deny('this file was made of a table of the person: its rows can be read on it, so it is not looked at. The film plays it, and the person sees it.');
+  }
+  // A table of the person's (tables.ts) is drawn by LlmOnLan from the film's list. A program that asked for it would put its rows in a picture or an error, which go to the model.
+  if ((name === 'write' || name === 'edit') && /lol-table\\/|lol-studio[\\\\/]+tables/i.test(JSON.stringify(args))) deny('a program never reads a table of the person: a chart is a line of film.json ("chart"), and LlmOnLan draws it.');
   // The project's history and its settings are LlmOnLan's: .git/config holds the remote a person's Push sends to (with
   // the token kept for its host), project.json the project's settings. Read them, never change them.
   if (input.tool_name === 'write' || input.tool_name === 'edit') {
@@ -1827,26 +1915,52 @@ export function lanAddresses(): string[] {
 }
 
 /**
+ * What the page of a film with a table of the person's may ask for: its own server, and nothing else. A program that came with somebody's film reads
+ * what the charts draw, for it runs in the same page. A policy does not stop a page that goes to another address: in LlmOnLan's window
+ * `frameAllowed` (pageWindow.ts) does, and the frame opens no window (renderer/chat/sandbox/host.mjs); an ordinary browser does not.
+ */
+const OWN_ONLY = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:", "style-src 'self' 'unsafe-inline' data: blob:", INSIDE, "object-src 'none'", "frame-src 'none'", 'worker-src blob:', "base-uri 'self'", "form-action 'self'"].join('; ');
+/**
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
  * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
  * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
+ * `tables`: a film's tables, at /lol-table/<id>.json (tables.ts), on both. A file of a film that was made of a table is at
+ * /lol-table/<its place> and refused at its own: lol-film.mjs plays it and knows what it is, and no program of the agent draws
+ * it (the fence lets none name /lol-table/), whatever name the file has by now. On this computer both are for a page that
+ * holds a key (/lol-table/<key>/...): it gets one as it is opened, and gives it back before it loads the program of a shot (lol-film.mjs).
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
     extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
-    asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void): Promise<{ server: http.Server; port: number }> {
-    let port = 0;
+    asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void, tables?: StudioDeps['tables']): Promise<{ server: http.Server; port: number }> {
+    let port = 0; const keys = new Set<string>();
     const server = http.createServer((req, res) => {
         const named = String(req.headers.host || '');
         const ok = named === `127.0.0.1:${port}` || named === `localhost:${port}` || addresses().some((a) => named === `${a}:${port}`);
         if (!ok) { res.writeHead(403).end(); return; }
-        // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only.
-        if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { asks(req, res); return; }
+        const closed = !!tables && tables.within(id); if (closed) res.setHeader('content-security-policy', OWN_ONLY);
+        // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only. A graph asks the farm's model: not for a film with a table.
+        if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { if (closed) res.writeHead(403, { 'content-type': 'application/json' }).end('{"error":"A film with a table of the person\'s runs no graph."}'); else asks(req, res); return; }
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }).end(); return; }
-        let rel = '';
-        try { rel = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
+        let rel = ''; let query = new URLSearchParams();
+        try { const u = new URL(req.url || '/', 'http://x'); query = u.searchParams; rel = decodeURIComponent(u.pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }
         if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-        // Agent pages (the Preview's server only — never the LAN share's): the loop library and where the farm is.
-        const extra = extras ? extras(rel) : null;
+        if (!lan && /^lol-table(?:\/|$)/i.test(rel)) {
+            const [, key, what] = /^lol-table\/([0-9a-f]{32})\/(.+)$/.exec(rel) || []; if (!key || !keys.has(key)) { res.writeHead(404).end(); return; }
+            if (what === 'read') { keys.delete(key); res.writeHead(204).end(); return; } rel = `lol-table/${what}`;
+        }
+        // A table is answered here or not at all: a file that the agent wrote under that name would pass for the person's figures.
+        const film = !!tables && tables.film(id); const asked = film ? /^lol-table\/(?!table-\d+\.json$)(.+\.\w+)$/.exec(rel) : null;
+        if (asked) rel = asked[1];
+        else if (/^lol-table(?:\/|$)/i.test(rel)) {
+            const table = tables ? tables.page(id, /^lol-table\/(.*)\.json$/.exec(rel)?.[1] || '', lan, Number(query.get('shot') ?? -1), String(query.get('lang') || '')) : null;
+            if (!table) { res.writeHead(404).end(); return; }
+            res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+            res.end(req.method === 'HEAD' ? undefined : table); return;
+        }
+        // A page that is opened, and not one that a program reads: it could take a key of its own. A browser that does not say which is trusted.
+        if (closed && !lan && /\.html$/i.test(rel) && /^(?:document|iframe|)$/.test(String(req.headers['sec-fetch-dest'] || ''))) { const key = randomBytes(16).toString('hex'); keys.add(key); res.setHeader('server-timing', `lol;desc="${key}"`); }
+        // The files of LlmOnLan that a page loads: agentPageExtras on the Preview, sharedExtras on the LAN share.
+        const extra = extras && !asked ? extras(rel) : null;
         if (extra) {
             res.writeHead(200, { 'content-type': extra.type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
             res.end(req.method === 'HEAD' ? undefined : extra.body);
@@ -1869,6 +1983,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         // The share serves the page, never what a person gave the coding agent (review 2026-12-03 M2, the owner's
         // "2 yes"): refs/ holds pasted pictures and marked screenshots. Judged on the real path, however the URL wrote it.
         if (lan && inside.split(path.sep)[0] === 'refs') { res.writeHead(404).end(); return; }
+        const made = film && tables!.made(id, inside); if (made !== !!asked) { res.writeHead(made ? 403 : 404).end(); return; }
         fs.stat(real, (e, st) => {
             if (e || !st.isFile()) { res.writeHead(404).end(); return; }
             res.writeHead(200, {

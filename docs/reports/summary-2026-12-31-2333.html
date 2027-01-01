@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, 2026-12-31 23:33: where each thing you asked for stands</title>
+<meta name="date" content="2026-12-31T23:33">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+.scroll + p { margin-top: .9rem; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+.num { text-align: right; white-space: nowrap; }
+.wide { width: min(74rem, calc(100vw - 2.5rem)); margin-left: 50%; transform: translateX(-50%); }
+.map { display: grid; gap: .8rem; }
+.map .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+.map .box { padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.map .box b { display: block; font-size: 1.05rem; }
+.map .box span { color: var(--soft); font-size: .92rem; line-height: 1.45; display: block; }
+.map .later { border-style: dashed; }
+.map .shared { border-color: var(--link); }
+.map .join { text-align: center; color: var(--soft); font-size: .92rem; }
+/* The drawing of the tab: LlmOnLan's own colours (tokens.css, dark). */
+.tab { background: #09090b; color: #e4e4e7; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; font: 13px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+.tab .top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #27272a; flex-wrap: wrap; }
+.tab .seg { display: flex; flex-wrap: wrap; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+.tab .seg i { font-style: normal; padding: .3rem .75rem; color: #a1a1aa; }
+.tab .seg i.on { background: #27272a; color: #fafafa; }
+.tab .farm { margin-left: auto; color: #a1a1aa; }
+.tab .farm::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: .4rem; }
+.tab .body { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 17rem; }
+.tab .col { padding: .8rem; min-width: 0; }
+.tab .col + .col { border-left: 1px solid #27272a; }
+.tab h4 { margin: 0 0 .6rem; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+.tab h4 small { color: #a1a1aa; font-weight: 400; }
+.tab .shot { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .1rem .65rem; padding: .5rem; border: 1px solid #27272a; border-radius: 9px; background: #18181b; margin-bottom: .5rem; }
+.tab .shot.on { border-color: #a1a1aa; }
+.tab .shot img, .tab .shot .none { grid-row: span 3; width: 4.6rem; height: 2.6rem; border: 0; border-radius: 5px; object-fit: cover; }
+.tab .none { display: grid; place-items: center; background: #27272a; color: #a1a1aa; font-size: 11px; }
+.tab .shot p, .tab .say { margin: 0; color: #a1a1aa; font-size: 12px; }
+.tab .shot em { font-style: normal; color: #e4e4e7; font-size: 11.5px; }
+.tab .big { width: 100%; border: 0; border-radius: 9px; aspect-ratio: 16 / 9; object-fit: cover; }
+.tab .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .5rem 0; }
+.tab .strip img { border: 0; border-radius: 4px; }
+.tab .line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .6rem; }
+.tab .btn { padding: .34rem .7rem; border: 1px solid #27272a; border-radius: 8px; background: #1f1f23; }
+.tab .btn.main { background: #71717a; border-color: #71717a; color: #fafafa; }
+.tab .say { padding: .55rem .65rem; border: 1px solid #27272a; border-radius: 9px; margin-bottom: .5rem; }
+.tab .say.me { background: #27272a; color: #e4e4e7; }
+@media (max-width: 60rem) { .tab .body { grid-template-columns: 1fr; } .tab .col + .col { border-left: 0; border-top: 1px solid #27272a; } }
+.tab .menu { display: inline-block; padding: .3rem; border: 1px solid #52525b; border-radius: 9px; background: #18181b; }
+.tab .menu span { display: block; padding: .28rem .6rem; border-radius: 6px; }
+.tab .menu span.on { background: #27272a; color: #fafafa; }
+.tab .menu small { color: #a1a1aa; font-size: 11.5px; }
+.tab .badge { font-size: 11px; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 6px; padding: 0 .35rem; }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2026-12-31T23:33">Thursday, 31 December 2026, 23:33</time>. The one before: <a href="summary-2026-12-31-1222.html">today at 12:22</a>.</p>
+<h1>Where each thing you asked for stands</h1>
+<p>Since the sum-up of 12:22, client v0.2.38 and farm v0.0.74 are out. What you said yes to this afternoon for v0.2.39 is built, and its last tests go on. Five questions wait for you: only the first one holds a part of v0.2.39.</p>
+<nav><a href="#asks">Your asks</a> <a href="#measured">The figures</a> <a href="#know">What you should know</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>What you asked for today</h2>
+<p><b>Out</b> means people have it. <b>Ready</b> means made, tested, and in the next version. <b>Built</b> means written, with its last tests to come. <b>Tried</b> means measured, before anything is built.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>Publish client v0.2.37</td><td class="state">Out</td><td><a href="2026-12-31-1314-client-v0-2-37-is-out.html">Its page</a>. Tutorials 51 to 56 are yours to try on your Mac.</td></tr>
+<tr><td>Publish farm v0.0.73, and put it on the farms</td><td class="state">Out</td><td>On both Sparks and on this computer. <a href="2026-12-31-1743-farm-v0-0-73-is-out.html">Its page</a>.</td></tr>
+<tr><td>Publish client v0.2.38</td><td class="state">Out</td><td><a href="2026-12-31-2206-client-v0-2-38-is-out.html">Its page</a>. Tutorials 57 to 62 are yours to try on your Mac.</td></tr>
+<tr><td>The operator sets Strata's context, and we only warn</td><td class="state">Out</td><td>In farm v0.0.74: from 8k to 1M for each person. <a href="2026-12-31-2135-farm-v0-0-74-is-out.html">Its page</a>. The two Sparks and this computer still have v0.0.73.</td></tr>
+<tr><td>Glimmer in place of Nano on a Spark</td><td class="state">Done</td><td>spark-2cb5 serves Muse Glimmer 1.5.</td></tr>
+<tr><td>Simpler characters, in every style</td><td class="state">Out</td><td>People A, in the eight styles, with a scarf or a hat when you ask for one.</td></tr>
+<tr><td>Three typefaces for each kind of letters</td><td class="state">Out</td><td>Fifteen, in the menu <b>Letters</b> above the film.</td></tr>
+<tr><td>Annotate each shot</td><td class="state">Out</td><td>Tutorial 57.</td></tr>
+<tr><td>Films nearer to fframes</td><td class="state">Out</td><td>The style <b>Matter and light</b>, tutorial 60. Your eye decides if it goes far enough.</td></tr>
+<tr><td>LOL Computer finds and follows things</td><td class="state">Out</td><td>Tutorials 58 and 59. Following in space (6DOF) waits for your ZED 2 and your printed objects.</td></tr>
+<tr><td>Blender in LOL Motion</td><td class="state">Out</td><td>A shot starts from your own Blender file: tutorial 61.</td></tr>
+<tr><td>The ArtCraft apps in LOL Motion, by words</td><td class="state">Tried</td><td>Ten requests on finished shots: 5 good. Text, black and white, zoom and grain work. The arrow and the circle work once the model sees the shot. The fade, the light on a title and the cut-out do not, even when the model is told what is wrong. LOL Motion now draws those five by itself, for v0.2.39. <a href="2026-12-31-2217-the-ten-requests.html">The pictures</a>.</td></tr>
+<tr><td>The agents list and move files</td><td class="state">Out</td><td>Tutorial 62, in LOL Vibe and LOL Motion.</td></tr>
+<tr><td>The agents run commands</td><td class="state">Built</td><td>On Windows, in LOL Vibe. Each command waits for your yes in the chat. For v0.2.39. <a href="2026-12-31-2144-commands-in-lol-vibe.html">Its page</a>. Question 1.</td></tr>
+<tr><td>Ideas from Code2Video, and ComfyQ's cards in a film</td><td class="state">Built, but for two</td><td><a href="2026-12-31-2024-words-of-a-shot-in-fields.html">The words of a shot in fields</a>: built, for v0.2.39. <a href="2026-12-31-2253-a-comfyq-card-makes-a-shot.html">A shot made by a ready-made card</a>: built too. <a href="2026-12-31-2321-a-table-becomes-a-chart.html">Charts from your own table</a>, <a href="2026-12-31-2325-your-colours-and-six-ready-films.html">your school’s colours and six ready-made films</a>: built. Words over a finished shot, and three more checks of a film: not started. The ComfyQ session has tested its fourteen cards.</td></tr>
+<tr><td>The realistic turntable, on the person's computer</td><td class="state">Built</td><td>You give a 3D model, Blender turns it on a clean ground: <a href="2026-12-31-1916-your-3d-model-turns-as-in-a-studio.html">see it</a>. For v0.2.39. Not seen yet with Blender's fast engine, which needs the graphics card.</td></tr>
+<tr><td>The chat uses a window of the computer</td><td class="state">Tried</td><td>Chrome and Windows Settings pass your rule, Blender does not. You chose: cua shows where a setting is, and never presses.</td></tr>
+<tr><td>Your Mac's trial of that</td><td class="state">Done</td><td>6 right of 10, 1 wrong, 3 without an answer. Most of those three were our script's fault: the model had answered in a form it did not read. Asked in another way, on a list like yours, the same model gets 9 of 10.</td></tr>
+<tr><td>Playwright in LOL Vibe</td><td class="state">Tried</td><td>It works, but a hidden window of our own found the same faults, 27 of 27, and is better closed. The agent that only reads its code found 23. <a href="2026-12-31-2152-lol-vibe-tries-its-pages.html">The trial</a>. Question 5.</td></tr>
+<tr><td>Show and tell for the tutorials</td><td class="state">Planned</td><td>An orange ring on the real button, in our own app, for each step of a tutorial. <a href="2026-12-31-1935-show-and-tell.html">The plan</a>. Asked again below.</td></tr>
+<tr><td>Claude Code's extension on a farm</td><td class="state">Tried</td><td>Yes, it works with both Sparks, with a few settings in the project. Anthropic's own page says it does not support models other than its own. <a href="2026-12-31-2012-claude-code-in-vs-code-on-a-farm.html">The report</a>.</td></tr>
+<tr><td>A free graphics card for the other session</td><td class="state">Done</td><td>This computer's farm stays closed until you open it.</td></tr>
+<tr><td>WeKnora: what can we take from it?</td><td class="state">Done</td><td>Its ideas, not the program nor its agent. Two faults found on the way are corrected: a Word document's tables were read at its end, and a small farm received long documents whole. <a href="2026-12-31-2250-weknora-and-your-documents.html">The page</a>. Question 2.</td></tr>
+<tr><td>Go on testing and improving the MCP servers</td><td class="state">Built</td><td>Eighteen requests in French, on LOL Computer, ComfyQ and the creative apps: 14 right at the first try. LOL Computer had 7 of 7, ComfyQ 3 of 3, the apps 4 of 8. For v0.2.39, a refusal now tells the model what the tool takes, and WordCraft, VectorCraft and SoundCraft have a recipe each. Still wrong: no MP3 from SoundCraft, and a cut-out by PhotoCraft leaves white in the holes.</td></tr>
+<tr><td>The coding agent's skills, from your list of 5 December</td><td class="state">Built</td><td>Four of the five are out: three.js, shaders, boards (Arduino, OSC, ESP32, WebSockets) and the way to a LOL Computer box. The fifth, the Quest 3, had your yes since 8 December and I had left it out by mistake. It is written now. In its first round, the farm’s model makes both scenes for the headset right with it, and neither without it. The rest of its test runs tonight. Nobody has worn the headset yet.</td></tr>
+<tr><td>Vision and exports</td><td class="state">Told</td><td>Vision is out: tutorials 58 and 59. Not built: sound, three ready graphs, teaching a model. Exports: a film in mp4, a solid in four 3D formats. Exporting a whole project is a plan only. Question 3.</td></tr>
+<tr><td>See and shorten the context in LOL Vibe</td><td class="state">Built</td><td>A ring beside <b>Send</b> shows how full the agent’s memory is. <b>Compact now</b> makes room, and you can read what it kept. It also makes room by itself before it is full, and now says so. In LOL Vibe and LOL Motion, for v0.2.39.</td></tr>
+<tr><td>More agents at work</td><td class="state">Done</td><td>25 agents since your message of 14:55: about five at a time, nine at most.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="measured">
+<h2>The figures behind it</h2>
+<div class="scroll"><table>
+<thead><tr><th>Measured today</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Client v0.2.38, every scenario on the real window</td><td>512 passed of 512</td></tr>
+<tr><td>Client v0.2.38, unit tests</td><td>2,440 passed, 0 failed</td></tr>
+<tr><td>Client v0.2.38 on GitHub's Mac, the same scenarios</td><td>512 passed of 512, at the third evening run: the two before found two real faults</td></tr>
+<tr><td>Strata with 128k of context, on a card held to 8 GB: first word on a new long text</td><td>13 s set for one person, 79 to 88 s set for two</td></tr>
+<tr><td>Farm v0.0.73 on this computer's card: from the press to the first answer</td><td>General 137 s with Basalt set up from nothing, Code 20 s, Fast 40 s</td></tr>
+<tr><td>A window of the computer: the right thing named, 10 questions in French</td><td>Chrome 10, Windows Settings 9, Blender 0 by its names and 7 by its picture</td></tr>
+<tr><td>LOL Vibe's agent checks its page: faults found, of 27</td><td>23 by reading its code, 27 in our hidden window, 27 with Playwright; no false alarm</td></tr>
+<tr><td>The ten jobs with commands, three times each</td><td>26 right of 30</td></tr>
+<tr><td>Your Mac's settings, 10 questions</td><td>6 on your Mac; 9 here since, asked in another way (one run)</td></tr>
+<tr><td>The ArtCraft apps by words, 10 requests</td><td>5 good</td></tr>
+<tr><td>The same effects, drawn by LOL Motion itself when the farm's model is asked</td><td>A fade or a cut-out: the right word written 23 times of 24. A light, an arrow or a circle: 7 of 8</td></tr>
+<tr><td>Claude Code on a farm: one small task, written and tested</td><td>Right on both Sparks, in 25 s (Qwen4) and 31 s (Glimmer)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="know">
+<h2>What you should know</h2>
+<ul>
+<li><b>What v0.2.38 has not met for real yet:</b> a person's Mac, a real camera with the Watch box, a Blender shot of your own file drawn by a graphics card, and a shot made by a real ComfyQ machine (a stand-in answered).</li>
+<li><b>If LOL Motion says that 3D is impossible on your Mac:</b> close LlmOnLan and open it again. GitHub’s Mac met it tonight: its graphics program stopped, and the engine that draws our pages then refused 3D to the film for a while. LlmOnLan says it as if the computer could not do 3D, which is wrong. For v0.2.39, the film waits, says so, and comes back by itself.</li>
+<li><b>A film shared on the network is an empty page on the other computers,</b> in v0.2.38 too. It can only be shared from LOL Vibe. Repaired for v0.2.39.</li>
+<li><b>Two figures I gave you on Strata were wrong:</b> 128k of context takes 1.8 GB of the card, not 1.4, and 1M takes 14 GB, not 11. The page of farm v0.0.74 has the right ones.</li>
+<li><b>GitHub had your latest work before the release:</b> at 20:52, the Sync button of VS Code pushed <code>main</code>. Nothing broke, and no build started.</li>
+<li><b>The panel key of spark-59f9</b> did leave that Spark: my own command put it in this session's record. It is in no file and no commit. Question 4.</li>
+<li><b>A value was written in your Windows by a test of mine:</b> <code>CursorColor</code>, one of the accessibility settings. If your mouse pointer or your text cursor has another colour than before, that is why: Settings, Accessibility, puts it back.</li>
+<li><b>This computer ran short of memory at 18:40,</b> with ComfyQ's four lanes and my tests together. Both sides stopped things at once, and nothing was lost. My tests now stop by themselves when little is left.</li>
+<li><b>Your Mac's Terminal</b> still has the Accessibility permission, unless you turned it off after the trial.</li>
+</ul>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<ol>
+<li><b>Two sentences of the privacy page, before v0.2.39.</b> The first completes what you approved for the commands: <q>A command can also ask a program that is already open (Blender with its add-on, Docker, Open WebUI, LlmOnLan’s own Computer), and what that program does is not kept inside the project. The files of a USB stick may not be protected either.</q> The second puts your two sentences on Blender files and 3D models in one, because the shorter one says less than what goes: <q>When you give a film a Blender file or a 3D model of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things, groups and cameras in it, their sizes, what moves and when, how many lamps there are, whether there is a sky, and small pictures of the shot go to the farm’s model. The file itself does not leave this computer.</q> I recommend yes to both. <i>Without an answer: the commands stay out of v0.2.39, and the page keeps both Blender sentences.</i></li>
+<li><b>Better answers from documents: may I start with a test in French, then a better reader on the farm?</b> It keeps the headings and the tables of a document, and nothing new leaves anybody’s computer. I recommend yes. <i>Without an answer: I don’t start.</i> And do people attach whole knowledge bases to a chat, or only files? <i>Without an answer: only files.</i></li>
+<li><b>Do I build the export of a project?</b> A folder you double-click, with your page and its graphs, that runs without LlmOnLan and uses Ollama on that computer for the AI. I recommend yes, first for an exhibition on one computer, right after v0.2.39. <i>Without an answer: it stays a plan.</i></li>
+<li><b>May I put a new admin key on spark-59f9’s farm, and restart it when nobody is connected?</b> The old one left that Spark, so your “if it didn’t leave the machine it’s ok” does not cover it. The new one stays on the Spark: you copy it from the Farm app’s Preferences there. I recommend yes. <i>Without an answer: the old key stays.</i></li>
+<li><b>Does LOL Vibe’s agent try its own pages?</b> In a hidden window of our own, after one night of measuring that shows it is worth it; it corrects by itself two times at most, with a switch that is off at first; and with the sentence of <a href="2026-12-31-2152-lol-vibe-tries-its-pages.html">its page</a>. I recommend yes. <i>Without an answer: I only do the night of measuring.</i></li>
+</ol>
+<p><b>When you have time.</b> Nothing waits for these:</p>
+<ul>
+<li><b>Show and tell: do I build it as <a href="2026-12-31-1935-show-and-tell.html">the plan</a> says?</b> The orange ring on the real button in our own app, first. In LOL Chat, the picture of the tutorial only. A question asked in the Docs, with its sentence A. Then the computer’s settings with cua and its sentence B, Windows first, only if its trial passes. I recommend yes to the four. <i>Without an answer: nothing is built.</i></li>
+<li><b>May I install Cline here, and try it on a farm?</b> It is an assistant for VS Code, open source, for a group such as the coding lab. I would give it the six tasks Claude Code had, and measure what it sends. I recommend yes. <i>Without an answer: nothing is installed.</i></li>
+<li><b>May I make one real shot with a card, on a ComfyQ machine?</b> I recommend yes, before v0.2.39. <i>Without an answer: the version’s notes say that it was not tried.</i></li>
+<li><b>May “Share on the LAN” keep the same address each time?</b> Today its number changes at each press, so it must be typed again in the headset. I recommend yes. <i>Without an answer: as today.</i></li>
+</ul>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li><b>You, when you like: client v0.2.38 on your Mac.</b> Tutorials 57 to 62, in any order. What you find comes before everything below.</li>
+<li><b>Tonight: every test on v0.2.39 as a whole,</b> the turntable with Blender’s fast engine, and the pictures of the new tutorials. Until now its parts were tested one by one.</li>
+<li><b>Then client v0.2.39, with your go.</b> Before it: your answer to question 1, and the page check tried on an ordinary laptop.</li>
+<li><b>Farm v0.0.75, no date yet:</b> the Word reader’s correction, for the farm to read tables where they are.</li>
+<li><b>Then the rest of the ideas for films you approved:</b> twelve films as a measure, words over a finished shot, three more checks.</li>
+<li><b>Still waiting on something:</b> SketchUp (your account), Rhino (8.19 or later), the ZED 2 and your printed objects.</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -145,12 +145,16 @@ def _strip_html(s):
 def _extract_docx(path):
     import docx  # python-docx
     d = docx.Document(path)
-    parts = [p.text for p in d.paragraphs if p.text.strip()]
-    for table in d.tables:
-        for row in table.rows:
-            cells = [c.text.strip() for c in row.cells]
-            if any(cells):
-                parts.append(" | ".join(cells))
+    parts = []
+    # In the order of the page: a table stays under the sentence that introduces it.
+    for block in d.iter_inner_content():
+        if isinstance(block, docx.table.Table):
+            for row in block.rows:
+                cells = [c.text.strip() for c in row.cells]
+                if any(cells):
+                    parts.append(" | ".join(cells))
+        elif block.text.strip():
+            parts.append(block.text)
     return "\n".join(parts)
 
 

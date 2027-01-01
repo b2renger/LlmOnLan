@@ -9,13 +9,13 @@ import * as path from 'node:path';
 import * as fspPromises from 'node:fs/promises';
 import { constants as FS_CONSTANTS } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { BIN_EXT, ID_RE, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
+import { BIN_EXT, BROUGHT, ID_RE, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 
 type FsApi = typeof fspPromises;
 
 export type ErrCode =
     | 'E_ROOT' | 'E_ID' | 'E_PATH' | 'E_EXT' | 'E_SIZE' | 'E_QUOTA' | 'E_RATE'
-    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO';
+    | 'E_MISSING' | 'E_LOCKED' | 'E_CONFLICT' | 'E_IO' | 'E_TABLE';
 
 export type Err = { ok: false; code: ErrCode; message: string };
 export type Ok<T> = { ok: true } & T;
@@ -122,6 +122,8 @@ export function createProjectsApi(opts: {
     now?: () => number;
     /** Test-only narrowing of the §3.8.3 limits, so a quota can be proven without writing 200 MB. */
     limits?: { files?: number; bytes?: number; textMax?: number; binMax?: number; projects?: number };
+    /** Was this file made of a table of the person's (tables.ts)? readBinary is what the Computer's Image box reads, and its arrows lead to the farm's model. */
+    ofTable?: (id: string, rel: string) => boolean;
 }): ProjectsApi {
     const rootDir = path.resolve(opts.rootDir);
     const fs: FsApi = opts.fsApi || fspPromises;
@@ -214,12 +216,13 @@ export function createProjectsApi(opts: {
 
     type Entry = { rel: string; abs: string; size: number; mtime: number };
 
-    /** Walk one project, never following links, bounded by the validator's own depth. */
+    /** Walk one project, never following links, bounded by the validator's own depth. The folders near the top first: past the budget, what a build
+     *  wrote deep in one of them is left out, not the person's other folders. */
     async function walk(dir: string, budget = 4000): Promise<Entry[]> {
         const out: Entry[] = [];
-        const stack: { abs: string; rel: string; depth: number }[] = [{ abs: dir, rel: '', depth: 0 }];
-        while (stack.length && out.length < budget) {
-            const cur = stack.pop() as { abs: string; rel: string; depth: number };
+        const queue: { abs: string; rel: string; depth: number }[] = [{ abs: dir, rel: '', depth: 0 }];
+        while (queue.length && out.length < budget) {
+            const cur = queue.shift() as { abs: string; rel: string; depth: number };
             let entries: Awaited<ReturnType<FsApi['readdir']>> = [];
             try {
                 entries = await fs.readdir(cur.abs, { withFileTypes: true }) as never;
@@ -229,9 +232,9 @@ export function createProjectsApi(opts: {
                 const abs = path.join(cur.abs, e.name);
                 if (e.isSymbolicLink()) continue;                       // never followed, never listed
                 if (e.isDirectory()) {
-                    // A project's history (the IDE's git, projectGit.ts) is never listed, counted or swept.
-                    if (e.name === '.git') continue;
-                    if (cur.depth < 8) stack.push({ abs, rel, depth: cur.depth + 1 });
+                    // A project's history (the IDE's git, projectGit.ts) is never listed, counted or swept; nor what a command brings.
+                    if (e.name === '.git' || BROUGHT.includes(e.name)) continue;
+                    if (cur.depth < 8) queue.push({ abs, rel, depth: cur.depth + 1 });
                     continue;
                 }
                 const st = await statOr(abs);
@@ -254,15 +257,13 @@ export function createProjectsApi(opts: {
         }
     }
 
-    async function usage(dir: string): Promise<{ files: number; bytes: number; byRel: Map<string, number> }> {
-        const byRel = new Map<string, number>();
+    async function usage(dir: string): Promise<{ files: number; bytes: number }> {
         let files = 0; let bytes = 0;
         for (const f of await walk(dir)) {
             if (isTemp(f.rel) || isMeta(f.rel)) continue;
             files += 1; if (!NOT_COUNTED.test(f.rel)) bytes += f.size;
-            byRel.set(f.rel, f.size);
         }
-        return { files, bytes, byRel };
+        return { files, bytes };
     }
 
     async function readMeta(id: string): Promise<ProjectMeta | null> {
@@ -515,6 +516,7 @@ export function createProjectsApi(opts: {
             const st = await statOr(t.abs);
             if (!st || !st.isFile()) return fail('E_MISSING', 'that file is not there');
             if (st.size > LIM.binMax) return fail('E_SIZE', 'that file is too big to open here');
+            if (opts.ofTable && opts.ofTable(id, rel)) return fail('E_TABLE', 'made of a table: the farm\'s model never sees it');
             const buf = await fs.readFile(t.abs);
             return {
                 ok: true as const,
@@ -607,7 +609,6 @@ export function createProjectsApi(opts: {
     ): Promise<Ok<{ size: number; mtime: number }> | Err> {
         if (!takeToken(t.id)) return fail('E_RATE', 'too many writes at once');
 
-        const rel = t.segments.join('/');
         const before = await statOr(t.abs);
         if (typeof ifMtime === 'number') {
             if (!before) return fail('E_CONFLICT', 'that file is gone; reload it before saving');
@@ -616,13 +617,11 @@ export function createProjectsApi(opts: {
             }
         }
 
-        const u = await usage(t.dir);
-        const oldSize = u.byRel.get(rel) || 0;
-        if (!u.byRel.has(rel) && u.files + 1 > LIM.files) {
-            return fail('E_QUOTA', `a project holds at most ${LIM.files} files`);
-        }
-        if (u.bytes - oldSize + buf.length > LIM.bytes) {
-            return fail('E_QUOTA', 'this project has reached its size limit');
+        // For a new file only: a build may have taken all the room, and what the person has open must still be saved (textMax and binMax bound it).
+        if (!before) {
+            const u = await usage(t.dir);
+            if (u.files + 1 > LIM.files) return fail('E_QUOTA', `a project holds at most ${LIM.files} files`);
+            if (u.bytes + buf.length > LIM.bytes) return fail('E_QUOTA', 'this project has reached its size limit');
         }
 
         if (t.segments.length > 1) {

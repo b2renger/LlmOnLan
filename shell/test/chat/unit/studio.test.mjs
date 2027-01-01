@@ -76,6 +76,9 @@ export default (test) => {
     for (const id of ['tool-pwsh', 'tool-bash', 'tool-jobs']) assert.ok(c.includes(`- { id: ${id}, disabled: true }`), id);
     // Compaction fits a small window: its default 65536-token headroom made it never compact on 32k (P5-L spike).
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
+    // The summary's room: a model that thinks took 4,490 tokens for one (Qwen4, 2026-12-31), and a cut summary compacts nothing.
+    const room = (/** @type {number} */ maxTokens) => Number(/headroomTokens: 4096\n {4}maxTokens: (\d+)/.exec(S.buildPatch({ baseUrl: 'http://x/v1', model: 'm', contextWindow: 131072, skillsDir: '/s', maxTokens }))[1]);
+    assert.deepEqual([4096, 8192, 24576, 32768].map(room), [4096, 6144, 8192, 8192]);
   });
 
   test('studio: the model is declared as seeing pictures only when the farm says it does (PICTURE_TO_PAGE step 2)', () => {
@@ -1459,10 +1462,14 @@ export default (test) => {
     const r = commandRig();
     const how = (/** @type {string} */ id) => r.over(id).map((x) => [x.state, x.how]);
     try {
-      for (const [say, words, told] of [['no', 'You said no.', /The person said no/], ['Yes', 'You said no.', /The person said no/], ['left', 'Not run: you left the project before you answered.', /left the project/]]) {
+      for (const [say, words, told] of [['no', 'You said no.', /The person said no/], ['Yes', 'You said no.', /The person said no/], ['left', 'Not run: you left the project, or began a new chat, before you answered.', /left the project, or began a new chat/]]) {
         const id = await r.start('command: write x.txt'); r.say(id, await r.asks(id), /** @type {string} */ (say)); await r.done(id);
         assert.deepEqual(how(id), [['no', words]], String(say)); assert.match(r.said(id), /** @type {RegExp} */ (told));
       }
+      // Nothing runs now. The switch of another project leaves this agent, and what it remembers, alone; its own starts it again.
+      r.studio.commandsOff('another-1234abcd');
+      const next = async () => { const a = await r.studio.prompt({ projectId: PID, threadId: 'k', model: 'm', text: 'hello', commands: true }); assert.equal(a.ok, true, JSON.stringify(a)); await r.done(a.turnId); return a.fresh; };
+      assert.equal(await next(), false); r.studio.commandsOff(PID); assert.equal(await next(), true);
       const two = await r.start('two commands: write x.txt ;; write y.txt');
       const second = await r.asks(two, 2);
       assert.deepEqual(how(two), [['no', 'Not run: the agent asked for another one before you answered.']]);
@@ -1825,8 +1832,17 @@ export default (test) => {
       fs.writeFileSync(path.join(data, 'outside.txt'), 'outside the project');
       let linked = true;
       try { fs.symlinkSync(path.join(data, 'outside.txt'), path.join(root, PID, 'leak.txt'), 'file'); } catch { linked = false; }
-      for (const p of ['/.git/config', '/.GIT/config', '/.env', '/lol-farm.json', '/lol-agent.mjs', ...(linked ? ['/leak.txt'] : [])]) {
+      for (const p of ['/.git/config', '/.GIT/config', '/.env', '/lol-farm.json', '/lol-agent.mjs', '/lol-computer.mjs', ...(linked ? ['/leak.txt'] : [])]) {
         assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, path: p })).status, 404, `${p} is not served on the LAN`);
+      }
+      // A film's page is one line that loads what draws it: without these, a shared film was an empty page (2026-12-31).
+      // Every one a film can ask for: lol-film.mjs, then what each imports, and the letters.
+      const lib = path.join(HERE, '..', '..', '..', 'assets', 'agent-page'); const wanted = new Set(['lol-film.mjs']);
+      for (const f of wanted) for (const m of fs.readFileSync(path.join(lib, f), 'utf8').matchAll(/['"]\.?\/(lol-[a-z]+\.mjs)['"]/g)) wanted.add(m[1]);
+      assert.ok(wanted.size > 8, [...wanted].join(' '));
+      for (const f of [...wanted, ...fs.readdirSync(lib).filter((n) => n.endsWith('.ttf'))]) {
+        const got = await get(lanUrl, { host: `192.0.2.10:${port}`, path: `/${f}` });
+        assert.deepEqual([got.status, got.type], [200, f.endsWith('.ttf') ? 'font/ttf' : 'text/javascript; charset=utf-8'], `${f} draws a shared film`);
       }
       if (!linked) console.log('     (no symlink permission on this machine: the link case is checked where links can be made)');
       // The one hidden name the path check lets through (projectsPath.ts ALLOWED_DOTFILE): `.gitignore`, the project's

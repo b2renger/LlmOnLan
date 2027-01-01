@@ -6,6 +6,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
+import { BROUGHT } from './projectsPath';
 
 export const AGENT = { name: 'LOL Vibe agent', email: 'agent@llmonlan.local' };
 export const PERSON = { name: 'You', email: 'you@llmonlan.local' };
@@ -106,18 +107,18 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (head.get(filepath) !== oid) add.push(filepath);
     }
     if (![...add, ...remove].some((f) => f !== ours)) return null;
-    for (const filepath of add) await git.add({ fs, dir, filepath });
+    // Twenty at a time: git writes its whole list at each add. One by one, the 5,000 files of a build took 36 s, and the reply was not done before (7 s now).
+    for (let i = 0; i < add.length; i += 20) await git.add({ fs, dir, filepath: add.slice(i, i + 20) });
     for (const filepath of remove) await git.remove({ fs, dir, filepath });
     const msg = String(message || 'Save').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Save';
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
 }
 
-/** What a command brings by the thousand, and that a command brings back (npm install, python -m venv): in no version, else each one took minutes. Written in
- *  git's list for this computer (.git/info/exclude), not in the person's .gitignore. What a version holds already stays in it. */
+/** BROUGHT in no version, else each one took minutes. Written in git's list for this computer (.git/info/exclude), not in the person's .gitignore. What a version holds already stays in it. */
 export function keepOut(dir: string): void {
     const file = path.join(dir, '.git', 'info', 'exclude');
     let now = ''; try { now = fs.readFileSync(file, 'utf8'); } catch { /* none */ }
-    const more = ['node_modules/', '.venv/', 'venv/', '__pycache__/'].filter((l) => !now.split(/\r?\n/).includes(l));
+    const more = BROUGHT.map((n) => `${n}/`).filter((l) => !now.split(/\r?\n/).includes(l));
     if (!more.length) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${more.join('\n')}\n`);

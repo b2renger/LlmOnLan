@@ -18,11 +18,11 @@ export default (/** @type {any} */ test) => {
   });
   /** @type {any} */ const P = createRequire(import.meta.url)(built);
 
-  test('run-program: the project\'s text files are handed over; a link, .git, node_modules never; a picture is only named', () => {
+  test('run-program: the project\'s text files are handed over; a link, .git, what a command brings never; a picture is only named', () => {
     const top = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-run-')); const dir = path.join(top, 'p'); const out = path.join(top, 'out');
     try {
-      fs.mkdirSync(path.join(dir, 'src'), { recursive: true }); fs.mkdirSync(path.join(dir, '.git')); fs.mkdirSync(path.join(dir, 'node_modules', 'x'), { recursive: true }); fs.mkdirSync(out);
-      fs.writeFileSync(path.join(dir, 'a.js'), 'é'); fs.writeFileSync(path.join(dir, 'src', 'b.json'), '{}'); fs.writeFileSync(path.join(dir, '.git', 'config'), 'token'); fs.writeFileSync(path.join(dir, 'node_modules', 'x', 'i.js'), '');
+      fs.mkdirSync(path.join(dir, 'src'), { recursive: true }); fs.mkdirSync(path.join(dir, '.git')); fs.mkdirSync(path.join(dir, 'node_modules', 'x'), { recursive: true }); fs.mkdirSync(path.join(dir, '.venv')); fs.mkdirSync(out);
+      fs.writeFileSync(path.join(dir, 'a.js'), 'é'); fs.writeFileSync(path.join(dir, 'src', 'b.json'), '{}'); fs.writeFileSync(path.join(dir, '.git', 'config'), 'token'); fs.writeFileSync(path.join(dir, 'node_modules', 'x', 'i.js'), ''); fs.writeFileSync(path.join(dir, '.venv', 'a.py'), '');
       fs.writeFileSync(path.join(dir, 'p.png'), Buffer.from([0x89, 0x50, 0xff, 0x00])); fs.writeFileSync(path.join(dir, 'big.csv'), Buffer.alloc(1024 * 1024 + 1, 65)); fs.writeFileSync(path.join(out, 'secret.txt'), 'secret');
       fs.symlinkSync(out, path.join(dir, 'link'), 'junction');
       const h = P.projectFiles(dir);

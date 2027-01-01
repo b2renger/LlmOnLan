@@ -529,7 +529,6 @@ export function createController(app) {
         // only here, so a broken agent module costs project threads alone.
         const projectId = thread.studio && thread.studio.projectId && mode !== 'continue' ? String(thread.studio.projectId) : '';
         const agentMod = projectId ? await import('../projects/agent.mjs') : null;
-        const modelsMod = projectId ? await import('../projects/models.mjs') : null;
         /** @type {any} */
         let body = null;
         if (!agentMod) {
@@ -557,8 +556,9 @@ export function createController(app) {
         }
         if (app.composer) app.composer.setBusy(true);
         /** @type {Promise<any>[]} */ const first = [];
+        /** What the agent is told after the message, and that no text of the chat keeps: put there by whoever is in `first`. @type {string[]} */ const also = [];
         starting = true;
-        app.bus.emit(EV.STREAM_START, { message: target, first });
+        app.bus.emit(EV.STREAM_START, { message: target, first, also });
         for (const obs of list(SLOTS.STREAM_OBSERVERS)) {
           if (typeof obs.onStart !== 'function') continue;
           try { obs.onStart(target, app); } catch (err) { console.warn(`[lolchat] observer "${obs.id}" onStart threw`, err); }
@@ -605,12 +605,10 @@ export function createController(app) {
         /** @type {{note: string, fix: string|null}|null} */
         let pageFound = null;
         let replySaved = false;
-        const applyPage = () => {
+        const applyPage = async () => {
           if (!pageFound || !target || isDead(threadId)) return;
-          target.pageErrors = pageFound;
-          target.updatedAt = app.now();
-          void repo().putMessage(target);
-          if (app.view && onScreen(threadId)) app.view.upsert(target);
+          const now = await repo().patchMessage(target.id, () => ({ pageErrors: pageFound, updatedAt: app.now() }));   // pinned, or compacted, since
+          if (now && app.view && onScreen(threadId)) app.view.upsert(now);
         };
 
         const paint = () => {
@@ -655,6 +653,15 @@ export function createController(app) {
         const keepCommands = (/** @type {any} */ state) => {
           if (state && state.commands && state.commands.length) target.commands = state.commands.map((/** @type {any} */ { printed: _not, ...c }) => c); else delete target.commands;
         };
+        // Its memory filled up and was compacted meanwhile (VIBE_CONTEXT_PLAN): the figures are kept with the reply, the summary is not.
+        const keepCompacted = (/** @type {any} */ state) => {
+          if (state && state.compacted && state.compacted.length) target.compacted = state.compacted.map((/** @type {any} */ { summary: _not, ...c }) => c); else delete target.compacted;
+        };
+        const showCompacted = (/** @type {any} */ state) => {
+          if (!agentMod || !state || !state.compacted || state.compacted.length === (target.compacted || []).length) return;
+          keepCompacted(state);
+          if (app.view && typeof app.view.compacted === 'function') app.view.compacted(target.id, state.compacted);
+        };
         let askedFor = '';
         const showCommands = (/** @type {any} */ state) => {
           if (!agentMod || !state || !state.commands || !state.commands.length) return;
@@ -670,6 +677,7 @@ export function createController(app) {
           lastState = state;
           showTold(state);
           showCommands(state);
+          showCompacted(state);
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
           if (agentMod) {
@@ -698,7 +706,7 @@ export function createController(app) {
         const calledOff = () => !!(inflight && inflight.stopped) || isDead(threadId);
         if (calledOff()) {
           generation = { abort: () => {}, done: Promise.resolve({ status: 'aborted', abortedBy: 'user' }) };
-        } else if (agentMod && modelsMod) {
+        } else if (agentMod) {
           await Promise.allSettled(first);      // LOL Motion lists the programs that were there: read after the agent's first write, its own would pass for a stranger's
           const asked = path.length ? path[path.length - 1] : null;
           const askedText = String((asked && asked.role === 'user' && asked.content) || '');
@@ -711,24 +719,12 @@ export function createController(app) {
           // "Tell it": a sentence the agent never read (it was stopped, or failed) goes before this message, once.
           const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
-            projectId, threadId, model: model || '',
-            text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')),
+            // The project, the model and the person's switches: what main starts the agent for.
+            ...agentMod.agentNeeds(app.farm, projectId, model || ''), threadId,
+            text: [missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')), ...also].join('\n\n'),
             images,
             recap: agentMod.buildRecap(path.slice(0, -1), subject),
-            // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
-            // gets the farm's own reply limit.
-            maxTokens: modelsMod.profileFor((info && info.underlying) || model, c.replyTokens, info).maxTokens,
-            // "Keep going until done": a person's switch in the Project panel (off by default, forgotten at restart).
-            goal: agentMod.keepGoing(projectId),
-            // "Use the Computer": the same kind of switch, for the Computer's MCP tools.
-            computer: agentMod.useComputer(projectId),
-            // "Let the agent run its code": the same kind of switch, for the tool `run`.
-            run: agentMod.runCode(projectId),
-            // "Let the agent run commands": the same kind of switch, for the tool `command`; each one still waits for a yes.
-            commands: agentMod.runCommands(projectId),
             plan: planned,
-            // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
-            vision: agentMod.seesPictures(app.farm, model || ''),
             told: how.into && Array.isArray(target.told) ? target.told : [],
             onAccepted: () => {
               for (const m of missed.messages) {
@@ -744,13 +740,16 @@ export function createController(app) {
           // VIBE_REDESIGN_PLAN B: the page check's moment, from main's start to its end.
           if (typeof agentMod.onPageChecking === 'function' && generation.turnId) {
             agentMod.onPageChecking(generation.turnId, (/** @type {boolean} */ on) => {
-              if (app.view && typeof app.view.live === 'function') app.view.live(liveId, on ? { phase: 'checking', since: app.now() } : null);
+              if (!app.view || typeof app.view.live !== 'function') return;
+              const now = typeof app.view.liveOf === 'function' ? app.view.liveOf(liveId) : null;
+              if (now && now.phase === 'compacting') return;   // "Compact now" pressed meanwhile: the line is its, to its end
+              app.view.live(liveId, on ? { phase: 'checking', since: app.now() } : null);
             });
           }
           if (typeof agentMod.onPageCheck === 'function' && generation.turnId) {
             agentMod.onPageCheck(generation.turnId, (/** @type {any} */ check) => {
               pageFound = agentMod.pageNote(check);
-              if (replySaved) applyPage();
+              if (replySaved) void applyPage();
             });
           }
         } else {
@@ -796,6 +795,7 @@ export function createController(app) {
           target.changes = generation.state.changes.slice(0, 50);
           target.created = generation.state.created.slice(0, 50);
           keepCommands(generation.state);
+          keepCompacted(generation.state);
           // "Plan first": a plan's reply carries Go ahead and Change the plan (ui/project-panel.mjs); a redo without it does not.
           if (planned) target.planning = true; else delete target.planning;
           // A redo starts with no page note: this turn's check, if any, brings its own.
@@ -863,7 +863,7 @@ export function createController(app) {
         else if (app.view && onScreen(threadId)) app.view.upsert(target);
         app.bus.emit(EV.STREAM_END, { message: target, result: out });
         replySaved = true;
-        applyPage();
+        void applyPage();
         if (app.registry.first(SLOTS.SIBLINGS)) await api.refreshView();
         return out;
       } catch (err) {

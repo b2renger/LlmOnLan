@@ -1,0 +1,7 @@
+{ "title": "Open day", "lang": "en", "width": 1920, "height": 1080, "style": "affiche", "palette": "rouge", "letters": "archivo", "look": true, "shots": [
+  { "id": "01-plane", "name": "The invitation", "seconds": 2.8, "ask": "A paper plane loops round a large disc: it carries the invitation." },
+  { "id": "02-town", "name": "The day", "seconds": 3, "ask": "The plane crosses the town, and the camera flies with it." },
+  { "id": "03-door", "name": "The hours", "seconds": 3, "ask": "People walk to the building, and the camera goes to its door." },
+  { "id": "04-try", "name": "What you do there", "seconds": 3.2, "ask": "Three coloured panels rise one after the other, with somebody busy in each." },
+  { "id": "05-come", "name": "The place", "seconds": 3.6, "ask": "A crowd arrives, and the plane goes over it." }
+] }

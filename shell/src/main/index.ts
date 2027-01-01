@@ -39,6 +39,7 @@ import { createHandWork, installHandWork } from './handWork';
 import { createShotJobs, installShotJobs } from './shotJobs';
 import { blenderShots } from './blenderShots';
 import { KINDS, createOwnBlend, installOwnBlend } from './ownBlend';
+import { createTables, installTables } from './tables';
 import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS, APPS_PATH, findApp, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
@@ -866,6 +867,7 @@ function registerIpc(): void {
                     showItemInFolder: (target: string) => shell.showItemInFolder(target),
                     openPath: (target: string) => shell.openPath(target),
                 },
+                ofTable: (id, rel) => tables.made(id, rel),
             });
         }
         return projectsApi;
@@ -875,7 +877,10 @@ function registerIpc(): void {
     const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object';
 
     ipcMain.handle('lol:projects:root', () => projects().root());
-    ipcMain.handle('lol:projects:list', () => projects().list());
+    // The tables a person gave to their films (tables.ts), beside the projects: those of a film that is gone go now, and each time the films are listed.
+    const tables = createTables({ dataDir: resolveDataDir, projectsRoot: () => path.join(resolveDataDir(), 'LOL Studio Projects'), charts: () => require(path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-chart.mjs')) }); tables.sweep();
+    installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    ipcMain.handle('lol:projects:list', () => { tables.sweep(); return projects().list(); });
     ipcMain.handle('lol:projects:create', (_e, input: unknown) => (
         isObj(input) && isStr(input.name) && isStr(input.kind)
             ? projects().create(input as never) : badArgs));
@@ -904,7 +909,7 @@ function registerIpc(): void {
     const hand = createHandWork({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'hand-work.json'),
-        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); }, tables,
     });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's shot made by ComfyQ (shotJobs.ts, comfyqShots.ts): the same ComfyQ as the chat's, once its door is open (below).
@@ -914,9 +919,9 @@ function registerIpc(): void {
     installShotJobs(createShotJobs({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
         memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
-        makers: { comfyq: comfyqMaker, blender },
+        makers: { comfyq: comfyqMaker, blender }, tables: { ...tables, of: async (id) => tables.of(id) },
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
-    }), comfyqMaker.cards, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    }), comfyqMaker.cards, comfyqMaker.guide, blender.state, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A film's own copy of a Blender file or a 3D model of the person's, picked in this window and nowhere else (ownBlend.ts).
     installOwnBlend(createOwnBlend({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
@@ -939,6 +944,7 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
+                tables,
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),
@@ -978,6 +984,8 @@ function registerIpc(): void {
     };
     const gitTokensFile = () => path.join(app.getPath('userData'), 'git-tokens.json');
     const badStudio = Promise.resolve({ ok: false, code: 'E_ARGS', message: 'bad arguments' });
+    // What a message, or "Compact now", says of the agent it needs: read once, or the two would name two agents.
+    const needsOf = (o: Record<string, unknown>) => ({ projectId: String(o.projectId), model: String(o.model), maxTokens: typeof o.maxTokens === 'number' ? o.maxTokens : undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, commands: o.commands === true, vision: o.vision === true });
     ipcMain.handle('lol:studio:prompt', (_e, o: unknown) => {
         if (!isObj(o) || !isStr(o.projectId) || !isStr(o.threadId) || !isStr(o.model) || !isStr(o.text)) return badStudio;
         if (o.text.length > 100000) return Promise.resolve({ ok: false, code: 'E_ARGS', message: 'This message is too long for the coding agent (100,000 characters at most): put the long part in a file of the project and point to it.' });
@@ -993,7 +1001,7 @@ function registerIpc(): void {
         // DROP_TO_MESSAGE_PLAN: at most 4 pictures, PNG/JPEG/WebP/GIF in base64 (studio.ts checkPictures).
         const images = checkPictures(o.images);
         if (!images) return badStudio;
-        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, run: o.run === true, commands: o.commands === true, plan: o.plan === true, vision: o.vision === true, images });
+        return studio().prompt({ ...needsOf(o), threadId: o.threadId, text: o.text, recap: o.recap as string | undefined, turnId: o.turnId as string | undefined, plan: o.plan === true, images });
     });
     // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
     ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {
@@ -1007,6 +1015,12 @@ function registerIpc(): void {
         return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
+    // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; and the person's Stop of that alone.
+    ipcMain.handle('lol:studio:compact', (_e, o: unknown) => {
+        if (!isObj(o) || !isStr(o.projectId) || !isStr(o.threadId) || !isStr(o.model) || o.threadId.length > 200) return badStudio;
+        return studio().compact({ threadId: o.threadId, ...needsOf(o) });
+    });
+    ipcMain.handle('lol:studio:compact-stop', () => studio().compactStop());
     // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the person's answer to the one on the screen, by its number; can one run here; the list.
     ipcMain.handle('lol:studio:answer', (_e, o: unknown) => (isObj(o) && isStr(o.turnId) && isStr(o.id) && isStr(o.say) ? studio().answer({ turnId: o.turnId, id: o.id, say: o.say }) : badStudio));
     ipcMain.handle('lol:studio:can-command', (_e, id: unknown) => (isStr(id) ? studio().canCommand(id) : badStudio));

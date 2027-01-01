@@ -4,6 +4,7 @@
 // answered by the coding agent, which keeps its own context, so the meter is meant to be hidden there
 // (app/context.mjs recompute). Any change in the farm's state (FARM_CHANGE: seats, load…) repainted it with
 // meter.setCaps(), which showed it again until the next recompute, which runs only when the budget changed.
+// Since 2026-12-31 the agent's own ring takes its place from the first message on (k65); this chat has none.
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
 export default [

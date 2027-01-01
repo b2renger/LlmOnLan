@@ -26,6 +26,9 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   `ENABLE_VERSION_UPDATE_CHECK=false` · `ENABLE_OLLAMA_API=false` · `RAG_FULL_CONTEXT` (**adaptive**:
   `'true'` — whole‑document answers — when the farm's `backend.contextPerSlot` ≥ 24576 or is not advertised,
   else `'false'`; full injection produced hard ContextWindowExceededErrors on small‑context farms) ·
+  `FULL_TEXT_THRESHOLD`=`8000`, on those small farms only: since 0.13.1 Open WebUI sends any file of up to 50,000 characters whole
+  even with `RAG_FULL_CONTEXT=false`, which one file is enough to overflow them; above 8,000 characters it is searched again
+  (`docs/spike/runs/owui_small_farm_check.sh`, **re-run it on every pin bump**; PASS on 0.14.3, 2026-12-31) ·
   `RAG_SYSTEM_CONTEXT` (the same as `RAG_FULL_CONTEXT`; owner 2026-11-20: a whole document goes at the end of the
   system message, the same bytes every turn, so the farm reads it once per chat instead of at every question:
   0.13–0.15 s instead of 5.3 s for the 2nd and 3rd questions about ~100k tokens on 0.13.3; passages in retrieval mode

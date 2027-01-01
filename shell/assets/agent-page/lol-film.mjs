@@ -3,13 +3,16 @@
 // A film is a list, film.json, and one file a shot. The project's index.html is one line that loads this file, and nobody
 // edits it. This file reads the list, loads each shot by itself, and gives them to lol-motion.mjs:
 //
-//   film.json            { "title", "lang", "width", "height", "style", "palette", "letters", "sound", "shots": [
+//   film.json            { "title", "lang", "width", "height", "style", "palette", "colors", "letters", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
+//                         "colors": { "ground", "ink", "a", "b", "c" }, each '#rrggbb', are a person's own, in the place of the palette (lol-colours.mjs);
 //                         a line's "black": 0.5 ends its shot in black, in half a second, whoever made it; the shot's own file may say it too, and is heard first
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
 //                        or export default (k) => ({ things(t, seconds) { … }, words, ground … }): lol-stage.mjs places the camera and draws it
 //   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
 //                        pictures the camera goes slowly, and Blender's ("maker": "blender"); a card while they have made none
+//   "chart": { … }       or no file at all: a line with a chart is drawn from a table the person gave (lol-chart.mjs). The table is on this computer
+//                        only, its rows go to nobody, and what is wrong with one is said with the names of its columns
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
 //                        over it), when its line says "effect": true, "over": true. The shot under them is still made and made again
 //
@@ -21,6 +24,7 @@
 // stopped where it is, or `by` pictures from the moment `at`, and that picture, for a person who marks it.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
+import { FIVE, readColors } from './lol-colours.mjs';
 
 const FR = /^fr/i.test(document.documentElement.lang || '');
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
@@ -68,13 +72,17 @@ async function drawing(at) {
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
 
+/** Lent to this page as it is opened, for a film with a table: what is read with it, before the program of a shot is loaded (src/main/studio.ts ▸ fileServer). '' on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || ''); const TABLE = KEY ? `/lol-table/${KEY}/` : '/lol-table/';
+/** Where a file of the film is, or null. One that was made of the person's table, by a card of ComfyQ, is known by its bytes, whatever its name and its line say now (src/main/tables.ts): LlmOnLan's server gives it at another address, to this file and to no program of a shot, and `own` says what may be said of it. @param {string} at @returns {Promise<{at: string, own?: () => string}|null>} */
+const where = (at) => fetch(at, { method: 'HEAD' }).then((r) => (r.ok ? { at } : r.status === 403 ? { at: `${TABLE}${at}`, own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : null), () => null);
+
 /** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
 async function byHand(s, name) {
   let why = '';
-  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
+  /** @type {any} */ let own; const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { const at = `shots/${s.id}/${file}`; try { const w = await where(at); if (w && w.own) own = w.own; return await open(w ? w.at : at); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
   const fx = s.effect === true ? await get('effect.mp4', clip) : null; const top = s.over === true ? await get('over.webp', drawing) : null;
   if (!fx && !top) return { why };
-  return { why, lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
+  return { why, ...(own ? { own } : {}), lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
     hand: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o, /** @type {() => any} */ draw, /** @type {number} */ all) => {
       if (fx) g.drawImage(await fx.at(Math.min(t, fx.seconds - 0.001)), 0, 0, o.width, o.height); else await draw();
       if (!top || all < 2) return;
@@ -83,22 +91,34 @@ async function byHand(s, name) {
     } };
 }
 
-/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name */
-async function load(line, k, i, name) {
+/** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
+async function charted(s, k, i, name, lang) {
+  const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`${TABLE}${id}.json?shot=${i}&lang=${lang}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
+  if (!table || (!table.drawn && (!Array.isArray(table.columns) || !Array.isArray(table.rows)))) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
+  // `drawn`: this page is on the network, and gets what the chart shows.
+  const d = table.drawn ? received(table.drawn, FR) : chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
+  return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
+}
+
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang @param {() => any} ready it has what it plays of the film, but its program: wait for the others */
+async function load(line, k, i, name, lang, ready) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
   const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
-  const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (shots/${s.id}/${s.file || 'shot.mjs'}) : ${why}` : `Shot “${name}” (shots/${s.id}/${s.file || 'shot.mjs'}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
+  const its = s.chart ? 'film.json, "chart"' : `shots/${s.id}/${s.file || 'shot.mjs'}`; const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (${its}) : ${why}` : `Shot “${name}” (${its}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
+  if (s.chart && typeof s.chart === 'object') { /** @type {any} */ const c = await charted(s, k, i, name, lang).catch(() => { const why = FR ? 'Le graphique n\'a pas pu être dessiné.' : 'The chart could not be drawn.'; return { ...base, seconds: base.seconds || 5, ...card(name, why, true), own: () => '', state: 'made', why }; }); return c.broken ? wrong(c.broken) : c; }
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
   const theirs = s.maker === 'comfyq' || s.maker === 'blender';
-  const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  const there = !theirs || s.file ? await where(at) : null;
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
-    const m = await import(new URL(at, document.baseURI).href);
+    if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    await ready(); const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
@@ -106,17 +126,24 @@ async function load(line, k, i, name) {
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
 }
 
+// 3D stopped for some minutes: LOL Motion says it, and nothing is said of the check, which would be sent to the agent; the film loads itself anew (lol-shapes.mjs ▸ rests).
+const resting = () => !!(/** @type {any} */ (globalThis).lolRests); addEventListener('lol-rests', () => tell({ rests: true }));
 async function start() {
   const r = await fetch('film.json'); if (!r.ok) throw new Error(FR ? 'film.json n\'est pas dans le projet.' : 'film.json is not in the project.');
   /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
   const rows = Array.isArray(list.shots) ? list.shots.filter((/** @type {any} */ s) => s && typeof s === 'object') : [];
-  let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  const own = readColors(list.colors); if (own.wrong) say(`film.json: "colors": "${own.wrong}"${own.is ? ` (${own.is})` : ''} ${FR ? "n'est pas une couleur" : 'is not a colour'}: ${FIVE.map((x) => `"${x}"`).join(', ')}, '#rrggbb'.`);
+  let k; try { k = style(list.style || 'affiche', { palette: list.palette, letters: list.letters, colors: own.five || undefined }); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  // No program is loaded before every shot has read what it plays of a table, and the key is given back: it would read it too, and draw it, or say it in an error, for the farm's model.
+  let left = rows.length; /** @type {(v?: any) => void} */ let all = () => {}; const read = new Promise((r) => { all = r; }).then(() => KEY && fetch(`${TABLE}read`)).catch(() => null);
+  const one = (/** @type {any} */ s, /** @type {number} */ i) => { let said = false; const ready = () => { if (!said) { said = true; left -= 1; if (!left) all(); } return KEY ? read : null; }; return load(s, k, i, once[i], lang, ready).finally(ready); };
+  let shots = rows.length ? await Promise.all(rows.map(one)) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
-  if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex });
+  if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });
   const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
   if (parent === window) return;
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));
@@ -124,13 +151,13 @@ async function start() {
   f.heard = (/** @type {number} */ t) => tell({ at: t });
   addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
     const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
-    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '' } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
+    const p = m && m.still; if (p) f.still(Math.round(Number(p.by)) || 0, typeof p.at === 'number' ? p.at : undefined).then((/** @type {any} */ r) => tell({ still: { n: p.n, at: r ? r.at : 0, url: r ? r.url : '', ...(r && f.own(r.at) ? { chart: true } : {}) } }), () => tell({ still: { n: p.n, at: 0, url: '' } }));
     const one = m && m.shoot; const i = one ? of.findIndex((/** @type {any} */ s) => s.id === one.id) : -1;
     if (i >= 0) (one.what === 'pictures' ? f.pictures(i, 12) : f.make({ only: i }).then((/** @type {Blob} */ b) => [b])).then((/** @type {Blob[]} */ l) => Promise.all(l.map((b) => b.arrayBuffer()))).then((/** @type {ArrayBuffer[]} */ files) => tell({ shot: { n: one.n, files } }, files), (/** @type {any} */ e) => tell({ shot: { n: one.n, files: [], why: String((e && e.message) || e) } }));
   });
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;
-  tell({ faults: f.faults.map(String), checked: true });
+  if (!resting()) tell({ faults: f.faults.map(String), checked: true });
 }
-start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); tell({ faults: [String((e && e.message) || e)], checked: true }); });
+start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); if (!resting()) tell({ faults: [String((e && e.message) || e)], checked: true }); });
