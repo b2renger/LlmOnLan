@@ -123,7 +123,7 @@ export function bounds(s) { let [a, b, c, d] = [1e9, 1e9, -1e9, -1e9]; for (cons
 export function rests() {
   const w = /** @type {any} */ (globalThis);
   if (!w.lolRests) { w.lolRests = setInterval(() => { if (document.createElement('canvas').getContext('webgl2')) location.reload(); }, 5000); w.dispatchEvent(new Event('lol-rests')); }
-  return new Error(/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'la 3D de cet ordinateur est arrêtée pour quelques minutes : il n\'y a rien à changer dans ce plan, le film revient tout seul.' : 'the 3D of this computer has stopped for a few minutes: there is nothing to change in this shot, the film comes back by itself.');
+  return Object.assign(new Error(/^fr/i.test(document.documentElement.lang || navigator.language || '') ? 'la 3D de cet ordinateur est arrêtée pour quelques minutes : il n\'y a rien à changer dans ce plan, le film revient tout seul.' : 'the 3D of this computer has stopped for a few minutes: there is nothing to change in this shot, the film comes back by itself.'), { ours: true });
 }
 /** To call BEFORE 3D is asked for on this canvas: getContext only answers null, its reason comes in an event. What it returns, once refused: the error to throw, or null for a window that has no 3D at all.
  * @param {HTMLCanvasElement} canvas @returns {() => Error|null} */
