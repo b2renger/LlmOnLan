@@ -331,7 +331,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   9. Press **Look in a folder…** on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
   10. In **LOL Chat**, a note with a date and a room that only you know (*Notes* ▸ **New Note**). If you have a knowledge base there (*Workspace* ▸ *Knowledge*), keep it in mind.
   11. Back in the project of LOL Vibe, **⋯** ▸ **Documents…**: tick **LOL Chat's notes and workspace**. Ask for the date of step 10, then something that is in your knowledge base. Expected: both right, and each answer names the note or the document.
-  12. Ask *“Add a line to that note: bring an apron”*. Expected: it says that it cannot, or does it somewhere else than in the note. Open the note in LOL Chat: not a letter changed.
+  12. Ask *“Add a line to that note: bring an apron”*. Expected: it says that it can only read the note, and gives you the words to put in yourself. Open the note in LOL Chat: not a letter changed.
   13. Untick it, and ask for the date again. Expected: it does not know it any more.
   *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
 

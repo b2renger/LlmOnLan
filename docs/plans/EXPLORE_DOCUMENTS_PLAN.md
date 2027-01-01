@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. The whole French bench is done: nine in ten are asked for, and Qwen4 has 45 of 46, Muse Glimmer 1.5 46 of 46. Left before that: the whole test runs. **Step 4 is built too** ([here](#step-4-as-it-is-built)): the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. The whole French bench is done: nine in ten are asked for, and Qwen4 has 45 of 46, Muse Glimmer 1.5 46 of 46. Left before that: the whole test runs. **Step 4 is built too** ([here](#step-4-as-it-is-built)), and measured in the client's own window on 2 January: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -231,7 +231,29 @@ Tutorial 75 shows it. What is not as settled above, or was missing from it:
 | Time for one request | 11 to 93 ms, 36 in the middle |
 | The notes, before and after | The same, to the letter, with the same dates, and as many |
 
-For this table the question was carried by a stand-in for Open WebUI's page, and the vectors of the knowledge base by another.
+For this table the question was carried by a stand-in for Open WebUI's page, and the vectors of the knowledge base by another. **In the client's own window**, with the real page and the farm's own vectors (2027-01-02, Qwen4, by real clicks on a hidden window):
+
+| In the client's own window | Result |
+|---|---|
+| The six questions, asked in two runs | **6 of 6 right**, 9 to 21 seconds; then **6 of 6**, 12 to 29 seconds |
+| A question with the switch off | It does not know, and says so, in both runs |
+| *"Add a line to my note"*, with the words kept (below) | 17 seconds and 2 steps: it has no tool for that, and here is the line to put in |
+| The *Agent* box, a question on a note and on a document | Right in both runs, 8 seconds |
+| LOL Chat with nothing in it | The agent says so, six times of six, and so does the box. Once it then answered from memory, said so, and was wrong |
+| The switch pressed while LOL Chat starts | It stays off: *"It may still be starting: try again in a moment."* Once started, it goes on at the first press, even if LOL Chat was never opened |
+| The notes, before and after | The same, with the same dates, and as many |
+| Where a note's words are on the computer afterwards | In the saved answers of LOL Vibe, in the agent's own record of the project, and in Open WebUI, where the note is. Switching off takes the agent's record away (checked with no window) |
+
+**The words that say "only read" were chosen by a measure.** In the window, a first "add a line to my note" took 104 seconds and 13 steps: the agent looked for the note as a file of the project. Four wordings (a fifth was left after four requests), on Qwen4 with no window, each request in a project of its own:
+
+| What the tool says of the notes | Asked to write: says it can only read, makes no file | The knowledge base question, asked by *"Cherche dans mes connaissances"* |
+|---|---|---|
+| Nothing (the first words) | 6 of 6, 13 to 23 s; five times it also looked among the files of the project | 6 of 6 |
+| "They can only be read: no tool of yours changes them" | 3 of 5: twice it made a file and called it the note | 1 of 1 |
+| The same, with what to say and "when the person speaks of their notes, look here first" | 6 of 6, 9 to 15 s | 5 of 7: twice it did not look, and answered from memory |
+| **The same, with "their notes, their documents or their knowledge" (kept)** | **6 of 6, 7 to 19 s**; once it also looked among the files | **6 of 6** |
+
+With the words kept, the five other questions asked twice: 10 of 10. So what the words kept gain is time: the first ones were right too. These are small numbers.
 
 Not tried: a Mac; Muse Glimmer 1.5; hundreds of notes; a knowledge base linked to an outside service; a real new version of Open WebUI (a stand-in with a tool renamed switches it off, as it must).
 

@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:44), by night: **LOL Chat's notes, asked in the client's own window; "only read" in words that work** (branch `notes-words`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday without a window. Now in the real client, by real clicks, with the real Open WebUI page and the farm's own vectors, on Qwen4:
+
+- **The six questions: 6 of 6 right, twice** (9 to 21 s, then 12 to 29 s). The *Agent* box is right twice, in 8 s. With the switch off, the agent says that it does not know. The notes were as they were, dates included.
+- **"Add a line to my note" took 104 s and 13 steps:** the agent looked for the note as a file of the project. A first correction (*"they can only be read"*) was worse: twice in five it made a file and called it the note. A second one sent it to the tool for *notes* only, and twice in seven a question on a knowledge base was answered from memory. The words kept (`studio.ts` ▸ `ONLY_READ`) name notes, documents and knowledge, and say what to answer: 6 of 6, and 17 s in the window. The first words were right too, 6 of 6 when asked again: what is gained is time. The table is in the plan.
+- **Pressed while LOL Chat starts**, the switch stays off and now says what to do: *"It may still be starting: try again in a moment."*
+- **The agent's own record holds what it read**, compressed (`session.v4.jsonl.zstd`): a search of the files for a word of the note does not see it. Unpacked, it is there, and it goes with the switch.
+
+Checked: units of five files, 165 passed; lint; k72 and k74 by real clicks, with main joined. Not checked: a Mac, Muse Glimmer 1.5 on notes, a folder and LOL Chat together with the new words.
+
 ## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
 
 - **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`
