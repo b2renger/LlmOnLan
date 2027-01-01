@@ -27,6 +27,9 @@ const isLink = (abs: string): boolean => { try { return fs.lstatSync(abs).isSymb
 /** One that leads to a folder, or nowhere: it has nothing to read, so it is in no version. */
 const emptyLink = (abs: string): boolean => { try { return isLink(abs) && !fs.statSync(abs, { throwIfNoEntry: false })?.isFile(); } catch { return true; } };
 
+/** What git keeps of a name: of a link, where it leads. Its file's content was compared with that, and each reply made a version. */
+const asKept = (abs: string): Buffer => (isLink(abs) ? Buffer.from(fs.readlinkSync(abs).replace(/\\/g, '/')) : fs.readFileSync(abs));
+
 async function ensureRepo(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) await git.init({ fs, dir, defaultBranch: 'main' });
 }
@@ -102,7 +105,7 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (work === 0 || (stage === 0 && head.has(filepath) && await git.isIgnored({ fs, dir, filepath }))) { if (head.has(filepath)) remove.push(filepath); continue; }
         if (emptyLink(path.join(dir, filepath))) continue;
         let object: Buffer;
-        try { object = fs.readFileSync(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
+        try { object = asKept(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
         const { oid } = await git.hashBlob({ object });
         if (head.get(filepath) !== oid) add.push(filepath);
     }

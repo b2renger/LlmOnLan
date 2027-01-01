@@ -131,6 +131,15 @@ export default (test) => {
     await assert.rejects(G.restore(dir, v1), /“b\.txt” is a link/); assert.equal(fs.readFileSync(path.join(away, 'a.txt'), 'utf8'), 'not of the project');
   });
 
+  test('project git: a link to a file that did not change makes no version; one that leads elsewhere does', async () => {
+    const dir = tmp('same-link'); const away = tmp('linked'); const at = path.join(dir, 'l.txt'); for (const n of ['a.txt', 'b.txt']) fs.writeFileSync(path.join(away, n), n);
+    try { fs.symlinkSync(path.join(away, 'a.txt'), at, 'file'); } catch (e) { console.log(`     (no link to a file on this computer: ${e.code})`); return; }
+    const v1 = await G.commitAll(dir, 'Agent: a link', G.AGENT); assert.match(v1, G.OID_RE);
+    assert.equal(await G.commitAll(dir, 'Agent: an answer only', G.AGENT), null, 'nothing changed: the same link');
+    fs.writeFileSync(path.join(away, 'a.txt'), 'the other place changed'); assert.equal(await G.commitAll(dir, 'Agent: an answer only', G.AGENT), null, 'what it leads to is not the project\'s');
+    fs.unlinkSync(at); fs.symlinkSync(path.join(away, 'b.txt'), at, 'file'); assert.match(await G.commitAll(dir, 'Agent: another place', G.AGENT), G.OID_RE);
+  });
+
   test('project git: what History would lose is named, by content and not by name', async () => {
     const dir = tmp('lost'); const put = (n, body) => fs.writeFileSync(path.join(dir, n), body);
     put('.gitignore', '*.key\n'); put('a.txt', 'A'); put('my.key', 'K'); await G.commitAll(dir, 'You: first', G.PERSON);

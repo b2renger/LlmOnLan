@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (04:35), by night: **LOL Vibe: a link to a file no longer makes a version at every reply** (branch `next-240`, for the version after v0.2.39)
+
+Filed by the commands' work: in a project with a link to a file (a Mac, or Windows in developer mode), every reply made a version of a project that
+had not changed, so History filled with the same thing. `commitAll` compared the content of the file the link leads to with what git keeps of a link,
+which is the address; they never match. It reads a link as git does now (`asKept`, projectGit.ts). The test makes a link, a reply that changes nothing,
+a change in the other place, then a link that leads elsewhere: red before (a version for nothing), green after; the 14 tests of the history pass.
+*Left as it is:* Go back still stops at a project that has such a link, and says which one.
+
 ## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
 
 - **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
