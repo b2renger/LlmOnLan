@@ -110,7 +110,7 @@ export function mountDocs(host, o) {
     const ol = make('ol', 'docs-steps');
     t.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => {
       const li = make('li'); li.append(rich(Array.isArray(s) ? s[0] : s)); const at = `${t.id}.${i + 1}`; const { show, rings } = o;
-      if (show && rings && rings[at]) { const b = button('Show me', 'docs-btn docs-show-me', () => show(at)); b.setAttribute('aria-label', `Show me step ${i + 1}`); li.append(b); }
+      if (show && rings && (rings[at] || (o.where === 'tab' && at in rings))) { const b = button('Show me', 'docs-btn docs-show-me', () => show(at)); b.setAttribute('aria-label', `Show me step ${i + 1}`); li.append(b); }
       if (Array.isArray(s)) li.append(words(s[1])); ol.append(li);
     });
     kids.push(ol);

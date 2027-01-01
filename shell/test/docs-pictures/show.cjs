@@ -1,6 +1,6 @@
 'use strict';
-// "Show me" in the real client (COMPUTER_USE_PLAN §1): every button of it is pressed, in the Docs tab then in the Docs' own window, and the
-// ring must be around the thing the step names, with nothing over it. Run by run.cjs --show <folder for the pictures>. → the number of faults.
+// "Show me" in the real client (COMPUTER_USE_PLAN §1): the button of every step that can be reached from anywhere is pressed, in the Docs tab then in the
+// Docs' own window (the steps on a screen of their own: run.cjs --rings), and the ring must be around the thing the step names, with nothing over it. Run by run.cjs --show <folder for the pictures>. → the number of faults.
 const fs = require('fs'); const path = require('path');
 
 module.exports = async ({ w, page, view, inMain, sleep, out }) => {
@@ -17,12 +17,18 @@ module.exports = async ({ w, page, view, inMain, sleep, out }) => {
     const shot = async (name) => fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from((await w.cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     const gone = () => w.until(() => !document.querySelector('.docs-show') && 1, 3000);
     const run = async (docs, from) => {
-        for (const [at, ring] of Object.entries(RINGS)) {
+        const all = Object.entries(RINGS); const own = all.findIndex(([at]) => at === 'connect.2'); if (own < 20) throw new Error('the table has another order');
+        for (const [at, ring] of all.slice(0, own)) {
             const [id, n] = at.split('.'); const t = TUTORIALS.find((x) => x.id === id); const sel = Array.isArray(ring) ? ring[0] : ring;
             try {
                 await w.ev(() => { if (!document.querySelector('#prefs-backdrop').classList.contains('hidden')) document.querySelector('#prefs-close').click(); });
                 if (from === 'tab') { await view('docs'); await docs.click('.docs-line', t.title); } else { await docs.ev(() => document.querySelector('.docs-home').click()); await docs.click('.docs-link', t.title).catch(() => docs.ev((i) => { localStorage.setItem('lol:docs', i); location.reload(); }, id)); await sleep(500); }
+                if (!sel && from === 'window') { const none = await docs.ev((i) => !document.querySelector(`.docs-steps > li:nth-child(${i}) .docs-show-me`), n); if (!none) bad += 1; console.log(`${from} ${at.padEnd(16)} ${none ? 'yes  no button: the picture is in this window' : 'NO: a button for nothing'}`); continue; }
                 await docs.click(`.docs-steps > li:nth-child(${n}) .docs-show-me`);
+                if (!sel) {      // in Open WebUI: its tab and the tutorial's picture
+                    await w.until(() => { const i = document.querySelector('.docs-card img'); return i && i.naturalWidth > 100 && 1; }, 5000); const ok = await w.ev(() => document.body.dataset.view === 'owui' && document.querySelector('.docs-ring').hidden); await shot(`${from}-${at}`);
+                    if (!ok) bad += 1; console.log(`${from} ${at.padEnd(16)} ${ok ? 'yes  its picture' : 'NO: not LOL Chat with a picture'}`); await w.key('Escape', 'Escape', 27); await gone(); continue;
+                }
                 const r = await w.until(look, 9000, sel); await sleep(250); const s = await w.ev(look, sel); await shot(`${from}-${at}`);
                 const sentence = (Array.isArray(t.steps[n - 1]) ? t.steps[n - 1][0] : t.steps[n - 1]).replace(/\*\*|__|`/g, '');
                 const no = [!s && 'the ring went away', s && s.no, s && s.n !== n && `the number ${s.n}`, s && !s.in && 'not around it', s && !s.near && 'larger than it', s && !s.under && `under ${s.on}`, s && s.over && 'its card is over it', from === 'tab' && s && !s.card.includes(sentence) && 'no sentence', from === 'window' && s && s.card && 'a card'].filter(Boolean);

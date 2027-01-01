@@ -68,10 +68,13 @@ export default (/** @type {any} */ test) => {
     const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
     const walk = (/** @type {string} */ d) => /** @type {string[]} */ (fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : /\.mjs$/.test(e.name) ? [path.join(d, e.name)] : [])));
     const code = [...walk(path.join(SHELL, 'renderer', 'chat')), path.join(SHELL, 'renderer', 'app.js')].map((f) => fs.readFileSync(f, 'utf8')).join('\n') + html;
+    const parts = walk(path.join(SHELL, 'renderer', 'chat', 'graph', 'parts')).map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\r/g, '');
     const bad = [];
     for (const [at, ring] of Object.entries(RINGS)) {
       const [id, n] = at.split('.'); const t = TUTORIALS.find((x) => x.id === id); if (!t || !t.steps[Number(n) - 1]) { bad.push(`${at}: no such step`); continue; }
       const sel = Array.isArray(ring) ? ring[0] : ring;
+      if (!sel && !(t.tab === 'owui' && fs.existsSync(path.join(SHELL, 'renderer', 'docs', 'img', `${id}.webp`)))) bad.push(`${at}: no ring and no picture`);
+      for (const [, name] of sel.matchAll(/data-type="([\w-]+)"/g)) if (!parts.includes(`\n  type: '${name}',`)) bad.push(`${at}: no box of type ${name}`);      // the Text box is a `note`
       for (const [, name] of sel.matchAll(/#([\w-]+)/g)) if (!html.includes(`id="${name}"`) && !code.includes(`'${name}'`)) bad.push(`${at}: #${name}`);
       for (const [, name] of sel.matchAll(/\.([a-z][\w-]+)/g)) if (!new RegExp(`['"\\s]${name}['"\\s]`).test(code) && !(code.includes(`${name.slice(0, name.lastIndexOf('-') + 1)}\${`) && code.includes(`'${name.slice(name.lastIndexOf('-') + 1)}'`))) bad.push(`${at}: .${name}`);
       for (const [, name] of sel.matchAll(/data-[a-z]+="([\w-]+)"/g)) if (!code.includes(`'${name}'`)) bad.push(`${at}: ${name}`);
