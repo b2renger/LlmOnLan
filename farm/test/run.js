@@ -10718,12 +10718,12 @@ const homePc = { gpu: 'NVIDIA GeForce RTX 4070', computeCap: '8.9', driver: '591
 
 test('Strata: pinned files, each with its size and sum, never "latest"; offered only where it was tried, else the sentence that says why', () => {
     const s = require('../src/strata');
-    for (const a of [s.CONTROL, s.ENGINE, ...s.FILES]) {
+    for (const a of [s.CONTROL, ...s.LIBRARY.flatMap((m) => [m.engine, ...m.files])]) {
         assert.ok(/^[0-9a-f]{64}$/.test(a.sha256) && a.bytes > 0, a.file);
         if (a.url) assert.ok(a.url.startsWith('https://github.com/Niko1221/Strata/releases/download/v') && a.url.endsWith(`/${a.file}`) && !/latest/.test(a.url), a.url);
-        else assert.ok(/^[0-9a-f]{40}$/.test(a.rev) && require('../src/basaltSetup').packUrl(a).includes(`/${s.HUB.repo}/resolve/${s.HUB.rev}/${a.file}`), a.file);
+        else assert.ok(/^[0-9a-f]{40}$/.test(a.rev) && require('../src/basaltSetup').packUrl(a).includes(`/${a.repo}/resolve/${a.rev}/${a.file}`), a.file);
     }
-    assert.equal(Math.round(s.DOWNLOAD_BYTES / 1e9), 36, 'the size the panel and the docs say');
+    assert.deepEqual(s.LIBRARY.map((m) => Math.round(s.missingBytes(path.join(os.tmpdir(), 'lol-no-strata'), m) / 1e9)), [36, 39, 15], 'the sizes the panel and the docs say');
     const why = (over, platform = 'win32', arch = 'x64') => s.whyNot({ ...homePc, ...over }, platform, arch);
     assert.equal(why({}), null);
     assert.equal(why({ vramGb: 8, ramGb: 63 }), null, 'an 8 GB card in a 64 GB computer, which reads 63 or 64');
@@ -10737,6 +10737,16 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
     assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
     assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
     assert.deepEqual([s.maxSeatsFor({ vramGb: 8 }), s.maxSeatsFor({ vramGb: 10 }), s.maxSeatsFor({ vramGb: 12 }), s.maxSeatsFor({ vramGb: 96 })], [4, 4, 8, 8], 'eight people do not fit on a card of 8 or 10 GB');
+    // The two others: Nano as much memory as Qwen4, and four people at most, whatever the card; Glimmer a computer with 32 GB.
+    const [qwen, nano, glimmer] = s.LIBRARY;
+    assert.deepEqual(s.LIBRARY.map((m) => m.id), ['qwen4-35b-a3b', 'mistral-5-nano', 'muse-glimmer-1.5-30b'], 'Basalt\'s names for them');
+    assert.deepEqual(s.LIBRARY.map((m) => m.label), ['Qwen4 35B-A3B · Strata', 'Mistral 5 Nano · Strata', 'Muse Glimmer 1.5 30B · Strata']);
+    const small = (m) => s.whyNot({ ...homePc, ramGb: 31 }, 'win32', 'x64', m);
+    assert.ok(/^Qwen4 35B-A3B needs a computer with 64 GB/.test(small(qwen)) && /^Mistral 5 Nano needs a computer with 64 GB/.test(small(nano)), small(nano));
+    assert.equal(small(glimmer), null);
+    assert.match(s.whyNot({ ...homePc, ramGb: 16 }, 'win32', 'x64', glimmer), /^Muse Glimmer 1\.5 30B needs a computer with 32 GB/);
+    assert.deepEqual([8, 12, 96].map((vramGb) => s.maxSeatsFor({ vramGb }, nano)), [4, 4, 4]);
+    assert.deepEqual([8, 12, 96].map((vramGb) => s.maxSeatsFor({ vramGb }, glimmer)), [4, 8, 8]);
 });
 
 test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {
@@ -10745,23 +10755,43 @@ test('Strata: its command and its environment. This computer only, no window ope
     const a = s.launchArgs(strataBlock({ parallel: 3, vision: false }, root).external, { reserveMib: 1536.4 });
     const val = (n) => a[a.indexOf(n) + 1];
     assert.deepEqual([val('--parallel'), val('--context'), val('--vision'), val('--access'), val('--port'), val('--vram-reserve-mib')], ['3', '32768', 'off', 'local', '8782', '1536']);
-    assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
+    assert.equal(val('--model-path'), path.join(root, 'models', 'Qwen4-35B-A3B-Balanced.strata'));
+    // Qwen4's command, word for word what a farm of before the three sent: a farm that has it is left alone.
+    assert.deepEqual(a, [path.join(root, 'app', 'strata.py'), 'launch', '--model-path', path.join(root, 'models', 'Qwen4-35B-A3B-Balanced.strata'), '--data-dir', path.join(root, 'data'), '--no-tui', '--yes', '--restart',
+        '--parallel', '3', '--context', '32768', '--vision', 'off', '--ple', 'q4', '--drafting', 'mtp', '--tune', 'skip', '--access', 'local', '--no-api-key', '--port', '8782', '--vram-reserve-mib', '1536',
+        '--set', `session-min-free-mib=${2 ** 30}`, '--set', 'prefill=auto']);
     assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
     assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
     // No conversation on the disk (from 0.2.47 on, Strata gives its engine a folder for them): a petabyte must stay free first, inside what its engine reads (an int64 of bytes).
     assert.match(val('--set'), /^session-min-free-mib=\d+$/);
     const mib = Number(val('--set').split('=')[1]); assert.ok(mib * 2 ** 20 >= 2 ** 50 && mib * 2 ** 20 < 2 ** 63, String(mib));
     assert.equal(a[a.indexOf('prefill=auto') - 1], '--set', 'the engine chooses how much it reads at once: fixed by 0.2.48, eight people waited three times longer');
-    assert.deepEqual(['strata serve: conversation cache: no SSD tier: the disk is full', 'strata serve: conversation cache: SSD tier in C:\\x\\1, up to 32768 MiB', 'no SSD tier', ''].map(s.diskTier), ['off', 'on', null, null]);
+    assert.deepEqual(['strata serve: conversation cache: no SSD tier: the disk is full', 'strata serve: conversation cache: SSD tier in C:\\x\\1, up to 32768 MiB', 'no SSD tier', ''].map((l) => s.diskTier(l)), ['off', 'on', null, null]);
+    // The two others: none of Qwen4's own switches, a name of their own for what Strata saves of a start (the same build: it would stop the second), and how each is told to keep no conversation.
+    const [, nano, glimmer] = s.LIBRARY;
+    const other = (m, over = {}) => s.launchArgs({ ...strataBlock({ parallel: 8, ...over }, root).external, strata: { root, port: 8782, model: m.id } }, { reserveMib: 1536, reader: 'cpu' });
+    for (const m of [nano, glimmer]) {
+        const x = other(m); const v = (n) => x[x.indexOf(n) + 1];
+        assert.ok(!x.includes('--ple') && !x.includes('--drafting') && !x.some((y) => /^(session-min-free-mib|prefill)=/.test(y)), x.join(' '));
+        assert.deepEqual([v('--mtp'), v('--name'), v('--vision'), v('--access')], ['off', m.id, 'cpu', 'local'], m.id);
+        assert.equal(v('--model-path'), path.join(root, 'models', m.id, m.files[0].file), 'in a folder of its own');
+    }
+    assert.deepEqual([nano, glimmer].map((m) => other(m)[other(m).indexOf('--parallel') + 1]), ['4', '8'], 'Nano\'s engine refuses five');
+    assert.deepEqual([other(nano).includes('--vram-reserve-mib'), other(glimmer).includes('--vram-reserve-mib'), other(glimmer).includes('kv-spill-dir=0')], [true, false, true], 'Glimmer\'s engine has no such switch: it is told by GLIMMER_VRAM_GIB');
+    const says = (m, ...lines) => lines.map((l) => s.diskTier(l, m));
+    assert.deepEqual(says(nano, '[ncx] READY: trunk 2.50 GiB', '[ncx] E12 DSA cold-KV SSD spill ON (auto)\n[ncx] READY: trunk', '[ncx] FULL+long-ctx: full 4096 cells in pinned RAM+SSD, kv=q8_0\n[ncx] READY: trunk', '[ncx] experts: SSD tier', 'strata serve: conversation cache: no SSD tier'), ['off', 'on', 'on', null, null]);
+    assert.deepEqual(says(glimmer, '[glimmer] ready: arch=A kv_global=q8_0(res=13/13,host_mib=0.0,hm=0,ssd_tier2_mib=0.0,spill=0) kv_swa', '[glimmer] ready: arch=A kv_global=q8_0(res=2/13,host_mib=9.0,hm=0,ssd_tier2_mib=64.0,spill=1) kv_swa', '[glimmer] image disk cache: 0 picture(s)\n[glimmer] ready: a(b,spill=0)', '[glimmer] load'), ['off', 'on', 'on', null]);
     const plan = (vision, parallel, gb, plugins) => { const p = s.cardPlan({ vision, parallel }, gb, plugins); return [p.reader, p.reserveMib]; };
     assert.deepEqual([plan(true, 2, 8), plan(true, 8, 12), plan(false, 1, 12), plan(true, 4, 24), plan(true, 4, 96, 2)], [['cpu', 1280], ['cpu', 2240], ['off', 1280], ['gpu', 3200], ['gpu', 5248]], 'its engine takes more for each person, and does not count its own picture reader nor the plugins: the farm keeps their room');
+    assert.deepEqual([s.cardPlan({ vision: true, parallel: 4 }, 24, 2.5).cardGib, s.cardPlan({ vision: true, parallel: 4 }, 8, 9).cardGib], [21.5, 4], 'Glimmer is told the card without the plugins\' share, never under the 4 GB it reads');
     assert.equal(s.launchArgs(strataBlock().external, { reader: 'cpu' })[s.launchArgs(strataBlock().external).indexOf('--vision') + 1], 'cpu', 'a small card is kept for the model: pictures are read by the processor');
     assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8'), /strataMod\.start\(ex, \{ \.\.\.strataMod\.cardPlan\(ex, hw\.vramGb, plugins\)/);
-    const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
-    assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
+    const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', NCX_KV_SSD_SPILL_CAP_MIB: '64', GLIMMER_PROFILE: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
+    assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|NCX_KV_SSD_SPILL_CAP_MIB|GLIMMER_PROFILE|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
     assert.equal(env.Path, 'C:/Windows', 'the rest of the environment as it is');
     for (const k of ['STRATA_HOME', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP']) assert.ok(env[k].startsWith(root), k);
     assert.deepEqual([env.STRATA_UPDATE_CHECK, env.STRATA_NO_AUTO_UPDATE], ['0', '1'], 'its updater is off');
+    assert.equal(env.NCX_KV_SSD_SPILL, '0', 'Nano\'s engine writes no conversation on the disk');
     for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY']) assert.equal(env[k], 'http://127.0.0.1:9', k);
     assert.equal(env.NO_PROXY, '127.0.0.1,localhost');
     // The Farm app's own folder has a space, which Strata cannot use for its temporary pictures (its issue 480).
@@ -10781,7 +10811,14 @@ test('Strata: its place in the config (the external slot, one or the other of Ba
     assert.equal(ConfigSchema.safeParse({ external: { parallel: 48 } }).success, true, 'the ceiling is Strata\'s alone');
     // The farm empties and deletes folders in `root`: a whole drive is refused, so nothing of a drive can ever go.
     for (const r of process.platform === 'win32' ? ['C:\\', 'D:/', 'C:/x/..', '/', '\\\\server\\share\\'] : ['/', '/x/..']) assert.equal(bad({ strata: { root: r } }).success, false, r);
-    assert.deepEqual(gateNames(c), { assistant: s.LABEL });
+    assert.deepEqual(gateNames(c), { assistant: 'Qwen4 35B-A3B · Strata' });
+    assert.equal(c.external.strata.model, 'qwen4-35b-a3b', 'a config of before the three: Qwen4');
+    const named = (model, parallel = 2) => ({ strata: { root: 'r', model }, parallel });
+    assert.deepEqual(s.LIBRARY.map((m) => bad(named(m.id)).success), [true, true, true]);
+    assert.equal(bad(named('qwen3')).success, false, 'a model Strata does not serve here');
+    assert.deepEqual([bad(named('mistral-5-nano', 4)).success, bad(named('mistral-5-nano', 5)).success, bad(named('muse-glimmer-1.5-30b', 8)).success], [true, false, true], 'Nano answers four at most');
+    assert.deepEqual(gateNames(ConfigSchema.parse({ external: { enabled: true, ...named('mistral-5-nano') } })), { assistant: 'Mistral 5 Nano · Strata' });
+    for (const m of s.LIBRARY) assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor({ vramGb: 96 }, 'r', m) }), m.id);
     assert.equal(backendInfo(c, {}).slots, 8, 'the gate\'s places are Strata\'s');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor(homePc, 'r') }));
     assert.deepEqual([s.blockFor(homePc, 'r').enabled, s.blockFor(homePc, 'r').parallel, s.blockFor({ vramGb: 24 }, 'r').parallel], [false, 2, 4], 'set up switched off: Serve with Strata starts it');
@@ -10843,6 +10880,103 @@ test('Strata, a stand-in: it starts, answers under the name it gives, makes the 
     } finally { try { await s.stop(ex.strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
 });
 
+test('Strata, a stand-in, with each of the two other models: it starts under its own name, one after the other at the same context; an engine that keeps conversations on the disk, or says nothing of it, does not serve; what they write of a picture is emptied', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const port = await new Promise((r) => { const x = require('http').createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+    const ex = (model, over = {}) => ({ ...strataBlock({ parallel: 2, ...over }, root, port).external, strata: { root, port, model } });
+    const [, nano, glimmer] = s.LIBRARY;
+    try {
+        if (!fake.install(root, s.LIBRARY.map((m) => m.id))) return 'skip';
+        for (const m of [nano, glimmer]) {
+            // The folders and names of 0.2.48: nemochonk_kind.write_images, muse_kind.write_images. Deleted when a question ends; an engine killed in the middle leaves them.
+            const left = ['strata-nemochonk-images/0a1b-2c-0.png', 'strata_muse_img_x1.png', 'nck12.tmp', 'strata-images-9/job-1/a.sve'].map((n) => path.join(s.tmpOf(root), n));
+            for (const p of left) writeFile(p, 'x');
+            const r = await s.start(ex(m.id), s.cardPlan({ vision: true, parallel: 2 }, 12, 1.5));
+            assert.ok(r.ok, `${m.id}: ${JSON.stringify(r)}`);
+            assert.notEqual(r.model, fake.ID);
+            const seen = JSON.parse(fs.readFileSync(path.join(root, 'data', 'seen.json'), 'utf8'));
+            assert.deepEqual([seen.env.NCX_KV_SSD_SPILL, seen.env.GLIMMER_VRAM_GIB], ['0', m === glimmer ? '10.5' : undefined], m.id);
+            assert.ok(left.every((p) => !fs.existsSync(p)), 'what a crash left is gone at the start');
+            for (const p of left) writeFile(p, 'x');
+            assert.deepEqual(await s.stop(ex(m.id).strata), { ok: true });
+            assert.ok(left.every((p) => !fs.existsSync(p)), 'and at the stop');
+            const tier = path.join(root, 'data', 'tier');
+            for (const line of [m === nano ? '[ncx] E12 DSA cold-KV SSD spill ON (auto)\n[ncx] READY: trunk\n' : '[glimmer] ready: a(res=1/13,spill=1) b\n', '']) {
+                fs.writeFileSync(tier, line);
+                const k = await s.start(ex(m.id));
+                assert.ok(k.ok === false && /^Strata was stopped: its engine did not say that it keeps no conversation on the disk/.test(k.message), `${m.id}: ${JSON.stringify(k)}`);
+                assert.equal(await s.healthy(ex(m.id).strata, 500), false);
+            }
+            fs.rmSync(tier);
+        }
+        assert.ok((await s.start(ex(s.QWEN4.id))).ok, 'and Qwen4 after them, as before');
+    } finally { try { await s.stop(ex().strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
+});
+
+test('Strata\'s setup of a second model: its engine and its files only, beside the first; one already there is not downloaded again; an older Strata is brought up to date with the engine of the model it had, and never under a model that serves', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-')); const root = path.join(dir, 'strata');
+    const [qwen, nano, glimmer] = s.LIBRARY;
+    const asked = []; const packs = [];
+    const engineOfUrl = (u) => path.basename(u);
+    const deps = (over = {}) => ({
+        download: async (url) => { asked.push(engineOfUrl(url)); const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'x'); return { path: p }; },
+        sha256File: async (p) => [s.CONTROL, ...s.LIBRARY.map((m) => m.engine)].find((a) => a.file === path.basename(p)).sha256,
+        extract: async (zip, to) => { fake.install(path.join(dir, 'made')); fs.renameSync(path.join(dir, 'made', 'app'), to); fs.writeFileSync(path.join(to, 'VERSION'), `${s.VERSION}\r\n`); },
+        freeBytes: async () => 500e9, ensurePack: async (f, to) => { packs.push(path.relative(root, path.join(to, f.file)).replace(/\\/g, '/')); }, ...over });
+    const run = (model, over, hw = homePc) => s.setup({ hw, root, keepFree: 10e9, platform: 'win32', arch: 'x64', model }, deps(over));
+    try {
+        if (!fake.install(path.join(dir, 'try'))) return 'skip';
+        await run(qwen);
+        asked.length = 0; packs.length = 0;
+        const keep = path.join(s.tmpOf(root), 'strata-images-1', 'being-read.png'); writeFile(keep, 'x');
+        const block = await run(nano, { serving: () => true });
+        assert.deepEqual(asked, [nano.engine.file], 'Strata itself is there');
+        assert.deepEqual(packs, nano.files.map((f) => `models/mistral-5-nano/${f.file}`));
+        assert.deepEqual([block.strata.model, block.enabled, block.parallel, block.contextLength, block.presencePenalty], ['mistral-5-nano', false, 2, 32768, null]);
+        assert.ok(fs.existsSync(keep), 'a model serves meanwhile: the picture it reads stays');
+        asked.length = 0;
+        await run(nano);
+        assert.deepEqual(asked, [], 'there already');
+        await assert.rejects(run(glimmer, { freeBytes: async () => 20e9 }), /Muse Glimmer 1\.5 30B needs 28 GB free in .* and 20 GB are/);
+        await assert.rejects(run(nano, {}, { ...homePc, ramGb: 31 }), /^Error: Mistral 5 Nano needs a computer with 64 GB/);
+        // A farm that set Strata up before.
+        fs.writeFileSync(path.join(root, 'app', 'VERSION'), '0.1.98\r\n'); fs.writeFileSync(path.join(root, qwen.mark), '0.1.98\n'); s.removeTree(path.join(root, nano.mark));
+        assert.equal(s.outdated(root), true);
+        await assert.rejects(run(glimmer, { serving: () => true }), /Muse Glimmer 1\.5 30B needs Strata 0\.1\.100, and this farm serves with an older one\. Switch to another engine first/);
+        assert.deepEqual(asked, [], 'nothing touched under a model that serves');
+        await run(glimmer);
+        assert.deepEqual(asked, [s.CONTROL.file, qwen.engine.file, glimmer.engine.file]);
+        assert.deepEqual([s.outdated(root), fs.readFileSync(path.join(root, qwen.mark), 'utf8').trim(), fs.readFileSync(path.join(root, glimmer.mark), 'utf8').trim()], [false, qwen.engine.version, glimmer.engine.version]);
+    } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
+});
+
+test('Strata: one model removed. Its files, its engine and what Strata prepared for it go; the others, and a person\'s file, stay', () => {
+    const s = require('../src/strata');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const [qwen, nano, glimmer] = s.LIBRARY;
+    const packs = { [qwen.id]: 'qwen4-35b-a3b', [nano.id]: 'nemochonk-gsq-rco-iq3_xxs', [glimmer.id]: 'glimmer-gsq-rco-iq3_xxs' };
+    const own = (m) => [m.mark, ...m.files.map((f) => path.join('models', m.dir, f.file)), path.join('data', 'packs', packs[m.id], 'x'), path.join('local', 'Strata', 'components', 'shapes', m.shape, 'engine', 'e.exe')];
+    const there = (m) => own(m).filter((p) => fs.existsSync(path.join(root, p))).length;
+    try {
+        for (const m of s.LIBRARY) for (const p of own(m)) writeFile(path.join(root, p), 'x');
+        writeFile(path.join(root, 'app', 'strata.py'), 'x');
+        writeFile(path.join(root, 'models', nano.dir, 'tokenizer-serve', 'x'), 'made by Strata');
+        writeFile(path.join(root, 'models', glimmer.dir, 'notes.txt'), 'mine');
+        s.removeModel(root, nano);
+        assert.deepEqual([there(qwen), there(nano), there(glimmer)], [own(qwen).length, 0, own(glimmer).length]);
+        assert.ok(!fs.existsSync(path.join(root, 'models', nano.dir)) && fs.existsSync(path.join(root, 'app', 'strata.py')));
+        s.removeModel(root, glimmer);
+        assert.deepEqual([there(qwen), there(glimmer), fs.readdirSync(path.join(root, 'models', glimmer.dir))], [own(qwen).length, 0, ['notes.txt']]);
+        s.removeModel(root, glimmer);   // already gone
+        for (const m of [nano, glimmer]) for (const p of own(m)) writeFile(path.join(root, p), 'x');
+        s.removeTree(path.join(root, qwen.mark));
+        assert.ok(/stays: it holds something Strata did not make/.test(s.removeFiles(root)), 'the whole of it, known by any model\'s mark');
+        assert.deepEqual(fs.readdirSync(root, { recursive: true }).map((x) => x.replace(/\\/g, '/')).sort(), ['models', `models/${glimmer.dir}`, `models/${glimmer.dir}/notes.txt`]);
+    } finally { s.removeTree(root); }
+});
+
 test('Strata\'s setup: refused with no room; a file with another sum is deleted and nothing installed; else each file checked and the block switched off; a second run downloads nothing again', async () => {
     const s = require('../src/strata'); const fake = require('./fake-strata');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
@@ -10850,7 +10984,7 @@ test('Strata\'s setup: refused with no room; a file with another sum is deleted 
     const asked = []; const packs = [];
     const deps = (over = {}) => ({
         download: async (url) => { asked.push(url); const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'x'); return { path: p }; },
-        sha256File: async (p) => [s.CONTROL, s.ENGINE].find((a) => a.file === path.basename(p)).sha256,
+        sha256File: async (p) => [s.CONTROL, ...s.LIBRARY.map((m) => m.engine)].find((a) => a.file === path.basename(p)).sha256,
         extract: async (zip, to) => { fake.install(path.join(dir, 'made')); fs.renameSync(path.join(dir, 'made', 'app'), to); },
         freeBytes: async () => 500e9, ensurePack: async (f) => { packs.push(f.file); }, ...over });
     const run = (over) => s.setup({ hw: homePc, root, keepFree: 10e9, platform: 'win32', arch: 'x64' }, deps(over));
@@ -10864,9 +10998,9 @@ test('Strata\'s setup: refused with no room; a file with another sum is deleted 
         asked.length = 0;
         const block = await run();
         assert.deepEqual(block, s.blockFor(homePc, root));
-        assert.deepEqual(asked, [s.CONTROL.url, s.ENGINE.url]);
-        assert.deepEqual(packs, s.FILES.map((f) => f.file), 'every file of the model through the check');
-        assert.ok(!fs.existsSync(path.join(dir, s.ENGINE.file)), 'the archives are not kept');
+        assert.deepEqual(asked, [s.CONTROL.url, s.QWEN4.engine.url]);
+        assert.deepEqual(packs, s.QWEN4.files.map((f) => f.file), 'every file of the model through the check');
+        assert.ok(!fs.existsSync(path.join(dir, s.QWEN4.engine.file)), 'the archives are not kept');
         await run();
         assert.equal(asked.length, 2, 'the second run: the two programs are there');
     } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
@@ -10877,7 +11011,7 @@ test('Strata removed: only what its setup made goes. A person\'s file in the fol
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
     const make = (name, mark) => {
         const root = path.join(dir, name);
-        for (const f of ['app/strata.py', 'app.part/x', 'data/packs/p', 'home/h', 'local/Strata/e', 'roaming/r', 'tmp/a.png', ...s.FILES.map((x) => `models/${x.file}`)]) writeFile(path.join(root, f), 'x');
+        for (const f of ['app/strata.py', 'app.part/x', 'data/packs/p', 'home/h', 'local/Strata/e', 'roaming/r', 'tmp/a.png', ...s.LIBRARY.flatMap((m) => m.files.map((x) => path.join('models', m.dir, x.file)))]) writeFile(path.join(root, f), 'x');
         if (mark) writeFile(path.join(root, 'engine-ok'), '');
         return root;
     };
@@ -10941,22 +11075,55 @@ test('presets on a farm that serves with Strata: the engine and its settings sta
     for (const x of PR.picksFor(box)) assert.ok(!/Basalt/.test(JSON.stringify([x.reasons, x.what, x.engineLabel])), `${x.id}: ${JSON.stringify(x.reasons)}`);
 });
 
+const stModels = (over = {}) => require('../src/strata').LIBRARY.map((m, i) => ({
+    id: m.id, name: m.name, maker: m.maker, licence: m.licence, terms: m.terms, about: m.about, takes: m.takes, needs: `a graphics card of 8 GB or more, and ${m.sold} GB of memory`,
+    why: null, seats: [8, 4, 8][i], gb: [36, 39, 15][i], diskGb: [45, 42, 18][i], current: false, onDisk: false, ...over[m.id],
+}));
+test('panel: Strata\'s three models. What each is, what it takes and who may use it stand beside its button, before any download; one on this computer is served or removed, never downloaded again', () => {
+    const forWhom = require('../src/strata').FOR_WHOM; const render = loadPanel();
+    const sec = (st) => engSection(render(st), 'strata'); const row = (html, name) => { const i = html.indexOf(`<div class="mname">${name}</div>`); assert.ok(i > 0, name); const j = html.indexOf('<div class="mname">', i + 9); return html.slice(i, j < 0 ? undefined : j); };
+    const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768, models: stModels() };
+    const offer = sec(adminState({ strataSetup }));
+    for (const [id, name, gb, seats] of [['qwen4-35b-a3b', 'Qwen4 35B-A3B', 36, 8], ['mistral-5-nano', 'Mistral 5 Nano', 39, 4], ['muse-glimmer-1.5-30b', 'Muse Glimmer 1.5 30B', 15, 8]]) {
+        const r = row(offer, name);
+        assert.ok(r.includes(`data-strata-setup="${id}">Set up with it</button>`) && r.includes(`${gb} GB to download`) && r.includes(`Up to ${seats} people at once`) && /Needs a graphics card of 8 GB or more, and \d\d GB of memory/.test(r), r);
+    }
+    const [qwen, nano, glimmer] = ['Qwen4 35B-A3B', 'Mistral 5 Nano', 'Muse Glimmer 1.5 30B'].map((n) => row(offer, n).replace(/&#39;/g, "'"));
+    assert.ok(qwen.includes('2.5 to 5 times faster than Ollama') && !qwen.includes('Not measured'));
+    for (const r of [nano, glimmer]) assert.ok(r.includes('Not measured on this kind of card yet') && r.includes('A picture waits until the answers being written are finished') && !/99\.\d/.test(r), r);
+    assert.ok(nano.includes('about 40 GB in the computer\'s memory') && nano.includes('a business that sells access to it needs a separate one'), nano);
+    assert.ok(glimmer.includes('Not for people under 18: Meta\'s usage policy says so.') && glimmer.includes('all the graphics memory your plugins leave'), glimmer);
+    const poor = sec(adminState({ strataSetup: { ...strataSetup, models: stModels({ 'qwen4-35b-a3b': { why: 'Qwen4 35B-A3B needs a computer with 64 GB of memory' } }) } }));
+    assert.ok(!poor.includes('data-strata-setup="qwen4') && poor.includes('needs a computer with 64 GB') && poor.includes('data-strata-setup="muse-glimmer'), 'the one it cannot run says why; the others stay offered');
+
+    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: true, why: null, contextLength: 32768, parallel: 2, maxSeats: 4, vision: true, room: null,
+        models: stModels({ 'mistral-5-nano': { current: true, onDisk: true }, 'qwen4-35b-a3b': { onDisk: true } }) };
+    const backend = { engine: 'external', alias: 'assistant', model: 'Mistral 5 Nano · Strata', contextLength: 32768, contextPerSlot: 32768, slots: 2, baseUrl: 'http://127.0.0.1:8782/v1' };
+    const st = adminState({ backend, strata, externalConfigured: true }); const on = sec(st);
+    assert.ok(on.includes('Model: Mistral 5 Nano.') && row(on, 'Mistral 5 Nano').includes('>serving</span>') && !/data-id="mistral/.test(on), 'the one that serves: no button');
+    assert.ok(/data-stmodel="serve" data-id="qwen4-35b-a3b">Serve</.test(on) && /data-stmodel="remove" data-id="qwen4-35b-a3b">Remove</.test(on) && !/data-stmodel="download" data-id="qwen4/.test(on), 'on the disk: served or removed');
+    assert.ok(/data-stmodel="download" data-id="muse-glimmer-1\.5-30b">Download 15 GB</.test(on));
+    assert.ok(on.includes('What a longer context takes was not measured with this model') && !on.includes('full contexts of'), 'Qwen4\'s measures are not said of another model');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
+    assert.ok(src.includes("post('/lol/admin/strata-model', { id: m.id, action }") && src.includes("post('/lol/admin/strata-setup', { id: b.dataset.strataSetup }"));
+});
+
 test('panel: Strata has its own section beside Ollama. Who it is for first; set up or why it cannot run; its switch, its settings (8 at most), Start when it stopped, Remove when it does not serve', () => {
     const forWhom = require('../src/strata').FOR_WHOM;
     const render = loadPanel();
-    const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, downloadGb: 36, diskGb: 45, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768 };
+    const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768, models: stModels() };
     const offer = render(adminState({ strataSetup }));
     const sec = (html) => engSection(html, 'strata');
     assert.ok(sec(offer).includes('For a few people, not for a class: they share its speed'), 'who it is for');
-    assert.ok(/<button class="start" data-strata-setup="1">Set up Strata<\/button>/.test(offer) && offer.includes('Downloads 36 GB'), 'what it takes');
+    assert.ok(/<button class="start" data-strata-setup="qwen4-35b-a3b">Set up with it<\/button>/.test(offer) && offer.includes('36 GB to download, 45 GB of the disk in all'), 'what it takes');
     assert.ok(engSummary(offer, 'strata').includes('not set up · for a few people'), engSummary(offer, 'strata'));
-    assert.ok(/data-strata-setup="1" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
+    assert.ok(/data-strata-setup="qwen4-35b-a3b" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
     const cannot = render(adminState({ strataSetup: { ...strataSetup, why: 'Strata needs a computer with 64 GB of memory' } }));
     assert.ok(sec(cannot).includes('Strata needs a computer with 64 GB of memory') && !cannot.includes('data-strata-setup'), 'the reason, no button');
     assert.ok(engSummary(cannot, 'strata').includes('cannot run on this computer'));
     assert.ok(!render(adminState()).includes('eng-strata'), 'where it could never run: nothing of it');
 
-    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true };
+    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true, models: stModels({ 'qwen4-35b-a3b': { current: true, onDisk: true } }) };
     const standby = render(adminState({ strata, externalConfigured: true }));
     assert.ok(/data-serve="strata">Serve with Strata<\/button>/.test(standby), 'the switch');
     assert.ok(!standby.includes('id="eng-external"'), 'one section for it, not two');
@@ -11065,6 +11232,8 @@ test('starts: the engine for each kind of computer. Basalt on a Blackwell card t
     // An engine already set up that has the model keeps it: a 16 GB Blackwell with Basalt from its own section, a 5090 on Strata.
     assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), [null, null, 'basalt']);
     assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), [null, 'basalt', 'strata']);
+    // Strata there for Glimmer, on a computer too small for Qwen4: a reason, never a press that cannot end well.
+    assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast', { here: { engine: 'strata', has: [] } }), /needs a computer with 64 GB of memory/);
     assert.deepEqual(Object.entries(GS_HW).filter(([, hw]) => GS.anyStart(hw)).map(([k]) => k), ['pro6000', 'spark', 'rtx5090', 'rtx5080', 'rtx4070'], 'where the first setup leaves the big model to Get started');
     // Every pack says what memory it takes, and who says so.
     for (const m of GS.STARTS.map((s) => s.model)) for (const p of m.packs) assert.ok(p.memory.cardGb > 0 && typeof p.memory.spills === 'boolean' && p.memory.source.length > 40, p.id);
