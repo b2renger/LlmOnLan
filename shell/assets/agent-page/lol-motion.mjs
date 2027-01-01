@@ -84,6 +84,10 @@ const EASE = {
 export const prog = (t, from, to, ease = 'out') => (t <= from ? 0 : t >= to ? 1 : (EASE[ease] || EASE.out)((t - from) / (to - from)));
 /** How black a shot that ends in black is at `t`, 0 to 1: all of it a twentieth of a second before its end, so that its last picture is; and it stays so while the next one comes. @param {number} t @param {number} seconds @param {number} black */
 export const blackAt = (t, seconds, black) => (black > 0 ? prog(t, seconds - 0.05 - black, seconds - 0.05, 'linear') : 0);
+/** How much of each other two boxes cover. @param {any} a @param {any} b */
+const shared = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+/** Is this thing behind these words, so that they are hard to read? One as tall as the picture is its ground (a night sky drawn behind everything), but for a person seen from near. @param {any} a the words @param {any} b @param {number} H */
+export const behind = (a, b, H) => !!b.thing && (b.h < 0.9 * H || b.s === 'person') && shared(a, b) > 0.14 * a.w * a.h;
 /** Black over the whole picture, whatever the shot left behind: a camera, a mask. @param {any} g @param {number} p */
 export function darken(g, p) { if (!p) return; for (let i = 0; i < 40; i += 1) g.restore(); g.resetTransform(); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = p; g.fillStyle = '#000000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 const bytes = async (/** @type {string} */ file) => {
@@ -428,11 +432,9 @@ export async function film(o) {
       if (a.x < -2 || a.y < -2 || a.x + a.w > W + 2 || a.y + a.h > H + 2) tell('cut', say.cut(a.s, secs(T)));
       if (a.faint && !a.ground) shot.grounds.add(a.block); else if (a.faint) tell('faint', say.faint(a.s, secs(T)));
       if (a.size < least - 0.5) tell('tiny', say.tiny(a.s, Math.round(a.size), least));
-      const shared = (/** @type {any} */ b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-      for (const b of rest) if (a !== b && a.s !== b.s && !b.thing && shared(b) > 0.25 * Math.min(a.w * a.h, b.w * b.h)) tell('over', say.over(a.s, b.s, secs(T)));
+      for (const b of rest) if (a !== b && a.s !== b.s && !b.thing && shared(a, b) > 0.25 * Math.min(a.w * a.h, b.w * b.h)) tell('over', say.over(a.s, b.s, secs(T)));
       // A subject may move under the camera: what counts is that it is behind the words at two looks in a row.
-      const under = (/** @type {any} */ b) => b.thing && shared(b) > 0.14 * a.w * a.h;
-      for (const b of is) if (under(b) && was.some((c) => c.s === b.s && under(c))) tell('on', say.on(a.s, b.s, secs(T)));
+      for (const b of is) if (behind(a, b, H) && was.some((c) => c.s === b.s && behind(a, c, H))) tell('on', say.on(a.s, b.s, secs(T)));
     }
   }
   /** Lets the page answer. Not a timer: a tab in the background gets one a second. */

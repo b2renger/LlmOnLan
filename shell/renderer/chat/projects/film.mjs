@@ -128,8 +128,12 @@ export const filmLanguage = (win) => String((win && win.lol && win.lol.language)
 
 // ---- what the agent is asked, in words the person reads in the chat --------------------------------------------------------
 
+/** The language of the film's words, which are the person's. @param {any} film */
+const tongue = (film) => (/^fr/.test(film.lang || '') ? 'French' : `the language “${film.lang || 'en'}”`);
+/** The end of what LlmOnLan itself sends the agent: these messages are in English, and it went on answering in English to a person who writes in French. Nothing for a film in English. @param {any} film */
+const answerIn = (film) => (!film.lang || /^en/.test(film.lang) ? '' : `\nAnswer in ${tongue(film)}.`);
 /** @param {string} about @param {number} seconds @param {any} [film] its list, as it begins */
-export const askFilm = (about, seconds, film) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words. Write the list and every shot. subject.md keeps these same words for later: leave it alone.${ownSaid(film, 'mine')})`;
+export const askFilm = (about, seconds, film) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds unless I said another length. film.json is ready, with the format and the style I chose; its "lang" is this computer's: write there the language of my words, and answer me in it. Write the list and every shot. subject.md keeps these same words for later: leave it alone.${ownSaid(film, 'mine')})`;
 
 const how = (/** @type {any} */ s, /** @type {any} */ film) => (isChart(s) ? 'a chart of the person\'s table (only the "chart" of its line is yours, and there is no program to write), ' : !s.maker && film.style === 'matiere' ? 'with matter and light (the motion-matter skill), ' : s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : s.maker === 'blender' ? (ownScene(s) ? `in Blender, starting from the person's own scene (read ${ownScene(s)} first: what is in it and how to use it; then the motion-3d skill, its part on Blender), ` : 'in Blender (the motion-3d skill, its part on Blender), ') : '');
 /** The shots that wait for the agent: not a chart, nor one that ComfyQ makes, nor one whose film somebody brought. @param {any} film @param {string[]} paths @returns {string[]} */
@@ -221,7 +225,7 @@ export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
   const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s, film)}in ${sourceOf(s)}: ${s.ask || s.name || s.id}${since(s, o.change && keepChanges([o.change]).changes?.[0])}${typedBy(s, ', letter for letter: they stay, unless this message asks for others')}${overIt(s)}${noted(s, o.pictures || [])}`;
   const head = !o.change && rows.every((/** @type {any} */ s) => notesOf(s).length) ? `Correct ${rows.length > 1 ? `these ${rows.length} shots` : 'this shot'} of the film: do what the person's notes say, change nothing else in ${rows.length > 1 ? 'them' : 'it'}, and write no other file:` : rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
-  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.${ownSaid(film, "the person's")}`;
+  return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}\nfilm.json already says all this: LlmOnLan has just written it, and what you read in it before is old.${ownSaid(film, "the person's")}${answerIn(film)}`;
 }
 
 /** What is not the agent's to touch while it makes those shots: every text of the film but their files, the person's own subject (subject.md) among them. @param {string[]} paths @param {any} film @param {string[]} ids */
@@ -242,14 +246,14 @@ export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)], film)}in ${sourceOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   const asked = [...new Set(found.map((f) => f.id))].filter((id) => at(id) >= 0 && changesOf(film.shots[at(id)]).length).map((id) => `What the person asked to change in “${film.shots[at(id)].name || id}” stays:\n${changesOf(film.shots[at(id)]).map((x) => `- ${x}`).join('\n')}\n`).join('');
-  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}${typedIn(film, found)}Leave a shot as it is when what is said of it is not a mistake.`;
+  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\n${asked}${typedIn(film, found)}Leave a shot as it is when what is said of it is not a mistake.${answerIn(film)}`;
 }
 
 /** What the film's own page found in the shots just drawn, to the agent that wrote them: it is certain, and no picture is needed for it. @param {any} film @param {{id: string, what: string}[]} found */
 export function askFaults(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}: ${f.what.replace(/^(Shot “.*?”|Plan « .*? »)\s*(\([^)]*\))?\s*:\s*/, '')}`; });
-  const typed = typedIn(film, found); return `The film checked itself as it played. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}${typed ? `\n${typed.trimEnd()}` : ''}`;
+  const typed = typedIn(film, found); return `The film checked itself as it played. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}${typed ? `\n${typed.trimEnd()}` : ''}${answerIn(film)}`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`), nor ComfyQ's: it has no text to correct; nor a chart, whose picture shows the person's table. @param {any} film @param {string[]} files */
@@ -331,7 +335,7 @@ export const MENDS = 2;
 export function askRepair(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => { const s = film.shots[at(f.id)]; return `- shot ${at(f.id) + 1} of ${film.shots.length}, “${s.name || f.id}”, in ${sourceOf(s)}${ownScene(s) ? ` (it starts from the person's own scene: ${ownScene(s)})` : ''}:\n${f.why.split('\n').map((l) => `  ${l}`).join('\n')}`; });
-  return `Blender did not draw this. Correct what it says, in these files only, with the motion-3d skill (its part on Blender), and change nothing else:\n${lines.join('\n')}`;
+  return `Blender did not draw this. Correct what it says, in these files only, with the motion-3d skill (its part on Blender), and change nothing else:\n${lines.join('\n')}${answerIn(film)}`;
 }
 
 // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6) ---------------------------------------------------------------------------
@@ -469,7 +473,7 @@ A fault is something a person who watches the film would find wrong at once:
 
 Not a fault: the style, the colours, the simple flat drawing, something moving out of the picture, words of which some letters are missing or small (they arrive and leave letter by letter), two pictures of one shot that look alike, an end in black that was asked for and is not seen (it comes after these pictures). These are still pictures: say nothing about movement, rhythm or time. Do not propose improvements. When you are not sure, leave it out. Most pictures have no fault.
 
-Answer in JSON: {"faults": [{"picture": number, "what": "one short sentence in ${/^fr/.test(film.lang || '') ? 'French' : `the language “${film.lang || 'en'}”`}: which thing, what is wrong with it, and what it should be"}]}. One line for each fault, the worst first, the same fault only once a shot, 8 lines at most. If nothing is wrong: {"faults": []}.`;
+Answer in JSON: {"faults": [{"picture": number, "what": "one short sentence in ${tongue(film)}: which thing, what is wrong with it, and what it should be"}]}. One line for each fault, the worst first, the same fault only once a shot, 8 lines at most. If nothing is wrong: {"faults": []}.`;
 }
 
 /** The faults as the panel and the agent take them, by shot. @param {any} value the model's answer @param {{n: number, id: string, in: number}[]} cells @returns {{id: string, in: number, what: string}[]} */

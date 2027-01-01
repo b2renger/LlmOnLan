@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
+
+The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. Made in 5 minutes, two corrections included, no fault left. Then three requests in one sentence, a word typed by hand, and **Redo this shot** with another demand: the typed word stayed, letter for letter.
+
+- **Corrected: a false fault of the film's own check** (in v0.2.38 too). The model had drawn a night sky as one sheet behind everything; the check took it for a thing standing behind the title, asked twice for a correction, and the agent put a paper sign under the words to please it, in vain. A thing as tall as the picture (0.9) is its ground, but for a person seen from near: `behind` in `lol-motion.mjs`, held by a unit test with the numbers of that shot.
+- **Corrected: an agent that answers in English to a person who writes in French.** Seen in this one conversation, whole; five of the films' bench were in French. What LlmOnLan itself sends (make, redo, correct, repair) is in English and now ends with *Answer in French.* when the film is in French. A line at the end of the agent's system prompt was tried first and taken out: no gain with Qwen4, and with Muse Glimmer two corrections of two came back in English.
+- **Filed** (MOTION_IDEAS_PLAN ▸ *Seen on the way*): the arrow and the word that shines exist in *Matter and light* only, and in cut paper the arrow cost 535 s of the model's time in three turns; the look names a shot without its number.
+
 ## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
 
 Found by the session that measures the films, in a film the farm's model made of a table of 24 months: with `{last}` in the title, the figure of December was written over October, the strongest month, whose peak it hid.

@@ -95,6 +95,11 @@ export default async (/** @type {any} */ test) => {
     }
   });
 
+  test('lol-motion: words over a sheet as tall as the picture are on its ground, and over a person seen from near they are not', () => {
+    const title = { x: 110, y: 100, w: 960, h: 110 }; const box = { x: 440, y: -150, w: 1020, h: 1149, thing: true };      // a night sky that a model drew behind everything, 2027-01-01: two corrections asked for nothing
+    assert.equal(M.behind(title, { ...box, s: 'nuit' }, 1080), false); assert.equal(M.behind(title, { ...box, s: 'person' }, 1080), true);
+    assert.equal(M.behind(title, { ...box, s: 'nuit', y: 80, h: 500 }, 1080), true); assert.equal(M.behind(title, { ...box, s: 'person', x: 1100 }, 1080), false); assert.equal(M.behind(title, { ...box, s: 'sign', h: 300, thing: false }, 1080), false);
+  });
   test('lol-shapes: lines of about the same length, every word in order, and never a break French forbids', async () => {
     const { lines } = await import('../../../assets/agent-page/lol-shapes.mjs');
     const wide = (/** @type {string} */ s) => s.length * 100;
