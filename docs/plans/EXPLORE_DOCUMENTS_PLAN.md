@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. Left before that: the whole French bench and the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. The whole French bench is done: nine in ten are asked for, and Qwen4 has 45 of 46, Muse Glimmer 1.5 46 of 46. Left before that: the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -89,12 +89,16 @@ What is tried:
 
 | | Result |
 |---|---|
-| Ten of the French bench's 46 questions in LOL Vibe's own agent, one time each | **Qwen4: 10 of 10 right**, 4 to 17 seconds each. **Muse Glimmer 1.5: 10 of 10**, 9 to 69 seconds. Two of the ten have no answer, and both models say so; Muse Glimmer gave the museum a second name there, which no document holds. Nothing added in the project, and the folder as it was |
+| **The whole French bench in LOL Vibe's own agent:** 46 questions on 17 documents, one time each | **Qwen4: 45 of 46 right**, 3 to 101 seconds each, 8 in the middle. **Muse Glimmer 1.5: 46 of 46**, 6 to 63 seconds, 13 in the middle. The one miss: in a table of the STD2A programme, Qwen4 read one asterisk for two. Six of the 46 have no answer in the documents, and both models say so; twice Qwen4 adds what it knows, and says that it isn't from the documents. Nothing added in the project, and the folder as it was |
 | In the real client, with the farm's real reader: five public documents, two questions | Read in 1.1 second; both right, the file and the page named. The folder as it was |
 | A link in the folder, a file outside it, a file changed, added or removed | Not followed; refused; seen at the next message |
 | A folder on a network that is gone (a stand-in) | The message leaves after three seconds at most, and the answer says that the folder is still being looked through |
 
-Not tried: **the whole bench**, which this step's *Done when* asks for (the command is ready), a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
+How that was counted: the bench's rule passes 36 and 37, and the others were read by hand against the expected answer. The farm's reader was a stand-in, with the text that the farm makes of these files. Three of Muse Glimmer's 46 (N03, N04, N05, with no answer) come from a first run of the same evening: the second Spark was needed for something else. In that first run, 5 of the 17 documents had no text in my set-up: both models missed the 9 and 10 questions that need them, and said which files could not be read.
+
+A review found nine faults in this step and the next one, corrected the same evening (DEVLOG 2027-01-01). The worst: a slide that has a title alone was lost. No question of the bench is about one, so no miss came from it.
+
+Not tried: a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
 
 ## Step 2, settled before the code
 

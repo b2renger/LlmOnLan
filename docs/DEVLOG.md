@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
+
+Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
+
+Checked: a unit that sends each refusal through the page's own door, red on the old bridge, green on this one (units documents, agent-part, projects-bridge, film-panel and projects-scope: 88 passed; k72 passed).
+
+The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
+
 ## 2027-01-01 (22:56), by night: **Cline walked in the real VS Code: one step that no reading had found**
 - **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
 - **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
