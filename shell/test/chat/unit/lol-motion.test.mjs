@@ -117,6 +117,36 @@ export default async (/** @type {any} */ test) => {
     }
   }));
 
+  /** A shot whose marks are drawn as film() draws them (lol-motion.mjs, `drawn`). `at`: its arrows at a moment, each by its box; `looked`: the moments looked at. */
+  const marked = async (/** @type {(k: any, g: any, t: number) => void} */ draw, seconds = 6, name = 'affiche') => {
+    const { style, waysFor } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style(name); const { g, paths } = kept(); const s = { seconds }; const me = { looked: 0, at: async (/** @type {number} */ t) => {
+      const one = (/** @type {number} */ m, still = false) => { g.reset(); k.begin(g, m, still); draw(k, g, m); return k.marked(); }; const had = one(t); if (!had) return [];
+      const ways = await waysFor(s, had, async (/** @type {number} */ n) => { me.looked += n; return Array.from({ length: n }, (_, i) => one(seconds * (i + 0.5) / n, true)).filter(Boolean); }, { width: 1920, height: 1080 });
+      paths.length = 0; k.marks(g, had, ways); const shown = had.marks.filter((/** @type {any} */ m) => m.show > 0 && had.things.some((/** @type {any} */ x) => x.name === m.on) || (m.show > 0 && m.place)).length; const each = paths.length / Math.max(1, shown);
+      return Array.from({ length: paths.length && shown }, (_, i) => { const p = paths[i * each]; const [xs, ys] = [0, 1].map((j) => p.map((q) => q[j])); return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }; });
+    } }; return me;
+  };
+  const during = (/** @type {number} */ from, /** @type {number} */ to, step = 0.05) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => +(from + i * step).toFixed(3));
+  // A correct shot stopped at some of its moments, and its .mp4 with it (the review of 2027-01-01, 3): the arrow was not asked at any of the six looks, or its thing was not there at any.
+  test('lol-styles: a mark that is short, or whose thing is there for a moment only, is drawn and stops nothing; one on what is never there says so, and is looked for once', () => drawn(async () => {
+    const two = await marked((k, g, t) => { k.put(g, 'bike', { x: 500, y: 900, size: 300 }); k.put(g, 'cat', { x: 1400, y: 900, size: 300, show: M.prog(t, 4, 4.4) }); if (t > 2.6 && t < 3.4) k.mark(g, 'bike'); k.mark(g, 'cat', { show: M.prog(t, 4.2, 4.6) }); });
+    for (const t of during(0, 5.95)) assert.equal((await two.at(t)).length, (t > 2.6 && t < 3.4) || t > 4.2 ? 1 : 0, `at ${t}`); assert.equal(two.looked, 66, 'six moments, and the sixty once');
+    const star = await marked((k, g, t) => { k.put(g, 'bike', { x: 500 }); if (t > 2.6 && t < 3.4) k.put(g, 'star', { x: 1400, y: 500, size: 200 }); k.mark(g, 'star', { show: M.prog(t, 2.7, 3) }); });
+    for (const t of during(0, 5.95)) assert.equal((await star.at(t)).length, t > 2.7 && t < 3.4 ? 1 : 0, `at ${t}`);
+    const wrong = await marked((k, g, t) => { k.put(g, t < 3 ? 'bike' : 'cat', { x: 500 }); k.mark(g, 'bike'); if (t > 2.6 && t < 3.4) k.mark(g, 'velo'); }); assert.equal((await wrong.at(0.3)).length, 1);
+    for (const t of [3.2, 3.2, 0.3]) await assert.rejects(wrong.at(t), /k\.mark 'velo' \? bike, cat, \{ x, y, size \}\./); assert.equal(wrong.looked, 66, 'said at each picture, looked for once');
+    const often = await marked((k, g) => { k.put(g, 'bike', { x: 900 }); k.mark(g, 'bike'); }); await often.at(1); await often.at(5); assert.equal(often.looked, 6, 'a mark that is always there costs what it did');
+  }));
+  // It jumped (the same review, 7): a short one chose its side at each picture, one on a place changed with the number of marks before it, and two on one name shared the first one's `from`.
+  test('lol-styles: each arrow keeps its side for the whole shot, whenever it is asked, whatever is asked before it, and whichever picture is drawn first; from and x are each one\'s own', () => drawn(async () => {
+    const still = (/** @type {number[]} */ l, /** @type {string} */ say) => assert.ok(Math.max(...l) - Math.min(...l) < 3, `${say}: ${l.map(Math.round)}`);
+    const where = (/** @type {number} */ t) => 300 + (t - 2.55) * 1400; const crosses = (/** @type {any} */ k, /** @type {any} */ g, /** @type {number} */ t) => { k.put(g, 'bike', { x: where(t), y: 900, size: 300 }); if (t > 2.55 && t < 3.45) k.mark(g, 'bike'); };
+    const quick = await marked(crosses); const off = []; for (const t of during(2.6, 3.4)) { const [a] = await quick.at(t); off.push(a.x - where(t)); } still(off, 'a short one'); const late = await marked(crosses); await late.at(3.4); assert.equal((await late.at(2.6))[0].x - where(2.6), off[0], 'the last picture first');
+    const second = await marked((k, g, t) => { k.put(g, 'person', { x: 1500, y: 1000, size: 800 }); k.put(g, 'house', { x: 420, y: 800, size: 500 }); if (t > 3) k.mark(g, { x: 1500, y: 300, size: 120 }); k.mark(g, { x: 700, y: 500, size: 100 }); });
+    const tail = []; for (const t of [1, 2.9, 3.1, 5]) { const l = await second.at(t); assert.equal(l.length, t > 3 ? 2 : 1); tail.push(l[l.length - 1].x); } still(tail, 'a place, once another is asked before it');
+    const part = (/** @type {number} */ t) => M.mix(300, 1500, M.prog(t, 1, 3)); const moves = await marked((k, g, t) => { k.put(g, 'bike', { x: part(t), y: 900, size: 300 }); k.mark(g, { x: part(t) + 60, y: 820, size: 90, show: M.prog(t, 0.1, 0.3) }); k.mark(g, 'bike', { x: part(t) }); }); const a = []; const b = []; for (const t of during(0.5, 5.5, 0.25)) { const [p, n] = await moves.at(t); a.push(p.x - part(t)); b.push(n.x - part(t)); } still(a, 'a place that moves, then stays'); still(b, 'a name whose x moves');
+    const sides = await marked((k, g) => { for (const x of [500, 1400]) k.put(g, 'person', { x, y: 1000, size: 600 }); k.mark(g, 'person', { x: 500, from: 'left' }); k.mark(g, 'person', { x: 1400, from: 'right' }); k.mark(g, 'person', { x: 1400, from: 'top' }); }); const [l, r, top] = await sides.at(1); assert.ok(l.x < 450 && r.x > 1450 && Math.abs(top.x - 1400) < 200 && top.y < l.y - 100, JSON.stringify([l, r, top]));
+  }));
   test('lol-styles: words that shine have more light than the others in every style and palette, and are read as well: nothing as light as they are touches them', () => drawn(async () => {
     const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const { contrast } = await import('../../../assets/agent-page/lol-colours.mjs');
     for (const [name, S] of Object.entries(STYLES).filter(([n]) => n !== 'matiere')) for (const palette of Object.keys(/** @type {any} */ (S).palettes)) for (const word of ['title', 'text']) for (const color of [undefined, 'white', 'ink', 'c']) {
