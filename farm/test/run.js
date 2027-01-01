@@ -10819,6 +10819,8 @@ test('Strata: its place in the config (the external slot, one or the other of Ba
     assert.equal(bad(named('qwen3')).success, false, 'a model Strata does not serve here');
     assert.deepEqual([bad(named('mistral-5-nano', 4)).success, bad(named('mistral-5-nano', 5)).success, bad(named('muse-glimmer-1.5-30b', 8)).success], [true, false, true], 'Nano answers four at most');
     assert.deepEqual(gateNames(ConfigSchema.parse({ external: { enabled: true, ...named('mistral-5-nano') } })), { assistant: 'Mistral 5 Nano · Strata' });
+    // Nano's engine answers 400 to a penalty, which a person can set in Open WebUI: it is left out on the way.
+    assert.deepEqual(s.LIBRARY.map((m) => buildLitellmConfig(ConfigSchema.parse({ external: { enabled: true, baseUrl: 'http://127.0.0.1:8782/v1', ...named(m.id) } })).model_list[0].litellm_params.additional_drop_params), [undefined, ['presence_penalty', 'frequency_penalty', 'repetition_penalty'], undefined]);
     for (const m of s.LIBRARY) assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor({ vramGb: 96 }, 'r', m) }), m.id);
     assert.equal(backendInfo(c, {}).slots, 8, 'the gate\'s places are Strata\'s');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor(homePc, 'r') }));
@@ -10950,7 +10952,32 @@ test('Strata\'s setup of a second model: its engine and its files only, beside t
         await run(glimmer);
         assert.deepEqual(asked, [s.CONTROL.file, qwen.engine.file, glimmer.engine.file]);
         assert.deepEqual([s.outdated(root), fs.readFileSync(path.join(root, qwen.mark), 'utf8').trim(), fs.readFileSync(path.join(root, glimmer.mark), 'utf8').trim()], [false, qwen.engine.version, glimmer.engine.version]);
+        // Started while the newer one comes down (a review of 2027-01-01: part of the program that served was deleted): what is there is not touched, neither the program nor its engine.
+        fs.writeFileSync(path.join(root, 'app', 'VERSION'), '0.1.98\r\n'); fs.writeFileSync(path.join(root, qwen.mark), '0.1.98\n'); s.removeTree(path.join(root, nano.mark)); writeFile(path.join(root, 'app', 'python', 'Lib', 'json.py'), 'x');
+        const seen = () => [fs.readFileSync(path.join(root, 'app', 'VERSION'), 'utf8').trim(), fs.readFileSync(path.join(root, qwen.mark), 'utf8').trim(), fs.existsSync(path.join(root, 'app.part')), asked.every((f) => !fs.existsSync(path.join(dir, f)))];
+        let on = false; asked.length = 0; const made = deps().extract; const got = deps().download;
+        await assert.rejects(run(nano, { serving: () => on, extract: async (zip, to) => { await made(zip, to); on = qwen; } }), /^Error: Mistral 5 Nano needs Strata 0\.1\.101, and this farm serves with an older one\. Switch to another engine first/);
+        assert.deepEqual([asked, ...seen(), fs.existsSync(path.join(root, 'app', 'python', 'Lib', 'json.py'))], [[s.CONTROL.file], '0.1.98', '0.1.98', false, true, true], 'during the program');
+        assert.deepEqual([s.behind(root), s.halfWay(root, qwen)], [true, false], 'the one of before is whole');
+        on = false; asked.length = 0;
+        await assert.rejects(run(nano, { serving: () => on, download: async (url) => { const r = await got(url); if (url !== s.CONTROL.url) on = qwen; return r; } }), /Switch to another engine first/);
+        assert.deepEqual([asked, ...seen()], [[s.CONTROL.file, qwen.engine.file], s.VERSION, '0.1.98', false, true], 'during the engine');
+        // What that leaves: this farm's program, and the engine of before. The same model is downloaded again: its engine alone, once it does not serve.
+        assert.deepEqual([s.halfWay(root, qwen), s.behind(root), s.missingBytes(root, qwen) >= qwen.engine.bytes, s.halfWay(root, glimmer)], [true, true, true, false]);
+        asked.length = 0; await assert.rejects(run(qwen, { serving: () => qwen }), /Switch to another engine first/); assert.deepEqual(asked, []);
+        await run(qwen); assert.deepEqual([asked, s.halfWay(root, qwen), s.behind(root)], [[qwen.engine.file], false, false]);
+        s.removeTree(path.join(root, 'app')); assert.equal(s.halfWay(root, qwen), true, 'its program gone: the same way back');
     } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
+});
+
+test('Strata: a download that replaces it, a switch to it and its removal keep out of each other\'s way, before the engine that serves is stopped', () => {
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8').replace(/\r\n/g, '\n');   // the run of it: docs/spike/runs/closed-farm/strata-models.mjs
+    const body = (from, to) => { const i = up.indexOf(from); assert.ok(i > 0, from); return up.slice(i, up.indexOf(to, i)); };
+    const sw = body('async function setBackend(', 'const stopped = await stopEngine(from, progress)'); assert.ok(sw.includes("if (want === 'external' && config.external.strata && strataState.replacing) return { ok: false, error: UPDATING };"));
+    assert.ok(body('async function startStrata(', 'strataMod.start(ex').includes('if (strataState.replacing) return { ok: false, message: UPDATING };'), 'whoever asks');
+    const get = body('async function getStrataModel(', 'const setupStrataIn'); assert.ok(get.includes('strataState.replacing = !serving() && strataMod.behind(root);') && get.includes('finally { strataState.replacing = false; }'));
+    const gone = body("runJob('engine', 'Removing Strata'", "message: `Strata is removed");
+    assert.ok(gone.indexOf('await stopStrata()') < gone.indexOf('const late = strataGetting(); if (late) return late;') && gone.indexOf('const late') < gone.indexOf('patchConfigFile(') && !/await /.test(gone.slice(gone.indexOf('const late'))), 'a download asked while Strata stops: nothing is deleted under it');
 });
 
 test('Strata: one model removed. Its files, its engine and what Strata prepared for it go; the others, and a person\'s file, stay', () => {
@@ -11105,6 +11132,11 @@ test('panel: Strata\'s three models. What each is, what it takes and who may use
     assert.ok(/data-stmodel="serve" data-id="qwen4-35b-a3b">Serve</.test(on) && /data-stmodel="remove" data-id="qwen4-35b-a3b">Remove</.test(on) && !/data-stmodel="download" data-id="qwen4/.test(on), 'on the disk: served or removed');
     assert.ok(/data-stmodel="download" data-id="muse-glimmer-1\.5-30b">Download 15 GB</.test(on));
     assert.ok(on.includes('What a longer context takes was not measured with this model') && !on.includes('full contexts of'), 'Qwen4\'s measures are not said of another model');
+    // An update cut short: this farm's program, the engine of before. The model that is chosen offers its download again. And while a download replaces Strata itself, nothing starts it.
+    const half = sec(adminState({ strata: { ...strata, running: false, models: stModels({ 'qwen4-35b-a3b': { current: true, gb: 1, diskGb: 9 } }) }, externalConfigured: true }));
+    assert.ok(/<span class="badge on">chosen<\/span><button class="start" data-stmodel="download" data-id="qwen4-35b-a3b">Download 1 GB</.test(row(half, 'Qwen4 35B-A3B')) && half.includes('last update was cut short') && !on.includes('cut short'), row(half, 'Qwen4 35B-A3B'));
+    const updating = 'Strata itself is being brought up to date by the download that runs: wait until it is done, then serve it.';
+    const busy = sec(adminState({ strata: { ...strata, running: false, updating }, externalConfigured: true })); assert.ok(/data-serve="strata" disabled/.test(busy) && busy.includes(updating) && /data-stmodel="serve" data-id="qwen4-35b-a3b" disabled/.test(busy));
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
     assert.ok(src.includes("post('/lol/admin/strata-model', { id: m.id, action }") && src.includes("post('/lol/admin/strata-setup', { id: b.dataset.strataSetup }"));
 });
@@ -11244,6 +11276,7 @@ test('Strata: leave room for other programs. What the panel is told: what the mo
     const py = fs.readFileSync(path.join(__dirname, '..', 'src', 'pysvc', 'ocr_processor.py'), 'utf8'); assert.equal((py.match(/"images": \[image_base64\],\n\s+\*\*self\.extra/g) || []).length, 2, 'both of its requests');
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.ok(up.includes('if (svc.ctx.model === want && !!svc.ctx.offCard === offCard) return;'), 'a change of the setting restarts the reader, as a change of its model does');
+    assert.ok(up.includes('if (offCard && !was.offCard) await ollama.evictModel(new URL(was.ollamaUrl).origin, was.model);'), 'and what Ollama still held on the card leaves it at once');
 });
 
 test('panel: Strata\'s context, with what it can take on this computer said before Apply. It warns, and Apply stays on', () => {
@@ -11283,7 +11316,10 @@ test('panel: Strata, leave room for other programs. What it costs is said before
     };
     const none = show();
     assert.ok(/<label>Leave room for other programs <input id="stleave" type="number" min="0" max="8" value="0"> GB<\/label>/.test(none), 'the setting');
-    assert.ok(none.includes('Nothing is kept for them now: Strata fills this card but for about 1 GB. Blender, Unreal or Twinmotion on this computer need some of it: up to 8 GB here.') && !none.includes('left for other programs'), none.slice(none.indexOf('stleave'), none.indexOf('stleave') + 500));
+    assert.ok(none.includes('Nothing is kept for them now: Qwen4 35B-A3B keeps about <b>14.8 GB</b> of this card\'s 16 (estimated). Blender, Unreal or Twinmotion on this computer need some of it: up to 8 GB here.') && !none.includes('left for other programs'), none.slice(none.indexOf('stleave'), none.indexOf('stleave') + 500));
+    // A card with room for document reading's model leaves it its 9 GB, asked or not: the same share as the start's, in the words and in the room for the conversations.
+    assert.ok(show({ gb: 24 }).includes('Nothing is kept for them now: Qwen4 35B-A3B keeps about <b>12.2 GB</b> of this card\'s 24, and the farm\'s plugins 9 (estimated).'), show({ gb: 24 }).slice(show({ gb: 24 }).indexOf('Nothing is'), show({ gb: 24 }).indexOf('Nothing is') + 200));
+    assert.ok(show({ gb: 24, plugins: {} }).includes('keeps about <b>21.2 GB</b> of this card\'s 24 (estimated).'));
     const four = show({}, { leaveGb: 4 });
     assert.ok(four.includes('<b>4 GB left for other programs:</b> Qwen4 35B-A3B keeps about <b>9.3 GB</b> of this card\'s 16, and the farm\'s plugins 1.5 (estimated). It answers more slowly: more of it then works from the computer\'s memory.'), four.slice(four.indexOf('4 GB left'), four.indexOf('4 GB left') + 500));
     assert.ok(four.includes('Scanned pages are read without the card, slowly.') && !four.includes('Document search then') && /data-strata="settings">Apply/.test(four) && !/\d+ tokens a second/.test(four), 'what else changes; no speed');

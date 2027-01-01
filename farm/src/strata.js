@@ -208,7 +208,7 @@ function leaveView(config, hw) {
     const as = (leaveGb) => ({ ...config, external: { ...config.external, enabled: true, leaveGb } });
     const reader = (n) => cardPlan(as(n).external, V, n ? pluginsGib(as(n), hw) : 0).reader;
     const rows = Array.from({ length: most + 1 }, (_, n) => {
-        const c = as(n); const plugins = n ? pluginsGib(c, hw) : 0;
+        const c = as(n); const plugins = n ? pluginsGib(c, hw) : shareGib(c, hw);   // none asked: a document search that runs is not counted (up.js startStrata)
         return {
             keeps: Math.round((V - cardPlan(c.external, V, plugins).reserveMib / 1024) * 10) / 10, plugins, context: Math.max(0, V - n - plugins - ROOM.modelGib),
             moves: [config.embed && config.embed.enabled === true && fillsCard(c, hw) && !fillsCard(as(0), hw) && 'search', reader(n) !== reader(0) && 'pictures', config.ocr && config.ocr.enabled && readsOffCard(c, hw) && 'scans'].filter(Boolean),
@@ -231,7 +231,7 @@ const PICTURES = 'A picture waits until the answers being written are finished, 
 /**
  * The models Strata serves here, one at a time, under Basalt's names for them (capacity/basalt.json). `dir`: its folder under `models`. `shape`, `packs`: where Strata keeps its
  * engine and what it prepares for it. `mark`: written once its engine is installed. `disk`: what it writes beside the downloads. `args` and `set`: its part of the command.
- * `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does. `capEnv`: the variable that tells an engine with no `--vram-reserve-mib` how much of the card is its.
+ * `drops`: what a question may ask that its engine refuses. `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does. `capEnv`: the variable that tells an engine with no `--vram-reserve-mib` how much of the card is its.
  */
 const LIBRARY = [
     {
@@ -255,6 +255,7 @@ const LIBRARY = [
         about: `Mistral's general model. ${NOT_MEASURED}`,
         takes: `By the size of its files, it keeps about 40 GB in the computer's memory while it serves, and up to 8 GB more of earlier conversations when it is set for one person at once. ${PICTURES}`,
         args: ['--mtp', 'off'], set: [],
+        drops: ['presence_penalty', 'frequency_penalty', 'repetition_penalty'],   // its engine refuses a question that has one (nemochonk_kind.refuse, 0.2.49): left out by LiteLLM
         disks: { off: /\[ncx\] READY:/, on: /SSD spill ON|pinned RAM\+SSD/ },
     },
     {
@@ -278,7 +279,7 @@ const sizeOf = (p) => { try { return fs.statSync(p).size; } catch { return -1; }
 const modelsDir = (root, m) => path.join(root, 'models', m.dir);
 const fileOf = (root, m) => path.join(modelsDir(root, m), m.files[0].file);
 /** Whether this farm's setup put the model in `root`, whole. */
-const installed = (root, m) => fs.existsSync(path.join(root, m.mark)) && m.files.every((f) => sizeOf(path.join(modelsDir(root, m), f.file)) === f.bytes);
+const installed = (root, m) => fs.existsSync(path.join(root, m.mark)) && !halfWay(root, m) && m.files.every((f) => sizeOf(path.join(modelsDir(root, m), f.file)) === f.bytes);
 /** What is left to download to serve it from `root`, in bytes. */
 const missingBytes = (root, m) => (fs.existsSync(python(root)) && !outdated(root) ? 0 : CONTROL.bytes) + (engineDue(root, m) ? m.engine.bytes : 0) + sum(m.files.filter((f) => sizeOf(path.join(modelsDir(root, m), f.file)) !== f.bytes));
 const readMark = (root, m) => { try { return fs.readFileSync(path.join(root, m.mark), 'utf8').trim(); } catch { return null; } };   // the version of its engine, or null: none
@@ -287,6 +288,11 @@ const engineDue = (root, m) => { const v = readMark(root, m); return v === null 
 function outdated(root) {
     try { const v = fs.readFileSync(path.join(root, 'app', 'VERSION'), 'utf8').trim(); return /^\d/.test(v) && !atLeast(v, VERSION); } catch { return false; }
 }
+
+/** An update cut short, which a new download finishes: its program is gone, or is this farm's with the engine of before still under `m`. */
+const halfWay = (root, m) => !fs.existsSync(python(root)) || (!outdated(root) && engineDue(root, m) && readMark(root, m) !== null);
+/** Whether a download replaces a part of what is there: Strata is not started meanwhile (up.js). */
+const behind = (root) => outdated(root) || LIBRARY.some((m) => readMark(root, m) !== null && engineDue(root, m));
 
 /** PURE: what an engine's log says of that folder: 'off', 'on', or null when it says nothing. Said on once, it is on. */
 const diskTier = (log, m = QWEN4) => (m.disks.on.test(log) ? 'on' : m.disks.off.test(log) ? 'off' : null);
@@ -458,15 +464,17 @@ function removeFiles(root) {
 /**
  * The setup of a model, in the download slot: Strata's program if it is not there, the model's engine and its files, each checked. Beside a model that serves, which
  * nothing here touches. `deps`: download (ollama.js downloadGguf), extract (llamacpp.js), sha256File and freeBytes
- * (storage.js), ensurePack (basaltSetup.js), serving() (whether Strata runs now), say(text, pct). Uses no graphics memory but for the seconds Strata tries an engine it installs.
+ * (storage.js), ensurePack (basaltSetup.js), serving() (the model Strata runs now, else false; asked again before anything there is replaced), say(text, pct). Uses no graphics memory but for the seconds Strata tries an engine it installs.
  * Returns the `external` block. ponytail: a dropped download starts that file over, as Basalt's.
  */
 async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { download, extract, sha256File, freeBytes, ensurePack, serving = () => false, say = () => {} }) {
     const why = whyNot(hw, platform, arch, model);
     if (why) throw new Error(why);
     const old = outdated(root);
-    // The newer model's engine wants this program, and a program that serves cannot be replaced.
-    if (old && serving()) throw new Error(`${model.name} needs Strata ${VERSION}, and this farm serves with an older one. Switch to another engine first, then download it again: Strata is brought up to date with it.`);
+    // The newer model's engine wants this program, and neither a program nor an engine that serves can be replaced.
+    const notUnder = (used) => { if (used) throw new Error(`${model.name} needs Strata ${VERSION}, and this farm serves with an older one. Switch to another engine first, then download it again: Strata is brought up to date with it.`); };
+    const engineUsed = (m) => { const on = serving(); return readMark(root, m) !== null && (on === true || on === m); };
+    notUnder((old && serving()) || (engineDue(root, model) && engineUsed(model)));
     const models = modelsDir(root, model);
     const need = missingBytes(root, model) + model.disk + keepFree;
     const free = await freeBytes(root);
@@ -486,6 +494,7 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
         const part = path.join(root, 'app.part');
         removeTree(part);
         await extract(zip, part);
+        if (serving()) { removeTree(part); fs.rmSync(zip, { force: true }); notUnder(true); }
         removeTree(path.join(root, 'app'));
         fs.renameSync(part, path.join(root, 'app'));
         fs.rmSync(zip, { force: true });
@@ -494,6 +503,7 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
     // This model's engine; and, after an older Strata, those of the models already here.
     for (const m of LIBRARY.filter((x) => engineDue(root, x) && (x === model || (readMark(root, x) !== null && !serving())))) {
         const tgz = await fetch(m.engine, `its engine for ${m.name}`);
+        if (engineUsed(m)) { fs.rmSync(tgz, { force: true }); notUnder(true); }
         say('installing its engine', null);
         fs.mkdirSync(tmpOf(root), { recursive: true });   // not emptied: a model that serves may be reading a picture there
         // Its own installer, from the file just checked: it checks the maker's signature and each file inside again.
@@ -512,6 +522,6 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
 }
 
 module.exports = {
-    VERSION, CONTROL, LIBRARY, QWEN4, modelOf, installed, missingBytes, outdated, removeModel, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
+    VERSION, CONTROL, LIBRARY, QWEN4, modelOf, installed, halfWay, behind, missingBytes, outdated, removeModel, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
     atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, pluginsGib, mostLeft, readsOffCard, leaveView, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

@@ -296,7 +296,9 @@
       `setup` (a download job; the engine through Strata's own `components install-file`, which checks the maker's signature),
       `launchArgs`, `strataEnv`, `start`, `stop`, `removeFiles`. A new version is new pins; a farm that has Strata keeps its own until
       it is removed and set up again, or until another model is added: the two new engines want this launcher, so `setup` replaces an older one (`outdated`, by `app/VERSION`) and the engines that
-      came with it, and refuses while Strata serves.
+      came with it, and refuses while Strata serves. **That download and Strata keep out of each other's way:** `strataState.replacing` is on while one replaces a part of it (`behind`), and then *Serve with Strata*, *Start* and another model are refused before the engine that serves is stopped;
+      `setup` asks `serving()` again just before it deletes anything. *Remove Strata* asks again, once Strata is stopped, whether a download has begun. An update cut short (this launcher, the engine of before: `halfWay`) gives the chosen model its *Download* back.
+    - **Nano refuses a question with a penalty** (400, `nemochonk_kind.refuse`): `LIBRARY` `drops` names the three, and LiteLLM leaves them out (`additional_drop_params`). Open WebUI sends one only when a person sets it in a chat's controls; no client of ours does.
     - **No conversation on the disk** (since the release after farm-v0.0.74). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
       memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none and says so; its own switch for
       this was dropped by `--set` until 0.2.48, and with 0.2.49 it makes the engine say nothing. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
@@ -322,7 +324,7 @@
       **Leave room for other programs** (`external.leaveGb`, 0 by default, after farm-v0.0.74; the owner, 2027-01-01: *"Yes definitely we want this asap"*): with N GB asked, Strata, document search and the reader of pictures work as on a card N GB smaller (`cardPlan`, `fillsCard`). Qwen4 and Nano are told by
       `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`. The most (`mostLeft`) is the card less 8 GB (`NEEDS`) and the other plugins' share; more in the file is cut to it, never refused at a start. `leaveView` gives the panel each size's cost, reckoned, not measured.
       With a room asked, every plugin that is on is counted, running or not (`pluginsGib`), because Strata's engines count from the whole card. With none, a plugin that already runs is not counted, as before. Document search changes place at Strata's next start, both ways. Ollama's model for scanned pages would
-      fill the room: under 24 GB it gets `num_gpu: 0` (`readsOffCard`, `OCR_OFF_CARD`), and the reader restarts when that changes (`refreshOcrModel`).
+      fill the room: under 24 GB it gets `num_gpu: 0` (`readsOffCard`, `OCR_OFF_CARD`), and the reader restarts when that changes (`refreshOcrModel`), the model Ollama still held on the card let go at once. With no room asked, `leaveView` row 0 counts document reading's 9 GB from 24 GB, as the start does.
       Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
     - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
       follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).

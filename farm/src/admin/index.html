@@ -1298,13 +1298,14 @@ function strataModelsBlock(s, jobRunning) {
   return (t.models || []).map((m) => {
     const btn = m.why && !m.current ? '<span class="meta">not on this computer</span>'
       : !up ? `<button class="start" data-strata-setup="${esc(m.id)}"${dlBusy ? ' disabled' : ''}>Set up with it</button>`
-      : m.current ? `<span class="badge on">${strataServes(s) ? 'serving' : 'chosen'}</span>`
-      : m.onDisk ? `<button class="start" data-stmodel="serve" data-id="${esc(m.id)}"${jobRunning ? ' disabled' : ''}>Serve</button><button class="stop" data-stmodel="remove" data-id="${esc(m.id)}"${jobRunning || dlBusy ? ' disabled' : ''}>Remove</button>`
-      : `<button class="start" data-stmodel="download" data-id="${esc(m.id)}"${dlBusy ? ' disabled' : ''}>Download ${esc(String(m.gb))} GB</button>`;
+      : m.current && m.onDisk ? `<span class="badge on">${strataServes(s) ? 'serving' : 'chosen'}</span>`
+      : m.onDisk ? `<button class="start" data-stmodel="serve" data-id="${esc(m.id)}"${jobRunning || t.updating ? ' disabled' : ''}>Serve</button><button class="stop" data-stmodel="remove" data-id="${esc(m.id)}"${jobRunning || dlBusy ? ' disabled' : ''}>Remove</button>`
+      : `${m.current ? `<span class="badge on">${strataServes(s) ? 'serving' : 'chosen'}</span>` : ''}<button class="start" data-stmodel="download" data-id="${esc(m.id)}"${dlBusy ? ' disabled' : ''}>Download ${esc(String(m.gb))} GB</button>`;
     return `<div class="row"><span class="dot${m.current ? ' served' : ''}"></span><span><div class="mname">${esc(m.name)}</div>`
       + `<div class="meta">${esc(m.about)}</div>`
       + (m.why ? `<div class="meta"><b>${esc(m.why)}</b></div>` : `<div class="meta">Needs ${esc(m.needs)}. ${esc(m.takes)} Up to ${esc(String(m.seats))} people at once on this computer.</div>`)
       + (m.terms ? `<div class="meta"><b>${esc(m.terms)}</b></div>` : '')
+      + (m.current && !m.onDisk ? '<div class="warnline">Strata\'s last update was cut short, and this model\'s engine is still the one of before. Download finishes it.</div>' : '')
       + `<div class="meta">${esc(m.maker)} · ${esc(m.licence)}${m.onDisk ? '' : ` · ${esc(String(m.gb))} GB to download, ${esc(String(m.diskGb))} GB of the disk in all`}</div></span>`
       + `<span class="badges">${btn}</span></div>`;
   }).join('');
@@ -1328,7 +1329,7 @@ function strataSection(s, jobRunning, running) {
     + `<div class="meta">Model: ${esc(cur ? cur.name : 'Qwen4 35B-A3B')}${t.starting ? ' · <b>loading…</b>' : ''}. The farm starts and stops Strata itself. Laptops never talk to Strata: they talk to the farm, and only this computer can reach it (port ${esc(String(t.port))}). `
     + `It keeps no conversation, and sends nothing out. Each person's window: ${esc(fmtK(t.contextLength))} tokens. Its files are in ${esc(t.dir)}.</div>`
     + (!serves && t.bootError ? `<div class="warnline">When the farm started: ${esc(t.bootError)} The farm serves with another engine for now. Serve with Strata, below, tries again.</div>` : '')
-    + (serves && !t.running ? `<div class="row"><span class="dot bad"></span><span><div class="mname">Strata is stopped</div><div class="meta">Nobody can chat until it is started, or until another engine serves. The farm log says when it stopped.</div></span><span class="badges"><button class="start" data-strata="start"${off}>Start</button></span></div>` : '')
+    + (serves && !t.running ? `<div class="row"><span class="dot bad"></span><span><div class="mname">Strata is stopped</div><div class="meta">Nobody can chat until it is started, or until another engine serves. The farm log says when it stopped.</div></span><span class="badges"><button class="start" data-strata="start"${jobRunning || t.updating ? ' disabled' : ''}>Start</button></span></div>` : '')
     + `<h3 class="subh">Models</h3><div class="hint">Serve switches Strata to that model, with its own settings: nobody can start a chat for about a minute, a few more the first time.</div>` + strataModelsBlock(s, jobRunning)
     + `<h3 class="subh">Settings</h3><div class="row"><span></span><span><div class="meta">`
     + `<label>Context per person <select id="stctx">${sizes.map((n) => `<option value="${n}"${n === v.contextLength ? ' selected' : ''}>${esc(fmtK(n))} tokens${n === sizes[sizes.length - 1] ? ', all this model can read' : ''}</option>`).join('')}</select></label> `
@@ -1352,7 +1353,7 @@ function strataLeave(s, t, v, name) {
   return `<div class="meta" style="margin-top:8px"><label>Leave room for other programs <input id="stleave" type="number" min="0" max="${gb(l.most)}" value="${gb(n)}"> GB</label></div>`
     + (!l.most ? '<div class="meta">This card has none to give: the model needs all of it to start.</div>'
       : n > l.most ? `<div class="warnline"><b>${gb(l.most)} GB is the most this card can leave:</b> the model needs the rest to start.</div>`
-      : !r ? '' : !n ? `<div class="meta">Nothing is kept for them now: Strata fills this card but for about 1 GB. Blender, Unreal or Twinmotion on this computer need some of it: up to ${gb(l.most)} GB here.</div>`
+      : !r ? '' : !n ? `<div class="meta">Nothing is kept for them now: ${esc(name)} keeps about <b>${gb(r.keeps)} GB</b> of this card's ${V}${r.plugins ? `, and the farm's plugins ${gb(r.plugins)}` : ''} (estimated). Blender, Unreal or Twinmotion on this computer need some of it: up to ${gb(l.most)} GB here.</div>`
       : `<div class="meta"><b>${gb(n)} GB left for other programs:</b> ${esc(name)} keeps about <b>${gb(r.keeps)} GB</b> of this card's ${V}${r.plugins ? `, and the farm's plugins ${gb(r.plugins)}` : ''} (estimated). It answers more slowly: more of it then works from the computer's memory.${r.moves.map((m) => ` ${moves[m]}`).join('')}${t.room ? '' : ' Not tried with this model yet: if it does not start, the settings before come back.'}</div>`
         + (t.room && v.parallel > 4 && l.cardGb - n < 12 ? '<div class="warnline"><b>More than 4 people at once is too many for what is left of the card:</b> with 8, Strata takes about 1.5 GB of the room you leave, and the last one waits about 50 seconds for a first word.</div>' : ''))
     + (l.given < l.asked ? `<div class="warnline">You asked for ${gb(l.asked)} GB. With the plugins that are on, this card can leave ${gb(l.given)}: that is what Strata leaves.</div>` : '')
@@ -1364,7 +1365,7 @@ function strataRoom(t, v) {
   const r = t.room; if (!r) return '<div class="meta">What a longer context takes was not measured with this model: if Strata does not start with it, the settings before come back.</div>';
   const k = v.contextLength / 1024, n = v.parallel, size = esc(fmtK(v.contextLength));
   const say = (x) => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
-  const one = k * r.cardGib, card = one * n, ram = k * r.ramGib * n, n0 = v.leaveGb || 0, row = t.leave && t.leave.rows[n0], left = row && n0 ? row.context : Math.max(0, r.vramGb - r.modelGib);
+  const one = k * r.cardGib, card = one * n, ram = k * r.ramGib * n, n0 = v.leaveGb || 0, row = t.leave && t.leave.rows[n0], left = row ? row.context : Math.max(0, r.vramGb - r.modelGib);
   const has = `${say(left)} GB of its ${esc(String(r.vramGb))}${row && n0 ? `, with ${esc(String(n0))} left for other programs` : ''}`;
   const fits = Math.max(0, ...(t.windows || []).filter((w) => (w / 1024) * r.cardGib <= left));
   // How much of the ordinary memory Strata gives the copies: its own rule, near enough (8 GB with 64, 25 with 126, read on 2026-12-31).
@@ -1403,7 +1404,7 @@ function serveRow(s, id, jobRunning) {
   const v = s.vllm || {};
   let why = '';
   if (id === 'external' && s.basalt && !s.basalt.blackwell) why = `${s.basalt.only} ${s.basalt.gpu}`;
-  if (id === 'strata') why = s.strata.why || '';
+  if (id === 'strata') why = s.strata.why || s.strata.updating || '';
   if (id === 'llamacpp') {
     if (s.llamacppAvailable === false) why = 'Not available on this computer: there is no ready-made llama.cpp for it.';
     else if (!lcChosen(s)) why = 'Choose a model above first.';

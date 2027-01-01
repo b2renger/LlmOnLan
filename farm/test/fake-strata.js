@@ -30,6 +30,8 @@ function serve(port, parallel, ID) {
             waiting.push(() => setTimeout(() => {
                 busy--; served++;
                 const j = JSON.parse(body || '{}');
+                // nemochonk_kind.refuse, 0.2.49.
+                if (ID.startsWith('nemochonk') && ((j.repetition_penalty ?? 1) !== 1 || j.presence_penalty || j.frequency_penalty)) { res.writeHead(400, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: 'NemoChonk does not support sampling penalties' } })); return next(); }
                 const usage = { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 };
                 if (j.stream) {
                     res.writeHead(200, { 'content-type': 'text/event-stream' });

@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:58), by day: **Strata: a download that updates it and a switch to it no longer meet; the panel's figure is the card's own** (branch `strata-room`, for farm-v0.0.75; faults of a review, no card used)
+- **The fault** (found by the review's `race.js`): on a farm with the older Strata, *Serve with Strata* pressed while a newer model came down deleted a part of the program that had just started. The setup asked once, at its start, whether Strata served.
+- **Now:** while a download replaces a part of Strata, *Serve with Strata*, *Start* and another model are refused, with the reason, before the engine that serves is stopped. The setup asks again just before it deletes anything.
+- **The same family:** a download pressed while *Remove Strata* stops it could write in the folder being deleted. Remove asks again, and deletes nothing then.
+- **An update cut short** left this farm's launcher with the engine of before, and *already on this computer* in place of a way out. The chosen model's row now offers *Download* (its engine alone). Whether that pair starts is for tonight's run.
+- **"About 1 GB" was wrong from 24 GB on:** with document reading on, Strata leaves it 9 GB, so it keeps about 12 of 24. The panel now says the figure of the card, and counts that share when it says whether a context fits.
+- **Nano and a penalty:** its engine answers 400. Open WebUI sends one only when a person sets it in a chat's controls; our clients never, and nothing in Cline's source does. LiteLLM leaves the three out for Nano.
+- **The room, asked while Ollama holds the scan model on the card:** that model is let go at once, and no longer after Ollama's few minutes.
+- **Tests:** six of "Strata" and "panel" red on the code of before, 22 green now. `strata-models.mjs`, a real `lol up` with stand-ins (real LiteLLM): 58 checks, 13 of them new.
+
 ## 2027-01-01 (22:13), by day: **Strata's pin moves to 0.2.49, for the three models** (branch `strata-room`, for farm-v0.0.75; its run on a card is to say whether it stays)
 - **Why now:** published this evening (20:27). It corrects Nano's engine, which went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868): the very promise of *Leave room for other programs*. And `--set` no longer loses names (#12784).
 - **Read in its source:** the words of each engine about the disk are the same. Our switch for Qwen4 stays: the one made for it passes now, but the engine then says nothing of its disk, and the farm could not check it. Glimmer's folder for conversations: still read, still nothing writes there. `prefill=auto` still passes. Nothing new goes out.
