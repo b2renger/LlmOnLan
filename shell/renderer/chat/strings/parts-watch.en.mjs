@@ -37,7 +37,7 @@ registerStrings('parts', {
   watchJudgeLater: '● Start says if it can be followed, before the camera opens.',
   watchGood: 'Good: it has enough details to be followed.',
   watchWeak: 'Weak: it may be lost when it is far or tilted. More details would help.',
-  watchEmpty: 'Too empty to follow. Choose a picture with more details, all over it.',
+  watchEmpty: 'It cannot be followed: it is too empty, or repeats itself. Choose a picture with different details, all over it.',
 
   watchStateOff: 'Camera off',
   watchStateGetting: 'Getting what it needs: {n} %',
@@ -64,7 +64,7 @@ registerStrings('parts', {
   errWatchSum: 'The file that came back is not the one we published ({name}), so it was thrown away. A network that rewrites downloads does this: try another one.',
   errWatchDisk: 'Watch could not save what it downloaded: {why}',
   errWatchLoad: 'This computer could not start it: {why}',
-  errWatchEmpty: 'This picture is too empty to follow, so the camera was not opened. Choose one with more details, all over it.',
+  errWatchEmpty: 'This picture cannot be followed: it is too empty, or repeats itself. The camera was not opened. Choose one with different details, all over it.',
   errWatchSee: 'It stopped looking: {why}',
   errWatchLate: 'It took too long over one picture, so it was stopped. Press ● Start to look again.',
   // One process for every closed page: a loop in a sketch ends this one too (sandbox/host.mjs endProcess).

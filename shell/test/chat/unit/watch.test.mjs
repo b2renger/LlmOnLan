@@ -142,7 +142,7 @@ export default (test) => {
 
   test('watch: a picture too empty to follow is refused before any camera; a weak one is not', async () => {
     const empty = world({ load: { on: 'cpu', why: '', asked: [], dots: [], trial: 0.25 } });
-    assert.match(await watch(/** @type {any} */ (empty.o)), /too empty to follow/);
+    assert.match(await watch(/** @type {any} */ (empty.o)), /too empty, or repeats itself\. The camera was not opened/);
     assert.deepEqual(empty.log, ['files', 'eye', 'load', 'eye closed']);
     const weak = world({ pictures: 1, load: { on: 'cpu', why: '', asked: [], dots: [], trial: 0.5 } });
     assert.equal(await watch(/** @type {any} */ (weak.o)), '');

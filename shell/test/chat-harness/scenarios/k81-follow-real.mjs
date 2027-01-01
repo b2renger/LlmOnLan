@@ -191,7 +191,7 @@ export default [
             await h.waitFor((s) => (document.querySelector(s).disabled ? null : true), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
             h.assert(/before the camera opens/.test(await text(h, id, '.graph-watch-verdict')), 'not judged yet, and says when');
             await start(h, id);
-            h.assert(/too empty to follow/.test(await text(h, id, '.graph-converse-note')), `refused: ${await text(h, id, '.graph-converse-note')}`);
+            h.assert(/too empty, or repeats itself/.test(await text(h, id, '.graph-converse-note')), `refused: ${await text(h, id, '.graph-converse-note')}`);
             h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'no camera was asked for');
             await h.screenshot('k81-too-empty');
             // Then the file is here: a good one is judged as it is dropped, with its details, and still no camera.

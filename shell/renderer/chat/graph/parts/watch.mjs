@@ -507,14 +507,14 @@ export const watchPart = /** @type {any} */ ({
       given.disabled = going;
       shot.hidden = !dataUrl || s.state === 'on';
       const j = judged.get(id);
-      verdict.textContent = problem || (!dataUrl ? t('parts.watchGive') : !j || j.url !== dataUrl ? t('parts.watchJudgeLater') : t(j.trial < EMPTY ? 'parts.watchEmpty' : j.trial < GOOD ? 'parts.watchWeak' : 'parts.watchGood'));
+      verdict.textContent = problem || (!dataUrl ? t('parts.watchGive') : !j || j.url !== dataUrl ? t('parts.watchJudgeLater') : j.trial < EMPTY ? t('parts.watchEmpty') : j.trial < GOOD ? t('parts.watchWeak') : t('parts.watchGood'));
       square.node.hidden = tags.hidden = job !== 'tags';
       if (s.state !== 'on') said = '';
       measure.hidden = s.state !== 'on';
       note.textContent = s.note || said || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '');
       note.hidden = !note.textContent;
       about.textContent = toGet === null ? t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[read(live.settings).job]) }) : [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
-        job === 'tags' ? t(viewKept() ? 'parts.watchMeasured' : 'parts.watchAbout', { cm: MEASURE_CM }) : '',
+        job === 'tags' ? viewKept() ? t('parts.watchMeasured') : t('parts.watchAbout', { cm: MEASURE_CM }) : '',
         session && asksAfter(session, id) ? t('parts.watchAsks', { gap: ASK_GAP_SEC, perHour: ASK_PER_HOUR }) : going ? '' : t('parts.watchLive')].filter(Boolean).join(' ');
     }
 
