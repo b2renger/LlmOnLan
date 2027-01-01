@@ -111,6 +111,13 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(cutOut('Ville\tn\nLyon\t3'), ['Ville\tn\nLyon\t3', '']); assert.deepEqual(cutOut('Month,n\nJan,12\n\nFeb,13'), ['Month,n\nJan,12\n\nFeb,13', '']); assert.deepEqual(cutOut('"a, b";1\n"c";2\nd;3')?.[0], '"a, b";1\n"c";2\nd;3');
     const two = 'Un film.\na;1\nb;2\nc;3\npuis\nx\t1\ny\t2'; assert.deepEqual([tableIn(two)?.text, tableIn(two, new Set(['x\t1\ny\t2']))?.text, tableIn(two, new Set(['x\t1\ny\t2', 'a;1\nb;2\nc;3']))], ['x\t1\ny\t2', 'a;1\nb;2\nc;3', null], 'one that was left in the text does not hide another');
     assert.ok(tableIn('Dupont;Léa;TS2\nMartin;Tom;TS2\nPetit;Zoé;TS1'), 'a list of pupils, with no figure'); assert.ok(tableIn('1,2,3\n4,5,6\n7,8,9'));
+    // A month with no figure is a line of the table: it cut it in two, and its second half stayed in the sentence, without its names.
+    for (const sep of [';', ',', '\t']) for (const gap of [`août 2025${sep}${sep}`, `${sep}12${sep}`]) {
+      const whole = ['mois', 'entrées', 'prêts'].join(sep) + `\njuin 2025${sep}120${sep}14\njuillet 2025${sep}80${sep}9\n${gap}\nseptembre 2025${sep}210${sep}31`; assert.equal(tableIn(`Un film avec ça :\n${whole}\nMerci.`)?.text, whole, JSON.stringify(gap));
+    }
+    assert.equal(tableIn('mois;entrées\nmai;12\njuin;14\njuillet;')?.text, 'mois;entrées\nmai;12\njuin;14\njuillet;', 'the month that is not over');
+    assert.equal(tableIn('Paris,12\nLyon,15\nNice,9\nMerci,\nLéa')?.text, 'Paris,12\nLyon,15\nNice,9', 'and not the end of a letter');
+    assert.equal(tableIn('Ô temps ; suspends ton vol\nEt vous ;\nHeures propices ; suspendez'), null, 'two lines in two parts, and one that ends there, are no table');
     for (const no of ['', 'Une phrase, avec une virgule.\nUne autre, aussi.\nEt une, encore.', 'farine 1,5 kg\nsucre 0,5 kg\nlait 2,5 L', 'Le ciel est, par-dessus le toit,\nSi bleu, si calme !\nUn arbre, par-dessus le toit,\nBerce sa palme.', 'Il pleure ;\nil rit ;\nil dort ;', 'a;1\nb;2', '- un vélo\n- un chat\n- un pont', 'Plan 1. La rue, la nuit.\nPlan 2. Le pont, 8 h du soir.\nPlan 3. La fin, au matin.']) assert.equal(tableIn(no), null, no);
   });
 };

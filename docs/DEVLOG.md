@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (04:43), by night: **LOL Motion: a pasted table with an empty cell is taken whole** (for v0.2.39; found by the films' bench)
+
+A row with one cell filled (*août 2025;;*, the month with no figure) ended the table there when the cells are parted by “;” or “,” (tabs were right): 24 months were offered as 8 lines, then as 16
+without their names, and a person who let the second offer go left those rows in their sentence. `firstIn` (tables.mjs) now keeps in a table a line that has its number of cells, even with one filled; such a line makes no table by
+itself, and under a list with commas the last one (*“Merci,”*) is left in the letter. The test: an empty month in the middle, a row with its figure only, with each of the three separators, a last month that is not over, the end of a letter, two lines of
+a poem. Red before, green after; the bench's own table comes out with its 24 rows and its three names in the three ways.
+
 ## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
 
 - **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.

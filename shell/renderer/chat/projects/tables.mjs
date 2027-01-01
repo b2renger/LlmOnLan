@@ -186,10 +186,12 @@ function firstIn(src) {
   for (const line of src.split('\n')) { lines.push({ from, to: from + line.length, line }); from += line.length + 1; }
   const parts = (/** @type {string} */ line, /** @type {string} */ sep) => { const l = line.replace(/"(?:[^"]|"")*"/g, 'q'); return sep === ',' && (l.match(/,/g) || []).length === 1 ? l.split(/(?<!\d),|,(?!\d)/) : l.split(sep); };      // 1,5 kg is one number
   for (const [sep, least] of /** @type {[string, number][]} */ ([['\t', 2], [';', 3], [',', 3]])) {
-    /** @type {typeof lines} */ let run = [];
+    /** @type {typeof lines} */ let run = []; const full = (/** @type {string} */ line) => parts(line, sep).filter((c) => c.trim()).length > (sep === '\t' ? 0 : 1);
     for (const l of [...lines, { from: 0, to: 0, line: 'x' }]) {
-      if (!l.line.trim() && run.length) continue; const cells = parts(l.line, sep); if (cells.length > 1 && cells.filter((c) => c.trim()).length > (sep === '\t' ? 0 : 1)) { run.push(l); continue; }
-      if (run.length >= least && (sep !== ',' || run.filter((x) => parts(x.line, sep).some((c) => numberOf(clean(c)))).length * 2 >= run.length)) { const start = run[0].from; const end = run[run.length - 1].to; return { start, end, text: src.slice(start, end) }; }
+      // août 2025;; is a line of the table it is in, by its number of cells: it makes none by itself
+      if (!l.line.trim() && run.length) continue; const cells = parts(l.line, sep); if (cells.length > 1 && (full(l.line) || (run.length && cells.length === parts(run[0].line, sep).length && cells.some((c) => c.trim())))) { run.push(l); continue; }
+      while (sep === ',' && run.length && !full(run[run.length - 1].line)) run.pop();      // “Merci,” under it
+      if (run.filter((x) => full(x.line)).length >= least && (sep !== ',' || run.filter((x) => parts(x.line, sep).some((c) => numberOf(clean(c)))).length * 2 >= run.length)) { const start = run[0].from; const end = run[run.length - 1].to; return { start, end, text: src.slice(start, end) }; }
       run = [];
     }
   }
