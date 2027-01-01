@@ -47,6 +47,15 @@ export default async (/** @type {any} */ test) => {
     const photo = new Uint8ClampedArray(px.length).map((_, i) => (i % 4 === 3 ? 255 : (i * 7919) % 256)); const kept = photo.slice(); assert.equal(M.cutOut(photo, N, N), false); assert.deepEqual(photo, kept);
   });
 
+  test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
+    const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;
+    for (const mark of [[0, 0, 0], [20, 24, 48], [50, 50, 50], [32, 112, 92]]) for (const white of [0, N / 2]) {
+      const px = new Uint8ClampedArray(N * N * 4); for (let i = 0; i < N * N; i += 1) px.set(inside(i) ? [...mark, 255] : i % N >= N - white ? [255, 255, 255, 255] : [0, 0, 0, 0], i * 4);
+      const was = px.slice(); assert.equal(M.cutOut(px, N, N), true); if (!white) assert.deepEqual(px, was, `${mark}: as it was`);
+      for (let i = 0; i < N * N; i += 1) assert.equal(px[i * 4 + 3], inside(i) ? 255 : 0, `${mark}, ${white ? 'half on white' : 'on nothing'}: the point ${i % N}, ${Math.floor(i / N)}`);
+    }
+  });
+
   test('lol-shapes: lines of about the same length, every word in order, and never a break French forbids', async () => {
     const { lines } = await import('../../../assets/agent-page/lol-shapes.mjs');
     const wide = (/** @type {string} */ s) => s.length * 100;

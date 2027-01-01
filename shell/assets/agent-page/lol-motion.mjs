@@ -89,13 +89,14 @@ const bytes = async (/** @type {string} */ file) => {
 };
 /**
  * The plain ground round a logo or a drawing is taken away, from its edges only: a white closed inside it stays. The rim keeps the colour of the mark, seen through as much as
- * the ground was in it: no pale edge. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
+ * the ground was in it: no pale edge. A picture whose edge is mostly transparent has no ground to lose: it stays as it is. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
  * @param {Uint8ClampedArray} px the picture, RGBA @param {number} w @param {number} h
  */
 export function cutOut(px, w, h) {
   const n = w * h; const edge = [...Array.from({ length: w }, (_, x) => [x, n - 1 - x]), ...Array.from({ length: h }, (_, y) => [y * w, y * w + w - 1])].flat(); const was = px.slice();
-  const ground = [0, 1, 2].map((j) => edge.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
-  const plain = (/** @type {number} */ i) => was[i * 4 + 3] < 8 || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
+  const clear = (/** @type {number} */ i) => was[i * 4 + 3] < 8; const seen = edge.filter((i) => !clear(i)); if (seen.length < edge.length / 2) return true;   // a transparent point is written as black: a dark logo went with it
+  const ground = [0, 1, 2].map((j) => seen.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[seen.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
+  const plain = (/** @type {number} */ i) => clear(i) || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
   const out = new Uint8Array(n); const todo = from; for (const i of from) out[i] = 1;
   while (todo.length) { const i = /** @type {number} */ (todo.pop()); const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !out[j] && plain(j)) { out[j] = 1; todo.push(j); } }
   /** The points round this one, four away at most, nearest first. */ const round = (/** @type {number} */ i) => SQUARE.filter(([a, b]) => i % w + a >= 0 && i % w + a < w && i + b * w >= 0 && i + b * w < n).map(([a, b]) => i + a + b * w);
