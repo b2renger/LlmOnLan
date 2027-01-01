@@ -1722,6 +1722,7 @@ export default (test) => {
       assert.equal(res.ok, false);
       assert.match(res.error, /planning: nothing is changed/, 'the agent was told why');
       assert.match(r.said(a.turnId), /Plan first: in this turn you cannot change any file/, 'the planning sentence reached the agent');
+      assert.match(S.PLAN_PROMPT, /Write the plan in the language of my request, which comes now\.\n\n$/, 'the plan keeps the language of the person, and their words come right after');
       assert.ok(!fs.existsSync(marker), 'the marker went with the turn');
       assert.deepEqual((await r.studio.history(PID)).commits, [], 'a plan is no commit');
 

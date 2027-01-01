@@ -105,6 +105,10 @@ export default [
             const blue = await h.eval(async (p) => { const r = await window.LolChat.app.projects.read(p, 'film.json'); return { file: JSON.parse(r.text).shots[0].name, panel: window.LolChat.debug.film.state().film.shots[0].name, field: /** @type {any} */ (document.querySelector('.film-edit .film-two input')).value }; }, first.projectId);
             h.eq(blue, { file: 'The blue bike', panel: 'The blue bike', field: 'The blue bike' }, 'a name written while the folder was read');
 
+            // What was put back in step 2 reaches the agent with the next message of this chat, and no other (the mock agent says what it was told).
+            const answer = async (/** @type {string} */ text) => { const n = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.assistant').length); await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text); return h.waitFor((/** @type {number} */ k) => { const l = document.querySelectorAll('#lolchat .chat-msg.assistant'); const r = l[l.length - 1]; return l.length > k && /I saw/.test(r.textContent || '') && r.getAttribute('data-status') === 'done' && !window.LolChat.app.controller.isStreaming() && window.LolChat.app.gov.canStart('foreground') ? r.textContent : null; }, { args: [n] }); };
+            const one = await answer('One.'); h.assert(/put back what you changed beside the shots you were asked for: film\.json\./.test(one), `told: ${one}`); const two = await answer('Two.'); h.assert(!/put back what you changed/.test(two), `once: ${two}`);
+
             // 4. LOL Vibe keeps its own chat, LOL Motion its film.
             const film = await h.eval(() => window.LolChat.app.state.threadId);
             await h.view('chat');
@@ -131,9 +135,7 @@ export default [
             await h.screenshot('k51-your-films');
             await press(h, '.film-card');
             await until(h, (s) => s.projectId && s.checked);
-            // What was put back in step 2 reaches the agent with the next message of this chat, and no other (the mock agent says what it was told).
-            const answer = async (/** @type {string} */ text) => { const n = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.assistant').length); await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text); return h.waitFor((/** @type {number} */ k) => { const l = document.querySelectorAll('#lolchat .chat-msg.assistant'); const r = l[l.length - 1]; return l.length > k && /I saw/.test(r.textContent || '') && r.getAttribute('data-status') === 'done' && !window.LolChat.app.controller.isStreaming() && window.LolChat.app.gov.canStart('foreground') ? r.textContent : null; }, { args: [n] }); };
-            h.assert(/put back what you changed beside the shots you were asked for: film\.json\./.test(await answer('One.')), 'told'); h.assert(!/put back what you changed/.test(await answer('Two.')), 'once');
+            h.eq(await h.eval(() => window.LolChat.app.state.threadId), film, 'its conversation, and not the empty chat made in LOL Vibe while the film was open there');
         },
     },
     {

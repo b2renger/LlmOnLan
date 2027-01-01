@@ -75,7 +75,7 @@ export const CUT_PROMPT = 'Your last reply was cut: it was longer than one reply
 export const PLAN_PROMPT = 'Plan first: in this turn you cannot change any file (writing and editing stay off until the '
     + 'person approves). Read what you need in the project, then answer with a numbered plan: the files you would create '
     + 'or change, what each change does, and how to check it worked. Then stop: the person approves the plan or asks for '
-    + 'changes.\n\n';
+    + 'changes. Write the plan in the language of my request, which comes now.\n\n';   // the last sentence: without it 4 plans of 12 came in English to a request in French, with it 0 of 12 (Qwen4, DEVLOG 2027-01-01)
 /** The file that tells the fence (FENCE_JS) a planning turn is running: beside the fence, in DATA_DIR/lol-studio/dsh. */
 export const PLAN_MARKER = 'lol-planning';
 

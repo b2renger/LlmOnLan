@@ -362,8 +362,8 @@ function createPanel(host, app) {
 
   /** The film's own chat, or a new one bound to it. @param {string} id @param {string} [name] */
   async function openFilm(id, name) {
-    const all = await app.repo.listThreads();
-    const th = all.find((/** @type {any} */ x) => x.studio && x.studio.projectId === id);
+    const its = (await app.repo.listThreads()).filter((/** @type {any} */ x) => x.studio && x.studio.projectId === id);
+    const th = its.find((/** @type {any} */ x) => x.headId) || its[0];      // New chat, pressed in LOL Vibe while the film's chat is there, leaves an empty one of the same project
     if (th) { await app.controller.selectThread(th.id); app.work.open('film'); return th; }
     const fresh = app.controller.newThread(name ? { title: name, titleSource: 'user' } : {});
     app.work.open('film'); app.work.setStudio({ projectId: id });

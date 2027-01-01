@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (06:03), by night: **LOL Vibe: a plan comes in the person's language; LOL Motion: a film's card opens its conversation** (branch `next-240`, for the version after v0.2.39)
+- **Plan first, in French.** The sentence that LlmOnLan puts before the person's words (`PLAN_PROMPT`, `studio.ts`) is ours and in English. Asked for a page in French with *Plan first*, the school's Qwen4 (spark-59f9) wrote the plan in English 4 times of 12. With one more sentence, *"Write the plan in the language of my request, which comes now."*, 0 of 12, the two asked in turn on the same six requests, twice each. One unit holds the sentence. The switch for goals has the same shape: six goals in French were answered in French without the clause (and six with it), so it stays as it is.
+- **A film's card opened an empty chat.** With a film's chat open in LOL Vibe, *New chat* makes an empty chat of the same project; the film's card in LOL Motion then opened that one, the newest, and the film's conversation was only to be found in LOL Vibe's list. Seen because a new step of `k51-a` asked its question in the wrong chat. The card now opens the newest chat **that holds a message**; the scenario says so (red before, green after).
+- **The step that had never run** (what was put back is told to the agent with the next message, once) runs in `k51-a`, in the film's own chat.
+- **The joined branch so far:** lint 0; 2,623 units passed in one process, one left out, and **nothing left in the temporary folder**; `k51`, `k58` and the planning scenarios: 22 of 23, the last one being that step. The film page that stayed silent once: looked for in 18 more runs of `k60`, not seen again. Its cause is not known.
+
 ## 2027-01-01 (05:49), by night: **LOL Vibe: *Go ahead* and *Try to fix the errors*, pressed in the instant a reply ends, leave** (branch `next-240`, for the version after v0.2.39)
 
 - The same instant as *Redo this shot* (the entry of `film-filed`): the farm's place is given back a moment after a reply has said its end, and a press in that moment was refused with *another reply is being written*. The rule that says whether a message may leave (`free` in `project-panel.mjs`) asks the controller's `isEnding` too; the message waits for the place, as a typed one does.
