@@ -183,14 +183,14 @@ function formToWords(url, buf, name) {
     const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
     const form = j && j.model === name && Array.isArray(j.messages) ? j.response_format : null;
     if (!form || (form.type !== 'json_schema' && form.type !== 'json_object')) return buf;
-    const schema = form.json_schema && form.json_schema.schema;
+    const schema = form.json_schema ? form.json_schema.schema : form.schema;
     const words = ['Answer with JSON only: one JSON object. No prose, no explanation, no code fence.',
         ...(schema ? ['The answer must match this JSON Schema exactly:', JSON.stringify(schema), 'Every required field must be present. Do not add fields the schema does not list.'] : [])].join('\n');
     delete j.response_format;
     const first = j.messages[0];
-    if (first && first.role === 'system' && typeof first.content === 'string') first.content += `\n\n${words}`;
-    else if (first && first.role === 'system' && Array.isArray(first.content)) first.content.push({ type: 'text', text: words });
-    else j.messages.unshift({ role: 'system', content: words });
+    if (!first || (first.role !== 'system' && first.role !== 'developer')) j.messages.unshift({ role: 'system', content: words });
+    else if (Array.isArray(first.content)) first.content.push({ type: 'text', text: words });
+    else first.content = first.content ? `${first.content}\n\n${words}` : words;
     return Buffer.from(JSON.stringify(j));
 }
 
@@ -347,6 +347,17 @@ const OWN_HEADERS = {
     'access-control-expose-headers': 'Retry-After',
 };
 
+// A program made with the AI SDK (Cline, in VS Code or on the command line) obeys a wait only under a minute, and asks
+// four times: on a full farm it gave up after 15 seconds. It reads `retry-after-ms` before Retry-After, so it is told to
+// come back within the minute; Retry-After stays the true wait. Measured (docs/plans/FULL_FARM_WAIT_PLAN.md): three minutes
+// of tries, and a seat that frees after two is taken. Only to it, by the name it sends: OpenAI's own libraries read this
+// header too, and a script made with them would sit two minutes before it says the farm is full.
+const WAITS_UNDER_A_MINUTE = /\bai-sdk-openai-compatible\//;
+const comeBack = (req, sec) => ({
+    'retry-after': String(sec),
+    ...(WAITS_UNDER_A_MINUTE.test(String(req.headers['user-agent'] || '')) ? { 'retry-after-ms': String(Math.min(sec, 59) * 1000) } : {}),
+});
+
 // The gate itself: a dependency-free streaming pass-through to LiteLLM on
 // loopback. SSE streams ride the pipe untouched; a client that disconnects
 // mid-stream destroys the upstream request so the engine slot frees too.
@@ -478,7 +489,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         if (!gated) return forward(req, res, null, false, t0, ip);
         const down = unavailable();
         if (down) {
-            res.writeHead(503, { ...OWN_HEADERS, 'retry-after': String(down.retryAfter || 60) });
+            res.writeHead(503, { ...OWN_HEADERS, ...comeBack(req, down.retryAfter || 60) });
             return res.end(JSON.stringify({ error: { message: down.message, type: 'api_error', code: down.code } }));
         }
         // The body, read whole before a seat (remoteMedia above). A coded body (gzip …) is not read: no client sends
@@ -563,7 +574,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 const when = a.retrySec == null
                     ? `Every one is generating right now, and a seat frees about ${mins} min after its holder's last reply: try again later`
                     : `The next one frees in about ${wait < 90 ? `${wait} s` : `${Math.round(wait / 60)} min`} if its holder stays quiet: try again then`;
-                res.writeHead(429, { ...OWN_HEADERS, 'retry-after': String(wait) });
+                res.writeHead(429, { ...OWN_HEADERS, ...comeBack(req, wait) });
                 return res.end(JSON.stringify({
                     error: {
                         message: `All ${a.cap} seats on this server are in use. ${when}. Whoever runs the farm can free idle seats sooner.`,

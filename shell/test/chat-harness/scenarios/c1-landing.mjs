@@ -121,14 +121,10 @@ export default [
             });
             h.eq(before.value, 'mock-echo', 'the picker shows the model the part will really ask');
 
-            // The farm publishes two more models — the ordinary "it was discovered later" event,
-            // driven through the REAL farm model so a real EV.FARM_CHANGE is emitted.
-            await h.eval(() => {
-                const bridge = /** @type {any} */ (window).__lolFarm || {};
-                const models = (bridge.models || []).concat([{ id: 'late-arrival-a' }, { id: 'late-arrival-b' }]);
-                window.LolChat.app.farm.update(Object.assign({}, bridge, { models }));
-                return true;
-            });
+            // The farm publishes two more models — the ordinary "it was discovered later" event, through the page's own
+            // farm, so that each later refresh brings them too: a refresh just after put the old list back (2027-01-01, GitHub's Mac).
+            const had = await h.eval(() => (/** @type {any} */ (window).__lolFarm || {}).models || []);
+            await h.setFarm({ models: had.concat([{ id: 'late-arrival-a' }, { id: 'late-arrival-b' }]) });
 
             const after = await h.waitFor(() => {
                 const sel = /** @type {any} */ (document.querySelector('#lolcomputer .graph-part[data-type="ask"] .graph-part-select'));

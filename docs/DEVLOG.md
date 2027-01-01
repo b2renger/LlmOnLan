@@ -30,6 +30,12 @@ Checked: a unit that sends each refusal through the page's own door, red on the 
 
 The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
 
+## 2027-01-01 (22:56), by night: **Cline walked in the real VS Code: one step that no reading had found**
+- **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
+- **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
+- **The tutorial** is number 76, with its picture; the report's page of 21:57, which said to read each change "before you say yes", was corrected at 22:45.
+- **Not checked:** the panel on a real farm, a Mac, a farm really full.
+
 ## 2027-01-01 (22:54), by day: **The folder of documents, corrected after its review** (branch `explore-notes`, for v0.2.39)
 
 A review of what is on main found nine faults in the folder of LOL Vibe and of the *Agent* box. Each was made to happen by a unit on main's code first (11 units, all red there), then corrected.

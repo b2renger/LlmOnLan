@@ -1,7 +1,7 @@
 // A graph published as a tool (COMPUTER_BACKEND_PLAN step 2): the names, what may be published, and a call that runs a copy
 // through the real runner and the real boxes, with a stand-in farm. The panel and the armed outputs are in the harness.
 import assert from 'node:assert/strict';
-import { blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
+import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
 import { createDoc, setSettings } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
 import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
@@ -98,6 +98,12 @@ export default (test) => {
     const done = { ...doc, parts: doc.parts.map((p) => (p.id === 'run:ask' ? { ...p, state: 'done', value: { kind: 'text', data: 'A cat asleep.' } } : p.id === 'run:page' ? { ...p, state: 'done' } : p)) };
     assert.deepEqual(resultOf(g, done, specs), { values: { caption: 'A cat asleep.', raw: 'A cat asleep.' }, missing: [] });
     assert.deepEqual(resultOf(g, doc, specs), { values: {}, missing: ['caption', 'raw'] });
+  });
+
+  test('the only answer of several says its name: it is the way the graph took', () => {
+    assert.equal(answerText({ refused: 'Dear Paul, no.' }, 2), '## refused\nDear Paul, no.');
+    assert.equal(answerText({ caption: 'A cat.' }, 1), 'A cat.', 'a graph with one answer gives its text alone');
+    assert.match(answerText({ a: '1', b: '2' }, 2), /^## a\n1\n\n## b\n2$/);
   });
 
   test('only a person publishes: a copy, a file and an undo change nothing of it', async () => {
