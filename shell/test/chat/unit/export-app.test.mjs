@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { leaving, lost } from '../../../renderer/chat/graph/outside.mjs';
+import { graphsOf } from '../../../renderer/chat/ui/export-app.mjs';
 import { toolOf } from '../../../renderer/chat/graph/publish.mjs';
 import { normaliseDoc } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
@@ -60,6 +61,19 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(back.dropped, []);
     assert.deepEqual(toolOf(back.doc, specs).inputs, toolOf(graph(), specs).inputs, 'the same names for the page');
     assert.deepEqual(toolOf(back.doc, specs).outputs, toolOf(graph(), specs).outputs);
+  });
+
+  // Publish proposes no Image box that holds a picture, so it is no way in: the picture leaves, and the sheet said that it stays (review, 2027-01-01).
+  test('what a person put in a box that the page does not fill goes with the graph, and the export names it', async () => {
+    const g = { ...graph(), parts: [part('q', 'note', { text: 'Is Lea on it?' }), part('p', 'image', { dataUrl: 'data:image/png;base64,MINE', name: 'Lea at school.png', w: 9, h: 9 }), part('pasted', 'image', { dataUrl: 'data:image/png;base64,MINE', name: '', w: 9, h: 9 }),
+      part('given', 'note', { text: 'PRIVATE: what it was tried with' }), part('ask', 'ask', { instruction: 'Describe.' }), part('fed', 'note', { text: 'typed before the arrow' }), part('blank', 'note', { text: ' ' }), part('shown', 'preview', { mode: 'markdown' }), part('memo', 'note', { text: 'PRIVATE memo' })],
+    wires: [wire('q', 'ask'), wire('p', 'ask'), wire('pasted', 'ask'), wire('given', 'ask'), wire('blank', 'ask'), wire('ask', 'fed'), wire('fed', 'shown', 'content')],
+    settings: { publish: { on: true, name: 'Caption', what: '', inputs: [{ part: 'given', name: 'text' }], outputs: [{ part: 'shown', name: 'caption' }] } } };
+    const app = { repo: { listGraphs: async () => [g], kvGet: async (/** @type {string} */ _k, /** @type {any} */ or) => or } };
+    const out = await graphsOf(app, ID, { asks: true, words: ['caption'] }); const gone = JSON.stringify(out.graphs);
+    assert.ok(gone.includes('base64,MINE') && gone.includes('Lea at school.png') && gone.includes('typed before the arrow') && !gone.includes('PRIVATE'), 'a graph may need a picture or a text that does not change: it is not emptied');
+    assert.deepEqual(out.filled, ['Text: Is Lea on it?', 'Image: Lea at school.png', 'Image', 'Text: typed before the arrow'].map((box) => ({ graph: 'Caption', box })));
+    assert.deepEqual((await graphsOf({ repo: { ...app.repo, listGraphs: async () => [graph()] } }, ID, { asks: true, words: ['caption'] })).filled, [{ graph: 'Caption', box: 'Text: kind' }], 'the photo that the page gives is not one of them');
   });
 
   test('a box that does not work outside is named, whether an answer needs it or not; its settings stay', () => {
