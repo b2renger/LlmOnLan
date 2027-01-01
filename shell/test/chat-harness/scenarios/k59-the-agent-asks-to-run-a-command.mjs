@@ -59,6 +59,7 @@ export default [
             await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
             // Built, and not offered before the owner's word (projects/offered.mjs): no switch at all. Then the word is given here, for the rest.
             await project(h, 'Nothing offered'); h.eq(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-proj-cmd, #lolchat .chat-proj-cmd-list-btn')].map((b) => /** @type {HTMLElement} */ (b).hidden)), [true, true]);
+            await h.fresh({ refreshMs: 500 }); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));      // a page that never said no: as the client is the day it is offered
             await h.eval(async () => { (await import(new URL('../../renderer/chat/projects/offered.mjs', location.href).href)).offered.commands = true; return true; });
             const id = await project(h, 'commands');
             const dir = path.join(h.tmpDir, 'projects', id);

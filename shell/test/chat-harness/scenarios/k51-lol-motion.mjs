@@ -616,7 +616,7 @@ export default [
             // The name is written so that the person's words do not hold it: else the first picture is asked for by itself (k51-l).
             await fill(h, '.film-about', `write film.json: ${LIST.replace('"ask":"Lina walks."', '"ask":"Lina walks.","maker":"comfy\\u0071"')}`); await press(h, '.film-make'); await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
             await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true })); await press(h, '.film-shot:nth-child(1) .film-shot-head');
-            await h.eval(() => { const a = window.LolChat.app.ask; const was = a.json.bind(a); window.__wrote = 0; a.json = async (/** @type {any[]} */ ...x) => { window.__wrote += 1; const r = await was(...x); await new Promise((ok) => setTimeout(ok, 900)); return r; }; return true; });
+            await h.mock.state({ askDelayMs: 2500 });      // the model itself is slow: a wait added after its answer let the agent go, and on GitHub's Mac the redo left (2027-01-01)
 
             // A redo of the other shot, while that model writes: it does not leave, and says why.
             await ready(); await press(h, '.film-cq-picture'); await writing(); await press(h, '.film-shot:nth-child(2) .film-shot-head'); await press(h, '.film-redo');
