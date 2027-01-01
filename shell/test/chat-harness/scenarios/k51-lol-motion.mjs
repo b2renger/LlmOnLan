@@ -853,6 +853,63 @@ export default [
         },
     },
     {
+        // Pull in History writes the whole folder too, as long as the network takes. The film opened meanwhile kept the list of before, and the next change by hand wrote it over what had been pulled: here the other person's shot.
+        // (The remote is a stand-in: it wants https. What main does with a change that lands as the files come: unit, project-git-remote.)
+        name: 'k51-u-the-film-opened-while-a-pull-works-has-what-was-pulled-and-so-has-the-agent',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            /** The next Pull takes 1.5 s, and brings this list (null: it is refused, and brings nothing). */
+            const pull = async (/** @type {any} */ list) => {
+                await h.eval(async (/** @type {string} */ text) => {
+                    const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); const a = window.LolChat.app; window.__pulled = 0; window.__began = [];
+                    if (!window.__prompt) { window.__prompt = d.prompt; d.prompt = (/** @type {any} */ o) => { window.__began.push(window.__pulled); return window.__prompt(o); }; }
+                    d.pull = async (/** @type {string} */ p) => { await new Promise((k) => setTimeout(k, 1500)); if (text) await a.projects.write(p, 'film.json', text); window.__pulled = 1; return text ? { ok: true } : { ok: false, code: 'E_RUNTIME', message: 'refused' }; }; return true;
+                }, list && JSON.stringify(list));
+                await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.input.click('#lolchat .chat-proj-tab-history'); await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-commit-row') ? true : null)); await press(h, '#lolchat .chat-proj-git-title'); await press(h, '#lolchat .chat-proj-pull');
+            };
+            const film = () => h.eval(() => { window.LolChat.app.work.open('film'); return true; }); const disk = () => h.eval(async (/** @type {string} */ p) => { const f = JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text); return [f.style, f.shots.map((/** @type {any} */ x) => x.id)]; }, first.projectId);
+            /** A change by hand, once the film is there and the Pull is over, and what the folder then has. */
+            const byHand = async (/** @type {string} */ style) => { await until(h, (s) => s.film && /** @type {any} */ (window).__pulled); await fill(h, '.film-style-now', style); return h.waitFor(async (/** @type {any[]} */ [p, of]) => { const f = JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text); return f.style === of ? [f.style, f.shots.map((/** @type {any} */ x) => x.id)] : null; }, { args: [[first.projectId, style]] }); };
+            const theirs = JSON.parse(LIST); theirs.shots.push({ id: '03-theirs', name: 'The hill', seconds: 2, ask: 'She climbs.' });
+
+            await pull(theirs); await film(); await h.sleep(700);
+            const wait = await h.eval(() => [window.__pulled, [...document.querySelectorAll('#lolchat .film-home, #lolchat .film-main')].filter((x) => /** @type {HTMLElement} */ (x).offsetWidth).map((x) => x.className), window.LolChat.debug.film.state().says, document.querySelectorAll('#lolchat .film-shot').length]); await h.screenshot('k51-u-while-it-works');
+            h.eq(await byHand('neon'), ['neon', ['01-town', '02-bike', '03-theirs']], 'the shot pulled is still in the list after a change by hand');
+            h.eq(wait, [0, ['film-main'], 'Working…', 0], 'while it works the film says so, and there is nothing to change'); await h.screenshot('k51-u-what-was-pulled');
+
+            // A message sent meanwhile: the agent begins on what was pulled.
+            await pull({ ...theirs, style: 'neon', palette: 'ville', shots: theirs.shots.slice(1) }); await film(); await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'Hello' }); return true; });
+            await until(h, (s) => s.film && !s.busy && /** @type {any} */ (window).__began.length); h.eq([await h.eval(() => window.__began), await disk()], [[1], ['neon', ['02-bike', '03-theirs']]], 'the agent began after the Pull');
+
+            // A Pull that is refused brings nothing, and holds nothing back.
+            await pull(null); await film(); h.eq(await byHand('papier'), ['papier', ['02-bike', '03-theirs']]);
+        },
+    },
+    {
+        // Save pressed in the Code tab while Go back works: it said "Saved", and Go back wrote over it: on the disk, and in the editor. Now it waits, and what was typed stays in the editor, with the reason.
+        name: 'k51-v-what-is-typed-in-the-code-tab-is-not-lost-to-a-go-back-at-work',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2); await neon(h);
+            await h.waitFor(async (/** @type {string} */ p) => (/^You/.test((await window.lol.studio.history(p)).commits[0].message) ? true : null), { args: [first.projectId] });
+            await h.eval(async () => { const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); const was = d.restore; window.__went = 0; d.restore = async (/** @type {any[]} */ ...a) => { await new Promise((k) => setTimeout(k, 1200)); const r = await was(...a); window.__went = r && r.ok ? 1 : -1; return r; }; return true; });
+            const code = () => h.eval(() => [/** @type {any} */ (document.querySelector('#lolchat .chat-proj-code')).value, /** @type {any} */ (document.querySelector('#lolchat .chat-proj-code-note')).textContent]);
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.waitFor(() => { const b = /** @type {any} */ ([...document.querySelectorAll('#lolchat .chat-proj-file')].find((x) => x.textContent === 'film.json')); if (b) b.click(); return b ? true : null; });
+            await h.waitFor(() => (/neon/.test(/** @type {any} */ (document.querySelector('#lolchat .chat-proj-code')).value) ? true : null)); const typed = (await code())[0].replace('Lina walks.', 'Typed by hand.'); await fill(h, '.chat-proj-code', typed);
+            await h.input.click('#lolchat .chat-proj-tab-history'); await press(h, '#lolchat .chat-proj-commit-row:nth-child(2) .chat-proj-commit'); await press(h, '#lolchat .chat-proj-go-back'); await h.input.click('#lolchat .chat-proj-tab-code'); await press(h, '#lolchat .chat-proj-save');
+            await h.waitFor(() => window.__went || null); await h.sleep(500); await h.screenshot('k51-v-the-code-tab-after-it');
+            const disk = await h.eval(async (/** @type {string} */ p) => JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).style, first.projectId);
+            const [now, note] = await code(); h.eq([await h.eval(() => window.__went), disk, now === typed, note.slice(0, 32)], [1, 'papier', true, 'This file changed since you open']);
+        },
+    },
+    {
         // The owner, 2026-12-31: "We need to be able to enter way longer prompts." Typed as a person types or pastes (insertText stops at a maxlength):
         // all of it reaches the agent, and a shot's own sentence does too. What is longer than a box takes is said, whole in its box, and not sent.
         name: 'k51-g-a-subject-of-20000-characters-reaches-the-agent-whole-and-one-too-long-is-said',

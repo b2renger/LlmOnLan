@@ -327,7 +327,7 @@ function createPanel(host, app) {
   const rest = button('', 'film-rest', () => { if (film) void ask(atOnce(film, toDraw(film, paths))); });
   const add = button(t('film.add'), 'film-add', () => { void addOne(); });
   const fix = button('', 'film-fix btn-accent', () => { if (film) void ask(atOnce(film, notedIn(film))); }, t('film.tipFix')); const blind = make('p', 'chat-proj-note film-blind', t('film.noteBlind'));
-  const side = make('div', 'film-side'); const foot = make('div', 'film-foot'); foot.append(rest, fix, add, blind);
+  const side = make('div', 'film-side'); const foot = make('div', 'film-foot'); foot.append(rest, fix, add, blind); rest.hidden = fix.hidden = blind.hidden = true;      // until there is a list: they have no words yet
   const note = make('p', 'chat-proj-note film-note'); note.setAttribute('role', 'status');
   const stopLook = button(t('film.lookStop'), 'film-look-stop', () => { if (thread) owed.delete(thread.id); endLook(); }, t('film.tipLookStop')); stopLook.hidden = true;
   side.append(list, foot);
@@ -1208,7 +1208,7 @@ function createPanel(host, app) {
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
     const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), heads); before = null; if (h !== film) await save(h, false); } };
-    const was = film; const at = epoch; const id = projectId; const wrote = lastByHand(id); await wrote;      // Go back too, which brings files and takes some away
+    const was = film; const at = epoch; const id = projectId; const wrote = lastByHand(id); if (wrote && !film) say(t('project.working')); await wrote;      // Go back and Pull too, which bring files and take some away
     const r = await app.projects.listFiles(id); const l = await tablesOf(id);
     if (at !== epoch) return false; heads = l;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
