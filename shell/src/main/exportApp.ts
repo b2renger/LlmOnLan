@@ -9,10 +9,10 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import git from 'isomorphic-git';
-import { TEXT_EXT, BROUGHT, resolveIn, projectDir, extOf } from './projectsPath';
+import { TEXT_EXT, BROUGHT, RESERVED, resolveIn, projectDir, extOf } from './projectsPath';
+import { ignored, ignoreAnswers } from './projectGit';
 import { removeTree } from './removeTree';
-import { SERVED, ensureVendor, VENDOR_SCULTA, VENDOR_THREE } from './studio';
+import { SERVED, ensureVendor, p5Files, VENDOR_P5, VENDOR_SCULTA, VENDOR_THREE, type Bundle } from './studio';
 
 export interface ExportDeps {
     projectsRoot: () => string;
@@ -49,14 +49,14 @@ const LICENCE = /(^|[.-])(licen[cs]e|copying|notice)([.-](txt|md|mit))?$/i;
 const DOOR = '/lol-computer.mjs';
 
 /** What the page leads to. Reads the project, writes nothing but the libraries its Preview would have copied there. */
-export async function pagePlan(root: string, id: string, bundles: { three?: string; sculta?: string } = {}): Promise<PagePlan> {
+export async function pagePlan(root: string, id: string, bundles: { three?: string; sculta?: string; p5?: Bundle } = {}): Promise<PagePlan> {
     const dir = projectDir(root, id);
     const copy = new Map<string, number>(); const refused = new Map<string, 'refs' | 'ignored'>();
     const ours = new Set<string>(); const sites = new Set<string>(); const words = new Set<string>();
     let asks = false; let map: [string, string][] = [];
     /** A file of the project by its address, as the Preview would serve it; '' when there is none. */
     const fileAt = (rel: string): string => {
-        ensureVendor(dir, rel, VENDOR_THREE, bundles.three); ensureVendor(dir, rel, VENDOR_SCULTA, bundles.sculta);
+        ensureVendor(dir, rel, VENDOR_THREE, bundles.three); ensureVendor(dir, rel, VENDOR_SCULTA, bundles.sculta); ensureVendor(dir, rel, VENDOR_P5, bundles.p5);
         return own(root, id, rel);
     };
     const add = async (rel: string): Promise<void> => {
@@ -89,9 +89,10 @@ export async function pagePlan(root: string, id: string, bundles: { three?: stri
         }
     }
     const others: PagePlan['others'] = [];
+    const said = new Set([...copy.keys(), ...refused.keys()].map((rel) => own(root, id, rel)));   // by its place: the page may say Photo.PNG where the disk has photo.png
     for (const rel of walk(dir, 4)) {
-        if (copy.has(rel) || refused.has(rel) || LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel) || others.length >= 300) continue;
-        const abs = own(root, id, rel); if (!abs || await staysHere(dir, abs)) continue;
+        if (LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel)) continue;
+        const abs = own(root, id, rel); if (!abs || said.has(abs) || await staysHere(dir, abs)) continue;
         others.push({ path: rel, bytes: fs.statSync(abs).size });
     }
     return { copy: [...copy].map(([p, bytes]) => ({ path: p, bytes })), refused: [...refused].map(([p, why]) => ({ path: p, why })), others, ours: [...ours].sort(), sites: [...sites].sort(), words: [...words], asks };
@@ -122,11 +123,12 @@ function own(root: string, id: string, rel: string, licence = false): string {
     } catch { return ''; }
 }
 
-/** Why a file that is there never leaves: what a person gave the agent, and what .gitignore keeps out. */
+/** Why a file that is there never leaves: what a person gave the agent, and what .gitignore keeps out. Throws while one of the .gitignore above it cannot be read. */
 async function staysHere(dir: string, abs: string): Promise<'refs' | 'ignored' | ''> {
     const rel = onDisk(dir, abs);
     if (/^refs\//i.test(rel)) return 'refs';   // as on the LAN share
-    return await git.isIgnored({ fs, dir, filepath: rel }).catch(() => false) ? 'ignored' : '';
+    rel.split('/').forEach((_, i, a) => ignoreAnswers(path.join(dir, ...a.slice(0, i))));
+    return await ignored(dir, rel) ? 'ignored' : '';
 }
 
 function walk(dir: string, deep: number, pre = ''): string[] {
@@ -161,11 +163,14 @@ type Files = Map<string, Buffer | string | { from: string }>;
 
 const slug = (s: string): string => s.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'my-app';
 
+/** The libraries a page may have asked for, as this app holds them. */
+const bundlesOf = (appPath: string) => ({ three: path.join(appPath, 'assets', 'three-r187'), sculta: path.join(appPath, 'assets', 'sculta-0.6.0'), p5: p5Files(path.join(appPath, 'renderer', 'chat')) });
+
 /** Everything in the folder, by its place in it. Pure reading: nothing is written. */
 export async function appFiles(deps: Pick<ExportDeps, 'projectsRoot' | 'appPath'>, id: string, name: string, o: ExportAsk): Promise<Files> {
     const root = deps.projectsRoot(); const assets = path.join(deps.appPath, 'assets'); const chat = path.join(deps.appPath, 'renderer', 'chat');
     const read = (...p: string[]) => fs.readFileSync(path.join(...p));
-    const plan = await pagePlan(root, id, { three: path.join(assets, 'three-r187'), sculta: path.join(assets, 'sculta-0.6.0') });
+    const plan = await pagePlan(root, id, bundlesOf(deps.appPath));
     if (!plan.copy.length) throw new Error('This project has no index.html: ask the agent for a page first.');
     const shown = new Set(Array.isArray(o.files) ? o.files.map(String) : []);
     const may = new Set([...plan.copy, ...plan.others].map((f) => f.path));
@@ -188,6 +193,7 @@ export async function appFiles(deps: Pick<ExportDeps, 'projectsRoot' | 'appPath'
     const uses = (vendor: string) => plan.copy.some((f) => f.path.startsWith(`${vendor}/`));
     if (uses(VENDOR_THREE)) licences.push(['three-r187.txt', path.join(assets, 'three-r187', 'LICENSE')]);
     if (uses(VENDOR_SCULTA)) licences.push(['sculta.txt', path.join(assets, 'sculta-0.6.0', 'LICENSE')]);
+    if (uses(VENDOR_P5)) licences.push(['p5.txt', p5Files(chat).LICENSE]);
     for (const [n, from] of licences) out.set(`LICENSES/${n}`, read(from));
 
     // A port of its own, the same each time: the browser keeps what the page stored, and its yes to the camera.
@@ -204,10 +210,10 @@ export async function appFiles(deps: Pick<ExportDeps, 'projectsRoot' | 'appPath'
     return out;
 }
 
-/** A new folder in `into`, never one that is there. Returns its path. */
+/** A new folder in `into`, never one that is there. Returns its path. A project named Con or Aux gets another name: Node makes that folder, and the Explorer does not open it. */
 export function writeApp(into: string, name: string, files: Files): string {
-    let dir = '';
-    for (let n = 1; !dir; n += 1) { const at = path.join(into, n === 1 ? slug(name) : `${slug(name)}-${n}`); try { fs.mkdirSync(at); dir = at; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST' || n > 500) throw e; } }
+    let dir = ''; const base = RESERVED.has(slug(name)) ? `${slug(name)}-app` : slug(name);
+    for (let n = 1; !dir; n += 1) { const at = path.join(into, n === 1 ? base : `${base}-${n}`); try { fs.mkdirSync(at); dir = at; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST' || n > 500) throw e; } }
     try {
         for (const [rel, body] of files) {
             const at = path.join(dir, rel); fs.mkdirSync(path.dirname(at), { recursive: true });
@@ -224,8 +230,7 @@ export function createExport(deps: ExportDeps) {
             const name = await deps.name(id); if (!name) return err('That project is not on this computer.');
             if (fs.existsSync(path.join(projectDir(deps.projectsRoot(), id), 'film.json'))) return err('This is a film: save it as a video in LOL Motion.');
             try {
-                const assets = path.join(deps.appPath, 'assets');
-                const plan = await pagePlan(deps.projectsRoot(), id, { three: path.join(assets, 'three-r187'), sculta: path.join(assets, 'sculta-0.6.0') });
+                const plan = await pagePlan(deps.projectsRoot(), id, bundlesOf(deps.appPath));
                 return plan.copy.length ? { ok: true, name, ...plan } : err('This project has no index.html: ask the agent for a page first.');
             } catch (e) { return err(`The project could not be read: ${inWords(e)}`); }
         },
@@ -233,10 +238,11 @@ export function createExport(deps: ExportDeps) {
         async write(id: string, o: ExportAsk): Promise<{ ok: true; folder: string; files: number } | Err> {
             const name = await deps.name(id); if (!name) return err('That project is not on this computer.');
             try {
-                const files = await appFiles(deps, id, name, o);
+                await appFiles(deps, id, name, o);   // what it refuses, it refuses before the window opens
                 const into = await deps.pick(); if (!into) return err('Nothing was written.', 'E_CANCEL');
                 const top = fs.realpathSync.native(deps.projectsRoot()); const at = fs.realpathSync.native(into);
                 if (`${at}${path.sep}`.toLowerCase().startsWith(`${top}${path.sep}`.toLowerCase())) return err('Choose a folder outside your LOL Vibe projects.');
+                const files = await appFiles(deps, id, name, o);   // that window can stay open for long: a folder of the project may be a link by now
                 const dir = writeApp(into, name, files);
                 deps.reveal(dir);
                 return { ok: true, folder: path.basename(dir), files: files.size };

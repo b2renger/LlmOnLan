@@ -1,7 +1,7 @@
 // A graph published as a tool (COMPUTER_BACKEND_PLAN step 2): the names, what may be published, and a call that runs a copy
 // through the real runner and the real boxes, with a stand-in farm. The panel and the armed outputs are in the harness.
 import assert from 'node:assert/strict';
-import { blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
+import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
 import { createDoc, setSettings } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
 import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
@@ -100,6 +100,12 @@ export default (test) => {
     assert.deepEqual(resultOf(g, doc, specs), { values: {}, missing: ['caption', 'raw'] });
   });
 
+  test('the only answer of several says its name: it is the way the graph took', () => {
+    assert.equal(answerText({ refused: 'Dear Paul, no.' }, 2), '## refused\nDear Paul, no.');
+    assert.equal(answerText({ caption: 'A cat.' }, 1), 'A cat.', 'a graph with one answer gives its text alone');
+    assert.match(answerText({ a: '1', b: '2' }, 2), /^## a\n1\n\n## b\n2$/);
+  });
+
   test('only a person publishes: a copy, a file and an undo change nothing of it', async () => {
     const g = graph(PUB);
     assert.equal(toJson(g, { specs }).settings.publish, undefined, 'a file does not carry it');
@@ -157,8 +163,8 @@ export default (test) => {
       parts: [part('idea', 'note', { text: 'yes' }), part('isyes', 'condition', { branch: 'yes' }), part('isno', 'condition', { branch: 'no' }), part('good', 'note', {}), part('bad', 'note', {})],
       wires: [wire('w1', 'idea', 'isyes'), wire('w2', 'idea', 'isno'), wire('w3', 'isyes', 'good'), wire('w4', 'isno', 'bad')] };
     const ask = (word) => runCopy(g, { word }, { app: { now: () => 5 }, sandbox: () => null, sandboxNow: () => null, specs, until: Date.now() + 60000, pictures: true });
-    assert.deepEqual(await ask('yes'), { text: 'yes', values: { good: 'yes' } });
-    assert.deepEqual(await ask('no'), { text: 'no', values: { bad: 'no' } });
+    assert.deepEqual(await ask('yes'), { text: '## good\nyes', values: { good: 'yes' } }, 'a chat reads the text: it says which way was taken');
+    assert.deepEqual(await ask('no'), { text: '## bad\nno', values: { bad: 'no' } });
     const none = await ask('maybe');
     assert.equal(none.isError, true, 'neither way: nothing came out, and it says so');
     assert.match(none.text, /gave nothing for: good, bad/);

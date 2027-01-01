@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { leaving, lost } from '../../../renderer/chat/graph/outside.mjs';
+import { graphsOf } from '../../../renderer/chat/ui/export-app.mjs';
 import { toolOf } from '../../../renderer/chat/graph/publish.mjs';
 import { normaliseDoc } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
@@ -60,6 +61,19 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(back.dropped, []);
     assert.deepEqual(toolOf(back.doc, specs).inputs, toolOf(graph(), specs).inputs, 'the same names for the page');
     assert.deepEqual(toolOf(back.doc, specs).outputs, toolOf(graph(), specs).outputs);
+  });
+
+  // Publish proposes no Image box that holds a picture, so it is no way in: the picture leaves, and the sheet said that it stays (review, 2027-01-01).
+  test('what a person put in a box that the page does not fill goes with the graph, and the export names it', async () => {
+    const g = { ...graph(), parts: [part('q', 'note', { text: 'Is Lea on it?' }), part('p', 'image', { dataUrl: 'data:image/png;base64,MINE', name: 'Lea at school.png', w: 9, h: 9 }), part('pasted', 'image', { dataUrl: 'data:image/png;base64,MINE', name: '', w: 9, h: 9 }),
+      part('given', 'note', { text: 'PRIVATE: what it was tried with' }), part('ask', 'ask', { instruction: 'Describe.' }), part('fed', 'note', { text: 'typed before the arrow' }), part('blank', 'note', { text: ' ' }), part('shown', 'preview', { mode: 'markdown' }), part('memo', 'note', { text: 'PRIVATE memo' })],
+    wires: [wire('q', 'ask'), wire('p', 'ask'), wire('pasted', 'ask'), wire('given', 'ask'), wire('blank', 'ask'), wire('ask', 'fed'), wire('fed', 'shown', 'content')],
+    settings: { publish: { on: true, name: 'Caption', what: '', inputs: [{ part: 'given', name: 'text' }], outputs: [{ part: 'shown', name: 'caption' }] } } };
+    const app = { repo: { listGraphs: async () => [g], kvGet: async (/** @type {string} */ _k, /** @type {any} */ or) => or } };
+    const out = await graphsOf(app, ID, { asks: true, words: ['caption'] }); const gone = JSON.stringify(out.graphs);
+    assert.ok(gone.includes('base64,MINE') && gone.includes('Lea at school.png') && gone.includes('typed before the arrow') && !gone.includes('PRIVATE'), 'a graph may need a picture or a text that does not change: it is not emptied');
+    assert.deepEqual(out.filled, ['Text: Is Lea on it?', 'Image: Lea at school.png', 'Image', 'Text: typed before the arrow'].map((box) => ({ graph: 'Caption', box })));
+    assert.deepEqual((await graphsOf({ repo: { ...app.repo, listGraphs: async () => [graph()] } }, ID, { asks: true, words: ['caption'] })).filled, [{ graph: 'Caption', box: 'Text: kind' }], 'the photo that the page gives is not one of them');
   });
 
   test('a box that does not work outside is named, whether an answer needs it or not; its settings stay', () => {
@@ -118,6 +132,59 @@ export default (/** @type {any} */ test) => {
     } finally { fs.unlinkSync(path.join(p.dir, 'out')); p.done(); }
   });
 
+  /** `file` is held by another program while `fn` works. @param {string} file @param {() => Promise<any>} fn */
+  const held = async (file, fn) => {
+    const was = [fs.readFileSync, fs.promises.readFile]; const busy = (/** @type {any} */ f) => { if (path.resolve(String(f)) === path.resolve(file)) throw Object.assign(new Error(`EBUSY: resource busy or locked, open '${f}'`), { code: 'EBUSY' }); };
+    /** @type {any} */ (fs).readFileSync = (/** @type {any} */ f, /** @type {any[]} */ ...o) => { busy(f); return /** @type {any} */ (was[0])(f, ...o); }; /** @type {any} */ (fs.promises).readFile = async (/** @type {any} */ f, /** @type {any[]} */ ...o) => { busy(f); return /** @type {any} */ (was[1]).call(fs.promises, f, ...o); };
+    try { return await fn(); } finally { /** @type {any} */ (fs).readFileSync = was[0]; /** @type {any} */ (fs.promises).readFile = was[1]; }
+  };
+
+  test('a .gitignore that another program holds stops the export: what it keeps out is not known then', async () => {
+    const p = project({ 'index.html': "fetch('keys.json'); fetch('data/marks.csv')", '.gitignore': 'keys.json\n', 'keys.json': 'PRIVATE', 'data/.gitignore': 'marks.csv\n', 'data/marks.csv': 'PRIVATE' });
+    const api = X.createExport({ projectsRoot: () => p.root, appPath: SHELL, name: async () => 'Demo', pick: async () => null, reveal() {} });
+    try {
+      assert.deepEqual([paths((await api.plan(ID)).copy), paths((await api.plan(ID)).refused)], [['index.html'], ['data/marks.csv', 'keys.json']]);
+      for (const at of ['.gitignore', 'data/.gitignore']) {
+        const r = await held(path.join(p.dir, at), () => api.plan(ID));
+        assert.deepEqual([r.ok, r.message], [false, 'The project could not be read: another program holds a file.'], `${at}: ${JSON.stringify(r)}`);
+      }
+    } finally { p.done(); }
+  });
+
+  // A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one. The same name to a person, and to a Mac's disk.
+  test('what .gitignore keeps out stays, in either way of writing an accent', async () => {
+    const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
+    for (const [line, name] of [[one, two], [two, one]]) {
+      const p = project({ 'index.html': `fetch('${one}'); fetch('${two}')`, '.gitignore': `${line}\n`, [name]: 'PRIVATE', 'other.csv': 'x' });
+      try { const plan = await X.pagePlan(p.root, ID); assert.deepEqual([paths(plan.copy), paths(plan.others)], [['index.html'], ['other.csv']]); } finally { p.done(); }
+    }
+  });
+
+  test('every other file of the project can be ticked, however many; one the page names in other capitals goes, and is not also among those that stay', async () => {
+    const p = project({ 'index.html': '<img src="Photo.PNG">', 'photo.png': 'x', ...Object.fromEntries(Array.from({ length: 340 }, (_, i) => [`img/n${i}.png`, 'x'])) });
+    try {
+      const plan = await X.pagePlan(p.root, ID); assert.equal(plan.others.filter((/** @type {any} */ f) => f.path.startsWith('img/')).length, 340);
+      if (!fs.existsSync(path.join(p.dir, 'Photo.PNG'))) return;   // a disk where these are two names: the page shows no picture here either
+      assert.deepEqual([paths(plan.copy), plan.others.some((/** @type {any} */ f) => f.path === 'photo.png')], [['Photo.PNG', 'index.html'], false], 'under the name the page says: the other computer may tell them apart');
+    } finally { p.done(); }
+  });
+
+  test('a folder of the project replaced by a link while the window is open: nothing of where it leads is copied', async () => {
+    const p = project({ 'index.html': "fetch('data/list.json')", 'data/list.json': '[]' }); const data = path.join(p.dir, 'data');
+    const into = path.join(p.top, 'Desktop'); const out = path.join(p.top, 'elsewhere'); fs.mkdirSync(into); fs.mkdirSync(out); fs.writeFileSync(path.join(out, 'list.json'), 'PRIVATE');
+    const api = X.createExport({ projectsRoot: () => p.root, appPath: SHELL, name: async () => 'Demo', pick: async () => { fs.renameSync(data, `${data}-was`); fs.symlinkSync(out, data, 'junction'); return into; }, reveal() {} });
+    try {
+      const r = await api.write(ID, { files: ['index.html', 'data/list.json'], graphs: [], address: 'http://127.0.0.1:11434/v1', model: 'm' });
+      assert.deepEqual([r.ok, fs.readdirSync(into)], [false, []]); assert.match(r.message, /changed since this list/);
+    } finally { if (fs.lstatSync(data).isSymbolicLink()) fs.unlinkSync(data); p.done(); }
+  });
+
+  // Windows keeps con, aux, nul, com1… for its devices. Node makes such a folder; the Explorer neither opens nor copies it (Windows 11, 2027-01-01).
+  test('a project named as a device of Windows gives a folder that opens', () => {
+    const top = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-export-'));
+    try { for (const [name, want] of [['Con', 'con-app'], ['AUX', 'aux-app'], ['nul', 'nul-app'], ['COM1', 'com1-app'], ['Con', 'con-app-2'], ['Concert', 'concert']]) assert.equal(path.basename(X.writeApp(top, name, new Map([['start.cmd', 'x']]))), want); } finally { removeTree(top); }
+  });
+
   test('the folder: a new one each time, the same engine as here, every licence, no key; and only the list that was seen', async () => {
     const p = project({ 'index.html': "<script type=module>import '/lol-computer.mjs'</script>", 'more.txt': 'ticked' });
     const into = path.join(p.top, 'Desktop'); fs.mkdirSync(into);
@@ -164,6 +231,16 @@ export default (/** @type {any} */ test) => {
       const files = await X.appFiles({ projectsRoot: () => p.root, appPath: SHELL }, ID, 'Poster', { files: ['index.html'], graphs: [], address: 'http://127.0.0.1:11434/v1', model: 'gemma4:e4b' });
       assert.deepEqual([...files.keys()].sort(), ['LICENSES/LlmOnLan.txt', 'README.md', 'page/index.html', 'server.mjs', 'settings.json', 'start.cmd', 'start.command']);
       assert.ok(!/ollama|farm/i.test(String(files.get('README.md')).replace(/LlmOnLan/g, '')), String(files.get('README.md')));
+    } finally { p.done(); }
+  });
+
+  test('a page with the project\'s own p5.js takes it with its licence, and needs no site', async () => {
+    const p = project({ 'index.html': '<script src="vendor/p5/p5.min.js"></script><script src="sketch.js"></script>', 'sketch.js': 'function setup() { createCanvas(100, 100); }' });
+    try {
+      const deps = { projectsRoot: () => p.root, appPath: SHELL }; const plan = await X.createExport({ ...deps, name: async () => 'Sketch', pick: async () => null, reveal: () => {} }).plan(ID);
+      assert.deepEqual([paths(plan.copy), plan.sites, plan.ours], [['index.html', 'sketch.js', 'vendor/p5/LICENSE', 'vendor/p5/p5.min.js'], [], []]);
+      const files = await X.appFiles(deps, ID, 'Sketch', { files: paths(plan.copy), graphs: [], address: 'http://127.0.0.1:11434/v1', model: 'm' });
+      assert.ok(files.has('page/vendor/p5/p5.min.js') && /GNU LESSER/i.test(String(files.get('LICENSES/p5.txt'))));
     } finally { p.done(); }
   });
 

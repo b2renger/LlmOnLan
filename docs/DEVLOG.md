@@ -9,6 +9,76 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
+
+- **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
+- **Built from source on Windows,** commit `92f363924` (1 January, 20:44 UTC; its own checks green), for Qwen4 and Muse Glimmer. Nothing was installed: Visual Studio's build tools 2026 and CUDA 13.2 were here, CMake and Ninja in uv's cache, its Python packages are v0.12.0's (the same lock file). 7 minutes, 23:35 to 23:42. Started with no card in sight: its libraries load, its own checks take the farm's arguments and the model file. It has not loaded a model yet.
+- **The measure:** `spike/runs/basalt-main/measure.mjs`, v0.10.0, `main`, v0.10.0, then the forced forms on Glimmer with both. Its rule and its prediction are in its head, written before any run. Without `--go` it only checks. Rehearsed with stand-ins, no card. v0.10.0 sits on the 5 s line, so the two versions are also compared with each other; and one person alone tells a slow build (CUDA 13.2 here, 13.0.2 for the releases) from a slow order of reading.
+- **The prediction, from the code:** it fails the class rule still. 20 of the 32 are read first and answered at about 3 s; 12 wait beside the replies, the last at about 7.7 s (v0.10.0: all at 4.7 to 5.2 s; v0.12.0: 11 s).
+- **Corrected:** the class bench's "4,000 tokens" are 3,183 to 3,328, counted with the model's own tokenizer. It now writes each question's tokens in its file, and `SENTENCES` sets its length. The check of 16 pictures at once reads Basalt's wording.
+- **The pin stays v0.10.0 whatever it shows:** only a released version, measured the same way, moves it.
+
+## 2027-01-01 (23:42), by night: **The sheet that a box opens has the keys at once** (branch `sheets-escape`, for v0.2.39)
+
+Choose a board or a thing of the home on a box that is selected, press Escape: the sheet stayed, and the box was unselected behind it. The focus was still on the button, so the graph took the key. In the sheet of the home the words typed at once went nowhere either: its search field asked for the focus before it was on the screen. Both now take it as they open (`autofocus`), as the sheet of the *Agent* box does since step 4.
+
+Checked: harness `k75` by real clicks, with a small home of its own and two stand-in boards: red with either sheet as it was, green with both corrected. k18, k26 (no home linked) and k73 passed; units home, home-boxes, home-part and serial, 60 passed; lint. In the search field of the home, a first Escape clears the words, as in any search field of a browser; the second closes the sheet.
+
+## 2027-01-01 (23:28), by day: **Export as an app, a Pull, the shared address: nine findings of the review, corrected** (branch `fix-export`, for v0.2.39)
+- **A sentence that was untrue:** the export said that the texts and pictures a graph was tried with stay here. Only a box that the page fills leaves empty. *Publish* does not propose an Image box that holds a picture, so that picture left, with the name of its file. The boxes are **not** emptied, for a graph may need a picture that does not change:
+  the sheet now names each Text and Image box that goes with what a person put in it, before anything is written. Tutorial 73 and [computer.md](context/computer.md) said the same untrue thing.
+- **A Pull that met one file held by another program** wrote the others, failed, and the next version recorded that half as the person's own work: a later Pull was refused for good, once that version was made. Each file that the Pull changes or takes away is now asked first, and the whole Pull is refused, by the name of the file. Windows may let a file be written that it does not let go: the two are asked each in its way (to write; to be renamed to itself).
+- **What `.gitignore` keeps out could leave twice more:** while another program held `.gitignore`, in the project or in a folder of it (the export stops now, with a sentence), and when its line and the file's name write an accent differently, as a Mac often does: in the export, and in the versions, so in a Push.
+- **The list of the files that stay** stopped at 300 without a word; it has them all. A file that the page names in other capitals went, and was also listed as staying.
+- **A folder of the project replaced by a link while the system's window was open** was copied from where it led: the list is made again after that window.
+- **The addresses of *Share on the LAN*:** their file is written beside itself and then put in its place. While another program holds it, the share says so and does not start: it gave a new address without a word, and wrote over those of the other projects.
+- **A project named *Con*, *Aux* or *Nul*:** Node makes that folder, and on Windows 11 `cmd` runs what is in it (not for *nul*), but the Explorer neither opens nor copies it, seen here. It is `con-app` now.
+- **Tests, each red on the code of before:** nine units; the Pull against a real git server, a file held by another program of Windows in the two ways, and one that may only be read (this one on a Mac too). `k69` has a picture of the person's in its third graph: the sheet names it, and the answers outside are the same as inside. `export-app`, `project-git`, `studio`, `docs` and three more files: 157 checks. Lint clean. `k69` and two of `k24` in a hidden window. The picture of tutorial 73 was taken again in the real client.
+- **The price of the whole list:** some 1.5 ms a file on this computer, busy: 0.5 s for 300 files, 4.5 s for 3,000, and the list is made three times for one export.
+- **Left:** a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses. `preview-ports.json` (the Preview's own numbers) is written as the shares' list was. A `.gitignore` held in a folder **inside** the project stops the export, not a version. Nothing was run on a Mac.
+
+## 2027-01-01 (23:23), by day: Show me and Ask are on main, the Mac's one red was the test's own, and a graph's answer says which way was taken
+- **Show me and Ask in the Docs** joined `main` (`912169b4`). Each ring was compared with the one of its tutorial's picture, in the real client on the processor: 92 steps, 83 at the same place. The nine others were looked at one by one: the app stood elsewhere than in the picture, so the ring is round what to press first, or the card says what to open. `film-save` could not be put in place by the script. Units `docs`, `ask`, `projects-bridge`, `documents`: 109 passed; lint 0. Its page: [Show me, and Ask](reports/2027-01-01-2316-show-me-and-ask-in-the-docs.html).
+- **GitHub's Mac on `c81f661f`** (run 53203781110): units green, 545 of 546 scenarios. The red, `c1-landing-model-picker-refresh`: the test put two late models in by hand, and the page's own refresh, every 4 s, puts the farm's list back; one just after the two models, and the test waits for what is gone. Shown here: the old check with a refresh just after fails with the same words; the new one gives the models to the page's farm, 6 of 6.
+- **A graph with several answers** of which a *Condition* lets one through: a chat got its text without its name, and could not tell which way was taken (the question of the review of `graph/`, 1 January). The name is said now (`answerText`); pages read `values` and see no change. One old test follows.
+- **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
+- **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
+
+## 2027-01-01 (23:18), by night: **p5.js is given to a LOL Vibe project, as three.js is** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 1, for v0.2.39)
+- **What a person gets:** a p5 sketch works without the internet, *Export as an app* and the share take p5 with it, and the page is checked after the reply: it was *not checked* until now.
+- **How:** a page that asks for `vendor/p5/p5.min.js` gets p5.js 1.11.13 and its LGPL licence, copied from the files LOL Computer draws with: the installer does not grow. The agent learns the path from one line in its first words, 86 tokens; a skill would have cost 121 in every conversation, and 463 more when read.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
+- **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
+- **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
+- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+
+## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
+The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
+`check_extract.py`, red on the reader of `main` (c81f661f).
+- **A page with many shapes took minutes, and every other PDF waited behind it** (the search for tables compares each stroke with each other, and one page is
+  searched at a time). The strokes and their crossings are counted first, before the turn is taken: above 2,000 or 3,000 the page is read without its tables.
+  The map of 10,000 houses: 10.9 s before, 0.1 s now; the other person's note 9.65 s before, 0.01 s now. Not searched either: a page of more than 1 MB of
+  drawing instructions or 30,000 characters; and a document's tables stop after 60 s of reading. Real pages are far below: 1,391 pages of 88 public PDFs read
+  the same, letter for letter, with and without the limits. The slowest page left: 2.5 s (a table of 72 rows and 40 columns), 4.4 s for one made for it.
+- The rest: a sheet with long column names is in parts again and read in one pass (20,000 rows of 30 columns: 15.5 s before); a SmartArt or the notes of a Word
+  file that are not as they should be cost themselves, not the document; 60,000 tags never closed are read at once (a page of HTML); a note called a thousand
+  times is read once; an Excel cell in the last column costs its own size (1.4 GB before); a Word document in one control with its table of contents is read, and
+  so are a form's cells and rows that are fields, and a table inside a cell; a PDF page turned and cropped stays cropped.
+- Lost: a table on a page that is also a map or a façade, and on a page both turned and cropped (none in the 1,391). Their text is kept, line by line.
+
+## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md), with the owner's yes to C (21:41) and to its sentence (21:59). A switch in *Documents…*, off at first, for each project and each *Agent* box. The agent keeps its two tools, *search_documents* and *read_document*, which then look in LOL Chat too.
+
+- **One door** (`src/main/chatDoor.ts`): Open WebUI's own tool server, `/api/v1/mcp`, asked from Open WebUI's page, where the person is signed in. Five of its tools, and their arguments, are written in one constant (`LEAVES`). `manage_note` can write: it is only ever asked to `view`, and the model gives a number of ours, never an id or an argument.
+- **An *Agent* box looks there only when a person runs it.** A schedule, a page, a chat or a program gets the folder alone, and the answer says so. In LOL Vibe, a message that the person put on a schedule is theirs, and looks there.
+- **Another Open WebUI** (a tool or an argument gone): the switch goes off with a sentence, and the folder goes on. `docs/spike/runs/owui_notes_door_check.js` is run at each bump of the pin.
+- **A fault of step 2, found by k74:** opened on a selected box, the sheet of the *Agent* box needed Escape twice, because the first press went to the graph and only unselected the box. The sheet now takes the keys as it opens.
+
+Checked: units of eleven files, 228 passed; 33 guards of the door taken out one by one, each seen red; lint; k72, k73 and k74 by real clicks. On the real Open WebUI 0.14.3, no window: the pin check passed (25 requests, 10 to 46 ms). Then the six questions of the first try, in LOL Vibe's own agent on Qwen4: 6 of 6 right, 2 to 13 s each; asked to add a line to a note, it says that it can only read. 47 requests through the door, `manage_note` only ever *view*, and the notes were as they were, dates included.
+
+Not done yet: the same in the client's own window, the whole units and the whole harness. Nobody has tried it on a Mac.
+
 ## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
 
 Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
@@ -17,7 +87,7 @@ Checked: a unit that sends each refusal through the page's own door, red on the 
 
 The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
 
-## 2027-01-01 (22:56), by night: **Cline walked in the real VS Code: one step that no reading had found**
+## 2027-01-01 (22:56), by day: **Cline walked in the real VS Code: one step that no reading had found**
 - **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
 - **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
 - **The tutorial** is number 76, with its picture; the report's page of 21:57, which said to read each change "before you say yes", was corrected at 22:45.
@@ -139,6 +209,12 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - LOL Chat already finds its own notes and knowledge bases, nothing switched on: six questions, six right (Muse Glimmer 1.5, one time each).
 - **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
 - The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
+
+## 2027-01-01 (20:01), by day: **Show me and Ask in the Docs, for v0.2.39: what was checked**
+- **Show me** (COMPUTER_USE_PLAN steps 1 and 2): under a tutorial's step, a button that puts an orange ring round the real button, opens what has to be open first, or says what is missing. The ring goes with a press or Escape, and nothing is sent. In LOL Chat, which is Open WebUI, no ring: the tutorial's own picture. **102 places asked in the real client, all right** (from the tab and from the Docs' window). Tutorials 14 and 63 to 72 have theirs too; the rings of the film and project tutorials are still to be compared with their pictures.
+- **Ask** (step 3, with sentence A in privacy.md): the question and the tutorials' text go to the farm's model, which gives back a tutorial and a step, or none. The bar was 16 of 20 tutorials, 14 of 20 steps, 4 of 5 questions without an answer. **Qwen4: 19, 16 and 5 (2.3 to 2.7 s). Muse Glimmer 1.5: 17, 15 and 5 (6.1 s).** Twice the same at temperature 0. **Asked again the same evening with the form in words** (`next-240` `8ca6f1ff`: Glimmer fills a forced form at random), twice: **20, 17 and 5** both times, 7 to 9 s.
+- **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
+- **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
 
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 

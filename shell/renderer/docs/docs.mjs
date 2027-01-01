@@ -21,27 +21,43 @@ export function find(q) {
   return TUTORIALS.filter((t) => words.every((w) => (WORDS.get(t.id) || '').includes(w))).sort((a, b) => Number(inTitle(b)) - Number(inTitle(a)));
 }
 
-/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
+/** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
+export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/** **ours**, __theirs__ and `typed` in a sentence. @param {string} text @param {string} [tag] @param {string} [cls] */
+export const rich = (text, tag = 'p', cls = '') => {
+  const p = make(tag, cls);
+  for (const part of text.split(/(\*\*.+?\*\*|__.+?__|`.+?`)/)) {
+    const m = /^(\*\*|__|`)(.+?)\1$/.exec(part);
+    if (m) p.append(make(m[1] === '`' ? 'code' : 'b', m[1] === '`' ? '' : 'docs-key', m[2])); else if (part) p.append(part);
+  }
+  return p;
+};
+
+/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, show?: (at: string) => void, rings?: Record<string, unknown>, ask?: (q: string) => Promise<{ at?: { id: string, step: number } | null, error?: string }>, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
 export function mountDocs(host, o) {
-  /** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
-  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   /** @param {string} text @param {string} cls @param {() => void} fn */
   const button = (text, cls, fn) => { const b = make('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  /** **ours**, __theirs__ and `typed` in a sentence. @param {string} text @param {string} [tag] @param {string} [cls] */
-  const rich = (text, tag = 'p', cls = '') => {
-    const p = make(tag, cls);
-    for (const part of text.split(/(\*\*.+?\*\*|__.+?__|`.+?`)/)) {
-      const m = /^(\*\*|__|`)(.+?)\1$/.exec(part);
-      if (m) p.append(make(m[1] === '`' ? 'code' : 'b', m[1] === '`' ? '' : 'docs-key', m[2])); else if (part) p.append(part);
-    }
-    return p;
-  };
 
   const root = make('div', `docs docs-${o.where}`);
   const bar = make('div', 'docs-bar');
   const home = button('All tutorials', 'docs-btn docs-home', () => open(''));
   const search = make('input', 'docs-search'); search.type = 'search'; search.placeholder = 'Search the tutorials'; search.setAttribute('aria-label', 'Search the tutorials');
   bar.append(home, search);
+  // A question: the button sends it, with the tutorials' text, to the farm's model (ask.mjs); the field alone searches here and sends nothing.
+  const said = make('p', 'docs-said'); said.setAttribute('role', 'status'); const tell = (/** @type {string} */ text) => { said.textContent = text; };
+  if (o.ask) {
+    const put = o.ask; search.placeholder = 'Search, or ask a question'; search.maxLength = 400;
+    const b = button('Ask', 'docs-btn docs-ask', () => {
+      const q = search.value.trim(); if (!q) { search.focus(); return; }
+      b.disabled = true; tell('The farm’s model looks for the right tutorial…');
+      void put(q).catch((e) => ({ error: String((e && e.message) || e), at: null })).then(({ at, error }) => {
+        b.disabled = false; if (search.value.trim() !== q) { tell(''); return; }   // another question is being written: this answer is late
+        if (error || !at) { tell(error || `No tutorial answers “${q}”.`); return; }
+        search.value = ''; root.classList.remove('is-searching'); open(at.id, at.step, `“${q}”: ${at.step ? `step ${at.step} of this tutorial` : 'this tutorial'}. The farm’s model chose it, and it can be wrong.`);
+      });
+    });
+    b.title = 'Your question and the text of these tutorials go to the farm’s model, which finds the right one. Nothing is kept.'; bar.append(b);
+  }
   if (o.detach) { const b = button('Open in a window', 'docs-btn', o.detach); b.title = 'The tutorials beside the app: a small window that stays in front'; bar.append(b); }
   if (o.pin) {
     const label = make('label', 'docs-pin'); const box = make('input'); box.type = 'checkbox'; box.checked = true; box.addEventListener('change', () => o.pin && o.pin(box.checked));
@@ -51,7 +67,7 @@ export function mountDocs(host, o) {
   const list = make('nav', 'docs-list'); list.setAttribute('aria-label', 'Tutorials');
   const page = make('article', 'docs-page'); page.tabIndex = -1;
   const body = make('div', 'docs-body'); body.append(list, page);
-  root.append(bar, body); host.replaceChildren(root);
+  root.append(bar, said, body); host.replaceChildren(root);
 
   let now = '';
   function paintList() {
@@ -91,7 +107,11 @@ export function mountDocs(host, o) {
     const fig = make('button', 'docs-fig'); fig.type = 'button'; fig.title = 'Larger'; const img = make('img'); img.alt = `${t.title}, in LlmOnLan`; img.src = new URL(`./img/${t.id}.webp`, import.meta.url).href;
     img.addEventListener('error', () => fig.remove()); fig.append(img); fig.addEventListener('click', () => { fig.classList.toggle('is-large'); }); kids.push(fig);
     const ol = make('ol', 'docs-steps');
-    for (const s of t.steps) { const li = make('li'); li.append(rich(Array.isArray(s) ? s[0] : s)); if (Array.isArray(s)) li.append(words(s[1])); ol.append(li); }
+    t.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => {
+      const li = make('li'); li.append(rich(Array.isArray(s) ? s[0] : s)); const at = `${t.id}.${i + 1}`; const { show, rings } = o;
+      if (show && rings && (rings[at] || (o.where === 'tab' && at in rings))) { const b = button('Show me', 'docs-btn docs-show-me', () => show(at)); b.setAttribute('aria-label', `Show me step ${i + 1}`); li.append(b); }
+      if (Array.isArray(s)) li.append(words(s[1])); ol.append(li);
+    });
     kids.push(ol);
     if (t.tab) kids.push(button(`Open ${/** @type {any} */ (TABS)[t.tab]}`, 'docs-btn docs-go', () => o.go(t.tab)));
     if (t.fail) { const dl = make('dl', 'docs-fail'); for (const [see, act] of t.fail) dl.append(rich(see, 'dt'), rich(act, 'dd')); kids.push(make('h2', '', 'If it does not work'), dl); }
@@ -102,14 +122,19 @@ export function mountDocs(host, o) {
     kids.push(foot); page.replaceChildren(...kids);
   }
 
-  function open(/** @type {string} */ id) {
-    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now);
+  function open(/** @type {string} */ id, step = 0, says = '') {
+    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now); tell(says);
     root.classList.toggle('is-first', !t);
     if (t) one(t); else first();
     page.scrollTop = 0; paintList();
+    const li = step ? page.querySelector(`.docs-steps > li:nth-child(${step})`) : null; if (li) {
+      // Again once the tutorial's picture is there: before, the page is too short to scroll, and the picture then pushes the step out of sight.
+      const look = () => li.scrollIntoView({ block: 'center' }); const img = page.querySelector('.docs-fig img');
+      li.setAttribute('aria-current', 'step'); look(); if (img) img.addEventListener('load', look, { once: true });
+    }
     const at = list.querySelector('[aria-current]'); if (at) at.scrollIntoView({ block: 'nearest' });
   }
-  search.addEventListener('input', () => { root.classList.toggle('is-searching', !!search.value.trim()); paintList(); });
+  search.addEventListener('input', () => { tell(''); root.classList.toggle('is-searching', !!search.value.trim()); paintList(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const big = page.querySelector('.is-large'); if (big) big.classList.remove('is-large'); } });
   open(last());
   return { open, current: () => now, refresh: () => open(last()) };

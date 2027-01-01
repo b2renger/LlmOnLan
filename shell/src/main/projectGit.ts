@@ -34,12 +34,12 @@ async function ensureRepo(dir: string): Promise<void> {
     if (!fs.existsSync(path.join(dir, '.git'))) await git.init({ fs, dir, defaultBranch: 'main' });
 }
 
-/** path → blob oid of the last commit's files (empty before the first commit). */
-async function headOids(dir: string): Promise<Map<string, string>> {
+/** path → blob oid of the last commit's files (empty before the first commit), or of another one's. */
+async function headOids(dir: string, ref = 'HEAD'): Promise<Map<string, string>> {
     const out = new Map<string, string>();
     try {
         await git.walk({
-            fs, dir, trees: [git.TREE({ ref: 'HEAD' })],
+            fs, dir, trees: [git.TREE({ ref })],
             map: async (filepath, [entry]) => {
                 if (filepath === '.' || !entry) return undefined;
                 if ((await entry.type()) === 'blob') out.set(filepath, await entry.oid());
@@ -72,9 +72,15 @@ const HERE_ONLY = /^refs\/blender\/(?:[^/]+\.blend|scene-\d{1,3}\.md)$/i;
 /** The lines that LlmOnLan itself writes in a film's .gitignore (handWork.ts ▸ unkept, film-panel.mjs ▸ the notes). */
 const OUR_LINES = /^(?:shots\/[^/]+\/(?:shot\.mp4|effect\.mp4|over\.webp)|refs\/annotations\/|refs\/blender\/(?:\*\.blend|scene-\[0-9\]\*\.md))$/;
 
-/** Throws while another program holds .gitignore: it would count as "nothing is ignored", and the films would go in. */
-function ignoreAnswers(dir: string): void {
+/** Throws while another program holds the .gitignore of this folder: it would count as "nothing is ignored", and the films would go in. */
+export function ignoreAnswers(dir: string): void {
     try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+}
+
+/** Does .gitignore keep this file out? In either way of writing an accent: a Mac often writes é as two signs in the name of a file, and a line that is typed has one. */
+export async function ignored(dir: string, rel: string): Promise<boolean> {
+    for (const filepath of new Set([rel, rel.normalize('NFC'), rel.normalize('NFD')])) if (await git.isIgnored({ fs, dir, filepath })) return true;
+    return false;
 }
 
 /** A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end. So none is made. */
@@ -101,8 +107,8 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     const remove: string[] = [];
     for (const [filepath, , work, stage] of await git.statusMatrix({ fs: settled, dir })) {
         if (HERE_ONLY.test(filepath)) continue;
-        // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk.
-        if (work === 0 || (stage === 0 && head.has(filepath) && await git.isIgnored({ fs, dir, filepath }))) { if (head.has(filepath)) remove.push(filepath); continue; }
+        // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk. The listing knows one way of writing an accent.
+        if (work === 0 || (stage === 0 && (head.has(filepath) || filepath.normalize('NFC') !== filepath.normalize('NFD')) && await ignored(dir, filepath))) { if (head.has(filepath)) remove.push(filepath); continue; }
         if (emptyLink(path.join(dir, filepath))) continue;
         let object: Buffer;
         try { object = asKept(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
@@ -140,7 +146,7 @@ export async function notInHistory(dir: string, rels: string[]): Promise<string[
 export async function leftOut(dir: string, rels: string[]): Promise<string> {
     ignoreAnswers(dir);
     const head = await headOids(dir);
-    for (const rel of rels) if (HERE_ONLY.test(rel) || !head.has(rel) && await git.isIgnored({ fs, dir, filepath: rel })) return rel;
+    for (const rel of rels) if (HERE_ONLY.test(rel) || !head.has(rel) && await ignored(dir, rel)) return rel;
     return '';
 }
 
@@ -223,6 +229,16 @@ export async function push(dir: string, token: string | null, record = true): Pr
     if (!r.ok) throw new Error(r.error || 'the remote refused the push');
 }
 
+/** Throws when a file that is to change cannot: the others came, that one did not, and the next version recorded this half as the person's own work (2027-01-01).
+ *  Asked as the checkout will ask: Windows may let a file be written that it does not let go. Not seen here: a disk that is full, a name that this system refuses. */
+function allFree(dir: string, now: Map<string, string>, next: Map<string, string>): void {
+    for (const [rel, oid] of now) {
+        const abs = path.join(dir, rel);
+        if (next.get(rel) === oid || isLink(abs) || !fs.existsSync(abs)) continue;
+        try { if (next.has(rel)) fs.closeSync(fs.openSync(abs, 'r+')); else fs.renameSync(abs, abs); } catch { throw new Error(`${rel} cannot be changed: another program holds it, or it may only be read. Nothing was brought here. Close that program, then pull again.`); }
+    }
+}
+
 /** Bring the remote's newer commits here — fast-forward only; local changes are committed first, so none is lost. `inLine`: what runs once the network has answered, in the caller's line of versions (studio.ts). */
 export async function pull(dir: string, token: string | null, record = true, inLine: (land: () => Promise<void>) => Promise<void> = (land) => land()): Promise<void> {
     if (record) await commitAll(dir, 'You: before pulling', PERSON, '', true);
@@ -241,7 +257,7 @@ export async function pull(dir: string, token: string | null, record = true, inL
     await inLine(async () => {
         const ours = await git.resolveRef({ fs, dir, ref: 'refs/heads/main' });
         await git.merge({ fs, dir, ours: 'main', theirs: fetchHead, fastForwardOnly: true });
-        try { await git.checkout({ fs, dir, ref: 'main' }); } catch (e) { await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: ours, force: true }); throw e; }
+        try { allFree(dir, await headOids(dir, ours), await headOids(dir, 'main')); await git.checkout({ fs, dir, ref: 'main' }); } catch (e) { await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: ours, force: true }); throw e; }
     });
 }
 
@@ -282,7 +298,7 @@ export async function restore(dir: string, oid: string, left: Set<string> = new 
     for (const [rel, bytes] of target) if (/(^|\/)\.gitignore$/.test(rel)) write(rel, bytes);
     for (const rel of tracked.keys()) {
         if (target.has(rel) || HERE_ONLY.test(rel)) continue;
-        if (await git.isIgnored({ fs, dir, filepath: rel })) { await git.remove({ fs, dir, filepath: rel }); continue; }
+        if (await ignored(dir, rel)) { await git.remove({ fs, dir, filepath: rel }); continue; }
         const abs = inside(dir, rel);
         if (abs) fs.rmSync(abs, { force: true });
     }
