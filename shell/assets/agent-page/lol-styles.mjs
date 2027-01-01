@@ -324,27 +324,27 @@ function target(/** @type {Seen} */ had, /** @type {any} */ m) {
   let all = had.things.filter((t) => t.is === m.on || t.name === m.on); if (!all.length) all = had.things.filter((t) => same(t.is) === same(m.on)); const own = all.filter((t) => !t.inside); const l = own.length ? own : all; if (!l.length) return m.place;
   return m.near === undefined ? l[l.length - 1] : l.reduce((a, b) => (Math.abs((b.at ?? 1e6) - m.near) < Math.abs((a.at ?? 1e6) - m.near) ? b : a));
 }
-/** An arrow that comes from the angle a (in degrees, 270 from above), `long` of its length: its point, and its tail. It stops short of the thing, and stays whole in the picture. */
-function arrowAt(/** @type {Box} */ b, /** @type {number[]} */ [a, long], /** @type {{width: number, height: number}} */ { width: W, height: H }) {
-  const M = Math.min(W, H); const c = Math.cos(a * Math.PI / 180); const s = Math.sin(a * Math.PI / 180); const L = M * 0.22 * long; const far = Math.min(Math.abs(c) > 1e-6 ? b.w * 0.47 / Math.abs(c) : Infinity, Math.abs(s) > 1e-6 ? b.h * 0.47 / Math.abs(s) : Infinity) + M * 0.016;
+/** An arrow that comes from the angle a (in degrees, 270 from above), `long` of its length: its point, and its tail. It stops short of the thing, or `deep` inside a large one, and stays whole in the picture. */
+function arrowAt(/** @type {Box} */ b, /** @type {number[]} */ [a, long, deep = 1], /** @type {{width: number, height: number}} */ { width: W, height: H }) {
+  const M = Math.min(W, H); const c = Math.cos(a * Math.PI / 180); const s = Math.sin(a * Math.PI / 180); const L = M * 0.22 * long; const far = Math.min(Math.abs(c) > 1e-6 ? b.w * 0.47 / Math.abs(c) : Infinity, Math.abs(s) > 1e-6 ? b.h * 0.47 / Math.abs(s) : Infinity) * deep + M * 0.016;
   const x = b.x + b.w / 2 + c * far; const y = b.y + b.h / 2 + s * far; const e = M * 0.055; const into = (/** @type {number} */ p, /** @type {number} */ q, /** @type {number} */ most) => Math.max(0, e - Math.min(p, q)) - Math.max(0, Math.max(p, q) - most + e);
   const dx = into(x, x + c * L, W); const dy = into(y, y + s * L, H); return { x: x + dx, y: y + dy, c, s, L, moved: Math.hypot(dx, dy) };
 }
-/** From where each arrow of a shot comes, the same to its end: of twelve sides and two lengths, the one that covers least at those moments of the shot. A face first, then words, then the edge of the picture, then other things.
+/** From where each arrow of a shot comes, the same to its end: of twelve sides, two lengths, and a point inside what is large, the one that covers least at those moments of the shot. A face first, then words, then the edge of the picture, then other things.
  * A mark on what is at none of them is a mistake, and says what there is. @param {Seen[]} looks @param {{width: number, height: number}} size @returns {Map<any, number[]>} */
 export function waysOf(looks, size) {
   const M = Math.min(size.width, size.height); /** @type {Map<any, number[]>} */ const ways = new Map(); const keys = new Set(looks.flatMap((l) => l.marks.map(keyOf)));
   for (const key of keys) {
     const all = looks.flatMap((l) => l.marks.map((m, i) => ({ l, m, i }))).filter(({ m, i }) => keyOf(m, i) === key); if (all.every(({ l, m }) => !target(l, m))) throw new Error(`k.mark '${typeof key === 'string' ? key : 'x'}' ? ${[...new Set(looks.flatMap((l) => l.things.map((t) => t.name)))].join(', ')}, { x, y, size }.`);
-    const on = all.map(({ l, m }) => ({ l, m, t: target(l, m), b: whole(target(l, m), size) })).filter((x) => x.b); const now = on.filter((x) => x.m.show > 0); let best = [315, 1]; let least = Infinity;
-    for (const long of [1, 0.65]) for (let a = 0; a < 360; a += 30) {
-      const from = all[0].m.from; if (from && Math.cos((a - FROM[from]) * Math.PI / 180) < 0.8) continue; let bad = (long < 1 ? 2 : 0) + (a > 0 && a < 180 ? 1.5 : a % 90 ? 0 : 0.4);
+    const on = all.map(({ l, m }) => ({ l, m, t: target(l, m), b: whole(target(l, m), size) })).filter((x) => x.b); const now = on.filter((x) => x.m.show > 0); let best = [315, 1]; let least = Infinity; const large = on.length > 0 && on.every(({ b }) => b && Math.min(b.w, b.h) > M * 0.35);
+    for (const deep of large ? [1, 0.5] : [1]) for (const long of [1, 0.65]) for (let a = 0; a < 360; a += 30) {
+      const from = all[0].m.from; if (from && Math.cos((a - FROM[from]) * Math.PI / 180) < 0.8) continue; let bad = (deep < 1 ? 2.5 : 0) + (long < 1 ? 2 : 0) + (a > 0 && a < 180 ? 1.5 : a % 90 ? 0 : 0.4);
       for (const { l, t, b } of now.length ? now : on) {
-        const q = arrowAt(/** @type {Box} */ (b), [a, long], size); /** How much of the arrow is over a box. */ const over = (/** @type {Box} */ o) => { const e = M * 0.05; let n = 0; for (let i = 0; i <= 8; i += 1) { const [x, y] = [q.x + q.c * q.L * i / 8, q.y + q.s * q.L * i / 8]; if (x > o.x - e && x < o.x + o.w + e && y > o.y - e && y < o.y + o.h + e) n += 1; } return n / 9; };
+        const q = arrowAt(/** @type {Box} */ (b), [a, long, deep], size); /** How much of the arrow is over a box. */ const over = (/** @type {Box} */ o) => { const e = M * 0.05; let n = 0; for (let i = 0; i <= 8; i += 1) { const [x, y] = [q.x + q.c * q.L * i / 8, q.y + q.s * q.L * i / 8]; if (x > o.x - e && x < o.x + o.w + e && y > o.y - e && y < o.y + o.h + e) n += 1; } return n / 9; };
         const sum = (/** @type {Box[]} */ o) => o.reduce((n, x) => n + over(x), 0); const other = l.things.filter((x) => x !== t && !(x.is === /** @type {any} */ (t).is && x.at === /** @type {any} */ (t).at) && x.w * x.h < size.width * size.height * 0.4);
         bad += (100 * sum(l.heads) + 30 * sum(other.filter((x) => x.word)) + 10 * q.moved / q.L + 4 * sum(other.filter((x) => !x.word && !x.inside)) + sum(other.filter((x) => x.inside)) + 0.5 * (1 - Math.min(1, Math.min(q.x + q.c * q.L, size.width - q.x - q.c * q.L) / (0.3 * M)))) / on.length * 6;
       }
-      if (bad < least - 1e-9) { least = bad; best = [a, long]; }
+      if (bad < least - 1e-9) { least = bad; best = [a, long, deep]; }
     }
     ways.set(key, best);
   }
