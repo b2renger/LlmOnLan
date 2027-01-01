@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
+
+The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
+
+- **The red:** run 53169055597, harness 530 of 531: `k51-s`, *"not free before the agent has answered"*.
+- **The cause is ours.** At the end of the agent's reply, LOL Motion said *free* before it had read the agent's new list of shots. For that moment it held the old list: a shot saved then (a ComfyQ picture that lands) **could** write the old list over the agent's. Seen here 2 times of 2 by reading the film 400 ms slower; the writing over itself was not reproduced. It was older than this version's other changes: the build kept as a way back (`74e20322`) has the same line.
+- **Corrected** (`01cdab4a`, `bd6babae`, `3e4ce0bd`, read by the advisor, who found two weak points in my first correction): free only once the list is read; a reading that fails does not lock the panel; while it is read, the farm's tick loads no page; a request that leaves meanwhile keeps the panel at work. `k51-s` now reads the film slowly and plays the farm's tick in that gap.
+- **A second red, in the harness this time:** `k60-b` failed 3 times of 14 when it ran just after a scenario of a film. LOL Motion's first page opens narrow and takes its width about 50 ms later, so the test's press fell beside the button. The harness now waits until the panel stands still: 20 of 20. It does not explain `k60` ("the film never checked"), which stays open.
+- **On GitHub's three Macs, the corrected code (run 53175168553):** `k51-s` 48 of 48, the pair `k53` + `k60-b` 30 of 30 each, `k61-d` 30 of 30, `k61-a` 24 of 24.
+- **Here, on the corrected code:** 2,623 units, one left out, lint; the 37 film scenarios, 37 of 37, drawn by the processor; the package built.
+- **Left before a release:** the whole run on GitHub's Mac (53175119963), then the whole harness, the release check and the old data folder with the graphics card, once ComfyQ's work is off it, and the owner's go for the corrected build.
+
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.
