@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:21), by night: **three filed faults of LOL Motion** (branch `film-filed`, for the version after v0.2.39)
+
+- **The agent is told what was put back.** A correction of one shot that changes `look.mjs` is undone, for the other shots use that file. The agent did not know: it went on with a change that was not there, and the same fault came again. Its next message now says which files were put back, once, and that what comes from there is corrected in the shot's own file (`backs` and `putBack` in `film-panel.mjs`, `aboutBack` in `film.mjs`). Nothing is added to any other request.
+- **Measured on the film where it was seen** (`cuisine-1`, a yellow egg on a yellow disc), by the real coding agent without a window. First a request that names `look.mjs`, so that it is changed and put back; then the same fault, in the same chat. Three times each. Not told, the film is the same to the byte as at the start, so its picture too. Told, three of the six pictures were looked at; the three others are judged by their code only, which draws the same white egg with a line, over the hand:
+
+| second correction | the egg is drawn so that it can be seen | wrote | seconds |
+|---|---|---|---|
+| Muse Glimmer, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 157, 70, 102 |
+| Muse Glimmer, told | 3 of 3 (2 pictures seen) | the shot's own file | 117, 155, 145 |
+| Qwen4, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 307, 219, 171 |
+| Qwen4, told | 3 of 3 (1 picture seen) | the shot's own file | 330, 170, 256 |
+
+- **Tried and taken out: the same words in every request.** In a new chat, with the look's own sentence (*the egg does not appear*), the picture was right 1 time in 3 without them and 3 in 3 with them on Glimmer (211, 159, 383 s; 300, 516, 666 s), 0 in 3 both ways on Qwen4 (168, 109, 83 s; 239, 624, 162 s). It is longer each time, for something seen in one film of the twelve that the bench corrected.
+- **The price:** the corrected shot has an egg of its own, white with a line; the next shot keeps the yellow one. **Not solved:** the first of two corrections is still lost when it goes to `look.mjs`; and the look says that a thing is not there, not why, so the agent reads that it is drawn and changes nothing. Told *yellow on yellow*, both wrote a correction in the shot's own file with today's request: Glimmer 2 times in 2 (pictures right), Qwen4 3 in 3 (358, 283, 298 s; a line round the egg twice, the disc moved away once; pictures not looked at).
+- **Redo this shot, pressed in the instant a reply ends, leaves.** The farm's place is given back a moment after a reply has said its end; a message already waited for it, the press was refused with a sentence. The controller says that it is in that moment (`isEnding`), and the panel lets the press through; anything else that holds the place still refuses it (`k51-q`).
+- **No button under the name of the model.** In a column under about 550 px (LOL Motion's chat on most screens, a split in LOL Vibe) the name of the model goes to a line of its own, and can be read there. Measured every 10 px from 300 to 900, in LOL Motion, with *System prompt · on* too: nothing covered, nothing outside.
+- **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
+- **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the note to the agent; after it, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run before this branch is joined: all the units, the whole `k51` group.
+
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 
 The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. Made in 5 minutes, two corrections included, no fault left. Then three requests in one sentence, a word typed by hand, and **Redo this shot** with another demand: the typed word stayed, letter for letter.
