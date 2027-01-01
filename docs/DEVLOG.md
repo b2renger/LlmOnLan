@@ -9,9 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (04:09), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
+## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
 
-- **A person who writes in French could be answered in English** after *Try to fix the errors* (v0.2.38 too): this message is ours, and in English. Measured on the real coding agent, in one live conversation each time, a page asked in French and then our message: as it was, 2 of 4 in English with Muse Glimmer 1.5 and not measured with Qwen4; now, 0 of 2 and not measured. After *Go ahead* under a plan: as it was, not measured in English with Muse Glimmer 1.5 and not measured with Qwen4; now, not measured and not measured.
+- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
+- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
+- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+
+## 2027-01-01 (04:28), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
+
+- **A person who writes in French could be answered in English** after *Try to fix the errors* (v0.2.38 too): this message is ours, and in English. Measured on the real coding agent, in one live conversation each time, a page asked in French and then our message: as it was, 2 of 4 in English with Muse Glimmer 1.5 and 0 of 1 with Qwen4; now, 0 of 4 and not measured. After *Go ahead* under a plan: as it was, 0 of 4 in English with Muse Glimmer 1.5 and not measured with Qwen4; now, 0 of 4 and not measured.
 - **So a last line quotes the person's first words** (`inTheirLanguage`, `projects/agent.mjs`), 80 letters at most, added at the press of the two buttons. *Answer in the language of my other messages* had failed in the one live conversation it was tried in. A film of LOL Motion, whose first message is ours, gives its language instead. `isGoAhead` knows its message with or without the line.
 - **A measure thrown away:** the first one started the agent again between the two messages without the recap the app gives then, so the agent had never read a word of French. Found because its *Go ahead* had no plan to carry out.
 - **The switch *Let the agent run commands*,** which waits for the owner's yes, was there unhidden between the building of the panel and its first painting: GitHub's Mac saw it once in 8 (`k59`, run 53077975058). It starts hidden.
