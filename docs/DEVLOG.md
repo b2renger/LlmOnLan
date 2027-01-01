@@ -14,7 +14,7 @@ commit so the history records that a feature was tested + documented before it w
   list of 6; with the same form written in words, 72 and 6. Qwen4 is right both ways.
 - **The cause is Basalt before v0.11.0**, which holds the reply from its first token, so Glimmer does not think. Its makers corrected it in v0.11.0; our pin stays v0.10.0 for a class that starts together.
 - **Repaired** in the client (`ask.mjs`: Glimmer is asked in words, on any farm) and at the farm's gate (`seats.js` `formToWords`, for any program, while the pin is before v0.11). The gate was put in front of the real Glimmer: 72 and 6, in the three ways of asking.
-- ***Ask* in the Docs** (not released) uses a form too, which my first search had missed. Asked in words, twice: the right tutorial 20 of 20 both times (17 and 15 before), for 7 to 9 s instead of about one.
+- ***Ask* in the Docs** (not released) uses a form too, which my first search had missed. Asked in words, twice: the right tutorial 20 of 20 both times (17 and 15 before), in 7 to 9 s (6 before): reading the tutorials takes most of it.
 - **Not done:** Nano (4 January), Glimmer on Strata (in the run that waits for the card), a form with tools.
 
 ## 2027-01-01 (20:15), by day: A folder of documents explored: the plan in front of the owner
