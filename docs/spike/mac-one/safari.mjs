@@ -2,7 +2,7 @@
 // address a shared film has (this computer's on the network). On GitHub's Mac: .github/workflows/mac-one.yml, when safari.txt is beside this file.
 //   node docs/spike/mac-one/safari.mjs <folder for what it finds>      after `npm run build` in shell/, and on a Mac `sudo safaridriver --enable`
 // It is a measure and judges nothing: it ends well, whatever Safari draws. The table (table.md) says what was not measured. Nothing new is installed: Safari is asked over HTTP (WebDriver).
-// LOL_TRIAL_NO_GPU=1: no graphics card (matter and light then takes minutes: LOL_TRIAL_WITHOUT=07-matter leaves it out). LOL_TRIAL_HERE=1: nothing is opened to the network, its address is a name that Electron alone knows (a trial of the trial, on any computer).
+// LOL_TRIAL_NO_GPU=1: no graphics card (half a minute for each browser at each address, on the studio's computer). LOL_TRIAL_HERE=1: nothing is opened to the network, its address is a name that Electron alone knows (a trial of the trial, on any computer).
 process.on('uncaughtException', (e) => { console.log('STOPPED', (e && e.stack) || e); process.exit(1); });
 import fs from 'node:fs';
 import http from 'node:http';
@@ -51,7 +51,7 @@ function witness(plan) {
   if (plan.name) app.commandLine.appendSwitch('host-resolver-rules', `MAP ${plan.name} 127.0.0.1`);
   app.whenReady().then(async () => {
     for (const [name, film, without] of plan.rounds) {
-      const win = new BrowserWindow({ show: false, width: 1280, height: 900, webPreferences: { backgroundThrottling: false } }); const page = win.webContents;
+      const win = new BrowserWindow({ show: false, width: 1280, height: 900, webPreferences: { backgroundThrottling: false } }); const page = win.webContents; if (process.platform === 'darwin') win.showInactive();      // a window that nobody sees may stop drawing there (the harness's --show)
       if (without) { await win.loadURL('about:blank'); page.debugger.attach('1.3'); await page.debugger.sendCommand('Page.enable'); await page.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: 'delete window.ImageDecoder; delete CanvasRenderingContext2D.prototype.filter;' }); }
       const b = { open: (url) => within(60e3, win.loadURL(url), 'the page'), ask: (fn, arg, ms) => within(ms, page.executeJavaScript(`(${fn})(${JSON.stringify(arg)})`), 'the page') };
       done.push(await round(b, name, film, plan.host, plan.out)); fs.writeFileSync(path.join(plan.out, 'witness.json'), JSON.stringify(done)); win.destroy();
@@ -63,7 +63,7 @@ function witness(plan) {
 // ---- Safari, by WebDriver ----
 /** @returns {Promise<any>} its `value`; an answer that is a refusal is thrown */
 const ask = (port, method, at, body, ms) => within(ms, new Promise((ok, no) => {
-  const text = body === undefined ? '' : JSON.stringify(body); const req = http.request({ host: '127.0.0.1', port, path: at, method, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) } }, (res) => { const all = []; res.on('data', (d) => all.push(d)); res.on('end', () => { try { const v = JSON.parse(Buffer.concat(all).toString('utf8')).value; if (res.statusCode < 300) ok(v); else no(new Error(`${v.error}: ${v.message}`)); } catch (e) { no(e); } }); });
+  const text = body === undefined ? '' : JSON.stringify(body); const req = http.request({ host: 'localhost', port, path: at, method, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) } }, (res) => { const all = []; res.on('data', (d) => all.push(d)); res.on('end', () => { try { const v = JSON.parse(Buffer.concat(all).toString('utf8')).value; if (res.statusCode < 300) ok(v); else no(new Error(`${v.error}: ${v.message}`)); } catch (e) { no(e); } }); });
   req.on('error', no); req.end(text);
 }), `safaridriver ${at.replace(/\/session\/[^/]+/, '')}`);
 async function safari(rounds, host, out, keep) {
@@ -103,7 +103,7 @@ async function made() {
   fs.writeFileSync(path.join(dir, 'index.html'), indexHtml('en')); fs.writeFileSync(path.join(dir, 'film.json'), JSON.stringify({ title: 'Safari', style: 'matiere', lang: 'en', width: 1280, height: 720, shots: [
     { id: '01-bars', name: 'a chart of bars', seconds: 6, chart: chart('bars') }, { id: '02-number', name: 'a big number', seconds: 4, chart: chart('number', { title: 'The best month', show: 'max' }) }, { id: '03-line', name: 'a line', seconds: 4, chart: chart('line') },
     { id: '04-clip', name: 'a clip', seconds: 3, file: 'clip.mp4' }, { id: '05-clip-of-a-table', name: 'a clip made of a table', seconds: 3, file: 'clip.mp4', maker: 'comfyq' }, { id: '06-over', name: 'an animated drawing over a shot', seconds: 3, over: true },
-    { id: '07-matter', name: 'matter and light', seconds: 3 }, { id: '08-space', name: '3D', seconds: 3, maker: '3d', black: 0.5 }, { id: '09-photo', name: 'a photo', seconds: 3, file: 'photo.png' }, { id: '10-tones', name: 'a photo in the tones of a style', seconds: 3 }].filter((s) => !String(process.env.LOL_TRIAL_WITHOUT || '').split(',').includes(s.id)) }, null, 2));
+    { id: '07-matter', name: 'matter and light', seconds: 3 }, { id: '08-space', name: '3D', seconds: 3, maker: '3d', black: 0.5 }, { id: '09-photo', name: 'a photo', seconds: 3, file: 'photo.png' }, { id: '10-tones', name: 'a photo in the tones of a style', seconds: 3 }] }, null, 2));
   const rows = [['January', 212], ['February', 180], ['March', 264], ['April', 391], ['May', 420], ['June', 502], ['July', 655], ['August', 610]]; const added = tables.add(id, 'table-1', { name: 'visitors.csv', columns: [{ name: 'Month', kind: 'names', unit: '' }, { name: 'Visitors', kind: 'number', unit: '' }], rows }); if (!added.ok) throw new Error(`the table: ${added.code}`);
   const here = process.env.LOL_TRIAL_HERE ? 'lan.test' : ''; const assets = (f) => path.join(SHELL, 'assets', f);
   const studio = built('studio.js').createStudio({ ...deps, farm: () => null, runtime: () => null, emit: () => {}, tables, ...(here ? { lan: { host: '127.0.0.1', addresses: () => [here] } } : {}), pageLibs: assets('agent-page'), threeLib: assets('three-r187'), scultaLib: assets('sculta-0.6.0') });
@@ -132,10 +132,11 @@ async function main(out) {
   const on = (l, name, url, ...more) => (url ? l.push([name, url, ...more]) : keep({ name, not: 'this computer has no address on a network', shots: [], faults: [], said: [] }));
   const rounds = /** @type {any[]} */ ([]); on(rounds, C[0], film.mine); on(rounds, C[1], film.network); on(rounds, C[2], film.mine, true); const theirs = /** @type {any[]} */ ([]); on(theirs, F[0], film.mine); on(theirs, F[1], film.network);
   setTimeout(() => { console.log(`No more time: what is below was measured before.\n${show()}`); process.exit(0); }, 18 * 60e3).unref();      // the workflow's own limit is 20 minutes, and would leave no table
+  // Safari first: it is what this is for, and the time is counted. What it is compared to comes after.
+  if (process.platform === 'darwin') await safari(theirs, at, out, keep); else for (const [name] of theirs) keep({ name, not: 'no Safari on this computer', shots: [], faults: [], said: [] });
   const plan = path.join(out, 'plan.json'); fs.writeFileSync(plan, JSON.stringify({ out, data: path.join(film.data, 'electron'), rounds, host: at, name: film.here, noGpu: !!process.env.LOL_TRIAL_NO_GPU })); const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
   const code = await new Promise((r) => { const p = spawn(require('electron'), [ME, '--witness', plan], { env, stdio: 'inherit' }); const t = setTimeout(() => p.kill(), 8 * 60e3); p.on('error', (e) => r(words(e))); p.on('exit', (c) => { clearTimeout(t); r(c); }); });
   const seen = path.join(out, 'witness.json'); for (const r of fs.existsSync(seen) ? JSON.parse(fs.readFileSync(seen, 'utf8')) : []) keep(r); for (const [name] of rounds) keep({ name, not: `Electron ended before (${code})`, shots: [], faults: [], said: [] });
-  if (process.platform === 'darwin') await safari(theirs, at, out, keep); else for (const [name] of theirs) keep({ name, not: 'no Safari on this computer', shots: [], faults: [], said: [] });
   console.log(show()); host.close(); film.end(); setTimeout(() => process.exit(0), 500).unref();
 }
 

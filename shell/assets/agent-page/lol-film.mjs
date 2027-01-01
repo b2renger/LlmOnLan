@@ -71,7 +71,7 @@ async function drawing(at) {
   let last = -1; /** @type {any} */ let now = null;
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
-/** The same, in a browser without ImageDecoder: its pictures are put one over the other, as the file says. One call at a time: the film asks so (lol-motion.mjs ▸ alone). ponytail: going back starts from the first one, a few thousandths of a second each. @param {ArrayBuffer} data */
+/** The same, in a browser without ImageDecoder: its pictures are put one over the other, as the file says. One call at a time: the film asks so (lol-motion.mjs ▸ alone). ponytail: going back starts from the first one, some 15 thousandths of a second for 36 pictures of 320 × 180. @param {ArrayBuffer} data */
 async function apart(data) {
   const { width, height, frames } = framesOf(data); const open = async (/** @type {any} */ bytes) => { const i = new Image(); i.src = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })); try { await i.decode(); } finally { URL.revokeObjectURL(i.src); } return i; };
   if (!frames.length) { const p = await open(data); return { seconds: 0, at: async () => p }; }
