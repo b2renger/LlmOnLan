@@ -405,10 +405,19 @@ function wireStudio() {
         projectsRoot: () => path.join(tmpDir(), 'projects'), appPath: path.join(__dirname, '..', '..'), name: async (id) => { try { return JSON.parse(fs.readFileSync(path.join(tmpDir(), 'projects', id, 'project.json'), 'utf8')).name; } catch { return null; } },
         pick: async () => { const d = path.join(tmpDir(), 'exported'); fs.mkdirSync(d, { recursive: true }); return d; }, reveal: (dir) => shellCalls.push({ op: 'reveal', path: dir }),
     }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    // "Documents…": the real folder of documents; the system's window is a stand-in that answers <tmp>/home/Cours 2026, and the farm's reader one that gives each file the text beside it (k72).
+    const docsMod = require(path.join(__dirname, '..', '..', 'build', 'main', 'documents.js'));
+    const documents = docsMod.createDocuments({
+        dataDir: () => tmpDir(), home: path.join(tmpDir(), 'home'), own: () => [path.join(tmpDir(), 'projects')], reader: () => ({ url: 'http://farm.test', key: 'k' }), there: () => null,
+        pick: async () => path.join(tmpDir(), 'home', 'Cours 2026'),
+        fetch: async (_u, o) => { await new Promise((r) => setTimeout(r, 700)); return { ok: true, status: 200, json: async () => [{ page_content: Buffer.from(o.body).toString('utf8'), metadata: { page: 1 } }] }; },
+    });
+    docsMod.installDocuments(documents, { not: (id) => (tables.film(id) ? 'A film of LOL Motion has no folder of documents.' : ''), forgot: (id) => studio.forgetDocuments(id), open: (dir) => shellCalls.push({ op: 'reveal', path: dir }) }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    ipcMain.handle('harness:documents', (_e, id, what, args) => documents.ask(id, what, args));
     sweepTables = () => tables.sweep();      // as src/main/index.ts, each time the films are listed
     const make = () => factory({
         wall,
-        tables,
+        tables, documents,
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),

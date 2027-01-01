@@ -21,6 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
 import { agentFiles, filesStep } from './agentFiles';
+import type { Documents } from './documents';
 import { commandAbout, commandWords, noteCommand, plainly, readCommand, readCommands, runCommand, settle, wallDown, type CommandNote } from './agentCommand';
 import { COMPACT_HEADROOM, COMPACT_MS, MEMORY_JS, compactsAt, notCompacted, readCompacted, readMemory, summaryRoom, type AgentMemory, type Compacted } from './agentMemory';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
@@ -285,7 +286,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; maxTokens?: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; maxTokens?: number; skillsDir: string; listsDir?: string; hooksConfig?: string; memoryPlugin?: string; tellPlugin?: string; filesPlugin?: string; runPlugin?: string; commandPlugin?: string; documentsPlugins?: string[]; goals?: boolean; computer?: { url: string }; vision?: boolean; film?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -308,6 +309,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
     if (o.runPlugin) inserts.push('    - id: lol-run', `      name: ${q(pathToFileURL(o.runPlugin).href)}`);
     // "Let the agent run commands" (a person's switch): the tool `command` (COMMAND_JS), which only asks. dsh's own shell tools stay off.
     if (o.commandPlugin) inserts.push('    - id: lol-command', `      name: ${q(pathToFileURL(o.commandPlugin).href)}`);
+    // The folder of documents a person gave this project: search_documents and read_document (DOCUMENTS_JS), there only with a folder.
+    (o.documentsPlugins || []).forEach((p, i) => inserts.push(`    - id: lol-documents-${i + 1}`, `      name: ${q(pathToFileURL(p).href)}`));
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
     // Its bearer is read from the runtime's env (LOL_MCP_TOKEN, runtimeEnv), never written into this file (it lives in
     // the data folder). Devices stay a dry run: no MCP tool arms the outputs (mcp.ts).
@@ -434,6 +437,7 @@ export function projectEvent(ev: any, dir: string): StudioRecord | null {
             const target = args.file_path != null ? relPath(args.file_path, dir)
                 : name === 'run' ? runTarget(args, dir)
                 : name === 'command' ? clip(plainly(String(args.command || '').trim().split('\n')[0]), 120)
+                : name === 'search_documents' ? clip(plainly(String(args.query || '')), 120)
                 : args.pattern != null ? clip(String(args.pattern), 120)
                     : args.name != null ? clip(String(args.name), 120)
                         // "Use the Computer": a graph's title, or the kind of box
@@ -641,6 +645,8 @@ export interface StudioDeps {
     scultaLib?: string;
     /** The tables a person gave to their films (tables.ts): what the film's page gets of one, or null. Never in the project's folder. */
     tables?: { page(projectId: string, id: string, lan: boolean, at?: number, lang?: string): string | null; /** Was this file made of a table? */ made(projectId: string, rel: string): boolean; film(projectId: string): boolean; /** A film that was given a table, or has something made of one. */ within(projectId: string): boolean };
+    /** The folder of documents a person gave a project (documents.ts), which is never in it. `mark`: '' without one. */
+    documents?: Pick<Documents, 'mark' | 'refresh' | 'ask' | 'nameOf'>;
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -813,6 +819,8 @@ export function createStudio(deps: StudioDeps) {
             if (p.event?.type === 'compaction/prune' || p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
             const rec = projectEvent(p.event, turn.dir);
             if (!rec) return;
+            // The step says which document is opened, and the agent only knows its number.
+            if (rec.kind === 'call' && rec.name === 'read_document') { let id: unknown; try { id = JSON.parse(p.event.data.arguments).document; } catch { /* a garbled call */ } rec.target = deps.documents?.nameOf(turn.projectId, id) || ''; }
             if (rec.kind === 'end') { turn.end = rec.reason; turn.error = rec.error || null; }
             if (rec.kind === 'goal') turn.goal = rec.phase;
             if (rec.kind === 'round') turn.rounds = rec.n;
@@ -892,8 +900,9 @@ export function createStudio(deps: StudioDeps) {
         if (!m || typeof m.id !== 'string') return;
         // dsh gave the call up: a question still on the screen is a No, and what runs ends.
         if (m.lol === 'dropped') { const q = asked; if (q && q.callId === m.id) q.say('stopped'); else if (m.id.startsWith('command-')) turn?.command?.abort(); return; }
-        if (m.lol !== 'run' && m.lol !== 'files' && m.lol !== 'command') return;
-        const a = await (m.lol === 'run' ? runFor(r, m.args) : m.lol === 'command' ? commandFor(r, m.id, m.args) : filesFor(m.args))
+        const documents = m.lol === 'search_documents' || m.lol === 'read_document';
+        if (m.lol !== 'run' && m.lol !== 'files' && m.lol !== 'command' && !documents) return;
+        const a = await (documents ? documentsFor(r, m.lol, m.args) : m.lol === 'run' ? runFor(r, m.args) : m.lol === 'command' ? commandFor(r, m.id, m.args) : filesFor(m.args))
             .catch((e: Error) => { console.warn('[studio] a tool of ours failed:', e); return { ok: false, text: `It failed: ${e.message}` }; });   // unanswered, the agent would wait for ever
         if (!r.dead && r.child.connected) r.child.send({ lol: 'ran', id: m.id, ...a }, () => { /* gone meanwhile */ });
     }
@@ -906,6 +915,11 @@ export function createStudio(deps: StudioDeps) {
         if (!Array.isArray(argv)) return { ok: false, text: argv.why };
         try { return runWords(await deps.runProgram({ ...projectFiles(t.dir), argv }, t.over.signal)); }
         catch (e) { return { ok: false, text: `The program could not be run: ${(e as Error).message}` }; }
+    }
+
+    /** The two tools on the person's folder of documents (DOCUMENTS_JS). They only read, so "Plan first" has them too. The project is the one this agent was started for. */
+    async function documentsFor(r: Rt, what: string, args: unknown): Promise<{ ok: boolean; text: string }> {
+        return turn && deps.documents && !isFilm(turn.dir) ? deps.documents.ask(r.project, what, args) : { ok: false, text: 'The person has given no folder of documents.' };
     }
 
     /** The tool `files` (FILES_JS). One act at a time, and none while a version is made: it would hold a folder half moved. The version of the
@@ -1050,11 +1064,13 @@ export function createStudio(deps: StudioDeps) {
         const run = o.run === true && !!deps.runProgram;
         // "Let the agent run commands": the same, and never in a film, whatever the page says.
         const commands = o.commands === true && !isFilm(projectDir(deps.projectsRoot(), id));
-        const key = JSON.stringify([id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
-        return { key, goals, maxTokens, computer, vision, run, commands };
+        // The folder of documents of this project: another one, or none any more, is another agent, which remembers nothing of the first.
+        const documents = deps.documents && !isFilm(projectDir(deps.projectsRoot(), id)) ? deps.documents.mark(id) : '';
+        const key = JSON.stringify([id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands, documents]);
+        return { key, goals, maxTokens, computer, vision, run, commands, documents };
     }
 
-    async function startRuntime(o: { key: string; project: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
+    async function startRuntime(o: { key: string; project: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean; documents: string }): Promise<Rt | StudioErr> {
         const home = homeOf();
         try {
             seed();
@@ -1076,11 +1092,12 @@ export function createStudio(deps: StudioDeps) {
             if (o.run) fs.writeFileSync(runPlugin, RUN_JS); else fs.rmSync(runPlugin, { force: true });
             const commandPlugin = path.join(home, 'lol-command.mjs');
             if (o.commands) fs.writeFileSync(commandPlugin, COMMAND_JS); else fs.rmSync(commandPlugin, { force: true });
+            const documentsPlugins = Object.entries(DOCUMENTS_JS).map(([name, js]) => { const at = path.join(home, `lol-${name}.mjs`); if (o.documents) fs.writeFileSync(at, js); else fs.rmSync(at, { force: true }); return at; });
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
             emptyLists();   // the project before's: a runtime has one project, and the old one is stopped by now
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), maxTokens: o.maxTokens, skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), maxTokens: o.maxTokens, skillsDir: skillsOf(), listsDir: path.join(home, LISTS_DIR), hooksConfig: hooks, tellPlugin, memoryPlugin, filesPlugin, runPlugin: o.run ? runPlugin : undefined, commandPlugin: o.commands ? commandPlugin : undefined, documentsPlugins: o.documents ? documentsPlugins : undefined, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision, film: fs.existsSync(path.join(o.dir, 'film.json')) });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -1150,11 +1167,13 @@ export function createStudio(deps: StudioDeps) {
             if (!farm) return err('E_FARM', 'No farm is connected, so there is no model to write the code.');
             const runtime = deps.runtime();
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
+            const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
+            // Its folder of documents as it is now: what changed is read again. One that cannot be looked into holds up no message.
+            if (!turn) await deps.documents?.refresh(idv.id).catch((e) => console.warn('[studio] the folder of documents:', (e as NodeJS.ErrnoException).code || 'E_IO'));
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             if (rt?.compact) return err('E_BUSY', 'The agent is compacting its memory. Send your message when it is done, or press Stop.');
             // A page still being checked after the last reply: this turn will change it again.
             if (checking) { checking.abort(); checking = null; }
-            const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
             // One runtime start at a time (review 2026-11-29, M1's follow-up): a Send during another's start (Send, Stop,
             // Send again: the Stop frees Send at once) waits for that start to settle and goes on from what it left (its
             // runtime, idle), instead of starting a second one: one of the two was never heard, and its `initialize` timed
@@ -1234,6 +1253,15 @@ export function createStudio(deps: StudioDeps) {
             r.compact = null;
             if (m.ok !== true) return m.code === 'gone' ? err('E_RUNTIME', 'The coding agent stopped before it was done.') : no(String(m.code), String(m.why || ''));
             return { ok: true, ...readCompacted(m) };
+        },
+        /** The folder of documents of this project goes: so do the agent that read in it, and its logs of this project, which hold what it read. */
+        async forgetDocuments(projectId: string): Promise<{ ok: true } | StudioErr> {
+            const idv = validateId(projectId); if (!idv.ok) return err('E_ARGS', 'bad arguments');
+            if (rt?.project === idv.id && (turn || starting || rt.compact)) return err('E_BUSY', 'The coding agent is working in this project. Stop it first.');
+            if (rt?.project === idv.id) await stopRuntime();
+            if (!rt) emptyLists();
+            const logs = path.join(homeOf(), 'sessions'); let names: string[] = []; try { names = fs.readdirSync(logs); } catch { /* none yet */ }
+            try { for (const n of names) if (n.endsWith(`-${idv.id}--`)) removeTree(path.join(logs, n)); return { ok: true }; } catch (e) { return err('E_RUNTIME', `The agent's own record of what it read is held by another program (${(e as NodeJS.ErrnoException).code || 'E_IO'}). Try again.`); }
         },
         /** The person's Stop while it compacts: its memory stays as it was, and so does the agent. */
         compactStop(): { ok: true } { rt?.compact?.stop(); return { ok: true }; },
@@ -1734,6 +1762,32 @@ export const FILES_JS = askTool('the tool "files" of the coding agent', {
     } },
     timeoutMs: 120000,
 });
+
+/** The person's folder of documents (EXPLORE_DOCUMENTS_PLAN step 1): loaded only for a project that has one. documents.ts answers; a document is named by its number. */
+export const DOCUMENTS_JS: Record<string, string> = {
+    search_documents: askTool('the tool "search_documents" of the coding agent, there only when the person gave the project a folder of documents', {
+        name: 'search_documents',
+        description: 'Search the person\'s own folder of documents by words, in French or in English; accents, capitals and plurals do not matter. That folder is not in the project: glob, grep and read do not see it. '
+            + 'Gives the best passages, each with the number and the name of its document, its own number, and the headings above it. It knows no synonyms: if the answer is not there, search again with other words that the document itself could use. Without query: the list of the documents. '
+            + 'Say in your answer which document each fact comes from, by its name, and its page if it has one; if the documents do not say it, say so.',
+        parameters: { type: 'object', additionalProperties: false, properties: {
+            query: { type: 'string', description: 'A few words that the document itself could use' },
+            document: { type: 'integer', description: 'Only in this document, by its number' },
+        } },
+        timeoutMs: 120000,
+    }),
+    read_document: askTool('the tool "read_document" of the coding agent, there only when the person gave the project a folder of documents', {
+        name: 'read_document',
+        description: 'Read around a passage that search_documents gave: with passage, that one and the two before and after it. Without passage, the whole document when it is short, else its beginning and its headings with their passage numbers.',
+        parameters: { type: 'object', additionalProperties: false, required: ['document'], properties: {
+            document: { type: 'integer', description: 'The number of the document' },
+            passage: { type: 'integer', description: 'The number of the passage' },
+            before: { type: 'integer', description: 'How many passages before it (2; 6 at most)' },
+            after: { type: 'integer', description: 'How many after it (2; 6 at most)' },
+        } },
+        timeoutMs: 120000,
+    }),
+};
 
 /** "Let the agent run its code" (VIBE_RUN_PLAN step 2): loaded only when a person switched it on. runArgv reads what it asks,
  *  runProgram.ts's closed window runs it. */
