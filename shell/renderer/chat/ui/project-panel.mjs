@@ -19,7 +19,7 @@ import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readFilm, staysHere } from '../projects/film.mjs';
 import { isChart } from '../projects/charts.mjs';
-import { madeOfTable, writeByHand } from '../projects/bridge.mjs';
+import { madeOfTable, writeByHand, lastEnding } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
@@ -641,7 +641,7 @@ function createPanel(host, app) {
     gitRow(
       button(t('project.push'), 'chat-proj-push', () => { if (door) void gitAct(() => door.push(projectId), t('project.pushed', { host: remoteHost() })); }, t('project.tipPush')),
       // Written by the person's hand, as Go back is: the film opened meanwhile, and a message, wait for what it brings.
-      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(() => writeByHand(of, () => door.pull(of)), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
+      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(async () => { await lastEnding(); return writeByHand(of, () => door.pull(of)); }, t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
     gitNote,
   );
   paneHistory.prepend(gitBox);
@@ -870,7 +870,8 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const of = projectId; const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
+    const of = projectId; if (lastEnding()) await lastEnding();      // just after a reply, or what is put back then would be written over the version they go back to
+    const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
     if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
@@ -1141,7 +1142,7 @@ function createPanel(host, app) {
 
   async function saveFile() {
     if (!projectId || !openFile || area.disabled) return;
-    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime;
+    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime; if (lastEnding()) await lastEnding();
     // After a Go back at work, which wrote over it, in no version; not after a Pull, which can be long (it is refused then, and this is kept). Who reads the project, or writes it whole, waits for it.
     const w = Promise.resolve(going.get(of)).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
     const r = await w;

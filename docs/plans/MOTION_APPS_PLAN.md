@@ -45,7 +45,7 @@ So the work is small in code. **What is not known is whether the farm's model do
    - **A. From your file (recommended).** You pick a `.blend`; the agent writes the camera, the light and the movement; Blender draws it without a window, from a **copy**. Your file is never written. It is the maker of today, starting from your scene in place of an empty one.
    - **B. In your open Blender window**, with the tools the chat has. You watch it happen. But those tools run any program in Blender, with your rights, on the file you have open, and the film can't be drawn again later without that window.
    - *A* first. *B* stays what the chat does, and I would add it here only if *A* is not enough for you.
-   - **State, 2026-12-31: way A, approved by the owner at 14:40 with its sentence, is built on the branch `motion-own-blend`, not released** ([client.md](../context/client.md) ▸ *A shot of the person's own Blender file*). What the agent learns of the file is a list made by us: names, sizes, parts, groups, cameras,
+   - **State, 2026-12-31: way A, approved by the owner at 14:40 with its sentence, is built, released in v0.2.38** ([client.md](../context/client.md) ▸ *A shot of the person's own Blender file*). What the agent learns of the file is a list made by us: names, sizes, parts, groups, cameras,
      what moves and when, how many lamps. Still to do: its tutorial's picture, a run on the graphics card and on a Mac, and one sentence in the skill `motion-3d`.
 
 ## What leaves the computer (two sentences, approved 2026-12-31 14:40; each enters the privacy page in the commit that builds its step)

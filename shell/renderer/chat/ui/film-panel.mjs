@@ -25,7 +25,7 @@ import { MOST_CARD, PICTURE, formOf, fits, faceOf, valuesOf, lostOf, dropLost, f
 import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, aboutTables } from '../projects/charts.mjs';
 import { wordsOver } from '../../../assets/agent-page/lol-shapes.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
-import { handDoor, shotsDoor, tablesOf, writeByHand, lastByHand } from '../projects/bridge.mjs';
+import { handDoor, shotsDoor, tablesOf, writeByHand, lastByHand, ending, lastEnding } from '../projects/bridge.mjs';
 import { createTables, tableLabel, install as installTables } from './film-tables.mjs';
 import '../strings/film.en.mjs';
 
@@ -68,7 +68,6 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 // closed before the turn ends.
 /** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[], notes?: any[], change?: string}>} `notes`: those of the shots asked for; `change`: what the person wrote */ const guards = new Map();
 /** Who hears that a request leaves, or never left. Out of the panel, as `guards`: *Make the film* opens the film in a panel made anew. @type {Set<(id: string, on: boolean) => void>} */ const workHears = new Set(); /** The person's requests being written. */ let asking = 0;
-/** @type {Map<string, Promise<void>>} */ const ending = new Map();
 /** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map(); /** @type {Map<string, string[]>} its files, by chat, until the agent is told */ const backs = new Map();
 /** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
  *  What the person wrote for it is in the list (a shot's sentence, its changes), but for the chat: `by` is their message there, `told` their sentences while the agent worked.
@@ -105,11 +104,12 @@ export function install(app) {
     create: (/** @type {HTMLElement} */ host, /** @type {any} */ a) => createPanel(host, a || app),
   });
 
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, unknownScenes(app, id).catch(() => null)); hadComfyq.set(id, listOf(app, id).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = listOf(app, id).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
+  /** A film as a turn finds it: read once what the reply before it wrote over is put back, or a message sent at that instant begins without the person's own, and nobody gives them back after it. @type {<T>(read: () => Promise<T>) => Promise<T>} */ const begins = (read) => Promise.resolve(lastEnding()).then(read);
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && inMotion()) { strangers.set(id, begins(() => unknownScenes(app, id)).catch(() => null)); hadComfyq.set(id, begins(() => listOf(app, id)).then((l) => l && l.film.shots.filter((/** @type {any} */ s) => s.maker === 'comfyq').map((/** @type {any} */ s) => s.id)).catch(() => null)); if (p.first) p.first.push(strangers.get(id), hadComfyq.get(id)); } });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = begins(() => withTyped(app, id)).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = begins(() => listOf(app, id)).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {}), tellOver(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
-  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && p.first && p.also) p.first.push(Promise.resolve(ending.get(id)).then(() => { const l = backs.get(id); if (l) p.also.push(aboutBack(l)); backs.delete(id); })); });
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {}), begins(() => tellOver(app, m, p.also)).catch(() => {})); });      // in LOL Vibe too: a film is a project there
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && p.first && p.also) p.first.push(begins(async () => { const l = backs.get(id); if (l) p.also.push(aboutBack(l)); backs.delete(id); })); });
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id); const list = listThen.get(id); listThen.delete(id);
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
@@ -120,7 +120,7 @@ export function install(app) {
     const had = hadComfyq.get(id); hadComfyq.delete(id); if (m.status !== 'done') toBook.delete(id);
     const gives = !!had && !ids.length && files.some((f) => /(^|[\\/])film\.json$/.test(f));
     if (!g && !scenes.length && !gives && !typed) return;
-    ending.set(id, (async () => { if (g) await putBack(app, g, id); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
+    void ending((async () => { if (g) await putBack(app, g, id); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })());
   });
 
   // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
@@ -1208,7 +1208,8 @@ function createPanel(host, app) {
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
     const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), heads); before = null; if (h !== film) await save(h, false); } };
-    const was = film; const at = epoch; const id = projectId; const wrote = lastByHand(id); if (wrote && !film) say(t('project.working')); await wrote;      // Go back and Pull too, which bring files and take some away
+    const at = epoch; if (lastEnding()) { await lastEnding(); if (at !== epoch) return false; }
+    const was = film; const id = projectId; const wrote = lastByHand(id); if (wrote && !film) say(t('project.working')); await wrote;      // Go back and Pull too, which bring files and take some away
     const r = await app.projects.listFiles(id); const l = await tablesOf(id);
     if (at !== epoch) return false; heads = l;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
@@ -1241,6 +1242,7 @@ function createPanel(host, app) {
     if (hand) void hand.watch(visible ? projectId : ''); void filmTables.paint();
     if (!projectId) { unmount(); paint(); await paintHome(); return; }
     void agent.check();
+    const back = lastEnding(); if (back) { if (!film) say(t('project.working')); await back; if (at !== epoch) return; }      // opened as a reply ends: until the person's own is put back the list is the agent's, and theirs to change only after
     busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
     if (door) { const s = await door.serve(projectId); if (at !== epoch) return; serveUrl = s && s.ok ? s.url : ''; }
     await refresh();
@@ -1263,7 +1265,7 @@ function createPanel(host, app) {
     app.bus.on(EV.FARM_TICK, () => { if (refused && !app.controller.isStreaming() && (!app.gov || app.gov.canStart('foreground'))) { refused = ''; paintStates(); } void watch(); void look().then(bookNext); if (visible && projectId) void seeBlender().then(drain); if (hasComfyq() !== could) { could = hasComfyq(); guides.clear(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
-      const id = thread.id; const turn = over = turns; await ending.get(id);
+      const id = thread.id; const turn = over = turns; await lastEnding();
       if (!thread || thread.id !== id) return;
       unmount();      // with the page of before the reply goes what it said: read at the farm's tick in the moment before the new one, it sent back a mistake already corrected, and a new one never
       if (p.message.status !== 'done') for (const [k, j] of [...jobs]) if (agents.has(k) && j.state === 'waiting') void unbook(k);      // a stopped agent leaves nothing in ComfyQ's line

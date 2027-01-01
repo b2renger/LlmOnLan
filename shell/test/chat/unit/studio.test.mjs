@@ -281,6 +281,7 @@ export default (test) => {
       ...(o.pageLibs ? { pageLibs: o.pageLibs, pageAsks: o.pageAsks } : {}),
       ...(o.threeLib ? { threeLib: o.threeLib } : {}),
       ...(o.scultaLib ? { scultaLib: o.scultaLib } : {}),
+      ...(o.p5Lib ? { p5Lib: o.p5Lib } : {}),
       ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
       ...(o.runProgram ? { runProgram: o.runProgram } : {}),
@@ -594,6 +595,32 @@ export default (test) => {
       assert.ok(fs.readFileSync(path.join(r.dir, 'vendor', 'sculta', 'wasm', 'sculta.wasm')).equals(fs.readFileSync(path.join(assets, 'sculta-0.6.0', 'wasm', 'sculta.wasm'))));
       assert.ok(fs.existsSync(path.join(r.dir, 'vendor', 'sculta', 'LICENSE')), 'its licence with it');
       assert.equal((await at('/vendor/sculta/..%2f..%2fescape.js')).status, 404);
+    } finally { await r.studio.dispose(); }
+  });
+
+  // VIBE_P5_PLAN step 1. The path is said once, in the agent's first words: what it writes there is what the Preview serves.
+  test('studio: p5.js lands in vendor/p5/ the same way, alone with its licence, and the LAN share serves it from then on; the agent is told the path', async () => {
+    const chat = path.join(HERE, '..', '..', '..', 'renderer', 'chat'); const lib = path.join(chat, 'sandbox', 'lib');
+    const r = rig({ p5Lib: S.p5Files(chat), lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] } });
+    const base = { baseUrl: 'http://x/v1', model: 'm', contextWindow: 8192, skillsDir: '/s' }; const told = S.buildPatch(base);
+    const src = (/src=\\"([^"\\]+)\\"/.exec(/personaSuffix: (.*)/.exec(told)?.[1] || '') || [])[1];
+    fs.writeFileSync(path.join(r.dir, 'index.html'), `<script src="${src}"></script>`);
+    try {
+      assert.equal(src, 'vendor/p5/p5.min.js');
+      assert.match(told, /- id: system-prompt\n {2}config:\n {4}personaSuffix: ".*\\n\\nYour working directory is \{\{cwd\}\}\."\n/, 'dsh\'s own sentence on the folder stays');
+      assert.doesNotMatch(S.buildPatch({ ...base, film: true }), /system-prompt|p5/, 'a film has nothing to do with p5');
+      const share = await r.studio.share(PID, true); const port = new URL(share.urls[0]).port;
+      const shared = () => get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}`, path: `/${src}` });
+      assert.equal((await shared()).status, 404, 'the share copies nothing into the project');
+      const s = await r.studio.serve(PID); const at = (/** @type {string} */ p) => get(s.url, { host: new URL(s.url).host, path: p });
+      assert.equal((await at('/vendor/p5/..%2f..%2fescape.js')).status, 404);
+      assert.equal(fs.existsSync(path.join(r.dir, 'vendor')), false);
+      const got = await at(`/${src}`);
+      assert.equal(got.status, 200); assert.match(got.type, /javascript/);
+      assert.equal(got.body, fs.readFileSync(path.join(lib, 'p5.min.js'), 'utf8'));
+      assert.deepEqual(fs.readdirSync(path.join(r.dir, 'vendor', 'p5')).sort(), ['LICENSE', 'p5.min.js'], 'p5 and its licence, none of the three libraries beside it');
+      assert.match(fs.readFileSync(path.join(r.dir, 'vendor', 'p5', 'LICENSE'), 'utf8'), /GNU LESSER GENERAL PUBLIC LICENSE/i);
+      assert.equal((await shared()).status, 200, 'the share, once the Preview has looked at the page');
     } finally { await r.studio.dispose(); }
   });
 
