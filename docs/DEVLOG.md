@@ -22,6 +22,16 @@ Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday wit
 
 Checked: units of five files, 165 passed; lint; k74 by real clicks, with main joined (k72 before that). Not checked: a Mac, Muse Glimmer 1.5 on notes, hundreds of notes; the new sentence of the switch is seen by units, not in the window.
 
+## 2027-01-02 (00:42), by night: **PDFs made with a layout program, and the questions asked in LOL Chat itself** (branch `pdf-tries`, for farm-v0.0.75)
+The owner, on the page about the tables of a PDF: *"we need to try it"*. Everything is in [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+- **Six public PDFs from InDesign and QuarkXPress, 20 questions.** Seven faults of the reader found by reading its text beside the pages, mended (`4522a0a2`, `5b41127f`), each with
+  its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
+  The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
+- **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells: 1 wrong of 70 against 5, but the mark written first
+  could not be reached from 37 right of 40. Not in the reader; an open question.
+- Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
+
 ## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
 
 - **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`

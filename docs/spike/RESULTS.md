@@ -5142,7 +5142,80 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 **The reading of answers.** 78 new answers by Qwen4 on spark-59f9 for the 46, three for each question whose text is new: 18 on today's reader, 36 without the headers and feet, 18 with the tables; then D14 three more times with each of the two texts. 36 more for the set with long cells. Muse Glimmer 1.5 judged those that no rule could; each of its verdicts here was read again with its answer, none wrong.
 
-**Not checked:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+**Not checked** (the client and a layout program: done since, in the next section)**:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+
+## PDFs made with a layout program, and the questions asked in LOL Chat itself (2027-01-01 21:59 to 2027-01-02 00:41)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 2: the two things its page said were not tried. The owner: *"we need to try it"*. The
+questions, their answers and the rule were committed before any run ([doc-bench](runs/doc-bench/README.md)). Everything was asked to Qwen4 on spark-59f9.
+
+**The documents.** Six public PDFs, 20 questions, each answer read on a picture of its page: Insee, the ministry of higher education, the Onisep, the city of
+Aix-en-Provence, the ministry of Culture (Adobe InDesign, by what the file says of itself), and the Cnaf (QuarkXPress, by the file's name only). Their
+licences do not all allow a copy, so the repository keeps their addresses and not the files.
+
+**What the reader got wrong in them, and was mended** (each with its check in `check_extract.py`, red on the code before):
+
+| In the file | What the model received | Now |
+|---|---|---|
+| a line that ends with two line ends | no table at all on the page: every row was taken for several | rows |
+| a coloured table with white columns beside it, or a heading with an empty corner | no table, or no names of columns | rows, with their names |
+| one line of the page that runs over several cells | the whole table lost | the line is cut between its words |
+| rows that no line and no colour shows | all in one row | left as lines, in the order of the page |
+| two lists side by side | read across, as one table | read one after the other |
+| « 3 h 30 » with the call of note 1 | « 3 h 301 » | « 3 h 30¹ » |
+| a word cut at the end of a line by a soft hyphen | « profes- », then « seur » on the next line | « professeur » |
+
+Two of these rules were too wide and were narrowed after reading 70 more programmes: a cell with two years in it, and a table of short columns. In the end,
+of those 1,147 pages 136 change, 24 gain a table, none loses one, no letter is missing, and the time is the same (54 then 55 s).
+
+**With these mends, doc-bench** (the farm of step 2 → the mended one):
+
+| | Before | After |
+|---|---|---|
+| The whole text, the school's farms: 46 questions, three times each | 136 of 138 answers | 136 of 138 |
+| Searched, a small farm: the passages in the first 5, **the first 8**, of 40 | 24, **33** | 24, **33** |
+| Six questions on long cells, whole text | 18 of 18 answers | 18 of 18 |
+| **The layout programs' 20 questions**, whole text, twice each (here *before* is the reader of farm 0.0.73) | 39 of 40 | 39 of 40 |
+| The same, searched: first 5, **first 8** | 14, **15** | 16, **16** |
+
+- **On a small farm, which searches, one table of hours goes out of the first eight, and two tables come in.** Out: the hours of the STMG series in the Onisep's
+  guide (O2), 6th before; read as rows, the table is longer than a piece and is cut between two rows: its first half is 4th, its second half 20th. In: the
+  students expected in each kind of school (S1, ministry of higher education) and the times of a school day (A1, Aix). The rule kept before these runs was
+  about the 46 questions and the six with long cells, where nothing moves.
+- **With the whole text, doc-bench sees no difference between the two readers**: 19 questions of 20 right twice with each. The model puts back together most of what
+  today's reader mixes. LOL Chat, below, does show one.
+
+**In LOL Chat itself** (the real client, Open WebUI 0.14.3; each PDF attached with the **+** button, the question typed, a new chat each time, its file and its chat
+removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A few answers asked earlier are not counted: the test mixed its chats, and gave up too soon on a slow answer.
+
+| | The reader people have today (0.0.73) | The next one |
+|---|---|---|
+| The ten questions on the tables of four PDFs | 19 of 20 | 19 of 20 |
+| The twenty questions on the layout programs' PDFs | 37 of 40 | **40 of 40** |
+| Middle time from *Send* to the whole answer | 9 s | 9 s |
+| The longest | 138 s | 42 s |
+
+- By the rule written before, nothing is worse: no question goes from twice right to twice wrong. One goes from twice wrong to twice right: the hours of the STMG series (O2), read with
+  the next class's 10 hours by today's reader. In doc-bench the same question was right once of twice with each reader: two answers a side prove little by themselves.
+- **The table of crosses (D14) is right once of twice with each reader, and not in the same way.** Today's reader loses whose the crosses are; the model sees it, opens the PDF on the screen at the
+  right page and reads the file again: right after 138 s, wrong after 23 s, with a warning to look at the page. The next reader gives the row as it is; the model answered at once and
+  put the first cross one column too far left (6 s, no warning), then right (22 s, having read the file again). The reader's row is right,
+  so this is the model counting cells. **A dash in each empty cell was tried** (`cells.py`, its rule written first): 39 answers right of 40 on that table against 37, 30 of 30 on made tables against 28. The mark was
+  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). Not in the reader: the rule came first.
+- Nobody waits for the tables, but **a page that is a picture is slow, today as tomorrow**: it goes to the model that reads pictures, one page after the other, when the file is attached. The guide of Aix has 13 such pages
+  of 40: 6 min 36 s on the Spark with today's reader, 4 min 40 s with the next one (its pictures went to Qwen4 through a bridge of the test, so the two do not compare). One page of the Cnaf's note: 105 and 81 s.
+- Five answers were judged wrong, of 120. 21 that the rule could not decide were read by hand: 17 shuffled and without the reader's name; the four on the
+  table of crosses had been seen with their names before, and their verdict leaves no choice (exactly the seconde GT, the bac pro and the bac STAV).
+
+**What is still wrong, and whose it is.**
+
+- *Ours, left:* a table with neither lines nor colours is not seen as one (Insee's figure 1, one table of the Cnaf, one of the musées): its text is read, line by line. A
+  hyphen typed by the program at the end of a line stays in the word (QuarkXPress).
+- *The file's:* the frames come in the order in which they were laid down, not the one of the eye: page 4 of the Insee's note gives its third column
+  first. No column is mixed with another. A table spread over two pages, names on the left and figures on the right (the musées, pages 7 and 8), is two tables.
+
+**Not checked:** LOL Chat on a small farm, which searches (the search above is doc-bench's, outside the client); Muse Glimmer and Nano on these questions; a file from Affinity, Illustrator or Scribus; the
+time of a second attachment of the same guide (the test kept what the reader gave, so each file was read once by each reader).
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 
