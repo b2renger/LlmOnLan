@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget voyage — Milan 🇮🇹</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #232323;
+    --muted: #7a756c;
+    --accent: #1a7a5e;
+    --accent-soft: #e3f1ec;
+    --danger: #c0392b;
+    --line: #e6e2d8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 64px;
+  }
+  main { width: 100%; max-width: 640px; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  header p { margin: 0; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+  form.row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="text"], input[type="number"] {
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fffdf8;
+  }
+  input[type="text"] { flex: 1; min-width: 140px; }
+  input[type="number"] { width: 120px; }
+  button {
+    font: inherit;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+  }
+  button:hover { filter: brightness(1.08); }
+  .totals { display: flex; gap: 12px; flex-wrap: wrap; }
+  .total-box {
+    flex: 1;
+    min-width: 160px;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .total-box .label { font-size: .85rem; color: var(--muted); }
+  .total-box .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+  .students-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .students-row label { color: var(--muted); font-size: .9rem; }
+  ul#expenses { list-style: none; margin: 0; padding: 0; }
+  ul#expenses li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  ul#expenses li:last-child { border-bottom: none; }
+  .exp-name { flex: 1; }
+  .exp-price { font-weight: 600; white-space: nowrap; }
+  .del {
+    background: transparent;
+    color: var(--danger);
+    padding: 4px 8px;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+  .del:hover { background: #fdeaea; filter: none; }
+  .empty { color: var(--muted); text-align: center; padding: 16px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🇮🇹 Budget voyage — Milan</h1>
+    <p>Ajoute les dépenses, tout est gardé en mémoire.</p>
+  </header>
+
+  <section class="card">
+    <div class="totals">
+      <div class="total-box">
+        <div class="label">Total des dépenses</div>
+        <div class="value" id="totalValue">0,00 €</div>
+      </div>
+      <div class="total-box">
+        <div class="label">Prix par élève</div>
+        <div class="value" id="perStudentValue">0,00 €</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <form id="addForm" class="row">
+      <input type="text" id="nameInput" placeholder="Nom de la dépense (ex : bus, musée…)" required>
+      <input type="number" id="priceInput" placeholder="Prix (€)" step="0.01" min="0" required>
+      <button type="submit">Ajouter</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="students-row">
+      <label for="studentCount">Nombre d'élèves :</label>
+      <input type="number" id="studentCount" min="1" step="1" value="24">
+    </div>
+    <h2>Dépenses</h2>
+    <ul id="expenses"></ul>
+    <p class="empty" id="emptyMsg">Aucune dépense pour l'instant.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  const STORAGE_KEY = 'milan-budget-v1';
+  const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
+  let state = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { students: 24, expenses: [] };
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  const totalValue = document.getElementById('totalValue');
+  const perStudentValue = document.getElementById('perStudentValue');
+  const studentCountInput = document.getElementById('studentCount');
+  const expensesList = document.getElementById('expenses');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const addForm = document.getElementById('addForm');
+  const nameInput = document.getElementById('nameInput');
+  const priceInput = document.getElementById('priceInput');
+
+  function render() {
+    studentCountInput.value = state.students;
+    const total = state.expenses.reduce((sum, e) => sum + e.price, 0);
+    totalValue.textContent = euro.format(total);
+    perStudentValue.textContent = state.students > 0
+      ? euro.format(total / state.students)
+      : '—';
+
+    expensesList.innerHTML = '';
+    emptyMsg.style.display = state.expenses.length ? 'none' : 'block';
+    for (const exp of state.expenses) {
+      const li = document.createElement('li');
+
+      const name = document.createElement('span');
+      name.className = 'exp-name';
+      name.textContent = exp.name;
+
+      const price = document.createElement('span');
+      price.className = 'exp-price';
+      price.textContent = euro.format(exp.price);
+
+      const del = document.createElement('button');
+      del.className = 'del';
+      del.type = 'button';
+      del.title = 'Supprimer';
+      del.setAttribute('aria-label', 'Supprimer « ' + exp.name + ' »');
+      del.textContent = '✕';
+      del.addEventListener('click', function () {
+        state.expenses = state.expenses.filter(function (e) { return e.id !== exp.id; });
+        save();
+        render();
+      });
+
+      li.appendChild(name);
+      li.appendChild(price);
+      li.appendChild(del);
+      expensesList.appendChild(li);
+    }
+  }
+
+  addForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const name = nameInput.value.trim();
+    const price = parseFloat(priceInput.value);
+    if (!name || !isFinite(price) || price < 0) return;
+    state.expenses.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2), name: name, price: price });
+    save();
+    render();
+    addForm.reset();
+    nameInput.focus();
+  });
+
+  studentCountInput.addEventListener('input', function () {
+    const n = parseInt(studentCountInput.value, 10);
+    if (isFinite(n) && n > 0) {
+      state.students = n;
+      save();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

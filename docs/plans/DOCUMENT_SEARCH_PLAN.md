@@ -12,7 +12,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 - **A smaller farm:** a file of up to 8,000 characters goes whole (from client v0.2.39), a longer one is searched and the 8 best passages go.
 - So a better *search* changes nothing on the school's farms for what a person attaches. A better *reading* helps everywhere: it comes first.
 
-## Already done, 2026-12-31 (faults, on `next-239`)
+## Already done, 2026-12-31 (faults, on `main`, for v0.2.39)
 
 - **On a small farm, a long file was sent whole:** 40,624 characters with the first question, now 10,175 (client v0.2.39).
 - **A Word document's tables were read at its end,** under the wrong heading (the next farm).

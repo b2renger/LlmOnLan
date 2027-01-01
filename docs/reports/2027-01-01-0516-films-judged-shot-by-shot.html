@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve films, judged shot by shot</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 05:16 · <a href="index.html">all the reports</a></p>
+<h1>Twelve films, judged shot by shot</h1>
+<p class="lead">This is step 0 of the plan for LOL Motion’s ideas: make films as a teacher would, and count what is right. Of 44 shots, 18 can be shown as they are. Every word and every figure is right; what moves, and the colours, mostly are not.</p>
+</header>
+<main>
+<h2>What was asked</h2>
+<p>Four requests in French, three films each, in the Poster style, by the farm’s Qwen4: a red teapot that turns on a turntable (8 s), a library’s visits over two years from a table (20 s), a poem word for word (20 s), a hand that breaks an egg (10 s). An agent that did not know how the films were made looked at every shot. I then looked at six of the films, and agree with it.</p>
+<table>
+<tr><th>Request</th><th>Shots right</th><th>What goes wrong most</th></tr>
+<tr><td>The table</td><td>5 of 9</td><td>the last sentence gives October the total of two years</td></tr>
+<tr><td>The teapot</td><td>5 of 11</td><td>it tips over instead of turning</td></tr>
+<tr><td>The egg</td><td>4 of 10</td><td>hands and eggs in the wrong place, or the colour of what is behind them</td></tr>
+<tr><td>The poem</td><td>4 of 14</td><td>things nobody can recognise, or cannot see</td></tr>
+</table>
+<h2>What works</h2>
+<figure><img src="assets/2027-01-01/bench-good.webp" alt="A title in a library drawn flat, with somebody reading, and a line chart of 24 months whose peak, October 2026, says 2 876"><figcaption>From the table: a title, then the chart. The empty month stays empty, the peak is named, every figure is right.</figcaption></figure>
+<ul>
+<li>No shot stopped with an error. The 24 texts asked for are there letter for letter.</li>
+<li>The model never saw the table’s rows, only the names of its columns.</li>
+<li>Every shot is drawn after about 3 minutes. The film is finished after about 6 and a half, because it is then looked at and corrected.</li>
+</ul>
+<h2>What does not</h2>
+<figure><img src="assets/2027-01-01/bench-total.webp" alt="On the left: Le mois le plus fort : octobre 2026, au total 38 023 entrées, over the big figure 38 023. On the right: octobre 2026, 2 876 entrées, and apart, total des entrées, 38 023"><figcaption>Left: true figures in a false sentence. October had 2 876 visits, not 38 023. Right: the same request with the table left in the sentence, where the model kept the two apart.</figcaption></figure>
+<figure><img src="assets/2027-01-01/bench-teapot.webp" alt="A teapot seen from above that looks like a clock, and a teapot lying on its side"><figcaption>The teapot that should turn: one seen from above looks like a clock, the other rolls over.</figcaption></figure>
+<figure><img src="assets/2027-01-01/bench-colours.webp" alt="A yellow egg on a yellow sun, a class that sits on stools one cannot see, and a red wall with yellow squares for windows in the rain"><figcaption>A yellow egg before a yellow sun. A class on yellow stools, on a yellow floor. Rain and windows nobody would recognise.</figcaption></figure>
+<p>The most frequent fault is a thing that has the colour of what is behind it: about nine of the 26 wrong shots. LlmOnLan checks that words can be read, never that a thing can be seen.</p>
+<p>The farm’s model looks at each film and asks for corrections. That is more than half of the wait, and it is not worth it yet: of the 17 shots it named, 10 are still wrong afterwards, and it missed 14 of the 26 wrong shots.</p>
+<h2>What is done about it</h2>
+<table>
+<tr><th>Fault</th><th>State</th></tr>
+<tr><td>A round shape drawn as a giant disc</td><td>corrected, in client v0.2.39</td></tr>
+<tr><td>A pasted table cut at a month with no figure</td><td>corrected, in v0.2.39</td></tr>
+<tr><td>The total given to October</td><td>corrected, in v0.2.39: asked again, the model kept the two apart 4 times of 4, and once of 4 without the correction</td></tr>
+<tr><td>Stools and clothes in the colours of the classroom</td><td>corrected, for v0.2.40</td></tr>
+<tr><td>A thing in the colour of what is behind it</td><td>not begun; what I propose to do next</td></tr>
+<tr><td>A thing that turns on itself in a flat drawing</td><td>not begun; the 3D style, <i>Matter and light</i>, has a real turntable</td></tr>
+<tr><td>Eight seconds asked, twenty made (3 films of 3)</td><td>not begun</td></tr>
+</table>
+<h2>What this does not say</h2>
+<ul>
+<li>Three films a request and one judge are few: one film more or less proves nothing.</li>
+<li>Only the Poster style was tried, on still pictures: how a movement feels was not judged.</li>
+<li>Nothing compares this with v0.2.38. The same four requests can now be asked again after each change.</li>
+</ul>
+</main>
+</body>
+</html>

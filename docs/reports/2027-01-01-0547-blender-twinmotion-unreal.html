@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender, Twinmotion and the Unreal Editor, asked nine things</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 05:47 · <a href="index.html">all the reports</a></p>
+<h1>Blender, Twinmotion and the Unreal Editor, asked nine things</h1>
+<p class="lead">The nine requests that waited for the graphics card are run, three times each, on the real programs with the farm’s model (Qwen4). Four are right every time. A fifth, a room in Unreal, was wrong each time and is right three times of three with a few words of ours, which wait for your yes. The other four are right once or twice of three.</p>
+</header>
+<main>
+<h2>What came out</h2>
+<table>
+<tr><th>Program</th><th>Asked</th><th>First try</th><th>Three tries</th><th>Seconds</th><th>What to know</th></tr>
+<tr><td>Blender</td><td>“Look at my screen and frame the view on the chair”</td><td>right</td><td><b>3 of 3</b></td><td class="num">43, 38, 37</td><td>It found the chair by looking: no object is named so</td></tr>
+<tr><td>Blender</td><td>A quick render, then “warmer light, please”</td><td>nearly</td><td><b>1 of 3</b></td><td class="num">49, 42, 33</td><td>The pictures and the warm light are there every time. Twice it also made the lamp a little stronger, and said so</td></tr>
+<tr><td>Blender</td><td>A vase of 18 cm with a wall of 3 mm, as an STL to print</td><td>right</td><td><b>3 of 3</b></td><td class="num">240, 116, 70</td><td>180.0 mm high, closed, a wall of 3.0 to 3.06 mm. Measured in the file, not printed</td></tr>
+<tr><td>Twinmotion</td><td>My house in autumn, late in the afternoon, and a picture</td><td>right</td><td><b>3 of 3</b></td><td class="num">58, 35, 25</td><td>15 October, 17:30. Twice it added that no plant is there to turn red</td></tr>
+<tr><td>Twinmotion</td><td>Five birches along the path, then “remove the last two”</td><td>wrong</td><td><b>1 of 3</b>, and not clean</td><td class="num">106, 54, 88</td><td>The one that is counted has its five trees, then three, but their trunks go through the path. Very likely our test scene: it has no ground beside the path, and plants need one. The model was told so and did not pass it on: once it said that the birch was not downloaded. To ask again in a scene with a ground</td></tr>
+<tr><td>Twinmotion</td><td>How many triangles, and what weighs the most?</td><td>right</td><td><b>3 of 3</b></td><td class="num">7, 8, 10</td><td>399,000, nearly all in one sculpture: true</td></tr>
+<tr><td>Unreal</td><td>A room of 6 by 4 m, 3 m high, with a door and the player’s start inside</td><td>wrong</td><td><b>0 of 2</b>, then <b>3 of 3</b></td><td class="num">143, 165, 148 after</td><td>Right with a few words, below. Before, a third try began in the wrong level through my fault, and is not counted</td></tr>
+<tr><td>Unreal</td><td>“Make it early morning, and show me the view”</td><td>right</td><td><b>2 of 3</b>, before and after</td><td class="num">38, 56, 56 after</td><td>Before, a sun at noon was once called a morning. After, the sun is low every time; once the lamp itself stayed white</td></tr>
+<tr><td>Unreal</td><td>“My lamp lights nothing, why?”</td><td>nearly</td><td><b>2 of 3</b></td><td class="num">71, 58, 61</td><td>It finds the cause every time (an intensity of 0). Once it asked before repairing, which my rule did not allow</td></tr>
+</table>
+
+<div class="pair">
+<figure><img src="assets/2027-01-01/programs-house-before.jpg" alt="A plain house with a red roof and a path, at noon, under a blue sky"><figcaption>Twinmotion, before: 1 July, noon.</figcaption></figure>
+<figure><img src="assets/2027-01-01/programs-house.jpg" alt="The same house in a low golden light"><figcaption>After “en automne, en fin d’après-midi”.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="assets/2027-01-01/programs-birches-five.jpg" alt="Five birches in a row in front of the house, on the path"><figcaption>Five birches, two metres apart, the best of the three tries. They stand in the middle of the path, which it says, and their trunks go through it, which it does not.</figcaption></figure>
+<figure><img src="assets/2027-01-01/programs-birches-three.jpg" alt="The same row with three birches"><figcaption>After “remove the last two”.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="assets/2027-01-01/programs-vase.jpg" alt="A tall vase with a flared rim in Blender's window"><figcaption>Blender: the vase, 18 cm high.</figcaption></figure>
+<figure><img src="assets/2027-01-01/programs-room.jpg" alt="A white box without a roof, with a door left ajar"><figcaption>Unreal: the room, with the words. The black around it is the empty level.</figcaption></figure>
+</div>
+
+<h2>What is repaired</h2>
+<ul>
+<li><b>Twinmotion 2027.1 was never found by the chat.</b> Its program has another name than before, and Epic’s launcher can put it in the person’s own folder. It is found now, on this computer too. For the version after v0.2.39.</li>
+</ul>
+
+<h2>What waits for your yes</h2>
+<ul>
+<li><b>Unreal: a few words to paste once.</b> The Unreal Editor has a box, <em>Instructions</em>, that the model reads, and it is empty. Preferences ▸ <b>Creative apps</b> ▸ <b>Set up the Unreal Editor</b> would give the words for it, ready to copy: sizes are in centimetres, where a player’s start stands, how low a morning sun is, look before you answer. With them the room is right 3 times of 3, and 0 of 2 without. It is built on a branch, in no version.</li>
+</ul>
+
+<h2>What is left</h2>
+<ul>
+<li><b>Unreal refuses about a call in four</b> for the way a tool is named, because its own help teaches a name that it does not take. The model gets there, in more time. The words change little there. Only a small piece of ours between the chat and the editor would end it: a plan to write, if you want one.</li>
+<li><b>A door is often a closed panel:</b> in six of the twelve rooms nothing opens it. Ask for an opening, or for a door that opens.</li>
+<li><b>The birches</b>, in a scene with a ground.</li>
+</ul>
+
+<h2>How far to trust this</h2>
+<ul>
+<li>One night, one model, three tries each. The scenes were small ones made for the test, none of yours.</li>
+<li>The requests went through a small program of ours, <b>not through a chat in Open WebUI</b>.</li>
+<li>The words for Unreal were written after the room and the morning had gone wrong, and tried on those again. On a staircase of ten steps, which they were not written for, they changed nothing: 2 of 3 without, 4 of 6 with.</li>
+<li>At 03:40 Twinmotion put a message in front of your screen for about fifty seconds. I closed it, and from then on it ran on a desktop of its own.</li>
+</ul>
+<p><b>One question:</b> may the help of the Unreal Editor, in Preferences, give these words to paste, and the tutorial name them? I recommend yes. Without an answer they stay on their branch. Nothing of this page is in v0.2.39.</p>
+</main>
+</body>
+</html>
