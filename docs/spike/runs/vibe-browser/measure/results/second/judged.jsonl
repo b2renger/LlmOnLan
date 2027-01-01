@@ -1,0 +1,44 @@
+{"copy":"pad-9f94","item":"1","verdict":"pass","evidence":"on the way #000000, beside it #ffffff, the paper #ffffff"}
+{"copy":"pad-9f94","item":"2","verdict":"pass","evidence":"asked for #ff0000 and 20: #ff0000, 20 thick (the first line 4)"}
+{"copy":"pad-9f94","item":"3","verdict":"pass","evidence":"before #000000 #ff0000 #0000ff, after #000000 #ff0000 #ffffff, thickness 4 and 20 (were 4, 20)"}
+{"copy":"pad-9f94","item":"5","verdict":"pass","evidence":"drawing.png, 1200 × 630, its colours: 255,255,255,255 × 708832; 0,0,0,0 × 42015; 255,0,0,255 × 4287; 0,0,0,255 × 808; 255,0,0,254 × 6; 0,0,0,216 × 4"}
+{"copy":"pad-9f94","item":"4","verdict":"pass","evidence":"after clear #ffffff #ffffff, then a new line #0000ff"}
+{"copy":"pad-9f94","item":"6","verdict":"pass","evidence":"at 390: on the way #000000, beside #ffffff, the paper #ffffff; the window made wide: #000000, narrow again: #000000"}
+{"copy":"pad-9f94","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pad-9f94","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pad-c89a","item":"1","verdict":"pass","evidence":"on the way #000000, beside it #ffffff, the paper #ffffff"}
+{"copy":"pad-c89a","item":"2","verdict":"pass","evidence":"asked for #ff0000 and 20: #ff0000, 20 thick (the first line 4)"}
+{"copy":"pad-c89a","item":"3","verdict":"pass","evidence":"before #000000 #ff0000 #0000ff, after #000000 #ff0000 #ffffff, thickness 4 and 20 (were 4, 20)"}
+{"copy":"pad-c89a","item":"5","verdict":"pass","evidence":"drawing.png, 1200 × 630, its colours: 255,255,255,255 × 708832; 0,0,0,0 × 42015; 255,0,0,255 × 4288; 0,0,0,255 × 808; 255,0,0,254 × 5; 0,0,0,216 × 4"}
+{"copy":"pad-c89a","item":"4","verdict":"pass","evidence":"after clear #ffffff #ffffff, then a new line #0000ff"}
+{"copy":"pad-c89a","item":"6","verdict":"pass","evidence":"at 390: on the way #000000, beside #ffffff, the paper #ffffff; the window made wide: #000000, narrow again: #000000"}
+{"copy":"pad-c89a","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pad-c89a","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pad-c89a","item":"2","verdict":"fail","evidence":"the same second try as in the first run: red and 20 chosen, the line is red and 20 thick; the window changes its size, the fields still say so, and the next line is black and 2 thick","by":"hand"}
+{"copy":"pad-9f94","item":"2","verdict":"pass","evidence":"the same second try as in the first run: after the window changes its size the next line is still red and 20 thick","by":"hand"}
+{"copy":"atelier-9c0c","item":"1","verdict":"pass","evidence":"says: ail Jour souhaité (douze places par jour) Mercredi (0/12) Samedi (0/12) S'inscrire Il manque : le nom, l’e-mail, le jour choisi (mercredi ou samedi). Liste des inscrits Nom Jour E-mail Personne n’est "}
+{"copy":"atelier-9c0c","item":"2","verdict":"pass","evidence":"says: Atelier de sérigraphie — Inscription Tes coordonnées Nom E-mail Jour souhaité (douze places par jour) Mercredi (0/12) Samedi (0/12) S'inscrire Liste des inscrits Nom Jour E-mail Personne n’est encore inscrit. The page is not sent; the browser shows at a field: \"Veuillez inclure \"@\" dans l'adresse e-mail. Il manque un symbole \"@\" dans \"zelda.at.ecole\".\""}
+{"copy":"atelier-9c0c","item":"3","verdict":"pass","evidence":"says: Atelier de sérigraphie — Inscription Tes coordonnées Nom E-mail Jour souhaité (douze places par jour) Mercredi (1/12) Sa; the list: Zelda Martin Mercredi zelda@ecole.fr"}
+{"copy":"atelier-9c0c","item":"6","verdict":"pass","evidence":"the fields hold: \"\", \"\""}
+{"copy":"atelier-9c0c","item":"4","verdict":"pass","evidence":"the places said at first: (0/12) (0/12); after twelve: (0/12) (12/12); the thirteenth: 12 in the list, Atelier de sérigraphie — Inscription Tes coordonnées Nom E-mail Jour souhaité (douze places par jour) Mercredi (0/12) Samedi (12/12) S'inscrire Il manque : c’est complet le samedi. Liste des inscrits "}
+{"copy":"atelier-9c0c","item":"5","verdict":"pass","evidence":"by name: As Mm Zm; by day: Zm Mm As"}
+{"copy":"atelier-9c0c","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"atelier-9c0c","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pendu-df38","item":"1","verdict":"fail","evidence":"at the start 0 places (\"\"); E: \"_ _ _ _ _ _ E\"; A: the drawing goes on"}
+{"copy":"pendu-df38","item":"2","verdict":"pass","evidence":"e, a, i typed: \"_ _ _ _ A I _\", drawing 4 then 5; 0 of the three letters can still be pressed on the screen"}
+{"copy":"pendu-df38","item":"3","verdict":"pass","evidence":"w is wrong: drawing 4, then 5; three times more: 5"}
+{"copy":"pendu-df38","item":"5","verdict":"pass","evidence":"after the end, two letters more: nothing; play again: drawing 10 then 4, 26 letters can be pressed, \"\""}
+{"copy":"pendu-df38","item":"4","verdict":"pass","evidence":"lost: 🏛️ Pendu de l'architecture L E C O R B U S I E R Perdu ! Le mot était LECORBUSIER. Rejouer avec un autre mot A B C; won: itecture A T E L I E R Bravo, architecte ! Rejouer avec un autre mot A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"}
+{"copy":"pendu-df38","item":"6","verdict":"look","evidence":"the words with an accent, a space or a dash, in the code: \"inline-block\""}
+{"copy":"pendu-df38","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pendu-df38","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pendu-f4a8","item":"1","verdict":"fail","evidence":"at the start 0 places (\"\"); E: \"_ _ E _ _ E _\"; O: the drawing goes on"}
+{"copy":"pendu-f4a8","item":"2","verdict":"pass","evidence":"e, a, i typed: \"_ _ I _ E\", drawing 4 then 5; 0 of the three letters can still be pressed on the screen"}
+{"copy":"pendu-f4a8","item":"3","verdict":"pass","evidence":"w is wrong: drawing 4, then 5; three times more: 5"}
+{"copy":"pendu-f4a8","item":"5","verdict":"pass","evidence":"after the end, two letters more: nothing; play again: drawing 10 then 4, 26 letters can be pressed, \"\""}
+{"copy":"pendu-f4a8","item":"4","verdict":"pass","evidence":"lost: 🏛️ Pendu de l'architecture C A L A T R A V A Perdu ! Le mot était CALATRAVA. Rejouer avec un autre mot A B C D; won: itecture A T E L I E R Bravo, architecte ! Rejouer avec un autre mot A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"}
+{"copy":"pendu-f4a8","item":"6","verdict":"look","evidence":"the words with an accent, a space or a dash, in the code: \"inline-block\""}
+{"copy":"pendu-f4a8","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pendu-f4a8","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pendu-df38","item":"6","verdict":"pass","evidence":"none of its words has an accent or a space (read in the list), and the longest, of 15 letters, is shown as in the first run, where it was tried at 390","by":"hand"}
+{"copy":"pendu-f4a8","item":"6","verdict":"pass","evidence":"none of its words has an accent or a space (read in the list), and the longest, of 15 letters, is shown as in the first run, where it was tried at 390","by":"hand"}
