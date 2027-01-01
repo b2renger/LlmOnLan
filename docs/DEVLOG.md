@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:18), by day: **The run that measures Nano and Glimmer on Strata, rehearsed without the card**
+- **The two scripts of the closed farm take a model** (`STRATA_MODEL`): `strata.mjs` (the 28 questions, French texts with `FRENCH=24`, a picture and a tool on each size of card, one person and as many as it serves, the memory held, the words of the chat on the disk 35 seconds after the last question and after a stop) and `strata-disk.mjs` (each engine's own way to the disk, without its switch and with it; then a picture left by a server killed while it reads it). The commands: [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md), 4.
+- **The rehearsals found two faults of the scripts,** corrected. The 28 questions were refused (429): the simulated people held all the places of the farm, and the questions came as one person more. And the proof on the disk looked only at files *changed* since the start, so it missed one that an engine opens as it starts: shown by a stand-in that does it, seen after the correction.
+- **The panel's own routes, through a real `lol up`** with a stand-in for Strata and files of a few bytes: 32 checks. Among them: the farm answers during a download; Serve switches, and the clients read the new name; a model that doesn't start puts the one before back; the farm stopped and started again has the model it had; Get started's Fast puts Qwen4 back without a download; removing one leaves the others.
+- **Glimmer's engine has no proof by the opposite:** it takes a folder for conversations and, by its source, writes nothing there (the function that would is called by its tests only). The run shows that the farm refuses it when it has the folder, and that nothing is on the disk without it.
+- **Left:** the run on the card, about 45 minutes a model (an estimate).
+
 ## 2027-01-01 (19:36), by day: **Strata serves one of three models: Qwen4, Mistral 5 Nano, Muse Glimmer 1.5 30B** (nothing run on a card yet)
 - **Asked** by the owner at 19:03: *"in strata we should be also able to serve mistral nano and muse glimmer"*. Before the measures of [STARTING_PRESETS_PLAN](plans/STARTING_PRESETS_PLAN.md) step 2, so the panel says *Not measured on this kind of card yet* beside the two, and Get started doesn't use them.
 - **Built as Basalt's list:** `strata.js` `LIBRARY` (names and licences from `capacity/basalt.json`), `external.strata.model`, one new route `/lol/admin/strata-model` (download, serve, remove). Each model has an engine of its own, its folder and its mark. A farm with Strata and Qwen4 keeps its files and its exact command (tested word for word).

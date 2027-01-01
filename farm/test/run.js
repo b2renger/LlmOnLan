@@ -11018,7 +11018,7 @@ test('presets on a farm that serves with Strata: the engine and its settings sta
 });
 
 const stModels = (over = {}) => require('../src/strata').LIBRARY.map((m, i) => ({
-    id: m.id, name: m.name, maker: m.maker, licence: m.licence, terms: m.terms, about: m.about, takes: m.takes, needs: `a graphics card of 8 GB and ${m.sold} GB of memory`,
+    id: m.id, name: m.name, maker: m.maker, licence: m.licence, terms: m.terms, about: m.about, takes: m.takes, needs: `a graphics card of 8 GB or more, and ${m.sold} GB of memory`,
     why: null, seats: [8, 4, 8][i], gb: [36, 39, 15][i], diskGb: [45, 42, 18][i], current: false, onDisk: false, ...over[m.id],
 }));
 test('panel: Strata\'s three models. What each is, what it takes and who may use it stand beside its button, before any download; one on this computer is served or removed, never downloaded again', () => {
@@ -11028,7 +11028,7 @@ test('panel: Strata\'s three models. What each is, what it takes and who may use
     const offer = sec(adminState({ strataSetup }));
     for (const [id, name, gb, seats] of [['qwen4-35b-a3b', 'Qwen4 35B-A3B', 36, 8], ['mistral-5-nano', 'Mistral 5 Nano', 39, 4], ['muse-glimmer-1.5-30b', 'Muse Glimmer 1.5 30B', 15, 8]]) {
         const r = row(offer, name);
-        assert.ok(r.includes(`data-strata-setup="${id}">Set up with it</button>`) && r.includes(`${gb} GB to download`) && r.includes(`Up to ${seats} people at once`) && /Needs a graphics card of 8 GB and \d\d GB of memory/.test(r), r);
+        assert.ok(r.includes(`data-strata-setup="${id}">Set up with it</button>`) && r.includes(`${gb} GB to download`) && r.includes(`Up to ${seats} people at once`) && /Needs a graphics card of 8 GB or more, and \d\d GB of memory/.test(r), r);
     }
     const [qwen, nano, glimmer] = ['Qwen4 35B-A3B', 'Mistral 5 Nano', 'Muse Glimmer 1.5 30B'].map((n) => row(offer, n).replace(/&#39;/g, "'"));
     assert.ok(qwen.includes('2.5 to 5 times faster than Ollama') && !qwen.includes('Not measured'));

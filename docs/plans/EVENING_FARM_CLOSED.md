@@ -20,7 +20,7 @@ Read `http://127.0.0.1:41997/lol/self` first: no answer means closed. One part a
 | 1 | **Strata behind a real farm**, the card held to 7, 8 and 12 GB | It starts, answers, gives the card back, and leaves no word of a chat on the disk: the first privacy sentence | yes |
 | 2 | **General, Code, Fast**, one press each | Each button ends on a farm that answers with its model. The first press also downloads and sets up Basalt (98 MB): the button broken in farm v0.0.68 to v0.0.72 | yes |
 | 3 | **A film made inside LOL Motion**, with the new film library | The memory and the time of a real one. For the client's v0.2.38, not for the farm | no |
-| 4 | Nano and Glimmer on Strata and on Ollama ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) step 2) | Whether General and Code can be offered on a card that isn't a Blackwell | no: not ready. Its script isn't written, and its files (58 GB) are to be downloaded before |
+| 4 | Nano and Glimmer on Strata and on Ollama ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) step 2) | Whether General and Code can be offered on a card that isn't a Blackwell | no. **Ready for Strata since 2027-01-01** (4, below); for Ollama, no script is written |
 
 `S` is the session's scratch folder; `F:/lol-evening` is a new folder that the script makes and removes.
 
@@ -34,6 +34,10 @@ PRESETS_STAY=1 node docs/spike/runs/closed-farm/presets.mjs F:/lol-evening F:/Ll
 REAL_NO_OWUI=1 REAL_SCENES=$S/craft/real-scenes.cjs REAL_OUT=$S/evening/film LOL_DSH_DIR=<main checkout>/shell/dsh/build/dsh-runtime \
   node test/docs-pictures/real-run.cjs --farm 127.0.0.1:34980 --cdp 9459 --sidecar $S/n50/sidecar-v0232/unpacked --only eolienne
 touch $S/evening/presets/stop
+
+# 4. One model (mistral-5-nano, or muse-glimmer-1.5-30b with CARDS="24:8:1:8 12:8:1:8 8:4:1:4 8:2:1:2"). About 45 minutes each (an estimate). ROOT is a folder where the farm's own setup put the model.
+LOL_SCRATCH=$S STRATA_MODEL=mistral-5-nano STRATA_ROOT=$ROOT CARDS="24:4:1:4 12:4:1:4 8:4:1:4 8:2:1:2" QUALITY=1 FRENCH=24 node docs/spike/runs/closed-farm/strata.mjs $OUT
+for m in refuse control proof; do STRATA_MODEL=mistral-5-nano node docs/spike/runs/closed-farm/strata-disk.mjs $ROOT $m $OUT; done   # no control for Glimmer: its engine writes nothing
 ```
 
 - **The three models are on this computer already** (140 GB in `F:/LlmOnLan/basalt/models`). The script gives them a second name in its own folder (a hard link): nothing is copied, and the farm's own files stay. It checks them again at the end.

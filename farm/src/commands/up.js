@@ -1625,7 +1625,7 @@ async function run(args) {
     // The panel's list: each model, what it takes and asks for, and where it stands here (`root`: Strata's folder, or where its setup would put it).
     const strataModelsView = (root) => strataMod.LIBRARY.map((m) => ({
         id: m.id, name: m.name, maker: m.maker, licence: m.licence, terms: m.terms, about: m.about, takes: m.takes,
-        needs: `a graphics card of ${strataMod.NEEDS.vramGb} GB and ${m.sold} GB of memory`, why: strataMod.whyNot(hw, process.platform, process.arch, m), seats: strataMod.maxSeatsFor(hw, m),
+        needs: `a graphics card of ${strataMod.NEEDS.vramGb} GB or more, and ${m.sold} GB of memory`, why: strataMod.whyNot(hw, process.platform, process.arch, m), seats: strataMod.maxSeatsFor(hw, m),
         gb: Math.round(strataMod.missingBytes(root, m) / 1e9), diskGb: Math.ceil((strataMod.missingBytes(root, m) + m.disk) / 1e9),
         current: !!config.external.strata && m === strataMod.modelOf(config.external.strata), onDisk: !!config.external.strata && strataHas(m),
     }));
