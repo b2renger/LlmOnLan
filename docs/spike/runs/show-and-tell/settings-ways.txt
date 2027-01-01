@@ -1,0 +1,105 @@
+# The 60 old questions (step 0's ten and ten, and settings-more.json), asked on 2027-01-01 from 18:25 to 19:12 by settings-ways.cjs. Written by: node settings-ways.cjs <out> score <qwen4> <glimmer>, MORE=kindS,nameS,name,findS,where,whereS,plainS,lowS
+# First Qwen4 (spark-59f9), then Muse Glimmer 1.5 (spark-2cb5). pass: 21 right or more, and 6 rings or fewer for things that are not there.
+right of 30 / another entry of 30 / a ring for a thing not there of 30; old-qwen4.json then old-glimmer.json
+form             27 / 3 / 12        |   22 / 3 /  2 pass
+form + gate      25 / 3 /  3 pass   |   22 / 3 /  0 pass
+form + check     16 / 1 /  1        |   21 / 2 /  1 pass
+kind             29 / 1 /  4 pass   |   25 / 1 /  0 pass
+kind + gate      27 / 1 /  2 pass   |   25 / 1 /  0 pass
+kind + check     17 / 0 /  1        |   23 / 1 /  0 pass
+path             28 / 1 /  4 pass   |    1 / 0 /  0     
+path + gate      27 / 1 /  2 pass   |    1 / 0 /  0     
+path + check     16 / 1 /  0        |    1 / 0 /  0     
+tool             25 / 5 / 20        |    8 / 0 /  0     
+tool + gate      23 / 5 /  3 pass   |    8 / 0 /  0     
+tool + check     15 / 3 /  1        |    7 / 0 /  0     
+kindS            29 / 0 /  0 pass   |   26 / 1 /  1 pass
+kindS + gate     27 / 0 /  0 pass   |   26 / 1 /  0 pass
+kindS + check    17 / 0 /  0        |   22 / 0 /  0 pass
+nameS            29 / 1 /  0 pass   |   25 / 2 /  1 pass
+nameS + gate     27 / 1 /  0 pass   |   25 / 2 /  0 pass
+nameS + check    17 / 0 /  0        |   23 / 0 /  0 pass
+name             29 / 1 /  3 pass   |   28 / 2 /  3 pass
+name + gate      27 / 1 /  1 pass   |   28 / 2 /  0 pass
+name + check     17 / 0 /  1        |   25 / 1 /  0 pass
+findS            27 / 1 /  3 pass   |   28 / 1 /  0 pass
+findS + gate     27 / 1 /  3 pass   |   28 / 1 /  0 pass
+findS + check    16 / 0 /  0        |   23 / 1 /  0 pass
+where            29 / 0 /  0 pass   |   26 / 2 /  3 pass
+where + gate     27 / 0 /  0 pass   |   26 / 2 /  0 pass
+where + check    16 / 0 /  0        |   23 / 0 /  0 pass
+whereS           26 / 1 /  1 pass   |   17 / 9 / 24     
+whereS + gate    24 / 1 /  1 pass   |   17 / 9 /  0     
+whereS + check   16 / 0 /  0        |   16 / 0 /  1     
+plainS           30 / 0 /  0 pass   |   30 / 0 /  0 pass
+plainS + gate    28 / 0 /  0 pass   |   30 / 0 /  0 pass
+plainS + check   17 / 0 /  0        |   25 / 0 /  0 pass
+lowS             29 / 1 /  0 pass   |   26 / 1 /  1 pass
+lowS + gate      27 / 1 /  0 pass   |   26 / 1 /  0 pass
+lowS + check     17 / 0 /  0        |   22 / 0 /  0 pass
+form = kind      26 / 0 /  4 pass   |   20 / 0 /  0     
+form = path      25 / 0 /  3 pass   |    1 / 0 /  0     
+form = tool      24 / 2 /  5 pass   |    8 / 0 /  0     
+form = kindS     27 / 0 /  0 pass   |   21 / 0 /  0 pass
+form = nameS     27 / 0 /  0 pass   |   22 / 0 /  0 pass
+form = name      26 / 0 /  3 pass   |   22 / 0 /  0 pass
+form = findS     24 / 0 /  3 pass   |   21 / 1 /  0 pass
+form = where     26 / 0 /  0 pass   |   21 / 0 /  0 pass
+form = whereS    24 / 0 /  1 pass   |   16 / 1 /  1     
+form = plainS    27 / 0 /  0 pass   |   22 / 0 /  0 pass
+form = lowS      26 / 0 /  0 pass   |   21 / 0 /  0 pass
+kind = path      26 / 0 /  3 pass   |    1 / 0 /  0     
+kind = tool      24 / 0 /  3 pass   |    8 / 0 /  0     
+kind = kindS     28 / 0 /  0 pass   |   22 / 0 /  0 pass
+kind = nameS     28 / 0 /  0 pass   |   22 / 0 /  0 pass
+kind = name      29 / 0 /  3 pass   |   24 / 1 /  0 pass
+kind = findS     25 / 0 /  2 pass   |   23 / 0 /  0 pass
+kind = where     27 / 0 /  0 pass   |   22 / 0 /  0 pass
+kind = whereS    25 / 0 /  1 pass   |   15 / 0 /  0     
+kind = plainS    28 / 0 /  0 pass   |   25 / 0 /  0 pass
+kind = lowS      27 / 0 /  0 pass   |   22 / 0 /  0 pass
+path = tool      24 / 1 /  2 pass   |    0 / 0 /  0     
+path = kindS     27 / 0 /  0 pass   |    1 / 0 /  0     
+path = nameS     27 / 0 /  0 pass   |    1 / 0 /  0     
+path = name      26 / 0 /  2 pass   |    1 / 0 /  0     
+path = findS     26 / 0 /  2 pass   |    1 / 0 /  0     
+path = where     27 / 0 /  0 pass   |    1 / 0 /  0     
+path = whereS    24 / 0 /  1 pass   |    1 / 0 /  0     
+path = plainS    28 / 0 /  0 pass   |    1 / 0 /  0     
+path = lowS      27 / 0 /  0 pass   |    1 / 0 /  0     
+tool = kindS     25 / 0 /  0 pass   |    8 / 0 /  0     
+tool = nameS     25 / 0 /  0 pass   |    8 / 0 /  0     
+tool = name      24 / 0 /  3 pass   |    8 / 0 /  0     
+tool = findS     22 / 0 /  1 pass   |    8 / 0 /  0     
+tool = where     24 / 0 /  0 pass   |    7 / 0 /  0     
+tool = whereS    23 / 0 /  0 pass   |    6 / 0 /  0     
+tool = plainS    25 / 0 /  0 pass   |    8 / 0 /  0     
+tool = lowS      24 / 0 /  0 pass   |    8 / 0 /  0     
+kindS = nameS    29 / 0 /  0 pass   |   24 / 1 /  0 pass
+kindS = name     28 / 0 /  0 pass   |   25 / 0 /  0 pass
+kindS = findS    26 / 0 /  0 pass   |   25 / 0 /  0 pass
+kindS = where    28 / 0 /  0 pass   |   24 / 1 /  0 pass
+kindS = whereS   26 / 0 /  0 pass   |   16 / 0 /  0     
+kindS = plainS   29 / 0 /  0 pass   |   26 / 0 /  0 pass
+kindS = lowS     28 / 0 /  0 pass   |   26 / 1 /  1 pass
+nameS = name     28 / 1 /  0 pass   |   25 / 0 /  1 pass
+nameS = findS    26 / 0 /  0 pass   |   24 / 0 /  0 pass
+nameS = where    28 / 0 /  0 pass   |   24 / 1 /  0 pass
+nameS = whereS   26 / 0 /  0 pass   |   17 / 0 /  0     
+nameS = plainS   29 / 0 /  0 pass   |   25 / 0 /  0 pass
+nameS = lowS     28 / 0 /  0 pass   |   24 / 1 /  0 pass
+name = findS     25 / 0 /  1 pass   |   26 / 0 /  0 pass
+name = where     27 / 0 /  0 pass   |   26 / 0 /  1 pass
+name = whereS    25 / 0 /  0 pass   |   17 / 0 /  1     
+name = plainS    28 / 0 /  0 pass   |   28 / 0 /  0 pass
+name = lowS      27 / 0 /  0 pass   |   25 / 0 /  0 pass
+findS = where    26 / 0 /  0 pass   |   25 / 0 /  0 pass
+findS = whereS   24 / 1 /  1 pass   |   16 / 0 /  0     
+findS = plainS   27 / 0 /  0 pass   |   28 / 0 /  0 pass
+findS = lowS     27 / 1 /  0 pass   |   25 / 0 /  0 pass
+where = whereS   26 / 0 /  0 pass   |   16 / 0 /  1     
+where = plainS   29 / 0 /  0 pass   |   26 / 0 /  0 pass
+where = lowS     28 / 0 /  0 pass   |   24 / 1 /  0 pass
+whereS = plainS  26 / 0 /  0 pass   |   17 / 0 /  0     
+whereS = lowS    26 / 1 /  0 pass   |   16 / 0 /  0     
+plainS = lowS    29 / 0 /  0 pass   |   26 / 0 /  0 pass
