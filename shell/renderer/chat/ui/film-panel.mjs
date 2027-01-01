@@ -1096,8 +1096,8 @@ function createPanel(host, app) {
   /** @type {(ids: string[], change?: string, found?: any) => Promise<boolean>} */ const ask = async (...a) => { if (a[2]) return askNow(...a); asking += 1; try { return await askNow(...a); } finally { asking -= 1; } };
   async function askNow(/** @type {string[]} */ ids, /** @type {string} */ change = '', /** @type {any} */ found = undefined) {
     if (!film || !thread || !ids.length) return false;
-    // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so.
-    if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
+    // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so. Not one pressed as the last reply is being put away: it waits for its place, as a message does.
+    if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground') && !app.controller.isEnding())) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
     await writing; if (!film) return false;
