@@ -538,6 +538,19 @@ function createHelpers(ctx) {
             if (want === 'computer') {
                 await waitFor(() => !!(window.LolComputer && window.LolComputer.ready));
             }
+            // LOL Motion opens narrow and takes its width some 50 ms later: a press in between lands beside its button (k60-b, 3 runs of 14: 2027-01-01).
+            if (want === 'motion') {
+                await evalFn(async () => {
+                    let last = ''; let still = 0;
+                    for (let i = 0; i < 80 && still < 5; i += 1) {
+                        await new Promise((done) => setTimeout(done, 25));
+                        const el = [...document.querySelectorAll('#lolchat .film-home, #lolchat .film-main')].find((x) => x.getClientRects().length);
+                        const q = el && el.getBoundingClientRect(); const now = q ? [q.left, q.top, q.width].join() : '';
+                        still = now && now === last ? still + 1 : 0; last = now;
+                    }
+                    return true;
+                });
+            }
             return evalFn(() => ({
                 view: document.body.dataset.view || '',
                 chat: !document.getElementById('lolchat').classList.contains('hidden'),

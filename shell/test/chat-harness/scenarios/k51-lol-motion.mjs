@@ -593,8 +593,10 @@ export default [
             await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             // Make the film: its chat is read slowly. The film is on the screen, and the panel is at work already.
             await h.eval(() => { const r = window.LolChat.app.repo; const was = r.getThread.bind(r); r.getThread = async (/** @type {any[]} */ ...a) => { await new Promise((k) => setTimeout(k, 400)); return was(...a); }; window.__quick = () => { r.getThread = was; return true; }; return true; });
+            // So is the film, when the reply ends: free with the film of before, a shot of ComfyQ that lands then wrote the old list over the agent's (red once of 531 on GitHub's Mac, 2027-01-01).
+            await h.eval(() => { const p = window.LolChat.app.projects; const was = p.read.bind(p); p.read = async (/** @type {any[]} */ ...x) => { if (x[1] === 'film.json') await new Promise((k) => setTimeout(k, 400)); return was(...x); }; window.__plain = () => { p.read = was; return true; }; return true; });
             await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && s.film); h.eq([first.film.shots.length, first.busy], [0, true], 'open, and the request on its way');
-            const made = await until(h, (s) => s.film && !s.busy); h.eq(made.film.shots.length, 2, 'not free before the agent has answered'); await until(h, (s) => s.checked && !s.busy);
+            const made = await until(h, (s) => s.film && !s.busy); h.eq(made.film.shots.length, 2, 'not free before the film of the agent is read'); await until(h, (s) => s.checked && !s.busy); await h.eval(() => window.__plain());
             // One that never leaves (the farm's place is taken): at work, then free again, in the panel that the film opened in.
             await press(h, '.film-back'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
             await h.eval(() => { const g = window.LolChat.app.gov; const was = g.acquire.bind(g); g.acquire = (/** @type {any[]} */ ...a) => { if (a[0] !== 'foreground') return was(...a); g.acquire = was; window.__refused = a[0]; return null; }; return true; });
