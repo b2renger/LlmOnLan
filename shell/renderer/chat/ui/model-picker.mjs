@@ -54,7 +54,7 @@ export function createModelPicker(app, selectEl) {
   /** @type {string|null} */
   let heldPick = null;             // a user pick made before any thread existed (see below)
   /** @type {{threadId: string, model: string}|null} */
-  let pendingPick = null;          // a pick made on a thread whose store write has not landed yet
+  let lastPick = null;             // the person's last pick on the thread that is open
   /** @type {Promise<any>} */
   let queue = Promise.resolve();
 
@@ -101,14 +101,14 @@ export function createModelPicker(app, selectEl) {
     const threadId = app.state.threadId;
     if (threadId && app.repo) {
       const thread = await app.repo.getThread(threadId);
-      if (thread && thread.modelSource === 'user' && thread.model && ids.includes(thread.model)) want = thread.model;
-      // A pick the user just made on THIS thread counts even before `updateThread` has landed.
-      // Without this, clicking New chat and choosing a model in the same beat lost the choice: the
-      // THREAD_SELECTED task is queued first, reads a thread that is still on the farm default, and
-      // its `selectEl.value = want` overwrites the user's selection a few ms later — silently, and
-      // with the thread record saying one model while the next send used another (caught by a
-      // flaky p1-errors at the P1 landing, which sent to `assistant` instead of `mock-429`).
-      if (!want && pendingPick && pendingPick.threadId === threadId && ids.includes(pendingPick.model)) want = pendingPick.model;
+      // A pick the user made on THIS thread comes before its record, which may have been read just before the pick was
+      // written. Without this, clicking New chat and choosing a model in the same beat lost the choice: its
+      // `selectEl.value = want` overwrites the user's selection a few ms later — silently, and with the thread record
+      // saying one model while the next send used another (caught by a flaky p1-errors at the P1 landing, which sent to
+      // `assistant` instead of `mock-429`). A second pick was lost the same way until 2027-01-01: the record was
+      // asked first, and the farm is seen again every 4 s (k51-b on GitHub's Mac, one run in forty).
+      if (lastPick && lastPick.threadId === threadId && ids.includes(lastPick.model)) want = lastPick.model;
+      else if (thread && thread.modelSource === 'user' && thread.model && ids.includes(thread.model)) want = thread.model;
     }
     // A pick made before any thread existed rides on the DRAFT (§3.10): it is only ever the answer
     // while no thread is open. Consulting it for an open thread made it leak onto every chat the
@@ -166,11 +166,8 @@ export function createModelPicker(app, selectEl) {
       const threadId = app.state.threadId;
       if (threadId && app.repo) {
         heldPick = null;
-        pendingPick = { threadId, model: next };
-        void Promise.resolve(app.repo.updateThread(threadId, { model: next, modelSource: 'user' }))
-          .then(() => {
-            if (pendingPick && pendingPick.threadId === threadId && pendingPick.model === next) pendingPick = null;
-          }, () => { /* the store said no; applySelection falls back to the farm default */ });
+        lastPick = { threadId, model: next };
+        void Promise.resolve(app.repo.updateThread(threadId, { model: next, modelSource: 'user' })).catch(() => { /* the store said no: it holds while this thread is open */ });
       } else {
         heldPick = next;                                          // rides on the draft (§3.10)
       }
@@ -195,7 +192,7 @@ export function createModelPicker(app, selectEl) {
 
   app.bus.on(EV.THREAD_SELECTED, (/** @type {any} */ p) => {
     const threadId = p && p.threadId;
-    if (pendingPick && pendingPick.threadId !== threadId) pendingPick = null;
+    if (lastPick && lastPick.threadId !== threadId) lastPick = null;
     const created = !!(p && p.created);
     // Opening an EXISTING thread ends the draft the held pick belonged to.
     if (threadId && !created) heldPick = null;
@@ -203,9 +200,8 @@ export function createModelPicker(app, selectEl) {
       if (threadId && created && heldPick && app.repo) {
         const pick = heldPick;
         heldPick = null;
-        pendingPick = { threadId, model: pick };
+        lastPick = { threadId, model: pick };
         await app.repo.updateThread(threadId, { model: pick, modelSource: 'user' });
-        if (pendingPick && pendingPick.threadId === threadId && pendingPick.model === pick) pendingPick = null;
       }
       await applySelection();
     });
