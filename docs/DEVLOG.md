@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (21:00), by day: **Documents…: LOL Vibe's agent looks in a folder of documents** (branch `explore-docs`, in no release yet)
+- **Why:** the owner's yes of 18:53 to [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), step 1. **Its release waits for the owner's yes to the sentence for [privacy.md](context/privacy.md)**, which is not in that file.
+- **What a person sees:** in a project's **⋯**, *Documents…*: a folder is chosen once, a sheet says what it holds and where it goes, *Read them*, *23 of 76 read*, *Stop*, *Forget this folder*. The steps of a reply name the document that was opened. Tutorial 75.
+- **How:** `src/main/documents.ts`, one module for step 2 too: a folder by a key, `ask(key, what, args)` for a model. Two tools for the agent, only in a project that has a folder; `terms()` and `bm25` of the web search. How it works: [client.md](context/client.md).
+- **The plan had it wrong once:** *Forget* did not delete all the text. dsh writes what its tools answer in its own session logs, for 30 days. They go with the folder now, and the project's agent starts again. Seen on the real runtime: after *Forget* the next agent knows nothing.
+- **Guards:** a whole disk, the home folder and LlmOnLan's own folders; links and junctions, in the walk and again just before a file is opened; a document named by its number only; a late answer after *Forget*; Stop, one file at a time, 200 files. Each was taken out of the built code, one by one, and turned a unit red. Two checks did not see it the first time and were made sharper.
+- **Found while thinking of the owner's Mac and of a school on Microsoft 365, seen red with a stand-in, not tried on either:** a name with accents would have been taken for a link if the Mac gives it back in its other form, and so would a file that OneDrive keeps online.
+- **With a real model, in LOL Vibe's own agent** (real `studio.ts`, `documents.ts` and dsh, the reader's answers of today played back): ten questions of the French bench on Muse Glimmer 1.5, 10 right of 10 (8 by the bench's rule, the 2 without an answer read by hand). In the real client, with the farm's real reader: five public documents in 1.1 s, two questions, both right, and the folder as it was.
+- **`k72`**, by real clicks: the sheet and its *Cancel*, the reading, its *Stop* and *Read the rest*, the list of the files, *Forget*. Its first run was refused by our own wall, and rightly: the harness kept its data folder around the person's. The refusals are units, and the agent's two tools a unit on the real dsh.
+- **Left:** the whole bench on two models, the whole unit run and the whole harness (after 23:30, the card's rule of the evening); a Mac; OneDrive; 200 files in the real client.
+
 ## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
 - **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
 - **What a person sees:** in a project's **⋯**, a box that says what will not work outside, box by box, and which files go; then the system's window; then a folder with *start*, a README and

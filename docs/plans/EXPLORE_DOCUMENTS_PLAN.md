@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. Nothing is built yet. Step 1 is next; its release waits for question 2, and step 4 for question 1. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Step 1 is built and not released** (2027-01-01, [what it does](#step-1-as-it-is-built)): its release waits for question 2, and for the whole French bench. Step 4 waits for question 1. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -31,7 +31,7 @@ That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspa
 
 ## What you would do and see in LOL Vibe
 
-1. In the project's panel: ***Documents*** ▸ *Choose a folder…*
+1. In the project's panel: **⋯** ▸ ***Documents…*** ▸ *Choose a folder…*
 2. A sheet says what will happen before anything is read: *"Cours 2026: 84 files. 61 are Word, PowerPoint, Excel or PDF, 120 MB: the farm turns them into text and keeps nothing. 15 are text and are read here. 8 are of a kind that isn't read. The text is kept on this computer. LlmOnLan never changes this folder."* Then *Read them* or *Cancel*.
 3. *"23 of 76 read"*, with *Stop*. You can ask at once: the answer says when files are still to be read.
 4. You ask: *"Make a page for the students about the rules on phones."* The steps show what it looked for and which files it opened. The answer names the file, and the page for a PDF.
@@ -45,7 +45,7 @@ That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspa
 - **The words:** accents, capitals and plurals don't count, in French and in English. There are no synonyms: the model tries other words, as you would.
 - **Never followed or read:** links and shortcuts, hidden files, programs. A whole disk, your home folder and LlmOnLan's own data folder are refused.
 - **The text stays in your data folder, and not in the project:** it never goes into the History, a Push or a page shared on the network. What the agent writes in the project from your documents does.
-- **At your next message,** a file that changed is read again, and a file that is gone loses its text. *Forget this folder* deletes all the text.
+- **At your next message,** a file that changed is read again, and a file that is gone loses its text. *Forget this folder* deletes all the text, and the agent's own record of that project with it.
 - **Most files don't need the graphics card:** the farm turned 11 documents into text in 0.7 seconds. A scanned page does need it, and so does a PDF page with large pictures, which a design school has many of: the farm's main model reads them, the one that everybody shares. In step 1 they are read as they come, one page at a time, and the sheet says so. Step 3 makes them wait for your click.
 
 ## What I measured
@@ -71,10 +71,29 @@ What this doesn't show: each question was asked one time, in a prototype and not
 
 | | What | Size | Done when |
 |---|---|---|---|
-| **1** | **LOL Vibe looks in one folder a project,** not several at first: text files, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
+| **1** (built) | **LOL Vibe looks in one folder a project,** not several at first: text files, saved web pages, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
 | **2** | **LOL Computer:** *Look in a folder* in the *Agent* box, with the same search | S | The 20 hard questions through the box: at least 17 right. A graph saved or exported has the folder's name, never where it is |
 | **3** | **Scanned pages and pages with large pictures wait for your click:** *"6 files have pages to be looked at: read them too?"* It needs a small change on the farm | S | The bench's scanned programme is read only after the click, and its questions are right |
 | **4** | **Notes and workspace of LOL Chat, if you say yes to question 1** | M | The six questions above, asked in LOL Vibe: six right. The notes have the same dates before and after, and a tool that writes is refused |
+
+## Step 1, as it is built
+
+Tutorial 75 shows it. Four things are not as this plan said, or were missing from it:
+
+- **Saved web pages are read too** (`.html`), on this computer, with the text files. The bench's folder has one.
+- **The agent kept a copy of its own.** It writes down what its tools answered, for 30 days, in LlmOnLan's data folder. So passages of your documents stayed there after *Forget this folder*. That record goes now with the folder: the agent of this project stops, and starts again knowing nothing. What it **wrote** in the chat or in the project stays, and the box says so.
+- **The names of the folders inside yours** go to the farm's model with the names of the files (*Semestre 1/Sujet 2.docx*). The farm's reader gets the file's own name only.
+- **A project that is a film has no *Documents…***: its agent writes shots, and has no use for them yet.
+
+What is tried:
+
+| | Result |
+|---|---|
+| Ten of the French bench's questions in LOL Vibe's own agent, Muse Glimmer 1.5 | 10 of 10 right, the two without an answer among them; 9 to 69 seconds each. The folder as it was, and nothing added in the project |
+| In the real client, with the farm's real reader: five public documents, two questions | Read in 1.1 second; both right, the file and the page named. The folder as it was |
+| A link in the folder, a file outside it, a file changed, added or removed | Not followed; refused; seen at the next message |
+
+Not tried: **the whole bench**, which this step's *Done when* asks for (the command is ready), a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
 
 ## What leaves the computer
 
