@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:36), by day: **Strata serves one of three models: Qwen4, Mistral 5 Nano, Muse Glimmer 1.5 30B** (nothing run on a card yet)
+- **Asked** by the owner at 19:03: *"in strata we should be also able to serve mistral nano and muse glimmer"*. Before the measures of [STARTING_PRESETS_PLAN](plans/STARTING_PRESETS_PLAN.md) step 2, so the panel says *Not measured on this kind of card yet* beside the two, and Get started doesn't use them.
+- **Built as Basalt's list:** `strata.js` `LIBRARY` (names and licences from `capacity/basalt.json`), `external.strata.model`, one new route `/lol/admin/strata-model` (download, serve, remove). Each model has an engine of its own, its folder and its mark. A farm with Strata and Qwen4 keeps its files and its exact command (tested word for word).
+- **Read first, in the source of Strata 0.2.48:** the two engines each have a way of writing conversations on the disk, and each a switch. The farm closes both and stops an engine that doesn't say so at its start. Nano refuses a request with a penalty, five people at once, and keeps up to 8 GB of earlier conversations in memory for one person. Glimmer's engine has no way to be told what to leave on the card: the farm tells it a smaller card.
+- **A trap, read there too:** Strata names what it saves of a start from the build and the context. Nano's and Glimmer's builds have the same name (*GSQ-RCO-IQ3_XXS*), so the second would be refused after the first. The farm gives each a name.
+- **Checked:** the new tests red on the code before (9 of the 16 Strata tests, and the panel's own test on the page before), then the whole farm suite: 398 passed, 4 skipped (they want a model file, SearXNG, Python's FastAPI or a vLLM). With a stand-in for Strata: no engine was started, no graphics card used.
+- **Left:** the measures, and the proof on the disk with the real engines.
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.

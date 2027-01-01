@@ -277,18 +277,26 @@
       either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
   - **Strata — in the external slot too, run by the farm, for A FEW PEOPLE who share its speed, never a class** (STRATA_ENGINE_PLAN, the
     owner 2026-12-30, *a few* since 2026-12-31; since farm-v0.0.73; run behind the farm on a big card used as a small one, 2026-12-31; also tested with `test/fake-strata.js`).
-    - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
-      `root`, and `parallel` over 8). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
+    - `external.strata` `{root, port 8782, model}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as
+      `root`, and `parallel` over what the model takes: 8, Nano 4). `engineOf` says `external`, so routing, the seat gate (`capacity` = `external.parallel`), the
       snapshot (*Qwen4 35B-A3B · Strata*) and the switch are that engine's; `ENGINE_NAMES` and the panel say *Strata*.
-    - `src/strata.js`: the pins (Strata 0.2.48: its launcher and its `q4_lite` engine 0.1.100 for CUDA 13, nine model files, each with
-      bytes and sha256: no "latest"), `whyNot` (Windows x64, NVIDIA from RTX, 8 GB, 60 GB of memory read, driver 580.65),
+    - **Three models, one served at a time** (the owner, 2027-01-01: *"in strata we should be also able to serve mistral nano and muse glimmer"*): `strata.js` `LIBRARY`, under Basalt's ids, names and licences
+      (`capacity/basalt.json`): Qwen4 35B, Mistral 5 Nano, Muse Glimmer 1.5 30B. Each has its files and **an engine of its own**, its folder (`models/` for Qwen4, `models/<id>` for the others) and its mark (`engine-ok`, `engine-ok-<id>`).
+      A block with no `model` is Qwen4's, and Qwen4's command is the one it had. **The two others are not measured here yet:** the panel says so, and Get started's General and Code do not use them.
+      `strataModelAction` (`/lol/admin/strata-model` `{id, action}`): `download` beside the model that serves, `serve` (the one before is stopped first, for two do not fit in a small computer's memory; one that
+      does not start puts it back), `remove` (never the chosen one, nor during a download). A model's own limits: Nano 4 people at most, 64 GB of memory for it and Qwen4, 32 for Glimmer (our guess, on the careful side).
+      Glimmer's engine has no `--vram-reserve-mib`: it takes all the card it is told of, so the farm tells it the card without the plugins' share (`GLIMMER_VRAM_GIB`).
+    - `src/strata.js`: the pins (Strata 0.2.48: its launcher, an engine a model for CUDA 13 (0.1.100; Glimmer's 0.1.99, the one 0.2.48 still gives), each model's files, each with
+      bytes and sha256: no "latest"), `whyNot` (Windows x64, NVIDIA from RTX, 8 GB, the model's memory, driver 580.65),
       `setup` (a download job; the engine through Strata's own `components install-file`, which checks the maker's signature),
       `launchArgs`, `strataEnv`, `start`, `stop`, `removeFiles`. A new version is new pins; a farm that has Strata keeps its own until
-      it is removed and set up again.
+      it is removed and set up again, or until another model is added: the two new engines want this launcher, so `setup` replaces an older one (`outdated`, by `app/VERSION`) and the engines that
+      came with it, and refuses while Strata serves.
     - **No conversation on the disk** (since the release after farm-v0.0.74). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
       memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none; its own switch for
       this is dropped by `--set` with a warning only. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
-      the real one, 2027-01-01 (RESULTS); how to move the pin: STRATA_ENGINE_PLAN ▸ *Moving its pin*. `launchArgs` also says `--set prefill=auto`: without it 0.2.48 reads in small pieces for two chats or more, and eight people wait three times longer. `emptyTmp` also deletes the `app/strata-stall-<pid>.dmp` a stuck engine writes: it may hold pieces of a chat.
+      the real one, 2027-01-01 (RESULTS), with Qwen4; how to move the pin: STRATA_ENGINE_PLAN ▸ *Moving its pin*. **The two other engines have each their own way to the disk, and their own switch:** Nano's puts a long conversation of one person in a
+      file when the card and the memory are short, unless `NCX_KV_SSD_SPILL=0` (`strataEnv`); Glimmer's `--set kv-spill-dir=0`. `diskTier(log, model)` reads each one's own words (`LIBRARY` `disks`), and silence is a no. Read in their source; the run is to come. `launchArgs` also says `--set prefill=auto`: without it 0.2.48 reads in small pieces for two chats or more, and eight people wait three times longer. `emptyTmp` also deletes the `app/strata-stall-<pid>.dmp` a stuck engine writes: it may hold pieces of a chat.
     - **Its seal** (`strataEnv`): no variable of ours reaches it (`STRATA*`, `PYTHON*`, `HF*` dropped), its updater is off,
       every proxy variable points at a closed port, so its downloads and its update check cannot leave, `--access local`.
       `LOCALAPPDATA`, `APPDATA`, `STRATA_HOME` and `TEMP` are in the farm's folder: it writes nothing in the person's profile.
