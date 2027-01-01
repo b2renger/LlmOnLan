@@ -19,6 +19,8 @@ export const WHAT_MAX = 300;
 /** What a tool's answer may weigh in a chat. */
 export const ANSWER_MAX = 24000;
 const PREFIX = 'graph_';
+/** The pages a person said yes to, in the store: {graph id: [{project, created, name}]}. */
+export const PAGES_KEY = 'computer:pages';
 
 /** @typedef {{part: string, name: string}} Door */
 /** @typedef {{on: boolean, name: string, what: string, inputs: Door[], outputs: Door[]}} Publish */
@@ -98,6 +100,14 @@ export function suggest(doc, specs) {
     on: false, name: String(doc.title || '').slice(0, NAME_MAX), what: '',
     inputs: ins.map((p, i) => ({ part: p.id, name: inNames[i] })), outputs: ends.map((p, i) => ({ part: p.id, name: outNames[i] })),
   };
+}
+
+/** PURE: a box's name in a list: its kind, and its first words. @param {any} p @param {Map<string, any>} specs */
+export function boxName(p, specs) {
+  const s = p.settings || {};
+  const words = String(s.title || s.instruction || s.task || s.text || '').replace(/\s+/g, ' ').trim();
+  const kind = (specs.get(p.type) || {}).label || p.type;
+  return words ? `${kind}: ${words.length > 42 ? `${words.slice(0, 42)}…` : words}` : kind;
 }
 
 /** PURE: why this graph can't be a tool, or ''. `waits` names the box. @param {any} doc @param {Map<string, any>} specs @returns {{why: ''|'handed'|'waits'|'no-output', type?: string}} */

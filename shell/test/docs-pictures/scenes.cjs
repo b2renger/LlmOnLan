@@ -301,6 +301,21 @@ const scenes = {
         await c.shoot([[1, await c.at('.chat-search-input')], [2, await c.at('.chat-thread-more')], [3, await c.at('.chat-new-menu')], [4, await c.at('.chat-header-system')]], { all: true });
     },
     async front(c) { await project(c, 'Exposition'); const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.sleep(300); await c.shoot([[2, more], [2, await c.at('.chat-proj-more-menu button', 'Use the Computer')]]); await c.w.click('.chat-proj-more'); },
+    async 'export-app'(c) {
+        await newProject(c, 'Photomaton');
+        await c.w.ev(async () => {
+            const box = (id, type, settings, y) => ({ id, type, x: 0, y, w: 240, h: 180, settings, state: 'idle', value: null, error: null, stats: null }); const wire = (from, to, port) => ({ id: `${from}-${to}`, from, to, port, label: '', back: false });
+            await window.LolChat.app.repo.putGraph({ id: 'docs-export', threadId: null, title: 'Légende ma photo', createdAt: 1, updatedAt: 1, rev: 1, view: { x: 0, y: 0, zoom: 1 },
+                parts: [box('photo', 'image', {}, 0), box('say', 'ask', { instruction: 'Écris une légende courte.' }, 200), box('shown', 'preview', { mode: 'markdown' }, 400), box('voice', 'speak', {}, 600)],
+                wires: [wire('photo', 'say', 'in'), wire('say', 'shown', 'content'), wire('say', 'voice', 'in')],
+                settings: { publish: { on: true, name: 'Légende ma photo', what: '', inputs: [{ part: 'photo', name: 'photo' }], outputs: [{ part: 'shown', name: 'legende' }] } } });
+            const id = window.LolChat.debug.project.state().projectId; const p = window.lol.projects;
+            await p.write(id, 'index.html', '<!doctype html><meta charset="utf-8"><title>Photomaton</title><link rel="stylesheet" href="style.css"><h1>Photomaton</h1><script type="module">import { run } from "/lol-computer.mjs"; const legende = (photo) => run("Légende ma photo", { photo });</script>');
+            await p.write(id, 'style.css', 'h1 { font: 700 40px sans-serif }'); await p.write(id, 'idees.txt', 'à revoir');
+        });
+        const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-export-btn'); await c.w.until(() => document.querySelector('.chat-proj-export-write') && 1); await c.sleep(400);
+        await c.shoot([[1, more], [2, await c.at('.chat-proj-export-not')], [3, await c.at('.chat-proj-export-where')], [4, await c.at('.chat-proj-export-write')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
+    },
     // ---- LOL Computer
     async tour(c) { await computer(c); const learn = await c.at('.comp-learn'); await c.w.click('.comp-lesson', 'The tour'); await c.w.until(() => document.querySelector('.comp-rail-card, .comp-rail') && 1); await c.sleep(1200); await c.shoot([[1, learn], [2, await c.at('.comp-lesson', 'The tour')], [3, await c.at('.comp-rail-card')]], { all: true }); },
     async graph(c) {

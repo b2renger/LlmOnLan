@@ -46,7 +46,7 @@ const PURE_MODULES = [
     // persist and call the farm.
     'graph/model.mjs', 'graph/topo.mjs', 'graph/values.mjs', 'graph/undo.mjs', 'graph/serialize.mjs',
     // COMPUTER_BACKEND_PLAN step 2: the rules of a published graph (computer/published.mjs is the part with a page).
-    'graph/publish.mjs',
+    'graph/publish.mjs', 'graph/outside.mjs',
     // C2
     'graph/fanout.mjs',
     // COMPUTER_SENSES_PLAN: what was found in a picture ("Where is it?", Watch).

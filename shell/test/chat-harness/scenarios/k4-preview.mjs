@@ -5,7 +5,7 @@
 // marshalling against fakes. What ONLY a real browser can show, and what this file is for:
 //
 //   1. markdown and SVG render with NO IFRAME EVER CREATED. That is the headline of §6.5 and it is
-//      a COUNT, not an opinion: `#lolcomputer iframe` before and after. One live iframe per part
+//      a COUNT, not an opinion: the Computer's iframes before and after. One live iframe per part
 //      is one process per part against a canvas that must pan 500 parts at 60 fps (§2.6 BJ-7), so
 //      the two common modes must cost nothing at all.
 //   2. the markdown really becomes ELEMENTS — a heading is an `<h1>`, a table is a `<table>` — and
@@ -54,7 +54,7 @@ const parts = async (/** @type {any} */ h) => {
 
 /** Every iframe under the Computer surface. The sandbox's guest is the only one there may be, and
  * §6.5's free modes must not add a second — or a first. */
-const iframes = (/** @type {any} */ h) => h.eval(() => document.querySelectorAll('#lolcomputer iframe').length);
+const iframes = (/** @type {any} */ h) => h.eval(() => document.querySelectorAll('#lolcomputer iframe, .comp-sandbox iframe').length);
 
 /** What one Preview box is actually showing, straight off the DOM. */
 const shown = (/** @type {any} */ h, /** @type {string} */ id) => h.eval((partId) => {

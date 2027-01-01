@@ -25,7 +25,7 @@ export const AIMS = Object.freeze([
   { want: 'Make a picture, or change one', ids: ['image', 'edit-image', 'generate', 'apps'] },
   { want: 'Make a video, a sound, a song', ids: ['comfyq', 'from-file', 'generate'] },
   { want: 'Make a film', ids: ['film', 'film-ready', 'film-look', 'redo', 'film-hand', 'film-list', 'film-files', 'film-save'] },
-  { want: 'Build a web page or a small app', ids: ['page', 'annotate', 'versions', 'screens', 'front'] },
+  { want: 'Build a web page or a small app', ids: ['page', 'annotate', 'versions', 'screens', 'front', 'export-app'] },
   { want: 'Work in 3D', ids: ['solid', 'scene', 'headset', 'from-file', 'blender', 'twinmotion'] },
   { want: 'Prepare a lesson', ids: ['slides', 'document', 'template', 'opendata'] },
   { want: 'Make a machine that works by itself', ids: ['tour', 'graph', 'publish', 'voicebot', 'world', 'schedule'] },
@@ -258,7 +258,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     steps: ['Publish a graph (tutorial 42).', 'In LOL Vibe, in a project, press **⋯** and turn on **Use the Computer**.',
       ['Ask for the page, with the name of the graph.', { fr: 'Fais une page où je choisis une photo : mon graphe « Légende ma photo » écrit la légende dessous.', en: 'Make a page where I choose a photo: my graph “Caption my photo” writes the caption under it.' }],
       'In the **Preview**, press the page’s button. Say **Allow** the first time.'],
-    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only.']] },
+    fail: [['“No graph of that name”', 'Is **Published** on, in LOL Computer?'], ['It works here and not on another computer', 'The graph runs on this computer only. To take the page and its graph elsewhere: tutorial 72.']] },
 
   // ---- LOL Computer ---------------------------------------------------------------------------------------------------------
   { n: 38, id: 'tour', group: 'computer', tab: 'computer', title: 'Learn by doing',
@@ -535,4 +535,14 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Then open **What changed?**: two pictures of a table, and a numbered box round each difference.'],
     fail: [['Everything is a line', 'The photo has a lot of grain or small detail. Write a higher number, or open the code of step 2 and soften 5 times instead of 2.'], ['“The two pictures must have the same shape”', 'What changed? compares point by point. Take both pictures with the same camera, held the same way.'], ['Everything changed', 'The camera moved between the two pictures. Put it on something, and take them again.'], ['It does not say what changed', 'It finds where, never what. To get names, wire the last picture into an Instruction: the farm’s model looks at it.']],
     leaves: 'Nothing. The code runs on this computer, and your photo stays in the graph. If you wire the picture into an Instruction, it goes to the farm’s model.' },
+  { n: 73, id: 'export-app', group: 'chat', tab: 'chat', title: 'Take your page to a computer without LlmOnLan',
+    what: 'A page you made, and the graph behind it, become a folder. On the computer of an exhibition, a double-click opens the page, and the AI answers on that computer.',
+    steps: ['In **LOL Vibe**, open a project whose page works: a page alone, or one in front of a graph (tutorial 37). Press **⋯**, then **Export as an app…**.',
+      'Read **What will not work there**: each box that stays behind is named. Then open the list of the files that stay, and tick one if the page needs it.',
+      'Say where the AI is: **On the computer itself, with Ollama**, or **On a LlmOnLan farm**, if that computer is on its network.',
+      'Press **Choose where to put it…** and choose a place, a USB stick for instance. The app goes in a new folder there.',
+      'On the other computer, open __README.md__ in that folder. It says what to install, once: Node.js, and Ollama with its model, several gigabytes. Then double-click __start.cmd__ on Windows, __start.command__ on a Mac.',
+      'Try the whole of it there before the day: a small model answers less well than the school’s.'],
+    fail: [['The black window says that something is missing', 'It says what to do, in one sentence: install Node.js, start Ollama, or type the line that brings the model. Do it, then start the app again.'], ['The Mac refuses to open __start.command__', 'Open the Terminal, type __sh__ and a space, drop the file on its window, and press Enter.'], ['A picture or a sound is missing in the page', 'The export follows the names written in the page. A name that the program makes up is not seen: export again, and tick the file.'], ['The answers are poor', 'Write the name of a larger model in __settings.json__, after bringing it with Ollama. It must read pictures if your page sends some.'], ['The voice, a web address or ComfyQ does not work there', 'Not yet: the export says so, box by box, before you go.']],
+    leaves: 'Nothing when you export: files are copied into the folder you choose. Your chats, what you gave the agent, and the texts and pictures you tried the graph with stay here. There, what people give the page goes to the AI you chose, and nowhere else by LlmOnLan’s doing.' },
 ]));

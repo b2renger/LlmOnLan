@@ -297,6 +297,9 @@ export function studioDoor() {
     token: (projectId, token) => opt('token', [String(projectId), token == null ? null : String(token)]),
     push: (projectId) => opt('push', [String(projectId)]),
     pull: (projectId) => opt('pull', [String(projectId)]),
+    // "Export as an app…" (src/main/exportApp.ts): what would go, then the folder; the page never learns where.
+    exportPlan: (projectId) => opt('exportPlan', [String(projectId)]),
+    exportApp: (projectId, o) => opt('exportApp', [String(projectId), o]),
     // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
     capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),
