@@ -769,9 +769,9 @@ export function createStudio(deps: StudioDeps) {
         const host = new URL(now).host;
         const token = deps.tokens ? await deps.tokens.get(host) : null;
         try {
-            // In the line with the others; the network is not: a Send never waits for it.
+            // In the line with the others, and so is the moment a Pull's files come; the network is not: no version waits for it.
             await recorded(d.dir, () => commitAll(d.dir, `You: before ${how}ing`, PERSON, '', true));
-            await (how === 'push' ? push : pull)(d.dir, token, false);
+            await (how === 'push' ? push(d.dir, token, false) : pull(d.dir, token, false, (land) => recorded(d.dir, land)));
             return { ok: true };
         } catch (e) {
             const x = e as { code?: string; data?: { statusCode?: number }; message?: string };
