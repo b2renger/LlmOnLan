@@ -74,7 +74,7 @@ export default [
 
             // Asked in words: the agent changes the chart's line; what else it did to the list is put back.
             await pick(h, 2); const wants = LIST({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Visiteurs', title: 'En {top}' }, { style: 'neon' }); wants.shots[0].ask = 'Autre chose.'; await fill(h, '.film-change', `write film.json: ${JSON.stringify(wants)}`); await press(h, '.film-redo');
-            const back = await until(h, (s) => !s.busy && s.checked && s.film.shots[1].chart.title === 'En {top}'); h.eq([back.film.style, back.film.shots[0].ask, back.film.shots[1].chart.kind], ['affiche', 'Une porte.', 'bars']); h.assert(/film\.json/.test(back.back), back.back); h.assert(/a chart of the person's table .* in film\.json/.test((await users(h)).pop()), 'asked as a chart');
+            await until(h, (s) => !s.busy && s.checked && s.film.shots[1].chart.title === 'En {top}'); await quiet(h); const back = await st(h); h.eq([back.film.style, back.film.shots[0].ask, back.film.shots[1].chart.kind], ['affiche', 'Une porte.', 'bars']); h.assert(/film\.json/.test(back.back), back.back); h.assert(/a chart of the person's table .* in film\.json/.test((await users(h)).pop()), 'asked as a chart');
 
             // A column that is not there goes back to the agent, twice at most, with the names of the columns; a table that is not there never does.
             const faults = async () => (await users(h)).filter((/** @type {string} */ x) => /^The film checked itself/.test(x)); await say(h, `write film.json: ${JSON.stringify(LIST({ table: 'table-1', kind: 'bars', names: 'Mois', values: 'Entrées', title: '' }))}`);
