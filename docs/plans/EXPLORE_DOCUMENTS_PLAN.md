@@ -82,14 +82,14 @@ Tutorial 75 shows it. Four things are not as this plan said, or were missing fro
 
 - **Saved web pages are read too** (`.html`), on this computer, with the text files. The bench's folder has one.
 - **The agent kept a copy of its own.** It writes down what its tools answered, for 30 days, in LlmOnLan's data folder. So passages of your documents stayed there after *Forget this folder*. That record goes now with the folder: the agent of this project stops, and starts again knowing nothing. What it **wrote** in the chat or in the project stays, and the box says so.
-- **The names of the folders inside yours** go to the farm's model with the names of the files (*Semestre 1/Sujet 2.docx*). The farm's reader gets the file's own name only.
+- **The names of the folders inside yours** go to the farm's model with the names of the files (*Semestre 1/Sujet 2.docx*). The farm's reader gets the file's own name only. The sheet and the tutorial say it; **the sentence of question 2 doesn't**, and should end: *"The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model."*
 - **A project that is a film has no *Documents…***: its agent writes shots, and has no use for them yet.
 
 What is tried:
 
 | | Result |
 |---|---|
-| Ten of the French bench's questions in LOL Vibe's own agent, Muse Glimmer 1.5 | 10 of 10 right, the two without an answer among them; 9 to 69 seconds each. The folder as it was, and nothing added in the project |
+| Ten of the French bench's questions in LOL Vibe's own agent, Muse Glimmer 1.5 | 10 of 10 right, the two without an answer among them; 9 to 69 seconds each. In one of these two it gave the museum a second name that no document holds. The folder as it was, and nothing added in the project |
 | In the real client, with the farm's real reader: five public documents, two questions | Read in 1.1 second; both right, the file and the page named. The folder as it was |
 | A link in the folder, a file outside it, a file changed, added or removed | Not followed; refused; seen at the next message |
 

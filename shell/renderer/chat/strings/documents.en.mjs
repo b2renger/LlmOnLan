@@ -18,7 +18,7 @@ registerStrings('documents', {
   others: { one: 'One is of a kind that is not read.', other: '{count} are of a kind that is not read.' },
   links: { one: 'One is a link: it is not followed.', other: '{count} are links: they are not followed.' },
   over: { one: 'One more is past the 200 files that are read, in the order of their names.', other: '{count} more are past the 200 files that are read, in the order of their names.' },
-  kept: 'The text is kept on this computer, in LlmOnLan’s data folder and not in the project. The names of the files, and the passages the agent looks at, go to the farm’s model. LlmOnLan never changes this folder.',
+  kept: 'The text is kept on this computer, in LlmOnLan’s data folder and not in the project. The names of the files and of the folders inside this one, and the passages the agent looks at, go to the farm’s model. LlmOnLan never changes this folder.',
   noFarm: 'No farm that reads documents is connected now: these files will wait for one.',
   read: 'Read them',
   cancel: 'Cancel',
