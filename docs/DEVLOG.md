@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:45), by day: **the line that says the agent's memory was shortened could be lost too** (branch `leftovers`, for v0.2.40)
+
+- **The same fault as `k65`** (07:13 today), in its other half: when dsh only shortens the long results it had read, the line under the reply was lost if the end of the reply was read first. A person should see it: the agent no longer has the whole of a file it read, and the line was written for that.
+- **Corrected a word of 07:13:** it said that nothing on stdout tells of a shortening. dsh's stdout carries every event of a session, `compaction/prune` too, one for each result. The plugin says one word for all of them, and for the summary when it follows at once.
+- **So that word now says for how many events it answers** (`of`, `agentMemory.ts`), and `studio.ts` takes as many from what is owed. The end of a reply waits two seconds at most, as for a summary.
+- **Checked:** `agent-memory` 14 of 14. Red on the code of before: the word 1.5 s late, and never told (the reply ended after 3 ms). The real dsh with a scripted model that reads three long files: 35,383 tokens to 15,565, one line, the end held 13 ms. With a word that answers for one event only, the reply waits 2 s and two units are red. **Not run:** the whole units, the harness.
+
 ## 2027-01-01 (09:21), by day: *Pull*, *Save* in the Code tab and a change by hand no longer write over each other's work (branch `pull-and-save`, for client v0.2.40)
 
 The two doors that `film-races` had seen and not corrected. Each loss was made to happen first.

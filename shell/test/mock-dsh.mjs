@@ -25,7 +25,8 @@
 //                                        "two commands: <a> ;; <b>" asks for both at once, "dropped command: <a>" is given up by dsh after 0.4 s
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
 //   "fill N"                           → the session holds N tokens more, as a long chat does (dsh's meter, in a few lines)
-//   "gets full"                        → before the first step dsh compacts the session by itself, 1 s; "gets trimmed": it only shortens what it read
+//   "gets full"                        → before the first step dsh compacts the session by itself, 1 s; "gets trimmed": it only shortens what it read, two results
+//                                        at once; "gets trimmed then summed": that is not enough, and it sums up at once, as dsh does
 //   "told late N", "never told"        → from now on, what LlmOnLan's plugins say by their own channel comes N ms late, in its order; or never
 //   "then dies"                        → the process dies 0.1 s after the end of the turn
 // LlmOnLan's plugin lol-memory.mjs is loaded too, on a stand-in for dsh's meter and compaction ("Compact now": 1.5 s; nothing to gain twice in a
@@ -214,7 +215,7 @@ async function turn(sessionId, text) {
   s.talk += Number((/fill (\d+)/.exec(asksNow(text)) || [])[1] || 0);
   s.farm = !/then no farm/.test(text);
   if (/gets full/.test(asksNow(text))) await compactIt(sessionId, 1, 1000).catch(() => { /* dsh goes on */ });
-  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(300); }   // dsh asks the model next: never the end at once
+  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; for (let i = 0; i < 2; i++) event(sessionId, 'compaction/prune', {}); s.read = 1500; await (/trimmed then summed/.test(asksNow(text)) ? compactIt(sessionId, 1, 1000) : sleep(300)); }   // dsh asks the model next: never the end at once
   if (/crash/.test(text)) { await sleep(50); process.exit(3); }
   if (/slow/.test(asksNow(text))) await sleep(60000);
   if (/farm-full/.test(text)) {
