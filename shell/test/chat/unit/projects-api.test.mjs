@@ -241,11 +241,14 @@ export default (test) => {
     });
     const id = ok(await api.create({ name: 'q', kind: 'dom' }), 'create').project.id;
     ok(await api.write(id, 'a.js', 'a'), 'file 1');
-    ok(await api.write(id, 'b.js', 'b'), 'file 2');
-    err(await api.write(id, 'c.js', 'c'), 'E_QUOTA', 'file 3 over the file quota');
     ok(await api.write(id, 'a.js', 'aaaa'), 'overwriting an existing file is not a new file');
     err(await api.write(id, 'a.js', 'x'.repeat(17)), 'E_SIZE', 'over the per-file cap');
     err(await api.write(id, 'b.js', 'y'.repeat(16)), 'E_QUOTA', 'over the per-project byte quota');
+    ok(await api.write(id, 'b.js', 'b'), 'file 2');
+    err(await api.write(id, 'c.js', 'c'), 'E_QUOTA', 'file 3 over the file quota');
+    // A build took the room meanwhile: what the person has open is still saved, longer or shorter. A new file is not.
+    fs.mkdirSync(path.join(root, id, 'dist')); fs.writeFileSync(path.join(root, id, 'dist', 'all.js'), 'x'.repeat(40));
+    for (const text of ['aaaaa', 'a']) ok(await api.write(id, 'a.js', text), 'a file that is there is saved in a full project');
 
     ok(await api.create({ name: 'q2', kind: 'dom' }), 'the second project');
     err(await api.create({ name: 'q3', kind: 'dom' }), 'E_QUOTA', 'one project too many');

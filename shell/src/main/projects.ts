@@ -614,12 +614,11 @@ export function createProjectsApi(opts: {
             }
         }
 
-        const u = await usage(t.dir);
-        if (!before && u.files + 1 > LIM.files) {
-            return fail('E_QUOTA', `a project holds at most ${LIM.files} files`);
-        }
-        if (u.bytes - (before ? before.size : 0) + buf.length > LIM.bytes) {
-            return fail('E_QUOTA', 'this project has reached its size limit');
+        // For a new file only: a build may have taken all the room, and what the person has open must still be saved (textMax and binMax bound it).
+        if (!before) {
+            const u = await usage(t.dir);
+            if (u.files + 1 > LIM.files) return fail('E_QUOTA', `a project holds at most ${LIM.files} files`);
+            if (u.bytes + buf.length > LIM.bytes) return fail('E_QUOTA', 'this project has reached its size limit');
         }
 
         if (t.segments.length > 1) {
