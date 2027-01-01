@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (01:36-04:49), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
+
+Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults and what was not checked: [RESULTS](spike/RESULTS.md) ▸ *LOL Motion: the films' bench*.
+
+- **The runner** (`docs/spike/runs/motion/films-bench.cjs`, its sentences in `films-bench.json`) makes one film in the real client, as a person gets it, and keeps its folder, the film as it was first drawn, a sheet of six moments a shot, the talk and the times; `count` says the words kept and every figure on screen.
+- **Twelve films:** no shot broke, every asked word is kept and every figure is right, but the three table films end on a sentence that gives October the total of two years. 18 shots of 44 can be shown as they are, with the repair of the arcs (below). The charts are good; what moves mostly is not. Drawn in 3 minutes, finished in 6 min 36 (medians): the corrections are more than half of the wait.
+- **Found on the way:** `path()` read an arc's flags inside its end point, and a drop of 14 pixels came out taller than a bowl (repaired in v0.2.39, on another branch). Reported, not repaired here: the classroom's stools have the colour of its floor; a correction whose cause is in `look.mjs` is undone and the agent not told; a pasted table is cut at a row with one cell; a label of the chart can hide its peak; the client says `en-US` on a French computer (repaired on another branch).
+- **Mistakes of mine:** the first two films were made in a folder whose name said *bench*, and the agent read it: they are set apart. The runner pressed *Leave it in the text* once, and there were two offers.
+
 ## 2027-01-01 (04:46), by night: **LOL Motion: rows of a pasted table could go to the farm's model; the table is taken whole now** (for v0.2.39; found by the films' bench)
 
 - **The fault.** A table pasted in a sentence is offered as a table before the sentence goes, because its rows never go to the farm's model. Where “;” or “,” part the cells, a row with one cell filled (*août 2025;;*, a month with no figure)
@@ -19,12 +28,6 @@ commit so the history records that a feature was tested + documented before it w
 - **Measured.** Eight kinds of broken row, three separators, one or two rows over and none to three under: of 192 tables, rows stayed or a second table was offered in 85 before, in 13 now. Those 13 are two lines in all, which were never offered as a table. On 173,523 pieces of our own documents, code and films,
   a table is offered in 1,757 places and 1,662 before: an offer too many asks a question, one too few sends the rows.
 - **Left as it is:** a table whose cells are parted by spaces is not seen as one, and two lines alone neither.
-
-## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
-
-- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
-- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
-- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
 
 ## 2027-01-01 (04:28), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
 
@@ -37,12 +40,27 @@ commit so the history records that a feature was tested + documented before it w
 - **GitHub's Mac on `94dda6f1` (run 53077974975): 530 scenarios of 530, and one unit refused,** the chart without 3D. It runs every file of units in one process, where ours runs them in five: `lol-cells` left its stand-in of a graphics card in the library, and the next file had it for its own. The test gives it back now, by a case that had none: after a card was reset, the next picture takes its prints to the new one. Every file in one process here too: 2616 passed, 0 failed, 1 skipped. And the whole harness here, on `10e6fab9`: 530 of 530.
 - **Tests:** two units; `k24-plan-first`, `k32` (the message as sent) and `k59` in the real client. The stand-in agent no longer acts out the words we quote.
 
+## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
+
+- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
+- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
+- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+
 ## 2027-01-01 (03:51), by night: **a film of LOL Motion seen in a real Safari for the first time: ten shots of ten** (nothing to correct)
 
 - **Where:** Safari 27.2 on two of GitHub's Macs, `macos-15` (15.8.3) and `macos-26`, run 53077975058 on `94dda6f1`. Three charts, two clips, an animated drawing over a shot, matter and light, 3D, a photo with words, a photo in a style's tones; then the first six and the two photos once more in a drawn style, without WebGL.
 - **The pictures beside Chromium's**, looked at: the same. 0 to 0.9 % of the pixels are far (over 40 of 255), only in the shots with letters, at their edges: Safari smooths them another way. The table calls these *another picture*, because it keeps the one place that differs the most.
 - **So the two corrections made for Safari from its documents are right in it:** the tones of a photo made by hand (Safari has no canvas `filter`), and a drawing taken apart where `ImageDecoder` is missing.
 - **What it does not say:** those Macs give no page the graphics card's memory, for any project, so each canvas is asked of the processor and a WebGL canvas is copied by hand. Nothing on speed, on the card, nor on a person's Mac; the film was at 127.0.0.1, not at a network address.
+
+## 2027-01-01 (03:27-03:43), by night: **the film in GitHub's Safari, its canvases drawn by the processor** (branch `safari-trial`, tests only)
+
+The run on three Macs (`mac-one` 53075132169, on `21ecfba0`) settles what the entry below took from others: on a plain page, with no film, Safari 27.2 fails on `macos-15` and `macos-26` alike. On `macos-26-intel` it does not start.
+
+- **What fails, exactly** (it corrects the entry below: the canvases are not without a buffer): a canvas without `willReadFrequently` is drawn, and copied in another one, but the page may not read it back (`getImageData` and `createPattern` throw InvalidStateError, `toDataURL` gives nothing); the Mac's log says "IOSurface open failed (likely sandbox violation)" of the page's process. With that option everything is right. A WebGL canvas is drawn and read in WebGL, but its copy in a 2D canvas gives nothing after 15 s, even with the option. It probably takes the page's other canvases with it (WebKit ends a graphics process that does not answer): that would be why the clips, the photo and the drawing were black too. The film without WebGL, below, is what will tell.
+- **So the trial opens the film once more, through a relay of its own** (`relay` and `LINE` in `safari.mjs`): one line put first in the page makes each 2D canvas ask `willReadFrequently` and copies a WebGL canvas by hand, with `readPixels`. And once in a drawn style without WebGL at all, which a WebGL that fails cannot spoil. Both are asked before the ordinary plain page, which ends with that copy. Chromium plays both too, for the comparison, and a plain page is asked with the same line. The product is not touched.
+- **Looked for and not taken:** a setting of Safari. WebKit reads some of its own from `defaults` ([WebPreferencesCocoa.mm](https://github.com/WebKit/WebKit/blob/d953bbedb514f5e274f9fa2465a8bc75391e891a/Source/WebKit/UIProcess/Cocoa/WebPreferencesCocoa.mm)), but only those marked `defaultsOverridable`, and neither `CanvasUsesAcceleratedDrawing` nor `UseGPUProcessForCanvasRenderingEnabled` is; Apple [names](https://developer.apple.com/documentation/webkit/about-webdriver-for-safari) no such capability of `safaridriver`, and says that its windows do not follow the user's settings. Safari Technology Preview was seen to draw a page on `macos-26` by another project; not tried: it is not the Safari that people have.
+- **Checked on Windows:** against a stand-in for Safari that fails as those two Macs did, and loses its canvases (supposed, not seen): the same film, ten shots of ten like Chromium's, and the film without WebGL, eight of eight; the two ordinary columns are then not asked, with the reason. Against a stand-in that is well: all four are asked. The relay by plain requests: one line, before the film's program; the page's key, its policy, its files and its table as the studio gives them. The first lines of the table from the Macs' own answers. **Not checked:** the two new columns in a real Safari.
 
 ## 2027-01-01 (03:42), by night: **a round shape in a film is never drawn three times its size again** (for v0.2.39; the fault is in v0.2.33 to v0.2.38)
 
@@ -72,15 +90,6 @@ The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. M
 - **Corrected: a false fault of the film's own check** (in v0.2.38 too). The model had drawn a night sky as one sheet behind everything; the check took it for a thing standing behind the title, asked twice for a correction, and the agent put a paper sign under the words to please it, in vain. A thing as tall as the picture (0.9) is its ground, but for a person seen from near: `behind` in `lol-motion.mjs`, held by a unit test with the numbers of that shot.
 - **Corrected: an agent that answers in English to a person who writes in French.** Seen in this one conversation, whole; five of the films' bench were in French. What LlmOnLan itself sends (make, redo, correct, repair) is in English and now ends with *Answer in French.* when the film is in French. A line at the end of the agent's system prompt was tried first and taken out: no gain with Qwen4, and with Muse Glimmer two corrections of two came back in English.
 - **Filed** (MOTION_IDEAS_PLAN ▸ *Seen on the way*): the arrow and the word that shines exist in *Matter and light* only, and in cut paper the arrow cost 535 s of the model's time in three turns; the look names a shot without its number.
-
-## 2027-01-01 (03:27-03:43), by night: **the film in GitHub's Safari, its canvases drawn by the processor** (branch `safari-trial`, tests only)
-
-The run on three Macs (`mac-one` 53075132169, on `21ecfba0`) settles what the entry below took from others: on a plain page, with no film, Safari 27.2 fails on `macos-15` and `macos-26` alike. On `macos-26-intel` it does not start.
-
-- **What fails, exactly** (it corrects the entry below: the canvases are not without a buffer): a canvas without `willReadFrequently` is drawn, and copied in another one, but the page may not read it back (`getImageData` and `createPattern` throw InvalidStateError, `toDataURL` gives nothing); the Mac's log says "IOSurface open failed (likely sandbox violation)" of the page's process. With that option everything is right. A WebGL canvas is drawn and read in WebGL, but its copy in a 2D canvas gives nothing after 15 s, even with the option. It probably takes the page's other canvases with it (WebKit ends a graphics process that does not answer): that would be why the clips, the photo and the drawing were black too. The film without WebGL, below, is what will tell.
-- **So the trial opens the film once more, through a relay of its own** (`relay` and `LINE` in `safari.mjs`): one line put first in the page makes each 2D canvas ask `willReadFrequently` and copies a WebGL canvas by hand, with `readPixels`. And once in a drawn style without WebGL at all, which a WebGL that fails cannot spoil. Both are asked before the ordinary plain page, which ends with that copy. Chromium plays both too, for the comparison, and a plain page is asked with the same line. The product is not touched.
-- **Looked for and not taken:** a setting of Safari. WebKit reads some of its own from `defaults` ([WebPreferencesCocoa.mm](https://github.com/WebKit/WebKit/blob/d953bbedb514f5e274f9fa2465a8bc75391e891a/Source/WebKit/UIProcess/Cocoa/WebPreferencesCocoa.mm)), but only those marked `defaultsOverridable`, and neither `CanvasUsesAcceleratedDrawing` nor `UseGPUProcessForCanvasRenderingEnabled` is; Apple [names](https://developer.apple.com/documentation/webkit/about-webdriver-for-safari) no such capability of `safaridriver`, and says that its windows do not follow the user's settings. Safari Technology Preview was seen to draw a page on `macos-26` by another project; not tried: it is not the Safari that people have.
-- **Checked on Windows:** against a stand-in for Safari that fails as those two Macs did, and loses its canvases (supposed, not seen): the same film, ten shots of ten like Chromium's, and the film without WebGL, eight of eight; the two ordinary columns are then not asked, with the reason. Against a stand-in that is well: all four are asked. The relay by plain requests: one line, before the film's program; the page's key, its policy, its files and its table as the studio gives them. The first lines of the table from the Macs' own answers. **Not checked:** the two new columns in a real Safari.
 
 ## 2027-01-01 (02:45-03:03), by night: **no film was drawn in GitHub's Safari: that Mac draws nothing for anybody** (branch `safari-trial`, tests only)
 
@@ -133,13 +142,6 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
 - **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the unit *a message sent as the last reply is being put away*; the controller's and the film panel's units, 64 passed; lint 0.
 
-## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
-
-The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
-
-- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
-- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
-
 ## 2027-01-01 (02:05): **v0.2.39, what a reader found in LOL Motion: another computer hidden in a file's address, a film on the share, a dark logo, a picture's name** (branch `rev-share`)
 
 - **An address could still hide another computer.** The check knew two slashes; Blender takes off any number, takes `\??\` as Windows does, joins an address of two halves, plays a film or a row of pictures from its path even when it is packed, and follows a film that is a list of others (`.m3u8`, `.m3u`: those names only, heard with seven others). Its `.obj` reader takes any letter over 127, a `+` or a number too large in an `.mtl` for a blank. One rule now for `.blend`, `.obj` and `.gltf` (`_host`, [client.md](context/client.md)); in doubt, refused.
@@ -152,6 +154,13 @@ The owner approved the commands and their sentence on 31 December. Trying the wa
 - **A card's form offered pictures that its booking refused** (`photo d'été (1).png`): one pattern in both places.
 - **Not a fault:** three.js missing in a film shared before its Preview was opened. Share is in the panel, whose opening shows the Preview, which copies it (`k67`, the copy taken away first).
 - **Checked:** each of these red on the code of before, then green (the sentence by Share and the forms' pattern are new names, red for want of them); 251 units of the ten files concerned, 1 failed (the picture of tutorial 70, still to be taken); harness `k24` (the share), `k51-c`, `k51-d`, `k51-o`, `k61`, `k62`, `k67`; lint 0. The turntable and the logo have no scenario in the harness: drawings and a unit. **Not looked at:** Safari, Firefox and a phone on the share; a second computer for real (the browser leads the address to this one); a Mac.
+
+## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
+
+The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
+
+- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
+- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
 
 ## 2027-01-01 (01:54), by night: **on a French computer, a film begins in French** (branch `film-language`, for v0.2.39)
 
