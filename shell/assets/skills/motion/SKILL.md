@@ -11,8 +11,7 @@ license: MIT
 
 # A film made of code
 
-LlmOnLan's own (some rules from cinetic, by Leonxlnx): styles,
-subjects already drawn, places with depth, a camera. You write the list of shots and **one file a shot**: no player,
+LlmOnLan's own (some rules from cinetic, by Leonxlnx). You write the list of shots and **one file a shot**: no player,
 no canvas, no button.
 
 ## 1. Before any code
@@ -21,16 +20,16 @@ no canvas, no button.
 - **One style** (section 2): the person's, else the one their subject calls for.
 - **A list of shots**, 3 to 6 for 10 to 30 seconds. For each: its seconds, who or what is on screen, in what place, what
   it does, its words (6 at most, often none). Something happens to somebody or something.
-- Ask nothing: write, then say in two lines what you chose.
+- Ask nothing: write.
 
-## 2. The styles: `style(name, { palette })`
+## 2. The styles
 
 | name | its look | palettes | good for |
 |---|---|---|---|
-| `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a message, a school |
+| `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a school |
 | `papier` | cut paper in layers, real shadows, stop motion | `terre` `mer` | a story, nature, children |
 | `riso` | two inks printed with dots, on rough paper | `rose` `menthe` | art, music, a festival |
-| `carnet` | drawn by hand; `tableau` is chalk on a blackboard | `encre` `tableau` | explaining, a lesson, an idea |
+| `carnet` | drawn by hand; `tableau` is chalk on a blackboard | `encre` `tableau` | a lesson, an idea |
 | `argile` | soft, round, 3D clay | `bonbon` `menthe` | a product, an app, a welcome |
 | `bd` | comic strip, black outlines, dots, slammed letters | `pop` `nuit` | humour, action, sport |
 | `neon` | tubes of light in the night | `ville` `foret` | technology, games, a concert |
@@ -46,7 +45,7 @@ no canvas, no button.
 <!doctype html><html lang="fr"><meta charset="utf-8"><title>Film</title><body><script type="module" src="/lol-film.mjs"></script></body></html>
 ```
 
-`film.json`, the list. `ask` is what happens, one sentence the person reads and changes.
+`film.json`, the list; `ask`: what happens, one sentence the person may change.
 
 ```json
 { "title": "Lina", "lang": "fr", "width": 1920, "height": 1080, "style": "papier", "palette": "mer", "shots": [
@@ -64,12 +63,12 @@ export default (k) => ({
   draw(g, t, s) {
     const cam = { x: mix(700, 1300, prog(t, 0, s.seconds, 'inOut')), zoom: 1.1 };
     k.set(g, 'ville', { cam });  // 1. the place
-    k.camera(g, cam, 1, () => {  // 2. who is in it
+    k.camera(g, cam, 1, () => {  // 2. who
       k.put(g, 'bike', { x: 1500, size: 300 });
       k.put(g, lina, { x: mix(500, 1250, prog(t, 0, 3, 'linear')), size: 560, pose: t < 3 ? 'walk' : 'point' });
     });
-    k.front(g, 'ville', { cam });  // 3. what passes in front
-    k.title(g, 'Lundi matin.', { x: 110, y: 80, size: 130, show: prog(t, 0.4, 1.2), gone: prog(t, 2.8, 3.4) });  // 4. the words
+    k.front(g, 'ville', { cam });  // 3. in front
+    k.title(g, 'Lundi matin.', { x: 110, y: 80, size: 130, show: prog(t, 0.4, 1.2), gone: prog(t, 2.8, 3.4) });
   },
 });
 ```
@@ -80,13 +79,13 @@ export default (k) => ({
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. No `Math.random()` (use `rand(i)`), no `Date.now()`, no
-variable that grows. The style draws ground, grain and passages.
+variable that grows. The style draws the ground.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
-- Pixels: 1920 × 1080, 1080 × 1920 or 1080 × 1080.
-- Beside `draw` or `things`: `enter: 'cut'` (else the style's own passage), `sound`, `black: 0.5` (it ends in black,
-  over 0.5 s; one with a `"file"`: in its line of the list).
+- Pixels: 1920 × 1080, 1080 × 1920, 1080 × 1080.
+- Beside `draw` or `things`: `enter: 'cut'` (else its style's passage), `sound`, `black: 0.5` (it ends in black
+  in 0.5 s; one with a `"file"`: in its line of the list).
 - Other letters, when asked: `"letters"` in `film.json` (`motion-matter` skill, section 2).
 
 ## 4. What you can put
@@ -99,7 +98,9 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   (`seat: false`: none). `who: 5` gives somebody else each number. `crowd` with `n`, `rows`, `w` (its width) and `p` (0 to 1, they arrive); they fill the lower half: words go above.
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
-  trophy lamp shelf note cat chart pin drop fish bird flower car bread ball. (`plane` is paper, `note` music, `bubble` speech.)
+  trophy lamp shelf note cat chart pin drop fish bird flower car bread ball hand. (`plane` is paper, `note` music, `bubble` speech.)
+- **A hand**, its arm from the left edge (`face: -1`: the right): `k.put(g, 'hand', { x, y, size: 500, hold: egg })` holds a name or
+  your drawing (0.6 as high), its foot on `x`, `y`; `pose: 'open'` lets go; `'point'` touches `x`, `y`.
 - **Places,** `k.set(g, 'name', { cam })`, then `k.front` with the same: `paysage` `ville` `classe` `atelier` `mer` `espace` `trame` (floating
   shapes): they come furnished: add no second sun. For a close-up: `cercle` (`x`: its disc), `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
@@ -123,7 +124,7 @@ k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 
 A ray of light is seen through: `k.shape(g, poly(…), 'c', { soft: 0.35 })`.
 
-## 5. What makes it look made by somebody
+## 5. What makes it good
 
 - **Change the distance** each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
   then a thing alone, huge.
@@ -159,7 +160,7 @@ export default async (k) => {
 
 ## 7. When you have written it
 
-**You have not seen the film.** Say what you wrote, not how it looks.
-- LlmOnLan runs the page and says what is wrong: fix those shots.
+**You have not seen the film.** Say in two lines what you wrote, not how it looks.
+- LlmOnLan says what is wrong: fix those shots.
 - To show it to you, the person presses **Annotate** and marks it (**Planche**, Contact sheet, first: all of it).
 - Tell the person: press **Fabriquer le film**, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**).
