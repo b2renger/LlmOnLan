@@ -135,9 +135,10 @@ export default async (/** @type {any} */ test) => {
     g.clip = (/** @type {any} */ rule) => { if (rule !== 'evenodd') { const b = box(); clip = [Math.max(clip[0], b[0]), Math.max(clip[1], b[1]), Math.min(clip[2], b[2]), Math.min(clip[3], b[3])]; } };
     let glows = 0; let sheets = 0; const glow = (/** @type {number[]} */ b, /** @type {number} */ thick) => { if (!g.shadowBlur) return; glows += 1; sheets += (clip[2] - clip[0]) * (clip[3] - clip[1]) / W / H; const e = thick + g.shadowBlur * 1.5; const light = [Math.max(0, b[0] - e), Math.max(0, b[1] - e), Math.min(W, b[2] + e), Math.min(H, b[3] + e)]; assert.ok(clip[0] <= light[0] && clip[1] <= light[1] && clip[2] >= light[2] && clip[3] >= light[3], `its light is cut: ${clip.map(Math.round)} for ${light.map(Math.round)}`); };
     g.stroke = () => { const m = g.getTransform(); glow(box(), g.lineWidth / 2 * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c))); }; g.fill = () => glow(box(), 0);
-    g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) => { const m = g.measureText(s); one = []; at(x, y - m.actualBoundingBoxAscent); at(x + m.width, y + m.actualBoundingBoxDescent); glow(box(), 0); };
+    g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, thick = 0) => { const m = g.measureText(s); one = []; at(x, y - m.actualBoundingBoxAscent); at(x + m.width, y + m.actualBoundingBoxDescent); glow(box(), thick); }; g.strokeText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) => g.fillText(s, x, y, g.lineWidth / 2);
     k.begin(g, 1); k.put(g, 'person', { x: 900, y: 900, size: 400, pose: 'wave', turn: 0.3 }); k.line(g, 'M200 200 L500 260', 'a', 30, { show: 0.5 }); k.title(g, 'Bonjour', { x: 200, y: 200, size: 120 }); k.text(g, 'Vendredi, à huit heures', { x: 200, y: 500, size: 50 });
     assert.ok(glows > 60 && sheets < glows * 0.05, `${glows} glows, on sheets that make ${sheets.toFixed(1)} times the picture`);
+    glows = sheets = 0; k.title(g, 'Oh', { x: 900, y: 500, size: 60, glow: true }); assert.ok(glows === 6 && sheets < 0.5, `words that shine: ${glows} glows, ${sheets.toFixed(1)} times the picture`);
   }));
 
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {

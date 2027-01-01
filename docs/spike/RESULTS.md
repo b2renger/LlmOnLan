@@ -4703,7 +4703,7 @@ What a thing is now: one `k.put`, or all that one function of the film draws, or
 - **Next, if this goes on:** the two rules at 3 and 22 %, as they are, on films they have never seen, with a new blind reading; the simpler one, each shape by itself, if they come out the same. Nothing else can say whether it is good.
 - **Not checked:** another style or palette (all twelve are the poster, in red); the seven other moments of each shot, by eye; the discs, and the white on cream, by other eyes than mine (I had seen the outlines drawn before I saw those pictures plain). I had read the verdicts and the first figures before writing the rule: it was fixed before its result, not made without knowing the answers.
 
-## LOL Motion: what a picture of each style costs, and why neon cost so much more (2027-01-01, 08:39 to 08:47, this computer, by the processor)
+## LOL Motion: what a picture of each style costs, and why neon cost so much more (2027-01-01, 08:39 to 08:58, this computer, by the processor)
 
 The same three shots in the eight styles, 1920 × 1080, in a hidden window of Electron 45.7.0 (Chromium 156) with the graphics card turned off. Each figure is the middle one of five pictures, each ended by reading one point back; the whole was run twice. One or two other hidden windows of ours were at work meanwhile.
 
@@ -4723,7 +4723,7 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 - **The small pictures are not drawn small.** The check's looks (160 points wide), its strip (384) and the list's pictures (320) are each drawn whole, at 1920 × 1080, then made smaller: the check's way costs what the table says (neon 1,404, 1,213 and 580 before; 69, 22 and 15 now). Drawn at 384 × 216 from the start, neon took 39, 18 and 9 ms, and takes 21, 3 and 3.
 - **The cause is not the blur, nor how many there are:** `argile` has 401 shadows in the first shot and takes 50 ms. It is the mode `lighter`, which only neon uses with a glow. There, Chromium draws the glow on a sheet of its own and the thing on a second one (`CompositedDraw`, [canvas_2d_recorder_context.h](https://github.com/chromium/chromium/blob/156.0.8078.129/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h)), and each sheet is as large as all that may be drawn on. So the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows. The first shot: 544 sheets, one over the other.
-- **One circle of 80 points, drawn 60 times:**
+- **One circle of 80 points, drawn 60 times** (the whole run twice, the same within 0.1 ms):
 
 | Its glow | In `lighter` | In `lighter`, inside a box round it | In the ordinary mode |
 |---|---|---|---|
@@ -4732,9 +4732,18 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 | 34 | 4.55 | 0.13 | 0.09 |
 | 100 | 5.13 | 0.39 | 0.25 |
 
-- **The change:** before it draws what glows, neon says where it may draw: the box of the outline or of the letter, and as far as its light goes. The sheets of the first shot together: 7 times the picture in place of 272 for each of the two kinds.
-- **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way, not seen at full size. Fifteen typefaces, and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
+- **The change:** before it draws what glows, neon says where it may draw: the box of the outline, of the letter or of the line that shines, and as far as its light goes. The sheets of the first shot together: 7 times the picture in place of 272 for each of the two kinds.
+- **Less where the outlines are large.** Four harder shots, neon only, each twice: walls, hills, a sea and a camera that comes near still need sheets as large as the picture.
+
+| Milliseconds a picture | Before | Now | Times faster |
+|---|---|---|---|
+| A classroom, the camera near and turned, a circle round a globe | 376, 380 | 135, 134 | 2.8 |
+| The sea, a boat and a rocket cut by the edge, a long line | 202, 202 | 59, 64 | 3.3 |
+| A large title that shines, one with its own light, one turned | 480, 492 | 69, 73 | 6.8 |
+| A photo in its frame, a tree | 74, 70 | 28, 29 | 2.6 |
+
+- **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way. The town, the sea and the classroom looked at whole, 1920 points wide, before and after: I see no difference. Fifteen typefaces (four of them shining too), and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
 - **A film's page, from its opening to *checked*:** the three shots as a film of 12 s: 33.4 and 33.6 s before, 1.4 and 1.4 s now. The film of the scenario `k51-b` (one shot of 2 s and a card): 8.4 and 8.8 s before, 0.44 and 0.45 s now. (The same film of three shots in `papier`: 0.7 s.)
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
-- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots. Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A.
+- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots. Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A. Nothing else was drawn for nothing in these films. One case was not measured: when a text is hard to read, the check throws away the looks of that shot and draws them all again, with a ground behind the text.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
