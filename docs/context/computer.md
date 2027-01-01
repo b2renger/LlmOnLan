@@ -197,7 +197,7 @@
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, the run itself in `computer/run-copy.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
-  boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
+  boxes whose text goes back (the text alone when the graph gives one answer; else each under its name, also when a *Condition* let a single one through); the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
   *Use the Computer* is on. The record is `doc.settings.publish`: no tool can write it, and a copy or an imported file arrives unpublished. A call runs a
   **copy** with a runner of its own, the Computer hidden or not: the person's graph, texts, answers and run history stay as they are. One run at a time:
   calls wait in a line, a person's run and `run_graph` are refused meanwhile (and a call is told *busy* during a person's run), a bar above the canvas
