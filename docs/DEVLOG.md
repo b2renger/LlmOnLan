@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:42), by night: **a round shape in a film is never drawn three times its size again** (for v0.2.39; the fault is in v0.2.33 to v0.2.38)
+
+- **Seen on the films' bench:** two drops in a bowl came out as discs taller than the bowl, and the agent lost about six minutes looking for its own mistake. It had written a right circle, `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z`; the library's `path()` made it 315 × 211 in place of 98 × 98.
+- **Why:** an SVG arc is seven numbers, and two of them are flags that may be glued to the next one. `ARC` in `lol-shapes.mjs` read the first five and stopped, so the next search could begin inside the arc's own end point: the figures 1 and 1 of 118 passed for flags. It reads the seven now.
+- **How often:** of 20,000 circles in whole numbers, 532 were wrong written in two arcs, 1,961 in four glued ones; none and none after. The bench counted more with decimals (28 % with coordinates as a program computes them).
+- **Test:** `lol-motion.test.mjs`, the circle above and 400 others written both ways; red before, green after.
+
 ## 2027-01-01 (03:31), by night: **a shared film opened on a real second computer; Safari at GitHub says nothing of ours yet; a chart without 3D says what to do** (for v0.2.39)
 
 - **A second computer, for the first time.** The trial film of ten shots, served by the client's own share on this computer (10.10.17.145), opened by Firefox 161 on one of the Sparks (10.10.16.218, Linux, another part of the network), driven from here. Eight shots are drawn, pictures looked at one by one: three charts, two clips, an animated drawing, a photo with words, a photo in the tones of a style. The two that need 3D say so: a Firefox without a screen has no WebGL there. Seen on the way: a film that its owner never looked at lacks three.js on the share (the library is copied at their first look, never by somebody else's). No person meets that: the panel draws every film.
