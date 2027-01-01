@@ -33,6 +33,14 @@ async function page(copy, url, speed = 1) {
         async wait(s) { return (await p.act('wait', { seconds: s })).text; },
         async js(code) { const a = await w.call('probe', { code: `(async () => { const __v = await (${code}); return __v === undefined ? null : __v; })()` }); if (!a.ok) throw new Error('the probe failed: ' + a.text); return JSON.parse(a.text); },
         async look(name) { const a = await w.call('look'); const f = fs.readdirSync(out).filter((x) => /^look-\d+\.png$/.test(x)).map((x) => path.join(out, x)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0]; if (f) fs.renameSync(f, path.join(out, `${String(++looks).padStart(2, '0')}-${name}.png`)); return a.ok; },
+        /** The window changes its size under the page, without a new visit. */
+        size: (width) => p.act('size', { width }),
+        /** A press that gives a file: what is in it, as a picture read back ({ name, w, h, at(x, y) }), or null. The page's own save is caught, no file is written. */
+        async saved(re) {
+            await p.js(`(() => { window.__file = null; const real = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download') || /^(data|blob):/.test(this.href)) window.__file = { name: this.download, href: this.href }; else real.call(this); }; URL.revokeObjectURL = () => {}; document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[download]'); if (a) { window.__file = { name: a.download, href: a.href }; e.preventDefault(); } }); return 1; })()`);
+            await p.click(re); await sleep(800);
+            return p.js(`(async () => { const f = window.__file; if (!f) return null; const i = new Image(); i.src = f.href; try { await i.decode(); } catch { return { name: f.name, w: 0, h: 0 }; } const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); window.__saved = c; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = new Map(); for (let k = 0; k < d.length; k += 4) { const s = d[k] + ',' + d[k + 1] + ',' + d[k + 2] + ',' + d[k + 3]; n.set(s, (n.get(s) || 0) + 1); } return { name: f.name, w: i.width, h: i.height, colours: [...n].sort((a, b) => b[1] - a[1]).slice(0, 6) }; })()`);
+        },
         reach: () => p.js(REACH), close: () => w.close(),
     };
     return p;

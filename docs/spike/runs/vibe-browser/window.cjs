@@ -217,6 +217,7 @@ const DO = {
     async read() { return say(true); },
     async wait(q) { await sleep(Math.min(30, Math.max(0, Number(q.seconds) || 1)) * 1000); return say(false); },
     async look() { const p = await cdp('Page.captureScreenshot', { format: 'png' }); return { text: 'The page as it is now.', png: p.data }; },
+    async size(q) { await size(q.width); await sleep(500); return say(false); },   // the judge only: the window changes its size under the page, as when a phone is turned
     async probe(q) { return { text: JSON.stringify(await wc.executeJavaScript(q.code, true)) }; },   // the walls' test only: never given to the model
 };
 app.on('window-all-closed', () => {});

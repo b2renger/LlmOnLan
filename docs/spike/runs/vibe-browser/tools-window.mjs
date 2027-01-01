@@ -49,7 +49,7 @@ lines.on('line', async (l) => {
     if (m.method === 'tools/list') return say({ id: m.id, result: { tools: TOOLS } });
     if (m.method === 'ping') return say({ id: m.id, result: {} });
     if (m.method === 'tools/call') {
-        const known = TOOLS.some((t) => t.name === m.params.name) || (process.env.TRIAL_PROBE && m.params.name === 'probe');
+        const known = TOOLS.some((t) => t.name === m.params.name) || (process.env.TRIAL_PROBE && ['probe', 'size'].includes(m.params.name));
         return say({ id: m.id, result: known ? await call(m.params.name, m.params.arguments || {}) : { content: [{ type: 'text', text: 'no such tool' }], isError: true } });
     }
     say({ id: m.id, error: { code: -32601, message: 'not here' } });
