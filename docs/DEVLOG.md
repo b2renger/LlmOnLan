@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:51), by night: **a film of LOL Motion seen in a real Safari for the first time: ten shots of ten** (nothing to correct)
+
+- **Where:** Safari 27.2 on two of GitHub's Macs, `macos-15` (15.8.3) and `macos-26`, run 53077975058 on `94dda6f1`. Three charts, two clips, an animated drawing over a shot, matter and light, 3D, a photo with words, a photo in a style's tones; then the first six and the two photos once more in a drawn style, without WebGL.
+- **The pictures beside Chromium's**, looked at: the same. 0 to 0.9 % of the pixels are far (over 40 of 255), only in the shots with letters, at their edges: Safari smooths them another way. The table calls these *another picture*, because it keeps the one place that differs the most.
+- **So the two corrections made for Safari from its documents are right in it:** the tones of a photo made by hand (Safari has no canvas `filter`), and a drawing taken apart where `ImageDecoder` is missing.
+- **What it does not say:** those Macs give no page the graphics card's memory, for any project, so each canvas is asked of the processor and a WebGL canvas is copied by hand. Nothing on speed, on the card, nor on a person's Mac; the film was at 127.0.0.1, not at a network address.
+
 ## 2027-01-01 (03:42), by night: **a round shape in a film is never drawn three times its size again** (for v0.2.39; the fault is in v0.2.33 to v0.2.38)
 
 - **Seen on the films' bench:** two drops in a bowl came out as discs taller than the bowl, and the agent lost about six minutes looking for its own mistake. It had written a right circle, `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z`; the library's `path()` made it 315 × 211 in place of 98 × 98.
