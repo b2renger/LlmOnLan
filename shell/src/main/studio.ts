@@ -1400,9 +1400,12 @@ export function createStudio(deps: StudioDeps) {
                 const addresses = deps.lan?.addresses || lanAddresses;
                 const portsFile = path.join(deps.dataDir(), 'lol-studio', 'share-ports.json');
                 const readPorts = (): Record<string, number[]> => {
-                    try { return Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(portsFile, 'utf8'))).map(([k, l]) => [k, Array.isArray(l) ? l.filter(Number.isInteger) : []])); } catch { return {}; }
+                    let text = ''; try { text = fs.readFileSync(portsFile, 'utf8'); } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e; }
+                    try { return Object.fromEntries(Object.entries(JSON.parse(text)).map(([k, l]) => [k, Array.isArray(l) ? l.filter(Number.isInteger) : []])); } catch { return {}; }
                 };
-                const kept = readPorts(); const mine = kept[idv.id] || []; const last = mine[mine.length - 1];
+                // Not read is not "none": a new number would be a new address on each device, with nobody told, and every other project's would be written over.
+                let kept: Record<string, number[]>; try { kept = readPorts(); } catch { return err('E_RUNTIME', 'The address this project had cannot be read: another program holds lol-studio/share-ports.json, in your data folder. Press again in a moment.'); }
+                const mine = kept[idv.id] || []; const last = mine[mine.length - 1];
                 const given = new Set(Object.values(kept).flat()); const free: number[] = [];
                 for (let p = SHARE_PORTS[0]; p <= SHARE_PORTS[1]; p++) if (!given.has(p)) free.push(p);
                 const tries = [...mine].reverse();
@@ -1411,7 +1414,8 @@ export function createStudio(deps: StudioDeps) {
                 const moved = last !== undefined && port !== last;
                 if (port !== last) {
                     // Read again after the await, as for the Preview: another project may have been given its own meanwhile.
-                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: [...mine.filter((p) => p !== port), port] })); } catch { /* the next share picks a number again */ }
+                    // Beside it, then in its place: half a list would be no list.
+                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(`${portsFile}.tmp`, JSON.stringify({ ...readPorts(), [idv.id]: [...mine.filter((p) => p !== port), port] }), { flush: true }); fs.renameSync(`${portsFile}.tmp`, portsFile); } catch { /* the next share picks a number again */ }
                 }
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
                 shared.set(idv.id, { server, urls, moved });
