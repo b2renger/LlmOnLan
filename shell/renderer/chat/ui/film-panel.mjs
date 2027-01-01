@@ -1266,7 +1266,7 @@ function createPanel(host, app) {
       if (!mineNow(p)) return;
       const id = thread.id; await ending.get(id);
       if (!thread || thread.id !== id) return;
-      busy = false;
+      busy = false; unmount();      // with the page of before the reply goes what it said: read at the farm's tick in the moment before the new one, it sent back a mistake already corrected, and a new one never
       if (p.message.status !== 'done') for (const [k, j] of [...jobs]) if (agents.has(k) && j.state === 'waiting') void unbook(k);      // a stopped agent leaves nothing in ComfyQ's line
       await refresh(); paint(); mount(); void landed().then(drain).then(bookNext);
     }),
