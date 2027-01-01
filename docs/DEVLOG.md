@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
+- **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
+- **The documents whole, to Qwen4:** 39 questions right of 40 with today's reader, 40 with the new one. **Searched, as on a small farm** (every passage in the first 8, of 34): 27 then 30 in the question's own files, 26 then 28 in the 15 together.
+- **Faults corrected:** a slide's groups of shapes and SmartArt, and words glued at a line break; Word's text boxes, forms' fields, insertions under review and notes; HTML's entities; no-break spaces, which made Open WebUI's search glue two words.
+- **Kept:** Excel's column names said again every 900 characters at most, a slide's title beside its number, a web page's headings. **Not kept:** Word's headings and tables, tried in three forms; each pushes one question out of the first 8 (D02). The third is a patch beside the bench.
+- **The check of the reader** (`farm/src/pysvc/check_extract.py`, before `docs/spike/runs/extract_check.py`) is now one of the farm's tests; it is skipped where the reader's Python is not installed. Farm's suite after the last change of code: 395 passed, 4 skipped.
+- **A cost:** an Excel sheet with long column names grows (the worst of four: 20,569 to 33,958 characters, 4,909 tokens more for each question).
+- **Not done:** the chain in a real client, a real scan, a farm release.
+
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.

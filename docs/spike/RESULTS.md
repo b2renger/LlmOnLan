@@ -21,7 +21,8 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
-- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29), the last section;
+- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
+- a school's documents in French, whole and searched, on 40 questions (2027-01-01): [the bench of documents](#a-schools-documents-in-french-2027-01-01-1746-to-1938), the last section;
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
   [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19).
 
@@ -4776,3 +4777,49 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
 - **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
+
+## A school's documents in French (2027-01-01, 17:46 to 19:38)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1. The bench: [runs/doc-bench](runs/doc-bench/README.md), with its mark, written at 17:46 before any code of step 1.
+
+**What was asked.** 40 questions on 15 public documents: 4 Word files, 4 Excel, 3 PowerPoint, 2 PDF with text, 1 scanned, 1 web page; 271,552 characters as read. 12 questions are direct, 8 need several passages, 6 several documents, 8 use other words than the text, and 6 have **no answer** there. Each expected answer and its passage were checked in the document.
+
+**Two measures.**
+- **(a) the school's farms:** the documents whole, in the message as Open WebUI 0.14.3 writes it (1,735 to 19,347 tokens), to Qwen4 (on Basalt, spark-59f9), three times each. Right: at least two of three.
+- **(b) a small farm:** the text cut and searched as the client has it done (pieces of 1,024 characters, 100 shared, after a cut at the headings). Found: **every** passage of the question is in the first 8. 34 questions have a passage. Searched in the question's own files, then in the 15 together. The search model is the farm's own, EmbeddingGemma 2 (`embeddinggemma-2-BF16.gguf`, sha256 `68bae29d…44f216`), run on this computer's processor by the farm's llama.cpp (b13368), because the Sparks' needs a key that was not read.
+
+| The reader | (a) right, of 40 | (b) its own files: first 5, **first 8** | (b) the 15 together: first 5, **first 8** |
+|---|---|---|---|
+| farm-v0.0.74 and the order of Word's tables (`main` at 74e20322) | 39 | 21, **27** | 20, **26** |
+| its faults corrected (below) | 40 | 22, **29** | 21, **27** |
+| + Excel: column names said again | | 22, **29** | 22, **27** |
+| + PowerPoint: titles | | 22, **29** | 22, **27** |
+| + HTML: headings. **What is kept** | 40 | 22, **30** | 22, **28** |
+| *not kept:* Word, first form (on the second line) | | 22, **29** | 20, **28** |
+| *not kept:* Word, second form | | 23, **29** | 20, **28** |
+| *not kept:* Word, third form | 40 | 23, **29** | 20, **28** |
+
+- **With the whole text there is almost nothing to gain.** Today's reader: 117 answers right of 120, the six questions without an answer all refused, 18 of 18. The one question wrong is a fault of the reader: a SmartArt drawing that it did not read. Corrected, it is right three times of three.
+- **The gain for a small farm comes from the faults first:** two questions of the three. With 34 questions, +3 and +2 prove no general gain. Read in the pieces: D09 is the drawing that was lost; M06 comes from the headings of the web page, which now begin their own pieces; D03 only went from 9th to 8th, because lines that held nothing but a no-break space are gone and the cuts moved: that one is luck.
+
+**Faults found and corrected** (each red in `farm/src/pysvc/check_extract.py` first):
+- **PowerPoint:** what is inside a group of shapes or a SmartArt drawing was lost; two words on both sides of a line break were glued.
+- **Word:** text boxes, the fields of a form, insertions under review and footnotes were lost.
+- **HTML:** `&nbsp;`, `&eacute;` and the like stayed as code.
+- **All:** Open WebUI's cutter drops a no-break space and glues its two words (« 30 jours » became *30jours*). French puts one before `:`, `;`, `?` and in numbers. The reader now gives an ordinary space.
+
+**Step 1, format by format, by the mark** (kept when nothing gets worse):
+- **Excel, kept.** A table in parts of 900 characters at most, the column names on each. A value and the name of its column are in the same piece for 8 questions of 8; 0 before. No question leaves the first 8. Its cost: the conservatoire's sheet, with long names, goes from 20,569 to 33,958 characters, 4,909 tokens more for each question; the three others, 127 to 492 tokens more. A question of three values (P06) leaves the first 5, two others enter them.
+- **PowerPoint, kept.** `# Slide 3: its title`. No rank changes.
+- **HTML, kept.** One question more in both searches (M06).
+- **Word, not kept: three forms, the three fail the same way.** 1: headings marked, tables in Markdown in parts with their names again. 2: the headings of short sections in bold, so that no piece holds a heading alone. 3: the second, each table whole. Each wins W04 in its own file and D03 among the 15, and each pushes D02 out of the first 8 of its own file (from 7th to 13th, 13th and 10th). The cut at the headings makes more short pieces (451 to 480 in place of 409), and those that only name the programme come before the table that answers. With the whole text, the third form changes nothing either: D03, on a table whose cells hold several lines, is right twice of three both ways. The patch is kept beside the bench ([word-shape.patch](runs/doc-bench/word-shape.patch)), not applied. Not tried: Word's tables without its headings (the mark allows three forms), and Open WebUI's `CHUNK_MIN_SIZE_TARGET`, which joins short pieces; it is a setting of the client.
+
+**What a small farm still misses** in the question's own files: P02, M01, M04 and W04. Three of them need two passages or two documents at once. For step 2: of the 54 pieces of the charter's PDF, 10 are nothing but the foot of a page; they take two of the first 8 places for P01, one for M06.
+
+**The reading of answers.** 480 verdicts: 390 by a rule (every number, name or date of the expected answer is there), 90 by Muse Glimmer 1.5 on spark-2cb5, which sees the expected answer and neither the text nor which reader gave it. Read again by Claude, one by one: the second reader's 48 different verdicts, none wrong, and 26 of the rule's, none wrong.
+
+**The scanned PDF.** Its 4 pages were read by Qwen4 on the Spark with the farm's own prompt, since the farm's reader route needs its key. 1,849 of its 1,872 words come back in order; one word is wrong (*internet* for *internat*), and two Roman numerals. It is not a real scan: no public one of a school's kind with an open licence was found, so the Ministry's PDF was printed to grey pictures, a little askew.
+
+**Long thinking.** On D03, where the cells' lines are to be counted, Qwen4 wrote 1,008, 16,028 and 10,254 tokens with the first reader; 1,472, 325 and 321 with the blank lines gone. The middle answer: 327 tokens. Three tries do not prove the cause.
+
+**Not checked:** a real scan; the whole chain in a client (the text goes through Open WebUI's own two functions, fetched at the pin, not through the app); documents above 60,000 characters; a conversation of several turns; another model; each format alone with the whole text (the kept ones were asked together). Answer times are not given: the Spark was shared. Not read by the farm, still: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office file.

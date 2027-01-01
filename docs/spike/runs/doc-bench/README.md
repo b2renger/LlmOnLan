@@ -7,6 +7,8 @@
 - `sources.json`: the 15 documents, each with its page, its licence, its address, its sha256 and what was changed in it.
   Twelve are in `files/`; the three presentations name people on their slides, so they are fetched, not kept.
 - `bench.py`: the runner. Its own first lines say how to run it. `bench.py check` says whether every passage is in the text as read.
+- `word-shape.patch`: Word's headings and tables marked, the third form tried. It did **not** pass the mark below and is not in the
+  reader; `git apply` puts it on the reader of 2027-01-01 to measure it again.
 
 The scanned PDF is not a real scan: no public one of a school's kind with an open licence was found. It is the Ministry's own
 PDF printed to pictures here (150 dpi, grey, a little askew, no text layer).
