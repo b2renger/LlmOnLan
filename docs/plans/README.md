@@ -96,6 +96,16 @@ file stays the whole list.
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Released in v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
+**The owner's yeses of 2027-01-01** (17:16, [DECISIONS](../sessions/DECISIONS.md)), in this order, after client v0.2.39:
+   1. **[EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md)**: a page and its graphs as a folder that runs without LlmOnLan, first for an exhibition on one computer.
+   2. **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)**: the test in French (about 40 questions on public documents), then the farm's reading of Word, Excel and PDF files. Nothing else of that plan.
+   3. **Client v0.2.40** (branch `next-240`), with the words for the Unreal Editor's box *Instructions* and their tutorial (branch `mcp-windows`: run the request about the sun once more first), *Share on the LAN* at a fixed address,
+      and a richer example for the Quest 3, used with the hands.
+   4. **Show and tell** ([COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)): the ring on our own buttons, then a question in the Docs, then the computer's settings if their trial passes.
+   5. **LOL Vibe's agent and its pages** ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)): finish the second run, and look further for what would make it good. Good, or not shipped.
+   6. **Blender, Twinmotion and Unreal by words: model or harness?** The nine requests again with Muse Glimmer 1.5, then Mistral 5 Nano once a farm serves it (no change on a Spark before 4 January).
+   7. **Cline** installed here and tried on a farm; **one real shot with a card** on a ComfyQ machine; **spark-59f9's key** on 4 January, with the owner beside it.
+
 **Client v0.2.39, first** (not ready by its own rule on 2027-01-01 at 11 o'clock: everything passes on `a3d31adc` here; on GitHub's Mac 529 scenarios of 530, and the red one, `k61-a`, asked 84 times more, was red twice. The cause is ours: at the end of a reply LOL Motion can trust the film's page of before it. Corrected on the branch `pick-239`, `d84c338d`, not on `main`; DEVLOG, 11 o'clock):
    1. **Five corrections join it:** `356ca5b1` (a drawing called empty: `k5-creative-write-boxes…`, very likely that fault); the wait of `51825618` in `k51-i` (a small race we know, MOTION_IDEAS_PLAN ▸ *Seen on the way*: the line that came back on the Mac is the one just taken out); and `d0d4f8dc` (`k24-plan-first-changes-nothing-until-go-ahead`: a record read before the chat was bound, ending late on a slow computer, brought *press Project* back for about 12 ms; made again here, 2 times in 2); and the line of LOL Vibe's agent that says that its memory was made smaller, lost when what the agent's program says by its own channel is read after the end of the reply (`k65`, red once there on 31 December and once here; made again in a unit, 5 times in 5), the memory being made smaller all the same; and a button of *Your colours…*, *My last colours*, there for an instant when a person had none (`k63`, red once there on 1 January; made again here with a store slowed by 400 ms, 2 times in 2). **Two reds there were in the scenarios themselves** and are corrected there: `k61-b` (it left the film between a look and its correction) and `k51-b` (it took the check of the page before for the new one’s).
    2. **Next: `pick-239` joins `main`, and every check again on that exact commit:** the units in one process, the whole harness here, the packed client, a data folder of v0.2.38, GitHub's Mac. The whole harness counts most: the film's page is now emptied for a moment after **every** reply. **Done here on `d84c338d`** (2027-01-01: 531 of 531, 2,623 units); GitHub's Mac, the packed client and the data folder are left. **The owner is asked for a go that holds once every check passes** (2027-01-01); a yes is for this corrected code, never for `a3d31adc`, unless they name it.
@@ -495,12 +505,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **A few words for the Unreal Editor's own *Instructions*** (2027-01-01, built on the branch `mcp-windows`, in no version): 849 characters that the person pastes once, shown in
-  Preferences ▸ Creative apps. A room was wrong 2 times in 2 without them, right 3 in 3 with them ([the page](../reports/2027-01-01-0547-blender-twinmotion-unreal.html)). Its yes. **Done**, to join. Its
-  sentence on the sun was put right after the runs: run that request once more before it goes out.
 - **A relay between the chat and the Unreal Editor** (2027-01-01, an idea, no plan yet): Epic's server refuses a call in four (63 of 252) for a tool's name that its own help teaches.
-- **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)** (asked by the owner, 2026-12-31 22:28): better answers from a person's documents, with ideas from Tencent's
-  WeKnora. A bench in French, then a reader on the farm that keeps headings and tables (**S** to **M**). Its yes, and whether people attach whole knowledge bases.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
@@ -530,7 +535,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB, the owner's yes of 2026-12-30 19:40). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
-  9. [EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md): a page and its graphs as a folder that runs without LlmOnLan.
   10. [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) (2026-12-30, the owner's ask of 13:56): lessons in the app, an example for each
       feature, a chat that says what it can make. Three questions, one of them a sentence for privacy.md.
 - **[EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md):** an external server that cannot read pictures: serve it with

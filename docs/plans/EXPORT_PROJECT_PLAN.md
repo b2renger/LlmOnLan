@@ -1,6 +1,6 @@
 # EXPORT_PROJECT_PLAN: take your app with you, and run it without LlmOnLan
 
-**Status: proposed, 2026-12-29. Nothing is built.** The owner (20:22): *"In the end we will need a way to export a standalone portable
+**Status: approved by the owner, 2027-01-01** (17:16), first for an exhibition on one computer; the first work after client v0.2.39. Nothing is built yet. The owner (2026-12-29, 20:22): *"In the end we will need a way to export a standalone portable
 project to reproduce outside the environment it is a factory of apps."* The last link of
 [the Computer as a backend](COMPUTER_BACKEND_PLAN.md): it needs that plan's steps 2 and 3. The research is in
 [LIVE_TEACH_EXPORT](../research/LIVE_TEACH_EXPORT_2026-12-29.md).

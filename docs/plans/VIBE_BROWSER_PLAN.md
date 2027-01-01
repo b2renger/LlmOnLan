@@ -1,6 +1,6 @@
 # VIBE_BROWSER_PLAN: LOL Vibe's agent opens the page it made, uses it and looks at it
 
-**Status: proposed, 2026-12-31. It waits for the owner** ([its page, four questions](../reports/2026-12-31-2152-lol-vibe-tries-its-pages.html)); step 0, a repair, is done. Asked the same day at 18:34 (*"Playwright mcp is probably a good fit for lol
+**Status: its measure is approved by the owner, 2027-01-01** (17:16: *"finish the second run and continue investigating playwright can be a powerfull feature for students we need to make it good or not use it"*); its sentence has the yes, and it ships, off at first, only if the measure is good ([its page, four questions](../reports/2026-12-31-2152-lol-vibe-tries-its-pages.html)); step 0, a repair, is done. Asked the same day at 18:34 (*"Playwright mcp is probably a good fit for lol
 vibe"*). Tried in a test folder with the farm's model, on Windows only: [PLAYWRIGHT_2026-12-31](../research/PLAYWRIGHT_2026-12-31.md).
 Nothing is built. **Step 1, the measure, is done (2027-01-01): by its rule the window is not built, one page short of it. A second run, under a rule of its own (8 of 40), has ten pages of twenty: not answered yet.** Sizes: **S** (a repair of today), **S** (a night of measuring), **M**, **S**.
 
