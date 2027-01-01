@@ -60,8 +60,9 @@ export default (test) => {
   // Two of its films, counted on 2027-01-01: a robot that was to raise its hand, and somebody who was to reach for a book, stood still, and nothing was said.
   test('lol-cells: a pose that does not exist, or that is given to something that has none, is said; the nine of a person are not', () => as(() => {
     const said = (who) => film([{ things: () => ({ who: { kind: 'figure', at: [0, 0, 0], high: 1.6, ...who } }) }, { things: () => ({}) }])[0].check({ seconds: 3 }).filter((x) => /pose/.test(x));
-    assert.deepEqual(said({ name: 'person', pose: 'reach' }), ["in things, “who” has pose: 'reach', which does not exist: stand, walk, wave, point, think, cheer, sit, type, hold."]); assert.deepEqual(said({ name: 'robot', pose: 'wave' }), ["in things, “who” has pose: 'wave', which does nothing to robot: only a person has a pose."]);
+    assert.deepEqual(said({ name: 'person', pose: 'reach' }), ["in things, “who” has pose: 'reach', which does not exist: stand, walk, wave, point, think, cheer, sit, type, hold."]); assert.deepEqual(said({ name: 'robot', pose: 'wave' }), ["in things, “who” has pose: 'wave', which does nothing to robot: only a person and a hand have a pose."]);
     for (const pose of [undefined, 'stand', 'walk', 'wave', 'point', 'think', 'cheer', 'sit', 'type', 'hold']) assert.deepEqual(said({ name: 'person', pose }), [], pose); assert.deepEqual(said({ name: 'robot' }), []);
+    for (const pose of [undefined, 'open', 'hold', 'point']) assert.deepEqual(said({ name: 'hand', pose }), [], `a hand, ${pose}`); assert.deepEqual(said({ name: 'hand', pose: 'wave' }), ["in things, “who” has pose: 'wave', which does not exist: open, hold, point."]);
   }));
 
   // Films of the farm's model, counted on 2027-01-01: of 156, 13 wrote the colour of a lamp or the halo beside `more`, 9 the floor that reflects inside it. A blue lamp was orange, a wet floor dry, and nothing was said.
