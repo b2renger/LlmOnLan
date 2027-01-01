@@ -1,3 +1,2 @@
-k51-q-a-picture-asked-of-comfyq-is-not-lost-when-its-sentence-changes 4
-k59-the-agent-asks-to-run-a-command 4
-k68-words-typed-over-a-picture-are-in-the-film-at-once-and-stay 4
+k51-b-the-farms-model-looks-at-the-film-and-the-agent-corrects-it-twice-at-most 12
+p1-stop 12

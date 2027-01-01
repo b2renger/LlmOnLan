@@ -493,6 +493,7 @@ export default [
             const posts = await completions(h);
             h.eq(posts.length, 1);
             h.assert(posts[0].closedEarly === true, 'the farm saw the client walk away (the seat frees)');
+            await waitIdle(h);      // the row is done a moment before the seat is free: GitHub's Mac, run 53081760845
             const after = await h.eval(() => ({
                 stop: !document.getElementById('chat-stop').classList.contains('hidden'),
                 send: !document.getElementById('chat-send').classList.contains('hidden'),
