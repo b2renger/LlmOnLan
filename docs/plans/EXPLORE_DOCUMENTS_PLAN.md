@@ -89,9 +89,10 @@ What is tried:
 
 | | Result |
 |---|---|
-| Ten of the French bench's questions in LOL Vibe's own agent, Muse Glimmer 1.5 | 10 of 10 right, the two without an answer among them; 9 to 69 seconds each. In one of these two it gave the museum a second name that no document holds. The folder as it was, and nothing added in the project |
+| Ten of the French bench's 46 questions in LOL Vibe's own agent, one time each | **Qwen4: 10 of 10 right**, 4 to 17 seconds each. **Muse Glimmer 1.5: 10 of 10**, 9 to 69 seconds. Two of the ten have no answer, and both models say so; Muse Glimmer gave the museum a second name there, which no document holds. Nothing added in the project, and the folder as it was |
 | In the real client, with the farm's real reader: five public documents, two questions | Read in 1.1 second; both right, the file and the page named. The folder as it was |
 | A link in the folder, a file outside it, a file changed, added or removed | Not followed; refused; seen at the next message |
+| A folder on a network that is gone (a stand-in) | The message leaves after three seconds at most, and the answer says that the folder is still being looked through |
 
 Not tried: **the whole bench**, which this step's *Done when* asks for (the command is ready), a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
 
