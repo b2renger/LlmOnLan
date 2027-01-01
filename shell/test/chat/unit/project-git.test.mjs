@@ -181,6 +181,11 @@ export default (test) => {
     }
     fs.writeFileSync(at('.gitignore'), 'shots/01/shot.mp4\n'); fs.mkdirSync(at('shots/01'), { recursive: true }); fs.writeFileSync(at('shots/01/shot.mp4'), 'FILM');
     await held(at('.gitignore'), () => assert.rejects(G.commitAll(dir, 'x'), /EBUSY/, 'its lines unread, the films would go in'));
+    // One in a folder of the project, as a private list beside a page's data: git's own listing says nothing of it, and takes the file.
+    fs.mkdirSync(at('data/old'), { recursive: true }); fs.writeFileSync(at('data/.gitignore'), 'class.csv\n'); fs.writeFileSync(at('data/old/class.csv'), 'names'); fs.writeFileSync(at('data/b.txt'), 'b');
+    await held(at('data/.gitignore'), () => assert.rejects(G.commitAll(dir, 'x'), /EBUSY/, 'a file that it names would go in'));
+    const kept = await names(dir, await G.commitAll(dir, 'You: data')); assert.ok(kept.includes('data/b.txt') && !kept.includes('data/old/class.csv'), String(kept));
+    await held(at('data/.gitignore'), () => assert.rejects(G.leftOut(dir, ['data/old/class.csv']), /EBUSY/));
   });
 
   test('project git: what LlmOnLan leaves out of the history stays out, and on the disk, back to before its line was in .gitignore and forward again', async () => {
