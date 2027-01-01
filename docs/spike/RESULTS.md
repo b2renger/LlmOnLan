@@ -4371,14 +4371,14 @@ Every shot is drawn after 3 minutes (median; 86 to 451 s), the film is finished 
 
 ### The faults, and whose they are
 
-**The product's, each seen in a film and then found in the code:**
+**The product's, each seen in a film and then found in the code** (2, 3 and 4 are still so at `eda00167`):
 
 1. **The library read many SVG arcs wrong** (`lol-shapes.mjs`, `path()`, since v0.2.33): two flags were looked for inside the end point of an arc, so `M257 118 A49 49 0 1 0 355 118 A49 49 0 1 0 257 118 Z` came out 315 by 211 in place of 98 by 98.
    Of 20,000 circles of two arcs: 4 % wrong in whole numbers, 28 % in numbers as a program works them out. In egg 2 two drops of 14 pixels were taller than the bowl, and the agent thought for 240 s and 137 s without finding it: its own program was right. Repaired in v0.2.39. The four flat ready-made films have none; the two in *matter and light* were not read.
 2. **A seated person seems to sit on nothing in the library's own classroom**: the stool is yellow (`c`) by default and so is the floor of `classe` (`lol-subjects.mjs`). All three poems have it.
 3. **A correction of the look whose cause is in `look.mjs` is undone** and the agent is not told: egg 1 (twice, 733 s of corrections, and the yolk is still red) and turntable 1.
 4. **In a pasted table, a row with one cell filled cuts the table in two** when the cells are separated by `;` or `,` (tabs are right): the 24 months here, August 2025 being empty, are offered as 8 lines, then as 16 without their names. Not in the twelve films; seen on the way to the pasted one (`tables.mjs`, `firstIn`).
-5. On the chart's line, **the label of the month that the sentence names can hide the peak** when that month is the one beside it. Seen in a trial film, before the twelve.
+5. On the chart's line, **the label of the month that the sentence names can hide the peak** when that month is the one beside it. Seen in a trial film, before the twelve. Repaired in v0.2.39.
 
 **The request's and the guide's:**
 
