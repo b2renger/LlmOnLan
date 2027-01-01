@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach LlmOnLan your own object, and follow where it is: the plan</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 22:13 · <a href="index.html">all the reports</a></p>
+<h1>Teach LlmOnLan your own object, and follow where it is: the plan</h1>
+<p class="lead">You asked three things on 1 January: LibreYOLO 2026, teaching it a precise object and following its position, and borrowing from OpenCV. Here are the three answers, then an order to build it in, and four questions. Nothing is built or downloaded.</p>
+</header>
+<main>
+<h2>The three answers</h2>
+<ol>
+<li><b>LibreYOLO 2026 is already in LlmOnLan.</b> It is what the <i>Watch</i> box uses for objects: 80 everyday things, 25 pictures a second on your M1. It can be taught your own object. In other people’s tests, such a model wanted 400 to 1,500 labelled pictures of each object, and a big graphics card. Nobody gives a figure for LibreYOLO itself, so we would measure it.</li>
+<li><b>To follow one precise object, teaching is often the long way.</b> A poster can be followed from its image file alone. A 3D print can be followed by a small printed tag stuck on it, which gives its position and all its angles.</li>
+<li><b>Yes, two things are worth taking from OpenCV,</b> in one file of 11 MB: finding a picture you give it, and reading printed tags. The rest we already have.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 880 210" role="img" aria-label="Four ways to follow a thing: a printed tag on a cup, a poster with its four corners found, an object recognised by name, and a box round an object among others" style="width:100%;height:auto;font:15px system-ui,sans-serif">
+<g fill="none" stroke="#7a8699" stroke-width="2"><rect x="8" y="8" width="204" height="150" rx="8"/><rect x="228" y="8" width="204" height="150" rx="8"/><rect x="448" y="8" width="204" height="150" rx="8"/><rect x="668" y="8" width="204" height="150" rx="8"/></g>
+<g transform="translate(70 36)"><path d="M4 10h70l-8 88H12z" fill="#d9dee7"/><path d="M74 26c26-2 26 42-3 40" fill="none" stroke="#d9dee7" stroke-width="8"/><rect x="22" y="34" width="36" height="36" fill="#111"/><path d="M28 40h12v6h-6v6h-6zM46 40h6v12h-6zM34 58h18v6H34z" fill="#fff"/><path d="M40 52L40 -8M40 52L100 62M40 52L18 88" stroke="#e4572e" stroke-width="4"/></g>
+<g transform="translate(276 28)"><path d="M10 12L92 0L104 92L0 104z" fill="#3d5a80"/><path d="M22 66L48 28L66 58L78 42L92 82L14 90z" fill="#98c1d9"/><circle cx="76" cy="22" r="9" fill="#ffd166"/><g fill="#e4572e"><circle cx="10" cy="12" r="6"/><circle cx="92" cy="0" r="6"/><circle cx="104" cy="92" r="6"/><circle cx="0" cy="104" r="6"/></g></g>
+<g transform="translate(486 30)"><path d="M40 8l34 20v40L40 88 6 68V28z" fill="#c8b6e2"/><path d="M6 28l34 20 34-20M40 48v40" fill="none" stroke="#8a74b5" stroke-width="3"/><rect x="64" y="82" width="74" height="28" rx="14" fill="#2a9d8f"/><text x="101" y="101" text-anchor="middle" fill="#fff">my dice</text></g>
+<g transform="translate(690 30)"><circle cx="34" cy="68" r="26" fill="#d9dee7"/><path d="M92 20l28 16v32L92 84 64 68V36z" fill="#c8b6e2"/><rect x="58" y="14" width="68" height="76" fill="none" stroke="#e4572e" stroke-width="4"/><rect x="134" y="52" width="26" height="42" fill="#d9dee7"/></g>
+<g text-anchor="middle" fill="currentColor"><text x="110" y="186">A printed tag</text><text x="330" y="186">One picture of it</text><text x="550" y="186">A few examples</text><text x="770" y="186">LibreYOLO, taught</text></g>
+</svg>
+<figcaption>Four ways. In red or green, what each one gives back: place and angles, four corners, a name, a box.</figcaption>
+</figure>
+
+<h2>What each way is good for</h2>
+<table>
+<tr><th></th><th>You show it</th><th>It gives back</th><th>Good for</th><th>It fails when</th></tr>
+<tr><td><b>A printed tag</b></td><td>a sheet we print, stuck on the object</td><td>which object, where, how far, its angles</td><td>a plain 3D print, several objects on a table</td><td>a finger covers its edge, or it moves fast</td></tr>
+<tr><td><b>One picture</b></td><td>the file of your poster or card</td><td>its four corners, its tilt</td><td>a poster that comes alive</td><td>the poster is nearly empty, folded or shiny</td></tr>
+<tr><td><b>A few examples</b></td><td>about ten pictures of each (to be measured)</td><td>a name, and how sure; not where</td><td>“which of my five objects is this?”, a pose, a sound</td><td>two objects look alike</td></tr>
+<tr><td><b>LibreYOLO, taught</b></td><td>hundreds of labelled pictures, or the object’s 3D file</td><td>a box round each one</td><td>your objects among others</td><td>the light or the place is not like its pictures</td></tr>
+</table>
+
+<h2>The order I recommend</h2>
+<ol>
+<li><b>Printed tags.</b> You move a cup with a tag on it, and a drawing turns with it.</li>
+<li><b>Your poster.</b> You drop its file, and an animation stays on it. Before any camera opens, the box says if the poster is too empty to follow.</li>
+<li><b>By example.</b> Two boxes, <i>Teach</i> and <i>Recognise</i>. What you taught is one small file in your data folder, and you can give it to somebody.</li>
+<li><b>From a 3D file to a taught LibreYOLO.</b> Blender draws your object in hundreds of places and lights, and the model learns from those pictures. This is the most beautiful one and the least sure: a model taught on drawn pictures often does worse on real ones.</li>
+</ol>
+<p>Each step is judged first on films we draw, where the true position is known in every picture. A step that misses its mark is shown to you and not shipped. Your camera comes later, when you want it.</p>
+
+<h2>Four questions</h2>
+<ol>
+<li><b>Shall I build tags and posters, then measure teaching by example?</b> It downloads OpenCV (11 MB) and a small Google model (4 MB) for our tests. I recommend yes. Without an answer, nothing starts.</li>
+<li><b>May people be taught by name?</b> The law treats recognising a person by their face as a special case, and a school even more. I recommend no for now: objects, poses and sounds only. Without an answer, it is no.</li>
+<li><b>Shall I try the 3D file, after the posters?</b> It downloads a few GB on the PRO 6000. I recommend yes, with the 3D file of one real print of yours. Without an answer, it waits.</li>
+<li><b>One day, may a class’s pictures go to the farm, to teach one model together?</b> Today the farm stores nothing, and that is one of our fixed rules, so only you can change it. I recommend to decide after the 3D file’s result. Without an answer, it is no.</li>
+</ol>
+
+<h2>What nobody could tell me</h2>
+<p>How fast tags and posters run in a browser on an M1, how exact a tag is with an ordinary webcam, and how many pictures LibreYOLO needs for a new object. The first steps measure what a drawn film can tell. The webcam needs you.</p>
+<p>The whole plan: <a href="../plans/TEACH_A_MODEL_PLAN.md">TEACH_A_MODEL_PLAN</a>. The research and its sources: <a href="../research/TEACH_TRACK_OPENCV_2027-01-01.md">TEACH_TRACK_OPENCV</a>.</p>
+</main>
+</body>
+</html>
