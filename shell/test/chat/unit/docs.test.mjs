@@ -10,6 +10,7 @@ import { GROUPS, AIMS, TUTORIALS } from '../../../renderer/docs/tutorials.mjs';
 import { find, TABS, TUTORIALS as SHOWN } from '../../../renderer/docs/docs.mjs';
 import { offered } from '../../../renderer/chat/projects/offered.mjs';
 import { RINGS } from '../../../renderer/docs/show.mjs';
+import { SCHEMA, prompt, read } from '../../../renderer/docs/ask.mjs';
 
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const textOf = (/** @type {any} */ t) => [t.what, ...t.steps.map((/** @type {any} */ s) => (Array.isArray(s) ? s[0] : s)), ...(t.fail || []).flat(), t.leaves || ''].join('\n');
@@ -79,6 +80,15 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(bad, []);
   });
 
+  test('docs: a question goes with every tutorial people have and the question alone; an answer that is not one of their steps is none', () => {
+    const q = 'où est\n le mode sombre ?'; const whole = prompt(q); const short = prompt(q, false);
+    for (const t of SHOWN) { assert.ok(whole.includes(`[${t.n}] ${t.title}.`) && short.includes(`[${t.n}] ${t.title}.`), t.id); t.steps.forEach((s, i) => assert.ok(whole.includes(`(${i + 1}) ${Array.isArray(s) ? s[0] : s}`), `${t.id} ${i + 1}`)); }
+    assert.ok(whole.includes('"où est le mode sombre ?"')); assert.ok(short.length < whole.length / 2); assert.ok(prompt('x'.repeat(5000)).length < whole.length + 500, 'a long question is cut');
+    assert.deepEqual(read({ tutorial: 3, step: 4 }), { id: 'settings', step: 4 }); assert.deepEqual(read({ tutorial: 3, step: 6 }), { id: 'settings', step: 0 }, 'no such step: its top');
+    for (const v of [null, {}, { tutorial: 0, step: 0 }, { tutorial: 999, step: 1 }, { tutorial: '3', step: 1 }]) assert.equal(read(v), null);
+    assert.equal(SCHEMA.properties.tutorial.maximum, Math.max(...SHOWN.map((t) => t.n)));
+  });
+
   test('docs: the docs window moves aside when it covers the ring, and only then', () => {
     const { aside } = createRequire(import.meta.url)(path.join(SHELL, 'build', 'main', 'docsWindow.js'));
     const area = { x: 0, y: 0, width: 1920, height: 1040 }; const docs = { x: 1424, y: 20, width: 480, height: 820 }; const ring = (/** @type {number} */ x, /** @type {number} */ y, width = 40) => ({ x, y, width, height: 30 });
@@ -104,7 +114,10 @@ export default (/** @type {any} */ test) => {
     for (const rect of [null, [1, 2, 3], [1, 2, 3, NaN], ['1', 2, 3, 4]]) assert.equal(from(main, { do: 'ring', rect }), false);
     assert.equal(from(main, { do: 'ring', rect: [10, 10, 30, 30] }), false, 'it covers nothing');
     assert.equal(from(docs, { do: 'show', at: 'settings.1' }), true); assert.equal(from(main, { do: 'ring', rect: [1600, 0, 30, 30] }), true);
+    for (const bad of [{ q: '', n: 1 }, { q: 'x'.repeat(401), n: 1 }, { q: 'où ?', n: 'a' }, { q: ['où ?'], n: 1 }]) assert.equal(from(docs, { do: 'ask', ...bad }), false);
+    assert.equal(from(main, { do: 'ask', q: 'où ?', n: 1 }), false); assert.equal(from(docs, { do: 'answer', n: 1, answer: {} }), false, 'only the main window answers'); assert.equal(from(main, { do: 'answer', n: null, answer: {} }), false);
+    assert.equal(from(docs, { do: 'ask', q: 'où ?', n: 7 }), true); assert.equal(from(main, { do: 'answer', n: 7, answer: { at: null } }), true);
     assert.equal(from(docs, { do: 'go', view: 'motion' }), true); assert.equal(from(docs, { do: 'pin', on: false }), true); assert.equal(from(docs, { do: 'back' }), true);
-    assert.deepEqual(told, [{ type: 'open' }, { type: 'show', at: 'settings.1' }, { x: 16, y: 20 }, { type: 'go', view: 'motion' }, { pin: false }, { type: 'go', view: 'docs' }, { type: 'closed' }]);
+    assert.deepEqual(told, [{ type: 'open' }, { type: 'show', at: 'settings.1' }, { x: 16, y: 20 }, { type: 'ask', q: 'où ?', n: 7 }, { type: 'answer', n: 7, answer: { at: null } }, { type: 'go', view: 'motion' }, { pin: false }, { type: 'go', view: 'docs' }, { type: 'closed' }]);
   });
 };

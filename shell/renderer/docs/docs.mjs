@@ -33,7 +33,7 @@ export const rich = (text, tag = 'p', cls = '') => {
   return p;
 };
 
-/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, show?: (at: string) => void, rings?: Record<string, unknown>, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
+/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, show?: (at: string) => void, rings?: Record<string, unknown>, ask?: (q: string) => Promise<{ at?: { id: string, step: number } | null, error?: string }>, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
 export function mountDocs(host, o) {
   /** @param {string} text @param {string} cls @param {() => void} fn */
   const button = (text, cls, fn) => { const b = make('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -43,6 +43,22 @@ export function mountDocs(host, o) {
   const home = button('All tutorials', 'docs-btn docs-home', () => open(''));
   const search = make('input', 'docs-search'); search.type = 'search'; search.placeholder = 'Search the tutorials'; search.setAttribute('aria-label', 'Search the tutorials');
   bar.append(home, search);
+  // A question: the button sends it, with the tutorials' text, to the farm's model (ask.mjs); the field alone searches here and sends nothing.
+  const said = make('p', 'docs-said'); said.setAttribute('role', 'status'); const tell = (/** @type {string} */ text) => { said.textContent = text; };
+  if (o.ask) {
+    const put = o.ask; search.placeholder = 'Search, or ask a question'; search.maxLength = 400;
+    const b = button('Ask', 'docs-btn docs-ask', () => {
+      const q = search.value.trim(); if (!q) { search.focus(); return; }
+      b.disabled = true; tell('The farm’s model looks for the right tutorial…');
+      void put(q).catch((e) => ({ error: String((e && e.message) || e), at: null })).then(({ at, error }) => {
+        b.disabled = false; if (search.value.trim() !== q) { tell(''); return; }   // another question is being written: this answer is late
+        if (error || !at) { tell(error || `No tutorial answers “${q}”.`); return; }
+        search.value = ''; root.classList.remove('is-searching'); open(at.id, at.step);
+        tell(`“${q}”: ${at.step ? `step ${at.step} of this tutorial` : 'this tutorial'}. The farm’s model chose it, and it can be wrong.`);
+      });
+    });
+    b.title = 'Your question and the text of these tutorials go to the farm’s model, which finds the right one. Nothing is kept.'; bar.append(b);
+  }
   if (o.detach) { const b = button('Open in a window', 'docs-btn', o.detach); b.title = 'The tutorials beside the app: a small window that stays in front'; bar.append(b); }
   if (o.pin) {
     const label = make('label', 'docs-pin'); const box = make('input'); box.type = 'checkbox'; box.checked = true; box.addEventListener('change', () => o.pin && o.pin(box.checked));
@@ -52,7 +68,7 @@ export function mountDocs(host, o) {
   const list = make('nav', 'docs-list'); list.setAttribute('aria-label', 'Tutorials');
   const page = make('article', 'docs-page'); page.tabIndex = -1;
   const body = make('div', 'docs-body'); body.append(list, page);
-  root.append(bar, body); host.replaceChildren(root);
+  root.append(bar, said, body); host.replaceChildren(root);
 
   let now = '';
   function paintList() {
@@ -107,14 +123,15 @@ export function mountDocs(host, o) {
     kids.push(foot); page.replaceChildren(...kids);
   }
 
-  function open(/** @type {string} */ id) {
-    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now);
+  function open(/** @type {string} */ id, step = 0) {
+    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now); tell('');
     root.classList.toggle('is-first', !t);
     if (t) one(t); else first();
     page.scrollTop = 0; paintList();
+    const li = step ? page.querySelector(`.docs-steps > li:nth-child(${step})`) : null; if (li) { li.setAttribute('aria-current', 'step'); li.scrollIntoView({ block: 'center' }); }
     const at = list.querySelector('[aria-current]'); if (at) at.scrollIntoView({ block: 'nearest' });
   }
-  search.addEventListener('input', () => { root.classList.toggle('is-searching', !!search.value.trim()); paintList(); });
+  search.addEventListener('input', () => { tell(''); root.classList.toggle('is-searching', !!search.value.trim()); paintList(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const big = page.querySelector('.is-large'); if (big) big.classList.remove('is-large'); } });
   open(last());
   return { open, current: () => now, refresh: () => open(last()) };
