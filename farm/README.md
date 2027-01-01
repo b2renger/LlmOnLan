@@ -1572,13 +1572,15 @@ before you give it:
   farms that run Basalt, with Qwen4 35B-A3B and Muse Glimmer 1.5. Six small tasks, each done twice on each model, came right; one try was cut by
   our own test guard and done again. It is slower than LOL Vibe: a little over two minutes a task, against about one. Ollama, llama.cpp, vLLM and
   Strata were not tried with it, nor was the panel in VS Code: its labels were read in the files of version 4.1.30.
-- **As installed, it changes files without asking** (read in 4.1.30's program; its documentation says the contrary). The
-  person clears *Edit files* under *Auto-approve*. Commands wait for a yes. **The command-line version accepts everything by
+- **As installed, it reads and changes files, in the open folder or outside it, and opens web pages, without asking** (read in
+  4.1.30's program; its documentation says the contrary). The person clears *Edit files* and *Fetch web content* under
+  *Auto-approve*, and *Read files* if it matters. Commands wait for a yes. **The command-line version accepts everything by
   itself:** it is not for students.
 - **Its future is not sure.** Its company [joins Replit](https://docs.cline.bot/joining-replit), no new account is given
   since 16 December 2026, and no page found says who will maintain it. A farm needs no account, and the program goes on.
 - **What leaves the computer:** the command line asks `data.cline.bot` at each start, statistics off or not, with a number made
   from the computer and nothing of the chat (measured). The extension contacts more addresses of its maker (read, not measured).
+  A web page that Cline opens sees the person's computer. What it reads goes to the farm's model, like every message.
 
 **Claude Code in VS Code** works too, and [Anthropic does not support it](https://code.claude.com/docs/en/llm-gateway) on a farm. Its
 address is `http://<farm>:4000`, *without* `/v1`, and it needs a file of settings:

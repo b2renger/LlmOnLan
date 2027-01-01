@@ -197,7 +197,7 @@ async function main() {
             return { written: false, asks: false };
         };
         result.asInstalled = await ask('first.html'); say(`as installed: ${JSON.stringify(result.asInstalled)}`); await sleep(2500); await shot('4-as-installed');
-        await click('[aria-label="Open auto-approve settings"]', 'css'); await sleep(500); result.editFilesAsInstalled = await tick('Edit files', false); await shot('5-auto-approve', [[5, await at('text', 'Edit files')]]);
+        await click('[aria-label="Open auto-approve settings"]', 'css'); await sleep(500); result.editFilesAsInstalled = await tick('Edit files', false); result.webAsInstalled = await tick('Fetch web content', false); await shot('5-auto-approve', [[5, await at('text', 'Edit files')], [5, await at('text', 'Fetch web content')]]);
         await click('[aria-label="Close auto-approve settings"]', 'css');
         result.withoutEditFiles = await ask('second.html'); say(`"Edit files" cleared: ${JSON.stringify(result.withoutEditFiles)}`); await sleep(800);
         if (result.withoutEditFiles.asks) { await shot('6-save', [[6, await at('text', 'Save')]]); await click('Save'); await sleep(2500); result.savedAfterYes = fs.existsSync(path.join(PROJECT, 'second.html')); }
