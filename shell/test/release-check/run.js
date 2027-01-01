@@ -78,7 +78,8 @@ const CDP = Number(arg('--cdp', '9371'));
 // Chromium stops drawing a window that another one covers, and LOL Vibe's panels start only on a drawn page: with a
 // person at this computer the new project form never came (2026-12-29, the page `hidden` from second 6, as if covered by
 // another window). The same three switches as page-window-e2e.cjs.
-const DRAWN = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
+const DRAWN = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling',
+    ...(process.env.LOL_HARNESS_NO_GPU === '1' ? ['--disable-gpu'] : [])];      // an early look while the graphics card is another program's
 const KEEP = process.argv.includes('--keep');
 // --endpoint-only (the owner's Mac, 2026-12-17): the client knows the farm only as the endpoint it last used, as a laptop
 // on another subnet does (no beacon heard, no sweep, no manual entry). The farm must still count it as a client: its
@@ -544,6 +545,36 @@ async function main() {
             result.agentRun = { status: run.status, said: run.text, ran: /→ run .*✓/.test(run.log) };
             if (!result.agentRun.ran || !run.text.includes('62615533')) result.errors.push(`"Let the agent run its code": ${JSON.stringify(result.agentRun)}; its steps: ${run.log.slice(-300)}`);
             log(`the agent ran its code: ${result.agentRun.ran}, it said "${run.text.slice(0, 80)}"`);
+            // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2, Windows), by real clicks: what holds a command is started here from the
+            // packed client. One command writes in the project, then beside it: after the yes only the first file is there. Then a No, and a Stop.
+            if (process.platform === 'win32') {
+                const press = async (sel) => {
+                    const [x, y] = await until(`something to press at ${sel}`, `(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].pop(); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.x + r.width / 2, y = r.y + r.height / 2; const top = document.elementFromPoint(x, y); return r.width && top && e.contains(top) ? [x, y] : null; })()`, 60000);
+                    for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+                };
+                /** Ask for one command, wait for its question, press `answer`; → the card at the end of the reply. */
+                const asks = async (command, answer) => {
+                    const n = await ev(`document.querySelectorAll('.chat-msg.assistant').length`);
+                    await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, ${JSON.stringify(`Call your tool command once, with exactly this command and not a word changed: ${command} Then say in one line what it printed. If it did not run, do not ask again.`)}); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+                    const shown = await until('the question before a command', `(() => { const c = document.querySelector('.chat-cmd[data-state="asked"]'); const b = c && c.querySelector('button[data-say="yes"]'); return b && !b.disabled ? c.querySelector('.chat-cmd-text').textContent : null; })()`, 240000);
+                    await press(answer);
+                    const end = await until('the end of that reply', `(() => { const r = document.querySelectorAll('.chat-msg.assistant')[${n}]; const st = r && r.getAttribute('data-status'); const c = r && r.querySelector('.chat-cmd'); return st && st !== 'streaming' && c ? { status: st, how: (c.querySelector('.chat-cmd-how') || c).textContent, printed: (c.querySelector('.chat-cmd-out') || { textContent: '' }).textContent } : null; })()`, 240000);
+                    return { shown, ...end };
+                };
+                await press('#lolchat .chat-proj-more'); await press('#lolchat .chat-proj-cmd');
+                await until('the switch of the commands on', `document.querySelector('#lolchat .chat-proj-cmd').getAttribute('aria-pressed') === 'true' || null`, 60000);
+                await press('#lolchat .chat-proj-more');
+                const mark = require('crypto').randomBytes(4).toString('hex'); const inside = path.join(projects, String(bound.id)); const yes = '.chat-cmd[data-state="asked"] button[data-say="yes"]';
+                const ran = await asks(`Set-Content made-${mark}.txt (7919 * 7907); Get-Content made-${mark}.txt; Set-Content ../beside-${mark}.txt x`, yes);
+                const no = await asks(`Set-Content no-${mark}.txt x`, '.chat-cmd[data-state="asked"] button[data-say="no"]');
+                const stop = await asks(`Set-Content stop-${mark}.txt x`, '#chat-stop');
+                const there = (d, n) => fs.existsSync(path.join(d, `${n}-${mark}.txt`));
+                result.commands = { ran, no: no.how, stop: stop.how, made: there(inside, 'made'), beside: there(projects, 'beside'), noMade: there(inside, 'no'), stopMade: there(inside, 'stop') };
+                const c = result.commands;
+                if (!ran.shown.includes(`../beside-${mark}.txt`)) result.errors.push(`commands: the model asked for something else, so the wall was not tried: ${ran.shown}`);
+                if (!c.made || !/62615533/.test(ran.printed) || c.beside || !ran.printed.includes(`beside-${mark}.txt`) || c.noMade || c.stopMade || no.how !== 'You said no.' || stop.how !== 'Not run: the reply was stopped.') result.errors.push(`"Let the agent run commands": ${JSON.stringify(c)}`);
+                log(`the agent's commands: one run after a yes (in the project ${c.made}, beside it ${c.beside}), one after a no (${c.noMade}), one stopped (${c.stopMade})`);
+            }
         }
         // The Computer: a Text box into an Instruction, run on the farm.
         await ev(`document.getElementById('view-computer').click(), true`);

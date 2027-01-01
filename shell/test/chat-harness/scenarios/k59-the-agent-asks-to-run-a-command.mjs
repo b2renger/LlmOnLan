@@ -57,10 +57,10 @@ export default [
         async run(/** @type {any} */ h) {
             await h.fresh({ refreshMs: 500 });
             await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
-            // Built, and not offered before the owner's word (projects/offered.mjs): no switch at all. Then the word is given here, for the rest.
+            // What is not offered (projects/offered.mjs) has no switch at all. Then the client as people have it: the word is not given here.
+            await h.eval(async () => { (await import(new URL('../../renderer/chat/projects/offered.mjs', location.href).href)).offered.commands = false; return true; });
             await project(h, 'Nothing offered'); h.eq(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-proj-cmd, #lolchat .chat-proj-cmd-list-btn')].map((b) => /** @type {HTMLElement} */ (b).hidden)), [true, true]);
-            await h.fresh({ refreshMs: 500 }); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));      // a page that never said no: as the client is the day it is offered
-            await h.eval(async () => { (await import(new URL('../../renderer/chat/projects/offered.mjs', location.href).href)).offered.commands = true; return true; });
+            await h.fresh({ refreshMs: 500 }); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
             const id = await project(h, 'commands');
             const dir = path.join(h.tmpDir, 'projects', id);
             const outside = path.join(h.tmpDir, 'outside.txt');
@@ -85,7 +85,7 @@ export default [
             h.eq(early, [true, true], 'not at once');
             const q = await asks(h);
             h.eq(q.text, "Set-Content made.txt 'by a command'; Get-Content made.txt⏎\nSet-Content ..\\..\\outside.txt x # ⟨U+202E⟩txt");
-            h.assert(/^The agent asks to run a command in commands/.test(q.all) && /What it says it is for: to see/.test(q.all) && /It can read any file of yours and use the internet\. LlmOnLan keeps it from changing files outside this project\./.test(q.all), q.all);
+            h.assert(/^The agent asks to run a command in commands/.test(q.all) && /What it says it is for: to see/.test(q.all) && /It can read any file of yours and use the internet\. LlmOnLan keeps it from changing files outside this project\. This does not hold for a program that is already open, like Blender or Docker, or for a file that also has a name in this project\./.test(q.all), q.all);
             h.eq(q.live, 'Waiting for your answer: may it run this command?');
             h.eq(await h.eval(() => (document.activeElement && document.activeElement.closest('.chat-cmd') ? 'on the card' : 'not on it')), 'not on it');
             await h.input.click('#chat-input'); await h.input.key('Enter');

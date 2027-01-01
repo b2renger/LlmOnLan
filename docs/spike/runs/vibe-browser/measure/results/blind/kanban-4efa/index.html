@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanban Board</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f0f2f5; margin: 20px; }
+  h1 { margin: 0 0 16px; }
+  .board { display: flex; gap: 16px; }
+  .column { background: #e2e4e9; border-radius: 8px; padding: 12px; width: 300px; }
+  .column h2 { margin: 0 0 10px; font-size: 16px; text-transform: uppercase; color: #555; }
+  .cards { min-height: 60px; display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 6px; padding: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.15); cursor: grab; touch-action: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card.dragging { opacity: .4; }
+  .card button { border: none; background: none; color: #c00; cursor: pointer; font-size: 16px; }
+  form { margin-top: 10px; display: flex; gap: 6px; }
+  form input { flex: 1; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+  form button { padding: 6px 12px; border: none; background: #3b82f6; color: #fff; border-radius: 4px; cursor: pointer; }
+  .column.over { outline: 2px dashed #3b82f6; }
+  @media (max-width: 700px) {
+    .board { flex-direction: column; }
+    .column { width: auto; }
+  }
+</style>
+</head>
+<body>
+<h1>Kanban Board</h1>
+<div class="board" id="board"></div>
+
+<script>
+const COLUMNS = ['To do', 'Doing', 'Done'];
+// ponytail: localStorage persistence, whole board rewritten on every change — fine for a small group board
+let cards = JSON.parse(localStorage.getItem('kanban') || '[]'); // [{id, text, col}]
+
+function save() { localStorage.setItem('kanban', JSON.stringify(cards)); }
+
+// pointer-event drag: works with mouse AND touch (HTML5 draggable does not fire on phones)
+let ghost = null;
+
+function startDrag(d, card) {
+  let startX = 0, startY = 0, offsetX = 0, offsetY = 0, dragging = false;
+
+  function columnAt(x, y) {
+    const under = document.elementFromPoint(x, y);
+    return under && under.closest ? under.closest('.column') : null;
+  }
+  function clearOver() { document.querySelectorAll('.column.over').forEach(c => c.classList.remove('over')); }
+
+  function onMove(e) {
+    if (!dragging) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) < 6) return; // small move = click, not drag
+      dragging = true;
+      const r = d.getBoundingClientRect();
+      ghost = d.cloneNode(true);
+      ghost.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;z-index:10;pointer-events:none;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3);`;
+      document.body.appendChild(ghost);
+      d.classList.add('dragging');
+    }
+    e.preventDefault();
+    ghost.style.left = (e.clientX - offsetX) + 'px';
+    ghost.style.top = (e.clientY - offsetY) + 'px';
+    clearOver();
+    const colEl = columnAt(e.clientX, e.clientY);
+    if (colEl) colEl.classList.add('over');
+  }
+
+  function onUp(e) {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    clearOver();
+    if (!dragging) return;
+    dragging = false;
+    ghost.remove(); ghost = null;
+    d.classList.remove('dragging');
+    const colEl = columnAt(e.clientX, e.clientY);
+    if (colEl) {
+      const c = cards.find(x => x.id === card.id);
+      if (c && c.col !== colEl.dataset.col) { c.col = colEl.dataset.col; save(); render(); }
+    }
+  }
+
+  d.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return; // let the delete button be a normal click
+    startX = e.clientX; startY = e.clientY;
+    const r = d.getBoundingClientRect();
+    offsetX = e.clientX - r.left; offsetY = e.clientY - r.top;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
+}
+
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  COLUMNS.forEach(col => {
+    const el = document.createElement('div');
+    el.className = 'column';
+    el.dataset.col = col;
+    el.innerHTML = `<h2>${col} <span>(${cards.filter(c => c.col === col).length})</span></h2>`;
+    const list = document.createElement('div');
+    list.className = 'cards';
+    cards.filter(c => c.col === col).forEach(card => {
+      const d = document.createElement('div');
+      d.className = 'card';
+      d.dataset.id = card.id;
+      const span = document.createElement('span');
+      span.textContent = card.text;
+      const del = document.createElement('button');
+      del.textContent = '✕';
+      del.title = 'Delete card';
+      del.onclick = () => { cards = cards.filter(c => c.id !== card.id); save(); render(); };
+      d.append(span, del);
+      startDrag(d, card);
+      list.appendChild(d);
+    });
+    el.appendChild(list);
+
+    const form = document.createElement('form');
+    form.innerHTML = `<input name="text" placeholder="New card…" required><button type="submit">Add</button>`;
+    form.onsubmit = e => {
+      e.preventDefault();
+      cards.push({ id: Date.now() + Math.random(), text: form.text.value.trim(), col });
+      save(); render();
+    };
+    el.appendChild(form);
+    board.appendChild(el);
+  });
+}
+render();
+</script>
+</body>
+</html>

@@ -241,7 +241,6 @@ const scenes = {
     },
     // A page, its pictures, and a folder that must not be in the archive. One yes for each command it asks; the archive must be right: that is the check. On Windows only.
     async commands(c) {
-        await c.w.ev(async () => { (await import(new URL('./chat/projects/offered.mjs', location.href).href)).offered.commands = true; });      // it waits for the owner's word
         await newProject(c, 'Affiche'); const read = (n) => require('fs').readFileSync(require('path').join(c.files, n)).toString('base64');
         await c.w.ev(async (pics) => {
             const id = window.LolChat.debug.project.state().projectId; const p = window.lol.projects;
