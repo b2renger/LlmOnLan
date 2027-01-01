@@ -38,6 +38,8 @@ touch $S/evening/presets/stop
 # 4. One model (mistral-5-nano, or muse-glimmer-1.5-30b with CARDS="24:8:1:8 12:8:1:8 8:4:1:4 8:2:1:2"). About 45 minutes each (an estimate). ROOT is a folder where the farm's own setup put the model.
 LOL_SCRATCH=$S STRATA_MODEL=mistral-5-nano STRATA_ROOT=$ROOT CARDS="24:4:1:4 12:4:1:4 8:4:1:4 8:2:1:2" QUALITY=1 FRENCH=24 node docs/spike/runs/closed-farm/strata.mjs $OUT
 for m in refuse control proof; do STRATA_MODEL=mistral-5-nano node docs/spike/runs/closed-farm/strata-disk.mjs $ROOT $m $OUT; done   # no control for Glimmer: its engine writes nothing
+# "Leave room for other programs", on a card held to 16 GB with 0, 4 and 6 GB left: what stays free while it answers, how much slower it is, and another program (hold_card.py) that takes the room meanwhile. About 22 minutes (an estimate).
+LOL_SCRATCH=$S STRATA_ROOT=$ROOT ROOM="32768:2:0 32768:2:4 32768:2:6 524288:1:0 524288:1:4 524288:1:6" node docs/spike/runs/closed-farm/strata.mjs $OUT
 # The panel's side of it, without a card or a model, at any hour: the three models through a real `lol up`, with a stand-in. About a minute.
 node docs/spike/runs/closed-farm/strata-models.mjs $OUT
 ```
