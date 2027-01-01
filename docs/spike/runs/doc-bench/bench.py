@@ -36,7 +36,8 @@ OWUI_FILES = {
 # What the client sets (docs/context/owui-contract.md) and the farm's search model asks for (farm/src/embed.js).
 CHUNK, OVERLAP = 1024, 100
 QUERY, DOC = "task: search result | query: ", "title: none | text: "
-RUNS = 3
+RUNS = int(os.environ.get("DOC_BENCH_RUNS", 3))
+AT_ONCE = int(os.environ.get("DOC_BENCH_AT_ONCE", 2))   # requests to the farm at the same time
 sha = lambda b: hashlib.sha256(b if isinstance(b, bytes) else b.encode("utf-8")).hexdigest()
 
 
@@ -265,7 +266,7 @@ def ask(work, label, url, only=None):
             have[f"{sha(json.dumps(m))}/{r}"] = {"q": i, **a}
             save(path, have)
             print(f"{i} {r + 1} {a['s']}s {a['finish']} {a['usage'] and a['usage'].get('prompt_tokens')}+{a['usage'] and a['usage'].get('completion_tokens')}", flush=True)
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         list(pool.map(one, sorted(todo, key=lambda j: j[:2])))
     print("asked", len(todo))
 
@@ -322,7 +323,7 @@ def judge(work, label, url):
         with lock:
             seen[job[0]] = {"ok": last[-1] == "JUSTE" if last else None, "why": a, "body": job[1]}
             save(path, seen)
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
         list(pool.map(one, todo))
     print("judged", len(todo))
 
@@ -332,10 +333,10 @@ def score(work, *labels):
     for l in labels:
         v = verdicts(work, l)
         res[l] = n = {i: sum(bool(x["ok"]) for x in a) for i, a in v.items()}
-        print(f"\n{l}: right at least 2 times of 3: {sum(x >= 2 for x in n.values())} of {len(n)} questions; answers right: {sum(n.values())} of {sum(map(len, v.values()))}; "
+        print(f"\n{l}: right more than half of {RUNS} times: {sum(2 * x > RUNS for x in n.values())} of {len(n)} questions; answers right: {sum(n.values())} of {sum(map(len, v.values()))}; "
               f"by the rule {sum(x['by'] == 'rule' for a in v.values() for x in a)}, by the reader {sum(x['by'] == 'reader' for a in v.values() for x in a)}, not judged {sum(x['ok'] is None for a in v.values() for x in a)}")
-        print("  " + "  ".join(f"{k} {sum(n.get(q['id'], 0) >= 2 for q in QUESTIONS if q['kind'] == k)}/{sum(q['kind'] == k for q in QUESTIONS)}" for k in ("direct", "passages", "documents", "words", "none")))
-        print("  below 3 of 3:", {i: x for i, x in n.items() if x < 3})
+        print("  " + "  ".join(f"{k} {sum(2 * n.get(q['id'], 0) > RUNS for q in QUESTIONS if q['kind'] == k)}/{sum(q['kind'] == k for q in QUESTIONS)}" for k in ("direct", "passages", "documents", "words", "none")))
+        print(f"  below {RUNS} of {RUNS}:", {i: x for i, x in n.items() if x < RUNS})
     for other in labels[1:]:
         print(f"{labels[0]} -> {other}:", {i: (res[labels[0]][i], x) for i, x in res[other].items() if x != res[labels[0]].get(i)})
 
