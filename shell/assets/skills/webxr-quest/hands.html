@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A stage on your table</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #e6ddd2; } canvas { display: block; }
+#bar { position: fixed; inset: auto 16px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 16px system-ui, sans-serif; color: #fff; }
+#bar button { font: inherit; padding: 12px 20px; cursor: pointer; }
+#say { background: #000b; padding: 8px 12px; } #say:empty { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }
+</script>
+</head>
+<body>
+<div id="bar"><span id="say" role="status"></span></div>
+<script type="module">
+// A stage designer's model on a real table, used with bare hands (Meta Quest 3, WebXR, three.js):
+//   pinch a piece                         take it, carry it, open the fingers: it stands where it is put
+//   pinch the wood                        take the whole model
+//   pinch with both hands                 make the model bigger, turn it; or one piece, when both hold it
+//   touch a button with a finger          another light, or start again; the person in red, touched, jumps
+//   an open palm over the front           the footlights wake up
+// Controllers do it with their ray, the mouse on a screen. Part 1 is the scene: change it. Parts 2, 3 and 4 work for any scene: keep them.
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+const WORDS = {
+  lights: ["Morning", "Noon", "Evening", "Night"], again: "Start again",
+  screen: "Drag a piece to move it. Drag beside it to turn around the model. The two buttons work too.",
+  ar: "Enter in mixed reality", vr: "Enter in VR", depth: "Depth: on. Your hands can hide the model.", noDepth: "Depth: off. Allow this site's spatial data, then enter again.",
+};
+const V = (x, y, z) => new THREE.Vector3(x, y, z), tint = new THREE.Color();
+
+// ============================== 1. THE SCENE ==============================
+// 1 unit is 1 metre. `model` holds all that two hands turn and make bigger: its y = 0 is the table, its middle is x = z = 0.
+// Build each piece standing on its own y = 0, in its middle: it then stands well wherever it is put down.
+// Parts 2 to 4 use these names, keep them: scene, model, room, RADIUS, takes, buttons, touches, nears, facing, solids, handle, back, everyFrame.
+const scene = new THREE.Scene(), model = new THREE.Group(), room = new THREE.Group();   // room: what only a screen and VR need
+scene.add(model, room);
+const RADIUS = 0.24;                       // of the model: all of it must be on the table
+const takes = [], buttons = [], touches = [], nears = [];
+let facing = 0;                            // which way the person looked when the headset was entered
+/** The fingers can take this mesh or group. Its place in the model, how much it is turned; floats: true, it stays in the air where it is left. */
+function take(mesh, x, y, z, turn = 0, floats = false) {
+  mesh.userData = { home: [x, y, z, turn], floats };
+  takes.push(mesh); model.add(mesh); mesh.position.set(x, y, z); mesh.rotation.y = turn;
+  return mesh;
+}
+/** A finger presses this mesh, a cap 12 mm high lying flat in its parent: act() is called. */
+function button(mesh, act) { mesh.userData.rest = mesh.position.clone(); buttons.push({ mesh, act, press: 0 }); }
+/** A fingertip comes into this mesh: act() is called, once each time. */
+function touch(mesh, act) { touches.push({ mesh, act }); }
+/** At each frame act(n) is called: n goes from 0 to 1 when an open palm comes near. */
+function near(mesh, act) { nears.push({ mesh, act, n: 0 }); }
+
+// A headset draws all of it twice, 72 times a second. A mesh is one order to the graphics chip, so the parts of a piece are joined in
+// one mesh, with their colours kept in their points. This scene: about 70 orders and 50,000 triangles a frame, both eyes and the shadow.
+/** A shape of one colour, or of two (its foot, its top); a little darker near the foot, as if it stood in its own shade. */
+function paint(shape, colour, top = colour) {
+  const g = shape.index ? shape.toNonIndexed() : shape, p = g.attributes.position, c = new THREE.Color(), out = [];
+  g.computeBoundingBox();
+  for (let i = 0; i < p.count; i++) {
+    c.set(colour).lerp(tint.set(top), p.getY(i) / g.boundingBox.max.y).multiplyScalar(0.72 + 0.28 * THREE.MathUtils.clamp(p.getY(i) / 0.035, 0, 1));
+    out.push(c.r, c.g, c.b);
+  }
+  return g.setAttribute("color", new THREE.Float32BufferAttribute(out, 3));
+}
+/** One mesh, of one or several painted shapes. */
+function piece(...shapes) {
+  const mesh = new THREE.Mesh(mergeGeometries(shapes), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 }));
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
+/** An outline cut in a board. */
+const cut = (shape, thick) => new THREE.ExtrudeGeometry(shape, { depth: thick, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 2, curveSegments: 20 }).translate(0, 0, -thick / 2);
+/** A shape turned on a lathe: [radius, height] from its foot to its top. */
+const lathe = (points, n = 32) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), n);
+
+// What does not move: the wood, the floor in terrazzo, the five boards of the set, each with a door or a round window.
+const FLOOR = 0.0185;
+const wood = new THREE.Mesh(lathe([[0, 0], [0.235, 0], [0.24, 0.004], [0.24, 0.014], [0.236, 0.018], [0, 0.018]], 96), new THREE.MeshStandardMaterial({ color: "#b98a5c", roughness: 0.6 }));
+const terrazzo = document.createElement("canvas"), pen = terrazzo.getContext("2d");
+terrazzo.width = terrazzo.height = 1024;
+pen.fillStyle = "#efe4d2"; pen.fillRect(0, 0, 1024, 1024);
+for (let i = 0; i < 3800; i++) {
+  pen.fillStyle = ["#d9937a", "#9db8a8", "#e2bf78", "#ffffff", "#b58c77", "#d3c8b6", "#fbf4e8"][i % 7];
+  pen.beginPath(); pen.ellipse(Math.random() * 1024, Math.random() * 1024, 1.5 + Math.random() * 4, 1 + Math.random() * 2.5, Math.random() * 3, 0, 7); pen.fill();
+}
+const picture = new THREE.CanvasTexture(terrazzo);
+picture.colorSpace = THREE.SRGBColorSpace; picture.anisotropy = 8;
+const ground = new THREE.Mesh(new THREE.CircleGeometry(0.228, 96).rotateX(-Math.PI / 2).translate(0, FLOOR, 0), new THREE.MeshStandardMaterial({ map: picture, roughness: 0.55 }));
+function board(w, h, hole, size, y) {
+  const s = new THREE.Shape().moveTo(-w / 2, 0);
+  if (hole === "door") s.lineTo(-size, 0).lineTo(-size, y).absarc(0, y, size, Math.PI, 0, true).lineTo(size, 0);
+  s.lineTo(w / 2, 0).lineTo(w / 2, h).lineTo(-w / 2, h).closePath();
+  if (hole === "window") s.holes.push(new THREE.Path().absarc(0, y, size, 0, Math.PI * 2));
+  return cut(s, 0.006);
+}
+const walls = piece(...[   // the colours of the foot and of the top, the height, the opening: its size, and how high it is
+  ["#cf7358", "#f0bfa2", 0.135, "door", 0.02, 0.05], ["#e3a488", "#f6dcc6", 0.17, "window", 0.022, 0.115], ["#b9523c", "#eba486", 0.21, "door", 0.032, 0.095],
+  ["#e3a488", "#f6dcc6", 0.17, "window", 0.022, 0.085], ["#cf7358", "#f0bfa2", 0.135, "door", 0.02, 0.05],
+].map(([foot, top, h, hole, size, y], i) => {
+  const turn = (i - 2) * 0.5;
+  return paint(board(0.0985, h, hole, size, y), foot, top).rotateY(-turn).translate(Math.sin(turn) * 0.195, FLOOR, -Math.cos(turn) * 0.195);
+}));
+wood.castShadow = wood.receiveShadow = ground.receiveShadow = true;
+model.add(wood, ground, walls);
+const solids = [wood, ground, walls];      // what a piece can stand on, besides the other pieces
+const handle = wood;                       // pinched, it takes the whole model; null: only both hands can
+
+// The pieces that one takes.
+const arch = (R, r, y) => cut(new THREE.Shape().moveTo(-R, 0).lineTo(-R, y).absarc(0, y, R, Math.PI, 0, true).lineTo(R, 0).lineTo(r, 0).lineTo(r, y).absarc(0, y, r, 0, Math.PI, false).lineTo(-r, 0).closePath(), 0.022);
+function stairs(n, rise, tread, wide) {
+  const s = new THREE.Shape().moveTo(0, 0);
+  for (let i = 0; i < n; i++) s.lineTo(i * tread, (i + 1) * rise).lineTo((i + 1) * tread, (i + 1) * rise);
+  return cut(s.lineTo(n * tread, 0).closePath(), wide).translate(-n * tread / 2, 0, 0).rotateY(Math.PI / 2);
+}
+const column = (h) => lathe([[0, 0], [0.0155, 0], [0.0155, 0.005], [0.0115, 0.008], [0.0105, 0.012], [0.0098, h * 0.5], [0.0088, h - 0.011], [0.0115, h - 0.007], [0.0145, h - 0.005], [0.0145, h], [0, h]]);
+const leaves = (h) => lathe(Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [h * 0.155 * Math.sin(Math.PI * t ** 0.62) ** 0.85 + 1e-5, 0.014 + t * (h - 0.014)]; }), 20);
+const tree = (h) => piece(paint(lathe([[0.0028, 0], [0.0024, 0.02]], 8), "#6b4a35"), paint(leaves(h), "#35604a", "#5b8a68"));
+take(piece(paint(stairs(5, 0.011, 0.013, 0.07), "#e0ab4e")), 0, FLOOR, -0.1);
+take(piece(paint(column(0.115), "#f3eadb")), -0.085, FLOOR, -0.045);
+take(piece(paint(column(0.08), "#f3eadb")), 0.088, FLOOR, -0.075);
+take(piece(paint(new THREE.SphereGeometry(0.021, 36, 24).translate(0, 0.021, 0), "#f6efe0")), 0.088, FLOOR + 0.08, -0.075);   // on the small column
+take(piece(paint(arch(0.036, 0.024, 0.04), "#b9553f")), 0.125, FLOOR, 0.035, -0.5);
+take(piece(paint(new THREE.CylinderGeometry(0.037, 0.037, 0.005, 56).rotateX(Math.PI / 2).translate(0, 0.041, 0), "#e6b450"), paint(new THREE.BoxGeometry(0.026, 0.005, 0.018).translate(0, 0.0025, 0), "#a9745b")), -0.14, FLOOR, 0.045, -0.35);
+take(tree(0.125), -0.15, FLOOR, -0.06); take(tree(0.095), -0.172, FLOOR, -0.012); take(tree(0.11), 0.165, FLOOR, -0.04);
+const somebody = take(piece(   // for the scale: a red coat, a head, a hat
+  paint(lathe([[0, 0], [0.0125, 0], [0.0095, 0.014], [0.0052, 0.03], [0.0035, 0.036], [0, 0.037]], 24), "#b3261e"), paint(new THREE.SphereGeometry(0.0052, 18, 12).translate(0, 0.041, 0), "#f0c9a8"),
+  paint(lathe([[0, 0.0435], [0.0095, 0.0435], [0.0095, 0.0445], [0.0045, 0.0452], [0.004, 0.0495], [0, 0.05]], 20), "#26323f")), 0.028, FLOOR, 0.06);
+touch(somebody, () => jump(somebody, 0.35));
+
+// The light: one sun with a soft shadow, and the sky. A headset has no time for a second shadow.
+const sky = new THREE.HemisphereLight("#fff", "#999", 1), sun = new THREE.DirectionalLight("#fff", 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.normalBias = 0.0015;
+Object.assign(sun.shadow.camera, { near: 0.1, far: 3 });
+scene.add(sky, sun, sun.target);
+const TIMES = [   // the sun: its colour, its strength, where it comes from. The sky: above, below, its strength. What is behind.
+  ["#ffdcb4", 2.9, [-0.62, 0.72, 0.62], "#dfe9f3", "#d9b9a4", 1.7, "#e6ddd2"], ["#fff6e8", 3, [0.28, 1, 0.5], "#f1f5f8", "#d8c6b4", 1.8, "#e9e6df"],
+  ["#ff9a5e", 3.6, [0.8, 0.38, 0.5], "#c3a9d2", "#b4705c", 1.4, "#e3b094"], ["#8fa9ff", 1.4, [-0.4, 0.8, 0.6], "#41538f", "#1e2442", 1, "#1b2340"]];
+let time = 0;
+const back = new THREE.Color(TIMES[0][6]), from = V(...TIMES[0][2]);   // `back`: the colour behind everything, on a screen and in VR
+
+// The footlights: each wakes up under a palm, and together they light the set from below.
+const warm = new THREE.PointLight("#ffb25e", 0, 1.2), awake = [0, 0, 0, 0, 0], around = (i) => [Math.sin((i - 2) * 0.3) * 0.212, FLOOR, Math.cos((i - 2) * 0.3) * 0.212];
+warm.position.set(0, 0.05, 0.15);
+model.add(warm, piece(...awake.map((_, i) => paint(lathe([[0, 0], [0.0095, 0], [0.0115, 0.005], [0.0095, 0.005], [0.008, 0.002], [0, 0.002]], 24), "#d8b06a").translate(...around(i)))));
+awake.forEach((_, i) => {
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 24, 16).translate(0, 0.0085, 0), new THREE.MeshStandardMaterial({ color: "#fff3df", emissive: "#ffa245", emissiveIntensity: 0, roughness: 0.4 }));
+  lamp.position.set(...around(i));
+  model.add(lamp);
+  near(lamp, (palm) => { const n = awake[i] = Math.max(palm, time === 3 ? 0.25 : 0); lamp.scale.setScalar(1 + 0.5 * n); lamp.material.emissiveIntensity = 3 * n; });
+});
+
+// The two buttons float beside the model and never change size. A finger needs 22 mm at least, and 12 mm between two.
+const desk = new THREE.Group(), rim = (x, y, a) => plate.absarc(x * 0.07, y * 0.033, 0.012, a * Math.PI / 2, (a + 1) * Math.PI / 2), plate = new THREE.Shape();
+rim(1, 1, 0); rim(-1, 1, 1); rim(-1, -1, 2); rim(1, -1, 3);   // a board with round corners
+desk.add(piece(paint(cut(plate, 0.006).rotateX(-Math.PI / 2).translate(0, 0.05, 0), "#4a3a33").translate(0, -0.053, 0)));
+scene.add(desk);
+/** A line of text lying flat: userData.text(words) changes it. */
+function label(w, h, words) {
+  const c = document.createElement("canvas"), x = c.getContext("2d"), map = new THREE.CanvasTexture(c);
+  c.width = 512; c.height = Math.round(512 * h / w); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true }));
+  mesh.userData.text = (text) => { x.clearRect(0, 0, c.width, c.height); x.font = `600 ${c.height * 0.6}px system-ui, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fbf1e2"; x.fillText(text, c.width / 2, c.height / 2, c.width * 0.96); map.needsUpdate = true; };
+  mesh.userData.text(words);
+  return mesh;
+}
+function addButton(x, colour, words, act) {
+  const cap = new THREE.Mesh(lathe([[0, 0], [0.023, 0], [0.023, 0.01], [0.0215, 0.012], [0, 0.012]], 40), new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.25, roughness: 0.5 })), name = label(0.072, 0.017, words);
+  cap.position.set(x, 0, -0.011); name.position.set(x, 0.0015, 0.029);
+  desk.add(cap, name);
+  button(cap, () => act(name));
+}
+addButton(-0.039, "#e0ab4e", WORDS.lights[0], (name) => { time = (time + 1) % TIMES.length; name.userData.text(WORDS.lights[time]); });
+addButton(0.039, "#8fae9b", WORDS.again, startAgain);
+
+// The table and the floor we draw, for a screen and for VR. In mixed reality the real ones are there, and only a shadow falls on them (part 4).
+const stuff = new THREE.MeshStandardMaterial({ color: "#d9c9b4", roughness: 0.9 });
+room.add(...[lathe([[0, -0.03], [0.67, -0.03], [0.7, -0.015], [0.69, 0], [0, 0]], 96), lathe([[0.3, -0.75], [0.3, -0.735], [0.05, -0.7], [0.04, -0.03]], 48), new THREE.CircleGeometry(5, 48).rotateX(-Math.PI / 2).translate(0, -0.75, 0)].map((g) => new THREE.Mesh(g, stuff)));
+room.children.forEach((m) => { m.receiveShadow = true; });
+room.position.set(0, 0.75, -0.55);         // the top of the table, 75 cm high
+
+/** At each frame: dt, the seconds since the last one. */
+function everyFrame(dt) {
+  const k = 1 - Math.exp(-4 * dt), [c, power, where, above, below, fill, behind] = TIMES[time], s = model.scale.x;   // the light goes to the chosen one, little by little
+  sun.color.lerp(tint.set(c), k); sun.intensity += (power - sun.intensity) * k;
+  sky.color.lerp(tint.set(above), k); sky.groundColor.lerp(tint.set(below), k); sky.intensity += (fill - sky.intensity) * k;
+  back.lerp(tint.set(behind), k); from.lerp(V(...where), k);
+  warm.intensity = 0.045 * s * s * awake.reduce((sum, n) => sum + n, 0);
+  sun.target.position.copy(model.position); sun.position.copy(from).normalize().multiplyScalar(1.5).add(model.position);
+  const eye = sun.shadow.camera, half = 0.42 * s;   // as fine a shadow as the size of the model allows
+  if (eye.right !== half) { eye.left = eye.bottom = -half; eye.right = eye.top = half; eye.updateProjectionMatrix(); }
+  desk.rotation.set(0.75, facing, 0, "YXZ");
+  desk.position.set(RADIUS * s + 0.1, 0.075, 0.13).applyAxisAngle(V(0, 1, 0), facing).add(model.position);
+}
+
+// ============================== 2. THE HANDS ==============================
+// A hand, a controller and the mouse are one and the same thing here: a `point` that takes, a `tip` that touches, a `palm` that comes near.
+// A hand gives them by its joints: WebXR names 25 of them. None is the palm: it is between the wrist and the middle finger.
+// A pinch with the palm turned to your face belongs to the headset (its menu; the left hand leaves the scene): ask nobody to do it.
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const hands = [], ray = new THREE.Raycaster(), box = new THREE.Box3(), a = V(), b = V(), q = new THREE.Quaternion(), ball = new THREE.Matrix4();
+const UP = V(0, 1, 0), SMALL = 0.4, BIG = 3;
+const newHand = (kind, ray = null) => { const h = { kind, ray, point: V(), tip: V(0, -9, 0), palm: V(0, -9, 0), turn: new THREE.Quaternion(), far: 0.5, closed: false, thing: null, over: null }; hands.push(h); return h; };
+
+function addHand(i) {
+  const h = newHand(""), aim = renderer.xr.getController(i), skeleton = renderer.xr.getHand(i);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, 0, -0.03), V(0, 0, -1)]), new THREE.LineBasicMaterial({ color: "#fff" }));
+  // VR shows these hands, balls along each finger. In mixed reality you see your own, and only the shadow of these falls on the model.
+  const skin = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshStandardMaterial({ color: "#e8d9cc", roughness: 0.7 }), 97);
+  skin.frustumCulled = false; skin.castShadow = true; skin.visible = line.visible = false;
+  aim.add(line); scene.add(aim, skeleton, skin);
+  aim.addEventListener("connected", (e) => { h.kind = e.data.hand ? "hand" : "controller"; h.ray = e.data.hand ? null : new THREE.Ray(); line.visible = !e.data.hand; });
+  aim.addEventListener("disconnected", () => { open(h); h.kind = ""; h.ray = null; h.tip.y = h.palm.y = -9; skin.visible = false; });
+  aim.addEventListener("selectstart", () => close(h));   // a pinch and a trigger are the same event
+  aim.addEventListener("selectend", () => open(h));
+  h.read = () => {
+    if (h.ray) { ray.setFromXRController(aim); h.ray.copy(ray.ray).at(h.far, h.point); aim.getWorldQuaternion(h.turn); return; }
+    const j = skeleton.joints, seen = h.kind === "hand" && !!j.wrist?.visible;
+    skin.visible = seen;
+    if (!seen) { h.tip.y = h.palm.y = -9; return; }   // out of sight: it touches nothing, and what it holds waits where it was
+    j["index-finger-tip"].getWorldPosition(h.tip);
+    j["thumb-tip"].getWorldPosition(h.point).lerp(h.tip, 0.5);
+    j["middle-finger-phalanx-proximal"].getWorldPosition(h.palm).lerp(j.wrist.getWorldPosition(a), 0.45);
+    j.wrist.getWorldQuaternion(h.turn);
+    skin.material.colorWrite = skin.material.depthWrite = !mixed;
+    let n = 0;   // the joints come in order: the wrist, 4 for the thumb, 5 for each finger
+    Object.values(j).forEach((joint, i, all) => {
+      const before = i === 0 ? joint : i === 1 || i % 5 === 0 ? all[0] : all[i - 1];
+      for (let k = i ? 0.25 : 1; k <= 1; k += 0.25) {
+        const r = THREE.MathUtils.lerp(before.jointRadius || 0.008, joint.jointRadius || 0.008, k);
+        skin.setMatrixAt(n++, ball.makeScale(r, r, r).setPosition(a.copy(before.position).lerp(joint.position, k)));
+      }
+    });
+    skin.count = n; skin.instanceMatrix.needsUpdate = true;
+  };
+}
+
+/** What is under the fingers, or at the end of a ray: a piece, the handle of the model (the whole model), or a button for a ray. */
+function under(h) {
+  if (h.ray) {
+    ray.ray.copy(h.ray);
+    const hit = ray.intersectObjects([...buttons.map((x) => x.mesh), ...takes, ...solids])[0], is = (mesh) => { for (let o = hit.object; o; o = o.parent) if (o === mesh) return true; };
+    if (!hit) return null;
+    h.far = hit.distance; h.point.copy(hit.point);
+    return buttons.find((x) => is(x.mesh)) || takes.find(is) || (h === mouse ? null : model);
+  }
+  let best = null, least = 0.025;   // 2.5 cm around the piece: a headset sees the fingers to a centimetre or so
+  for (const mesh of takes) {
+    box.setFromObject(mesh);
+    const d = box.distanceToPoint(h.point) + 0.1 * box.getCenter(a).distanceTo(h.point);
+    if (d < least) { least = d; best = mesh; }
+  }
+  return best || (handle && box.setFromObject(handle).distanceToPoint(h.point) < 0.02 ? model : null);
+}
+function close(h) {   // the fingers close
+  h.closed = true;
+  let thing = under(h);
+  if (thing?.act) { thing.press = 1; thing.act(); return; }
+  const other = hands.find((o) => o !== h && o.closed && (!o.thing || o.thing === model));
+  if (!thing && other) thing = model;   // both hands closed on nothing: they hold the model
+  if (!thing) return;
+  if (thing === model && other) other.thing = model;
+  h.thing = thing;
+  hold(thing);
+  if (h.ray) touches.find((x) => x.mesh === thing)?.act();
+}
+function open(h) {   // the fingers open
+  const thing = h.thing;
+  h.closed = false; h.thing = null;
+  if (thing) hold(thing);
+}
+/** Who holds this thing now, and from where: asked again each time a hand comes or goes. */
+function hold(thing) {
+  const u = thing.userData, by = hands.filter((h) => h.thing === thing);
+  u.by = by.length ? by.map((h) => ({ h, point: h.point.clone(), turn: h.turn.clone().invert() })) : null;
+  u.fall = null;
+  if (!u.by) { if (thing !== model) putDown(thing); return; }
+  scene.attach(thing);   // out of the model while it is held: the model can turn, the piece stays in the hand
+  u.was = { at: thing.position.clone(), turn: thing.quaternion.clone(), size: thing.scale.x };
+}
+/** A held thing follows: one hand carries it and turns it, two hands make it bigger too. */
+function carry(thing) {
+  const { by: [one, two], was } = thing.userData;
+  if (!two) {
+    if (thing === model) q.identity(); else q.copy(one.h.turn).multiply(one.turn);   // the model stays level
+    thing.position.copy(was.at).sub(one.point).applyQuaternion(q).add(one.h.point);
+    thing.quaternion.copy(q).multiply(was.turn);
+    return;
+  }
+  a.copy(two.point).sub(one.point); b.copy(two.h.point).sub(one.h.point);   // from one hand to the other: then, now
+  const size = THREE.MathUtils.clamp(was.size * b.length() / Math.max(0.01, a.length()), SMALL, BIG);
+  q.setFromAxisAngle(UP, Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x));
+  thing.quaternion.copy(q).multiply(was.turn);
+  thing.scale.setScalar(size);
+  a.copy(one.point).lerp(two.point, 0.5); b.copy(one.h.point).lerp(two.h.point, 0.5);   // the middle of the two hands: then, now
+  thing.position.copy(was.at).sub(a).applyQuaternion(q).multiplyScalar(size / was.size).add(b);
+}
+/** Let go: a piece stands up and falls on what is below it, the floor, another piece or the table. */
+function putDown(thing) {
+  box.setFromObject(thing).getCenter(a);
+  model.attach(thing);
+  if (thing.userData.floats) return;
+  ray.set(a, V(0, -1, 0));
+  const hit = ray.intersectObjects([...solids, ...takes.filter((m) => m !== thing && !m.userData.by)])[0];
+  b.set(0, 0, 1).applyQuaternion(thing.quaternion);
+  thing.userData.fall = { speed: 0, y: hit ? model.worldToLocal(hit.point).y : 0, turn: new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(b.x, b.z)) };
+}
+/** A piece leaves the ground by itself, and falls back. */
+function jump(mesh, speed) { const u = mesh.userData; if (!u.by && !u.fall) u.fall = { speed: -speed, y: mesh.position.y, turn: mesh.quaternion.clone() }; }
+/** Every piece in its first place, and the model as it was. */
+function startAgain() {
+  model.scale.setScalar(1); model.rotation.y = facing;
+  for (const mesh of takes) {
+    const u = mesh.userData, [x, y, z, turn] = u.home;
+    if (!u.by) { u.fall = null; model.add(mesh); mesh.position.set(x, y, z); mesh.rotation.set(0, turn, 0); mesh.scale.setScalar(1); }
+  }
+}
+
+/** The hands, at each frame. */
+function useHands(dt) {
+  for (const h of hands) { h.read?.(); h.over = h.closed || !h.kind ? null : under(h); }
+  for (const thing of [model, ...takes]) {
+    const u = thing.userData;
+    if (u.by) {
+      carry(thing);
+      if (thing === model) { touched = true; goal = null; const t = onTable(model.position); if (t && Math.abs(t.y - model.position.y) < 0.07) model.position.y = t.y; }   // it slides on the table, until it is lifted 7 cm
+    } else if (u.fall) {
+      u.fall.speed += 3 * dt; thing.position.y = Math.max(u.fall.y, thing.position.y - u.fall.speed * dt); thing.quaternion.slerp(u.fall.turn, 1 - Math.exp(-14 * dt));
+      if (thing.position.y === u.fall.y && thing.quaternion.angleTo(u.fall.turn) < 0.01) u.fall = null;
+    }
+    // Hands feel nothing: what they can take must be seen. It shines a little.
+    if (thing === model) continue;
+    let shine = THREE.MathUtils.damp(u.shine || 0, hands.some((h) => h.over === thing || h.thing === thing) ? 0.07 : 0, 14, dt);
+    if (shine < 0.001) shine = 0;
+    if (shine !== (u.shine || 0)) thing.traverse((o) => { if (o.material?.emissive) o.material.emissive.copy(o.userData.glow ||= o.material.emissive.clone()).addScalar(shine); });
+    u.shine = shine;
+  }
+  for (const x of buttons) {   // a finger that comes from above the cap pushes it 8 mm down
+    let press = 0;
+    for (const h of hands) {
+      const p = x.mesh.parent.worldToLocal(a.copy(h.tip)).sub(x.mesh.userData.rest), deep = 0.012 - p.y;
+      if (Math.hypot(p.x, p.z) > 0.03 || deep > 0.04) { if (h.touch === x) h.touch = null; } else if (deep <= 0) h.touch = x; else if (h.touch === x) press = Math.min(1, deep / 0.008);
+    }
+    if (press > 0.7 && !x.done) { x.done = true; x.act(); } else if (press < 0.2) x.done = false;
+    x.press = press || THREE.MathUtils.damp(x.press, 0, 10, dt);
+    x.mesh.position.y = x.mesh.userData.rest.y - 0.008 * x.press;
+  }
+  for (const x of touches) {
+    const on = hands.some((h) => h.kind === "hand" && box.setFromObject(x.mesh).distanceToPoint(h.tip) < 0.004);
+    if (on && !x.on) x.act();
+    x.on = on;
+  }
+  for (const x of nears) {   // from 19 cm to 7 cm
+    x.mesh.getWorldPosition(b);
+    const d = Math.min(...hands.map((h) => (h.ray ? 2.5 * h.ray.distanceToPoint(b) : h.palm.distanceTo(b))));
+    x.act(x.n = THREE.MathUtils.damp(x.n, 1 - THREE.MathUtils.smoothstep(d, 0.07, 0.19), 7, dt));
+  }
+}
+
+// ============================== 3. A SCREEN, AND THE MOUSE ==============================
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.xr.enabled = true;
+const canvas = renderer.domElement, camera = new THREE.PerspectiveCamera(36, 1, 0.05, 20);
+document.body.prepend(canvas);
+const mouse = newHand("mouse", new THREE.Ray()), slide = new THREE.Plane(UP);
+const noMouse = () => mouse.ray.set(V(0, 9, 0), UP);
+noMouse();
+function aimMouse(e) {
+  if (renderer.xr.isPresenting) return;
+  ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, camera);
+  mouse.ray.copy(ray.ray);
+  if (mouse.thing && mouse.ray.intersectPlane(slide, a) && a.distanceTo(model.position) < 0.65) mouse.point.copy(a);   // it slides at one height
+}
+addEventListener("pointermove", aimMouse);
+addEventListener("pointerdown", (e) => {
+  if (e.target !== canvas || mouse.closed || renderer.xr.isPresenting) return;
+  aimMouse(e);
+  if (!under(mouse)) return;   // beside the pieces: OrbitControls turns the view
+  controls.enabled = false;
+  close(mouse);
+  slide.constant = -(mouse.point.y + 0.025);   // taken 2.5 cm up
+}, true);
+for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => { if (mouse.closed) open(mouse); controls.enabled = true; });
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enablePan: false, enableDamping: true, minDistance: 0.35, maxDistance: 2, maxPolarAngle: 1.5 });
+
+const say = (text) => { document.getElementById("say").textContent = text; };
+let mixed = false, depth = false, touched = false, goal = null, tables = [], frames = 0;
+function onScreen() {   // at the start, and when the headset is left
+  mixed = false; goal = null; facing = 0;
+  scene.background = back; scene.fog = new THREE.Fog(back, 0.95, 1.8); scene.fog.color = back;
+  room.visible = true; shade.visible = false;
+  startAgain();
+  model.position.copy(room.position);
+  camera.position.copy(model.position).add(V(0.1, 0.42, 0.86));
+  controls.target.copy(model.position).add(V(0.045, 0.06, 0));
+  fit();
+}
+function fit() {
+  if (renderer.xr.isPresenting) return;
+  camera.aspect = innerWidth / innerHeight;
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(0.325 * Math.max(1, 1.55 / camera.aspect)));   // a narrow window sees the whole model too
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener("resize", fit);
+
+// ============================== 4. THE HEADSET ==============================
+// The shadow on the real table, drawn before the rest.
+const shade = new THREE.Mesh(new THREE.CircleGeometry(0.42, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.45 }));
+Object.assign(shade.material, { depthWrite: false, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
+shade.renderOrder = -1; shade.receiveShadow = true;
+scene.add(shade);
+renderer.localClippingEnabled = true;
+// A headset knows its table to a centimetre or so: what stands on it would come and go. So all that we draw is counted a little nearer to the
+// eyes than it is (1 cm at 50 cm, 4 cm at 1 m), and only what is well in front of it, a hand, hides it.
+scene.traverse((o) => { if (o.material) Object.assign(o.material, { polygonOffset: true, polygonOffsetUnits: -30000 }); });
+addHand(0); addHand(1);
+onScreen();
+
+const vr = { optionalFeatures: ["local-floor", "hand-tracking"] };
+const ar = { optionalFeatures: ["local-floor", "hand-tracking", "plane-detection", "depth-sensing"], depthSensing: { usagePreference: ["gpu-optimized"], dataFormatPreference: [] } };
+renderer.xr.addEventListener("sessionstart", () => {
+  const session = renderer.xr.getSession();
+  if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {});
+  mixed = renderer.xr.getEnvironmentBlendMode() !== "opaque";
+  depth = touched = false; frames = 0; say(""); noMouse();
+  if (mixed) { scene.background = scene.fog = null; room.visible = false; shade.visible = true; }
+});
+renderer.xr.addEventListener("sessionend", () => { const was = mixed; onScreen(); if (was) say(depth ? WORDS.depth : WORDS.noDepth); });
+
+// The real tables, when the headset knows its room: whatever is flat, between 35 cm and 1.3 m high.
+renderer.xr.addEventListener("planesdetected", (e) => {
+  if (tables.length && frames % 72) return;   // once a second is enough
+  tables = [...e.data.detectedPlanes].filter((p) => p.orientation === "horizontal").flatMap((p) => {
+    const pose = e.data.getPose(p.planeSpace, renderer.xr.getReferenceSpace());
+    if (!pose || pose.transform.position.y < 0.35 || pose.transform.position.y > 1.3) return [];
+    const m = new THREE.Matrix4().fromArray(pose.transform.matrix);
+    const edge = new THREE.Box3().setFromPoints(p.polygon.map((v) => V(v.x, 0, v.z)));
+    const sides = [[1, 0, -edge.min.x], [-1, 0, edge.max.x], [0, 1, -edge.min.z], [0, -1, edge.max.z]].map(([x, z, d]) => new THREE.Plane(V(x, 0, z), d).applyMatrix4(m));
+    return [{ m, inverse: m.clone().invert(), edge, sides }];
+  });
+});
+/** The place nearest to this one where the whole model is on a table: a real one, or in VR the one we draw. null: no table is known. */
+function onTable(want) {
+  if (!mixed) return want.clone().setY(room.position.y);
+  let best = null;
+  for (const { m, inverse, edge, sides } of tables) {
+    const p = want.clone().applyMatrix4(inverse).setY(0);
+    for (const k of ["x", "z"]) { const r = Math.min(RADIUS, (edge.max[k] - edge.min[k]) / 2); p[k] = THREE.MathUtils.clamp(p[k], edge.min[k] + r, edge.max[k] - r); }
+    p.applyMatrix4(m).sides = sides;
+    if (!best || p.distanceTo(want) < best.distanceTo(want)) best = p;
+  }
+  return best;
+}
+/** The shadow lies on the real table under the model, and stops at its edges; where no table is known, it lies at the foot of the model. */
+function layShadow() {
+  const t = mixed && onTable(model.position), on = t && t.y < model.position.y + 0.02;
+  shade.position.copy(model.position).setY((on ? t.y : model.position.y) + 0.001);
+  shade.scale.setScalar(model.scale.x);
+  shade.material.clippingPlanes = on ? t.sides : null;
+}
+/** Where the model starts: 50 cm in front of the person; in mixed reality, on the table if there is one there, until it has been touched. */
+function place() {
+  if (!renderer.xr.isPresenting || ++frames < 3 || touched) return;   // the head's place is known from the second frame
+  const head = renderer.xr.getCamera().matrixWorld, turn = Math.atan2(head.elements[8], head.elements[10]);
+  a.set(0, mixed ? -0.5 : 0, -0.5).applyAxisAngle(UP, turn).add(b.setFromMatrixPosition(head));
+  if (!mixed) a.y = room.position.y;
+  if (frames === 3) { model.position.copy(a); model.rotation.y = facing = turn; if (!mixed) { room.position.copy(a); touched = true; } return; }
+  const t = onTable(a);   // the headset takes two or three seconds to name its tables
+  if (t && Math.hypot(t.x - a.x, t.z - a.z) < 0.6) { goal = t; touched = true; }
+}
+
+async function enterButton(mode, init, text) {
+  if (!(await navigator.xr?.isSessionSupported(mode).catch(() => false))) return false;
+  const enter = document.createElement("button");
+  enter.textContent = text;
+  enter.onclick = async () => {
+    let session = null;
+    try {
+      session = await navigator.xr.requestSession(mode, init);   // first in the click: nothing awaited before it
+      await renderer.xr.setSession(session);
+    } catch (e) {
+      if (session) session.end().catch(() => {});
+      say(`The headset did not open the scene (${e.message}). Press again, and allow what it asks.`);
+    }
+  };
+  document.getElementById("bar").prepend(enter);
+  return true;
+}
+if (!isSecureContext) {
+  say(`On a headset, this address must be trusted first: open chrome://flags, search "insecure", type ${location.origin} under "Insecure origins treated as secure", choose Enabled, then Relaunch.`);
+} else {
+  const found = [await enterButton("immersive-vr", vr, WORDS.vr), await enterButton("immersive-ar", ar, WORDS.ar)];
+  if (!found.includes(true)) say(WORDS.screen);
+}
+
+const timer = new THREE.Timer();   // no timer.connect(document) here: a headset may hide the page, and time would stop
+renderer.setAnimationLoop(() => {
+  timer.update();
+  const dt = Math.min(timer.getDelta(), 0.05);
+  place();
+  if (goal) { model.position.lerp(goal, 1 - Math.exp(-9 * dt)); if (model.position.distanceTo(goal) < 0.0005) goal = null; }
+  const real = renderer.xr.getDepthSensingMesh();   // the real room's depth, your hands in it, once the headset gives it
+  if (real) { depth = true; real.material.colorWrite = false; }   // keep: Chrome refuses to draw it otherwise
+  scene.updateMatrixWorld();
+  useHands(dt);
+  layShadow();
+  everyFrame(dt);
+  if (!renderer.xr.isPresenting) controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

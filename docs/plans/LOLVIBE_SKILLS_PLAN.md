@@ -96,7 +96,7 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    **The hands (owner, 2027-01-01: "I would like to see and have an example for a more complex scene and with hand tracking").** One finished scene that a
    person opens and changes, the agent's start for every scene used with the hands. Measured on four requests, two in French and two in English
    (`docs/spike/ide/tasks/t43` to `t46`), twice each with the skill of v0.2.39 and with the changed one, on Qwen4. **The rule, written before the runs
-   (2027-01-01, 17:45):** two measures of each page, `_checks/hands.js` (what its code says: the session's features, a joint read by its name, controllers, the
+   (2027-01-01, 17:41):** two measures of each page, `_checks/hands.js` (what its code says: the session's features, a joint read by its name, controllers, the
    mouse, the words on the address) and `pictures/xr-hands.js` (what two moving hands, then two controllers, then a mouse really do in it). A page is **right**
    when it opens with no error, in the client's own page check too, and: a pinch on a thing **or** aimed at it takes it alone, and it stays where it is left; two hands
    make something bigger, and turn it, where the request says so (`t43`, `t46`; bigger only in `t44`); a finger changes something (`t44`, `t45`: lasting; `t46`: while it touches, or

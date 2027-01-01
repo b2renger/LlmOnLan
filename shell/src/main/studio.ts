@@ -915,7 +915,7 @@ export function createStudio(deps: StudioDeps) {
         if (!t) return { ok: false, text: 'the reply is over.' };
         const not = t.plan ? 'planning: nothing is changed until the person approves the plan.'
             : t.kept ? '' : 'LlmOnLan could not write the project\'s history before this reply, so nothing is moved or deleted in it. Tell the person.';
-        return recorded(t.dir, () => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted }));
+        return recorded(t.dir, () => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted, skills: skillsOf() }));
     }
 
     /** "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the question and the run are this one function, and nothing else runs a command. The

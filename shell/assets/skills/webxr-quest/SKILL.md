@@ -2,7 +2,7 @@
 name: webxr-quest
 description: >
   Mixed or virtual reality in a page, for a Meta Quest headset (WebXR, three.js r187): objects in the real room, hidden
-  behind real furniture, put on a real table, taken with the hands or the controllers; a VR room to stand in. Use when
+  behind real furniture, put on a real table, taken, turned, touched with the bare hands; a VR room to stand in. Use when
   the user names a headset, a Quest, VR, AR, XR, mixed reality or hand tracking. En français : casque, Quest, réalité
   mixte, virtuelle ou augmentée, prendre avec les mains. Not for a 3D scene on a screen.
 license: MIT
@@ -10,17 +10,21 @@ license: MIT
 
 # A page for a Quest headset
 
-LlmOnLan's own skill. One `index.html`: a 3D scene on a screen, and a button that opens it in the headset. All it needs
-is here: load no other skill.
+LlmOnLan's own skill. One `index.html`: a 3D scene on a screen, and a button that opens it in the headset. Load no other
+skill. Choose the start:
+
+- **Something is taken, moved, touched or pressed with the hands**, or the user wants the example: *Used with the hands*,
+  below. Never write the hands yourself.
+- **One only looks** (a ball behind the furniture, a room to stand in): *The page*.
 
 ## Where three.js is
 
-The project serves three.js r187 itself, by the import map below. **Never a CDN, npm or a build step**; no model, sound
-or font from the internet. `vendor/three/` comes by itself when the Preview opens the page: never create, read, list or
-search it. **`ARButton`, `VRButton`, `XRButton`, `XRControllerModelFactory` and `XRHandModelFactory` are not there**: use
-the button and the hands below. For a `.glb` of the project: `three/addons/loaders/GLTFLoader.js`.
+The project serves three.js r187, by the import map below. **Never a CDN, npm or a build step**; no model, sound or
+font from the web. `vendor/three/` comes by itself when the Preview opens the page: never create, read, list or
+search it. **`ARButton`, `VRButton`, `XRButton`, `XRControllerModelFactory`, `XRHandModelFactory` are not there**: use
+what is below. For a `.glb` of the project: `three/addons/loaders/GLTFLoader.js`.
 
-## The page: start from this one
+## The page: to look at
 
 Change the scene, the texts (in the user's language) and the buttons (drop the mode nobody asked for). Keep the rest.
 
@@ -62,7 +66,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 2);
 sun.position.set(2, 4, 1);
 scene.add(sun);
 
-// The floor and the walls we draw: for a screen and for VR. In mixed reality the real ones are there.
+// The floor we draw, for a screen and for VR. In mixed reality the real one is there.
 const room = new THREE.Group();
 const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ color: 0x4a5563 }));
 floor.rotation.x = -Math.PI / 2;
@@ -91,8 +95,8 @@ addEventListener("resize", fit);
 onScreen();
 
 let mixed = false, depth = false;
-const vr = { optionalFeatures: ["local-floor", "hand-tracking"] };
-const ar = { optionalFeatures: ["local-floor", "hand-tracking", "depth-sensing"],
+const vr = { optionalFeatures: ["local-floor"] };
+const ar = { optionalFeatures: ["local-floor", "depth-sensing"],
   depthSensing: { usagePreference: ["gpu-optimized"], dataFormatPreference: [] } };
 renderer.xr.addEventListener("sessionstart", () => {
   mixed = renderer.xr.getEnvironmentBlendMode() !== "opaque";
@@ -147,42 +151,32 @@ renderer.setAnimationLoop((time, frame) => {
 
 ## Behind real things: depth
 
-- **three.js does it**, with `depth-sensing` asked for as above and the two `real` lines of the loop: the room's depth is
-  drawn first, so what is farther than a chair is hidden by the chair. Write no shader.
+- **three.js does it**, with `depth-sensing` and the two `real` lines of the loop: the room's depth is drawn first, so what
+  is farther than a chair is hidden by the chair. Write no shader.
 - Only in `immersive-ar`. Always in `optionalFeatures`: a refused *required* feature opens nothing.
-- What must stay visible (a panel): `material.depthTest = false` and a high `renderOrder`.
-- It reaches about 5 metres, and the edges are rough.
+- What must stay visible (a panel): `material.depthTest = false` and a high `renderOrder`. It reaches about 5 metres.
 
-## Hands and controllers
+## Used with the hands: start from the finished scene
 
-Pinching with a hand and pulling the trigger are the same event, `select`.
+LlmOnLan brings a page that works: a stage designer's model on the real table. Its pieces are pinched and put elsewhere,
+two hands scale and turn it, a finger presses buttons, a palm wakes lamps; controllers and the mouse do it too.
 
-```js
-const things = [ball], ray = new THREE.Raycaster();   // things: what can be taken
-const dot = new THREE.SphereGeometry(0.008, 8, 6), skin = new THREE.MeshStandardMaterial({ color: 0xffd0a8 });
-for (let i = 0; i < 2; i++) {
-  const aim = renderer.xr.getController(i);   // the ray of a controller or of a hand
-  aim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -2)])));
-  aim.addEventListener("connected", (e) => { aim.userData.side = e.data.handedness; });   // "left", "right": never by i
-  aim.addEventListener("selectstart", () => {
-    ray.setFromXRController(aim);
-    const hit = ray.intersectObjects(things)[0];
-    if (hit) aim.attach(aim.userData.held = hit.object);
-  });
-  aim.addEventListener("selectend", () => { if (aim.userData.held) scene.attach(aim.userData.held); aim.userData.held = null; });
-  const hand = renderer.xr.getHand(i);   // 25 joints, when "hand-tracking" is granted
-  hand.addEventListener("connected", (e) => {
-    if (e.data.hand) for (const joint of Object.values(hand.joints)) if (!joint.children.length) joint.add(new THREE.Mesh(dot, skin));
-  });
-  scene.add(aim, hand);
-}
-```
+1. `files`: action `copy`, path `skill:webxr-quest/hands.html`, to `index.html` (taken? `move` it first).
+2. **The user wants the example itself:** put `WORDS`, `<title>` and `lang` in the user's language, and stop here.
+3. Else `read` it with `limit: 205`: part 1, THE SCENE. Parts 2 to 4 work for any scene: never read or change them.
+4. Replace part 1's things by yours with `edit`, block by block: nothing of the stage stays. `WORDS`, `<title>`, `lang` too.
 
-- Touching: `hand.joints["index-finger-tip"].getWorldPosition(v)`, then a distance. A tool held:
-  `renderer.xr.getControllerGrip(i).add(tool)`, and the grip in the scene.
-- An object that moves by itself stops while it is held (`aim.userData.held`).
-- To walk in VR: put the camera, `aim` and `hand` in one `Group` and move it with `e.data.gamepad.axes[2]` and `[3]`
-  (the stick). Never move the camera: the headset holds it.
+Parts 2 to 4 use these names: `scene`, `model`, `room`, `RADIUS`, `facing`, `back`, `solids` (what a piece can stand on,
+or `[]`), `handle` (or `null`), `everyFrame`, `WORDS.screen .ar .vr .depth .noDepth`, and:
+
+- `take(thing, x, y, z, turn, floats)`: a mesh or group. Let go, it falls on what is below; `floats` true
+  (planets, letters in the air): it stays where it is left.
+- `button(cap, act)`, as in `addButton`. `touch(thing, act)`: a fingertip comes into it.
+- `near(thing, (n) => …)`: each frame, n from 0 to 1 as an open palm comes near (a flower opens).
+
+Metres, within reach of a seated person: `model` 40 to 60 cm wide, `RADIUS` half of it, a piece 3 to 12 cm. All is in
+`model`, but buttons. On a table, y = 0 is its top. In the air: `room` empty, `handle` null, things at y = 0.2 to 0.5.
+Stay under 100 meshes (`piece` joins shapes in one), 100,000 triangles, one shadow.
 
 ## On a real table: hit test, anchors, planes
 
@@ -209,5 +203,5 @@ if (pose) mark.matrix.fromArray(pose.transform.matrix);   // on "select", copy t
 
 ## When you finish
 
-Say in a few lines what the scene shows, what the hands do, and how to open it: **Share on the LAN**, then that address
-in the headset's browser; the page itself says how to trust it. Say that you have not seen it in a headset.
+Say what the scene shows, what each gesture does, and how to open it: **Share on the LAN**, then that address in the
+headset's browser; the page says how to trust it. Say that you have not seen it in a headset.

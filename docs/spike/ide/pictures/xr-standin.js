@@ -102,8 +102,9 @@
         if (d[2] < 0) hit((-2.6 - o[2]) / d[2], 'wall');
         return best;
     };
-    /** The balls that make the two hands: every joint, and some between two joints that follow one another. */
-    const balls = () => [0, 1].flatMap((i) => (seen.hide[i] ? [] : OPEN.flatMap((_, n) => { const a = joint(i, n); const before = n === 0 ? null : (n - 1) % 5 === 0 || n === 1 ? 0 : n - 1; if (before === null) return [[...a, RADIUS[n]]]; const b = joint(i, before); return [0, .25, .5, .75].map((k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, RADIUS[n] + (RADIUS[before] - RADIUS[n]) * k]); })));
+    /** The balls that make the two hands: along each bone, and from one finger to the next across the palm. */
+    const BONES = [...OPEN.keys()].slice(1).map((n) => [n === 1 || n % 5 === 0 ? 0 : n - 1, n]).concat([[5, 10], [10, 15], [15, 20], [6, 11], [11, 16], [16, 21], [5, 11], [10, 16], [15, 21], [1, 5], [1, 6], [2, 6], [0, 11], [0, 16]]);
+    const balls = () => [0, 1].flatMap((i) => (seen.hide[i] ? [] : BONES.flatMap(([m, n]) => { const a = joint(i, m); const b = joint(i, n); return Array.from({ length: 11 }, (_, k) => k / 10).map((t) => [0, 1, 2].map((c) => a[c] + (b[c] - a[c]) * t).concat(RADIUS[m] + (RADIUS[n] - RADIUS[m]) * t)); })));
     /** What is real before an eye, as a picture of N x N points: how far (along the view, as a depth is), what it is, and the slant of a ball. */
     seen.look = (eye, N) => {
         const [ox, oy, oz, yaw, pitch] = eyeAt(eye); const m = turned(0, 0, 0, yaw, pitch).transform.matrix; const k = Math.tan(seen.head.angle * Math.PI / 360);
@@ -116,7 +117,7 @@
         }
         return { far, what, light };
     };
-    const eyes = () => ['left', 'right'].map((e) => seen.look(e, 96).far);
+    const eyes = () => ['left', 'right'].map((e) => seen.look(e, seen.fine || 96).far);
     function frame(session) {
         const has = (f) => session.enabledFeatures.includes(f);
         const f = {
@@ -140,13 +141,13 @@
             if (!this.session.enabledFeatures.includes('depth-sensing')) throw bad('InvalidStateError', 'depth-sensing was not asked for');
             const { depthNear: near, depthFar: far } = this.session.renderState;
             if (seen.real !== 'wall') {   // a real table with the two hands over it, at each frame; the noise of a headset's depth is a centimetre or so
-                const gl = this.gl; const N = 96; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const data = new Float32Array(N * N * 2);
+                const gl = this.gl; const N = seen.fine || 96; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const data = new Float32Array(N * N * 2);
                 (seen.eyes || eyes()).forEach((e, n) => { for (let i = 0; i < N * N; i += 1) data[n * N * N + i] = at(e[i] + (Math.random() - .5) * 2 * (seen.noise || 0)); });
                 const was = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY); if (!this.ours) { this.ours = this.texture = gl.createTexture(); this.near = null; } gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
-                for (const p of [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL]) gl.pixelStorei(p, false);
+                const store = [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL].map((p) => [p, gl.getParameter(p)]); store.forEach(([p]) => gl.pixelStorei(p, false));
                 gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.R32F, N, N, 2, 0, gl.RED, gl.FLOAT, data);
                 for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.NEAREST);
-                gl.bindTexture(gl.TEXTURE_2D_ARRAY, was);
+                gl.bindTexture(gl.TEXTURE_2D_ARRAY, was); store.forEach(([p, v]) => gl.pixelStorei(p, v));   // three.js remembers what it had set
                 return { isValid: true, texture: this.texture, textureType: 'texture-array', width: N, height: N, depthNear: near, depthFar: far, rawValueToMeters: 1 };
             }
             if (this.near !== near || this.far !== far) {   // the page sets near and far after its first frame: the same texture, filled again
@@ -154,10 +155,10 @@
                 const gl = this.gl; const at = (d) => far / (far - near) - (far * near) / ((far - near) * d); const N = 64;
                 const data = new Float32Array(N * N * 2); for (let i = 0; i < data.length; i += 1) data[i] = i % N < N / 2 ? at(1.2) : at(8);   // left half: a wall 1.2 m away; right half: the end of the room
                 const was = gl.getParameter(gl.TEXTURE_BINDING_2D_ARRAY); this.texture ||= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.texture);
-                for (const p of [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL]) gl.pixelStorei(p, false);
+                const store = [gl.UNPACK_FLIP_Y_WEBGL, gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL].map((p) => [p, gl.getParameter(p)]); store.forEach(([p]) => gl.pixelStorei(p, false));
                 gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.R32F, N, N, 2, 0, gl.RED, gl.FLOAT, data);
                 for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, p, gl.NEAREST);
-                gl.bindTexture(gl.TEXTURE_2D_ARRAY, was);
+                gl.bindTexture(gl.TEXTURE_2D_ARRAY, was); store.forEach(([p, v]) => gl.pixelStorei(p, v));   // three.js remembers what it had set
             }
             return { isValid: true, texture: this.texture, textureType: 'texture-array', width: 64, height: 64, depthNear: near, depthFar: far, rawValueToMeters: 1 };
         }

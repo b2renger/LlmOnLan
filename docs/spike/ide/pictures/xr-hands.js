@@ -130,6 +130,7 @@ async function flat(p) {
     return out;
 }
 
+if (require.main === module) app.on('window-all-closed', () => { /* quit is ours */ });
 const INJECT = `(${probe.toString()})()`;
 if (require.main === module) app.whenReady().then(async () => {
     for (const dir of process.argv.slice(2).filter((a) => !a.startsWith('--') && !/xr-hands\.js$/.test(a) && a !== '.')) {

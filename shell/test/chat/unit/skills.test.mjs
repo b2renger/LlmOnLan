@@ -2,7 +2,7 @@
 // The skills LlmOnLan ships for the coding agent (assets/skills, seeded into DATA_DIR/skills; LOLVIBE_SKILLS_PLAN
 // rules 1 and 4, step 5): each is one SKILL.md of at most 10 KB with its name and description, sends the agent to no
 // file beside it (the project fence refuses reading DATA_DIR/skills, studio.ts), and one adapted from another project
-// carries that project's LICENSE. Naming LICENSE or NOTICE in an attribution is allowed: the agent has no need to open it.
+// carries that project's LICENSE. webxr-quest alone has a page beside it, which the tool `files` copies (agentFiles.ts ▸ broughtBy). Naming LICENSE or NOTICE in an attribution is allowed: the agent has no need to open it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,30 +68,47 @@ export default (test) => {
     for (const k of types) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
   });
 
-  // webxr-quest's page is copied as it is into a person's project: each three.js name and addon it uses must be in the bundle, its code
-  // must compile, and the button must ask in the click itself. (It runs on a stand-in for the headset: docs/spike/ide/pictures/xr-check.js.)
+  // webxr-quest's two pages, the one of its SKILL.md and hands.html beside it, are copied as they are into a person's project: each three.js
+  // name and addon they use must be in the bundle, their code must compile, and the button must ask in the click itself. (They run on a stand-in
+  // for the headset: docs/spike/ide/pictures/xr-check.js, and xr-look.js for the hands.)
   test('webxr-quest: its code compiles, on what our three.js r187 really has, and asks for the session first in the click', () => {
     const md = fs.readFileSync(path.join(SKILLS, 'webxr-quest', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
     const lib = path.join(SKILLS, '..', 'three-r187');
     const module = fs.readFileSync(path.join(lib, 'three.module.js'), 'utf8'); const core = fs.readFileSync(path.join(lib, 'three.core.js'), 'utf8');
     const has = new Set([...(module + core).matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(',').map((n) => n.trim().split(' as ').pop())));
-    const page = (md.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1]; const pieces = [...md.matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
-    assert.equal(pieces.length, 2, 'the hands, the hit test');
-    for (const code of [page, ...pieces]) {
+    const html = fs.readFileSync(path.join(SKILLS, 'webxr-quest', 'hands.html'), 'utf8').replace(/\r\n/g, '\n');
+    const codeOf = (/** @type {string} */ text) => (text.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1];
+    const page = codeOf(md); const withHands = codeOf(html); const pieces = [...md.matchAll(/```js\n([\s\S]*?)```/g)].map((m) => m[1]);
+    assert.equal(pieces.length, 1, 'the hit test');
+    for (const code of [page, withHands, ...pieces]) {
       new vm.Script(`(async () => {${code.replace(/^import .*$/gm, '')}})`);
       for (const [, n] of code.matchAll(/\bTHREE\.([A-Z]\w+)/g)) assert.ok(has.has(n), `THREE.${n} is not in r187`);
       for (const [, n] of code.matchAll(/renderer\.xr\.(\w+)/g)) assert.match(module + core, new RegExp(`this\\.${n} = |\\b${n}\\(`), `renderer.xr.${n} is not in r187`);
     }
-    for (const [, f] of md.matchAll(/three\/addons\/([\w/]+\.js)/g)) assert.ok(fs.existsSync(path.join(lib, f)), `${f} is not in the bundle`);
-    const click = page.slice(page.indexOf('button.onclick'));
-    assert.ok(click.indexOf('await') === click.indexOf('await navigator.xr.requestSession('), 'nothing is awaited before the session is asked for: the click would be over');
-    assert.match(page, /depthSensing: \{ usagePreference: \["gpu-optimized"\], dataFormatPreference: \[\] \}/, 'what three.js r187 needs to hide things by itself');
-    assert.doesNotMatch(page, /requiredFeatures/, 'a refused required feature opens nothing');
-    assert.match(page, /await navigator\.xr\?\.isSessionSupported\(/, 'a browser without WebXR (Safari, Firefox): guarded inside the function, or a page with one button stops there and draws nothing');
+    for (const [, f] of (md + html).matchAll(/three\/addons\/([\w/]+\.js)/g)) assert.ok(fs.existsSync(path.join(lib, f)), `${f} is not in the bundle`);
+    for (const code of [page, withHands]) {
+      const click = code.slice(code.indexOf('.onclick = '));
+      assert.ok(click.indexOf('await') === click.indexOf('await navigator.xr.requestSession('), 'nothing is awaited before the session is asked for: the click would be over');
+      assert.match(code, /depthSensing: \{ usagePreference: \["gpu-optimized"\], dataFormatPreference: \[\] \}/, 'what three.js r187 needs to hide things by itself');
+      assert.doesNotMatch(code, /requiredFeatures/, 'a refused required feature opens nothing');
+      assert.match(code, /await navigator\.xr\?\.isSessionSupported\(/, 'a browser without WebXR (Safari, Firefox): guarded inside the function, or a page with one button stops there and draws nothing');
+      assert.match(code, /real = renderer\.xr\.getDepthSensingMesh\(\);[^\n]*\n\s*if \(real\) \{[^}]*real\.material\.colorWrite = false/, 'the line that makes the depth drawn');
+    }
     // r187's own shader for the room's depth writes no colour: WebGL 2 then refuses the drawing unless colour is masked, and nothing is hidden.
     const depthShader = module.slice(module.indexOf('const _occlusion_fragment'), module.indexOf('class WebXRDepthSensing'));
     assert.ok(depthShader.includes('gl_FragDepth') && !depthShader.includes('gl_FragColor'), 'three.js has changed its depth shader: is the line below still needed?');
-    assert.match(page, /real = renderer\.xr\.getDepthSensingMesh\(\);[^\n]*\n\s*if \(real\) \{[^}]*real\.material\.colorWrite = false/, 'the line that makes the depth drawn');
+    // What the skill says of the page with the hands: the way to it, how many lines part 1 ends in, and the names the other parts need.
+    assert.ok(md.includes('`skill:webxr-quest/hands.html`'));
+    assert.doesNotMatch(html.replace(/<title>.*?<\/title>/, ''), /https?:\/\/|@import|\burl\(/, 'nothing from the internet');
+    const head = html.split('\n').slice(0, Number((md.match(/`limit: (\d+)`/) || [])[1])); const two = head.findIndex((l) => l.includes('= 2. THE HANDS ='));
+    assert.ok(two > 0 && head.length - two < 20, `part 2 starts at line ${two + 1}, and the skill reads ${head.length}`);
+    const one = head.slice(0, two).join('\n'); const rest = html.slice(html.indexOf('= 2. THE HANDS ='));
+    const use = md.slice(md.indexOf('Parts 2 to 4 use these names:'), md.indexOf('Metres, within reach'));
+    for (const n of ['scene', 'model', 'room', 'RADIUS', 'facing', 'back', 'solids', 'handle', 'everyFrame', 'take', 'button', 'touch', 'near']) {
+      assert.ok(use.includes(`\`${n}`), `the skill does not name ${n}`);
+      assert.match(one, new RegExp(`(?:const|let|function|,) ${n}\\b`), `part 1 does not make ${n}`);
+    }
+    for (const [, n] of rest.matchAll(/\bWORDS\.(\w+)/g)) assert.ok(use.includes(`.${n}`), `the skill does not name WORDS.${n}`);
   });
 
   // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be

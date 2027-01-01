@@ -237,7 +237,13 @@
   in a virtual one, on the same three.js r187 with a button of its own, no file added to the bundle; hands and controllers, hit test, anchors, planes, and real
   furniture that hides the scene, which r187 draws by itself with `depth-sensing` in `gpu-optimized`, plus one line of the page: r187's depth drawing writes no colour, and WebGL 2 refuses
   that (seen in Chromium 156), so the page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`; on a screen the page is an ordinary 3D scene; a headset opens it only from an
-  address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*). Every bundled `SKILL.md` is at most 10 KB, named
+  address its browser trusts: **A headset and the LAN share** below; `docs/spike/ide/pictures/xr-check.js` runs its page on a stand-in for the headset; *not seen in a real one yet*).
+  **For a scene used with the hands the skill starts from a finished page beside it, `hands.html`** (since 2027-01-01; the owner asked for an example "for a more
+  complex scene and with hand tracking"): a stage designer's model on the real table, whose pieces are pinched and put elsewhere, scaled and turned with two hands,
+  with buttons for a finger and lamps for a palm; controllers and the mouse do the same. Its part 1 is the scene, which the agent replaces; parts 2 to 4 (the hands,
+  the mouse, the headset) serve any scene and are not read. It is longer than a `SKILL.md` may be and the fence refuses the skills' folder, so the agent's tool
+  `files` copies it into the project: `copy` from `skill:webxr-quest/hands.html`. `pictures/xr-look.js` plays it with the stand-in's two hands, and `xr-hands.js`
+  any page a model wrote. Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git): a version at the end of each reply that changed files, at each Save, and, since
@@ -304,7 +310,7 @@
   main by the `ipc` channel between the two processes (open at every start since this tool: no port, no key; before, only with *Let the agent run its code*),
   and `src/main/agentFiles.ts` does it. **The fence does not see this tool: that file's checks are the only wall.** Refused: outside the project, by a link or `..`;
   a folder that holds a link; `.git` and `project.json`; a `.blend`; a name already taken (looked at again at the moment of the rename); a name that Windows or a Mac
-  does not take. What stays out of History, by `.gitignore` or whatever it says (`HERE_ONLY` in `projectGit.ts`: a film's copy of a Blender file and its list), is neither deleted (it could not come back), moved nor copied (under another name it would enter History, then a **Push**), and `.gitignore` itself stays; a delete is refused when the last version holds no such content; what was made or changed in the reply gets a version first (*Agent: before
+  does not take. What stays out of History, by `.gitignore` or whatever it says (`HERE_ONLY` in `projectGit.ts`: a film's copy of a Blender file and its list), is neither deleted (it could not come back), moved nor copied (under another name it would enter History, then a **Push**), and `.gitignore` itself stays; one thing comes from outside the project, by `copy`: the finished page of a skill, `skill:<its name>/<a page>.html` and nothing else of the skills' folder (`broughtBy`, since 2027-01-01); a delete is refused when the last version holds no such content; what was made or changed in the reply gets a version first (*Agent: before
   deleting …*), so the person finds everything in History. In a film (`film.json`), also its texts, `shots/`, `refs/annotations/`, and a file that `film.json`, `look.mjs` or a
   shot's program names: *Redo this shot* puts the texts back, not the pictures. *Plan first*, a reply whose *You: before this reply* failed, and a project with an unfinished git merge (no version is made then), only list. Stop ends a long copy. An act takes its turn in
   the project's line of versions (`recorded`): it waits while one is made, and the reply's own waits for the last act. Each act is a line of the steps (`→ move a.jpg → photos/01.jpg ✓`), never one of the reply's `changes` or `created`: a program in those passes for one the agent wrote, and a film would give it to Blender.
