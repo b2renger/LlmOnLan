@@ -2796,6 +2796,31 @@ test('seat gate: streams pass through, ungated GETs skip admit, full farm gets t
     }
 });
 
+test('seat gate: a program that obeys a wait only under a minute (Cline) is told to come back within one; nobody else is, and Retry-After stays true (FULL_FARM_WAIT_PLAN A)', async () => {
+    const http = require('http');
+    let retrySec = null; let down = null;
+    const seats = { admit: () => ({ ok: false, cap: 2, used: 2, retrySec }), release: () => {}, view: () => [] };
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: 9, seats, idleReleaseSec: () => 900, unavailable: () => down });
+    const ask = (agent) => new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port: gate.address().port, method: 'POST', path: '/v1/chat/completions', headers: { 'content-type': 'application/json', ...(agent ? { 'user-agent': agent } : {}) } }, (res) => {
+            res.resume(); res.on('end', () => resolve([res.statusCode, res.headers['retry-after'], res.headers['retry-after-ms']]));
+        });
+        req.on('error', reject); req.end('{"messages":[]}');
+    });
+    const cline = 'ai-sdk-openai-compatible/3.0.67 ai-sdk-provider-utils/5.0.58 bun/1.4.2';   // what 3.0.77 sends
+    try {
+        assert.deepEqual(await ask(cline), [429, '900', '59000'], 'every seat writing: under a minute, never 60');
+        retrySec = 60; assert.deepEqual(await ask(cline), [429, '60', '59000']);
+        retrySec = 7; assert.deepEqual(await ask(cline), [429, '7', '7000'], 'a seat that frees sooner: the true wait');
+        // Claude Code, LiteLLM of a farm in front of this one, LOL Vibe's agent, a browser, and a request with no name.
+        for (const other of ['claude-cli/2.1.358 (external, sdk-cli)', 'AsyncOpenAI/Python 2.44.0', 'deepseek-harness/0.1.7-rc.2', 'Mozilla/5.0', ''])
+            assert.deepEqual(await ask(other), [429, '7', undefined], other);
+        down = { message: 'This farm\'s model is starting.', code: 'lol_engine_starting', retryAfter: 120 };
+        assert.deepEqual(await ask(cline), [503, '120', '59000'], 'a model that starts');
+        assert.deepEqual(await ask('Mozilla/5.0'), [503, '120', undefined]);
+    } finally { gate.close(); }
+});
+
 test('seat gate: on a passworded farm a missing or wrong key gets a 401 and NO seat; the right one is seated (plan 0.1)', async () => {
     const http = require('http');
     let upstreamHits = 0;
