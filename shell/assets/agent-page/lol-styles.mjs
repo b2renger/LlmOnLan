@@ -473,5 +473,5 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
     g.restore();
     const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint, block, o.label);
   });
-  g.restore(); /** @type {any} */ (g).lolQuiet = false; return { top, bottom: top + high, left, right, size, inks: o.how === 'slam' && o.color === undefined ? [c.c, c.line] : [shown], print: o.how === 'print' && !/^#/.test(col) };
+  g.restore(); /** @type {any} */ (g).lolQuiet = false; return { x: left, y: top, top, bottom: top + high, left, right, size, inks: o.how === 'slam' && o.color === undefined ? [c.c, c.line] : [shown], print: o.how === 'print' && !/^#/.test(col) };
 }
