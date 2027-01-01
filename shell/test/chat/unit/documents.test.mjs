@@ -32,7 +32,7 @@ function world(files, more = {}) {
     fetch: async (/** @type {string} */ url, /** @type {any} */ o) => {
       busy += 1; w.most = Math.max(w.most, busy); const q = { url, method: o.method, headers: o.headers, name: decodeURIComponent(o.headers['X-Filename']), bytes: o.body.length, signal: o.signal }; sent.push(q);
       try {
-        const a = await Promise.race([w.answer(q), new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('aborted')), { once: true }))]);
+        const a = await Promise.race([w.answer(q), new Promise((_, no) => o.signal.addEventListener('abort', () => w.deaf || no(new Error('aborted')), { once: true }))]);
         return { ok: a.status < 300, status: a.status, json: async () => a.body };
       } finally { busy -= 1; }
     }, ...more });
@@ -50,7 +50,7 @@ export default (/** @type {any} */ test) => {
     try {
       for (const [at, why] of /** @type {[string, RegExp][]} */ ([[path.parse(w.top).root, /whole disk/], [path.join(w.top, 'home'), /everything of yours/], [w.top, /everything of yours/],
         [w.data, /LlmOnLan itself/], [path.join(w.projects, KEY), /LlmOnLan itself/]])) { w.picked = at; const r = await w.d.choose(KEY); assert.equal(r.ok, false, at); assert.match(r.message, why); }
-      const near = path.join(w.top, 'home', 'Papiers'); put(near, { 'lettre.txt': 'x', 'LlmOnLan/secret.txt': 'x' });
+      const near = path.join(w.top, 'home', 'Papiers'); put(near, { 'lettre.txt': 'x', 'LlmOnLan/secret.txt': 'x' }); fs.mkdirSync(`${near} 2`);
       assert.match(D.wall(near, path.join(w.top, 'home'), [path.join(near, 'LlmOnLan')]), /own data is in that folder/);
       assert.equal(D.wall(near, path.join(w.top, 'home'), [w.data, path.join(w.top, 'home', 'Papiers 2')]), '', 'a neighbour whose name begins the same is another folder');
       assert.match(D.wall('\\\\server\\share\\', path.join(w.top, 'home'), []), process.platform === 'win32' ? /whole disk/ : /^$/);
@@ -116,7 +116,7 @@ export default (/** @type {any} */ test) => {
   test('forgotten while the farm reads: the answer that comes late writes nothing, and a new folder is read from its beginning', async () => {
     const w = world({ 'a.pdf': '%PDF' }); /** @type {any} */ let give;
     try {
-      const real = w.answer; w.answer = () => new Promise((ok) => { give = ok; });
+      const real = w.answer; w.answer = () => new Promise((ok) => { give = ok; }); w.deaf = true;      // its answer was on its way already
       await w.d.choose(KEY); await w.d.accept(KEY); for (let i = 0; i < 200 && !give; i += 1) await sleep(5);
       const token = w.d.mark(KEY); await w.d.forget(KEY); assert.equal(w.sent[0].signal.aborted, true, 'the farm is let go');
       give({ status: 200, body: [{ page_content: 'late', metadata: { page: 1 } }] }); await sleep(30); assert.equal(fs.existsSync(w.store), false);

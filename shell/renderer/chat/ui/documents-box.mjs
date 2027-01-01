@@ -29,7 +29,7 @@ const became = (x) => (Object.hasOwn(WHY, x.why) ? t(WHY[x.why], { n: x.pages })
 
 /** @param {{door: any, make: (tag: string, cls: string, text?: string) => any, button: (label: string, cls: string, fn: () => void, tip?: string) => HTMLButtonElement}} o */
 export function createDocumentsBox({ door, make, button }) {
-  const el = make('section', 'chat-proj-skills-box chat-proj-export chat-proj-docs');
+  const el = make('section', 'chat-proj-skills-box chat-proj-docs');
   el.hidden = true;
   el.setAttribute('aria-label', t('documents.title'));
   const status = make('p', 'chat-proj-note chat-proj-docs-status');
@@ -49,7 +49,7 @@ export function createDocumentsBox({ door, make, button }) {
     return r;
   };
   /** @param {string} project */
-  const choose = (project) => button(t('documents.choose'), 'chat-proj-export-write chat-proj-docs-choose', () => void pick(project));
+  const choose = (project) => button(t('documents.choose'), 'chat-proj-docs-main chat-proj-docs-choose', () => void pick(project));
   /** @param {string} project */
   async function pick(project) {
     status.textContent = t('documents.choosing');
@@ -60,7 +60,7 @@ export function createDocumentsBox({ door, make, button }) {
     const list = make('div', 'chat-proj-docs-sheet');
     list.append(...sheet(c).slice(1).map((words) => make('p', 'chat-proj-note', words)));
     status.textContent = '';
-    el.replaceChildren(title(sheet(c)[0]), list, line(button(t('documents.read'), 'chat-proj-export-write chat-proj-docs-read', async () => { if (await ask('accept', project)) void show(project); }), button(t('documents.cancel'), 'chat-proj-docs-cancel', () => void show(project))), status);
+    el.replaceChildren(title(sheet(c)[0]), list, line(button(t('documents.read'), 'chat-proj-docs-main chat-proj-docs-read', async () => { if (await ask('accept', project)) void show(project); }), button(t('documents.cancel'), 'chat-proj-docs-cancel', () => void show(project))), status);
   }
 
   /** The project's folder as it is now; while it is read, again each second. @param {string} project @param {string} [said] */

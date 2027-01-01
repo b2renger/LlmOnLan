@@ -1393,6 +1393,7 @@ export default (test) => {
       assert.deepEqual(r.got.filter((m) => m.turnId === id && m.rec && m.rec.kind === 'call').map((m) => [m.rec.name, m.rec.target]), [['search_documents', 'telephone'], ['read_document', 'Règlement.txt'], ['read_document', '']]);
       fs.writeFileSync(path.join(cours, 'Règlement.txt'), 'Les téléphones : CODE 5555, depuis ce matin.'); answers = [[['search_documents', { query: 'telephone' }]]]; await turn(); assert.match(told().at(-1) || '', /CODE 5555/, 'a file changed is seen at the next message');
       assert.equal(record(), 1); assert.ok(!holds(r.dir, 'CODE 4217')); assert.deepEqual(fs.readdirSync(r.dir).filter((n) => n !== '.git'), [], 'and nothing of it came into the project');
+      fs.writeFileSync(path.join(r.dir, 'film.json'), '{}'); await turn(); assert.deepEqual(tools(), [], 'a film has none'); fs.rmSync(path.join(r.dir, 'film.json'));
       assert.deepEqual(await r.studio.forgetDocuments(PID), { ok: true }); await documents.forget(PID);
       assert.equal(record(), 0, 'its own record of what it read goes too'); assert.ok(!holds(path.join(data, 'lol-studio'), 'CODE 4217') && !holds(path.join(data, 'lol-studio'), 'CODE 5555'), 'forgotten: no text is left'); await turn(); assert.deepEqual(tools(), []); assert.ok(!JSON.stringify(asked[asked.length - 1]).includes('CODE'), 'nor in what the model is sent');
     } finally { await r.studio.dispose(); server.close(); }
