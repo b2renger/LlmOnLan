@@ -52,6 +52,7 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   // LOL Vibe
   'commands.1': ['.chat-proj-more', PROJECT], 'commands.2': '#chat-input', 'commands.3': ['.chat-cmd[data-state="asked"]', 'It comes when the agent asks to run a command.'], 'commands.5': ['.chat-proj-tab-history', PROJECT], 'commands.6': ['.chat-proj-more', PROJECT],
   'agent-memory.1': ['.chat-meter', 'It comes after the first reply, in a chat of a project.'], 'agent-memory.2': ['.chat-meter', 'It comes after the first reply, in a chat of a project.'], 'agent-memory.3': ['.chat-mem-now', 'Click the ring first.'], 'agent-memory.4': ['.chat-compacted-one', 'It comes once the agent has compacted.'], 'agent-memory.5': ['.chat-mem-new', 'Click the ring first.'],
+  'folder.1': ['.chat-proj-more', PROJECT], 'folder.2': ['.chat-proj-docs-read', 'Choose a folder first: step 1.'], 'folder.3': '#chat-input', 'folder.5': ['.chat-proj-more', PROJECT], 'folder.6': ['.graph-docs .graph-board-choose', 'Open a graph that has an **Agent** box, or add one.'],
   'export-app.1': ['.chat-proj-more', PROJECT], 'export-app.2': ['.chat-proj-export-files', 'Do step 1 first.'], 'export-app.3': ['.chat-proj-export-where', 'Do step 1 first.'], 'export-app.4': ['.chat-proj-export-write', 'Do step 1 first.'],
   'headset.1': '#chat-input', 'headset.2': ['.chat-proj-share', PROJECT], 'headset.3': ['.chat-proj-share-note', 'Press **Share on the LAN** first.'],
   'page.2': '.chat-proj-name-in', 'page.3': '#chat-input', 'page.4': ['.chat-proj-tab-preview', PROJECT],
