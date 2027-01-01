@@ -1,6 +1,6 @@
 // @ts-check
 // The Docs tab (renderer/docs, DOCUMENTATION_PLAN): every tutorial is whole, names only buttons that exist, points only at tutorials
-// that are there, and has its picture; the search finds; the window obeys only the two windows it knows.
+// that are there, and has its picture; the search finds; "Show me" points at buttons that are in the code; the window obeys only the two windows it knows.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { GROUPS, AIMS, TUTORIALS } from '../../../renderer/docs/tutorials.mjs';
 import { find, TABS, TUTORIALS as SHOWN } from '../../../renderer/docs/docs.mjs';
 import { offered } from '../../../renderer/chat/projects/offered.mjs';
+import { RINGS } from '../../../renderer/docs/show.mjs';
 
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const textOf = (/** @type {any} */ t) => [t.what, ...t.steps.map((/** @type {any} */ s) => (Array.isArray(s) ? s[0] : s)), ...(t.fail || []).flat(), t.leaves || ''].join('\n');
@@ -62,17 +63,49 @@ export default (/** @type {any} */ test) => {
     assert.ok(find('stl imprimer').some((t) => t.id === 'solid'));
   });
 
-  test('docs: the window opens for the main window only, and the docs window may only show a tab, stay in front or go back', () => {
+  test('docs: “Show me” is on steps that are there, and each thing it puts a ring around is in the code', () => {
+    const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
+    const walk = (/** @type {string} */ d) => /** @type {string[]} */ (fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : /\.mjs$/.test(e.name) ? [path.join(d, e.name)] : [])));
+    const code = walk(path.join(SHELL, 'renderer', 'chat')).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+    const bad = [];
+    for (const [at, ring] of Object.entries(RINGS)) {
+      const [id, n] = at.split('.'); const t = TUTORIALS.find((x) => x.id === id); if (!t || !t.steps[Number(n) - 1]) { bad.push(`${at}: no such step`); continue; }
+      const sel = Array.isArray(ring) ? ring[0] : ring;
+      for (const [, name] of sel.matchAll(/#([\w-]+)/g)) if (!html.includes(`id="${name}"`)) bad.push(`${at}: #${name}`);
+      for (const [, name] of sel.matchAll(/\.([a-z][\w-]+)/g)) if (!new RegExp(`['"\\s]${name}['"\\s]`).test(sel.includes('#') ? html : code)) bad.push(`${at}: .${name}`);
+      for (const [, name] of sel.matchAll(/data-act="(\w+)"/g)) if (!code.includes(`'data-act', '${name}'`)) bad.push(`${at}: ${name}`);
+      if (!sel.includes('#')) assert.ok(t.tab, `${at}: in which tab?`);
+    }
+    assert.deepEqual(bad, []);
+    assert.equal(Object.keys(RINGS).length, 32);
+  });
+
+  test('docs: the docs window moves aside when it covers the ring, and only then', () => {
+    const { aside } = createRequire(import.meta.url)(path.join(SHELL, 'build', 'main', 'docsWindow.js'));
+    const area = { x: 0, y: 0, width: 1920, height: 1040 }; const docs = { x: 1424, y: 20, width: 480, height: 820 }; const ring = (/** @type {number} */ x, /** @type {number} */ y, width = 40) => ({ x, y, width, height: 30 });
+    assert.equal(aside(docs, ring(200, 60), area), null, 'it covers nothing'); assert.equal(aside(docs, ring(1700, 900), area), null, 'under it');
+    assert.equal(aside(docs, ring(1860, 30), area), 16, 'the gear: to the left'); assert.equal(aside({ ...docs, x: 16 }, ring(100, 60), area), 1424, 'and back');
+    assert.equal(aside(docs, ring(100, 60, 1700), area), null, 'a ring as wide as the screen: it stays');
+    assert.equal(aside({ ...docs, x: 3344 }, { ...ring(3700, 30) }, { ...area, x: 1920 }), 1936, 'on a second screen');
+  });
+
+  test('docs: the window opens for the main window only, and the docs window may only show a tab or a step, stay in front or go back', () => {
     const { installDocsWindow } = createRequire(import.meta.url)(path.join(SHELL, 'build', 'main', 'docsWindow.js'));
     /** @type {any[]} */ const told = []; /** @type {any} */ let handler; /** @type {any} */ let closed; let made = 0;
     const win = (/** @type {any} */ more) => { const w = { webContents: { send: (/** @type {string} */ _c, /** @type {any} */ ev) => told.push(ev) }, isDestroyed: () => false, isMinimized: () => false, show() {}, focus() {}, ...more }; return w; };
     const main = win({}); const docs = win({ on: (/** @type {string} */ _n, /** @type {any} */ f) => { closed = f; }, close: () => closed(), setAlwaysOnTop: (/** @type {boolean} */ on) => told.push({ pin: on }) });
-    installDocsWindow({ ipc: { handle: (/** @type {string} */ _c, /** @type {any} */ f) => { handler = f; } }, mainWindow: () => main, createWindow: () => { made += 1; return docs; } });
+    Object.assign(main.webContents, { getZoomFactor: () => 1 }); main.getContentBounds = () => ({ x: 100, y: 50, width: 1700, height: 900 }); docs.getBounds = () => ({ x: 1424, y: 20, width: 480, height: 820 }); docs.setPosition = (/** @type {number} */ x, /** @type {number} */ y) => told.push({ x, y });
+    installDocsWindow({ workArea: () => ({ x: 0, y: 0, width: 1920, height: 1040 }), ipc: { handle: (/** @type {string} */ _c, /** @type {any} */ f) => { handler = f; } }, mainWindow: () => main, createWindow: () => { made += 1; return docs; } });
     const from = (/** @type {any} */ w, /** @type {any} */ what) => handler({ sender: w.webContents }, what);
     assert.equal(from(win({}), { do: 'open' }), false); assert.equal(from(docs, { do: 'go', view: 'chat' }), false, 'not open yet'); assert.equal(made, 0);
     assert.equal(from(main, { do: 'open' }), true); assert.equal(from(main, { do: 'open' }), true); assert.equal(made, 1, 'one window');
     assert.equal(from(docs, { do: 'go', view: 'https://example.org' }), false); assert.equal(from(docs, { do: 'open' }), false); assert.equal(from(docs, null), false);
+    for (const at of ['settings', 'settings.9', '#status', 'a.1"]', null, { toString: () => 'x.1;' }]) assert.equal(from(docs, { do: 'show', at }), false, String(at));
+    assert.equal(from(docs, { do: 'ring', rect: [1600, 0, 30, 30] }), false, 'only the main window says where the ring is'); assert.equal(from(main, { do: 'show', at: 'settings.1' }), false);
+    for (const rect of [null, [1, 2, 3], [1, 2, 3, NaN], ['1', 2, 3, 4]]) assert.equal(from(main, { do: 'ring', rect }), false);
+    assert.equal(from(main, { do: 'ring', rect: [10, 10, 30, 30] }), false, 'it covers nothing');
+    assert.equal(from(docs, { do: 'show', at: 'settings.1' }), true); assert.equal(from(main, { do: 'ring', rect: [1600, 0, 30, 30] }), true);
     assert.equal(from(docs, { do: 'go', view: 'motion' }), true); assert.equal(from(docs, { do: 'pin', on: false }), true); assert.equal(from(docs, { do: 'back' }), true);
-    assert.deepEqual(told, [{ type: 'open' }, { type: 'go', view: 'motion' }, { pin: false }, { type: 'go', view: 'docs' }, { type: 'closed' }]);
+    assert.deepEqual(told, [{ type: 'open' }, { type: 'show', at: 'settings.1' }, { x: 16, y: 20 }, { type: 'go', view: 'motion' }, { pin: false }, { type: 'go', view: 'docs' }, { type: 'closed' }]);
   });
 };

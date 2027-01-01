@@ -1359,13 +1359,20 @@ function publishFarm() {
   let docs = null; let docsAway = false;
   async function paintDocs() {
     const host = $('loldocs');
-    const { mountDocs } = await import('./docs/docs.mjs');
+    const [{ mountDocs }, { RINGS }] = await Promise.all([import('./docs/docs.mjs'), import('./docs/show.mjs')]);
     if (docsAway) {
       docs = null; host.innerHTML = '<div class="docs docs-away"><p>The Docs are in their own window.</p><button type="button" class="docs-btn">Show that window</button></div>';
       host.querySelector('button').addEventListener('click', () => window.lol.docsWindow({ do: 'open' }));
-    } else if (docs) docs.refresh(); else docs = mountDocs(host, { where: 'tab', go: show, detach: () => window.lol.docsWindow({ do: 'open' }) });
+    } else if (docs) docs.refresh(); else docs = mountDocs(host, { where: 'tab', go: show, show: (at) => showStep(at, 'tab'), rings: RINGS, detach: () => window.lol.docsWindow({ do: 'open' }) });
+  }
+  // "Show me" beside a step of a tutorial: the ring around the real button (docs/show.mjs).
+  async function showStep(at, from) {
+    const { showMe } = await import('./docs/show.mjs');
+    const pages = (page) => { if (!page) { closePrefs(); return; } if (prefs.backdrop.classList.contains('hidden')) openPrefs(); showPrefPage(page); };
+    showMe(at, { from, show, prefs: pages, ring: (rect) => { if (from === 'window') window.lol.docsWindow({ do: 'ring', rect }); } });
   }
   window.lol.onDocsWindow((ev) => {
+    if (ev.type === 'show') { showStep(ev.at, 'window'); return; }
     if (ev.type === 'go') { if (ev.view === 'docs') docsAway = false; show(ev.view); return; }
     docsAway = ev.type === 'open';
     if (view === 'docs') paintDocs();

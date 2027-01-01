@@ -21,21 +21,22 @@ export function find(q) {
   return TUTORIALS.filter((t) => words.every((w) => (WORDS.get(t.id) || '').includes(w))).sort((a, b) => Number(inTitle(b)) - Number(inTitle(a)));
 }
 
-/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
+/** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
+export const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/** **ours**, __theirs__ and `typed` in a sentence. @param {string} text @param {string} [tag] @param {string} [cls] */
+export const rich = (text, tag = 'p', cls = '') => {
+  const p = make(tag, cls);
+  for (const part of text.split(/(\*\*.+?\*\*|__.+?__|`.+?`)/)) {
+    const m = /^(\*\*|__|`)(.+?)\1$/.exec(part);
+    if (m) p.append(make(m[1] === '`' ? 'code' : 'b', m[1] === '`' ? '' : 'docs-key', m[2])); else if (part) p.append(part);
+  }
+  return p;
+};
+
+/** @param {HTMLElement} host @param {{ where: 'tab' | 'window', go: (view: string) => void, show?: (at: string) => void, rings?: Record<string, unknown>, detach?: () => void, back?: () => void, pin?: (on: boolean) => void }} o */
 export function mountDocs(host, o) {
-  /** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
-  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   /** @param {string} text @param {string} cls @param {() => void} fn */
   const button = (text, cls, fn) => { const b = make('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  /** **ours**, __theirs__ and `typed` in a sentence. @param {string} text @param {string} [tag] @param {string} [cls] */
-  const rich = (text, tag = 'p', cls = '') => {
-    const p = make(tag, cls);
-    for (const part of text.split(/(\*\*.+?\*\*|__.+?__|`.+?`)/)) {
-      const m = /^(\*\*|__|`)(.+?)\1$/.exec(part);
-      if (m) p.append(make(m[1] === '`' ? 'code' : 'b', m[1] === '`' ? '' : 'docs-key', m[2])); else if (part) p.append(part);
-    }
-    return p;
-  };
 
   const root = make('div', `docs docs-${o.where}`);
   const bar = make('div', 'docs-bar');
@@ -91,7 +92,11 @@ export function mountDocs(host, o) {
     const fig = make('button', 'docs-fig'); fig.type = 'button'; fig.title = 'Larger'; const img = make('img'); img.alt = `${t.title}, in LlmOnLan`; img.src = new URL(`./img/${t.id}.webp`, import.meta.url).href;
     img.addEventListener('error', () => fig.remove()); fig.append(img); fig.addEventListener('click', () => { fig.classList.toggle('is-large'); }); kids.push(fig);
     const ol = make('ol', 'docs-steps');
-    for (const s of t.steps) { const li = make('li'); li.append(rich(Array.isArray(s) ? s[0] : s)); if (Array.isArray(s)) li.append(words(s[1])); ol.append(li); }
+    t.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => {
+      const li = make('li'); li.append(rich(Array.isArray(s) ? s[0] : s)); const at = `${t.id}.${i + 1}`; const { show, rings } = o;
+      if (show && rings && rings[at]) { const b = button('Show me', 'docs-btn docs-show-me', () => show(at)); b.setAttribute('aria-label', `Show me step ${i + 1}`); li.append(b); }
+      if (Array.isArray(s)) li.append(words(s[1])); ol.append(li);
+    });
     kids.push(ol);
     if (t.tab) kids.push(button(`Open ${/** @type {any} */ (TABS)[t.tab]}`, 'docs-btn docs-go', () => o.go(t.tab)));
     if (t.fail) { const dl = make('dl', 'docs-fail'); for (const [see, act] of t.fail) dl.append(rich(see, 'dt'), rich(act, 'dd')); kids.push(make('h2', '', 'If it does not work'), dl); }
