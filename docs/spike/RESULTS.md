@@ -4367,7 +4367,7 @@ runs that pass both measures with it are at least as many as without it, task by
 | Tokens written, mean: `t41`, `t42`, `t18` | 12,842; 7,742; 2,693 | 2,676; 4,486; 2,559 | 3,595; 2,930; 3,235 | 3,014; 3,292; 2,836 |
 
 - **What the skill really brings.** The static check is partly the skill's own list: no model can know that our share is plain `http`. Without that one line, `t42` passes **3 of 3 with no skill at all**: Qwen4 writes a VR
-  room with hands by itself, and the skill brings it the words on the address and pages half as long. `t41` stays at 0 of 3 without it: the depth asked for the processor, which three.js does not draw, twice, and not asked for once. The gain is there:
+  room with hands by itself, and the skill brings it the words on the address, for less than half the tokens written. `t41` stays at 0 of 3 without it: the depth asked for the processor, which three.js does not draw, twice, and not asked for once. The gain is there:
   real things hide the scene, 0 of 3 to 3 of 3. (The check first refused two good ways of taking a cube in `t42`; corrected, and every page scored again: no total changed.)
 - **three.js r187 hides nothing by itself in today's Chromium.** The same session with and without depth gave the same picture. Its drawing of the room's depth writes no colour, and WebGL 2
   refuses that (*Draw Buffers*: no output for a colour buffer whose mask is open): a warning in the console at every frame, no error for the page. Seen alone in Chromium 156: depth only, refused; the same with the colour
