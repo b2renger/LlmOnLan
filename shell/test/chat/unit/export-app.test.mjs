@@ -146,6 +146,11 @@ export default (/** @type {any} */ test) => {
       picked = p.dir; assert.match((await api.write(ID, o)).message, /outside your LOL Vibe projects/);
       picked = null; assert.equal((await api.write(ID, o)).code, 'E_CANCEL');
       assert.deepEqual(fs.readdirSync(into).sort(), ['ete-a-la-plage', 'ete-a-la-plage-2'], 'a refusal writes nothing');
+      picked = path.join(into, 'gone', 'further'); const gone = await api.write(ID, o); assert.equal(gone.message, 'The app could not be written: a file or a folder is not there any more.', 'a sentence, and never the path');
+      assert.match((await api.write(ID, { ...o, address: 'my farm' })).message, /begin with http:/);
+      // A disk that keeps no such bit (a USB stick on some systems): the app is there all the same.
+      const real = fs.chmodSync; picked = into; fs.chmodSync = () => { throw Object.assign(new Error('EPERM: chmod'), { code: 'EPERM' }); };
+      try { assert.equal((await api.write(ID, o)).folder, 'ete-a-la-plage-3'); } finally { fs.chmodSync = real; }
       fs.writeFileSync(path.join(p.dir, 'film.json'), '{}'); assert.match((await api.plan(ID)).message, /film/);
     } finally { p.done(); }
   });
@@ -159,9 +164,9 @@ export default (/** @type {any} */ test) => {
     } finally { p.done(); }
   });
 
-  test('the engine: every module it leads to is a file of ours, and none calls the app', () => {
+  test('the engine: every module it leads to is a file of ours, and the licence is the repository\'s', () => {
     const chat = path.join(SHELL, 'renderer', 'chat'); const files = X.engineFiles(chat);
-    assert.ok(files.length > 100 && files.includes('app/ask.mjs') && files.includes('sandbox/runner.html') && files.includes('sandbox/lib/p5.LICENSE.txt'), `${files.length}`);
+    assert.ok(files.length > 100 && files.includes('app/ask.mjs') && files.includes('sandbox/runner.html') && files.includes('css/sandbox.css') && files.includes('sandbox/lib/p5.LICENSE.txt'), `${files.length}`);
     for (const f of files) assert.ok(fs.existsSync(path.join(chat, f)), f);
     assert.equal(fs.readFileSync(path.join(SHELL, 'assets', 'export-app', 'LICENSE'), 'utf8').replace(/\r/g, ''), fs.readFileSync(path.join(SHELL, '..', 'LICENSE'), 'utf8').replace(/\r/g, ''));
   });

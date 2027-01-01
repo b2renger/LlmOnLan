@@ -28,6 +28,10 @@ export interface ExportDeps {
 type Err = { ok: false; code: string; message: string };
 const err = (message: string, code = 'E_EXPORT'): Err => ({ ok: false, code, message });
 
+/** A failure, in words. The disk's own sentence holds the path, which the page never learns. */
+const DISK: Record<string, string> = { ENOSPC: 'there is no room left there.', EACCES: 'LlmOnLan may not write there.', EPERM: 'LlmOnLan may not write there.', EROFS: 'nothing can be written there.', ENOENT: 'a file or a folder is not there any more.', EBUSY: 'another program holds a file.' };
+const inWords = (e: unknown): string => { const { code, message } = e as NodeJS.ErrnoException; return code ? DISK[code] || `the disk answered ${code}.` : message; };
+
 export interface PagePlan {
     /** What the page leads to, from index.html; each goes. */ copy: { path: string; bytes: number }[];
     /** What it names, and why that stays here. */ refused: { path: string; why: 'refs' | 'ignored' }[];
@@ -56,7 +60,7 @@ export async function pagePlan(root: string, id: string, bundles: { three?: stri
         return own(root, id, rel);
     };
     const add = async (rel: string): Promise<void> => {
-        if (copy.has(rel) || refused.has(rel)) return;
+        if (copy.has(rel) || refused.has(rel) || !SERVED.includes(extOf(rel))) return;   // three.js alone holds 3,000 words that are no file's: 6 s on the disk
         const abs = fileAt(rel); if (!abs) return;
         const why = await staysHere(dir, abs); if (why) { refused.set(rel, why); return; }
         copy.set(rel, fs.statSync(abs).size);
@@ -135,7 +139,7 @@ function walk(dir: string, deep: number, pre = ''): string[] {
     return out;
 }
 
-/** The engine: every module export/engine.mjs leads to, and what the closed page of a Code box reads by itself. From renderer/chat. */
+/** The engine: every module export/engine.mjs leads to, and what the closed page of a Code box needs by itself. From renderer/chat. */
 export function engineFiles(chat: string): string[] {
     const seen = new Set(['export/engine.mjs']);
     for (const rel of seen) {
@@ -143,7 +147,7 @@ export function engineFiles(chat: string): string[] {
             seen.add(path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1] || m[2] || m[3])));
         }
     }
-    return [...seen, 'sandbox/runner.html', ...fs.readdirSync(path.join(chat, 'sandbox', 'lib')).map((n) => `sandbox/lib/${n}`)].sort();
+    return [...seen, 'sandbox/runner.html', 'css/sandbox.css', ...fs.readdirSync(path.join(chat, 'sandbox', 'lib')).map((n) => `sandbox/lib/${n}`)].sort();
 }
 
 export interface ExportAsk {
@@ -167,7 +171,7 @@ export async function appFiles(deps: Pick<ExportDeps, 'projectsRoot' | 'appPath'
     const may = new Set([...plan.copy, ...plan.others].map((f) => f.path));
     if (plan.copy.some((f) => !shown.has(f.path)) || [...shown].some((f) => !may.has(f))) throw new Error('The project changed since this list was made. Open the export again.');
     const graphs = Array.isArray(o.graphs) ? o.graphs as { doc?: { parts?: { type?: string }[] } }[] : [];
-    const address = new URL(String(o.address)); if (address.protocol !== 'http:' || address.username) throw new Error('The address of the AI must begin with http://');
+    const address = URL.canParse(String(o.address)) ? new URL(String(o.address)) : null; if (!address || address.protocol !== 'http:' || address.username) throw new Error('The address of the AI must begin with http://');
     const model = String(o.model || '').trim(); if (!model || model.length > 200) throw new Error('Write the name of the model.');
     if (/[:-]cloud$/i.test(model)) throw new Error('That is a model of Ollama\'s cloud, on the internet: choose one that runs on a computer of yours.');
 
@@ -209,8 +213,8 @@ export function writeApp(into: string, name: string, files: Files): string {
             const at = path.join(dir, rel); fs.mkdirSync(path.dirname(at), { recursive: true });
             if (typeof body === 'string' || Buffer.isBuffer(body)) fs.writeFileSync(at, body); else fs.copyFileSync(body.from, at);
         }
-        fs.chmodSync(path.join(dir, 'start.command'), 0o755);   // a double-click on a Mac needs it; Windows keeps no such bit (README.md says the way out)
     } catch (e) { removeTree(dir); throw e; }   // half an app would look like one
+    try { fs.chmodSync(path.join(dir, 'start.command'), 0o755); } catch { /* a double-click on a Mac needs it; a disk that keeps no such bit: README.md says the way out */ }
     return dir;
 }
 
@@ -223,7 +227,7 @@ export function createExport(deps: ExportDeps) {
                 const assets = path.join(deps.appPath, 'assets');
                 const plan = await pagePlan(deps.projectsRoot(), id, { three: path.join(assets, 'three-r187'), sculta: path.join(assets, 'sculta-0.6.0') });
                 return plan.copy.length ? { ok: true, name, ...plan } : err('This project has no index.html: ask the agent for a page first.');
-            } catch (e) { return err(`The project could not be read: ${(e as Error).message}`); }
+            } catch (e) { return err(`The project could not be read: ${inWords(e)}`); }
         },
         /** The page learns the name of the folder that was made, never its path. */
         async write(id: string, o: ExportAsk): Promise<{ ok: true; folder: string; files: number } | Err> {
@@ -236,7 +240,7 @@ export function createExport(deps: ExportDeps) {
                 const dir = writeApp(into, name, files);
                 deps.reveal(dir);
                 return { ok: true, folder: path.basename(dir), files: files.size };
-            } catch (e) { return err(`The app could not be written: ${(e as Error).message}`); }
+            } catch (e) { return err(`The app could not be written: ${inWords(e)}`); }
         },
     };
 }

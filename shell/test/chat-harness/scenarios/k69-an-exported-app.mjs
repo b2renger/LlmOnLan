@@ -1,5 +1,5 @@
 // @ts-check
-// "Export as an app…" (docs/plans/EXPORT_PROJECT_PLAN.md step 1), whole: two published graphs, a page of LOL Vibe that runs them, the
+// "Export as an app…" (docs/plans/EXPORT_PROJECT_PLAN.md step 1), whole: three published graphs, a page of LOL Vibe that runs them, the
 // export by real clicks, the folder started with Node from where it was put, its page opened in a hidden window of its own, and the
 // same answers outside as inside, from the same questions to the model. The list of files, the doors and the sentences are units
 // (export-app.test.mjs).
@@ -19,6 +19,8 @@ const PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
 const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((/** @type {string} */ v) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: v }); return true; }, text);
 const other = (/** @type {any} */ h, /** @type {string} */ op, /** @type {string} */ arg = '') => h.eval((/** @type {string} */ o, /** @type {string} */ a) => /** @type {any} */ (window).lolHarness.otherComputer(o, a), op, arg);
 const go = (/** @type {any} */ h, /** @type {any} */ m) => other(h, 'eval', `window.go(${JSON.stringify(m)})`);
+/** What came out, without the pictures' letters. */
+const said = (/** @type {any} */ x) => JSON.stringify(x).replace(/base64,[^"]+/g, 'base64,…');
 const box = '#lolchat .chat-proj-export';
 
 async function publish(/** @type {any} */ h, /** @type {string} */ name) {
@@ -39,18 +41,25 @@ export default [
         async run(/** @type {any} */ h) {
             await h.fresh(); await h.view('computer');
             await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() && window.LolComputer.app.published ? true : null), { timeout: 20000 });
+            /** Boxes one after the other, then their arrows: [type, settings], and [from, to, port] by their place in the list. */
+            const graph = async (/** @type {[string, any][]} */ boxes, /** @type {[number, number, string][]} */ wires) => {
+                const ids = []; for (const [i, [type, set]] of boxes.entries()) { const id = await h.computer.place(type, 40 + 320 * (i % 4), 40 + 340 * Math.floor(i / 4)); await h.computer.set(id, set); ids.push(id); }
+                for (const [a, b, port] of wires) h.eq((await h.computer.wire(ids[a], ids[b], port)).ok, true, `${boxes[a][0]} → ${boxes[b][0]}`);
+            };
+            const another = async (/** @type {string} */ title) => {
+                const was = await h.eval(() => window.LolComputer.debug.computer.docId()); await h.eval((/** @type {string} */ name) => window.LolComputer.debug.library.create(name), title);
+                await h.waitFor((/** @type {string} */ id) => { const now = window.LolComputer.debug.computer.docId(); return now && now !== id ? true : null; }, { timeout: 10000, args: [was] });
+            };
+            // "Sort": every box that works outside and is in neither of the two others. The voice left at home is in the third.
+            await graph([['note', { text: 'PRIVATE: my list' }], ['split', { mode: 'lines' }], ['filter', { mode: 'contains', text: 'pl' }], ['collect', { mode: 'bullets' }], ['condition', { branch: 'yes', mode: 'text' }], ['toggle', { on: true }], ['timer', { seconds: 0.2, repeats: 1 }], ['render', { mode: 'markdown', width: 320, height: 240 }],
+                ['repeat', { times: 3, template: '' }], ['collect', { mode: 'bullets' }]],
+            [[0, 1, 'text'], [1, 2, 'items'], [2, 3, 'items'], [3, 4, 'in'], [4, 5, 'in'], [5, 6, 'in'], [6, 7, 'in'], [0, 8, 'value'], [8, 9, 'items']]);
+            await publish(h, 'Sort'); await another('Words');
             // "Words": a text, an Instruction, a Code box and the page it draws. "Look at it": a picture, an Instruction, a picture out, and a voice at its end.
-            const text = await h.computer.place('note', 40, 40); const say = await h.computer.place('ask', 360, 40); const code = await h.computer.place('code', 680, 40); const drawn = await h.computer.place('preview', 1000, 40);
-            await h.computer.set(text, { text: 'PRIVATE: what I tried it with' }); await h.computer.set(say, { instruction: 'Say it again.', model: MODEL });
-            await h.computer.set(code, { code: 'return `<h1>${String(inputs.in[0]).length}</h1><div style="width:60%;height:60px;background:#2255cc"></div>`;' }); await h.computer.set(drawn, { mode: 'html' });
-            for (const [a, b, port] of [[text, say, 'in'], [say, code, 'in'], [code, drawn, 'content']]) h.eq((await h.computer.wire(a, b, port)).ok, true, `${port} is wired`);
-            await publish(h, 'Words');
-            const first = await h.eval(() => window.LolComputer.debug.computer.docId());
-            await h.eval(() => window.LolComputer.debug.library.create('Look at it'));
-            await h.waitFor((/** @type {string} */ id) => { const now = window.LolComputer.debug.computer.docId(); return now && now !== id ? true : null; }, { timeout: 10000, args: [first] });
-            const photo = await h.computer.place('image', 40, 40); const ask = await h.computer.place('ask', 400, 40); const copy = await h.computer.place('image', 400, 340); const voice = await h.computer.place('speak', 760, 40);
-            await h.computer.set(ask, { instruction: 'What is it?', model: MODEL });
-            for (const [a, b, port] of [[photo, ask, 'in'], [photo, copy, 'file'], [ask, voice, 'in']]) h.eq((await h.computer.wire(a, b, port)).ok, true, `${port} is wired`);
+            await graph([['note', { text: 'PRIVATE: what I tried it with' }], ['ask', { instruction: 'Say it again.', model: MODEL }], ['code', { code: 'return `<h1>${String(inputs.in[0]).length}</h1><div style="width:60%;height:60px;background:#2255cc"></div>`;' }], ['preview', { mode: 'html' }]],
+                [[0, 1, 'in'], [1, 2, 'in'], [2, 3, 'content']]);
+            await publish(h, 'Words'); await another('Look at it');
+            await graph([['image', {}], ['ask', { instruction: 'What is it?', model: MODEL }], ['image', {}], ['speak', {}]], [[0, 1, 'in'], [0, 2, 'file'], [1, 3, 'in']]);
             await publish(h, 'Look at it');
             // The answer is the Instruction's, and the voice, its end, is not ticked; "photo" is the name the page gives.
             await h.eval(() => {
@@ -75,20 +84,20 @@ export default [
             fs.writeFileSync(path.join(dir, 'passwords.txt'), 'PRIVATE'); fs.writeFileSync(path.join(dir, 'speech.txt'), 'for the opening'); fs.mkdirSync(path.join(dir, 'refs'), { recursive: true }); fs.writeFileSync(path.join(dir, 'refs', 'note.md'), 'PRIVATE');
 
             // Inside, as "Open in browser" shows it: a person says yes once to each graph.
-            const ASKS = [{ graph: 'words', text: 'bonjour' }, { graph: 'look_at_it', photo: true }, { graph: 'words' }, { graph: 'look_at_it', photo: true, more: { mood: 'sad' } }];
+            const ASKS = [{ graph: 'words', text: 'bonjour' }, { graph: 'sort', text: 'yes, a plum\nno pear\nan apple' }, { graph: 'look_at_it', photo: true }, { graph: 'words' }, { graph: 'look_at_it', photo: true, more: { mood: 'sad' } }];
             const all = async () => { await h.mock.reset(); const out = []; for (const m of ASKS) out.push(await go(h, m)); return { out, bodies: (await h.mock.log({ path: COMPLETIONS })).map((/** @type {any} */ r) => ({ ...r.body, seed: 0 })) }; };
             await other(h, 'open', serveUrl);
             /** @type {any} */ let over = null; const answer = all().then((x) => { over = x; return x; });
-            for (let i = 0; i < 2; i += 1) { await h.waitFor(() => (document.querySelector('dialog.chat-dialog[open] .chat-dialog-ok') ? true : null), { timeout: 20000 }).catch((/** @type {any} */ e) => { throw new Error(over ? `no question: ${JSON.stringify(over.out).slice(0, 900)}` : e.message); }); await h.input.click('dialog.chat-dialog[open] .chat-dialog-ok'); await h.waitFor(() => (document.querySelector('dialog.chat-dialog[open]') ? null : true)); }
+            for (let i = 0; i < 3; i += 1) { await h.waitFor(() => (document.querySelector('dialog.chat-dialog[open] .chat-dialog-ok') ? true : null), { timeout: 20000 }).catch((/** @type {any} */ e) => { throw new Error(over ? `no question: ${said(over.out)}` : e.message); }); await h.input.click('dialog.chat-dialog[open] .chat-dialog-ok'); await h.waitFor(() => (document.querySelector('dialog.chat-dialog[open]') ? null : true)); }
             const inside = await answer;
-            h.assert(!inside.out[0].error && !inside.out[1].error, JSON.stringify(inside.out).slice(0, 900)); h.eq(inside.bodies.length, 2, 'two questions to the model');
+            h.assert(inside.out.slice(0, 3).every((/** @type {any} */ x) => !x.error), said(inside.out.slice(0, 3).map((/** @type {any} */ x) => x.error || x.out))); h.note(`Sort gives ${said(inside.out[1].out)}`); h.eq(inside.bodies.length, 2, 'two questions to the model');
 
             // The button, and what it says before anything is written.
             await h.input.click('#lolchat .chat-proj-more'); await h.input.click('#lolchat .chat-proj-export-btn');
             await h.waitFor((/** @type {string} */ b) => (document.querySelector(`${b} .chat-proj-export-write`) ? true : null), { args: [box] });
-            const said = await h.eval((/** @type {string} */ b) => ({ not: [...document.querySelectorAll(`${b} .chat-proj-export-not li`)].map((x) => x.textContent), go: [...document.querySelectorAll(`${b} .chat-proj-export-files`)].map((d) => [...d.querySelectorAll('.chat-proj-skill-name')].map((x) => x.textContent)), graphs: document.querySelector(`${b} .chat-proj-export-graphs`).textContent }), box);
-            h.eq(said.go, [['index.html', 'style.css'], ['passwords.txt', 'speech.txt']], 'the files that go, and those that stay');
-            h.assert(said.not.length === 1 && /Look at it/.test(said.not[0]) && /stays here/.test(said.not[0]), JSON.stringify(said.not)); h.assert(/“Words”/.test(said.graphs) && /“Look at it”/.test(said.graphs), said.graphs);
+            const told = await h.eval((/** @type {string} */ b) => ({ not: [...document.querySelectorAll(`${b} .chat-proj-export-not li`)].map((x) => x.textContent), go: [...document.querySelectorAll(`${b} .chat-proj-export-files`)].map((d) => [...d.querySelectorAll('.chat-proj-skill-name')].map((x) => x.textContent)), graphs: document.querySelector(`${b} .chat-proj-export-graphs`).textContent }), box);
+            h.eq(told.go, [['index.html', 'style.css'], ['passwords.txt', 'speech.txt']], 'the files that go, and those that stay');
+            h.assert(told.not.length === 1 && /Look at it/.test(told.not[0]) && /stays here/.test(told.not[0]), JSON.stringify(told.not)); h.assert(/“Words”/.test(told.graphs) && /“Look at it”/.test(told.graphs), told.graphs);
             h.assert(!fs.existsSync(path.join(h.tmpDir, 'exported')), 'nothing is written yet');
             await h.eval((/** @type {string} */ b) => { /** @type {any} */ (document.querySelectorAll(`${b} .chat-proj-export-files`)[1]).open = true; return true; }, box);
             for (const theme of ['dark', 'light']) { await h.eval((/** @type {string} */ name) => { document.documentElement.className = name; return true; }, theme); await h.screenshot(`k69-export-${theme}`); }
@@ -110,8 +119,8 @@ export default [
                 let url = ''; for (let i = 0; i < 100 && !url; i += 1) { await new Promise((ok) => setTimeout(ok, 100)); url = (/is open at (\S+)/.exec(words) || [])[1] || ''; } h.assert(!!url, words);
                 await h.eval(() => { window.LolChat.debug.project && window.LolChat.app.work.close && window.LolChat.app.work.close(); return true; });
                 await other(h, 'open', url); const outside = await all();
-                h.eq(outside.out[0], inside.out[0], 'the same answers, pictures and steps'); h.eq(outside.out[1].out, inside.out[1].out, 'the same answer and the same picture'); h.eq([inside.out[1].steps.length, outside.out[1].steps.length], [8, 6], 'the voice stayed at home: two steps less'); h.eq(outside.bodies, inside.bodies, 'from the same questions'); h.eq(outside.out[2], inside.out[2], 'the same sentence for a missing text');
-                h.assert(/does not take: mood/.test(outside.out[3].error) && !/Publish/.test(outside.out[3].error), outside.out[3].error);
+                h.eq(outside.out.slice(0, 2), inside.out.slice(0, 2), 'the same answers, pictures and steps'); h.eq(outside.out[2].out, inside.out[2].out, 'the same answer and the same picture'); h.eq([inside.out[2].steps.length, outside.out[2].steps.length], [8, 6], 'the voice stayed at home: two steps less'); h.eq(outside.bodies, inside.bodies, 'from the same questions'); h.eq(outside.out[3], inside.out[3], 'the same sentence for a missing text');
+                h.assert(/does not take: mood/.test(outside.out[4].error) && !/Publish/.test(outside.out[4].error), outside.out[4].error);
                 h.assert(/^data:image\/png/.test(Object.values(outside.out[0].out).find((x) => String(x).startsWith('data:'))), 'the drawing of a Preview box came out');
                 const loaded = await other(h, 'eval', 'performance.getEntriesByType("resource").map((e) => [new URL(e.name).origin === location.origin, e.responseStatus, e.name])'); h.assert(loaded.length > 100 && loaded.every((/** @type {any} */ x) => x[0] && x[1] < 400), JSON.stringify(loaded.filter((/** @type {any} */ x) => !x[0] || x[1] >= 400)));
                 h.note(`${loaded.length} files asked, all from the app itself; the window says: ${words.trim().replace(/\s+/g, ' ')}`);

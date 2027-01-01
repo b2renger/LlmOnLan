@@ -58,10 +58,17 @@ export function createEngine(graphs) {
   installIntake(app);
 
   /** @type {any} */ let sandbox = null;
+  /** @type {Promise<any>|null} */ let styled = null;
   async function openSandbox() {
+    // The closed frame's own sheet, as in LlmOnLan: without it a browser makes a frame 300 x 150, and a Render box gives another picture (k69).
+    styled = styled || new Promise((ok) => {
+      const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../css/sandbox.css', import.meta.url).href, onload: ok, onerror: ok });
+      document.head.appendChild(css);
+    });
+    await styled;
     if (!sandbox) {
       const at = document.createElement('div');
-      Object.assign(at.style, { position: 'absolute', left: '-20000px', top: '0', width: '640px', height: '480px', overflow: 'hidden', pointerEvents: 'none' });
+      at.className = 'sandbox-mount';
       at.setAttribute('aria-hidden', 'true');
       document.body.appendChild(at);
       sandbox = createSandbox({ app });
