@@ -1,1 +1,1 @@
-{"memory-60d0":{"id":"memory","ways":["make","tries"]},"memory-7e7f":{"id":"memory","ways":["reads"]}}
+{"memory-60d0":{"id":"memory","ways":["make","tries"]},"memory-7e7f":{"id":"memory","ways":["reads"]},"crit-4be0":{"id":"crit","ways":["make"]},"crit-a5da":{"id":"crit","ways":["reads"]},"crit-87ba":{"id":"crit","ways":["tries"]}}

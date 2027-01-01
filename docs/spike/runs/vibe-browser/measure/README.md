@@ -12,15 +12,15 @@ built only if, of the twenty pages, at least four fewer are left with a fault th
 The agent is the product's: its skills, its fence, its syntax check, its model and reply room (32,768 tokens). Not the product's: a **fresh** conversation for the two checks (in
 the product the agent would go on in the one where it made the page; fresh, both ways start from exactly the same), and its tools `files`, `run` and `command`, which ask the client, are not there.
 
-## Where it is, 2027-01-01 (06:09)
+## Where it is, 2027-01-01 (06:14)
 
 | | |
 |---|---|
 | `make` and `reads` | **20 pages of 20** |
-| `window` (named `tries` in the files) | **1 of 20** (memory) |
-| Judged | **1 page in the three ways** (the memory game): nothing of its list fails in any of them, as made, read again or tried in the window. |
+| `window` (named `tries` in the files) | **2 of 20** (memory, crit) |
+| Judged | **2 pages in the three ways** (the memory game, the timer). Left with a fault, as made, after reading and after the window: 1, 1 and 1 (the timer); faults: 2, 1 and 1. |
 | The window's own check | 15 things of 15, 2027-01-01 at 05:57 |
-| The judges | One for each of the twenty pages, written from one nameless copy of it. One has run (the memory game: 2 different copies, 14 things, one minute). **The others never have**: expect to correct ways in (words on buttons) at their first try, never what is asked. |
+| The judges | One for each of the twenty pages, written from one nameless copy of it. Two have run from start to end (`memory`, `crit`), with nothing to correct in them. **The other 18 never have**: expect to correct ways in (words on buttons) at their first try, never what is asked. |
 
 Whoever judges does not read `results/runs.jsonl` first: it holds what the agent says it corrected.
 

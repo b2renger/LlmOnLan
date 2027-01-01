@@ -9,11 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (06:09), by night: **does a window help LOL Vibe's agent? The measure is begun: twenty pages made and read again, 1 tried in the window** (nothing of the product changes)
+## 2027-01-01 (06:14), by night: **does a window help LOL Vibe's agent? The measure is begun: twenty pages made and read again, 2 tried in the window** (nothing of the product changes)
 
 - **What it is for:** step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md). The window is built only if at least four fewer pages of twenty are left with a fault than after reading again. Requests, lists and rules were committed before any page (449d9bc9).
-- **Done:** 20 pages made, 20 read again and corrected from a copy (17 changed), 1 tried in the window and corrected from another copy (0 changed), by the product's agent on Qwen4; no run failed.
-- **Judged:** **1 page in the three ways** (the memory game): nothing of its list fails in any of them, as made, read again or tried in the window. The rule asks for twenty: it is not applied.
+- **Done:** 20 pages made, 20 read again and corrected from a copy (17 changed), 2 tried in the window and corrected from another copy (1 changed), by the product's agent on Qwen4; no run failed.
+- **Judged:** **2 pages in the three ways** (the memory game, the timer). Left with a fault, as made, after reading and after the window: 1, 1 and 1 (the timer); faults: 2, 1 and 1. The rule asks for twenty: it is not applied.
 - **The trial's window** (scripts only, `docs/spike/runs/vibe-browser/`) can now drag in a drawing and drag a card, answers a page's question and says so, says when a page saves or asks for a file, sets colours and sliders, and is a phone with a finger at 390 wide: 15 things of 15 on `window-test.cjs`. Its first try found that a finger landed beside its place on a page drawn small; corrected.
 - **To go on:** `measure/all.sh`, one command. Figures: [RESULTS](spike/RESULTS.md), the last section.
 
