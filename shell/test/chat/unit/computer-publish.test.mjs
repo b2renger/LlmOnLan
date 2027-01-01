@@ -117,6 +117,13 @@ export default (test) => {
     assert.equal(restoreProgram(setSettings(g, 'idea', { text: 'later' }, { specs }), old).settings.publish.on, true, 'undoing an edit from before it was published');
   });
 
+  test('no undo takes the name of an Agent box\'s folder away, or gives one back: the panel tells who can learn what is in it by that name, and main keeps the folder', () => {
+    const agent = (/** @type {any} */ settings) => ({ ...graph(PUB), parts: [{ id: 'a', type: 'agent', x: 0, y: 0, w: 300, h: 300, state: 'done', settings }] }); const label = (/** @type {any} */ now, /** @type {any} */ then) => restoreProgram(now, then).parts[0];
+    const given = agent({ task: 'What are the rules?', folder: 'Cours 2026' });
+    assert.deepEqual(label(given, agent({ task: '', folder: '' })).settings, { task: '', folder: 'Cours 2026' }, 'the task is taken back, and not the folder');
+    assert.deepEqual(label(agent({ task: 'x', folder: '' }), given).settings.folder, '', 'forgotten since: its name does not come back'); assert.equal(label(given, agent({ task: 'What are the rules?', folder: '' })).state, 'done', 'and it makes no answer old');
+  });
+
   test('a picture (step 3): an Image box is a door, for a page only; a page gets pictures back, a chat is told there is one', () => {
     const g = graph({ ...PUB, inputs: [{ part: 'idea', name: 'Idée' }, { part: 'shot', name: 'Ma photo' }], outputs: [{ part: 'page', name: 'caption' }, { part: 'made', name: 'Affiche' }] });
     g.parts.push(part('shot', 'image', { dataUrl: '', name: '' }), part('logo', 'image', { dataUrl: 'data:image/png;base64,AA==', name: 'logo.png' }), part('made', 'image'));
