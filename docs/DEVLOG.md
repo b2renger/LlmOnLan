@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01: two graphs that show how a computer sees a picture
+
+The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
+
+- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
+- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
+
+The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
+
+**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
+
+**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
+
+Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
+
 ## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
 
 - **Asked** (owner, 2027-01-01): *"we should mention that and explain how to use that in the doc"*. The branch `mcp-windows` is joined; tutorial 14 has a step for it (where the box is, what to press), a line on what the words change and how to take them out, and a new picture, by the real client with the help open.
