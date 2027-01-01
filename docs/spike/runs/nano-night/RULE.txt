@@ -1,0 +1,21 @@
+Written 2027-01-01 22:12, before any request to Nano tonight.
+Mistral 5 Nano on spark-2cb5 (Basalt 0.10.0, 4 seats, farm 0.0.73, our own file of 18 December, not the one the farm would download). One bench at a time, two requests at once at most.
+Each is the bench that Qwen4 and Muse had, unchanged.
+
+a. Forms (forced-forms/ask.mjs), first: schema, words, then the same two with no word about thinking, then json_object. 72 yes/no and 6 lists an arm.
+   Nano fails held forms if schema is right on 58 or fewer of 72, or gives fewer than 5 lists of 6, while words is right on 68 or more (the rule written for Glimmer). Said at once.
+   59 to 67: asked a second time before anything is said.
+b. Unreal: w7, w9, w10 as it ships (the help's words, no relay), three tries each, in the order w7 w9 w10. Judge: windows_judge.py. 200 steps, 900 seconds, an editor for each try, no card.
+   Beside Qwen4 9 of 9 and Muse 6 of 9 of this evening. Nine tries a model: a gap of five or more (Fisher, 5 %) is a difference, less is not.
+   Here the Spark is ours alone; for Qwen4 and Muse others used it beside us. So seconds are not compared.
+c. LOL Vibe's agent: t2-p5 and the lamp, six each, in turn. Beside Qwen4 (42 of 52; 1 of 6 on the Spark) and Muse (2 of 2; 2 of 2). The client's build is of today's main, theirs was earlier.
+   The 20 questions on a folder of documents: the very files Qwen4 and Muse were asked with at 21:41 and 21:44 (copied here). The rule marks 14; the 6 with no answer in the folder are read by me.
+A try is made again, and said, only if the farm did not answer or this computer was needed. Every other try counts as it ends.
+
+Added 22:18, still before any request to Nano:
+- The forms in two calls, so the first count can be sent at once: nano-a = schema, words; nano-b = schema-free, words-free, object-free. A repeat gets a label of its own.
+  Tokens and letters of thought are said too (Glimmer's sign was 7 tokens and no thought). A note of 30 December says that Nano reasons even when asked not to: then schema and schema-free are one arm, and it is said.
+- The folder questions go through the client's own ladder, which asks in words only a model named Muse Glimmer. If Nano fails held forms: they are asked with Nano's name added to my copy of that one line
+  (box/chat-words), once, as the client would ship it; the held way is not run again there. If it does not fail: the files as they are.
+- The client's build for c: S/wv, built 22:11:17 from main (eb926a28 of 22:11:08). Qwen4's and Muse's tries of these two tasks are from earlier builds of the same day.
+- French is not measured tonight. Known: words refused by the spell checker per 1,000: Nano 1.0 (48 texts, 30 December), Qwen4 11.8 to 16.3 as served; Muse has no figure.
