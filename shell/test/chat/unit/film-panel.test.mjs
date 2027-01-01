@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { EV } from '../../../renderer/chat/core/events.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { newFilm, filmText, readFilm } from '../../../renderer/chat/projects/film.mjs';
+import { type } from '../../../renderer/chat/projects/film-words.mjs';
 import { install } from '../../../renderer/chat/ui/film-panel.mjs';
 import { install as installProject } from '../../../renderer/chat/ui/project-panel.mjs';
 import { install as installPictures } from '../../../renderer/chat/app/pictures.mjs';
@@ -46,13 +47,13 @@ export default (/** @type {any} */ test) => {
       install(app); await tick(); doc.body.dataset.view = 'motion'; const host = doc.createElement('div'); const panel = slot.create(host, app); panel.show({ thread }); await tick();
       const tell = (/** @type {string} */ ev, /** @type {any} */ p) => { for (const [e, fn] of hears) if (e === ev) fn(p); };
       const l = {
-        host, files, sent, tick: () => tell(EV.FARM_TICK, {}), told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
+        tell, host, files, sent, tick: () => tell(EV.FARM_TICK, {}), told: main.told, read: main.read, says: () => panel.debug.state().says, jobs: () => panel.debug.state().jobs.map((/** @type {any[]} */ j) => j.slice(0, 2)), shots: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots.map((/** @type {any} */ s) => [s.id, s.maker]),
         line: () => host.querySelector('.film-why').textContent, click: async (/** @type {string} */ sel) => { host.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); },
         choose: async (/** @type {string} */ sel, /** @type {string} */ v) => { const s = host.querySelector(sel); s.value = v; s.dispatchEvent({ type: 'change' }); await tick(); },
         /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}, changes = [{ path: 'film.json' }], middle = async () => {}) => {
           const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); l.also = []; tell(EV.STREAM_START, { message, first, also: l.also }); await Promise.all(first); await middle(); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
-        }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), app, /** The film, opened again. */ again: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread }); await tick(); return { at, gone: () => p.destroy() }; }, /** The panel, brought back, with no film open. */ home: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread: null }); await tick(); return { at, gone: () => p.destroy(), type: (/** @type {string} */ sel, /** @type {string} */ v) => { const el = at.querySelector(sel); el.value = v; el.dispatchEvent({ type: 'input' }); }, click: async (/** @type {string} */ sel) => { at.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); } }; }, list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
+        }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), app, /** The film, opened again. */ again: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread }); await tick(); return { at, state: () => p.debug.state(), gone: () => p.destroy() }; }, /** The panel, brought back, with no film open. */ home: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread: null }); await tick(); return { at, gone: () => p.destroy(), type: (/** @type {string} */ sel, /** @type {string} */ v) => { const el = at.querySelector(sel); el.value = v; el.dispatchEvent({ type: 'input' }); }, click: async (/** @type {string} */ sel) => { at.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); } }; }, list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
       };
       try { await body(l); } finally { panel.destroy(); }   // a red test leaves no panel that answers in the next one
     } finally { [g.document, g.window] = was; }
@@ -211,6 +212,31 @@ export default (/** @type {any} */ test) => {
       const film = await l.again(); await slow; await tick(30); const style = film.at.querySelector('.film-style-now'); style.value = 'neon'; style.dispatchEvent({ type: 'change' }); await tick(); film.gone();
       assert.deepEqual([/** @type {any} */ (readFilm(l.files.get('film.json'))).film.style, l.list().map((/** @type {any} */ s) => s.id)], ['neon', ['01-a', '02-typed']], 'the film opened');
     });
+  });
+
+  // The put-back was waited for by a panel already open and by one line told to the agent, not by a panel opened then nor by what the next turn begins from (the review of 2027-01-01, 2 and 5).
+  const five = { ground: '#102030', ink: '#ffffff', a: '#ff0000', b: '#00ff00', c: '#ffff00' }; const own = shot('01-a', { ...type({}, 0, 'Lundi', 'Vendredi'), notes: [{ at: 1, what: 'bigger' }] });
+  /** The person set colours, a word and a note; the agent writes the shot and the list again without them, and each write that gives them back takes 40 ms. @param {(x: {l: any, turn: (id: string) => Promise<() => void>, has: () => any[]}) => Promise<void>} body @param {(...a: any[]) => Promise<any>} [writes] */
+  const reply = (body, writes) => open([own], [], async (l) => {
+    l.files.set('film.json', filmText(/** @type {any} */ ({ ...newFilm({}), shots: [own], colors: five }))); l.close(); const p = l.app.projects; const write = p.write; p.write = (/** @type {any[]} */ ...a) => tick(40).then(() => (writes || write)(...a));
+    const has = () => { const f = /** @type {any} */ (readFilm(l.files.get('film.json'))).film; return [!!f.colors, (f.shots[0].typed || []).length, (f.shots[0].notes || []).length, /title\(g, '(.*?)'/.exec(String(l.files.get(AT)))?.[1]]; };
+    /** A turn, up to its last word: what is given back is under way. */ const turn = async (/** @type {string} */ id) => { const message = { id, parentId: 'u', threadId: 't1', status: 'done', changes: [{ path: 'film.json' }, { path: AT }] }; const first = /** @type {any[]} */ ([]); l.tell(EV.STREAM_START, { message, first, also: [] }); await Promise.all(first);
+      return () => { l.files.set(AT, program('Lundi')); l.files.set('film.json', filmText({ ...newFilm({}), shots: [shot('01-a')] })); l.tell(EV.STREAM_END, { message }); }; };
+    await body({ l, turn, has }); l.app.projects.write = write;
+  }, undefined, { [AT]: program('Vendredi') });
+  const mineAll = [true, 1, 1, 'Vendredi'];
+  test('film panel: a film opened at the instant a reply ends waits for what the person had set to be given back: their next change does not write it away', async () => reply(async ({ l, turn, has }) => {
+    (await turn('m1'))(); const film = await l.again(); assert.deepEqual([film.state().film, film.state().busy], [null, false], 'nothing of the agent\'s list is shown, and the panel is not at work'); await until(() => film.state().film); await tick(30); assert.deepEqual(has(), mineAll);
+    film.at.querySelector('.film-shot-head').dispatchEvent({ type: 'click' }); await tick(); const s = film.at.querySelector('.film-secs'); s.value = '5'; s.dispatchEvent({ type: 'change' }); await tick(200); film.gone(); assert.deepEqual([l.list()[0].seconds, has()], [5, mineAll]);
+  }));
+  test('film panel: a message sent at the instant a reply ends begins on what the person had set: a second turn that loses it gives it back too', async () => reply(async ({ turn, has }) => {
+    (await turn('m1'))(); const end = await turn('m2'); assert.deepEqual(has(), mineAll, 'as the second turn begins'); end(); assert.deepEqual(has(), [false, 0, 0, 'Lundi']); await tick(400); assert.deepEqual(has(), mineAll);
+  }));
+  test('film panel: what can\'t be given back holds nothing: the film opens, is free, and keeps what is changed then; the next message leaves', async () => {
+    for (const fails of [async () => ({ ok: false, code: 'E_IO', message: 'disk full' }), async () => { throw new Error('disk full'); }]) await reply(async ({ l, turn }) => {
+      (await turn('m1'))(); const film = await l.again(); await until(() => film.state().film); assert.equal(film.state().busy, false); l.app.projects.write = async (/** @type {string} */ _p, /** @type {string} */ f, /** @type {string} */ text) => { l.files.set(f, text); return { ok: true }; };
+      film.at.querySelector('.film-shot-head').dispatchEvent({ type: 'click' }); await tick(); const s = film.at.querySelector('.film-secs'); s.value = '7'; s.dispatchEvent({ type: 'change' }); await tick(60); assert.equal(l.list()[0].seconds, 7); await turn('m2'); film.gone();
+    }, fails);
   });
 
   test('film panel: a shot without a word to change says why', async () => {

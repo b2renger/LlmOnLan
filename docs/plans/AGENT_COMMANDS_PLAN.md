@@ -35,7 +35,7 @@ What it rests on was tried on this Windows computer: [AGENT_COMMANDS_2026-12-31]
 | A tool of ours that asks the client and waits | `studio.ts`, `RUN_JS` (*Let the agent run its code*) | the same way in, for both steps |
 | The switch per project | `projects/agent.mjs`, `runCode` | one more, the same |
 | History | `projectGit.ts`, `commitAll` | the way back |
-| What you changed, kept before the agent writes | branch `next`, 2026-12-31, not released: `studio.ts` and `projectGit.ts` | *You: before this reply*, before every reply; *You: before going back*, before a restore |
+| What you changed, kept before the agent writes | 2026-12-31, released in v0.2.38: `studio.ts` and `projectGit.ts` | *You: before this reply*, before every reply; *You: before going back*, before a restore |
 | The check that the wall can start | `studio.ts`, `sandboxBlocked` | on Windows only today |
 
 A trial of 33 lines ([lol-shell.mjs](../spike/runs/agent-commands/lol-shell.mjs)) already asks, waits, runs and refuses on the real agent.

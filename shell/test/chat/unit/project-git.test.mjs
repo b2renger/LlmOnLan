@@ -198,9 +198,10 @@ export default (test) => {
   // What a Push sends is what the versions hold. A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one.
   test('project git: a file that .gitignore names is in no version, in either way of writing an accent', async () => {
     const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
-    for (const [line, name] of [[one, two], [two, one]]) {
-      const dir = tmp('accent'); for (const [n, t] of [['.gitignore', `${line}\n`], [name, 'PRIVATE'], ['été.txt', 'x']]) fs.writeFileSync(path.join(dir, n), t);
-      assert.deepEqual(await names(dir, await G.commitAll(dir, 'Agent: first', G.AGENT)), ['.gitignore', 'été.txt']);
+    for (const line of [one, two]) for (const name of [one, two]) {
+      const first = async (rules) => { const dir = tmp('accent'); for (const [n, t] of [['.gitignore', rules], [name, 'x'], ['other.csv', 'x']]) fs.writeFileSync(path.join(dir, n), t); const has = await names(dir, await G.commitAll(dir, 'Agent: first', G.AGENT)); assert.equal(await G.commitAll(dir, 'You: nothing new'), null); return has; };
+      assert.deepEqual(await first(`${line}\n`), ['.gitignore', 'other.csv']);
+      assert.deepEqual(await first(`*.csv\n!${line}\n`), ['.gitignore', name], 'an exception lets it in');
     }
   });
 
