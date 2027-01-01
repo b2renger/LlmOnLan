@@ -183,8 +183,8 @@ const DO = {
         if (choice === 3) throw new Error('the field does not take that: a colour is like #ff8800, a date like 2027-01-31, a time like 14:30');
         if (!choice) {
             await press(p.x, p.y);
-            await world(`(() => { const a = document.activeElement; if (a && a.select) a.select(); })()`);
-            await cdp('Input.insertText', { text: String(q.text ?? '').slice(0, 4000) });
+            await world(`(() => { const a = document.activeElement; if (a && a.select) a.select(); else if (a && a.isContentEditable) getSelection().selectAllChildren(a); })()`);
+            if (!String(q.text ?? '')) await key('Backspace', 30); else await cdp('Input.insertText', { text: String(q.text).slice(0, 4000) });
         }
         await sleep(300);
         return say(false, p.over ? `${q.on} is covered: the press went to ${p.over}, and the words with it.` : '');
