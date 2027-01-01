@@ -233,7 +233,7 @@ function picture(P, g, at_) {
   if (s.over) { g.save(); s.over(g, t); g.restore(); }
 }
 
-const POSES = ['stand', 'walk', 'wave', 'point', 'think', 'cheer', 'sit', 'type', 'hold'];
+const POSES = { person: ['stand', 'walk', 'wave', 'point', 'think', 'cheer', 'sit', 'type', 'hold'], hand: ['open', 'hold', 'point'] };
 const FR = /^fr/i.test(document.documentElement.lang || navigator.language || '');
 const s1 = (v) => v.toFixed(1).replace('.', FR ? ',' : '.');
 const say = FR ? {
@@ -246,7 +246,7 @@ const say = FR ? {
   dull: (w) => `« ${w} » ne brille pas, malgré son glow : seul un mot clair brille, au mur ou au sol, pas une ligne du bas. ground: 'night', ou sur on: 'floor' une color claire.`,
   number: (f, key, t) => `dans things, une forme ${f.kind} de « ${key} » a une place, une taille ou un angle qui n'est pas un nombre à ${s1(t)} s (at: [${f.at}], size: [${f.size}]). Un verbe donne un nombre pour t : spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `dans things, « ${key} » a ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, qui n'existe pas : ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' Pour une lumière : glow: 2.'}`; },
-  pose: (f, key) => `dans things, « ${key} » a pose: '${f.pose}', ${f.name === 'person' ? `qui n'existe pas : ${POSES.join(', ')}` : `qui ne fait rien à ${f.name} : seule une person a une pose`}.`,
+  pose: (f, key) => `dans things, « ${key} » a pose: '${f.pose}', ${POSES[f.name] ? `qui n'existe pas : ${POSES[f.name].join(', ')}` : `qui ne fait rien à ${f.name} : seules une person et une hand ont une pose`}.`,
   forms: (n) => `${n} formes à la fois, avec les lettres : l'image en tient ${MAX}, les dernières n'y sont pas. Enlève ce qui ne se verrait pas.`,
   figs: (n) => `${n} figures différentes à la fois : l'image en tient ${FIGS}, les suivantes prennent le corps d'une autre. Donne à plusieurs les mêmes who, pose et couleurs, ou enlève-en.`, prints: (n) => `${n} print différents à la fois : l'image en tient ${PRINTS}, les suivants prennent la place d'un autre. Écris-en plusieurs sur une seule boîte, ou enlève-en.`,
   bare: (t) => `pendant ${s1(t)} s il n'y a rien dans l'image. Ce dont parle le plan est déjà là quand il commence, et reste jusqu'à sa fin.`,
@@ -263,7 +263,7 @@ const say = FR ? {
   dull: (w) => `“${w}” does not shine, whatever its glow: only a light word does, on the wall or on the floor, not a caption. ground: 'night', or a light color on: 'floor'.`,
   number: (f, key, t) => `in things, a ${f.kind} of “${key}” has a place, a size or a turn that is not a number at ${s1(t)} s (at: [${f.at}], size: [${f.size}]). A verb gives one number for t: spring(t, from, seconds, bounce).`,
   word: (f, key) => { const k = !(f.kind in KIND); return `in things, “${key}” has ${k ? `kind: '${f.kind}'` : `matter: '${f.matter}'`}, which does not exist: ${Object.keys(k ? KIND : MATTER).filter((x) => x !== 'cut').join(', ')}.${k ? '' : ' For a light: glow: 2.'}`; },
-  pose: (f, key) => `in things, “${key}” has pose: '${f.pose}', ${f.name === 'person' ? `which does not exist: ${POSES.join(', ')}` : `which does nothing to ${f.name}: only a person has a pose`}.`,
+  pose: (f, key) => `in things, “${key}” has pose: '${f.pose}', ${POSES[f.name] ? `which does not exist: ${POSES[f.name].join(', ')}` : `which does nothing to ${f.name}: only a person and a hand have a pose`}.`,
   forms: (n) => `${n} forms at once, letters included: the picture holds ${MAX}, the last ones are not in it. Take out what nobody would miss.`,
   figs: (n) => `${n} different figures at once: the picture holds ${FIGS}, the next ones take the body of another. Give several the same who, pose and colours, or take some out.`, prints: (n) => `${n} different prints at once: the picture holds ${PRINTS}, the next ones take the place of another. Write several of them on one box, or take some out.`,
   bare: (t) => `for ${s1(t)} s nothing is in the picture. What the shot is about is already there when it starts, and stays until its end.`,
@@ -299,7 +299,7 @@ function faults(P, s, before, after, last) {
   const out_ = []; const step = 0.1;
   const count = (w, points, from) => { let read = 0; const why = { cut: 0, hidden: 0 }; for (let t = from; t < P.S; t += step) { const c = P.camera(t); const f = flat(P.things(t)); let off = 0; let hid = 0; for (const p of points) { const [x, y, z] = seen(c, p); if (z < 0.05 || Math.abs(x) > WIDE / 2 || Math.abs(y) > 0.5) off += 1; else if (f.some((k) => veil(k, c.eye)(p))) hid += 1; } if (off / points.length > 0.06) why.cut += step; else if (hid / points.length > 0.12) why.hidden += step; else read += step; } const must = need(w.say); if (read < must - step || why.cut > (last ? 0 : 0.35) + 0.45 || why.hidden > 0.6) out_.push(say.read(w.say, read, must, why.cut, why.hidden)); };
   const grid = (x, y, z, w, h) => Array.from({ length: 20 }, (_, k) => [x + w * ((k % 10 + 0.5) / 10 - 0.5), y + h * (k < 10 ? -0.25 : 0.25), z]);
-  for (const t of [0.05, 0.35, 0.6, 0.85]) { const r = P.things(t * P.S); for (const [key, forms] of Array.isArray(r) ? [['things', r]] : Object.entries(r)) for (const f of flat(forms)) if (!(f.kind in KIND) || (f.matter && !(f.matter in MATTER))) return [say.word(f, key)]; else if (![...f.at, ...f.size, ...(f.turn || f.q || [0])].every(Number.isFinite)) return [say.number(f, key, t * P.S)]; else if (f.pose && f.name && !(f.name === 'person' && POSES.includes(f.pose))) out_.push(say.pose(f, key)); }
+  for (const t of [0.05, 0.35, 0.6, 0.85]) { const r = P.things(t * P.S); for (const [key, forms] of Array.isArray(r) ? [['things', r]] : Object.entries(r)) for (const f of flat(forms)) if (!(f.kind in KIND) || (f.matter && !(f.matter in MATTER))) return [say.word(f, key)]; else if (![...f.at, ...f.size, ...(f.turn || f.q || [0])].every(Number.isFinite)) return [say.number(f, key, t * P.S)]; else if (f.pose && f.name && !POSES[f.name]?.includes(f.pose)) out_.push(say.pose(f, key)); }
   for (const b of P.big) { if (b.fault) { out_.push(b.fault); continue; } const { cx, cy, wide, high, m } = b.best; count(b.w, m.lines.flatMap((y) => Array.from({ length: 10 }, (_, k) => [cx + wide * ((k + 0.5) / 10 - 0.5), cy + high * (0.5 - y), P.wallZ])), b.at + 0.2); }
   for (const { w, f, up: high } of P.stand) count(w, grid(f.at[0], f.at[1], f.at[2] + f.size[2], f.size[0] * 2, high), (w.at ?? 0.1) + 0.3);
   for (const w of P.captions) { const read = P.S - (w.at ?? 0.6) - 0.3; if (read < need(w.say) - 0.05) out_.push(say.line(w.say, read, need(w.say))); }
