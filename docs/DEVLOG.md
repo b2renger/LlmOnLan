@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
+The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
+`check_extract.py`, red on the reader of `main` (c81f661f).
+- **A page with many shapes took minutes, and every other PDF waited behind it** (the search for tables compares each stroke with each other, and one page is
+  searched at a time). The strokes and their crossings are counted first, before the turn is taken: above 2,000 or 3,000 the page is read without its tables.
+  The map of 10,000 houses: 10.9 s before, 0.1 s now; the other person's note 9.65 s before, 0.01 s now. Not searched either: a page of more than 1 MB of
+  drawing instructions or 30,000 characters; and a document's tables stop after 60 s of reading. Real pages are far below: 1,391 pages of 88 public PDFs read
+  the same, letter for letter, with and without the limits. The slowest page left: 2.5 s (a table of 72 rows and 40 columns), 4.4 s for one made for it.
+- The rest: a sheet with long column names is in parts again and read in one pass (20,000 rows of 30 columns: 15.5 s before); a SmartArt or the notes of a Word
+  file that are not as they should be cost themselves, not the document; 60,000 tags never closed are read at once (a page of HTML); a note called a thousand
+  times is read once; an Excel cell in the last column costs its own size (1.4 GB before); a Word document in one control with its table of contents is read, and
+  so are a form's cells and rows that are fields, and a table inside a cell; a PDF page turned and cropped stays cropped.
+- Lost: a table on a page that is also a map or a façade, and on a page both turned and cropped (none in the 1,391). Their text is kept, line by line.
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.

@@ -9,6 +9,8 @@ import io
 import os
 import sys
 import tempfile
+import time
+import tracemalloc
 import types
 
 import docx
@@ -202,6 +204,100 @@ f.update_stream(last, f.xref_stream(last).replace(b"BT", b"/Span <</ActualText (
 p.insert_text((60, 212), "et la suite")
 check("PDF: a line cut by hand does not hide the page's tables", read("cut.pdf", lambda b: f.save(b)), ["case 00 | case 01", "case 10 | case 11", "Une ligne", "et la suite"])
 check("a word cut at the end of a line is whole again", read("cut.txt", lambda b: b.write("un métho\u00addo\u00ad\nlogue univer\u00ad \nsitaire".encode())), ["un méthodologue universitaire"])
+
+# ---- what a document may cost, and parts of a file that are not as they should be (the review of 2027-01-01). A ceiling is for a slow
+# computer: on this one each takes some tenths of a second, and the reader before took 6 s to a minute.
+def in_time(name, seconds, run):
+    began = time.thread_time()
+    out = run()
+    check(f"{name}: in less than {seconds} s", time.thread_time() - began < seconds, True)
+    return out
+
+
+def drawn(text, *ops):
+    """A page with these drawings and this text."""
+    f = pymupdf.open()
+    p = f.new_page(width=800, height=800)
+    for x, y, t in text:
+        p.insert_text((x, y), t, fontsize=7)
+    new = f.get_new_xref()
+    f.update_object(new, "<<>>")
+    f.update_stream(new, "\n".join(ops).encode())
+    f.xref_set_key(p.xref, "Contents", "[" + " ".join(f"{n} 0 R" for n in [*p.get_contents(), new]) + "]")
+    return lambda: read("drawn.pdf", lambda b: b.write(f.tobytes()))
+
+plan = [(60, 60, "Plan du quartier")]
+houses = [f"{8 * x + y % 2} {8 * y + x % 2} m {8 * x + 4} {8 * y + 1} l {8 * x + 3} {8 * y + 4} l h f" for x in range(100) for y in range(100)]
+squares = [" ".join(f"{13 * x} {20 * y} 6 9 re" for x in range(60) for y in range(40)) + " f"]
+paper = [f"{4 * n} 0 m {4 * n} 800 l S 0 {4 * n} m 800 {4 * n} l S" for n in range(200)]
+for name, ops in (("a map", houses), ("a façade", squares), ("graph paper", paper)):
+    check(f"PDF: {name} keeps its text", in_time(f"PDF: {name}", 5, drawn(plan, *ops)), ["Plan du quartier"])
+cells = [(r, c) for r in range(60) for c in range(12)]   # a real table, as full as they come: each cell with its own four lines
+sides = [f"{10 + 65 * c} {10 + 13 * r} m {10 + 65 * c + x} {10 + 13 * r + y} l S {75 + 65 * c} {23 + 13 * r} m {75 + 65 * c - x} {23 + 13 * r - y} l S" for r, c in cells for x, y in ((65, 0), (0, 13))]
+full = drawn([(14 + 65 * c, 20 + 13 * r, f"{r}.{c}") for r, c in cells], *sides)
+check("PDF: a table of 720 cells is found", full(), [" | ".join(f"{r}.{c}" for c in range(12)) for r in range(60)])
+was, server.TABLES_SECONDS = getattr(server, "TABLES_SECONDS", None), 0
+check("PDF: once a document has had its time, its text is read without the tables", full(), [f"{r}.{c}" for r, c in cells])
+server.TABLES_SECONDS = was
+
+f = pymupdf.open()   # turned and cropped: what was cut off stays off the picture the model sees
+p = f.new_page()
+for c in range(4):
+    p.draw_rect(pymupdf.Rect(60 + 100 * (c % 2), 80 + 20 * (c // 2), 160 + 100 * (c % 2), 100 + 20 * (c // 2)))
+    p.insert_text((64 + 100 * (c % 2), 94 + 20 * (c // 2)), f"case {c}")
+p.set_cropbox(pymupdf.Rect(20, 20, 500, 700))
+p.set_rotation(90)
+f = pymupdf.open("pdf", f.tobytes())
+server._pdf_text(f[0])
+check("PDF: a page turned and cropped stays cropped", tuple(f[0].cropbox), (20, 20, 500, 700))
+
+columns = [f"Une colonne au nom long {n}" for n in range(30)]
+text = in_time("a long sheet with long names", 5, lambda: server._sheet([columns, *([f"valeur {n}"] * 30 for n in range(20000))]))
+parts = text.strip().split("\n\n")
+check("a sheet with long names is in parts too, its names in each, twice its length at most",
+      [len(parts) > 5000, all(p.startswith("| " + " | ".join(columns)) for p in parts), sum(p.count("\n") - 1 for p in parts)], [True, True, 20000])
+
+wb = openpyxl.Workbook()
+for r in range(1, 1001):
+    wb.active.cell(r, 16384, "loin")
+tracemalloc.start()
+check("Excel: cells far on the right are read", read("far.xlsx", wb.save), ["# Sheet"] + ["loin"] * 1000)
+check("Excel: and cost their own size", tracemalloc.get_traced_memory()[1] < 100e6, True)
+tracemalloc.stop()
+
+for tag in ("<h1>titre ", "<script>x ", "<h1 x ", "< "):
+    in_time(f"HTML: 60,000 times {tag!r}", 5, lambda: server._strip_html(tag * 60000))
+check("HTML: the titles, and no script", server._strip_html("<h1 class='a'>Un <b>titre</b></h1><script>if (a < b) h('<h2>non</h2>')</SCRIPT ><p>Le texte</p><h2>jamais fermé").split("\n"),
+      ["# Un titre", " Le texte jamais fermé"])
+
+for name, broken in (("an order that is not a number", data.replace('srcOrd="0"', 'srcOrd="Ma phrase"').encode()), ("empty", b""), ("outside the file", None)):
+    p = pptx.Presentation()
+    s = p.slides.add_slide(p.slide_layouts[5])
+    s.shapes.title.text = "Le titre"
+    kind = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/diagramData"
+    rid = s.part.relate_to("http://127.0.0.1:9/d.xml", kind, is_external=True) if broken is None else s.part.relate_to(pptx.opc.package.Part(
+        pptx.opc.packuri.PackURI("/ppt/diagrams/data1.xml"), "application/vnd.openxmlformats-officedocument.drawingml.diagramData+xml", p.part.package, broken), kind)
+    s.shapes._spTree.append(pptx.oxml.parse_xml(
+        f'<p:graphicFrame xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" {NS}><p:nvGraphicFramePr><p:cNvPr id="77" name="d"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr>'
+        f'<p:xfrm><a:off x="0" y="0"/><a:ext cx="9" cy="9"/></p:xfrm><a:graphic><a:graphicData uri="{DGM}"><dgm:relIds r:dm="{rid}"/></a:graphicData></a:graphic></p:graphicFrame>'))
+    check(f"PowerPoint: a SmartArt with its data {name} costs that drawing only", read("broken.pptx", p.save), ["# Slide 1: Le titre"])
+
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+para = lambda text: f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
+cell = lambda inside: f"<w:tc><w:tcPr/>{inside}</w:tc>"
+table = lambda *rows: f"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>{''.join(rows)}</w:tbl>"
+field = lambda inside, about="": f"<w:sdt><w:sdtPr>{about}</w:sdtPr><w:sdtContent>{inside}</w:sdtContent></w:sdt>"
+contents = field(para("Article 1 ... 2"), '<w:docPartObj><w:docPartGallery w:val="Table of Contents"/></w:docPartObj>')
+d = docx.Document()
+for x in (field(contents + para("Article 1. Les absences"), "<w:group/>"),
+          table("<w:tr>" + cell(para("Nom")) + field(cell(para("Réponse A"))) + "</w:tr>", field("<w:tr>" + cell(para("Prénom")) + cell(para("Réponse B")) + "</w:tr>")),
+          table("<w:tr>" + cell(para("Emploi du temps") + table("<w:tr>" + cell(para("Lundi")) + cell(para("Atelier bois")) + "</w:tr>") + para("")) + "</w:tr>")):
+    d.element.body.insert(len(d.element.body) - 1, docx.oxml.parse_xml(x.replace(">", f" {W}>", 1)))
+check("Word: a document in one control with its table of contents, a form's cells and rows, a table in a cell", read("form.docx", d.save),
+      ["Article 1. Les absences", "Nom | Réponse A", "Prénom | Réponse B", "Emploi du temps", "Lundi", "Atelier bois"])
+call = docx.oxml.parse_xml(f'<w:p {W}><w:r><w:t>Un texte</w:t></w:r>' + '<w:r><w:footnoteReference w:id="2"/></w:r>' * 1000 + "</w:p>")
+check("Word: a note called a thousand times is read once", server._word_text(call, {("footnote", "2"): "la note"}), "Un texte (note : la note)")
+
 
 # ---- a scanned page's model: kept off the graphics card when its free room is for other programs (OCR_OFF_CARD), and only then
 sent = []
