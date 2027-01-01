@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-31 (23:36) to 2027-01-01 (00:01), by night: **a film says which text goes before it is read** (branch `motion-measures`, for v0.2.39)
+## 2026-12-31 (23:36) to 2027-01-01 (02:01), by night: **a film says which text goes before it is read** (branch `motion-measures`, for v0.2.39)
 
 MOTION_IDEAS_PLAN step 9, the last three checks a film of LOL Motion makes of itself, approved by the owner at 17:48. The films, the remarks and the verdict on each: [RESULTS.md](spike/RESULTS.md) ▸ *The time to read a text*.
 
@@ -18,7 +18,10 @@ MOTION_IDEAS_PLAN step 9, the last three checks a film of LOL Motion makes of it
 - **What it is never asked of:** a chart, the labels of `k.bars` (the style says which they are), a text typed a letter at a time, behind a cursor or not, and, once the branch `motion-over` is in, words over a picture, which the shot's line already tells the person about. Words a person typed in the fields are protected as for every other remark: the agent is told that they stay letter for letter.
 - **Its words were tried on the farm's model:** they first ended with *or write fewer words*, and three texts of seven were shortened for nothing. The times come first now: seven of seven corrected in one turn, every word kept.
 - **The plan's figure, counted another way:** 0.4 s and 0.3 s a word, all of it asked of the time a text is whole, called 35 texts too short, most of them easy to read. The 0.4 s is counted while the text comes, and a text is said when more than one word's time is missing.
-- **Checked, in Node only so far** (the evening's calm: no window): the page's whole check on 85 flat films; the unit, red without the check and red with each of eight changes made to its rule; the six ready-made films in English, in French and about another subject, nothing said; lint 0.
+- **Seen:** the seven shots, drawn by the real page at three moments each: it says what Node said, with the same times. The pictures moved two verdicts from *true* to *on the line*: all the letters are there about 0.35 s before a text counts as whole.
+- **Cost, and a fault of mine on the way:** a neon film drawn by the processor took 85 s to check in place of 43, because each question drew the whole picture. Nothing is drawn now while only the texts are asked: 1.7 s and 1.7 s with the graphics card, 78 and 78 s without, on a busy computer.
+- **Run on `next-239` (`dcc24eb1`) merged with this:** the units, 2,592 green and one red that was there before (tutorials whose picture is not taken yet); lint 0; the harness with the graphics card, 27 of 27: `k47` (both, a shot whose words go too soon among them, and bars whose label is never said), the eighteen of `k51`, `k59` (the words), `k61`, `k63`, `k64`. The four ready-made films in flat styles, by their real page: 0 fault in English, in French and about another subject; the two in *matter and light* never reach this rule. The unit is red without the check, and with each of ten changes made to its rule.
+- **Not checked:** the remark going through LOL Motion to the farm's real model and back (it was sent straight to it); a Mac; a pupil reading.
 - **Taken out, the two others:** all that comes at the same instant, and a thing that jumps, in *matter and light*. On 88 films, 417 shots, 17 remarks: a spark and its tail, a light and its halo, a printer's nozzle, our own `fall` at the ground. None of use ([RESULTS.md](spike/RESULTS.md) ▸ *What comes at the same instant*, each with its verdict). Nothing of them is in the code.
 
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
