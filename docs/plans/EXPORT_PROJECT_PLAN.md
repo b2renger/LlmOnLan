@@ -8,7 +8,7 @@ project to reproduce outside the environment it is a factory of apps."* The last
 ## Where it stands (2027-01-01)
 
 **Step 1 is built, for client v0.2.40**: *Export as an app…* in the **⋯** of a project, tutorial 73 ([client.md](../context/client.md) has how it works).
-**Step 0 is not done by its own words:** the folder has run with a stand-in for the model, in a browser that knows nothing of LlmOnLan, on this computer only. No Ollama,
+**Step 0 is not done by its own words:** the folder has run with a stand-in for the model, then with a farm (Qwen4), in a browser that knows nothing of LlmOnLan, on this computer only. No Ollama,
 no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
 
 What step 0 by hand found:
@@ -33,7 +33,7 @@ On a computer without LlmOnLan, or with LlmOnLan closed.
 ### Step 1, its *Done when*
 
 - **The nightly test is there** (`k69`): three graphs that hold each of the thirteen boxes of *At first* (*Filter* and *Condition* by their text rule, not by the model), inside and then outside, in a browser window and in an empty folder: the same texts, the same pictures, the same questions to the model.
-- **The three pages of step 3** (a photo and its caption, a word to a pictogram, an idea to three questions) were in a test folder that is gone. The same three, made again by hand, have not been asked of a real model yet.
+- **The three pages of step 3** (a photo and its caption, a word to a pictogram, an idea to three questions) were in a test folder that is gone. Their graphs, written again by hand in an exported folder, were asked of Qwen4 on a farm: the caption in 1.5 s, the pictogram in 5.5 s, three questions in 1.6 to 1.9 s. *Filter* and *Condition* by the model were right too. Not compared with LlmOnLan: a model does not say the same thing twice. That the same questions are asked is `k69`'s.
 
 ## The chain, whole
 
