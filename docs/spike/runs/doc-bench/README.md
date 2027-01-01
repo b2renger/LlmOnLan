@@ -66,3 +66,19 @@ Indications pour la mise en œuvre*), and there the pieces grow in number (1,584
 such programmes and six questions, a set apart (`questions-long-cells.json`, `sources-long-cells.json`; `DOC_BENCH_SET=-long-cells`), written by
 reading the text of today's reader. The same rule: no question leaves the first 8, none goes from right to wrong. If one does, a table with long
 rows stays the text it is today, or the tables are dropped; and the 46 are counted again.
+
+## PDFs made with a layout program, and the questions asked in LOL Chat itself, written 2027-01-01 22:20, before any of their runs
+
+The owner: *"we need to try it"*. Two sets, each asked in the real client (Open WebUI 0.14.3), the PDF attached with the **+** button, the question
+typed, the answer read on the screen, in a new chat each time, on Qwen4: with the reader of the farm people use today (0.0.73) and with the next one,
+**the same questions, each twice**.
+
+- **The tables of a PDF:** the ten questions on the four PDFs with tables (D13, D14, D15, P09, L01 to L06).
+- **A layout program** (`questions-layout.json`, `sources-layout.json`, `DOC_BENCH_SET=-layout`): six public documents, twenty questions, their answers
+  read on a picture of the page: in a table (9), in a text that runs in columns (5), in a box or a caption (6). None is kept here: their rights. Five say
+  Adobe InDesign; the sixth says QuarkXPress by the name of its file only.
+
+**Right** is what it is above: every expected number or name is there (`must`); what that does not pass, and the questions marked `read`, are read by hand
+beside the expected answer, without the name of the reader. A question is worse with the new reader when it goes from twice right to twice wrong.
+What goes wrong in the reader and can be mended by a small, general change is mended, and that change is kept only by the two rules of step 1 above, on the
+46 questions and the 6 with long cells: no question leaves the first 8, none goes from right to wrong.

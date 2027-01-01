@@ -16,6 +16,20 @@ commit so the history records that a feature was tested + documented before it w
 - **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
 - **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
 
+## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
+The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
+`check_extract.py`, red on the reader of `main` (c81f661f).
+- **A page with many shapes took minutes, and every other PDF waited behind it** (the search for tables compares each stroke with each other, and one page is
+  searched at a time). The strokes and their crossings are counted first, before the turn is taken: above 2,000 or 3,000 the page is read without its tables.
+  The map of 10,000 houses: 10.9 s before, 0.1 s now; the other person's note 9.65 s before, 0.01 s now. Not searched either: a page of more than 1 MB of
+  drawing instructions or 30,000 characters; and a document's tables stop after 60 s of reading. Real pages are far below: 1,391 pages of 88 public PDFs read
+  the same, letter for letter, with and without the limits. The slowest page left: 2.5 s (a table of 72 rows and 40 columns), 4.4 s for one made for it.
+- The rest: a sheet with long column names is in parts again and read in one pass (20,000 rows of 30 columns: 15.5 s before); a SmartArt or the notes of a Word
+  file that are not as they should be cost themselves, not the document; 60,000 tags never closed are read at once (a page of HTML); a note called a thousand
+  times is read once; an Excel cell in the last column costs its own size (1.4 GB before); a Word document in one control with its table of contents is read, and
+  so are a form's cells and rows that are fields, and a table inside a cell; a PDF page turned and cropped stays cropped.
+- Lost: a table on a page that is also a map or a façade, and on a page both turned and cropped (none in the 1,391). Their text is kept, line by line.
+
 ## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
 
 Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md), with the owner's yes to C (21:41) and to its sentence (21:59). A switch in *Documents…*, off at first, for each project and each *Agent* box. The agent keeps its two tools, *search_documents* and *read_document*, which then look in LOL Chat too.
