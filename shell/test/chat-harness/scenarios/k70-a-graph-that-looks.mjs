@@ -109,6 +109,8 @@ const camera = (h, pictures = []) => h.eval(async (/** @type {string[]} */ urls)
     w.__lolChatTestFlags = { ...w.__lolChatTestFlags, eyeOnCpu: true };
     return true;
 }, pictures.map((f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(DRAWINGS, f)).toString('base64')}`));
+/** For `tell`, in the pose game: which pose, arms only or not, and the directions found. */
+const TURN = "return turn + ' ' + armsOnly + ' ' + (mine ? mine.map((a) => (a === null ? '-' : Math.round(a))).join(',') : 'nobody')";
 const show = (/** @type {any} */ h, /** @type {any} */ scene) => h.eval((/** @type {any} */ s) => { /** @type {any} */ (window).__scene = s; return true; }, scene);
 
 const at = (/** @type {string} */ id, /** @type {string} */ sel = '') => `#lolcomputer .graph-part[data-id="${id}"] ${sel}`;
@@ -176,14 +178,15 @@ async function tell(h, id, body) {
 const told = (/** @type {any} */ h) => h.eval(() => { const l = window.LolComputer.app.host.session.sandboxNow().liveNow(); const all = l ? l.logs().map((/** @type {any} */ x) => x.text).filter((/** @type {string} */ s) => s.startsWith('TOLD ')) : []; return (all[all.length - 1] || 'TOLD ').slice(5); });
 /** The sketch's errors, as the box says them. */
 const faults = (/** @type {any} */ h) => h.eval(() => Array.from(document.querySelectorAll('#lolcomputer .graph-preview-error')).filter((e) => !(/** @type {any} */ (e)).hidden && e.textContent).map((e) => e.textContent));
-/** The picture of the real look: the window at twice its size, without the address of this computer's stand-in farm. */
-async function picture(/** @type {any} */ h, /** @type {string} */ name) {
+/** The picture of the real look: the window at twice its size; with a scene, a second after the camera shows it. @param {any} h @param {string} name @param {any} [scene] */
+async function picture(h, name, scene) {
     await h.screenshot(name);
     const to = process.env.LOL_K70_SHOTS;
     if (!to) return;
     const [width, height] = await h.eval(() => [innerWidth, innerHeight]);
     await h.cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: false });
     await sleep(900);
+    if (scene) { await show(h, scene); await sleep(1000); }
     fs.mkdirSync(to, { recursive: true });
     fs.writeFileSync(path.join(to, `${name}.png`), Buffer.from((await h.cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     await h.cdp.send('Emulation.clearDeviceMetricsOverride');
@@ -241,7 +244,7 @@ export default [
         await h.screenshot('k70-pose-opened');
         h.assert(await h.eval((/** @type {string} */ s) => !!document.querySelector(s), at(b.g_game, 'img')), 'the example is drawn before any camera');
         await camera(h);
-        await tell(h, b.g_game, "return turn + ' ' + armsOnly + ' ' + (mine ? mine.map((a) => (a === null ? '-' : Math.round(a))).join(',') : 'nobody')");
+        await tell(h, b.g_game, TURN);
         await show(h, { limbs: [10, 5, 10, 5, 3, 3] });
         await pressLive(h, b.g_game);
         await pressStart(h, b.g_watch);
@@ -250,7 +253,7 @@ export default [
         await sleep(2500);
         h.eq((await game()).turn, 0, 'arms down: the first pose waits');
         h.eq(await spoiled(h), [], 'nothing is cut while it watches');
-        const poses = [[175, 175, 10, 5], [90, 90, 90, 90], [90, 180, 90, 180], [170, 175, 170, 175], [175, 175, 90, 90], [130, 130, 130, 130, 38, 38]];
+        const poses = [[90, 180, 90, 180], [175, 175, 10, 5], [90, 90, 90, 90], [170, 175, 170, 175], [175, 175, 90, 90], [130, 130, 130, 130, 38, 38]];
         for (const [i, limbs] of poses.entries()) {
             if (i === 5) {      // the star wants the legs too, unless one is seated
                 await show(h, { limbs: [...limbs.slice(0, 4), 3, 3] });
@@ -258,7 +261,7 @@ export default [
                 h.eq((await game()).turn, 5, 'the star with the legs together: not yet');
             }
             await show(h, { limbs: [...limbs, 3, 3].slice(0, 6) });
-            if (i === 1) { await sleep(700); await picture(h, 'k70-pose'); }
+            if (i === 1) { await sleep(700); await h.screenshot('k70-pose'); }
             await until(game, (v) => v.turn === (i + 1) % 6, `pose ${i + 1} held: the next one comes`);
         }
         // Seated: a click on the picture's own button, and the star is for the arms.
@@ -298,7 +301,7 @@ export default [
     scenario('with-the-real-model-pose', true, async (h) => {
         const b = await openGraph(h, 'pose-game');
         await picture(h, 'k70-real-pose-opened');
-        await camera(h, ['drawn-body.jpg']);
+        await camera(h, ['drawn-body.jpg', 'drawn-pose.jpg']);      // the second: the first pose, about ten degrees off
         await show(h, { picture: 0 });
         await pressLive(h, b.g_game);
         await pressStart(h, b.g_watch);
@@ -311,6 +314,17 @@ export default [
         await picture(h, 'k70-real-pose');
         h.assert(mine[0] > 90 && mine[1] > 150 && mine[2] < 60, `the left arm is up, the right one down: ${mine.map(Math.round)}`);
         h.eq([await spoiled(h), await live(h), await faults(h)], [[], 'running', []], 'nothing is cut, and the sketch runs');
+        await picture(h, 'k70-real-pose-held', { picture: 1 });
+        // The same game again, and what it knows written down: another pose does not win the first one, the right one does.
+        await show(h, { picture: 0 });
+        await h.input.click(at(b.g_game, '.graph-preview-live'));
+        await tell(h, b.g_game, TURN);
+        await pressLive(h, b.g_game);
+        await until(() => told(h), (x) => /^0 false \d/.test(x), 'the body of the first drawing');
+        await sleep(2500);
+        h.assert((await told(h)).startsWith('0 '), 'one arm up is not the cactus');
+        await show(h, { picture: 1 });
+        console.log(`k70 drawn-pose, the first pose: won with ${await until(() => told(h), (x) => x.startsWith('1 '), 'the real model wins the first pose')}`);
         await pressStop(h, b.g_watch);
     }),
 ];

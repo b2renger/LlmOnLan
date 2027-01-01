@@ -85,6 +85,24 @@ export default (/** @type {any} */ test) => {
     for (const p of POSES) assert.equal(right([10, 5, 10, 5, 3, 3], p.limbs), false, `standing still is not ${p.name}`);
   });
 
+  // What the real body model read through the graph on 2027-01-01, on shaded figures we drew (a slim and a broad build, each limb
+  // about ten degrees off): left arm, left forearm, right arm, right forearm, the two legs. The last two stars have easy legs.
+  const READ = /** @type {Record<string, number[][]>} */ ({
+    'The cactus': [[76, -175, 98, 168, 3, 2], [78, -174, 96, 173, 5, 4], [95, 168, 79, -177, 3, 2], [96, 170, 80, -173, 5, 4]],
+    'One arm up': [[160, -178, 22, -2, 3, 4], [156, -178, 23, 0, 4, 5], [178, 168, 6, 11, 3, 5], [175, 165, 9, 10, 4, 4]],
+    'The big T': [[77, 96, 97, 87, 4, 2], [76, 99, 98, 83, 5, 4], [96, 80, 79, 97, 3, 3], [98, 79, 80, 99, 5, 4]],
+    'Arms up': [[158, 180, 176, 168, 3, 3], [153, 179, 173, 167, 5, 4], [178, 163, 155, -178, 4, 2], [176, 160, 151, -172, 4, 4]],
+    'The letter L': [[164, -180, 92, 87, 4, 3], [156, -175, 95, 84, 5, 5], [179, 165, 77, 97, 4, 3], [178, 163, 77, 99, 5, 5]],
+    'The star': [[117, 136, 132, 125, 28, 45], [115, 139, 132, 126, 30, 45], [133, 122, 117, 137, 45, 28], [134, 121, 117, 139, 46, 29], [122, 132, 126, 129, 19, 22], [120, 135, 127, 129, 21, 23]],
+  });
+  test('the pose game: what the real model reads of somebody ten degrees off wins that pose and no other, standing or arms only', () => {
+    const { POSES, comparePoses, CLOSE } = game();
+    assert.deepEqual(POSES.map((/** @type {any} */ p) => p.name).sort(), Object.keys(READ).sort(), 'a new figure is read by the real model first');
+    for (const [name, all] of Object.entries(READ)) for (const mine of all) for (const p of POSES) for (const legs of [6, 4]) {
+      assert.equal(comparePoses(mine, p.limbs.slice(0, legs)).every((/** @type {number} */ c) => c >= CLOSE), p.name === name, `${mine} for ${p.name}, ${legs === 4 ? 'arms only' : 'with the legs'}`);
+    }
+  });
+
   test('the pose game: the same pose near or far, tall or small, in a wide picture, in a mirror or not', () => {
     const { POSES, limbsOf, comparePoses, CLOSE } = game();
     for (const pose of POSES) {

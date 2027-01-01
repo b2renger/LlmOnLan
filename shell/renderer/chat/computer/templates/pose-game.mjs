@@ -4,16 +4,17 @@
 // with a figure to copy. Directions, not places: near or far, tall or small, it is the same pose, and `limbsOf` and
 // `comparePoses` are the lesson. A limb's direction is counted from the person's own shoulders, so a mirror changes nothing.
 // A game of shapes: nobody is measured, named or judged, and the legs count only in a pose that asks for them, when the
-// camera sees them, and never with "Arms only" (somebody seated).
+// camera sees them, and never with "Arms only" (somebody seated). The cactus comes first: of the six, it is the one the real
+// model reads best (drawn figures, two builds, ten degrees off: the unit computer-vision-graphs keeps what it read).
 
 const GAME = [
   '// Copy the blue figure with your body. Press Live on this box, then Start on the Watch box.',
   '// The direction of a limb: 0 hangs down, 90 points out to the side, 180 points up.',
   '// The order: left arm, left forearm, right arm, right forearm, and the two legs when they count.',
   'const POSES = [',
+  "  { name: 'The cactus', limbs: [90, 180, 90, 180] },",
   "  { name: 'One arm up', limbs: [175, 175, 10, 5] },",
   "  { name: 'The big T', limbs: [90, 90, 90, 90] },",
-  "  { name: 'The cactus', limbs: [90, 180, 90, 180] },",
   "  { name: 'Arms up', limbs: [170, 175, 170, 175] },",
   "  { name: 'The letter L', limbs: [175, 175, 90, 90] },",
   "  { name: 'The star', limbs: [130, 130, 130, 130, 38, 38] },",
@@ -67,7 +68,7 @@ const GAME = [
   '',
   'function draw() {',
   '  const pose = POSES[turn];',
-  '  const you = started ? mine : [150, 162, 24, 14, 4, 4];    // before the camera: an example',
+  '  const you = started ? mine : [82, 168, 98, 112, 4, 4];    // before the camera: an example',
   '  // The legs count when the pose asks for them, when the camera sees them, and not with "Arms only".',
   '  const legs = !armsOnly && you && you[4] !== null && you[5] !== null;',
   '  const close = you ? comparePoses(you, legs ? pose.limbs : pose.limbs.slice(0, 4)) : [0];',
