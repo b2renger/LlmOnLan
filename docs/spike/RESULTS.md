@@ -4366,6 +4366,9 @@ A stand-in answers in place of Open WebUI, which LOL Motion does not use, and th
 **In short.** No shot broke, all 24 asked texts are there letter for letter, every figure on screen is in the table or its right total. **18 shots of 44 can be shown as they are.** Films made of charts are good and quick; a thing that moves (a teapot, a hand, a pencil) mostly is not.
 Every shot is drawn after 3 minutes (median; 86 to 451 s), the film is finished after 6 min 36 (median; four took more than 16 minutes, one of them not finished at 20). Other work was on the same Spark for most of the films, so the times are a class's rather than a quiet evening's.
 
+**The same table left in the sentence (one film, not in the table above).** The agent drew its own bars and copied the 23 figures right, August 2025 left empty. Its last shot is better than the three of the chart: *octobre 2026, 2 876 entrées* and, apart, *38 023*. The price: every shot drawn at 466 s and the film finished at 789 s
+(median of the three others: 98 s and 183 s), two corrections of the check, the months in tiny letters, and the rows went to the farm's model, which the form says.
+
 ### The faults, and whose they are
 
 **The product's, each seen in a film and then found in the code:**

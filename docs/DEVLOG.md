@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-01 (01:36-04:36), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
+## 2027-01-01 (01:36-04:47), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
 
 Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults and what was not checked: [RESULTS](spike/RESULTS.md) ▸ *LOL Motion: the films' bench*.
 
