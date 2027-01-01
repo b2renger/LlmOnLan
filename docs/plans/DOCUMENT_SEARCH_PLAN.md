@@ -30,6 +30,21 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 
 With 40 questions, one question is 2.5 points: a difference of two or three proves nothing.
 
+### Step 3, how it is measured (written 2027-01-01, before any run)
+
+**Read in Open WebUI 0.14.3** (`utils/tools.py`, `utils/middleware.py`): a collection attached with **#** is put in the conversation whole, because our setting is whole documents. A collection that is
+**not attached** is open to the model all the same, by seven tools of Open WebUI's own (`query_knowledge_bases`, `query_knowledge_files`, `grep_knowledge_files`, `view_file`…). So for a very large collection the
+answer may be a sentence in the tutorial, *name it, do not attach it*, with no code.
+
+The 200 documents and the 20 hard questions of [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md), in one collection, in the real client, on a school farm, each question in a new chat:
+- **A, attached,** as today. Expected: too big, and what the person then reads is written down.
+- **B, not attached,** its name in the question.
+- **C, attached, with the search** (`RAG_FULL_CONTEXT=false`, 8 passages): what a small farm does today.
+
+Counted: right answers, the tokens read, the seconds, and whether the document named as the source is the right one.
+**Rule:** B is the answer if it is right 16 times of 20 or more and within two of the better of B and C. Then step 3 is a tutorial, and the choice of 2026-11-20 (whole documents) stays. If only C passes, the
+question goes to the owner: search instead of whole documents when a collection is too big. Step 4's sorting model is then tried on the questions that the better way misses, and only if there are four or more.
+
 ## Not to copy
 
 The server for many people with its accounts, the graph, the wiki written by itself, questions invented for each passage, a model call before every question. Each costs the model's time on a farm that a class shares, or keeps documents on a server.
