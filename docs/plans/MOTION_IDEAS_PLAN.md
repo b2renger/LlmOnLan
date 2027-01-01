@@ -140,6 +140,7 @@ The contract for the ComfyQ session is at the end of this page.
 - **The look names a shot without its number.** Asked *“Dans le plan 3, une flèche…”*, it blamed shot 5 for the arrow that shot 3 has, twice (the walk of 2027-01-01): `askLook` gives each shot's name and the numbers of its pictures, so *plan 3* can be read as picture 3. Measured on the branch `marks-drawn`, with the same sentence.
 - **The Film button of LOL Motion's chat** is partly under the name of the model when that column is narrow. Its word can be read and it works.
 - **Redo this shot pressed in the instant a reply ends** is refused with a sentence; it could wait, as a message does.
+- **A message sent before the list is written gives back what a person has just taken out.** A turn keeps the film's list as it finds it on the disk when it begins (`listThen` in `film-panel.mjs`), and a change made by hand is written a moment after it is on screen. The scenario `k51-i` fell in it, 5 times in 11 on this computer, with and without the branch `film-filed`; it waits for the disk now, 8 of 8. A person would have to send within a few milliseconds. To do: the turn waits for the panel's last write.
 
 ## Not checked
 

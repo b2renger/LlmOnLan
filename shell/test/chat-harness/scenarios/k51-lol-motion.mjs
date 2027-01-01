@@ -810,7 +810,7 @@ export default [
 
             // They are in the film's list, a person sees them and takes one out, and an agent that writes the list again does not lose them.
             h.eq((await st(h)).film.shots[0].changes.map((/** @type {string} */ x) => x.slice(0, 13)), ['Close on her ', 'And it snows.']); await h.screenshot('k51-i-asked-before');
-            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1);
+            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1); await h.waitFor(async (/** @type {string} */ p) => (JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).shots[0].changes.length === 1 ? true : null), { args: [(await st(h)).projectId] });      // written down too: a message sent before that gives the line back (MOTION_IDEAS_PLAN, seen on the way)
             await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `linger. More snow, please. write film.json: ${LIST}`); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 40000);
             h.eq((await st(h)).film.shots[0].changes, ['And it snows.']); const talk = (await looks()).pop() || ''; h.assert(/newest and strongest[\s\S]*More snow, please/.test(talk), talk);
         },
