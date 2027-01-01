@@ -10,7 +10,7 @@
 //   fetch     ONE GET on a host a PERSON listed on the box (none listed: no fetch), through io.ts's checks;
 //   laya      the farm's Classify, one multiple-choice question over a list an earlier step made;
 //   search_documents, read_document   the folder a PERSON chose for this box (agent-folder.mjs), by words and by the
-//             document's number; not offered without one;
+//             document's number; in LOL Chat's notes and workspace too where the person switched them on for it; not offered without either;
 //   answer    the end: the model's answer, shown above every step it took, so a person can check it.
 // It has no output tool: an agent never sends to a device and never arms anything (plan §3.5, §8c).
 //
@@ -166,13 +166,13 @@ const kindOf = (v) => (typeof v === 'string' ? 'a string'
   : Array.isArray(v) ? `an array of ${v.length}`
     : v === null ? 'null' : typeof v === 'object' ? 'an object' : `a ${typeof v}`);
 
-/** The words of one tool, for the prompt. @param {string} tool @param {string[]} hosts */
-function toolLine(tool, hosts) {
+/** The words of one tool, for the prompt. @param {string} tool @param {string[]} hosts @param {'' | 'also' | 'only'} [chat] LOL Chat is looked in: beside a folder, or alone */
+function toolLine(tool, hosts, chat = '') {
   if (tool === 'run_code') return t('parts.agentToolCode');
   if (tool === 'fetch') return t('parts.agentToolFetch', { hosts: hosts.join(', ') });
   if (tool === 'laya') return t('parts.agentToolLaya');
-  if (tool === 'search_documents') return t('parts.agentToolSearch');
-  if (tool === 'read_document') return t('parts.agentToolRead');
+  if (tool === 'search_documents') return chat === 'only' ? t('parts.agentToolSearchChat') : t('parts.agentToolSearch') + (chat ? t('parts.agentToolSearchBoth') : '');
+  if (tool === 'read_document') return t('parts.agentToolRead') + (chat ? t('parts.agentToolReadChat') : '');
   return t('parts.agentToolAnswer');
 }
 
@@ -196,8 +196,8 @@ const askedOf = (s) => [s.query ? `“${s.query}”` : '', s.document ? `documen
 /**
  * PURE: the prompt for step `k` — the task, a look at each input, the tools, every step so far with its
  * result, and what to do now.
- * @param {{task: string, inputs: Record<string, any>, steps: any[], tools: string[], hosts: string[], k: number, max: number, room?: number}} o
- *   `room`: the characters the documents of earlier steps may take; none (0) for a box with no folder
+ * @param {{task: string, inputs: Record<string, any>, steps: any[], tools: string[], hosts: string[], k: number, max: number, room?: number, chat?: '' | 'also' | 'only'}} o
+ *   `room`: the characters the documents of earlier steps may take; none (0) for a box with no folder. `chat`: LOL Chat's notes and workspace are looked in
  * @returns {{system: string, prompt: string}}
  */
 export function promptFor(o) {
@@ -209,7 +209,7 @@ export function promptFor(o) {
   // (lesson 11, qwen3.8, 2026-09-28) the model called .reduce on the string twice running.
   for (const name of names) lines.push(`- inputs[${JSON.stringify(name)}] (${kindOf(o.inputs[name])}): ${preview(o.inputs[name])}`);
   lines.push('', '## Tools');
-  for (const tool of o.tools) lines.push(`- ${tool}: ${toolLine(tool, o.hosts)}${tool === 'answer' && o.room ? ` ${t('parts.agentAnswerDocs')}` : ''}`);
+  for (const tool of o.tools) lines.push(`- ${tool}: ${toolLine(tool, o.hosts, o.chat)}${tool === 'answer' && o.room ? ` ${t('parts.agentAnswerDocs')}` : ''}`);
   lines.push('', '## Steps so far');
   if (!o.steps.length) lines.push(t('parts.agentNoSteps'));
   const whole = wholeOf(o.steps, o.room || 0);
@@ -228,9 +228,9 @@ export function promptFor(o) {
 /** Where a documents step looked, for the answer: the names and the passages' numbers, never the text. The answer is saved with the graph, and a page or a program that runs the graph gets it. @param {any} s */
 function placesOf(s) {
   if (!askedOf(s)) return 'the list of the documents';
-  // What a search gives begins with a paragraph for the model (documents.ts ▸ SAYS), then each passage under its document's name.
+  // What a search gives begins with a paragraph for the model (documents.ts ▸ SAYS), then each passage under its document's name; a note, or a passage of LOL Chat's workspace, has no number of its own.
   const [first, ...more] = String(s.result.value).replace(/^.*\n\n/, '').split('\n\n---\n\n').map((b) => b.split('\n')[0]);
-  return [first, ...more.filter((l) => /^document \d+, .+, passage \d+ of \d+$/.test(l))].join('; ');
+  return [first, ...more.filter((l) => /^document \d+, .+(?:, passage \d+ of \d+| \(LOL Chat, (?:note|workspace)\))$/.test(l))].join('; ');
 }
 
 /** PURE: the box's answer — the model's words, then every step it took with a look at its result. @param {string} answer @param {any[]} steps */
@@ -333,7 +333,7 @@ export const agentPart = /** @type {any} */ ({
   // Lists arrive WHOLE (an agent works over the list; it is not run once per item).
   inputs: [{ name: 'in', label: t('parts.agentIn'), accepts: ['text', 'json', 'list'], many: true }],
   output: 'text',
-  defaults: () => ({ task: '', hosts: '', folder: '', maxSteps: DEFAULT_STEPS, model: '' }),
+  defaults: () => ({ task: '', hosts: '', folder: '', chat: false, maxSteps: DEFAULT_STEPS, model: '' }),
 
   render(host, part, ctx) {
     const area = document.createElement('textarea');
@@ -350,11 +350,11 @@ export const agentPart = /** @type {any} */ ({
       onCommit: () => ctx.commit(t('parts.agentHosts')),
     });
     hostsF.input.title = t('parts.agentHostsHint');
-    // A search is a step, and Muse Glimmer took up to nine to answer one question (EXPLORE_DOCUMENTS_PLAN): a box that gets a folder gets the steps too, unless
+    // A search is a step, and Muse Glimmer took up to nine to answer one question (EXPLORE_DOCUMENTS_PLAN): a box that gets a folder, or LOL Chat, gets the steps too, unless
     // the person set their own number.
-    const folderF = folderRow(ctx, (name) => {
+    const folderF = folderRow(ctx, (to) => {
       const steps = Number(ctx.part.settings.maxSteps) || DEFAULT_STEPS;
-      ctx.update({ folder: name, maxSteps: name && steps === DEFAULT_STEPS ? MAX_STEPS : steps }, { undoable: false });
+      ctx.update({ ...to, maxSteps: (to.folder || to.chat) && steps === DEFAULT_STEPS ? MAX_STEPS : steps }, { undoable: false });
     });
     const stepsF = numberField(t('parts.agentSteps'), Number(part.settings.maxSteps) || DEFAULT_STEPS, 1,
       (n) => { ctx.update({ maxSteps: n }); ctx.commit(t('parts.agentSteps')); }, MAX_STEPS);
@@ -436,7 +436,7 @@ export const agentPart = /** @type {any} */ ({
           : t('parts.agentLoopAlternate', { n: steps.length, a: loop.a, b: loop.b }), 'part');
       }
       const now = k === max ? ['answer'] : tools;
-      const { system, prompt } = promptFor({ task, inputs, steps, tools: now, hosts, k, max, room });
+      const { system, prompt } = promptFor({ task, inputs, steps, tools: now, hosts, k, max, room, chat: folder ? folder.chat : '' });
       say(id, t('parts.agentThinking', { k, max }));
       // Room for a thinking model to reason and then write code (the rig: 4096 was all spent thinking),
       // clamped to what this prompt leaves of the farm's window — as the Condition's verdict is.
@@ -459,7 +459,7 @@ export const agentPart = /** @type {any} */ ({
       if (said && (step.tool === 'answer' || k === max)) {
         steps.push({ tool: 'answer', why: step.why });
         say(id, t('parts.agentDone', { n: steps.length }));
-        return valueOf('text', reportOf(said, steps.slice(0, -1)));
+        return valueOf('text', reportOf(said, steps.slice(0, -1)) + (folder && folder.note ? `\n\n*${folder.note}*` : ''));
       }
       // `answer` chosen with nothing in it (Qwen4, 2 runs of 3, 2026-12-29): the box used to end there, on its steps alone.
       if (step.tool === 'answer') {

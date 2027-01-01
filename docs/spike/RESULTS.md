@@ -3377,7 +3377,8 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. This class brings about 128,000 (32 × 4,000), so half of it may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
@@ -4509,6 +4510,39 @@ The request says "deux fois par seconde"; Qwen4 mostly writes *every 2 seconds*.
 | the same with that one line more | 13 of 20 |
 
 Neither our skills nor the line change it by the six that the rule asked for. **Nothing is changed.** It is Qwen4's own slip, and it comes more often in the agent's long request than with the same skill asked directly.
+
+## p5.js in a LOL Vibe project (VIBE_P5_PLAN step 1, 2027-01-01, 22:10 to 23:21)
+
+**Kept.** The app gives the project its own copy of p5.js (`vendor/p5/p5.min.js`, version 1.11.13) when a page asks for it. What was measured: how the agent should learn that path, and whether its sketches are still as often right.
+Qwen4 on spark-59f9 and Muse Glimmer 1.5 on spark-2cb5, both on Basalt; the agent without its window, one request at a time on each; the rule written before the first run.
+
+**A line or a skill?** Counted by each engine on the real text:
+
+| Tokens | In every conversation | More, when a sketch is asked |
+|---|---|---|
+| One line in the agent's first words | **86** (Qwen4), **83** (Glimmer) | 0 |
+| A skill | 121, 117: its line in the list of skills | 463, 438 for its text, and one more step |
+
+The line costs less in both cases, so it was tried first; the rule kept the skill for the case where the line failed.
+
+**Ten new sketches, asked once each way on each model:** rain, circles behind the mouse, five balls, a clock, a tree with a slider, waves, a grid to click, the microphone, snake, a poster. Each page was played in a hidden window with the same p5, under a random name; each was judged from its pictures
+before the names were opened.
+
+| | Qwen4, before | Qwen4, with the line | Glimmer, before | Glimmer, with the line |
+|---|---|---|---|---|
+| pages that use the project's copy | 0 of 10 | **10 of 10** | 0 of 10 | **10 of 10** |
+| right when played | 9 of 10 | 9 of 10 | 8 of 10 | 10 of 10 |
+| seconds, the ten together | 196 | 213 | 385 | 450 |
+| tokens written | 14,107 | 16,383 | 18,887 | 21,469 |
+| steps | 41 | 33 | 38 | 40 |
+
+- **The wrong ones:** with the line, one: the five balls of Qwen4, a white page (`random` called before p5 is ready), and the check after the reply now names it with its line. Without, three: a snake too fast to play whose arrows throw (Qwen4), a snake whose arrows do nothing, and the microphone with p5.sound from the internet, which does not run on a closed network (both Glimmer). On an open network that last one may work: then it is 18 against 19, and the rule is met all the same.
+- The ten took 9 % and 17 % longer with the line, and 16 % and 14 % more was written. One try a side does not say whether that is the line or chance; the steps go both ways.
+- **A page that already loads p5 from the internet** (the task `t2-p5`, 3 times a model): its address was left as it was, 6 of 6.
+- **A second request** on a page that has the copy (*make the rain red, add a slider*): twice with Qwen4, once with Glimmer: done in 7 or 8 steps, and the library was neither read nor searched. In none of the 32 runs with the line was it.
+- **"It must work without the internet"**, asked of a page that loads p5 from a site: both models changed the line to the project's copy, and nothing else (once each).
+- **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
+- **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
 
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 

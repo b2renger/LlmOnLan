@@ -319,7 +319,7 @@
       Strata reserves **one** whole context on the card at its start (its engine's *solo* session), the other places' as they grow, and takes them from the model's own share: it stays inside the card and slows down.
       **Started for one person, it is another machine:** what does not fit goes to ordinary memory (its log: *auto KV-spill*, *KV streaming*), and a text of 128,000 tokens is read in 13 s on 8 GB, against 88 with two places. The panel says so on a card under 12 GB.
       **On a real 16 GB card** (RTX 4080 SUPER, one person, 512k, 2027-01-01): about 120 tokens a second, 135,000 tokens read in 26 s, 14.3 GB held; slower than what the PRO 6000 held to 12 GB gives (RESULTS, last section).
-      **Leave room for other programs** (`external.leaveGb`, 0 by default, after farm-v0.0.74; the owner, 2027-01-01: *"Yes definitely we want this asap"*): with N GB asked, Strata, document search and the reader of pictures work as on a card N GB smaller (`cardPlan`, `fillsCard`). Qwen4 and Nano are told by
+      **Leave room for other programs** (`external.leaveGb`, 0 by default, since farm-v0.0.75; the owner, 2027-01-01: *"Yes definitely we want this asap"*): with N GB asked, Strata, document search and the reader of pictures work as on a card N GB smaller (`cardPlan`, `fillsCard`). Qwen4 and Nano are told by
       `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`. The most (`mostLeft`) is the card less 8 GB (`NEEDS`) and the other plugins' share; more in the file is cut to it, never refused at a start. `leaveView` gives the panel each size's cost, reckoned, not measured.
       With a room asked, every plugin that is on is counted, running or not (`pluginsGib`), because Strata's engines count from the whole card. With none, a plugin that already runs is not counted, as before. Document search changes place at Strata's next start, both ways. Ollama's model for scanned pages would
       fill the room: under 24 GB it gets `num_gpu: 0` (`readsOffCard`, `OCR_OFF_CARD`), and the reader restarts when that changes (`refreshOcrModel`).
@@ -340,7 +340,9 @@
     behind idlers. The gate checks the farm password BEFORE a seat (401; on the model list too since 2026-12-05, where LiteLLM's own
     answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
-    the soonest a seat can free. **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
+    the soonest a seat can free. *Since farm-v0.0.75* a program made with the AI SDK (Cline), known by its `User-Agent` `ai-sdk-openai-compatible/`, also gets
+    `retry-after-ms`, 59,000 at most, on the full farm's 429 and the 503 of a model that starts (`comeBack`): it obeys a wait only under a minute and gave
+    up after 15 s; nobody else gets it ([FULL_FARM_WAIT_PLAN](../plans/FULL_FARM_WAIT_PLAN.md)). **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
     engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; since farm-v0.0.69): a picture, a
     sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
     `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a

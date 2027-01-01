@@ -921,6 +921,29 @@ export default [
         },
     },
     {
+        // Go back pressed at the instant a reply ends, while what the person had set (their colours) is given back to the list: the giving back was written over the version gone back to. Now Go back waits for it.
+        name: 'k51-w-go-back-pressed-as-a-reply-ends-gives-the-version-gone-back-to',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const { projectId: of } = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            const disk = () => h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.read(p, 'film.json')).text, of); const then = await disk(); const rows = async () => (await h.eval(async (/** @type {string} */ p) => (await window.lol.studio.history(p)).commits.length, of));
+            await h.waitFor(async (/** @type {string} */ p) => (/^Agent/.test((await window.lol.studio.history(p)).commits[0].message) ? true : null), { args: [of] }); const old = await rows();
+            // Their colours, in a version of its own; then the Project tab, on the version of before.
+            await h.eval(async (/** @type {string} */ p, /** @type {string} */ text) => { await window.LolChat.app.projects.write(p, 'film.json', JSON.stringify({ ...JSON.parse(text), colors: { ground: '#102030', ink: '#ffffff', a: '#ff0000', b: '#00ff00', c: '#ffff00' } })); await window.lol.studio.commit(p, 'colours'); window.LolChat.app.work.open('project'); return true; }, of, then); const all = await rows();
+            await h.input.click('#lolchat .chat-proj-tab-history'); await h.waitFor((/** @type {number} */ n) => (document.querySelectorAll('#lolchat .chat-proj-commit-row').length === n ? true : null), { args: [all] }); await press(h, `#lolchat .chat-proj-commit-row:nth-child(${all - old + 1}) .chat-proj-commit`); await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-go-back') ? true : null));
+            await h.eval(async () => {
+                const a = window.LolChat.app; const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); window.__did = []; const write = a.projects.write; const restore = d.restore;
+                a.projects.write = async (/** @type {any[]} */ ...x) => { await new Promise((k) => setTimeout(k, 1200)); const r = await write(...x); window.__did.push('given back'); return r; }; d.restore = async (/** @type {any[]} */ ...x) => { const r = await restore(...x); window.__did.push('went back'); return r; };
+                a.bus.once('stream:end', () => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-proj-go-back')).click()); return true;
+            });
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `write film.json: ${LIST.replace('The bike', 'The red bike')}`);
+            h.eq(await h.waitFor(() => (window.__did.length === 2 ? window.__did : null), { timeout: 20000 }), ['given back', 'went back']); h.eq(await disk(), then, 'the list is the one of that version'); await h.screenshot('k51-w-the-version-gone-back-to');
+        },
+    },
+    {
         // The owner, 2026-12-31: "We need to be able to enter way longer prompts." Typed as a person types or pastes (insertText stops at a maxlength):
         // all of it reaches the agent, and a shot's own sentence does too. What is longer than a box takes is said, whole in its box, and not sent.
         name: 'k51-g-a-subject-of-20000-characters-reaches-the-agent-whole-and-one-too-long-is-said',

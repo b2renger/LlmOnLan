@@ -46,6 +46,13 @@ registerStrings('documents', {
   forget: 'Forget this folder',
   tipForget: 'Deletes the text that was made of these documents, and what the agent kept of it. Your folder stays as it is, and so do the answers in your chats',
   forgotten: 'Forgotten. Your folder is as it was. What the agent wrote from it, in your chats and in the project, stays.',
+  // LOL Chat's notes and workspace (EXPLORE_DOCUMENTS_PLAN step 4): a switch of its own, with or without a folder.
+  chat: 'LOL Chat’s notes and workspace',
+  chatSays: 'The agent looks in your notes of LOL Chat, and in the knowledge bases of its workspace. What it reads goes to the farm’s model. It changes nothing in them. What it read stays in its own record of this project, on this computer, until you switch this off.',
+  chatGraph: 'When you run this box yourself, it looks in your notes of LOL Chat, and in the knowledge bases of its workspace. What it reads goes to the farm’s model. It changes nothing in them. A run that you do not start yourself (a schedule, a page, a chat, a program) does not look there. If you list web hosts on this box too, what it found can go to them, in the addresses it asks for.',
+  chatChanged: 'Open WebUI, as it is now on this computer, does not give them in the way LlmOnLan asks for them, so they were switched off.',
+  chatNotHere: 'This graph wants them, and they were not switched on for this box on this computer. Switch them on here, or let the box work without them.',
+  chatWithout: 'Work without them',
   trouble_gone: 'The folder cannot be reached now. The agent still has its text, as it was last read.',
   trouble_huge: 'There are now too many files in this folder to look through. The agent has its text as it was last read.',
   trouble_farm: 'The farm did not read the rest: it is tried again at your next message.',

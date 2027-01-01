@@ -10,13 +10,13 @@
 // with how much changes from one to the next, says what is wrong (console.error: LlmOnLan's page check hears it), and
 // writes the .mp4 (lol-mediabunny.mjs: Mediabunny, MPL-2.0, unmodified).
 
-import { style, drawing, waysOf } from './lol-styles.mjs';
+import { style, drawing, waysFor } from './lol-styles.mjs';
 import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.mjs';
 
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, own: ((text: string) => string)|null, lettered: Function|null, grounds: Set<string>, ways?: Map<any, number[]>}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs); `own`, for a shot that LlmOnLan draws from a person's table (lol-chart.mjs): what may be said in place of a text of it. Nothing of such a shot is said to the page check, and it is in no picture the farm's model looks at */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, black: number, draw: Function, check: Function|null, hand: Function|null, own: ((text: string) => string)|null, lettered: Function|null, grounds: Set<string>, ways?: Map<any, number[]>, looked?: number, lost?: any}} Shot: `black`, the seconds it takes to end in black; `check`, what a shot knows is wrong with itself (lol-scene.mjs); `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs); `own`, for a shot that LlmOnLan draws from a person's table (lol-chart.mjs): what may be said in place of a text of it. Nothing of such a shot is said to the page check, and it is in no picture the farm's model looks at */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -298,11 +298,12 @@ export async function film(o) {
     if (s.lettered && !one && !veiled) s.lettered(to.g, at);   // the words over a picture or a clip: not in what goes to another program, nor to the farm's model
     if (hands === 2) darken(to.g, dark = blackAt(t, s.seconds, s.black));   // not what a drawing is made over, or it would be there twice
   }
-  /** A shot's own picture, then the marks it asked for (k.mark), over all of it. From which side an arrow comes is chosen once for the shot, on six of its moments that are drawn nowhere: it would jump to the other side when its thing crosses the picture. */
+  /** A shot's own picture, then the marks it asked for (k.mark), over all of it. From which side an arrow comes is chosen once for the shot, on moments of it that are drawn nowhere (waysFor): it would jump to the other side when its thing crosses the picture. */
   async function drawn(/** @type {G} */ g, /** @type {Shot} */ s, /** @type {number} */ at, /** @type {any} */ o) {
     await s.draw(g, at, o); const had = art && !whole && art.marked && art.marked(); if (!had) return;
-    if (!s.ways) { const heard = texts; texts = null; const aside = sheet(); /** @type {any[]} */ const looks = []; try { for (let i = 0; i < 6; i += 1) { const t = s.seconds * (i + 0.5) / 6; aside.g.reset(); aside.g.beginPath(); aside.g.clip(); art.begin(aside.g, t, true); await s.draw(aside.g, t, o); const x = art.marked(); if (x) looks.push(x); } } finally { texts = heard; } s.ways = waysOf(looks, { width: W, height: H }); }
-    art.marks(g, had, s.ways);
+    const heard = texts; texts = null; const look = async (/** @type {number} */ n) => { const aside = sheet(); /** @type {any[]} */ const looks = []; for (let i = 0; i < n; i += 1) { const t = s.seconds * (i + 0.5) / n; aside.g.reset(); aside.g.beginPath(); aside.g.clip(); art.begin(aside.g, t, true); await s.draw(aside.g, t, o); const x = art.marked(); if (x) looks.push(x); } return looks; };
+    /** @type {any} */ let ways = null; try { ways = await waysFor(s, had, look, { width: W, height: H }); } finally { texts = heard; }
+    art.marks(g, had, ways);
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };

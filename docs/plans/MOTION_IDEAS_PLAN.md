@@ -74,7 +74,7 @@ The contract for the ComfyQ session is at the end of this page.
 | Bars with their names and numbers | `k.bars`, A/lol-styles.mjs:251-256 | one series, no value below zero, the numbers typed by the model. Not in *matter and light* |
 | Your own Blender file | M/ownBlend.ts, `shell/assets/blender-shot/theirs.py` and `bring.py` | a copy in the film's folder, a list for the agent, the drawing without a window |
 
-**The turntable today** (on `next`, not released, read and not run). *"Shot 2 turns around my model"* works by its code when the file is a `.blend`: the list given to the agent has that very line (`camera([theirs('…')], 'three-quarter', orbit=120)`, M/ownBlend.ts:49). *"My model turns on itself"* is `turn(theirs('…'), …)` (lol3d.py:102). Missing for a good one:
+**The turntable when this was written** (2026-12-31, read and not run; step 2 changed it since). *"Shot 2 turns around my model"* works by its code when the file is a `.blend`: the list given to the agent has that very line (`camera([theirs('…')], 'three-quarter', orbit=120)`, M/ownBlend.ts:49). *"My model turns on itself"* is `turn(theirs('…'), …)` (lol3d.py:102). Missing for a good one:
 - **The file:** only `.blend` is taken (M/index.ts:926, M/ownBlend.ts:104). No `.glb`, no `.obj`.
 - **The light:** `light('studio')` is one sun and a plain sky (lol3d.py:131-135). Metal and lacquer have nothing to reflect.
 - **The floor:** a flat square with a horizon (lol3d.py:88-89), and for your own file the agent is told to add none.
