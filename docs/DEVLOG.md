@@ -926,7 +926,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)
