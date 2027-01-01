@@ -3,14 +3,15 @@
 // drawn: the card and the canvas only note what they are told. Found by the review of 2026-12-31, on films of the farm's model.
 import assert from 'node:assert/strict';
 
-let sent = null; let uploads = 0; let told = [];
+let sent = null; let uploads = 0; let told = []; const lost = [];
+/** The stand-in of a card is reset, as a real one is when its driver restarts. */ const lose = () => lost.splice(0).forEach((f) => f());
 const gl = () => new Proxy({}, { get: (o, k) => {
   if (k in o) return o[k]; if (/^[A-Z0-9_]+$/.test(String(k))) return k;
   if (k === 'getUniformLocation') return (_p, n) => n; if (k === 'uniform4fv') return (n, d) => { if (String(n).startsWith('F')) sent = Float32Array.from(d); };
   if (/^tex(Sub)?Image2D$/.test(String(k))) return (...a) => { if (a[a.length - 1] !== null) uploads += 1; };   // null: room made for the picture itself, which changes size with the card's speed
   if (/InfoLog$/.test(String(k))) return () => ''; if (k === 'getParameter') return () => 16384;
   return () => ({}); }, set: (o, k, v) => { o[k] = v; return true; } });
-const canvas = () => { const c = { width: 1, height: 1, addEventListener() {}, getContext: (kind) => (/webgl/.test(kind) ? (c.gl ||= gl()) : g), transferToImageBitmap: () => ({ width: 1, height: 1, close() {} }) };
+const canvas = () => { const c = { width: 1, height: 1, addEventListener: (n, f) => { if (n === 'webglcontextlost') lost.push(f); }, getContext: (kind) => (/webgl/.test(kind) ? (c.gl ||= gl()) : g), transferToImageBitmap: () => ({ width: 1, height: 1, close() {} }) };
   let m = [1, 0, 0, 1, 0, 0]; const kept = []; const by = ([a, b, x, d, e, f]) => { const [A, B, C, D, E, F] = m; m = [A * a + C * b, B * a + D * b, A * x + C * d, B * x + D * d, A * e + C * f + E, B * e + D * f + F]; };
   const own = { canvas: c, font: '', save: () => kept.push([m, { ...own }]), restore: () => { const was = kept.pop(); if (!was) return; m = was[0]; for (const k of Object.keys(own)) if (!(k in was[1])) delete own[k]; Object.assign(own, was[1]); }, translate: (x, y) => by([1, 0, 0, 1, x, y]), scale: (x, y) => by([x, 0, 0, y, 0, 0]), rotate: (r) => by([Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0]), getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }) };
   const g = new Proxy(own, { get: (o, k) => { if (k in o) return o[k];
@@ -58,5 +59,10 @@ export default (test) => {
   test('lol-cells: after eight solid words, two new ones in one shot are still two', () => as(() => {
     const ball = { kind: 'ball', at: [0, 0.5, 0], size: [0.5, 0.5, 0.5], color: 'a' }; const list = film([...'ABCDEFGH'].map((say) => ({ words: [{ say, on: 'floor', at: 0.2 }], things: () => ({ ball }) })).concat({ words: [{ say: 'MATIN', on: 'floor', at: 0.2 }, { say: 'SOIR', on: 'floor', at: 0.4 }], things: () => ({ ball }) }));
     for (const s of list) cells(s, 2.5, 5); assert.equal(new Set(cells(list[8], 2.6, 5)).size, 2); assert.equal(uploads, 0, 'and they are not cut again at each picture');
+  }));
+
+  // The last one: it also gives the stand-in back. lol-matter.mjs keeps its card, and the next file of tests had this one for its own (GitHub's Mac, 2027-01-01: every file in one process).
+  test('lol-cells: after a card was reset, the next picture takes its prints to the new one', () => as(() => {
+    const [s] = film([{ things: () => ({ board: box('encore', 0) }) }]); cells(s, 1.5, 1); cells(s, 1.6, 1); assert.equal(uploads, 0); lose(); cells(s, 1.7, 1); assert.ok(uploads > 0); lose();
   }));
 };
