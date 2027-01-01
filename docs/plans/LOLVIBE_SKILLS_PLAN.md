@@ -102,6 +102,18 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    make something bigger, and turn it, where the request says so (`t43`, `t46`; bigger only in `t44`); a finger changes something (`t44`, `t45`: lasting; `t46`: while it touches, or
    lasting); a palm makes something move (`t45`); a controller takes a thing; the mouse drags a thing or changes something. The changed skill is **kept** if more of its pages are right,
    no single line of that list is worse, and `t41` (the ball behind the furniture) and `t18` (a plain 3D page, which must not load it) are as they were.
+
+   **Built 2027-01-01, by day; to be kept if the five pages not yet played hold, as the first three do** (RESULTS ▸ *LOL Vibe: a scene used with the hands*). What was made:
+   - **The example**, `assets/skills/webxr-quest/hands.html`: a stage designer's model on the real table. Ten pieces to pinch and put elsewhere, two hands that scale and turn,
+     two buttons for a finger, five footlights under a palm; controllers and the mouse do the same. 77 drawing calls and 90,664 triangles at most. The limit, 100 and 100,000, is ours: Meta's pages on WebXR give no number.
+   - **The way to it:** no gallery. A person asks for it in LOL Vibe (tutorial 71), and the agent's tool `files` copies it: `skill:webxr-quest/hands.html`, the one thing that tool takes from
+     outside the project (`broughtBy` in `agentFiles.ts`).
+   - **The agent's start for its own scenes**, `hands-start.html`: the same page with a small scene. A unit test holds the two equal but for their scene.
+   - **Two other forms of the start were tried first,** with the example itself as the start: up to 54,869 tokens and 20 minutes for a scene, for the agent had to quote all the stage in its `edit` to take it away.
+   - **What the sources say:** a hand gives the browser's own `select` as a controller does, and 25 joints, none of them the palm ([Meta](https://developers.meta.com/horizon/documentation/web/webxr-hands/),
+     [W3C](https://www.w3.org/TR/webxr-hand-input-1/)); the pinch with the palm turned to the face is the headset's; a plane is a rectangle and comes 2 to 3 seconds after the start
+     ([Meta, mixed reality](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/)); a button for a finger is 22 mm at least, 12 mm from the next ([Meta, touch](https://developers.meta.com/horizon/design/touch_bp/)).
+   - **Left: the headset** (HUMAN_TESTS ▸ 71): the pinch in any posture, the depth at the wood and around a real hand, the shadow, 72 images a second.
 5. **With each skill:**
    - a unit test that every bundled `SKILL.md`:
      - is at most 10 KB;
