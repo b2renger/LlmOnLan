@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
+
+- **A true figure in a false sentence.** In the films' bench, the three films of the table end on *“Le mois le plus fort : octobre 2026, au total 38 023 entrées”*, over a big 38 023: October had 2 876. The agent writes the sentence from words in braces; nothing told it that `{max}` is the figure of `{top}`. What it is told of a table (`charts.mjs` ▸ `aboutTables`) now says so, and that the total has its own sentence. Measured on Qwen4 (spark-59f9), the same request, the two ways in turn: the two kept apart 4 times of 4, against once of 4 before (the last one: *“Le mois le plus fort : octobre 2026, 38 023 entrées en tout”*, over the bars). A unit holds the sentence.
+- **GitHub's Mac refused two scenarios of 530** on `ab5ec183` (run 53081760845), which its run before had passed. `p1-stop` looked for Send a moment after the row was done and before the seat was free: it waits for that, like the others. Then `k51-b` ended once with no look and no word. Run alone on a real Mac, 24 times each (`mac-one`, run 53085388987): `p1-stop` 24 of 24; `k51-b` 23 of 24, and the one that failed is another step, a film that had five seconds to come to its second shot while the model answers in six: both are longer now.
+- **Not explained:** the run in which no look came at all. It did not come back in 24 tries. The scenario now says what the page gave and what the model answered, for the day it does.
+
 ## 2027-01-01 (01:36-04:49), by night: **the films' bench: twelve films from four sentences, and a fault of the library that had been there since v0.2.33** (branch `film-bench`, no product code)
 
 Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults and what was not checked: [RESULTS](spike/RESULTS.md) ▸ *LOL Motion: the films' bench*.
