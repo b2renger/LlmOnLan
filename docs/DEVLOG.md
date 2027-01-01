@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (23:36) to 2027-01-01 (01:42), by night: **words over a picture or a clip, in the film's style** (branch `motion-over`, for v0.2.39)
+
+MOTION_IDEAS_PLAN step 8, approved by the owner at 17:48. How it works, and what it leaves out: [client.md](context/client.md) ▸ *Words over a picture or a clip*.
+
+- **Built:** `"words"` in the line of a shot whose picture is a file, one field under **Words on screen** (also for a card of ComfyQ, and before the picture is there), and the film's page writes them over it. Typing asks nothing of the agent nor of the farm. They stay with a new take, another style, one's own colours, and a list the agent wrote without them. The guides did not grow by a byte: the agent is told in the message, only in a film that has such a shot.
+- **The ground is measured, once:** eight looks at what is under the words, from their arrival to the end of the shot; 95 % of the points at 4.5 to 1, for each size of letters, at every look, or the words get a ground. So nothing flickers while a clip moves.
+- **Seen on ten sources** made for it (night, snow, a market, bands, leaves, a dawn, a window, a stage, a sunset, a concrete wall; eight clips, two pictures; eight wide, two tall), in the sixteen palettes of the eight styles, and corrected from the sheets: at 3 to 1 the small line was weak on grey concrete; a stripe of the picture showed between the two grounds; in *Comic* the film's check called 16 titles hard to read that were on a ground already. Found by reading: a lamp behind the small line alone did not count.
+- **A film without `words` is what it was:** the same 3.9 million calls to the canvas with the library of before and with this one, over the ready-made films and every palette; and 198 pictures of films made of these clips, in six styles, pixel for pixel.
+- **The time:** a film of eight such shots is ready in 1.4 to 2 s on the processor, in place of 0.2 s without words: eight looks at each clip.
+- **Run on this computer:** the whole units on Electron's Node after the merge of `next-239` (01:31-01:34): 2,598 green, 1 red, the pictures of the new tutorials that are not taken yet, red before this work too; lint 0; build. The harness, one scenario after another: `k67` by real clicks and keys, then `k51-c`, `e`, `f`, `k59` (both), `k61-a`, `k61-b`, `k62`, `k63`, `k64`, 11 green, drawn by the processor, before that merge; `k62` and `k67` again after it, on the graphics card, green. `k67` was red once: it waited for a picture that the film had asked ComfyQ for by itself.
+- **Over a clip that a card made of the person's table** (`k62`, after the merge): the words are in the film, and the clip stays what it was for the rest: read at the table's own address, its picture said to be of a table, and the look's picture the same with words and without.
+- **Words on a shot with a program, or on a chart,** are not read: these have their own. They wait in the line, and show if the shot gets a file.
+- **Seen in passing, not touched:** in *Comic*, the check judges a title by the colour of plain letters, not by its yellow, so a drawn title on a dark place can get a ground it does not need, or a remark that is false. Correcting it changes films of today.
+- **Not checked:** a real clip of ComfyQ or Blender; the farm's model told how to write such words; the ten clips on a graphics card; a Mac; EffectCraft and AniCraft on such a shot (the pictures they are given are the same with and without words, `k67`). **Not good enough yet:** one place for everyone, at the bottom left: on a tall picture a long title hides the lower half of it.
+
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
