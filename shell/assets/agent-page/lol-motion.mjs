@@ -91,13 +91,14 @@ const bytes = async (/** @type {string} */ file) => {
 };
 /**
  * The plain ground round a logo or a drawing is taken away, from its edges only: a white closed inside it stays. The rim keeps the colour of the mark, seen through as much as
- * the ground was in it: no pale edge. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
+ * the ground was in it: no pale edge. A picture whose edge is mostly transparent has no ground to lose: it stays as it is. False, and nothing changed, when the ground is not plain. ponytail: one colour of ground, a mark at least a third of a channel away from it; a photo of a room needs a model that cuts out.
  * @param {Uint8ClampedArray} px the picture, RGBA @param {number} w @param {number} h
  */
 export function cutOut(px, w, h) {
   const n = w * h; const edge = [...Array.from({ length: w }, (_, x) => [x, n - 1 - x]), ...Array.from({ length: h }, (_, y) => [y * w, y * w + w - 1])].flat(); const was = px.slice();
-  const ground = [0, 1, 2].map((j) => edge.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[edge.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
-  const plain = (/** @type {number} */ i) => was[i * 4 + 3] < 8 || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
+  const clear = (/** @type {number} */ i) => was[i * 4 + 3] < 8; const seen = edge.filter((i) => !clear(i)); if (seen.length < edge.length / 2) return true;   // a transparent point is written as black: a dark logo went with it
+  const ground = [0, 1, 2].map((j) => seen.map((i) => was[i * 4 + j]).sort((a, b) => a - b)[seen.length >> 1]); const off = (/** @type {number} */ i) => ground.map((v, j) => Math.abs(was[i * 4 + j] - v)); const sum = (/** @type {number} */ i) => off(i).reduce((a, b) => a + b);
+  const plain = (/** @type {number} */ i) => clear(i) || Math.max(...off(i)) < 60; const from = edge.filter(plain); if (from.length < edge.length * 0.7) return false;
   const out = new Uint8Array(n); const todo = from; for (const i of from) out[i] = 1;
   while (todo.length) { const i = /** @type {number} */ (todo.pop()); const x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !out[j] && plain(j)) { out[j] = 1; todo.push(j); } }
   /** The points round this one, four away at most, nearest first. */ const round = (/** @type {number} */ i) => SQUARE.filter(([a, b]) => i % w + a >= 0 && i % w + a < w && i + b * w >= 0 && i + b * w < n).map(([a, b]) => i + a + b * w);
@@ -123,12 +124,13 @@ const bunny = () => import(/** @type {any} */ ('/lol-mediabunny.mjs'));
 /** A video of the project (mp4, webm, mov): `const c = await clip('vague.mp4')` before film(), then in draw, which becomes async,
  * `k.photo(g, await c.at(t))`. Every picture is the exact one of that moment. @param {string} file */
 export async function clip(file) {
-  const M = await bunny();
-  const input = new M.Input({ source: new M.BlobSource(await bytes(file)), formats: M.ALL_FORMATS });
+  const M = await bunny(); const blob = await bytes(file);
+  const input = new M.Input({ source: new M.BlobSource(blob), formats: M.ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
   if (!track) throw new Error(say.gone(file));
-  const sink = new M.CanvasSink(track);
   const seconds = await track.computeDuration();
+  if (typeof VideoDecoder === 'undefined') return played(blob, seconds, track.displayWidth, track.displayHeight);
+  const sink = new M.CanvasSink(track);
   /** @type {any} */ let frames = null; /** @type {any} */ let now = null; /** @type {any} */ let next = null;
   return {
     seconds, width: track.displayWidth, height: track.displayHeight,
@@ -146,6 +148,17 @@ export async function clip(file) {
       return now.canvas;
     },
   };
+}
+/** The same, by a <video>: a browser gives its decoder to https and to this computer only, and a film shared on the network is opened at http://… It is sent to each moment, and what it shows there is
+ * drawn: slower, and the picture where the browser stops, that of the moment or the one beside it. @param {Blob} blob @param {number} seconds @param {number} width @param {number} height */
+async function played(blob, seconds, width, height) {
+  const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; const c = document.createElement('canvas'); c.width = width; c.height = height; const g = /** @type {G} */ (c.getContext('2d')); let last = -1;
+  const till = (/** @type {string} */ on, /** @type {() => void} */ go) => new Promise((ok, no) => { v.addEventListener(on, ok, { once: true }); v.onerror = () => no(new Error((v.error && v.error.message) || 'video')); go(); });
+  await till('loadedmetadata', () => { v.src = URL.createObjectURL(blob); });
+  return { seconds, width, height, async at(/** @type {number} */ t) {
+    const want = clamp(t, 0, Math.max(0, seconds - 0.001)); if (want === last) return c;
+    await till('seeked', () => { v.currentTime = want + 0.001; }); g.clearRect(0, 0, width, height); g.drawImage(v, 0, 0, width, height); last = want; return c;      // a moment more: at 0.0333 it would still show the picture before
+  } };
 }
 
 /** @type {Map<string, Promise<AudioBuffer>>} */ const heard = new Map();

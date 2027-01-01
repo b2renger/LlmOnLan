@@ -21,7 +21,7 @@ import { readyRow } from './film-ready.mjs';
 import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, filmLanguage, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours } from '../projects/film.mjs';
 import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
-import { MOST_CARD, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
+import { MOST_CARD, PICTURE, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
 import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, aboutTables } from '../projects/charts.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
 import { handDoor, shotsDoor, tablesOf } from '../projects/bridge.mjs';
@@ -673,7 +673,7 @@ function createPanel(host, app) {
   /** The film's own pictures, by the words a person knows them by: this shot's first, then the others', then those given in the chat. @param {any} s @returns {[string, string][]} */
   function picturesOf(s) {
     const own = (/** @type {any} */ x) => takesOf(paths, x.id).filter((y) => y.what === 'picture').map((y) => /** @type {[string, string]} */ ([`shots/${x.id}/${y.file}`, x.id === s.id ? t('film.cdThisShot', { n: y.n }) : t('film.cdThatShot', { shot: x.name || x.id, n: y.n })]));
-    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => /^refs\/(?!annotations\/).+\.(png|jpe?g|webp)$/i.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
+    return [...own(s), ...film.shots.filter((/** @type {any} */ x) => x.id !== s.id).flatMap(own), ...paths.filter((p) => p.startsWith('refs/') && PICTURE.test(p)).map((p) => /** @type {[string, string]} */ ([p, p.slice(5)]))];
   }
   /** One field of a form: what it shows, and what is read in it. @param {any} s @param {any} f @param {boolean} off @returns {{el: any, row: HTMLElement, show: (v: any) => void, read: () => any, was?: any}} */
   function cardField(s, f, off) {

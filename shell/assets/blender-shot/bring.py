@@ -15,16 +15,29 @@ def needs():
     """The files a model names, read as text before Blender looks for them: (those of this computer, those of another one). Only to ask whether a file of
     another computer is there, Windows signs in on it: a model from anywhere would choose who hears of this person."""
     near, away = [file], []; home = os.path.dirname(file); here = N['_here'](file)
-    def one(name): p = os.path.join(home, name); (near if N['_host'](p) in here else away).append(p)
-    if kind == '.obj':      # its importer drops quotes, joins a line that ends in \\ to the next, and reads the .mtl of the same name unasked: so any word that starts as such an address counts
-        def words(path):
-            if not os.path.getsize(path): return []
+    def one(name, to=home, keep=True):
+        p = os.path.join(to, name); far = not {N['_host'](p), N['_host'](name)} <= here
+        if far or keep and name: (away if far else near).append(p)
+        return not far
+    if kind == '.obj':
+        # Its importer reads the .mtl that the word mtllib names, and the one of the model's own name unasked. There it drops quotes, takes a control character or a letter of an accent for a space, and
+        # reads past a + or a number too large. So every place where such an address can start counts; only a line that is a remark does not.
+        joins = rb'\\([\0-\x09\x0b-\x20\x80-\xff]*)\n'      # the end of a line that goes on in the next
+        def words(path, past=b''):
+            if not os.path.getsize(path): return
             with open(path, 'rb') as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as d:
-                for m in re.finditer(rb'(?:^|[\0-\x20"])([\\/]"*[\\/]["\\/]*[^\\/\s"][^\r\n]*)', d):
-                    if d[d.rfind(b'\n', 0, m.start(1)) + 1:][:1] != b'#': one(os.fsdecode(m[1]).replace('"', ''))
-                return [re.sub(rb'\\\r?\n', b' ', m[1]).decode('utf-8', 'replace').strip().strip('"') for m in re.finditer(rb'(?m)^[ \t]*mtllib((?:.*\\\r?\n)*.*)$', d)]
+                to = os.path.dirname(path); starts = [(rb'(?:^|[\0-\x20"])' + past + rb'(?=([\\/]"*[\\/]["\\/]*[^\\/\s"]))', True)]
+                if past and N['_host'](to): starts.append((rb'(\."*\."*[\\/])[^\n]*', False))      # a file of a server: enough .. lead to another one
+                for start, keep in starts:
+                    for m in re.finditer(start, d):
+                        a = d.rfind(b'\n', 0, m.start(1)) + 1; b = d.find(b'\n', a)
+                        if d[a:a + 1] != b'#': one(d[m.start(1):b if b > 0 else len(d)].decode('utf-8', 'replace').replace('"', '').strip(), to, keep)
+                for m in () if past else re.finditer(rb'mtllib((?:[^\n]*' + joins + rb')*[^\n]*)', d):
+                    l = re.sub(joins, rb' \1 ', m[1])[1:].strip(b' \t\r\n').strip(b'"').split(b'\0')[0].lstrip(b'\\/')
+                    if len(l) > 500 or l.decode('utf-8', 'ignore').encode() != l: raise ValueError('the name of its .mtl cannot be read. Give the .mtl a short name without accents, and write the same in the .obj')      # Blender makes another name of it
+                    yield l.decode()
         for l in dict.fromkeys([*words(file), short(file)[:-4] + '.mtl']):
-            if os.path.splitdrive(l)[0][:2] not in ('\\\\', '//') and os.path.isfile(os.path.join(home, l)): near.append(os.path.join(home, l)); words(near[-1])
+            if one(l, keep=False) and os.path.isfile(os.path.join(home, l)): near.append(os.path.join(home, l)); [*words(near[-1], rb'[\x80-\xff+\d.eE"-]*')]
     else:
         with open(file, 'rb') as f: d = f.read(20); f.seek(0); g = json.loads(f.read(20 + int.from_bytes(d[12:16], 'little'))[20:] if d[:4] == b'glTF' else f.read())
         for x in [*g.get('images', []), *g.get('buffers', [])]:

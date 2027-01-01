@@ -17,7 +17,7 @@ import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
 import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
-import { readFilm } from '../projects/film.mjs';
+import { readFilm, staysHere } from '../projects/film.mjs';
 import { isChart } from '../projects/charts.mjs';
 import { madeOfTable } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
@@ -777,6 +777,16 @@ function createPanel(host, app) {
     shareBtn.title = lanUrls.length ? t('project.tipUnshare') : t('project.tipShare');
     shareBtn.setAttribute('aria-pressed', lanUrls.length ? 'true' : 'false');
     shareNote.textContent = lanUrls.length ? t('project.shared', { urls: lanUrls.join(' · ') }) : '';
+    if (lanUrls.length) void sayWhatStays(projectId, lanUrls);
+  }
+  /** A film that is shared: what of it the other computer does not get. @param {string} of @param {string[]} urls */
+  async function sayWhatStays(of, urls) {
+    const read = async (/** @type {string} */ at) => { const r = app.projects ? await app.projects.read(of, at) : null; return r && r.ok ? String(r.text) : ''; };
+    const list = readFilm(await read('film.json')); if (!list.ok) return;
+    const no = await staysHere(list.film, read); if (of !== projectId || urls !== lanUrls) return;
+    const names = (/** @type {string[]} */ l) => l.slice(0, 5).map((x) => `“${x}”`).join(', ') + (l.length > 5 ? '…' : '');
+    const said = [no.shots.length ? t('project.sharedNoRefs', { shots: names(no.shots) }) : '', no.sound ? t('project.sharedNoSound') : '', no.still.length ? t('project.sharedStill', { shots: names(no.still) }) : ''].filter(Boolean);
+    if (said.length) shareNote.append(` ${said.join(' ')}`);
   }
 
   async function toggleShare() {

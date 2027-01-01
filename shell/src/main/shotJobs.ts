@@ -40,8 +40,9 @@ const IS: Record<string, (b: Buffer) => boolean> = {
     png: (b) => b.readUInt32BE(0) === 0x89504e47, jpg: (b) => b.readUInt16BE(0) === 0xffd8, webp: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP',
     mp4: (b) => b.toString('latin1', 4, 8) === 'ftyp', webm: (b) => b.readUInt32BE(0) === 0x1a45dfa3,
 };
-/** The pictures of a film that a card may be given: what ComfyQ made for a shot, and what the person put there. Not the ones they marked. */
-const OURS = /^(?:shots\/[a-z0-9][a-z0-9-]{0,60}|refs(?!\/annotations\/)(?:\/[\w][\w .-]{0,80})?)\/[\w][\w .-]{0,100}\.(png|jpe?g|webp)$/i;
+/** The pictures of a film that a card may be given: what ComfyQ made for a shot, and what the person put there. Not the ones they marked (nor by a short name of Windows, ANNOTA~1).
+ *  The form offers by the same (film-cards.mjs ▸ PICTURE): a person's files have accents and brackets in their names. */
+export const OURS = /^(?:shots\/[a-z0-9][a-z0-9-]{0,60}|refs(?!\/annotations\/)(?:\/[^\\/:*?"<>|~\0-\x1f.][^\\/:*?"<>|~\0-\x1f]{0,100}(?<![. ]))*)\/[^\\/:*?"<>|~\0-\x1f.][^\\/:*?"<>|~\0-\x1f]{0,100}\.(png|jpe?g|webp)$/i;
 /** What a card is told, at most: its settings; the characters of a text; those of a table. */
 export const MOST_CARD = { settings: 40, text: 4000, table: 50_000, files: 8 };
 const LOST = 8;      // looks in a row without a good answer before the person is told

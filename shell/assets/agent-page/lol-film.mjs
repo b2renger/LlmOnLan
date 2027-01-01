@@ -65,6 +65,7 @@ async function letters(name = 'bricolage') {
 /** An animated WebP with its transparency, the picture of any moment. @param {string} at */
 async function drawing(at) {
   const r = await fetch(at); if (!r.ok) throw new Error(at);
+  if (!('ImageDecoder' in window)) { const p = await picture(at); return { seconds: 0, at: async () => p }; }      // from another computer, at http://…: its first picture, still (Share says it)
   const d = new (/** @type {any} */ (window)).ImageDecoder({ data: await r.arrayBuffer(), type: 'image/webp' }); await d.tracks.ready; await d.completed;
   const n = d.tracks.selectedTrack.frameCount; /** @type {number[]} */ const ends = []; let end = 0;
   for (let i = 0; i < n; i += 1) { const { image } = await d.decode({ frameIndex: i }); end += (image.duration || 0) / 1e6; ends.push(end); image.close(); }
@@ -102,6 +103,7 @@ async function charted(s, k, i, name, lang) {
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
+/** The share never gives refs/ (studio.ts): opened from another computer, a film plays without the sounds that are there. */ const mute = (/** @type {any} */ x) => !isSecureContext && /^(\.\/)?refs\//.test(String((x && x.file) || x));
 /** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang @param {() => any} ready it has what it plays of the film, but its program: wait for the others */
 async function load(line, k, i, name, lang, ready) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
@@ -120,7 +122,7 @@ async function load(line, k, i, name, lang, ready) {
     if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
     await ready(); const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
-    const shot = typeof made === 'function' ? { draw: made } : made;
+    let shot = typeof made === 'function' ? { draw: made } : made; if (shot && mute(shot.sound)) shot = { ...shot, sound: undefined };
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
     return { ...shot, black: shot.black ?? s.black, ...base, ...hand, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
   } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
@@ -144,7 +146,7 @@ async function start() {
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });
-  const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
+  const f = await film({ title: String(list.title || 'film'), style: k, width, height, shots, ...(list.sound ? { sound: [].concat(list.sound).filter((x) => !mute(x)) } : {}), bare: inside });
   if (parent === window) return;
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '', lasts: shots[i].lasts || {} }));
   tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });

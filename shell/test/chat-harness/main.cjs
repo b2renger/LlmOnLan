@@ -14,6 +14,8 @@ process.on('uncaughtException', (e) => { console.error(`main process error: ${(e
 // The Computer's microphone and camera (2026-09-28): Chromium's own fake devices — a tone for the microphone, a
 // test pattern for the camera — and no permission prompt, so ● Record and Take a picture run for real (k23).
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+// The address the LAN share answers to here (wireStudio) leads to this computer, so a page can be opened by it as another computer opens it: at http://<an address>, which is no secure context.
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP 192.0.2.10 127.0.0.1');
 app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 // Converse (docs/archive/plans/COMPUTER_VOICE_PLAN.md §11): the fake microphone plays a WAV instead of its tone — run.js writes a
 // speech-like loop (chat-harness/mic-fixture.js) and names it here. Chromium loops the file.
@@ -602,6 +604,16 @@ ipcMain.handle('harness:page-window', async (_e, op, arg) => {
     ipcMain.once('page-window-ready', (e) => e.sender.send('page-window', { type: 'load', target: arg }));
     await pageWin.loadFile(path.join(__dirname, '..', '..', 'renderer', 'page-window.html'));
     return pageWin.webContents.getOSProcessId();
+});
+
+// A page as another computer has it (k67): a hidden window that knows nothing of the client.
+let otherWin = null;
+ipcMain.handle('harness:other-computer', async (_e, op, arg) => {
+    if (op === 'eval') return otherWin.webContents.executeJavaScript(String(arg));
+    if (otherWin && !otherWin.isDestroyed()) otherWin.destroy(); if (op === 'close') return true;
+    otherWin = new BrowserWindow({ show: false, width: 1100, height: 760, webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, partition: `other-${Date.now()}` } });
+    harnessWin.once('closed', () => { if (!otherWin.isDestroyed()) otherWin.destroy(); });
+    await otherWin.loadURL(String(arg)); return true;
 });
 
 // The window itself, for p2-notify-forward (D-C7): its state, and a minimize or hide a person would do.
