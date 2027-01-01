@@ -253,6 +253,7 @@ export async function film(o) {
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset(); to.s = whose = s; dark = 0;
+    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn, and a glow drawn by the processor costs a second
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s || (veiled && s.own)) return;
