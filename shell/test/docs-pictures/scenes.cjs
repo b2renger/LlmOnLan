@@ -316,6 +316,18 @@ const scenes = {
         const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-export-btn'); await c.w.until(() => document.querySelector('.chat-proj-export-write') && 1); await c.sleep(400);
         await c.shoot([[1, more], [2, await c.at('.chat-proj-export-not')], [3, await c.at('.chat-proj-export-where')], [4, await c.at('.chat-proj-export-write')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] });
     },
+    async folder(c) {
+        // a folder that looks like a teacher's: the sheet counts names and sizes, and nothing is opened for this picture
+        const fs = require('fs'); const path = require('path'); const top = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lol-cours-')); const dir = path.join(top, 'Cours 2026');
+        const names = ['Programme arts appliqués.pdf', 'Programme STD2A.pdf', 'Règlement intérieur.docx', 'Charte informatique.pdf', 'Fréquentation des musées.xlsx', 'Semestre 1/Sujet 1.docx', 'Semestre 1/Sujet 2.docx', 'Semestre 1/Cours 1.pptx', 'Semestre 2/Cours 2.pptx', 'Notes de réunion.md', 'Salles.txt', 'affiche.jpg'];
+        for (const n of names) { const at = path.join(dir, n); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, Buffer.alloc(/pptx|pdf/.test(n) ? 3e6 : 9e4)); }
+        try {
+            await newProject(c, 'Accueil des étudiants'); const more = await c.at('.chat-proj-more'); await c.pick(dir); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-docs-btn'); await c.w.click('.chat-proj-docs-choose');
+            await c.w.until(() => document.querySelector('.chat-proj-docs-read') && 1); await c.sleep(400);
+            await c.shoot([[1, more], [2, await c.at('.chat-proj-docs-sheet')], [2, await c.at('.chat-proj-docs-read')], [3, await c.at('#lolchat textarea')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm'], ['spark-2cb5 Farm', 'The school farm']] });
+            await c.w.click('.chat-proj-docs-cancel');
+        } finally { fs.rmSync(top, { recursive: true, force: true }); }
+    },
     // ---- LOL Computer
     async tour(c) { await computer(c); const learn = await c.at('.comp-learn'); await c.w.click('.comp-lesson', 'The tour'); await c.w.until(() => document.querySelector('.comp-rail-card, .comp-rail') && 1); await c.sleep(1200); await c.shoot([[1, learn], [2, await c.at('.comp-lesson', 'The tour')], [3, await c.at('.comp-rail-card')]], { all: true }); },
     async graph(c) {
