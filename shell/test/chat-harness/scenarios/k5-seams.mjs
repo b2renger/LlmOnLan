@@ -32,7 +32,7 @@ export default [
             await h.fresh();
             await open(h);
 
-            const welcome = await h.computer.welcome.state();
+            let welcome = await h.computer.welcome.state(); for (let i = 0; i < 50 && !welcome.shown; i += 1) { await new Promise((r) => setTimeout(r, 100)); welcome = await h.computer.welcome.state(); }      // it comes once the canvas is known to be empty: a slow Mac had not drawn it yet
             h.eq(welcome.shown, true, 'an empty canvas offers something instead of blank dots');
             h.eq(welcome.actions.join(','), 'tour,template,add', 'the three first-run actions are there');
 

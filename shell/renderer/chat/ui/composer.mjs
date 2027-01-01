@@ -255,7 +255,7 @@ export function createComposer(app, els) {
     const compact = app.memory ? app.memory.typed(els.input.value) : 'no';
     if (compact !== 'no') { if (compact === 'taken') { els.input.value = ''; autogrow(); draftChanged(); } return false; }
     if (app.controller && app.controller.canTell && app.controller.canTell()) return tellAgent();
-    if (app.gov && app.gov.state().foreground !== 'idle') {
+    if ((app.gov && app.gov.state().foreground !== 'idle') || (app.controller && app.controller.isStreaming && app.controller.isStreaming())) {
       // Enter during a running reply used to do NOTHING visible: no toast, no shake, and the
       // textarea deliberately stays enabled, so the key just vanished. Say why (at most once
       // every REFUSED_TOAST_MS, so leaning on Enter does not stack toasts).

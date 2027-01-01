@@ -242,6 +242,25 @@ export default (test) => {
   });
 
   // ---------------------------------------------------------------- newThread / selectThread
+  // GitHub's Mac, 2027-01-01: between a press and the farm's place the client said it was free. A second message was added to the chat, then refused: no answer, and the first one's
+  // reply on another branch.
+  test('send: one message at a time from the press, before its chat is read; the second is refused before it is in the chat', async () => {
+    const { app, controller, toasts } = await makeWorld(); const calls = stubFetch(sseResponse([chunk({ content: 'ok' }), usageChunk(1)]));
+    try {
+      const read = app.repo.getThread.bind(app.repo); app.repo.getThread = async (...a) => { await sleep(30); return read(...a); };
+      controller.newThread(); assert.equal(controller.isStreaming(), false);
+      const first = controller.send({ text: 'The first', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true, 'at work from the press'); assert.equal(app.gov.canStart('foreground'), true, 'though the farm’s place is free');
+      await controller.send({ text: 'The second', parts: [], model: 'assistant' }); assert.equal(toasts.length, 1, 'and it is said'); await first; await settle();
+      assert.deepEqual((await app.repo.getPath(app.state.threadId)).map((m) => [m.role, m.content]), [['user', 'The first'], ['assistant', 'ok']]); assert.equal(calls.length, 1); assert.equal(controller.isStreaming(), false);
+      // The farm's place held by something else: refused the same way, and nothing of it stays in the chat.
+      const release = app.gov.acquire('foreground', { holder: 'other' }); await controller.send({ text: 'A third', parts: [], model: 'assistant' }); assert.equal(toasts.length, 2); release();
+      assert.equal((await app.repo.getPath(app.state.threadId)).length, 2); assert.equal(controller.isStreaming(), false);
+      // Stop, while the chat is being read: that one ends without asking the farm anything.
+      const stopped = controller.send({ text: 'Not this one', parts: [], model: 'assistant' }); assert.equal(controller.stop(), true); await stopped; await settle();
+      assert.deepEqual([(await app.repo.getPath(app.state.threadId)).pop().status, calls.length, app.gov.state().foreground, controller.isStreaming()], ['aborted', 1, 'idle', false]);
+    } finally { calls.restore(); }
+  });
+
   test('newThread is synchronous: record, THREAD_SELECTED, empty view — no await', async () => {
     const { app, controller, view } = await makeWorld();
     const seen = [];
@@ -634,7 +653,7 @@ export default (test) => {
         const sent = controller.send({ text: 'long', parts: [], model: 'assistant' });
         await sleep(20);
         assert.equal(app.gov.state().foreground, 'streaming', 'Stop is on screen');
-        assert.equal(controller.isStreaming(), false, 'and nothing is asked yet');
+        assert.equal(controller.isStreaming(), true, 'at work from the press'); assert.equal(calls.length, 0, 'and nothing is asked yet');
         if (how === 'stop') assert.equal(controller.stop(), true);
         else await app.repo.deleteThread(thread.id);
         const out = await Promise.race([sent, sleep(1000).then(() => null)]);

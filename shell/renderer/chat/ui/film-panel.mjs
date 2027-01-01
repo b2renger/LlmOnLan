@@ -66,6 +66,7 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 // A turn asked by this panel: what the agent must leave alone, as it was, by chat. Kept here, not in the panel, which may be
 // closed before the turn ends.
 /** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[], notes?: any[], change?: string}>} `notes`: those of the shots asked for; `change`: what the person wrote */ const guards = new Map();
+/** Who hears that a request leaves, or never left. Out of the panel, as `guards`: *Make the film* opens the film in a panel made anew. @type {Set<(id: string, on: boolean) => void>} */ const workHears = new Set(); /** The person's requests being written. */ let asking = 0;
 /** @type {Map<string, Promise<void>>} */ const ending = new Map();
 /** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
 /** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
@@ -390,9 +391,7 @@ function createPanel(host, app) {
       const files = new Map([['index.html', indexHtml(lang)], ['subject.md', `${words}\n`]]);
       for (const [rel, text] of [...files, ['film.json', filmText(list)]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
       settled(); Object.assign(begun, { about: '', own: null }); newOwn.close(); paintColours(colours, style, list.palette); about.value = '';
-      const th = await openFilm(id, name);
-      guards.set(th.id, { projectId: id, files, ids: [] });
-      void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value), list) });
+      asking += 1; try { const th = await openFilm(id, name); leave(th.id, askFilm(words, Number(length.value), list), { projectId: id, files, ids: [] }); } finally { asking -= 1; }
     } catch (e) { homeNote.textContent = t('film.failed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }); }
     go.disabled = false;
   });
@@ -1076,26 +1075,34 @@ function createPanel(host, app) {
   /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, then: {left: number, ids?: string[], files?: string[], by?: string, told?: string[], tries?: Map<string, number>}}} [found] what the look or Blender found, in place of the panel's own request, and what is left after it @returns {Promise<boolean>} asked */
   /** Why the last press was refused: on screen until the agent is free (the farm's tick), whatever the film's page says meanwhile. */ let refused = '';
   /** The requests the person made with the panel: one that the film was preparing by itself gives way to them. */ let wished = 0;
-  async function ask(ids, change, found) {
+  /** A request on its way to the agent: the panel is at work from now, not from the first word. @param {string} id its chat @param {string} text @param {any} guard */
+  function leave(id, text, guard) {
+    guards.set(id, guard); const tell = (/** @type {boolean} */ on) => { for (const f of [...workHears]) f(id, on); }; tell(true);
+    void Promise.resolve(app.controller.send({ threadId: id, text })).catch(() => {}).then(() => { if (guards.get(id) !== guard || app.controller.isStreaming()) return; guards.delete(id); tell(false); });
+  }
+  const onWork = (/** @type {string} */ id, /** @type {boolean} */ on) => { if (thread && thread.id === id) { busy = on; paint(); } }; workHears.add(onWork);
+  /** @type {(ids: string[], change?: string, found?: any) => Promise<boolean>} */ const ask = async (...a) => { if (a[2]) return askNow(...a); asking += 1; try { return await askNow(...a); } finally { asking -= 1; } };
+  async function askNow(/** @type {string[]} */ ids, /** @type {string} */ change = '', /** @type {any} */ found = undefined) {
     if (!film || !thread || !ids.length) return false;
     // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so.
     if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
-    await writing;
+    await writing; if (!film) return false;
     const its = change && film.shots.find((/** @type {any} */ x) => x.id === ids[0]);
     if (its && !await save(setShot(film, its.id, /** @type {any} */ (keepChanges([...changesOf(its), change]))), false, true)) return false;      // kept with the shot: the look reads it, and so does the next redo
-    const page = await app.projects.read(projectId, 'index.html');
-    const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
-    for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
-    if (busy || wish !== wished || !thread || app.controller.isStreaming()) return false;      // another request left while this one was being written
+    /** @type {Map<string, string>} */ const files = new Map(); let then = film;
+    do {      // read again when the list changed meanwhile: what a person sets until the request leaves is theirs, and is not put back after it
+      then = film; await writing; files.clear(); const page = await app.projects.read(projectId, 'index.html');
+      files.set('index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(then.lang));
+      for (const rel of guarded(paths, then, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
+    } while (film && film !== then);
+    if (!film || busy || wish !== wished || !thread || app.controller.isStreaming()) return false;      // another request left while this one was being written
     const id = thread.id; const guard = { projectId, files, ids, change: found ? '' : change || '', notes: found ? [] : film.shots.filter((/** @type {any} */ x) => ids.includes(x.id)).flatMap((/** @type {any} */ x) => notesOf(x).map((n) => ({ ...n, id: x.id, source: sourceOf(x) }))) };
-    guards.set(id, guard); backNote.delete(projectId); refused = ''; if (found) mending.set(id, found.then);
+    backNote.delete(projectId); refused = ''; if (found) mending.set(id, found.then);
     const one = ids.length === 1 && film.shots.find((/** @type {any} */ x) => x.id === ids[0]); const made = !!one && paths.includes(sourceOf(one));
     const text = found ? found.text : askShots(film, ids, { change, made, pictures: seesPictures(app.farm, chatModel()) ? paths : [] });
-    busy = true; paint();      // from now, not from the first word: a second press would be lost
-    void Promise.resolve(app.controller.send({ threadId: id, text })).catch(() => {}).then(() => { if (guards.get(id) !== guard || app.controller.isStreaming()) return; guards.delete(id); if (thread && thread.id === id) { busy = false; paint(); } });      // it never left
-    return true;
+    leave(id, text, guard); return true;
   }
 
   styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true).then(() => { if (inOwn.open) inOwn.tell(); }); });      // a person's own colours stay
@@ -1256,7 +1263,7 @@ function createPanel(host, app) {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
     hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
+    destroy() { Object.assign(begun, { about: about.value, style, format, length: length.value, palette: newOwn.open ? paletteThen : colours.value, own: newOwn.now() }); visible = false; epoch += 1; busy = false; unmount(); closeNote(); handHears.delete(onHand); shotsHear.delete(onJob); workHears.delete(onWork); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); filmTables.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ says: note.textContent, tables: filmTables.shown(), projectId, picked, busy: busy || asking > 0, checked, rests, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, noting: noting && { id: noting.id, at: noting.at }, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), jobs: [...jobs].map(([id, j]) => [id, j.state, j.what, j.file || j.why || '']), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

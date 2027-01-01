@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (02:07), by night: **a message sent just after a press had no answer** (branch `film-gap`, for v0.2.39)
+
+GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 53060474712). Three were one fault of ours, in v0.2.38 too: between a press (*Make the film*, *Redo this shot*) and the moment the request takes the farm's place, the client reads the chat, and said that it was free.
+
+- **What a person met:** a message sent then was added to the chat, then refused (*A reply is already running*): no answer, and the first reply on a branch that no longer showed. Letters or colours chosen then were put back at the end of the reply, as if the agent had changed them.
+- **Now** a message counts as a reply from the press (`controller.send`, `isStreaming`): a second one is refused before it is in the chat, and the message box keeps its words. **Stop** works from there too. The film panel is at work from the press, in the panel that the film opens in as well, and free again when the request never leaves; *Redo* reads again what it keeps aside when the list changed meanwhile.
+- **My first correction did not work,** and its own scenario said so: the film opens in a panel made anew, and the mark was in the old one.
+- **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
+- **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the controller's and the film panel's units, 63 passed; lint 0.
+
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
