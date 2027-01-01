@@ -15,11 +15,14 @@ commit so the history records that a feature was tested + documented before it w
   `settings.json`. Tutorial 72.
 - **How:** the graph runs in the page by the Computer's own modules, copied at the export (139, found by their imports). `computer/run-copy.mjs` was taken out of `published.mjs` so that the two roads run one code. A small server, Node alone,
   gives the page its files and passes its questions to the AI of `settings.json`, which the page never sees. How it works: [client.md](context/client.md).
-- **Step 0 by hand first:** the folder put together by a script, a stand-in for the model, a hidden Chrome. Nothing of the engine was missing; what else it taught is in the plan. **Not done: a run with Ollama**, and on a Mac; the steps are there.
-- **`k69`, by real clicks:** two published graphs, the page that runs them inside, the export, Node on the folder, the page in a window that knows nothing of LlmOnLan: the same texts and pictures, from the same questions to the model; 145 files asked, all
-  from the app itself. In the real client too, for the tutorial's picture: 163 files written (the folder window answered by a stand-in).
+- **Step 0 by hand first:** the folder put together by a script, a stand-in for the model, a hidden Chrome. One thing of the engine was missing (the third graph of `k69`, below); what else it taught is in the plan. **Not done: a run with Ollama**, and on a Mac; the steps are there.
+- **`k69`, by real clicks:** three published graphs that hold each of the thirteen boxes that go, the page that runs them inside, the export, Node on the folder, the page in a window that knows nothing of LlmOnLan: the same texts and pictures, from the same
+  questions to the model; 146 files asked, all from the app itself. In the real client too, for the tutorial's picture: 163 files written (the folder window answered by a stand-in).
 - **A fault of ours that `k69` found (since v0.2.33):** the picture of an HTML page, drawn by a Preview box for a page of LOL Vibe, came back with its right half empty. The closed frame was a child of the Computer, which has no layout while LOL Vibe is on screen. Measured:
-  160 columns of 320, and 320 with the Computer on screen. It is a child of `<body>` now, as the one of a Watch box. 43 scenarios that use that frame are green.
+  160 columns of 320, and 320 with the Computer on screen. It is a child of `<body>` now, as the one of a Watch box. 97 scenarios around that frame are green.
+- **What the third graph of `k69` found in the new code:** outside, a *Render* box gave a smaller picture. The closed frame had no style sheet there, and a browser then makes it 300 × 150; it takes the app's own now.
+- **The list of files took 6.6 s** in a project with three.js: each of the library's 3,000 words was looked for on the disk. 0.19 s now. It had made a unit red once in some eighty runs, by its time.
+- **A model that is slow to start:** the small server waited 320 s for a first word, and the page got its answer (a stand-in). After 20 minutes the run is stopped, as in LlmOnLan.
 - **Two leaks of mine, closed before anybody had them:** on Windows a page that wrote `KEYS.json` took out the `keys.json` that `.gitignore` keeps in; and `project.json`, or `.git` through a link, went when the page named them. Each rule now reads the file's name as the disk has it.
 - **Units:** `export-app` 12. Nine of its guards were taken out one by one: each turned one red. One list of hostile requests is asked of the Preview's server and of the app's.
 - **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.

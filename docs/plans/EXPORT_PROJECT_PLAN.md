@@ -12,7 +12,7 @@ project to reproduce outside the environment it is a factory of apps."* The last
 no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
 
 What step 0 by hand found:
-- **Nothing of the engine was missing**: 139 modules found by their imports, and the sandbox's page and libraries. 154 files, 4.1 MB with the page and two graphs.
+- **One thing of the engine was missing**, and only the nightly test saw it: the style sheet of the closed frame, without which a *Render* box draws smaller. The rest is found by itself: 139 modules by their imports, the sandbox's page and its libraries. 155 files, 4.1 MB with the page and two graphs.
 - **The model's name.** A box may name a model of the farm, which no other computer has: the small server writes the one of `settings.json` over it.
 - **"Do not think first"** is said differently to Ollama (`reasoning_effort`) and to a farm (`think`): the server asks which one it talks to.
 - **The camera** needed a window of its own: in LlmOnLan it is the Computer's.
@@ -29,6 +29,11 @@ On a computer without LlmOnLan, or with LlmOnLan closed.
 5. Stop Ollama, ask again: one sentence on the page that says to start it. Start it, ask again: an answer, without closing anything.
 6. Two things only a real Ollama can say: an Instruction whose answer is **a list** (the app asks for it with `response_format`; [Ollama's page](https://docs.ollama.com/capabilities/structured-outputs) says that it is read, not with which of its forms), and a **text of ten pages** (by default Ollama
    gives a model [4,096 tokens under 24 GB of graphics memory](https://docs.ollama.com/context-length): the end is probably cut, and the README says where to change it).
+
+### Step 1, its *Done when*
+
+- **The nightly test is there** (`k69`): three graphs that hold each of the thirteen boxes of *At first*, inside and then outside, in a browser window and in an empty folder: the same texts, the same pictures, the same questions to the model.
+- **The three pages of step 3** (a photo and its caption, a word to a pictogram, an idea to three questions) were in a test folder that is gone. The same three, made again by hand, have not been asked of a real model yet.
 
 ## The chain, whole
 
