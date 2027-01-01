@@ -195,6 +195,15 @@ export default (test) => {
     assert.deepEqual(await names(dir, await G.restore(dir, v2)), ['.gitignore', ...Object.keys(drawn)].sort()); there(); put('shots/01/shot.mp4', drawn['shots/01/shot.mp4'] = 'drawn again'); assert.equal(await G.commitAll(dir, 'You: before this reply'), null, 'and nothing of them comes back');
   });
 
+  // What a Push sends is what the versions hold. A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one.
+  test('project git: a file that .gitignore names is in no version, in either way of writing an accent', async () => {
+    const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
+    for (const [line, name] of [[one, two], [two, one]]) {
+      const dir = tmp('accent'); for (const [n, t] of [['.gitignore', `${line}\n`], [name, 'PRIVATE'], ['été.txt', 'x']]) fs.writeFileSync(path.join(dir, n), t);
+      assert.deepEqual(await names(dir, await G.commitAll(dir, 'Agent: first', G.AGENT)), ['.gitignore', 'été.txt']);
+    }
+  });
+
   test('project git: no version while a merge the person began with git is not finished; Go back says why, and writes nothing', async () => {
     const dir = tmp('merge'); const f = path.join(dir, 'index.html'); fs.writeFileSync(f, 'one'); const v1 = await G.commitAll(dir, 'Agent: first', G.AGENT); const open = path.join(dir, '.git', 'MERGE_HEAD');
     fs.writeFileSync(open, `${v1}\n`); fs.writeFileSync(f, '<<<<<<< HEAD\nours\n=======\nside\n>>>>>>> side\n'); assert.equal(await G.commitAll(dir, 'You: before this reply'), null);
