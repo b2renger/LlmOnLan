@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:59), by day: **Muse Glimmer fills a forced form at random: the engine's fault, repaired on our side twice** (branches `next-240` `8ca6f1ff`, `farm-075` `dc21261b`; nothing released)
+- **Found by** the export's tests: two boxes of LOL Computer gave nonsense on the Glimmer Spark. **Measured** ([RESULTS](spike/RESULTS.md) ▸ *A forced JSON form on Muse Glimmer 1.5*): with the form forced by the engine, 40 yes/no right of 72 and no usable
+  list of 6; with the same form written in words, 72 and 6. Qwen4 is right both ways.
+- **The cause is Basalt before v0.11.0**, which holds the reply from its first token, so Glimmer does not think. Its makers corrected it in v0.11.0; our pin stays v0.10.0 for a class that starts together.
+- **Repaired** in the client (`ask.mjs`: Glimmer is asked in words, on any farm) and at the farm's gate (`seats.js` `formToWords`, for any program, while the pin is before v0.11). The gate was put in front of the real Glimmer: 72 and 6, in the three ways of asking.
+- ***Ask* in the Docs** (not released) uses a form too, which my first search had missed. Asked in words, twice: the right tutorial 20 of 20 both times (17 and 15 before), for 7 to 9 s instead of about one.
+- **Not done:** Nano (4 January), Glimmer on Strata (in the run that waits for the card), a form with tools.
+
 ## 2027-01-01 (20:15), by day: A folder of documents explored: the plan in front of the owner
 - [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), written by an agent, read whole, and **the measure counted again from the raw answers:** the same figures. 200 files, 20 hard questions: 20 of 20 both ways on both models; text read for a question 41,400 against 23,800 characters on Qwen4 (42 % less), 49,400 against 33,600 on Muse Glimmer 1.5 (32 % less).
 - **By the rule written before the runs, the tools of today win** (a third less was needed with both models). The plan said "I count them as equal"; it now says that the rule picks the other way and why our own search is recommended all the same: LOL Computer's *Agent* box has no tools for files (`toolsFor` in `graph/parts/agent.mjs`: run_code, fetch, laya, answer).

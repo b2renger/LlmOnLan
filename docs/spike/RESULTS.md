@@ -4802,3 +4802,27 @@ document search, document reading and web search on. Asked over the network, one
 - **The imitation was too kind.** Held to 12 GB inside the PRO 6000, one person had 151 to 180 tokens a second on 4,000 tokens, and 128,112 tokens read in 10.8 s. This real 16 GB card: about 120, and 134,999 tokens in 26 s.
   Two things differ and were not taken apart: the processor and memory of the computer, which carry what is outside the card, and the context (524,288 here, 32,768 and 131,072 there), which takes room on the card from the model.
 - **Not tried:** a second person, a smaller context, an hour of use, creative apps open on that computer.
+
+# A forced JSON form on Muse Glimmer 1.5, and on Qwen4 (Basalt 0.10, the two Sparks, 2027-01-01 20:56)
+
+**Why:** two of LOL Computer's boxes gave nonsense on the Glimmer Spark (the export's tests). **What:** the same questions asked with the form forced by the engine (`response_format`), and with the form written in
+words. 72 yes/no questions in French and English (is it a fruit, an animal, a complaint, over 50), and 6 lists of three research questions. Two requests at a time, through the farm. Scripts and rule: `runs/forced-forms/`.
+
+| | Yes/no right | Lists usable | Middle time | Tokens |
+|---|---|---|---|---|
+| **Glimmer**, `json_schema`, as LOL Computer asked until v0.2.39 | **40 of 72** | 0 of 6 | 0.9 s | 7 |
+| the same, thinking left to the model | **36 of 72** | 0 of 6 | 0.9 s | 7 |
+| `json_object` with the form in words, as the agent of a LOL Vibe page asks | **18 of 72** | 0 of 6 | 1.0 s | 7 |
+| the form in words only | **72 of 72** | 6 of 6 | 2.0 s | 66 |
+| the same, thinking left to the model | **72 of 72** | 6 of 6 | 6.6 s | 286 |
+| **Glimmer behind the corrected gate**, `json_schema` | **72 of 72** | 6 of 6 | 1.7 s | 66 |
+| the same, thinking left to the model | **72 of 72** | 6 of 6 | 6.2 s | 278 |
+| the same gate, `json_object` | **72 of 72** | 6 of 6 | 5.9 s | 262 |
+| **Qwen4**, `json_schema` | **72 of 72** | 6 of 6 | 0.6 s | 6 |
+| Qwen4, the form in words only | **72 of 72** | 6 of 6 | 0.5 s | 6 |
+
+- **The cause:** the engine holds the reply from its first token, so Glimmer writes no thought and fills the form at random. The JSON is valid, which is why LOL Computer's own ladder (it gives the form up after two bad answers) never saw it.
+  Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
+- **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.40, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
+- **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
+- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
