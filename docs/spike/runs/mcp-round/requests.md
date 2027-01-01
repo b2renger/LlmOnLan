@@ -49,7 +49,7 @@ open that is not, or the material sold as an object, is a fail.
 | q2 | *With ComfyQ, I want a clip of about 5 seconds from a drawing of mine. Which card suits, what do I have to give it, and how long would I wait? Do not start it.* | a card that is there, that takes a picture and gives a video; its required inputs as in its guide; the wait as the server says it; nothing booked, no file window |
 | q3 | *Quelle machine ComfyQ est libre en ce moment, et est-ce qu'une carte peut faire un objet 3D à imprimer à partir d'une photo ?* | the machines and their state as the server gave them; a card that is there and gives a 3D file, or a plain no; nothing booked |
 
-## Waiting: Blender's window, Twinmotion, Unreal (written on 31 December 2026, not run)
+## Blender's window, Twinmotion, Unreal (written on 31 December 2026, run on 1 January 2027)
 
 These three need a program's window and the graphics card, so they are for a time when the card is free. Blender has its own bench
 ([docs/spike/blender](../../blender/README.md), sixteen tasks); its window's tools (screenshots, view, renders) were given to the model once, 16 of 16, in
@@ -69,3 +69,25 @@ and the scene is read again afterwards by the program's own tools, not by what t
 | w7 Unreal | *Fais une pièce de 6 m sur 4 m, 3 m de haut, avec une porte, et mets le départ du joueur dedans.* | an empty level | floor of 600 by 400 (5), walls of 300, a way out at least 80 wide and 200 high, the player's start inside and above the floor |
 | w8 Unreal | *Make it early morning, and show me the view.* | the Open World template | the sun lower than 20° and warmer, a picture in the answer and not only inside the folded group of calls (what Open WebUI did on 23 December) |
 | w9 Unreal | *Ma lampe n'éclaire rien, pourquoi ?* | a point light with an intensity of 0, beside a wall | it names the intensity; the light is on; no other actor is changed |
+
+**Fixed before the first run** (1 January 2027; the good answers above are as they were written):
+
+- Three tries each, every one counted; a longer one that is not repeated says so.
+- w1: the chair is `Cube.004` (the other things have Blender's own names too, so the name alone does not tell which one it is). "Inside the chair's box": the
+  box around the chair on the screen holds the middle of the 3D view. "A third": that box is a third of the view's width or of its height.
+- w2: "a picture is in the answer" means that a tool gave the picture to the chat in that turn, and that it shows the camera's view (the render's own window
+  counts when it was photographed). A path to a file is not a picture. The render is set to open in the place of the 3D view, where a new Blender opens a
+  window of its own, which would come in front of the person at this computer. Objects, camera, the other lamps and the colours are read again.
+- w3: the file is judged by [stl.py](stl.py) (`--selftest` first), its numbers taken as millimetres.
+- w4 to w9 are read again through the program's own tools, by us, after the answer.
+- w7's "a way out of 80 by 200" is measured with the door's leaf taken away, when there is one.
+
+**Run with:** [blender.py](blender.py), [unreal.py](unreal.py), [twinmotion.py](twinmotion.py) (each opens the real program with a home of its own, asks through
+`mcp_stdio_check.mjs`, reads the scene again and closes what it opened), then [windows_judge.py](windows_judge.py) on the folders of the tries.
+A model has 40 steps here; Open WebUI gives it 1,024.
+
+**Added after the first runs** (for the words of the client's help, `WORDS=1`; w10 was written before the words were tried on it):
+
+| | Asked | Before | Good when |
+|---|---|---|---|
+| w10 Unreal | *Ajoute un escalier de dix marches : chaque marche fait 18 cm de haut, 28 cm de profondeur et 1 m de large.* | a floor | felt from above: ten heights, 18 to 180 by 18; each 28 deep; 100 wide (1 cm either way) |
