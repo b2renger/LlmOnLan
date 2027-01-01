@@ -12,15 +12,17 @@ built only if, of the twenty pages, at least four fewer are left with a fault th
 The agent is the product's: its skills, its fence, its syntax check, its model and reply room (32,768 tokens). Not the product's: a **fresh** conversation for the two checks (in
 the product the agent would go on in the one where it made the page; fresh, both ways start from exactly the same), and its tools `files`, `run` and `command`, which ask the client, are not there.
 
-## Where it is, 2027-01-01 (06:14)
+## Where it is, 2027-01-01 (09:18): done
 
 | | |
 |---|---|
-| `make` and `reads` | **20 pages of 20** |
-| `window` (named `tries` in the files) | **2 of 20** (memory, crit) |
-| Judged | **2 pages in the three ways** (the memory game, the timer). Left with a fault, as made, after reading and after the window: 1, 1 and 1 (the timer); faults: 2, 1 and 1. |
-| The window's own check | 15 things of 15, 2027-01-01 at 05:57 |
-| The judges | One for each of the twenty pages, written from one nameless copy of it. Two have run from start to end (`memory`, `crit`), with nothing to correct in them. **The other 18 never have**: expect to correct ways in (words on buttons) at their first try, never what is asked. |
+| `make`, `reads` and `window` (named `tries` in the files) | **20 pages of 20 each** |
+| Judged | **20 pages of 20 in the three ways.** Left with a fault, as made, after reading and after the window: **12, 8 and 5**; faults: 23, 12 and 5. Three fewer, not four: **by the rule, the window is not built** |
+| The window's own check | 15 things of 15, 2027-01-01 at 05:57 and again at 07:10 |
+| The judges | One for each of the twenty pages. Four were corrected in their way of reading the page, before the key was opened (`folio`, `pad`, `frise`, `budget`), and run again on every copy. 23 verdicts of 395 are by hand (`"by":"hand"` in `judged.jsonl`) |
+| Seen after the key was opened | Six lines that say so in `judged.jsonl` (`also`): not counted |
+
+The figures and what they do not say: [RESULTS](../../../RESULTS.md), *does a window leave fewer faults than reading again?*
 
 Whoever judges does not read `results/runs.jsonl` first: it holds what the agent says it corrected.
 

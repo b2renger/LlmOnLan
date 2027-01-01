@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portes ouvertes — École de Design</title>
+<style>
+  :root{--ink:#1c1a17;--paper:#faf7f2;--accent:#e8542f;--soft:#efe9df}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+  a{color:inherit}
+
+  /* Menu */
+  header{position:sticky;top:0;background:var(--paper);border-bottom:2px solid var(--ink);z-index:10}
+  nav{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;padding:.75rem 1rem;flex-wrap:wrap}
+  nav .logo{font-weight:800;text-decoration:none;font-size:1.1rem}
+  nav ul{display:flex;gap:1.25rem;list-style:none;padding:0;margin:0 0 0 auto}
+  nav a{text-decoration:none;font-weight:600}
+  nav a:hover{color:var(--accent)}
+
+  /* Hero + compte à rebours */
+  .hero{text-align:center;padding:4rem 1rem 3rem}
+  .hero h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1}
+  .hero p.date{font-size:1.25rem;margin-top:.5rem;color:var(--accent);font-weight:700}
+  #countdown{display:flex;justify-content:center;gap:1rem;margin-top:2rem;flex-wrap:wrap}
+  #countdown div{background:var(--ink);color:var(--paper);border-radius:12px;padding:.9rem 1.2rem;min-width:5.5rem}
+  #countdown b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+  #countdown span{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+
+  section{max-width:960px;margin:0 auto;padding:3rem 1rem}
+  h2{font-size:1.8rem;margin-bottom:1.5rem}
+
+  /* Ateliers */
+  .ateliers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+  .atelier{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:1.25rem;box-shadow:4px 4px 0 var(--ink)}
+  .atelier .emoji{font-size:2rem}
+  .atelier h3{margin:.5rem 0 .25rem}
+  .atelier p{font-size:.95rem;color:#5a544c}
+
+  /* FAQ */
+  details{background:#fff;border:2px solid var(--ink);border-radius:12px;margin-bottom:.75rem;overflow:hidden}
+  summary{cursor:pointer;padding:1rem;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.4rem;font-weight:800;color:var(--accent)}
+  details[open] summary::after{content:"–"}
+  details p{padding:0 1rem 1rem;margin:0}
+
+  footer{text-align:center;padding:2rem 1rem;border-top:2px solid var(--ink);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a class="logo" href="#">École de Design</a>
+    <ul>
+      <li><a href="#ateliers">Ateliers</a></li>
+      <li><a href="#compte-a-rebours">Compte à rebours</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero" id="compte-a-rebours">
+  <h1>Portes ouvertes</h1>
+  <p class="date">Samedi 13 mars 2027 · 10 h</p>
+  <div id="countdown" role="timer" aria-live="polite">
+    <div><b id="cd-j">–</b><span>jours</span></div>
+    <div><b id="cd-h">–</b><span>heures</span></div>
+    <div><b id="cd-m">–</b><span>minutes</span></div>
+    <div><b id="cd-s">–</b><span>secondes</span></div>
+  </div>
+</section>
+
+<section id="ateliers">
+  <h2>Nos quatre ateliers</h2>
+  <div class="ateliers">
+    <article class="atelier"><div class="emoji">🪚</div><h3>Bois</h3><p>Découvrez le tournage, la sculpture et l'assemblage. Initiez-vous au travail du chêne et du hêtre.</p></article>
+    <article class="atelier"><div class="emoji">🎨</div><h3>Sérigraphie</h3><p>Imprimez vos propres affiches sur écran : création de pochoirs, couleurs vives et tirage encré à la main.</p></article>
+    <article class="atelier"><div class="emoji">📷</div><h3>Photo</h3><p>Studio équipé, prise de vue, éclairage et révélation : repérez votre œil et composez vos images.</p></article>
+    <article class="atelier"><div class="emoji">💻</div><h3>Numérique</h3><p>Design graphique, web et impression 3D : explorez les outils qui donnent forme aux idées d'aujourd'hui.</p></article>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Questions fréquentes</h2>
+  <details>
+    <summary>Faut-il réserver sa venue ?</summary>
+    <p>Non, l'accès est libre. Seule l'inscription aux ateliers pratiques est conseillée pour éviter les files d'attente.</p>
+  </details>
+  <details>
+    <summary>L'événement est-il accessible aux personnes à mobilité réduite ?</summary>
+    <p>Oui, tout le bâtiment est de plain-pied ou doté d'ascenseurs. N'hésitez pas à nous prévenir la veille pour organiser au mieux votre visite.</p>
+  </details>
+  <details>
+    <summary>Puis-je venir en famille ?</summary>
+    <p>Bien sûr ! Des ateliers enfants sont proposés de 10 h à 13 h dans chaque atelier, sans âge minimum.</p>
+  </details>
+  <details>
+    <summary>Les journées portes ouvertes ouvrent-elles l'accès aux diplômes ?</summary>
+    <p>Nos formateurs seront présents pour répondre à toutes vos questions sur les admissions, les programmes et les débouchés de chaque filière.</p>
+  </details>
+  <details>
+    <summary>Où se garer ?</summary>
+    <p>Un parking visiteurs est disponible derrière le bâtiment (entrée rue des Ateliers). Les vélos sont accueillis dans le courtyard.</p>
+  </details>
+</section>
+
+<footer>École de Design · 12 rue des Ateliers · Du 13 mars 2027 dès 10 h</footer>
+
+<script>
+  const cible = new Date("2027-03-13T10:00:00");
+  function maj(){
+    const d = cible - new Date();
+    if (d <= 0){ document.getElementById("countdown").innerHTML = "<p>C'est aujourd'hui !</p>"; clearInterval(t); return; }
+    const j = Math.floor(d / 864e5);
+    const h = Math.floor(d % 864e5 / 36e5);
+    const m = Math.floor(d % 36e5 / 6e4);
+    const s = Math.floor(d % 6e4 / 1e3);
+    cd_j.textContent = j; cd_h.textContent = h; cd_m.textContent = m; cd_s.textContent = s;
+  }
+  const t = setInterval(maj, 1000); maj();
+</script>
+
+</body>
+</html>

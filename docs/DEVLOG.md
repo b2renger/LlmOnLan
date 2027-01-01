@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:18), by day: **does a window help LOL Vibe's agent? Measured on twenty pages: 8 left with a fault after reading, 5 after the window; the rule asked for four fewer, so it is not built** (nothing of the product changes)
+
+- **Step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md), begun last night, is done.** The 18 tries that were missing ran from 07:10 to 09:04 on Qwen4, by the same build and the same words as in the night. Each page was judged on nameless copies, and the key opened after the last one.
+- **Left with a fault: 12 pages of 20 as made, 8 after reading again, 5 after the window.** Faults: 23, 12, 5. **The plan's rule, to the letter: three fewer, four were asked, the window is not built.** One run each way, and one page from the line: the owner decides.
+- **Only the window repaired** a portfolio that drew 2 works of 12, a dead countdown, a poster page drawn tiny on a phone, *Lives: 1* when the game is over, and on the palettes a button over another and codes hard to read. **Only reading repaired** the title hidden under a menu, and a palette that a phone could not change. Nobody repaired the timer's *Start* that does nothing at the end, the drawing page that forgets the brush when the window changes size, and the hangman that does not show how long its word is.
+- **The price:** 27 steps in the middle for 4 or 5, twice the tokens held.
+- **The page check that ships names two of these faults by itself,** the portfolio's and the countdown's: run on the pages as made and as read again, it finds these two and no other. Nothing else fails there after reading, so reading with those words in hand could come to 6 pages at best, against the window's 5. Not tried.
+- **Our judges let things pass,** seen once the key was open and not counted: the timer's bar, 0 points high (the window's agent had found it); two grids one over the other in the pixel editor on a phone, after reading. And three that reading had found and the window had not: a tap that ends the snake's game, arrows that leave the year chosen in the portfolio, a paddle that stops when the mouse leaves the drawing. With all of them it would be 9 pages and 8.
+- **Corrected in the scripts:** how four judges read a page (`folio`, `pad`, `frise`, `budget`), before the key was opened; each was run again on every copy.
+- Figures, the table of the pages and what was not checked: [RESULTS](spike/RESULTS.md), *does a window leave fewer faults than reading again?*
+
 ## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
 
 - **Seen on GitHub's Mac** (second attempt of 53089610613): `k24-plan-first-changes-nothing-until-go-ahead` read the empty chat's text, and it pointed to *Project* although the chat had just been bound to one.
