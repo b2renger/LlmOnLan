@@ -125,7 +125,7 @@ const stopped = (/** @type {any} */ h, /** @type {string} */ id) => h.waitFor((s
 const tracks = (/** @type {any} */ h) => h.eval(() => /** @type {any} */ (window).__cams.flatMap((/** @type {any} */ s) => s.getTracks().map((/** @type {any} */ t) => t.readyState)));
 const on = (/** @type {any} */ h, /** @type {string} */ id) => h.waitFor((s) => { const c = /** @type {any} */ (document.querySelector(s)); return c && !c.hidden && c.width ? true : null; }, { timeout: 30000, args: [at(id, '.graph-watch-picture')] });
 const valueOf = async (/** @type {any} */ h, /** @type {string} */ id) => { const p = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === id); return p && p.value ? p.value.data : null; };
-const guests = (/** @type {any} */ h) => h.eval(() => document.querySelectorAll('body > .sandbox-mount').length);
+const guests = (/** @type {any} */ h) => h.eval(() => document.querySelectorAll('body > .sandbox-mount:not(.comp-sandbox)').length);
 
 /** Off, whatever ended it: no track left, no light, no picture, no closed page. */
 async function isOff(/** @type {any} */ h, /** @type {string|null} */ id, /** @type {string} */ why) {
