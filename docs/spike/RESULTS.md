@@ -3477,7 +3477,7 @@ Started and asked a short question only: 12 GB with 256K for 2 (10.4 GB); 24 GB 
 - **What a context takes:** about 14 MiB of the card and 16.6 MiB of the computer's memory for 1,024 tokens: 1.8 and 2.1 GB for 128K, 14 and 17 GB for 1M. With two places or more, one whole context is reserved as it starts, and the others grow as they fill.
 - **The room comes from the model's own share,** so it stays inside a small card and every answer slows down, short ones too: prose on 8 GB with two places, each setting twice in the order 32K, 128K, 128K, 32K, three answers each: **49 tokens a second at 32K, 37 at 128K** (the middle of six); two at once 27 and 21 each.
 - **One place is another machine.** Strata's log says *auto KV-spill* and *KV streaming*: what the card cannot hold goes to ordinary memory, and the same text is read seven times faster on 8 GB. With two places it does not do it. Why is not known; its maker may be asked.
-- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit (read again on 2027-01-01: 9.2 GB, more than the card has; next section). **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
+- **Through a real farm:** *Serve with Strata*, then the settings changed by the panel's own route, the card held to a true 8 GB. Serving 32K for two it took 6.3 GB. **128K for two:** restarted in 67 s, 113,632 tokens answered right after 78 s, **8,143 MiB of 8,192 at the most: nothing to spare**, so two long chats at once would not fit. **256K for one:** 67 s, 232,656 tokens answered right after **26 s**, 8,137 MiB. The clients are told the new size each time. After the stop nothing of the chat is on the disk, and the card is given back.
 - **Not tried:** a real small card; a computer with a slower processor or 64 GB of memory; a text longer than 232,656 tokens; more than two long texts at once.
 - **Two mistakes of these measures, for the next time.** *Count from 1 to 80* is a bad question for a speed: it gave 34 to 77 tokens a second at the same setting, and I first read a drop from 77 to 48 in it. And on Windows a program sees only its own memory on the card:
   what to leave free is counted from the whole card, not from what is free. The first farm run held "8 GB" to 15.
@@ -3523,7 +3523,6 @@ In turns: old, new, new, old, then the new one with the farm's second switch. `d
 | 8 GB, 128K for 2 | 1 | 113,632 tokens read and answered | 77.5 s | 77.9 s | 77.7 s |
 | The most the card held | | 8 GB, 4 places | 7,348 and 7,425 MiB | 7,270 and 7,006 | 7,253 |
 | | | 12 GB, 8 places | 9,514 and 9,223 MiB | 9,598 and 8,955 | 9,276 |
-| | | 8 GB, 128K for 2 | **9,223 MiB** | **9,205** | **9,276** |
 | A start | | | 56 to 63 s | 45 to 51 s | 45 to 50 s |
 | The 28 questions | 1 | answered right | 27 (2026-12-30) | 28 | 28 |
 
@@ -3533,11 +3532,14 @@ Where a cell holds two pairs, the first was **not alone on the processor** (buil
   engine choose how much of a question it reads at once (5,632 tokens here); on a card of 12 GB or more; 0.2.48 fixes it at 4,096 when several chats are served, which does not fit, so 1,536: a text is read at 915 tokens a second instead of 2,090.
   The farm now asks for the engine's choice, as `--set prefill=auto` (3,840 here), and the wait is the old one.
 - **For eight it writes faster than before** (15.5 tokens a second each against 12.7): its engine now drafts ahead for every place.
-- **128K for two takes more than a card of 8 GB has: 9.2 GB,** in the three runs, with both versions. On 2026-12-31 the same setting was written as 8,143 MiB; the engine's own count of free
-  memory is the same on both days, so that reading was most likely lowered by another program that gave its memory back. On a real card of 8 GB, what happens then is not known.
-- **Nothing left the computer:** in 1,176 looks at its programs' connections, one a second, from 04:20 to 04:58, none went outside, and they listen on 127.0.0.1 only. It tried `github.com` by itself at a start, as 0.2.46 does; the farm's dead address refused it.
+- **What 128K for two takes of the card was not read this time:** the script's highest reading still held the run before it, on 12 GB (corrected since). The engine says how much it leaves free once it has started: 87,826 MiB with 0.2.46, as on 2026-12-31 when
+  the whole card was read at 8,143 MiB, and 87,906 with 0.2.48. So the new version should take no more.
+- **Nothing was seen leaving the computer:** 1,176 looks at its programs' connections between 04:20 and 04:58, about one every two seconds, both versions: no address outside, and they listen on 127.0.0.1 only. A shorter connection could be missed; and the watch ended before the last column's
+  runs. It tried `github.com` by itself at a start, as 0.2.46 does; the farm's dead address refused it.
 - **What the new version is told by today's farm also starts the old one:** the two switches were given to 0.2.46 in its last run. A farm that has it already goes on.
-- **Not tried:** a real card of 8 or 12 GB, 256K and 1M with this version, the 160 short jobs, the French texts, a day of use, its CUDA 12 build, a card older than Blackwell.
+- **On a real card under 12 GB, `prefill=auto` is the farm's choice, not Strata's:** there both versions keep 4,096. Here the card says 96 GB, so 0.2.46 chose for itself in all our measures, those of 2026-12-31 too; on the card held to 8 GB the two ways gave the same.
+- **The farm's setup with the new pins** was run for real in a new folder, but for the model's files: both programs downloaded from the release, checked, unpacked and installed in 127 s.
+- **Not tried:** a real card of 8 or 12 GB, 256K and 1M with this version, the disk proof's killed engine with `prefill=auto` added (the chat, the quiet and the stop were), the 160 short jobs, the French texts, a day of use, its CUDA 12 build, a card older than Blackwell.
 
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 

@@ -19,7 +19,7 @@ From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothin
 - **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
 - **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
 - **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
-- **Found on the way:** 128K for two people takes 9.2 GB, with both versions: more than a card of 8 GB has. RESULTS said 8,143 MiB.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
 - **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
 
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
