@@ -127,6 +127,12 @@ export default async (/** @type {any} */ test) => {
     }
   }));
 
+  // A film of the farm's model, counted on 2027-01-01: its second line was put at `title.x + 6`, which was no number, and no letter of it was ever drawn.
+  test('lol-styles: what a title gives back says where it is, x and y as well as its four sides, so that a line is put under it', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('affiche'); const { g, texts } = kept(); k.begin(g, 1, true);
+    for (const align of ['left', 'center', 'right']) { const b = k.title(g, 'Deux ans', { x: 900, y: 300, size: 140, align }); assert.deepEqual([b.x, b.y], [b.left, b.top], align); assert.ok(b.right > b.x && b.bottom > b.y); texts.length = 0; k.text(g, 'ici', { x: b.x + 6, y: b.bottom + 30, size: 54 }); assert.ok(texts.length >= 3); }
+  }));
+
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
     const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;
     for (const mark of [[0, 0, 0], [20, 24, 48], [50, 50, 50], [32, 112, 92]]) for (const white of [0, N / 2]) {

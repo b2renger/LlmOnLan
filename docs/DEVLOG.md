@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:52), by day: LOL Motion: the calls that did nothing and said nothing, counted in real films and corrected (branch `calls-that-do-nothing`, for v0.2.40)
+- **What was looked at:** 3,995 shot programs on this computer, 822 different ones. Without ours and without copies: 411 written by the farm's model in 81 films, and 75 films in one file (355 shots) that it wrote while Matter and light was being made. 156 films: 82 in Matter and light, 66 drawn flat, 9 with 3D (one film has two kinds).
+- **How:** each film ran alone in a Node process with no right to write, to start a program or to use the network (tried first: each was refused). Each call was compared with what the library reads, at 13 moments of each shot. A test film of ours with wrong calls of each kind proved that the checker sees them.
+- **What does nothing and said nothing:**
+
+| The call | Films | Shots | What was lost | Now |
+|---|---|---|---|---|
+| `lampColor` or `bloom` written beside `more`, not in it | 13 | 30 | a blue lamp was the usual orange | read there too |
+| `mirror` written inside `more`, not beside it | 9 | 13 | the floor did not reflect | read there too |
+| `melt([a, b], p)`, both things in one list | 3 | 4 | both drawn one in the other, nothing melted | taken as `melt(a, b, p)` |
+| a `pose` that does not exist, or given to a robot (Matter and light) | 2 | 2 | they stand still | said by the check |
+| `title.x`, when a title gave back `left` and no `x` | 1 | 1 | a whole line of text never drawn | `x` and `y` are given back |
+
+- **Why taken, and not said:** in four of the five the meaning is sure and the word is right, only its place is not; a sentence would cost the agent a turn. A pose has no such reading, so it is a sentence of the check, beside the one for a `kind` or a `matter` that does not exist. No option is new, and no skill changed.
+- **Films that were right are the same:** every film here, copies and our six ready ones too (250, 1,081 shots, six moments each), was drawn with the library before and after, each call to the canvas and to the graphics card compared; of a shot in 3D only what is drawn over it, its library did not change. Two films do not open (one list with no shots, one program cut short). 41 shots differ, all with one of these calls. One shot is told something new, and rightly (the robot that waves).
+- **Counted, not corrected:** a drop described as `{ size, color }` and put with no name is drawn as a tiny person (1 film, 5 shots): the flat kit can only stop the shot, which is worse for a film already made. A robot's `pose` in a flat film (1 film, 4 shots): the same. Lamps given names of their own inside `more` (1 film, 3 shots). Six links of a chain all in one place, because the part given to `around` stands on the axis (1 film). `spring(t - 2, 0.4, 0.3)`, which reads as "0.4 s long, bounce 0.3" but starts 0.4 s late: 56 calls in 14 films; from the numbers alone the library cannot know.
+- **Already said:** a place or a size that is not a number (4 films), `matter: 'wood'`.
+- **3D and the rest of the flat kit:** no wrong call at all in the 50 shots in 3D; in the 326 flat ones, only what is above, and three numbers drawn above the picture (1 film).
+- **Checks:** units 2,635 passed, 0 failed, 1 skipped; the four new ones are red on the library before. Lint clean.
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.

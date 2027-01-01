@@ -157,6 +157,13 @@ export default (test) => {
     const half = M.melt(drops, [cloud], 0.5); assert.ok(half[2].at[0] - half[0].at[0] < 1, 'they gather'); assert.equal(M.melt(drops, [ball], 0.5).length, 3, 'forms bend into each other as before');
   });
 
+  // Three films of the farm's model, counted on 2027-01-01: melt([AFFICHE, FACE], p) drew the two one in the other, from start to end.
+  test('lol-matter: melt: two things in one list melt as two things do', async () => {
+    await ready(); const post = [ball, { ...ball, kind: 'box', at: [0, 2, 0], color: 'b' }]; const cone = { ...ball, kind: 'cone', at: [1, 1, 0], color: 'c' };
+    for (const p of [0, 0.3, 0.7, 1]) { assert.deepEqual(M.melt([post, cone], p), M.melt(post, cone, p)); assert.deepEqual(M.melt([ball, cone], p, { meld: 0 }), M.melt(ball, cone, p, { meld: 0 })); }
+    assert.equal(M.melt([ball, cone], 1).length, 1); assert.deepEqual(M.melt(post, [cone], 1).map((/** @type {any} */ f) => f.kind), ['cone', 'cone'], 'a thing of two forms is still one thing');
+  });
+
   test('lol-stage: solid letters under a thin tall thing are as large as it is tall, not as it is wide', async () => {
     await ready(); const g = /** @type {any} */ (globalThis); const had = g.document; g.document = { createElement: canvas }; const thread = { kind: 'tube', at: [0, 0.8, 0], size: [0.03, 0.75, 0.03], color: 'a' };
     try { const [s] = /** @type {any[]} */ (L.stage(film({ things: () => ({ thread }), words: [{ say: 'it lights the room', on: 'floor', at: 1.2 }] }), { width: 1080, height: 1080 })); const high = s.heights(2.6).thread; assert.ok(high < 0.65, `in a square film the camera draws back for them: the thread is ${high} of the picture high, and was 0.73 when they were small`); } finally { if (had === undefined) delete g.document; else g.document = had; }
