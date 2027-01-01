@@ -1,7 +1,7 @@
 // @ts-check
 // The words a film writes over a picture or a clip (MOTION_IDEAS_PLAN step 8): "words" in the shot's line of film.json. Here: how they are read there is
 // chosen by what is under them, in every style; what is too long for the picture or for the seconds is known; and they stay through the agent's turns.
-// How it looks: the sheet of ten clips (docs/reports). The field: film-panel.test.mjs; the real client: harness k67.
+// How it looks was seen on sheets, ten clips in every palette (docs/DEVLOG.md, 2027-01-01). The field: film-panel.test.mjs; the real client: harness k67.
 import assert from 'node:assert/strict';
 import { STYLES, aboutOver, askLook, askShots, takesWords, withHands } from '../../../renderer/chat/projects/film.mjs';
 import { contrast, reads, rgb } from '../../../assets/agent-page/lol-colours.mjs';

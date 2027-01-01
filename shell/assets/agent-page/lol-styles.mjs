@@ -288,7 +288,7 @@ export function style(name, o = {}) {
 
 /** Words over a picture or a clip somebody else made (film.json, "words"): the first line large and the others small, or all of them small when the first one is a sentence. At the bottom
  * left, from `from` to the end. How they are read there is chosen once, on eight looks at what is under them (`reads`): in the style's own letters, else in its lightest colour, else
- * with a ground behind them. So nothing changes while the clip moves, and the same film is always the same.
+ * with a ground behind them. So nothing changes while the clip moves, and the same film is always the same. ponytail: a flash between two looks (1.4 s apart in a shot of ten) is not seen; more looks, and a longer wait, if a film shows one.
  * @param {any} k the style @param {string} text @param {{width: number, height: number, seconds: number, from: number, paint: (g: any, t: number, o: any) => any}} o `paint`: what is under them
  * @returns {Promise<{draw: (g: any, t: number) => void, way: any, long: boolean, need: number}>} `long`: too long for the picture; `need`: the seconds it takes to read them there */
 export async function overPicture(k, text, o) {
@@ -328,8 +328,8 @@ export async function drawing(file, o = {}) {
 /** Two colours too close to read one on the other (the web's contrast, under FAINT). @param {string} a @param {number[][]|null} b what is behind, in 8 pieces: two unreadable ones are enough @param {boolean} [over] an ink printed over it */
 function near(a, b, over = false) { return !!b && b.filter((s) => faint(over ? rgb(a).map((v, i) => v * s[i] / 255) : rgb(a), s)).length > 1; }
 /** The ground a style puts behind words that the check of the film found hard to read (lol-motion.mjs `grounds`): its lightest or its darkest colour, the one these letters are read on. */
-function ground(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {string} */ ink, /** @type {{x: number, y: number, w: number, h: number}} */ b, /** @type {number} */ size, /** @type {number} */ p, /** @type {any} */ opts) {
-  const col = [c.white, c.ground, c.ink, c.pale, S.inks && opts({ seed: 1 }).inks.q].filter((v) => /^#/.test(v)).reduce((best, v) => (contrast(ink, v) > contrast(ink, best) ? v : best)); const round = S.how === 'pop' ? b.h / 2.4 : S.how === 'flicker' ? size * 0.2 : 0;
+function ground(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {string} */ ink, /** @type {{x: number, y: number, w: number, h: number, over?: boolean}} */ b, /** @type {number} */ size, /** @type {number} */ p, /** @type {any} */ opts) {
+  const col = [c.white, c.ground, c.ink, c.pale, S.inks && opts({ seed: 1 }).inks.q].filter((v) => /^#/.test(v)).reduce((best, v) => (contrast(ink, v) > contrast(ink, best) ? v : best)); const round = S.how === 'pop' ? Math.min(b.h / 2.4, b.over ? size * 0.5 : Infinity) : S.how === 'flicker' ? size * 0.2 : 0;
   g.save(); g.globalAlpha = p; const q = box(b.x, b.y, b.w, b.h, round);
   if (S.how === 'flicker') { trace(g, q); g.fillStyle = glass(col, 0.78); g.fill(); } else if (S.inks || S.how === 'hand') { trace(g, S.how === 'hand' ? shaky(q, size * 0.04, size, 1) : q); g.fillStyle = col; g.fill(); } else S.shape(g, q, col, opts({ depth: 0.5, flat: true, seed: 1 }));
   g.restore();
@@ -343,7 +343,7 @@ function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c,
   if (o.height) while (rows.length * size * o.lead > o.height && size > H / 45) { size *= 0.94; set(); fit(); }   // the room has a height too: smaller until all of it is in
   /** @type {any} */ (g).lolQuiet = true; const high = rows.length * size * o.lead; const top = o.y ?? (H - high) / 2; const show = o.show ?? 1; const gone = o.gone ?? 0; const total = rows.join('').length; const inks = opts({}).inks; let col = o.color === undefined ? (o.dark ? c.white || c.ground : c.letters) : colour(o.color) || c.ground; if (inks && o.how !== 'print' && !/^#/.test(col)) col = inks[col[0]]; const shown = /^#/.test(col) ? col : inks ? inks[col[0]] : c.letters; const behind = /** @type {any} */ (g).lolBehind; let i = 0; let left = 1e9; let right = -1e9;
   const put = /** @type {any} */ (g).lolGround; const block = text.replace(/\d+(?:[.,]\d+)?/g, '#');   // a number that counts up keeps one ground
-  if ((o.backed ?? (put && put(block))) && show > 0 && gone < 1) { const w = Math.max(...rows.map(long)); ground(g, S, c, o.how === 'slam' && o.color === undefined ? c.c : shown, { x: (align === 'left' ? x : align === 'right' ? x - w : x - w / 2) - size * 0.24, y: top - size * 0.1, w: w + size * 0.48, h: high + size * 0.22 }, size, clamp(show * 3) * clamp((1 - gone) * 3), opts); }
+  if ((o.backed ?? (put && put(block))) && show > 0 && gone < 1) { const w = Math.max(...rows.map(long)); ground(g, S, c, o.how === 'slam' && o.color === undefined ? c.c : shown, { x: (align === 'left' ? x : align === 'right' ? x - w : x - w / 2) - size * 0.24, y: top - size * 0.1, w: w + size * 0.48, h: high + size * 0.22, over: o.backed }, size, clamp(show * 3) * clamp((1 - gone) * 3), opts); }
   rows.forEach((l, n) => {
     const w = g.measureText(l).width; const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2; const y = top + n * size * o.lead + size * 0.82; left = Math.min(left, x0); right = Math.max(right, x0 + w);
     const words = l; const from = i; const faint = o.backed === undefined && behind && show >= 1 && gone <= 0 && w > 0 ? near(shown, behind(x0, y - size * 0.75, w, size * 0.95), o.how === 'print' && !/^#/.test(col)) && (o.how !== 'slam' || near(c.line, behind(x0, y - size * 0.75, w, size * 0.95))) : false; g.save();
