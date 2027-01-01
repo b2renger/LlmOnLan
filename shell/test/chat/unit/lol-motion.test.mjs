@@ -151,6 +151,11 @@ export default async (/** @type {any} */ test) => {
     glows = sheets = 0; k.title(g, 'Oh', { x: 900, y: 500, size: 60, glow: true }); assert.ok(glows === 6 && sheets < 0.5, `words that shine: ${glows} glows, ${sheets.toFixed(1)} times the picture`);
   }));
 
+  // The sheet that leaves moves to the left a little before the new one has come: 8 points at the right edge had nothing behind them for a tenth of a second (2027-01-01).
+  test('lol-styles: in the torn passage of cut paper, the sheet that leaves is also where it was, so no point is bare', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('papier'); const u = {};
+    for (const p of [0, 0.15, 0.25, 0.5]) { const { g } = kept(); /** @type {any[][]} */ const put = []; g.drawImage = (/** @type {any[]} */ ...a) => { put.push(a); }; k.ENTER[k.enter](g, u, {}, p, k.colors); assert.ok(put[0][0] === u && put[0][1] === 0 && put[0][2] === 0, String(p)); }
+  }));
   // A film of the farm's model, counted on 2027-01-01: its second line was put at `title.x + 6`, which was no number, and no letter of it was ever drawn.
   test('lol-styles: what a title gives back says where it is, x and y as well as its four sides, so that a line is put under it', () => drawn(async () => {
     const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('affiche'); const { g, texts } = kept(); k.begin(g, 1, true);

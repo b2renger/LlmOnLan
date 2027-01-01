@@ -163,7 +163,7 @@ const ENTER = {
   },
   /** The new sheet slides over the old one, its left edge torn. */
   tear(g, u, o, p) {
-    const W = g.canvas.width; const H = g.canvas.height; const q = inOut(p); const x = mix(W + 60, -80, q); g.drawImage(u, -W * 0.12 * q, 0);
+    const W = g.canvas.width; const H = g.canvas.height; const q = inOut(p); const x = mix(W + 60, -80, q); g.drawImage(u, 0, 0); g.drawImage(u, -W * 0.12 * q, 0);      // also where it was: the new sheet comes a little after it has moved
     const edge = (/** @type {number} */ d) => { g.beginPath(); g.moveTo(x + d, -20); for (let y = -20; y <= H + 20; y += 9) g.lineTo(x + d + wave(y / 60, 3) * 26 + (rand(y) - 0.5) * 9, y); g.lineTo(W * 2, H + 20); g.lineTo(W * 2, -20); g.closePath(); };
     g.save(); edge(-14); g.shadowColor = 'rgba(40,18,0,.5)'; g.shadowBlur = 40; g.shadowOffsetX = -16; g.fillStyle = '#fffaf0'; g.fill(); g.restore();
     g.save(); edge(0); g.clip(); g.drawImage(o, Math.max(0, x) * 0.25 * (1 - q), 0); g.restore();
