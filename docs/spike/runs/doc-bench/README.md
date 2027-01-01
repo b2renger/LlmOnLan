@@ -82,3 +82,13 @@ typed, the answer read on the screen, in a new chat each time, on Qwen4: with th
 beside the expected answer, without the name of the reader. A question is worse with the new reader when it goes from twice right to twice wrong.
 What goes wrong in the reader and can be mended by a small, general change is mended, and that change is kept only by the two rules of step 1 above, on the
 46 questions and the 6 with long cells: no question leaves the first 8, none goes from right to wrong.
+
+## An empty cell, left empty or marked with a dash, written 2027-01-01 23:35, before any of its runs
+
+In LOL Chat the table of crosses was answered wrong once with the next reader: its row was right (`|  |  | X | X | X |  |`), and the model put the first cross
+one column too far to the left. Tried: the same rows with `–` in the empty cells. Two measures, the same questions with each text, on Qwen4 (`cells.py`):
+the eight rows of that table, the whole note in front of the model, five times each (40 answers a side), and three made tables of ten rows and eight columns
+with crosses at random (30 a side). Right: the names of the columns, all of them and no other.
+
+The dash goes into the reader only if it gains **4 answers of 40 or more** on the real table, loses none on the made ones, and keeps the two rules of step 1 on the
+bench's 46 questions and the 6 with long cells. If not, the cells stay empty.
