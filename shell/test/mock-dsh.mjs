@@ -214,7 +214,7 @@ async function turn(sessionId, text) {
   s.talk += Number((/fill (\d+)/.exec(asksNow(text)) || [])[1] || 0);
   s.farm = !/then no farm/.test(text);
   if (/gets full/.test(asksNow(text))) await compactIt(sessionId, 1, 1000).catch(() => { /* dsh goes on */ });
-  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(50); }   // dsh asks the model next: never the end at once
+  if (/gets trimmed/.test(asksNow(text))) { s.read = 9000; event(sessionId, 'compaction/prune', {}); s.read = 1500; await sleep(300); }   // dsh asks the model next: never the end at once
   if (/crash/.test(text)) { await sleep(50); process.exit(3); }
   if (/slow/.test(asksNow(text))) await sleep(60000);
   if (/farm-full/.test(text)) {

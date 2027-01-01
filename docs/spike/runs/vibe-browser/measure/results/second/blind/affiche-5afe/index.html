@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fabriquer une affiche</title>
+<style>
+  body { font-family: sans-serif; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; background: #eee; }
+  canvas { background: #fff; cursor: grab; max-width: 70vw; height: auto; touch-action: none; }
+  form { display: flex; flex-direction: column; gap: 10px; width: 240px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<form oninput="app()">
+  <label>Titre <input id="titre" value="Mon titre"></label>
+  <label>Sous-titre <input id="sousTitre" value="Un sous-titre qui va bien"></label>
+  <label>Couleur du fond <input type="color" id="fond" value="#1a1a2e"></label>
+  <label>Couleur du texte <input type="color" id="texte" value="#f6f6f6"></label>
+  <label>Taille du titre <input type="range" id="taille" min="20" max="200" value="90"></label>
+  <button type="button" onclick="save()">Enregistrer en image</button>
+</form>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+let pos = { x: cv.width / 2, y: 400 }; // centre du titre, déplaçable à la souris
+
+function draw() {
+  const t = $('titre').value, s = $('sousTitre').value, size = +$('taille').value;
+  ctx.fillStyle = $('fond').value;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = $('texte').value;
+  ctx.textAlign = 'center';
+  ctx.font = `bold ${size}px sans-serif`;
+  ctx.fillText(t, pos.x, pos.y);
+  ctx.font = `${Math.round(size / 3)}px sans-serif`;
+  ctx.fillText(s, pos.x, pos.y + Math.round(size * 0.8));
+}
+
+function app() { draw(); }
+
+// Drag du titre : on déplace tout le bloc texte autour de sa position.
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  const p = pt(e);
+  ctx.font = `bold ${+$('taille').value}px sans-serif`;
+  const w = ctx.measureText($('titre').value).width / 2, h = +$('taille').value;
+  if (Math.abs(p.x - pos.x) < w && p.y > pos.y - h && p.y < pos.y + $('sousTitre').value.length * 4 + h) {
+    drag = { dx: p.x - pos.x, dy: p.y - pos.y };
+    cv.setPointerCapture(e.pointerId);
+    cv.style.cursor = 'grabbing';
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pt(e);
+  pos.x = p.x - drag.dx; pos.y = p.y - drag.dy;
+  draw();
+});
+const finDrag = () => { drag = null; cv.style.cursor = 'grab'; };
+cv.addEventListener('pointerup', finDrag);
+cv.addEventListener('pointercancel', finDrag);
+
+function pt(e) { // coordonnées écran -> coordonnées canvas
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+}
+
+function save() {
+  const a = document.createElement('a');
+  a.download = 'affiche.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+}
+
+draw();
+</script>
+</body>
+</html>

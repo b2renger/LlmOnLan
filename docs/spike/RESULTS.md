@@ -21,7 +21,8 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
-- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29), the last section;
+- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
+- a school's documents in French, whole and searched, on 40 questions (2027-01-01): [the bench of documents](#a-schools-documents-in-french-2027-01-01-1746-to-1938), the last section;
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
   [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19).
 
@@ -4610,40 +4611,141 @@ It did turn a teapot back on its feet at the end of turntable 3, and gave a miss
 **Not checked.** One style of eight, one model, one evening, three draws: a film more or less proves nothing. Still pictures: how a movement feels was judged by nobody. One reader for the count by eye; the one who ran the bench had let about five more shots pass, three of them the table's sentence.
 The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a picture) were not measured. Nothing compares this with v0.2.38. Two films made first are set apart (the folder's name told the agent that it was a bench). The graphics card, the sound, the `.mp4` and the film's page outside the client were not tried here.
 
-## 2027-01-01, by night: does a window leave fewer faults than reading again? Begun: twenty pages made and read again, the window tried on 2
+## LOL Motion: the films' bench again (2027-01-01, 07:11 to 09:17, Qwen4 on Basalt, spark-59f9): about twice as many shots that can be shown
+
+The same four requests as above, word for word, three films each, with the code of v0.2.40 (branch `next-240` at `34ee7b33`: v0.2.39 and what waits behind it). The same Spark, the same runner, the same form.
+
+**How they were judged.** Last night's twelve films and these twelve, mixed under numbers that say nothing ([mix.cjs](runs/motion/again/mix.cjs)), read by two agents apart, one from film 1 to 24, the other from 24 to 1. Neither knew that there were two versions. One question a shot: *could a teacher show this shot to their class as it is?*
+So one strictness for both versions. It is harder than last night's reader, who kept 18 of the same 44. They agree on 80 shots of 88 ([their words](runs/motion/again/reader-A.txt), [and](runs/motion/again/reader-B.txt); [count.cjs](runs/motion/again/count.cjs)).
+
+| Shots that can be shown, reader A, reader B | Last night | Again | Kept by both, last night | Kept by both, again |
+|---|---|---|---|---|
+| The table | 5, 5 of 9 | **7, 8 of 9** | 5 | 7 |
+| The turntable | 4, 2 of 11 | **6, 9 of 10** | 2 | 6 |
+| The poem | 2, 1 of 14 | **6, 6 of 13** | 1 | 6 |
+| The egg | 3, 3 of 10 | 4, 3 of 12 | 3 | 3 |
+| **All** | **14, 11 of 44** | **23, 26 of 44** | **11** | **22** |
+
+- **Could it be luck?** The share of good shots in a film goes up by 0.27. If last night's films and these are dealt again at random inside each request, in all the 160,000 ways, 1.5 % of them give as much. Three films a request are few all the same.
+- **The false sentence is gone:** October had the total of two years in three films of three; it has its own figure, 2 876, in three of three, and the total is a sentence apart.
+- **The teapot turns:** in one film the spout and the handle go round the pot; in one it is seen from above, and the readers do not agree on it (a teapot, or an eye); in one it is still squashed to a blade.
+- **The wait is shorter:** a film is finished after 4 min 38 (the median; 396 s last night), and the three of the egg after 6 to 8 minutes in place of 16 and more. The Spark was not used by the same people at the two moments: do not read it as a measure of the code.
+- **Every word asked for is there** (24 texts of 24), nothing was broken, no film ended with a fault said by the check.
+
+**What is still wrong, and whose it is:**
+1. **The hand of the egg:** a black club, a red dome, a blob cut by the edge. The kit has no hand, and the model cannot draw one from outlines.
+2. **The morning light is a solid bar** in the three poems (and in two of last night's): the kit could draw a ray that is seen through, and the guide did not say so. It does now: the same poem asked three times again with the corrected guide, and looked at: the ray is seen through, three times of three.
+3. **The pencil "rolls" standing on its tip,** or is yellow on yellow.
+4. A title's paper over somebody's head, once; a second line of text over windows, once.
+
+**A thing lost in the colour behind it: the second rule, read once on these films** (the plan's [rule.md](runs/motion/seen/rule.md): a distance of 3, 22 % of the outline), against what the readers wrote. Shots where one of them speaks of a thing lost, pale or melted in its ground: 8. The rule names 4 of them, and **none of the 22 good ones**.
+The mark was 7 found of 10 and at most 2 good ones named: **not met, for the second time.** It never cries for nothing, and misses half. [FILM_THINGS_SEEN_PLAN](../plans/FILM_THINGS_SEEN_PLAN.md) stays stopped.
+
+**Not checked:** how a movement feels (still pictures), the seven other styles, another model, a graphics card.
+
+## 2027-01-01, by night and in the morning: does a window leave fewer faults than reading again? Three pages fewer of twenty; the rule asked for four
 
 The first step of [VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md): it decides whether LOL Vibe's agent gets a window to try its pages in. Twenty requests like a class's (13 in French, 7 in English), a list of what must work
-for each, and the rules of the judging were committed before any page was made ([requests.json](runs/vibe-browser/measure/requests.json), [README](runs/vibe-browser/measure/README.md)). Qwen4 on a DGX Spark that others were using, the product's agent, one request at a time.
+for each (118 things, and two common ones), and the rules of the judging were committed before any page was made ([requests.json](runs/vibe-browser/measure/requests.json), [README](runs/vibe-browser/measure/README.md)). Qwen4 on a DGX Spark that others were using, the product's agent, one request at a time, one run each way.
 
-| Twenty pages | Made | Read again and corrected, from a copy |
-|---|---|---|
-| Seconds, the middle one (least to most) | 32 (15 to 58) | 70 (43 to 242) |
-| Steps | 4 (3 to 9) | 4.5 (2 to 10) |
-| Tokens written | 2,732 (1,213 to 5,223) | 4,601 (2,843 to 15,355) |
-| Changed its page | | 17 of 20 |
-
-| The pages tried in our window so far | Read again | Tried in the window, from another copy |
-|---|---|---|
-| `memory` | 202 s, 4 steps, 9,972 tokens written, page changed | 194 s, 27 steps, 10,825 tokens written, page not changed, 37 acts in the window |
-| `crit` | 87 s, 4 steps, 4,453 tokens written, page changed | 467 s, 41 steps, 23,930 tokens written, page changed, 38 acts in the window |
-
-| Judged in the three ways: 2 pages, 11 things of their lists and two common ones on each | As made | After reading | After the window |
+| Twenty pages, judged without knowing which way | As made | Read again and corrected, from a copy | Tried in our window and corrected, from another copy |
 |---|---|---|---|
-| Pages left with a fault | 1 | 1 | 1 |
-| Faults | 2 | 1 | 1 |
+| **Pages left with a fault** | 12 | **8** | **5** |
+| Faults | 23 | 12 | 5 |
+| Seconds, the middle one (least to most) | 32 (15 to 58) | 70 (43 to 242) | 113 (34 to 467) |
+| Steps | 4 (3 to 9) | 4.5 (2 to 10) | 27.5 (10 to 50) |
+| Tokens written | 2,732 (1,213 to 5,223) | 4,601 (2,843 to 15,355) | 6,912 (1,910 to 28,437) |
+| Most tokens held | 7,830 (6,555 to 10,877) | 11,935 (7,436 to 18,834) | 24,055 (12,465 to 43,102) |
+| Acts in the window, pictures among them | | | 27 (8 to 48), 5.5 (1 to 11) |
+| Changed its page | | 17 | 13 |
 
-**On these two pages the two ways come out the same.** The timer was 7 pixels too wide on a phone: both corrected it. When its time is over, its button says *Start* and does nothing: both left it. Nothing was broken by a correction. Two pages decide nothing.
+**The plan's rule, to the letter: three pages fewer, and it asks for at least four. The window is not built; the agent is only made to read again** (this is not in the product either, and waits for the owner). The owner may change the four, as the plan says. **It is one page from the line, with one run each way:** a second run could fall on the other side.
 
-- **The plan's rule is not applied:** it needs the twenty pages in the three ways, judged. No window could be opened on this computer from 04:48 to 05:55: other measures, then the checks of a release, had it.
-- **A page read again is nearly always changed** (17 of 20). A change is not a fault found: only the judging says whether it repairs or breaks.
-- **The seconds are an order of size:** the Spark was shared. Compare the steps and the tokens first.
+| The pages where something fails (the number is the thing's, in its list; *size*: on a phone or a computer something is out of reach or covered; *errors*: in the console) | As made | After reading | After the window |
+|---|---|---|---|
+| `folio`, a portfolio | 1, 2, errors: 2 works of 12 are drawn | 1, 2, errors | **none** |
+| `affiche`, a poster maker | 6, size: on a phone, tiny, and the title does not follow the finger | size | **none** |
+| `bricks`, a brick breaker | 4: the game is over and it still says *Lives: 1* | 4 | **none** |
+| `portes`, the open day | 3, 5, errors: the countdown is dead; on a phone the menu covers the title it goes to | 3, errors | 5 |
+| `palette`, five colours | 4, 6, size: codes hard to read; no new palette without a keyboard; a button over another | 4, size | 6 |
+| `crit`, the timer | 6, size | 6 | 6 |
+| `pad`, a drawing page | 2: after the window changes size, the next line is thin and black, the fields still say thick and red | 2 | 2 |
+| `pendu`, hangman | 1: how many letters the word has is not shown before a right one | 1 | 1 |
+| `kanban`, `pixel`, `points`, `frise` | 2, 3, 1 and 1 faults | none | none |
+| The eight others: `memory`, `month`, `serpent`, `moyenne`, `atelier`, `photos`, `quiz`, `budget` | none | none | none |
+
+- **Each way corrects what the other leaves.** Only the window: 9 faults, on five pages. Only reading: 2, on two (the menu of the open day, the new palette without a keyboard). Neither: 3. No correction broke a thing of the lists.
+- **The page check that ships today sees two of those five pages.** The portfolio and the countdown each throw an error as they open. Run on all the pages as made and as read again, it names exactly these two, with the line. The agent that read again was not given its words, as in the product, where they wait for the person's click. Nothing else fails on these two pages after reading, so with those words **reading could come to 6 pages at best, against the window's 5: one page apart, with something that already ships.** Not measured.
+- **What only acting or looking gave:** *Lives: 1* at the end of a game, a button over another on a phone, a page drawn tiny there, codes hard to read.
+- **Time is the window's price:** six times the steps, and twice the tokens held. Compare these before the seconds: the Spark was shared, and the readings were made at night, 18 of the 20 tries in the morning. Three tries took more than four minutes: the timer, the snake, the moving points.
+
+**Seen after the key was opened, so not counted.** The judges are ours too, and they let things pass:
+- **The timer's bar cannot be seen, as made and after reading:** it is 0 points high. The judge read its width and its colour. The window's agent saw it and repaired it. That page has a fault in the three ways, so the pages do not change; the faults would be 25, 14 and 5.
+- **The pixel editor after reading, on a phone:** the grey and white squares behind (32 points) are not the squares one paints (21). Painting works, so its thing passes. Called a fault, this one alone would make four pages fewer, and the rule would say to build.
+- **Three pages that the window left good have a fault that reading had found and corrected,** outside the lists too. The snake: on a phone, one tap on the board ends the game (tried). The portfolio: with a year chosen, the arrows still go through all the years. The brick breaker: the paddle follows the mouse only over the drawing (these two read in the code).
+- Smaller things that reading corrected and the window left: a wrong date in the quiz, a *new record* when the best is only equalled, *what is missing: it is full*.
+- **With the four pages called faulty, it is 9 pages after reading and 8 after the window: one fewer.** So what was not counted does not help the window. Looked at again this way: the twelve pages that reading left good, the timer, and the three that make the difference; not the four others, which fail both ways.
+
+**The way it was done**
+- **Nothing changed between the night and the morning** in the product's agent, the trial's window or the requests: the same build, and no difference in their files. No run failed, none was cut, none was done again.
+- **Four judges were corrected in their way of reading a page,** before the key was opened, and run again on every copy of that page: the portfolio's buttons for a year were taken for works; on the drawing page, a place where nothing is drawn is now the colour behind it; names on three lines were read as one; 28.995 may be rounded to 28.99. What is asked did not change.
+- **23 verdicts of 395 were given by hand,** still without the key, after a second try or a look. One carries weight: *Lives: 1* (bricks). Without it the difference is two pages. The three on the timer are of last night, by someone who had seen a part of that run.
+- One cause can count twice: a page that does not say its width for a phone fails *size*, and the thing tried there.
 - **The checks start in a fresh conversation;** in the product the agent would go on in the one where it made the page. Both ways are alike in this, so their difference holds, not each one's own figure.
-- **The trial's window** can now drag (in a drawing, and a card), answers a page's question and says so, says when a page saves or asks for a file; at 390 wide it is a phone, with a finger: 15 things of 15 on a page made for it.
-- **A page with a clock costs its real time.** On the timer, the agent waited from 5:00 to 0:55, 30 seconds at a time, to see the bar turn red, and did not wait for the end, where the fault is: the window and the model's turn were held for nothing else. A window that is built should be able to make the page's clock go faster (the judge's does, by 20).
-- **With the window the agent changed the person's page to test it.** On the memory game it fixed the order of the cards in the file, played to the win (37 acts in all), then put the file back, byte for byte. Stopped in between, it would have left a game with no chance in it. If the window is built, the agent needs a copy to try things in, or a word that forbids this.
-- **How long the rest takes:** 3 and 8 minutes for the two pages in the window, and 1 and 2 minutes to judge them: from these two only, the other 18 may take more than one night with one window and one turn on the model.
-- **One thing was settled by hand,** the timer's button at the end, by someone who had seen a part of that run: it is the same, line for line, in the three copies.
-- To go on: `bash all.sh <HHMM>`, in the README. It starts where this stopped. Not tried from its start to its end; its pieces were.
+
+**For a window, if it is built all the same**
+- **A page with a clock costs its real time.** On the timer the agent waited from 5:00 to 0:55, and not for the end, where the fault is. It played the snake at one act a second and never ate once: it said so.
+- **With the window the agent changed the person's page to test it,** once in twenty (the memory game: it fixed the order of the cards, won, and put the file back, byte for byte).
+- **It says *nothing else is wrong* when something is:** on the five pages left with a fault. So does the one that reads, on its eight.
+
+**Not checked:** a second run of anything; another model; a Mac, a real phone, a slow laptop; several people at once; reading again **and** the page check's errors together; the two ways one after the other.
+
+### The second run, the same morning: ten pages of twenty have both ways, so its rule is not answered
+
+The first run came out one page from the line. So both ways were asked once more, from the **same** pages as made, by the same judges under new names, with a rule written and committed before (54782885): *two runs together, 40 pages a way; the window is built only if at least 8 fewer are left with a fault.*
+**Done between 09:24 and 10:53: read again, 20 pages of 20; tried in the window, 10 of 20.** No window could be opened from 09:48 to 10:37 but for one page (the last checks of v0.2.39 had the computer). Only the ten pages that have both ways count: those that took the least time in the first run, an order written before.
+
+| The same ten pages | Read again, first run | second | **together (20)** | Our window, first run | second | **together (20)** |
+|---|---|---|---|---|---|---|
+| **Pages left with a fault** | 5 | 5 | **10** | 3 | 2 | **5** |
+| Faults | 8 | 6 | 14 | 3 | 2 | 5 |
+| Seconds, the middle one | 55.5 | 75 | | 101 | 141.5 | |
+| Steps | 5 | 5 | | 25.5 | 30 | |
+| Tokens written | 3,997 | 5,181 | | 5,931 | 8,466 | |
+| Most tokens held | 11,297 | 12,182 | | 23,345 | 24,270 | |
+
+**The rule is not answered: 20 pages a way, and it asks for 40.** On these, the window leaves five fewer. **It can still fall on either side:** with the whole first run, the window has 6 fewer so far; it needs 2 more on the ten pages that are left, and the first run found 1 there. These ten are not a fair half: they are the short ones, and in the first run they gave 2 of its 3 pages of difference. Five of 20 is not to be doubled.
+
+| What fails (numbers as above) | As made | Read again, 1st and 2nd run | Window, 1st and 2nd run |
+|---|---|---|---|
+| `folio` | 1, 2, errors | 1, 2, errors; then **none** | none; none |
+| `pixel` | 3, 7, size | none; then **3**: the colour chosen is never painted | none; none |
+| `pad` | 2 | 2; 2 | 2; then **none** |
+| `affiche` | 6, size | size; size | none; none |
+| `portes` | 3, 5, errors | 3, errors; 3, errors | 5; 5 |
+| `pendu` | 1 | 1; 1 | 1; 1 |
+| `frise` | 3 | none; none | none; none |
+| `atelier`, `quiz`, `budget` | none | none; none | none; none |
+
+- **Seven pages come out the same in both runs, both ways.** Three changed side: reading found the portfolio's error the second time, and missed the pixel editor's colour; the window's agent saw, the second time, that the drawing page forgets the brush.
+- No correction broke a thing of the lists. Three tries and one reading changed nothing in their page.
+
+**Reading again with the page check's words** (apart, not in the rule): the words of *read again*, then the message that *Try to fix the errors* sends, word for word. Three runs for each of the two pages where the check names an error.
+
+| | As made | Read again, twice | **With the check's words, three times** | Window, twice |
+|---|---|---|---|---|
+| `folio` | 1, 2, errors | 1, 2, errors; none | **none, none, none** | none; none |
+| `portes` | 3, 5, errors | 3, errors; 3, errors | **5, 5, 5** | 5; 5 |
+| Steps, seconds | | 4 to 6, 47 to 64 s | **4, 20 to 29 s** | 7 to 30, 34 to 154 s |
+
+- **Six times of six the error is repaired, in 4 steps, and what is left is what the window leaves.** The open day's page is even the same as the window's, byte for byte.
+- **It corrects the first run's estimate:** not 6 pages at best but 7. In the two runs together, on these ten pages, reading would go from 10 to 9 of 20: one page. The product's message ends the demand with *change nothing else*, and the agent obeyed: the menu that covers the title, which reading alone had repaired twice, stays.
+- Two pages and one kind of fault, an error that the page throws as it opens. What only acting or looking finds, the check does not see.
+
+**The way it was done.** Same build, same words, same Spark: 70 tokens a second over the whole, 67 in the first run for the same runs, so nobody slowed it; the agent wrote more. One try (the pixel editor) was cut by us after half a minute, by a mistake in changing lanes, and done again; it had left nothing. Six verdicts of 127 are by hand, with the same second tries as in the first run (the drawing page's brush, the poster moved by a finger on a page drawn tiny), or by reading (the quiz, the hangman's words).
+A page left the same, byte for byte, as one judged in the first run took its verdicts. No judge was changed. **One verdict of these carries weight:** the script passes the drawing page both ways, and the second try (the brush after the window changes size) makes reading fail and the window pass; without it the gap is four pages, not five.
+**Only one picture of this run was looked at;** in the first run many were, before the key, and that is how the brush's fault was first seen. A fault that only shows on a picture would have been missed here, both ways alike.
+**Left:** ten tries (`moyenne` to `crit`) and their judges, about an hour and a half: `second.sh` goes on where it stopped.
 
 ## LOL Motion: can a program see that a thing is lost in the colour behind it? (2027-01-01, 06:34, this computer, no model)
 
@@ -4698,3 +4800,86 @@ What a thing is now: one `k.put`, or all that one function of the film draws, or
 - **How steady that last rule is, on the same films:** the same figures from 18 to 25 % of the outline; with colours nearer than 4 in place of 3 it also finds the shelf of 02-1 (7, and still no good shot); at 5, white on cream comes back (8, and 6 good ones). Each shape by itself is as good from 18 to 22 %, and a little less steady above (5 found at 25 %). At 15 % both name good shots (4 and 5).
 - **Next, if this goes on:** the two rules at 3 and 22 %, as they are, on films they have never seen, with a new blind reading; the simpler one, each shape by itself, if they come out the same. Nothing else can say whether it is good.
 - **Not checked:** another style or palette (all twelve are the poster, in red); the seven other moments of each shot, by eye; the discs, and the white on cream, by other eyes than mine (I had seen the outlines drawn before I saw those pictures plain). I had read the verdicts and the first figures before writing the rule: it was fixed before its result, not made without knowing the answers.
+
+## LOL Motion: what a picture of each style costs, and why neon cost so much more (2027-01-01, 08:39 to 08:47, this computer, by the processor)
+
+The same three shots in the eight styles, 1920 × 1080, in a hidden window of Electron 45.7.0 (Chromium 156) with the graphics card turned off. Each figure is the middle one of five pictures, each ended by reading one point back; the whole was run twice. One or two other hidden windows of ours were at work meanwhile.
+
+| Milliseconds a picture, twice | A town, two people, a bike | Words | A chart | Glows or shadows in it |
+|---|---|---|---|---|
+| `affiche` | 12, 9.5 | 5.7, 6.4 | 6.5, 6.5 | 0, 0, 0 |
+| `papier` | 21, 25 | 16, 14 | 8.6, 7.1 | 147, 23, 25 |
+| `riso` | 22, 26 | 10, 11 | 11, 11 | 0, 0, 0 |
+| `carnet` | 27, 26 | 3.6, 3.7 | 5.1, 5.1 | 0, 0, 0 |
+| `argile` | 51, 48 | 12, 12 | 12, 12 | 401, 0, 19 |
+| `bd` | 11, 10 | 17, 15 | 3.6, 3.3 | 0, 0, 0 |
+| `matiere`, drawn flat | 4.6, 4.3 | 1.0, 1.0 | 1.0, 1.0 | 0, 0, 0 |
+| **`neon`, as it was** | **1,361, 1,381** | **1,206, 1,305** | **522, 520** | 272, 250, 110 |
+| **`neon`, now** | **78, 70** | **33, 28** | **23, 22** | the same |
+
+No style uses a canvas `filter` in these shots (only photos do). A real shot of `matiere`, in three dimensions, is another thing: 1,850 ms for the film, 458 ms for the check's draft, by the processor too (measured once, three pictures each).
+
+- **The small pictures are not drawn small.** The check's looks (160 points wide), its strip (384) and the list's pictures (320) are each drawn whole, at 1920 × 1080, then made smaller: the check's way costs what the table says (neon 1,404, 1,213 and 580 before; 69, 22 and 15 now). Drawn at 384 × 216 from the start, neon took 39, 18 and 9 ms, and takes 21, 3 and 3.
+- **The cause is not the blur, nor how many there are:** `argile` has 401 shadows in the first shot and takes 50 ms. It is the mode `lighter`, which only neon uses with a glow. There, Chromium draws the glow on a sheet of its own and the thing on a second one (`CompositedDraw`, [canvas_2d_recorder_context.h](https://github.com/chromium/chromium/blob/156.0.8078.129/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h)), and each sheet is as large as all that may be drawn on. So the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows. The first shot: 544 sheets, one over the other.
+- **One circle of 80 points, drawn 60 times:**
+
+| Its glow | In `lighter` | In `lighter`, inside a box round it | In the ordinary mode |
+|---|---|---|---|
+| none | 0.02 ms | 0.02 | 0.01 |
+| 10 | 4.62 | 0.07 | 0.06 |
+| 34 | 4.55 | 0.13 | 0.09 |
+| 100 | 5.13 | 0.39 | 0.25 |
+
+- **The change:** before it draws what glows, neon says where it may draw: the box of the outline or of the letter, and as far as its light goes. The sheets of the first shot together: 7 times the picture in place of 272 for each of the two kinds.
+- **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way, not seen at full size. Fifteen typefaces, and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
+- **A film's page, from its opening to *checked*:** the three shots as a film of 12 s: 33.4 and 33.6 s before, 1.4 and 1.4 s now. The film of the scenario `k51-b` (one shot of 2 s and a card): 8.4 and 8.8 s before, 0.44 and 0.45 s now. (The same film of three shots in `papier`: 0.7 s.)
+- **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
+- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A.
+- **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
+
+## A school's documents in French (2027-01-01, 17:46 to 19:38)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1. The bench: [runs/doc-bench](runs/doc-bench/README.md), with its mark, written at 17:46 before any code of step 1.
+
+**What was asked.** 40 questions on 15 public documents: 4 Word files, 4 Excel, 3 PowerPoint, 2 PDF with text, 1 scanned, 1 web page; 271,552 characters as read. 12 questions are direct, 8 need several passages, 6 several documents, 8 use other words than the text, and 6 have **no answer** there. Each expected answer and its passage were checked in the document.
+
+**Two measures.**
+- **(a) the school's farms:** the documents whole, in the message as Open WebUI 0.14.3 writes it (1,735 to 19,347 tokens), to Qwen4 (on Basalt, spark-59f9), three times each. Right: at least two of three.
+- **(b) a small farm:** the text cut and searched as the client has it done (pieces of 1,024 characters, 100 shared, after a cut at the headings). Found: **every** passage of the question is in the first 8. 34 questions have a passage. Searched in the question's own files, then in the 15 together. The search model is the farm's own, EmbeddingGemma 2 (`embeddinggemma-2-BF16.gguf`, sha256 `68bae29d…44f216`), run on this computer's processor by the farm's llama.cpp (b13368), because the Sparks' needs a key that was not read.
+
+| The reader | (a) right, of 40 | (b) its own files: first 5, **first 8** | (b) the 15 together: first 5, **first 8** |
+|---|---|---|---|
+| farm-v0.0.74 and the order of Word's tables (`main` at 74e20322) | 39 | 21, **27** | 20, **26** |
+| its faults corrected (below) | 40 | 22, **29** | 21, **27** |
+| + Excel: column names said again | | 22, **29** | 22, **27** |
+| + PowerPoint: titles | | 22, **29** | 22, **27** |
+| + HTML: headings. **What is kept** | 40 | 22, **30** | 22, **28** |
+| *not kept:* Word, first form (on the second line) | | 22, **29** | 20, **28** |
+| *not kept:* Word, second form | | 23, **29** | 20, **28** |
+| *not kept:* Word, third form | 40 | 23, **29** | 20, **28** |
+
+- **With the whole text there is almost nothing to gain.** Today's reader: 117 answers right of 120, the six questions without an answer all refused, 18 of 18. The one question wrong is a fault of the reader: a SmartArt drawing that it did not read. Corrected, it is right three times of three. Answers right: 117, then 119 of 120 (D09 from 0 to 3; D03 from 3 to 2, still right by the mark, and its row of the table is the same in both texts: spread).
+- **The gain for a small farm comes from the faults first:** two questions of the three. With 34 questions, +3 and +2 prove no general gain. Read in the pieces: D09 is the drawing that was lost; M06 comes from the headings of the web page, which now begin their own pieces; D03 only went from 9th to 8th, because lines that held nothing but a no-break space are gone and the cuts moved: that one is luck.
+- **The client sends a file of up to 8,000 characters whole on a small farm** (from v0.2.39), and (b) searches them all. Four of the 15 are that small: `freq`, `medi`, `louvre`, `dompub`; 8 of the 34 questions ask only of them, D09 among them. Counted again with these four whole: the same 27, 29 and 30 in the question's own files (not counted again for the 15 together).
+
+**Faults found and corrected** (each red in `farm/src/pysvc/check_extract.py` first):
+- **PowerPoint:** what is inside a group of shapes or a SmartArt drawing was lost; two words on both sides of a line break were glued.
+- **Word:** text boxes, the fields of a form, insertions under review and footnotes were lost.
+- **HTML:** `&nbsp;`, `&eacute;` and the like stayed as code.
+- **All:** Open WebUI's cutter drops a no-break space and glues its two words (« 30 jours » became *30jours*). French puts one before `:`, `;`, `?` and in numbers. The reader now gives an ordinary space.
+
+**Step 1, format by format, by the mark** (kept when nothing gets worse):
+- **Excel, kept.** A table in parts of 900 characters at most, the column names on each. A value and the name of its column are in the same piece for 8 questions of 8; 0 before. No question leaves the first 8. Its cost: the conservatoire's sheet, with long names, goes from 20,569 to 33,958 characters, 4,909 tokens more for each question; the three others, 127 to 492 tokens more. On a small farm, a sheet just under 8,000 characters can pass them with its names repeated, and is then searched in place of sent whole; none of the four does. A question of three values (P06) leaves the first 5, two others enter them.
+- **PowerPoint, kept.** `# Slide 3: its title`. No rank changes.
+- **HTML, kept.** One question more in both searches (M06).
+- **Word, not kept: three forms, the three fail the same way.** 1: headings marked, tables in Markdown in parts with their names again. 2: the headings of short sections in bold, so that no piece holds a heading alone. 3: the second, each table whole. Each wins W04 in its own file and D03 among the 15, and each pushes D02 out of the first 8 of its own file (from 7th to 13th, 13th and 10th). The cut at the headings makes more short pieces (451 to 480 in place of 409), and those that only name the programme come before the table that answers. With the whole text, the third form changes nothing either: D03, on a table whose cells hold several lines, is right twice of three both ways. The patch is kept beside the bench ([word-shape.patch](runs/doc-bench/word-shape.patch)), not applied. Not tried: Word's tables without its headings (the mark allows three forms), and Open WebUI's `CHUNK_MIN_SIZE_TARGET`, which joins short pieces; it is a setting of the client.
+
+**What a small farm still misses** in the question's own files: P02, M01, M04 and W04. Three of them need two passages or two documents at once. For step 2: of the 54 pieces of the charter's PDF, 10 are nothing but the foot of a page; they take two of the first 8 places for P01, one for M06.
+
+**The reading of answers.** 480 verdicts: 390 by a rule (every number, name or date of the expected answer is there), 90 by Muse Glimmer 1.5 on spark-2cb5, which sees the expected answer and neither the text nor which reader gave it. Read again by Claude, one by one: the second reader's 48 different verdicts, none wrong, and 49 of the rule's 219, none wrong; among them every answer it accepted on D02 and D03, where its words are the loosest.
+
+**The scanned PDF.** Its 4 pages were read by Qwen4 on the Spark with the farm's own prompt, since the farm's reader route needs its key. 1,849 of its 1,872 words come back in order; one word is wrong (*internet* for *internat*), and two Roman numerals. It is not a real scan: no public one of a school's kind with an open licence was found, so the Ministry's PDF was printed to grey pictures, a little askew.
+
+**Long thinking.** On D03, where the cells' lines are to be counted, Qwen4 wrote 1,008, 16,028 and 10,254 tokens with the first reader; 1,472, 325 and 321 with the blank lines gone. The middle answer: 327 tokens. Three tries do not prove the cause.
+
+**Not checked:** a real scan; the whole chain in a client (the text goes through Open WebUI's own two functions, fetched at the pin, not through the app); documents above 60,000 characters; a conversation of several turns; another model. The kept formats were asked together with the whole text, but no question mixes two of them, so each is measured alone there too. Answer times are not given: the Spark was shared. Not read by the farm, still: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office file.

@@ -1,6 +1,6 @@
 # Better answers from a person's documents
 
-Status: proposed, 2026-12-31. Waits for the owner. (Two faults found on the way are already corrected: see *Already done*.)
+Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. The rest of this page is not. Whether people attach whole knowledge bases was not answered: taken as *only files*. Nothing is built yet. (Two faults found on the way are already corrected: see *Already done*.)
 
 The owner, 2026-12-31 22:28: *"have a look at weknora … see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent"*.
 The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). In short: not the product, not its agent, its ideas.
@@ -16,6 +16,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 
 - **On a small farm, a long file was sent whole:** 40,624 characters with the first question, now 10,175 (client v0.2.39).
 - **A Word document's tables were read at its end,** under the wrong heading (the next farm).
+- **Steps 0 and 1, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *A school's documents in French*; for the next farm): the bench is in [runs/doc-bench](../spike/runs/doc-bench/README.md). Excel, PowerPoint and HTML passed the rule and are in the reader, with nine faults corrected; **Word's headings and tables did not pass**, in three forms, and are not. With the whole text, the school's farms' way, the answers were right 39 times of 40 before: what is gained is for small farms.
 
 ## The steps
 

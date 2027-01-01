@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the farm’s model writes a little wrong in a film</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 09:19 · <a href="index.html">all the reports</a></p>
+<h1>What the farm’s model writes a little wrong in a film</h1>
+<p class="lead">A film is a small program that the farm’s model writes with our drawing kit. Sometimes it asks for something in the wrong place: nothing happens, and nobody is told. I had 156 of its films read, looking only for that. Five such mistakes are corrected, for client v0.2.40.</p>
+</header>
+<main>
+<figure><img src="assets/2027-01-01/calls-before-after.webp" alt="Three pictures, before above and now below: a ball under an orange lamp, then under a blue one; a dull floor, then one that reflects; a ball in front of a red box, then a ball alone" width="1500" height="572"><figcaption>Above, before; below, now. Left: the blue lamp that was asked for was orange. Middle: the floor did not reflect. Right: the box should have become the ball; the two were drawn one in the other.</figcaption></figure>
+<h2>What was found</h2>
+<table>
+<tr><th>What the model asked for</th><th>Films where the picture was wrong</th><th>Now</th></tr>
+<tr><td>A colour for the lamp, or a glow</td><td>12</td><td>It is done</td></tr>
+<tr><td>A floor that reflects</td><td>6</td><td>It is done</td></tr>
+<tr><td>A thing that becomes another</td><td>3</td><td>It is done</td></tr>
+<tr><td>A pose that does not exist, or a pose for a robot</td><td>2</td><td>The check says so, and the agent corrects it</td></tr>
+<tr><td>A line of text placed under a title</td><td>1</td><td>It is drawn</td></tr>
+</table>
+<p>In four of these five, what the model meant is certain, so the kit simply does it. For a pose we cannot know, so the check says it.</p>
+<h2>Did it change the films that were right?</h2>
+<p>No. 250 films were drawn with the old kit and the new one, 1,081 shots in all. 41 shots differ, each because of one of these five. The model’s own films were compared by program, not by eye.</p>
+<h2>What is left</h2>
+<ul>
+<li><b>One mistake is more common than all these, and I did not correct it.</b> In 14 films a movement is written with its three numbers in an order that can mean two things: “starts at 0.4 seconds” or “lasts 0.4 seconds”. The kit takes the first. I have not looked at whether those pictures look wrong. This comes before any correction.</li>
+<li>Five other mistakes were met in one film each. They are written down, not corrected.</li>
+</ul>
+</main>
+</body>
+</html>

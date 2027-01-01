@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A film in neon is drawn about 18 times faster</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 09:19 · <a href="index.html">all the reports</a></p>
+<h1>A film in neon is drawn about 18 times faster</h1>
+<p class="lead">In the style <b>neon</b>, one picture of a film took up to 1.4 seconds to draw, where the other styles take a few hundredths. It now takes less than a tenth of a second, and looks the same. This is for client v0.2.40.</p>
+</header>
+<main>
+<figure><img src="assets/2027-01-01/neon-same-look.webp" alt="The same town in neon twice, with two people and a bike: no difference can be seen" width="1600" height="450"><figcaption>Left, before: 1,363 thousandths of a second. Right, now: 74.</figcaption></figure>
+<h2>Why it was slow</h2>
+<p>Everything glows in neon: 136 outlines in this town, each with two glows. For each glow, the browser inside LlmOnLan took two sheets as large as the whole picture, even for a window of 50 points. So one picture used 544 large sheets. Now each glow is drawn in a box of its own size.</p>
+<h2>What you gain</h2>
+<table>
+<tr><th>One picture, 1920 × 1080</th><th>Before</th><th>Now</th></tr>
+<tr><td>A town, two people, a bike</td><td>1,363 ms</td><td>74 ms</td></tr>
+<tr><td>Words</td><td>1,176 ms</td><td>28 ms</td></tr>
+<tr><td>A chart</td><td>522 ms</td><td>23 ms</td></tr>
+</table>
+<p>Measured on this computer with its graphics card (1 ms is a thousandth of a second). Without the card the figures are nearly the same. You will see it when you press <b>Save the film</b>: one second of film is 120 drawings, so each second of this town took more than two and a half minutes. By the same count it now takes about nine seconds. In LOL Motion’s own player the pictures are smaller, and the town goes from 38 to 20 ms.</p>
+<h2>Is it really the same picture?</h2>
+<p>Yes, to the eye. 112 pictures in every style were compared without the graphics card, and 14 in neon with it. Most are the same point for point. In the others a few points differ by a shade. I looked at the worst one at full size and saw no difference.</p>
+<h2>What is left</h2>
+<ul>
+<li>When the outlines are as large as the picture (a classroom seen from near, the sea), the gain is about 3 times, not 18.</li>
+<li>It was not tried on a Mac or on a school laptop, and no whole .mp4 in neon was timed.</li>
+</ul>
+</main>
+</body>
+</html>

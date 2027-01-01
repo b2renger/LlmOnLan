@@ -548,6 +548,7 @@
   slide with the camera) and `lol-shapes.mjs` (points, SVG paths, lines of text). So every subject goes with every style, and an SVG file of the project
   becomes a subject (`drawing`). Colours are roles (`a`, `b`, `ink`…), never codes. The .mp4 of `affiche`, `bd`, `argile` and `neon` averages 4 or 8 moments
   of each picture (movement blur). The skill lists every name; a unit test compares it with the library.
+  **What glows in `neon` is drawn inside a box of its own** (`round` in `lol-styles.mjs`, since v0.2.39): in the mode `lighter`, Chromium draws each thing that glows on two sheets as large as what may be drawn on, the whole picture when nothing says less, and a picture took over a second by the processor ([RESULTS.md](../spike/RESULTS.md) ▸ *What a picture of each style costs*). A new glow in that mode needs its box; a shadow in the ordinary mode does not. On GitHub's Macs those sheets took the graphics program down in 46 runs of 51, and the next film had no 3D; none in 30 runs since.
   **A person's own colours** (2026-12-31, not released yet; MOTION_IDEAS_PLAN step 6): the lists of colours of LOL Motion, of a new film and of the film on screen, end with *Your colours…*. A form (`ui/film-colours.mjs`) asks for a background, an ink and three colours, by the system's own colour field or by a code; it begins with the palette that is on, and *My last colours* brings
   back the last five used on this computer (the client's own store, `film:colours`). They are `"colors": { "ground", "ink", "a", "b", "c" }` in `film.json`, in the place of the palette; a film without them is what it was. *Use these colours* draws the film again at once and asks nothing of anybody. **`lol-colours.mjs` is the one rule for both sides**, the film's page and the form: what is a colour (six digits; anything else is
   refused in a sentence, and in the file it leaves the film in its palette and is said under the film), and what is too close to be read, by the web's own measure and the limit of the film's check (2.4): the ink on the background; and a colour that is read on neither of the two, or is the background but for a shade (a light yellow on a light background is not said: the styles' own palettes have such colours). It warns and refuses nothing. **What a style works out from the five:** its fourth colour (the second, toned down), its whites and its pale. **Two styles bend them, and the form says so:** *Neon* takes the darker of background and ink as its
@@ -746,7 +747,8 @@ touches in the contract table), and the shell config store (a hand-rolled `userD
 
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
-model choice lives in Open WebUI's own picker (and LOL Vibe's).
+model choice lives in Open WebUI's own picker (and LOL Vibe's). In LOL Vibe and LOL Motion, the person's last pick in the chat that is open comes before the chat's record,
+which the farm's tick reads again every 4 s (`model-picker.mjs`, since v0.2.39: a pick made during that read was put back).
 
 **The model's name** (*since v0.2.28*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
 2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,

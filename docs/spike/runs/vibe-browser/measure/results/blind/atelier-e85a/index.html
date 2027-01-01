@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscription — Atelier de sérigraphie</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  fieldset { border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1rem; }
+  label { display: block; margin: .6rem 0 .2rem; }
+  input[type=text], input[type=email] { width: 100%; padding: .5rem; box-sizing: border-box; }
+  .jours { display: flex; gap: 1.5rem; margin-top: .3rem; }
+  .jours label { display: inline-flex; align-items: center; gap: .4rem; margin: 0; }
+  button { margin-top: 1rem; padding: .6rem 1.2rem; font-size: 1rem; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; cursor: pointer; }
+  button:hover { background: #1558b8; }
+  .erreurs { color: #c62828; margin-top: .8rem; }
+  .confirme { background: #e7f4e4; border: 1px solid #4caf50; border-radius: 8px; padding: .8rem 1rem; margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: .6rem; }
+  th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #ddd; }
+  th button { all: unset; cursor: pointer; font-weight: bold; }
+  th button::after { content: " ↕"; opacity: .4; }
+  th.asc button::after { content: " ↑"; opacity: 1; }
+  th.desc button::after { content: " ↓"; opacity: 1; }
+  .complet { color: #c62828; font-weight: bold; }
+  .places { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Atelier de sérigraphie — Inscription</h1>
+
+<form id="form">
+  <fieldset>
+    <legend>Tes coordonnées</legend>
+    <label for="nom">Nom</label>
+    <input type="text" id="nom" autocomplete="name">
+    <label for="email">E-mail</label>
+    <input type="email" id="email" autocomplete="email">
+  </fieldset>
+
+  <fieldset>
+    <legend>Jour souhaité (douze places par jour)</legend>
+    <div class="jours">
+      <label><input type="radio" name="jour" value="mercredi"> Mercredi <span class="places" id="compte-mercredi"></span></label>
+      <label><input type="radio" name="jour" value="samedi"> Samedi <span class="places" id="compte-samedi"></span></label>
+    </div>
+  </fieldset>
+
+  <button type="submit">S'inscrire</button>
+  <p class="erreurs" id="erreurs" role="alert"></p>
+  <div class="confirme" id="confirme" hidden></div>
+</form>
+
+<h2>Liste des inscrits</h2>
+<table id="liste">
+  <thead>
+    <tr>
+      <th data-cle="nom"><button type="button">Nom</button></th>
+      <th data-cle="jour"><button type="button">Jour</button></th>
+      <th>E-mail</th>
+    </tr>
+  </thead>
+  <tbody id="corps"></tbody>
+</table>
+
+<script>
+const MAX = 12;
+let inscrits = JSON.parse(localStorage.getItem('inscrits') || '[]');
+let tri = { cle: null, sens: 1 };
+
+function sauve() { localStorage.setItem('inscrits', JSON.stringify(inscrits)); }
+
+function majCompteurs() {
+  for (const jour of ['mercredi', 'samedi']) {
+    const n = inscrits.filter(i => i.jour === jour).length;
+    document.getElementById('compte-' + jour).textContent = `(${n}/${MAX})`;
+  }
+}
+
+function afficher() {
+  const corps = document.getElementById('corps');
+  corps.textContent = '';
+  let liste = inscrits;
+  if (tri.cle) liste = [...inscrits].sort((a, b) => a[tri.cle].localeCompare(b[tri.cle], 'fr') * tri.sens);
+  for (const i of liste) {
+    const tr = document.createElement('tr');
+    for (const v of [i.nom, i.jour === 'mercredi' ? 'Mercredi' : 'Samedi', i.email]) {
+      const td = document.createElement('td');
+      td.textContent = v;
+      tr.appendChild(td);
+    }
+    corps.appendChild(tr);
+  }
+  if (!liste.length) corps.innerHTML = '<tr><td colspan="3">Personne n’est encore inscrit.</td></tr>';
+}
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const nom = document.getElementById('nom').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const jour = document.querySelector('input[name=jour]:checked')?.value;
+  const erreurs = [];
+  if (!nom) erreurs.push('le nom');
+  if (!email) erreurs.push('l’e-mail');
+  else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) erreurs.push('un e-mail valide');
+  if (!jour) erreurs.push('le jour choisi (mercredi ou samedi)');
+  const plein = jour && inscrits.filter(i => i.jour === jour).length >= MAX;
+  if (plein) erreurs.push(`c’est complet le ${jour}`);
+
+  const zone = document.getElementById('erreurs');
+  const confirme = document.getElementById('confirme');
+  confirme.hidden = true;
+  if (erreurs.length) {
+    zone.textContent = 'Il manque : ' + erreurs.join(', ') + '.';
+    return;
+  }
+  zone.textContent = '';
+  inscrits.push({ nom, email, jour });
+  sauve();
+  majCompteurs();
+  afficher();
+  confirme.hidden = false;
+  confirme.textContent = `Merci ${nom} ! Ton inscription est confirmée pour le ${jour === 'mercredi' ? 'mercredi' : 'samedi'}.`;
+  e.target.reset();
+});
+
+for (const th of document.querySelectorAll('th[data-cle]')) {
+  th.querySelector('button').addEventListener('click', () => {
+    tri.sens = tri.cle === th.dataset.cle ? -tri.sens : 1;
+    tri.cle = th.dataset.cle;
+    for (const t of document.querySelectorAll('th[data-cle]')) t.className = '';
+    th.className = tri.sens > 0 ? 'asc' : 'desc';
+    afficher();
+  });
+}
+
+majCompteurs();
+afficher();
+</script>
+</body>
+</html>

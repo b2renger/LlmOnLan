@@ -9,6 +9,114 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
+- **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
+- **The documents whole, to Qwen4:** 39 questions right of 40 with today's reader, 40 with the new one. **Searched, as on a small farm** (every passage in the first 8, of 34): 27 then 30 in the question's own files, 26 then 28 in the 15 together.
+- **Faults corrected:** a slide's groups of shapes and SmartArt, and words glued at a line break; Word's text boxes, forms' fields, insertions under review and notes; HTML's entities; no-break spaces, which made Open WebUI's search glue two words.
+- **Kept:** Excel's column names said again every 900 characters at most, a slide's title beside its number, a web page's headings. **Not kept:** Word's headings and tables, tried in three forms; each pushes one question out of the first 8 (D02). The third is a patch beside the bench.
+- **The check of the reader** (`farm/src/pysvc/check_extract.py`, before `docs/spike/runs/extract_check.py`) is now one of the farm's tests; it is skipped where the reader's Python is not installed. Farm's suite after the last change of code: 395 passed, 4 skipped.
+- **A cost:** an Excel sheet with long column names grows (the worst of four: 20,569 to 33,958 characters, 4,909 tokens more for each question).
+- **Not done:** the chain in a real client, a real scan, a farm release.
+
+## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
+- **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
+- **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.
+- **`next-240`** has it too, and the hand's pose in *Matter and light* (`647da4cb`): 2,643 units, 0 failed, 1 skipped, and `k51-b`, `k61-a`, `k61-d` green; its whole harness was not run again.
+- **The class rehearsal on `a3d31adc`** (two clients, a farm silent 20 seconds in every minute): 0 farm moves, no *keeps exiting*, ready after 29.8 and 44.3 s, first chats at 30.9 and 33.7 s, nothing heard from outside.
+
+## 2027-01-01 (11:14), by day: **v0.2.39 is not ready by the rule: `k61-a` 82 of 84 on GitHub's Macs, and its two reds are a fault of LOL Motion**
+- **The 84 runs** (run 53121561560, `a3d31adc`'s product and test as they were): 82 green, 2 red, no breakdown of the graphics program. Both reds are on other lines than the first: *got [3, broken], want [2, broken]* and *got [8, made], want [7, made]*. Both are one message too many: *The film checked itself…*, which LOL Motion sends to the agent, twice at most.
+- **What the entry of 10:53 said was true and too short.** It explained the first red by a test that reads in the moment between "the panel is free" and the new reading of the list. The product itself reads in that same moment.
+- **The fault** (`film-panel.mjs`, at STREAM_END): `busy` becomes false, the list is read again, and only then the film's page is opened again. Until then `checked` and what the page said are those of the page **before** the reply. The farm's tick (4 s) calls `look()`, which trusts them, and spends the count of the reply just ended.
+- **Made again here on v0.2.39's code,** the list's reading 400 ms longer after a reply and a tick every 60 ms: a column that does not exist goes back to the agent 0 times, for 2 wanted (3 of 3); once corrected, that old mistake is sent (3 of 3); and a name that LOL Motion had put right by itself is sent at the film's making (3 of 3), which with the two expected ones makes the 3 of the other red. At the usual speed, none of it.
+- **What it costs a person:** a turn of the agent for nothing, or a broken shot that waits for them, with its reason under it. No file is lost by what was read. **v0.2.38 has the same lines in the same order** (read, not run there).
+- **Corrected:** the old page goes at the moment the panel says it is free (`unmount()`): 2 and 0, as wanted, each time. `k61-d`, new: red on the old code (*got 0, want 2*), green on the new. Branch `pick-239` (`d84c338d`; its message counts three reds for this fault, two are), joined to `next-240`. **Not on `main`:** its `shell/` stays what was tested, and this correction empties the film's page for a moment after every reply, so it asks for the whole chain.
+- **Pages:** [seven faults](reports/2027-01-01-1114-seven-faults-only-a-slow-computer-shows.html), [the review](reports/2027-01-01-1114-v0239-read-by-four-who-wanted-it-to-fail.html).
+- **The film never checked** (`k60`, once in about 63 runs): asked 93 times here on `next-240`, never red. Its cause is still unknown.
+
+## 2027-01-01 (10:57), by day: **the window for LOL Vibe's agent, asked a second time: ten pages of twenty, the second rule is not answered; reading again with the page check's words does as well as the window on two pages** (nothing of the product changes)
+
+- **Why:** the first run came out one page from the line (entry of 09:18). Both ways once more from the same pages as made, and a rule committed before the runs (54782885): two runs together, at least 8 fewer of 40.
+- **Done, 09:24 to 10:53:** read again 20 pages, tried in the window 10: the computer's windows were kept for the last checks of v0.2.39 most of the time. Only the ten pages with both ways count.
+- **Left with a fault on these ten: 5 and 5 after reading, 3 and 2 after the window; together 10 and 5 of 20.** Not forty pages, so **not answered**. With all of the first run the window has 6 fewer so far, and needs 2 more on ten pages where the first run found 1.
+- **Three pages of ten changed side from one run to the other:** one run says little about one page.
+- **Apart: reading again with the message of *Try to fix the errors*,** three times each for the portfolio and the open day's page: the error is repaired six times of six, in 4 steps and under half a minute, and what is left is what the window leaves (the open day's page is the same, byte for byte). The menu that covers a title stays: the message says *change nothing else*.
+- **Scripts:** `second.sh` (the second run; it goes on where it stopped), `both.cjs` (the two runs counted together), a way `words…` in `agent.cjs`, a copy the same byte for byte as one of the first run takes its verdicts (`blind.cjs`). One try was cut by our own mistake in changing lanes, and done again.
+- **Left:** ten tries and their judges, about an hour and a half. Figures: [RESULTS](spike/RESULTS.md), *The second run, the same morning*.
+
+## 2027-01-01 (10:53), by day: **v0.2.39's final code on GitHub's Mac: 529 scenarios of 530, and the red one reads the film too early**
+- **The run** (53118345772, `0fbbb096`, the same `shell/` as `a3d31adc`): 2,617 units, 0 failed, 3 skipped; 529 of 530; no breakdown of the graphics program.
+- **The red:** `k61-a`, at *Asked in words: the agent changes the chart's line; what else it did to the list is put back*. Wanted *affiche*, *Une porte.*; read *neon*, *Autre chose.*, which are the agent's extra changes.
+- **What happens** (`film-panel.mjs`, the end of a reply): the files are put back on the disk, `busy` becomes false, and only then is the list read again. If the farm's tick (every 4 s) had read the agent's list during the reply, the panel's memory holds it for the time of that reading.
+- **Made again here** on `a3d31adc`, each reading of the list 400 ms longer after the reply and a tick every 60 ms: the same two values. Without the delay, 0 times.
+- **What a person could do in that instant:** nothing that writes. Everything that changes the list is still disabled, for the panel is painted after the reading; the live buttons open another shot or a table's window. Three seconds later the film is right, with its note. v0.2.38 has the same order of things.
+- **So the red is the test's.** It waits for the panel at rest now (`quiet`, as its neighbours do): right at the first reading with the same delay. On the branch `pick-239` (`07d45277`), not on `main` yet: the same product is being asked 84 times on GitHub's Macs, with the test as it was (run 53121561560).
+- **The hand, in two whole films more** (v0.2.40's branch, the farm's Qwen4, *Une main casse un œuf au bord d'un bol*): used in both, and in the one before. In `main-2` the whole gesture reads; the check says one false thing of its title. In `main-3` the shells float and the title crosses a clock. Looked at by me alone. [The page](reports/2027-01-01-1053-films-twice-as-many-good-shots.html).
+
+## 2027-01-01 (10:36), by day: **v0.2.40's branch, joined: 535 scenarios of 535 and 2,643 units, here**
+- **What was joined since the last entry** (`next-240` at `aedeed92`): v0.2.39's last corrections, the three leftovers of the review, cut paper's torn passage, the harness that counts the graphics program's breakdowns, and the hand.
+- **Run here, alone:** build and lint 0; 2,643 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 535 scenarios of 535, none asked twice, no breakdown counted. **Not run:** GitHub's Mac (after v0.2.39 is out: only `main` may be pushed there), the packed client, an old data folder.
+- **After that run,** on the branch `a-hand` (`1081a97a`), to join it: in *Matter and light* the film's check said of a hand that holds, opens or points *which does nothing to hand: only a person has a pose*; the agent would have taken the pose off. One unit, its line about the hand seen red on the old code.
+- **The hand, asked three times more** (the model and the guide alone): one answer of three holds the egg with it, one stops before any shot, one draws a hand of its own. Two whole films with it are being made.
+- **v0.2.39, on GitHub's Macs, final code** (run 53118345662): the two scenarios of neon and of the picker 30 times each, and `p1-errors`, `k38`, `k47-b` 24 times each: 132 runs, none red, no breakdown. The farm's tests on that same commit, here: 394 passed, 4 skipped.
+
+## 2027-01-01 (10:19), by day: **v0.2.39's final code, every check again: 530 scenarios of 530 here; the code before it, on GitHub's Mac, red twice for the two faults it corrects**
+- **Here, on `a3d31adc`:** 2,623 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 530 scenarios of 530, none asked twice (four clients at a time, 8 min 40); the lint: 0.
+- **On GitHub's Mac, the commit before (`1c105a7e`, run 53115030031):** 2,615 units, 0 failed, 3 skipped; 528 of 530. The two reds are the two that `a3d31adc` corrects: `k51-b` (the model just picked put back, the look at the film answered by another model) and `k47-b` (*Shot “Good” gives two different pictures for the same moment*). No `[Device] is lost` in its two clients.
+- **What that says:** neon's correction holds over a whole run, not only in the two scenarios asked 30 times.
+
+## 2027-01-01 (10:02), by day: Neon settled, and two faults of ours that its check brought out: a model picked at the wrong moment was put back, and a good shot was accused
+- **Neon was the cause.** On `1c105a7e`, three of GitHub's Macs ran `k51-b` then `k51-d` in one client, 30 times (run 53115030032): **no loss of the graphics program in 30 runs, 46 in 51 before.** `k51-d`, 30 of 30.
+- **One `k51-b` of the 30 was red, for another reason.** The note left in it for that day said so: the look at the film had its picture, and an answer that could not be read. It had gone to another model of the farm than the one just picked.
+- **The model picked (since the first LOL Vibe, v0.2.38 has it):** the farm is seen again every four seconds, and the picker then reads the chat's record. A model picked during that read was put back to the one before; the chat's record kept the right one, and what was on screen, the next message and the film's look went to the other. Only from a chat's second pick on, and only on a farm that serves several models. The person's last pick now comes before the record while the chat is open (`model-picker.mjs`, 17 lines out, 13 in).
+  - Unit, new (`model-picker.test.mjs`): red on the code of before at the second pick, green now.
+  - Made again in the real client, the read slowed by 400 ms and the farm seen again just before the pick: on `1c105a7e` the picker shows *assistant, mock-code, assistant* and the look ends with the Mac's own line, `["film-look",false,"invalid"]`; now it stays on *mock-code*, and both looks are answered.
+- **The good shot accused (this morning's fault, in no release):** the whole run here on `1c105a7e` gave 529 of 530. Red: `k47-b`, *Shot “Good” gives two different pictures for the same moment*, 2 times in 2, and never in 94 runs before. The neon commit had also stopped painting the style's bare ground at each look of the check, as work for nothing. It was not for nothing: the small canvas where two pictures are compared is never emptied, and that ground covered what the last picture had left there. The canvas is now emptied before each look. The unit of that commit and its fourteen compared pictures could not see it: a whole run did.
+- `k51-b` now writes which model each look was asked of. `mac-one` asks the pair again on this commit, and `p1-errors`, `k38` and `k47-b`, 24 times each.
+- **Seen on the way:** in cut paper's torn passage, the sheet that leaves uncovers a strip at the right edge before the new one is there: at most 8 points of 1,920, for about a tenth of a second (computed with the style's own functions). Corrected for v0.2.40. And `openFilm` puts a film's chat on a model that is good at edits without asking whether the person had picked one: nobody can have, LOL Motion's first page shows no model menu (`film.css`).
+
+## 2027-01-01 (09:46), by day: LOL Motion: a film in *Neon* took down the graphics program of GitHub's Mac, nearly each time; v0.2.39 gets the light drawing of neon
+
+- **On `fe4ee5d2`, the code that was to be offered:** GitHub's Macs ran the two corrected unit files 60 times of 60 and every unit 6 times of 6. The whole run there (53111052112): every unit green, **529 scenarios of 530**. Red: `k51-d`, a shot in 3D; the film said *The 3D of this computer has stopped for a few minutes*, and the scenario waits 25 seconds.
+- **Not by chance:** in the 34 logs kept of these Macs, `[Device] is lost` comes in 46 bursts: **in 46 of the 51 runs of `k51-b`, and in none of the 6,025 runs of other scenarios**. It runs just before, and most often passes all the same. That scenario ends with the film in *Neon*. After such a loss Chromium may refuse 3D to the film's page for two minutes, as the library says it does (`lol-shapes.mjs` ▸ `rests`).
+- **What is heavy there:** one picture of a town in neon is 272 glows, each drawn on two sheets as large as the whole picture. That was known as slow, and corrected for v0.2.40 (`a22ad13a`). The sheets are now as large as the glow: 272 whole pictures become 6.8. On this computer's card, 1920 × 1080, median: a town 1,354 to 76 ms, words 1,186 to 29, a chart 527 to 23.
+- **On `main` for v0.2.39:** that correction alone, with its unit (red on the drawing of before: 74 glows, 74 whole pictures; green now). Fourteen pictures compared with the card: 0.043 % of the points differ at most. v0.2.38 draws neon the old way.
+- **Whether it is the cause was asked of three of GitHub's Macs** (the answer, yes, is in the entry above): `k51-b` then `k51-d` in one client, 30 times. What counts is the losses in `k51-b`, which must be none, not its passing. `mac-one` can now run several scenarios in one client (names with a comma between them).
+
+## 2027-01-01 (09:27), by day: LOL Motion: the films' bench again, about twice as many shots that can be shown
+
+- The four requests of the night, three films each, with v0.2.40's code (`34ee7b33`), on the same Spark: 07:11 to 09:17.
+- The night's twelve films and these twelve, mixed under numbers that say nothing, read by two agents who did not know that there were two versions. Shots that can be shown as they are: 14 and 11 of 44 for the night's, **23 and 26 of 44** for these; kept by both readers, 11 and **22**.
+- October has its own figure in three films of three. Still wrong: the hand of the egg, the pencil that rolls on its tip. The solid bar of light was the guide's fault (it did not say how): corrected on `next-240`, and seen through in the two poems asked again since.
+- FILM_THINGS_SEEN_PLAN's second rule, read once on these films: 4 of 8, no good shot named. Not met; the plan stays stopped.
+- Evidence: `docs/spike/runs/motion/again/` (the key, the readers' words, `count.cjs`), [RESULTS](spike/RESULTS.md).
+
+## 2027-01-01 (09:18), by day: **does a window help LOL Vibe's agent? Measured on twenty pages: 8 left with a fault after reading, 5 after the window; the rule asked for four fewer, so it is not built** (nothing of the product changes)
+
+- **Step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md), begun last night, is done.** The 18 tries that were missing ran from 07:10 to 09:04 on Qwen4, by the same build and the same words as in the night. Each page was judged on nameless copies, and the key opened after the last one.
+- **Left with a fault: 12 pages of 20 as made, 8 after reading again, 5 after the window.** Faults: 23, 12, 5. **The plan's rule, to the letter: three fewer, four were asked, the window is not built.** One run each way, and one page from the line: the owner decides.
+- **Only the window repaired** a portfolio that drew 2 works of 12, a dead countdown, a poster page drawn tiny on a phone, *Lives: 1* when the game is over, and on the palettes a button over another and codes hard to read. **Only reading repaired** the title hidden under a menu, and a palette that a phone could not change. Nobody repaired the timer's *Start* that does nothing at the end, the drawing page that forgets the brush when the window changes size, and the hangman that does not show how long its word is.
+- **The price:** 27 steps in the middle for 4 or 5, twice the tokens held.
+- **The page check that ships names two of these faults by itself,** the portfolio's and the countdown's: run on the pages as made and as read again, it finds these two and no other. Nothing else fails there after reading, so reading with those words in hand could come to 6 pages at best, against the window's 5. Not tried.
+- **Our judges let things pass,** seen once the key was open and not counted: the timer's bar, 0 points high (the window's agent had found it); two grids one over the other in the pixel editor on a phone, after reading. And three that reading had found and the window had not: a tap that ends the snake's game, arrows that leave the year chosen in the portfolio, a paddle that stops when the mouse leaves the drawing. With all of them it would be 9 pages and 8.
+- **Corrected in the scripts:** how four judges read a page (`folio`, `pad`, `frise`, `budget`), before the key was opened; each was run again on every copy.
+- Figures, the table of the pages and what was not checked: [RESULTS](spike/RESULTS.md), *does a window leave fewer faults than reading again?*
+
+## 2027-01-01 (09:08), by day: **A third unit red on GitHub's Mac, one time in nine: a test that wanted an order that nobody promises**
+- **Asked there:** the whole unit suite, three times on each of three Macs (run 53109042490, the same code as `88f13f37`): 8 green of 9. The two units of the film panel, red in the whole run, were green all nine times.
+- **The red one,** `agent-memory: dsh compacts by itself during a reply`: a step of the agent was read between *compacting* and *compacted*. Those two come by our plugin's own channel, the steps by the agent's stdout; the test wanted nothing between them.
+- **Nothing is lost for a person:** the window takes the two lines wherever they come, and with the real agent a whole request to the model stands between a compaction and the next step.
+- **Shown here:** with that channel 300 ms late, the same red in the same words; the corrected test reads the two lines alone, with that delay on, and is green 3 times of 3. The stand-in agent waits 300 ms in place of 50 after it only shortens what it read, as a request would take.
+
+## 2027-01-01 (09:00), by day: **v0.2.39's last code on GitHub's Mac: 530 scenarios of 530, and two units of the film panel red, both by one fixed wait of a test**
+- **On `88f13f37`, here:** 2,620 units in one process, 0 failed, 1 skipped; 530 scenarios of 530; the packed client through its release check; a data folder made by v0.2.38 opened by this code, the same.
+- **The scenarios once red, on GitHub's Macs** (run 53106332958): 180 runs of 180, `k51-b` 20 of 20 (7 red of 20 before its correction), `k65` 40 of 40.
+- **The whole run there** (53106332902): **530 scenarios of 530, for the first time**; of the units, 2,612 passed and 2 failed, both in `film-panel`.
+- **Why:** one test waited 40 ms for three dialogs, each on a timer, and read the table kept before it was. Red, it did not close its panel, which then answered in a later test: three stops in place of two. Made again here with each dialog 15 ms later: both red, in the same words.
+- **Corrected in the test only:** it waits for the thing itself (3 s at most), and a red test closes its panel too. Green with each dialog 190 ms later, where a third test, corrected the same way, was red. Nothing of the product changes.
+- **`mac-one` can ask units too** (`docs/spike/mac-one/units.txt`).
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
@@ -447,7 +555,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

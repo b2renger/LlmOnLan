@@ -527,11 +527,21 @@
     **WSL's Linux disk** row runs `wsl --manage <d> --move` (checked first; vLLM stopped first; `wsl --shutdown` only after
     a second question naming every running Linux, from `wsl -l --running -q`). A hard disk or USB drive is said; network
     folders refused. Two independent reviews of the data-loss paths (2026-10-12) fixed: DEVLOG.
+  - **The document reader** (`farm/src/pysvc/server.py`; `check_extract.py`, in the farm's tests; since the farm after
+    farm-v0.0.74). Word: in the order of the page, with its text boxes, the fields of a form, insertions under review, and
+    each note at its call; a table is lines of `a | b`; the table of contents Word makes is left out. PowerPoint:
+    `# Slide 3: its title`, groups of shapes and SmartArt read, the slide's number and the date not. Excel: under clear
+    column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024), the names again on each part;
+    else lines. HTML: headings marked. In all: a no-break space is a space, or Open WebUI's cutter drops it and glues the
+    two words. Not read: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office
+    file. Measured on 40 questions in French
+    ([RESULTS](../spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938); the bench:
+    [doc-bench](../spike/runs/doc-bench/README.md)); marking Word's headings and tables did not pass and is not in.
   - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON; its caches in memory through
     `pysvc/searxng_hook/sitecustomize.py` and its temp folder `farm/.searxng/tmp`, so no search reaches the disk,
     since Farm app farm-v0.0.61, 2026-12-07; a `sxng_cache_*` file there at its start means the hook did not load, and
     web search stays off with a line saying so, 2026-12-10), document OCR (`farm/src/pysvc` +
-    `extract.js`, ON — hybrid text/vision PDF extraction), Kokoro TTS (OFF), and since 2026-09-27 **Classify**
+    `extract.js`, ON — hybrid text/vision PDF extraction; what it keeps of an Office file: *The document reader*, above), Kokoro TTS (OFF), and since 2026-09-27 **Classify**
     (Laya on the CPU, `classify.js` + `pysvc/classify_server.py`, OFF; since 2026-11-27, while the farm's own vLLM
     serves Qwen3.6 or Qwen3.8, its decision endpoint `/v1/systemone` answers instead, on loopback and not through the
     seat gate, 8 items at a time, thinking off, the reply's `model` naming it; any other model, or a vLLM that does not

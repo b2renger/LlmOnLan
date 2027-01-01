@@ -43,6 +43,7 @@ Env (set by farm/src/extract.js spawnExtract):
 """
 
 import asyncio
+import html
 import os
 import re
 import hmac
@@ -119,8 +120,12 @@ def _docling_converter():
     return _docling_conv
 
 
+# Open WebUI's cutter drops every character that does not print, and a no-break space is one: "350 millions" was searched as "350millions".
+_SPACES = dict.fromkeys((0xA0, 0x2007, 0x2009, 0x202F), " ")
+
+
 def _page(content, page, source, engine):
-    return {"page_content": content or "", "metadata": {"page": page, "source": source, "engine": engine}}
+    return {"page_content": (content or "").translate(_SPACES), "metadata": {"page": page, "source": source, "engine": engine}}
 
 
 def _ext(filename, content_type):
@@ -137,25 +142,128 @@ def _read_text(path):
 
 def _strip_html(s):
     s = re.sub(r"(?is)<(script|style).*?</\1>", " ", s)
-    s = re.sub(r"(?s)<[^>]+>", " ", s)
+    s = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>",
+               lambda m: f"\n\n{'#' * int(m[1])} {' '.join(re.sub(r'(?s)<[^>]+>', ' ', m[2]).split())}\n", s)
+    s = html.unescape(re.sub(r"(?s)<[^>]+>", " ", s)).replace("\xa0", " ")
     s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
+
+
+def _word_tag(e):
+    return e.tag.rsplit("}", 1)[-1] if isinstance(e.tag, str) else ""
+
+
+def _word_text(el, notes):
+    """What is printed in a paragraph, whatever wraps it: a link, a form's field, an insertion under review (python-docx
+    gives the plain runs and the links only). A note is read at its call; a text box is read apart (_word_boxes)."""
+    out = ""
+    for e in el:
+        tag = _word_tag(e)
+        if tag == "t":
+            out += e.text or ""
+        elif tag in ("tab", "br", "cr"):
+            out += " " if tag == "tab" else "\n"
+        elif tag == "noBreakHyphen":
+            out += "-"
+        elif tag in ("footnoteReference", "endnoteReference"):
+            note = notes.get((tag[:-9], e.get(e.tag.rsplit("}", 1)[0] + "}id")))
+            out += f" (note : {note})" if note else ""
+        elif tag not in ("pPr", "rPr", "sdtPr", "moveFrom", "txbxContent", "Fallback"):
+            out += _word_text(e, notes)
+    return out
+
+
+def _word_boxes(el):
+    """The text boxes anchored in a paragraph. Word writes each one twice, the second time (Fallback) for old programs."""
+    for e in el:
+        tag = _word_tag(e)
+        if tag == "txbxContent":
+            yield e
+        elif tag != "Fallback":
+            yield from _word_boxes(e)
+
+
+def _word_blocks(el):
+    """The paragraphs and the tables in the order of the page: a table stays under the sentence that introduces it."""
+    for e in el:
+        tag = _word_tag(e)
+        if tag in ("p", "tbl"):
+            yield tag, e
+            for box in _word_boxes(e) if tag == "p" else ():
+                yield from _word_blocks(box)
+        # A table of contents repeats the headings with the numbers of pages that are not in the text: left out.
+        elif tag in ("sdt", "sdtContent", "ins", "customXml") and not any(
+                _word_tag(g) == "docPartGallery" and "Table of Contents" in g.attrib.values() for g in e.iter()):
+            yield from _word_blocks(e)
+
+
+def _word_notes(part):
+    """{("footnote" or "endnote", id): text}, from their own parts of the file."""
+    from lxml import etree
+    out = {}
+    for rel in part.rels.values():
+        kind = rel.reltype.rsplit("/", 1)[-1]
+        if kind in ("footnotes", "endnotes") and not rel.is_external:
+            for n in etree.fromstring(rel.target_part.blob, etree.XMLParser(resolve_entities=False)):
+                if _word_tag(n) == kind[:-1]:
+                    text = " ".join(_word_text(n, {}).split())
+                    out[kind[:-1], n.get(n.tag.rsplit("}", 1)[0] + "}id")] = text
+    return out
 
 
 def _extract_docx(path):
     import docx  # python-docx
     d = docx.Document(path)
+    notes = _word_notes(d.part)
     parts = []
-    # In the order of the page: a table stays under the sentence that introduces it.
-    for block in d.iter_inner_content():
-        if isinstance(block, docx.table.Table):
-            for row in block.rows:
+    for tag, e in _word_blocks(d.element.body):
+        if tag == "p":
+            parts.append(_word_text(e, notes).strip())
+            continue
+        for row in docx.table.Table(e, d).rows:
+            cells = ["\n".join(filter(None, (_word_text(x, notes).strip() for k, x in _word_blocks(c._tc) if k == "p"))) for c in row.cells]
+            if any(cells):
+                parts.append(" | ".join(cells))
+    return "\n".join(filter(None, parts))
+
+
+def _smartart(blob):
+    """The text of a SmartArt drawing, in the order of its tree (its own part of the file, not the slide's)."""
+    from lxml import etree
+    dgm, a = "{http://schemas.openxmlformats.org/drawingml/2006/diagram}", "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    root = etree.fromstring(blob, etree.XMLParser(resolve_entities=False))
+    points = {p.get("modelId"): p for p in root.iter(dgm + "pt")}
+    under = {}
+    for c in root.iter(dgm + "cxn"):
+        if c.get("type", "parOf") == "parOf":
+            under.setdefault(c.get("srcId"), []).append((int(c.get("srcOrd", 0)), c.get("destId")))
+    lines, todo = [], [i for i, p in points.items() if p.get("type") == "doc"]
+    while todo:
+        i = todo.pop()
+        if i in points:
+            lines += ["".join(t.text or "" for t in p.iter(a + "t")).strip() for p in points.pop(i).iter(a + "p")]
+        todo += [d for _, d in sorted(under.pop(i, []), reverse=True)]
+    return [t for t in lines if t]
+
+
+def _shape_lines(shapes):
+    """What a slide says, shape by shape: inside the groups too, and in its SmartArt."""
+    for shape in shapes:
+        if hasattr(shape, "shapes"):   # a group
+            yield from _shape_lines(shape.shapes)
+            continue
+        if shape.has_text_frame:
+            for para in shape.text_frame.paragraphs:
+                # A line break inside a paragraph is a space; a field (the slide's number, the date) is left out.
+                yield " ".join("".join(x if isinstance(x, str) else " " for x in para._p.xpath("a:r/a:t/text() | a:br")).split())
+        if shape.has_table:
+            for row in shape.table.rows:
                 cells = [c.text.strip() for c in row.cells]
-                if any(cells):
-                    parts.append(" | ".join(cells))
-        elif block.text.strip():
-            parts.append(block.text)
-    return "\n".join(parts)
+                yield " | ".join(cells) if any(cells) else ""
+        for e in shape._element.iter("{http://schemas.openxmlformats.org/drawingml/2006/diagram}relIds"):
+            rid = e.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}dm")
+            if rid in shape.part.rels:
+                yield from _smartart(shape.part.related_part(rid).blob)
 
 
 def _extract_pptx(path):
@@ -163,20 +271,35 @@ def _extract_pptx(path):
     prs = Presentation(path)
     slides = []
     for i, slide in enumerate(prs.slides, 1):
-        lines = [f"# Slide {i}"]
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                for para in shape.text_frame.paragraphs:
-                    t = "".join(run.text for run in para.runs).strip()
-                    if t:
-                        lines.append(t)
-            if shape.has_table:
-                for row in shape.table.rows:
-                    cells = [c.text.strip() for c in row.cells]
-                    if any(cells):
-                        lines.append(" | ".join(cells))
-        slides.append("\n".join(lines))
+        title = slide.shapes.title
+        name = " ".join(_shape_lines([title])).strip() if title is not None else ""
+        rest = [s for s in slide.shapes if title is None or s._element is not title._element]
+        slides.append("\n".join([f"# Slide {i}" + (f": {name}" if name else ""), *filter(None, _shape_lines(rest))]))
     return "\n\n".join(slides)
+
+
+# Open WebUI cuts a text into pieces of 1,024 characters for its search: a longer sheet is given in parts that each fit in one.
+SHEET_PART = 900
+
+
+def _sheet(rows):
+    """A sheet's rows as lines. When its columns have names it is a Markdown table, the names said again at the head of each part."""
+    cells = [["" if v is None else str(v).removesuffix(" 00:00:00").strip() for v in r] for r in rows]   # a date is stored with a midnight
+    full = [sum(map(bool, r)) for r in cells]
+    wide = max((i + 1 for r in cells for i, c in enumerate(r) if c), default=0)
+    # The names: the first line about as full as the fullest (a title above has one cell), mostly words, none said again in its column.
+    n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
+    if n is None or n + 1 == len(rows) or 2 * sum(isinstance(v, str) for v in rows[n]) <= full[n] \
+            or any(a and a == b for r in cells[n + 1:] for a, b in zip(cells[n], r)):
+        return "\n".join(" | ".join(r[:wide]) for r in cells)
+    line = lambda r: "| " + " | ".join(c.replace("|", "\\|").replace("\n", "<br>") for c in r[:wide]) + " |"
+    head = line(cells[n]) + "\n" + "|---" * wide + "|"
+    parts = [head]
+    for row in map(line, cells[n + 1:]):
+        if len(parts[-1]) + len(row) > SHEET_PART and parts[-1] != head and len(head) <= SHEET_PART // 2:
+            parts.append(head)
+        parts[-1] += "\n" + row
+    return "\n".join([*(" | ".join(filter(None, r)) for r in cells[:n]), "", "\n\n".join(parts)])
 
 
 def _extract_xlsx(path):
@@ -185,10 +308,7 @@ def _extract_xlsx(path):
     parts = []
     for ws in wb.worksheets:
         parts.append(f"# {ws.title}")
-        for row in ws.iter_rows(values_only=True):
-            cells = ["" if v is None else str(v) for v in row]
-            if any(c.strip() for c in cells):
-                parts.append(" | ".join(cells))
+        parts.append(_sheet([r for r in ws.iter_rows(values_only=True) if any(v is not None and str(v).strip() for v in r)]))
     wb.close()
     return "\n".join(parts)
 

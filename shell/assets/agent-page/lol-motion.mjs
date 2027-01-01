@@ -289,7 +289,7 @@ export async function film(o) {
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset(); to.s = whose = s; dark = 0;
-    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn, and a glow drawn by the processor costs a second
+    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s || (veiled && s.own)) return;
@@ -347,7 +347,8 @@ export async function film(o) {
   const sw = SMALL; const sh = Math.round(SMALL * H / W);
   const small = document.createElement('canvas'); small.width = sw; small.height = sh;
   const sg = /** @type {G} */ (small.getContext('2d', { willReadFrequently: true }));
-  const look = () => { sg.drawImage(work.c, 0, 0, sw, sh); return sg.getImageData(0, 0, sw, sh).data; };
+  /** The picture as it is, small. Emptied first: where a picture leaves a point bare, the one before would show, and the same moment would differ from itself. */
+  const look = () => { sg.clearRect(0, 0, sw, sh); sg.drawImage(work.c, 0, 0, sw, sh); return sg.getImageData(0, 0, sw, sh).data; };
   /** The share of the picture that changed, 0 to 1. @param {Uint8ClampedArray} a @param {Uint8ClampedArray} b */
   const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > MOVED || Math.abs(a[i + 1] - b[i + 1]) > MOVED || Math.abs(a[i + 2] - b[i + 2]) > MOVED) n += 1; return n / (a.length / 4); };
   const same = (/** @type {Uint8ClampedArray} */ a, /** @type {Uint8ClampedArray} */ b) => { for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false; return true; };
@@ -393,7 +394,7 @@ export async function film(o) {
           hands = 2; const seen = texts; texts = null;
           if (broke) return;
           const px = look();
-          if (art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (!oneColour(px)) empty = false;
+          if (empty && art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (empty && !oneColour(px)) empty = false;      // asked until something is seen: the bare ground is a picture too
           const moved = before ? changed(before, px) : null;
           if (moved !== null && beforeT >= s.start + s.fade) most = Math.max(most, moved);      // the passage from the shot before is no movement of this one; a shot too short to be seen twice after it is not judged
           if (!first) { first = px; firstT = t; }

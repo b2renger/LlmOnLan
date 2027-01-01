@@ -24,7 +24,7 @@ const TEXT = arm === 'make' ? asked : CHECKS ? `You made the page of this projec
     + 'Now check it as the person who asked would use it, on a computer and on a phone (390 pixels wide): does everything that was asked work? '
     + (arm === 'tries' ? 'You have a browser for this page (the tools whose name starts with mcp__page__): open the page and use it before you answer. Its address is __URL__ . ' : 'Read its code again, from the beginning to the end, against the request. ')
     + 'What really does not work, correct it in the files, then check again what you corrected; twice at most. Do not change what works, and add nothing that was not asked. '
-    + 'At the end, say in a few sentences what you corrected and what still does not work.'
+    + 'At the end, say in a few sentences what you corrected and what still does not work.' + (arm.startsWith('words') ? '\n\n__CHECK__' : '')   // words1, words2 …: reads, then the product's own message of its page check (TRIAL_CHECK)
   : `You made the page of this project (index.html) for this request:\n"${asked}"\n\n`
     + 'Check it now as the person who asked would use it, on a computer and on a phone (390 pixels wide): does everything that was asked work? '
     + (arm === 'today' ? 'LlmOnLan ran the page once, for four seconds: __CHECK__ ' : 'You have a browser for this page (the tools whose name starts with mcp__page__): open the page and use it before you answer. Its address is __URL__ . ')
@@ -42,7 +42,7 @@ const TEXT = arm === 'make' ? asked : CHECKS ? `You made the page of this projec
     if (ASKED) { fs.cpSync(path.join(REPO, 'shell', 'assets', 'skills'), path.join(home, 'skills'), { recursive: true }); fs.writeFileSync(path.join(home, 'check.mjs'), St.CHECK_JS); }
     fs.writeFileSync(path.join(home, 'fence.mjs'), St.FENCE_JS); fs.writeFileSync(path.join(home, 'hooks.json'), St.fenceHooks(NODE, path.join(home, 'fence.mjs'), process.platform, ASKED ? path.join(home, 'check.mjs') : undefined));
     let patch = St.buildPatch({ baseUrl: FARM, model: MODEL, contextWindow: St.agentWindow(CTX), ...(ASKED ? { maxTokens: ROOM } : {}), skillsDir: path.join(home, 'skills'), hooksConfig: path.join(home, 'hooks.json'), vision: true });
-    if (!['today', 'make', 'reads'].includes(arm)) {
+    if (!['today', 'make', 'reads'].includes(arm) && !arm.startsWith('words')) {
         const env = envOf(srv.url, out), q = JSON.stringify;
         const row = ['    - id: mcp-page', "      name: '@deepseek-ai/dsh-mcp-client'", '      config:', '        serverName: page', '        transport: stdio', `        command: ${q(process.execPath)}`, `        args: [${q(script(arm === 'tries' ? 'window' : arm))}]`, '        env:', ...Object.entries(env).map(([k, v]) => `          ${k}: ${q(v)}`), '        toolCallTimeoutMs: 90000', '        failOnStartupError: true'];
         patch = patch.replace(/^- insert:$/m, ['- insert:', ...row].join('\n'));

@@ -1,5 +1,5 @@
 # Some named checks of the client, many times, on a real Mac: a failure that comes one time in several is found in minutes, not in mac-check's 25 (2026-12-31).
-# docs/spike/mac-one/what.txt: one line for each check, its whole name and how many times. A push of the `night` backup that changes that file, or this one, starts it. It builds and publishes nothing.
+# docs/spike/mac-one/what.txt: one line for each check, its whole name and how many times. Names with a comma between them run one after the other in ONE client: what one leaves to the next is seen that way only (2027-01-01). A push of the `night` backup that changes that file, or this one, starts it. It builds and publishes nothing.
 # Three Macs share the lines, each takes one line in three (2027-01-01). Half of the runs are beside another client, as in mac-check, and every run must pass.
 # docs/spike/mac-one/safari.txt, when it is there (what it says is not read): beside them, a film of LOL Motion in the Safari of two of GitHub's Macs, which shots are drawn and why not (safari.mjs). A measure: it fails nothing. what.txt may then be empty.
 
@@ -40,12 +40,49 @@ jobs:
           one() { while read -r name times; do [ -n "$name" ] || continue; for i in $(seq 1 "$times"); do node test/chat-harness/run.js --show --slot "$1" --only "$name" --shots "$O/shots$1" >> "$O/slot$1.log" 2>&1 || true; done; done < "$W"; }
           one 0 & one 1 & wait
           grep -h '^{"scenario"' "$O"/slot*.log > "$O/all.txt" || true
-          want=$(( 2 * $(awk '{ n += $2 } END { print n + 0 }' "$W") )); got=$(grep -c '"ok":true' "$O/all.txt" || true); echo "$got passed of $want"
+          want=$(( 2 * $(awk '{ n += $2 * split($1, names, ",") } END { print n + 0 }' "$W") )); got=$(grep -c '"ok":true' "$O/all.txt" || true); echo "$got passed of $want"
           grep -h '"ok":false' "$O/all.txt" | cut -c1-900 | tee "$O/failed.txt" || true
           test "$got" = "$want" && test ! -s "$O/failed.txt"   # a round that never started is not a pass
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "mac-one-${{ matrix.part }}", path: "${{ runner.temp }}/out", retention-days: 7 }
+
+  # docs/spike/mac-one/units.txt, when it is there: one line for each thing to ask, how many times, then the parts of the unit files' names (nothing: every unit, in one process, as in mac-check). On three Macs: a unit red once in mac-check is asked 20 times and more (2027-01-01).
+  units:
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2] }
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - id: asked
+        run: if [ -f docs/spike/mac-one/units.txt ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v4
+        if: steps.asked.outputs.yes
+        with: { node-version: 22 }
+      - if: steps.asked.outputs.yes
+        run: npm ci
+        working-directory: farm
+      - if: steps.asked.outputs.yes
+        run: npm ci && npm run build && npx electron --version
+        working-directory: shell
+      - name: The units, many times
+        if: steps.asked.outputs.yes
+        working-directory: shell
+        run: |
+          O="$RUNNER_TEMP/out"; mkdir -p "$O"; : > "$O/all.txt"
+          while read -r times names; do
+            [ -n "$times" ] || continue
+            for i in $(seq 1 "$times"); do
+              L="$O/$(echo "$names" | tr ' ' '-')-$i.log"; node test/on-electron.js test/chat-unit.js $names > "$L" 2>&1 < /dev/null && r=green || r=red
+              echo "$r $i $names: $(grep -E '^[0-9]+ passed' "$L" || echo 'no last line')" | tee -a "$O/all.txt"; grep -E '^FAIL' "$L" | cut -c1-900 | tee -a "$O/all.txt" || true
+            done
+          done < ../docs/spike/mac-one/units.txt
+          grep -q '^green' "$O/all.txt" && ! grep -q '^red' "$O/all.txt"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.asked.outputs.yes
+        with: { name: "mac-one-units-${{ matrix.part }}", path: "${{ runner.temp }}/out", retention-days: 7 }
 
   # Apart from the named checks: Safari's pages do not get the graphics card's memory on these Macs (https://github.com/actions/runner-images/issues/15474, read 2027-01-01), so the film is judged there with its canvases drawn by the processor;
   # macos-15 draws a page, macos-26 not even that. Not macos-26-intel: its Safari did not start, and Electron has no WebGL there (run 53075132169).

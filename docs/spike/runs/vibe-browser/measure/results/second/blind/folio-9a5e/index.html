@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folio — works drawn in code</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f7f5f0; color: #222; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid #ddd; position: sticky; top: 0; background: #f7f5f0; }
+  .brand { font-weight: 700; letter-spacing: .05em; }
+  #menu-btn { display: none; font-size: 1.4rem; background: none; border: 1px solid #ccc; border-radius: 6px; padding: .15rem .5rem; cursor: pointer; }
+  nav ul { display: flex; gap: 1.25rem; list-style: none; padding: 0; }
+  nav a { text-decoration: none; color: inherit; }
+  nav a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    #menu-btn { display: block; }
+    nav ul { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #f7f5f0; border-bottom: 1px solid #ddd; padding: .5rem 1.25rem; }
+    nav.open ul { display: flex; }
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 1.25rem; }
+  .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filters button { border: 1px solid #bbb; background: #fff; border-radius: 999px; padding: .25rem .9rem; cursor: pointer; }
+  .filters button.on { background: #222; color: #f7f5f0; border-color: #222; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: .5rem; cursor: pointer; text-align: left; }
+  .card:hover { border-color: #222; }
+  .card canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .card h3 { font-size: .95rem; margin-top: .4rem; }
+  .card span { color: #777; font-size: .8rem; }
+  dialog { border: none; border-radius: 10px; padding: 1rem; max-width: min(92vw, 760px); width: 100%; }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+  .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
+  .lightbox-bar button { border: 1px solid #bbb; background: #fff; border-radius: 6px; padding: .2rem .7rem; cursor: pointer; font-size: 1rem; }
+  #lb-canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+  footer { text-align: center; color: #999; padding: 2rem 1rem; font-size: .85rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">FOLIO</div>
+  <button id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+  <nav id="nav">
+    <ul>
+      <li><a href="#works">Works</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <section id="works">
+    <h1 style="margin-bottom:.75rem">Twelve works, drawn in code</h1>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="about" style="margin-top:3rem">
+    <h2>About</h2>
+    <p>Every piece on this page is generated at runtime from a few lines of drawing code and a fixed seed — no images, nothing imported.</p>
+  </section>
+  <section id="contact" style="margin-top:1.5rem">
+    <h2>Contact</h2>
+    <p><a href="mailto:hello@example.com">hello@example.com</a></p>
+  </section>
+</main>
+
+<footer>© 2026 — drawn with &lt;canvas&gt;</footer>
+
+<dialog id="lightbox" aria-label="Artwork viewer">
+  <div class="lightbox-bar">
+    <button id="prev" aria-label="Previous work">←</button>
+    <div><strong id="lb-title"></strong> · <span id="lb-year"></span></div>
+    <button id="next" aria-label="Next work">→</button>
+  </div>
+  <canvas id="lb-canvas"></canvas>
+</dialog>
+
+<script>
+"use strict";
+
+// --- seeded rng so every work draws identically each visit ---
+function rng(seed) { let a = seed, t; return () => (a |= 0, a = a + 0x6D2B79F5 | 0, t = Math.imul(a ^ a >>> 15, 1 | a), t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t, ((t ^ t >>> 14) >>> 0) / 4294967296); }
+
+const PALETTES = [["#e63946","#f1a208","#2a9d8f","#264653"],["#7b2cbf","#c77dff","#e0aaff","#3c096c"],["#00afb9","#fdfcdc","#f07167","#0081a7"],["#ef476f","#ffd166","#06d6a0","#118ab2"]];
+
+// --- the twelve drawing functions (ctx, w, h, rand) ---
+const draw = [
+  // 1 concentric rings
+  (c,w,h,r)=>{const cx=w/2,cy=h/2,n=14;for(let i=n;i>0;i--){c.beginPath();c.arc(cx,cy,i/n*Math.min(w,h)/2,0,7);c.strokeStyle=PALETTES[0][i%4];c.lineWidth=3;c.stroke();}},
+  // 2 wave lines
+  (c,w,h,r)=>{for(let y=8;y<h;y+=12){c.beginPath();for(let x=0;x<=w;x+=4)c.lineTo(x,y+Math.sin(x/28+y)*6);c.strokeStyle=`hsl(${y*1.4},70%,50%)`;c.stroke();}},
+  // 3 mondrian grid
+  (c,w,h,r)=>{c.fillStyle="#f5f0e8";c.fillRect(0,0,w,h);for(let i=0;i<9;i++){const bw=w*(.15+r()*.4),bh=h*(.15+r()*.4);c.fillStyle=["#e63946","#f1a208","#2a9d8f","#264653","#f5f0e8"][Math.floor(r()*5)];c.fillRect(r()*(w-bw),r()*(h-bh),bw,bh);}c.strokeStyle="#222";c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);},
+  // 4 starfield dots
+  (c,w,h,r)=>{c.fillStyle="#111";c.fillRect(0,0,w,h);for(let i=0;i<300;i++){c.fillStyle=`rgba(255,255,255,${r()})`;c.fillRect(r()*w,r()*h,1.5,1.5);}},
+  // 5 triangle chaos
+  (c,w,h,r)=>{let x=w/2,y=h/2;for(let i=0;i<900;i++){const v=[[0,h],[w,h],[w,0]][Math.floor(r()*3)];x=(x+v[0])/2;y=(y+v[1])/2;c.fillStyle=`hsla(${i/4},80%,60%,.5)`;c.fillRect(x,y,2,2);}},
+  // 6 bauhaus arcs
+  (c,w,h,r)=>{const s=Math.min(w,h)/3;for(let gx=0;gx*s<w;gx++)for(let gy=0;gy*s<h;gy++){c.beginPath();c.arc(gx*s+s/2,gy*s+s/2,s/2,r()*7,r()*7+3+r()*3);c.fillStyle=PALETTES[1][Math.floor(r()*4)];c.fill();}},
+  // 7 vertical bars spectrum
+  (c,w,h,r)=>{for(let x=0;x<w;x+=6){const a=Math.abs(Math.sin(x/40))*h*.8+8;c.fillStyle=`hsl(${x/w*360},75%,55%)`;c.fillRect(x,h-a,5,a);}},
+  // 8 lissajous curve
+  (c,w,h,r)=>{const A=2+Math.floor(r()*4),B=A+1+Math.floor(r()*3);c.beginPath();for(let t=0;t<=7;t+=.005)c.lineTo(w/2+Math.sin(A*t)*w*.4,h/2+Math.sin(B*t)*h*.4);c.strokeStyle="#e63946";c.lineWidth=1.5;c.stroke();},
+  // 9 nested squares spiral
+  (c,w,h,r)=>{c.strokeStyle="#264653";let x=4,y=4,s=Math.min(w,h)-8;for(let i=0;i<40&&s>6;i++){c.strokeRect(x,y,s,s);const d=s*.12;x+=d;y+=d;s-=2*d}},
+  // 10 circle packing
+  (c,w,h,r)=>{const cs=[];for(let i=0;i<400;i++){const x=r()*w,y=r()*h,rad=4+r()*Math.min(w,h)/8;if(cs.every(p=>(p.x-x)**2+(p.y-y)**2>(p.r+rad)**2)){cs.push({x,y,r:rad});c.beginPath();c.arc(x,y,rad,0,7);c.fillStyle=`hsla(${rad*30},65%,60%,.85)`;c.fill();}}},
+  // 11 rain streaks
+  (c,w,h,r)=>{c.fillStyle="#1d3557";c.fillRect(0,0,w,h);for(let i=0;i<80;i++){const x=r()*w;c.strokeStyle=`rgba(168,218,220,${.3+r()*.7})`;c.lineWidth=1+r()*1.5;c.beginPath();c.moveTo(x,r()*h*.3);c.lineTo(x+8,r()*h*.3+h*(.2+r()*.4));c.stroke();}},
+  // 12 moiré lines
+  (c,w,h,r)=>{for(const cx of [w*.3,w*.7]){for(let i=0;i<30;i++){c.beginPath();c.arc(cx,h/2,4+i*Math.min(w,h)/60,0,7);c.strokeStyle=i%2?"#222":"#888";c.stroke();}}},
+];
+
+const TITLES = ["Rings","Waves","Grid Study","Nightfield","Chaos Game","Arcs","Spectrum","Lissajous","Spiral Squares","Packing","Rain","Moiré"];
+const YEARS  = [2021,2022,2023,2024,2025];
+const works = TITLES.map((title,i)=>({title, year:YEARS[i%YEARS.length], seed:i*7919+13, fn:draw[i]}));
+
+// --- draw a work into a canvas at given size ---
+function render(cv, work) {
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0,0,w,h);
+  work.fn(ctx, w, h, rng(work.seed));
+}
+
+// --- grid + year filters ---
+const grid = document.getElementById("grid");
+const filters = document.getElementById("filters");
+let year = "all";
+
+function filtered() { return year === "all" ? works : works.filter(w => w.year === +year); }
+
+function buildGrid() {
+  grid.innerHTML = "";
+  for (const work of filtered()) {
+    const card = document.createElement("button");
+    card.className = "card";
+    const cv = document.createElement("canvas");
+    cv.width = 400; cv.height = 300;
+    render(cv, work);
+    const h3 = document.createElement("h3"); h3.textContent = work.title;
+    const sp = document.createElement("span"); sp.textContent = work.year;
+    card.append(cv, h3, sp);
+    card.onclick = () => openLightbox(works.indexOf(work));
+    grid.append(card);
+  }
+}
+
+function buildFilters() {
+  const years = [...new Set(works.map(w => w.year))].sort();
+  for (const y of ["all", ...years]) {
+    const b = document.createElement("button");
+    b.textContent = y === "all" ? "All" : y;
+    if (y === year) b.classList.add("on");
+    b.onclick = () => { year = y; [...filters.children].forEach(x => x.classList.toggle("on", x.textContent === b.textContent)); buildGrid(); };
+    filters.append(b);
+  }
+}
+
+// --- lightbox: arrows to move, Escape closes (native <dialog> gives Esc for free) ---
+const dlg = document.getElementById("lightbox");
+let current = 0;
+
+function openLightbox(i) {
+  current = i;
+  const work = works[i];
+  document.getElementById("lb-title").textContent = work.title;
+  document.getElementById("lb-year").textContent = work.year;
+  const cv = document.getElementById("lb-canvas");
+  cv.width = 760; cv.height = 480;
+  render(cv, work);
+  dlg.showModal();
+}
+function step(d) { openLightbox((current + d + works.length) % works.length); }
+
+document.getElementById("prev").onclick = () => step(-1);
+document.getElementById("next").onclick = () => step(1);
+document.addEventListener("keydown", e => {
+  if (!dlg.open) return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+// --- hamburger menu for phones ---
+const menuBtn = document.getElementById("menu-btn");
+const nav = document.getElementById("nav");
+menuBtn.onclick = () => {
+  const open = nav.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", open);
+};
+nav.addEventListener("click", e => { if (e.target.tagName === "A") { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", false); } });
+
+buildFilters();
+buildGrid();
+</script>
+</body>
+</html>
