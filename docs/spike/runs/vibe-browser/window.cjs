@@ -145,7 +145,7 @@ async function spot(ref) {
     const p = await world(`(() => { const r = globalThis.__refs && globalThis.__refs.el.get('${ref}'); const el = r && r.deref(); if (!el || !el.isConnected) return null;
       el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const b = el.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
       const top = document.elementFromPoint(x, y); const ok = top && (el === top || el.contains(top) || [...(el.labels || [])].some((l) => l.contains(top)) || (top.shadowRoot && top.shadowRoot.contains(el)));
-      const v = visualViewport, k = v.scale;   // a phone draws a page that is too wide smaller: where the finger is, in the window's own pixels
+      const v = visualViewport, k = 1;   // a phone draws a page that is too wide smaller; Chromium itself brings a finger's place to that scale (seen in window-test.cjs)
       return { x: (x - v.offsetLeft) * k, y: (y - v.offsetTop) * k, left: (b.x - v.offsetLeft) * k, top: (b.y - v.offsetTop) * k, k, colour: el.tagName === 'INPUT' && el.type === 'color', over: ok ? null : top ? '<' + top.tagName.toLowerCase() + '> "' + (top.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 60) + '"' : 'nothing (it is outside the window)', off: !!el.disabled }; })()`);
     if (!p) throw new Error(ref + ' is not on the page any more');
     return p;
@@ -196,7 +196,7 @@ const DO = {
         let way = Array.isArray(q.path) ? q.path.map((p) => [a.left + Number(p[0]) * a.k, a.top + Number(p[1]) * a.k]) : [];
         if (q.to) {
             if (!q.on) throw new Error('say what is moved (on) as well as where (to)');
-            const b = await world(`(() => { const r = globalThis.__refs.el.get('${String(q.to).replace(/\W/g, '')}'), el = r && r.deref(); if (!el || !el.isConnected) return null; const b = el.getBoundingClientRect(), v = visualViewport; return [(b.x + b.width / 2 - v.offsetLeft) * v.scale, (b.y + b.height / 2 - v.offsetTop) * v.scale]; })()`);
+            const b = await world(`(() => { const r = globalThis.__refs.el.get('${String(q.to).replace(/\W/g, '')}'), el = r && r.deref(); if (!el || !el.isConnected) return null; const b = el.getBoundingClientRect(), v = visualViewport; return [b.x + b.width / 2 - v.offsetLeft, b.y + b.height / 2 - v.offsetTop]; })()`);
             if (!b) throw new Error(q.to + ' is not on the page any more');
             way = [...(way.length ? way : [[a.x, a.y]]), b];
         }

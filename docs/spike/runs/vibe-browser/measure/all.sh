@@ -7,7 +7,7 @@ stop=$(date -d "today $1" +%s); [ "$stop" -gt "$(date +%s)" ] || stop=$((stop + 
 window() {   # a command with the one hidden window of the measure
   while [ -n "$LOCK" ] && [ -z "$L" ]; do
     [ "$(date +%s)" -lt $((stop - 240)) ] || { echo "$(date +%H:%M) no time left for a window"; exit 0; }
-    [ "$(bash "$LOCK" who whole-harness)" = nobody ] && { [ -z "$MEM" ] || bash "$MEM" >/dev/null; } && for l in window3 window window2; do bash "$LOCK" take $l measure-pages 0 >/dev/null && { L=$l; break; }; done; [ -n "$L" ] || sleep 15
+    [ "$(bash "$LOCK" who whole-harness)" = nobody ] && { [ -z "$MEM" ] || bash "$MEM" >/dev/null; } && for l in ${WINDOWS:-window3 window window2}; do bash "$LOCK" take $l measure-pages 0 >/dev/null && { L=$l; break; }; done; [ -n "$L" ] || sleep 15
   done
   "$@"; local r=$?; [ -n "$L" ] && bash "$LOCK" free "$L" measure-pages >/dev/null; L=; return $r
 }
