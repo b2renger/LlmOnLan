@@ -7,7 +7,9 @@ import { TUTORIALS, make, rich } from './docs.mjs';
 
 const NEW = 'Press **New** first, at the top left.';
 const CHATS = 'Open the list of chats first: the button at the top left.';
-/** 'tutorial.step' → what it presses, in our own window; with a second word, what to do first when it is not on the screen. */
+const FILM = 'Open a film first, or make one.'; const SHOT = 'Open a film, and click a shot in the list.'; const FIRST = 'Go back to the first page: **Your films**, above the film.';
+const PROJECT = 'Open a project first: press **Project**, above the chat.'; const GRAPH = 'Open a graph first, or press **New**.'; const AGENT = 'It is there while the agent works.'; const LEARN = 'Open **Learn** first, in the left column.';
+/** 'tutorial.step' → what it presses, in our own window; with a second word, what to do first when it is not on the screen (else: the step before). */
 export const RINGS = Object.freeze(/** @type {Record<string, string | [string, string]>} */ ({
   'connect.1': '#status', 'connect.2': '#status',
   'tabs.1': '#view-owui', 'tabs.2': '#view-motion', 'tabs.3': '#view-chat', 'tabs.4': '#view-computer', 'tabs.5': '#view-docs',
@@ -22,6 +24,52 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   'tour.1': '.comp-learn', 'template.1': '.comp-learn',
   'graph.1': '.comp-side-row [data-act="new"]', 'share-graph.2': '.comp-side-row [data-act="import"]',
   'list.1': ['.graph-add', NEW], 'where.1': ['.graph-add', NEW], 'watch.1': ['.graph-add', NEW],
+
+  'connect.3': '#add-host', 'connect.4': ['.farm-key-in', 'A card asks for it only when its farm has a password.'], 'connect.5': ['.farm-auto', 'Click the pill at the top right first.'],
+  // LOL Motion
+  'film.1': ['.film-about', FIRST], 'film.2': ['.film-styles', FIRST], 'film.3': ['.film-make', FIRST], 'film.5': ['.film-shot-head', FILM],
+  'redo.1': ['.film-shot-head', FILM], 'redo.2': '.film-change', 'redo.3': ['.film-redo', SHOT], 'redo.4': ['.film-changes', 'It comes once you have asked for a change in this shot.'], 'redo.5': '#chat-input',
+  'film-list.1': ['.film-style-now', FILM], 'film-list.2': ['.film-shot-head', FILM], 'film-list.3': ['.film-add', FILM], 'film-list.4': ['.film-back', FILM],
+  'film-files.1': ['.film-folder', FILM], 'film-files.2': '#chat-input',
+  'film-look.3': ['.film-note-row .film-note', 'It comes by itself, when a film has just been made.'], 'film-look.5': ['.film-look-stop', 'It is there while the farm’s model is looking.'], 'film-look.6': ['.film-change', SHOT],
+  'film-hand.1': ['[class*="film-open-"]', 'Open a film, and click a shot that is made.'], 'film-hand.5': ['.film-hand label', 'It comes with your first work in this shot.'], 'film-hand.6': ['.film-redo', SHOT],
+  'film-3d.1': ['.film-maker', SHOT], 'film-3d.2': ['.film-ask', SHOT], 'film-3d.3': ['.film-redo', SHOT], 'film-3d.5': ['.film-change', SHOT],
+  'film-comfyq.1': ['.film-maker', SHOT], 'film-comfyq.2': ['.film-ask', SHOT], 'film-comfyq.3': ['.film-cq-picture', 'In **Made with**, choose **A picture or a clip, by ComfyQ** first. It is there when the farm knows a ComfyQ machine.'], 'film-comfyq.4': ['.film-cq-clip', 'It comes with the first picture of this shot.'],
+  'film-comfyq.5': ['[class*="film-told-picture"]', 'It comes once the picture has been asked for.'], 'film-comfyq.6': '#chat-input',
+  'film-blender.2': ['.film-maker', SHOT], 'film-blender.3': ['.film-ask', SHOT], 'film-blender.6': ['.film-bl-draw', 'It is there on a shot that Blender draws.'],
+  'film-notes.1': ['.film-annotate', FILM], 'film-notes.2': '.film-noting', 'film-notes.3': ['.film-noting .chat-proj-annot-send', 'Press **Annotate**, under the film, first.'], 'film-notes.5': ['.film-fix', 'It comes with your first note.'], 'film-notes.6': ['.film-changes', 'It comes once you have asked for a change in this shot.'],
+  'film-matter.1': ['.film-styles', FIRST], 'film-matter.2': ['.film-colours', FIRST], 'film-matter.4': ['.film-letters-now', FILM], 'film-matter.5': ['.film-change', SHOT],
+  'film-own-blend.1': ['.film-maker', SHOT], 'film-own-blend.2': '.film-bl-pick', 'film-own-blend.3': ['.film-ask', SHOT], 'film-own-blend.5': ['.film-bl-from', 'Click a shot made with **3D, by Blender**.'], 'film-own-blend.6': ['.film-bl-pick', 'Click a shot made with **3D, by Blender**.'],
+  // LOL Vibe
+  'page.2': '.chat-proj-name-in', 'page.3': '#chat-input', 'page.4': ['.chat-proj-tab-preview', PROJECT],
+  'annotate.1': ['.chat-proj-annotate', 'Open a project that has a page, and its **Preview**.'], 'annotate.2': '.chat-proj-annot-host', 'annotate.3': ['.chat-proj-annot-host textarea, .chat-proj-annot-host input', 'Do step 1 first.'], 'annotate.4': ['.chat-proj-annot-send', 'Do step 1 first.'],
+  'versions.1': ['.chat-proj-tab-changes', PROJECT], 'versions.2': ['.chat-proj-tab-history', PROJECT], 'versions.3': '.chat-proj-go-back', 'versions.4': ['.chat-proj-tab-code', PROJECT],
+  'plan.1': ['.chat-plan-first', PROJECT], 'plan.2': ['.chat-proj-keep', PROJECT], 'plan.3': ['#chat-stop', AGENT],
+  'pictures.1': '#chat-input', 'pictures.2': '#chat-input', 'pictures.3': '#chat-input', 'solid.1': '#chat-input', 'scene.1': '#chat-input', 'slides.1': '#chat-input', 'front.3': '#chat-input', 'files.2': '#chat-input', 'run-its-code.2': '#chat-input', 'tell-it.1': '#chat-input', 'tell-it.2': '#chat-input',
+  'generate.1': '.chat-composer-tools', 'generate.2': '#chat-input', 'generate.3': '#chat-input', 'generate.4': '#chat-input', 'generate.5': '.chat-composer-tools',
+  'errors.1': ['.chat-msg-note', 'It comes when the page of a project shows an error.'], 'errors.2': ['[data-action="page-fix"]', 'It comes when the page of a project shows an error.'],
+  'screens.1': ['.chat-proj-size', PROJECT], 'screens.2': ['.chat-proj-browser', PROJECT], 'screens.3': ['.chat-proj-share', PROJECT], 'screens.4': ['.chat-proj-share', PROJECT],
+  'solid.3': ['.chat-proj-frame-wrap', PROJECT], 'scene.3': ['.chat-proj-frame-wrap', PROJECT], 'slides.2': ['.chat-proj-size', PROJECT], 'slides.4': ['.chat-proj-browser', PROJECT],
+  'schedule.1': ['.chat-proj-more', PROJECT], 'schedule.2': '.chat-proj-sched-kind', 'schedule.3': ['.chat-proj-sched-start', 'Do step 1 first.'], 'schedule.4': ['.chat-proj-sched-stop', 'It is there while a schedule runs.'],
+  'github.2': ['.chat-proj-git', 'Open a project, and its **History**.'], 'github.3': '.chat-proj-token-in', 'github.4': '.chat-proj-push',
+  'skills.1': ['.chat-proj-more', PROJECT], 'skills.2': '.chat-proj-skill-row', 'skills.3': ['.chat-proj-skills-open', 'Do step 1 first.'],
+  'chats.2': ['.chat-thread-more', 'It needs a chat in the list, at the left.'], 'chats.5': ['.chat-msg', 'Open a chat first.'],
+  'front.2': ['.chat-proj-more', PROJECT], 'run-its-code.1': ['.chat-proj-more', PROJECT], 'run-its-code.3': ['.chat-reasoning', 'It comes with the reply.'],
+  'tell-it.3': ['#chat-tell', 'It is there while the agent works and you have written something.'], 'tell-it.4': '.chat-told-one',
+  'files.1': ['.chat-proj-folder', PROJECT], 'files.3': ['.chat-reasoning', 'It comes with the reply.'], 'files.4': ['.chat-proj-tab-history', PROJECT], 'files.5': ['.chat-plan-first', PROJECT],
+  // LOL Computer
+  'tour.2': ['.comp-lesson[data-lesson="l00-tour"]', LEARN], 'tour.3': ['.comp-rail-show', 'Open a lesson first.'], 'tour.4': ['.comp-lesson[data-lesson="l01-hello-farm"]', LEARN],
+  'graph.2': ['.graph-add', GRAPH], 'graph.3': ['.graph-wire-pill', 'It comes once two boxes are joined by a wire.'], 'graph.4': ['.graph-ins-instruction', 'Click an **Instruction** box first.'], 'graph.5': ['.comp-run-all', GRAPH],
+  'example.1': ['.graph-part-help', 'Open a graph that has a box first.'], 'example.3': ['.comp-run-all', GRAPH],
+  'template.2': ['.comp-template[data-template="creative-coding"]', LEARN], 'template.3': '.graph-part[data-type="text"] .graph-text', 'template.4': ['.graph-preview-edit', 'It comes on a drawing, once the graph has run.'],
+  'publish.1': ['.comp-pub-open', GRAPH], 'publish.2': '.comp-pub-field', 'publish.3': ['.comp-pub-doors', 'Do step 1 first.'], 'publish.4': ['.comp-pub-switch', 'Do step 1 first.'],
+  'voicebot.1': ['.comp-template[data-template="voice-persona"]', LEARN], 'voicebot.2': '.graph-part[data-type="text"] .graph-text', 'voicebot.3': ['.graph-converse-start', 'Do step 1 first.'], 'voicebot.4': ['.graph-part[data-type="converse"]', 'Do step 1 first.'], 'voicebot.5': ['.graph-converse-end', 'It is there while you talk.'],
+  'world.1': ['.comp-lesson[data-lesson="l09-act-on-the-world"]', LEARN], 'world.2': '.graph-part[data-type="text"] .graph-port[data-dir="out"]', 'world.3': ['.comp-run-outputs', 'Do step 2 first.'], 'world.4': ['.comp-run-all', GRAPH],
+  'opendata.1': ['.comp-template[data-template="analyse-a-dataset"]', LEARN], 'opendata.3': ['.graph-part[data-type="opendata"]', 'Do step 1 first.'],
+  'list.2': ['.graph-add', GRAPH], 'list.3': ['.graph-add', GRAPH], 'list.4': ['.comp-run-all', GRAPH],
+  'share-graph.1': ['.comp-card', 'It needs a graph in the library, at the left.'],
+  'where.2': ['.graph-add', GRAPH], 'where.3': ['.graph-ins-instruction', 'Click the **Where is it?** box first.'], 'where.4': ['.comp-run-all', GRAPH], 'where.6': ['.graph-part-help', 'Open a graph that has a box first.'],
+  'watch.2': ['.graph-preview-live', 'It is on the sketch: add it first.'], 'watch.3': ['.graph-converse-start', 'Do step 1 first.'], 'watch.5': ['.graph-converse-end', 'It is there while the box is watching.'], 'watch.6': ['.graph-add', GRAPH],
 }));
 
 /** The part of it a person sees, [x, y, width, height]: cut by each box it scrolls in, and by the window. @param {Element} el */
@@ -41,12 +89,12 @@ export function showMe(at, o) {
   const [want, first] = /** @type {string[]} */ ([]).concat(RINGS[at] || []);
   // Where it is: a page of Preferences, the bar at the top (always there), or else the tutorial's tab.
   const sec = want ? /** @type {HTMLElement | null} */ (document.querySelector(want)?.closest('.pref-sec') || null) : null;
-  o.prefs((sec && sec.dataset.page) || ''); if (!sec && t.tab && !(want || '').startsWith('#')) o.show(t.tab);
+  o.prefs((sec && sec.dataset.page) || ''); if (!sec && t.tab) o.show(t.tab);
 
   const layer = make('div', 'docs-show'); layer.popover = 'manual';
   const ring = make('div', 'docs-ring'); ring.hidden = true; ring.append(make('span', '', n));
   const card = make('div', 'docs-card'); card.setAttribute('role', 'group'); card.setAttribute('aria-label', `Tutorial: ${t.title}`); card.hidden = o.from === 'window';
-  const missing = rich(first || 'It is not on the screen now.', 'p', 'docs-card-first'); missing.hidden = true;
+  const missing = rich(first || (Number(n) > 1 ? `Do step ${Number(n) - 1} first.` : 'It is not on the screen now.'), 'p', 'docs-card-first'); missing.hidden = true;
   const button = (/** @type {string} */ text, /** @type {() => void} */ fn) => { const b = make('button', 'docs-btn', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const said = make('div'); said.setAttribute('aria-live', 'polite'); said.append(rich(Array.isArray(step) ? step[0] : step), missing);
   const foot = make('div', 'docs-card-foot');

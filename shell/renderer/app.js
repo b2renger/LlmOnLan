@@ -1225,7 +1225,7 @@ els.status.addEventListener('click', (e) => {
   if (!els.popover.classList.contains('hidden')) renderPopover();
 });
 document.addEventListener('click', (e) => {
-  if (!els.popover.contains(e.target) && e.target !== els.status && !els.status.contains(e.target)) {
+  if (!els.popover.contains(e.target) && e.target !== els.status && !els.status.contains(e.target) && !e.target.closest('.docs-show')) {   // the card of "Show me" points into this list
     els.popover.classList.add('hidden');
   }
 });

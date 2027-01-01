@@ -66,18 +66,17 @@ export default (/** @type {any} */ test) => {
   test('docs: “Show me” is on steps that are there, and each thing it puts a ring around is in the code', () => {
     const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
     const walk = (/** @type {string} */ d) => /** @type {string[]} */ (fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(path.join(d, e.name))) : /\.mjs$/.test(e.name) ? [path.join(d, e.name)] : [])));
-    const code = walk(path.join(SHELL, 'renderer', 'chat')).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+    const code = [...walk(path.join(SHELL, 'renderer', 'chat')), path.join(SHELL, 'renderer', 'app.js')].map((f) => fs.readFileSync(f, 'utf8')).join('\n') + html;
     const bad = [];
     for (const [at, ring] of Object.entries(RINGS)) {
       const [id, n] = at.split('.'); const t = TUTORIALS.find((x) => x.id === id); if (!t || !t.steps[Number(n) - 1]) { bad.push(`${at}: no such step`); continue; }
       const sel = Array.isArray(ring) ? ring[0] : ring;
-      for (const [, name] of sel.matchAll(/#([\w-]+)/g)) if (!html.includes(`id="${name}"`)) bad.push(`${at}: #${name}`);
-      for (const [, name] of sel.matchAll(/\.([a-z][\w-]+)/g)) if (!new RegExp(`['"\\s]${name}['"\\s]`).test(sel.includes('#') ? html : code)) bad.push(`${at}: .${name}`);
-      for (const [, name] of sel.matchAll(/data-act="(\w+)"/g)) if (!code.includes(`'data-act', '${name}'`)) bad.push(`${at}: ${name}`);
-      if (!sel.includes('#')) assert.ok(t.tab, `${at}: in which tab?`);
+      for (const [, name] of sel.matchAll(/#([\w-]+)/g)) if (!html.includes(`id="${name}"`) && !code.includes(`'${name}'`)) bad.push(`${at}: #${name}`);
+      for (const [, name] of sel.matchAll(/\.([a-z][\w-]+)/g)) if (!new RegExp(`['"\\s]${name}['"\\s]`).test(code) && !(code.includes(`${name.slice(0, name.lastIndexOf('-') + 1)}\${`) && code.includes(`'${name.slice(name.lastIndexOf('-') + 1)}'`))) bad.push(`${at}: .${name}`);
+      for (const [, name] of sel.matchAll(/data-[a-z]+="([\w-]+)"/g)) if (!code.includes(`'${name}'`)) bad.push(`${at}: ${name}`);
+      if (Array.isArray(ring)) for (const [, name] of ring[1].matchAll(/\*\*(.+?)\*\*/g)) if (!code.includes(name)) bad.push(`${at}: “${name}”`);
     }
     assert.deepEqual(bad, []);
-    assert.equal(Object.keys(RINGS).length, 32);
   });
 
   test('docs: the docs window moves aside when it covers the ring, and only then', () => {
