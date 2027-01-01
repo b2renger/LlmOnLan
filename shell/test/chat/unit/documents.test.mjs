@@ -141,8 +141,8 @@ export default (/** @type {any} */ test) => {
       put(w.dir, { 'a.txt': 'nouveau texte', 'd.txt': 'ajouté' }); fs.rmSync(path.join(w.dir, 'b.txt')); w.again(); await w.d.refresh(KEY);
       assert.deepEqual(w.what(), { 'a.txt': 'read', 'd.txt': 'read', 'sub/c.txt': 'read' }); assert.match(w.ask({ query: 'nouveau' }), /document 1, a\.txt/); assert.match(w.ask({ query: 'ancien' }), /Nothing holds these words/);
       assert.match(w.ask({ query: 'ajoute' }), /document 4, d\.txt/, 'the number of the file that is gone is not given again'); assert.equal(fs.existsSync(path.join(w.store, '2.json')), false); assert.match(ids, /b\.txt/);
-      fs.renameSync(w.dir, `${w.dir} x`); await w.d.refresh(KEY); assert.equal(w.d.state(KEY).folder.trouble, 'gone'); assert.match(w.ask({ query: 'nouveau' }), /a\.txt[\s\S]*cannot be reached now/); assert.equal(w.d.place(KEY), '');
-      fs.renameSync(`${w.dir} x`, w.dir); await w.d.refresh(KEY); assert.equal(w.d.state(KEY).folder.trouble, ''); assert.equal(w.d.place(KEY), w.dir);
+      fs.renameSync(w.dir, `${w.dir} x`); await w.d.refresh(KEY); assert.equal(w.d.state(KEY).folder.trouble, 'gone'); assert.match(w.ask({ query: 'nouveau' }), /a\.txt[\s\S]*cannot be reached now/); assert.equal(await w.d.place(KEY), '');
+      fs.renameSync(`${w.dir} x`, w.dir); await w.d.refresh(KEY); assert.equal(w.d.state(KEY).folder.trouble, ''); assert.equal(await w.d.place(KEY), w.dir);
     } finally { w.done(); }
   });
 
@@ -155,6 +155,18 @@ export default (/** @type {any} */ test) => {
       const pdf = w.sent.find((/** @type {any} */ q) => q.name.endsWith('.pdf')); assert.deepEqual([pdf.url, pdf.method, pdf.name, pdf.headers.Authorization, pdf.headers['Content-Type']], ['http://farm.test:1/process', 'PUT', 'Règlement.pdf', 'Bearer k', 'application/pdf']);
       const said = w.ask({ query: 'page règlement' }); assert.match(said, /passage 2 of 2\n\[2\] page 2\nla page 2 du règlement/); assert.ok(!said.includes('[Page')); assert.match(w.ask({ query: 'salle' }), /\[1\] \(Salles\)\nla salle 12/);
     } finally { w.done(); }
+  });
+
+  test('a folder that answers slowly (a network that is gone) holds neither the message nor LlmOnLan, and the answer says that it was not looked through', async () => {
+    const w = world({ 'a.txt': 'le vernissage' }); const { readdir, realpath } = fs.promises; const { native } = fs.realpathSync; /** @type {any} */ let give;
+    try {
+      await w.take(); put(w.dir, { 'b.txt': 'la remise des prix' }); const gone = new Promise((ok) => { give = ok; }); let held = 0;
+      /** @type {any} */ (fs.promises).readdir = async (/** @type {any[]} */ ...a) => { await gone; return /** @type {any} */ (readdir)(...a); };
+      /** @type {any} */ (fs.realpathSync).native = (/** @type {string} */ p) => { if (p === w.dir) held += 1; return native(p); };
+      const sent = await Promise.race([w.d.refresh(KEY, 50).then(() => 'sent'), sleep(1500).then(() => 'held')]); assert.equal(sent, 'sent');
+      assert.match(w.ask({ query: 'vernissage' }), /a\.txt[\s\S]*still being looked through/); await w.d.place(KEY); assert.equal(held, 0, 'the whole of LlmOnLan waits for a place that is asked this way');
+      give(); for (let i = 0; i < 400 && !w.what()['b.txt']; i += 1) await sleep(5); await w.read(); assert.ok(!w.ask({ query: 'prix' }).includes('still being looked')); assert.match(w.ask({ query: 'prix' }), /b\.txt/);
+    } finally { give?.(); Object.assign(fs.promises, { readdir, realpath }); fs.realpathSync.native = native; w.done(); }
   });
 
   test('what the farm cannot do now waits, what it cannot read is said, and neither is asked again at every message', async () => {

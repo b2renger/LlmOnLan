@@ -196,6 +196,7 @@ export function createDocuments(deps: DocumentsDeps) {
     /** What a person chose, until they say "Read them": nothing of it is written down, or read. */ const chosen = new Map<string, { dir: string; list: Listing }>();
     const jobs = new Map<string, { stop: AbortController; done: Promise<void>; now: string }>();
     const made = new Map<string, { f: Folder; ids: string; ix: Index }>();
+    /** Being looked through now, for a message. */ const looking = new Set<Folder>();
     let line: Promise<void> = Promise.resolve();   // one file at a time, whatever the project
 
     const put = (key: string, name: string, what: unknown) => {
@@ -266,7 +267,7 @@ export function createDocuments(deps: DocumentsDeps) {
     /** The folder as it is now, in what is kept of it: a changed file is to be read again, a gone one loses its text. A folder that cannot be looked into loses nothing. */
     async function look(key: string, f: Folder): Promise<void> {
         let list: Listing | null = null; let trouble: Folder['trouble'] = 'gone';
-        try { if (realOf(f.dir) === f.dir && !why(f.dir)) { list = await walk(f.dir); if (!list) trouble = 'huge'; } } catch { /* not there: a stick, a network */ }
+        try { if (await isItself(f.dir) && !why(f.dir)) { list = await walk(f.dir); if (!list) trouble = 'huge'; } } catch { /* not there: a stick, a network */ }
         if (folders.get(key) !== f) return;
         if (!list) { f.trouble = trouble; save(key, f); return; }
         delete f.trouble;
@@ -324,11 +325,11 @@ export function createDocuments(deps: DocumentsDeps) {
             chosen.delete(key); folders.delete(key); made.delete(key); end(key);
             try { removeTree(placeOf(key)); return { ok: true }; } catch (e) { return err(`Some of the text is still held by another program (${(e as NodeJS.ErrnoException).code || 'E_IO'}). Try again.`); }
         },
-        /** Before a message: the folder is looked through again, and what changed gets a few seconds to be read. */
+        /** Before a message: the folder is looked through again, and what changed is read; the message waits a few seconds for both, no more. A network that is gone answers after half a minute. */
         async refresh(key: string, ms = 3000): Promise<void> {
-            const f = load(key); if (!f) return;
-            await look(key, f); start(key); const j = jobs.get(key); if (!j) return;
-            let t: NodeJS.Timeout | undefined; await Promise.race([j.done, new Promise((r) => { t = setTimeout(r, ms); })]); clearTimeout(t);
+            const f = load(key); if (!f) return; looking.add(f);
+            const all = look(key, f).finally(() => looking.delete(f)).then(() => { start(key); return jobs.get(key)?.done; });
+            let t: NodeJS.Timeout | undefined; await Promise.race([all, new Promise((r) => { t = setTimeout(r, ms); })]).finally(() => clearTimeout(t));
         },
         /** "Read the rest": what was stopped, what failed, what waited for a farm. */
         async again(key: string): Promise<{ ok: true } | Err> {
@@ -343,7 +344,7 @@ export function createDocuments(deps: DocumentsDeps) {
             const f = load(key); if (!f) return { ok: true as const, folder: null }; const j = jobs.get(key);
             return { ok: true as const, folder: { name: path.basename(f.dir), files: f.files.map((r) => ({ name: shown(r.name), what: r.what, why: r.why || '', pages: r.pages || 0 })), over: f.over, others: f.others.n, some: f.others.some.map(shown), links: f.links, reading: !!j, now: j ? shown(j.now) : '', stopped: f.stopped, trouble: f.trouble || '' } };
         },
-        /** Where it is, for the system's own file window. */ place(key: string): string { const f = load(key); return f && realOf(f.dir) === f.dir ? f.dir : ''; },
+        /** Where it is, for the system's own file window. */ async place(key: string): Promise<string> { const f = load(key); return f && await isItself(f.dir) ? f.dir : ''; },
         /** '' when there is none: the agent has its two tools only with a folder. */ mark(key: string): string { return load(key)?.token || ''; },
         /** A document's name by its number, for the steps of a reply. */ nameOf(key: string, id: unknown): string { const r = load(key)?.files.find((x) => x.id === Number(id)); return r ? shown(r.name) : ''; },
         /** What the model asks. `what`: search_documents or read_document. It names a document by its number, and nothing else. */
@@ -354,6 +355,7 @@ export function createDocuments(deps: DocumentsDeps) {
             return { ok: true, text: [SAYS, what === 'read_document' ? read(ix, args) : find(ix, args),
                 waits.length ? `Not read yet, so not searched: ${waits.length} (${some(waits)}). If the answer could be there, say so to the person.` : '',
                 failed.length ? `Could not be read: ${failed.length} (${some(failed)}).` : '', f.over ? `${f.over} more files are past the ${LIMIT.files} that are read.` : '',
+                looking.has(f) ? 'The folder is still being looked through: what was changed or added in it just now may be missing here. If the answer could be there, say so to the person.' : '',
                 f.trouble === 'gone' ? 'The folder cannot be reached now: this is its text as it was last read.' : ''].filter(Boolean).join('\n\n') };
         },
         /** The text of a project that is not there any more. ponytail: at once, and a project whose folder was renamed asks for its documents again; they are read again in a minute. */
@@ -371,5 +373,5 @@ export function installDocuments(d: Documents, o: { not: (id: string) => string;
     on('state', (id) => d.state(id)); on('choose', (id) => d.choose(id)); on('stop', (id) => d.stop(id)); on('again', (id) => d.again(id));
     on('accept', async (id) => { const r = d.mark(id) ? await o.forgot(id) : { ok: true as const }; return r.ok ? d.accept(id) : r; });
     on('forget', async (id) => { const r = await o.forgot(id); return r.ok ? d.forget(id) : r; });
-    on('open', (id) => { const dir = d.place(id); if (!dir) return err('That folder cannot be reached now.'); o.open(dir); return { ok: true }; });
+    on('open', async (id) => { const dir = await d.place(id); if (!dir) return err('That folder cannot be reached now.'); o.open(dir); return { ok: true }; });
 }
