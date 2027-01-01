@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
+
+- **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
+- **Built from source on Windows,** commit `92f363924` (1 January, 20:44 UTC; its own checks green), for Qwen4 and Muse Glimmer. Nothing was installed: Visual Studio's build tools 2026 and CUDA 13.2 were here, CMake and Ninja in uv's cache, its Python packages are v0.12.0's (the same lock file). 7 minutes, 23:35 to 23:42. Started with no card in sight: its libraries load, its own checks take the farm's arguments and the model file. It has not loaded a model yet.
+- **The measure:** `spike/runs/basalt-main/measure.mjs`, v0.10.0, `main`, v0.10.0, then the forced forms on Glimmer with both. Its rule and its prediction are in its head, written before any run. Without `--go` it only checks. Rehearsed with stand-ins, no card. v0.10.0 sits on the 5 s line, so the two versions are also compared with each other; and one person alone tells a slow build (CUDA 13.2 here, 13.0.2 for the releases) from a slow order of reading.
+- **The prediction, from the code:** it fails the class rule still. 20 of the 32 are read first and answered at about 3 s; 12 wait beside the replies, the last at about 7.7 s (v0.10.0: all at 4.7 to 5.2 s; v0.12.0: 11 s).
+- **Corrected:** the class bench's "4,000 tokens" are 3,183 to 3,328, counted with the model's own tokenizer. It now writes each question's tokens in its file, and `SENTENCES` sets its length. The check of 16 pictures at once reads Basalt's wording.
+- **The pin stays v0.10.0 whatever it shows:** only a released version, measured the same way, moves it.
+
 ## 2027-01-01 (21:57), by day: **LOL Vibe's two misses on Qwen4: "not chance" was wrong; the name check stays out; p5 in the project would show the faults** (nothing of the product changes)
 
 - **Corrected:** the Cline page and its study said that LOL Vibe's two misses were not chance, from four sketches and six lamps. 48 more sketches: 42 right. The lamp is a true weakness of Qwen4 (11 right of 20 from the agent's own request), and neither our skills nor a line more change it. All of it: RESULTS ▸ *LOL Vibe on Qwen4, the two tasks it missed*.
