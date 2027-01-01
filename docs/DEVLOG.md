@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (02:45-03:03), by night: **no film was drawn in GitHub's Safari: that Mac draws nothing for anybody** (branch `safari-trial`, tests only)
+
+The first run on a real Safari (`mac-one` 53070433526, on `6d32676f`): six shots of ten "The object is in an invalid state.", four of 0 byte, the window white. The three rounds of Chromium on the same Mac are drawn.
+
+- **The cause, from others' reports:** Safari 27.2 on GitHub's `macos-26` with an Apple chip gets no memory for its drawings (IOSurface), even for `<p>Test</p>`: [runner-images#15474](https://github.com/actions/runner-images/issues/15474), open; [another project](https://github.com/ComplexRobot/PalworldRandomizer/issues/702) saw it on the very image of our run (20261215.0569.1), and Safari 27.2 drawing on `macos-26-intel` and `macos-15`. Our own run had asked Safari nothing but our film, so it could not tell.
+- **WebKit's source of that Safari** (branch `safari-7625.2.8.18-branch`, `d953bbed`) gives the same picture: `createPattern` throws InvalidStateError when the canvas has no buffer, `drawImage` draws nothing and says nothing, `getImageData` gives an empty picture, and a page waits 15 s for a buffer that does not come (our shots took 16 s). There is no limit on the memory of all canvases together since 2023 ([265628@main](https://commits.webkit.org/265628@main)), only 16384 x 16384 for one.
+- **The trial now asks a plain page first** (`PROBE` in `safari.mjs`), each answer judged by a colour put there and read again, never by "no error"; an error comes back with its file and line; and the first line of the table says what the film's columns are worth. A picture of the window is read for its colours (a PNG, by hand: no dependency).
+- **Checked on Windows:** Electron's half, all drawn; and the WebDriver half against a stand-in, well, without memory for its canvases, with a white window, and with canvases that stop after a number: each gets its own first line. **Not checked:** the new questions in a real Safari, and our film in a Safari that draws. Nothing in the library was changed: nothing says that the fault is ours, and nothing yet says that the film plays in a person's Safari.
+
 ## 2027-01-01 (02:43), by night: **the figure a line chart points at stood on the line, on the ground or on a name** (for v0.2.39)
 
 Found by the session that measures the films, in a film the farm's model made of a table of 24 months: with `{last}` in the title, the figure of December was written over October, the strongest month, whose peak it hid.
