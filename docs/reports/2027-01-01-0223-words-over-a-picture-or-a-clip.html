@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your own words over a picture or a clip</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 02:23 · <a href="index.html">all the reports</a></p>
+<h1>Your own words over a picture or a clip</h1>
+<p class="lead">Until now, a shot that is a picture or a clip could not carry a title: only the shots drawn by the film could. Now you type it in a field, and the film writes it over the picture in its own style. It is built for client v0.2.39 (step 8 of the plan you approved on 31 December).</p>
+</header>
+<main>
+<h2>What a person sees</h2>
+<figure><img src="assets/2027-01-01/over-field.webp" alt="LOL Motion: in the field Words on screen, two lines, Le marché and Samedi 7 février, de 8 h à 13 h; the same words over the striped picture of the shot, on a light ground"><figcaption>The first line is the title, the next ones are smaller. This picture comes from our test program.</figcaption></figure>
+<ol>
+<li>Click a shot that is a picture or a clip: yours, ComfyQ’s or Blender’s.</li>
+<li>Under <b>Words on screen</b>, type a title. A second line is smaller. Click beside the field: the film shows it at once. Nobody is asked anything, so there is no wait.</li>
+<li>The words stay when the clip is made again, when you change the style or the colours, and when the agent writes the list again. Empty the field to take them off.</li>
+</ol>
+<h2>It can always be read</h2>
+<figure><img src="assets/2027-01-01/over-poster.webp" alt="Eight pictures with words at the bottom left: letters alone on the night, the snow and the sunset; letters on a light ground over the crowd of balls, the stripes, the leaves, the pale sky and the grey wall"><figcaption>The same style on eight clips drawn for the trial. Letters alone where they can be read, a ground behind them where they cannot.</figcaption></figure>
+<p>Before it plays, the film looks at eight moments of the clip, under the place of the words. It keeps the letters alone if they stand out enough at each of them. If not, it takes the style’s lightest ink, and if that is not enough, a ground. It chooses once, so nothing blinks while the clip moves.</p>
+<figure><img src="assets/2027-01-01/over-styles.webp" alt="Six pictures, one for each other style, with their own letters and grounds"><figcaption>Six of the other styles, each with its own letters.</figcaption></figure>
+<h2>What to know</h2>
+<ul>
+<li><b>One place:</b> the bottom left. On a tall picture, a long title hides much of the lower part.</li>
+<li><b>Too long:</b> the film says when the words do not fit the picture, and when the shot is too short to read them (“8 s would suit it better”).</li>
+<li><b>It opens a little more slowly:</b> 1.4 to 2 seconds for a film of eight such shots on a computer without a graphics card, in place of 0.2.</li>
+<li><b>Nothing new leaves the computer.</b> The words are in the film’s list, which goes to the farm’s model when you ask the agent for something, as before.</li>
+</ul>
+<h2>How it was checked</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Ten pictures and clips in the 16 colour sets of the eight styles</td><td>The film’s own check finds nothing wrong, and the sheets were looked at</td></tr>
+<tr><td>A film without such words</td><td>Drawn exactly as before: 198 pictures compared</td></tr>
+<tr><td>The client driven as a person would, with a picture of theirs and one from a stand-in ComfyQ</td><td>Passed</td></tr>
+<tr><td>A real clip of ComfyQ or Blender, a Mac, an ordinary laptop</td><td>Not tried</td></tr>
+</table>
+<p>Tutorial 64, <i>Correct a word of the film yourself</i>, says how. Nothing is needed from you here.</p>
+</main>
+</body>
+</html>
