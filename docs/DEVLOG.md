@@ -32,6 +32,14 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - **Written:** [UNREAL_RELAY_PLAN](plans/UNREAL_RELAY_PLAN.md), proposed. Nothing of it is in the client.
 - **Not done:** the eight requests that need the card (the script is ready; it was tried with stand-in programs, never with the real ones), Mistral 5 Nano (no farm serves it), a chat in Open WebUI itself.
 
+## 2027-01-01 (21:11), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), step 2. All figures: [RESULTS](spike/RESULTS.md), *The same documents, PDF*. The mark was committed at 19:47, the two PDFs with tables and their six questions before any code.
+- **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 6), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before. Two programmes with long cells, looked at after the code with six questions of their own: 5 of 6 found and 18 answers right of 18, before and after.
+- **Not kept, in three forms each** (two are patches beside the bench): what comes back on most pages, and headings by the size of the letters. None removes or marks a wrong line once corrected, and each pushes one or two questions out of the first 8. The charter's foot names its town: without it, the search no longer knows whose text a piece is.
+- **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines. One page at a time, because an older pymupdf keeps the page in globals.
+- **Tests:** `check_extract.py` has a table on a straight page and on a turned one, red on the old reader. The whole farm suite was not run (after 23:30, one heavy program at a time this evening).
+- **Not done:** a client, a PDF in columns, tables drawn without lines.
+
 ## 2027-01-01 (20:59), by day: **Muse Glimmer fills a forced form at random: the engine's fault, repaired on our side twice** (branches `next-240` `8ca6f1ff`, `farm-075` `dc21261b`; nothing released)
 - **Found by** the export's tests: two boxes of LOL Computer gave nonsense on the Glimmer Spark. **Measured** ([RESULTS](spike/RESULTS.md) ▸ *A forced JSON form on Muse Glimmer 1.5*): with the form forced by the engine, 40 yes/no right of 72 and no usable
   list of 6; with the same form written in words, 72 and 6. Qwen4 is right both ways.
@@ -40,11 +48,25 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - ***Ask* in the Docs** (not released) uses a form too, which my first search had missed. Asked in words, twice: the right tutorial 20 of 20 both times (17 and 15 before), in 7 to 9 s (6 before): reading the tutorials takes most of it.
 - **Not done:** Nano (4 January), Glimmer on Strata (in the run that waits for the card), a form with tools.
 
+## 2027-01-01 (20:50), by day: **The same run, read again: two of its proofs could pass without proving anything**
+- **Nano without its switch** passed as soon as its file was there, and its engine makes that file as it starts, empty. And our text was close to what the engine still held in memory (about 60,000 tokens, for 58,000), so almost nothing would have been written. The engine now gets 400 MB, which hold 12,000 to 24,000 tokens, and must have written more than 50 MB by Windows' own count; with the switch, less than 16. An engine that only opens its file passed the old script, and fails the new one; one that writes under a name nobody looks for fails it too.
+- **The picture left by a killed server** was not looked at when the server stopped answering after its engine was killed: no word of it, and *ok* at the end. The farm now starts Strata again first.
+- **The answers:** a question, a picture, a tool or a sum that is refused or empty is now a fault; so is a French text refused, empty or cut, and the two models get 4,000 tokens for one instead of 900, because they may think even when asked not to. `strata.mjs` also runs a command of ours on the first card (`ALSO`): a forced JSON form for both models, because Basalt's 0.10 spoils Glimmer's answers there.
+- **The panel's check through a real `lol up`** is now in the repository: `docs/spike/runs/closed-farm/strata-models.mjs`, 32 checks, no card and no model.
+- **Checked with the stand-in only:** the disk proof's eight cases, 17 named tests of Strata and 4 of the starts, the 32 checks, and the whole run for each model. No engine was started.
+
 ## 2027-01-01 (20:20), by day: LOL Computer: a published graph with a yes way and a no way answers
 - **The fault** (found by the work on *Export as an app…*, in released clients): a graph published with an answer at the end of each branch of a *Condition* always ended in an error, *The graph gave nothing for: bad*, for the page of LOL Vibe, the chat and the exported app alike. One of the two gives nothing by design.
 - **Corrected** in `resultOf` (`graph/publish.mjs`) with what the run already says (`report.barred`): an answer behind the branch not taken is left out. When neither way is taken, the error stays. A box that failed is still named.
 - The skill `computer-page` says it to the agent: test with `if (out.name)`.
 - Unit `computer-publish`: red on the old code with that very sentence, then 12 of 12. Lint 0.
+
+## 2027-01-01 (20:18), by day: **The run that measures Nano and Glimmer on Strata, rehearsed without the card**
+- **The two scripts of the closed farm take a model** (`STRATA_MODEL`): `strata.mjs` (the 28 questions, French texts with `FRENCH=24`, a picture and a tool on each size of card, one person and as many as it serves, the memory held, the words of the chat on the disk 35 seconds after the last question and after a stop) and `strata-disk.mjs` (each engine's own way to the disk, without its switch and with it; then a picture left by a server killed while it reads it). The commands: [EVENING_FARM_CLOSED](plans/EVENING_FARM_CLOSED.md), 4.
+- **The rehearsals found two faults of the scripts,** corrected. The 28 questions were refused (429): the simulated people held all the places of the farm, and the questions came as one person more. And the proof on the disk looked only at files *changed* since the start, so it missed one that an engine opens as it starts: shown by a stand-in that does it, seen after the correction.
+- **The panel's own routes, through a real `lol up`** with a stand-in for Strata and files of a few bytes: 32 checks. Among them: the farm answers during a download; Serve switches, and the clients read the new name; a model that doesn't start puts the one before back; the farm stopped and started again has the model it had; Get started's Fast puts Qwen4 back without a download; removing one leaves the others.
+- **Glimmer's engine has no proof by the opposite:** it takes a folder for conversations and, by its source, writes nothing there (the function that would is called by its tests only). The run shows that the farm refuses it when it has the folder, and that nothing is on the disk without it.
+- **Left:** the run on the card, about 45 minutes a model (an estimate).
 
 ## 2027-01-01 (20:15), by day: A folder of documents explored: the plan in front of the owner
 - [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), written by an agent, read whole, and **the measure counted again from the raw answers:** the same figures. 200 files, 20 hard questions: 20 of 20 both ways on both models; text read for a question 41,400 against 23,800 characters on Qwen4 (42 % less), 49,400 against 33,600 on Muse Glimmer 1.5 (32 % less).
@@ -69,6 +91,24 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 ## 2027-01-01 (19:49), by day: **The owner's RTX 4080 SUPER on Strata, measured on the real card.**
 Over the network, one request at a time, no setting touched: 28 of 28, the coding agent 5 of 5, about 120 tokens a second, a code found in 327,744 tokens; one sum with thinking missed.
 The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a second at 12 GB). Two claims of my first draft were wrong and were corrected against the picture and the question before the commit. RESULTS, last section.
+
+## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
+- **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
+- **The documents whole, to Qwen4:** 39 questions right of 40 with today's reader, 40 with the new one. **Searched, as on a small farm** (every passage in the first 8, of 34): 27 then 30 in the question's own files, 26 then 28 in the 15 together.
+- **Faults corrected:** a slide's groups of shapes and SmartArt, and words glued at a line break; Word's text boxes, forms' fields, insertions under review and notes; HTML's entities; no-break spaces, which made Open WebUI's search glue two words.
+- **Kept:** Excel's column names said again every 900 characters at most, a slide's title beside its number, a web page's headings. **Not kept:** Word's headings and tables, tried in three forms; each pushes one question out of the first 8 (D02). The third is a patch beside the bench.
+- **The check of the reader** (`farm/src/pysvc/check_extract.py`, before `docs/spike/runs/extract_check.py`) is now one of the farm's tests; it is skipped where the reader's Python is not installed. Farm's suite after the last change of code: 395 passed, 4 skipped.
+- **A cost:** an Excel sheet with long column names grows (the worst of four: 20,569 to 33,958 characters, 4,909 tokens more for each question).
+- **Not done:** the chain in a real client, a real scan, a farm release.
+
+## 2027-01-01 (19:36), by day: **Strata serves one of three models: Qwen4, Mistral 5 Nano, Muse Glimmer 1.5 30B** (nothing run on a card yet)
+- **Asked** by the owner at 19:03: *"in strata we should be also able to serve mistral nano and muse glimmer"*. Before the measures of [STARTING_PRESETS_PLAN](plans/STARTING_PRESETS_PLAN.md) step 2, so the panel says *Not measured on this kind of card yet* beside the two, and Get started doesn't use them.
+- **Built as Basalt's list:** `strata.js` `LIBRARY` (names and licences from `capacity/basalt.json`), `external.strata.model`, one new route `/lol/admin/strata-model` (download, serve, remove). Each model has an engine of its own, its folder and its mark. A farm with Strata and Qwen4 keeps its files and its exact command (tested word for word).
+- **Read first, in the source of Strata 0.2.48:** the two engines each have a way of writing conversations on the disk, and each a switch. The farm closes both and stops an engine that doesn't say so at its start. Nano refuses a request with a penalty, five people at once, and keeps up to 8 GB of earlier conversations in memory for one person. Glimmer's engine has no way to be told what to leave on the card: the farm tells it a smaller card.
+- **A trap, read there too:** Strata names what it saves of a start from the build and the context. Nano's and Glimmer's builds have the same name (*GSQ-RCO-IQ3_XXS*), so the second would be refused after the first. The farm gives each a name.
+- **Checked:** the new tests red on the code before (9 of the 16 Strata tests, and the panel's own test on the page before), then the whole farm suite: 398 passed, 4 skipped (they want a model file, SearXNG, Python's FastAPI or a vLLM). With a stand-in for Strata: no engine was started, no graphics card used.
+- **Left:** the measures, and the proof on the disk with the real engines.
 
 ## 2027-01-01 (19:29), by day: **the trial of "show me where it is in Windows Settings": no, by Qwen4**
 - **The bar of [COMPUTER_USE_PLAN](plans/COMPUTER_USE_PLAN.md) step 4,** on 60 new questions, asked once, on both models: 21 right rings of 30 or more, 6 or fewer for the 30 things that are not there. Muse Glimmer 1.5: 27 right, 1 wrong, **0** for things not there: it passes. Qwen4: **17** right, 5 wrong, **0** for things not there: it does not. Both must pass, so the trial is failed.
@@ -287,6 +327,19 @@ Three faults that were written down and not corrected.
 - **No button under the name of the model.** In a column under about 550 px (LOL Motion's chat on most screens, a split in LOL Vibe) the name of the model goes to a line of its own, and can be read there. Measured every 10 px from 300 to 900, in LOL Motion, with *System prompt · on* too: nothing covered, nothing outside.
 - **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
 - **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
+
+## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
+
+From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
+
+- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
+- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
+  is dropped by `strata launch --set` with a warning only.
+- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
+- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
+- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
+- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
 
 ## 2027-01-01 (04:35), by night: **LOL Vibe: a link to a file no longer makes a version at every reply** (branch `next-240`, for the version after v0.2.39)
 

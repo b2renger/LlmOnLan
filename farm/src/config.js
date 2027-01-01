@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { z } = require('zod');
+const { LIBRARY: STRATA_MODELS, modelOf } = require('./strata');
 
 const CONFIG_FILENAME = 'lol.config.json';
 // The engines' own default name for the model they serve (llama.cpp, an external server, vLLM). A name an operator gives
@@ -376,6 +377,7 @@ const StrataSchema = z.object({
     // in it (strata.js emptyTmp, removeFiles): never a drive's own `tmp` or `data`.
     root: z.string().min(1).refine((p) => { const r = path.resolve(p); return path.parse(r).root !== r; }, { message: 'Strata needs a folder of its own, not a whole drive.' }),
     port: z.number().int().positive().max(65535).default(8782),   // on 127.0.0.1 only
+    model: z.enum(STRATA_MODELS.map((m) => m.id)).default(STRATA_MODELS[0].id),   // the one it serves, of those set up in `root`; the panel's Serve changes it
 }).strict();
 
 const ExternalSchema = z.object({
@@ -416,7 +418,7 @@ const ExternalSchema = z.object({
     strata: StrataSchema.nullable().default(null),
 }).strict()
     .refine((x) => !(x.basalt && x.strata), { message: 'Basalt and Strata share one place: keep one of the two.' })
-    .refine((x) => !x.strata || x.parallel <= 8, { path: ['parallel'], message: 'Strata answers 8 requests at once at most.' });
+    .refine((x) => !x.strata || x.parallel <= modelOf(x.strata).maxSeats, { path: ['parallel'], message: 'Strata answers 8 requests at once at most, and 4 with Mistral 5 Nano.' });
 
 // vLLM, run BY THE FARM (owner, 2026-10-07; docs/archive/plans/VLLM_MANAGED_PLAN.md): the fourth engine, for many people at
 // once on a big NVIDIA GPU, on Linux or inside WSL2 on Windows. The farm installs it (farm/vllm/install.sh),

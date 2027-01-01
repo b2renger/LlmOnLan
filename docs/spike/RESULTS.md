@@ -23,6 +23,7 @@ Two boxes, the same harness, the same flags:
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
 - a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): the last section;
 - small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
+- a school's documents in French, whole and searched, on 40 questions (2027-01-01): [the bench of documents](#a-schools-documents-in-french-2027-01-01-1746-to-1938);
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
   [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19).
 
@@ -3483,6 +3484,65 @@ Started and asked a short question only: 12 GB with 256K for 2 (10.4 GB); 24 GB 
 - **Two mistakes of these measures, for the next time.** *Count from 1 to 80* is a bad question for a speed: it gave 34 to 77 tokens a second at the same setting, and I first read a drop from 77 to 48 in it. And on Windows a program sees only its own memory on the card:
   what to leave free is counted from the whole card, not from what is free. The first farm run held "8 GB" to 15.
 
+# Strata 0.2.48 beside 0.2.46 (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 03:55-05:18, by night)
+
+**Why:** from 0.2.47 on, Strata writes conversations on the disk, so the farm stayed on 0.2.46. **May it move?** What: Strata 0.2.48 (its launcher and its `q4_lite` engine 0.1.100) beside 0.2.46 (0.1.98 and 0.1.97), the same model
+files, Qwen4 35B Balanced, pictures on, thinking off. **Yes, with two switches of the farm's own:** one that forbids the disk, one that lets the engine choose how much it reads at once.
+
+## What it writes on the disk
+
+The load, the same each time: ten conversations of about 4,300 tokens, two at a time, then the first four again; a card used as one of 8 GB, 32,768 tokens for two people. A short chat would prove nothing: under 1,024 tokens a
+conversation is never set aside, and four stay in the engine's memory. `docs/spike/runs/closed-farm/strata-disk.mjs`.
+
+| The real 0.2.48 | Without the farm's switch | With it |
+|---|---|---|
+| Its engine says, at its start | `SSD tier in …\conversation-spill\…, up to 32768 MiB` | `no SSD tier: the disk is full` |
+| Conversations set aside in memory | 26 | 26 and 25 |
+| Conversations written on the disk | **10** | **0** |
+| What its engine wrote in its whole life (Windows' own count) | **1,790 MB** | **0.1 MB** |
+| On the disk after 35 quiet seconds | **6 files, 1.07 GB** | nothing |
+| After its engine is killed | **6 files, 1.2 GB**, until its server starts another | nothing; the next engine says the same |
+| After a stop | nothing | nothing |
+| The farm's own start | **stopped: its engine did not say that it keeps no conversation on the disk** | serves |
+
+- **The words of the chats were found in no file, in both columns** (4,180 files read, as text and as UTF-16, all that Strata has but the model's own). A kept conversation is numbers: this search alone would have passed the left column. What
+  counts is the list of new files and Windows' count of bytes written.
+- **New or changed files with the switch:** two logs (its engine's, its server's) and one small state file for each process. One state file is locked while it serves; it was read after the stop.
+- **Not searched:** the rest of the computer's disk, but for new folders of its name in the person's profile, ProgramData, the drive's root and the two folders above its own: none. Windows' own memory file (`pagefile.sys`) is not Strata's to control: any program's memory may pass there.
+
+## Its speed and its answers, behind a real farm
+
+In turns: old, new, new, old, then the new one with the farm's second switch. `docs/spike/runs/closed-farm/strata.mjs`, a new text of about 3,300 tokens for each person, then two follow-ups, each figure twice. The first word is the last person's.
+
+| The card has, places | People | | 0.2.46 | 0.2.48 as it comes | 0.2.48 as the farm starts it |
+|---|---|---|---|---|---|
+| 8 GB, 4 places | 1 | first word on a new text | 3.0 / 2.9, 3.0 / 2.9 s | 3.1 / 2.9, 3.0 / 2.9 s | 3.1 / 2.9 s |
+| | | then, tokens a second | 49 / 56, 57 / 52 | 49 / 53, 60 / 59 | 51 / 62 |
+| 8 GB, 4 places | 4 | first word | 14.1 / 14.3, 14.1 / 14.2 s | 14.0 / 14.1, 14.0 / 14.1 s | 14.0 / 14.1 s |
+| | | then, tokens a second each | 18 / 19, 16 / 17 | 15 / 16, 21 / 20 | 20 / 19 |
+| 12 GB, 8 places | 8 | first word | 13.4 / 13.2, 13.4 / 13.2 s | **37.4 / 39.2, 37.6 / 37.3 s** | 13.4 / 13.6 s |
+| | | then, tokens a second each | 12.5 / 13.1, 12.5 / 12.7 | 17.3 / 17.0, 16.7 / 18.2 | 15.6 / 15.3 |
+| 8 GB, 128K for 2 | 1 | 113,632 tokens read and answered | 77.5 s | 77.9 s | 77.7 s |
+| The most the card held | | 8 GB, 4 places | 7,348 and 7,425 MiB | 7,270 and 7,006 | 7,253 |
+| | | 12 GB, 8 places | 9,514 and 9,223 MiB | 9,598 and 8,955 | 9,276 |
+| A start | | | 56 to 63 s | 45 to 51 s | 45 to 50 s |
+| The 28 questions | 1 | answered right | 27 (2026-12-30) | 28 | 28 |
+
+Where a cell holds two pairs, the first was **not alone on the processor** (builds, drawings by software, a client's harness, 04:30 to 04:47, none on the card), and the second was, as the last column. So 128K for two was read alone in the last column only.
+
+- **The slow first word for eight is the new version's own:** the same with the computer quiet. The cause is in the engine's log and in Strata's source (`_with_a2_prefill_default` in `terminal/serve/qwen4_kind.py`). 0.2.46 let the
+  engine choose how much of a question it reads at once (5,632 tokens here); on a card of 12 GB or more; 0.2.48 fixes it at 4,096 when several chats are served, which does not fit, so 1,536: a text is read at 915 tokens a second instead of 2,090.
+  The farm now asks for the engine's choice, as `--set prefill=auto` (3,840 here), and the wait is the old one.
+- **For eight it writes faster than before** (15.5 tokens a second each against 12.7): its engine now drafts ahead for every place.
+- **What 128K for two takes of the card was not read this time:** the script's highest reading still held the run before it, on 12 GB (corrected since). The engine says how much it leaves free once it has started: 87,826 MiB with 0.2.46, as on 2026-12-31 when
+  the whole card was read at 8,143 MiB, and 87,906 with 0.2.48. So the new version should take no more.
+- **Nothing was seen leaving the computer:** 1,176 looks at its programs' connections between 04:20 and 04:58, about one every two seconds, both versions: no address outside, and they listen on 127.0.0.1 only. A shorter connection could be missed; and the watch ended before the last column's
+  runs. It tried `github.com` by itself at a start, as 0.2.46 does; the farm's dead address refused it.
+- **What the new version is told by today's farm also starts the old one:** the two switches were given to 0.2.46 in its last run. A farm that has it already goes on.
+- **On a real card under 12 GB, `prefill=auto` is the farm's choice, not Strata's:** there both versions keep 4,096. Here the card says 96 GB, so 0.2.46 chose for itself in all our measures, those of 2026-12-31 too; on the card held to 8 GB the two ways gave the same.
+- **The farm's setup with the new pins** was run for real in a new folder, but for the model's files: both programs downloaded from the release, checked, unpacked and installed in 127 s.
+- **Not tried:** a real card of 8 or 12 GB, 256K and 1M with this version, the disk proof's killed engine with `prefill=auto` added (the chat, the quiet and the stop were), the 160 short jobs, the French texts, a day of use, its CUDA 12 build, a card older than Blackwell.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
@@ -4971,6 +5031,84 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
 - **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A. Nothing else was drawn for nothing in these films. One case was not measured: when a text is hard to read, the check throws away the looks of that shot and draws them all again, with a ground behind the text.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
+
+## A school's documents in French (2027-01-01, 17:46 to 19:38)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1. The bench: [runs/doc-bench](runs/doc-bench/README.md), with its mark, written at 17:46 before any code of step 1.
+
+**What was asked.** 40 questions on 15 public documents: 4 Word files, 4 Excel, 3 PowerPoint, 2 PDF with text, 1 scanned, 1 web page; 271,552 characters as read. 12 questions are direct, 8 need several passages, 6 several documents, 8 use other words than the text, and 6 have **no answer** there. Each expected answer and its passage were checked in the document.
+
+**Two measures.**
+- **(a) the school's farms:** the documents whole, in the message as Open WebUI 0.14.3 writes it (1,735 to 19,347 tokens), to Qwen4 (on Basalt, spark-59f9), three times each. Right: at least two of three.
+- **(b) a small farm:** the text cut and searched as the client has it done (pieces of 1,024 characters, 100 shared, after a cut at the headings). Found: **every** passage of the question is in the first 8. 34 questions have a passage. Searched in the question's own files, then in the 15 together. The search model is the farm's own, EmbeddingGemma 2 (`embeddinggemma-2-BF16.gguf`, sha256 `68bae29d…44f216`), run on this computer's processor by the farm's llama.cpp (b13368), because the Sparks' needs a key that was not read.
+
+| The reader | (a) right, of 40 | (b) its own files: first 5, **first 8** | (b) the 15 together: first 5, **first 8** |
+|---|---|---|---|
+| farm-v0.0.74 and the order of Word's tables (`main` at 74e20322) | 39 | 21, **27** | 20, **26** |
+| its faults corrected (below) | 40 | 22, **29** | 21, **27** |
+| + Excel: column names said again | | 22, **29** | 22, **27** |
+| + PowerPoint: titles | | 22, **29** | 22, **27** |
+| + HTML: headings. **What is kept** | 40 | 22, **30** | 22, **28** |
+| *not kept:* Word, first form (on the second line) | | 22, **29** | 20, **28** |
+| *not kept:* Word, second form | | 23, **29** | 20, **28** |
+| *not kept:* Word, third form | 40 | 23, **29** | 20, **28** |
+
+- **With the whole text there is almost nothing to gain.** Today's reader: 117 answers right of 120, the six questions without an answer all refused, 18 of 18. The one question wrong is a fault of the reader: a SmartArt drawing that it did not read. Corrected, it is right three times of three. Answers right: 117, then 119 of 120 (D09 from 0 to 3; D03 from 3 to 2, still right by the mark, and its row of the table is the same in both texts: spread).
+- **The gain for a small farm comes from the faults first:** two questions of the three. With 34 questions, +3 and +2 prove no general gain. Read in the pieces: D09 is the drawing that was lost; M06 comes from the headings of the web page, which now begin their own pieces; D03 only went from 9th to 8th, because lines that held nothing but a no-break space are gone and the cuts moved: that one is luck.
+- **The client sends a file of up to 8,000 characters whole on a small farm** (from v0.2.39), and (b) searches them all. Four of the 15 are that small: `freq`, `medi`, `louvre`, `dompub`; 8 of the 34 questions ask only of them, D09 among them. Counted again with these four whole: the same 27, 29 and 30 in the question's own files (not counted again for the 15 together).
+
+**Faults found and corrected** (each red in `farm/src/pysvc/check_extract.py` first):
+- **PowerPoint:** what is inside a group of shapes or a SmartArt drawing was lost; two words on both sides of a line break were glued.
+- **Word:** text boxes, the fields of a form, insertions under review and footnotes were lost.
+- **HTML:** `&nbsp;`, `&eacute;` and the like stayed as code.
+- **All:** Open WebUI's cutter drops a no-break space and glues its two words (« 30 jours » became *30jours*). French puts one before `:`, `;`, `?` and in numbers. The reader now gives an ordinary space.
+
+**Step 1, format by format, by the mark** (kept when nothing gets worse):
+- **Excel, kept.** A table in parts of 900 characters at most, the column names on each. A value and the name of its column are in the same piece for 8 questions of 8; 0 before. No question leaves the first 8. Its cost: the conservatoire's sheet, with long names, goes from 20,569 to 33,958 characters, 4,909 tokens more for each question; the three others, 127 to 492 tokens more. On a small farm, a sheet just under 8,000 characters can pass them with its names repeated, and is then searched in place of sent whole; none of the four does. A question of three values (P06) leaves the first 5, two others enter them.
+- **PowerPoint, kept.** `# Slide 3: its title`. No rank changes.
+- **HTML, kept.** One question more in both searches (M06).
+- **Word, not kept: three forms, the three fail the same way.** 1: headings marked, tables in Markdown in parts with their names again. 2: the headings of short sections in bold, so that no piece holds a heading alone. 3: the second, each table whole. Each wins W04 in its own file and D03 among the 15, and each pushes D02 out of the first 8 of its own file (from 7th to 13th, 13th and 10th). The cut at the headings makes more short pieces (451 to 480 in place of 409), and those that only name the programme come before the table that answers. With the whole text, the third form changes nothing either: D03, on a table whose cells hold several lines, is right twice of three both ways. The patch is kept beside the bench ([word-shape.patch](runs/doc-bench/word-shape.patch)), not applied. Not tried: Word's tables without its headings (the mark allows three forms), and Open WebUI's `CHUNK_MIN_SIZE_TARGET`, which joins short pieces; it is a setting of the client.
+
+**What a small farm still misses** in the question's own files: P02, M01, M04 and W04. Three of them need two passages or two documents at once. For step 2: of the 54 pieces of the charter's PDF, 10 are nothing but the foot of a page; they take two of the first 8 places for P01, one for M06.
+
+**The reading of answers.** 480 verdicts: 390 by a rule (every number, name or date of the expected answer is there), 90 by Muse Glimmer 1.5 on spark-2cb5, which sees the expected answer and neither the text nor which reader gave it. Read again by Claude, one by one: the second reader's 48 different verdicts, none wrong, and 49 of the rule's 219, none wrong; among them every answer it accepted on D02 and D03, where its words are the loosest.
+
+**The scanned PDF.** Its 4 pages were read by Qwen4 on the Spark with the farm's own prompt, since the farm's reader route needs its key. 1,849 of its 1,872 words come back in order; one word is wrong (*internet* for *internat*), and two Roman numerals. It is not a real scan: no public one of a school's kind with an open licence was found, so the Ministry's PDF was printed to grey pictures, a little askew.
+
+**Long thinking.** On D03, where the cells' lines are to be counted, Qwen4 wrote 1,008, 16,028 and 10,254 tokens with the first reader; 1,472, 325 and 321 with the blank lines gone. The middle answer: 327 tokens. Three tries do not prove the cause.
+
+**Not checked:** a real scan; the whole chain in a client (the text goes through Open WebUI's own two functions, fetched at the pin, not through the app); documents above 60,000 characters; a conversation of several turns; another model. The kept formats were asked together with the whole text, but no question mixes two of them, so each is measured alone there too. Answer times are not given: the Spark was shared. Not read by the farm, still: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office file.
+
+## The same documents, PDF: headers, headings and tables (2027-01-01, 19:47 to 21:11)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 2. Its mark was committed at 19:47 and its new questions before any of its code ([doc-bench](runs/doc-bench/README.md)). **One thing of three is kept: the tables.**
+
+**What was added to the bench.** The two PDFs of step 0 have no table, so nothing could show a difference. Two more, public and under the Licence Ouverte, from the Ministry of Agriculture (13 and 18 pages; the signatures' names are taken out): timetables with merged cells, and a table of crosses on a page turned on its side. Six questions on them: 46 in all, 40 with an answer, 17 documents. The true headings of the four PDFs with text are in `headings.json` (181), written by reading the pages.
+
+| The reader | (a) right, of 46 | (b) its own files: first 5, **first 8**, of 40 | (b) the 17 together: first 5, **first 8** | Pieces |
+|---|---|---|---|---|
+| today's (step 1) | 45 | 25, **33** | 25, **31** | 543 |
+| *not kept:* headers and feet removed | 45 | 24, **32** | 24, **30** | 526 |
+| *not kept:* the foot beside the page's label, its number removed | | 26, **33** | 26, **31** | 527 |
+| *not kept:* the foot after the page's text, its number removed | | 24, **32** | 24, **30** | 526 |
+| *not kept:* headings, 1.35 times the text's size (9 wrong) | | 24, **31** | 24, **29** | 561 |
+| *not kept:* the same, a heading of two lines joined, covers and contents left alone (0 wrong) | | 24, **31** | 24, **29** | 550 |
+| *not kept:* the same from 1.25 times (0 wrong) | | 24, **31** | 24, **29** | 554 |
+| **tables as rows. What is kept** | **46** | 24, **33** | 24, **31** | 546 |
+
+- **Headers and feet: not kept, and the reason is worth knowing.** The rule itself is right: a line at the same height on more than half of the pages, alone above or below the text, never under 4 pages, the first page keeping it. 44 lines go in the bench, all of them feet or page numbers (read one by one), and 17 pieces that were nothing but a foot disappear. But the charter's foot says *Commune et CCAS des Lilas – CHARTE INFORMATIQUE*: it is the only thing that tells the search whose text a piece is. Without it, the passage on what an agent gives back when leaving *the mairie des Lilas* (P01) goes from 2nd to 16th. With the foot beside the page's label, two passages come up (P02 from 28th to 3rd, W02 from 7th to 1st), and one goes from 8th to 9th (M06): one question worse, so not kept by the mark. The lead: **a piece that says which document it comes from is found better**. It is not a matter of PDF, and was not tried.
+- **Headings by the size of the letters: not kept.** As WeKnora does it, 9 wrong headings of 39 marked: the entries of a table of contents, and the halves of headings that run over two lines. Corrected (the 40 % rule page by page does it for covers and contents; a first rule, *a line that comes back further on is an entry of the contents*, was only counted, not searched: it also hid three true headings), none wrong: 27 marked from 1.35 times the text's size, 51 from 1.25, of 181 true ones; the two new PDFs, whose headings are in bold at the text's size, get none. The search gets worse all the same, as with Word: each heading cuts, the foot stays in the piece before, and P01 falls to 24th or 25th, M06 to 9th.
+- **Tables: kept.** pymupdf finds them by itself, with nothing to install. The gain is one question, and it is a real one: a table of crosses (D14, on a page turned on its side). Read cell after cell, an empty cell left nothing, and the model said so itself: *les croix des différentes lignes ont perdu leur alignement avec les colonnes*. Right 0 times of 6 with today's reader, **5 of 6** with the rows; the wrong one adds a column. The timetables with merged cells were read right before (D13, D15, P09), and still are. In the search no question leaves the first 8; D14 goes from 1st to 6th, because the table now begins its own piece and its title stays in the piece before. Three forms: the cells as pymupdf gives them, which wrote the same text here but mixes accents and indices elsewhere (*CO , CH , N O 2 4 2* for *CO2, CH4, N2O*); the cells made of the page's own lines, kept; the same without the blank line before the table, which changes no rank. The five tables of the bench were compared with the drawn page, cell by cell: none wrong, no cell lost.
+- **How a table is read.** Each row is a line, `| Projets | X |  |`; the names of the columns are said again when it is longer than 900 characters, as for Excel. The cells are made of the page's own lines, so nothing can be lost: of 1,147 pages of 71 public PDFs of two ministries (three are also in the bench), 415 change and no letter is missing. Left as they are: frames around a text, tables more than half empty (a form to fill in), and a table where one line of the page runs over two cells (24 of 502). Names are only taken as such when they are short, and in bold or around an empty corner. Cost: 45 ms a page; 2 s for a plan of 20,000 lines.
+- **What it gets wrong:** names on two or three lines (merged cells) are rows like the others, without names said again; a table that goes on over the next page has no names there; about twenty times on those 415 pages, a short first row in bold that is not names is taken for them (nothing is lost; it is said again if the table is long).
+
+**Long cells, looked at after the code.** The bench's tables have short cells; the Ministry's programmes, which a school attaches, have long ones (*Thèmes | Notions | Indications*), and there the pieces grow in number: 1,584 to 1,840 on the 415 pages, 197 rows longer than a piece. So two such programmes and six questions, a set apart, their rule committed before they were measured. Searched: 5 of 6 in the first 8 before and after, in their own file and in the two together (L01 2nd to 1st, L04 2nd to 1st, L05 1st to 2nd, L06 missed both ways, 25th to 20th). With the whole text: 18 answers right of 18 before, 18 after. Nothing worse, nothing gained: with six questions, a small difference would not be seen.
+
+**What a small farm still misses** in the question's own files, 7 of 40: P02, M01, M04 and W04 as before, and three of the new ones: P09 (9th, two tables of one page), M07 (21st, two documents) and W09 (16th, other words than the text). With the 17 searched together, D02 (13th) and D03 (17th) too.
+
+**The reading of answers.** 78 new answers by Qwen4 on spark-59f9 for the 46, three for each question whose text is new: 18 on today's reader, 36 without the headers and feet, 18 with the tables; then D14 three more times with each of the two texts. 36 more for the set with long cells. Muse Glimmer 1.5 judged those that no rule could; each of its verdicts here was read again with its answer, none wrong.
+
+**Not checked:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 

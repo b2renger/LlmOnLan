@@ -1,0 +1,76 @@
+diff --git a/farm/src/pysvc/server.py b/farm/src/pysvc/server.py
+index 5eb8e68..a6cab95 100644
+--- a/farm/src/pysvc/server.py
++++ b/farm/src/pysvc/server.py
+@@ -353,6 +353,41 @@ def _render_page(page, workdir, i):
+     return png
+ 
+ 
++def _pdf_lines(page):
++    """The lines of a page's text, in the order of get_text("text"): (text, top, bottom)."""
++    return [("".join(s["text"] for s in l["spans"]), l["bbox"][1], l["bbox"][3])
++            for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b["lines"]]
++
++
++_PAGE_NUMBER = re.compile(r"(?i)\W*(?:page|p\.)?\s*(\d+)(?:\s*(?:/|sur|de|of)\s*\d+)?\W*")
++
++
++def _pdf_repeats(pages):
++    """The headers, the feet and the page numbers: {(page, line)} of what comes back at the same height on most pages, alone
++    above or below the rest. The first page that has it keeps it: nothing that is written is lost. A table's column names, said
++    again on each page, stay: they touch their table. Nothing is judged on fewer than 4 pages."""
++    seen = {}
++    for i, lines in enumerate(pages if len(pages) > 3 else []):
++        for k, (text, top, _) in enumerate(lines):
++            number = _PAGE_NUMBER.fullmatch(text)
++            if text.strip():
++                seen.setdefault(int(number[1]) - i if number else " ".join(text.split()), []).append((i, k, top))
++    again, kept = set(), set()
++    for places in seen.values():
++        height = sorted(top for _, _, top in places)[len(places) // 2]
++        places = [(i, k) for i, k, top in places if abs(top - height) < 5]
++        if 2 * len({i for i, _ in places}) > len(pages):
++            again.update(places)
++            kept.add(min(places))
++    out = set()
++    for i, lines in enumerate(pages):
++        rest = [l for k, l in enumerate(lines) if l[0].strip() and (i, k) not in again]
++        first, last = min((l[1] for l in rest), default=1e9), max((l[2] for l in rest), default=-1e9)
++        out |= {(i, k) for k, (_, top, bottom) in enumerate(lines)
++                if (i, k) in again and (2 * bottom - top < first or 2 * top - bottom > last)}
++    return out - kept
++
++
+ def _extract_pdf(src, filename, workdir, stop=None):
+     """Per page: the embedded text layer when it's substantial (born-digital),
+     vision OCR when it isn't (scanned), and BOTH when a real text layer coexists
+@@ -368,18 +403,25 @@ def _extract_pdf(src, filename, workdir, stop=None):
+         # page-targeted question ("what's on page 5?") actually retrieve that page's
+         # chunks — page numbers otherwise exist only in metadata RAG can't match on.
+         multi = doc.page_count > 1
+-        label = (lambda i, c: f"[Page {i + 1}]\n{c}") if multi else (lambda i, c: c)
+-        for i in range(min(doc.page_count, MAX_PAGES)):
++        label = (lambda i, c: " ".join([f"[Page {i + 1}]", *titles.get(i, [])]) + f"\n{c}") if multi else (lambda i, c: c)
++        pages = [_pdf_lines(doc[i]) for i in range(min(doc.page_count, MAX_PAGES))]
++        repeats, titles = _pdf_repeats(pages), {}
++        for i, k in sorted(repeats):
++            if not _PAGE_NUMBER.fullmatch(pages[i][k][0]):
++                titles.setdefault(i, []).append(pages[i][k][0].strip())
++        for i in range(len(pages)):
+             if stop is not None and stop.is_set():
+                 print(f"document: the client left; stopped after {i} of {doc.page_count} page(s)", flush=True)
+                 raise HTTPException(status_code=499, detail="The client closed the request; extraction stopped.")
+             page = doc[i]
+-            text = page.get_text("text").strip()
++            whole = text = page.get_text("text").strip()
++            if any(p == i for p, _ in repeats):
++                text = "\n".join(l[0] for k, l in enumerate(pages[i]) if (i, k) not in repeats).strip()
+             if OCR_PDF_ENGINE == "text":
+                 mode = "text"
+             elif OCR_PDF_ENGINE == "vision":
+                 mode = "vision"
+-            elif len(text) < PDF_MIN_TEXT_CHARS:   # auto: no real text layer → scanned
++            elif len(whole) < PDF_MIN_TEXT_CHARS:   # auto: no real text layer → scanned
+                 mode = "vision"
+             elif _image_coverage(page) >= PDF_HYBRID_IMG_COVERAGE:
+                 mode = "hybrid"

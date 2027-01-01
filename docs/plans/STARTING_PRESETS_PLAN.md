@@ -45,7 +45,7 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
   *"With ample RAM, the card can cache copies of experts held in RAM (about 270 of 512 a layer on a 32 GB card)"*). Nobody has measured how fast that is. Glimmer can't be split that way: it needs its 19 GB on the card.
 - **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
 
-**On Strata, only Qwen4 was measured.** Strata's own pages (read 2026-12-31, v0.2.47) offer the two others:
+**On Strata, only Qwen4 was measured.** The two others can be chosen in the Strata section since 2027-01-01, not here. Strata's own pages (read 2026-12-31, v0.2.47) offer them:
 
 | | Strata's own words | What is left to know |
 |---|---|---|
@@ -69,8 +69,12 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
    - Nano is under its other name, *NemoChonk*: `NemoChonk-Nano-95B-A7B-Compact.strata` with its drafter, its vision part and its tokenizer, 41 GB in all (`strata_control/nemochonk_family.py`). *Ultra* is 12.5 GB more.
    - Glimmer: ISTA-DASLab's builds, from *IQ2_XS* to *IQ3_S*, 15 to 17 GB with the drafter and the vision part (`glimmer_family.py`).
    - **Each has an engine of its own** (`strata-nemochonk`, `strata-glimmer`), not Qwen4's: two more programs to pin, with their checksums.
-   - **Conversations on the disk:** the control program sends them there for another model only (Hy4). The code of these two engines wasn't read. The run compares the disk before and after, as Strata's own does.
-3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). Only for what step 2 found good.
+   - **Conversations on the disk** (read on 2027-01-01 in the source of 0.2.48; the line before this one said the two engines weren't read, and that only Hy4's went to the disk): each can, by a way of its own, and each has a switch. The farm closes both, and refuses an engine that
+     doesn't say so at its start ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) ▸ *Moving its pin*).
+   - **The builds taken** are GSQ-RCO *IQ3_XXS*, by ISTA-DASLab: 37 GB for Nano, 12.6 for Glimmer, without the drafters. Strata runs this one of Nano since 0.2.48, and it takes 2 to 4 people.
+   **Ready to run** (2027-01-01): [`strata.mjs`](../spike/runs/closed-farm/strata.mjs) and [`strata-disk.mjs`](../spike/runs/closed-farm/strata-disk.mjs) take `STRATA_MODEL`. Tried with the stand-in only.
+3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). **Built on 2027-01-01, before step 2's measures, at the owner's word** (*"in strata we should be also able to serve mistral nano and muse glimmer"*): a choice of three models in the Strata section, and
+   the two new ones say *Not measured on this kind of card yet*. **What is left:** step 2's figures, then those words go, or the model does. Get started's General and Code stay grey on Strata until then.
 4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
 
-**Before the release:** Strata stays at the pinned 0.2.46 (its Qwen4 engine from 0.2.45): 0.2.47 was read on 2026-12-31 and keeps Qwen4's conversations on the disk by default ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) ▸ *Moving its pin*). Then Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.
+**Before the release:** Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.
