@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """doc-bench: how well does a model answer from a school's documents in French? DOCUMENT_SEARCH_PLAN.md, step 0.
 
-40 questions (questions.json) on 15 public documents (sources.json), read by the farm's own reader:
+46 questions (questions.json) on 17 public documents (sources.json), read by the farm's own reader:
   (a) the school's farms: the whole documents go to the model, as Open WebUI sends them. Is the answer right?
   (b) a small farm: the text is cut as Open WebUI cuts it and searched. Is the right passage in the first 5, the first 8?
 
@@ -10,6 +10,7 @@ Run it with the Python of the farm's reader (standard library apart from what se
   PY="<farm>/.extract/venv/Scripts/python.exe" ; W=<a work folder outside the repository>
   $PY -X utf8 -B -I bench.py fetch   $W                     the three files not kept here, and Open WebUI's own two files
   $PY -X utf8 -B -I bench.py read    $W before <pysvc dir> [http://farm:4000/v1]   the last: reads the scanned pages
+  $PY -X utf8 -B -I bench.py headings $W before             the marked headings of the PDFs against headings.json
   $PY -X utf8 -B -I bench.py vectors $W before http://127.0.0.1:48123/v1           the farm's search model (embed.js)
   $PY -X utf8 -B -I bench.py search  $W before [after]      (b), and what changed between two labels
   $PY -X utf8 -B -I bench.py ask     $W before http://farm:4000/v1 [D01,P02]       (a), three times each, two at once
@@ -114,6 +115,17 @@ def read(work, label, pysvc, ocr_url=None):
         print(f"{s['id']:7} {len(out[s['id']]):3} part(s) {sum(map(len, out[s['id']])):7} characters")
     save(os.path.join(work, label, "texts.json"), out)
     check(work, label)
+
+
+def headings(work, label):
+    """Each line marked as a heading in a PDF, against the true headings of its page (headings.json, written by reading it)."""
+    texts, wrong = load(os.path.join(work, label, "texts.json")), 0
+    for d, pages in load(os.path.join(HERE, "headings.json")).items():
+        marked = [(re.match(r"\[Page (\d+)\]", p)[1], l) for p in texts[d] for l in re.findall(r"(?m)^#{1,6} .*", p)]
+        bad = [(n, l) for n, l in marked if norm(l) not in [norm(h) for h in pages.get(n, [])]]
+        wrong += len(bad)
+        print(f"  {d}: {len(marked)} marked, {len(bad)} wrong, of {sum(map(len, pages.values()))} true ones", bad or "")
+    print(f"{label}: {wrong} wrong heading(s)")
 
 
 # ---------------------------------------------------------------- Open WebUI's own cutting and its own context
@@ -227,7 +239,7 @@ def search(work, *labels):
     found = {l: ranks(work, l) for l in labels}
     for l, r in found.items():
         print(f"\n{l}: every passage of the question is there, of {len(r)} questions that have one")
-        for where, words in (("file", "searched in the question's own files"), ("all", "searched in the 15 files together  ")):
+        for where, words in (("file", "searched in the question's own files"), ("all", "searched in all the files together ")):
             print(f"  {words}  first 5: {sum(max(x[where]) <= 5 for x in r.values()):2}   first 8: {sum(max(x[where]) <= 8 for x in r.values()):2}   "
                   + "  ".join(f"{k} {sum(max(r[q['id']][where]) <= 8 for q in QUESTIONS if q['kind'] == k)}/{sum(q['kind'] == k for q in QUESTIONS)}" for k in ("direct", "passages", "documents", "words")))
         cols = [x["column"] for x in r.values() if x["column"] is not None]
@@ -343,6 +355,6 @@ def score(work, *labels):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd not in ("fetch", "read", "check", "vectors", "search", "ask", "judge", "score"):
+    if cmd not in ("fetch", "read", "check", "headings", "vectors", "search", "ask", "judge", "score"):
         sys.exit(__doc__)
     globals()[cmd](*sys.argv[2:])

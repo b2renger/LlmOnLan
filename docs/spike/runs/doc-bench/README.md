@@ -2,10 +2,12 @@
 
 [DOCUMENT_SEARCH_PLAN.md](../../../plans/DOCUMENT_SEARCH_PLAN.md), step 0. Results: [RESULTS.md](../../RESULTS.md).
 
-- `questions.json`: 40 questions. 12 direct, 8 over several passages, 6 over several documents, 8 in other words than the
+- `questions.json`: 46 questions (40 until step 2; the six on the two PDFs with tables were written before its code). 15 direct,
+  9 over several passages, 7 over several documents, 9 in other words than the
   text, 6 with **no answer** in the documents. Each has its expected answer, and the words that mark its passage in its document.
-- `sources.json`: the 15 documents, each with its page, its licence, its address, its sha256 and what was changed in it.
-  Twelve are in `files/`; the three presentations name people on their slides, so they are fetched, not kept.
+- `sources.json`: the 17 documents, each with its page, its licence, its address, its sha256 and what was changed in it.
+  Fourteen are in `files/`; the three presentations name people on their slides, so they are fetched, not kept.
+- `headings.json`: the true headings of the four PDFs with text, page by page.
 - `bench.py`: the runner. Its own first lines say how to run it. `bench.py check` says whether every passage is in the text as read.
 - `word-shape.patch`: Word's headings and tables marked, the third form tried. It did **not** pass the mark below and is not in the
   reader; `git apply` puts it on the reader of 2027-01-01 to measure it again.
