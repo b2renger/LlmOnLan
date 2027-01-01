@@ -273,16 +273,37 @@ def _extract_pptx(path):
     return "\n\n".join(slides)
 
 
+# Open WebUI cuts a text into pieces of 1,024 characters for its search: a longer sheet is given in parts that each fit in one.
+SHEET_PART = 900
+
+
+def _sheet(rows):
+    """A sheet's rows as lines. When its columns have names it is a Markdown table, the names said again at the head of each part."""
+    cells = [["" if v is None else str(v).removesuffix(" 00:00:00").strip() for v in r] for r in rows]   # a date is stored with a midnight
+    full = [sum(map(bool, r)) for r in cells]
+    wide = max((i + 1 for r in cells for i, c in enumerate(r) if c), default=0)
+    # The names: the first line about as full as the fullest (a title above has one cell), mostly words, none said again in its column.
+    n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
+    if n is None or n + 1 == len(rows) or 2 * sum(isinstance(v, str) for v in rows[n]) <= full[n] \
+            or any(a and a == b for r in cells[n + 1:] for a, b in zip(cells[n], r)):
+        return "\n".join(" | ".join(r[:wide]) for r in cells)
+    line = lambda r: "| " + " | ".join(c.replace("|", "\\|").replace("\n", "<br>") for c in r[:wide]) + " |"
+    head = line(cells[n]) + "\n" + "|---" * wide + "|"
+    parts = [head]
+    for row in map(line, cells[n + 1:]):
+        if len(parts[-1]) + len(row) > SHEET_PART and parts[-1] != head and len(head) <= SHEET_PART // 2:
+            parts.append(head)
+        parts[-1] += "\n" + row
+    return "\n".join([*(" | ".join(filter(None, r)) for r in cells[:n]), "", "\n\n".join(parts)])
+
+
 def _extract_xlsx(path):
     import openpyxl
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     parts = []
     for ws in wb.worksheets:
         parts.append(f"# {ws.title}")
-        for row in ws.iter_rows(values_only=True):
-            cells = ["" if v is None else str(v) for v in row]
-            if any(c.strip() for c in cells):
-                parts.append(" | ".join(cells))
+        parts.append(_sheet([r for r in ws.iter_rows(values_only=True) if any(v is not None and str(v).strip() for v in r)]))
     wb.close()
     return "\n".join(parts)
 

@@ -4,6 +4,7 @@
 
 No server, no model, no port, and no file left behind. Run by farm/test/run.js. Every wrong thing is printed; PASS when none.
 """
+import datetime
 import io
 import os
 import sys
@@ -62,6 +63,21 @@ part = docx.opc.part.Part(docx.opc.packuri.PackURI("/word/footnotes.xml"), "appl
 d.part.relate_to(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
 check("Word: everything printed is read", read("form.docx", d.save),
       ["Atelier bois", "Référent : salle 12", "Ouvert le mardi (note : Sauf en août).", "Sous le plan", "Sortie de secours"])
+
+# ---- Excel: the column names are found under a title, and repeated; a date has no midnight; a sheet with no names is left as it is
+parts = lambda lines, head, row: ([l for l in lines if l.startswith("| " + row)], lines.count(head) > 1, max(map(len, "\n".join(lines).split(head))) < 1024)
+x = openpyxl.Workbook()
+x.active.title = "Entrées"
+for row in [["Musées de la ville"], [], ["Musée", "Date", "Entrées"], *([f"salle {r}", datetime.datetime(2025, 1, 1), r] for r in range(1, 61))]:
+    x.active.append(row)
+got = read("sheet.xlsx", x.save)
+check("Excel: the sheet, its title, then its columns", got[:5], ["# Entrées", "Musées de la ville", "| Musée | Date | Entrées |", "|---|---|---|", "| salle 1 | 2025-01-01 | 1 |"])
+check("Excel: the column names are repeated, and every row is there once", parts(got, "| Musée | Date | Entrées |", "salle "),
+      ([f"| salle {r} | 2025-01-01 | {r} |" for r in range(1, 61)], True, True))
+x = openpyxl.Workbook()
+for row in [[1, 2.5], [3, 4]]:
+    x.active.append(row)
+check("Excel: numbers alone name no column", read("numbers.xlsx", x.save), ["# Sheet", "1 | 2.5", "3 | 4"])
 
 # ---- HTML: what a browser shows; and in every format a no-break space is a space (Open WebUI's cutter drops it: "350millions")
 check("HTML: entities are the characters they stand for", read("page.html", lambda b: b.write("<p>Un&nbsp;outil&#39;s &gt; 3</p>".encode())), ["Un outil's > 3"])
