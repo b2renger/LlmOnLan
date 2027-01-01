@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your 4080 with Strata: tested</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 19:49 · <a href="index.html">all the reports</a></p>
+<h1>Your 4080 with Strata: tested</h1>
+<p class="lead">It works well for one person, and it is fast: about 120 tokens a second, 28 of 28 questions, and the coding agent’s five tasks all passed. Its weak point is the one you saw: almost no room is left on the card for Blender, Unreal or Twinmotion.</p>
+</header>
+<main>
+<h2>What I asked it</h2>
+<p>RTX 4080 SUPER, 16 GB, farm 0.0.74, Qwen4 on Strata, one person at a time, 524,288 tokens of context. Asked over the network from 19:39 to 19:47, one request at a time. I touched no setting of the farm.</p>
+<table>
+<tr><th>Asked</th><th>Answer</th></tr>
+<tr><td>A new text of 4,000 tokens</td><td>first word after 1.2 s, then about 120 tokens a second</td></tr>
+<tr><td>The next question in the same chat</td><td>first word after 0.2 to 0.3 s</td></tr>
+<tr><td>Our 28 questions (code, exact answers, tools)</td><td><b>28 of 28</b></td></tr>
+<tr><td>The coding agent: five small projects, once each</td><td><b>5 of 5</b>, 20 to 61 seconds each</td></tr>
+<tr><td>A picture of a table</td><td>its seven objects, all right, in 3 seconds</td></tr>
+<tr><td>A sum to think about: 54 posters, 4 printers</td><td><b>wrong</b>: 4.05 hours. It is 4.2, a poster cannot be shared between two printers</td></tr>
+</table>
+
+<h2>Very long texts</h2>
+<p>A code is hidden at the start of the text and asked for at the end. Found every time.</p>
+<table>
+<tr><th>Length</th><th>First word</th><th>The next question on the same text</th></tr>
+<tr><td>33,000 tokens</td><td>6 s</td><td>0.3 s</td></tr>
+<tr><td>135,000 tokens</td><td>26 s</td><td>0.4 s</td></tr>
+<tr><td>328,000 tokens (a long book or two)</td><td>74 s</td><td>0.5 s</td></tr>
+</table>
+
+<h2>The room on the card</h2>
+<p>Qwen4 held <b>14.3 GB of 16</b>, and up to 15.1 during your film. Blender, Unreal and Twinmotion get what is left: 1 to 2 GB. Strata takes all it can on purpose, to be faster. Two ways out:</p>
+<ol>
+<li><b>Today, nothing to install:</b> on that computer, point the client at the Spark with Qwen4. The card is then free for Blender.</li>
+<li><b>Later:</b> a setting in the farm’s panel, <i>Leave room for other programs</i>. I asked you this evening if I may add it. On our big card held to 8 GB, the same model still wrote about 80 tokens a second, with 32,000 tokens of context. On a real card expect less: see below.</li>
+</ol>
+
+<h2>Our earlier figures were too kind</h2>
+<p>Until today I imitated a small card inside the big one here. That gave 151 to 180 tokens a second for a 12 GB card. Your real 16 GB card gives 120, and it reads a long text in 26 seconds, not 11. Two causes are possible: that computer’s processor and memory, which carry a part of the model, and your longer context, which takes room from the model. To know which, the test would have to run again with a context of 131,072. That setting is yours: tell me if you change it, and I ask the same questions again.</p>
+
+<h2>Not explained</h2>
+<p>During your film the card wrote 64 tokens a second, half of its speed in my tests. I read it twice only, without asking anything.</p>
+
+<h2>Not tested</h2>
+<p>A second person at the same time, an hour of use, and the creative apps open on that computer.</p>
+</main>
+</body>
+</html>

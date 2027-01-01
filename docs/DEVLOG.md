@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
+
+- **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
+- **Installed in this session's scratch folder only:** the command line 3.0.77 (npm, `--ignore-scripts`, its one script read first) and the VS Code extension 4.1.30, never opened. No account, no sign-in, nothing in the home folder or in VS Code.
+- **The six tasks of 31 December, twice on each:** Muse Glimmer 1.5 12 of 12, 146 s in the middle (Claude Code: 12 of 12, 108 s). Qwen4 12 of 12, 133 s, and one more that our guard cut (Claude Code: 8 of 10, 27 s). The Arduino lamp that Qwen4 failed twice with Claude Code is right twice, after five minutes each.
+- **Why it is slower:** the models think longer with it: 27,100 characters a task on Qwen4 against 2,900 with Claude Code and 2,500 with LOL Vibe, 10,600 on Glimmer against 5,300 and 5,900. Likely its instructions, which ask for a long plan; not proved. It also takes about twice the steps, and our guard refused it more commands (40 in 25 runs, 9 in 22 for Claude Code). With `--thinking low` the lamp was right again with a third of the tokens (once).
+- **LOL Vibe's agent on the same six, the same evening** (`main` as built at 01:38, without its window)**:** 12 of 12 on Glimmer (86 s in the middle), 4 of 6 on Qwen4 (43 s, one round): it lost the ball of the sketch, and its lamp counts the bounce of the button when it is let go. Both are there to look at. A few runs, not a ranking.
+- **What it sends:** a first request of 5,700 to 6,100 tokens (Claude Code 13,400; LOL Vibe 4,200 to 4,700), with the folder's path and so the person's name, to the farm. Outside it, `data.cline.bot` at each start, statistics off: its feature switches. All of it was refused, and Cline worked.
+- **A silent farm:** six minutes, then *The operation timed out*. **A full one:** four tries, then the farm's own sentence.
+- **The maker:** accounts closed on 16 December, sign-in ends on 15 January, the team goes to Replit; no commit on `main` since 16 December. The licence stays Apache 2.0, and a farm needs none of its servers.
+- **Two faults of ours on the way:** the guard stopped a run where the program would have said "no such file" (corrected, done again, right), and a first guard was narrower than Claude Code's rules of 31 December (one run, done again).
+- **Not checked:** the panel in VS Code, a Mac, several people at once, a farm that is really full. One computer takes one seat; with two helpers it asked three requests at once. **Left for the session:** item 7 of the plans, and the line "(read, not tried)" in the report of 31 December.
+
+## 2027-01-01 (19:49), by day: **The owner's RTX 4080 SUPER on Strata, measured on the real card.**
+Over the network, one request at a time, no setting touched: 28 of 28, the coding agent 5 of 5, about 120 tokens a second, a code found in 327,744 tokens; one sum with thinking missed.
+The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a second at 12 GB). Two claims of my first draft were wrong and were corrected against the picture and the question before the commit. RESULTS, last section.
+
 ## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
 - **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
 - **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
@@ -18,6 +35,14 @@ commit so the history records that a feature was tested + documented before it w
 - **The check of the reader** (`farm/src/pysvc/check_extract.py`, before `docs/spike/runs/extract_check.py`) is now one of the farm's tests; it is skipped where the reader's Python is not installed. Farm's suite after the last change of code: 395 passed, 4 skipped.
 - **A cost:** an Excel sheet with long column names grows (the worst of four: 20,569 to 33,958 characters, 4,909 tokens more for each question).
 - **Not done:** the chain in a real client, a real scan, a farm release.
+
+## 2027-01-01 (19:29), by day: **the trial of "show me where it is in Windows Settings": no, by Qwen4**
+- **The bar of [COMPUTER_USE_PLAN](plans/COMPUTER_USE_PLAN.md) step 4,** on 60 new questions, asked once, on both models: 21 right rings of 30 or more, 6 or fewer for the 30 things that are not there. Muse Glimmer 1.5: 27 right, 1 wrong, **0** for things not there: it passes. Qwen4: **17** right, 5 wrong, **0** for things not there: it does not. Both must pass, so the trial is failed.
+- **The guesses are gone on both models** (0 of 30, the ten hard ones too), by asking first what the thing is, then for the number, by the names alone, in one request without a picture. What is left is the contrary: Qwen4 calls real settings the work of a program (5), gives no number (3) or names another entry (5).
+- **The plan's present rule** (form and picture agree), on the same 60: Qwen4 19 right and 2 for things not there, Glimmer 11 and 3. It fails on both. The form alone comes nearest with Qwen4: 26 right, 7 for things not there.
+- **The order kept:** 14 ways on the 60 old questions, two more on five of them (102 rules counted), then one way, the 60 new questions and the pass mark committed (`7f4b3f7a`), then the first new question. The new ones were written by an agent that knew neither the ways nor any answer. The way chosen had 30 of 30 on the old ones with both models: the old ones flattered it.
+- **Found on the way: with a JSON schema, Muse Glimmer 1.5 does not think,** and fills the words with *"??"* or *"none"*. The same words, with the JSON asked for in the text: 30 right of 30 old ones in place of 26, 4 to 6 s in place of 1.4. LOL Vibe's `ask` (the Computer's boxes) sends a schema: not measured there. The question in the Docs sends one too, and was measured with it on 2026-12-31: 20 of 20 with Glimmer on the whole text. It was not compared with the same question without a schema.
+- No product code, no window, no driver. Files: `docs/spike/runs/show-and-tell/settings-*`; the results, the misses word for word and what was not measured: the end of [COMPUTER_USE_2026-12-31](research/COMPUTER_USE_2026-12-31.md).
 
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
@@ -402,6 +427,18 @@ Found by the session that measures the films, in the real client on this compute
 - **Also in v0.2.38,** for a new film: the language of its page decides the words of the player, the figures' comma and the language the faults are written in, unless the agent changed it.
 - **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
 - **Not checked:** a Mac in French, a computer whose first language is neither.
+
+## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
+
+The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
+
+- **The red:** run 53169055597, harness 530 of 531: `k51-s`, *"not free before the agent has answered"*.
+- **The cause is ours.** At the end of the agent's reply, LOL Motion said *free* before it had read the agent's new list of shots. For that moment it held the old list: a shot saved then (a ComfyQ picture that lands) **could** write the old list over the agent's. Seen here 2 times of 2 by reading the film 400 ms slower; the writing over itself was not reproduced. It was older than this version's other changes: the build kept as a way back (`74e20322`) has the same line.
+- **Corrected** (`01cdab4a`, `bd6babae`, `3e4ce0bd`, read by the advisor, who found two weak points in my first correction): free only once the list is read; a reading that fails does not lock the panel; while it is read, the farm's tick loads no page; a request that leaves meanwhile keeps the panel at work. `k51-s` now reads the film slowly and plays the farm's tick in that gap.
+- **A second red, in the harness this time:** `k60-b` failed 3 times of 14 when it ran just after a scenario of a film. LOL Motion's first page opens narrow and takes its width about 50 ms later, so the test's press fell beside the button. The harness now waits until the panel stands still: 20 of 20. It does not explain `k60` ("the film never checked"), which stays open.
+- **On GitHub's three Macs, the corrected code (run 53175168553):** `k51-s` 48 of 48, the pair `k53` + `k60-b` 30 of 30 each, `k61-d` 30 of 30, `k61-a` 24 of 24.
+- **Here, on the corrected code:** 2,623 units, one left out, lint; the 37 film scenarios, 37 of 37, drawn by the processor; the package built.
+- **Left before a release:** the whole run on GitHub's Mac (53175119963), then the whole harness, the release check and the old data folder with the graphics card, once ComfyQ's work is off it, and the owner's go for the corrected build.
 
 ## 2026-12-31 (22:32-23:35) and 2027-01-01 (01:36-02:31), by night: **a scene for a Quest headset: the skill `webxr-quest`** (branch `skill-webxr`, for v0.2.39)
 

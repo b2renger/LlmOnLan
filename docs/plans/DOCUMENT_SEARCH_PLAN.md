@@ -1,6 +1,6 @@
 # Better answers from a person's documents
 
-Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. The rest of this page is not. Whether people attach whole knowledge bases was not answered: taken as *only files*. Nothing is built yet. (Two faults found on the way are already corrected: see *Already done*.)
+Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. **And, 2027-01-01 (18:53), for steps 3, 4 and 5**: *"yes for very large collections yes, but we need a switch not for a class but for individuals"* (step 4, so step 3 before it), *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"* (step 5, [its plan](EXPLORE_DOCUMENTS_PLAN.md)). **Steps 0 and 1 are done** (2027-01-01, on the branch of farm v0.0.75, [the page](../reports/2027-01-01-1947-forty-questions-in-french-on-documents.html)): with the whole text 39 then 40 right of 40, searched 27 then 30 found of 34; nine faults of the reader corrected; Excel, PowerPoint and web pages keep their shape; **Word’s headings and tables did not pass**, in three forms, and are not in. Step 2 (PDF) is being built.
 
 The owner, 2026-12-31 22:28: *"have a look at weknora … see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent"*.
 The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). In short: not the product, not its agent, its ideas.
@@ -26,8 +26,8 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 | **1** | **The farm's reader keeps the shape.** Word: headings marked, tables as tables. Excel: the column names repeated every few rows. Then PowerPoint's titles and HTML's headings | S | The bench is better by more than three questions, or the same with nothing worse |
 | **2** | **PDF:** headings from the size of the letters, tables, repeated headers removed. If more than 40 % of the lines look like headings, none is marked (WeKnora's rule) | M | The same, and no wrong heading in the bench's PDFs |
 | **3** | **A knowledge base too big for the room is searched instead of failing.** It changes the owner's choice of 2026-11-20 (whole documents), so: measure, then ask | S to write, M to measure | The measure is in front of the owner |
-| **4** | **A reranker on the farm:** a small model that reads the question with thirty passages and keeps the best eight. The question and the passages would go to it, kept nowhere: **a new sentence in the privacy page, the owner's yes**. Only after step 3 | M | The bench says it is worth its memory beside the main model |
-| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only at first, which sends nothing new | L | Its own plan |
+| **4** | **A reranker on the farm:** a small model that reads the question with thirty passages and keeps the best eight. The question and the passages would go to it, kept nowhere: **a new sentence in the privacy page, shown to the owner before it ships**. Off at first, behind a switch for one or a few people, not for a class (owner, 2027-01-01). Only after step 3 | M | The bench says it is worth its memory beside the main model |
+| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only at first, which sends nothing new. Approved, plan and build (owner, 2027-01-01) | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
 
 With 40 questions, one question is 2.5 points: a difference of two or three proves nothing.
 
@@ -38,7 +38,7 @@ The server for many people with its accounts, the graph, the wiki written by its
 ## Questions for the owner
 
 1. **Steps 0 and 1?** Recommended: yes. Nothing new leaves the computer.
-2. **Do people attach whole knowledge bases, or only files?** Without an answer: only files, and the plan stops after step 2.
+2. **Do people attach whole knowledge bases, or only files?** Answered on 2027-01-01: very large collections are wanted, for individuals. Steps 3 and 4 follow steps 1 and 2.
 3. **Documents for the bench:** public ones (default), because the repository is public.
 
 ## Not known
