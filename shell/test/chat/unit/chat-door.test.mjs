@@ -88,7 +88,7 @@ export default (/** @type {any} */ test) => {
 
   test('not there yet, not signed in, too slow: the switch stays, and the answer says that it was not looked in', async () => {
     for (const w of [owui({ gone: true }), owui({ status: 401 }), owui({ status: 500 }), { page: () => new Promise(() => {}) }]) {
-      const d = door(w, 30); const r = await d.ready(); assert.deepEqual([r.ok, r.changed, r.message], [false, false, C.WAITS]);
+      const d = door(w, 30); const r = await d.ready(); assert.deepEqual([r.ok, r.changed, r.message], [false, false, C.NOT_YET]);
       const text = await d.search('budget'); assert.match(text, /does not answer now/); assert.match(text, /do not say that it is not there/); assert.doesNotMatch(text, /Nothing in LOL Chat/);
     }
     const late = owui({ gone: true }); const d = door(late); await d.ready(); late.o.gone = false; assert.equal((await d.ready()).ok, true, 'asked again once it is there');
@@ -133,7 +133,7 @@ export default (/** @type {any} */ test) => {
       await w.folder(); const both = w.d.mark(KEY); assert.match(both, /^[0-9a-f]{16}\+chat$/); assert.deepEqual(D.whereOf(both), { folder: true, chat: true }); w.again(); assert.equal(w.d.mark(KEY), both, 'after a restart');
       assert.deepEqual(await w.d.forget(KEY), { ok: true }); assert.equal(w.d.mark(KEY), 'chat', 'the folder is forgotten, the switch stays'); assert.deepEqual(fs.readdirSync(w.at(KEY)), ['chat.json']);
       assert.deepEqual(await w.d.chat(KEY, false), { ok: true }); assert.equal(w.d.mark(KEY), ''); assert.deepEqual(D.whereOf(''), { folder: false, chat: false });
-      w.w.o.status = 503; w.again(); const no = await w.d.chat(KEY, true); assert.deepEqual([no.ok, no.message], [false, C.WAITS]); assert.equal(w.d.mark(KEY), '');
+      w.w.o.status = 503; w.again(); const no = await w.d.chat(KEY, true); assert.deepEqual([no.ok, no.message], [false, C.NOT_YET]); assert.equal(w.d.mark(KEY), '');
       assert.equal((await w.d.chat('../x', true)).ok, false);
     } finally { w.done(); }
   });
