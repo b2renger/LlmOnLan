@@ -21,8 +21,9 @@ function refused(g, a) {
     const missing = of(true).filter((/** @type {any} */ i) => i.required && !files[i.key]); return missing.length ? `Still missing: ${missing.map((/** @type {any} */ i) => `${i.label} (${i.key})`).join(' · ')}. Upload it and pass the reference in “files”.` : String(a.name || '').trim() ? '' : 'A name is needed: ask the person for the name to book under (it is shown on the queue).';
 }
 
-async function standIn(/** @type {{picture: Buffer, film: Buffer}} */ { picture, film }) {
-    const servers = ALL.list.machines.map(() => http.createServer()); await Promise.all(servers.map((s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(null)))));
+/** `port`: of its first machine, the others follow; without it, any that is free. */
+async function standIn(/** @type {{picture: Buffer, film: Buffer, port?: number}} */ { picture, film, port = 0 }) {
+    const servers = ALL.list.machines.map(() => http.createServer()); await Promise.all(servers.map((s, i) => new Promise((r) => s.listen(port && port + i, '127.0.0.1', () => r(null)))));
     const hosts = servers.map((s) => `127.0.0.1:${/** @type {any} */ (s.address()).port}`);
     const q = makeStandIn(picture, { hosts: Object.fromEntries(ALL.list.machines.map((m, i) => [m.machine, hosts[i]])), made: { png: picture, mp4: film } });
     /** `now`: where every job is (null: done; { refuse: 'why' }: it takes no job). `calls`: the tools asked for, and the files received. `ready`: it has its ready-made cards too (fixtures/comfyq-ready-cards.json), all, or those whose id has this in it; `lost`: the inputs they have no more. */
@@ -43,7 +44,8 @@ async function standIn(/** @type {{picture: Buffer, film: Buffer}} */ { picture,
     servers.forEach((s, i) => s.on('request', async (req, res) => {
         const parts = []; for await (const c of req) parts.push(c); const body = Buffer.concat(parts);
         const json = (/** @type {any} */ o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-        if (req.url === '/mcp') { const r = JSON.parse(body.toString()); return json({ jsonrpc: '2.0', id: r.id, result: r.method === 'initialize' ? HELLO.hello : r.method === 'tools/list' ? HELLO.tools : r.method === 'tools/call' ? answer(r) : {} }); }
+        if (req.url === '/federation/self') { const m = ALL.list.machines[i]; const [, at] = hosts[i].split(':'); return json({ v: 1, id: m.machine, name: m.name, mode: 'student', apiPort: Number(at), servedWorkflows: [...ALL.list.cards, ...READY.list].filter((/** @type {any} */ c) => c.machine === m.name).map((/** @type {any} */ c) => ({ id: c.card.split('@')[0], title: c.title, summary: c.does, category: c.kind })) }); }      // what a farm reads
+        if (req.url === '/mcp') { /** @type {any} */ let r; try { r = JSON.parse(body.toString()); } catch { res.writeHead(400); return res.end(); } return json({ jsonrpc: '2.0', id: r.id, result: r.method === 'initialize' ? HELLO.hello : r.method === 'tools/list' ? HELLO.tools : r.method === 'tools/call' ? answer(r) : {} }); }
         const sent = req.url === '/upload' ? { body: await new Response(body, { headers: { 'content-type': String(req.headers['content-type']) } }).formData() } : {};
         if (sent.body) { const f = /** @type {any} */ (sent.body.get('file')); me.calls.push({ name: 'upload', a: { file: f.name, size: f.size, machine: i } }); }
         const r = await q.other(`http://${hosts[i]}${req.url}`, sent); const out = Buffer.from(await r.arrayBuffer());

@@ -34,12 +34,12 @@ async function stop({ pid, root }) {
     await sleep(1500); fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); fs.rmSync(LEFT, { force: true });
 }
 
-/** Where a thing is, when a person could press it: seen, and nothing over it. Runs in the page. */
-const WHERE = (s, x) => {
+/** Where a thing is, when a person could press it: seen, and nothing over it. `still`: where it is now, nothing scrolled. Runs in the page. */
+const WHERE = (s, x, still) => {
     const roots = [document, ...[...document.querySelectorAll('*')].map((e) => e.shadowRoot).filter(Boolean)];      // the film's player draws its buttons in one
     for (const root of roots) for (const e of root.querySelectorAll(s)) {
         if (x && !e.textContent.trim().includes(x) && e.getAttribute('aria-label') !== x) continue;
-        e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue;
+        if (!still) e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue;
         const top = root.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (top && (e.contains(top) || top.contains(e) || top.closest('label') === e.closest('label') && e.closest('label'))) return [r.x, r.y, r.width, r.height];
     }
     return null;
@@ -92,6 +92,7 @@ async function guest(match, type) {
         let chat = null; const owui = async () => (chat = chat || await page(/^http:\/\/(127\.0\.0\.1|localhost):/, 'webview'));
         /** Where a thing is in the window; oat: in Open WebUI's page, which starts under our bar. */
         const at = (sel, text = '') => w.until(WHERE, 5000, sel, text);
+        const seen = (sel) => w.ev(WHERE, sel, '', true);
         const oat = async (sel, text = '') => { const o = await owui(); const [x, y, wd, ht] = await o.until(WHERE, 5000, sel, text); const [ox, oy] = await at('#owui'); return [x + ox, y + oy, wd, ht]; };
         /** The page of a project or of a film, in its frame: its own clicks, and where its things are in the window. */
         const inFrame = async (frameSel) => { const p = await page(/^http:\/\/(127\.0\.0\.1|localhost):\d+\//, 'iframe'); return { p, at: async (sel, text = '') => { const [x, y, wd, ht] = await p.until(WHERE, 8000, sel, text); const [ox, oy] = await w.ev((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y]; }, frameSel); return [x + ox, y + oy, wd, ht]; } }; };
@@ -100,7 +101,7 @@ async function guest(match, type) {
         const shoot = async (id, rings, how = {}) => {
             if (chat) await chat.ev(dress, [['AN-A6000PRO', 'Studio'], ['AN-A6000', 'Studio']]);
             await w.ev(dress, [['127.0.0.1', '10.10.16.5'], ['AN-A6000PRO', 'Studio'], ['AN-A6000', 'Studio'], ['fake-ollama:1b', 'assistant'], ['external · ', ''], [left.root, 'C:\\Users\\you'], ...(how.dress || [])]);
-            await w.ev((rs) => { document.getElementById('docs-rings')?.remove(); if (document.activeElement && document.activeElement.matches('.viewseg-btn')) document.activeElement.blur(); const box = document.createElement('div'); box.id = 'docs-rings'; box.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none'; for (const [n, [x, y, wd, ht]] of rs) { const r = document.createElement('div'); r.style.cssText = `position:absolute;left:${x - 4}px;top:${y - 4}px;width:${wd + 8}px;height:${ht + 8}px;border:3px solid #e8590c;border-radius:10px;box-sizing:border-box`; const b = document.createElement('span'); b.textContent = n; b.style.cssText = `position:absolute;${x > 24 ? 'left:-15px' : 'right:-15px'};${y > 24 ? 'top:-15px' : 'bottom:-15px'};min-width:24px;height:24px;border-radius:12px;background:#e8590c;color:#fff;font:700 14px/24px system-ui;text-align:center`; r.append(b); box.append(r); } document.body.append(box); }, rings);
+            await w.ev((rs) => { document.getElementById('docs-rings')?.remove(); if (document.activeElement && document.activeElement.matches('.viewseg-btn')) document.activeElement.blur(); const box = document.createElement('div'); box.id = 'docs-rings'; box.popover = 'manual'; box.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:visible;pointer-events:none'; for (const [n, [x, y, wd, ht], low] of rs) { const r = document.createElement('div'); r.style.cssText = `position:absolute;left:${x - 4}px;top:${y - 4}px;width:${wd + 8}px;height:${ht + 8}px;border:3px solid #e8590c;border-radius:10px;box-sizing:border-box`; const b = document.createElement('span'); b.textContent = n; b.style.cssText = `position:absolute;${x > 24 ? 'left:-15px' : 'right:-15px'};${y > 24 && !low ? 'top:-15px' : 'bottom:-15px'};min-width:24px;height:24px;border-radius:12px;background:#e8590c;color:#fff;font:700 14px/24px system-ui;text-align:center`; r.append(b); box.append(r); } document.body.append(box); box.showPopover(); }, rings);
             const [W, H] = await w.ev(() => [innerWidth, innerHeight]); let clip = how.crop;
             if (!clip && !how.all && rings.length) {
                 const x0 = Math.min(...rings.map(([, r]) => r[0])) - 28; const y0 = Math.min(...rings.map(([, r]) => r[1])) - 28; const x1 = Math.max(...rings.map(([, r]) => r[0] + r[2])) + 28; const y1 = Math.max(...rings.map(([, r]) => r[1] + r[3])) + 28;
@@ -120,7 +121,7 @@ async function guest(match, type) {
             const t = say.find((x) => x.id === id); const words = t.steps.filter(Array.isArray).map((s) => s[1].fr);
             // as a person who starts again: nothing left open by the tutorial before
             await w.ev(() => { for (const b of document.querySelectorAll("#prefs-close")) if (!document.querySelector("#prefs-backdrop").classList.contains("hidden")) b.click(); document.body.click(); });
-            try { await S.scenes[id]({ w, owui, page, shoot: (rings = [], how) => shoot(id, rings, how), words, sleep, view, at, oat, inFrame, pick, inMain, files: path.join(__dirname, 'files') }); } catch (e) { bad += 1; console.log(`${id}  NOT TAKEN: ${String(e.message).slice(0, 500)}`); await w.cdp.send('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(os.tmpdir(), `lol-docs-${id}.png`), Buffer.from(r.data, 'base64'))).catch(() => {}); }
+            try { await S.scenes[id]({ w, owui, page, shoot: (rings = [], how) => shoot(id, rings, how), words, sleep, view, at, seen, oat, inFrame, pick, inMain, files: path.join(__dirname, 'files'), farm: () => get(`http://${arg('farm').includes(':') ? arg('farm') : `127.0.0.1:${arg('farm')}`}/lol/self`) }); } catch (e) { bad += 1; console.log(`${id}  NOT TAKEN: ${String(e.message).slice(0, 500)}`); await w.cdp.send('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(os.tmpdir(), `lol-docs-${id}.png`), Buffer.from(r.data, 'base64'))).catch(() => {}); }
         }
     } finally { if (!has('keep') && !has('attach')) await stop(left); }
     if (process.argv.includes('--stop')) await stop(left);

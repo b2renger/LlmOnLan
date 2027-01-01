@@ -2,11 +2,14 @@
 // A stand-in ComfyQ for the Docs' pictures and for a walk by hand: two machines on this computer that answer as ComfyQ's own
 // code does (docs/spike/runs/owui_comfyq_files_set.js), take a file, "make" a picture and a film given here, and book nothing
 // anywhere. Give both addresses to a scratch farm: "comfyq": { "enabled": true, "hosts": ["127.0.0.1:4611", "127.0.0.1:4612"] }.
-//   node test/docs-pictures/comfyq.cjs <port> <picture.png> <film.mp4>
+//   node test/docs-pictures/comfyq.cjs <port> <picture.png> <film.mp4> [--ready]      with its ready-made cards too (scene "film-card")
 const fs = require('fs'); const http = require('http'); const path = require('path');
 const { ALL, makeStandIn } = require('../../../docs/spike/runs/owui_comfyq_files_set.js');
 const HELLO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'spike', 'runs', 'comfyq_cards_2026-12-30.json'), 'utf8')).own;
 const [base, picture, film] = [Number(process.argv[2] || 4611), process.argv[3], process.argv[4]];
+if (process.argv.includes('--ready')) void require('../comfyq-standin.cjs').standIn({ picture: fs.readFileSync(picture), film: fs.readFileSync(film), port: base }).then((s) => { s.ready = true; console.log(`its ready-made cards, on ${s.hosts.join(' and ')}`); });
+else start();
+function start() {
 const machines = ALL.list.machines.map((m, i) => ({ ...m, port: base + i }));
 const q = makeStandIn(fs.readFileSync(picture), { hosts: Object.fromEntries(machines.map((m) => [m.machine, `127.0.0.1:${m.port}`])), made: { mp4: fs.readFileSync(film), png: fs.readFileSync(picture) } });
 for (const m of machines) {
@@ -20,4 +23,5 @@ for (const m of machines) {
         const r = await q.other(`http://127.0.0.1:${m.port}${req.url}`, sent); const out = Buffer.from(await r.arrayBuffer());
         res.writeHead(r.status, { 'content-type': r.headers.get('content-type'), 'content-length': out.length }); res.end(out);
     }).listen(m.port, '127.0.0.1', () => console.log(`${m.name} on 127.0.0.1:${m.port}`));
+}
 }
