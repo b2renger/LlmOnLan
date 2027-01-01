@@ -1,6 +1,6 @@
 # Better answers from a person's documents
 
-Status: proposed, 2026-12-31. Waits for the owner. (Two faults found on the way are already corrected: see *Already done*.)
+Status: approved by the owner, 2027-01-01 (17:16), for two things only: the test in French (about 40 questions on public documents), then the farm’s reading of Word, Excel and PDF files. The rest of this page is not. Whether people attach whole knowledge bases was not answered: taken as *only files*. Nothing is built yet. (Two faults found on the way are already corrected: see *Already done*.)
 
 The owner, 2026-12-31 22:28: *"have a look at weknora … see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent"*.
 The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). In short: not the product, not its agent, its ideas.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing page</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eee; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px; flex-wrap: wrap; }
+  canvas { display: block; margin: 0 auto; background: #fff; cursor: crosshair; touch-action: none; }
+  input[type=color] { width: 40px; height: 30px; border: none; padding: 0; cursor: pointer; }
+  button { padding: 6px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <input type="color" id="color" value="#000000" title="Colour">
+  <label>Size <input type="range" id="size" min="1" max="60" value="4"></label>
+  <span id="sizelbl">4 px</span>
+  <button id="undo">Undo</button>
+  <button id="clear">Clear</button>
+  <button id="save">Save</button>
+</header>
+<canvas id="pad"></canvas>
+<script>
+const canvas = document.getElementById('pad');
+const ctx = canvas.getContext('2d');
+const colorEl = document.getElementById('color');
+const sizeEl = document.getElementById('size');
+const sizelbl = document.getElementById('sizelbl');
+
+function resize() {
+  // keep the drawing when resizing the window (ponytail: snapshot before clear, restore after)
+  const snap = canvas.width ? ctx.getImageData(0, 0, canvas.width, canvas.height) : null;
+  canvas.width = Math.min(innerWidth - 20, 1200);
+  canvas.height = Math.min(innerHeight - 90, 800);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (snap) ctx.putImageData(snap, 0, 0);
+}
+resize();
+addEventListener('resize', resize);
+
+// Undo: one snapshot per stroke. ponytail: cap at 30 ImageData snapshots (~memory ceiling), enough for any doodle session.
+const history = [];
+const MAX_HISTORY = 30;
+
+canvas.addEventListener('pointerdown', e => {
+  history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  if (history.length > MAX_HISTORY) history.shift();
+  drawing = true;
+  ctx.beginPath();
+  ctx.moveTo(x(e), y(e));
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drawing) return;
+  ctx.lineTo(x(e), y(e));
+  ctx.stroke();
+});
+canvas.addEventListener('pointerup', () => drawing = false);
+
+let drawing = false;
+const x = e => e.offsetX, y = e => e.offsetY;
+ctx.lineCap = ctx.lineJoin = 'round';
+
+function applyStyle() {
+  ctx.strokeStyle = colorEl.value;
+  ctx.lineWidth = +sizeEl.value;
+  sizelbl.textContent = sizeEl.value + ' px';
+}
+colorEl.oninput = sizeEl.oninput = applyStyle;
+applyStyle();
+
+document.getElementById('undo').onclick = () => {
+  if (history.length) ctx.putImageData(history.pop(), 0, 0);
+};
+document.getElementById('clear').onclick = () => {
+  history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+};
+document.getElementById('save').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'drawing.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, 2027-01-01 11:39: where each thing you asked for stands</title>
+<meta name="date" content="2027-01-01T11:39">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+.scroll + p { margin-top: .9rem; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+.num { text-align: right; white-space: nowrap; }
+.wide { width: min(74rem, calc(100vw - 2.5rem)); margin-left: 50%; transform: translateX(-50%); }
+.map { display: grid; gap: .8rem; }
+.map .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+.map .box { padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.map .box b { display: block; font-size: 1.05rem; }
+.map .box span { color: var(--soft); font-size: .92rem; line-height: 1.45; display: block; }
+.map .later { border-style: dashed; }
+.map .shared { border-color: var(--link); }
+.map .join { text-align: center; color: var(--soft); font-size: .92rem; }
+/* The drawing of the tab: LlmOnLan's own colours (tokens.css, dark). */
+.tab { background: #09090b; color: #e4e4e7; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; font: 13px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+.tab .top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #27272a; flex-wrap: wrap; }
+.tab .seg { display: flex; flex-wrap: wrap; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+.tab .seg i { font-style: normal; padding: .3rem .75rem; color: #a1a1aa; }
+.tab .seg i.on { background: #27272a; color: #fafafa; }
+.tab .farm { margin-left: auto; color: #a1a1aa; }
+.tab .farm::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: .4rem; }
+.tab .body { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 17rem; }
+.tab .col { padding: .8rem; min-width: 0; }
+.tab .col + .col { border-left: 1px solid #27272a; }
+.tab h4 { margin: 0 0 .6rem; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+.tab h4 small { color: #a1a1aa; font-weight: 400; }
+.tab .shot { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .1rem .65rem; padding: .5rem; border: 1px solid #27272a; border-radius: 9px; background: #18181b; margin-bottom: .5rem; }
+.tab .shot.on { border-color: #a1a1aa; }
+.tab .shot img, .tab .shot .none { grid-row: span 3; width: 4.6rem; height: 2.6rem; border: 0; border-radius: 5px; object-fit: cover; }
+.tab .none { display: grid; place-items: center; background: #27272a; color: #a1a1aa; font-size: 11px; }
+.tab .shot p, .tab .say { margin: 0; color: #a1a1aa; font-size: 12px; }
+.tab .shot em { font-style: normal; color: #e4e4e7; font-size: 11.5px; }
+.tab .big { width: 100%; border: 0; border-radius: 9px; aspect-ratio: 16 / 9; object-fit: cover; }
+.tab .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .5rem 0; }
+.tab .strip img { border: 0; border-radius: 4px; }
+.tab .line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .6rem; }
+.tab .btn { padding: .34rem .7rem; border: 1px solid #27272a; border-radius: 8px; background: #1f1f23; }
+.tab .btn.main { background: #71717a; border-color: #71717a; color: #fafafa; }
+.tab .say { padding: .55rem .65rem; border: 1px solid #27272a; border-radius: 9px; margin-bottom: .5rem; }
+.tab .say.me { background: #27272a; color: #e4e4e7; }
+@media (max-width: 60rem) { .tab .body { grid-template-columns: 1fr; } .tab .col + .col { border-left: 0; border-top: 1px solid #27272a; } }
+.tab .menu { display: inline-block; padding: .3rem; border: 1px solid #52525b; border-radius: 9px; background: #18181b; }
+.tab .menu span { display: block; padding: .28rem .6rem; border-radius: 6px; }
+.tab .menu span.on { background: #27272a; color: #fafafa; }
+.tab .menu small { color: #a1a1aa; font-size: 11.5px; }
+.tab .badge { font-size: 11px; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 6px; padding: 0 .35rem; }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2027-01-01T11:39">Friday, 1 January 2027, 11:39</time>. The one before: <a href="summary-2027-01-01-0648.html">this morning at 06:48</a>.</p>
+<h1>Client v0.2.39 waits for one more correction</h1>
+<p>Everything you said yes to on 31 December for this version is made, and passes every check on this computer. On GitHub’s Mac, the last round of checks found one more fault of ours. It is rare, loses no file, and is in the code of the version you have too. Its correction is written, and passes every check here too. It has not been on that Mac yet, so I do not offer the version today.</p>
+<nav><a href="#asks">Your asks</a> <a href="#measured">The figures</a> <a href="#know">What you should know</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>What you asked for, and where it is</h2>
+<p><b>In v0.2.39</b> means made, tested, and in that version, which is not out yet. <b>Built</b> means written, and not in it. <b>Tried</b> means measured, before anything is built. What was out before is in <a href="summary-2026-12-31-2333.html">the last sum-up</a>.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>The turntable, on the person’s computer</td><td class="state">In v0.2.39</td><td>Your 3D model turns once on a clean ground, drawn by your Blender. <a href="2027-01-01-0210-your-3d-model-turns-as-in-a-studio.html">See it beside the slow way</a>: 28 s in place of about 4 min 14 for the chair. I had written 41 s and 4 min 26 in the chat: these are the right figures. Tutorial 65.</td></tr>
+<tr><td>Ideas from Code2Video</td><td class="state">In v0.2.39</td><td>Words of a shot in fields (64), <a href="2027-01-01-0223-words-over-a-picture-or-a-clip.html">words over a picture or a clip</a> (64), charts from your own table (66), your five colours (68), six ready-made films (69), and <a href="2027-01-01-0230-a-text-that-goes-too-soon.html">a film that says which text goes too soon</a>. Two other checks said nothing useful on 88 films, and are taken out.</td></tr>
+<tr><td>ComfyQ’s cards in a film</td><td class="state">In v0.2.39</td><td>Tutorial 67. <b>No real ComfyQ machine has made one yet</b>, only a stand-in.</td></tr>
+<tr><td>The ArtCraft apps in LOL Motion, by words</td><td class="state">In v0.2.39</td><td>What the model failed to do in the apps, LOL Motion draws itself: an end in black, a logo without its ground; in <b>Matter and light</b>, a word that shines, an arrow or a circle. An arrow and a shining word in the seven drawn styles are made for v0.2.40: <a href="2027-01-01-0441-an-arrow-and-a-title-that-shines.html">before and after</a>.</td></tr>
+<tr><td>Films nearer to fframes</td><td class="state">Better</td><td><b>Twice as many good shots as last night.</b> The same four requests, twelve new films by the farm’s model: 22 shots of 44 can be shown as they are, against 11. Two readers judged them without knowing which films were new. <a href="2027-01-01-1053-films-twice-as-many-good-shots.html">The page</a>. This comes with v0.2.40.</td></tr>
+<tr><td>See and shorten the context in LOL Vibe</td><td class="state">In v0.2.39</td><td>Tutorial 70. <a href="2026-12-31-2356-the-memory-of-lol-vibes-agent.html">Its page</a>.</td></tr>
+<tr><td>The coding agent’s skills, from your list of 5 December</td><td class="state">In v0.2.39</td><td>The fifth and last one, <a href="2027-01-01-0235-a-scene-for-your-quest-3.html">a scene for your Quest 3</a>. Nobody has worn the headset yet: tutorial 71.</td></tr>
+<tr><td>The agents run commands</td><td class="state">Built</td><td>In the code, and hidden. Question 2.</td></tr>
+<tr><td>Go on testing and improving the MCP servers</td><td class="state">Done</td><td><a href="2026-12-31-2344-eighteen-requests-to-our-tools.html">Eighteen requests</a> yesterday: 14 right at the first try. Their repairs are in v0.2.39. Tonight nine more, in <a href="2027-01-01-0547-blender-twinmotion-unreal.html">Blender, Twinmotion and the Unreal Editor</a>, three times each: four right every time, five not. Two things for v0.2.40: the chat finds Twinmotion 2027.1, and, with your yes, a few words to paste in the Unreal Editor (a room was wrong each time without them, right three times of three with them).</td></tr>
+<tr><td>WeKnora: what can we take from it?</td><td class="state">Done</td><td><a href="2026-12-31-2250-weknora-and-your-documents.html">The page</a>. Of the two faults found on the way, one is corrected in v0.2.39 (a long document on a small farm), the other waits for the next farm (the tables of a Word file). Question 4.</td></tr>
+<tr><td>Vision and exports</td><td class="state">Told</td><td>Vision is out since v0.2.38. The export of a whole project is a plan: question 3.</td></tr>
+<tr><td>Strata as an engine</td><td class="state">Tried</td><td>Out since farm v0.0.74, with the choice of the context. Its new version writes conversations on the disk: two switches of ours stop that and its slow first word. It comes with the next farm. <a href="2027-01-01-0529-strata-new-version.html">The figures</a>.</td></tr>
+<tr><td>More agents at work</td><td class="state">Done</td><td>Twenty-three since the sum-up of last night, about five at once: four to read v0.2.39 and make it fail, two to judge the films without knowing which were new, the others for the films, the creative apps, Strata, the headset and LOL Vibe’s pages. I checked what they said before repeating it here; some figures were wrong, and are corrected in their pages.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="measured">
+<h2>The figures of v0.2.39</h2>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>The small tests of every part, in one go</td><td>2,623 passed, none failed, one left out</td></tr>
+<tr><td>The real app, driven by a program that presses its buttons, on this computer</td><td>530 scenarios of 530</td></tr>
+<tr><td>The same on a Mac of GitHub</td><td>529 scenarios of 530. The red one, asked 84 times more on three Macs, was red twice: that is the fault that v0.2.39 waits for</td></tr>
+<tr><td>The program as it will be installed</td><td>Starts on an empty data folder, draws a ready-made film in French, has its 71 tutorials with their pictures, closes, is killed and starts again</td></tr>
+<tr><td>A data folder made by v0.2.38, opened by the new code</td><td>Conversations, film and picture the same; a shot made again, one more message</td></tr>
+<tr><td>The farm’s tests</td><td>394 passed, 4 left out (the farm’s own code has not changed since)</td></tr>
+<tr><td>A class rehearsed: two clients, a farm that goes silent 20 seconds in every minute</td><td>No change of farm, nothing that keeps stopping; first answers after 30.9 and 33.7 seconds</td></tr>
+<tr><td><b>The same version with its last correction</b>, on this computer</td><td>531 scenarios of 531; 2,623 small tests passed, none failed, one left out. <b>Not yet:</b> GitHub’s Mac, the packed app, an old data folder</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="know">
+<h2>What you should know</h2>
+<ul>
+<li><b>Why v0.2.39 waits.</b> Just after an answer of the agent, LOL Motion can listen for an instant to the film’s page of before. It then sends the agent a mistake that is already corrected, or does not send a new one. It is rare, no file is lost, and the code of v0.2.38, the version you have, does the same. If a shot stays broken with a reason written under it, press <b>Redo this shot</b>. I had first blamed the check; my own rule, 20 good runs of 20 on GitHub’s Mac, showed that I was wrong. <a href="2027-01-01-1114-seven-faults-only-a-slow-computer-shows.html">The page</a>, with the six other faults of ours that only a slow computer shows: those are corrected in v0.2.39.</li>
+<li><b>Until you have v0.2.39, give a film only 3D files whose origin you know.</b> A Blender file made on purpose can make the computer sign in on another one.</li>
+<li><b>Four readers, a Mac at GitHub and a second computer looked for what breaks</b> in v0.2.39 before it goes out. <a href="2027-01-01-1114-v0239-read-by-four-who-wanted-it-to-fail.html">What they found</a>. Those that v0.2.38, the version you have, has too are marked there.</li>
+<li><b>A film in the style Neon can stop the graphics program of a computer,</b> in v0.2.38 too: it drew each glow on two sheets as large as the picture. GitHub’s Mac showed it this morning. v0.2.39 corrects it.</li>
+<li><b>On a farm with several models, the model you have just chosen can go back to the one before,</b> in LOL Vibe and LOL Motion, in v0.2.38: if you choose at the moment when the app asks the farm how it is, every four seconds. If it happens, choose again. v0.2.39 keeps your choice.</li>
+<li><b>Nobody has tried for real yet:</b> v0.2.39 on a person’s Mac, a shared film on a phone, a shot by a real ComfyQ card, the page for the headset in a Quest 3.</li>
+<li><b>A shared film plays in Safari.</b> Seen for the first time, on two Macs of GitHub: <a href="2027-01-01-0351-a-film-opened-in-safari.html">ten shots of ten</a>. Your own Mac will say how fast.</li>
+<li><b>The films you have stay as they are.</b> Of 52 trial films drawn by v0.2.38 and by v0.2.39, 41 were the same picture for picture, before the correction of Neon; that one changes at most one point in 2,000; the 11 others use something new, or had a round shape drawn far too large.</li>
+<li><b>A Pull can undo the other person’s work,</b> if you change something at the very moment when it arrives. It is rare, and older than v0.2.39, which has it too; v0.2.40 corrects it. Until then, wait for the end of a Pull before you change anything by hand. <a href="2027-01-01-0929-two-people-one-project.html">The page</a>.</li>
+
+<li><b>Strata, when it hangs for a minute, writes a file that may hold pieces of a chat</b>, beside its program on the farm’s computer. The version in farm v0.0.74 does it too. We have never seen it happen. The next farm deletes such files.</li>
+<li><b>A question I asked at 06:48 is withdrawn:</b> a program that finds the things of a film lost in the colour behind them. I had written that it finds 7 shots of 10. Counted again, and read on twelve new films, it is not good enough: 4 of 8. Nothing is built.</li>
+</ul>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<ol>
+<li><b>May I publish client v0.2.39 with its last correction, once every check passes, GitHub’s Mac included? And with it, one sentence on 3D files on the privacy page, in place of the two?</b> The correction passes every check on this computer: 531 scenarios of 531. Left to do: GitHub’s Mac, the packed app and an old data folder, in the next session, on Saturday at 02:00. If a check fails through a fault of ours, nothing is published and I come back to you. The sentence: <q>When you give a film a Blender file or a 3D model of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things, groups and cameras in it, their sizes, what moves and when, how many lamps there are, whether there is a sky, and small pictures of the shot go to the farm’s model. The file itself does not leave this computer.</q> The shorter one you approved says less than what goes. I recommend yes to both. <i>“Yes, with the two sentences” publishes it with both. Without an answer: I finish the checks, publish nothing, and the two sentences stay.</i> You can also ask for the version as it was tested today, with that fault in it.</li>
+<li><b>The commands of LOL Vibe’s agent: yes to two more lines?</b> On the privacy page: <q>A command can also ask a program that is already open (Blender with its add-on, Docker, Open WebUI, LlmOnLan’s own Computer), and what that program does is not kept inside the project. The files of a USB stick may not be protected either.</q> On the card where you press <b>Run it</b>: <q>This does not hold for a program that is already open, like Blender or Docker, or for a file that also has a name in this project.</q> I recommend yes. <i>Without an answer: the commands stay hidden, in v0.2.39 too.</i></li>
+<li><b>Do I build the export of a project?</b> A folder you double-click, with your page and its graphs, that runs without LlmOnLan and uses Ollama on that computer for the AI. I recommend yes, as the first work after v0.2.39. <i>Without an answer: it stays a plan.</i></li>
+<li><b>May I build a test of the answers from documents (about 40 questions on public French documents), then improve how the farm reads Word, Excel and PDF files?</b> Nothing new leaves anybody’s computer. I recommend yes. <i>Without an answer: I don’t start.</i></li>
+<li><b>May I put a new admin key on spark-59f9’s farm, and restart it when nobody is connected?</b> The old one left that Spark: my own command put it in this session’s record. I recommend yes. <i>Without an answer: the old key stays.</i></li>
+</ol>
+<p><b>When you have time.</b> Nothing waits for these:</p>
+<ul>
+<li><b>LOL Vibe’s agent trying its own pages in a closed window: may I finish the measure before you decide?</b> With the window, 5 pages of 20 were left with a fault; after reading again, 8. My rule asked for four fewer, so the window is not built. A second run leans to the window and is half done: <a href="2027-01-01-1115-a-window-for-lol-vibes-agent.html">the page</a>. I recommend finishing it. <i>Without an answer: I finish it, and build nothing.</i></li>
+<li><b>Show and tell: do I build it as <a href="2026-12-31-1935-show-and-tell.html">the plan</a> says?</b> An orange ring on the real button, for each step of a tutorial. I recommend yes. <i>Without an answer: nothing is built.</i></li>
+<li><b>May I make one real shot with a card, on a ComfyQ machine?</b> I recommend yes. <i>Without an answer: the notes of v0.2.39 say that it was not tried.</i></li>
+<li><b>May “Share on the LAN” keep the same address each time?</b> Today its number changes at each press, so it must be typed again in the headset. I recommend yes. <i>Without an answer: as today.</i></li>
+<li><b>May Preferences give a few words to paste once in the Unreal Editor?</b> They tell the model the sizes, where the player starts and how low a morning sun is. <a href="2027-01-01-0547-blender-twinmotion-unreal.html">What they change</a>. I recommend yes. <i>Without an answer: they stay on their branch.</i></li>
+<li><b>May I install Cline here, and try it on a farm?</b> I recommend yes. <i>Without an answer: nothing is installed.</i></li>
+</ul>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li><b>You, when you like: client v0.2.38 on your Mac,</b> tutorials 57 to 62. What you find comes before everything below.</li>
+<li><b>Client v0.2.39 with its last correction.</b> It passes every check here; GitHub’s Mac, the packed app and an old data folder are left. Then I ask for your go.</li>
+<li><b>Client v0.2.40.</b> On its branch: the arrow and the title that shines in every drawn style, twice as many good shots, <a href="2027-01-01-0648-seven-faults-corrected.html">seven faults corrected</a>, a Pull that no longer undoes the other person’s work, and Twinmotion 2027.1 found by the chat. It passed its 535 scenarios and its 2,643 small tests here; two corrections have joined it since, and the small tests pass again. GitHub’s Mac comes once v0.2.39 is out.</li>
+<li><b>Farm v0.0.75.</b> The tables of a Word file, and Strata’s new version, which keeps nothing on the disk.</li>
+<li><b>With your yes:</b> the export of a project, and the test of the answers from documents.</li>
+<li><b>Still waiting on something:</b> SketchUp (your account), Rhino (8.19 or later), the ZED 2 and your printed objects.</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

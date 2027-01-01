@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does a window help LOL Vibe’s agent? Two runs, and no decision yet</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 11:15 · <a href="index.html">all the reports</a></p>
+<h1>Does a window help LOL Vibe’s agent? Two runs, and no decision yet</h1>
+<p class="lead">LOL Vibe’s agent writes a page and does not see it. Would it leave fewer faults if it could open the page in a closed window and press its buttons? I compared that with the simplest thing: asking it to read its page again. The window leaves fewer faults, and takes about twice the time. By the rule I had written before, it is not enough to build it. A second run leans to the window, and is half done.</p>
+</header>
+<main>
+<h2>The two runs</h2>
+<table>
+<tr><th></th><th>As made</th><th>Read again</th><th>With a window</th></tr>
+<tr><td>First run, 20 pages left with a fault</td><td>12</td><td>8</td><td><b>5</b></td></tr>
+<tr><td>The same ten pages, asked twice (20 in all)</td><td></td><td>10</td><td><b>5</b></td></tr>
+<tr><td>Time for one page, the middle one, in those two runs</td><td></td><td>56 and 75 seconds</td><td>101 and 142 seconds</td></tr>
+</table>
+<p><b>The first rule asked for four pages fewer. There were three.</b> So I asked once more, with a second rule written before: 40 pages each way, and at least eight fewer. Ten pages have both ways now, out of twenty. They are the shortest ones, so the result must not be doubled: the other ten can still turn it either way.</p>
+<p>The requests are like those of a class: a quiz, a drawing tool, a portfolio, a small game. What each page must do was written before any page was made. The judge did not know which way a page came from.</p>
+<h2>What costs least</h2>
+<p>LlmOnLan already looks at a page when it opens, and offers <b>Try to fix the errors</b> when something stops. When the agent got those words, it repaired the error <b>6 times of 6, in 20 to 29 seconds</b>. Reading again without them missed it 3 times of 4. That is on two pages only, and only for an error that stops a page as it opens.</p>
+<h2>What the window’s agent did wrong</h2>
+<ul>
+<li>It said that nothing was wrong any more, on all five pages where a fault was left.</li>
+<li>On a timer of five minutes it waited four of them, and did not see the end, where the fault was.</li>
+</ul>
+<h2>What I propose</h2>
+<p>Finish the second run before you decide: ten tries and their judging, about an hour and a half. <b>Nothing is built, and nothing is sent from your pages.</b> If you want the window one day, it comes with the sentence of <a href="2026-12-31-2152-lol-vibe-tries-its-pages.html">its own page</a>, which waits for your yes.</p>
+<p>The figures, page by page: <code>docs/spike/RESULTS.md</code>.</p>
+</main>
+</body>
+</html>

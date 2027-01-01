@@ -12,15 +12,17 @@ built only if, of the twenty pages, at least four fewer are left with a fault th
 The agent is the product's: its skills, its fence, its syntax check, its model and reply room (32,768 tokens). Not the product's: a **fresh** conversation for the two checks (in
 the product the agent would go on in the one where it made the page; fresh, both ways start from exactly the same), and its tools `files`, `run` and `command`, which ask the client, are not there.
 
-## Where it is, 2027-01-01 (06:14)
+## Where it is, 2027-01-01 (09:18): done
 
 | | |
 |---|---|
-| `make` and `reads` | **20 pages of 20** |
-| `window` (named `tries` in the files) | **2 of 20** (memory, crit) |
-| Judged | **2 pages in the three ways** (the memory game, the timer). Left with a fault, as made, after reading and after the window: 1, 1 and 1 (the timer); faults: 2, 1 and 1. |
-| The window's own check | 15 things of 15, 2027-01-01 at 05:57 |
-| The judges | One for each of the twenty pages, written from one nameless copy of it. Two have run from start to end (`memory`, `crit`), with nothing to correct in them. **The other 18 never have**: expect to correct ways in (words on buttons) at their first try, never what is asked. |
+| `make`, `reads` and `window` (named `tries` in the files) | **20 pages of 20 each** |
+| Judged | **20 pages of 20 in the three ways.** Left with a fault, as made, after reading and after the window: **12, 8 and 5**; faults: 23, 12 and 5. Three fewer, not four: **by the rule, the window is not built** |
+| The window's own check | 15 things of 15, 2027-01-01 at 05:57 and again at 07:10 |
+| The judges | One for each of the twenty pages. Four were corrected in their way of reading the page, before the key was opened (`folio`, `pad`, `frise`, `budget`), and run again on every copy. 23 verdicts of 395 are by hand (`"by":"hand"` in `judged.jsonl`) |
+| Seen after the key was opened | Six lines that say so in `judged.jsonl` (`also`): not counted |
+
+The figures and what they do not say: [RESULTS](../../../RESULTS.md), *does a window leave fewer faults than reading again?*
 
 Whoever judges does not read `results/runs.jsonl` first: it holds what the agent says it corrected.
 
@@ -35,6 +37,22 @@ Whoever judges does not read `results/runs.jsonl` first: it holds what the agent
 5. What the request does not ask for is no fault: a missing feature counts only when the request's words name it. Taste is no fault.
 6. A page that loads its code from the internet: judged with that address closed, as the page check does, so what needs it fails, in the three ways alike; said in the results.
 7. A run that did not start, or that the farm refused, is done again. A run cut at 15 minutes counts, with the page as it was left. A run is never done again because of its result.
+
+## A second run, its rule written before it (2027-01-01, 09:22)
+
+The first run came out one page from the line, with one run each way. So both ways are asked once more, from the **same** twenty pages as made (none is made again).
+
+1. **The rule: two runs together, 40 pages a way: the window is built only if at least 8 fewer pages are left with a fault than after reading.** The first run's rule (4 of 20) stays as it was answered: not met.
+2. What is seen outside the lists stays uncounted, as in the first run.
+3. No judge changes, unless it misreads a page on every way alike: then it is run again on every copy, before the key is opened.
+4. New random names, a new key, opened after the last page is judged. A page left exactly, byte for byte, as a copy judged in the first run takes that copy's verdicts (rule 1 of the judging).
+5. **If the time ends before the twentieth page, only the pages that have both ways count, and the rule is not answered.** The order is fixed now, by time alone: the pages that took the least in the first run come first, so that the most pairs are done:
+   `portes pad budget atelier pendu folio quiz affiche frise pixel moyenne bricks kanban photos palette points month serpent memory crit`.
+6. **Apart, and out of the rule:** reading again **with the words of the page check that ships**, for the two pages where it names an error as made (`folio`, `portes`): the words of `reads`, then the message that *Try to fix the errors* sends. Three runs for each page, judged among the other copies.
+
+**Where the second run is, 2027-01-01 (10:57):** `reads` 20 of 20, `tries` **10 of 20** (`portes` to `pixel` in the order above), judged; `words1` to `words3` for `folio` and `portes`, judged. Left with a fault on these ten pages: 5 and 5 after reading, 3 and 2 after the window.
+**The rule is not answered** (20 pages a way, it asks for 40). The key is open for these ten; the ten others get their names when they are complete.
+To go on: `bash second.sh <no run after> <no judge after>` (the environment of `run.sh`, with `LOCK` and `MEM`), then the same second tries by hand as in the first run, then `node both.cjs`: both runs side by side, then together.
 
 ## To run it
 
