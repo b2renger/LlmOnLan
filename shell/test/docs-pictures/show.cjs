@@ -51,6 +51,13 @@ module.exports = async ({ w, page, view, inMain, sleep, out }) => {
     await w.click('#settings-btn'); await sleep(300); is('a press on the button: Preferences open, no ring, the card stays', await w.ev(() => !document.querySelector('#prefs-backdrop').classList.contains('hidden') && document.querySelector('.docs-ring').hidden && !document.querySelector('.docs-card').hidden));
     await w.click('.docs-card .docs-btn', 'Next'); const two = await w.until(look, 5000, '#change-folder'); is('Next: step 2 on its page of Preferences', two.n === '2' && two.in && two.under, JSON.stringify(two)); await shot('next');
     await w.click('.docs-card .docs-btn', 'Back to the tutorial'); await sleep(400); is('Back to the tutorial: the Docs, nothing over them', await w.ev(() => document.body.dataset.view === 'docs' && document.querySelector('#prefs-backdrop').classList.contains('hidden') && !document.querySelector('.docs-show') && /look/.test(document.querySelector('.docs-page h1').textContent)));
+    // A question: the farm's model finds the tutorial and its step, which is opened and marked; or says that none answers. Typing alone sends nothing.
+    const asked = async (docs, from) => {
+        const put = async (q) => { await docs.ev(() => { const i = document.querySelector('.docs-search'); i.value = ''; i.focus(); }); await docs.type(q); const still = await docs.ev(() => document.querySelector('.docs-said').textContent === ''); await docs.click('.docs-ask'); await docs.until(() => /looks for/.test(document.querySelector('.docs-said').textContent) && 1, 3000); const t0 = Date.now(); await docs.until(() => !/looks for/.test(document.querySelector('.docs-said').textContent) && 1, 90000); return { still, ms: Date.now() - t0, ...await docs.ev(() => ({ said: document.querySelector('.docs-said').textContent, title: document.querySelector('.docs-page h1') ? document.querySelector('.docs-page h1').textContent : '', step: document.querySelector('.docs-steps > li[aria-current]') ? document.querySelector('.docs-steps > li[aria-current]').textContent : '' })) }; };
+        const a = await put('Comment je fais un objet pour l’imprimante 3D ?'); is(`${from}: a question opens its tutorial, the step marked (${a.ms} ms)`, a.still && a.title.includes(TUTORIALS.find((t) => t.id === 'solid').title) && !!a.step && /can be wrong/.test(a.said), JSON.stringify(a)); await sleep(400);
+        if (from === 'tab') { await shot('asked'); const b = await put('Quelle est la capitale du Pérou ?'); is(`${from}: a question no tutorial answers`, /^No tutorial answers/.test(b.said), JSON.stringify(b)); }
+    };
+    await view('docs'); await asked(w, 'tab');
     // A step of Open WebUI: its tab, and the tutorial's picture; no ring.
     await w.click('.docs-line', 'Use the creative apps').catch(() => 0); await w.ev(async () => { const { showMe } = await import(new URL('./docs/show.mjs', location.href).href); showMe('image.1', { from: 'tab', show: (v) => document.querySelector(`#view-${v}`).click(), prefs: () => {}, ring: () => {} }); });
     await sleep(700); is('a step of LOL Chat: its tab, the picture, no ring', await w.ev(() => document.body.dataset.view === 'owui' && document.querySelector('.docs-ring').hidden && document.querySelector('.docs-card img').naturalWidth > 100)); await shot('chat'); await w.key('Escape', 'Escape', 27); await gone();
@@ -62,6 +69,7 @@ module.exports = async ({ w, page, view, inMain, sleep, out }) => {
 
     await view('docs'); await w.click('.docs-bar .docs-btn', 'Open in a window'); const d = await page(/docs[\\/]window\.html/); await d.until(() => document.querySelector('.docs-page h1') && 1, 15000);
     await w.click('#theme-toggle'); await sleep(300);
+    await asked(d, 'window');
     const side = () => inMain(() => { const all = process.mainModule.require('electron').BrowserWindow.getAllWindows(); const of = (re) => all.find((x) => re.test(x.webContents.getURL())).getBounds(); return of(/docs\/window\.html/).x - of(/renderer\/index\.html/).x; });
     const before = await side(); await run(d, 'window'); is('the Docs window went from over the gear to the other side', before > 300 && await side() < 300, `${before}`);
     return bad;
