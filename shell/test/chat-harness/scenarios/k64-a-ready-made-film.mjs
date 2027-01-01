@@ -39,6 +39,8 @@ export default [
             await h.input.click('#lolchat .film-ready-row [data-ready="open-day"]');
             const s = await until(h, (x) => x.projectId && x.checked && x.film, 40000);
             h.eq([s.faults, s.film.shots.length, s.states.map((/** @type {any} */ x) => x[1]), s.film.style, s.busy], [[], 5, Array(5).fill('made'), 'affiche', false]);
+            // In the computer's own language, not the page's: the app's page always says English (main, `lang`). LOL_HARNESS_LANGUAGE=fr-FR asks for the other.
+            h.eq(s.film.lang, (await h.eval(() => window.lol.language)).slice(0, 2), 'the film’s language is the computer’s');
             h.eq(await h.eval(async () => (await window.LolChat.app.projects.list()).projects.length), mine + 1, 'one of their own films');
             const log = await h.waitFor(async () => { const c = (await window.lol.studio.history(window.LolChat.debug.film.state().projectId)).commits.map((/** @type {any} */ x) => x.message); return c.length ? c : null; });
             h.eq([log.length, /A ready-made film: /.test(log[0])], [1, true], JSON.stringify(log));

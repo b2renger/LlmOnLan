@@ -16,6 +16,16 @@ The owner approved the commands and their sentence on 31 December. Trying the wa
 - `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
 - **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
 
+## 2027-01-01 (01:54), by night: **on a French computer, a film begins in French** (branch `film-language`, for v0.2.39)
+
+Found by the session that measures the films, in the real client on this computer (Windows in French): the ready-made films opened in English, always, and a new film began with `lang: "en"`.
+
+- **Why:** since July 2026 main sets Chromium's language to `en-US`, so that Open WebUI starts in English. The film panel read `navigator.language`, which therefore never said French. The unit tests and `k64` gave the language themselves, and the harness's window was not set to English as the app's is: none of them could see it.
+- **Also in v0.2.38,** for a new film: the language of its page decides the words of the player, the figures' comma and the language the faults are written in, unless the agent changed it.
+- **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
+- **Not checked:** a Mac in French, a computer whose first language is neither.
+
+
 ## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
 
 The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
