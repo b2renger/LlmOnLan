@@ -5144,7 +5144,7 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 **Not checked** (the client and a layout program: done since, in the next section)**:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
 
-## PDFs made with a layout program, and the questions asked in LOL Chat itself (2027-01-01 21:59 to 2027-01-02 00:33)
+## PDFs made with a layout program, and the questions asked in LOL Chat itself (2027-01-01 21:59 to 2027-01-02 00:41)
 
 [DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 2: the two things its page said were not tried. The owner: *"we need to try it"*. The
 questions, their answers and the rule were committed before any run ([doc-bench](runs/doc-bench/README.md)). Everything was asked to Qwen4 on spark-59f9.
@@ -5163,7 +5163,7 @@ licences do not all allow a copy, so the repository keeps their addresses and no
 | rows that no line and no colour shows | all in one row | left as lines, in the order of the page |
 | two lists side by side | read across, as one table | read one after the other |
 | « 3 h 30 » with the call of note 1 | « 3 h 301 » | « 3 h 30¹ » |
-| a word cut at the end of a line by a soft hyphen | « forma- tion » | « formation » |
+| a word cut at the end of a line by a soft hyphen | « profes- », then « seur » on the next line | « professeur » |
 
 Two of these rules were too wide and were narrowed after reading 70 more programmes: a cell with two years in it, and a table of short columns. In the end,
 of those 1,147 pages 136 change, 24 gain a table, none loses one, no letter is missing, and the time is the same (54 then 55 s).
@@ -5182,8 +5182,8 @@ of those 1,147 pages 136 change, 24 gain a table, none loses one, no letter is m
   guide (O2), 6th before; read as rows, the table is longer than a piece and is cut between two rows: its first half is 4th, its second half 20th. In: the
   students expected in each kind of school (S1, ministry of higher education) and the times of a school day (A1, Aix). The rule kept before these runs was
   about the 46 questions and the six with long cells, where nothing moves.
-- **With the whole text a layout program does no harm**: 19 questions of 20 are right twice with the reader people have today too. The model puts back
-  together most of what the reader mixes.
+- **With the whole text, doc-bench sees no difference between the two readers**: 19 questions of 20 right twice with each. The model puts back together most of what
+  today's reader mixes. LOL Chat, below, does show one.
 
 **In LOL Chat itself** (the real client, Open WebUI 0.14.3; each PDF attached with the **+** button, the question typed, a new chat each time, its file and its chat
 removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A few answers asked earlier are not counted: the test mixed its chats, and gave up too soon on a slow answer.
@@ -5201,10 +5201,11 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
   right page and reads the file again: right after 138 s, wrong after 23 s, with a warning to look at the page. The next reader gives the row as it is; the model answered at once and
   put the first cross one column too far left (6 s, no warning), then right (22 s, having read the file again). The reader's row is right,
   so this is the model counting cells. **A dash in each empty cell was tried** (`cells.py`, its rule written first): 39 answers right of 40 on that table against 37, 30 of 30 on made tables against 28. The mark was
-  four more on the real one: **not kept**. With a larger test it may pass (1 wrong of 70 against 5).
+  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). Not in the reader: the rule came first.
 - Nobody waits for the tables, but **a page that is a picture is slow, today as tomorrow**: it goes to the model that reads pictures, one page after the other, when the file is attached. The guide of Aix has 13 such pages
   of 40: 6 min 36 s on the Spark with today's reader, 4 min 40 s with the next one (its pictures went to Qwen4 through a bridge of the test, so the two do not compare). One page of the Cnaf's note: 105 and 81 s.
-- Five answers were judged wrong, of 120. 21 that the rule could not decide were read shuffled, without the reader's name.
+- Five answers were judged wrong, of 120. 21 that the rule could not decide were read by hand: 17 shuffled and without the reader's name; the four on the
+  table of crosses had been seen with their names before, and their verdict leaves no choice (exactly the seconde GT, the bac pro and the bac STAV).
 
 **What is still wrong, and whose it is.**
 

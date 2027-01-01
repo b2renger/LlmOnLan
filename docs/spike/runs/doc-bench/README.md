@@ -93,4 +93,5 @@ with crosses at random (30 a side). Right: the names of the columns, all of them
 The dash goes into the reader only if it gains **4 answers of 40 or more** on the real table, loses none on the made ones, and keeps the two rules of step 1 on the
 bench's 46 questions and the 6 with long cells. If not, the cells stay empty.
 
-**Done the same night: 39 against 37 of 40, and 30 against 28 of 30. Under the mark: the cells stay empty** ([RESULTS](../../RESULTS.md), *PDFs made with a layout program*).
+**Done the same night: 39 against 37 of 40, and 30 against 28 of 30. The mark could not be reached from 37: it was badly set. The cells stay empty,
+and the question is open** ([RESULTS](../../RESULTS.md), *PDFs made with a layout program*).

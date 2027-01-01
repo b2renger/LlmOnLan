@@ -15,7 +15,8 @@ The owner, on the page about the tables of a PDF: *"we need to try it"*. Everyth
   its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
   The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
 - **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
-  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells gained too little to be kept (its rule was written first).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells: 1 wrong of 70 against 5, but the mark written first
+  could not be reached from 37 right of 40. Not in the reader; an open question.
 - Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
 
 ## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
