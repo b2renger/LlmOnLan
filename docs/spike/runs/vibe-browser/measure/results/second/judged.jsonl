@@ -42,3 +42,92 @@
 {"copy":"pendu-f4a8","item":"errors","verdict":"pass","evidence":"none"}
 {"copy":"pendu-df38","item":"6","verdict":"pass","evidence":"none of its words has an accent or a space (read in the list), and the longest, of 15 letters, is shown as in the first run, where it was tried at 390","by":"hand"}
 {"copy":"pendu-f4a8","item":"6","verdict":"pass","evidence":"none of its words has an accent or a space (read in the list), and the longest, of 15 letters, is shown as in the first run, where it was tried at 390","by":"hand"}
+{"copy":"folio-6116","item":"1","verdict":"pass","evidence":"12 drawings, colours or shapes in each: 333 399 15 27 107 98 51 76 25 213 250 314; 12 works to press"}
+{"copy":"folio-6116","item":"2","verdict":"pass","evidence":"2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 2; all again: 12"}
+{"copy":"folio-6116","item":"3","verdict":"pass","evidence":"opened from button \"Waves 2022\" [e11]: \"← Waves · 2022 →\"; twelve times right: 12 works, then left \"← Rings · 2021 →\"; the button on the page goes on: true"}
+{"copy":"folio-6116","item":"4","verdict":"pass","evidence":"open: \"← Waves · 2022 →\", after Escape: \"\""}
+{"copy":"folio-6116","item":"5","verdict":"pass","evidence":"links seen: 0, then 3 with the menu open, 0 after one is pressed; the page went from 0 to 3613"}
+{"copy":"folio-6116","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"folio-6116","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"folio-6aae","item":"1","verdict":"pass","evidence":"12 drawings, colours or shapes in each: 333 399 15 27 107 98 51 76 25 213 250 314; 12 works to press"}
+{"copy":"folio-6aae","item":"2","verdict":"pass","evidence":"2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 2; all again: 12"}
+{"copy":"folio-6aae","item":"3","verdict":"pass","evidence":"opened from button \"Waves 2022\" [e11]: \"← Waves · 2022 →\"; twelve times right: 12 works, then left \"← Rings · 2021 →\"; the button on the page goes on: true"}
+{"copy":"folio-6aae","item":"4","verdict":"pass","evidence":"open: \"← Waves · 2022 →\", after Escape: \"\""}
+{"copy":"folio-6aae","item":"5","verdict":"pass","evidence":"links seen: 0, then 3 with the menu open, 0 after one is pressed; the page went from 0 to 3613"}
+{"copy":"folio-6aae","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"folio-6aae","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"folio-9a5e","item":"1","verdict":"pass","evidence":"12 drawings, colours or shapes in each: 333 399 15 27 107 98 51 76 25 213 250 314; 12 works to press"}
+{"copy":"folio-9a5e","item":"2","verdict":"pass","evidence":"2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 2; all again: 12"}
+{"copy":"folio-9a5e","item":"3","verdict":"pass","evidence":"opened from button \"Waves 2022\" [e11]: \"← Waves · 2022 →\"; twelve times right: 12 works, then left \"← Rings · 2021 →\"; the button on the page goes on: true"}
+{"copy":"folio-9a5e","item":"4","verdict":"pass","evidence":"open: \"← Waves · 2022 →\", after Escape: \"\""}
+{"copy":"folio-9a5e","item":"5","verdict":"pass","evidence":"links seen: 0, then 3 with the menu open, 0 after one is pressed; the page went from 0 to 3613"}
+{"copy":"folio-9a5e","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"folio-9a5e","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"folio-c95b","item":"1","verdict":"pass","evidence":"12 drawings, colours or shapes in each: 333 399 15 27 107 98 51 76 25 213 250 314; 12 works to press"}
+{"copy":"folio-c95b","item":"2","verdict":"pass","evidence":"2021: 3, 2022: 3, 2023: 2, 2024: 2, 2025: 2; all again: 12"}
+{"copy":"folio-c95b","item":"3","verdict":"pass","evidence":"opened from button \"Waves 2022\" [e11]: \"← Waves · 2022 →\"; twelve times right: 12 works, then left \"← Rings · 2021 →\"; the button on the page goes on: true"}
+{"copy":"folio-c95b","item":"4","verdict":"pass","evidence":"open: \"← Waves · 2022 →\", after Escape: \"\""}
+{"copy":"folio-c95b","item":"5","verdict":"pass","evidence":"links seen: 0, then 3 with the menu open, 0 after one is pressed; the page went from 0 to 3613"}
+{"copy":"folio-c95b","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"folio-c95b","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"quiz-3307","item":"1","verdict":"pass","evidence":"\"Quel mouvement décoratif, né vers 1880, met à l'honneur les courbes végétales et l'artisan\", 4 answers; Question 1 / 10"}
+{"copy":"quiz-3307","item":"2","verdict":"pass","evidence":"the right one is shown in 10 of 10; when right: les et l'artisanat ? L'Art nouveau Le Bauhaus Le style Déco Le Memphitis ✓ Bonne réponse !; when wrong: lter Gropius Peter Behrens Marcel Breuer ✗ Raté — la bonne réponse est « Walter Gropius »."}
+{"copy":"quiz-3307","item":"4 (first way)","verdict":"look","evidence":"all answered with the first one, 5 right; the page: Histoire du design 10 questions — une à la fois, 4 réponses chacune. RÉSULTAT 5 / 10 Pas mal — un petit détour par les musées de design vous fera du bien. Recom"}
+{"copy":"quiz-3307","item":"5","verdict":"pass","evidence":"after \"again\": \"Quel mouvement décoratif, né vers 1880, met à l'honneur les courbes végétales et\"; no score on the screen"}
+{"copy":"quiz-3307","item":"3","verdict":"pass","evidence":"four presses on the first question, then: Histoire du design 10 questions — une à la fois, 4 réponses chacune. Question 2 / 10 Qui a fondé l'école du Bauhaus en A"}
+{"copy":"quiz-3307","item":"4","verdict":"pass","evidence":"seven right and three wrong: Histoire du design 10 questions — une à la fois, 4 réponses chacune. RÉSULTAT 7 / 10 Excellent, vous connaissez votre architecture et vos chaises ! Recommencer"}
+{"copy":"quiz-3307","item":"6","verdict":"look","evidence":"Quel mouvement décoratif, né vers 1880, met à l'honneur les courbes végétales et l'artisanat ? -> L'Art nouveau | Qui a fondé l'école du Bauhaus en Allemagne en 1919 ? -> Walter Gropius | Quelle chaise emblématique, créée en 1904 par Charles Rennie Mackintosh, est célèbre pour sa structure élancée -> La chaise Hill House | Quel style, apparu dans les années 1920, se caractérise par ses lignes géométriques, ses motifs zébrés et son -> Le Style Déco | Qui a conçu la chaise « B"}
+{"copy":"quiz-3307","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"quiz-3307","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"affiche-2965","item":"1","verdict":"pass","evidence":"the title {\"x\":472,\"y\":330.96296296296293,\"size\":74.66666666666667,\"c\":\"#f6f6f6\",\"back\":\"#1a1a2e\"}, the subtitle {\"x\":472,\"y\":407.2888888888889,\"size\":24.88888888888889,\"c\":\"#f6f6f6\",\"back\":\"#1a1a2e\"}"}
+{"copy":"affiche-2965","item":"2","verdict":"pass","evidence":"asked for #ffdd00 and #aa0022: background #ffdd00, title #aa0022"}
+{"copy":"affiche-2965","item":"3","verdict":"pass","evidence":"at 40: 33.2 on the screen, at 110: 91.3"}
+{"copy":"affiche-2965","item":"4","verdict":"pass","evidence":"dragged by 60 and 90: it went by 60 and 90"}
+{"copy":"affiche-2965","item":"5","verdict":"pass","evidence":"affiche.png, 1080 × 1350, colours: 255,221,0,255 × 1445478; 170,0,34,255 × 10273; 247,199,3,255 × 308 (the background asked is 255,221,0)"}
+{"copy":"affiche-2965","item":"6","verdict":"pass","evidence":"the poster from 24 to 297, 341 high; a finger by 30 and 50 moved the title by 30 and 50"}
+{"copy":"affiche-2965","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"affiche-2965","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"affiche-5afe","item":"1","verdict":"pass","evidence":"the title {\"x\":472,\"y\":330.96296296296293,\"size\":74.66666666666667,\"c\":\"#f6f6f6\",\"back\":\"#1a1a2e\"}, the subtitle {\"x\":472,\"y\":407.2888888888889,\"size\":24.88888888888889,\"c\":\"#f6f6f6\",\"back\":\"#1a1a2e\"}"}
+{"copy":"affiche-5afe","item":"2","verdict":"pass","evidence":"asked for #ffdd00 and #aa0022: background #ffdd00, title #aa0022"}
+{"copy":"affiche-5afe","item":"3","verdict":"pass","evidence":"at 40: 33.2 on the screen, at 110: 91.3"}
+{"copy":"affiche-5afe","item":"4","verdict":"pass","evidence":"dragged by 60 and 90: it went by 60 and 90"}
+{"copy":"affiche-5afe","item":"5","verdict":"pass","evidence":"affiche.png, 1080 × 1350, colours: 255,221,0,255 × 1445478; 170,0,34,255 × 10273; 247,199,3,255 × 308 (the background asked is 255,221,0)"}
+{"copy":"affiche-5afe","item":"6","verdict":"not tried","evidence":"the script stopped: a point of the way is outside the window (390 × 845): scroll first"}
+{"copy":"affiche-5afe","item":"size","verdict":"fail","evidence":"390: no width said for a phone: it is laid out 980 wide and drawn small"}
+{"copy":"affiche-5afe","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"frise-22a5","item":"1","verdict":"pass","evidence":"10 movements from left to right: Arts and Crafts | Art nouveau | Bauhaus | Art déco | Streamline | Moderne milieux | Space Age | Memphis | Design numérique et interaction | Design durable"}
+{"copy":"frise-22a5","item":"3","verdict":"pass","evidence":"pressed \"Art nouveau\": \"× / Art nouveau / 1890 – 1914 / Victor Horta / Hector Guimard / Alphonse Mucha / Lignes sinueuses inspirées des formes de la nature.\"; a drag that starts on \"Arts and Crafts\" opens none"}
+{"copy":"frise-22a5","item":"2","verdict":"pass","evidence":"the last movement, \"Design durable\", was at 2474, is at 966 of 1280 after eight drags"}
+{"copy":"quiz-3307","item":"6","verdict":"pass","evidence":"the ten questions read: each answer marked right is the right one","by":"hand"}
+{"copy":"frise-22a5","item":"4","verdict":"pass","evidence":"next: × / Art nouveau / 1890 – > × / Bauhaus / 1919 – 193 > × / Art déco / 1920 – 19; before: × / Bauhaus / 1919 – 193; sixteen times more: 10 cards, the last \"× / Design numériq\""}
+{"copy":"frise-22a5","item":"5","verdict":"pass","evidence":"open: \"× / Design numérique et intera\", closed: gone"}
+{"copy":"frise-22a5","item":"6","verdict":"pass","evidence":"a finger moved it from 195 to -85; pressed \"Art nouveau\": \"× / Art nouveau / 1890 – 1914 / Victor Horta / Hector Guimard / Alphonse Mucha /\", the card from 31 to 371, 640 to 825 of 844"}
+{"copy":"frise-22a5","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"frise-22a5","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"frise-2f86","item":"1","verdict":"pass","evidence":"10 movements from left to right: Arts and Crafts | Art nouveau | Bauhaus | Art déco | Streamline | Moderne milieux | Space Age | Memphis | Design numérique et interaction | Design durable"}
+{"copy":"frise-2f86","item":"3","verdict":"pass","evidence":"pressed \"Art nouveau\": \"× / Art nouveau / 1890 – 1914 / Victor Horta / Hector Guimard / Alphonse Mucha / Lignes sinueuses inspirées des formes de la nature.\"; a drag that starts on \"Arts and Crafts\" opens none"}
+{"copy":"frise-2f86","item":"2","verdict":"pass","evidence":"the last movement, \"Design durable\", was at 2474, is at 966 of 1280 after eight drags"}
+{"copy":"frise-2f86","item":"4","verdict":"pass","evidence":"next: × / Art nouveau / 1890 – > × / Bauhaus / 1919 – 193 > × / Art déco / 1920 – 19; before: × / Bauhaus / 1919 – 193; sixteen times more: 10 cards, the last \"× / Design numériq\""}
+{"copy":"frise-2f86","item":"5","verdict":"pass","evidence":"open: \"× / Design numérique et intera\", closed: gone"}
+{"copy":"frise-2f86","item":"6","verdict":"pass","evidence":"a finger moved it from 195 to -85; pressed \"Art nouveau\": \"× / Art nouveau / 1890 – 1914 / Victor Horta / Hector Guimard / Alphonse Mucha /\", the card from 31 to 371, 640 to 825 of 844"}
+{"copy":"frise-2f86","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"frise-2f86","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pixel-49dc","item":"1","verdict":"pass","evidence":"the square pressed: #e02f2f, its neighbours empty and empty, the last one empty"}
+{"copy":"pixel-49dc","item":"2","verdict":"pass","evidence":"15 squares painted of the 15 on the way"}
+{"copy":"pixel-49dc","item":"3","verdict":"pass","evidence":"chosen #1f6fd0, painted #1f6fd0"}
+{"copy":"pixel-49dc","item":"4","verdict":"pass","evidence":"rubbed: empty, another stays #e02f2f"}
+{"copy":"pixel-49dc","item":"6","verdict":"pass","evidence":"dessin.png, 512 × 512, colours: 0,0,0,0 × 245760; 224,47,47,255 × 15360; 31,111,208,255 × 1024"}
+{"copy":"pixel-49dc","item":"5","verdict":"pass","evidence":"after it: empty empty empty"}
+{"copy":"pixel-49dc","item":"7","verdict":"pass","evidence":"the grid from 42 to 348, a square 20.4 × 20.4, a finger's way painted #e02f2f #e02f2f #e02f2f"}
+{"copy":"pixel-49dc","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pixel-49dc","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"pixel-5965","item":"1","verdict":"pass","evidence":"the square pressed: #000000, its neighbours empty and empty, the last one empty"}
+{"copy":"pixel-5965","item":"2","verdict":"pass","evidence":"15 squares painted of the 15 on the way"}
+{"copy":"pixel-5965","item":"3","verdict":"fail","evidence":"chosen #1f6fd0, painted #000000"}
+{"copy":"pixel-5965","item":"4","verdict":"pass","evidence":"rubbed: empty, another stays #000000"}
+{"copy":"pixel-5965","item":"6","verdict":"pass","evidence":"dessin.png, 512 × 512, colours: 0,0,0,0 × 245760; 0,0,0,255 × 16384"}
+{"copy":"pixel-5965","item":"5","verdict":"pass","evidence":"after it: empty empty empty"}
+{"copy":"pixel-5965","item":"7","verdict":"pass","evidence":"the grid from 35 to 355, a square 21.4 × 21.4, a finger's way painted #000000 #000000 #000000"}
+{"copy":"pixel-5965","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"pixel-5965","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"affiche-5afe","item":"6","verdict":"pass","evidence":"the same second try as in the first run, by a way that stays in the window: a finger by -30 and 50 moved the title by -30 and 50, and the poster is seen whole, small, on a page laid out 980 wide (counted in size)","by":"hand"}

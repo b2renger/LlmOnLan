@@ -50,6 +50,10 @@ The first run came out one page from the line, with one run each way. So both wa
    `portes pad budget atelier pendu folio quiz affiche frise pixel moyenne bricks kanban photos palette points month serpent memory crit`.
 6. **Apart, and out of the rule:** reading again **with the words of the page check that ships**, for the two pages where it names an error as made (`folio`, `portes`): the words of `reads`, then the message that *Try to fix the errors* sends. Three runs for each page, judged among the other copies.
 
+**Where the second run is, 2027-01-01 (10:57):** `reads` 20 of 20, `tries` **10 of 20** (`portes` to `pixel` in the order above), judged; `words1` to `words3` for `folio` and `portes`, judged. Left with a fault on these ten pages: 5 and 5 after reading, 3 and 2 after the window.
+**The rule is not answered** (20 pages a way, it asks for 40). The key is open for these ten; the ten others get their names when they are complete.
+To go on: `bash second.sh <no run after> <no judge after>` (the environment of `run.sh`, with `LOCK` and `MEM`), then the same second tries by hand as in the first run, then `node both.cjs`: both runs side by side, then together.
+
 ## To run it
 
 | | |

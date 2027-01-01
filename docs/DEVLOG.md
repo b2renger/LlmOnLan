@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:57), by day: **the window for LOL Vibe's agent, asked a second time: ten pages of twenty, the second rule is not answered; reading again with the page check's words does as well as the window on two pages** (nothing of the product changes)
+
+- **Why:** the first run came out one page from the line (entry of 09:18). Both ways once more from the same pages as made, and a rule committed before the runs (54782885): two runs together, at least 8 fewer of 40.
+- **Done, 09:24 to 10:53:** read again 20 pages, tried in the window 10: the computer's windows were kept for the last checks of v0.2.39 most of the time. Only the ten pages with both ways count.
+- **Left with a fault on these ten: 5 and 5 after reading, 3 and 2 after the window; together 10 and 5 of 20.** Not forty pages, so **not answered**. With all of the first run the window has 6 fewer so far, and needs 2 more on ten pages where the first run found 1.
+- **Three pages of ten changed side from one run to the other:** one run says little about one page.
+- **Apart: reading again with the message of *Try to fix the errors*,** three times each for the portfolio and the open day's page: the error is repaired six times of six, in 4 steps and under half a minute, and what is left is what the window leaves (the open day's page is the same, byte for byte). The menu that covers a title stays: the message says *change nothing else*.
+- **Scripts:** `second.sh` (the second run; it goes on where it stopped), `both.cjs` (the two runs counted together), a way `words…` in `agent.cjs`, a copy the same byte for byte as one of the first run takes its verdicts (`blind.cjs`). One try was cut by our own mistake in changing lanes, and done again.
+- **Left:** ten tries and their judges, about an hour and a half. Figures: [RESULTS](spike/RESULTS.md), *The second run, the same morning*.
+
 ## 2027-01-01 (09:18), by day: **does a window help LOL Vibe's agent? Measured on twenty pages: 8 left with a fault after reading, 5 after the window; the rule asked for four fewer, so it is not built** (nothing of the product changes)
 
 - **Step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md), begun last night, is done.** The 18 tries that were missing ran from 07:10 to 09:04 on Qwen4, by the same build and the same words as in the night. Each page was judged on nameless copies, and the key opened after the last one.

@@ -4608,6 +4608,53 @@ for each (118 things, and two common ones), and the rules of the judging were co
 
 **Not checked:** a second run of anything; another model; a Mac, a real phone, a slow laptop; several people at once; reading again **and** the page check's errors together; the two ways one after the other.
 
+### The second run, the same morning: ten pages of twenty have both ways, so its rule is not answered
+
+The first run came out one page from the line. So both ways were asked once more, from the **same** pages as made, by the same judges under new names, with a rule written and committed before (54782885): *two runs together, 40 pages a way; the window is built only if at least 8 fewer are left with a fault.*
+**Done between 09:24 and 10:53: read again, 20 pages of 20; tried in the window, 10 of 20.** No window could be opened from 09:48 to 10:37 but for one page (the last checks of v0.2.39 had the computer). Only the ten pages that have both ways count: those that took the least time in the first run, an order written before.
+
+| The same ten pages | Read again, first run | second | **together (20)** | Our window, first run | second | **together (20)** |
+|---|---|---|---|---|---|---|
+| **Pages left with a fault** | 5 | 5 | **10** | 3 | 2 | **5** |
+| Faults | 8 | 6 | 14 | 3 | 2 | 5 |
+| Seconds, the middle one | 55.5 | 75 | | 101 | 141.5 | |
+| Steps | 5 | 5 | | 25.5 | 30 | |
+| Tokens written | 3,997 | 5,181 | | 5,931 | 8,466 | |
+| Most tokens held | 11,297 | 12,182 | | 23,345 | 24,270 | |
+
+**The rule is not answered: 20 pages a way, and it asks for 40.** On these, the window leaves five fewer. **It can still fall on either side:** with the whole first run, the window has 6 fewer so far; it needs 2 more on the ten pages that are left, and the first run found 1 there. These ten are not a fair half: they are the short ones, and in the first run they gave 2 of its 3 pages of difference. Five of 20 is not to be doubled.
+
+| What fails (numbers as above) | As made | Read again, 1st and 2nd run | Window, 1st and 2nd run |
+|---|---|---|---|
+| `folio` | 1, 2, errors | 1, 2, errors; then **none** | none; none |
+| `pixel` | 3, 7, size | none; then **3**: the colour chosen is never painted | none; none |
+| `pad` | 2 | 2; 2 | 2; then **none** |
+| `affiche` | 6, size | size; size | none; none |
+| `portes` | 3, 5, errors | 3, errors; 3, errors | 5; 5 |
+| `pendu` | 1 | 1; 1 | 1; 1 |
+| `frise` | 3 | none; none | none; none |
+| `atelier`, `quiz`, `budget` | none | none; none | none; none |
+
+- **Seven pages come out the same in both runs, both ways.** Three changed side: reading found the portfolio's error the second time, and missed the pixel editor's colour; the window's agent saw, the second time, that the drawing page forgets the brush.
+- No correction broke a thing of the lists. Three tries and one reading changed nothing in their page.
+
+**Reading again with the page check's words** (apart, not in the rule): the words of *read again*, then the message that *Try to fix the errors* sends, word for word. Three runs for each of the two pages where the check names an error.
+
+| | As made | Read again, twice | **With the check's words, three times** | Window, twice |
+|---|---|---|---|---|
+| `folio` | 1, 2, errors | 1, 2, errors; none | **none, none, none** | none; none |
+| `portes` | 3, 5, errors | 3, errors; 3, errors | **5, 5, 5** | 5; 5 |
+| Steps, seconds | | 4 to 6, 47 to 64 s | **4, 20 to 29 s** | 7 to 30, 34 to 154 s |
+
+- **Six times of six the error is repaired, in 4 steps, and what is left is what the window leaves.** The open day's page is even the same as the window's, byte for byte.
+- **It corrects the first run's estimate:** not 6 pages at best but 7. In the two runs together, on these ten pages, reading would go from 10 to 9 of 20: one page. The product's message ends the demand with *change nothing else*, and the agent obeyed: the menu that covers the title, which reading alone had repaired twice, stays.
+- Two pages and one kind of fault, an error that the page throws as it opens. What only acting or looking finds, the check does not see.
+
+**The way it was done.** Same build, same words, same Spark: 70 tokens a second over the whole, 67 in the first run for the same runs, so nobody slowed it; the agent wrote more. One try (the pixel editor) was cut by us after half a minute, by a mistake in changing lanes, and done again; it had left nothing. Six verdicts of 127 are by hand, with the same second tries as in the first run (the drawing page's brush, the poster moved by a finger on a page drawn tiny), or by reading (the quiz, the hangman's words).
+A page left the same, byte for byte, as one judged in the first run took its verdicts. No judge was changed. **One verdict of these carries weight:** the script passes the drawing page both ways, and the second try (the brush after the window changes size) makes reading fail and the window pass; without it the gap is four pages, not five.
+**Only one picture of this run was looked at;** in the first run many were, before the key, and that is how the brush's fault was first seen. A fault that only shows on a picture would have been missed here, both ways alike.
+**Left:** ten tries (`moyenne` to `crit`) and their judges, about an hour and a half: `second.sh` goes on where it stopped.
+
 ## LOL Motion: can a program see that a thing is lost in the colour behind it? (2027-01-01, 06:34, this computer, no model)
 
 Step 0 of [FILM_THINGS_SEEN_PLAN](../plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films of the bench above (44 shots, 18 good). [seen.cjs](runs/motion/seen/seen.cjs) draws eight moments of each shot and follows the outline of every thing the shot puts
