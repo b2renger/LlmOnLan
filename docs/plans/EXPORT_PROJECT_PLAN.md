@@ -29,6 +29,7 @@ On a computer without LlmOnLan, or with LlmOnLan closed.
 5. Stop Ollama, ask again: one sentence on the page that says to start it. Start it, ask again: an answer, without closing anything.
 6. Two things only a real Ollama can say: an Instruction whose answer is **a list** (the app asks for it with `response_format`; [Ollama's page](https://docs.ollama.com/capabilities/structured-outputs) says that it is read, not with which of its forms), and a **text of ten pages** (by default Ollama
    gives a model [4,096 tokens under 24 GB of graphics memory](https://docs.ollama.com/context-length): the end is probably cut, and the README says where to change it).
+   Count the right answers of a *Filter* asked five times (a list of fruits and tools): a model that does not think first when a form is forced answers it almost at random. Seen on a farm with another model: 0 lists right in 5, where Qwen4 had 5 in 5.
 
 ### Step 1, its *Done when*
 
