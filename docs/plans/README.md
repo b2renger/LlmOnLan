@@ -98,7 +98,7 @@ file stays the whole list.
 
 **The owner's yeses of 2027-01-01** (17:16, [DECISIONS](../sessions/DECISIONS.md)), in this order, after client v0.2.39:
    1. **[EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md)**: a page and its graphs as a folder that runs without LlmOnLan, first for an exhibition on one computer.
-   2. **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)**: the test in French (about 40 questions on public documents), then the farm's reading of Word, Excel and PDF files. Nothing else of that plan.
+   2. **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)**: the test in French (about 40 questions on public documents), then the farm's reading of Word, Excel and PDF files. Then (owner, 2027-01-01, 18:53) its steps 3 and 4, a very large collection searched, and its passages sorted by a second small model, off at first, behind a switch for individuals; and step 5, **[EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md)**: a folder of documents explored from LOL Vibe or LOL Computer.
    3. **Client v0.2.40** (branch `next-240`), with the words for the Unreal Editor's box *Instructions* and their tutorial, and *Share on the LAN* at a fixed address (both joined 2027-01-01, [their page](../reports/2027-01-01-1820-the-same-address-and-the-words-for-unreal.html); left: the request about the sun once more, with Unreal open),
       *Show me* and *Ask* in the Docs (branch `docs-ask`), and a richer example for the Quest 3, used with the hands.
    4. **Show and tell** ([COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)): the ring on our own buttons, then a question in the Docs, then the computer's settings if their trial passes.
