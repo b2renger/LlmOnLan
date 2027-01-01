@@ -715,7 +715,8 @@ touches in the contract table), and the shell config store (a hand-rolled `userD
     2026-12-30 (LEARN_AND_SUGGEST_PLAN step 1) so are LlmOnLan's own tabs (`TABS`: LOL Motion, LOL Vibe, LOL Computer, each with what it does
     not make): on a computer with no creative app the list goes alone, without the five tools; an app that has its
     own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
-    switch it on. A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
+    switch it on (Twinmotion is found by its program or, since 2027.1 has none at its root, by its folder: `Program Files` or the
+    person's own `Epic Games`). A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
     lead a model astray (CADCraft, DesignCraft, FilmCraft, AniCraft; since 2026-12-31 VectorCraft: a real size, SoundCraft: a
     crossfade, and that it writes no MP3, WordCraft: a report with its contents). A refusal for an unknown or a missing argument, an argument the tool does not have (some ignore it without a word) and
     a list cut at 60,000 characters all end with what that tool takes.

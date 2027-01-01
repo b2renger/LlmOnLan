@@ -99,7 +99,8 @@ export const APPS: AppRow[] = [
     { id: 'blender', name: 'Blender', what: '3D models, materials, light, renders and 3D animation', tool: 'Blender',
         at: [`${PF}\\Blender Foundation\\Blender 5.*\\blender.exe`, '/Applications/Blender.app'] },
     { id: 'twinmotion', name: 'Twinmotion', what: 'show an architecture model in its surroundings: vegetation, weather, light, walk-through images', tool: 'Twinmotion',
-        at: [`${PF}\\Epic Games\\Twinmotion*\\Twinmotion.exe`] },
+        // 2027.1 has no Twinmotion.exe any more, only the folder its program is in, and Epic's launcher may put it in the person's own folder.
+        at: [`${PF}\\Epic Games\\Twinmotion*\\Twinmotion.exe`, ...[PF, os.homedir()].map((d) => `${d}\\Epic Games\\Twinmotion*\\Twinmotion`)] },
     { id: 'unreal', name: 'Unreal Engine', what: 'real-time 3D worlds: games, virtual visits, virtual reality', tool: 'Unreal Editor', at: [] },
     { id: 'comfyq', name: 'ComfyQ', what: 'make a new picture, video, sound or song from a description; change a picture; turn a photo into a video or a 3D object', tool: 'ComfyQ', at: [] },
     // Not "computer": Qwen4 read that id as "this computer" and opened its tools for a poster (step 0, run 3).
