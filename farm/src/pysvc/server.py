@@ -126,7 +126,8 @@ _SPACES = dict.fromkeys((0xA0, 0x2007, 0x2009, 0x202F), " ")
 
 
 def _page(content, page, source, engine):
-    return {"page_content": (content or "").translate(_SPACES), "metadata": {"page": page, "source": source, "engine": engine}}
+    # A soft hyphen is where a word was cut at the end of a line (a layout program writes one): the word is made whole.
+    return {"page_content": re.sub(r"\u00ad\s*", "", content or "").translate(_SPACES), "metadata": {"page": page, "source": source, "engine": engine}}
 
 
 def _ext(filename, content_type):
@@ -283,13 +284,14 @@ def _extract_pptx(path):
 SHEET_PART = 900
 
 
-def _sheet(rows):
-    """A sheet's rows as lines. When its columns have names it is a Markdown table, the names said again at the head of each part."""
+def _sheet(rows, n=None):
+    """A sheet's rows as lines. When its columns have names (row n, when it is known) it is a Markdown table, the names said again at the head of each part."""
     cells = [["" if v is None else str(v).removesuffix(" 00:00:00").strip() for v in r] for r in rows]   # a date is stored with a midnight
     full = [sum(map(bool, r)) for r in cells]
     wide = max((i + 1 for r in cells for i, c in enumerate(r) if c), default=0)
     # The names: the first line about as full as the fullest (a title above has one cell), mostly words, none said again in its column.
-    n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
+    if n is None:
+        n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
     if n is None or n + 1 == len(rows) or 2 * sum(isinstance(v, str) for v in rows[n]) <= full[n] \
             or any(a and a == b for r in cells[n + 1:] for a, b in zip(cells[n], r)):
         return "\n".join(" | ".join(r[:wide]) for r in cells)
@@ -357,31 +359,81 @@ def _render_page(page, workdir, i):
 os.environ.setdefault("PYMUPDF_SUGGEST_LAYOUT_ANALYZER", "0")   # its advertisement for another package, at the first table searched
 
 
+_RAISED = str.maketrans("0123456789+-−–", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻")
+
+
+def _raise(s):
+    """A raised number keeps its height: "3 h 30¹", the call of a note, was read "3 h 301"."""
+    raised = s["flags"] & pymupdf.TEXT_FONT_SUPERSCRIPT and re.fullmatch(r"[\d,+−–-]+\s*", s["text"])
+    return s["text"].translate(_RAISED) if raised else s["text"]
+
+
+def _cut(line, cells, words):
+    """A line of the page that runs over several cells, cut where they meet. Only where its words stand clearly further apart
+    than inside the cells: in a sentence that runs over a frame they don't, and it stays whole."""
+    box, text, bold = line
+    mine = [(b, w) for b, w in words if (b.tl + b.br) / 2 in box]
+    at = [next((i for i, c in enumerate(cells) if (b.tl + b.br) / 2 in c), None) for b, _ in mine]
+    gaps = [(b.x0 - a.x1, i != j) for (a, _), (b, _), i, j in zip(mine, mine[1:], at, at[1:])]
+    if None in at or "".join(w for _, w in mine) != "".join(text.split()) \
+            or min((g for g, over in gaps if over), default=0) < 1.5 * max((g for g, over in gaps if not over), default=box.height / 4):
+        return [line]
+    parts = []
+    for (b, w), i, before in zip(mine, at, [None, *at]):
+        if i != before:
+            parts.append((b, w, bold))
+        else:
+            parts[-1] = (parts[-1][0] | b, parts[-1][1] + " " + w, bold)
+    return parts
+
+
+def _table(t, lines, words):
+    """The page's lines (each: its place, its text, is it in bold) with this table's put together as rows, its cells made of those
+    lines: nothing is lost. None when it isn't a table, and its text stays as it is."""
+    box, real = pymupdf.Rect(t.bbox), [pymupdf.Rect(c) for row in t.rows for c in row.cells if c]
+    inside = lambda b: (b.tl + b.br) / 2 in box
+    holds = lambda c, b: c[0] - 3 < b.x0 and b.x1 < c[2] + 3 and c[1] <= (b.y0 + b.y1) / 2 < c[3]
+    lines = [p for l in lines for p in (_cut(l, real, words) if inside(l[0]) and not any(holds(c, l[0]) for c in real) else [l])]
+    cells = [[[k for k, l in enumerate(lines) if c and holds(c, l[0])] for c in row.cells] for row in t.rows]
+    mine = sorted(k for row in cells for c in row for k in c)
+    if mine != [k for k, l in enumerate(lines) if inside(l[0])]:   # a sentence of the page runs over two cells
+        return None
+    if any(sum(bool(re.fullmatch(r"[-–−+\s]*\d[\d\s.,%]*", lines[k][1])) for k in c) > 1 for row in cells for c in row):   # rows that no line shows
+        return None
+    rows = [[" ".join(" ".join(lines[k][1] for k in c).split()) for c in row] for row in cells]
+    used = [i for i, c in enumerate(zip(*rows)) if any(c)]   # the others are the white beside a coloured table
+    rows = [[r[i] for i in used] for r in rows if any(r)]
+    # A frame around a text: one column, or mostly empty.
+    if min(len(rows), len(used)) < 2 or 2 * sum(bool(c) for r in rows for c in r) < t.row_count * (used[-1] + 1 - used[0]):
+        return None
+    # Two lists side by side: each has its own lines, so no column has a cell on every row (a title over the whole table aside).
+    if all(any(not r.cells[i] for r in t.rows if max((c[2] - c[0] for c in r.cells if c), default=0) < 0.9 * box.width) for i in used):
+        return None
+    # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
+    bold = all(lines[k][2] for c in next(filter(any, cells)) for k in c) and any(map(str.isalpha, "".join(rows[0])))
+    names = all(len(c) < 100 for c in rows[0]) and (bold or not rows[0][0] and all(rows[0][1:]))
+    table = _sheet(rows, 0).strip() if names else "\n".join(map(" | ".join, rows))
+    return [(l[0], f"\n{table}\n", False) if k == mine[0] else l for k, l in enumerate(lines) if k not in mine[1:]]
+
+
 def _pdf_text(page):
-    """A page's text, each table drawn on it written as rows. Left as it is: a frame around a text, mostly empty, and a table
-    where a line of the page runs over two cells. The cells are made of the page's own lines: nothing is lost."""
-    text, tables = page.get_text("text").strip(), []
+    """A page's text, each table drawn on it written as rows."""
+    text = page.get_text("text").strip()
+    written = lambda l, span=lambda s: s["text"]: "".join(map(span, l["spans"])).rstrip("\n")   # a line cut by hand in a layout program ends twice
+    raw = [l for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b.get("lines", []) if written(l)]
+    if "\n".join(map(written, raw)).strip() != text:   # a script (Arabic) whose lines lose a sign here
+        return text
+    turn = page.rotation_matrix
+    lines = [(pymupdf.Rect(l["bbox"]) * turn, written(l, _raise),
+              all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip())) for l in raw]
     try:
         with _tables_turn:
             tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count] if text else []
+        words = [(pymupdf.Rect(w[:4]) * turn, w[4]) for w in page.get_text("words", flags=pymupdf.TEXTFLAGS_TEXT)] if tables else []
+        for t in tables:
+            lines = _table(t, lines, words) or lines
     except Exception as e:   # costs the page its tables, never the document its text
         print(f"page {page.number + 1}: the search for tables failed ({e}); its text is kept", flush=True)
-    lines = [(pymupdf.Rect(l["bbox"]) * page.rotation_matrix, "".join(s["text"] for s in l["spans"]),
-              all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip()))
-             for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b.get("lines", [])] if tables else []
-    if "\n".join(l[1] for l in lines).strip() != text:   # no table, or a script (Arabic) whose lines lose a sign here
-        return text
-    for t in tables:
-        cells = [[[k for k, (b, _, _) in enumerate(lines) if c and c[0] - 3 < b.x0 and b.x1 < c[2] + 3 and c[1] <= (b.y0 + b.y1) / 2 < c[3]]
-                  for c in row.cells] for row in t.rows]
-        mine, box = sorted(k for row in cells for c in row for k in c), pymupdf.Rect(t.bbox)
-        rows = [[" ".join(" ".join(lines[k][1] for k in c).split()) for c in row] for row in cells]
-        if mine != [k for k, (b, _, _) in enumerate(lines) if (b.tl + b.br) / 2 in box] or 2 * sum(bool(c) for r in rows for c in r) < t.row_count * t.col_count:
-            continue
-        # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
-        names = all(len(c) < 100 for c in rows[0]) and (all(lines[k][2] for c in cells[0] for k in c) or not rows[0][0] and all(rows[0][1:]))
-        table = _sheet(rows).strip() if names else "\n".join(" | ".join(r) for r in rows if any(r))
-        lines = [(l[0], f"\n{table}\n", False) if k == mine[0] else l for k, l in enumerate(lines) if k not in mine[1:]]
     return "\n".join(l[1] for l in lines).strip()
 
 

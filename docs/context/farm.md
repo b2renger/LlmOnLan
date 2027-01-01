@@ -547,8 +547,12 @@
     `# Slide 3: its title`, groups of shapes and SmartArt read, the slide's number and the date not. Excel: under clear
     column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024), the names again on each part;
     else lines. HTML: headings marked. PDF (`_pdf_text`): a table drawn with lines is rows in the same way, its cells made
-    of the page's own lines so that nothing is lost; a frame around a text, a table mostly empty, and one where a line of
-    the page runs over two cells stay text. A PDF's headers, feet and headings are left as they are: tried, they made the
+    of the page's own lines so that nothing is lost; one line of the page over several cells is cut where they meet, if its
+    words stand clearly apart there. These stay text: a frame around a text, a table mostly empty, one where a sentence runs
+    over two cells, two lists side by side, and a cell with several numbers (rows that no line shows). A raised number keeps
+    its height (`3 h 30¹`, which was read `3 h 301`), and in every format a word cut at a line's end by a soft hyphen is whole
+    again: what a layout program writes, seen in six PDFs of InDesign and QuarkXPress. Not seen as a table: one without
+    drawn lines or coloured cells; its text is read in its order. A PDF's headers, feet and headings are left as they are: tried, they made the
     search of a small farm worse. In all: a no-break space is a space, or Open WebUI's cutter drops it and glues the
     two words. Not read: a slide's speaker's notes, Word's page headers and footers, charts, pictures inside an Office
     file. Measured on 46 questions in French

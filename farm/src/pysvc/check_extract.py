@@ -126,5 +126,71 @@ for turn in (0, 90):
 rows = ["Épreuves par diplôme", "| Épreuve | Seconde | Bac pro |", "|---|---|---|", "| Projets | X |  |", "| Mobilité |  | X |", "À rendre"]
 check("PDF: a table is read as rows", read("table.pdf", lambda b: f.save(b)), ["[Page 1]", *rows, "[Page 2]", *rows])
 
+# ---- PDF made with a layout program (six public ones, 2027-01-01: each of these was read wrong in one of them)
+server.OCR_PDF_ENGINE = "text"   # a page with few words is a page with few words here: no model is asked
+def page(draw):
+    """One page: draw(boxes, write). boxes: the lines of a table, by its columns' and its rows' places; write: a text at a place."""
+    f = pymupdf.open()
+    p = f.new_page()
+    draw(lambda xs, ys: [p.draw_rect(pymupdf.Rect(x, y, x2, y2)) for x, x2 in zip(xs, xs[1:]) for y, y2 in zip(ys, ys[1:])],
+         lambda x, y, text, font="helv", size=11: p.insert_text((x, y), text, fontname=font, fontsize=size))
+    return read("one.pdf", lambda b: f.save(b))
+
+
+def calendar(boxes, write):
+    boxes([40, 60, 160, 260, 360, 380], [80, 100, 120, 140])   # white columns on both sides; the corner is empty
+    for r, row in enumerate([("", "Dernier jour", "Reprise"), ("Rentrée", "", "1er septembre"), ("Toussaint", "17 octobre", "2 novembre")]):
+        for c, v in enumerate(row):
+            write(64 + 100 * c, 94 + 20 * r, v)
+check("PDF: an empty corner, and white columns beside the table", page(calendar),
+      ["|  | Dernier jour | Reprise |", "|---|---|---|", "| Rentrée |  | 1er septembre |", "| Toussaint | 17 octobre | 2 novembre |"])
+
+
+def one_line(boxes, write):
+    boxes([60, 160, 260, 360], [80, 100, 120, 140])
+    write(64, 94, "Licence"), write(164, 94, "998 000" + 20 * " " + "1 006 500")   # two cells in one line of the page
+    write(64, 114, "Master"), write(164, 114, "621 400"), write(264, 114, "630 600")
+    write(64, 134, "Doctorat"), write(164, 134, "53 400"), write(264, 134, "53 300")
+check("PDF: a line over two cells is cut where they meet", page(one_line), ["Licence | 998 000 | 1 006 500", "Master | 621 400 | 630 600", "Doctorat | 53 400 | 53 300"])
+
+
+def sentence(boxes, write):
+    boxes([60, 160, 260], [80, 100, 120])
+    write(64, 94, "Une phrase de la page qui va plus loin"), write(64, 114, "et sa suite qui va aussi plus loin")
+check("PDF: a sentence over a frame is not cut", page(sentence), ["Une phrase de la page qui va plus loin", "et sa suite qui va aussi plus loin"])
+
+
+def no_lines(boxes, write):
+    boxes([200, 300, 400], [80, 120, 140])
+    for r, row in enumerate([("avec RMI", "134 309", "9 157"), ("avec API", "10 827", "533"), ("Total", "145 136", "9 690")]):
+        for c, v in enumerate(row):
+            write(64 + 140 * c if c < 2 else 304, 94 + (15 * r if r < 2 else 40), v)
+check("PDF: rows that no line shows are not one row", page(no_lines), ["avec RMI", "134 309", "9 157", "avec API", "10 827", "533", "Total", "145 136", "9 690"])
+
+
+def two_lists(boxes, write):
+    boxes([60, 260], [80, 120, 140, 180]), boxes([260, 460], [80, 100, 140, 160, 180])
+    for n, (x, y) in enumerate([(64, 94), (64, 134), (64, 154), (264, 94), (264, 114), (264, 154), (264, 174)]):
+        write(x, y, f"Métier {n}")
+check("PDF: two lists side by side are not a table", page(two_lists), [f"Métier {n}" for n in range(7)])
+
+
+def raised(boxes, write):
+    write(60, 60, "3 h 30"), write(60 + pymupdf.get_text_length("3 h 30", fontsize=11), 56, "1", size=6)
+check("PDF: the call of a note is not a digit of the number before it", page(raised), ["3 h 30¹"])
+
+f = pymupdf.open()
+p = f.new_page()
+for c in range(2):
+    for r in range(2):
+        p.draw_rect(pymupdf.Rect(60 + 100 * c, 80 + 20 * r, 160 + 100 * c, 100 + 20 * r))
+        p.insert_text((64 + 100 * c, 94 + 20 * r), f"case {r}{c}")
+p.insert_text((60, 200), "Une ligne")
+last = p.get_contents()[-1]   # its end of line written twice, as a layout program does
+f.update_stream(last, f.xref_stream(last).replace(b"BT", b"/Span <</ActualText (Une ligne\\n)>> BDC BT", 1).replace(b"ET", b"ET EMC", 1))
+p.insert_text((60, 212), "et la suite")
+check("PDF: a line cut by hand does not hide the page's tables", read("cut.pdf", lambda b: f.save(b)), ["case 00 | case 01", "case 10 | case 11", "Une ligne", "et la suite"])
+check("a word cut at the end of a line is whole again", read("cut.txt", lambda b: b.write("un métho\u00addo\u00ad\nlogue univer\u00ad \nsitaire".encode())), ["un méthodologue universitaire"])
+
 print(f"{len(wrong)} wrong" if wrong else "PASS")
 sys.exit(bool(wrong))
