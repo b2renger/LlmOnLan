@@ -198,18 +198,20 @@ function heldText(doc, part, pictures) {
   return part.state === 'done' ? fed.trim() || String((part.settings || {}).source || '') : '';
 }
 
-/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs @param {boolean} [pictures] a page is asking */
-export function resultOf(doc, ran, specs, pictures = false) {
+/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs @param {boolean} [pictures] a page is asking
+ * @param {string[]} [barred] the boxes of the copy a Condition or a Gate closed the way to: an answer behind the branch not taken is not there, and is missing only when nothing else came out */
+export function resultOf(doc, ran, specs, pictures = false, barred = []) {
   const outs = publishOf(doc, specs).outputs;
   const keys = unique(outs.map((d) => d.name), 'answer');
   /** @type {Record<string, string>} */ const values = {};
   /** @type {string[]} */ const missing = [];
+  /** @type {string[]} */ const shut = [];
   outs.forEach((d, i) => {
     const part = partById(ran, `run:${d.part}`);
     const text = part ? heldText(ran, part, pictures) : '';
-    if (text.trim()) values[keys[i]] = text; else missing.push(keys[i]);
+    if (text.trim()) values[keys[i]] = text; else (barred.includes(`run:${d.part}`) ? shut : missing).push(keys[i]);
   });
-  return { values, missing };
+  return { values, missing: Object.keys(values).length ? missing : [...missing, ...shut] };
 }
 
 /** PURE: the answer a model reads: the text alone when there is one, else each with its name. @param {Record<string, string>} values */

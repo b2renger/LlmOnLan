@@ -21,6 +21,12 @@ commit so the history records that a feature was tested + documented before it w
 - **`k72`**, by real clicks: the sheet and its *Cancel*, the reading, its *Stop* and *Read the rest*, the list of the files, *Forget*. Its first run was refused by our own wall, and rightly: the harness kept its data folder around the person's. The refusals are units, and the agent's two tools a unit on the real dsh.
 - **Left:** the whole bench on two models, the whole unit run and the whole harness (after 23:30, the card's rule of the evening); a Mac; OneDrive; 200 files in the real client.
 
+## 2027-01-01 (20:20), by day: LOL Computer: a published graph with a yes way and a no way answers
+- **The fault** (found by the work on *Export as an app…*, in released clients): a graph published with an answer at the end of each branch of a *Condition* always ended in an error, *The graph gave nothing for: bad*, for the page of LOL Vibe, the chat and the exported app alike. One of the two gives nothing by design.
+- **Corrected** in `resultOf` (`graph/publish.mjs`) with what the run already says (`report.barred`): an answer behind the branch not taken is left out. When neither way is taken, the error stays. A box that failed is still named.
+- The skill `computer-page` says it to the agent: test with `if (out.name)`.
+- Unit `computer-publish`: red on the old code with that very sentence, then 12 of 12. Lint 0.
+
 ## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
 - **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
 - **What a person sees:** in a project's **⋯**, a box that says what will not work outside, box by box, and which files go; then the system's window; then a folder with *start*, a README and
@@ -40,6 +46,7 @@ commit so the history records that a feature was tested + documented before it w
 - **With a real model (Qwen4, on a farm), the exported page in a hidden Chrome:** five graphs, each answer right: a photo's caption (1.5 and 1.7 s), three titles through a *Code* box and an HTML picture, a pictogram (5.5 s), three questions as a list, a list of fruits by *Filter* and *Condition* in the model's mode. The page asked its own address only. **On a farm with another model** the lists and the verdicts were almost random: 0 fruit lists right in 5, 2 lists of three questions in 5 (Qwen4: 5 and 5, same program, same requests). It wrote no thought when a form was forced. That is the model and its settings, in LlmOnLan as outside.
 - **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
 - **Left:** Ollama and a Mac (HUMAN_TESTS, 73); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5). Seen in the code, and the same inside: a graph whose *yes* and *no* branches are both outputs always answers with an error, for one of the two gives nothing (`run-copy.mjs`). For the owner.
+
 ## 2027-01-01: two graphs that show how a computer sees a picture
 
 The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
