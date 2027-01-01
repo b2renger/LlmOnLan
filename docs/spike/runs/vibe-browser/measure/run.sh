@@ -1,6 +1,7 @@
 #!/bin/bash
 # The runs of the measure, as far as the time allows:   bash run.sh <HHMM: nothing of it runs after> [request …]
 # One line per page and way in results/runs.jsonl, the page each way left in results/pages/<request>/<way>. A second start goes on where the first stopped.
+# WAYS=reads: only what needs no window (the pages made, and read again); the window's turn comes at the next start without it.
 # Needs (README.md): LOL_REPO with its shell built, TRIAL_WORK, TRIAL_FARM, TRIAL_RUNTIME if the coding agent is not in LOL_REPO. LOCK and MEM: the night's scripts, if several agents work.
 cd "$(dirname "$0")"; unset ELECTRON_RUN_AS_NODE
 : "${LOL_REPO:?}" "${TRIAL_WORK:?}" "${TRIAL_FARM:?}"
@@ -11,15 +12,13 @@ free() { [ -n "$SPARK" ] && bash "$LOCK" free spark measure-pages >/dev/null; SP
 trap free EXIT
 left() { echo $(( stop - $(date +%s) )); }
 have() { grep -qs "\"page\":\"$1\",\"arm\":\"$2\",\"ok\":true" "$TRIAL_ROWS/runs.jsonl"; }
-ready() {   # the window first, then the model for a short wait; both given back while one is missing
+ready() {   # the model first (the one many wait for), then a window at once; both given back while one is missing
   while [ "$(left)" -gt "$2" ]; do
-    if [ "$1" = tries ]; then
-      if [ -n "$LOCK" ]; then [ "$(bash "$LOCK" who whole-harness)" = nobody ] || { sleep 20; continue; }; for l in window3 window; do bash "$LOCK" take $l measure-pages 0 >/dev/null && { LANE=$l; break; }; done; [ -n "$LANE" ] || { sleep 10; continue; }; fi
-      [ -z "$MEM" ] || bash "$MEM" >/dev/null || { free; sleep 30; continue; }
-    fi
     [ -z "$LOCK" ] && return 0
-    bash "$LOCK" take spark measure-pages 90 >/dev/null && { SPARK=1; return 0; }
-    free; sleep 5
+    bash "$LOCK" take spark measure-pages $(( $(left) - $2 )) >/dev/null || return 1
+    SPARK=1; [ "$1" = tries ] || return 0
+    if [ "$(bash "$LOCK" who whole-harness)" = nobody ] && { [ -z "$MEM" ] || bash "$MEM" >/dev/null; }; then for l in window3 window window2; do bash "$LOCK" take $l measure-pages 5 >/dev/null && { LANE=$l; return 0; }; done; fi
+    free; sleep 30
   done; return 1
 }
 one() {   # <request> <way> <seconds that must be left>
@@ -29,6 +28,6 @@ i=0
 for p in ${@:-$(node -p 'require(process.env.TRIAL_REQUESTS).requests.map((r) => r.id).join(" ")')}; do
   i=$((i + 1)); two="reads tries"; [ $((i % 2)) = 0 ] && two="tries reads"
   one $p make 240 || { echo "$p was not made in three tries: left"; continue; }
-  for w in $two; do one $p $w 480 || echo "$p $w: not done in three tries"; done
+  for w in $two; do case " ${WAYS:-reads tries} " in *" $w "*) ;; *) continue;; esac; one $p $w 480 || echo "$p $w: not done in three tries"; done
 done
 echo "$(date +%H:%M) all that was asked is done"
