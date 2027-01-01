@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
+- **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
+  (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
+- **An arrow (`k.mark`)** on a thing that is there for less than a second could stop a correct shot, and its .mp4: its side was chosen on six moments of the shot. What is at none of the six is looked for at every half second, then at every tenth; a mark on what is never there still says so. And each arrow keeps its own side: a short one jumped, one on a place
+  changed with the number of marks before it, and of two people by one name only the first `from` was heard.
+- **What a hand holds** is measured out of sight: what its drawing painted on the canvas itself stayed in the corner of the picture.
+- **Nothing else moves:** 341 shots of our trials and of the ready-made films (many are copies: about 160 different ones), 14,245 pictures, 3,516 with an arrow, drawn with the library of before and with this one: none changed. That is what each picture asks to be drawn, compared on the units' canvas, not its points on a screen.
+- **What the looks cost,** once for a shot, on the processor (a crowd of 12, a globe that moves, 1920 x 1080): 3.5 ms a look in *papier*, 7.3 in *carnet*. In a shot of 6 s they fall in the film's check, before it plays (0.1 s more). In a shot of 30 s the check can miss a short arrow, and the film then stops once as it plays: 0.19 and 0.48 s. Looking at every
+  tenth at once, as first written, made that 0.86 and 2.1 s. An arrow there for less than half a second can still cost about that. A picture drawn afterwards costs what it did. Not measured on a Mac.
+- **Left as it is:** in the classroom, somebody described by `who` alone may be dressed otherwise than elsewhere. It was decided on 2027-01-01 (nobody in the colour of the floor); `top` and `legs` keep their clothes. In client.md; the skill has one byte left.
+- **Tests:** seven new units. Red on the code of before: the film opened and the message sent at that instant, the hand, and the two on arrows (through a stand-in of the old choice, since the function is new). The two others hold what the correction could have broken: a disk that refuses, and two waits that wait for each other. Harness `k51-w`, red before: *went back*, then *given back*. A *Pull* and a file saved at that instant have no such scenario: only the unit on the wait they share. On the branch with `main` in it: 308 units of films, projects and styles, lint, tsc, `k51-a`, `t`, `u`, `v`, `w`, `k47-a`, `k47-b`. Nobody has pressed these buttons by hand, and no real model wrote the replies.
+
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 
 - **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).

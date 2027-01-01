@@ -266,15 +266,17 @@ export function style(name, o = {}) {
      * 'right', 'top' or 'bottom', for an arrow that must come from there. film() draws them last, over the whole picture: only then is it known where everything is. */
     mark(/** @type {G} */ g, /** @type {any} */ on, /** @type {any} */ x = {}) {
       const at = on && typeof on === 'object' && typeof on.size === 'number' ? on : x; const size = at.size || 0; if (x.from !== undefined && !(x.from in FROM)) throw new Error(`k.mark from: '${x.from}' ? ${Object.keys(FROM).join(', ')}.`);
-      here.marks.push({ as: 'arrow', color: 'a', show: 1, ...(at === on ? on : {}), ...x, on, near: x.x, place: typeof at.x === 'number' ? seen(g, { x: at.x - size / 2, y: at.y === undefined ? g.canvas.height * k.floor - size : at.y - size / 2, w: size, h: size }) : null });
+      const m = { as: 'arrow', color: 'a', show: 1, ...(at === on ? on : {}), ...x, on, near: x.x, place: typeof at.x === 'number' ? seen(g, { x: at.x - size / 2, y: at.y === undefined ? g.canvas.height * k.floor - size : at.y - size / 2, w: size, h: size }) : null };
+      // Which mark of the shot it is, in every picture: by its thing; one that says more (a place, which of several, from where) by the line of the program that asks it, since its place may move and a mark before it may come later.
+      const line = String(new Error().stack).split('\n').find((l) => /:\d+/.test(l) && !l.includes('lol-styles')); here.marks.push({ ...m, line, key: m.place || m.from ? [line, here.marks.filter((o) => o.line === line).length, m.from].join() : same(on) });
     },
     /** What this picture holds, when a mark is asked on it. */
     marked() { return here.marks.length ? here : null; },
-    /** Its marks, once all the rest is drawn. @param {Map<any, number[]>} ways from where each arrow of this shot comes: waysOf(), once for the shot */
+    /** Its marks, once all the rest is drawn. @param {Map<any, number[]>} ways from where each arrow of this shot comes: waysFor(), once for the shot */
     marks(/** @type {G} */ g, /** @type {Seen} */ had, /** @type {Map<any, number[]>} */ ways) {
       now = had.now; steady = had.still; g.save(); g.resetTransform(); g.globalAlpha = 1;
       had.marks.forEach((m, i) => { const b = m.show > 0 && whole(target(had, m), g.canvas); if (!b) return; g.save(); for (const q of had.heads) { g.beginPath(); g.rect(0, 0, g.canvas.width, g.canvas.height); g.ellipse(q.x + q.w / 2, q.y + q.h / 2, q.w * 0.54, q.h * 0.54, 0, 0, TAU); g.clip('evenodd'); }      // where there is no other way, it goes behind a face
-        mark(k, g, m, b, ways.get(keyOf(m, i)) || waysOf([had], g.canvas).get(keyOf(m, i)) || [315, 1], 900 + i * 7); g.restore(); }); g.restore();
+        mark(k, g, m, b, ways.get(m.key) || waysOf([{ ...had, marks: [m] }], g.canvas).get(m.key) || [315, 1], 900 + i * 7); g.restore(); }); g.restore();
     },
     /** Bars with their names and their numbers: data [['Lun', 212], …], in the box x, y, w, h; p 0 to 1 grows them, best is the one that matters. */
     bars(/** @type {G} */ g, /** @type {[string, number][]} */ data, /** @type {any} */ x = {}) {
@@ -320,7 +322,6 @@ const whole = (/** @type {Box|null|undefined} */ b, /** @type {{width: number, h
 const FROM = /** @type {Record<string, number>} */ ({ left: 180, right: 0, top: 270, bottom: 90 });
 /** A thing by what it says of itself: a shot's `draw` may make its drawing, or describe its person, anew for each picture. */
 const same = (/** @type {any} */ n) => (typeof n === 'function' ? n.name || n : n && Object.getPrototypeOf(n) === Object.prototype ? JSON.stringify(n) : n);
-const keyOf = (/** @type {any} */ m, /** @type {number} */ i) => (m.on && m.on === Object(m.on) && m.place ? i : same(m.on));
 /** What a mark is on in this picture: what was put by that name, the one nearest to the x it gives, else the last; what is of the place only when nobody put one. */
 function target(/** @type {Seen} */ had, /** @type {any} */ m) {
   let all = had.things.filter((t) => t.is === m.on || t.name === m.on); if (!all.length) all = had.things.filter((t) => same(t.is) === same(m.on)); const own = all.filter((t) => !t.inside); const l = own.length ? own : all; if (!l.length) return m.place;
@@ -333,11 +334,11 @@ function arrowAt(/** @type {Box} */ b, /** @type {number[]} */ [a, long, deep = 
   const dx = into(x, x + c * L, W); const dy = into(y, y + s * L, H); return { x: x + dx, y: y + dy, c, s, L, moved: Math.hypot(dx, dy) };
 }
 /** From where each arrow of a shot comes, the same to its end: of twelve sides, two lengths, and a point inside what is large, the one that covers least at those moments of the shot. A face first, then words, then the edge of the picture, then other things.
- * A mark on what is at none of them is a mistake, and says what there is. @param {Seen[]} looks @param {{width: number, height: number}} size @returns {Map<any, number[]>} */
-export function waysOf(looks, size) {
-  const M = Math.min(size.width, size.height); /** @type {Map<any, number[]>} */ const ways = new Map(); const keys = new Set(looks.flatMap((l) => l.marks.map(keyOf)));
+ * A mark on what is at none of them is a mistake, and says what there is, once the others are known. @param {Seen[]} looks @param {{width: number, height: number}} size @param {Map<any, number[]>} [ways] those known already: they stay @returns {Map<any, number[]>} */
+export function waysOf(looks, size, ways = new Map()) {
+  const M = Math.min(size.width, size.height); const keys = new Set(looks.flatMap((l) => l.marks.map((m) => m.key)).filter((x) => !ways.has(x))); let lost = '';
   for (const key of keys) {
-    const all = looks.flatMap((l) => l.marks.map((m, i) => ({ l, m, i }))).filter(({ m, i }) => keyOf(m, i) === key); if (all.every(({ l, m }) => !target(l, m))) throw new Error(`k.mark '${typeof key === 'string' ? key : 'x'}' ? ${[...new Set(looks.flatMap((l) => l.things.map((t) => t.name)))].join(', ')}, { x, y, size }.`);
+    const all = looks.flatMap((l) => l.marks.filter((m) => m.key === key).map((m) => ({ l, m }))); if (all.every(({ l, m }) => !target(l, m))) { const is = same(all[0].m.on); lost ||= `k.mark '${typeof is === 'string' ? is : 'x'}' ? ${[...new Set(looks.flatMap((l) => l.things.map((t) => t.name)))].join(', ')}, { x, y, size }.`; continue; }
     const on = all.map(({ l, m }) => ({ l, m, t: target(l, m), b: whole(target(l, m), size) })).filter((x) => x.b); const now = on.filter((x) => x.m.show > 0); let best = [315, 1]; let least = Infinity; const large = on.length > 0 && on.every(({ b }) => b && Math.min(b.w, b.h) > M * 0.35);
     for (const deep of large ? [1, 0.5] : [1]) for (const long of [1, 0.65]) for (let a = 0; a < 360; a += 30) {
       const from = all[0].m.from; if (from && Math.cos((a - FROM[from]) * Math.PI / 180) < 0.8) continue; let bad = (deep < 1 ? 2.5 : 0) + (long < 1 ? 2 : 0) + (a > 0 && a < 180 ? 1.5 : a % 90 ? 0 : 0.4);
@@ -350,7 +351,15 @@ export function waysOf(looks, size) {
     }
     ways.set(key, best);
   }
-  return ways;
+  if (lost) throw new Error(lost); return ways;
+}
+/** The ways of the marks of this picture, kept with its shot: looked for at six moments of it, and when a mark, or its thing, was at none of the six, at every half second, then at every tenth: this can fall in the middle of the film as it plays. The moments are the shot's, never this picture's: the
+ * same picture, whatever was drawn before it. Only then is a mark on nothing a mistake, and it is one in every picture of the shot with a mark. ponytail: what is there for less than a tenth of a second is missed; more moments if a film shows one.
+ * @param {{seconds: number, ways?: Map<any, number[]>, looked?: number, lost?: any}} s @param {Seen} had @param {(n: number) => Promise<Seen[]>} look that many moments of the shot, one after the other @param {{width: number, height: number}} size */
+export async function waysFor(s, had, look, size) {
+  const ways = s.ways ||= new Map();
+  for (const n of [6, Math.max(7, Math.round(s.seconds * 2)), Math.max(8, Math.round(s.seconds * 10))]) if ((s.looked || 0) < n && (s.lost || had.marks.some((m) => !ways.has(m.key)))) { const looks = await look(n); s.looked = n; s.lost = null; try { waysOf(looks, size, ways); } catch (e) { s.lost = e; } }
+  if (s.lost) throw s.lost; return ways;
 }
 /** One mark, made the way this style makes a shape or a line. */
 function mark(/** @type {any} */ k, /** @type {G} */ g, /** @type {any} */ m, /** @type {Box} */ b, /** @type {number[]} */ way, /** @type {number} */ seed) {
