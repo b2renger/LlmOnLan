@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:40), by night: **in the classroom nobody wears the colour of its floor; the units leave nothing behind** (branch `next-240`, for the version after v0.2.39)
+
+- **Seen by the films' bench:** all three poems end on a class that sits on yellow stools, on a yellow floor, with yellow legs. A place now says which colours it is painted with (`behind` in `SETS`, only the classroom so far, its floor and its wall), and a person whose colour nobody chose takes another (`clear` in `lol-subjects.mjs`). A colour that was asked for stays. Of 200 seated people 200 had one of those two colours on them before, 0 now; who was seen already is drawn as before.
+- **An old film changes with it:** a class in a film made before is drawn with other clothes when v0.2.40 opens it. Nothing else of an old film moves.
+- **The other places are not done:** which thing has the colour of what is behind it, in any place and for any thing, is FILM_THINGS_SEEN_PLAN (on `main`), which waits for the owner.
+- **The unit runner** makes one temporary folder a run and removes it at the end, through `removeTree`. About 3,300 `lol-*` folders of our tests had gathered in the temporary folder of this computer over the weeks; they are left where they are.
+- **The harness says what the page said** when a scenario fails, the errors that the scenario allows too (`console` in its line). A film's page stayed silent for 40 s on 2027-01-01 and nothing was left to read.
+
 ## 2027-01-01 (05:21), by night: **three filed faults of LOL Motion** (branch `film-filed`, for the version after v0.2.39)
 
 - **The agent is told what was put back.** A correction of one shot that changes `look.mjs` is undone, for the other shots use that file. The agent did not know: it went on with a change that was not there, and the same fault came again. Its next message now says which files were put back, once, and that what comes from there is corrected in the shot's own file (`backs` and `putBack` in `film-panel.mjs`, `aboutBack` in `film.mjs`). Nothing is added to any other request.

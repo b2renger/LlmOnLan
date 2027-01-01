@@ -493,7 +493,8 @@ async function main() {
                 error = e && e.message ? e.message : String(e);
             }
             const line = { scenario: s.name, ok, ms: Date.now() - started };
-            if (error) { line.error = error; failures.push({ scenario: s.name, error }); }
+            // What the page said, the errors the scenario allows too: a film's page that stayed silent for 40 s left no trace (k60, 2027-01-01).
+            if (error) { line.error = error; if (consoleErrors.length) line.console = consoleErrors.slice(-8).map((x) => String(x).slice(0, 300)); failures.push({ scenario: s.name, error }); }
             if (notes.length) line.notes = notes.slice();
             if (s.perf && result) line.metrics = result;
             console.log(JSON.stringify(line));
