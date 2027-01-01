@@ -95,3 +95,8 @@ bench's 46 questions and the 6 with long cells. If not, the cells stay empty.
 
 **Done the same night: 39 against 37 of 40, and 30 against 28 of 30. The mark could not be reached from 37: it was badly set. The cells stay empty,
 and the question is open** ([RESULTS](../../RESULTS.md), *PDFs made with a layout program*).
+
+**A second test, written 2027-01-02 00:49, before any of its runs,** because the first could not answer. The same two texts, on Qwen4 (`cells.py … 2`), 190 questions a side: the eight rows of the real table, ten
+times each (80); five new made tables of twelve rows and ten columns, asked by row (60) and by column (50). **The dash passes if its wrong answers are at most half of those without it, with eight or more
+without it, and if no part is worse by more than two.** Under eight without it, the fault is too rare to change the reader, and the question is closed. If it passes, only a cell that is really there and empty gets the dash
+(a merged cell stays empty), and the two rules of step 1 are measured on the bench before it goes in.
