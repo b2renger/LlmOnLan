@@ -9,6 +9,9 @@
 //      the file before, left for the Preview) holds the new text — so does it after Go back.
 //   4. Stop ends a running turn at once; the reply says it was stopped.
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
 /** Send in the CURRENT thread (h.submit starts a new one, which would unbind the project). */
@@ -38,6 +41,16 @@ const settled = (/** @type {any} */ h, /** @type {number} */ n) => named(`assist
     const stats = r.querySelector('.chat-stats');
     return { status: st, text: body ? body.textContent : '', reasoning: reasoning ? reasoning.textContent : '', stats: stats ? stats.textContent.trim() : '' };
 }, { timeout: 20000, args: [n] }));
+
+/** A fresh LOL Vibe with a project of that name open; its id. */
+const opened = async (/** @type {any} */ h, /** @type {string} */ name) => {
+    await h.fresh();
+    await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+    await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+    await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+    await h.eval((v) => { /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = v; /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit(); return true; }, name);
+    return h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? s.projectId : null; }, { timeout: 15000 });
+};
 
 const panel = (/** @type {any} */ h) => h.eval(() => (window.LolChat.debug.project ? window.LolChat.debug.project.state() : null));
 
@@ -979,6 +992,60 @@ export default [
             h.eq(open.join(', '), '2, 2, 2', 'the probe sees the open panel\'s two listeners');
             h.eq(counts.join(', '), '0, 0, 0', `the panel's pointerdown listeners left on the document after each close (every listener: ${all.join(', ')})`);
             h.note(`the panel's while open: ${open.join(', ')}; after each close: ${counts.join(', ')}; every listener: ${all.join(', ')}`);
+        },
+    },
+
+    {
+        // Electron has no prompt(): it throws, so in the Preview the button did nothing, and nothing said why (a month page the agent made, 2027-01-01).
+        name: 'k24-a-page-that-asks-with-prompt-is-told-of-in-the-preview',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: [...FARM_ERRORS, /prompt\(\) is not supported/],
+        async run(/** @type {any} */ h) {
+            await opened(h, 'month');
+            await send(h, 'write index.html: <button style="position:fixed;inset:0;width:100%" onclick="document.title = prompt(\'A note\', 1)">Add a note</button>');
+            await settled(h, 1);
+            await h.waitFor(() => { const f = /** @type {HTMLIFrameElement} */ (document.querySelector('#lolchat .chat-proj-frame')); return f && f.getBoundingClientRect().height > 50 ? true : null; }, { timeout: 15000 });
+            await h.sleep(1500);   // the page is loaded, and the list of files read again after it
+            const note = () => h.eval(() => (document.querySelector('#lolchat .chat-proj-pane-preview .chat-proj-note') || {}).textContent);
+            h.eq(await note(), '', 'nothing to say before it asks');
+            await h.input.click('#lolchat .chat-proj-frame');
+            await h.waitFor(() => (/^The page asks something with prompt\(\), .* ask the agent to put a field in the page\.$/.test((document.querySelector('#lolchat .chat-proj-pane-preview .chat-proj-note') || {}).textContent || '') ? true : null), { timeout: 5000 });
+            await h.screenshot('k24-ide-prompt');
+            // A page that asks as it opens: the line stays when the list of files is read again, and goes with the page.
+            const written = async (/** @type {string} */ text, /** @type {number} */ n) => {
+                const was = (await panel(h)).frame; await send(h, `write index.html: ${text}`); await settled(h, n);
+                await h.waitFor((w) => { const now = window.LolChat.debug.project.state().frame; return now && now !== w ? true : null; }, { timeout: 15000, args: [was] }); await h.sleep(1500);
+            };
+            await written('<p>A month</p><script>prompt("A note")</script>', 2);
+            h.assert(/prompt\(\)/.test(await note()), `asked while it opened: ${await note()}`);
+            await written('<p>A month</p>', 3);
+            h.eq(await note(), '', 'a page that asks nothing');
+        },
+    },
+
+    {
+        // A link to a file (a Mac, or Windows in developer mode) stopped every Go back of its project (2027-01-01).
+        name: 'k24-going-back-in-a-project-with-a-link-brings-the-other-files-back',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const id = await opened(h, 'linked');
+            const dir = path.join((await h.projects.root()).path, id); const away = path.join(path.dirname(dir), 'its-place.txt');
+            await send(h, 'write index.html: one'); await settled(h, 1);
+            fs.writeFileSync(away, 'not of the project');
+            try { fs.symlinkSync(away, path.join(dir, 'other.txt'), 'file'); } catch (e) { h.note(`no link to a file on this computer: ${/** @type {any} */ (e).code}`); return; }
+            await send(h, 'write index.html: two'); await settled(h, 2);
+            await h.click('#lolchat .chat-proj-tab-history');
+            const n = await h.waitFor(() => { const s = window.LolChat.debug.project.state().history; return s.length > 1 ? s.length : null; }, { timeout: 20000 });
+            await h.click(`#lolchat .chat-proj-commit-row:nth-child(${n}) .chat-proj-commit`);
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-go-back') ? true : null), { timeout: 20000 });
+            await h.click('#lolchat .chat-proj-go-back');
+            const said = await h.waitFor(() => { const x = document.querySelector('.chat-toast') || Array.from(document.querySelectorAll('#lolchat .chat-proj-pane-history .chat-proj-note')).find((e) => /link/.test(e.textContent || '')); return x ? x.textContent : null; }, { timeout: 20000 });
+            h.note(said);
+            h.assert(/^Going back does not touch links to other places\. Not as in that version: other\.txt\.$/.test(said), said);
+            h.eq([fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), fs.readFileSync(away, 'utf8'), fs.lstatSync(path.join(dir, 'other.txt')).isSymbolicLink()], ['one', 'not of the project', true]);
         },
     },
 ];

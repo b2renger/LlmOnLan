@@ -24,7 +24,7 @@ import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/p
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
 import { installRow } from './agent-install.mjs';
-import { servedFrame, createSandbox } from '../sandbox/host.mjs';
+import { servedFrame, servedTalk, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
 
@@ -859,6 +859,7 @@ function createPanel(host, app) {
     if (!door) return;
     const of = projectId; const r = await writeByHand(of, () => door.restore(of, oid));
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
+    if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
     await refreshFiles();
     picked = '';
@@ -1275,6 +1276,10 @@ function createPanel(host, app) {
   // A picture or an SVG handed over (app/pictures.mjs): the Files list shows it at once, not at the next reply's end.
   const onRefs = (/** @type {any} */ e) => { if (projectId && e && e.detail && e.detail.projectId === projectId) void refreshFiles(); };
   doc.addEventListener('lolchat:project-files', onRefs);
+  // The page called prompt(), which this app does not have (src/preload/index.ts): said here, the page cannot.
+  const win = doc.defaultView;
+  const onPrompt = (/** @type {MessageEvent} */ e) => { if (frame && servedTalk(frame).from(e) && e.data && e.data.lol === 'prompt') previewNote.textContent = t('project.noPrompt'); };
+  if (win) win.addEventListener('message', onPrompt);
 
   return {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
@@ -1290,6 +1295,7 @@ function createPanel(host, app) {
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
       doc.removeEventListener('lolchat:project-files', onRefs);
+      if (win) win.removeEventListener('message', onPrompt);
       doc.removeEventListener('pointerdown', onDownMore, true);
       doc.removeEventListener('pointerdown', onDownFiles, true);
       if (sizeWatch) sizeWatch.disconnect();

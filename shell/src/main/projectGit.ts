@@ -161,8 +161,8 @@ function asText(bytes: Uint8Array | undefined | null): { text: string | null; bi
     return { text: Buffer.from(bytes).toString('utf8'), binary: false };
 }
 
-/** Every file of `oid`'s tree: path → its bytes. */
-async function treeFiles(dir: string, oid: string): Promise<Map<string, Uint8Array>> {
+/** Every file of `oid`'s tree: path → its bytes. `links` gets the names of its links: their bytes are where they lead. */
+async function treeFiles(dir: string, oid: string, links?: Set<string>): Promise<Map<string, Uint8Array>> {
     const out = new Map<string, Uint8Array>();
     await git.walk({
         fs, dir, trees: [git.TREE({ ref: oid })],
@@ -171,6 +171,7 @@ async function treeFiles(dir: string, oid: string): Promise<Map<string, Uint8Arr
             if ((await entry.type()) !== 'blob') return true;
             const bytes = await entry.content();
             if (bytes) out.set(filepath, bytes);
+            if (links && (await entry.mode()) === 0o120000) links.add(filepath);
             return true;
         },
     });
@@ -246,11 +247,13 @@ export async function pull(dir: string, token: string | null, record = true): Pr
  * What goes goes before what comes back: A.JPG renamed a.jpg is one file on Windows and on a Mac, written then taken away.
  * What is ignored is neither taken in nor taken off the disk: a version from before LlmOnLan wrote a line in .gitignore gets that line, else the
  * films and the pictures of the notes went in the history there, and off the disk at the next Go back (2026-12-31).
+ * A link, and what is behind one, is not the project's: neither written, nor taken away, nor made again. `left` gets those that are not as they were at `oid`.
  */
-export async function restore(dir: string, oid: string): Promise<string | null> {
+export async function restore(dir: string, oid: string, left: Set<string> = new Set()): Promise<string | null> {
     const { commit } = await git.readCommit({ fs, dir, oid });
     const label = commit.message.split('\n')[0].trim();
-    const target = await treeFiles(dir, oid);
+    const links = new Set<string>();
+    const target = await treeFiles(dir, oid, links);
     const tracked = await headOids(dir);
     await commitAll(dir, 'You: before going back', PERSON, '', true);
     let now = ''; try { now = fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'); } catch { /* none */ }
@@ -260,7 +263,9 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
     for (const rel of new Set([...target.keys(), ...tracked.keys()])) {
         if (HERE_ONLY.test(rel)) continue;
         const link = rel.split('/').map((_, i, a) => a.slice(0, i + 1).join('/')).find((p) => isLink(path.join(dir, p)));
-        if (link) throw new Error(`“${link}” is a link to another place, and going back would write there: delete that link first`);
+        if (!link && !links.has(rel)) continue;
+        if (link !== rel || !links.has(rel) || !asKept(path.join(dir, rel)).equals(target.get(rel) || Buffer.alloc(0))) left.add(link || rel);
+        target.delete(rel); tracked.delete(rel);
     }
     const write = (rel: string, bytes: Uint8Array): void => {
         const abs = inside(dir, rel);
