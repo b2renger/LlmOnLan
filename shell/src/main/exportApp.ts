@@ -9,8 +9,8 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import git from 'isomorphic-git';
-import { TEXT_EXT, BROUGHT, resolveIn, projectDir, extOf } from './projectsPath';
+import { TEXT_EXT, BROUGHT, RESERVED, resolveIn, projectDir, extOf } from './projectsPath';
+import { ignored, ignoreAnswers } from './projectGit';
 import { removeTree } from './removeTree';
 import { SERVED, ensureVendor, p5Files, VENDOR_P5, VENDOR_SCULTA, VENDOR_THREE, type Bundle } from './studio';
 
@@ -89,9 +89,10 @@ export async function pagePlan(root: string, id: string, bundles: { three?: stri
         }
     }
     const others: PagePlan['others'] = [];
+    const said = new Set([...copy.keys(), ...refused.keys()].map((rel) => own(root, id, rel)));   // by its place: the page may say Photo.PNG where the disk has photo.png
     for (const rel of walk(dir, 4)) {
-        if (copy.has(rel) || refused.has(rel) || LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel) || others.length >= 300) continue;
-        const abs = own(root, id, rel); if (!abs || await staysHere(dir, abs)) continue;
+        if (LICENCE.test(path.posix.basename(rel)) || /^(vendor|refs)\//.test(rel)) continue;
+        const abs = own(root, id, rel); if (!abs || said.has(abs) || await staysHere(dir, abs)) continue;
         others.push({ path: rel, bytes: fs.statSync(abs).size });
     }
     return { copy: [...copy].map(([p, bytes]) => ({ path: p, bytes })), refused: [...refused].map(([p, why]) => ({ path: p, why })), others, ours: [...ours].sort(), sites: [...sites].sort(), words: [...words], asks };
@@ -122,11 +123,12 @@ function own(root: string, id: string, rel: string, licence = false): string {
     } catch { return ''; }
 }
 
-/** Why a file that is there never leaves: what a person gave the agent, and what .gitignore keeps out. */
+/** Why a file that is there never leaves: what a person gave the agent, and what .gitignore keeps out. Throws while one of the .gitignore above it cannot be read. */
 async function staysHere(dir: string, abs: string): Promise<'refs' | 'ignored' | ''> {
     const rel = onDisk(dir, abs);
     if (/^refs\//i.test(rel)) return 'refs';   // as on the LAN share
-    return await git.isIgnored({ fs, dir, filepath: rel }).catch(() => false) ? 'ignored' : '';
+    rel.split('/').forEach((_, i, a) => ignoreAnswers(path.join(dir, ...a.slice(0, i))));
+    return await ignored(dir, rel) ? 'ignored' : '';
 }
 
 function walk(dir: string, deep: number, pre = ''): string[] {
@@ -208,10 +210,10 @@ export async function appFiles(deps: Pick<ExportDeps, 'projectsRoot' | 'appPath'
     return out;
 }
 
-/** A new folder in `into`, never one that is there. Returns its path. */
+/** A new folder in `into`, never one that is there. Returns its path. A project named Con or Aux gets another name: Node makes that folder, and the Explorer does not open it. */
 export function writeApp(into: string, name: string, files: Files): string {
-    let dir = '';
-    for (let n = 1; !dir; n += 1) { const at = path.join(into, n === 1 ? slug(name) : `${slug(name)}-${n}`); try { fs.mkdirSync(at); dir = at; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST' || n > 500) throw e; } }
+    let dir = ''; const base = RESERVED.has(slug(name)) ? `${slug(name)}-app` : slug(name);
+    for (let n = 1; !dir; n += 1) { const at = path.join(into, n === 1 ? base : `${base}-${n}`); try { fs.mkdirSync(at); dir = at; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST' || n > 500) throw e; } }
     try {
         for (const [rel, body] of files) {
             const at = path.join(dir, rel); fs.mkdirSync(path.dirname(at), { recursive: true });
@@ -236,10 +238,11 @@ export function createExport(deps: ExportDeps) {
         async write(id: string, o: ExportAsk): Promise<{ ok: true; folder: string; files: number } | Err> {
             const name = await deps.name(id); if (!name) return err('That project is not on this computer.');
             try {
-                const files = await appFiles(deps, id, name, o);
+                await appFiles(deps, id, name, o);   // what it refuses, it refuses before the window opens
                 const into = await deps.pick(); if (!into) return err('Nothing was written.', 'E_CANCEL');
                 const top = fs.realpathSync.native(deps.projectsRoot()); const at = fs.realpathSync.native(into);
                 if (`${at}${path.sep}`.toLowerCase().startsWith(`${top}${path.sep}`.toLowerCase())) return err('Choose a folder outside your LOL Vibe projects.');
+                const files = await appFiles(deps, id, name, o);   // that window can stay open for long: a folder of the project may be a link by now
                 const dir = writeApp(into, name, files);
                 deps.reveal(dir);
                 return { ok: true, folder: path.basename(dir), files: files.size };

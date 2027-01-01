@@ -221,7 +221,7 @@
   the page, by these same files, copied at the export (`renderer/chat/export/engine.mjs` and every module it imports; nothing in LlmOnLan loads that one). `run-copy.mjs` is the part
   both share: what the page gives goes into the boxes, a copy runs, what the ticked outputs hold comes back. So **a box that imports something new, or reads a new `window.lol…`,
   is also a change to the exported apps**. `graph/outside.mjs` has the list of the boxes that work there (Text, Image, Instruction, Split, Repeat, Filter, Collect, Condition, Toggle,
-  Timer, Code, Preview, Render) and decides what leaves: the boxes that an output is made from, without the words and pictures they were tried with, without any result.
+  Timer, Code, Preview, Render) and decides what leaves: the boxes that an output is made from, without any result. A box that the page fills goes empty; any other goes with what is in it, a picture and its file's name too, and the export names each Text or Image box of that kind first (`filled`).
   Another box refuses there in its own name; the export names it first. One thing at a time there too; no question, since the person who exported said yes; the camera
   is a small window over the page. Every Instruction asks the one model of `settings.json`, whatever model the box names here. Tests: `export-app`, harness `k69`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only

@@ -2097,6 +2097,22 @@ export default (test) => {
     } finally { await studio.dispose(); for (const s of held) s.close(); }
   });
 
+  test('studio: the list of the shares\' numbers is never half written, and never written over while it cannot be read', async () => {
+    const b = sharing('share-list'); const studio = b.open(); const real = { ...fs };
+    try {
+      const first = await studio.share(PID, true); await studio.share(PID, false); const was = fs.readFileSync(b.file, 'utf8');
+      // The computer stops in the middle of the writing.
+      fs.writeFileSync = (f, text, o) => { if (!String(f).includes('share-ports')) return real.writeFileSync(f, text, o); real.writeFileSync(f, String(text).slice(0, -3)); throw new Error('no power'); };
+      await studio.share(b.other, true); fs.writeFileSync = real.writeFileSync; await studio.share(b.other, false);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'the address of the other project is still known'); await studio.share(PID, false);
+      // Another program holds it: a new number would be another address on every headset, and nobody would be told.
+      fs.readFileSync = (f, o) => { if (path.resolve(String(f)) === path.resolve(b.file)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return real.readFileSync(f, o); };
+      const no = await studio.share(b.other, true); fs.readFileSync = real.readFileSync;
+      assert.equal(no.ok, false, JSON.stringify(no)); assert.match(no.message, /another program holds/); assert.equal(fs.readFileSync(b.file, 'utf8'), was);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls);
+    } finally { Object.assign(fs, { writeFileSync: real.writeFileSync, readFileSync: real.readFileSync }); await studio.dispose(); }
+  });
+
   test('studio: Stop sharing ends a visitor\'s connection too, in the middle of a file', async () => {
     const b = sharing('share-off'); const studio = b.open(); let c = null;
     try {

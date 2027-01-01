@@ -124,6 +124,44 @@ export default (test) => {
     } finally { server.close(); }
   });
 
+  // The files of a Pull come one by one: one that another program held stayed old, the others were new, and the next version recorded that half as this person's own:
+  // "both have changes the other lacks", for good (review, 2027-01-01).
+  (HAS_GIT ? test : test.skip)('project git remote: a file that cannot be changed stops a pull before anything is written, and the next pull brings all of it', async () => {
+    const root = tmp('server'); spawnSync('git', ['init', '--bare', '-b', 'main', path.join(root, 'site.git')]);
+    const server = gitServer(root, 'good-token'); await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const url = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/site.git`; const a = tmp('a');
+    /** Another program has the file open. Windows then refuses to write it or, by what that program allows, only to delete it. @param {string} file @param {string} share @returns {Promise<() => Promise<void>>} */
+    const open = async (file, share) => {
+      const ps = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open('${file}','Open','Read','${share}'); 'held'; Start-Sleep 60`], { stdio: ['ignore', 'pipe', 'inherit'] });
+      await new Promise((ok, no) => { ps.stdout.on('data', (d) => { if (String(d).includes('held')) ok(null); }); ps.once('exit', () => no(new Error('the file could not be held'))); });
+      return () => new Promise((ok) => { ps.once('exit', () => ok()); ps.kill(); });
+    };
+    /** A file that may only be read: the same refusal to write, on a Mac too. @param {string} file */
+    const shut = async (file) => { fs.chmodSync(file, 0o444); return async () => fs.chmodSync(file, 0o644); };
+    /** @type {[string, (f: string) => Promise<() => Promise<void>>][]} */ const ways = [['b.txt', shut], ...(process.platform === 'win32' ? /** @type {any} */ ([['b.txt', (/** @type {string} */ f) => open(f, 'Read')], ['gone.txt', (/** @type {string} */ f) => open(f, 'ReadWrite')]]) : [])];
+    const all = (/** @type {string} */ dir) => Object.fromEntries(fs.readdirSync(dir).filter((n) => n !== '.git').map((n) => [n, fs.readFileSync(path.join(dir, n), 'utf8')]));
+    try {
+      if (process.getuid && process.getuid() === 0) return;   // root writes everywhere: nothing here can be held
+      await G.setRemote(a, url);
+      for (const [i, [name, hold]] of ways.entries()) {
+        for (const n of ['a.txt', 'away.txt', 'b.txt', 'c.txt', 'gone.txt']) fs.writeFileSync(path.join(a, n), `old ${i}`);
+        await G.push(a, 'good-token'); const b = tmp('b'); await G.setRemote(b, url); await G.pull(b, 'good-token'); const was = all(b);
+        for (const n of ['a.txt', 'b.txt', 'c.txt']) fs.writeFileSync(path.join(a, n), `theirs ${i}`);
+        for (const n of ['away.txt', 'gone.txt']) fs.rmSync(path.join(a, n)); fs.writeFileSync(path.join(a, `new${i}.txt`), 'theirs'); await G.push(a, 'good-token');
+        const free = await hold(path.join(b, name));
+        try {
+          await assert.rejects(G.pull(b, 'good-token'), (/** @type {any} */ e) => e.message.startsWith(`${name} `) && !e.message.includes(b), `${i}: it names the file, without the folder`);
+          assert.deepEqual(all(b), was, `${i}: nothing was written`);
+        } finally { await free(); }
+        assert.equal(await G.commitAll(b, 'You: a change'), null, `${i}: no version of a half`);
+        await G.pull(b, 'good-token'); assert.deepEqual(all(b), all(a), `${i}: let go, all of it comes`);
+      }
+      // Nothing to bring: a file held is nobody's business.
+      const b = tmp('b'); await G.setRemote(b, url); await G.pull(b, 'good-token'); fs.writeFileSync(path.join(b, 'a.txt'), 'mine'); const free = await shut(path.join(b, 'a.txt'));
+      await G.pull(b, 'good-token'); await free(); assert.equal(fs.readFileSync(path.join(b, 'a.txt'), 'utf8'), 'mine');
+    } finally { server.close(); }
+  }, { timeoutMs: 40000 });
+
   test('cleanup: the folders this file made', () => {
     const { removeTree } = require(path.join(BUILD, 'removeTree.js'));   // Electron's own rmSync stops at a link and at a read-only file
     for (const d of tmpMade.splice(0)) { try { removeTree(d); } catch { /* a file still held: left */ } }
