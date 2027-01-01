@@ -4,7 +4,7 @@
 // camera door and the page around it: chat-harness/scenarios/k55-watch.mjs.
 import assert from 'node:assert/strict';
 import { namedOf, valueOfSeen, eventOfSeen, THINGS, WATCH_JOBS } from '../../../renderer/chat/graph/watch.mjs';
-import { watch, watchPart } from '../../../renderer/chat/graph/parts/watch.mjs';
+import { watch, watchPart, viewFrom } from '../../../renderer/chat/graph/parts/watch.mjs';
 import { climbOf, CLIMB_MAX } from '../../chat-harness/scenarios/k56-watch-real.mjs';
 
 /** 21 points of a hand in a row, or 33 of a body. @param {number} n @param {(i: number) => number[]} at */
@@ -140,10 +140,27 @@ export default (test) => {
     }
   });
 
+  test('watch: a picture too empty to follow is refused before any camera; a weak one is not', async () => {
+    const empty = world({ load: { on: 'cpu', why: '', asked: [], dots: [], trial: 0.25 } });
+    assert.match(await watch(/** @type {any} */ (empty.o)), /too empty to follow/);
+    assert.deepEqual(empty.log, ['files', 'eye', 'load', 'eye closed']);
+    const weak = world({ pictures: 1, load: { on: 'cpu', why: '', asked: [], dots: [], trial: 0.5 } });
+    assert.equal(await watch(/** @type {any} */ (weak.o)), '');
+    assert.ok(weak.log.includes('camera'));
+  });
+
+  test('watch: one tag held at 50 cm gives the camera\'s true angle; an angle no camera has is refused', () => {
+    assert.equal(viewFrom(65, 50), 65);
+    // The tag is as large in the picture as the true angle makes it: believing another one only changes the distance that is said.
+    const said = (/** @type {number} */ real, /** @type {number} */ believed) => 50 * Math.tan(real * Math.PI / 360) / Math.tan(believed * Math.PI / 360);
+    for (const real of [45, 60, 78, 95]) for (const believed of [65, 50]) assert.equal(viewFrom(believed, said(real, believed)), real);
+    for (const away of [5, 400, NaN]) assert.equal(viewFrom(65, away), 0, `${away}`);
+  });
+
   test('watch: a run never opens the camera; a file cannot choose another job', async () => {
     await assert.rejects(/** @type {any} */ (watchPart).run({ part: { id: 'w1', settings: {} } }), /only a person opens the camera/);
     assert.equal(watchPart.manual, true);
     assert.equal(watchPart.thinks, false);
-    assert.deepEqual([...WATCH_JOBS], ['hands', 'body', 'face', 'objects']);
+    assert.deepEqual([...WATCH_JOBS], ['hands', 'body', 'face', 'objects', 'tags', 'picture']);
   });
 };
