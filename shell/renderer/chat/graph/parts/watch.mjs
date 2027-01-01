@@ -24,7 +24,7 @@ import { createFollower } from '../follow.mjs';
 import { WATCH_JOBS, namedOf, valueOfSeen, eventOfSeen, drawSeen } from '../watch.mjs';
 import { downstream, thinksFor } from '../topo.mjs';
 import { tagSheet, TAG_CM } from '../tag-sheet.mjs';
-import { download } from '../../ui/transfer.mjs';
+import { download, base64FromBytes } from '../../ui/transfer.mjs';
 import { sensesDoor } from '../../projects/bridge.mjs';
 import { EV } from '../../core/events.mjs';
 import { t } from '../../core/i18n.mjs';
@@ -197,6 +197,12 @@ async function bitmapOf(url) {
   g.drawImage(img, 0, 0);
   return c.transferToImageBitmap();
 }
+/** @param {ImageBitmap} picture @returns {Promise<string>} as a JPEG of 640 at most, in text */
+async function smallOf(picture) {
+  const k = Math.min(1, 640 / Math.max(picture.width, picture.height)), c = new OffscreenCanvas(Math.round(picture.width * k), Math.round(picture.height * k));
+  /** @type {any} */ (c.getContext('2d')).drawImage(picture, 0, 0, c.width, c.height);
+  return `data:image/jpeg;base64,${base64FromBytes(new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 })).arrayBuffer()))}`;
+}
 /** Say what a picture is worth as soon as it is given, when what that takes is on this computer already: its first Start says it
  * otherwise. @param {string} id @param {string} url */
 async function judge(id, url) {
@@ -267,6 +273,8 @@ function start(app, id) {
   }
   // What it knows of the objects is in here, and goes with it at Stop.
   const follow = createFollower();
+  /** The person's own picture, small, for the Live sketch: it is given no picture of the camera's. */
+  let given = '';
   const cpu = !!(/** @type {any} */ (window).__lolChatTestFlags || {}).eyeOnCpu;
   void watch({
     signal: ac.signal,
@@ -275,7 +283,9 @@ function start(app, id) {
       const eye = openEye({ cpu, onEnded: () => end(t('parts.errWatchEnded')) });
       return {
         async load(files) {
-          const r = await eye.load(job, files, job === 'picture' ? await bitmapOf(dataUrl) : undefined);
+          const picture = job === 'picture' ? await bitmapOf(dataUrl) : undefined;
+          if (picture) given = await smallOf(picture);
+          const r = await eye.load(job, files, picture);
           if (r.dots) judged.set(id, { url: dataUrl, trial: r.trial, dots: r.dots });
           return r;
         },
@@ -288,7 +298,7 @@ function start(app, id) {
       const list = job === 'objects' ? follow(named, performance.now()) : named;
       const size = { width: frame.width, height: frame.height };
       mine.value = valueOfSeen(job, list);
-      tell(eventOfSeen(job, list, size));
+      tell({ ...eventOfSeen(job, list, size), ...(given ? { given } : {}) });
       const { mirror } = read(partNow().settings);
       say({}, (/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h) => {
         g.save();

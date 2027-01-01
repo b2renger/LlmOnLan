@@ -52,6 +52,55 @@ const middle = (/** @type {number[]} */ l, p = 0.5) => [...l].sort((a, b) => a -
 /** How far each found corner is from its true place, in points of a picture 640 wide: the worst of the four. @param {any} f @param {any} q */
 const off = (f, q) => Math.max(...f.corners.map((/** @type {number[]} */ p, /** @type {number} */ k) => Math.hypot(p[0] * 640 - (q.corners[k][0] + 0.5) / 2, p[1] * 360 - (q.corners[k][1] + 0.5) / 2)));
 
+const PIN = { bytes: 11059007, sha256: '840050731ee0e3d8783f85226dae3e66a42ad8698d270b87072b6acdf69c2aca' };
+/** The client told to get OpenCV from a folder of this computer, through the real senses.ts. @param {any} h */
+async function serveHere(h) {
+    /** @type {string[]} */ const asked = [];
+    const srv = http.createServer((q, r) => { asked.push(String(q.url)); r.writeHead(200); fs.createReadStream(path.join(DIR, 'opencv-4.14.0.js')).pipe(r); });
+    await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(null)));
+    fs.rmSync(path.join(h.tmpDir, 'senses'), { recursive: true, force: true });
+    fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({ base: `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}/`, files: { 'opencv-4.14.0.js': PIN } }));
+    return { asked, close: () => srv.close() };
+}
+/** The camera: a drawing on a canvas 1280 wide. `draw` is the body of a function of (g, seconds, pictures), with the app's own tagCells at hand.
+ * @param {any} h @param {string} draw @param {string[]} [files] */
+const camera = (h, draw, files = []) => h.eval(async (body, urls) => {
+    const w = /** @type {any} */ (window), c = document.createElement('canvas');
+    c.width = 1280; c.height = 720;
+    const { tagCells } = await import('../../renderer/chat/graph/tag-sheet.mjs'), g = /** @type {any} */ (c.getContext('2d'));
+    const pictures = await Promise.all(urls.map(async (/** @type {string} */ u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
+    const fn = new Function('g', 's', 'pictures', 'tagCells', body), t0 = performance.now();
+    clearInterval(w.__film);
+    w.__cams = []; w.__asked = 0;
+    w.__film = setInterval(() => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 1280, 720); fn(g, (performance.now() - t0) / 1000, pictures, tagCells); }, 50);
+    navigator.mediaDevices.getUserMedia = async () => { w.__asked++; const s = c.captureStream(); w.__cams.push(s); return s; };
+    return true;
+}, draw, files.map((f) => `data:image/png;base64,${fs.readFileSync(path.join(ART, `${f}.png`)).toString('base64')}`));
+const at = (/** @type {string} */ id, /** @type {string} */ sel) => `#lolcomputer .graph-part[data-id="${id}"] ${sel}`;
+const text = (/** @type {any} */ h, /** @type {string} */ id, /** @type {string} */ sel) => h.eval((s) => { const e = /** @type {any} */ (document.querySelector(s)); return e && !e.hidden ? e.textContent : ''; }, at(id, sel));
+const valueOf = async (/** @type {any} */ h, /** @type {string} */ id) => { const p = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === id); return p && p.value ? p.value.data : null; };
+/** The first value that is right, within ten seconds. @param {any} h @param {string} id @param {(v: any) => any} ok @param {string} why */
+async function soon(h, id, ok, why) {
+    let v = null;
+    for (const until = Date.now() + 10000; Date.now() < until; await new Promise((r) => setTimeout(r, 100))) { v = await valueOf(h, id); if (v && ok(v)) return v; }
+    h.assert(false, `${why}: ${JSON.stringify(v).slice(0, 600)}`);
+}
+const start = async (/** @type {any} */ h, /** @type {string} */ id) => {
+    await h.input.click(at(id, '.graph-converse-start'));
+    await h.waitFor((s, n) => { const c = document.querySelector(s); return (c && !c.hidden) || document.querySelector(n).textContent ? true : null; }, { timeout: 60000, args: [at(id, '.graph-watch-picture'), at(id, '.graph-converse-note')] });
+};
+async function stop(/** @type {any} */ h, /** @type {string} */ id) {
+    await h.input.click(at(id, '.graph-converse-end'));
+    await new Promise((r) => setTimeout(r, 300));
+    h.eq(await h.eval(() => /** @type {any} */ (window).__cams.flatMap((/** @type {any} */ c) => c.getTracks().map((/** @type {any} */ t) => t.readyState)).join()), 'ended', 'the camera is off');
+}
+/** A file dropped on the box, as from a folder. */
+const dropOn = (/** @type {any} */ h, /** @type {string} */ id, /** @type {string} */ name) => h.eval((s, b64, file) => {
+    const f = new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], file, { type: 'image/png' }), dt = new DataTransfer(); dt.items.add(f);
+    for (const t of ['dragenter', 'dragover', 'drop']) /** @type {any} */ (document.querySelector(s)).dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    return true;
+}, at(id, '.graph-watch-given'), fs.readFileSync(path.join(ART, `${name}.png`)).toString('base64'), `${name}.png`);
+
 const scenario = (/** @type {string} */ name, /** @type {(h: any) => Promise<void>} */ run) => ({
     name, needsMock: true, timeoutMs: 600000, allowConsoleErrors: FARM_ERRORS,
     async run(/** @type {any} */ h) {
@@ -90,5 +139,80 @@ export default [
             if (given === 'empty') h.assert(r.opened.trial < 0.3, 'a nearly empty picture fails its own trial');
             else { h.assert(r.opened.trial > 0.9, 'a full one passes it'); if (asked.length) h.assert(right.length >= 0.9 * asked.length, `${film}: ${right.length} of ${asked.length}`); }
         }
+    }),
+    // ---- the box itself: a drawn camera, the real file, every button by a real click
+    scenario('k81-tags-on-the-box', async (h) => {
+        const srv = await serveHere(h);
+        try {
+            await h.fresh(); await h.view('computer');
+            // Tag 7, 125 points wide, turned by 30 degrees: 40 cm away for somebody who believes that the camera sees 65 degrees.
+            await camera(h, "g.translate(640, 360); g.rotate(Math.PI / 6); g.fillStyle = '#fff'; g.fillRect(-85, -85, 170, 170); g.fillStyle = '#000'; tagCells(7).forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(-62.5 + x * 15.625, -62.5 + y * 15.625, 16, 16); }));");
+            const id = await h.computer.place('watch', 40, 40);
+            await h.computer.set(id, { job: 'tags', mirror: false });
+            await h.waitFor((s) => /11 MB/.test(document.querySelector(s).textContent) || null, { timeout: 10000, args: [at(id, '.graph-converse-noface')] });
+            h.eq(await h.eval((s) => [...document.querySelector(s).options].filter((o) => !o.hidden).map((o) => o.value).join(), at(id, 'select')), 'hands,body,face,objects,tags,picture', 'both jobs are offered by a version that can get their file');
+            await start(h, id);
+            const v = await soon(h, id, (x) => x.found[0] && x.found[0].cm, 'a tag');
+            const f = v.found[0];
+            h.eq([v.job, v.count, f.what, f.number], ['tags', 1, 'tag', 7], 'it is tag 7');
+            h.assert(Math.abs(f.turn - 30) < 1 && Math.abs(f.nod) < 5 && Math.abs(f.swing) < 5, `turned by 30 degrees: ${f.turn} ${f.nod} ${f.swing}`);
+            h.assert(Math.abs(f.cm.away - 40) < 1 && Math.abs(f.cm.x) < 0.5, `40 cm away: ${JSON.stringify(f.cm)}`);
+            h.assert(/about right/.test(await text(h, id, '.graph-converse-noface')), 'the box says that the distance is about right');
+            await h.screenshot('k81-tags');
+            // The same tag, said to be at 50 cm: the camera's angle is another one, and every distance follows.
+            await h.input.click(at(id, '.graph-watch-measure'));
+            await soon(h, id, (x) => x.found[0] && Math.abs(x.found[0].cm.away - 50) < 1, 'measured at 50 cm');
+            h.assert(/measured for this camera/.test(await text(h, id, '.graph-converse-noface')), 'and the box says so');
+            h.assert(Number(await text(h, id, '.graph-converse-state').then((s) => /(\d+) pictures/.exec(s)?.[1])) >= 5, 'it keeps looking');
+            await stop(h, id);
+            // Two tags are no measure.
+            await camera(h, "for (const [n, x] of [[1, 400], [2, 880]]) { g.setTransform(1, 0, 0, 1, x, 360); g.fillStyle = '#fff'; g.fillRect(-85, -85, 170, 170); g.fillStyle = '#000'; tagCells(n).forEach((row, j) => row.forEach((on, i) => { if (on) g.fillRect(-62.5 + i * 15.625, -62.5 + j * 15.625, 16, 16); })); }");
+            await start(h, id);
+            await soon(h, id, (x) => x.count === 2, 'two tags');
+            await h.input.click(at(id, '.graph-watch-measure'));
+            await h.waitFor((s) => /Not measured/.test(document.querySelector(s).textContent) || null, { timeout: 5000, args: [at(id, '.graph-converse-note')] });
+            await stop(h, id);
+            h.eq(srv.asked, ['/opencv-4.14.0.js'], 'one file, asked for once');
+        } finally { srv.close(); await h.eval(() => { localStorage.removeItem('lol:computer:camera-view'); clearInterval(/** @type {any} */ (window).__film); return true; }); }
+    }),
+    scenario('k81-a-picture-on-the-box', async (h) => {
+        if (!ART) { console.log('k81-a-picture-on-the-box: NOT CHECKED. Give LOL_TEACH_ART.'); return; }
+        const srv = await serveHere(h);
+        try {
+            await h.fresh(); await h.view('computer');
+            const MOVES = "const p = pictures[0], k = 420 / p.height; g.translate(640 + 120 * Math.sin(s), 360); g.rotate(0.3 * Math.sin(s * 0.7)); g.drawImage(p, -p.width * k / 2, -210, p.width * k, 420);";
+            await camera(h, MOVES, ['busy']);
+            const id = await h.computer.place('watch', 40, 40);
+            await h.computer.set(id, { job: 'picture', mirror: false });
+            await h.waitFor((s) => (document.querySelector(s).disabled ? true : null), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
+            h.eq(await text(h, id, '.graph-watch-verdict'), 'Drop the picture to follow here, or click to choose one.', 'no picture, no Start');
+            // A nearly empty one first: what it takes to judge it is not on this computer yet, so Start says it, and no camera is opened.
+            await dropOn(h, id, 'empty');
+            await h.waitFor((s) => (document.querySelector(s).disabled ? null : true), { timeout: 10000, args: [at(id, '.graph-converse-start')] });
+            h.assert(/before the camera opens/.test(await text(h, id, '.graph-watch-verdict')), 'not judged yet, and says when');
+            await start(h, id);
+            h.assert(/too empty to follow/.test(await text(h, id, '.graph-converse-note')), `refused: ${await text(h, id, '.graph-converse-note')}`);
+            h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'no camera was asked for');
+            await h.screenshot('k81-too-empty');
+            // Then the file is here: a good one is judged as it is dropped, with its details, and still no camera.
+            await dropOn(h, id, 'busy');
+            await h.waitFor((s) => /^Good/.test(document.querySelector(s).textContent) || null, { timeout: 30000, args: [at(id, '.graph-watch-verdict')] });
+            h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'judged without a camera');
+            await new Promise((r) => setTimeout(r, 500));
+            await h.screenshot('k81-good');
+            await start(h, id);
+            const v = await soon(h, id, (x) => x.found[0], 'the poster');
+            h.eq([v.job, v.count, v.found[0].what, Object.keys(v.found[0].points).join()], ['picture', 1, 'picture', 'top_left,top_right,bottom_right,bottom_left'], 'its four corners');
+            await h.screenshot('k81-followed');
+            // Another poster of the same series in its place.
+            await camera(h, MOVES, ['twin']);
+            await h.input.click(at(id, '.graph-converse-end'));
+            await new Promise((r) => setTimeout(r, 300));
+            await start(h, id);
+            await new Promise((r) => setTimeout(r, 4000));
+            h.eq((await valueOf(h, id)).count, 0, 'another poster is not taken for it');
+            await stop(h, id);
+            h.eq(srv.asked, ['/opencv-4.14.0.js'], 'one file, asked for once');
+        } finally { srv.close(); await h.eval(() => { clearInterval(/** @type {any} */ (window).__film); return true; }); }
     }),
 ];
