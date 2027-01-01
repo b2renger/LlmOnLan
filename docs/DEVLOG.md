@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (08:54), by day: **LOL Motion: without a graphics card a picture in neon took 0.5 to 1.4 s, where the other styles take 1 to 51 ms; now 22 to 78 ms, with the same look** (branch `neon-weight`, for v0.2.40)
+| Milliseconds a picture, twice | A town, two people, a bike | Words | A chart | Glows or shadows in it |
+|---|---|---|---|---|
+| `affiche` | 12, 9.5 | 5.7, 6.4 | 6.5, 6.5 | 0, 0, 0 |
+| `papier` | 21, 25 | 16, 14 | 8.6, 7.1 | 147, 23, 25 |
+| `riso` | 22, 26 | 10, 11 | 11, 11 | 0, 0, 0 |
+| `carnet` | 27, 26 | 3.6, 3.7 | 5.1, 5.1 | 0, 0, 0 |
+| `argile` | 51, 48 | 12, 12 | 12, 12 | 401, 0, 19 |
+| `bd` | 11, 10 | 17, 15 | 3.6, 3.3 | 0, 0, 0 |
+| `matiere`, drawn flat | 4.6, 4.3 | 1.0, 1.0 | 1.0, 1.0 | 0, 0, 0 |
+| **`neon`, as it was** | **1,361, 1,381** | **1,206, 1,305** | **522, 520** | 272, 250, 110 |
+| **`neon`, now** | **78, 70** | **33, 28** | **23, 22** | the same |
+
+(1920 × 1080, by the processor. The whole measure: [RESULTS.md](spike/RESULTS.md) ▸ *What a picture of each style costs*.)
+
+- **Why:** neon is the only style that draws its glows in the mode `lighter`. Chromium then makes two sheets for each, as large as all that may be drawn on. Nothing said less than the whole picture, so the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows; 544 sheets for a town with two people. Read in Chromium's code, then measured: 4.6 ms for one small circle, 0.13 ms inside a box of its own.
+- **Changed:** `round` in `lol-styles.mjs` keeps the drawing inside the box of the outline, or of the letter, and as far as its light goes. 17 to 40 times faster. A film of three shots is checked in 1.4 s in place of 33 s; the one of `k51-b`, in 0.45 s in place of 8.6 s.
+- **The same look:** 104 pictures of 112 are the same point for point (all the styles, seven shots, two moments), the words and the chart in neon among them. In the town 0.04 % of the points differ, by 3 of 255 at most at one moment and 13 at the other. The worst found is one row of points under a cloud, by 35: not seen at full size.
+- **Also:** the page's check drew the bare ground of the style again at each look, to know whether the shot draws anything. It now asks until something is seen. 4 to 14 % of the check's time. No other picture is drawn for nothing: the first look of each shot is drawn twice on purpose (*the same moment, the same picture*).
+- **Held by a unit** (`lol-motion.test.mjs`): in neon, the sheets asked for a person, a line and two texts make less than a twentieth of a picture each, and none cuts its light. Red on the old code: 74 glows, 74 whole pictures. It counts, and times nothing.
+- **Runs:** build; all the units: 2,632 passed, 0 failed, 1 skipped; lint 0; `k51-b`, `k51-d`, `k51-e` and `k59-a-word-typed-over…`, by the processor: 4 of 4.
+- **Not checked:** with a graphics card (speed, look), a Mac, a school laptop, the .mp4 (by the count, a second of film in neon is 120 pictures: two minutes and a half before, by the processor). Whether this is what ends the graphics process of GitHub's Mac during `k51-b`: likely enough to look at its next runs, not shown.
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
