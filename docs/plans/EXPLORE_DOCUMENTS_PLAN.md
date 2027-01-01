@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. Nothing is built yet: the building waits for the answers at the end. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. Nothing is built yet. Step 1 is next; its release waits for question 2, and step 4 for question 1. Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -50,14 +50,16 @@ That was Muse Glimmer 1.5, on the second Spark: not asked of Qwen4. Its *Workspa
 
 ## What I measured
 
-Two ways to let the model look: **the tools LOL Vibe's agent has today** for a project's files, or **a search of our own**. I asked the 20 hard questions of the French bench: in other words than the text, over several documents, or with no answer. My rule, written before the runs: our own search is worth it with more than three right answers more, or as many with a third less text to read.
+Two ways to let the model look: **the tools LOL Vibe's agent has today** for a project's files, or **a search of our own**. I asked the 20 hard questions of the French bench: in other words than the text, over several documents, or with no answer. My rule, written before the runs: our own search is worth it with more than three right answers more, or as many with a third less text to read; and if two models disagree, the cheaper way, which is the tools of today.
 
 | Qwen4, for one question | The tools of today | Our own search |
 |---|---|---|
 | **15 files with clear names** | 20 of 20 right, 19,900 characters read | 20 of 20 right, 15,700 |
 | **200 files with names that say nothing** | 20 of 20 right, 41,400 characters read | 20 of 20 right, 23,800 |
 
-Both find everything. In the large folder our own search passes my rule, **but most of that gain is the list of the 200 files,** which I made too long for the tools of today: without the lists it is 17,700 against 15,600. So I count them as equal, and something else decides. **I recommend our own search:** LOL Computer has no tools for files and needs one in any case, so it is written once for both, and the agent doesn't get the right to read one more place on your disk.
+Both find everything. In the large folder Qwen4 reads 42 % less with our own search, and Muse Glimmer 1.5 reads 32 % less, just under the third I had asked for. **So by my own rule the tools of today win.** (Most of the gain is the list of the 200 files, which I made too long for them: without the lists it is 17,700 against 15,600.)
+
+**I recommend our own search all the same, for a reason the measure doesn't hold:** the *Agent* box of LOL Computer has no tools for files (it can run code, ask a web address you allowed, and sort), and needs a search in any case. So it is written once for both, and the coding agent doesn't get the right to read one more place on your disk.
 
 - Muse Glimmer 1.5: 20 of 20 both ways in both folders, and 40 of 40 both ways in the small one with the 20 easier questions.
 - The same 20 of 20 both ways with the text as the school's farms read it today (Qwen4, small folder).
@@ -69,7 +71,7 @@ What this doesn't show: each question was asked one time, in a prototype and not
 
 | | What | Size | Done when |
 |---|---|---|---|
-| **1** | **LOL Vibe looks in one folder a project:** text files, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
+| **1** | **LOL Vibe looks in one folder a project,** not several at first: text files, Word, PowerPoint, Excel and PDF, 200 files at most at first (what I measured). Useful by itself | M | The French bench, asked in LOL Vibe itself: at least nine in ten right (it had 40 questions when I measured, and is growing). A link that goes out of the folder isn't followed, and asking for any other file is refused. A file changed, added or removed is seen at the next message. Your folder has the same files and dates, before and after |
 | **2** | **LOL Computer:** *Look in a folder* in the *Agent* box, with the same search | S | The 20 hard questions through the box: at least 17 right. A graph saved or exported has the folder's name, never where it is |
 | **3** | **Scanned pages and pages with large pictures wait for your click:** *"6 files have pages to be looked at: read them too?"* It needs a small change on the farm | S | The bench's scanned programme is read only after the click, and its questions are right |
 | **4** | **Notes and workspace of LOL Chat, if you say yes to question 1** | M | The six questions above, asked in LOL Vibe: six right. The notes have the same dates before and after, and a tool that writes is refused |
@@ -112,4 +114,5 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 
 1. **Notes and workspace from LOL Vibe and LOL Computer: A, B or C?** Recommended: **C**, to read only. It changes your decision of 5 November for this one door. *If you don't answer:* A, and nothing is built.
 2. **The sentence for the privacy page: yes as it is?** *If you don't answer:* step 1 is built and not released.
-3. **One folder a project, or several?** Recommended: one at first. *If you don't answer:* one.
+
+Step 1 doesn't wait for them: you said yes to its building at 18:53.
