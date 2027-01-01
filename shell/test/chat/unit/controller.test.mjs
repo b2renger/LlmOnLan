@@ -267,13 +267,13 @@ export default (test) => {
     const calls = stubFetch(sseResponse([chunk({ content: 'Hello' }), usageChunk(1)]));
     try {
       let slow = 30; app.registry.add(SLOTS.SIBLINGS, { id: 'test', provide: async () => { await sleep(slow); return new Map(); } });
-      /** @type {any} */ let second = null; const off = app.bus.on(EV.STREAM_END, () => { off(); assert.deepEqual([controller.isStreaming(), app.gov.state().foreground], [false, 'streaming']); second = controller.send({ text: 'A second', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true); });
+      /** @type {any} */ let second = null; const off = app.bus.on(EV.STREAM_END, () => { off(); assert.deepEqual([controller.isStreaming(), app.gov.state().foreground, controller.isEnding()], [false, 'streaming', true]); second = controller.send({ text: 'A second', parts: [], model: 'assistant' }); assert.equal(controller.isStreaming(), true); });
       await controller.send({ text: 'One', parts: [], model: 'assistant' }); await second; await settle();
       const path = await app.repo.getPath(app.state.threadId); assert.deepEqual([path.map((m) => [m.role, m.status]), calls.length, toasts.length], [[['user', 'done'], ['assistant', 'done'], ['user', 'done'], ['assistant', 'done']], 2, 0]);
       // Stop, while it waits: it ends without asking the farm anything.
       slow = 30; const off2 = app.bus.on(EV.STREAM_END, () => { off2(); second = controller.send({ text: 'Not this one', parts: [], model: 'assistant' }); assert.equal(controller.stop(), true); });
       await controller.send({ text: 'Three', parts: [], model: 'assistant' }); await second; await settle();
-      assert.deepEqual([(await app.repo.getPath(app.state.threadId)).pop().status, calls.length, app.gov.state().foreground, controller.isStreaming()], ['aborted', 3, 'idle', false]);
+      assert.deepEqual([(await app.repo.getPath(app.state.threadId)).pop().status, calls.length, app.gov.state().foreground, controller.isStreaming(), controller.isEnding()], ['aborted', 3, 'idle', false, false]);
     } finally { calls.restore(); }
   });
 

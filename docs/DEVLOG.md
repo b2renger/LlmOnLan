@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (05:21), by night: **three filed faults of LOL Motion** (branch `film-filed`, for the version after v0.2.39)
+
+- **The agent is told what was put back.** A correction of one shot that changes `look.mjs` is undone, for the other shots use that file. The agent did not know: it went on with a change that was not there, and the same fault came again. Its next message now says which files were put back, once, and that what comes from there is corrected in the shot's own file (`backs` and `putBack` in `film-panel.mjs`, `aboutBack` in `film.mjs`). Nothing is added to any other request.
+- **Measured on the film where it was seen** (`cuisine-1`, a yellow egg on a yellow disc), by the real coding agent without a window; the bench puts the files back and adds the note's words itself, so these figures are about the words, and the panel's part is held by a unit. First a request that names `look.mjs`, on purpose, so that it is changed and put back; then the same fault, in the same chat. Three times each. Not told, the film is the same to the byte as at the start, so its picture too. Told, three of the six pictures were looked at; the three others are judged by their code only, which draws a white egg with a line over the hand (one of Qwen4's also draws the line of the crack across it, in a shot where the egg is whole):
+
+| second correction | the egg is drawn so that it can be seen | wrote | seconds |
+|---|---|---|---|
+| Muse Glimmer, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 157, 70, 102 |
+| Muse Glimmer, told | 3 of 3 (2 pictures seen) | the shot's own file | 117, 155, 145 |
+| Qwen4, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 307, 219, 171 |
+| Qwen4, told | 3 of 3 (1 picture seen) | the shot's own file | 330, 170, 256 |
+
+- **Tried and taken out: the same words in every request.** In a new chat, with the look's own sentence (*the egg does not appear*), the picture was right 1 time in 3 without them and 3 in 3 with them on Glimmer (211, 159, 383 s; 300, 516, 666 s), 0 in 3 both ways on Qwen4 (168, 109, 83 s; 239, 624, 162 s). It is longer each time, for something seen in one film of the twelve that the bench corrected.
+- **The price:** the corrected shot has an egg of its own, white with a line; the next shot keeps the yellow one. **Not solved:** the first of two corrections is still lost when it goes to `look.mjs`; and the look says that a thing is not there, not why, so the agent reads that it is drawn and changes nothing. Told *yellow on yellow*, both wrote a correction in the shot's own file with today's request: Glimmer 2 times in 2 (pictures right), Qwen4 3 in 3 (358, 283, 298 s; a line round the egg twice, the disc moved away once; pictures not looked at).
+- **Redo this shot, pressed in the instant a reply ends, leaves.** The farm's place is given back a moment after a reply has said its end; a message already waited for it, the press was refused with a sentence. The controller says that it is in that moment (`isEnding`), and the panel lets the press through; anything else that holds the place still refuses it (`k51-q`).
+- **No button under the name of the model.** In a column under about 550 px (LOL Motion's chat on most screens, a split in LOL Vibe) the name of the model goes to a line of its own, and can be read there. Measured every 10 px from 300 to 900, in LOL Motion, with *System prompt · on* too: nothing covered, nothing outside.
+- **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
+- **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
+
 ## 2027-01-01 (04:35), by night: **LOL Vibe: a link to a file no longer makes a version at every reply** (branch `next-240`, for the version after v0.2.39)
 
 Filed by the commands' work: in a project with a link to a file (a Mac, or Windows in developer mode), every reply made a version of a project that
@@ -17,11 +36,11 @@ which is the address; they never match. It reads a link as git does now (`asKept
 a change in the other place, then a link that leads elsewhere: red before (a version for nothing), green after; the 14 tests of the history pass.
 *Left as it is:* Go back still stops at a project that has such a link, and says which one.
 
-## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
+## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
 
-- **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
-- **Now** (`askLook` in `film.mjs`): each line begins with the shot's number in the whole film, *shot 3 of 5*. Measured on the real look, 12 each way ([RESULTS](spike/RESULTS.md)): the arrow asked on the wrong shot 12 times of 12, then **never**; the true faults are said as often or more; a look takes about a quarter longer.
-- **Checked:** the two units that hold the text, red without it; harness `k51-b`, `k51-i`; 2,614 units, 0 failed.
+- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
+- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
+- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
 
 ## 2027-01-01 (04:28), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
 
@@ -34,11 +53,11 @@ a change in the other place, then a link that leads elsewhere: red before (a ver
 - **GitHub's Mac on `94dda6f1` (run 53077974975): 530 scenarios of 530, and one unit refused,** the chart without 3D. It runs every file of units in one process, where ours runs them in five: `lol-cells` left its stand-in of a graphics card in the library, and the next file had it for its own. The test gives it back now, by a case that had none: after a card was reset, the next picture takes its prints to the new one. Every file in one process here too: 2616 passed, 0 failed, 1 skipped. And the whole harness here, on `10e6fab9`: 530 of 530.
 - **Tests:** two units; `k24-plan-first`, `k32` (the message as sent) and `k59` in the real client. The stand-in agent no longer acts out the words we quote.
 
-## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
+## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
 
-- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
-- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
-- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+- **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
+- **Now** (`askLook` in `film.mjs`): each line begins with the shot's number in the whole film, *shot 3 of 5*. Measured on the real look, 12 each way ([RESULTS](spike/RESULTS.md)): the arrow asked on the wrong shot 12 times of 12, then **never**; the true faults are said as often or more; a look takes about a quarter longer.
+- **Checked:** the two units that hold the text, red without it; harness `k51-b`, `k51-i`; 2,614 units, 0 failed.
 
 ## 2027-01-01 (04:05), by night: **in the seven drawn styles, an arrow on a thing and a title that shines** (branch `marks-drawn`, for the version after v0.2.39)
 
@@ -86,6 +105,7 @@ The run on three Macs (`mac-one` 53075132169, on `21ecfba0`) settles what the en
 - **GitHub's Mac, on `6d32676f`** (run 53070433464): every unit, and three scenarios refused. `k59`, the same. `k68` chose *Your colours…* with the End key, which chooses nothing in a menu of a Mac: by its first letter now, as `k63` does. `k51-q` made the model slow by a wait *after* its answer, when LlmOnLan had already let the agent go: on that slower Mac the press of *Redo this shot* then left, rightly, and the test expected a refusal. The stand-in model itself is slow now (`askDelayMs`). The program had no fault in any of the three. All three pass here.
 - **The release check opens a ready-made film** in the packed client, and compares its language with the computer's (`release-check/run.js`): its programs, its page and its letters are files of the package, and nothing else would see one missing.
 - **The language of the agent's answers, measured** (a new film, a correction LlmOnLan asks for, a request in French; three times before and three after, on each farm model): before, one answer of 18 in English, to a correction of ours, on Qwen4; after, none. It is the fault of the walk of 03:04, and it is rare: the count alone proves nothing, the sentence costs four words.
+
 
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 

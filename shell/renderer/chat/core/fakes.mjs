@@ -630,6 +630,7 @@ export function controller(app) {
     canTell() { return false; },
     async tell() { return { ok: false }; },
     isStreaming() { return !!abort; },
+    isEnding() { return false; },
     /** The real controller tracks which thread it is generating into; the fake only ever has one. */
     async abortThread(/** @type {string|null} */ threadId) {
       if (!threadId || !abort) return false;

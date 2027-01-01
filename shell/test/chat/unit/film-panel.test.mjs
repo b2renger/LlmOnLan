@@ -37,7 +37,7 @@ export default (/** @type {any} */ test) => {
     const app = {
       registry: { add: (/** @type {string} */ _s, /** @type {any} */ item) => { slot = item; } }, bus: { on: (/** @type {string} */ ev, /** @type {any} */ fn) => { hears.push([ev, fn]); return () => {}; } }, state: { pageVisible: true }, gov: { canStart: () => true }, now: () => Date.now(),
       farm: { get: () => ({ models: [], defaultModel: 'm', comfyq: { models: 4 } }) }, repo: { kvGet: async (/** @type {string} */ _k, /** @type {any} */ d) => d, kvSet: async () => {}, getThread: async () => thread, getPath: async () => main.path }, ask: { json: async (/** @type {any} */ q) => { main.asked.push(q); return main.answer; } }, dialogs: { confirm: async (/** @type {any} */ o) => (main.box ? main.box(o.body) : true), toast: (/** @type {string} */ words) => { main.told.push(words); } },
-      controller: { current: () => ({ thread }), isStreaming: () => streaming, selectThread: async () => {}, send: async (/** @type {any} */ x) => { sent.push(x); } },
+      controller: { current: () => ({ thread }), isStreaming: () => streaming, isEnding: () => false, selectThread: async () => {}, send: async (/** @type {any} */ x) => { sent.push(x); } },
       projects: { list: async () => ({ ok: true, projects: [] }), meta: async () => ({ ok: true, project: { name: 'Film', kind: 'film' } }), listFiles: async () => ({ ok: true, files: [...files.keys()].map((path) => ({ path })) }), read: async (/** @type {string} */ _p, /** @type {string} */ f) => (files.has(f) ? { ok: true, text: files.get(f) } : { ok: false, message: 'none' }), write: async (/** @type {string} */ _p, /** @type {string} */ f, /** @type {string} */ text) => { files.set(f, text); return { ok: true }; } },
     };
     try {
@@ -170,6 +170,22 @@ export default (/** @type {any} */ test) => {
     const has = async (/** @type {any} */ s) => { /** @type {any} */ let n = 0; await open([s], [], async (l) => { await l.click('.film-shot-head'); n = l.host.querySelector('.film-words').querySelectorAll('.film-word').length; }); return n; };
     assert.deepEqual([await has({ ...mine, comfyq: { card: 'c1' } }), await has(mine), await has(shot('01-a', { maker: 'blender', words: 'A' })), await has(shot('01-a', { words: 'A' }))], [1, 1, 1, 0]);
   });
+
+  // The farm's place is given back a moment after a reply has said its end (controller.mjs, `isEnding`): the press was refused then, and a message was not.
+  test('film panel: a shot redone in the instant a reply ends leaves, and the controller makes it wait; while anything else holds the farm\'s place it is refused, and says why', async () => open([shot('01-a')], [], async (l) => {
+    const press = async () => { l.host.querySelector('.film-change').value = ''; await l.click('.film-redo'); await tick(); };
+    await l.click('.film-shot-head'); l.app.gov.canStart = () => false; await press(); assert.deepEqual([l.sent.length, l.says()], [0, t('ask.busy')]);
+    l.app.controller.isEnding = () => true; await press(); assert.deepEqual([l.sent.length, l.sent[0] && l.sent[0].threadId, l.says()], [1, 't1', '']); assert.match(l.sent[0].text, /^Redo one shot of the film, and write no other file:\n- shot 1 of 1, /);
+  }, undefined, { 'shots/01-a/shot.mjs': 'export default () => ({});' }));
+
+  // It went on with a change of look.mjs that was not there any more, and the same fault came again (2027-01-01).
+  test('film panel: what was put back after a redo is said to the agent beside its next message, once; an ordinary message says nothing of it', async () => open([shot('01-a')], [], async (l) => {
+    const look = 'export const egg = { color: "c" };'; const back = (/** @type {string[]} */ also) => also.filter((x) => x.startsWith('(LlmOnLan put back')); const redo = async (/** @type {string} */ text) => { l.host.querySelector('.film-change').value = ''; await l.click('.film-redo'); await tick(); await l.turn([shot('01-a')], { 'look.mjs': text, 'shots/01-a/shot.mjs': `// ${text}` }, [{ path: 'look.mjs' }, { path: 'shots/01-a/shot.mjs' }]); };
+    l.app.controller.send = () => new Promise(() => {});      // on its way until the turn is over, as the real one
+    await l.click('.film-shot-head'); await redo('export const egg = { color: "white" };'); assert.deepEqual([l.files.get('look.mjs'), back(l.also)], [look, []]);
+    await redo(look); assert.equal(back(l.also).length, 1); assert.match(back(l.also)[0], /: look\.mjs\. It is as it was before, .+ read it again\./);
+    await l.turn([shot('01-a')]); assert.deepEqual(back(l.also), []);
+  }, undefined, { 'index.html': '<script type="module" src="/lol-film.mjs"></script>', 'look.mjs': 'export const egg = { color: "c" };', 'shots/01-a/shot.mjs': 'export default () => ({});' }));
 
   test('film panel: a shot without a word to change says why', async () => {
     const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };

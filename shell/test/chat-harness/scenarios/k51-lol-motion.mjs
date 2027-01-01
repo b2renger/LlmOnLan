@@ -62,6 +62,8 @@ export default [
             const kept = await h.eval(async (p) => { const a = window.LolChat.app; const m = await a.projects.meta(p); const i = await a.projects.read(p, 'index.html'); const t = await a.repo.getThread(a.state.threadId); return { kind: m.project.kind, index: i.text, panel: t.studio.panel, bound: t.studio.projectId === p }; }, first.projectId);
             h.assert(kept.kind === 'film' && kept.bound && kept.panel === 'film' && /src="\/lol-film\.mjs"/.test(kept.index), JSON.stringify(kept));
             h.assert(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-main')).offsetWidth >= 300), 'the agent is beside the film');
+            const top = await h.eval(() => { const at = (/** @type {Element} */ e) => e.getBoundingClientRect(); const m = at(/** @type {Element} */ (document.querySelector('#lolchat .chat-model-chip'))); const col = at(/** @type {Element} */ (document.querySelector('#lolchat .chat-main'))); const all = [...document.querySelectorAll('#lolchat .chat-thread-header > *')]; return { n: all.length, under: all.filter((e) => { const r = at(e); return r.right > col.right || (r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom); }).map((e) => e.textContent) }; });
+            await h.screenshot('k51-the-chats-first-line'); h.eq(top, { n: 3, under: [] }, 'in this narrow column no button is under the name of the model');
 
             // 2. One shot, and an agent that writes the list as well.
             await press(h, '.film-shot:nth-child(1) .film-shot-head');
@@ -129,6 +131,9 @@ export default [
             await h.screenshot('k51-your-films');
             await press(h, '.film-card');
             await until(h, (s) => s.projectId && s.checked);
+            // What was put back in step 2 reaches the agent with the next message of this chat, and no other (the mock agent says what it was told).
+            const answer = async (/** @type {string} */ text) => { const n = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.assistant').length); await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text); return h.waitFor((/** @type {number} */ k) => { const l = document.querySelectorAll('#lolchat .chat-msg.assistant'); const r = l[l.length - 1]; return l.length > k && /I saw/.test(r.textContent || '') && r.getAttribute('data-status') === 'done' && !window.LolChat.app.controller.isStreaming() && window.LolChat.app.gov.canStart('foreground') ? r.textContent : null; }, { args: [n] }); };
+            h.assert(/put back what you changed beside the shots you were asked for: film\.json\./.test(await answer('One.')), 'told'); h.assert(!/put back what you changed/.test(await answer('Two.')), 'once');
         },
     },
     {
@@ -808,7 +813,7 @@ export default [
 
             // They are in the film's list, a person sees them and takes one out, and an agent that writes the list again does not lose them.
             h.eq((await st(h)).film.shots[0].changes.map((/** @type {string} */ x) => x.slice(0, 13)), ['Close on her ', 'And it snows.']); await h.screenshot('k51-i-asked-before');
-            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1);
+            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1); await h.waitFor(async (/** @type {string} */ p) => (JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).shots[0].changes.length === 1 ? true : null), { args: [(await st(h)).projectId] });      // written down too: a message sent before that gives the line back (MOTION_IDEAS_PLAN, seen on the way)
             await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `linger. More snow, please. write film.json: ${LIST}`); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 40000);
             h.eq((await st(h)).film.shots[0].changes, ['And it snows.']); const talk = (await looks()).pop() || ''; h.assert(/newest and strongest[\s\S]*More snow, please/.test(talk), talk);
         },

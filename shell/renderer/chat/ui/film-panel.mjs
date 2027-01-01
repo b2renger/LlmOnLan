@@ -18,7 +18,7 @@ import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
 import { readyRow } from './film-ready.mjs';
-import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, filmLanguage, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours, MOST_OVER, takesWords, aboutOver } from '../projects/film.mjs';
+import { STYLES, TYPEFACES, LETTERS, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, filmLanguage, MOST, atOnce, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askFaults, aboutBack, faultsOf, askLook, readLook, momentsOf, settled, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength, toDraw, takesOf, keptPicture, showTake, cardOf, askOf, toldOf, tellIt, askTold, TOLD_SCHEMA, sourceOf, scenesOf, drawnAs, askRepair, onlyDraws, MENDS, changesOf, keepChanges, wantsComfyq, notesOf, noteLine, withoutNotes, notedIn, followed, ownScene, programOf, ownWords, wroteFor, chartsKept, ownColours, MOST_OVER, takesWords, aboutOver } from '../projects/film.mjs';
 import { OWN, EDIT, ownLines, coloursForm, fiveOf, wrongIn } from './film-colours.mjs';
 import { wordsIn, oneLine, asWord, withWord, type, typedOf, typedNow, keepTyped, invented, MOST_WORD } from '../projects/film-words.mjs';
 import { MOST_CARD, PICTURE, formOf, fits, faceOf, valuesOf, lostOf, dropLost, first as upFront, toSend, cardSchema, askCard, readFilled, giveCard, filledFor, fillIn, writeField, findCard, cardsLine } from '../projects/film-cards.mjs';
@@ -69,7 +69,7 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 /** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[], notes?: any[], change?: string}>} `notes`: those of the shots asked for; `change`: what the person wrote */ const guards = new Map();
 /** Who hears that a request leaves, or never left. Out of the panel, as `guards`: *Make the film* opens the film in a panel made anew. @type {Set<(id: string, on: boolean) => void>} */ const workHears = new Set(); /** The person's requests being written. */ let asking = 0;
 /** @type {Map<string, Promise<void>>} */ const ending = new Map();
-/** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
+/** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map(); /** @type {Map<string, string[]>} its files, by chat, until the agent is told */ const backs = new Map();
 /** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
  *  What the person wrote for it is in the list (a shot's sentence, its changes), but for the chat: `by` is their message there, `told` their sentences while the agent worked.
  *  `mend`: how many more times the page's own faults go back to the agent. @type {Map<string, {ids: string[], files: string[], left: number, mend: number, by?: string, told: string[]}>} */ const owed = new Map();
@@ -109,6 +109,7 @@ export function install(app) {
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (!id) return; const l = withTyped(app, id).catch(() => null); typedThen.set(id, l); if (p.first) p.first.push(l); const was = listOf(app, id).catch(() => null); listThen.set(id, was); if (p.first) p.first.push(was); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && inMotion() && p.first && p.also) p.first.push(tellCards(app, m, p.also).catch(() => {})); });
   app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId && p.first && p.also) p.first.push(tellTables(app, m, p.also).catch(() => {}), tellOver(app, m, p.also).catch(() => {})); });      // in LOL Vibe too: a film is a project there
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const id = p && p.message && p.message.threadId; if (id && p.first && p.also) p.first.push(Promise.resolve(ending.get(id)).then(() => { const l = backs.get(id); if (l) p.also.push(aboutBack(l)); backs.delete(id); })); });
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const m = p && p.message; const id = m && m.threadId; if (!id) return; const typed = typedThen.get(id); typedThen.delete(id); const list = listThen.get(id); listThen.delete(id);
     const g = guards.get(id); const was = mending.get(id) || { left: LOOKS }; const strange = strangers.get(id); guards.delete(id); mending.delete(id); owed.delete(id); strangers.delete(id);
@@ -119,7 +120,7 @@ export function install(app) {
     const had = hadComfyq.get(id); hadComfyq.delete(id); if (m.status !== 'done') toBook.delete(id);
     const gives = !!had && !ids.length && files.some((f) => /(^|[\\/])film\.json$/.test(f));
     if (!g && !scenes.length && !gives && !typed) return;
-    ending.set(id, (async () => { if (g) await putBack(app, g); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
+    ending.set(id, (async () => { if (g) await putBack(app, g, id); if (g && g.notes && files.length) await follow(app, g, files); if (scenes.length && strange) await written(app, id, scenes, await strange, was.tries); if (gives) await given(app, m, await had); if (typed) await keepWords(app, m, await typed, g); if (list) await keepOwn(app, m, await list); })().catch(() => {}).then(() => { ending.delete(id); }));
   });
 
   // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
@@ -185,8 +186,8 @@ async function written(app, threadId, scenes, strange, tries) {
   for (const s of scenes) { if (strange.has(s)) continue; const f = await app.projects.read(of, `shots/${s}/scene.py`); if (!f || !f.ok || !onlyDraws(f.text)) continue; await app.repo.kvSet(sceneKey(of, s), f.text); if (here) line.set(s, { n: (tries && tries.get(s)) || 0, asked: false }); }
 }
 
-/** The other files of the film, as they were before the turn; of the list, the charts it was asked for stay as it wrote them. @param {any} app @param {{projectId: string, files: Map<string, string>, ids: string[]}} g */
-async function putBack(app, g) {
+/** The other files of the film, as they were before the turn; of the list, the charts it was asked for stay as it wrote them. @param {any} app @param {{projectId: string, files: Map<string, string>, ids: string[]}} g @param {string} id its chat */
+async function putBack(app, g, id) {
   const moved = [];
   for (const [rel, old] of g.files) {
     const r = await app.projects.read(g.projectId, rel); const was = rel === 'film.json' && r && r.ok ? chartsKept(old, r.text, g.ids) : old;
@@ -195,7 +196,7 @@ async function putBack(app, g) {
     const now = was !== old && readFilm(r.text); if (w && w.ok && !(now && now.ok && filmText(now.film) === was)) moved.push(rel);      // only written otherwise: nothing was put back
   }
   if (!moved.length) return;
-  backNote.set(g.projectId, t('film.putBack', { files: moved.join(', ') }));
+  backNote.set(g.projectId, t('film.putBack', { files: moved.join(', ') })); backs.set(id, moved);
   const door = getDoor();
   if (door) await door.commit(g.projectId, `Put back: ${moved.join(', ')}`);
 }
@@ -1096,8 +1097,8 @@ function createPanel(host, app) {
   /** @type {(ids: string[], change?: string, found?: any) => Promise<boolean>} */ const ask = async (...a) => { if (a[2]) return askNow(...a); asking += 1; try { return await askNow(...a); } finally { asking -= 1; } };
   async function askNow(/** @type {string[]} */ ids, /** @type {string} */ change = '', /** @type {any} */ found = undefined) {
     if (!film || !thread || !ids.length) return false;
-    // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so.
-    if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
+    // A turn goes on when another film or LOL Vibe is opened, and the farm answers this computer one at a time: a press refused for that says so. Not one pressed as the last reply is being put away: it waits for its place, as a message does.
+    if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground') && !app.controller.isEnding())) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
     await writing; if (!film) return false;

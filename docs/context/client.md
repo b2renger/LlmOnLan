@@ -404,7 +404,7 @@
   **LOL Motion** (2026-12-30, v0.2.34; LOL_MOTION_PLAN steps 2, 3 and 5): a film as a **list of shots**. It is LOL Vibe's surface laid out otherwise (`css/film.css`, `body[data-view="motion"]`): the panel `ui/film-panel.mjs` on the
   left, the chat with the agent on the right. A film is a project of kind `film` and the chat bound to it: `film.json` is the list (each shot its name, its seconds, one sentence), `look.mjs` what the shots share, `shots/NN-name/shot.mjs` one
   file a shot, and a fixed `index.html` that `assets/agent-page/lol-film.mjs` plays (`projects/film.mjs` holds the list's rules, without a DOM). **Redo this shot** asks the agent for that file alone; what it changes beside it is put back when its turn
-  ends, and the panel says so. The page and the panel talk by messages (`servedTalk` in `sandbox/host.mjs`). Each of the two views keeps its own last chat; the Film panel exists in LOL Motion only, and a film opened from LOL Vibe shows its Project panel.
+  ends, and the panel says so; the agent is told it beside its next message in that chat, once (`aboutBack` in `film.mjs`), for it went on with a change that was not there any more. Pressed as the last reply is being put away, it waits for the farm's place, as a message does (`isEnding` in `app/controller.mjs`). The page and the panel talk by messages (`servedTalk` in `sandbox/host.mjs`). Each of the two views keeps its own last chat; the Film panel exists in LOL Motion only, and a film opened from LOL Vibe shows its Project panel.
   The usage report counts LOL Motion as `open.vibe` (no new name without the owner's yes). Harness `k51-a`, units `film.test.mjs`.
   **What a person asked to change stays with the shot** (2026-12-31, v0.2.37): each *What to change* is kept in the shot's line of `film.json`, `"changes": ["…", "…"]`, one a line in the order they were asked, 20,000 characters for a shot (then the oldest go; `keepChanges` in
   `film.mjs`). Each one is newer than the sentence and wins over it, and that is what the agent is told at every redo, with words or without, what the look is told of the shot, and what the message that asks for a correction says must stay. The person sees them under
@@ -783,7 +783,7 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
   and Stop as round icon buttons whose label sits in `.chat-send-label` (a label other than *Send*, the seat wait's or
   *Preparing…*, shows as a pill: `composer.setSendState` toggles `has-label`). A Split-mode rule from the one-row
   composer (`textarea { flex: 1 0 100% }`) made the card spill out of the window: removed.
-- *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line.
+- *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line, or has a line of its own in a column too narrow for both (under about 550 px: LOL Motion's chat, a split).
 - *The Project panel* (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
   project), three icon buttons (Open folder, Open in browser, Share on the LAN: `iconize`, their words in a visually
   hidden span, `setWords` for Share's two states) and **⋯** opening a small menu holding the same Schedule…, Skills… and

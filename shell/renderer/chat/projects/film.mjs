@@ -234,6 +234,9 @@ export function guarded(paths, film, ids) {
   return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p) || /^refs\/blender\/[^/]+\.md$/.test(p)) && !mine.has(p));
 }
 
+/** To the agent, beside its next message, and only when something was put back. It went on with a change that was not there any more, and the same fault came again (a film of 2027-01-01: two corrections, 733 s, the picture still wrong). @param {string[]} files */
+export const aboutBack = (files) => `(LlmOnLan put back what you changed beside the shots you were asked for: ${files.join(', ')}. It is as it was before, and your change is not in the film: read it again. When a request is for some shots only, correct what comes from there in the shot's own file: draw over it or around it, and copy a part of it only when that cannot do.)`;
+
 /** The list as it was before the turn, with the "chart" the agent gave to the shots it was asked for: the one thing of the list it may write there. @param {string} was @param {string} now @param {string[]} ids @returns {string} */
 export function chartsKept(was, now, ids) {
   const a = readFilm(was); const b = readFilm(now); if (!a.ok || !b.ok) return was; let film = a.film;
