@@ -4443,6 +4443,7 @@ pictures by `marks-look.mjs`, every film looked at by eye, six moments of each o
 | Tokens written, thinking and code | 12,443 (5,211 to 31,777) | **4,632** (1,445 to 12,663) |
 | Characters thought | 30,363 (10,970 to 84,304) | **11,935** (2,852 to 36,284) |
 | The mark ends at what the agent says it shows, on it or beside it | 9 of 9 | 9 of 9 |
+| The mark ends exactly where a person would want it, judged again by the main session on the last picture of each film: the heart, the hair tie, the door | 6 of 9 (on the heart 0 of 3: it stops in the hair or the face below it) | 6 of 9 (the heart 3 of 3; once the ponytail and not its tie; twice the roof of the school and not its door: the agent had named the whole school) |
 | It follows its thing when the camera moves (read in the code) | 9 of 9 | 8 of 9 |
 | The mark covers a face | **3 of 9** (each film in *papier*) | 0 of 9 |
 | The title itself shines | **0 of 9** (stars or glints drawn round it in all nine) | 9 of 9 |
