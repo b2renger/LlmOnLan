@@ -777,7 +777,7 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
   and Stop as round icon buttons whose label sits in `.chat-send-label` (a label other than *Send*, the seat wait's or
   *Preparing…*, shows as a pill: `composer.setSendState` toggles `has-label`). A Split-mode rule from the one-row
   composer (`textarea { flex: 1 0 100% }`) made the card spill out of the window: removed.
-- *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line.
+- *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line, or has a line of its own in a column too narrow for both (under about 550 px: LOL Motion's chat, a split).
 - *The Project panel* (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
   project), three icon buttons (Open folder, Open in browser, Share on the LAN: `iconize`, their words in a visually
   hidden span, `setWords` for Share's two states) and **⋯** opening a small menu holding the same Schedule…, Skills… and
