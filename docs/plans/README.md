@@ -266,7 +266,7 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
   farm-v0.0.63 ([SESSION_REVIEW_2026-12-08](../reviews/SESSION_REVIEW_2026-12-08.md)).
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (approved by the owner
   2026-12-08 09:58). `shader-art`, `threejs`, `slides`, `computer-box` and `devices` built and kept, 2026-12-08 to
-  12-14 (RESULTS; the plan). **Left: `webxr-quest`**, with the owner's headset test. Seen, not built:
+  12-14 (RESULTS; the plan). `webxr-quest` built 2026-12-31 and kept (not released); **left: the owner's headset test** (HUMAN_TESTS 71) and question 7. Seen, not built:
   `shader-art`'s trimmed library has no `vec2` hash. **S** each. LOL Vibe.
 - ~~**[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md):** a page's errors after a reply, fixed on a click~~
   2026-12-08, released in v0.2.28.

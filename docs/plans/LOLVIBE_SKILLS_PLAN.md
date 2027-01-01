@@ -82,7 +82,8 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
 
    **Built 2026-12-31** (question 4 was answered on 8 December and the step then waited by mistake). LlmOnLan's own words and code, from
    three.js r187's source, the W3C's texts and Meta's documentation; nothing taken from `hz-iwsdk-webxr`, so no NOTICE, and **no file added to
-   `three-r187`** (the button is in the page). Its bench: RESULTS ▸ *LOL Vibe's webxr-quest skill*. What the sources say of the open points:
+   `three-r187`** (the button is in the page). **Kept by rule 2**: it loads in 6 runs of 6, never on the plain 3D page, and the pages that pass go from 0 of 6 to 6 of 6
+   (RESULTS ▸ *LOL Vibe's webxr-quest skill*). Left: the owner's headset. What the sources say of the open points:
    - **Depth on Quest Browser** is in Meta's release notes (36.2: one *Spatial* permission for depth and planes; 39.0: depth can be started and
      stopped; 146 and 158), and Meta's own SDK asks for it as the skill does (`gpu-optimized`, optional). A Quest 3 or 3S, about 5 metres.
    - **three.js r187 alone may hide nothing.** Its depth drawing writes no colour, and the WebGL 2 text (*Draw Buffers*) refuses such a drawing unless colour

@@ -4351,3 +4351,30 @@ asks for the session in the click; both eyes are drawn; what is behind the stand
 
 **The rule, written before the run (22:43):** kept if the skill fires in at least 2 of 3 runs of `t41` and of `t42`, never in `t18`, and the
 runs that pass both measures with it are at least as many as without it, task by task.
+
+**Kept.** Three runs of each task and arm; the text of the skill was corrected twice on the way (below), and each text has its own three runs.
+
+| | Without the skill | First text (23:00) | Depth corrected (23:31) | **Final text (02:16)** |
+|---|---|---|---|---|
+| `t41`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t41`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t41`: on the stand-in, all but the depth | 2 of 3 | 1 of 3 | 1 of 3 | **3 of 3** |
+| `t41`: the ball hidden behind the wall | 0 of 3 | 0 of 3 | 2 of 3 measured, the third read in its code | **3 of 3** |
+| `t42`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t42`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t42`: on the stand-in | 3 of 3 | 1 of 3 | 2 of 3 | **3 of 3** |
+| `t18`: loads `threejs`, not this one; static check | 3 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| Tokens written, mean: `t41`, `t42`, `t18` | 12,842; 7,742; 2,693 | 2,676; 4,486; 2,559 | 3,595; 2,930; 3,235 | 3,014; 3,292; 2,836 |
+
+- **The static check is partly the skill's own list.** No model can know that our share is plain `http`: without the line on the trusted address, `t42` passes 1 of 3 without the
+  skill, `t41` still 0 of 3 (depth asked for the processor, which three.js does not draw, twice; not asked for once).
+- **three.js r187 hides nothing by itself in today's Chromium.** The same session with and without depth gave the same picture. Its drawing of the room's depth writes no colour, and WebGL 2
+  refuses that (*Draw Buffers*: no output for a colour buffer whose mask is open): a warning in the console at every frame, no error for the page. Seen alone in Chromium 156: depth only, refused; the same with the colour
+  masked, drawn. The skill's page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`: 4 points of the ball left behind the wall, 722 without depth, 695 and 694 on the open side (mean of a frame, each eye).
+  People saw r181 hide things on a Quest 3 (three.js issue 32155): whether today's Quest Browser refuses it is **not known**; the line is right in both cases.
+- **A page of one button lost its guard.** 7 of the first 12 pages with the skill called `navigator.xr.isSessionSupported` with no `navigator.xr`, and stopped before the first drawing in a browser without WebXR (Safari,
+  Firefox). LOL Vibe's Preview has one: the client's own page check saw nothing. The guard is now inside the function: 0 of 6.
+- One page of the first text wrote `addEventListener("sessionstart", say(…))` and never entered: the model's own slip, seen on the stand-in only.
+- **The client's own page check** (`page-check.js`): no error and no stall on the 36 pages and the skill's own.
+- **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
+  The final text ran alone, one request at a time; the seconds are not compared.
