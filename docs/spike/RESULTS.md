@@ -4574,7 +4574,7 @@ So one strictness for both versions. It is harder than last night's reader, who 
 
 **What is still wrong, and whose it is:**
 1. **The hand of the egg:** a black club, a red dome, a blob cut by the edge. The kit has no hand, and the model cannot draw one from outlines.
-2. **The morning light is a solid bar** in the three poems (and in two of last night's): the kit could draw a ray that is seen through, and the guide did not say so. It does now: in the first two poems asked again with the corrected guide, looked at, the ray is seen through.
+2. **The morning light is a solid bar** in the three poems (and in two of last night's): the kit could draw a ray that is seen through, and the guide did not say so. It does now: the same poem asked three times again with the corrected guide, and looked at: the ray is seen through, three times of three.
 3. **The pencil "rolls" standing on its tip,** or is yellow on yellow.
 4. A title's paper over somebody's head, once; a second line of text over windows, once.
 
