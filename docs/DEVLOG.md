@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (03:31), by night: **a shared film opened on a real second computer; Safari at GitHub says nothing of ours yet; a chart without 3D says what to do** (for v0.2.39)
+
+- **A second computer, for the first time.** The trial film of ten shots, served by the client's own share on this computer (10.10.17.145), opened by Firefox 161 on one of the Sparks (10.10.16.218, Linux, another part of the network), driven from here. Eight shots are drawn, pictures looked at one by one: three charts, two clips, an animated drawing, a photo with words, a photo in the tones of a style. The two that need 3D say so: a Firefox without a screen has no WebGL there. Seen on the way: a film that its owner never looked at lacks three.js on the share (the library is copied at their first look, never by somebody else's). No person meets that: the panel draws every film.
+- **GitHub's Mac, the three corrected scenarios:** 24 of 24 (run 53075132169, two clients at a time).
+- **Safari at GitHub** (the same run, three Macs): on `macos-26-intel` it never started; on `macos-26` it draws no plain page; on `macos-15` (Safari 27.2) a plain page is drawn, but every canvas that the graphics card would draw is refused, with no film in it ("The object is in an invalid state", "likely sandbox violation"). So the film's columns there say nothing of a person's Mac. The canvases drawn by the processor do work: a round with those only is the next trial.
+- **Corrected, seen on the Intel Mac, which has no 3D:** a chart in *Matter and light* said only "the chart could not be drawn", because a chart hides every error that could quote a cell of the table. The two sentences that are ours alone (no 3D in this window: take another style; the 3D has stopped for some minutes) now pass. A unit, red before. Seen again in that Firefox: the chart says *take another style*.
+
+## 2027-01-01 (03:25), by night: **the joined code of v0.2.39 through every check; three tests made right for a slow Mac** (tests only)
+
+- **Here, on `56dd8730`:** build, lint, 2,614 units (1 skipped), and 528 of the client's scenarios of 529. The one that failed, `k59` (the agent asks to run a command), is a test that opened a second project in the same page; it takes a page of its own now.
+- **GitHub's Mac, on `6d32676f`** (run 53070433464): every unit, and three scenarios refused. `k59`, the same. `k68` chose *Your colours…* with the End key, which chooses nothing in a menu of a Mac: by its first letter now, as `k63` does. `k51-q` made the model slow by a wait *after* its answer, when LlmOnLan had already let the agent go: on that slower Mac the press of *Redo this shot* then left, rightly, and the test expected a refusal. The stand-in model itself is slow now (`askDelayMs`). The program had no fault in any of the three. All three pass here.
+- **The release check opens a ready-made film** in the packed client, and compares its language with the computer's (`release-check/run.js`): its programs, its page and its letters are files of the package, and nothing else would see one missing.
+- **The language of the agent's answers, measured** (a new film, a correction LlmOnLan asks for, a request in French; three times before and three after, on each farm model): before, one answer of 18 in English, to a correction of ours, on Qwen4; after, none. It is the fault of the walk of 03:04, and it is rare: the count alone proves nothing, the sentence costs four words.
+
 ## 2027-01-01 (03:04), by night: **a film made by the farm's model in the real client, walked to its end: two corrections, two things filed** (for v0.2.39)
 
 The joined code of v0.2.39, Qwen4 on spark-59f9, a French sentence, cut paper. Made in 5 minutes, two corrections included, no fault left. Then three requests in one sentence, a word typed by hand, and **Redo this shot** with another demand: the typed word stayed, letter for letter.
