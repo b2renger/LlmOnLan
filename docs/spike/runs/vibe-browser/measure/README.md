@@ -12,6 +12,18 @@ built only if, of the twenty pages, at least four fewer are left with a fault th
 The agent is the product's: its skills, its fence, its syntax check, its model and reply room (32,768 tokens). Not the product's: a **fresh** conversation for the two checks (in
 the product the agent would go on in the one where it made the page; fresh, both ways start from exactly the same), and its tools `files`, `run` and `command`, which ask the client, are not there.
 
+## Where it is, 2027-01-01 (06:09)
+
+| | |
+|---|---|
+| `make` and `reads` | **20 pages of 20** |
+| `window` (named `tries` in the files) | **1 of 20** (memory) |
+| Judged | **1 page in the three ways** (the memory game): nothing of its list fails in any of them, as made, read again or tried in the window. |
+| The window's own check | 15 things of 15, 2027-01-01 at 05:57 |
+| The judges | One for each of the twenty pages, written from one nameless copy of it. One has run (the memory game: 2 different copies, 14 things, one minute). **The others never have**: expect to correct ways in (words on buttons) at their first try, never what is asked. |
+
+Whoever judges does not read `results/runs.jsonl` first: it holds what the agent says it corrected.
+
 ## The rules of the judging, written before any page was made
 
 1. The judge sees folders with random names. Which is which is in `blind-key.json`, written by `blind.cjs` and not opened before the last page of the batch is judged. Copies that
@@ -29,8 +41,9 @@ the product the agent would go on in the one where it made the page; fresh, both
 | | |
 |---|---|
 | Once | The shell of this checkout is built (`npm --prefix shell run build`). `LOL_REPO` = this checkout, `TRIAL_WORK` = a scratch folder, `TRIAL_FARM` = the farm's address ending in `/v1`, `TRIAL_RUNTIME` = the coding agent's folder when it is not in `shell/dsh/build`. `LOCK` and `MEM` = the night's `lock.sh` and `mem.sh`, when several agents share the Spark |
+| **All of it, one command** | `bash all.sh 0600`: the window's own check first (it stops there if one thing fails), the runs that are missing, the nameless copies, the judges; then it lists what is left to look at by hand. It never opens the key |
 | The window's own check, no model | `node window-test.cjs`: drag in a drawing, drag an HTML card, a page's question, a file saved, a file asked for, a colour, a slider |
-| The runs | `bash run.sh 0600` (nothing starts that cannot end by then). Again with the same words: it goes on where it stopped, from `results/runs.jsonl` |
+| The runs | `bash run.sh 0600` (nothing starts that cannot end by then). Again with the same words: it goes on where it stopped, from `results/runs.jsonl`. `WAYS=reads bash run.sh 0600`: only what needs no window. The file `$TRIAL_WORK/lanes` (`spark spark2`) says which of the model's two turns it may take, read before each request; `WINDOWS="window2"`, which window |
 | The judging | `node blind.cjs <request …>` makes the nameless copies; `node judge.cjs <request>` tries them with `judges/<request>.cjs`; then `node count.cjs`, which opens the key |
 
 What was added to the trial's window for this: **drag** (also a press at one point of a drawing), a page's questions answered *yes* and said, a file saved or asked for said, colours, dates and sliders set,

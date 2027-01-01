@@ -4430,3 +4430,28 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## 2027-01-01, by night: does a window leave fewer faults than reading again? Begun: twenty pages made and read again, the window tried on 1
+
+The first step of [VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md): it decides whether LOL Vibe's agent gets a window to try its pages in. Twenty requests like a class's (13 in French, 7 in English), a list of what must work
+for each, and the rules of the judging were committed before any page was made ([requests.json](runs/vibe-browser/measure/requests.json), [README](runs/vibe-browser/measure/README.md)). Qwen4 on a DGX Spark that others were using, the product's agent, one request at a time.
+
+| Twenty pages | Made | Read again and corrected, from a copy |
+|---|---|---|
+| Seconds, the middle one (least to most) | 32 (15 to 58) | 70 (43 to 242) |
+| Steps | 4 (3 to 9) | 4.5 (2 to 10) |
+| Tokens written | 2,732 (1,213 to 5,223) | 4,601 (2,843 to 15,355) |
+| Changed its page | | 17 of 20 |
+
+| The pages tried in our window so far | Read again | Tried in the window, from another copy |
+|---|---|---|
+| `memory` | 202 s, 4 steps, 9,972 tokens written, page changed | 194 s, 27 steps, 10,825 tokens written, page not changed, 37 acts in the window |
+
+**Pages left with a fault:** one page is judged, the memory game: none in the three ways. So there is no answer yet.
+
+- **The plan's rule is not applied:** it needs the twenty pages in the three ways, judged. No window could be opened on this computer from 04:48 to 05:55: other measures, then the checks of a release, had it.
+- **A page read again is nearly always changed** (17 of 20). A change is not a fault found: only the judging says whether it repairs or breaks.
+- **The seconds are an order of size:** the Spark was shared. Compare the steps and the tokens first.
+- **The checks start in a fresh conversation;** in the product the agent would go on in the one where it made the page. Both ways are alike in this, so their difference holds, not each one's own figure.
+- **The trial's window** can now drag (in a drawing, and a card), answers a page's question and says so, says when a page saves or asks for a file; at 390 wide it is a phone, with a finger: 15 things of 15 on a page made for it.
+- To go on: `bash all.sh <HHMM>`, in the README. It starts where this stopped.

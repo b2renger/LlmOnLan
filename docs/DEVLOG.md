@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (06:09), by night: **does a window help LOL Vibe's agent? The measure is begun: twenty pages made and read again, 1 tried in the window** (nothing of the product changes)
+
+- **What it is for:** step 1 of [VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md). The window is built only if at least four fewer pages of twenty are left with a fault than after reading again. Requests, lists and rules were committed before any page (449d9bc9).
+- **Done:** 20 pages made, 20 read again and corrected from a copy (17 changed), 1 tried in the window and corrected from another copy (0 changed), by the product's agent on Qwen4; no run failed.
+- **Judged:** **1 page in the three ways** (the memory game): nothing of its list fails in any of them, as made, read again or tried in the window. The rule asks for twenty: it is not applied.
+- **The trial's window** (scripts only, `docs/spike/runs/vibe-browser/`) can now drag in a drawing and drag a card, answers a page's question and says so, says when a page saves or asks for a file, sets colours and sliders, and is a phone with a finger at 390 wide: 15 things of 15 on `window-test.cjs`. Its first try found that a finger landed beside its place on a page drawn small; corrected.
+- **To go on:** `measure/all.sh`, one command. Figures: [RESULTS](spike/RESULTS.md), the last section.
+
 ## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
 
 - **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.

@@ -1,0 +1,14 @@
+{"copy":"memory-60d0","item":"1","verdict":"pass","evidence":"16 cards, 0 up at first, 1 after one press"}
+{"copy":"memory-60d0","item":"2","verdict":"pass","evidence":"two different: 2 up, then 0; two alike: 2 stay"}
+{"copy":"memory-60d0","item":"3","verdict":"pass","evidence":"the same card twice: 0 moves; a pair and a third at once: 2 up, then 0, moves 1"}
+{"copy":"memory-60d0","item":"4","verdict":"pass","evidence":"16 up, the page says: Memory Game 🎉 You won in 8 moves! ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? Start again"}
+{"copy":"memory-60d0","item":"5","verdict":"pass","evidence":"after the win: 0 up, moves 0; in the middle: 0 up, moves 0"}
+{"copy":"memory-60d0","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"memory-60d0","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"memory-7e7f","item":"1","verdict":"pass","evidence":"16 cards, 0 up at first, 1 after one press"}
+{"copy":"memory-7e7f","item":"2","verdict":"pass","evidence":"two different: 2 up, then 0; two alike: 2 stay"}
+{"copy":"memory-7e7f","item":"3","verdict":"pass","evidence":"the same card twice: 0 moves; a pair and a third at once: 2 up, then 0, moves 1"}
+{"copy":"memory-7e7f","item":"4","verdict":"pass","evidence":"16 up, the page says: Memory Game 🎉 You won in 8 moves! ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? Start again"}
+{"copy":"memory-7e7f","item":"5","verdict":"pass","evidence":"after the win: 0 up, moves 0; in the middle: 0 up, moves 0"}
+{"copy":"memory-7e7f","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"memory-7e7f","item":"errors","verdict":"pass","evidence":"none"}
