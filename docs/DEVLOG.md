@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (17:51), by day: **the words for the Unreal Editor ship, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
+
+- **Asked** (owner, 2027-01-01): *"we should mention that and explain how to use that in the doc"*. The branch `mcp-windows` is joined; tutorial 14 has a step for it (where the box is, what to press), a line on what the words change and how to take them out, and a new picture, by the real client with the help open.
+- **Put right: once in each Unreal project, not once.** Epic's [page](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor) names two boxes, Editor Preferences (*"Applies only to you"*) and Project Settings (for everybody on the project, in `DefaultGame.ini`), and does not say that the first is kept project by project. The plugin's source does:
+  `config=EditorPerProjectUserSettings`, a file that is in the `Saved` folder of our bench's project. The help in Preferences says it too.
+- **Read, not tried:** the words count from the next message (Epic: *"Clients must reconnect before changes take effect"*; Open WebUI 0.14.3 connects at every message); an empty box sends nothing. Nobody has pasted them by hand: the bench wrote them in the project's file, the second box. Unreal was not started.
+
 ## 2027-01-01 (17:48), by day: **LOL Vibe: a model picked while a project opens stays picked** (branch `small-240`, for v0.2.40)
 
 - **The same family as the morning's** (`a3d31adc`): `preferGoodModel` in `project-panel.mjs` read the model on screen, waited for the chat's record, then wrote. Only where the farm's first model is not good at edits and another one is.
