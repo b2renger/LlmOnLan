@@ -9,9 +9,9 @@
 </head>
 <body>
 <header>
-<p class="when">Task report · 2027-01-02 · 00:11 · <a href="index.html">all the reports</a></p>
+<p class="when">Task report · 2027-01-02 · 00:14 · <a href="index.html">all the reports</a></p>
 <h1>LlmOnLan in VS Code: yes, and most of it is already written</h1>
-<p class="lead">LOL Vibe's own agent and chat ran tonight outside LlmOnLan, with the files as they are. So the extension can be LOL Vibe in the editor, with the feel you asked for, and not a second program. Nothing is built: this page is for you to judge the look, and say if we start.</p>
+<p class="lead">LOL Vibe's own agent and chat ran tonight outside LlmOnLan, almost as they are. So the extension can be LOL Vibe in the editor, with the feel you asked for, and not a second program. Nothing is built: this page is for you to judge the look, and say if we start.</p>
 </header>
 <main>
 <style>
@@ -56,13 +56,13 @@
 <div class="foot"><span>main</span><span class="farm"><b class="n">1</b><u></u>Studio farm · 12 of 16 places free</span></div>
 </div></div><figcaption>You selected some lines, asked for a change, and it waits for your answer. Your file is not touched yet.</figcaption></figure>
 <ol class="keys">
-<li><b>1</b> Your farm, found by itself, and its free places</li>
-<li><b>2</b> The lines you selected go with the message. The × leaves them out</li>
-<li><b>3</b> The change, in the editor, before it is made</li>
-<li><b>4</b> Yes or No. Or say what you want instead</li>
-<li><b>5</b> Ask first, Plan first, or Change by itself</li>
-<li><b>6</b> How full the conversation is</li>
-<li><b>7</b> Your past conversations in this folder</li>
+<li><b>1</b> Your farm, found by itself, and its free places <small>(step 1)</small></li>
+<li><b>2</b> The lines you selected go with the message. The × leaves them out <small>(step 3)</small></li>
+<li><b>3</b> The change, in the editor, before it is made <small>(step 2)</small></li>
+<li><b>4</b> Yes or No. Or say what you want instead <small>(step 2)</small></li>
+<li><b>5</b> Ask first, Plan first, or Change by itself <small>(step 2)</small></li>
+<li><b>6</b> How full the conversation is <small>(step 1)</small></li>
+<li><b>7</b> Your past conversations in this folder <small>(step 1)</small></li>
 </ol>
 <figure class="wide"><span class="stamp">A drawing, not a screenshot</span><div class="room"><div class="vsx light" role="img" aria-label="A drawing: the same window in light, once the reply is done, with See what changed and Go back under the message">
 <div class="bar"><span></span><span></span><span></span><p>portfolio</p></div>
@@ -78,21 +78,22 @@
 
 <h2>Our real panel, tonight</h2>
 <div class="pair"><figure><img src="assets/2027-01-02/vscode-panel-question.png" alt="LOL Vibe's chat in one column, asking Yes or No before it changes the title in index.html" width="460" height="860"></figure>
-<div><p>This one is a real screenshot. LOL Vibe's chat, its files unchanged, in one narrow column and under the security rules of a VS Code panel. The agent works behind it, in a program without any LlmOnLan window. It waits for a yes, and the file on the disk has not changed.</p>
+<div><p>This one is a real screenshot. LOL Vibe's chat, its files unchanged, in one narrow column and under the security rules of a VS Code panel. The agent works behind it, in a program without any LlmOnLan window, with the two repairs below. It waits for a yes, and the file on the disk has not changed.</p>
 <p>It is a browser, not VS Code, and a stand-in plays the model. The question uses the card we made for commands, so its words are still those of a command.</p></div></div>
 
 <h2>What was tried</h2>
 <div class="scroll"><table>
 <tr><th>The question</th><th>The answer</th></tr>
-<tr><td>Does the agent work without LlmOnLan's window?</td><td><strong>Yes, nothing changed in it.</strong> On a Spark: the farm found in 0.2 s, a page in 6 s, its title blue 4 s later</td></tr>
+<tr><td>Does the agent work without LlmOnLan's window?</td><td><strong>Yes, nothing changed in it.</strong> On a Spark, from its address: a page in 6 s, its title blue 4 s later</td></tr>
 <tr><td>In any folder of yours?</td><td><strong>Not as it is.</strong> It wrote its versions in the folder's own git, and committed the unfinished work that was there</td></tr>
 <tr><td>Can that be fixed?</td><td><strong>Yes, 9 lines.</strong> With our versions kept apart, the folder's git is the same before and after, and <em>Go back</em> works</td></tr>
-<tr><td>Can it ask before each change?</td><td><strong>Yes, 4 lines</strong> for the heart of it. After a No, the file is not written</td></tr>
-<tr><td>Does our chat run in such a panel?</td><td><strong>Yes.</strong> Seventeen lines stand in for LlmOnLan's window</td></tr>
+<tr><td>Can it ask before each change?</td><td><strong>Yes, about 15 lines</strong> for the heart of it. After a No, or a Stop, the file is not written</td></tr>
+<tr><td>Does our chat run in such a panel?</td><td><strong>Yes.</strong> Seventeen lines stand in the panel for LlmOnLan's window; the answers behind them are the extension's work</td></tr>
 </table></div>
 
 <h2>How I would build it</h2>
 <p>One code for both: the extension is made from LOL Vibe's own files at each release, so a repair in one is in the other. LlmOnLan's coding agent is used if it is installed; else a button downloads it once (111 to 135 MB).</p>
+<p><strong>First, a day of trial in a real VS Code</strong>, not yours. If our panel or our agent does not run there, we stop and I tell you. Then:</p>
 <ol>
 <li><strong>It answers, and works in your folder.</strong> The farm, the chat, Stop, the past conversations, <em>Go back</em>. Your git is never touched.</li>
 <li><strong>You see each change before it is made.</strong> The diff, Yes and No, the three ways to work.</li>
@@ -103,23 +104,23 @@
 
 <h2>Where I would not do it</h2>
 <ul>
-<li><strong>A small extension that only adds the farm's model to VS Code's own chat.</strong> Cline does that today with five fields, and Microsoft removes the part it would stand on by February 2027.</li>
+<li><strong>A small extension that only adds the farm's model to VS Code's own chat.</strong> Cline already gives you the model in its own panel, with five fields to fill. VS Code's own chat can be pointed at the farm by hand, but Microsoft removes that mode by February 2027.</li>
 <li><strong>For a class that begins.</strong> LOL Vibe stays better: the page is beside the chat, and it is checked after each reply. VS Code will not have that.</li>
 <li><strong>For better answers.</strong> It is the same agent and the same model. What you gain is the place: your own folder, your own editor.</li>
 </ul>
 <p>The real price is later: one more window to check before each release.</p>
 
 <h2>What leaves the computer</h2>
-<p>To the farm and nowhere else, as in LOL Vibe. Two things are new: the open file's name and the selected lines go with your message, and the extension keeps copies of the folder you work in, on your computer, so that you can go back.</p>
+<p>To the farm and nowhere else, as in LOL Vibe. One thing is new: the extension keeps copies of the folder you work in, on your computer, so that you can go back. At step 3 the open file's name, the lines you selected and the errors the editor underlines would go to the model too: I ask you again then.</p>
 
 <section id="questions"><h2>One question</h2>
-<article><h3>Do we build step 1, and step 2 right behind it?</h3><p>I recommend yes: together they are the feel you asked for. <strong>Without an answer, nothing is built.</strong></p><p>Your yes would also mean:</p>
-<ul><li>two sentences go in the privacy page. <em>"With LlmOnLan's extension in VS Code, the name of the open file and the lines you have selected go to the farm's model with your message, unless you take them out with the ×."</em> And: <em>"The extension keeps copies of the folder you work in, before and after each reply, in LlmOnLan's folder on this computer, so that you can go back. What your .gitignore names is not copied. They never leave this computer, and you can delete them."</em></li>
+<article><h3>Do we make the day of trial, then steps 1 and 2?</h3><p>I recommend yes: steps 1 and 2 together are the feel you asked for. <strong>Without an answer, nothing is built.</strong></p><p>Your yes would also mean:</p>
+<ul><li>one sentence goes in the privacy page: <em>"LlmOnLan's extension in VS Code keeps copies of the folder you work in, before and after each reply, in LlmOnLan's folder on this computer, so that you can go back. What your .gitignore names is not copied. They never leave this computer, and you can delete them."</em></li>
 <li>it is first a file that you and a few people install. The shop is step 4, and I ask you again then: it needs a Microsoft account of yours, and a publisher's name that can never be changed.</li></ul></article>
 </section>
 
 <section id="details"><h2>Not checked</h2>
-<p>VS Code itself was not opened: the agent ran in plain Node and the panel in a browser without a window. Everything ran on Windows, not on a Mac. Whether the school's computers allow extensions is not known. The details, with each source: <a href="../research/VSCODE_EXTENSION_2027-01-01.md">the research</a> and <a href="../plans/VSCODE_EXTENSION_PLAN.md">the plan</a>.</p></section>
+<p>VS Code itself was not opened: the agent ran in plain Node and the panel in a browser without a window. Everything ran on Windows, not on a Mac. The farm's address was typed: finding it by itself is the client's code, not run from here. Whether the school's computers allow extensions is not known. The details, with each source: <a href="../research/VSCODE_EXTENSION_2027-01-01.md">the research</a> and <a href="../plans/VSCODE_EXTENSION_PLAN.md">the plan</a>.</p></section>
 </main>
 </body>
 </html>

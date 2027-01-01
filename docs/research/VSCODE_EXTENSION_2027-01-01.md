@@ -5,15 +5,16 @@ what works. I want it to feel like claude code extension."* The plan that follow
 
 *Run* means done here this evening. *Read* means the official page or the public source, the same evening (Microsoft's documentation at its commit of
 20 December 2026, VS Code 1.151). **No VS Code window was opened, nothing was installed, nobody signed in anywhere.** Claude Code's extension was read in its public
-documentation only; its code was not opened. Lines of our files are those of `82b07cef`.
+documentation only; its code was not opened. Lines of our files are those of `d7ff9991`; the agent that ran was compiled from `7ad9c485`, the evening's
+earlier `main` (since then `studio.ts` has some twenty lines more).
 
 ## The answer
 
 Yes, and most of it exists. LOL Vibe's agent was started this evening from a plain Node program, with no LlmOnLan window: it made a page and turned its title
-blue, on a real Spark, with **no change to our code**. Three small changes (13 lines on a copy) then let it work in any folder without touching the person's own
+blue, on a real Spark, with **no change to our code**. Three small changes (about 25 lines on a copy) then let it work in any folder without touching the person's own
 git, and ask before each change.
 
-LOL Vibe's chat, its files unchanged, ran in a page under the security rules VS Code asks of a panel, with that agent behind it. Seventeen lines answer it in the place of LlmOnLan's window.
+LOL Vibe's chat, its files unchanged, ran in a page under the security rules VS Code asks of a panel, with that agent behind it (the copy with the three changes). Seventeen lines stand in the panel for LlmOnLan's window.
 So the extension is LOL Vibe in another house, not a second program.
 
 ## 1. What VS Code allows today
@@ -36,7 +37,8 @@ on the part of VS Code that has not moved for years.
 
 ## 2. Our agent, outside LlmOnLan (run)
 
-The compiled files of the client, as they are, started by plain Node 26.13 with a trap on `electron`: nothing asked for it. What had to be given from outside is what
+The compiled files of the client, as they are, started by plain Node 26.13 with a trap on `electron`: nothing asked for it. Seventeen files ran, with one package of others, `isomorphic-git`. Today's `main` adds
+three, for the folder of documents: **20 files, 7,627 lines**, none of which needs Electron to run (followed by their imports). What had to be given from outside is what
 `createStudio(deps)` asks (`shell/src/main/studio.ts:620-660`): a data folder, a projects folder, the farm's address, the runtime's folder, and who hears the events.
 
 | Trial | Result |
@@ -54,7 +56,7 @@ The three changes, on a scratch copy of the compiled files:
 
 1. `projectDir(root, id)` (`projectsPath.ts:142`), the one function that says where a project is, looks in a list of opened folders first. **1 line.**
 2. `projectGit.ts` gives isomorphic-git a `gitdir` apart from the folder. **8 lines**, some 22 calls through one door.
-3. A plugin of ours on dsh's own step before a tool runs (`tools/pre-execute`), which asks by the channel that *Tell it* and *command* already use. **4 lines** in `studio.ts`, one of them the plugin.
+3. A plugin of ours on dsh's own step before a tool runs (`tools/pre-execute`), which asks by the channel that *command* already uses. **About 15 lines**, twelve of them the plugin.
 
 **Still to do in the third:** it holds `write` and `edit` only. The tool `files` (move, copy, delete) changes the folder too, and passes by our own process
 (`filesFor`, `studio.ts:928`), where the question must be asked as well.
@@ -68,8 +70,8 @@ The three changes, on a scratch copy of the compiled files:
 
 There is one before and one after each reply. `node_modules` and Python's folders stay out of it already. Time is no obstacle; the disk is, for a folder of films.
 
-**What needs LlmOnLan's window and so does not come along:** the check of the page after a reply (`pageCheck.ts`), the agent running its own program in a closed window
-(`runProgram.ts`), *Export as an app*, the annotations on the page. The token of a git remote is kept by Electron; VS Code has the same service (`SecretStorage`), and its
+**What needs LlmOnLan's window and so does not come along:** the check of the page after a reply (`pageCheck.ts`, 249 lines), the agent running its own program in a closed window
+(`runProgram.ts`, 254 lines), *Export as an app*, the annotations on the page. The token of a git remote is kept by Electron; VS Code has the same service (`SecretStorage`), and its
 own git is better than ours there.
 
 **One agent folder per opened folder.** At each start the agent's settings and our plugins are written again in `<data folder>/lol-studio/dsh` (`studio.ts:688`). Two programs on the same one
@@ -85,7 +87,7 @@ extension only; no connection at all). Styles written in the page were allowed; 
 
 - **Ready in 0.7 s, no module missing**, 114 of our files read: 94 modules (23,719 lines) and 20 style sheets. Six modules were left out by the list that exists for that (films, ComfyQ, the page beside the chat, the Project panel, Preferences, the old chats).
 - Two messages typed and sent with Enter; the agent in the Node program behind it, a stand-in for the model. The steps, the live line, the ring, *Tell it* and *Stop* were on the screen; the file was right on the disk.
-- What answers in the place of Electron is **17 lines** (`window.lol`, each call a message and its answer). In these two requests the panel made five calls: two `prompt`, one `answer`, one `meta`, and the list of models.
+- What stands in the panel for Electron is **17 lines** (`window.lol`, each call a message and its answer). The answers are on the extension's side: `studio.ts` gives its own, and the few others that these requests needed were written for the trial. The list of files, past conversations and the rest are still to write. In these two requests the panel made five calls: two `prompt`, one `answer`, one `meta`, and the list of models.
 - One thing was refused: the panel asks the farm about its models by itself. One address of two went by the extension; the other (`/model_group/info`) was not in the trial's list. One line.
 - **The width is the one thing to draw again.** At 460 pixels the list of chats takes half of it. With the list put away by two lines of style, the chat reads well in one column, in dark and in light (460 pixels, then 320: nothing goes past the edge).
 - **The question before a change**: our card for commands showed the change, *Yes* was clicked, and only then was the file written. Its words are those of a command (*Run it*) and must be written for a change.
@@ -126,6 +128,7 @@ Without administrator rights: VS Code's *User* installer for Windows asks for no
 
 - **VS Code itself.** The agent ran in plain Node, not in VS Code's extension process; the panel in headless Chrome, not in a real webview. That a webview keeps its own storage from one day to
   the next is written nowhere, so the plan keeps the conversations in the data folder.
+- **The farm found with nothing typed**, outside LlmOnLan: the address was typed in the trial. The code that listens is the client's, and two programs may listen at once (`discovery.ts:344`); read, not run.
 - A Mac, Linux, and VS Code connected to another computer (SSH, WSL): all of this evening was on Windows.
 - Whether our panel reads well in a narrow side bar with long answers, tables and wide code.
 - The search for an extension that finds a server on the network was one search, no more.
