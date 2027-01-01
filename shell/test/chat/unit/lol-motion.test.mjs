@@ -94,6 +94,49 @@ export default async (/** @type {any} */ test) => {
     const hex = (/** @type {any} */ v) => (typeof v === 'string' ? v : 'pattern'); g.fillText = (/** @type {string} */ t) => texts.push(`${t} ${hex(g.fillStyle)}`); g.strokeText = (/** @type {string} */ t) => texts.push(`line ${t} ${hex(g.strokeStyle)}`); return { g, paths, texts };
   };
 
+  test('lol-styles: an arrow finds the side with room, follows its thing from that side to the end, whole, over no face; a side that is asked for is obeyed', () => drawn(async () => {
+    const { style, STYLES, waysOf } = await import('../../../assets/agent-page/lol-styles.mjs'); const size = { width: 1920, height: 1080 };
+    for (const name of Object.keys(STYLES).filter((n) => n !== 'matiere')) for (const from of [undefined, 'left']) {
+      const k = style(name); const { g, paths } = kept(); const times = [0.3, 1, 1.7, 2.4, 3.1, 3.8]; const where = (/** @type {number} */ t) => M.mix(520, 1400, t / 4);
+      // the mark is asked before its thing is put: two people stand in front of a bike that goes by
+      const look = (/** @type {number} */ t, still = false) => { g.reset(); k.begin(g, t, still); k.mark(g, 'bike', { from }); k.put(g, 'bike', { x: where(t), y: 900, size: 300 }); for (const x of [760, 1160]) k.put(g, 'person', { x, y: 1000, size: 640 }); return k.marked(); };
+      const first = look(1.7); const ways = waysOf(times.map((t) => look(t, true)), size); paths.length = 0; k.marks(g, first, ways); const drew = paths.slice(); const again = look(1.7); paths.length = 0; k.marks(g, again, ways); assert.deepEqual(drew, paths, 'a moment is the same picture, whatever was drawn before it');
+      assert.equal(ways.size, 1, 'one side for the shot'); /** @type {number[]} */ const off = [];
+      for (const t of times) {
+        const had = look(t); paths.length = 0; k.marks(g, had, ways); const arrow = paths[0]; const bike = had.things.find((/** @type {any} */ x) => x.is === 'bike'); const say = `${name} ${from || ''} ${t}`; assert.equal(had.heads.length, 2, say);
+        assert.ok(arrow.every(([x, y]) => x > 0 && x < 1920 && y > 0 && y < 1080), `${say}: out of the picture`);
+        const near = Math.min(...arrow.map(([x, y]) => Math.hypot(Math.max(bike.x - x, 0, x - bike.x - bike.w), Math.max(bike.y - y, 0, y - bike.y - bike.h)))); assert.ok(near < 40, `${say}: ${Math.round(near)} points from it`); off.push(Math.min(...arrow.map(([x]) => x)) - bike.x);
+        if (from) assert.ok(arrow.every(([x]) => x < bike.x + bike.w * 0.1), `${say}: not from the left`);
+        else for (const h of had.heads) assert.ok(arrow.every(([x, y]) => Math.hypot((x - h.x - h.w / 2) / h.w, (y - h.y - h.h / 2) / h.h) > 0.5), `${say}: over a face`);
+      }
+      assert.ok(Math.max(...off) - Math.min(...off) < 30, `${name}: it does not follow (${off.map(Math.round)})`);
+      const anew = (/** @type {number} */ x) => { g.reset(); k.begin(g, 1); const top = (/** @type {any} */ q, /** @type {any} */ c) => q.shape(c, 'M0 0L90 0L90 -300Z', 'a'); k.put(g, top, { x }); k.put(g, { top: 'b' }, { x: 1500 }); k.mark(g, top); k.mark(g, { top: 'b' }); return k.marked(); }; assert.equal(waysOf([anew(400), anew(1200)], size).size, 2, 'a drawing made anew in each picture is the same one');
+      g.reset(); k.begin(g, 1); k.mark(g, { x: 900, y: 500, size: 200 }, { from: 'top' }); const spot = k.marked(); paths.length = 0; k.marks(g, spot, waysOf([spot], size)); const tip = Math.max(...paths[0].map(([, y]) => y)); assert.ok(tip > 370 && tip < 410, `${name}: a place is given by its middle, and the arrow ends at ${Math.round(tip)}`);
+      g.reset(); k.begin(g, 1); k.mark(g, 'velo'); k.put(g, 'bike', { x: 900 }); assert.throws(() => waysOf([k.marked()], size), /k\.mark 'velo' \? bike/, 'what is not there is said, with what is');
+      g.reset(); k.begin(g, 1); k.put(g, 'bike', { x: 900 }); assert.equal(k.marked(), null, 'a shot without a mark is not looked at again');
+    }
+  }));
+
+  test('lol-styles: words that shine have more light than the others in every style and palette, and are read as well: nothing as light as they are touches them', () => drawn(async () => {
+    const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const { contrast } = await import('../../../assets/agent-page/lol-colours.mjs');
+    for (const [name, S] of Object.entries(STYLES).filter(([n]) => n !== 'matiere')) for (const palette of Object.keys(/** @type {any} */ (S).palettes)) for (const word of ['title', 'text']) for (const color of [undefined, 'white', 'ink', 'c']) {
+      const k = style(name, { palette }); const write = (/** @type {any} */ o) => { const { g, texts, paths } = kept(); k.begin(g, 2); paths.length = 0; k[word](g, 'OK', { x: 200, y: 200, size: 160, color, ...o }); return { texts, lines: paths.length }; };
+      const say = `${name} ${palette} ${word} ${color || ''}`; const plain = write({}); const shines = write({ glow: true }); assert.deepEqual(write({ glow: 0 }), plain, say); assert.ok(shines.lines > plain.lines || shines.texts.some((t) => !plain.texts.includes(t)), `${say}: no more light`);
+      const own = plain.texts.filter((t) => /^[OK] #/.test(t)); let from = 0; for (const t of own) { from = shines.texts.indexOf(t, from) + 1; assert.ok(from > 0, `${say}: ${t} is gone`); }
+      const ring = shines.texts.filter((t) => /^line OK #/.test(t)).pop(); const letter = own[own.length - 1]; if (ring && letter && !(name === 'bd' && word === 'title')) assert.ok(contrast(letter.slice(-7), ring.slice(-7)) >= 3, `${say}: ${letter} on ${ring}`);
+    }
+  }));
+
+  // Five poems of the farm's model out of six (2027-01-01) drew "the morning lays its light" as a solid yellow bar over the board: the kit could do it, and the skill did not say so.
+  test('lol-styles: a ray of light is seen through in every style drawn flat, and the skill says how', () => drawn(async () => {
+    const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const names = Object.keys(STYLES).filter((n) => n !== 'matiere'); assert.ok(names.length >= 7);
+    for (const name of names) {
+      const inked = (/** @type {any} */ o) => { const k = style(name); const { g } = kept(); k.begin(g, 1); /** @type {number[]} */ const seen = []; const put = () => { seen.push(g.globalAlpha); }; /** @type {number[]} */ const was = []; const { save, restore } = g; g.save = () => { was.push(g.globalAlpha); save(); }; g.restore = () => { if (was.length) g.globalAlpha = /** @type {number} */ (was.pop()); restore(); }; g.globalAlpha = 1; g.fill = g.stroke = g.fillRect = g.drawImage = put; k.shape(g, 'M0 0 L400 0 L300 500 L-100 500 Z', 'c', o); return { seen, after: g.globalAlpha }; };
+      const whole = inked({}); const light = inked({ soft: 0.35 }); assert.ok(Math.max(...whole.seen) > 0.9, name); assert.ok(light.seen.length > 0 && Math.max(...light.seen) <= 0.36, `${name}: ${light.seen}`); assert.equal(light.after, 1, `${name}: what is drawn next is whole`);
+    }
+    assert.match(fs.readFileSync(path.join(ASSETS, 'skills', 'motion', 'SKILL.md'), 'utf8'), /soft: 0\.35/);
+  }));
+
   test('lol-styles: in neon, a glow is asked of its own corner of the picture, wide enough for all its light: with the whole picture for each, one picture took a second and more without a graphics card', () => drawn(async () => {
     const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('neon'); const { g } = kept(); const W = 1920; const H = 1080;
     /** What may be drawn on, and the outline being traced, as boxes of the picture: [left, top, right, bottom]. @type {number[]} */ let clip = [0, 0, W, H]; /** @type {number[][]} */ let one = []; /** @type {any[]} */ const was = []; const { save, restore } = g; g.shadowBlur = 0;
@@ -102,9 +145,21 @@ export default async (/** @type {any} */ test) => {
     g.clip = (/** @type {any} */ rule) => { if (rule !== 'evenodd') { const b = box(); clip = [Math.max(clip[0], b[0]), Math.max(clip[1], b[1]), Math.min(clip[2], b[2]), Math.min(clip[3], b[3])]; } };
     let glows = 0; let sheets = 0; const glow = (/** @type {number[]} */ b, /** @type {number} */ thick) => { if (!g.shadowBlur) return; glows += 1; sheets += (clip[2] - clip[0]) * (clip[3] - clip[1]) / W / H; const e = thick + g.shadowBlur * 1.5; const light = [Math.max(0, b[0] - e), Math.max(0, b[1] - e), Math.min(W, b[2] + e), Math.min(H, b[3] + e)]; assert.ok(clip[0] <= light[0] && clip[1] <= light[1] && clip[2] >= light[2] && clip[3] >= light[3], `its light is cut: ${clip.map(Math.round)} for ${light.map(Math.round)}`); };
     g.stroke = () => { const m = g.getTransform(); glow(box(), g.lineWidth / 2 * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c))); }; g.fill = () => glow(box(), 0);
-    g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) => { const m = g.measureText(s); one = []; at(x, y - m.actualBoundingBoxAscent); at(x + m.width, y + m.actualBoundingBoxDescent); glow(box(), 0); };
+    g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, thick = 0) => { const m = g.measureText(s); one = []; at(x, y - m.actualBoundingBoxAscent); at(x + m.width, y + m.actualBoundingBoxDescent); glow(box(), thick); }; g.strokeText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) => g.fillText(s, x, y, g.lineWidth / 2);
     k.begin(g, 1); k.put(g, 'person', { x: 900, y: 900, size: 400, pose: 'wave', turn: 0.3 }); k.line(g, 'M200 200 L500 260', 'a', 30, { show: 0.5 }); k.title(g, 'Bonjour', { x: 200, y: 200, size: 120 }); k.text(g, 'Vendredi, à huit heures', { x: 200, y: 500, size: 50 });
     assert.ok(glows > 60 && sheets < glows * 0.05, `${glows} glows, on sheets that make ${sheets.toFixed(1)} times the picture`);
+    glows = sheets = 0; k.title(g, 'Oh', { x: 900, y: 500, size: 60, glow: true }); assert.ok(glows === 6 && sheets < 0.5, `words that shine: ${glows} glows, ${sheets.toFixed(1)} times the picture`);
+  }));
+
+  // The sheet that leaves moves to the left a little before the new one has come: 8 points at the right edge had nothing behind them for a tenth of a second (2027-01-01).
+  test('lol-styles: in the torn passage of cut paper, the sheet that leaves is also where it was, so no point is bare', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('papier'); const u = {};
+    for (const p of [0, 0.15, 0.25, 0.5]) { const { g } = kept(); /** @type {any[][]} */ const put = []; g.drawImage = (/** @type {any[]} */ ...a) => { put.push(a); }; k.ENTER[k.enter](g, u, {}, p, k.colors); assert.ok(put[0][0] === u && put[0][1] === 0 && put[0][2] === 0, String(p)); }
+  }));
+  // A film of the farm's model, counted on 2027-01-01: its second line was put at `title.x + 6`, which was no number, and no letter of it was ever drawn.
+  test('lol-styles: what a title gives back says where it is, x and y as well as its four sides, so that a line is put under it', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('affiche'); const { g, texts } = kept(); k.begin(g, 1, true);
+    for (const align of ['left', 'center', 'right']) { const b = k.title(g, 'Deux ans', { x: 900, y: 300, size: 140, align }); assert.deepEqual([b.x, b.y], [b.left, b.top], align); assert.ok(b.right > b.x && b.bottom > b.y); texts.length = 0; k.text(g, 'ici', { x: b.x + 6, y: b.bottom + 30, size: 54 }); assert.ok(texts.length >= 3); }
   }));
 
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
@@ -167,7 +222,7 @@ export default async (/** @type {any} */ test) => {
     const list = /** @type {any} */ (readFilm((md.match(/```json\n([\s\S]*?)```/) || [])[1])); assert.ok(list.ok && list.film.shots.length === 1 && list.film.shots[0].ask, list.why);
     const names = (md.match(/import \{ ([^}]+) \} from '\/lol-motion\.mjs'/) || [])[1].split(', ');
     for (const n of [...names, 'picture', 'clip', 'drawing']) assert.equal(typeof (/** @type {any} */ (M)[n]), 'function', `${n} is not in the library`);
-    for (const n of ['prog', 'mix', 'rand', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
+    for (const n of ['prog', 'mix', 'rand', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line', 'k.mark']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
     // The shot it teaches, run: the list's id is its folder, and it draws with nothing but what it imports and is given.
     assert.ok(md.includes(`shots/${list.film.shots[0].id}/shot.mjs`));
     const code = (md.match(/```js\n(import \{ prog[\s\S]*?)```/) || [])[1].replace(/^import .*$/gm, '').replace('export default', 'made =');
@@ -201,5 +256,29 @@ export default async (/** @type {any} */ test) => {
     const file = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-mediabunny.mjs'));
     assert.equal(crypto.createHash('sha256').update(file).digest('hex'), 'e3792bdb58f6ea8de3d74a30b380057661a7621447a54df21090a0b3c8da8d8b', 'npm mediabunny@1.66.8, dist/bundles/mediabunny.min.mjs');
     assert.match(fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-mediabunny.LICENSE.txt'), 'utf8'), /^Mozilla Public License Version 2\.0/);
+  });
+  // The farm's model drew a hand from outlines in three films of an egg broken over a bowl: "a black club", "a red dome" (2027-01-01). The library has one, and what it holds is in it, not on it.
+  test('lol-subjects: a hand holds a thing between its fingers and its thumb, its arm goes past the edge wherever it is, and the seven flat styles draw it', () => drawn(async () => {
+    const { bounds, path: line } = await import('../../../assets/agent-page/lol-shapes.mjs'); const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const egg = (/** @type {any} */ k, /** @type {any} */ g) => k.shape(g, 'M-127 0 L127 0 L127 -300 L-127 -300 Z', 'egg'); const little = (/** @type {any} */ k, /** @type {any} */ g) => { g.save(); g.translate(20, -30); k.shape(g, 'M-31 30 L31 30 L31 -34 L-31 -34 Z', 'egg'); g.restore(); };
+    /** Every outline in the order it is drawn, where it is in the picture. */ const drawing = (/** @type {any} */ o) => { /** @type {{c: string, x0: number, x1: number, y0: number, y1: number}[]} */ const all = []; const { g } = kept(); g.canvas = { width: 1920, height: 1080 }; const k = style('affiche'); k.begin(g, 1); const shape = k.shape; k.shape = (/** @type {any} */ _g, /** @type {any} */ s, /** @type {string} */ c) => { const b = bounds(typeof s === 'string' ? line(s) : s); const m = g.getTransform(); const q = [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); all.push({ c, x0: Math.min(...q.map((p) => p[0])), x1: Math.max(...q.map((p) => p[0])), y0: Math.min(...q.map((p) => p[1])), y1: Math.max(...q.map((p) => p[1])) }); }; k.put(g, 'hand', { skin: 'skin', top: 'sleeve', t: 0, ...o }); k.shape = shape; return all; };
+    for (const face of [1, -1]) for (const size of [90, 250, 540]) for (const x of [300, 960, 1700]) for (const thing of [egg, little]) {
+      const all = drawing({ x, y: 700, size, face, hold: thing }); const i = all.findIndex((p) => p.c === 'egg'); const held = all[i]; const said = `${thing === egg ? '' : 'drawn small, '}face ${face}, ${size} high, at ${x}`; assert.ok(i > 0, said);
+      if (thing === egg) assert.ok(Math.abs((held.x0 + held.x1) / 2 - x) < 1 && Math.abs(held.y1 - 700) < 1 && Math.abs(held.y1 - held.y0 - size) < size * 0.02, `${said}: it stands where it would alone, as high`);
+      const on = (/** @type {any} */ p) => p.c === 'skin' && p.x0 < held.x1 && p.x1 > held.x0 && p.y0 < held.y1 && p.y1 > held.y0; const over = all.slice(i + 1).filter(on); assert.ok(all.slice(0, i).filter(on).length >= 4, `${said}: fingers behind it`);
+      assert.ok(over.some((p) => p.x0 < held.x0) && over.some((p) => p.x1 > held.x1), `${said}: one side under the thumb, the other under the fingertips`); assert.ok(held.x1 - held.x0 > 1.6 * Math.max(...over.map((p) => Math.min(p.x1, held.x1) - Math.max(p.x0, held.x0))), `${said}: and it is seen`);
+      const sleeve = all.filter((p) => p.c === 'sleeve'); assert.ok(face === 1 ? Math.min(...sleeve.map((p) => p.x0)) < 0 : Math.max(...sleeve.map((p) => p.x1)) > 1920, `${said}: the end of its arm is never seen`);
+    }
+    const tip = Math.max(...drawing({ x: 960, y: 540, size: 300, pose: 'point' }).map((p) => p.x1)); assert.ok(Math.abs(tip - 960) < 3, `its finger touches x: ${tip}`); /** In Matter and light it is a figure: a short arm, or the hand would be a point at the end of it, and what it holds among its own outlines. */ const { SUBJECTS } = await import('../../../assets/agent-page/lol-subjects.mjs');
+    const figure = (/** @type {any} */ o) => { /** @type {number[]} */ const xs = []; let n = 0; const { g } = kept(); const see = (/** @type {any} */ _g, /** @type {any} */ s) => { const b = bounds(typeof s === 'string' ? line(s) : s); const m = g.getTransform(); n += 1; xs.push(m.a * b.x + m.e, m.a * (b.x + b.w) + m.e); }; SUBJECTS.hand.draw({ volume: true, shape: see, line: see, put() {} }, g, o); return { n, wide: Math.max(...xs) - Math.min(...xs) }; };
+    const alone = figure({ pose: 'hold' }); assert.ok(alone.wide < 620, `${alone.wide} wide`); assert.equal(figure({ hold: 'pencil' }).n, alone.n + 4, 'a pencil is four outlines');
+    for (const name of Object.keys(STYLES).filter((n) => n !== 'matiere')) for (const pose of ['hold', 'open', 'point']) { const k = style(name); const { g } = kept(); g.canvas = { width: 1920, height: 1080 }; let n = 0; g.fill = g.stroke = g.fillRect = g.drawImage = () => { n += 1; }; k.begin(g, 1); n = 0; k.put(g, 'hand', { x: 900, y: 700, size: 300, pose }); assert.ok(n >= 10, `${name}, ${pose}: ${n}`); }
+  }));
+
+  test('lol-subjects: in the classroom, nobody wears the colour of its floor or its wall, nor sits on it; what was asked stays', async () => {
+    const { SUBJECTS, SETS } = await import('../../../assets/agent-page/lol-subjects.mjs'); const g = new Proxy({}, { get: () => () => {}, set: () => true });
+    const worn = (/** @type {string[]} */ behind, /** @type {any} */ o) => { /** @type {string[]} */ const l = []; SUBJECTS.person.draw({ behind, shape: (/** @type {any} */ _g, /** @type {any} */ _s, /** @type {string} */ c) => l.push(c), line() {}, put() {} }, g, o); return l; };
+    const behind = SETS.classe.behind({}); assert.deepEqual([behind, SETS.classe.behind({ wall: 'b' })], [['c', 'd'], ['c', 'b']]); let same = 0;
+    for (let who = 0; who < 200; who += 1) for (const pose of ['sit', 'stand']) { const [free, there] = [worn([], { who, pose }), worn(behind, { who, pose })]; assert.ok(!there.some((c) => behind.includes(c)), `${pose} ${who}: ${there}`); if (!free.some((c) => behind.includes(c))) { same += 1; assert.deepEqual(there, free); } }
+    assert.ok(same > 40, 'who was seen already is drawn as before'); assert.ok(worn(behind, { who: 1, pose: 'sit', legs: 'c', seat: 'd' }).includes('c'), 'asked for, it is theirs');
   });
 };

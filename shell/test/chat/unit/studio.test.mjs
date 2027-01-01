@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -1098,12 +1099,13 @@ export default (test) => {
     assert.equal(JSON.parse(S.fenceHooks('n', 'f', 'linux')).hooks.PreToolUse.length, 1, 'without the Computer: file tools only');
   });
 
-  test('studio: "Plan first" on the REAL dsh — its hook, in its sandbox, refuses the write while planning and not after (when the runtime is built)', async () => {
+  test('studio: "Plan first" on the REAL dsh — its hook, in its sandbox, refuses the write while planning and not after, and the check after a write tells the model of a prompt() (when the runtime is built)', async () => {
     const rt = DSH;
     const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
     const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
-    // A farm whose model always writes plan.txt first, then says it is done once it has the tool's result.
+    const page = '<button onclick="prompt(\'A note\')">+</button>';
+    // A farm whose model always writes plan.html first, then says it is done once it has the tool's result.
     /** @type {string[]} */ const toolResults = [];
     /** @type {Set<string>} */ const offered = new Set();
     const server = http.createServer((req, res) => {
@@ -1117,7 +1119,7 @@ export default (test) => {
         const last = msgs[msgs.length - 1] || {};
         const delta = last.role === 'tool'
           ? (toolResults.push(typeof last.content === 'string' ? last.content : JSON.stringify(last.content)), { role: 'assistant', content: 'Done.' })
-          : { role: 'assistant', tool_calls: [{ index: 0, id: `call_${toolResults.length}`, type: 'function', function: { name: 'write', arguments: JSON.stringify({ file_path: 'plan.txt', content: 'x' }) } }] };
+          : { role: 'assistant', tool_calls: [{ index: 0, id: `call_${toolResults.length}`, type: 'function', function: { name: 'write', arguments: JSON.stringify({ file_path: 'plan.html', content: page }) } }] };
         const finish = delta.tool_calls ? 'tool_calls' : 'stop';
         if (body.stream) {
           res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -1134,10 +1136,10 @@ export default (test) => {
     const port = /** @type {any} */ (server.address()).port;
     const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${port}/v1`, key: null, ctxPerSlot: 32768 } });
     try {
-      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'make plan.txt', plan: true });
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'make plan.html', plan: true });
       assert.equal(a.ok, true, JSON.stringify(a));
       await r.done(a.turnId, 60000);
-      assert.ok(!fs.existsSync(path.join(r.dir, 'plan.txt')), 'the real runtime ran the fence, which saw the marker: no file');
+      assert.ok(!fs.existsSync(path.join(r.dir, 'plan.html')), 'the real runtime ran the fence, which saw the marker: no file');
       assert.match(toolResults[0] || '', /planning: nothing is changed/, `the model was told why: ${toolResults[0]}`);
       // Every tool the runtime offers is one we know: the file tools the fence covers, and tools that change no file
       // (files is ours, and checks its paths and "Plan first" itself: agentFiles.ts; todo_write keeps its list in dsh's session log; skill reads a skill; exit_plan_mode is dsh's own plan mode, which
@@ -1152,7 +1154,8 @@ export default (test) => {
       const b = await r.studio.prompt({ projectId: PID, threadId: 'real-plan', model: 'm', text: 'Carry out the plan above.' });
       assert.equal(b.ok, true, JSON.stringify(b));
       await r.done(b.turnId, 60000);
-      assert.equal(fs.readFileSync(path.join(r.dir, 'plan.txt'), 'utf8'), 'x', 'after the plan, the same write goes through');
+      assert.equal(fs.readFileSync(path.join(r.dir, 'plan.html'), 'utf8'), page, 'after the plan, the same write goes through');
+      assert.match(toolResults[1] || '', /LlmOnLan checked plan\.html: it calls prompt\(\)/, `the model was told: ${toolResults[1]}`);
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
 
@@ -1722,6 +1725,7 @@ export default (test) => {
       assert.equal(res.ok, false);
       assert.match(res.error, /planning: nothing is changed/, 'the agent was told why');
       assert.match(r.said(a.turnId), /Plan first: in this turn you cannot change any file/, 'the planning sentence reached the agent');
+      assert.match(S.PLAN_PROMPT, /Write the plan in the language of my request, which comes now\.\n\n$/, 'the plan keeps the language of the person, and their words come right after');
       assert.ok(!fs.existsSync(marker), 'the marker went with the turn');
       assert.deepEqual((await r.studio.history(PID)).commits, [], 'a plan is no commit');
 
@@ -1760,6 +1764,17 @@ export default (test) => {
     assert.equal(run('app.mjs', 'export const a = ;\n').status, 2, 'a module file');
     assert.equal(run('app.js', 'const ok = 1;\n').status, 0);
     assert.equal(run('notes.md', 'const = broken').status, 0, 'only JavaScript is checked');
+    // prompt() throws in the Preview (Electron has none): a month page asked for its notes with it, and its days did nothing (2027-01-01).
+    const wrote = (/** @type {string} */ file, /** @type {string} */ content, /** @type {any} */ input = { content }) => {
+      fs.writeFileSync(path.join(dir, file), content);
+      return spawnSync(NODE, ['--no-warnings', '--experimental-vm-modules', check], { input: JSON.stringify({ tool_name: 'write', tool_input: { file_path: file, ...input }, cwd: dir }), encoding: 'utf8' });
+    };
+    for (const [file, asks] of [['month.html', '<script>\nconst note = prompt("A note", old);\n</script>'], ['day.html', '<button onclick="window.prompt(\'Name?\')">+</button>'], ['app.js', 'day.onclick = () => save(prompt(`Note of ${day}`));\n']]) {
+      const r = wrote(file, asks); assert.deepEqual([r.status, /^LlmOnLan checked [\w.]+: it calls prompt\(\), .* Fix it with edit, then carry on\.$/.test(r.stderr)], [2, true], `${file}: ${r.stderr}`);
+    }
+    assert.match(wrote('both.html', '<script>const = prompt("x");</script>').stderr, /does not parse.*\. And it calls prompt\(\)/);
+    for (const fine of ['// A <dialog>, not prompt(): the Preview has none.\nconst f = 1;', 'function prompt(words) { return box(words); }\nprompt("x");', 'import { prompt } from "./box.js";\nprompt("x");', 'farm.prompt("x");', 'runAgent({ prompt: "x" });', 'systemPrompt("x");']) assert.equal(wrote('fine.mjs', fine).status, 0, fine);
+    assert.equal(wrote('theirs.js', 'ask = prompt("x");\nconst a = 2;\n', { old_string: 'a = 1', new_string: 'a = 2' }).status, 0, 'an edit of another line of a page that somebody else wrote');
   });
 
   test('studio: a remote is a clean https address; its token is kept per host and never handed back; a failure is a sentence', async () => {
@@ -1928,6 +1943,67 @@ export default (test) => {
       await assert.rejects(get(`http://127.0.0.1:${lp}/`, { host: `192.0.2.10:${lp}` }), 'closed by dispose');
       assert.deepEqual((await studio.serve(PID)).lan, [], 'and forgotten');
     } finally { await studio.dispose(); }
+  });
+
+  /** A project shared on this computer only (no firewall prompt), by a LlmOnLan that can be closed and opened again on the same data folder. */
+  function sharing(name) {
+    const data = tmp(name); const root = path.join(data, 'LOL Studio Projects'); const other = 'autre-abcd1234';
+    for (const id of [PID, other]) { fs.mkdirSync(path.join(root, id), { recursive: true }); fs.writeFileSync(path.join(root, id, 'index.html'), `<h1>${id}</h1>`); }
+    const open = (lan = {}) => S.createStudio({ dataDir: () => data, projectsRoot: () => root, farm: () => null, runtime: () => null, emit: () => {}, lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'], ...lan } });
+    const file = path.join(data, 'lol-studio', 'share-ports.json');
+    return { root, other, open, file, portOf: (r) => Number(new URL(r.urls[0]).port), kept: () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+  }
+  const holding = (port, host = '127.0.0.1') => new Promise((ok, no) => { const s = http.createServer((q, r) => r.end('another program')); s.once('error', no); s.listen(port, host, () => ok(s)); });
+
+  test('studio: a project shared again has the address it had, after LlmOnLan was closed too; another project never has it', async () => {
+    const b = sharing('share-again'); let studio = b.open();
+    try {
+      const first = await studio.share(PID, true); const port = b.portOf(first);
+      assert.equal(!!first.moved, false);
+      const page = await get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}` }); assert.equal(page.body, `<h1>${PID}</h1>`);
+      await studio.share(PID, false);
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'off, then on');
+      assert.ok(port >= 20000 && port < 32768, `${port}: a number that no system hands out by itself and no browser refuses`);
+      await studio.dispose(); studio = b.open();
+      await assert.rejects(get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}` }), 'a link of last week opens nothing until the person shares again');
+      assert.deepEqual((await studio.serve(PID)).lan, [], 'not shared by itself');
+      // Every number but one is another project's: this one gets the one that is left, though none of them is in use.
+      const all = Array.from({ length: 12768 }, (_, i) => 20000 + i); const left = port === 31000 ? 31001 : 31000;
+      fs.writeFileSync(b.file, JSON.stringify({ ...b.kept(), 'gone-abcd1234': all.filter((p) => p !== port && p !== left) }));
+      const o = await studio.share(b.other, true); assert.equal(b.portOf(o), left, 'never the number of another project, shared or not, there or gone');
+      assert.deepEqual((await studio.share(PID, true)).urls, first.urls, 'closed, opened, shared again');
+    } finally { await studio.dispose(); }
+  });
+
+  test('studio: the number of a share held by another program: another one, said, and kept from then on', async () => {
+    const b = sharing('share-held'); let studio = b.open(); const held = [];
+    try {
+      const port = b.portOf(await studio.share(PID, true)); await studio.dispose();
+      held.push(await holding(port)); studio = b.open();
+      const moved = await studio.share(PID, true); const now = b.portOf(moved);
+      assert.notEqual(now, port); assert.equal(moved.moved, true, 'and it says so');
+      assert.equal((await studio.serve(PID)).moved, true, 'the panel is drawn again from serve(): it goes on saying it');
+      assert.deepEqual(b.kept()[PID].slice().sort(), [port, now].sort(), 'the number of before stays this project\'s: an old link never opens another one');
+      await studio.dispose(); studio = b.open(); held.pop().close();
+      const next = await studio.share(PID, true);
+      assert.deepEqual([b.portOf(next), !!next.moved], [now, false], 'the address given last is the one that stays');
+      // Windows lets a program listen on every address beside one that holds the number on one address alone: a visitor would get that program's page.
+      if (process.platform === 'darwin') return;   // a Mac has no 127.0.0.2
+      await studio.dispose(); held.push(await holding(now, '127.0.0.2')); studio = b.open({ addresses: () => ['127.0.0.2'] });
+      const aside = await studio.share(PID, true); assert.notEqual(b.portOf(aside), now); assert.equal(aside.moved, true);
+    } finally { await studio.dispose(); for (const s of held) s.close(); }
+  });
+
+  test('studio: Stop sharing ends a visitor\'s connection too, in the middle of a file', async () => {
+    const b = sharing('share-off'); const studio = b.open(); let c = null;
+    try {
+      const port = b.portOf(await studio.share(PID, true)); fs.writeFileSync(path.join(b.root, PID, 'film.mp4'), Buffer.alloc(40e6));
+      c = net.connect(port, '127.0.0.1'); c.on('error', () => {}); const gone = new Promise((ok) => c.once('close', () => ok(true)));
+      c.write(`GET /film.mp4 HTTP/1.1\r\nhost: 192.0.2.10:${port}\r\n\r\n`);
+      await new Promise((ok) => c.once('data', ok)); c.pause();   // a visitor who reads slowly
+      await studio.share(PID, false); c.resume();
+      assert.equal(await Promise.race([gone, sleep(3000).then(() => false)]), true, 'the connection is over: it would have got the next file');
+    } finally { if (c) c.destroy(); await studio.dispose(); }
   });
 
   test('studio: a bundled skill nobody edited is refreshed when the app brings a newer one; an edited one, or a person\'s own, is left', () => {

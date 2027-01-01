@@ -297,6 +297,19 @@ export default async (/** @type {any} */ test) => {
     } finally { await d.close(); }
   });
 
+  // Twinmotion 2027.1, as Epic's launcher put it here (2027-01-01): no Twinmotion.exe at its root any more, and a folder of the person's own.
+  (process.platform === 'win32' ? test : test.skip)('apps door: Twinmotion is found in its old place and in 2027.1\'s, in Program Files or in the person\'s own folder', () => {
+    const row = D.APPS.find((/** @type {any} */ r) => r.id === 'twinmotion'); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-apps-'));
+    const PF = process.env.ProgramFiles || 'C:\\Program Files'; const in_ = { PF: path.join(dir, 'pf'), home: path.join(dir, 'home') };
+    const moved = { ...row, at: row.at.map((/** @type {string} */ p) => p.replace(PF, in_.PF).replace(os.homedir(), in_.home)) };
+    try {
+      assert.equal(D.findApp(moved), null);
+      for (const [where, file] of [['PF', 'Twinmotion2026.1/Twinmotion.exe'], ['PF', 'Twinmotion2027.1/Twinmotion/Binaries/Win64/x.exe'], ['home', 'Twinmotion2027.1/Twinmotion/Binaries/Win64/x.exe']]) {
+        const f = path.join(in_[/** @type {'PF'|'home'} */ (where)], 'Epic Games', file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '');
+        assert.ok(D.findApp(moved), `${where} ${file}`); fs.rmSync(in_[/** @type {'PF'|'home'} */ (where)], { recursive: true });
+      }
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
   test('apps door: no key, no answer; Test connection starts the app and leaves nothing; the real table is whole', async () => {
     const d = await door();
     try {

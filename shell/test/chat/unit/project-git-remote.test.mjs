@@ -104,6 +104,26 @@ export default (test) => {
     }
   });
 
+  // The branch moves before the files. A file changed while the network worked (in LOL Motion, in the Code tab, in the person's own editor) stopped the files there, and
+  // the next version, made on the branch moved, put every old file over what had been pulled: undone here, and on the server at the next Push (2027-01-01).
+  (HAS_GIT ? test : test.skip)('project git remote: a file changed while a pull works stops it, and the next version does not undo what the other person pushed', async () => {
+    const root = tmp('server'); const bare = path.join(root, 'site.git'); spawnSync('git', ['init', '--bare', '-b', 'main', bare]);
+    const server = gitServer(root, 'good-token'); await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const url = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/site.git`; const a = tmp('a'); const b = tmp('b');
+    try {
+      fs.writeFileSync(path.join(a, 'film.json'), 'v1'); fs.writeFileSync(path.join(a, 'shot.mjs'), 'v1'); await G.commitAll(a, 'v1'); await G.setRemote(a, url); await G.push(a, 'good-token');
+      await G.setRemote(b, url); await G.pull(b, 'good-token');
+      fs.writeFileSync(path.join(a, 'film.json'), 'theirs'); fs.writeFileSync(path.join(a, 'shot.mjs'), 'theirs'); await G.commitAll(a, 'theirs'); await G.push(a, 'good-token');
+      fs.writeFileSync(path.join(b, 'film.json'), 'mine');      // after the version made before the pull (studio.ts makes that one, in its line), before the files come
+      await assert.rejects(G.pull(b, 'good-token', false), (/** @type {any} */ e) => e.code === 'CheckoutConflictError');
+      await G.commitAll(b, 'mine');
+      const has = [fs.readFileSync(path.join(b, 'film.json'), 'utf8'), (await G.history(b)).map((/** @type {any} */ c) => c.message)];
+      await G.push(b, 'good-token').catch(() => {});
+      const there = spawnSync('git', ['--git-dir', bare, 'show', 'main:shot.mjs'], { encoding: 'utf8' }).stdout;
+      assert.deepEqual([has, there], [['mine', ['mine', 'v1']], 'theirs'], 'their work is not under a version that undoes it, and the server still has it');
+    } finally { server.close(); }
+  });
+
   test('cleanup: the folders this file made', () => {
     const { removeTree } = require(path.join(BUILD, 'removeTree.js'));   // Electron's own rmSync stops at a link and at a read-only file
     for (const d of tmpMade.splice(0)) { try { removeTree(d); } catch { /* a file still held: left */ } }

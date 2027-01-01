@@ -400,6 +400,11 @@ function wireStudio() {
     };
     const tables = filmTables();
     require(path.join(__dirname, '..', '..', 'build', 'main', 'tables.js')).installTables(tables, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    // "Export as an app…": the real export; the system's folder window is a stand-in that answers <tmp>/exported (k69).
+    require(path.join(__dirname, '..', '..', 'build', 'main', 'exportApp.js')).installExport({
+        projectsRoot: () => path.join(tmpDir(), 'projects'), appPath: path.join(__dirname, '..', '..'), name: async (id) => { try { return JSON.parse(fs.readFileSync(path.join(tmpDir(), 'projects', id, 'project.json'), 'utf8')).name; } catch { return null; } },
+        pick: async () => { const d = path.join(tmpDir(), 'exported'); fs.mkdirSync(d, { recursive: true }); return d; }, reveal: (dir) => shellCalls.push({ op: 'reveal', path: dir }),
+    }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     sweepTables = () => tables.sweep();      // as src/main/index.ts, each time the films are listed
     const make = () => factory({
         wall,

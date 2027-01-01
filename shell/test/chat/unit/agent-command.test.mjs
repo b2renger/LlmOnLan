@@ -340,5 +340,16 @@ export default (/** @type {any} */ test) => {
     assert.ok(!fs.existsSync(path.join(dir, 'b.txt')));
   });
 
+  real('command: the temporary folder of a LlmOnLan that was killed goes at the next command, a day later — none through a link, and nothing else', async () => {
+    const { dir, out } = project(); const at = (/** @type {string} */ n) => path.join(os.tmpdir(), n); const before = temps(); const old = new Date(Date.now() - 2 * 86400e3);
+    for (const n of ['lol-command-aB3xY9', 'lol-command-today0', 'lol-command-longer7', 'lol-commands-aB3xY9']) { fs.mkdirSync(path.join(at(n), 'in'), { recursive: true }); fs.writeFileSync(path.join(at(n), 'in', 'a.txt'), 'a', { mode: 0o444 }); fs.symlinkSync(out, path.join(at(n), 'link'), 'junction'); if (!n.includes('today')) fs.utimesSync(at(n), old, old); }
+    fs.symlinkSync(out, at('lol-command-Link01'), 'junction'); fs.lutimesSync(at('lol-command-Link01'), old, old);
+    try {
+      assert.equal((await C.runCommand(rt, dir, 'exit 0')).ended, 'done');
+      assert.deepEqual(temps().filter((n) => !before.includes(n)).sort(), ['lol-command-Link01', 'lol-command-longer7', 'lol-command-today0']); assert.ok(fs.existsSync(path.join(at('lol-commands-aB3xY9'), 'in', 'a.txt')));
+      assert.deepEqual([fs.readdirSync(out), fs.readFileSync(path.join(out, 'whole.txt'), 'utf8')], [['whole.txt'], 'whole'], 'what the links lead to');
+    } finally { for (const n of ['lol-command-aB3xY9', 'lol-command-today0', 'lol-command-longer7', 'lol-commands-aB3xY9', 'lol-command-Link01']) removeTree(at(n)); }
+  });
+
   test('command: cleanup', () => { for (const d of [...made, ...temps().filter((n) => !old.includes(n)).map((n) => path.join(os.tmpdir(), n))]) removeTree(d); });
 };

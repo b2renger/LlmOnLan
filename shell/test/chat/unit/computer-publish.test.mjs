@@ -7,6 +7,7 @@ import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
 import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
 import { fromJson, toJson } from '../../../renderer/chat/graph/serialize.mjs';
 import { createDocStore } from '../../../renderer/chat/computer/docstore.mjs';
+import { runCopy } from '../../../renderer/chat/computer/run-copy.mjs';
 
 const specs = specMap();
 const part = (id, type, settings = {}, more = {}) => ({ id, type, x: 0, y: 0, w: 200, h: 100, settings, state: 'done', value: { kind: 'text', data: `old ${id}` }, error: null, stats: null, ...more });
@@ -141,6 +142,19 @@ export default (test) => {
     const drew = { ...done, parts: done.parts.map((p) => (p.id === 'run:page' ? { ...p, value: { kind: 'image', data: { dataUrl: 'data:image/png;base64,CC==', w: 4, h: 4 } } } : p)) };
     assert.equal(resultOf(svg, drew, specs, true).values.caption, 'data:image/png;base64,CC==');
     assert.equal(resultOf(svg, drew, specs).values.caption, 'A cat.');
+  });
+
+  test('two ways, yes and no, both an answer: the one taken comes out, the other is not there, and it is no error', async () => {
+    // word → a Condition that lets yes through → its answer, and one that lets no through → its own
+    const g = { ...graph({ on: true, name: 'Two ways', what: '', inputs: [{ part: 'idea', name: 'word' }], outputs: [{ part: 'good', name: 'good' }, { part: 'bad', name: 'bad' }] }),
+      parts: [part('idea', 'note', { text: 'yes' }), part('isyes', 'condition', { branch: 'yes' }), part('isno', 'condition', { branch: 'no' }), part('good', 'note', {}), part('bad', 'note', {})],
+      wires: [wire('w1', 'idea', 'isyes'), wire('w2', 'idea', 'isno'), wire('w3', 'isyes', 'good'), wire('w4', 'isno', 'bad')] };
+    const ask = (word) => runCopy(g, { word }, { app: { now: () => 5 }, sandbox: () => null, sandboxNow: () => null, specs, until: Date.now() + 60000, pictures: true });
+    assert.deepEqual(await ask('yes'), { text: 'yes', values: { good: 'yes' } });
+    assert.deepEqual(await ask('no'), { text: 'no', values: { bad: 'no' } });
+    const none = await ask('maybe');
+    assert.equal(none.isError, true, 'neither way: nothing came out, and it says so');
+    assert.match(none.text, /gave nothing for: good, bad/);
   });
 
   test('the name a page writes: as the panel shows it, as a chat sees it, or the graph\'s own title', () => {

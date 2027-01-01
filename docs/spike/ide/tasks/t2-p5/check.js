@@ -65,6 +65,14 @@ try {
             const off = Math.hypot(b[0] - 200, b[1] - 150);
             if (off > d5 + 0.5) fails.push(`after Reset the ball is ${off.toFixed(1)} px from the centre`);
         }
+        // Everything else as it was: the ball still bounces. A sketch that renamed its speed and kept `vx = -vx` at the
+        // edges passed until 2027-01-01, and stopped at the first wall.
+        slider.value(3);
+        for (let i = 0; i < 400; i++) {
+            step();
+            const [x, y] = s.ball();
+            if (!(x >= 0 && x <= 400 && y >= 0 && y <= 300)) { fails.push(`the ball leaves the canvas (${x}, ${y})`); break; }
+        }
     }
 } catch (e) { fails.push('the sketch throws: ' + e.message); }
 console.log(JSON.stringify({ pass: fails.length === 0, fails }));

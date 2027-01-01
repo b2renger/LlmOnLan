@@ -69,6 +69,8 @@ export default [
             const kept = await h.eval(async (p) => { const a = window.LolChat.app; const m = await a.projects.meta(p); const i = await a.projects.read(p, 'index.html'); const t = await a.repo.getThread(a.state.threadId); return { kind: m.project.kind, index: i.text, panel: t.studio.panel, bound: t.studio.projectId === p }; }, first.projectId);
             h.assert(kept.kind === 'film' && kept.bound && kept.panel === 'film' && /src="\/lol-film\.mjs"/.test(kept.index), JSON.stringify(kept));
             h.assert(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-main')).offsetWidth >= 300), 'the agent is beside the film');
+            const top = await h.eval(() => { const at = (/** @type {Element} */ e) => e.getBoundingClientRect(); const m = at(/** @type {Element} */ (document.querySelector('#lolchat .chat-model-chip'))); const col = at(/** @type {Element} */ (document.querySelector('#lolchat .chat-main'))); const all = [...document.querySelectorAll('#lolchat .chat-thread-header > *')]; return { n: all.length, under: all.filter((e) => { const r = at(e); return r.right > col.right || (r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom); }).map((e) => e.textContent) }; });
+            await h.screenshot('k51-the-chats-first-line'); h.eq(top, { n: 3, under: [] }, 'in this narrow column no button is under the name of the model');
 
             // 2. One shot, and an agent that writes the list as well.
             await press(h, '.film-shot:nth-child(1) .film-shot-head');
@@ -110,6 +112,10 @@ export default [
             const blue = await h.eval(async (p) => { const r = await window.LolChat.app.projects.read(p, 'film.json'); return { file: JSON.parse(r.text).shots[0].name, panel: window.LolChat.debug.film.state().film.shots[0].name, field: /** @type {any} */ (document.querySelector('.film-edit .film-two input')).value }; }, first.projectId);
             h.eq(blue, { file: 'The blue bike', panel: 'The blue bike', field: 'The blue bike' }, 'a name written while the folder was read');
 
+            // What was put back in step 2 reaches the agent with the next message of this chat, and no other (the mock agent says what it was told).
+            const answer = async (/** @type {string} */ text) => { const n = await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.assistant').length); await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, text); return h.waitFor((/** @type {number} */ k) => { const l = document.querySelectorAll('#lolchat .chat-msg.assistant'); const r = l[l.length - 1]; return l.length > k && /I saw/.test(r.textContent || '') && r.getAttribute('data-status') === 'done' && !window.LolChat.app.controller.isStreaming() && window.LolChat.app.gov.canStart('foreground') ? r.textContent : null; }, { args: [n] }); };
+            const one = await answer('One.'); h.assert(/put back what you changed beside the shots you were asked for: film\.json\./.test(one), `told: ${one}`); const two = await answer('Two.'); h.assert(!/put back what you changed/.test(two), `once: ${two}`);
+
             // 4. LOL Vibe keeps its own chat, LOL Motion its film.
             const film = await h.eval(() => window.LolChat.app.state.threadId);
             await h.view('chat');
@@ -136,6 +142,7 @@ export default [
             await h.screenshot('k51-your-films');
             await press(h, '.film-card');
             await until(h, (s) => s.projectId && s.checked);
+            h.eq(await h.eval(() => window.LolChat.app.state.threadId), film, 'its conversation, and not the empty chat made in LOL Vibe while the film was open there');
         },
     },
     {
@@ -819,9 +826,98 @@ export default [
 
             // They are in the film's list, a person sees them and takes one out, and an agent that writes the list again does not lose them.
             h.eq((await st(h)).film.shots[0].changes.map((/** @type {string} */ x) => x.slice(0, 13)), ['Close on her ', 'And it snows.']); await h.screenshot('k51-i-asked-before');
-            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1); await h.waitFor(async (/** @type {string} */ p) => (JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).shots[0].changes.length === 1 ? true : null), { args: [(await st(h)).projectId] });      // written down too: a message sent before that gives the line back (MOTION_IDEAS_PLAN, seen on the way)
+            await h.eval(() => { const a = window.LolChat.app; const p = a.projects; const was = p.write; p.write = async (/** @type {any[]} */ ...x) => { p.write = was; await new Promise((k) => { a.bus.once('stream:start', () => setTimeout(k, 15)); }); return was(...x); }; return true; });      // a slow disk: the list is written just after the message has left and before the agent writes it, and the line does not come back
+            await fill(h, '.film-changes', 'And it snows.'); await until(h, (s) => s.film.shots[0].changes.length === 1);
             await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `linger. More snow, please. write film.json: ${LIST}`); await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.owed && !s.looking, 40000);
             h.eq((await st(h)).film.shots[0].changes, ['And it snows.']); const talk = (await looks()).pop() || ''; h.assert(/newest and strongest[\s\S]*More snow, please/.test(talk), talk);
+        },
+    },
+    {
+        // Go back in History, then the Film tab before it has finished (the real History, its first step slowed): the panel had read the list and the files of before, and kept them. A change made
+        // there by hand would have written that list over the version gone back to.
+        name: 'k51-t-the-film-opened-while-go-back-works-is-the-version-gone-back-to',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const past = (/** @type {number} */ n) => h.waitFor(async (/** @type {number} */ k) => { const c = (await window.lol.studio.history(window.LolChat.debug.film.state().projectId)).commits; return c.length > k ? c.length : null; }, { args: [n] });
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            const then = await h.waitFor(async (/** @type {string} */ p) => { const c = (await window.lol.studio.history(p)).commits; return /^Agent/.test(c[0].message) ? c.length : null; }, { args: [first.projectId] });
+            // After that version: a shot is drawn, and the person takes another style.
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `write shots/01-town/shot.mjs: ${SHOT}`); await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made'); const drawn = await past(then);
+            await fill(h, '.film-style-now', 'neon'); await until(h, (s) => s.checked && s.film.style === 'neon'); const all = await past(drawn);
+
+            await h.eval(async () => { const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); const was = d.restore; window.__went = 0; d.restore = async (/** @type {any[]} */ ...a) => { await new Promise((k) => setTimeout(k, 1500)); const r = await was(...a); window.__went = r && r.ok ? 1 : -1; return r; }; return true; });
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.input.click('#lolchat .chat-proj-tab-history'); await h.waitFor((/** @type {number} */ n) => (document.querySelectorAll('#lolchat .chat-proj-commit-row').length === n ? true : null), { args: [all] });
+            await press(h, `#lolchat .chat-proj-commit-row:nth-child(${all - then + 1}) .chat-proj-commit`); await press(h, '#lolchat .chat-proj-go-back');
+            await h.eval(() => { window.LolChat.app.work.open('film'); return true; }); await h.sleep(700); h.eq(await h.eval(() => [window.__went, [...document.querySelectorAll('#lolchat .film-home, #lolchat .film-main')].filter((x) => /** @type {HTMLElement} */ (x).offsetWidth).map((x) => x.className)]), [0, ['film-main']], 'Go back is still at work, and this is no new film'); await h.screenshot('k51-t-while-it-works');
+            const now = await until(h, (s) => s.film && s.checked && /** @type {any} */ (window).__went); h.eq([await h.eval(() => window.__went), now.film.style, now.states[0], now.paths.some((/** @type {string} */ x) => /shot\.mjs$/.test(x))], [1, 'papier', ['01-town', 'todo'], false]); await h.sleep(300); await h.screenshot('k51-t-the-version-gone-back-to');
+        },
+    },
+    {
+        // Pull in History writes the whole folder too, as long as the network takes. The film opened meanwhile kept the list of before, and the next change by hand wrote it over what had been pulled: here the other person's shot.
+        // (The remote is a stand-in: it wants https. What main does with a change that lands as the files come: unit, project-git-remote.)
+        name: 'k51-u-the-film-opened-while-a-pull-works-has-what-was-pulled-and-so-has-the-agent',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            /** The next Pull takes 1.5 s, and brings this list (null: it is refused, and brings nothing). */
+            const pull = async (/** @type {any} */ list) => {
+                await h.eval(async (/** @type {string} */ text) => {
+                    const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); const a = window.LolChat.app; window.__pulled = 0; window.__began = [];
+                    if (!window.__prompt) { window.__prompt = d.prompt; d.prompt = (/** @type {any} */ o) => { window.__began.push(window.__pulled); return window.__prompt(o); }; }
+                    d.pull = async (/** @type {string} */ p) => { await new Promise((k) => setTimeout(k, 1500)); if (text) await a.projects.write(p, 'film.json', text); window.__pulled = 1; return text ? { ok: true } : { ok: false, code: 'E_RUNTIME', message: 'refused' }; }; return true;
+                }, list && JSON.stringify(list));
+                await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.input.click('#lolchat .chat-proj-tab-history'); await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-commit-row') ? true : null)); await press(h, '#lolchat .chat-proj-git-title'); await press(h, '#lolchat .chat-proj-pull');
+            };
+            const film = () => h.eval(() => { window.LolChat.app.work.open('film'); return true; }); const disk = () => h.eval(async (/** @type {string} */ p) => { const f = JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text); return [f.style, f.shots.map((/** @type {any} */ x) => x.id)]; }, first.projectId);
+            /** A change by hand, once the film is there and the Pull is over, and what the folder then has. */
+            const byHand = async (/** @type {string} */ style) => { await until(h, (s) => s.film && /** @type {any} */ (window).__pulled); await fill(h, '.film-style-now', style); return h.waitFor(async (/** @type {any[]} */ [p, of]) => { const f = JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text); return f.style === of ? [f.style, f.shots.map((/** @type {any} */ x) => x.id)] : null; }, { args: [[first.projectId, style]] }); };
+            const theirs = JSON.parse(LIST); theirs.shots.push({ id: '03-theirs', name: 'The hill', seconds: 2, ask: 'She climbs.' });
+
+            await pull(theirs); await film(); await h.sleep(700);
+            const wait = await h.eval(() => [window.__pulled, [...document.querySelectorAll('#lolchat .film-home, #lolchat .film-main')].filter((x) => /** @type {HTMLElement} */ (x).offsetWidth).map((x) => x.className), window.LolChat.debug.film.state().says, document.querySelectorAll('#lolchat .film-shot').length]); await h.screenshot('k51-u-while-it-works');
+            h.eq(await byHand('neon'), ['neon', ['01-town', '02-bike', '03-theirs']], 'the shot pulled is still in the list after a change by hand');
+            h.eq(wait, [0, ['film-main'], 'Working…', 0], 'while it works the film says so, and there is nothing to change'); await h.screenshot('k51-u-what-was-pulled');
+
+            // A message sent meanwhile: the agent begins on what was pulled.
+            await pull({ ...theirs, style: 'neon', palette: 'ville', shots: theirs.shots.slice(1) }); await film(); await h.eval(() => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: 'Hello' }); return true; });
+            await until(h, (s) => s.film && !s.busy && /** @type {any} */ (window).__began.length); h.eq([await h.eval(() => window.__began), await disk()], [[1], ['neon', ['02-bike', '03-theirs']]], 'the agent began after the Pull');
+
+            // A Pull that is refused brings nothing, and holds nothing back.
+            await pull(null); await film(); h.eq(await byHand('papier'), ['papier', ['02-bike', '03-theirs']]);
+        },
+    },
+    {
+        // Save pressed in the Code tab while Go back works: it said "Saved", and Go back wrote over it: on the disk, and in the editor. Now it waits, and what was typed stays in the editor, with the reason.
+        name: 'k51-v-what-is-typed-in-the-code-tab-is-not-lost-to-a-go-back-at-work',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion'); await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make'); const first = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2); await neon(h);
+            await h.waitFor(async (/** @type {string} */ p) => (/^You/.test((await window.lol.studio.history(p)).commits[0].message) ? true : null), { args: [first.projectId] });
+            await h.eval(async () => { const d = (await import('../../renderer/chat/projects/agent.mjs')).getDoor(); const was = d.restore; window.__went = 0; d.restore = async (/** @type {any[]} */ ...a) => { await new Promise((k) => setTimeout(k, 2500)); const r = await was(...a); window.__went = r && r.ok ? 1 : -1; return r; }; return true; });
+            const code = () => h.eval(() => [/** @type {any} */ (document.querySelector('#lolchat .chat-proj-code')).value, /** @type {any} */ (document.querySelector('#lolchat .chat-proj-code-note')).textContent]);
+            const typing = async () => {
+                await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await h.waitFor(() => { const b = /** @type {any} */ ([...document.querySelectorAll('#lolchat .chat-proj-file')].find((x) => x.textContent === 'film.json')); if (b) b.click(); return b ? true : null; });
+                await h.waitFor(() => (/neon/.test(/** @type {any} */ (document.querySelector('#lolchat .chat-proj-code')).value) ? true : null)); const text = (await code())[0].replace('Lina walks.', 'Typed by hand.'); await fill(h, '.chat-proj-code', text); return text;
+            };
+            const goBack = async () => { await h.eval(() => { window.__went = 0; return true; }); await h.input.click('#lolchat .chat-proj-tab-history'); await press(h, '#lolchat .chat-proj-commit-row:nth-child(2) .chat-proj-commit'); await press(h, '#lolchat .chat-proj-go-back'); };
+            const after = async (/** @type {string} */ typed) => { await h.waitFor(() => window.__went || null); await h.sleep(500); const [now, note] = await code(); return [await h.eval(() => window.__went), await h.eval(async (/** @type {string} */ p) => JSON.parse((await window.LolChat.app.projects.read(p, 'film.json')).text).style, first.projectId), now === typed, note.slice(0, 32)]; };
+            const kept = [1, 'papier', true, 'This file changed since you open'];
+            let typed = await typing(); await goBack(); await h.input.click('#lolchat .chat-proj-tab-code'); await press(h, '#lolchat .chat-proj-save');
+            h.eq(await after(typed), kept); await h.screenshot('k51-v-the-code-tab-after-it');
+            // The same when the Project tab was left and opened again meanwhile: the panel is another, the Go back is the same.
+            await h.eval(() => { window.LolChat.app.work.open('film'); return true; }); await until(h, (s) => s.checked && s.film && s.film.style === 'papier'); await neon(h);
+            await h.waitFor(async (/** @type {string} */ p) => (/^You: film/.test((await window.lol.studio.history(p)).commits[0].message) ? true : null), { args: [first.projectId] });
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; }); await goBack(); await h.eval(() => { window.LolChat.app.work.open('film'); return true; }); typed = await typing(); h.eq(await h.eval(() => window.__went), 0, 'still at work'); await press(h, '#lolchat .chat-proj-save');
+            h.eq(await after(typed), kept, 'in a panel opened meanwhile');
         },
     },
     {

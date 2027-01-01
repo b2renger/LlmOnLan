@@ -419,6 +419,7 @@ export function picker(app, selectEl) {
   const api = {
     value() { return selectEl.value; },
     set(/** @type {string} */ id) { selectEl.value = id; },
+    picked() { return null; },
     async refresh(/** @type {any} */ o = {}) {
       if (!app.farm) return;
       const caps = app.farm.get();
@@ -630,6 +631,7 @@ export function controller(app) {
     canTell() { return false; },
     async tell() { return { ok: false }; },
     isStreaming() { return !!abort; },
+    isEnding() { return false; },
     /** The real controller tracks which thread it is generating into; the fake only ever has one. */
     async abortThread(/** @type {string|null} */ threadId) {
       if (!threadId || !abort) return false;

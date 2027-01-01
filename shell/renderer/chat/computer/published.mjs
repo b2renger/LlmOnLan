@@ -1,7 +1,7 @@
 // @ts-check
-// Published graphs, run for a chat (docs/plans/COMPUTER_BACKEND_PLAN.md step 2). The rules are graph/publish.mjs; this
-// file keeps the list main shows to Open WebUI, runs a graph when a chat calls it, says so in the Computer, and draws the
-// Publish panel.
+// Published graphs, run for a chat (docs/plans/COMPUTER_BACKEND_PLAN.md step 2). The rules are graph/publish.mjs, one run
+// is run-copy.mjs; this file keeps the list main shows to Open WebUI, runs a graph when a chat calls it, says so in the
+// Computer, and draws the Publish panel.
 //
 // A call runs a COPY, with a runner of its own, and touches nothing a person has: opening the graph on the canvas would
 // take the one they are looking at away, end their conversation, and write over the text in the box. Three things hold it
@@ -25,11 +25,9 @@
 import { t } from '../core/i18n.mjs';
 import { SLOTS } from '../core/registry.mjs';
 import { mcpDoor, outputsDoor, windowDoor } from '../projects/bridge.mjs';
-import { createRunner } from '../graph/runner.mjs';
-import { partById, patchPart } from '../graph/model.mjs';
 import { openCamera } from '../graph/parts/capture.mjs';
-import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, NAME_MAX, namedTools, publishOf, resultOf, slug, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
-import { outcomeText } from './runbar.mjs';
+import { blocked, boxName, byName, canComeOut, canGoIn, doorName, forChat, NAME_MAX, namedTools, PAGES_KEY, publishOf, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
+import { doorWords, givenBy, RUN_MS, runCopy } from './run-copy.mjs';
 import { storeOpened } from './docstore.mjs';
 import '../strings/publish.en.mjs';
 
@@ -39,14 +37,10 @@ const WAIT_MS = 270 * 1000;
 /** A run nobody asks about any more is stopped, and an answer nobody fetched is forgotten: a graph running for no one would
  * hold the person's place on the farm. */
 const ALONE_MS = 5 * 60 * 1000;
-/** The longest a run lasts, its wait in the line included. */
-const RUN_MS = 20 * 60 * 1000;
 /** Said to every call a Stop ended. Without its second sentence a model takes the error for a hitch and calls again. */
 const STOPPED = 'The person stopped it. Do not call it again unless they ask.';
 /** The same to a page: a person reads it. */
 const STOPPED_PAGE = 'It was stopped in the Computer.';
-/** The pages a person said yes to: {graph id: [{project, created, name}]}. */
-const PAGES_KEY = 'computer:pages';
 /** After a No, a page that asks again at once is told so, without another question on the screen. */
 const REFUSED_MS = 30 * 1000;
 /** The camera window closed: a click of the person on the page comes later than this, a page in a loop does not. */
@@ -90,37 +84,6 @@ export function install(app) {
   /** The graph as it is now: the open one from the canvas, another from the store. @param {string} id */
   const read = async (id) => (session.docId() === id ? session.doc() : app.repo.getGraph(id));
 
-  /** @param {any} doc the copy @param {any} from the person's graph @param {number} until when it must have ended @param {any} job */
-  async function runCopy(doc, from, until, job) {
-    let now = doc;
-    const set = (/** @type {string[]} */ ids, /** @type {any} */ patch) => { for (const id of ids) now = patchPart(now, id, patch, { now: app.now }); };
-    const own = {
-      app, host: null, specs, doc: () => now, thread: () => null, docId: () => from.id,
-      patchPart: (/** @type {string} */ id, /** @type {any} */ patch) => set([id], patch), patchParts: set,
-      sandbox: () => session.sandbox(), sandboxNow: () => session.sandboxNow(), selected: () => [], on: () => () => {},
-    };
-    // What a box asks `app.host` while it runs is about the copy. `docId` keeps the graph's own id there (a File box
-    // writes in the graph's project); the runner gets none, so the graph's run history keeps the person's runs only.
-    const forBoxes = Object.create(app, { host: { value: { session: own, runner: null, canvas: null } } });
-    const runner = createRunner({ session: { ...own, docId: () => '' }, app: forBoxes });
-    forBoxes.host.runner = runner;
-    let of = 0; let done = 0; let text = '';
-    const off = runner.on((/** @type {any} */ ev) => {
-      say();
-      if (!job.page) return;
-      if (ev.type === 'start') of = ev.n;
-      else if (ev.type === 'part' && ev.state === 'running') text = boxName(partById(now, ev.partId) || {});
-      else if (ev.type === 'part' && ev.state === 'done') done += 1;
-      else return;
-      if (text) job.page({ text, done: Math.min(done, of), of });
-    });
-    live = { runner, job, name: publishOf(from, specs).name || from.title || '', done: () => now.parts.filter((/** @type {any} */ p) => p.state === 'done').length };
-    say();
-    let late = false;
-    const timer = setTimeout(() => { late = true; runner.stop(); }, Math.max(0, until - Date.now()));
-    try { return { report: await runner.run({}), ran: now, late }; } finally { clearTimeout(timer); off(); live = null; say(); }
-  }
-
   /** @param {string} name @param {any} args @param {number} until @param {number} mark `stops` when it was made @param {any} job @returns {Promise<{text: string, isError?: boolean, values?: Record<string, string>}>} */
   async function one(name, args, until, mark, job) {
     const no = (/** @type {string} */ text) => ({ text, isError: true });
@@ -130,19 +93,13 @@ export function install(app) {
     const from = tool ? await read(tool.id) : null;
     if (!from || !toolOf(from, specs)) return no('This graph is no longer published.');
     if (host.runner.running()) return no(job.page ? 'The Computer is running a graph of yours at the moment. Try again when it has finished.' : 'The Computer is running a graph for the person at the moment. Tell them, and try again when it has finished.');
-    const { doc, missing } = copyFor(from, specs, args);
-    if (missing.length) return no(`Give a text for: ${missing.join(', ')}.`);
-    const stopped = job.page ? STOPPED_PAGE : STOPPED;
-    if (mark !== stops) return no(stopped);
-    if (Date.now() >= until) return no('It waited too long for the runs before it. Try again.');
-    const { report, ran, late } = await runCopy(doc, from, until, job);
-    const out = resultOf(from, ran, specs, !!job.page);
-    if (!out.missing.length) return { text: answerText(out.values), values: out.values };
-    if (mark !== stops) return no(stopped);
-    // What failed, in the boxes' own words; else what ended the run (Stop, the limit, a hidden window).
-    const why = late ? 'It was not finished after 20 minutes, so it was stopped.' : (report.errors || []).map((/** @type {any} */ e) => e.message).join(' ') || outcomeText(report);
-    const got = Object.keys(out.values).length ? `\n\nWhat did come out:\n${answerText(out.values)}` : '';
-    return no(`The graph gave nothing for: ${out.missing.join(', ')}. ${why}${got}`);
+    const call = publishOf(from, specs).name || from.title || '';
+    return runCopy(from, args, {
+      app, specs, until, pictures: !!job.page, onStep: job.page, onEvent: say,
+      sandbox: () => session.sandbox(), sandboxNow: () => session.sandboxNow(),
+      onLive: (r) => { live = r && { ...r, job, name: call }; say(); },
+      stopped: () => (mark === stops ? '' : job.page ? STOPPED_PAGE : STOPPED),
+    });
   }
 
   /** A new run, at the end of the line. @param {string} key @param {string} name @param {any} args @param {((step: any) => void)|null} [page] a page's: told each step */
@@ -238,27 +195,14 @@ export function install(app) {
     const tool = byName(tools(), msg.graph);
     if (!tool) throw new Error(t('publish.pageNoGraph', { name: msg.graph }));
 
-    /** @type {Record<string, any>} */ const given = {};
-    for (const [k, v] of Object.entries(msg.inputs || {})) given[slug(k)] = v;
-    const words = (/** @type {any} */ x) => `${x.name} (${x.kind === 'picture' ? t('publish.aPicture') : t('publish.aText')})`;
-    if (tool.inputs.some((/** @type {any} */ x) => !String(given[x.name] || '').trim())) throw new Error(t('publish.pageNeeds', { name: tool.title, list: tool.inputs.map(words).join(', ') }));
-    // Left out in silence, the graph answers about what its own box holds: a photo described as the one-pixel test the agent had put there.
-    const extra = Object.keys(given).filter((k) => String(given[k] ?? '').trim() && !tool.inputs.some((/** @type {any} */ x) => x.name === k));
-    if (extra.length) throw new Error(t('publish.pageExtra', { name: tool.title, list: extra.join(', ') }));
-    for (const x of tool.inputs.filter((/** @type {any} */ i) => i.kind === 'picture')) {
-      const m = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(given[x.name]);   // never an address: nothing is fetched for a page
-      const pic = m ? await app.intake.fromFile(new File([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], x.name, { type: m[1] })) : { error: t('publish.pageNotPicture', { name: x.name }) };
-      if (pic.error) throw new Error(pic.error);
-      given[x.name] = pic;
-    }
-
+    const given = await givenBy(tool, msg.inputs, app.intake);
     await pagesRead;
     const allowed = () => (pages[tool.id] || []).some((p) => p.project === project && p.created === created);
     if (!allowed()) {
       const key = `${project} ${tool.id}`;
       if (Date.now() - (refused.get(key) || 0) < REFUSED_MS) throw new Error(t('publish.pageRefused', { name: tool.title }));
       step({ text: t('publish.stepAsk') });
-      const yes = await askPerson({ title: t('publish.pageTitle'), body: t('publish.pageBody', { page, name: tool.title, what: tool.inputs.map(words).join(', ') || t('publish.nothing') }), ok: t('publish.pageAllow') }, gone);
+      const yes = await askPerson({ title: t('publish.pageTitle'), body: t('publish.pageBody', { page, name: tool.title, what: tool.inputs.map(doorWords).join(', ') || t('publish.nothing') }), ok: t('publish.pageAllow') }, gone);
       if (gone.aborted) return null;
       if (!yes) { refused.set(key, Date.now()); throw new Error(t('publish.pageRefused', { name: tool.title })); }
       if (!allowed()) keepPages(tool.id, [...(pages[tool.id] || []).filter((p) => p.project !== project), { project, created, name: page }]);
@@ -336,14 +280,6 @@ export function install(app) {
     input.value = kept();
     paintFacts();
   });
-  /** A box's name in the list: its kind, and its first words. @param {any} p */
-  const boxName = (p) => {
-    const s = p.settings || {};
-    const words = String(s.title || s.instruction || s.task || s.text || '').replace(/\s+/g, ' ').trim();
-    const kind = (specs.get(p.type) || {}).label || p.type;
-    return words ? `${kind}: ${words.length > 42 ? `${words.slice(0, 42)}…` : words}` : kind;
-  };
-
   /** One list of doors. @param {'inputs'|'outputs'} side @param {any[]} boxes @param {any} p @param {string} words @param {string} hint */
   function doors(side, boxes, p, words, hint) {
     const box = el('fieldset', 'comp-pub-doors');
@@ -355,7 +291,7 @@ export function install(app) {
       const tick = /** @type {HTMLInputElement} */ (el('input', ''));
       tick.type = 'checkbox';
       tick.checked = at >= 0;
-      label.append(tick, el('span', '', boxName(part)));
+      label.append(tick, el('span', '', boxName(part, specs)));
       const name = /** @type {HTMLInputElement} */ (el('input', 'comp-pub-name'));
       name.type = 'text';
       name.maxLength = NAME_MAX;

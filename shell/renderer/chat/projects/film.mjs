@@ -234,6 +234,9 @@ export function guarded(paths, film, ids) {
   return paths.filter((p) => (['film.json', 'look.mjs', 'subject.md'].includes(p) || /^shots\/[^/]+\/[^/]+\.(mjs|py)$/.test(p) || /^refs\/blender\/[^/]+\.md$/.test(p)) && !mine.has(p));
 }
 
+/** To the agent, beside its next message, and only when something was put back. It went on with a change that was not there any more, and the same fault came again (a film of 2027-01-01: two corrections, 733 s, the picture still wrong). @param {string[]} files */
+export const aboutBack = (files) => `(LlmOnLan put back what you changed beside the shots you were asked for: ${files.join(', ')}. It is as it was before, and your change is not in the film: read it again. When a request is for some shots only, correct what comes from there in the shot's own file: draw over it or around it, and copy a part of it only when that cannot do.)`;
+
 /** The list as it was before the turn, with the "chart" the agent gave to the shots it was asked for: the one thing of the list it may write there. @param {string} was @param {string} now @param {string[]} ids @returns {string} */
 export function chartsKept(was, now, ids) {
   const a = readFilm(was); const b = readFilm(now); if (!a.ok || !b.ok) return was; let film = a.film;
@@ -458,11 +461,11 @@ export const LOOK_SCHEMA = Object.freeze({ type: 'object', properties: { faults:
 
 /** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells @param {string[]} [said] what the person wrote in the chat for these pictures: it is in no line of the list */
 export function askLook(film, cells, said = []) {
-  const of = film.shots.map((/** @type {any} */ s) => ({ s, ns: cells.filter((c) => c.id === s.id).map((c) => c.n) })).filter((/** @type {any} */ x) => x.ns.length); const room = Math.max(300, Math.floor(16000 / of.length));
+  const of = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ s, n: i + 1, ns: cells.filter((c) => c.id === s.id).map((c) => c.n) })).filter((/** @type {any} */ x) => x.ns.length); const room = Math.max(300, Math.floor(16000 / of.length));
   return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
 
 The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
-${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${typedBy(x.s, ', and they are right as they are', 600)}${takesWords(x.s) && wordsOver(x.s) ? '\n  Its words are written over it afterwards, at the bottom left: they are not in these pictures, and that is no fault' : ''}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
+${of.map((/** @type {any} */ x) => `- shot ${x.n} of ${film.shots.length}, “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${brief(x.s.ask, room) || x.s.name || x.s.id}${since(x.s, '', 600)}${typedBy(x.s, ', and they are right as they are', 600)}${takesWords(x.s) && wordsOver(x.s) ? '\n  Its words are written over it afterwards, at the bottom left: they are not in these pictures, and that is no fault' : ''}`).join('\n')}${said.length ? `\nThe person's last words to whoever drew it, the newest and strongest of all:\n${said.map((x) => `- ${brief(x, 2000)}`).join('\n')}` : ''}
 
 A fault is something a person who watches the film would find wrong at once:
 - something or somebody the shot must show, after what the person asked since, is not there, is something else, or is far too small to be noticed;

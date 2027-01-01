@@ -249,11 +249,23 @@ export async function settle(dir: string): Promise<void> {
     fs.rmSync(markOf(dir), { force: true });
 }
 
+/** The temporary folder of a LlmOnLan that was killed during a command stays. A day later no command can still use it (COMMAND_MS, and the keeper ends with
+ *  LlmOnLan), so it goes, by its exact name: a folder, never a link, and nothing that one in it leads to (removeTree). */
+function sweep(): void {
+    const top = os.tmpdir();
+    let names: string[] = []; try { names = fs.readdirSync(top); } catch { /* the next lines say it */ }
+    for (const n of names) {
+        if (!/^lol-command-[A-Za-z0-9]{6}$/.test(n)) continue;
+        try { const s = fs.lstatSync(path.join(top, n)); if (s.isDirectory() && Date.now() - s.mtimeMs > 86_400_000) removeTree(path.join(top, n)); } catch { /* held, or not ours to remove: the next time */ }
+    }
+}
+
 /** Run one command behind the wall. The caller has asked the person. Throws when the project cannot be protected: nothing ran. */
 export async function runCommand(rt: StudioRuntime, dir: string, command: string, o: { ms?: number; signal?: AbortSignal; env?: NodeJS.ProcessEnv } = {}): Promise<CommandResult> {
     const at = fs.realpathSync.native(dir);
     if (!fs.existsSync(path.join(at, '.git'))) throw new Error('the project has no history');   // a command could begin one of its own
     await label(at);
+    sweep();
     const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lol-command-')));
     try {
         if (o.signal?.aborted) return { ended: 'stopped', code: null, out: '', ms: 0 };

@@ -297,6 +297,9 @@ export function studioDoor() {
     token: (projectId, token) => opt('token', [String(projectId), token == null ? null : String(token)]),
     push: (projectId) => opt('push', [String(projectId)]),
     pull: (projectId) => opt('pull', [String(projectId)]),
+    // "Export as an app…" (src/main/exportApp.ts): what would go, then the folder; the page never learns where.
+    exportPlan: (projectId) => opt('exportPlan', [String(projectId)]),
+    exportApp: (projectId, o) => opt('exportApp', [String(projectId), o]),
     // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
     capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),
@@ -408,5 +411,10 @@ export function tablesDoor() { return preloadProp('tables', ['of', 'add', 'remov
 export async function madeOfTable(projectId) { const door = tablesDoor(); return !!door && await door.seen(projectId).catch(() => true) !== false; }
 /** A film's tables, without their rows. @param {string} projectId @returns {Promise<{id: string, name: string, columns: {name: string, kind: string, unit: string}[], rows: number}[]>} */
 export async function tablesOf(projectId) { const door = tablesDoor(); const l = door && projectId ? await door.of(projectId).catch(() => null) : null; return Array.isArray(l) ? l : []; }
+/** What the person's own hand writes in a project, the last of it: the list of a film (ui/film-panel.mjs), a file saved in the Code tab, or the whole folder at *Go back* and *Pull*. Kept here: a panel goes at each change of tab, its write does not. @type {Map<string, Promise<any>>} */ const hands = new Map();
+/** Written after what is being written there; a write that fails is told to who asked for it, not to who waits. @param {string} projectId @param {() => Promise<any>} write @returns {Promise<any>} */
+export function writeByHand(projectId, write) { const p = (hands.get(projectId) || Promise.resolve()).then(write, write); hands.set(projectId, p.catch(() => {})); return p; }
+/** Who reads what a person sees of a project waits for this first. @param {string} projectId @returns {Promise<any>|undefined} */
+export const lastByHand = (projectId) => hands.get(projectId);
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
 export function shotsDoor() { return preloadProp('shots', ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }

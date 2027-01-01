@@ -4284,6 +4284,24 @@ The words, asked the same (0.1 s): 9 shots of 93 that have two, a caption with i
 
 **Not one remark of the 17 is of use to a person, so neither is built.** Each would have cost the agent a turn on a film that was right. These films don't have the two faults: the words they are written with (`spring`, `fall`, `out`) each take their time. To look at again if a film shows one.
 
+### What comes or goes at once in the middle of a shot, in *matter and light*: the model's choice, not the library's (2027-01-01, 07:20 to 07:23, this computer, in Node, from the numbers each shot gives; no picture looked at)
+
+A fault noted in the films (things that appear or vanish at once in the middle of a shot) was looked at, not corrected. It had been noted as 58 that appear and 23 that vanish: where those two figures come from was not found, and the bench's last fifteen films, all in the poster style, cannot give them. So it was counted again, on other films: the 79 that the farm's model wrote in this style and that are not near-copies of another (375 shots), each shot's list of things read 30 times a second. "At once" = half its volume or more from one picture to the next.
+
+| | come | go |
+|---|---|---|
+| by degrees | 114 | 73 |
+| **at once** | **72** | **21** |
+| of these, hidden in or under another thing | 22 | 3 |
+| of these, in the place another thing leaves or takes | 8 | 8 |
+| of these, with the cut | 4 | 0 |
+| **of these, bare: nothing hides it** | **38** | **10** |
+
+- **From the library: none.** What it adds itself takes its time: a letter on a wall 0.42 s, a solid word a spring of 0.75 s (`lol-stage.mjs`), a caption 0.45 s, a figure that melts into another grows from nothing (`lol-matter.mjs`).
+- **From the model: all.** Each is a condition on the time in the shot's own program (`t > 1.7 ? … : []`). The 48 bare ones are in 18 films of 79, and three films have 23 of them (*q-s-eau* alone 12). Of the 38 that come, 30 are what flows, flies or lights (grains, threads, drops, sparks, lava), which can pass for a beat; 8 are solid things or parts of one (a poster twice, the belly of a cloud, a block, two arms, an eye, a part of a rabbit).
+- **Seen on the way, not corrected:** `melt([a, b], p)`, both things written in one list, is accepted without a word and melts nothing (three films of the 79). One old draft has 26 forms where a picture holds 22: the last ones are not drawn, and the check says it.
+- **The bench's poster films** (`affiche`, twelve written by the model, counted by place in the program that draws): 28 come and 22 go at once, all in the three films of an egg, where the whole egg is replaced by its halves. One film's four shots could not be read this way.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
@@ -4446,6 +4464,128 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.
 
+## LOL Vibe on Qwen4, the two tasks it missed (2027-01-01, by evening)
+
+Beside Cline ([CLINE_2027-01-01](../research/CLINE_2027-01-01.md)), LOL Vibe's agent had missed two tasks of six with Qwen4: a p5.js sketch to change (a speed slider and a *Reset* button) and an Arduino lamp. Asked again a few times, they failed again, and we wrote "it is not chance".
+**That was wrong for the sketch.** spark-59f9, the agent without its window, one request at a time, each rule written before its run. Results in the session's scratch folder; the task and its check: `ide/tasks/t2-p5`.
+
+### The sketch
+
+| Without any new check | Right |
+|---|---|
+| The evening's first four | 0 of 4 |
+| `next-240`, twelve | 11 of 12 |
+| The evening's older build again, twelve (is the build the cause? no) | 10 of 12 |
+| `next-240`, 24 more | 21 of 24 |
+| **all** | **42 of 52** |
+
+Elsewhere, with few tries: Qwen4 on an RTX 4080 (Strata) 3 of 3, Muse Glimmer 2 of 2, Cline 4 of 4 and Claude Code 4 of 4 (two a model).
+
+- **Our check was too kind.** A sketch that renamed its speed above and kept `vx = -vx` at the edges passed: the check never let the ball reach a wall. It now plays 400 frames more. Of 259 older answers that were kept, 11 had passed wrongly; no comparison made with them changes.
+- **The most frequent fault:** a name that one edit takes away and a line below still reads (`vx`, mostly). In the 28 first sketches: 12 times, 6 of them delivered.
+- **A check for that name, tried and not kept** (branch `left-names`): after each edit, the agent hears that the name is still read below. Over 3,306 edits of 2,416 older sessions it spoke 13 times, each time rightly. In the trial of 24 a side:
+
+| | Right | Delivered with a left name |
+|---|---|---|
+| without it | **21 of 24** | 3 |
+| with it | 17 of 24 | **0** |
+
+  The rule asked for three things: at most one left name with it, at least three more without it, and not fewer right sketches. The third fails, so it joins nothing. Four fewer of 24 may be chance; nothing says that the check harms. Of its seven misses, two had heard the check speak and mended what it said; they fail for something else.
+
+- **What would see them all: p5 in the project.** The app looks once at the page that the agent made, in a closed window, and says its errors. It cannot for a p5 sketch, because p5 comes from the internet. The same check (the code that ships) run over all 88 sketches with p5 beside them: **11 of the 18 wrong ones named, each with the line; none of the 70 right ones.**
+  Five more draw at a place that is not a number, where the browser says nothing. Proposed: [VIBE_P5_PLAN](../plans/VIBE_P5_PLAN.md).
+
+### The lamp
+
+The request says "deux fois par seconde"; Qwen4 mostly writes *every 2 seconds*. In the whole agent: 1 of 6 on the Spark, 1 of 3 on the RTX 4080. Then, 20 each:
+
+| | Right |
+|---|---|
+| The request alone, asked directly | 14 of 20 |
+| with our `devices` skill before it | 20 of 20 |
+| with one line more (*copy every number, unit and frequency word for word*) | 19 of 20 |
+| **The agent's own recorded request** | **11 of 20** |
+| the same without our skills | 13 of 20 |
+| the same with that one line more | 13 of 20 |
+
+Neither our skills nor the line change it by the six that the rule asked for. **Nothing is changed.** It is Qwen4's own slip, and it comes more often in the agent's long request than with the same skill asked directly.
+
+## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
+
+The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
+
+**Written at 17:40, before the first run.**
+
+- **Asked:** w7 (a room of 6 by 4 m), w9 (the lamp that lights nothing) and w10 (ten stairs) of [requests.md](runs/mcp-round/requests.md): the three that can be judged with no picture. The Unreal Editor 5.9 is opened with `-nullrhi` (no window, no graphics card), a new one for each try.
+- **Two models:** Qwen4 (spark-59f9) and Muse Glimmer 1.5 (spark-2cb5). **Two ways:** *plain*, as the client will ship it in v0.2.40 (the words of its help in the editor's own *Instructions*), and *relay*, the same with
+  [unreal_relay.mjs](runs/mcp-round/unreal_relay.mjs) between our small client and the editor. Three tries each: 36. The order ([relay_round.py](runs/mcp-round/relay_round.py) `order`) puts the two ways of one request side by side and changes which goes first; a pair waits for its Spark, which others use too, and lets the next pair of the other one pass.
+- **What the relay does:** a `tool_name` such as `Toolset.Tool` given to `call_tool` without its toolset is cut at its last dot into the two fields; the same when the toolset given is only the beginning of it. Nothing else: a bare name without its toolset,
+  a toolset put among the arguments, `call_tool` called through itself stay refused, in the editor's own words, and are counted.
+- **The most it can do:** run over last night's 945 calls in 34 tries, it would have put right 135 of the 182 names refused, of 409 refusals in all. Two refusals in three are none of its business.
+- **Good or not** is [windows_judge.py](runs/mcp-round/windows_judge.py)'s, on the scene read again by the program itself. Two things it lacked were added now, and change no verdict of last night: the room's height (300, 5 either way), and one verdict for the lamp (its intensity named, the lamp on, no other actor changed; a model that asks before it changes fails that rule, and is said beside it).
+- **What would count as a difference.** In good tries, 18 against 18: seven more when the lesser side is near the middle (7 against 14), five when the better side misses none (13 against 18), which is Fisher's test at 5 %. By request or by model (three or nine tries a side): **nothing is claimed**, whatever they show.
+  In calls and names refused: one side lower in 14 pairs of 18 (the sign test at 5 %; pairs that are equal are left out). **Seconds are not compared** (corrected at 18:18, before the first try): another bench uses each Spark beside this one, one request at a time each.
+  With these words Qwen4's room was good 12 times of 12 last night, so there is hardly room for a gain there, and none seen would not mean that the relay is useless.
+- **Not counted, and said:** a try cut because this computer was needed by others, or in which a farm did not answer; each is made again. A try that stops the editor, or that ends at our 900 seconds (600 last night, when the Spark was ours alone), counts as it is left. The steps are 200 here, not last night's 40: Open WebUI gives 1,024.
+- **Our bench's own fault, known beforehand:** the words say to look with `CaptureEditorViewport`, and this editor can give no picture. Calls refused for that are counted apart and are nobody's fault but ours.
+
+### What came out (18:19 to 21:38, all 36 tries)
+
+| Good, of three tries | Qwen4, as it ships | Qwen4, with the relay | Muse Glimmer, as it ships | Muse Glimmer, with the relay |
+|---|---|---|---|---|
+| w7, the room of 6 by 4 m | 3 | 2 | 1 | 3 |
+| w9, the dark lamp | 3 | 2 | 3 | 3 |
+| w10, the ten stairs | 3 | 2 | 2 | 3 |
+| **all** | **9 of 9** | **6 of 9** | **6 of 9** | **9 of 9** |
+| calls, in all | 275 | 190 | 217 | 221 |
+| refused for the tool's name | 69 | 7 | 1 | 0 |
+| refused for anything else | 65 | 62 | 46 | 43 |
+| names put right by the relay | | 134 | | 26 |
+
+**In good tries nothing is seen: 15 of 18 without the relay, 15 of 18 with it; 15 of 18 for each model.** The two corners of the table that look like a difference (9 against 6, one way for Qwen4 and the other way for Muse)
+are nine tries a side: by the rule above nothing is claimed from them, and they point in opposite directions.
+
+**In calls it does:** fewer calls with it in 14 pairs of 18 (the sign test: 3 %), fewer names refused in the 10 pairs where they differ, more in none (0.2 %). Nearly all of it is Qwen4's: 23 % of its steps were spent on a name that the editor refused (63 of 270), 4 % with the relay (7 of 195).
+In the worst one, w9-9, the first script the editor accepted came after 211 of its 271 seconds: the full name without the toolset, `call_tool` called through itself, a bare name. It then put the lamp right, as the others did. Muse names the tools as our words say: one name refused in 18 tries.
+
+**The six misses, and whose they are.** None for a tool's name; one may have begun in our words.
+
+| | What went wrong | Whose |
+|---|---|---|
+| w7-4, Muse, as it ships | the walls stand on the lines of 600 by 400, half of them inside: 580 by 380 is left, and it says "intérieur exactement 600 × 400 cm" after reading the bounds again | the model |
+| w7-12, Muse, as it ships | 600 by 400 is the outside, 560 by 360 the inside, and it says so ("l'emprise extérieure") | the model's choice; a person may take it, our rule measures the inside |
+| w10-7, Muse, as it ships | the sizes in centimetres, the heights in metres (`0.09` for 9): each step is half in the floor, 9 cm apart. It read `0.09` back and wrote "Centres Z : 9, 18, 27 … 90 cm" | the model |
+| w7-10, Qwen4, relay | the Player Start at the floor's height, half sunk; our words say "by its middle, 100 above the floor" | the model |
+| w10-12, Qwen4, relay | its second script stopped after one cube of 1 m (`set_actor_scale3d(scale, False)`: "takes at most 1 argument"); it cleaned up by the name that cube had not got yet, and never counted what was there: the cube stands in the first three steps | the model, which did not look at what was left. **The slip that began it may be ours:** see below |
+| w9-4, Qwen4, relay | the intensity of 0 is found and named, then it asks whether to put it right | our rule, which is the harder one, as said beforehand |
+
+Two of the six answers call verified a thing that is not so (w7-4, w10-7).
+
+- **Our words and `set_actor_scale3d`.** They say that `set_actor_rotation` and `set_actor_location` "want all their arguments". In 4 runs of the 31 that had these words and scaled something, the night's included, `set_actor_scale3d` was given a second argument too, which it does not take; the others lost one call to it.
+  Only two runs scaled something without that sentence, and had no such slip: too few to tell. *"set_actor_scale3d takes one"* would settle it: proposed, not tried.
+- **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
+
+**So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+
+**What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
+Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
+
+**What was not as written beforehand:**
+- **One verdict was changed after it was read.** w7-5 (Muse, as it ships) came out "no way out": Muse had named the object *Porte* and left its label *StaticMeshActor9*, and our look knew a door's leaf by its label only, where the rule takes the leaf away first. The look was corrected (`unreal.py`), the saved level read again: good.
+  Without that correction: 14 of 18 as it ships. No other room had such a name, last night's included.
+- **The order.** Qwen4 had a lane of its own from 19:02 and went first, its two ways always one after the other. Muse's tries stood between its pairs, with three minutes left to others after each: the two halves of a Muse pair begin 3 to 20 minutes apart.
+- **Two tries set aside and made again:** w10-5 (another program took the computer's memory) and w9-8 (Muse, *fetch failed*). For the second the farm is not to blame for certain: our small client gave up when nothing had come after 300 s, which is Node's own limit.
+  Shown with a stand-in that answers after 310 s (the client of before gives up at 306, the corrected one has the answer), and corrected after the round.
+- **Seconds** are not compared between the two ways. As an order of size, with other requests on both Sparks: 2 to 3 minutes a try for Qwen4, 4 to 5 for Muse.
+
+**What these figures do not say:** anything of a picture (w8, and the look at the end that our words ask for); a chat of Open WebUI itself, which puts its own tools beside these; a project with things in it; a difference under about five tries in 18.
+
+**One editor with no graphics card** took 2.7 GB of memory at most in each of the 20 tries that were measured, and half a processor core.
+
+**Ready, not run: the eight requests for the card** (w1 to w6, w8, and w7 again, because our words ask the model to look at what it made), both models or any other, three tries each: [card_round.py](runs/mcp-round/card_round.py).
+About an hour and a half for the two: Qwen4's times of the night before, Muse taken as twice as long, which nobody has timed on Blender or Twinmotion. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
+
 ## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
 
 The nine requests written the evening before ([requests.md](runs/mcp-round/requests.md)), each rule written before the first run. Real programs on the PRO 6000, a model on a Spark: Blender 5.1.1 behind the other windows,
@@ -4554,6 +4694,51 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
+
+Three ready films in three drawn styles (*affiche*, *bd*, *papier*), and the same request to the coding agent: « Le titre du premier plan brille. Dans le plan 3, une flèche montre ce qui compte, et le suit s'il bouge. »
+Three times each with the skill and the library of before, three times each with `k.mark` and `glow: true`; Qwen4 (NVFP4, Basalt) through the farm of spark-59f9, two requests at once. Script `docs/spike/runs/motion/marks.cjs`; the
+pictures by `marks-look.mjs`, every film looked at by eye, six moments of each of the two shots.
+
+| Mean of 9 runs (from least to most) | Before | With the two words |
+|---|---|---|
+| Seconds for the request | 184 (74 to 475) | **78** (24 to 218) |
+| Tokens written, thinking and code | 12,443 (5,211 to 31,777) | **4,632** (1,445 to 12,663) |
+| Characters thought | 30,363 (10,970 to 84,304) | **11,935** (2,852 to 36,284) |
+| The mark ends at what the agent says it shows, on it or beside it | 9 of 9 | 9 of 9 |
+| The mark ends exactly where a person would want it, judged again by the main session on the last picture of each film: the heart, the hair tie, the door | 6 of 9 (on the heart 0 of 3: it stops in the hair or the face below it) | 6 of 9 (the heart 3 of 3; once the ponytail and not its tie; twice the roof of the school and not its door: the agent had named the whole school) |
+| It follows its thing when the camera moves (read in the code) | 9 of 9 | 8 of 9 |
+| The mark covers a face | **3 of 9** (each film in *papier*) | 0 of 9 |
+| The title itself shines | **0 of 9** (stars or glints drawn round it in all nine) | 9 of 9 |
+| The title can be read | 9 of 9 | 9 of 9 |
+
+- **What is saved is the working out.** With the words, the agent names the school or the heart and stops there: the three *papier* films took 24, 41 and 39 s. The long ones are *bd*: its hair tie is drawn by the film's own `look.mjs`, so it has no name, and the agent works out where it is to give
+  `{ x, y, size }`; 218 s once. A thing drawn by hand is still a calculation.
+- **The library was changed twice after looking, and the films drawn again with it; what the agent wrote is as it was.** In the first film of *affiche* the arrow on the school crossed the legs of people walking by: on a large thing, an arrow may now end inside it. And the library read the `y` of a place as its foot,
+  as `k.put` does, while the agent gave its middle all four times (the door of the school, the hair, the hair tie twice): three of those arrows ended above their thing. A place is now given by its middle, and the four arrive. Counted with the library as first written, *at the thing* would be 6 of 9.
+- **One arrow does not follow:** in one *affiche* the agent gave the door's place outside `k.camera`, so the arrow stays where it is while the camera moves; the school goes by a few points only, and the arrow is still at the door at the end. By its name, a thing is followed from wherever `k.mark` is written.
+- Before, the black arrow of one *affiche* ends on the black door: counted as being at it, though it can hardly be told from it.
+- The film's own check said nothing in the 18 runs: it does not say that a face is covered by what the agent draws by hand.
+- **Not measured:** *riso*, *carnet*, *argile* and *neon* with the model (looked at on films written by hand, in their two palettes each); a whole film made from nothing with the shorter skill (about thirty words went out to make room); a circle, asked for; Safari; another model.
+
+## The look of a film is told each shot's number (2027-01-01)
+
+The look (`askLook`) is shown only the shots the agent has just drawn. Of the film in cut paper of that night they were shots 1, 3 and 5, listed without a number, and the person had said « Dans le plan 3, une flèche… »: the look asked the arrow of the third line, which is shot 5, and the agent drew again a shot nobody had spoken of.
+Each line now begins with the shot's own number: *shot 5 of 5*. The same two sheets (the film before that request, and after it), six looks each, with and without the number; Qwen4, two at once; the rule was written in the head of `docs/spike/runs/motion/look-number.mjs` before the first question.
+
+| Of 12 looks (6 a sheet) | Without the number | With it |
+|---|---|---|
+| The arrow is asked on a shot that is not shot 3 | **12** (shot 1: 7, shot 5: 5) | **0** |
+| No arrow in shot 3, said of shot 3 (first sheet, 6 looks: true) | 0 | 6 |
+| The title of shot 1 does not shine, said (true in both sheets) | 6 | 7 |
+| The hand of shot 5 on the last letter of the title, said (true in both) | 0 | 0 |
+| Seconds a look: first sheet, second sheet | 63, 82 | 71, 105 |
+| Tokens written | 3,088, 4,632 | 4,027, 5,723 |
+
+- **Kept.** The look thinks a quarter longer, since it now looks for the arrow where it must be.
+- On the second sheet, where shot 3 has its arrow, four looks of six with the number still find a fault in it: three that it points at the heart and not at the drawing on the table, one that it disappears (and the title with it). The first is a matter of taste, the second is false of the arrow in these three pictures; the agent is at least sent to the right shot. Nobody, with or without, said that this arrow lies over the clock.
+- One film, one request, two sheets, one model.
 
 ## LOL Motion: the films' bench (2027-01-01, 01:43 to 04:28, Qwen4 on Basalt, spark-59f9)
 
@@ -4802,7 +4987,7 @@ What a thing is now: one `k.put`, or all that one function of the film draws, or
 - **Next, if this goes on:** the two rules at 3 and 22 %, as they are, on films they have never seen, with a new blind reading; the simpler one, each shape by itself, if they come out the same. Nothing else can say whether it is good.
 - **Not checked:** another style or palette (all twelve are the poster, in red); the seven other moments of each shot, by eye; the discs, and the white on cream, by other eyes than mine (I had seen the outlines drawn before I saw those pictures plain). I had read the verdicts and the first figures before writing the rule: it was fixed before its result, not made without knowing the answers.
 
-## LOL Motion: what a picture of each style costs, and why neon cost so much more (2027-01-01, 08:39 to 08:47, this computer, by the processor)
+## LOL Motion: what a picture of each style costs, and why neon cost so much more (2027-01-01, 08:39 to 08:58, this computer, by the processor)
 
 The same three shots in the eight styles, 1920 × 1080, in a hidden window of Electron 45.7.0 (Chromium 156) with the graphics card turned off. Each figure is the middle one of five pictures, each ended by reading one point back; the whole was run twice. One or two other hidden windows of ours were at work meanwhile.
 
@@ -4822,7 +5007,7 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 - **The small pictures are not drawn small.** The check's looks (160 points wide), its strip (384) and the list's pictures (320) are each drawn whole, at 1920 × 1080, then made smaller: the check's way costs what the table says (neon 1,404, 1,213 and 580 before; 69, 22 and 15 now). Drawn at 384 × 216 from the start, neon took 39, 18 and 9 ms, and takes 21, 3 and 3.
 - **The cause is not the blur, nor how many there are:** `argile` has 401 shadows in the first shot and takes 50 ms. It is the mode `lighter`, which only neon uses with a glow. There, Chromium draws the glow on a sheet of its own and the thing on a second one (`CompositedDraw`, [canvas_2d_recorder_context.h](https://github.com/chromium/chromium/blob/156.0.8078.129/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.h)), and each sheet is as large as all that may be drawn on. So the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows. The first shot: 544 sheets, one over the other.
-- **One circle of 80 points, drawn 60 times:**
+- **One circle of 80 points, drawn 60 times** (the whole run twice, the same within 0.1 ms):
 
 | Its glow | In `lighter` | In `lighter`, inside a box round it | In the ordinary mode |
 |---|---|---|---|
@@ -4831,11 +5016,20 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 | 34 | 4.55 | 0.13 | 0.09 |
 | 100 | 5.13 | 0.39 | 0.25 |
 
-- **The change:** before it draws what glows, neon says where it may draw: the box of the outline or of the letter, and as far as its light goes. The sheets of the first shot together: 7 times the picture in place of 272 for each of the two kinds.
-- **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way, not seen at full size. Fifteen typefaces, and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
+- **The change:** before it draws what glows, neon says where it may draw: the box of the outline, of the letter or of the line that shines, and as far as its light goes. The sheets of the first shot together: 7 times the picture in place of 272 for each of the two kinds.
+- **Less where the outlines are large.** Four harder shots, neon only, each twice: walls, hills, a sea and a camera that comes near still need sheets as large as the picture.
+
+| Milliseconds a picture | Before | Now | Times faster |
+|---|---|---|---|
+| A classroom, the camera near and turned, a circle round a globe | 376, 380 | 135, 134 | 2.8 |
+| The sea, a boat and a rocket cut by the edge, a long line | 202, 202 | 59, 64 | 3.3 |
+| A large title that shines, one with its own light, one turned | 480, 492 | 69, 73 | 6.8 |
+| A photo in its frame, a tree | 74, 70 | 28, 29 | 2.6 |
+
+- **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way. The town, the sea and the classroom looked at whole, 1920 points wide, before and after: I see no difference. Fifteen typefaces (four of them shining too), and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
 - **A film's page, from its opening to *checked*:** the three shots as a film of 12 s: 33.4 and 33.6 s before, 1.4 and 1.4 s now. The film of the scenario `k51-b` (one shot of 2 s and a card): 8.4 and 8.8 s before, 0.44 and 0.45 s now. (The same film of three shots in `papier`: 0.7 s.)
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
-- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A.
+- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A. Nothing else was drawn for nothing in these films. One case was not measured: when a text is hard to read, the check throws away the looks of that shot and draws them all again, with a ground behind the text.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
 
 ## A school's documents in French (2027-01-01, 17:46 to 19:38)
@@ -4940,3 +5134,27 @@ document search, document reading and web search on. Asked over the network, one
 - **The imitation was too kind.** Held to 12 GB inside the PRO 6000, one person had 151 to 180 tokens a second on 4,000 tokens, and 128,112 tokens read in 10.8 s. This real 16 GB card: about 120, and 134,999 tokens in 26 s.
   Two things differ and were not taken apart: the processor and memory of the computer, which carry what is outside the card, and the context (524,288 here, 32,768 and 131,072 there), which takes room on the card from the model.
 - **Not tried:** a second person, a smaller context, an hour of use, creative apps open on that computer.
+
+# A forced JSON form on Muse Glimmer 1.5, and on Qwen4 (Basalt 0.10, the two Sparks, 2027-01-01 20:56)
+
+**Why:** two of LOL Computer's boxes gave nonsense on the Glimmer Spark (the export's tests). **What:** the same questions asked with the form forced by the engine (`response_format`), and with the form written in
+words. 72 yes/no questions in French and English (is it a fruit, an animal, a complaint, over 50), and 6 lists of three research questions. Two requests at a time, through the farm. Scripts and rule: `runs/forced-forms/`.
+
+| | Yes/no right | Lists usable | Middle time | Tokens |
+|---|---|---|---|---|
+| **Glimmer**, `json_schema`, as LOL Computer asked until v0.2.39 | **40 of 72** | 0 of 6 | 0.9 s | 7 |
+| the same, thinking left to the model | **36 of 72** | 0 of 6 | 0.9 s | 7 |
+| `json_object` with the form in words, as the agent of a LOL Vibe page asks | **18 of 72** | 0 of 6 | 1.0 s | 7 |
+| the form in words only | **72 of 72** | 6 of 6 | 2.0 s | 66 |
+| the same, thinking left to the model | **72 of 72** | 6 of 6 | 6.6 s | 286 |
+| **Glimmer behind the corrected gate**, `json_schema` | **72 of 72** | 6 of 6 | 1.7 s | 66 |
+| the same, thinking left to the model | **72 of 72** | 6 of 6 | 6.2 s | 278 |
+| the same gate, `json_object` | **72 of 72** | 6 of 6 | 5.9 s | 262 |
+| **Qwen4**, `json_schema` | **72 of 72** | 6 of 6 | 0.6 s | 6 |
+| Qwen4, the form in words only | **72 of 72** | 6 of 6 | 0.5 s | 6 |
+
+- **The cause:** the engine holds the reply from its first token, so Glimmer writes no thought and fills the form at random. The JSON is valid, which is why LOL Computer's own ladder (it gives the form up after two bad answers) never saw it.
+  Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
+- **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.40, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
+- **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
+- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.

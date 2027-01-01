@@ -39,7 +39,8 @@ the panel then shows the exact line to use.
 import { run, takePicture } from '/lol-computer.mjs';
 ```
 
-- `run(name, inputs, { onStep, signal })` → an object with what comes out, by name. A text is a string. A picture is a
+- `run(name, inputs, { onStep, signal })` → an object with what comes out, by name. An answer behind a branch that was not
+  taken (a *Condition*, a *Gate*) is not in it: test with `if (out.name)`. A text is a string. A picture is a
   data URL: put it in `img.src`. It is one still image, also when the box shows a sketch that moves: nothing will move on
   the page, so say it when the person asked for something animated.
 - `inputs`: a text is a string; a picture is a `File` (from `<input type="file">` or a drop), an `<img>`, a `<canvas>`,

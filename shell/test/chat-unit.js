@@ -29,6 +29,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -304,4 +305,7 @@ async function main() {
   return failed ? 1 : 0;
 }
 
-main().then((code) => process.exit(code), (err) => { console.error(err); process.exit(1); });
+// One temporary folder for the run, taken away at its end: some files left theirs, and 3,000 had gathered on the computer that runs them (2027-01-01).
+const TEMP = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-units-')); for (const k of ['TEMP', 'TMP', 'TMPDIR']) process.env[k] = TEMP;
+const done = (code) => { try { require('../build/main/removeTree.js').removeTree(TEMP); } catch (e) { console.log(`(left behind: ${TEMP}: ${e.message})`); } process.exit(code); };   // never rmSync: Electron's goes through a link
+main().then(done, (err) => { console.error(err); done(1); });

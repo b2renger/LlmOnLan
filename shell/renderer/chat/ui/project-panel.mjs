@@ -19,12 +19,13 @@ import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readFilm, staysHere } from '../projects/film.mjs';
 import { isChart } from '../projects/charts.mjs';
-import { madeOfTable } from '../projects/bridge.mjs';
+import { madeOfTable, writeByHand } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
 import { installRow } from './agent-install.mjs';
-import { servedFrame, createSandbox } from '../sandbox/host.mjs';
+import { createExportBox } from './export-app.mjs';
+import { servedFrame, servedTalk, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
 
@@ -33,7 +34,7 @@ const GRAPH_RE = /(^|\/)[^/]*graph\.json$/i;
 import '../strings/project.en.mjs';
 import '../strings/film.en.mjs';
 /** Whether a message may leave now. A turn goes on in the chat it began in when another is opened: a press refused for that says so. @param {any} ap */
-const free = (ap) => { const yes = !ap.controller.isStreaming() && (!ap.gov || ap.gov.canStart('foreground')); if (!yes && ap.dialogs) ap.dialogs.toast((ap.gov && ap.gov.holdNote && ap.gov.holdNote()) || t('core.alreadyRunning')); return yes; };
+export const free = (ap) => { const yes = !ap.controller.isStreaming() && (!ap.gov || ap.gov.canStart('foreground') || ap.controller.isEnding()); if (!yes && ap.dialogs) ap.dialogs.toast((ap.gov && ap.gov.holdNote && ap.gov.holdNote()) || t('core.alreadyRunning')); return yes; };
 /** One of our own messages, sent at a press in the person's place, under a reply. @param {any} ap @param {any} msg @param {string} text */
 const sendOurs = async (ap, msg, text) => {
   // A seat wait holds the slot without streaming: a send then would leave the message with no reply (continue.mjs). Asked again after the read: a second press meanwhile sends nothing more.
@@ -59,6 +60,7 @@ let planSeen = () => { };
 // PLAN_FIRST_NEW_CHAT_PLAN (b): *Plan first* pressed in a chat with no project yet. The Project panel opens and asks for
 // one; the chat gets *Plan first* once it is bound. Forgotten at restart, as *Plan first* itself is.
 /** @type {Set<string>} */ const planWish = new Set();
+/** *Go back*, by project, while it writes the whole folder: a Save waits for it. Out of the panel, which goes at each change of tab. @type {Map<string, Promise<any>>} */ const going = new Map();
 /** The open panel repaints its empty state with that sentence (createPanel sets it). */
 let paintWish = () => { };
 
@@ -311,7 +313,7 @@ function createPanel(host, app) {
   browser.rel = 'noopener';
   browser.title = t('project.tipBrowser');
   // Share on the LAN (owner, 2026-09-28): a person's toggle per project, off by default, forgotten at restart.
-  /** @type {string[]} */ let lanUrls = [];
+  /** @type {string[]} */ let lanUrls = []; let lanMoved = false;   // its number is not the one it had: another program holds that one
   const shareBtn = button(t('project.share'), 'chat-proj-share', () => { void toggleShare(); }, t('project.tipShare'));
   // Keep going until done (owner, 2026-09-29: agent loops, started only by a person): the same kind of switch.
   const keepBtn = button(t('project.keepGoing'), 'chat-proj-keep', () => {
@@ -366,6 +368,9 @@ function createPanel(host, app) {
     skillsBox.hidden = !skillsBox.hidden;
     if (!skillsBox.hidden) void loadSkills();
   }, t('project.tipSkills'));
+  // Export as an app… (EXPORT_PROJECT_PLAN step 1): a folder that runs without LlmOnLan; a box under the bar says first what goes. Not for a film, which is saved as a video.
+  const exporting = createExportBox({ app, door, make, button });
+  const exportBtn = button(t('export.button'), 'chat-proj-export-btn', () => { if (projectId) exporting.toggle(projectId); }, t('export.tip'));
   // VIBE_REDESIGN_PLAN C3: one line — the name and its ▾ (Other project), three icons, and ⋯ for what a person sets
   // less often (the same buttons, in a small menu). Keep going until done moved beside the message box (a composer
   // action below), with Plan first.
@@ -379,7 +384,7 @@ function createPanel(host, app) {
   const moreMenu = make('div', 'chat-proj-more-menu');
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
-  moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
+  moreMenu.append(exportBtn, schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
   cmdBtn.hidden = cmdListBtn.hidden = true;   // from the first instant: painted only once the project is read (below), and on a slow Mac they were there before that (projects/offered.mjs)
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
@@ -631,7 +636,8 @@ function createPanel(host, app) {
     tokenNote,
     gitRow(
       button(t('project.push'), 'chat-proj-push', () => { if (door) void gitAct(() => door.push(projectId), t('project.pushed', { host: remoteHost() })); }, t('project.tipPush')),
-      button(t('project.pull'), 'chat-proj-pull', () => { if (door) void gitAct(() => door.pull(projectId), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
+      // Written by the person's hand, as Go back is: the film opened meanwhile, and a message, wait for what it brings.
+      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(() => writeByHand(of, () => door.pull(of)), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
     gitNote,
   );
   paneHistory.prepend(gitBox);
@@ -657,7 +663,7 @@ function createPanel(host, app) {
   tabsRow.append(tabs, filesWrap);
   view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(view);
-  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, exporting.el, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -669,11 +675,14 @@ function createPanel(host, app) {
 
   /** A project chat starts on a model that is good at edits when the farm serves one (never over a person's pick). */
   async function preferGoodModel() {
+    const id = app.state.threadId;
+    if (!app.picker || typeof app.picker.set !== 'function' || !id) return;
+    const row = app.repo ? await app.repo.getThread(id) : null;
+    // Read after the wait: a person may have picked one meanwhile, which the record does not say yet, or opened another chat.
     const c = caps();
-    if (!app.picker || typeof app.picker.set !== 'function' || !c || !app.state.threadId) return;
+    if (!c || app.state.threadId !== id) return;
     const current = onScreen();
-    const row = app.repo ? await app.repo.getThread(app.state.threadId) : null;
-    const chosen = !!(row && row.modelSource === 'user' && row.model === current);
+    const chosen = app.picker.picked() === current || !!(row && row.modelSource === 'user' && row.model === current);
     const next = pickEditor(current, c.models || [], chosen);
     if (next && next !== current) app.picker.set(next, { byUser: true });
   }
@@ -774,7 +783,7 @@ function createPanel(host, app) {
     setWords(shareBtn, lanUrls.length ? t('project.unshare') : t('project.share'));
     shareBtn.title = lanUrls.length ? t('project.tipUnshare') : t('project.tipShare');
     shareBtn.setAttribute('aria-pressed', lanUrls.length ? 'true' : 'false');
-    shareNote.textContent = lanUrls.length ? t('project.shared', { urls: lanUrls.join(' · ') }) : '';
+    shareNote.textContent = lanUrls.length ? [t('project.shared', { urls: lanUrls.join(' · ') }), lanMoved ? t('project.sharedMoved') : ''].filter(Boolean).join(' ') : '';
     if (lanUrls.length) void sayWhatStays(projectId, lanUrls);
   }
   /** A film that is shared: what of it the other computer does not get. @param {string} of @param {string[]} urls */
@@ -794,7 +803,7 @@ function createPanel(host, app) {
     const r = await door.share(projectId, on);
     shareBtn.disabled = false;
     if (r && r.ok) {
-      lanUrls = r.urls || [];
+      lanUrls = r.urls || []; lanMoved = !!r.moved;
       paintShare();
       if (on && !lanUrls.length) shareNote.textContent = t('project.sharedNoLan');
       return;
@@ -857,8 +866,9 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const r = await door.restore(projectId, oid);
+    const of = projectId; const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
+    if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
     await refreshFiles();
     picked = '';
@@ -1094,6 +1104,7 @@ function createPanel(host, app) {
     const r = await app.projects.listFiles(projectId);
     if (mine !== epoch) return;
     files = r && r.ok ? r.files.slice().sort((a, b) => a.path.localeCompare(b.path)) : [];
+    exportBtn.hidden = files.some((f) => f.path === 'film.json');
     paintFiles();
   }
 
@@ -1126,11 +1137,14 @@ function createPanel(host, app) {
 
   async function saveFile() {
     if (!projectId || !openFile || area.disabled) return;
-    const text = area.value;
-    const r = await app.projects.write(projectId, openFile, text, openMtime ? { ifMtime: openMtime } : undefined);
+    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime;
+    // After a Go back at work, which wrote over it, in no version; not after a Pull, which can be long (it is refused then, and this is kept). Who reads the project, or writes it whole, waits for it.
+    const w = Promise.resolve(going.get(of)).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
+    const r = await w;
     if (r && r.ok) {
-      openMtime = r.mtime; openText = text; codeNote.textContent = t('project.saved'); reloads += 1; void refreshFiles();
-      if (door) void door.commit(projectId, openFile);   // a person's Save is a commit too
+      if (of === projectId && rel === openFile) { openMtime = r.mtime; openText = text; codeNote.textContent = t('project.saved'); }
+      reloads += 1; void refreshFiles();
+      if (door) void door.commit(of, rel);   // a person's Save is a commit too
       return;
     }
     codeNote.textContent = r && r.code === 'E_CONFLICT' ? t('project.conflict') : String((r && r.message) || '');
@@ -1219,7 +1233,7 @@ function createPanel(host, app) {
     const own = ctx && ctx.thread;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
     // The git address too: one typed for the last project is not this one's (loadRemote fills an empty field).
-    if (id !== projectId) { projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
+    if (id !== projectId) { exporting.close(); projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
     planSeen(app.state && app.state.threadId, !!projectId);
     empty.hidden = !!projectId;
     main.hidden = !projectId;
@@ -1235,7 +1249,7 @@ function createPanel(host, app) {
       const s = await door.serve(projectId);
       if (mine !== epoch) return;
       serveUrl = s && s.ok ? s.url : '';
-      lanUrls = s && s.ok && Array.isArray(s.lan) ? s.lan : [];
+      lanUrls = s && s.ok && Array.isArray(s.lan) ? s.lan : []; lanMoved = !!(s && s.moved);
       const st = typeof door.status === 'function' ? await door.status() : null;
       if (mine !== epoch) return;
       computerOk = !!(st && st.computer);
@@ -1275,6 +1289,10 @@ function createPanel(host, app) {
   // A picture or an SVG handed over (app/pictures.mjs): the Files list shows it at once, not at the next reply's end.
   const onRefs = (/** @type {any} */ e) => { if (projectId && e && e.detail && e.detail.projectId === projectId) void refreshFiles(); };
   doc.addEventListener('lolchat:project-files', onRefs);
+  // The page called prompt(), which this app does not have (src/preload/index.ts): said here, the page cannot.
+  const win = doc.defaultView;
+  const onPrompt = (/** @type {MessageEvent} */ e) => { if (frame && servedTalk(frame).from(e) && e.data && e.data.lol === 'prompt') previewNote.textContent = t('project.noPrompt'); };
+  if (win) win.addEventListener('message', onPrompt);
 
   return {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
@@ -1290,6 +1308,7 @@ function createPanel(host, app) {
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
       doc.removeEventListener('lolchat:project-files', onRefs);
+      if (win) win.removeEventListener('message', onPrompt);
       doc.removeEventListener('pointerdown', onDownMore, true);
       doc.removeEventListener('pointerdown', onDownFiles, true);
       if (sizeWatch) sizeWatch.disconnect();

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your project, taken to a computer without LlmOnLan</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 20:20 · <a href="index.html">all the reports</a></p>
+<h1>Your project, taken to a computer without LlmOnLan</h1>
+<p class="lead">A page made in LOL Vibe, and the graph of LOL Computer behind it, become a folder. On the computer of an exhibition, a double-click opens the page and the AI answers. It is built, and comes with client v0.2.40. One test is left that only another computer can do.</p>
+</header>
+<main>
+<h2>What you do</h2>
+<figure><img src="assets/2027-01-01/export-sheet.webp" alt="The sheet Export as an app in LOL Vibe: what will not work there, the files that go, where the AI is, and the button Choose where to put it"><figcaption>In LOL Vibe, <b>⋯</b> ▸ <b>Export as an app…</b> This is the picture of tutorial 73, in the Docs.</figcaption></figure>
+<ol>
+<li>The sheet says first <b>what will not work there</b>, box by box: here, <i>Speak</i> stays behind.</li>
+<li>It lists the files that go. Only what the page uses goes. A file you forgot in the project, with a password in it for example, stays unless you tick it.</li>
+<li>You say where the AI will be: <b>on the computer itself, with Ollama</b>, or <b>on a LlmOnLan farm</b> of the same network.</li>
+<li>You choose a place, a USB stick for instance. The folder is about 4 MB.</li>
+</ol>
+
+<h2>What is in the folder</h2>
+<table>
+<tbody>
+<tr><td><b>start.cmd</b>, <b>start.command</b></td><td>The double-click, for Windows and for a Mac</td></tr>
+<tr><td><b>README.md</b></td><td>What to install once (Node.js, and Ollama with its model), and what to do when something is missing</td></tr>
+<tr><td><b>settings.json</b></td><td>Where the AI is, and its name. Two lines to change if the exhibition has another computer for it</td></tr>
+<tr><td><b>page</b>, <b>graphs</b>, <b>engine</b></td><td>Your page, your graphs, and the part of LOL Computer that runs them</td></tr>
+</tbody></table>
+
+<h2>What I checked, and what I did not</h2>
+<figure><img src="assets/2027-01-01/export-page.webp" alt="An exported page in a browser, with a pictogram of a bicycle drawn by the model"><figcaption>An exported page, in a browser that knows nothing of LlmOnLan. The word was <i>bicyclette</i>, and Qwen4 drew this on your Spark in 5.5 seconds.</figcaption></figure>
+<table>
+<thead><tr><th>Checked</th><th>Not checked</th></tr></thead>
+<tbody>
+<tr><td>Three graphs give the same texts and pictures outside as inside, and ask the model the same questions</td><td><b>A computer without LlmOnLan, with Ollama and a small model.</b> This is the test that says whether the export is good for an exhibition</td></tr>
+<tr><td>Five graphs with Qwen4 on a Spark, all right: a caption in 1.5 seconds, three titles, a pictogram, a list, a sorting</td><td>A Mac, Firefox and Safari</td></tr>
+<tr><td>What must not leave stays: what you gave the agent, the files Git ignores, links that lead out of the project. Each guard was taken out once, to see the test fail</td><td>A page that stays open for a whole day</td></tr>
+</tbody></table>
+
+<h2>What does not go yet</h2>
+<ul>
+<li>Films of LOL Motion (save them as a video), and pages that talk to an agent of their own.</li>
+<li>What you taught with your own pictures. It is the next step of the plan.</li>
+</ul>
+
+<h2>Two faults found on the way, in LlmOnLan itself</h2>
+<ul>
+<li><b>A page got half a picture.</b> When a graph drew an HTML page and a page of LOL Vibe asked for it, the right half was empty. Corrected, for v0.2.40.</li>
+<li><b>A graph with a <i>yes</i> way and a <i>no</i> way always ended in an error</b> when both ends were answers, because one of the two gives nothing. Corrected: the page gets the answer of the way that was taken.</li>
+</ul>
+
+<h2>One question, for later</h2>
+<p>An exhibition computer without a good graphics card could use a paid service on the internet, with your own key. I left it out: LlmOnLan is local, and the visitors' photos would go to that service. I recommend to leave it out until an exhibition needs it. If you don't answer, it stays out.</p>
+</main>
+</body>
+</html>

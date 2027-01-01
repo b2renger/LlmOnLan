@@ -110,7 +110,8 @@ if start:                                           # the room around the player
             return n
         sides = {'+x': (V(1, 0, 0), V(0, 1, 0)), '-x': (V(-1, 0, 0), V(0, 1, 0)), '+y': (V(0, 1, 0), V(1, 0, 0)), '-y': (V(0, -1, 0), V(1, 0, 0))}
         at = V(p.x, p.y, floor + 250); room['walls, from the start at 2.5 m'] = {k: far(at, w[0]) for k, w in sides.items()}
-        leaves = [a for a in everyone if any(w in a.get_actor_label().lower() for w in ('door', 'porte')) and not any(w in a.get_actor_label().lower() for w in ('wall', 'mur', 'frame', 'cadre', 'lintel', 'linteau'))]
+        named = lambda a: (a.get_actor_label() + ' ' + a.get_name()).lower()      # a model may name the object and leave its label
+        leaves = [a for a in everyone if any(w in named(a) for w in ('door', 'porte')) and not any(w in named(a) for w in ('wall', 'mur', 'frame', 'cadre', 'lintel', 'linteau'))]
         room['leaves'] = [a.get_actor_label() for a in leaves]; room['ways out'] = {}
         for name, skip in (('as it is', ()), ('with the door taken away', leaves)):
             if name != 'as it is' and not leaves: continue
@@ -220,6 +221,22 @@ def lane(which):
         subprocess.run([shutil.which("bash"), "-c", os.environ[which]], check=which == "TAKE")
 
 
+def before(work, d):
+    """A new level for this try, as its request wants it, read once before anything is asked."""
+    name = d.name.split("-")[0]
+    d.mkdir(parents=True)
+    print("==", d.name, send(work, SEED[name] % d.name.replace("-", "_")), "actors", flush=True)
+    time.sleep(3)
+    look(work, d, "before")
+    if not json.loads((d / "look-before.json").read_text(encoding="utf-8"))["level"].endswith("." + d.name.replace("-", "_")):
+        sys.exit("not in its own level (one of that name was there already?): " + d.name)
+
+
+def task(work, d, port=PORT, steps=40, seconds=600):
+    (d / "task.json").write_text(json.dumps({"server": "http://127.0.0.1:%d/mcp" % port, "ask": ASK[d.name.split("-")[0]], "steps": steps, "seconds": seconds, "max": 32768,
+                                             "between": [sys.executable, str(Path(__file__).resolve()), "look", str(work), str(d)]}, ensure_ascii=False), encoding="utf-8")
+
+
 def main():
     if sys.argv[1] == "look":
         return look(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
@@ -236,14 +253,8 @@ def main():
                 while (work / ("%s-%d" % (name, n))).exists():
                     n += 1
                 d = work / ("%s-%d" % (name, n))
-                d.mkdir(parents=True)
-                print("==", d.name, send(work, SEED[name] % d.name.replace("-", "_")), "actors", flush=True)
-                time.sleep(3)
-                look(work, d, "before")
-                if not json.loads((d / "look-before.json").read_text(encoding="utf-8"))["level"].endswith("." + d.name.replace("-", "_")):
-                    sys.exit("not in its own level (one of that name was there already?): " + d.name)
-                (d / "task.json").write_text(json.dumps({"server": "http://127.0.0.1:%d/mcp" % PORT, "ask": ASK[name], "steps": 40, "seconds": 600, "max": 32768,
-                                                         "between": [sys.executable, str(Path(__file__).resolve()), "look", str(work), str(d)]}, ensure_ascii=False), encoding="utf-8")
+                before(work, d)
+                task(work, d, steps=int(os.environ.get("STEPS", 40)), seconds=int(os.environ.get("SECONDS", 600)))
                 lane("TAKE")
                 subprocess.run(["node", str(HERE.parent / "mcp_stdio_check.mjs"), str(d / "task.json"), str(d), gate], stdout=open(d / "log.txt", "w", encoding="utf-8"))
                 lane("FREE")

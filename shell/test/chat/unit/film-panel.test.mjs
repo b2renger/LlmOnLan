@@ -6,6 +6,7 @@ import { EV } from '../../../renderer/chat/core/events.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { newFilm, filmText, readFilm } from '../../../renderer/chat/projects/film.mjs';
 import { install } from '../../../renderer/chat/ui/film-panel.mjs';
+import { install as installProject } from '../../../renderer/chat/ui/project-panel.mjs';
 import { install as installPictures } from '../../../renderer/chat/app/pictures.mjs';
 import { createTables } from '../../../renderer/chat/ui/film-tables.mjs';
 
@@ -26,7 +27,7 @@ function page() {
     prepend: { value(/** @type {any} */ n) { if (this.firstChild !== n) this.insertBefore(n, this.firstChild); } },
   });
   const win = { lol: { shots, tables }, navigator: { language: 'en' }, setTimeout, addEventListener() {}, removeEventListener() {} };
-  return Object.assign(doc, { body: doc.createElement('body'), defaultView: win, activeElement: null, addEventListener() {} });
+  return Object.assign(doc, { body: doc.createElement('body'), defaultView: win, activeElement: null, addEventListener() {}, removeEventListener() {} });
 }
 
 export default (/** @type {any} */ test) => {
@@ -36,9 +37,9 @@ export default (/** @type {any} */ test) => {
     main = { guided: [],  jobs: jobs.map((j) => ({ projectId: 'p1', what: 'picture', state: 'waiting', ahead: 3, ...j })), told: [], read: [], stops, made: [], makes: { ok: false, code: 'E_ARGS', message: 'not here' }, path: [], asked: [], answer: { ok: true, value: { text: 'A red bicycle.' } } };
     const files = new Map([['film.json', filmText({ ...newFilm({}), shots: list })], ...Object.entries(more)]); const sent = /** @type {any[]} */ ([]); const thread = { id: 't1', studio: { projectId: 'p1' } }; /** @type {any} */ let slot = null; /** @type {Array<[string, (p: any) => void]>} */ const hears = []; let streaming = false;
     const app = {
-      registry: { add: (/** @type {string} */ _s, /** @type {any} */ item) => { slot = item; } }, bus: { on: (/** @type {string} */ ev, /** @type {any} */ fn) => { hears.push([ev, fn]); return () => {}; } }, state: { pageVisible: true }, gov: { canStart: () => true }, now: () => Date.now(),
+      registry: { add: (/** @type {string} */ _s, /** @type {any} */ item) => { slot = item; } }, bus: { on: (/** @type {string} */ ev, /** @type {any} */ fn) => { /** @type {[string, any]} */ const one = [ev, fn]; hears.push(one); return () => { hears.splice(hears.indexOf(one), 1); }; } }, state: { pageVisible: true }, gov: { canStart: () => true }, now: () => Date.now(),
       farm: { get: () => ({ models: [], defaultModel: 'm', comfyq: { models: 4 } }) }, repo: { kvGet: async (/** @type {string} */ _k, /** @type {any} */ d) => d, kvSet: async () => {}, getThread: async () => thread, getPath: async () => main.path }, ask: { json: async (/** @type {any} */ q) => { main.asked.push(q); return main.answer; } }, dialogs: { confirm: async (/** @type {any} */ o) => (main.box ? main.box(o.body) : true), toast: (/** @type {string} */ words) => { main.told.push(words); } },
-      controller: { current: () => ({ thread }), isStreaming: () => streaming, selectThread: async () => {}, send: async (/** @type {any} */ x) => { sent.push(x); } },
+      controller: { current: () => ({ thread }), isStreaming: () => streaming, isEnding: () => false, selectThread: async () => {}, send: async (/** @type {any} */ x) => { sent.push(x); } },
       projects: { list: async () => ({ ok: true, projects: [] }), meta: async () => ({ ok: true, project: { name: 'Film', kind: 'film' } }), listFiles: async () => ({ ok: true, files: [...files.keys()].map((path) => ({ path })) }), read: async (/** @type {string} */ _p, /** @type {string} */ f) => (files.has(f) ? { ok: true, text: files.get(f) } : { ok: false, message: 'none' }), write: async (/** @type {string} */ _p, /** @type {string} */ f, /** @type {string} */ text) => { files.set(f, text); return { ok: true }; } },
     };
     try {
@@ -51,7 +52,7 @@ export default (/** @type {any} */ test) => {
         /** A turn of the agent that leaves this list. */ turn: async (/** @type {any[]} */ next, /** @type {Record<string, string>} */ writes = {}, changes = [{ path: 'film.json' }], middle = async () => {}) => {
           const message = { id: 'm', threadId: 't1', status: 'done', changes }; streaming = true; const first = /** @type {any[]} */ ([]); l.also = []; tell(EV.STREAM_START, { message, first, also: l.also }); await Promise.all(first); await middle(); files.set('film.json', filmText({ ...newFilm({}), shots: next })); for (const [f, text] of Object.entries(writes)) files.set(f, text); tell(EV.FARM_TICK, {}); await tick(); l.meanwhile = main.told.slice();
           streaming = false; tell(EV.STREAM_END, { message }); await tick(30);
-        }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), app, /** The panel, brought back, with no film open. */ home: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread: null }); await tick(); return { at, gone: () => p.destroy(), type: (/** @type {string} */ sel, /** @type {string} */ v) => { const el = at.querySelector(sel); el.value = v; el.dispatchEvent({ type: 'input' }); }, click: async (/** @type {string} */ sel) => { at.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); } }; }, list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
+        }, meanwhile: /** @type {string[]} */ ([]), also: /** @type {string[]} */ ([]), /** The panel, taken away by the workbench. */ close: () => panel.destroy(), app, /** The film, opened again. */ again: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread }); await tick(); return { at, gone: () => p.destroy() }; }, /** The panel, brought back, with no film open. */ home: async () => { const at = doc.createElement('div'); const p = slot.create(at, app); p.show({ thread: null }); await tick(); return { at, gone: () => p.destroy(), type: (/** @type {string} */ sel, /** @type {string} */ v) => { const el = at.querySelector(sel); el.value = v; el.dispatchEvent({ type: 'input' }); }, click: async (/** @type {string} */ sel) => { at.querySelector(sel).dispatchEvent({ type: 'click' }); await tick(); } }; }, list: () => /** @type {any} */ (readFilm(files.get('film.json'))).film.shots,
       };
       try { await body(l); } finally { panel.destroy(); }   // a red test leaves no panel that answers in the next one
     } finally { [g.document, g.window] = was; }
@@ -170,6 +171,46 @@ export default (/** @type {any} */ test) => {
   test('film panel: a shot by a card of ComfyQ, or by Blender, has the same field before its picture is there; a drawn shot has not', async () => {
     const has = async (/** @type {any} */ s) => { /** @type {any} */ let n = 0; await open([s], [], async (l) => { await l.click('.film-shot-head'); n = l.host.querySelector('.film-words').querySelectorAll('.film-word').length; }); return n; };
     assert.deepEqual([await has({ ...mine, comfyq: { card: 'c1' } }), await has(mine), await has(shot('01-a', { maker: 'blender', words: 'A' })), await has(shot('01-a', { words: 'A' }))], [1, 1, 1, 0]);
+  });
+
+  // The farm's place is given back a moment after a reply has said its end (controller.mjs, `isEnding`): the press was refused then, and a message was not.
+  test('film panel: a shot redone in the instant a reply ends leaves, and the controller makes it wait; while anything else holds the farm\'s place it is refused, and says why', async () => open([shot('01-a')], [], async (l) => {
+    const press = async () => { l.host.querySelector('.film-change').value = ''; await l.click('.film-redo'); await tick(); };
+    await l.click('.film-shot-head'); l.app.gov.canStart = () => false; await press(); assert.deepEqual([l.sent.length, l.says()], [0, t('ask.busy')]);
+    l.app.controller.isEnding = () => true; await press(); assert.deepEqual([l.sent.length, l.sent[0] && l.sent[0].threadId, l.says()], [1, 't1', '']); assert.match(l.sent[0].text, /^Redo one shot of the film, and write no other file:\n- shot 1 of 1, /);
+  }, undefined, { 'shots/01-a/shot.mjs': 'export default () => ({});' }));
+
+  // It went on with a change of look.mjs that was not there any more, and the same fault came again (2027-01-01).
+  test('film panel: what was put back after a redo is said to the agent beside its next message, once; an ordinary message says nothing of it', async () => open([shot('01-a')], [], async (l) => {
+    const look = 'export const egg = { color: "c" };'; const back = (/** @type {string[]} */ also) => also.filter((x) => x.startsWith('(LlmOnLan put back')); const redo = async (/** @type {string} */ text) => { l.host.querySelector('.film-change').value = ''; await l.click('.film-redo'); await tick(); await l.turn([shot('01-a')], { 'look.mjs': text, 'shots/01-a/shot.mjs': `// ${text}` }, [{ path: 'look.mjs' }, { path: 'shots/01-a/shot.mjs' }]); };
+    l.app.controller.send = () => new Promise(() => {});      // on its way until the turn is over, as the real one
+    await l.click('.film-shot-head'); await redo('export const egg = { color: "white" };'); assert.deepEqual([l.files.get('look.mjs'), back(l.also)], [look, []]);
+    await redo(look); assert.equal(back(l.also).length, 1); assert.match(back(l.also)[0], /: look\.mjs\. It is as it was before, .+ read it again\./);
+    await l.turn([shot('01-a')]); assert.deepEqual(back(l.also), []);
+  }, undefined, { 'index.html': '<script type="module" src="/lol-film.mjs"></script>', 'look.mjs': 'export const egg = { color: "c" };', 'shots/01-a/shot.mjs': 'export default () => ({});' }));
+
+  // The turn kept the list it found on the disk, and gave back after it what had been taken out (MOTION_IDEAS_PLAN, seen on the way).
+  test('film panel: a message sent before the list is written down: the turn begins on the list the person sees, and what they took out does not come back, also when the panel is gone', async () => {
+    for (const gone of [false, true]) await open([shot('01-a', { changes: ['Close on her.', 'And it snows.'] })], [], async (l) => {
+      const p = l.app.projects; const write = p.write; /** @type {any} */ let slow = null; p.write = (/** @type {[string, string, string]} */ ...a) => { p.write = write; slow = tick(60).then(() => write(...a)); return slow; };
+      await l.click('.film-shot-head'); await l.choose('.film-changes', 'And it snows.'); assert.equal(l.list()[0].changes.length, 2, 'not written yet'); if (gone) l.close();
+      /** @type {any} */ let began = null; await l.turn([shot('01-a', { ask: 'a blue bicycle' })], {}, undefined, async () => { began = l.list()[0].changes; await slow; });
+      assert.deepEqual([began, l.list()[0].changes, l.list()[0].ask], [['And it snows.'], ['And it snows.'], 'a blue bicycle'], gone ? 'the panel is gone' : 'the panel is there');
+    });
+  });
+
+  // That Save was not among what the person's hand writes: who read the project in that moment had the list of before, and wrote it over what was saved (the DEVLOG of 2027-01-01, film-races, seen and not touched).
+  test('film panel: the list saved in the Code tab and not written yet: the film opened then, and a turn begun then, go on from what was saved, and nothing is written over it', async () => {
+    for (const how of ['film', 'turn']) await open([shot('01-a', { changes: ['And it snows.'] })], [], async (l) => {
+      /** @type {any} */ let code = null; installProject({ registry: { add: (/** @type {string} */ _s, /** @type {any} */ i) => { if (i.id === 'project') code = i; } } });
+      const at = l.host.ownerDocument.createElement('div'); const panel = code.create(at, { ...l.app, controller: { current: () => ({}) } }); panel.show({ thread: { id: 't1', studio: { projectId: 'p1' } } }); await tick();
+      l.close(); at.querySelectorAll('.chat-proj-file').find((/** @type {any} */ b) => b.textContent === 'film.json').dispatchEvent({ type: 'click' }); await tick(); const area = at.querySelector('.chat-proj-code');
+      const p = l.app.projects; const write = p.write; /** @type {any} */ let slow = null; p.write = (/** @type {[string, string, string]} */ ...a) => { p.write = write; slow = tick(60).then(() => write(...a)); return slow; };
+      area.value = filmText({ ...newFilm({}), shots: [shot('01-a'), shot('02-typed')] }); at.querySelector('.chat-proj-save').dispatchEvent({ type: 'click' }); panel.destroy(); assert.equal(l.list().length, 1, 'not written yet');
+      if (how === 'turn') { /** @type {any} */ let began = null; await l.turn([shot('01-a'), shot('02-typed')], {}, undefined, async () => { began = l.list().length; await slow; }); assert.deepEqual([began, l.list()[0].changes], [2, undefined], 'the turn'); return; }
+      const film = await l.again(); await slow; await tick(30); const style = film.at.querySelector('.film-style-now'); style.value = 'neon'; style.dispatchEvent({ type: 'change' }); await tick(); film.gone();
+      assert.deepEqual([/** @type {any} */ (readFilm(l.files.get('film.json'))).film.style, l.list().map((/** @type {any} */ s) => s.id)], ['neon', ['01-a', '02-typed']], 'the film opened');
+    });
   });
 
   test('film panel: a shot without a word to change says why', async () => {

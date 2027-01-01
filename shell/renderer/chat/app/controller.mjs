@@ -991,6 +991,8 @@ export function createController(app) {
     isStreaming() {
       return !!active || starting || !!preparing;
     },
+    /** The last reply has said its end, and its place is not given back yet: a message sent now waits for it, and leaves. */
+    isEnding() { return ending; },
 
     /**
      * The app quits (main's before-quit, through the bridge): the reply on its way is written with its text so far and

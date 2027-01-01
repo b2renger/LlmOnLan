@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tables of a PDF, read as tables</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 21:13 · <a href="index.html">all the reports</a></p>
+<h1>The tables of a PDF, read as tables</h1>
+<p class="lead">You approved a better reading of PDF files by the farm. Three things were tried. One is kept: a table stays a table. The two others made the search worse, so they are not in. It comes with farm v0.0.75, which is not released.</p>
+</header>
+<main>
+<h2>What changes</h2>
+<p>Here is a page of an official note, with its table of crosses. Ask “which diplomas have a cross for <i>Pratiques professionnelles et projets</i>?”</p>
+<figure><img src="assets/2027-01-01/pdf-table-of-crosses.webp" alt="A table of optional courses by diploma, with crosses in some of the cells"><figcaption>Annex 7 of a note of the Ministry of Agriculture (Licence Ouverte), on a page turned on its side.</figcaption></figure>
+<table>
+<tr><th></th><th>What the model receives for that line</th><th>Right answers</th></tr>
+<tr><td>Today’s farm</td><td><code>Pratiques professionnelles et projets&nbsp; X&nbsp; X&nbsp; X</code><br>Three crosses, and nothing that says whose they are.</td><td><b>0 of 6</b></td></tr>
+<tr><td>The next one</td><td><code>| Pratiques professionnelles et projets | | | X | X | X | |</code><br>The empty cells are kept, under the names of the columns.</td><td><b>5 of 6</b></td></tr>
+</table>
+
+<h2>The test</h2>
+<p>Forty-six questions in French on seventeen public documents, asked to Qwen4 on your Spark. Four of the documents are PDFs with text.</p>
+<table>
+<tr><th></th><th>Before the tables</th><th>With them</th></tr>
+<tr><td>A farm like yours: the document goes whole to the model</td><td>45 of 46</td><td><b>46 of 46</b></td></tr>
+<tr><td>A small farm, which searches: every passage needed is found</td><td>33 of 40</td><td>33 of 40</td></tr>
+</table>
+<p>The gain is one question, and a clear one: a table with empty cells could not be read at all. On 71 public PDFs, 1,147 pages, 415 pages change and no letter is lost. It costs about a twentieth of a second a page.</p>
+
+<h2>What is not kept</h2>
+<ul>
+<li><b>Removing the headers and the page numbers.</b> The right lines were removed, but the foot of a document often carries its title. Without it, a small farm no longer knows whose text a passage is: one answer went from 2nd to 16th place.</li>
+<li><b>Marking the headings by the size of their letters.</b> No wrong heading in the end, and a worse search all the same: two passages left the first eight.</li>
+</ul>
+<p>This gives an idea that is not tried: each passage could say which document it comes from.</p>
+
+<h2>Its limits</h2>
+<ul>
+<li>Column names written on several lines are read as ordinary rows.</li>
+<li>A table that goes on over the next page has no column names there.</li>
+<li>A table drawn without lines is not seen as a table. Its text is still read.</li>
+<li>Not tried yet: a question asked in LOL Chat itself, and a PDF made with a layout program.</li>
+</ul>
+
+<h2>Next</h2>
+<p>The very large collections. Open WebUI can already search a collection that is named in the question and not attached. This is measured first, then the small model that sorts the passages, behind its switch.</p>
+<p>The page before this one: <a href="2027-01-01-1947-forty-questions-in-french-on-documents.html">forty questions in French</a>.</p>
+</main>
+</body>
+</html>

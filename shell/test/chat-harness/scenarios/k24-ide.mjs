@@ -9,6 +9,10 @@
 //      the file before, left for the Preview) holds the new text — so does it after Go back.
 //   4. Stop ends a running turn at once; the reply says it was stopped.
 
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
 /** Send in the CURRENT thread (h.submit starts a new one, which would unbind the project). */
@@ -38,6 +42,16 @@ const settled = (/** @type {any} */ h, /** @type {number} */ n) => named(`assist
     const stats = r.querySelector('.chat-stats');
     return { status: st, text: body ? body.textContent : '', reasoning: reasoning ? reasoning.textContent : '', stats: stats ? stats.textContent.trim() : '' };
 }, { timeout: 20000, args: [n] }));
+
+/** A fresh LOL Vibe with a project of that name open; its id. */
+const opened = async (/** @type {any} */ h, /** @type {string} */ name) => {
+    await h.fresh();
+    await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+    await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+    await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+    await h.eval((v) => { /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = v; /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit(); return true; }, name);
+    return h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? s.projectId : null; }, { timeout: 15000 });
+};
 
 const panel = (/** @type {any} */ h) => h.eval(() => (window.LolChat.debug.project ? window.LolChat.debug.project.state() : null));
 
@@ -105,6 +119,18 @@ export default [
             h.eq(await h.eval(() => document.querySelector('#lolchat .chat-proj-share').getAttribute('aria-pressed')), 'true');
             await h.click('#lolchat .chat-proj-share');
             await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            // Shared again: the address typed in a headset still works. Its number held by another program: another one, and the line says so, the panel drawn again too.
+            await h.click('#lolchat .chat-proj-share');
+            h.eq(await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; return l.length ? l : null; }, { timeout: 20000 }), lan, 'the same address');
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
+            const other = http.createServer(); await new Promise((ok, no) => { other.once('error', no); other.listen(Number(new URL(lan[0]).port), '127.0.0.1', () => ok(true)); });
+            try {
+                await h.click('#lolchat .chat-proj-share');
+                const now = await h.waitFor(() => { const l = window.LolChat.debug.project.state().lan; const n = document.querySelector('#lolchat .chat-proj-share-note'); return l.length && n ? [l[0], n.textContent] : null; }, { timeout: 20000 });
+                h.assert(now[0] !== lan[0] && now[1].includes(now[0]) && /Another program on this computer uses the number it had before/.test(now[1]), now.join(' | '));
+                h.note(now[1]);
+            } finally { other.close(); }
+            await h.click('#lolchat .chat-proj-share'); await h.waitFor(() => (window.LolChat.debug.project.state().lan.length ? null : true), { timeout: 20000 });
 
             // 2. The agent writes the page.
             await send(h, 'write index.html: <h1 id="hi">hello</h1>');
@@ -979,6 +1005,99 @@ export default [
             h.eq(open.join(', '), '2, 2, 2', 'the probe sees the open panel\'s two listeners');
             h.eq(counts.join(', '), '0, 0, 0', `the panel's pointerdown listeners left on the document after each close (every listener: ${all.join(', ')})`);
             h.note(`the panel's while open: ${open.join(', ')}; after each close: ${counts.join(', ')}; every listener: ${all.join(', ')}`);
+        },
+    },
+
+    {
+        // Electron has no prompt(): it throws, so in the Preview the button did nothing, and nothing said why (a month page the agent made, 2027-01-01).
+        name: 'k24-a-page-that-asks-with-prompt-is-told-of-in-the-preview',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: [...FARM_ERRORS, /prompt\(\) is not supported/],
+        async run(/** @type {any} */ h) {
+            await opened(h, 'month');
+            await send(h, 'write index.html: <button style="position:fixed;inset:0;width:100%" onclick="document.title = prompt(\'A note\', 1)">Add a note</button>');
+            await settled(h, 1);
+            await h.waitFor(() => { const f = /** @type {HTMLIFrameElement} */ (document.querySelector('#lolchat .chat-proj-frame')); return f && f.getBoundingClientRect().height > 50 ? true : null; }, { timeout: 15000 });
+            await h.sleep(1500);   // the page is loaded, and the list of files read again after it
+            const note = () => h.eval(() => (document.querySelector('#lolchat .chat-proj-pane-preview .chat-proj-note') || {}).textContent);
+            h.eq(await note(), '', 'nothing to say before it asks');
+            await h.input.click('#lolchat .chat-proj-frame');
+            await h.waitFor(() => (/^The page asks something with prompt\(\), .* ask the agent to put a field in the page\.$/.test((document.querySelector('#lolchat .chat-proj-pane-preview .chat-proj-note') || {}).textContent || '') ? true : null), { timeout: 5000 });
+            await h.screenshot('k24-ide-prompt');
+            // A page that asks as it opens: the line stays when the list of files is read again, and goes with the page.
+            const written = async (/** @type {string} */ text, /** @type {number} */ n) => {
+                const was = (await panel(h)).frame; await send(h, `write index.html: ${text}`); await settled(h, n);
+                await h.waitFor((w) => { const now = window.LolChat.debug.project.state().frame; return now && now !== w ? true : null; }, { timeout: 15000, args: [was] }); await h.sleep(1500);
+            };
+            await written('<p>A month</p><script>prompt("A note")</script>', 2);
+            h.assert(/prompt\(\)/.test(await note()), `asked while it opened: ${await note()}`);
+            await written('<p>A month</p>', 3);
+            h.eq(await note(), '', 'a page that asks nothing');
+        },
+    },
+
+    {
+        // A link to a file (a Mac, or Windows in developer mode) stopped every Go back of its project (2027-01-01).
+        name: 'k24-going-back-in-a-project-with-a-link-brings-the-other-files-back',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const id = await opened(h, 'linked');
+            const dir = path.join((await h.projects.root()).path, id); const away = path.join(path.dirname(dir), 'its-place.txt');
+            await send(h, 'write index.html: one'); await settled(h, 1);
+            fs.writeFileSync(away, 'not of the project');
+            try { fs.symlinkSync(away, path.join(dir, 'other.txt'), 'file'); } catch (e) { h.note(`no link to a file on this computer: ${/** @type {any} */ (e).code}`); return; }
+            await send(h, 'write index.html: two'); await settled(h, 2);
+            await h.click('#lolchat .chat-proj-tab-history');
+            const n = await h.waitFor(() => { const s = window.LolChat.debug.project.state().history; return s.length > 1 ? s.length : null; }, { timeout: 20000 });
+            await h.click(`#lolchat .chat-proj-commit-row:nth-child(${n}) .chat-proj-commit`);
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-go-back') ? true : null), { timeout: 20000 });
+            await h.click('#lolchat .chat-proj-go-back');
+            const said = await h.waitFor(() => { const x = document.querySelector('.chat-toast') || Array.from(document.querySelectorAll('#lolchat .chat-proj-pane-history .chat-proj-note')).find((e) => /link/.test(e.textContent || '')); return x ? x.textContent : null; }, { timeout: 20000 });
+            h.note(said);
+            h.assert(/^Going back does not touch links to other places\. Not as in that version: other\.txt\.$/.test(said), said);
+            h.eq([fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), fs.readFileSync(away, 'utf8'), fs.lstatSync(path.join(dir, 'other.txt')).isSymbolicLink()], ['one', 'not of the project', true]);
+        },
+    },
+
+    {
+        // The chat's record is read before a project's chat is given a model that is good at edits. The record held back, and a person who picks meanwhile (2027-01-01).
+        name: 'k24-a-model-picked-while-a-project-opens-stays-picked',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            /** A new project in a new chat, and `meanwhile` while the chat's record is being read; then the model on screen, and the one the chat keeps. */
+            const made = async (/** @type {string} */ name, /** @type {string} */ meanwhile) => {
+                await h.fresh(); await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+                await h.setFarm({ models: [{ id: 'gemma4:12b', underlying: 'gemma4:12b', default: true }, { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: false }] });
+                await h.waitFor(() => (window.LolChat.app.picker.value() === 'gemma4:12b' ? true : null), { timeout: 20000 });
+                await h.eval(() => { const a = window.LolChat.app; a.controller.newThread(); a.work.open('project'); return true; });
+                await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+                return h.eval(async (/** @type {string} */ v, /** @type {string} */ act) => {
+                    const a = window.LolChat.app; const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)); const id = a.state.threadId; const was = a.work.setStudio; const get = a.repo.getThread;
+                    /** @type {() => void} */ let go = () => {}; const held = new Promise((ok) => { go = () => ok(true); });
+                    const read = new Promise((ok) => {
+                        a.work.setStudio = (/** @type {any} */ x) => { a.work.setStudio = was; was.call(a.work, x); a.repo.getThread = async (/** @type {string} */ i) => { const row = await get(i); ok(true); await held; return row; }; };
+                    });
+                    /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = v; /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                    await read; const before = a.picker.value();
+                    if (act === 'pick') { const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model')); s.value = 'mock-echo'; s.dispatchEvent(new Event('change', { bubbles: true })); }
+                    if (act === 'leave') a.controller.newThread();
+                    a.repo.getThread = get; go(); await sleep(300);      // what follows the record is done at once when it comes
+                    const of = async (/** @type {string} */ x) => { const r = await get(x); return r && r.modelSource === 'user' ? r.model : null; };
+                    for (let i = 0; i < 100 && act !== 'leave' && !await of(id); i += 1) await sleep(50);      // written a moment later
+                    return { before, shown: a.picker.value(), kept: await of(id), ...(act === 'leave' ? { next: await of(a.state.threadId) } : {}) };
+                }, name, meanwhile);
+            };
+            const nothing = await made('one', ''); h.note(JSON.stringify(nothing));
+            h.eq(nothing, { before: 'gemma4:12b', shown: 'assistant', kept: 'assistant' }, 'nobody picks: the one that is good at edits');
+            const pick = await made('two', 'pick'); h.note(JSON.stringify(pick));
+            const leave = await made('three', 'leave'); h.note(JSON.stringify(leave));
+            h.eq(pick, { before: 'gemma4:12b', shown: 'mock-echo', kept: 'mock-echo' }, 'a person picks meanwhile: theirs stays');
+            h.eq(leave, { before: 'gemma4:12b', shown: 'gemma4:12b', kept: null, next: null }, 'another chat opened meanwhile is given no model');
         },
     },
 ];

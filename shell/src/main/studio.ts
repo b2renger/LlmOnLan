@@ -13,9 +13,10 @@
 import { spawn, execFile, ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
+import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree, sendFile } from './util';
@@ -75,7 +76,7 @@ export const CUT_PROMPT = 'Your last reply was cut: it was longer than one reply
 export const PLAN_PROMPT = 'Plan first: in this turn you cannot change any file (writing and editing stay off until the '
     + 'person approves). Read what you need in the project, then answer with a numbered plan: the files you would create '
     + 'or change, what each change does, and how to check it worked. Then stop: the person approves the plan or asks for '
-    + 'changes.\n\n';
+    + 'changes. Write the plan in the language of my request, which comes now.\n\n';   // the last sentence: without it 4 plans of 12 came in English to a request in French, with it 0 of 12 (Qwen4, DEVLOG 2027-01-01)
 /** The file that tells the fence (FENCE_JS) a planning turn is running: beside the fence, in DATA_DIR/lol-studio/dsh. */
 export const PLAN_MARKER = 'lol-planning';
 
@@ -558,7 +559,7 @@ const MIME: Record<string, string> = {
 };
 /** What a page may load from its project: the files the app reads and writes, and the clips (motion) and models (threejs) a
  *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
-const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
+export const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
 
 /** What the page says of a message besides its words (projects/agent.mjs ▸ agentNeeds). */
 export interface AgentNeeds { projectId: string; model: string; maxTokens?: number; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; vision?: boolean }
@@ -593,8 +594,8 @@ interface Turn {
     oid: string | null;
     /** A command that got its yes, until it is over: ends it when dsh gives the call up. */
     command: AbortController | null;
-    /** Compactions begun (said on dsh's stdout) less those told (by the plugin's channel, memoryOf): nothing keeps the order of the two. `ended`: the
-     *  turn is over, and waits for what is owed alone. */
+    /** Compactions begun and long results shortened (said on dsh's stdout) less those told (by the plugin's channel, memoryOf; one word may answer for
+     *  several, its `of`): nothing keeps the order of the two. `ended`: the turn is over, and waits for what is owed alone. */
     owed: number; ended: (() => void) | null;
 }
 /** "Let the agent run commands": the question on the screen. One at a time. */
@@ -663,7 +664,7 @@ export function createStudio(deps: StudioDeps) {
     const wall = deps.wall || { down: wallDown, run: runCommand };
     const commandsFile = () => path.join(deps.dataDir(), 'lol-studio', 'commands.jsonl');
     const servers = new Map<string, { server: http.Server; url: string }>();
-    const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
+    const shared = new Map<string, { server: http.Server; urls: () => string[]; moved: boolean }>();
     // A project's listeners start and stop one at a time (review 2026-11-29 L7). Each call read its map, awaited a
     // listen, then wrote the map: two Previews at once left the first server open, and a LAN share turned off while it
     // was starting stayed on. `inTurn` chains the calls per project, in the order they came.
@@ -769,9 +770,9 @@ export function createStudio(deps: StudioDeps) {
         const host = new URL(now).host;
         const token = deps.tokens ? await deps.tokens.get(host) : null;
         try {
-            // In the line with the others; the network is not: a Send never waits for it.
+            // In the line with the others, and so is the moment a Pull's files come; the network is not: no version waits for it.
             await recorded(d.dir, () => commitAll(d.dir, `You: before ${how}ing`, PERSON, '', true));
-            await (how === 'push' ? push : pull)(d.dir, token, false);
+            await (how === 'push' ? push(d.dir, token, false) : pull(d.dir, token, false, (land) => recorded(d.dir, land)));
             return { ok: true };
         } catch (e) {
             const x = e as { code?: string; data?: { statusCode?: number }; message?: string };
@@ -809,7 +810,7 @@ export function createStudio(deps: StudioDeps) {
         const p = m.params || {};
         if (!turn || p.sessionId !== turn.sessionId) return;
         if (m.method === 'session.event') {
-            if (p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
+            if (p.event?.type === 'compaction/prune' || p.event?.type === 'compaction/start' && p.event.data?.turn !== null) turn.owed++;
             const rec = projectEvent(p.event, turn.dir);
             if (!rec) return;
             if (rec.kind === 'end') { turn.end = rec.reason; turn.error = rec.error || null; }
@@ -881,7 +882,7 @@ export function createStudio(deps: StudioDeps) {
             deps.emit({ turnId: '', memory: { threadId, now } });
         } else if (turn && turn.sessionId === m.session) {
             deps.emit({ turnId: turn.id, rec: m.lol === 'compacting' ? { kind: 'compacting' } : { kind: 'compacted', ...(m.why ? { why: String(m.why).slice(0, 400) } : readCompacted(m)) } });
-            if (m.lol === 'compacted' && !m.trimmed && --turn.owed <= 0) turn.ended?.();   // results only shortened: nothing was begun
+            if (m.lol === 'compacted' && (turn.owed -= Number(m.of) || 1) <= 0) turn.ended?.();
         }
     }
 
@@ -1317,16 +1318,16 @@ export function createStudio(deps: StudioDeps) {
         },
 
         /** The project on http://127.0.0.1:<port>/ — the Preview, and "open it in a browser". */
-        /** `lan`: the addresses the project is shared on right now ([] when it is not — the default). */
-        async serve(projectId: string): Promise<{ ok: true; url: string; lan: string[] } | StudioErr> {
+        /** `lan`: the addresses the project is shared on right now ([] when it is not — the default); `moved`: its number is not the one it had (share). */
+        async serve(projectId: string): Promise<{ ok: true; url: string; lan: string[]; moved: boolean } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
             return inTurn(idv.id, async () => {
                 const root = deps.projectsRoot();
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-                const lan = shared.has(idv.id) ? shared.get(idv.id)!.urls() : [];
+                const lan = shared.get(idv.id)?.urls() || []; const moved = !!shared.get(idv.id)?.moved;
                 const had = servers.get(idv.id);
-                if (had) return { ok: true, url: had.url, lan };
+                if (had) return { ok: true, url: had.url, lan, moved };
                 // The same port as last time (review 2026-11-15 M2): a page's localStorage is per origin, and a new port at
                 // each start lost what a student's page had kept. Remembered per project in DATA_DIR/lol-studio.
                 const portsFile = path.join(deps.dataDir(), 'lol-studio', 'preview-ports.json');
@@ -1337,39 +1338,56 @@ export function createStudio(deps: StudioDeps) {
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
                 const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); ensureVendor(dir, rel, VENDOR_SCULTA, deps.scultaLib); return agentPageExtras(rel); };
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, [want], false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
                 }
                 const url = `http://127.0.0.1:${port}/`;
                 servers.set(idv.id, { server, url });
-                return { ok: true as const, url, lan };
+                return { ok: true as const, url, lan, moved };
             });
         },
 
         /**
-         * Share a project on the LAN (owner, 2026-09-28: a per-project toggle, off by default, never remembered): a
+         * Share a project on the LAN (owner, 2026-09-28: a per-project toggle, off by default, never on by itself): a
          * second listener on every interface, read-only like the Preview's, that answers to this machine's own LAN
-         * addresses. Off closes it; a restart forgets it. The first share may raise the OS firewall prompt.
+         * addresses. Off closes it, and a visitor's connection with it; a restart forgets it. The first share may raise the OS firewall prompt.
+         * Its number (the port) is kept (owner, 2027-01-01: an address typed in a headset is typed once), in
+         * DATA_DIR/lol-studio/share-ports.json: { project: [every number it was given, the last one last] }. None is ever given to
+         * another project, so an old link opens its own project, while it is shared, or nothing. `moved`: another program holds it, this is a new one.
          */
-        async share(projectId: string, on: boolean): Promise<{ ok: true; urls: string[] } | StudioErr> {
+        async share(projectId: string, on: boolean): Promise<{ ok: true; urls: string[]; moved?: boolean } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
             return inTurn(idv.id, async () => {
                 const had = shared.get(idv.id);
                 if (!on) {
-                    if (had) { shared.delete(idv.id); had.server.close(); }
+                    if (had) { shared.delete(idv.id); shut(had.server); }
                     return { ok: true as const, urls: [] as string[] };
                 }
                 const root = deps.projectsRoot();
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-                if (had) return { ok: true as const, urls: had.urls() };
+                if (had) return { ok: true as const, urls: had.urls(), moved: had.moved };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, undefined, true, undefined, deps.tables);
+                const portsFile = path.join(deps.dataDir(), 'lol-studio', 'share-ports.json');
+                const readPorts = (): Record<string, number[]> => {
+                    try { return Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(portsFile, 'utf8'))).map(([k, l]) => [k, Array.isArray(l) ? l.filter(Number.isInteger) : []])); } catch { return {}; }
+                };
+                const kept = readPorts(); const mine = kept[idv.id] || []; const last = mine[mine.length - 1];
+                const given = new Set(Object.values(kept).flat()); const free: number[] = [];
+                for (let p = SHARE_PORTS[0]; p <= SHARE_PORTS[1]; p++) if (!given.has(p)) free.push(p);
+                const tries = [...mine].reverse();
+                for (let i = 0; i < 20 && free.length; i++) tries.push(free.splice(randomInt(free.length), 1)[0]);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, sharedExtras, tries, true, undefined, deps.tables);
+                const moved = last !== undefined && port !== last;
+                if (port !== last) {
+                    // Read again after the await, as for the Preview: another project may have been given its own meanwhile.
+                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: [...mine.filter((p) => p !== port), port] })); } catch { /* the next share picks a number again */ }
+                }
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
-                shared.set(idv.id, { server, urls });
-                return { ok: true as const, urls: urls() };
+                shared.set(idv.id, { server, urls, moved });
+                return { ok: true as const, urls: urls(), moved };
             });
         },
 
@@ -1392,13 +1410,14 @@ export function createStudio(deps: StudioDeps) {
             if ('ok' in d) return d;
             return { ok: true, oid: await recorded(d.dir, () => commitAll(d.dir, `You: ${String(message || 'a change').slice(0, 160)}`, PERSON)) };
         },
-        /** Put the files back as they were at `oid`, as a new commit. Never while the agent is working. */
-        async restore(projectId: string, oid: string): Promise<{ ok: true; oid: string | null } | StudioErr> {
+        /** Put the files back as they were at `oid`, as a new commit. Never while the agent is working. `left`: the links that are not as they were. */
+        async restore(projectId: string, oid: string): Promise<{ ok: true; oid: string | null; left: string[] } | StudioErr> {
             const d = dirOf(projectId);
             if ('ok' in d) return d;
             if (!OID_RE.test(String(oid))) return err('E_ARGS', 'bad arguments');
             if (turn && turn.dir === d.dir) return err('E_BUSY', 'The coding agent is working in this project. Stop it first.');
-            try { return { ok: true, oid: await recorded(d.dir, () => restore(d.dir, oid)) }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
+            const left = new Set<string>();
+            try { return { ok: true, oid: await recorded(d.dir, () => restore(d.dir, oid, left)), left: [...left] }; } catch (e) { return err('E_PROJECT', `Could not go back: ${(e as Error).message}`); }
         },
 
         // ---- the project's remote: push and pull (owner: GitHub, not a priority; any HTTPS git server) ----
@@ -1447,7 +1466,7 @@ export function createStudio(deps: StudioDeps) {
             await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest; and the version of the last reply
             for (const s of servers.values()) s.server.close();
             servers.clear();
-            for (const s of shared.values()) s.server.close();
+            for (const s of shared.values()) shut(s.server);
             shared.clear();
         },
     };
@@ -1559,6 +1578,8 @@ process.stdin.on('end', () => {
  * run) with node:vm on the runtime's own Node — dsh's hook sandbox forbids temp files and child processes: a
  * .js/.mjs/.cjs file, or each inline <script> of an .html (external and non-JavaScript scripts skipped), lines mapped
  * back to the file. Anything it cannot read passes (it only ever helps).
+ * And a page that asks with prompt(), which Electron has not: the Preview's button did nothing (a month page, 2027-01-01). Only in what this
+ * act wrote, and never for the word "prompt()" alone, which a comment of the agent's may hold; not for a file with a prompt of its own.
  * (Its backslashes are doubled for this template string.)
  */
 export const CHECK_JS = `// LlmOnLan: a JavaScript syntax check after the coding agent writes a file (a dsh PostToolUse hook).
@@ -1614,9 +1635,14 @@ process.stdin.on('end', () => {
       problems.push('line ' + (line ? b.line + line : '?') + ': SyntaxError: ' + e.message);
     }
   }
-  if (!problems.length) process.exit(0);
-  process.stderr.write('LlmOnLan checked ' + path.basename(file) + ': its JavaScript does not parse, so the page will not run at all — '
-    + problems.join('; ') + '. Fix it with edit, then carry on.');
+  const said = [];
+  if (problems.length) said.push('its JavaScript does not parse, so the page will not run at all — ' + problems.join('; '));
+  if (/(?:^|[^\\w$.]|\\bwindow\\.)prompt\\(\\s*[^\\s)]/.test(String(args.content || args.new_string || ''))
+    && !/\\b(?:function|const|let|var|import)\\s+prompt\\b|[{,]\\s*prompt\\s*[,}]|\\bprompt\\s*(?:=[^=]|:)|\\bprompt\\([^()]*\\)\\s*\\{/.test(text)) {
+    said.push('it calls prompt(), which the Preview of LlmOnLan does not have: the code stops there and nothing opens. Ask in the page itself, with a field or a <dialog>');
+  }
+  if (!said.length) process.exit(0);
+  process.stderr.write('LlmOnLan checked ' + path.basename(file) + ': ' + said.join('. And ') + '. Fix it with edit, then carry on.');
   process.exit(2);
 });
 `;
@@ -1918,6 +1944,25 @@ export function ensureVendor(project: string, rel: string, vendor: string, bundl
 /** three.js, the first of them. */
 export const ensureVendorThree = (project: string, rel: string, bundle: string | undefined): number => ensureVendor(project, rel, VENDOR_THREE, bundle);
 
+/** Where the number of a share is chosen: below the numbers a system hands out by itself (from 32768 on Linux, 49152 on Windows and a Mac),
+ *  so that none of them has it the next day; above the last one a browser refuses (10080); and none of the farm's or ComfyQ's is there. */
+const SHARE_PORTS = [20000, 32767];
+
+/** No new visitor, and nobody goes on: `close` alone answers a connection that was in the middle of a file for as long as it lasts. */
+function shut(server: http.Server): void { server.close(); server.closeAllConnections(); }
+
+/** Is this number another program's, on one of these addresses? Windows lets us listen on all of them beside it: a visitor then gets that program's page, or that program loses its own visitors. */
+async function heldElsewhere(port: number, addresses: string[]): Promise<boolean> {
+    for (const a of addresses) {
+        if (await new Promise<boolean>((done) => {
+            const s = net.createServer();
+            s.once('error', (e: NodeJS.ErrnoException) => done(e.code === 'EADDRINUSE' || e.code === 'EACCES'));
+            s.listen(port, a, () => s.close(() => done(false)));
+        })) return true;
+    }
+    return false;
+}
+
 /** This machine's non-internal IPv4 addresses (what a person on the LAN types). */
 export function lanAddresses(): string[] {
     const out: string[] = [];
@@ -1943,7 +1988,7 @@ const OWN_ONLY = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-i
  * holds a key (/lol-table/<key>/...): it gets one as it is opened, and gives it back before it loads the program of a shot (lol-film.mjs).
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
-    extras?: (rel: string) => { type: string; body: string | Buffer } | null, preferred?: number, lan = false,
+    extras?: (rel: string) => { type: string; body: string | Buffer } | null, wanted: number[] = [], lan = false,
     asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void, tables?: StudioDeps['tables']): Promise<{ server: http.Server; port: number }> {
     let port = 0; const keys = new Set<string>();
     const server = http.createServer((req, res) => {
@@ -2007,11 +2052,13 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
             sendFile(res, real);
         });
     });
-    // `preferred`: the port this project had last time (its Preview keeps its origin); taken or refused → any free one.
-    const ask = Number.isInteger(preferred) && (preferred as number) >= 1024 && (preferred as number) <= 65535 ? (preferred as number) : 0;
+    // `wanted`: the ports to try in this order, the one this project had last time first (its page keeps its origin); all taken or refused → any free one.
+    const ports = wanted.filter((p) => Number.isInteger(p) && p >= 1024 && p <= 65535);
     return new Promise((resolve, reject) => {
-        const listen = (p: number) => {
-            const failed = (e: Error) => { if (p !== 0) listen(0); else reject(e); };
+        const listen = async (): Promise<void> => {
+            const p = ports.shift() || 0;
+            if (p && lan && await heldElsewhere(p, [...addresses(), ...(host === '0.0.0.0' ? ['::'] : [])])) return listen();
+            const failed = (e: Error) => { if (p !== 0) void listen(); else reject(e); };
             server.once('error', failed);
             server.listen(p, host, () => {
                 server.removeListener('error', failed);
@@ -2019,7 +2066,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
                 resolve({ server, port });
             });
         };
-        listen(ask);
+        void listen();
     });
 }
 

@@ -270,8 +270,9 @@ The headset is on the same Wi-Fi as this computer:
    *Insecure origins treated as secure*, choose *Enabled*, then *Relaunch*.
 4. Open the address again, press the button, and allow the spatial data: without it nothing hides behind the real furniture.
 
-**The number at the end is new each time you press Share on the LAN**, so step 3 is to be done again then. Vouch only for your own
-computer's address, and take it out of the field when you have finished.
+**The number at the end is the same each time you share this project** (since v0.2.40), so step 3 is done once. Two things change the
+address: another network, which gives this computer another number at the beginning; and another program that took the number at the end,
+which the panel tells you. Vouch only for your own computer's address, and take it out of the field when you no longer need it.
 
 **With a cable instead,** for somebody who develops for the Quest (developer mode on, Android's `adb` on this computer): press **Open
 in browser**, read the number in its address (`http://127.0.0.1:52144/`), run `adb reverse tcp:52144 tcp:52144`, and open
@@ -368,9 +369,10 @@ Nothing goes to the agent unless you press it.
 ## 4. Share on the LAN
 
 **Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address,
-with this computer's number on the network (such as `http://192.168.1.20:52144/`). Give that address exactly: one
+with this computer's number on the network (such as `http://192.168.1.20:24622/`). Give that address exactly: one
 with the computer's name in it is refused. It is **read-only** (nobody can change your files through it), for this project
-only, and it **stops** when you press **Stop sharing** or close LlmOnLan. The first time, Windows may ask whether
+only, and it **stops** when you press **Stop sharing** or close LlmOnLan. Shared again, the project has the same number at the end, and no other
+project ever gets it: an address you gave last week opens this project while you share it, and nothing the rest of the time. The first time, Windows may ask whether
 LlmOnLan may accept connections: allow it on private networks.
 
 ## 5. GitHub (or any git server)
