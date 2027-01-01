@@ -23,3 +23,15 @@ the product the agent would go on in the one where it made the page; fresh, both
 5. What the request does not ask for is no fault: a missing feature counts only when the request's words name it. Taste is no fault.
 6. A page that loads its code from the internet: judged with that address closed, as the page check does, so what needs it fails, in the three ways alike; said in the results.
 7. A run that did not start, or that the farm refused, is done again. A run cut at 15 minutes counts, with the page as it was left. A run is never done again because of its result.
+
+## To run it
+
+| | |
+|---|---|
+| Once | The shell of this checkout is built (`npm --prefix shell run build`). `LOL_REPO` = this checkout, `TRIAL_WORK` = a scratch folder, `TRIAL_FARM` = the farm's address ending in `/v1`, `TRIAL_RUNTIME` = the coding agent's folder when it is not in `shell/dsh/build`. `LOCK` and `MEM` = the night's `lock.sh` and `mem.sh`, when several agents share the Spark |
+| The window's own check, no model | `node window-test.cjs`: drag in a drawing, drag an HTML card, a page's question, a file saved, a file asked for, a colour, a slider |
+| The runs | `bash run.sh 0600` (nothing starts that cannot end by then). Again with the same words: it goes on where it stopped, from `results/runs.jsonl` |
+| The judging | `node blind.cjs <request …>` makes the nameless copies; `node judge.cjs <request>` tries them with `judges/<request>.cjs`; then `node count.cjs`, which opens the key |
+
+What was added to the trial's window for this: **drag** (also a press at one point of a drawing), a page's questions answered *yes* and said, a file saved or asked for said, colours, dates and sliders set,
+an address refused told as a refusal and not as a fault, a card's own buttons read.
