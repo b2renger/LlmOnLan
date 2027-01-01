@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month Notes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 480px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+  h1 { font-size: 1.15rem; margin: 0; text-align: center; flex: 1; }
+  button { font: inherit; cursor: pointer; border: 1px solid currentColor; background: none; color: inherit; border-radius: .5rem; padding: .5rem .9rem; min-width: 44px; min-height: 44px; } /* 44px = touch target */
+  nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-size: .75rem; opacity: .6; padding-bottom: 2px; }
+  .day { aspect-ratio: 1; border-radius: .6rem; display: flex; align-items: center; justify-content: center; position: relative; padding: 0; border-color: transparent; }
+  .day:hover { border-color: currentColor; }
+  .day.blank { visibility: hidden; }
+  .day.today { font-weight: 700; box-shadow: inset 0 0 0 2px currentColor; }
+  .day.has-note::after { content: ""; position: absolute; bottom: 12%; width: 6px; height: 6px; border-radius: 50%; background: #e0a800; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <button id="prev" aria-label="Previous month">&lsaquo;</button>
+    <h1 id="title"></h1>
+    <button id="next" aria-label="Next month">&rsaquo;</button>
+  </header>
+  <nav id="grid" aria-label="Calendar"></nav>
+</main>
+<script>
+const KEY = "month-notes";
+const notes = JSON.parse(localStorage.getItem(KEY) || "{}"); // { "2026-4-17": "text" }
+const save = () => localStorage.setItem(KEY, JSON.stringify(notes));
+
+let view = new Date();
+view.setDate(1);
+
+const grid = document.getElementById("grid");
+const title = document.getElementById("title");
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function draw() {
+  const y = view.getFullYear(), m = view.getMonth();
+  title.textContent = MONTHS[m] + " " + y;
+  grid.innerHTML = "";
+  for (const d of ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]) {
+    const el = document.createElement("div");
+    el.className = "dow"; el.textContent = d;
+    grid.appendChild(el);
+  }
+  const first = (new Date(y, m, 1).getDay() + 6) % 7; // Monday-first offset
+  for (let i = 0; i < first; i++) {
+    const b = document.createElement("button");
+    b.className = "day blank"; b.tabIndex = -1; b.disabled = true;
+    grid.appendChild(b);
+  }
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = new Date();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = y + "-" + m + "-" + d;
+    const b = document.createElement("button");
+    b.className = "day" + (notes[key] ? " has-note" : "") +
+      (d === today.getDate() && m === today.getMonth() && y === today.getFullYear() ? " today" : "");
+    b.textContent = d;
+    b.setAttribute("aria-label", MONTHS[m] + " " + d + (notes[key] ? ": " + notes[key] : ""));
+    b.onclick = () => {
+      const text = prompt("Note for " + MONTHS[m] + " " + d + ":", notes[key] || "");
+      if (text === null) return;              // cancelled
+      if (text.trim()) notes[key] = text.trim(); else delete notes[key]; // empty note erases
+      save(); draw();
+    };
+    grid.appendChild(b);
+  }
+}
+
+document.getElementById("prev").onclick = () => { view.setMonth(view.getMonth() - 1); draw(); };
+document.getElementById("next").onclick = () => { view.setMonth(view.getMonth() + 1); draw(); };
+draw();
+</script>
+</body>
+</html>
