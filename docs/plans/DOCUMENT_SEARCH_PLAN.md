@@ -17,6 +17,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 - **On a small farm, a long file was sent whole:** 40,624 characters with the first question, now 10,175 (client v0.2.39).
 - **A Word document's tables were read at its end,** under the wrong heading (the next farm).
 - **Steps 0 and 1, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *A school's documents in French*; for the next farm): the bench is in [runs/doc-bench](../spike/runs/doc-bench/README.md). Excel, PowerPoint and HTML passed the rule and are in the reader, with nine faults corrected; **Word's headings and tables did not pass**, in three forms, and are not. With the whole text, the school's farms' way, the answers were right 39 times of 40 before: what is gained is for small farms.
+- **Step 2, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *The same documents, PDF*; for the next farm): **a PDF's tables are read as rows** and passed the rule (a table of crosses that no answer could read now is). **Headers and feet, and headings by the size of the letters, did not pass**, in three forms each, and are not in the reader: a foot that names the document is what lets a small farm find its passages.
 
 ## The steps
 

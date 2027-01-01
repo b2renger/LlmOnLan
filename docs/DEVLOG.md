@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:28), by day: **the farm's reader writes a PDF's tables as rows; its headers, feet and headings are left as they are, because the search of a small farm got worse** (branch `doc-bench`, for the next Farm app)
+- **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), step 2. All figures: [RESULTS](spike/RESULTS.md), *The same documents, PDF*. The mark was committed at 19:47, the two PDFs with tables and their six questions before any code.
+- **Kept, the tables** (`_pdf_text`): a table of crosses on a page turned on its side, which no answer could read (0 of 3), is read 5 times of 6. With the documents whole, 46 questions right of 46 (45 before); searched, 33 and 31 of 40 in the first 8, as before.
+- **Not kept, in three forms each** (two are patches beside the bench): what comes back on most pages, and headings by the size of the letters. None removes or marks a wrong line once corrected, and each pushes one or two questions out of the first 8. The charter's foot names its town: without it, the search no longer knows whose text a piece is.
+- **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines.
+- **Tests:** `check_extract.py` has a table on a straight page and on a turned one, red on the old reader. The whole farm suite was not run (after 23:30, one heavy program at a time this evening).
+- **Not done:** a client, a PDF in columns, tables drawn without lines.
+
 ## 2027-01-01 (19:38), by day: **a bench in French for the documents, and the farm's reader: nine faults corrected, Excel, PowerPoint and web pages keep their shape, Word's did not pass** (branch `doc-bench`, for the next Farm app)
 - **Why:** [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), steps 0 and 1, the owner's yes of 17:16. All figures: [RESULTS](spike/RESULTS.md#a-schools-documents-in-french-2027-01-01-1746-to-1938).
 - **The bench** ([runs/doc-bench](spike/runs/doc-bench/README.md)): 15 public documents (2.2 MB; three presentations that name people are fetched, not kept), 40 questions, six of them with no answer, a runner in plain Python. Its mark for step 1 was committed at 17:46, before any code.
