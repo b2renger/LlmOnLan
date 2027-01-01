@@ -301,6 +301,7 @@
       written in the file kept; `ROOM` holds what a full one takes (14 MiB of the card and 16.6 of ordinary memory for 1,024 tokens, measured), and the panel's `strataRoom` turns it into the lines under the menu.
       Strata reserves **one** whole context on the card at its start (its engine's *solo* session), the other places' as they grow, and takes them from the model's own share: it stays inside the card and slows down.
       **Started for one person, it is another machine:** what does not fit goes to ordinary memory (its log: *auto KV-spill*, *KV streaming*), and a text of 128,000 tokens is read in 13 s on 8 GB, against 88 with two places. The panel says so on a card under 12 GB.
+      **On a real 16 GB card** (RTX 4080 SUPER, one person, 512k, 2027-01-01): about 120 tokens a second, 135,000 tokens read in 26 s, 14.3 GB held; slower than what the PRO 6000 held to 12 GB gives (RESULTS, last section).
       Routes `/lol/admin/strata-setup`, `/lol/admin/strata`. A start that fails at boot: Ollama serves, and the section says why.
     - **Remove** deletes only the names the setup and Strata make (`MADE`), only where the setup's mark `engine-ok` is, and
       follows no link. **Move here** (Model storage) leaves it where it is; the review says so (`planMove`'s notes).

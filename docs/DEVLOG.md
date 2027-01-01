@@ -9,6 +9,10 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (19:49), by day: **The owner's RTX 4080 SUPER on Strata, measured on the real card.**
+Over the network, one request at a time, no setting touched: 28 of 28, the coding agent 5 of 5, about 120 tokens a second, a code found in 327,744 tokens; one sum with thinking missed.
+The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a second at 12 GB). Two claims of my first draft were wrong and were corrected against the picture and the question before the commit. RESULTS, last section.
+
 ## 2027-01-01 (19:29), by day: **the trial of "show me where it is in Windows Settings": no, by Qwen4**
 - **The bar of [COMPUTER_USE_PLAN](plans/COMPUTER_USE_PLAN.md) step 4,** on 60 new questions, asked once, on both models: 21 right rings of 30 or more, 6 or fewer for the 30 things that are not there. Muse Glimmer 1.5: 27 right, 1 wrong, **0** for things not there: it passes. Qwen4: **17** right, 5 wrong, **0** for things not there: it does not. Both must pass, so the trial is failed.
 - **The guesses are gone on both models** (0 of 30, the ten hard ones too), by asking first what the thing is, then for the number, by the names alone, in one request without a picture. What is left is the contrary: Qwen4 calls real settings the work of a program (5), gives no number (3) or names another entry (5).

@@ -21,7 +21,8 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
-- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29), the last section;
+- a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): the last section;
+- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
   [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19).
 
@@ -4776,3 +4777,28 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
 - **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.
+
+# A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
+
+**Why:** until now a small card was imitated inside the PRO 6000. The owner set up this farm and opened it to tests the same evening. **What:** RTX 4080 SUPER (16 GB), 64 GB of memory, Strata 0.1.97, Qwen4 35B Balanced, **one person at a time, 524,288 tokens of context**,
+document search, document reading and web search on. Asked over the network, one request at a time, nobody else connected. Scripts: `runs/small-card/card.mjs`, `spike_bench.py quality`, `ide/run.js`. Raw: `results/rtx4080s-farm074-strata0197-qwen4balanced-20270101/`.
+
+| | First word | Tokens a second, once under way |
+|---|---|---|
+| A new text of about 4,000 tokens, two texts | 1.26 / 1.18 s | 117 to 121 |
+| Two more questions on each | 0.22 / 0.21 / 0.34 / 0.25 s | 119 to 139 |
+| A page of code (1,500 tokens), two pages | | 111 to 115 |
+| A picture, then a second question on it | 2.42 / 0.56 s | |
+
+| A long text, its code asked for at the end | First word | Tokens a second | The code | A second question on it, first word |
+|---|---|---|---|---|
+| 32,966 | 6.08 s | 86 | found | 0.31 s |
+| 134,999 | 26.13 s | 80 | found | 0.38 s |
+| 327,744 | 74.2 s | 70 | found | 0.48 s |
+
+- **The answers:** the 28 questions **28 of 28** (tools 11 of 11); the coding agent's five tasks, once each, **5 of 5** (t1 20 s, t2 27 s, t3 30 s, t4 61 s, t5 60 s); a tool called; the seven objects of a picture all named. **One sum with thinking missed:** 54 posters on 4 printers, answered 4.05 hours with 4.2 in brackets; 4.2 is right, a poster is not shared between two printers.
+- **The card:** 14.3 GB of 16 held at rest and at work, 15.1 at most during the owner's film before these tests. What is left (0.9 to 1.7 GB) is too little for Blender, Unreal or Twinmotion beside it.
+- **During the owner's own film** (LOL Motion, two readings of the farm's status at 19:24, nothing asked by us): 64 tokens a second, half of what these texts give. Not explained: drafts were accepted 52 and 67 times of 100 there, 76 to 78 during the agent's tasks.
+- **The imitation was too kind.** Held to 12 GB inside the PRO 6000, one person had 151 to 180 tokens a second on 4,000 tokens, and 128,112 tokens read in 10.8 s. This real 16 GB card: about 120, and 134,999 tokens in 26 s.
+  Two things differ and were not taken apart: the processor and memory of the computer, which carry what is outside the card, and the context (524,288 here, 32,768 and 131,072 there), which takes room on the card from the model.
+- **Not tried:** a second person, a smaller context, an hour of use, creative apps open on that computer.
