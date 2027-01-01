@@ -1471,7 +1471,8 @@ well before people arrive. From another machine, every user shares that machine'
 **Who's connected.** Clients POST presence to the farm every ~10 s (`/lol/client-ping`: install id,
 hostname, platform, app version, idle seconds). The admin panel's **Clients** card lists them with idle
 times, and it rides the beacon as `usage.clients` — so you can see who is actually on a box before
-restarting it. Machines drop off ~30 s after the app closes.
+restarting it. Machines drop off ~30 s after the app closes. Only LlmOnLan says it is there: a person in VS Code shows as
+a seat only ([below](#vs-code-and-other-programs-on-the-farm)).
 
 That count is also published against the slot count as `capacity: { slots, clients, seatsUsed }`, which
 is what lets both ends show occupancy: every farm card in the desktop client turns amber once a box is
@@ -1533,6 +1534,55 @@ checks), and the admin panel's own **token** gate, which is separate and unchang
 [message bus](#message-bus) checks the same password itself (MQTT, WebSocket and OSC each carry it their
 own way). This is a trusted-LAN convenience lock, not hardened auth: traffic is plain HTTP on your own
 network.
+
+## VS Code and other programs on the farm
+
+*Written 2027-01-01.* The farm speaks the OpenAI format, so a program that lets a person type a server's address can use its
+model without LlmOnLan. This is for a few people who already code in VS Code. For a class, take LOL Vibe: on a full farm it
+waits for a seat, and these programs give up.
+
+**What to give the person**
+
+| The program asks | Write |
+|---|---|
+| Address (*Base URL*) | `http://<farm>:4000/v1`, with the farm's own address. The port is `proxy.port` |
+| Key | `lol` on a farm with no password (any word is accepted); else the [farm password](#password-protecting-a-farm) |
+| Model | `assistant`, unless you [renamed it](#the-name-chats-use-and-the-name-people-see); `http://<farm>:4000/v1/models` lists what the farm serves |
+| Context | `200000` when the **Serving** card gives each person at least that much; else the card's own number |
+| Pictures | on, when the model reads them |
+
+**Cline** (an extension for VS Code, free, Apache 2.0). In its panel: *Bring my own API key*, then *OpenAI Compatible*, then
+the values above. The person's steps are tutorial *Use the farm from VS Code, with Cline* in the client's **Docs**. To know
+before you give it:
+- **What was tried** (2027-01-01, [the study](../docs/research/CLINE_2027-01-01.md)): its command-line version 3.0.77, on two
+  farms that run Basalt, with Qwen4 35B-A3B and Muse Glimmer 1.5. Six small tasks, each done twice on each model, came right; one try was cut by
+  our own test guard and done again. It is slower than LOL Vibe: a little over two minutes a task, against about one. Ollama, llama.cpp, vLLM and
+  Strata were not tried with it, nor was the panel in VS Code: its labels were read in the files of version 4.1.30.
+- **As installed, it changes files without asking** (read in 4.1.30's program; its documentation says the contrary). The
+  person clears *Edit files* under *Auto-approve*. Commands wait for a yes. **The command-line version accepts everything by
+  itself:** it is not for students.
+- **Its future is not sure.** Its company [joins Replit](https://docs.cline.bot/joining-replit), no new account is given
+  since 16 December 2026, and no page found says who will maintain it. A farm needs no account, and the program goes on.
+- **What leaves the computer:** the command line asks `data.cline.bot` at each start, statistics off or not, with a number made
+  from the computer and nothing of the chat (measured). The extension contacts more addresses of its maker (read, not measured).
+
+**Claude Code in VS Code** works too, and [Anthropic does not support it](https://code.claude.com/docs/en/llm-gateway) on a farm. Its
+address is `http://<farm>:4000`, *without* `/v1`, and it needs a file of settings:
+[the page with the file](../docs/reports/2026-12-31-2012-claude-code-in-vs-code-on-a-farm.html). Its web search must be
+switched off, as that file does: on a farm it invents its results.
+
+**Seats.** One computer takes one seat, as with LlmOnLan, and holds it for 15 minutes after its last answer (*Free an idle seat after*).
+LlmOnLan and VS Code on the same computer share it. But inside its seat Cline can ask for several answers at once (three were
+measured, when it uses helpers), and each one is work for the graphics card.
+
+**When the farm is full** the gate answers 429, *"All N seats on this server are in use…"*, with the wait in `Retry-After`.
+Cline asks four times, then stops and shows that sentence: after about 15 seconds, or after a minute and a half when a seat was due in 30
+seconds (measured). It obeys a wait only under 60 seconds (read in its program). So for a group that uses it, set **Free an idle seat after** to 1 minute:
+Cline can then wait for a seat that somebody just left. When everyone is writing it still stops after 15 seconds, and the person presses *Retry*.
+
+**What you see in the panel,** in the **Clients** card: the computer's address among the *Generation seats*, and its answers in
+the counts. Not its name in the list: only LlmOnLan says it is there. So before you restart a farm, look at the seats too.
+One message that Cline could not send counts as four *turned away*.
 
 ## Message bus
 
