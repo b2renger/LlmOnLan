@@ -187,6 +187,16 @@ export default (/** @type {any} */ test) => {
     await l.turn([shot('01-a')]); assert.deepEqual(back(l.also), []);
   }, undefined, { 'index.html': '<script type="module" src="/lol-film.mjs"></script>', 'look.mjs': 'export const egg = { color: "c" };', 'shots/01-a/shot.mjs': 'export default () => ({});' }));
 
+  // The turn kept the list it found on the disk, and gave back after it what had been taken out (MOTION_IDEAS_PLAN, seen on the way).
+  test('film panel: a message sent before the list is written down: the turn begins on the list the person sees, and what they took out does not come back, also when the panel is gone', async () => {
+    for (const gone of [false, true]) await open([shot('01-a', { changes: ['Close on her.', 'And it snows.'] })], [], async (l) => {
+      const p = l.app.projects; const write = p.write; /** @type {any} */ let slow = null; p.write = (/** @type {[string, string, string]} */ ...a) => { p.write = write; slow = tick(60).then(() => write(...a)); return slow; };
+      await l.click('.film-shot-head'); await l.choose('.film-changes', 'And it snows.'); assert.equal(l.list()[0].changes.length, 2, 'not written yet'); if (gone) l.close();
+      /** @type {any} */ let began = null; await l.turn([shot('01-a', { ask: 'a blue bicycle' })], {}, undefined, async () => { began = l.list()[0].changes; await slow; });
+      assert.deepEqual([began, l.list()[0].changes, l.list()[0].ask], [['And it snows.'], ['And it snows.'], 'a blue bicycle'], gone ? 'the panel is gone' : 'the panel is there');
+    });
+  });
+
   test('film panel: a shot without a word to change says why', async () => {
     const says = async (/** @type {any} */ s, /** @type {Record<string, string>} */ more) => { let words = ''; await open([s], [], async (l) => { await l.click('.film-shot-head'); words = l.host.querySelector('.film-words').textContent; }, undefined, more); return words; };
     assert.deepEqual([await says(shot('01-a'), {}), await says(shot('01-a'), { [AT]: 'export default (k) => ({ draw(g) {} });' }), await says(shot('01-a'), { [AT]: 'k.title(g, `${n} vélos`)' }), await says(shot('01-a'), { [AT]: "k.title(g, 'open" }), await says(shot('01-a', { maker: 'blender' }), { 'shots/01-a/scene.py': '' }), await says(shot('01-a', { file: 'x.mp4' }), { 'shots/01-a/x.mp4': '' }), await says(shot('01-a', { effect: true }), { [AT]: "k.title(g, 'Lina')", 'shots/01-a/effect.mp4': '' })],

@@ -25,7 +25,7 @@ import { MOST_CARD, PICTURE, formOf, fits, faceOf, valuesOf, lostOf, dropLost, f
 import { KINDS, SHOWS, isChart, holdsNumbers, firstChart, tidyCharts, titleWords, aboutTables } from '../projects/charts.mjs';
 import { wordsOver } from '../../../assets/agent-page/lol-shapes.mjs';
 import { createLayer, drawMarks, annotationName, placesOf } from '../projects/annotate.mjs';
-import { handDoor, shotsDoor, tablesOf } from '../projects/bridge.mjs';
+import { handDoor, shotsDoor, tablesOf, writeByHand, lastByHand } from '../projects/bridge.mjs';
 import { createTables, tableLabel, install as installTables } from './film-tables.mjs';
 import '../strings/film.en.mjs';
 
@@ -147,8 +147,8 @@ async function enter(app) {
   if (inMotion() && app.work) app.work.open('film');
 }
 
-/** @param {any} app @param {string} threadId @returns {Promise<string>} the film of a chat */
-async function filmOf(app, threadId) { const now = app.controller.current().thread; const th = now && now.id === threadId ? now : await app.repo.getThread(threadId); return (th && th.studio && th.studio.projectId) || ''; }
+/** @param {any} app @param {string} threadId @returns {Promise<string>} the film of a chat, once what the person has just changed in it is written: what a turn begins on, and gives back at its end, is what they see */
+async function filmOf(app, threadId) { const now = app.controller.current().thread; const th = now && now.id === threadId ? now : await app.repo.getThread(threadId); const of = (th && th.studio && th.studio.projectId) || ''; await lastByHand(of); return of; }
 /** @param {any} app @param {string} threadId @returns {Promise<{film: any, paths: string[]}|null>} */
 async function listOf(app, threadId) {
   const of = await filmOf(app, threadId); if (!of) return null;
@@ -1061,13 +1061,12 @@ function createPanel(host, app) {
     else say([refused, rests ? t('film.rests') : '', wrongIn(film), backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
   }
 
-  /** The last write of the list: the next one, and a message to the agent, wait for it. @type {Promise<any>} */ let writing = Promise.resolve();
-  /** The list, written down. @param {any} next @param {boolean} shown the film looks otherwise: play it again @param {boolean} [quiet] the fields on screen stay as they are @param {{write: () => Promise<any>, name: string}} [word] a word of a shot's program, written before the list and in the same version */
+  /** The list, written down: the next write, a message to the agent and a panel that opens wait for it (projects/bridge.mjs). @param {any} next @param {boolean} shown the film looks otherwise: play it again @param {boolean} [quiet] the fields on screen stay as they are @param {{write: () => Promise<any>, name: string}} [word] a word of a shot's program, written before the list and in the same version */
   async function save(next, shown, quiet, word) {
     if (busy || !projectId || next === film) return next === film;
     const was = film; film = next;
     const id = projectId;
-    const mine = writing = writing.then(async () => { const one = word ? await word.write() : null; return one && !one.ok ? one : app.projects.write(id, 'film.json', filmText(next)); });
+    const mine = writeByHand(id, async () => { const one = word ? await word.write() : null; return one && !one.ok ? one : app.projects.write(id, 'film.json', filmText(next)); });
     const w = await mine;
     if (word && !(w && w.ok)) { if (film === next) film = was; return false; }
     if (!w || !w.ok) { say(t('film.failed', { why: String((w && w.message) || '') })); return false; }
@@ -1101,12 +1100,12 @@ function createPanel(host, app) {
     if (app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground') && !app.controller.isEnding())) { if (!found) { refused = app.controller.isStreaming() ? t('film.elsewhere') : (app.gov.holdNote && app.gov.holdNote()) || t('ask.busy'); paintStates(); } return false; }
     if (noAgent) { say(t('project.notInstalled')); return false; }      // the row over the film has the button
     if (!found) wished += 1; const wish = wished;
-    await writing; if (!film) return false;
+    await lastByHand(projectId); if (!film) return false;
     const its = change && film.shots.find((/** @type {any} */ x) => x.id === ids[0]);
     if (its && !await save(setShot(film, its.id, /** @type {any} */ (keepChanges([...changesOf(its), change]))), false, true)) return false;      // kept with the shot: the look reads it, and so does the next redo
     /** @type {Map<string, string>} */ const files = new Map(); let then = film;
     do {      // read again when the list changed meanwhile: what a person sets until the request leaves is theirs, and is not put back after it
-      then = film; await writing; files.clear(); const page = await app.projects.read(projectId, 'index.html');
+      then = film; await lastByHand(projectId); files.clear(); const page = await app.projects.read(projectId, 'index.html');
       files.set('index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(then.lang));
       for (const rel of guarded(paths, then, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
     } while (film && film !== then);
@@ -1209,16 +1208,15 @@ function createPanel(host, app) {
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
     const works = async () => { if (film && !busy) { const h = tidyCharts(withHands(film, paths, before || was, before ? hadFiles : undefined), heads); before = null; if (h !== film) await save(h, false); } };
-    const was = film; const at = epoch; const id = projectId;
+    const was = film; const at = epoch; const id = projectId; const wrote = lastByHand(id); await wrote;      // Go back too, which brings files and takes some away
     const r = await app.projects.listFiles(id); const l = await tablesOf(id);
     if (at !== epoch) return false; heads = l;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
     paths = next;
-    const wrote = writing; await wrote;
     const f = await app.projects.read(id, 'film.json');
     if (at !== epoch) return false;
-    if (writing !== wrote) { paintStates(); await works(); return moved; }      // changed by hand meanwhile: the list in memory is the newer one
+    if (lastByHand(id) !== wrote) { paintStates(); await works(); return moved; }      // changed by hand meanwhile: the list in memory is the newer one
     const got = f && f.ok ? readFilm(f.text) : { ok: false, why: String((f && f.message) || '') };
     const same = got.ok && film && filmText(/** @type {any} */ (got).film) === filmText(film);
     // A list half written, while the agent writes it: the last good one stays on screen.

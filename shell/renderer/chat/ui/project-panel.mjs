@@ -19,7 +19,7 @@ import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readFilm, staysHere } from '../projects/film.mjs';
 import { isChart } from '../projects/charts.mjs';
-import { madeOfTable } from '../projects/bridge.mjs';
+import { madeOfTable, writeByHand } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
@@ -857,7 +857,7 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const r = await door.restore(projectId, oid);
+    const of = projectId; const r = await writeByHand(of, () => door.restore(of, oid));
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
     reloads += 1;
     await refreshFiles();
