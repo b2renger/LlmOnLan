@@ -12,6 +12,7 @@ import sys
 import docx
 import openpyxl
 import pptx
+import pymupdf
 from pptx.util import Inches
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +31,7 @@ def read(name, save):
     """The lines the reader gives for a file made by `save`."""
     b = io.BytesIO()
     save(b)
-    return [l for l in server._extract(b.getvalue(), name, "")[0]["page_content"].split("\n") if l.strip()]
+    return [l for d in server._extract(b.getvalue(), name, "") for l in d["page_content"].split("\n") if l.strip()]
 
 
 # ---- Word: a table stays where it is
@@ -105,6 +106,25 @@ s.shapes._spTree.append(pptx.oxml.parse_xml(
     f'<p:xfrm><a:off x="0" y="0"/><a:ext cx="9" cy="9"/></p:xfrm><a:graphic><a:graphicData uri="{DGM}"><dgm:relIds r:dm="{rid}"/></a:graphicData></a:graphic></p:graphicFrame>'))
 check("PowerPoint: titles, groups, drawings and line breaks are read", read("deck.pptx", p.save),
       ["# Slide 1: Chercher une image", "Étape 1 : choisir ses mots", "Le contenu", "100 articles par mois", "Le droit", "Un embargo"])
+
+# ---- PDF: a table drawn on the page is rows (whose cross is it?), on a page turned on its side too; a frame around a text is a text
+f = pymupdf.open()
+for turn in (0, 90):
+    page = f.new_page()
+    page.set_rotation(turn)
+    at = page.derotation_matrix
+    write = lambda x, y, text, font="helv": page.insert_text(pymupdf.Point(x, y) * at, text, fontname=font, rotate=turn)
+    write(60, 60, "Épreuves par diplôme")
+    for r, row in enumerate([("Épreuve", "Seconde", "Bac pro"), ("Projets", "X", ""), ("Mobilité", "", "X")]):
+        for c, v in enumerate(row):
+            page.draw_rect(pymupdf.Rect(60 + 100 * c, 80 + 20 * r, 160 + 100 * c, 100 + 20 * r) * at)
+            write(64 + 100 * c, 94 + 20 * r, v, "helv" if r else "hebo")
+    for r in range(3):
+        for c in range(2):
+            page.draw_rect(pymupdf.Rect(60 + 100 * c, 300 + 20 * r, 160 + 100 * c, 320 + 20 * r) * at)
+    write(64, 314, "À rendre")
+rows = ["Épreuves par diplôme", "| Épreuve | Seconde | Bac pro |", "|---|---|---|", "| Projets | X |  |", "| Mobilité |  | X |", "À rendre"]
+check("PDF: a table is read as rows", read("table.pdf", lambda b: f.save(b)), ["[Page 1]", *rows, "[Page 2]", *rows])
 
 print(f"{len(wrong)} wrong" if wrong else "PASS")
 sys.exit(bool(wrong))

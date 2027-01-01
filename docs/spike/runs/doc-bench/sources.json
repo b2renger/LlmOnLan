@@ -140,6 +140,34 @@
   "read_on": "2027-01-01"
  },
  {
+  "id": "eat",
+  "file": "programme-ecologie-agronomie-territoires.pdf",
+  "title": "Programmes d'enseignement de la série S",
+  "publisher": "Ministères de l'Éducation nationale",
+  "page": "https://www.data.gouv.fr/datasets/5ca1e4838b4c411131ef0698/",
+  "licence": "Licence Ouverte 1.0 (etalab)",
+  "url": "https://static.data.gouv.fr/resources/programmes-denseignement-de-la-serie-s/20190718-112026/eco-agro-territoires.pdf",
+  "sha256_source": "80df2a9e618bf2def38cb5cff611aadc4a7b520f8e85930cb29aa6d69fe4f263",
+  "changed": "the name under the signature and the author's name in the file's properties taken out",
+  "kept": true,
+  "sha256": "e6c4de2ac1e781742e1fac89749e6cebf39b8f0798dcda85a71b7cfb38d5c8d0",
+  "read_on": "2027-01-01"
+ },
+ {
+  "id": "facul",
+  "file": "note-enseignements-facultatifs.pdf",
+  "title": "Programmes d'enseignement de seconde générale et technologique à partir de 2019",
+  "publisher": "Ministères de l'Éducation nationale",
+  "page": "https://www.data.gouv.fr/datasets/5ca200e18b4c416dc9ed769e/",
+  "licence": "Licence Ouverte 1.0 (etalab)",
+  "url": "https://static.data.gouv.fr/resources/programmes-denseignement-de-seconde-generale-et-technologique-a-partir-de-2019/20190611-124156/2017-748-final.pdf",
+  "sha256_source": "711d7806dc4b64c44218ee956808d526c46db91f4604e78fe2dd1c92d679f6a7",
+  "changed": "the name under the signature and the author's name in the file's properties taken out",
+  "kept": true,
+  "sha256": "30a507d7e036ef34a79aab37c6dfd3875e7e71365fa4932f720e11be4efb2dd5",
+  "read_on": "2027-01-01"
+ },
+ {
   "id": "emc",
   "file": "programme-emc-seconde-scan.pdf",
   "title": "Programme d’enseignement moral et civique",
