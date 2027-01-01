@@ -4601,7 +4601,41 @@ What is compared is the blind reader's words, written before this program existe
 | 90 % | 5 | 7 | 3 |
 
 - **The plan's rule is kept to the letter** (at least six found; a good shot named less than once a film: 7 in 12 films), **and the program is not good enough to speak by itself:** one good shot in two and a half is named. The share was chosen on these same films, so new ones will do worse, not better.
+- **Corrected the same morning, below:** this table also counts the passage between two shots. Without it, at 70 %, 5 are found and 4 good shots named, which is under the plan's six; at 40 %, 7 and 8; at 50 %, 6 and 7. So the plan's rule holds only at 40 or 50 %, a share chosen on these films. And the next line is not the main cause.
 - **Why it cries wolf, likely (read from the names of the things, not looked at):** it takes each piece alone. The white of an egg on a white bowl, a person behind another in a class, a part of a thing on that same thing: lost outlines, in a picture that reads well.
 - **What it misses:** the shelf of red books (44 % of the shelf, the books themselves too small), black rain on black, a tiny pencil on a disc. Likely too thin or too small for an outline at 480 points, or drawn as lines; not looked into.
 - **Next, before any edge is drawn:** pieces of one thing counted as one thing. If good shots are still named, an edge given to everything named would touch pictures that were right.
 - **Not checked:** the named shots were not looked at again one by one; the ten are one reader's words, read by one person.
+
+### Again, with the pieces of one thing counted as one (2027-01-01, 07:12, this computer, no model)
+
+**The pass mark is not met.** It asks for at least 7 of the 10 shots, and at most 2 of the 18 good ones; the rule written before the run ([rule.md](runs/motion/seen/rule.md)) finds 4, and names 8 good ones.
+
+| | Found, of the 10 | Of these, for the thing the reader wrote | Good shots named, of the 18 | Wrong shots named for another reason |
+|---|---|---|---|---|
+| The first tool, as it was read above (70 %) | 7 | 3 at most | 7 | 3 |
+| The first tool, read again without the passage between two shots (70 %) | 5 | not looked at | 4 | 1 |
+| The same, at 40 %: the nearest to the next line | 7 | not looked at | 8 | 2 |
+| **The rule written before: a whole thing, 40 % of its outline, colours nearer than 9** | **4** | **3** | **8** | 2 |
+| Written before too, and said then not to count: colours nearer than 3, 22 % | 4 | 3 | 0 | 1 |
+| *Chosen on the same films, so it proves nothing:* the same, and a piece of a thing may be lost alone | 6 | 5 | 0 | 1 |
+| *Tried after, to see what the pieces change:* the new tool, each shape by itself, 40 %, nearer than 9 | 7 | not looked at | 9 | 2 |
+| *Tried after:* each shape by itself, 22 %, nearer than 3 | 6 (the same six) | not looked at | 0 | 1 |
+
+What a thing is now: one `k.put`, or all that one function of the film draws, or shapes written one after the other that lie on each other. Its inner edges do not count, nor what something later covers, nor a piece that goes from one side of the picture to the other. The 40 % comes from seven made-up pages ([made.cjs](runs/motion/seen/made.cjs)), not from the films: a thing in its page's own colour loses 80 % of its outline there (median), one in another colour nothing. The whole lists: [shots-grouped.txt](runs/motion/seen/shots-grouped.txt).
+
+- **The first table above is too kind, and pieces were not the main cause.** In the first 0.8 s of a shot the film draws the shot before as well. The first tool measured there too. 03-5 was found for a person who is not in that shot, and 07-3 for its table: both go away without those moments. So do three good shots that were named (03-4, 07-2, 12-4). 12-2 and 11-4 were found for a red shape of those moments, and stay, for another thing.
+- **Counting the pieces as one did not help.** Same share, same distance: 7 found and 9 good shots named with each shape by itself, 4 and 8 with the pieces as one. With the smaller distance, each shape by itself finds the same six shots as the last rule chosen here, and names no good one either. What changes the result is the distance, not the pieces. (Each shape by itself: `fn` left empty and `direct` false in `seen.cjs`; a `k.put` stays one thing.)
+- **Why good shots are named now** (the eight pictures looked at, full size, with the outline drawn on them, then without it): seven are a white thing on the cream page, a worktop, a shell, a plate, a calendar. The two colours are 4.5 apart, so under 9, and I see all seven at a glance. In two of them (01-1, 01-3) it is the worktop, a place that the rule meant to leave out: the camera shows its right end, so it does not go from side to side. The eighth (07-5) has a yellow stool and yellow trousers on a yellow floor: truly lost, and the reader had written it as a doubt.
+- **9 is too large.** On five made-up pages with eight discs each, in an order I did not know, I saw every disc from 4 on; 3 was lost on the black page only, 2 on three pages of five, 1 on all. At 3, no good shot is named.
+- **What is missed by the rule, and why** (the six pictures looked at, full size):
+  - 05-1: the yellow egg has lost 80 % of its edge on the yellow disc, but it is a fifth of the outline of the hand that holds it. 05-2: the same with the white hand on the white bowl.
+  - 03-5: a part of the pencil lies on the green wall and the blue table, and is seen there.
+  - 09-2: the pencil has lost half of its edge, and is too small to be looked at (0.26 % of the picture, the least is 0.3 %).
+  - 07-4: the drawing fills the picture from side to side, so it counts as a place; the black rain on black is inside it.
+  - 11-1: a white egg on the cream page, *hardly visible* for the reader, who called the same egg on the same page clear in 01-1. No measure of colour tells these two apart.
+- **02-1 is found for its neighbour:** an open red book on the floor (41 %), not the shelf of red books (33 %), which is one thing to this tool.
+- **So counting a whole thing hides what is lost in it,** and the good shots were named for the distance, not for the pieces. What holds on these films: colours nearer than 3, and each piece judged by itself, inside its thing or without any thing at all.
+- **How steady that last rule is, on the same films:** the same figures from 18 to 25 % of the outline; with colours nearer than 4 in place of 3 it also finds the shelf of 02-1 (7, and still no good shot); at 5, white on cream comes back (8, and 6 good ones). Each shape by itself is as good from 18 to 22 %, and a little less steady above (5 found at 25 %). At 15 % both name good shots (4 and 5).
+- **Next, if this goes on:** the two rules at 3 and 22 %, as they are, on films they have never seen, with a new blind reading; the simpler one, each shape by itself, if they come out the same. Nothing else can say whether it is good.
+- **Not checked:** another style or palette (all twelve are the poster, in red); the seven other moments of each shot, by eye; the discs, and the white on cream, by other eyes than mine (I had seen the outlines drawn before I saw those pictures plain). I had read the verdicts and the first figures before writing the rule: it was fixed before its result, not made without knowing the answers.

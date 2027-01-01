@@ -105,7 +105,7 @@ file stays the whole list.
 **The client after v0.2.39: v0.2.40** (branch `next-240`, on this computer; its code joins `main` once v0.2.39 is out):
    1. **On the branch, with their tests:** an arrow, a circle and a title that shines in the seven drawn styles; the agent told what LlmOnLan put back; *Redo this shot*, *Go ahead* and *Try to fix the errors* pressed as a reply ends; a film's card opens the chat that holds its messages; *Plan first* answers in the person's language; the model's name on its own line in a narrow column; a class that never wears the colour of its room; Twinmotion 2027.1 found by the chat; a *Preview* or *Render* box whose closed page went away before its picture draws it again, once (branch `picture-again`; seen as `k5-creative-write-boxes…` red once on GitHub's Mac, 2027-01-01).
    2. **Then measured:** the four requests of the films' bench of 2027-01-01 again, three films each, judged the same way. 18 shots of 44 is the figure to beat ([RESULTS](../spike/RESULTS.md)).
-   3. **Each behind its own yes:** [FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md) steps 1 to 3; the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
+   3. **Each behind its own yes:** the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
    4. **Filed, rare, their cause not found or not proven** (2027-01-01):
       - `k65-the-memory-of-the-agent…`, once here and once on GitHub's Mac (2026-12-31): the agent compacts during a reply and the line under that reply is missing. Green 38 times of 38 since, ten of them in the order of the red run.
       - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
@@ -494,8 +494,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. In the films' bench 18 shots of 44 can be shown as they are, and the
-  most frequent fault is a thing in the colour of what is behind it. Measure first, then the style gives it an edge. Its yes. **S** to **M**.
 - **A few words for the Unreal Editor's own *Instructions*** (2027-01-01, built on the branch `mcp-windows`, in no version): 849 characters that the person pastes once, shown in
   Preferences ▸ Creative apps. A room was wrong 2 times in 2 without them, right 3 in 3 with them ([the page](../reports/2027-01-01-0547-blender-twinmotion-unreal.html)). Its yes. **Done**, to join. Its
   sentence on the sun was put right after the runs: run that request once more before it goes out.
@@ -716,6 +714,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 5. Parked or dropped
 
+- **[FILM_THINGS_SEEN_PLAN](FILM_THINGS_SEEN_PLAN.md)** (2027-01-01): films whose things can be seen. Stopped at its own step 0: by the mark written before the run, a program finds 4 of the 10 shots with a lost thing
+  and names 8 good ones of 18. A second rule (a smaller distance between the colours) is read once on the next films of the bench; if it fails too, the plan is dropped.
 - **HyperFlare as the farm's engine: measured and set aside** (2026-12-29, [RESULTS](../spike/RESULTS.md)): 32 whole replies at
   once, but a first word after 16 to 18 s when a class starts together (Basalt v0.10.0: 4.7 s). Look again if NVIDIA
   qualifies many people at once.

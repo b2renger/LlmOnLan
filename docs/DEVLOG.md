@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (07:49), by day: **Things lost in the colour behind them: the pieces of one thing counted as one, and the pass mark is not met** (a measure; nothing of the product changes)
+
+- **What it is for:** step 0 of [FILM_THINGS_SEEN_PLAN](plans/FILM_THINGS_SEEN_PLAN.md), on the twelve films already judged. The rule, its threshold (from made-up pages) and the pass mark were written at 07:12, before the run ([rule.md](spike/runs/motion/seen/rule.md)).
+- **The result:** 4 of the 10 shots found, 8 of the 18 good ones named. It takes 7, and at most 2. The table and the causes: [RESULTS](spike/RESULTS.md), the last section.
+- **A fault of the first measure, of 06:34:** it also looked while one shot passes into the next, where the film draws both. Its *7 found, 7 good ones named* is 5 and 4 without those moments (7 and 8 at a share of 40 %), and four of its finds came from them.
+- **What the pictures say** (20 looked at, full size): seven of the eight good shots named are white on the cream page, which can be read (looked at again without the outline drawn on them); an egg lost whole on its disc is not named, because the hand around it is seen.
+- **The tool:** `seen.cjs` follows things, leaves out the passage and the black at the end, and draws the outline it found on the picture (`node made.cjs <folder> <out>` checks it on pages whose answer is known). Two runs gave the same figures, byte for byte.
+- **The pieces are not the cause:** run again with each shape by itself, the tool finds 7 and names 9. With a smaller distance between the colours (3 in place of 9), it finds 6 and names no good shot, with the pieces as one or not.
+- **Left:** that smaller distance was chosen after the result, on the same films: it needs new films and a new blind reading before anybody builds on it.
+
 ## 2027-01-01 (07:44), by day: **a fifth correction joins v0.2.39: a button of a person's own colours that showed for an instant; and the scenarios once red are asked again on three Macs**
 - **Seen on GitHub's Mac** (run 53097778864 on `51d4894d`, 529 of 530): `k63-a-persons-own-colours…` found the button *My last colours* in a form that had none to give.
 - **Why:** the form opens first, then asks the store whether there are last colours, and its button was there until the answer. Pressed in that instant, it does nothing. On a quick computer nobody sees it.
