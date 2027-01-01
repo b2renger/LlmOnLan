@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:13), by day: **Strata's pin moves to 0.2.49, for the three models** (branch `strata-room`, for farm-v0.0.75; its run on a card is to say whether it stays)
+- **Why now:** published this evening (20:27). It corrects Nano's engine, which went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868): the very promise of *Leave room for other programs*. And `--set` no longer loses names (#12784).
+- **Read in its source:** the words of each engine about the disk are the same. Our switch for Qwen4 stays: the one made for it passes now, but the engine then says nothing of its disk, and the farm could not check it. Glimmer's folder for conversations: still read, still nothing writes there. `prefill=auto` still passes. Nothing new goes out.
+- **Found:** Glimmer's engine keeps, in the computer's memory, what it made of the last pictures (512 MB at most) until it stops. Nothing of it on the disk, by its source.
+- **Changed:** launcher and engines, all 0.1.101 (sizes and sums of the release; Nano's whole download is now said 40 GB). Tests: the farm's "Strata" (21) and "panel" (49).
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.

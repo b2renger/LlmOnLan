@@ -291,17 +291,17 @@
       `strataModelAction` (`/lol/admin/strata-model` `{id, action}`): `download` beside the model that serves, `serve` (the one before is stopped first, for two do not fit in a small computer's memory; one that
       does not start puts it back), `remove` (never the chosen one, nor during a download). A model's own limits: Nano 4 people at most, 64 GB of memory for it and Qwen4, 32 for Glimmer (our guess, on the careful side).
       Glimmer's engine has no `--vram-reserve-mib`: it takes all the card it is told of, so the farm tells it the card without the plugins' share (`GLIMMER_VRAM_GIB`).
-    - `src/strata.js`: the pins (Strata 0.2.48: its launcher, an engine a model for CUDA 13 (0.1.100; Glimmer's 0.1.99, the one 0.2.48 still gives), each model's files, each with
+    - `src/strata.js`: the pins (Strata 0.2.49: its launcher and an engine a model for CUDA 13, all 0.1.101, each model's files, each with
       bytes and sha256: no "latest"), `whyNot` (Windows x64, NVIDIA from RTX, 8 GB, the model's memory, driver 580.65),
       `setup` (a download job; the engine through Strata's own `components install-file`, which checks the maker's signature),
       `launchArgs`, `strataEnv`, `start`, `stop`, `removeFiles`. A new version is new pins; a farm that has Strata keeps its own until
       it is removed and set up again, or until another model is added: the two new engines want this launcher, so `setup` replaces an older one (`outdated`, by `app/VERSION`) and the engines that
       came with it, and refuses while Strata serves.
     - **No conversation on the disk** (since the release after farm-v0.0.74). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
-      memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none; its own switch for
-      this is dropped by `--set` with a warning only. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
+      memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none and says so; its own switch for
+      this was dropped by `--set` until 0.2.48, and with 0.2.49 it makes the engine say nothing. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
       the real one, 2027-01-01 (RESULTS), with Qwen4; how to move the pin: STRATA_ENGINE_PLAN ▸ *Moving its pin*. **The two other engines have each their own way to the disk, and their own switch:** Nano's puts a long conversation of one person in a
-      file when the card and the memory are short, unless `NCX_KV_SSD_SPILL=0` (`strataEnv`); Glimmer's `--set kv-spill-dir=0`. `diskTier(log, model)` reads each one's own words (`LIBRARY` `disks`), and silence is a no. Read in their source; the run is to come. `launchArgs` also says `--set prefill=auto`: without it 0.2.48 reads in small pieces for two chats or more, and eight people wait three times longer. `emptyTmp` also deletes the `app/strata-stall-<pid>.dmp` a stuck engine writes: it may hold pieces of a chat.
+      file when the card and the memory are short, unless `NCX_KV_SSD_SPILL=0` (`strataEnv`); Glimmer's `--set kv-spill-dir=0`. `diskTier(log, model)` reads each one's own words (`LIBRARY` `disks`), and silence is a no. Read in their source; the run is to come. `launchArgs` also says `--set prefill=auto`: without it Strata, from 0.2.48 on, reads in small pieces for two chats or more, and eight people wait three times longer. `emptyTmp` also deletes the `app/strata-stall-<pid>.dmp` a stuck engine writes: it may hold pieces of a chat.
     - **Its seal** (`strataEnv`): no variable of ours reaches it (`STRATA*`, `PYTHON*`, `HF*` dropped), its updater is off,
       every proxy variable points at a closed port, so its downloads and its update check cannot leave, `--access local`.
       `LOCALAPPDATA`, `APPDATA`, `STRATA_HOME` and `TEMP` are in the farm's folder: it writes nothing in the person's profile.

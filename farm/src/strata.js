@@ -6,7 +6,7 @@
 // it up, builds its command, and starts, waits for, stops and removes it.
 //
 // Privacy (docs/context/privacy.md): it listens on 127.0.0.1 only; it has no telemetry (its "API monitor", its saved slots and its
-// debug lines are off unless asked for: serve/server.py of 0.1.98 and 0.1.100, read), and it writes no conversation on the disk
+// debug lines are off unless asked for: serve/server.py of 0.1.98, 0.1.100 and 0.1.101, read), and it writes no conversation on the disk
 // because each model's own switch stops it (NO_DISK_MIB, NCX_KV_SSD_SPILL, kv-spill-dir): `start` reads that in its engine's log, or stops it. `strataEnv` is the farm's own seal on top: no variable of ours reaches it, its updater is off, the proxy
 // it would leave by leads nowhere, and everything it writes is under the farm's own folder. A picture is
 // deleted once read (the two newer engines': when its question ends, cancelled or not), but what Qwen4 made of it (a .sve file, 64 at most) stays until Strata stops: all are in `tmpOf`,
@@ -18,16 +18,17 @@ const http = require('http');
 const { spawn } = require('child_process');
 const { killTree } = require('./proc');
 
-const VERSION = '0.1.100';
+const VERSION = '0.1.101';
 const RELEASE = 'https://github.com/Niko1221/Strata/releases/download';
-// The two programs, from the project's signed feed (strata-feed.json of v0.2.48, 2026-12-31); each file downloaded and its
+// The two programs, from the project's release (v0.2.49, 2027-01-01, its own SHA256SUMS); each file downloaded and its
 // sum computed here on 2027-01-01. `control`: its launcher and server, with its own Python. `engine`: the build made for
 // Qwen4 35B ("q4_lite"; the main engine does not run it), CUDA 13, for cards from the RTX 20 series to Blackwell. Its
 // CUDA 12 build is not used: nine times slower on Blackwell, by the project's own word.
 // BEFORE MOVING THIS PIN: run docs/spike/runs/closed-farm/strata-disk.mjs on the new version (control, refuse, proof). From 0.2.47 on
 // it writes conversations on the disk unless NO_DISK_MIB below stops it, and only a run says whether it still does (STRATA_ENGINE_PLAN, Moving its pin).
-const CONTROL = { file: 'strata-control-0.1.100-windows-x86_64.zip', url: `${RELEASE}/v0.2.48/strata-control-0.1.100-windows-x86_64.zip`, bytes: 64521326, sha256: '88fe52816d5f88399b0f6284516d57ca2cbd69f98b9beac4f87d1d81e05424e2' };
-const ENGINE = { version: VERSION, file: `strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, url: `${RELEASE}/v0.2.48/strata-q4-lite-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 708275236, sha256: '473d5869142f2a1f3d2d94a0b88c518bf5fb0d094e4cd7e31ad59c8def3bb87d' };
+const CONTROL = { file: `strata-control-${VERSION}-windows-x86_64.zip`, url: `${RELEASE}/v0.2.49/strata-control-${VERSION}-windows-x86_64.zip`, bytes: 64590380, sha256: '87fcadd82587b9bed9c2e545f2b4bb9603f27fa854128781a3ca889fc933f4e5' };
+const engineOf = (shape, bytes, sha256) => ({ version: VERSION, file: `strata-${shape}-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, url: `${RELEASE}/v0.2.49/strata-${shape}-${VERSION}-windows-x86_64-cuda-cuda13.tar.gz`, bytes, sha256 });
+const ENGINE = engineOf('q4-lite', 708305649, '359bdadb4de9a3717db4deba9bff78c7d4666609e47e00f8095dbdb982e470f1');
 // Balanced, the one worth Ollama's Qwen4 (RESULTS: 27 of 28, its French as good; Compact's is five times worse), with the
 // files it needs beside it. Apache-2.0. Sums from the repository's own SHA256SUMS at this revision.
 const HUB = { repo: 'strata-engine/Qwen4-35B-A3B-Strata', rev: '7075570aadec5c33168c9295521d032bc2b83c48' };
@@ -65,9 +66,8 @@ const GLIMMER_FILES = [
     { file: 'Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf', bytes: 12627774976, sha256: '744d7b43e7b256047920671588dc3e6ad6fb23b99f5cc68e512cfc856c620762' },
     { file: 'mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf', bytes: 2055298080, sha256: '8934867026bc5c3a34ae42a2fc56b122c30c4e3e8c6724c3ec5ab598371dc107' },
 ].map((f) => ({ ...GLIMMER, ...f }));
-const NANO_ENGINE = { version: '0.1.100', file: 'strata-nemochonk-0.1.100-windows-x86_64-cuda-cuda13.tar.gz', url: `${RELEASE}/v0.2.48/strata-nemochonk-0.1.100-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 624173787, sha256: '363ca2563dd93e7d966cd7c1cd3a1b0e2cbd3de82e44f78590655e4610747ef2' };
-// Strata 0.2.48's feed still gives Glimmer the engine of 0.2.47.
-const GLIMMER_ENGINE = { version: '0.1.99', file: 'strata-glimmer-0.1.99-windows-x86_64-cuda-cuda13.tar.gz', url: `${RELEASE}/v0.2.47/strata-glimmer-0.1.99-windows-x86_64-cuda-cuda13.tar.gz`, bytes: 587744978, sha256: '121c136e3c1f5123c5a0568e11742a44775a1d2ded10555e1d725128d6b9f6e8' };
+const NANO_ENGINE = engineOf('nemochonk', 640774804, 'f3f09fbf6396e26ec5a9cb525a55378f5b9f599c1c3569f3621d24f84980d660');
+const GLIMMER_ENGINE = engineOf('glimmer', 648273109, 'dc920db05803e8511ba0e936731b478694a0149286489c371d462bdc8c1a635a');
 
 const MAX_SEATS = 8;           // the owner's plan: eight requests at once at most (its own ceiling is 16)
 const WINDOW = 32768;          // each person's context after the setup
@@ -219,9 +219,9 @@ function leaveView(config, hw) {
 
 /**
  * From 0.2.47 on, Strata gives its engine a folder on the disk for the conversations its memory no longer holds (0.2.47 also keeps them
- * across restarts). The farm keeps nothing. The switch made for it (`conversation-spill-mib`) is dropped by `--set`, with a warning only: the engine's help
- * does not list it. This one is listed, in the engines of 0.2.45 and of 0.2.48: how much of the disk must stay free before the engine writes a
- * conversation there, or saves one. So a petabyte: no disk has it, and the engine writes none (its words: "no SSD tier: the disk is full").
+ * across restarts). The farm keeps nothing. The switch made for it (`conversation-spill-mib`) was dropped by `--set` with a warning until 0.2.48; 0.2.49
+ * passes it, and then the engine says nothing of its disk at all, where `start` wants its word. This one is in the engine's help, from 0.2.45 to 0.2.49: how much of the
+ * disk must stay free before the engine writes a conversation there, or saves one. So a petabyte: no disk has it, and the engine writes none (its words: "no SSD tier: the disk is full").
  */
 const NO_DISK_MIB = 2 ** 30;
 
@@ -241,14 +241,14 @@ const LIBRARY = [
         about: 'In our tests, on a big card held to the size of a small one (8 to 24 GB), it answered 2.5 to 5 times faster than Ollama, with answers as good.',
         takes: 'It keeps 33 to 42 GB in the computer\'s memory while it serves.',
         args: ['--ple', 'q4', '--drafting', 'mtp'],
-        // How long a piece of a question its engine reads at once: the engine's own choice. 0.2.48 fixes it at 4,096 for two chats or more, 1,536 where that does not
+        // How long a piece of a question its engine reads at once: the engine's own choice. From 0.2.48 on it is fixed at 4,096 for two chats or more, 1,536 where that does not
         // fit, and eight people on a card of 12 GB waited 38 s for a word instead of 13 (RESULTS 2027-01-01).
         set: ['--set', `session-min-free-mib=${NO_DISK_MIB}`, '--set', 'prefill=auto'],
         disks: { off: /conversation cache: no SSD tier/, on: /conversation cache: SSD tier in / },
     },
     {
         // Its engine puts a long conversation that fits neither the card nor the memory in a file (nck*.tmp, gone when it ends) unless NCX_KV_SSD_SPILL=0 (strataEnv). It says at
-        // its start whether it may, and then that it is ready: both read in its source, 0.2.48.
+        // its start whether it may, and then that it is ready: both read in its source, 0.2.48 and 0.2.49.
         id: 'mistral-5-nano', dir: 'mistral-5-nano', files: NANO_FILES, engine: NANO_ENGINE, shape: 'nemochonk', packs: /^nemochonk-/, made: ['tokenizer-serve'], mark: `${MARK}-mistral-5-nano`,
         disk: 2e9,
         ramGb: 60, sold: 64, holds: 'Strata keeps it there, about 40 GB by the size of its files', maxSeats: 4,

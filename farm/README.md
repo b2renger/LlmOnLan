@@ -700,7 +700,7 @@ farm-v0.0.74*):
 | | Download | The computer's memory | People at once | Tried here |
 |---|---|---|---|---|
 | **Qwen4 35B-A3B** | 36 GB | 64 GB | 8 at most | yes, on a big card held to a small one's size |
-| **Mistral 5 Nano** | 39 GB | 64 GB | 4 at most | not yet: we do not know how fast nor how well it answers on this kind of card |
+| **Mistral 5 Nano** | 40 GB | 64 GB | 4 at most | not yet: we do not know how fast nor how well it answers on this kind of card |
 | **Muse Glimmer 1.5 30B** | 15 GB | 32 GB | 8 at most | not yet, as Nano |
 
 Each wants a card of 8 GB or more, and lets 4 people at most ask at once on a card under 12 GB. With Nano and Glimmer, a picture waits until the answers being written are finished, and the next questions wait for it. **Glimmer takes all the graphics memory your plugins leave:** on a small card, turn off

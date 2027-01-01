@@ -19,7 +19,7 @@ fs.appendFileSync(path.join(farm, 'src', 'extract.js'), `
 { ${standIn} Object.assign(module.exports, { installed: () => true, ensureExtract: async () => true, waitForExtract: async () => ({ up: true }), extractAlive: async () => true, spawnExtract: (c, o) => standIn('scans', o.offCard) }); }\n`);
 fs.appendFileSync(path.join(farm, 'src', 'embed.js'), `
 { ${standIn} Object.assign(module.exports, { ready: () => true, ensureEmbed: async () => true, waitForEmbed: async () => ({ up: true }), embedAlive: async () => true, spawnEmbed: (c, o) => { o.onCpu = !!o.fillsCard(); return standIn('search', o.onCpu); } }); }\n`);
-fake.install(root, [strata.QWEN4.id]); fs.writeFileSync(path.join(root, strata.QWEN4.mark), '0.1.100\n'); for (const f of strata.QWEN4.files) { const p = path.join(root, 'models', f.file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.file.split('/').pop()); }
+fake.install(root, [strata.QWEN4.id]); fs.writeFileSync(path.join(root, strata.QWEN4.mark), `${strata.QWEN4.engine.version}\n`); for (const f of strata.QWEN4.files) { const p = path.join(root, 'models', f.file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, f.file.split('/').pop()); }
 const TOKEN = 'proof-token'; const P = { gate: 4380, inner: 4381, panel: 34880, ollama: 11580, strata: 34895 };
 const block = strata.blockFor({ vramGb: 8 }, root, strata.QWEN4, P.strata); delete block.strata.model;   // as a farm set up before the three has it
 fs.writeFileSync(cfg, JSON.stringify({ admin: { token: TOKEN }, beacon: { enabled: false, httpPort: P.panel }, proxy: { port: P.gate, internalPort: P.inner, host: '127.0.0.1' }, models: [{ id: 'fake-ollama:1b', default: true }], preinstall: [],

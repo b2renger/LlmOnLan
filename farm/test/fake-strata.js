@@ -6,7 +6,7 @@
 // wait, as Strata's do. What it saw goes to `seen.json` in its `data` folder; a file `fail` there makes the next starts fail, the next one alone with `once`
 // in it. Its engine's log is where the real one's is, added to at each start, with the real one's words about the folder for conversations: off with the farm's
 // switch, on without it; a file `tier` in `data` holds another line (or nothing) to write in its place. It serves the model whose file it is given, as the
-// real one; for the two others its words are the source's (0.2.48), and it refuses what the farm must never send them: Qwen4's own switches, and five people for Nano.
+// real one; for the two others its words are the source's (0.2.48 and 0.2.49), and it refuses what the farm must never send them: Qwen4's own switches, and five people for Nano.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');

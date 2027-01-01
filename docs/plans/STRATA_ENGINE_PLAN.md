@@ -1,7 +1,7 @@
 # STRATA_ENGINE_PLAN: Strata as an engine beside Ollama
 
 **Status: approved by the owner, 2026-12-30 (19:37, 22:33).** *"we should have it as an alternative to ollama"*. For the farm's release after v0.0.72. **Steps 1 and 2 are
-built; step 3, the real Strata behind the farm, on this computer's card used as one of 7 and of 12 GB, passed on 2026-12-31 ([RESULTS](../spike/RESULTS.md)).** The pin moved from 0.2.46 to 0.2.48 on 2027-01-01 (*Moving its pin*, below).
+built; step 3, the real Strata behind the farm, on this computer's card used as one of 7 and of 12 GB, passed on 2026-12-31 ([RESULTS](../spike/RESULTS.md)).** The pin moved from 0.2.46 to 0.2.48, then to 0.2.49 on 2027-01-01 (*Moving its pin*, below).
 
 **Since 2027-01-01 it serves one of three models** (the owner, 19:03: *"in strata we should be also able to serve mistral nano and muse glimmer"*): *Three models*, below.
 
@@ -103,8 +103,8 @@ start. In 0.2.47 they were also kept from one start to the next.
 
 **What the farm does:**
 
-- **It forbids it, by a switch that reaches the engine.** The engine's own switch for this (`--conversation-spill-mib 0`) does not pass: `strata launch --set` drops it with a warning, because the engine's help doesn't list it, and
-  Strata starts all the same. The farm uses one that is listed: `session-min-free-mib`, how much of the disk must stay free before the engine writes a conversation. The farm says a petabyte. No disk has it, so nothing is written, and
+- **It forbids it, by a switch that reaches the engine.** The engine's own switch for this (`--conversation-spill-mib 0`) did not pass in 0.2.48: `strata launch --set` dropped it with a warning, because the engine's help doesn't list it, and
+  Strata started all the same. 0.2.49 passes it, and then the engine says nothing of its disk, so the farm couldn't check it. The farm uses one that is listed: `session-min-free-mib`, how much of the disk must stay free before the engine writes a conversation. The farm says a petabyte. No disk has it, so nothing is written, and
   the engine says so at its start: `no SSD tier: the disk is full`. (`NO_DISK_MIB` in `farm/src/strata.js`.)
 - **It checks.** After each start the farm reads what the engine has just written in its log. If it doesn't say `no SSD tier`, the farm stops it: *"Strata was stopped: its engine did not say that it keeps no conversation on the disk, and
   this farm keeps none."* So a later version that drops this switch too, or says it in other words, doesn't serve. Tried on the real 0.2.48 with the switch taken out: stopped.
@@ -121,16 +121,20 @@ start. In 0.2.47 they were also kept from one start to the next.
    farm now asks for it (`--set prefill=auto`), and the wait is 13 seconds again.
 4. Only then the pins in `farm/src/strata.js`.
 
+**0.2.49** (published 2027-01-01, 20:27; the pin moved the same evening, before its run on a card, which says whether it stays): it corrects two things the farm rests on. Nano's engine went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868), and
+`--set` lost names without an error (#12784). Glimmer's engine is now of the same release as the others. Read in its source: the three sentences about the disk are the same, and nothing new goes out. Its server reads pictures with memory it borrows from the model and gives back; the farm still keeps 1.6 GB for that on a card of 23 GB or more, until a run says it isn't needed.
+
 **A farm that already has Strata keeps its version** until it is removed and set up again. The switch and the check hold for it too: its engine, 0.1.97, knows the switch and says the same words.
 
-**For Nano and Glimmer** the engines are others, and so are their ways to the disk. Read in the source of 0.2.48 on 2027-01-01; **the run is to come** (`strata-disk.mjs` with `STRATA_MODEL`):
+**For Nano and Glimmer** the engines are others, and so are their ways to the disk. Read in the sources of 0.2.48 and 0.2.49 on 2027-01-01; **the run is to come** (`strata-disk.mjs` with `STRATA_MODEL`):
 
 - **Nano:** set for one person, with a long context and too little memory, its engine puts the end of the conversation in a file, `nck*.tmp` in its temporary folder, which Windows deletes when the engine ends. `NCX_KV_SSD_SPILL=0` forbids it, and the farm sets it at every start. The farm stops an engine whose log says
   `SSD spill ON`, or doesn't say `READY`. The file is made as the engine starts, before a word is written, so finding it proves little: `control` also wants more than 50 MB written by the engine (Windows' own count), and `proof` less than 16.
 - **A second way, in code that isn't in the program we pin:** `nemochonk_tier_store.cu` writes conversations as `.kvbin` files in `%TEMP%/strata_nemochonk_spill`. It is built into another program of theirs, `strata-nemochonk-pack`. **At each new pin, search every `.exe` and `.dll` of Nano's engine for the words `strata_nemochonk_spill`
   and `.kvbin`:** none in 0.1.100 (14 files searched on 2027-01-01; the same search finds `NCX_KV_SSD_SPILL` there). If they are there one day, this plan is to be read again before the pin moves.
-- **Glimmer:** `--set kv-spill-dir=0` is its own word for none, and its `ready:` line then says `spill=0`; the farm stops it on anything else. In 0.1.99 the folder is read and nothing writes there yet (its source is the same file for file in v0.2.47, whose engine we pin, and in v0.2.48): a later one may.
-- **Glimmer's second way:** it can keep the pictures it has read in a folder (`--image-cache-dir`). Strata's launcher passes no such thing in 0.2.48, and the farm stops an engine whose log says `image disk cache`. To look at again at each pin.
+- **Glimmer:** `--set kv-spill-dir=0` is its own word for none, and its `ready:` line then says `spill=0`; the farm stops it on anything else. From 0.1.99 to 0.1.101 the folder is read and nothing writes there yet: a later one may.
+- **Glimmer's second way:** it can keep the pictures it has read in a folder (`--image-cache-dir`). Strata's launcher passes no such thing in 0.2.48 and 0.2.49, and the farm stops an engine whose log says `image disk cache`. To look at again at each pin.
+- **In the computer's memory, Glimmer's engine keeps what it made of the last pictures** (512 MB at most, by its source: `image_cache_mib`), until Strata stops: a chat sends its picture again with each question, and it isn't read twice. Nothing of it goes to the disk.
 - **A forced JSON form** (`response_format`), by the source of 0.2.48: Strata writes the form into the system text itself (for Nano, into the model's own settings), and checks the reply at the end. It holds the reply to the form word by word only with a Python package, `llguidance`, which the
   program we install doesn't have. So the fault seen on Basalt 0.10 with Glimmer (a reply held from its first word, and wrong answers in valid JSON) shouldn't be here; the run is to say. At each pin: is `llguidance` in the program?
 - **A picture** is written in the farm's own temporary folder while its question is answered, and deleted when it ends, cancelled or not. A server killed in the middle leaves it there: the farm empties that folder at each stop and at each start.

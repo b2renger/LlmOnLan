@@ -10724,7 +10724,7 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
         if (a.url) assert.ok(a.url.startsWith('https://github.com/Niko1221/Strata/releases/download/v') && a.url.endsWith(`/${a.file}`) && !/latest/.test(a.url), a.url);
         else assert.ok(/^[0-9a-f]{40}$/.test(a.rev) && require('../src/basaltSetup').packUrl(a).includes(`/${a.repo}/resolve/${a.rev}/${a.file}`), a.file);
     }
-    assert.deepEqual(s.LIBRARY.map((m) => Math.round(s.missingBytes(path.join(os.tmpdir(), 'lol-no-strata'), m) / 1e9)), [36, 39, 15], 'the sizes the panel and the docs say');
+    assert.deepEqual(s.LIBRARY.map((m) => Math.round(s.missingBytes(path.join(os.tmpdir(), 'lol-no-strata'), m) / 1e9)), [36, 40, 15], 'the sizes the panel and the docs say');
     const why = (over, platform = 'win32', arch = 'x64') => s.whyNot({ ...homePc, ...over }, platform, arch);
     assert.equal(why({}), null);
     assert.equal(why({ vramGb: 8, ramGb: 63 }), null, 'an 8 GB card in a 64 GB computer, which reads 63 or 64');
@@ -10766,7 +10766,7 @@ test('Strata: its command and its environment. This computer only, no window ope
     // No conversation on the disk (from 0.2.47 on, Strata gives its engine a folder for them): a petabyte must stay free first, inside what its engine reads (an int64 of bytes).
     assert.match(val('--set'), /^session-min-free-mib=\d+$/);
     const mib = Number(val('--set').split('=')[1]); assert.ok(mib * 2 ** 20 >= 2 ** 50 && mib * 2 ** 20 < 2 ** 63, String(mib));
-    assert.equal(a[a.indexOf('prefill=auto') - 1], '--set', 'the engine chooses how much it reads at once: fixed by 0.2.48, eight people waited three times longer');
+    assert.equal(a[a.indexOf('prefill=auto') - 1], '--set', 'the engine chooses how much it reads at once: fixed since 0.2.48, eight people waited three times longer');
     assert.deepEqual(['strata serve: conversation cache: no SSD tier: the disk is full', 'strata serve: conversation cache: SSD tier in C:\\x\\1, up to 32768 MiB', 'no SSD tier', ''].map((l) => s.diskTier(l)), ['off', 'on', null, null]);
     // The two others: none of Qwen4's own switches, a name of their own for what Strata saves of a start (the same build: it would stop the second), and how each is told to keep no conversation.
     const [, nano, glimmer] = s.LIBRARY;
@@ -10945,7 +10945,7 @@ test('Strata\'s setup of a second model: its engine and its files only, beside t
         // A farm that set Strata up before.
         fs.writeFileSync(path.join(root, 'app', 'VERSION'), '0.1.98\r\n'); fs.writeFileSync(path.join(root, qwen.mark), '0.1.98\n'); s.removeTree(path.join(root, nano.mark));
         assert.equal(s.outdated(root), true);
-        await assert.rejects(run(glimmer, { serving: () => true }), /Muse Glimmer 1\.5 30B needs Strata 0\.1\.100, and this farm serves with an older one\. Switch to another engine first/);
+        await assert.rejects(run(glimmer, { serving: () => true }), /Muse Glimmer 1\.5 30B needs Strata 0\.1\.101, and this farm serves with an older one\. Switch to another engine first/);
         assert.deepEqual(asked, [], 'nothing touched under a model that serves');
         await run(glimmer);
         assert.deepEqual(asked, [s.CONTROL.file, qwen.engine.file, glimmer.engine.file]);
