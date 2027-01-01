@@ -47,6 +47,7 @@ export default async (/** @type {any} */ test) => {
     const [x] = (await read({ [S]: [3.2, 9] })).all; assert.deepEqual([x.text, x.words, Math.round(x.must * 10)], [S, 5, 15]); assert.ok(x.whole >= 0.8 && x.whole < 0.9, String(x.whole));
     assert.deepEqual((await read({ [S]: [0.6, 1.5] })).said, [S], 'gone early');
     assert.deepEqual((await read({ [S]: [2.7, 9] })).said, [], 'one word short is not worth a word');
+    assert.deepEqual((await read({ 'The dough rises before the town does.': [2.3, 9] })).said, [], 'nor is a fifth of a longer text: an adult has read it');
     const long = await read({ [S]: [0.4, 3.7], 'The end': [1, 3] }); assert.deepEqual([long.said, long.asked], [[], 0], 'what the looks show long enough costs no picture');
     assert.deepEqual((await read({ 'Tonight!': [3.7, 9], '2026 …': [0.2, 0.3] })).said, [], 'one word is read as it comes');
     assert.deepEqual((await read({ 'She writes': [0.7, 0.9], 'She writes in her': [1.2, 1.4], [S]: [1.6, 9] })).said, [], 'the steps of a text written by hand are no texts');

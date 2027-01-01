@@ -158,7 +158,7 @@ function hear(/** @type {string} */ file) {
 }
 
 /**
- * The texts of a shot that go before they are read, the worst first: 0.4 s to see one, which it has while it comes, then 0.3 s a word while it is whole. Said when more than one word's time is missing.
+ * The texts of a shot that go before they are read, the worst first: 0.4 s to see one, which it has while it comes, then 0.3 s a word while it is whole. Said when a quarter of that is missing, and one word's time at least.
  * `looks`: which texts are whole at some moments of the shot, each by its key; `there(t)`: the keys at one more moment, asked only for a text those looks don't show long enough. A doubt counts as time to read.
  * `from`: when the passage from the shot before is half done; `after`: how long the shot is still seen after its end.
  * @param {{t: number, whole: Map<string, string>}[]} looks @param {number} seconds @param {(t: number) => Promise<Set<string>>} there @param {number} [from] @param {number} [after] @returns {Promise<{text: string, words: number, whole: number, must: number}[]>}
@@ -167,11 +167,11 @@ export async function hurried(looks, seconds, there, from = 0, after = 0) {
   const all = [...new Set(looks.flatMap((l) => [...l.whole.keys()]))]; const out = [];
   for (const key of all) {
     const stem = key.replace(/[^\p{L}#]+$/u, ''); if (all.some((x) => x !== key && x.startsWith(stem))) continue;   // written a letter at a time, behind a cursor or not: each step of it is a text
-    const i = looks.findIndex((l) => l.whole.has(key)); const j = looks.findLastIndex((l) => l.whole.has(key)); const text = String(looks[j].whole.get(key)); const words = (text.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; const must = 0.3 * words;
-    let whole = looks[j].t - Math.max(from, looks[i].t); if (whole >= must - 0.3) continue;
+    const i = looks.findIndex((l) => l.whole.has(key)); const j = looks.findLastIndex((l) => l.whole.has(key)); const text = String(looks[j].whole.get(key)); const words = (text.match(/\S*[\p{L}\p{N}]\S*/gu) || []).length; const must = 0.3 * words; const least = Math.min(must - 0.3, 0.75 * must);
+    let whole = looks[j].t - Math.max(from, looks[i].t); if (whole >= least) continue;
     const edge = async (/** @type {number} */ yes, /** @type {number} */ no) => { for (let n = 0; n < 4; n += 1) { const t = (yes + no) / 2; if ((await there(t)).has(key)) yes = t; else no = t; } return no; };
     const begins = await edge(looks[i].t, i ? looks[i - 1].t : 0); const ends = await edge(looks[j].t, j < looks.length - 1 ? looks[j + 1].t : seconds);
-    whole = Math.max(0, ends - Math.max(from, begins)) + (ends >= seconds ? after : 0); if (whole < must - 0.3) out.push({ text, words, whole, must });
+    whole = Math.max(0, ends - Math.max(from, begins)) + (ends >= seconds ? after : 0); if (whole < least) out.push({ text, words, whole, must });
   }
   return out.sort((a, b) => a.whole - a.must - b.whole + b.must);
 }
