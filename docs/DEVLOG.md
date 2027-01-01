@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:42), by night: **The sheet that a box opens has the keys at once** (branch `sheets-escape`, for v0.2.39)
+
+Choose a board or a thing of the home on a box that is selected, press Escape: the sheet stayed, and the box was unselected behind it. The focus was still on the button, so the graph took the key. In the sheet of the home the words typed at once went nowhere either: its search field asked for the focus before it was on the screen. Both now take it as they open (`autofocus`), as the sheet of the *Agent* box does since step 4.
+
+Checked: harness `k75` by real clicks, with a small home of its own and two stand-in boards: red with either sheet as it was, green with both corrected. k18, k26 (no home linked) and k73 passed; units home, home-boxes, home-part and serial, 60 passed; lint. In the search field of the home, a first Escape clears the words, as in any search field of a browser; the second closes the sheet.
+
 ## 2027-01-01 (23:23), by day: Show me and Ask are on main, the Mac's one red was the test's own, and a graph's answer says which way was taken
 - **Show me and Ask in the Docs** joined `main` (`912169b4`). Each ring was compared with the one of its tutorial's picture, in the real client on the processor: 92 steps, 83 at the same place. The nine others were looked at one by one: the app stood elsewhere than in the picture, so the ring is round what to press first, or the card says what to open. `film-save` could not be put in place by the script. Units `docs`, `ask`, `projects-bridge`, `documents`: 109 passed; lint 0. Its page: [Show me, and Ask](reports/2027-01-01-2316-show-me-and-ask-in-the-docs.html).
 - **GitHub's Mac on `c81f661f`** (run 53203781110): units green, 545 of 546 scenarios. The red, `c1-landing-model-picker-refresh`: the test put two late models in by hand, and the page's own refresh, every 4 s, puts the farm's list back; one just after the two models, and the test waits for what is gone. Shown here: the old check with a refresh just after fails with the same words; the new one gives the models to the page's farm, 6 of 6.
