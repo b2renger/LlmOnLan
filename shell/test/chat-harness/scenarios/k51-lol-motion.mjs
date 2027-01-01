@@ -30,6 +30,13 @@ const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string
 const LIST = '{"title":"Lina","lang":"en","width":1920,"height":1080,"style":"papier","palette":"mer","shots":[{"id":"01-town","name":"The town","seconds":2,"ask":"Lina walks."},{"id":"02-bike","name":"The bike","seconds":2,"ask":"She finds a bike."}]}';
 const SHOT = "export default (k) => ({ draw(g, t, s) { const cam = { x: 900 + t * 60, zoom: 1.05 }; k.set(g, 'paysage', { cam }); k.camera(g, cam, 1, () => k.put(g, { hair: 'long', top: 'a' }, { x: 700 + t * 120, size: 520, pose: 'walk' })); k.front(g, 'paysage', { cam }); } });";
 
+/** The film in neon, its new page checked: "checked" alone is the page before, and the next step then waits for this one's drawing, 20 s and more on GitHub's Mac (2027-01-01). */
+const neon = async (/** @type {any} */ h) => {
+    const n = await h.eval(() => window.LolChat.debug.film.state().reloads);
+    await fill(h, '.film-style-now', 'neon');
+    await h.waitFor((/** @type {number} */ was) => { const s = window.LolChat.debug.film.state(); return s.reloads > was && s.checked && s.film.style === 'neon' ? true : null; }, { timeout: 60000 * SLOW, args: [n] });
+};
+
 export default [
     {
         name: 'k51-a-film-is-made-shot-by-shot-and-changed-without-the-agent',
@@ -247,8 +254,7 @@ export default [
             h.eq((await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length, 2, 'and nothing was asked of the agent');
             // A list changed by hand is no turn of the agent: no look.
             const n = (await asked()).length;
-            await fill(h, '.film-style-now', 'neon');
-            await until(h, (s) => s.checked && s.film.style === 'neon');
+            await neon(h);
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
 
             // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 1.5 here.
@@ -374,7 +380,7 @@ export default [
             h.assert(await share(10) > 0.02, `a ball in the red of “mer”: ${await share(10)}`);
             await h.screenshot('k51-d-3d');
             // Another style: the same shot, in the other film's colours. Nothing is asked of the agent.
-            await fill(h, '.film-style-now', 'neon'); await until(h, (s) => s.film.style === 'neon' && s.checked && s.pictures.length === 2);
+            await neon(h); await until(h, (s) => s.pictures.length === 2);
             for (let i = 0; i < 40 && await share(334) < 0.02; i += 1) await new Promise((r) => setTimeout(r, 150));
             h.assert(await share(334) > 0.02, `and in the pink of “neon”: ${await share(334)}`);
 

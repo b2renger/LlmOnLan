@@ -43,6 +43,13 @@ const make = async (/** @type {any} */ h, /** @type {string} */ first, /** @type
     return until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2 && s.states.every((/** @type {any} */ x) => x[1] === 'made'), 40000);
 };
 
+/** The film in neon, its new page checked: "checked" alone is the page before, and the next step then waits for this one's drawing, 20 s and more on GitHub's Mac (2027-01-01). */
+const neon = async (/** @type {any} */ h) => {
+    const n = await h.eval(() => window.LolChat.debug.film.state().reloads);
+    await fill(h, '.film-style-now', 'neon');
+    await h.waitFor((/** @type {number} */ was) => { const s = window.LolChat.debug.film.state(); return s.reloads > was && s.checked && s.film.style === 'neon' ? true : null; }, { timeout: 60000, args: [n] });
+};
+
 export default [
     {
         name: 'k59-a-word-typed-over-is-in-the-film-at-once-and-stays-there',
@@ -88,7 +95,7 @@ export default [
             h.eq([/^You: Put back the words typed by hand: shots\/01-town\/shot\.mjs/.test(after[0]), /^Agent: /.test(after[1])], [true, true], JSON.stringify(after.slice(0, 4)));
 
             // A new style: the same words.
-            await fill(h, '.film-style-now', 'neon'); await until(h, (s) => s.checked && s.film.style === 'neon');
+            await neon(h);
             h.eq([await file(h, 'shots/01-town/shot.mjs'), await fields(h)], [text, ['Open at 9:00, “for all”', 'Léa']]); await h.sleep(400); await h.screenshot('k59-neon');
 
             // Back in History, by the History tab, to the film as the agent first made it: its fields are those of that version.
