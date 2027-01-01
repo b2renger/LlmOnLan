@@ -3,7 +3,7 @@
 The owner (21:41): *"What about yolo libre 2026 ? What about teaching it to recognize a specific object and track it's position ? Can we
 also borrow things from openCV ? => we will get to the tests with real camera later."*
 
-Read on 2027-01-01, between 21:45 and 22:00, for [TEACH_A_MODEL_PLAN](../plans/TEACH_A_MODEL_PLAN.md). **Nothing was downloaded or run.** A figure is its
+Read on 2027-01-01, from 21:44 to 21:59, for [TEACH_A_MODEL_PLAN](../plans/TEACH_A_MODEL_PLAN.md). **Nothing was downloaded or run.** A figure is its
 author's own unless it says *ours* or *computed*. *Read in the code* means that the file on GitHub was opened.
 
 ## In short
@@ -36,10 +36,10 @@ way"* to ONNX ([its page](https://www.libreyolo.com/docs/models/libreyolo26)). O
 - LibreYOLO26's smallest size scores 57.7 on the same test, taught on all ([README](https://github.com/LibreYOLO/libreyolo26)). Its score with ten examples is not given.
 
 **The labelling tool comes with it.** `libreyolo label` is a page in the browser where you draw the boxes ([its history](https://github.com/LibreYOLO/libreyolo/blob/release/docs/adr/0009-librelabel-provenance.md)).
-A model proposes, a person accepts: no proposal is ever written by itself. It can be shared on the local network, so a class could label together. It also has a *Boost*: from 8 labelled pictures, one or
+A model proposes, a person accepts: no proposal is ever written by itself. It can be [shared on the local network](https://github.com/LibreYOLO/libreyolo/blob/release/libreyolo/cli/commands/label.py), so a class could label together. It also has a *Boost*: from 8 labelled pictures, one or
 two rounds on the processor, the last layers only, *"a couple of minutes on a laptop CPU"*. Its authors call it a probe, not real training ([read in the code](https://github.com/LibreYOLO/libreyolo/blob/release/libreyolo/label/boost.py)).
 
-**Its followers** (ByteTrack, BoT-SORT, OC-SORT, Deep OC-SORT) are in the Python library, not in the exported file. Our window has its own (`graph/follow.mjs`), so we need none.
+**Its followers** ([ByteTrack, BoT-SORT, OC-SORT, Deep OC-SORT](https://github.com/LibreYOLO/libreyolo/blob/release/libreyolo/cli/commands/track.py)) are in the Python library, not in the exported file. Our window has its own (`graph/follow.mjs`), so we need none.
 
 **What a class could do in an hour: an estimate, nobody measured it.** Thirty students take ten pictures each, with the class's five objects in them, and draw the boxes: 300 labelled pictures, perhaps 20 minutes. The teaching: another team needed
 [about four hours for 4,000 pictures and 500 rounds](https://arxiv.org/html/2506.07539v1), with YOLOv8 on an A100-class card. *Computed from that:* 300 pictures and 100 rounds, about 4 minutes; 1,500 pictures, about 18. So **one model taught
@@ -73,11 +73,17 @@ A black square with a code in it. The computer reads which one it is, and from i
   ([OpenCV's questions](https://github.com/opencv/opencv/blob/5.x/doc/tutorials/objdetect/aruco_faq/aruco_faq.markdown)).
 - **How big?** With an ordinary webcam at 1080p: [7 mm or more at 25 cm, 12 mm or more at 50 cm](https://arxiv.org/html/2605.02901v1), and not while it moves fast. *Ours, computed:* the *Watch* box looks at pictures 640 points wide, where a tag of 5 cm at 1 m
   is about 28 points wide. That is little: this job needs the camera's full 1280.
+- **Speed in a browser: none found.**
 
 ### Colour and shape
 
 The largest red patch, its centre, its direction. **A few lines of code, no OpenCV needed:** our graph *What changed?* does a neighbour of it already. OpenCV's CamShift follows a patch of colour too. Fails as soon as the light changes or something
-else has that colour.
+else has that colour. Speed in a browser: none found.
+
+### Points followed from one picture to the next (optical flow)
+
+[It looks at where each small patch went](https://github.com/opencv/opencv/blob/4.x/doc/js_tutorials/js_video/js_lucas_kanade/js_lucas_kanade.markdown) between two pictures. **It recognises nothing:** it must be told which points to follow. It supposes that the light does not change and that neighbours move together, so it
+loses fast moves and hidden points, and slides away little by little. Its use for us: once a poster is found, follow it smoothly, and look for it again from time to time. Speed in a browser: none found.
 
 ### Examples compared by a small model
 
@@ -99,10 +105,10 @@ A small model turns each picture into a list of numbers; the nearest example giv
 | Does not hold | SIFT; the good followers of the desktop version (only the old `TrackerMIL`); the camera, files, the graphics card |
 | Threads, special headers | none: [the default build](https://github.com/opencv/opencv/blob/5.x/platforms/js/build_js.py) has no threads |
 | In a worker | yes, [foreseen in its wrapper](https://github.com/opencv/opencv/blob/5.x/modules/js/src/make_umd.py) |
-| In our closed page | **should work, not run.** Its WebAssembly is inside the file, decoded without any request ([read in Emscripten's code](https://github.com/emscripten-core/emscripten/blob/4.0.10/src/preamble.js)); our page allows the rest |
+| In our closed page | **should work, not run.** Its WebAssembly is inside the file, decoded without any request ([read in Emscripten's code](https://github.com/emscripten-core/emscripten/blob/4.0.10/src/preamble.js)); our page allows the rest, [functions written as it starts](https://github.com/emscripten-core/emscripten/blob/4.0.10/src/lib/libembind.js) included |
 
 - **Take 4.14.0, not 5.** Version 5 moved AKAZE out to [its side project](https://github.com/opencv/opencv_contrib/tree/5.x/modules/xfeatures2d/src), so the browser file lost it, and it is 5 MB bigger.
-- **The list can promise more than the file holds** (an old complaint on its forum). Checked another way: a [packaged 4.12](https://github.com/TechStark/opencv-js/blob/e4baaa26ad/doc/cvKeys.json) wrote down what is really there when it runs, and AKAZE, ORB,
+- **The list can promise more than the file holds** ([an old complaint on its forum](https://forum.opencv.org/t/solvepnpransac-not-in-opencv-js-although-in-white-list/2065)). Checked another way: a [packaged 4.12](https://github.com/TechStark/opencv-js/blob/e4baaa26ad/doc/cvKeys.json) wrote down what is really there when it runs, and AKAZE, ORB,
   the tags, `solvePnP` and `findHomography` all are. 4.14's list is the same as 4.12's, line for line.
 - **A smaller file:** OpenCV's own script builds one with only the parts you name. It needs Emscripten and an hour of somebody. Nobody we found publishes a current one: [@techstark/opencv-js](https://www.npmjs.com/package/@techstark/opencv-js) is the whole thing
   (Apache 2.0, now at 5.0.0). 11 MB is what MediaPipe's engine weighs already, so we would not build our own.

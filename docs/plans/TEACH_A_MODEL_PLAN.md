@@ -23,7 +23,7 @@ Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); it goes with [the Watch box](C
 | **B. One picture** | the file of your poster or card | its four corners, its turn, its tilt | a poster that comes alive, cards, covers | the poster is nearly empty, repeats itself, shines, is folded | no | the same 11 MB |
 | **C. A colour** | a click on it | the middle of the patch | a bright object on a calm ground | the light changes; the same colour elsewhere | no | nothing |
 | **D. By example** | about ten pictures a name (to be measured) | **a name**, how sure, or *I don't know*. Not where | *which of my five objects is this?*, a pose, a sound | two things look alike; several are in the picture | perhaps | 4 MB |
-| **E. LibreYOLO26 taught** | some hundreds of labelled pictures, or **its 3D file** | a box round each one, several at once | your objects among others, at any place | another light or place than in its pictures; very simple shapes | **perhaps: step 4 tells** | a big card, minutes to hours |
+| **E. LibreYOLO26 taught** | labelled pictures: from 400 a name on a calm background to 1,500 and more on varied ones, by others' tests (to be measured); or **its 3D file** | a box round each one, several at once | your objects among others, at any place | another light or place than in its pictures; very simple shapes | **perhaps: step 4 tells** | a big card, minutes to hours |
 | **F. Followed from its 3D file** | the 3D file | place and all the angles, no tag | the same, with nothing stuck on | not in our window: [PRO 6000 only](../research/TRACKING_6DOF_2026-12-30.md) | yes, 1.2 mm on a drawn film | part of it is for research only |
 
 **No speed on a MacBook M1 is known for A, B and D.** *Objects* runs there at 25 pictures a second; a taught file (E) has the same shape, and was not measured either.
@@ -35,7 +35,7 @@ Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); it goes with [the Watch box](C
 No real camera before you want it: each step is judged on **films we draw, where the true place is known in every picture**, as for the test of the cups. Each film also gets what a real camera adds: grain, blur, a lens that bends the lines. The bars below are proposed; a step
 that misses its bar is shown to you, not shipped.
 
-0. **The films and the engine (S).** We draw them: a tag turned, moved fast, half hidden, from 30 cm to 1.5 m; a busy poster, one with letters only, one nearly empty; and the same scenes **with nothing to find**. OpenCV is opened in our closed page.
+0. **The films and the engine (S).** We draw them: a tag turned, moved fast, half hidden, from 30 cm to 1.5 m; a tag seen straight on; a busy poster, one with letters only, one nearly empty, and another busy one that is not yours; and the same scenes **with nothing to find**. OpenCV is opened in our closed page.
    *You see:* the films, and a table: found, how far off, how long each look takes on this computer. *Done when:* the table is full, and OpenCV has asked nothing of the network.
    *Later, from you:* the same page opened once on the M1, ten minutes, as on 30 December.
 1. **Printed tags (M).** A new job of *Watch*, and a sheet of tags to print with their size written on it. *You see:* you move a cup with a tag on it, and a drawing turns with it. A ready graph: a table where each object is a sound or a colour.
@@ -45,15 +45,17 @@ that misses its bar is shown to you, not shipped.
    *Done when, on the films:* the busy poster is found in 90 pictures of 100 up to a tilt of 50°, its corners within 5 points of a picture 640 wide; the empty one is refused before any camera opens; another poster is never taken for yours.
 3. **Teach and Recognise, by example (S to measure, then M).** Two boxes: ***Teach*** holds the examples, the names, the try-out and the check; ***Recognise*** gives a name, how sure, and *I don't know*.
    First the measure, on drawn things: ten, some alike, 1, 3, 5, 10 and 20 pictures each; Google's small comparer, then Qwen4 shown the same examples. *You see:* a table that no page gives, then five objects taught with the webcam and a lamp that changes with the one
-   you show. *Done when:* the table says how many pictures are enough and how often a *sure* answer is wrong. Later, with a real camera: someone who has never seen it teaches five objects in five minutes.
+   you show. What you taught is **a small file in your data folder**: your examples and their names. You can give it to someone, or put it in [an exported app](EXPORT_PROJECT_PLAN.md). *Done when:* the table says how many pictures are enough and how often a *sure* answer is wrong. Later, with a real camera: someone who has never seen it teaches five objects in five minutes.
 4. **From the 3D file to a taught LibreYOLO26 (M, an experiment on the PRO 6000).** Blender draws your object in hundreds of places, lights and materials, writes the labels itself, and the model learns from them. *You see:* your print with a box round it, in a film it has
-   never seen. *Done when:* a table for 200, 400 and 1,500 pictures: minutes, and how many of the film's pictures are right. Bar: 8 of 10, and at most one false box in 100 pictures without it. **The film is drawn by another program than Blender, and still it only proves half:** in the
+   never seen. *Done when:* a table for 200, 400 and 1,500 pictures: minutes, and how many of the film's pictures are right. Bar: 8 of 10, and at most one false box in 100 pictures without it. A picture is right when the box found and the true one share at least half of what they cover together. **The film is drawn by another program than Blender, and still it only proves half:** in the
    published tests, a good score on drawn pictures said little about real ones, and in one of them fifty real pictures helped more than 45,000 more drawn ones. The real answer waits for your camera and one of your prints.
-5. **Auto-label a folder (M).** You drop 300 pictures. Qwen4, or what you taught, proposes a name for each. The sure ones go through; the others wait for you, the least sure first. *Done when:* 300 pictures are sorted in less than a quarter of the time by hand, with the
+5. **Auto-label a folder (M).** You drop 300 pictures. Qwen4, or what you taught, proposes a name for each. The sure ones go through; the others wait for you, the least sure first, because those teach the most. *You see:* the same pictures sorted by name, and a table. *Done when:* 300 pictures are sorted in less than a quarter of the time by hand, with the
    mistakes counted.
-6. **Poses and sounds by example (M)**, on step 3's boxes. *Done when:* three poses and three sounds are taught and drive a page.
-7. **Later, if step 4 works: a class teaches one model together.** Thirty students, ten pictures each, one model for all. It may fit in an hour; thirty models do not (our estimate). The pictures would go to the farm: question 4.
+6. **Poses and sounds by example (M)**, on step 3's boxes. *You see:* you raise an arm, or clap, and a page answers. *Done when:* three poses and three sounds are taught and drive a page.
+7. **Later, if step 4 works: a class teaches one model together.** Thirty students, ten pictures each, one model for all. It may fit in an hour; thirty models do not (our estimate). *You see:* each laptop finds the class's five objects, from one file. *Done when:* from the first picture to the file on every laptop, under an hour, with the film's bar of step 4.
+   **Not before a yes of its own:** the farm would hold the pictures while it learns, and the prime directive's n° 3 says that it stores nothing: question 4.
 8. **A language model, for one job.** Kept from the first version, and last: ten good examples in an *Instruction* box do much of it, and [HELPER_MODELS](HELPER_MODELS_PLAN.md) found Qwen4 hard to beat.
+   *You see:* a table, the taught small model beside Qwen4. *Done when:* we know if a tiny taught model beats Qwen4 on one narrow job.
 
 *A colour* (C) needs no step: a ready graph, like *What changed?*, if you want it.
 
@@ -113,14 +115,14 @@ Step 4 is done by us, with our own objects: nothing to add. Step 7 would need it
 2. **May people be taught by name?** Recommended: **not by us for now**: the box says it isn't made for it. The other choice: only
    for experiments, with adults who said yes for their own face. Default: the first.
 3. **Step 4, the 3D file experiment, after step 2?** Recommended: yes, with the 3D file of one real print of yours, so that the camera test can follow one day. It downloads a few GB on the PRO 6000, in a scratch folder. Default: it waits.
-4. **One day, may a class's pictures go to the farm to teach a model there?** The farm would hold them while it learns, and today it keeps nothing. Recommended: decide after step 4's result. Default: no.
+4. **One day, may a class's pictures go to the farm to teach a model there?** The farm would hold them while it learns; the prime directive (n° 3) says it stores nothing, so this is yours alone to change. Recommended: decide after step 4's result. Default: no.
 
 ## For whoever builds it
 
 - **The camera's angle of view** decides the distance: believe 60° where it is 70°, and every distance is a fifth too long. Idea, not tried: the person holds the printed sheet at a measured 50 cm once, and presses. Until then the box says *about*.
 - *Watch* looks at pictures 640 wide (`LOOK_WIDTH`, `graph/parts/watch.mjs`): a tag of 5 cm at 1 m is then about 28 points wide. Tags need the camera's 1280.
 - Several tags on one object, known together, answer the covered edge and most flips. Count the flips in the score, apart from the other errors.
-- OpenCV runs in the worker of the closed page (`sandbox/eye.js`), one file, no thread, no request: read in its sources, **not run**. It asks for `eval`, which that page allows.
+- OpenCV runs in the worker of the closed page (`sandbox/eye.js`), one file, no thread, no request: read in its sources, **not run**. It writes some of its functions as it starts (`new Function`), which that page allows.
 - A taught file meets two habits of today's code. `eye.js` takes class 0 for a person and gives it no colours, so `graph/follow.mjs` would forget a student's first object after 1.5 s. And `src/main/senses.ts` refuses, rightly, any file without our sum: a person's own model needs another door, from the
   data folder, opened in the same closed page.
 - The films: `docs/spike/runs/tracking/film.py` writes the true place of an object in each picture (Blender); `docs/spike/runs/drawn/` draws with three.js, for step 4's judge.
