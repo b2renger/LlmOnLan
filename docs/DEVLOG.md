@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (06:43), by night: **v0.2.39 is not offered: GitHub's Mac is not green** (`375811b2`, run 53089610613, two attempts)
+
+- **On this computer, all of it passes on that commit:** 2,616 units in one process, 530 scenarios of 530, the packed client's release check, a data folder of v0.2.38 opened by it.
+- **On the Mac:** 529 of 530, then 528. Three scenarios, red once each, green in the other attempt; none of them had been red there for these reasons before.
+  - `k5-creative-write-boxes…`: very likely a fault of the product, made again in a unit and corrected on `next-240` (`356ca5b1`).
+  - `k51-i…`: the race already filed. The line that came back (*Close on her face, with a yellow scarf*) is the one the scenario had just taken out. `next-240` waits for the disk in the test; the race itself stays, for somebody who sends within milliseconds.
+  - `k24-plan-first-changes-nothing-until-go-ahead`: the empty chat still said *press Project* in a chat just bound to a project. The test waits for a switch that a plain chat shows too, so it waits for nothing. Read in the code: the text could also stay wrong (`follow` ending after `planSeen`). **Not settled.**
+- **Decided with the advisor:** no offer on that; the owner tests on a Mac. The corrections join v0.2.39 in one commit and every check is done again on it. The rule for what may still be red on the Mac is written before that run: [plans](plans/README.md) ▸ *Client v0.2.39, first*.
+
 ## 2027-01-01 (06:35), by night: **v0.2.40's scenarios, a class rehearsed, and a program that looks for things lost in the colour behind them** (documents and a measure; nothing of the product changes on `main`)
 
 - **`next-240`, every scenario run on this computer:** 529 of 530 green, and `k65-the-memory-of-the-agent…` red once, then green 39 times of 39 (ten of them in the order of the red run). Its cause is not found; it was red once on GitHub's Mac too, on 31 December. Not run at GitHub yet.
