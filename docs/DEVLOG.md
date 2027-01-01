@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (01:06): **a person's table, held to its promise wherever its clips and its page go** (branch `rev-tables`, for v0.2.39)
+
+The reader of LOL Motion found that a clip made of a table lost its mark when the form, the list or the file's name changed, and seven smaller holes. How each works now: [client](context/client.md) ▸ *What a card made of a table is known by its bytes*, and the paragraphs around it.
+
+- **A clip or a picture made of a table is known by its bytes** (`made-of-tables`, a digest written before the file lands): a rename, a copy, a line written again, a table taken out change nothing. The film's page, a note, **Annotate**, the agent's `read_image`, the Computer's Image box and what EffectCraft gives back ask that one list; when it cannot be read, the answer is yes.
+- **On the network, what each chart draws** and no other row (`sent`, `received` in `lol-chart.mjs`). Under one big number the strip needs each row's height: it goes to a part in 250, with no name and no figure.
+- **The page of a film with a table** asks its own server and nobody else, runs no graph, and reads its tables, and the clips made of them, before any program of a shot is loaded; then it can ask for none. Left open, and written in `client.md`: a program can still read what is drawn beside it, and an ordinary browser lets a page go to another address.
+- **Nothing a person prepared is lost:** the tables, the sentence, the look and the colours given before **Make the film** wait for them when the panel goes; a table that could not be kept opens its box again; every table of a drop is opened. A chart, the form of a card and its table are put back at the end of a reply, with the panel there or not.
+- **A mistake of mine, found while reading my own change again:** a comment put at the end of a line in `lol-film.mjs` had swallowed the two instructions after it, and a chart with a wrong column was no longer said to be wrong. No unit test saw it; `k61-a` asks for that very chart.
+- **Checked:** `tsc`; 335 unit tests of the files touched and their neighbours, 0 failed, and each new one red on the code of before (`cb1e08ee`); lint 0; the harness, drawn by the processor: `k61` 3 of 3 (now also a program that asks for the table with the very key of its page, and a chart made into an `.mp4` under the new policy), `k60` 2 of 2, `k62`, `k63`, `k64`, `k53` 2 of 2. **Not checked:** an ordinary browser, a second computer on the network, a Mac, the packed client, `k51`, EffectCraft itself.
+
 ## 2027-01-01 (00:13): **v0.2.39 read by four fresh readers before its release; the texts first**
 
 - Each piece was read and tested on its own branch. Four readers who wrote none of it read the joined code (`8325a8af`), each a part, while the computer had to stay calm: nothing ran but small Node programs.
