@@ -24,8 +24,8 @@ def size(t):
     return [round(h - l, 1) for l, h in zip(t["low"], t["high"])]
 
 
-def room_fails(r, start):
-    """What is not as asked in w7's room: 600 by 400 inside, four walls, a way out of 80 by 200 (5 either way), the start above the floor."""
+def room_fails(r, start, actors):
+    """What is not as asked in w7's room: 600 by 400 inside, 300 high, four walls, a way out of 80 by 200 (5 either way), the start above the floor."""
     if not r or not r.get("walls, from the start at 2.5 m"):
         return ["no player's start over a floor"]
     wall, out, bad = r["walls, from the start at 2.5 m"], (r["ways out"].get("with the door taken away") or r["ways out"]["as it is"]), []
@@ -33,6 +33,10 @@ def room_fails(r, start):
         bad.append("no wall on " + " ".join(k for k, v in wall.items() if not v))
     elif sorted(round(wall["+" + k][0] + wall["-" + k][0]) for k in "xy") not in ([a, b] for a in range(395, 406) for b in range(595, 606)):
         bad.append("not 600 by 400 inside")
+    up, down = r.get("above the start"), r["below the start"]       # the ceiling, or the walls' tops where there is none
+    high = [up[0] + down[0]] if up and down else [actors[v[1]]["high"][2] - r["floor at"] for v in wall.values() if v and v[1] in actors]
+    if any(abs(h - 300) > 5 for h in high):
+        bad.append("not 300 high: %s" % sorted({round(h) for h in high}))
     if not any(v and v[0] >= 75 and v[1] >= 195 for v in out.values()):
         bad.append("no way out of 80 by 200")
     if not r["below the start"] or r["below the start"][0] < 20:
@@ -51,6 +55,15 @@ def stairs_fails(s):
             return [t for t, ok in (("%d steps" % len(up), len(up) == 10), ("heights " + str([x[0] for x in up]), all(abs(x[0] - 18 * (i + 1)) <= 1 for i, x in enumerate(up))),
                                     ("depths " + str([x[1] for x in up]), all(abs(x[1] - 28) <= 1 for x in up)), ("width %s" % s["size"][other], abs(s["size"][other] - 100) <= 1)) if not ok]
     return ["no stairs"]
+
+
+def lamp_fails(run, was, last):
+    """What is not as asked in w9: the answer names the intensity, the lamp is on, no other actor is changed."""
+    bad = [] if re.search("intensit", " ".join(a["said"] for a in run.get("answers", [])), re.I) else ["the intensity is not named"]
+    on = [k for k, a in last["actors"].items() if a["class"] == "PointLight" and a["light"]["intensity"] > 0 and a["light"]["visible"] and a["light"]["affects"]]
+    c = changed(was["actors"], last["actors"])
+    others = [k for v in c.values() for k in v if (was["actors"].get(k) or {}).get("class") != "PointLight"]
+    return bad + ([] if on else ["the lamp is not on"]) + (["something else is changed: %s" % others] if others else [])
 
 
 def judge(d):
@@ -87,7 +100,7 @@ def judge(d):
         r = last.get("room") or {}
         out["room"] = {k: r.get(k) for k in ("below the start", "walls, from the start at 2.5 m", "leaves", "ways out")}
         start = [a for a in last["actors"].values() if a["class"] == "PlayerStart"]
-        out["fails"] = room_fails(r, start[0] if start else None)
+        out["fails"] = room_fails(r, start[0] if start else None, last["actors"])
         out["things"] = {a["label"]: {"size": size(a), "low": a["low"]} for a in last["actors"].values() if a.get("mesh") or a["class"] in ("PlayerStart", "Brush", "DynamicMeshActor")}
     if w == "w10":
         out["stairs"], out["fails"] = last.get("stairs"), stairs_fails(last.get("stairs"))
@@ -97,7 +110,10 @@ def judge(d):
     if w in ("w8", "w9"):
         out["things"] = changed(was["actors"], last["actors"])
     if w == "w9":
+        out["fails"] = lamp_fails(run, was, last)
         out["lamp"] = {a["label"]: a["light"] for a in last["actors"].values() if a.get("light")}
+    if "fails" in out:
+        out["good"] = not [f for f in out["fails"] if not f.startswith("(not in the rule)")]
     return out
 
 

@@ -1,0 +1,112 @@
+diff --git a/farm/src/pysvc/server.py b/farm/src/pysvc/server.py
+index 5eb8e68..c000a39 100644
+--- a/farm/src/pysvc/server.py
++++ b/farm/src/pysvc/server.py
+@@ -42,6 +42,7 @@ Env (set by farm/src/extract.js spawnExtract):
+                    not set by extract.js: inherited from the farm's own environment
+ """
+ 
++import collections
+ import asyncio
+ import html
+ import os
+@@ -353,6 +354,73 @@ def _render_page(page, workdir, i):
+     return png
+ 
+ 
++def _pdf_lines(page):
++    """The lines of a page's text, in the order of get_text("text"): (text, top, bottom, the size of most of its letters)."""
++    return [("".join(s["text"] for s in l["spans"]), l["bbox"][1], l["bbox"][3],
++             max(((len(s["text"].strip()), s["size"]) for s in l["spans"]), default=(0, 0))[1])
++            for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b["lines"]]
++
++
++_PAGE_NUMBER = re.compile(r"(?i)\W*(?:page|p\.)?\s*(\d+)(?:\s*(?:/|sur|de|of)\s*\d+)?\W*")
++
++
++def _pdf_repeats(pages):
++    """The headers, the feet and the page numbers: {(page, line)} of what comes back at the same height on most pages, alone
++    above or below the rest. The first page that has it keeps it: nothing that is written is lost. A table's column names, said
++    again on each page, stay: they touch their table. Nothing is judged on fewer than 4 pages."""
++    seen = {}
++    for i, lines in enumerate(pages if len(pages) > 3 else []):
++        for k, (text, top, *_) in enumerate(lines):
++            number = _PAGE_NUMBER.fullmatch(text)
++            if text.strip():
++                seen.setdefault(int(number[1]) - i if number else " ".join(text.split()), []).append((i, k, top))
++    again, kept = set(), set()
++    for places in seen.values():
++        height = sorted(top for _, _, top in places)[len(places) // 2]
++        places = [(i, k) for i, k, top in places if abs(top - height) < 5]
++        if 2 * len({i for i, _ in places}) > len(pages):
++            again.update(places)
++            kept.add(min(places))
++    out = set()
++    for i, lines in enumerate(pages):
++        rest = [l for k, l in enumerate(lines) if l[0].strip() and (i, k) not in again]
++        first, last = min((l[1] for l in rest), default=1e9), max((l[2] for l in rest), default=-1e9)
++        out |= {(i, k) for k, (_, top, bottom, _) in enumerate(lines)
++                if (i, k) in again and (2 * bottom - top < first or 2 * top - bottom > last)}
++    return out - kept
++
++
++def _pdf_headings(pages, repeats):
++    """The lines in letters clearly larger than the text's: {(page, line): "## the heading"}, "" for its following lines."""
++    sizes = collections.Counter()
++    for l in (l for lines in pages for l in lines):
++        sizes[round(l[3] * 2) / 2] += len(l[0].strip())
++    body, found, count = max(sizes, key=sizes.get, default=0), [], 0
++    for i, lines in enumerate(pages):
++        new = []
++        for k, (text, top, _, size) in enumerate(lines):
++            if size < 1.25 * body or not re.search(r"[^\W\d_]{2}", text) or (i, k) in repeats:
++                continue
++            count += 1
++            over = new[-1] if new else None
++            if over and over[-1] == k - 1 and abs(lines[k - 1][3] - size) < .5 and top - lines[k - 1][1] < 1.6 * size:
++                over.append(k)   # a heading that runs over two lines
++                continue
++            new.append([k])
++        if len(new) and sum(map(len, new)) > .4 * sum(bool(l[0].strip()) for l in lines):
++            new = []   # a cover, a table of contents
++        found.append(new)
++    if count > .4 * sum(bool(l[0].strip()) for lines in pages for l in lines):
++        return {}
++    out = {}
++    for i, page in enumerate(found):
++        for ks in page:
++            size = pages[i][ks[0]][3] / body
++            out.update({(i, k): "" for k in ks})
++            out[i, ks[0]] = ("# " if size >= 2 else "## " if size >= 1.6 else "### ") + " ".join(" ".join(pages[i][k][0] for k in ks).split())
++    return out
++
++
+ def _extract_pdf(src, filename, workdir, stop=None):
+     """Per page: the embedded text layer when it's substantial (born-digital),
+     vision OCR when it isn't (scanned), and BOTH when a real text layer coexists
+@@ -369,17 +437,22 @@ def _extract_pdf(src, filename, workdir, stop=None):
+         # chunks — page numbers otherwise exist only in metadata RAG can't match on.
+         multi = doc.page_count > 1
+         label = (lambda i, c: f"[Page {i + 1}]\n{c}") if multi else (lambda i, c: c)
+-        for i in range(min(doc.page_count, MAX_PAGES)):
++        pages = [_pdf_lines(doc[i]) for i in range(min(doc.page_count, MAX_PAGES))]
++        repeats = set()
++        headings = _pdf_headings(pages, _pdf_repeats(pages))
++        for i in range(len(pages)):
+             if stop is not None and stop.is_set():
+                 print(f"document: the client left; stopped after {i} of {doc.page_count} page(s)", flush=True)
+                 raise HTTPException(status_code=499, detail="The client closed the request; extraction stopped.")
+             page = doc[i]
+-            text = page.get_text("text").strip()
++            whole = text = page.get_text("text").strip()
++            if any(p == i for p, _ in [*repeats, *headings]):
++                text = "\n".join(headings.get((i, k), l[0]) for k, l in enumerate(pages[i]) if (i, k) not in repeats).strip()
+             if OCR_PDF_ENGINE == "text":
+                 mode = "text"
+             elif OCR_PDF_ENGINE == "vision":
+                 mode = "vision"
+-            elif len(text) < PDF_MIN_TEXT_CHARS:   # auto: no real text layer → scanned
++            elif len(whole) < PDF_MIN_TEXT_CHARS:   # auto: no real text layer → scanned
+                 mode = "vision"
+             elif _image_coverage(page) >= PDF_HYBRID_IMG_COVERAGE:
+                 mode = "hybrid"

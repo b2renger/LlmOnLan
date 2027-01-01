@@ -284,7 +284,7 @@ The headset is on the same Wi-Fi as this computer:
    *Insecure origins treated as secure*, choose *Enabled*, then *Relaunch*.
 4. Open the address again, press the button, and allow the spatial data: without it nothing hides behind the real furniture.
 
-**The number at the end is the same each time you share this project** (since v0.2.40), so step 3 is done once. Two things change the
+**The number at the end is the same each time you share this project** (since v0.2.39), so step 3 is done once. Two things change the
 address: another network, which gives this computer another number at the beginning; and another program that took the number at the end,
 which the panel tells you. Vouch only for your own computer's address, and take it out of the field when you no longer need it.
 

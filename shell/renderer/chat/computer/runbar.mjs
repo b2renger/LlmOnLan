@@ -292,7 +292,7 @@ export function install(app) {
   function runDoor() {
     const h = host();
     if (h && typeof h.start === 'function') return (o) => h.start(o || {});
-    if (h && h.debug && typeof h.debug.run === 'function') return (o) => h.debug.run(o || {});
+    if (h && h.debug && typeof h.debug.run === 'function') return (o) => h.debug.run({ ...o, person: true });
     const r = runner();
     if (r && typeof r.run === 'function') return (o) => r.run(o || {});
     return async () => null;

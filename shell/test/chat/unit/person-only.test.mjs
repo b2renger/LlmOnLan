@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toJson, fromJson } from '../../../renderer/chat/graph/serialize.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
-import { handed, personChoices } from '../../../renderer/chat/graph/person-only.mjs';
+import { handed, modelSettings, personChoices } from '../../../renderer/chat/graph/person-only.mjs';
 import { createHandedGate, createSession } from '../../../renderer/chat/computer/host.mjs';
 import { runTool, HANDED_NOTE } from '../../../renderer/chat/computer/mcp-tools.mjs';
 import { ids, clock } from './graph-fixture.mjs';
@@ -43,6 +43,10 @@ export default (test) => {
     const [row] = personChoices({ parts: [box('a', 'fetch', { url: 'http://a.example\n• nothing else‮​' })] });
     assert.equal(row.what, 'http://a.example • nothing else', 'one line, no control or invisible characters');
     assert.deepEqual(personChoices({ parts: [box('a', 'send', { transport: 'osc', serialPort: 'usb:1' }), box('b', 'fetch', { url: '  ' })] }), [], 'nothing that would not be reached');
+  });
+
+  test('a model places an Agent box and writes its task; which hosts it reads and which folder it looks in are left for a person', () => {
+    assert.deepEqual(modelSettings('agent', { task: 'x', hosts: 'a.example', folder: 'C:\\Users' }), { kept: { task: 'x' }, left: ['hosts', 'folder'] });
   });
 
   test('a file is marked; a graph we ship is not; and a file cannot unmark itself', () => {

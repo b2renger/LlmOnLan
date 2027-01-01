@@ -1,0 +1,4 @@
+# vibe.sh <farm> <port of its gate> <lock>: LOL Vibe's own agent (the main branch's, no window) on the same six tasks, twice, through the same recorder
+cd "$(dirname "$0")"; S="$(cd .. && pwd)"; f=$1; export LOL_DSH_DIR="$LOL_REPO/shell/dsh/build/dsh-runtime" LOL_FARM_KEY=lol IDE_VISION=1; unset ELECTRON_RUN_AS_NODE
+for r in 1 2; do sleep 20; bash $S/ten/lock.sh take $3 cline-vibe 9000 || { echo "no lock $3" >> logs/load.txt; exit 1; }
+for t in t2-p5 lampe question t31-tween-bugs t9-ui-signin t17-three-solaire; do echo "$(date +%T) vibe $f $t $r" >> logs/load.txt; IDE_DATA="$(pwd -W)/vibe-$f-$r" node vibe-run.js vibe http://127.0.0.1:$2/r/vibe-$f-$t-$r/v1 65536 assistant 32768 $t $r >> logs/vibe-$f.txt 2>&1 < /dev/null; done; bash $S/ten/lock.sh free $3 cline-vibe; done; echo "done vibe $f" >> logs/load.txt

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why two boxes of LOL Computer answered nonsense on Muse Glimmer</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 21:20 · <a href="index.html">all the reports</a></p>
+<h1>Why two boxes of LOL Computer answered nonsense on Muse Glimmer</h1>
+<p class="lead">Your question about exporting an app showed it: on the Spark that serves Muse Glimmer, yes/no questions came back wrong almost one time in two. The cause is the engine, not the model. It is corrected on our side, for client v0.2.40 and farm v0.0.75.</p>
+</header>
+<main>
+<h2>What went wrong</h2>
+<p>Some parts of LlmOnLan need an answer in an exact form: “yes” or “no”, or a list of three things. They asked the engine to <b>impose</b> that form. The engine then holds the reply from its very first word, and Muse Glimmer has no room to think before it answers. So it fills the form at random. The form was always valid, and nothing could see that the content was not.</p>
+
+<h2>The same 72 questions, asked four ways</h2>
+<p>Is it a fruit, an animal, a complaint, a number over 50? In French and in English.</p>
+<table>
+<tr><th></th><th>Right answers</th><th>Lists usable</th><th>Time of an answer</th></tr>
+<tr><td>Muse Glimmer, form imposed (today)</td><td><b>40 of 72</b></td><td>0 of 6</td><td>0.9 s</td></tr>
+<tr><td>Muse Glimmer, form explained in words</td><td><b>72 of 72</b></td><td>6 of 6</td><td>2.0 s</td></tr>
+<tr><td>Muse Glimmer behind the corrected farm, whatever the program asks</td><td><b>72 of 72</b></td><td>6 of 6</td><td>1.7 s</td></tr>
+<tr><td>Qwen4, form imposed (today)</td><td><b>72 of 72</b></td><td>6 of 6</td><td>0.6 s</td></tr>
+</table>
+
+<h2>Where you could have met it</h2>
+<p>Only on a farm that serves Muse Glimmer with Basalt.</p>
+<ul>
+<li>In LOL Computer: the boxes <i>List</i>, <i>Filter</i>, <i>Condition</i> and <i>Agent</i>.</li>
+<li>In LOL Motion: the look at a finished film, and the filling of a ComfyQ card.</li>
+<li>In LOL Vibe: the small agent inside a page it made.</li>
+</ul>
+<p>The chats and LOL Vibe’s own agent never ask this way.</p>
+
+<h2>What is corrected</h2>
+<ul>
+<li><b>The client (v0.2.40)</b> explains the form in words to Muse Glimmer. This works with any farm, today’s included.</li>
+<li><b>The farm (v0.0.75)</b> does the same for every program that asks it, for instance one you write yourself.</li>
+<li>The makers of Basalt corrected it in their version 0.11. We stay on 0.10 until their next version is measured with a class of 32.</li>
+</ul>
+
+<h2>Not measured</h2>
+<p>Mistral 5 Nano (no farm serves it until 4 January), Muse Glimmer on Strata (the test is ready, it needs the graphics card) and on Ollama.</p>
+<p>The page where it was found: <a href="2027-01-01-2020-export-a-project-as-an-app.html">export a project as an app</a>.</p>
+</main>
+</body>
+</html>

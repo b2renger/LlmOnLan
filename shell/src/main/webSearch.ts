@@ -41,7 +41,7 @@ export interface WebResult { link: string; title: string; snippet: string }
 // drops blocks that are mostly link text.
 // ---------------------------------------------------------------------------------------------
 const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', eacute: 'é', egrave: 'è', ecirc: 'ê', agrave: 'à', acirc: 'â', ccedil: 'ç', ocirc: 'ô', ucirc: 'û', ugrave: 'ù', icirc: 'î', iuml: 'ï', euml: 'ë', oelig: 'œ', Eacute: 'É', Egrave: 'È', Agrave: 'À', Ccedil: 'Ç', laquo: '«', raquo: '»', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', ndash: '–', mdash: '—', euro: '€', copy: '©', reg: '®', deg: '°', middot: '·', bull: '•', times: '×', shy: '', zwj: '', zwnj: '', thinsp: ' ', ensp: ' ', emsp: ' ' };
-function decodeEntities(s: string): string {
+export function decodeEntities(s: string): string {
     return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);?/gi, (m, e: string) => {
         if (e[0] === '#') { const c = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); try { return String.fromCodePoint(c); } catch { return ''; } }
         return ENT[e] !== undefined ? ENT[e] : m;
@@ -205,9 +205,9 @@ export function passages(blocks: Block[], maxWords = 160, minWords = 60): { text
     return out;
 }
 
-type Tf = { map: Map<string, number>; len: number };
-function tf(words: string[]): Tf { const map = new Map<string, number>(); for (const w of words) map.set(w, (map.get(w) || 0) + 1); return { map, len: words.length }; }
-function bm25(docs: { tf: Tf }[], q: string[], k1 = 1.2, b = 0.75): number[] {
+export type Tf = { map: Map<string, number>; len: number };
+export function tf(words: string[]): Tf { const map = new Map<string, number>(); for (const w of words) map.set(w, (map.get(w) || 0) + 1); return { map, len: words.length }; }
+export function bm25(docs: { tf: Tf }[], q: string[], k1 = 1.2, b = 0.75): number[] {
     const qt = [...new Set(q)];
     const N = docs.length || 1;
     const avg = docs.reduce((n, d) => n + d.tf.len, 0) / N || 1;

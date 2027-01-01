@@ -7,7 +7,7 @@ project to reproduce outside the environment it is a factory of apps."* The last
 
 ## Where it stands (2027-01-01)
 
-**Step 1 is built, for client v0.2.40**: *Export as an app…* in the **⋯** of a project, tutorial 73 ([client.md](../context/client.md) has how it works).
+**Step 1 is built, for client v0.2.39**: *Export as an app…* in the **⋯** of a project, tutorial 73 ([client.md](../context/client.md) has how it works).
 **Step 0 is not done by its own words:** the folder has run with a stand-in for the model, then with a farm (Qwen4), in a browser that knows nothing of LlmOnLan, on this computer only. No Ollama,
 no Mac, no computer without LlmOnLan yet: *Step 0, what is left* below is that run.
 
@@ -121,7 +121,7 @@ page**, where any visitor could read it. It answers this computer only, unless a
    one.
 1. **The button (M).** *Export as an app…*, for the boxes of *At first*. *Done when:* the three pages of step 3 are exported and
    give the same answers outside as inside, and a nightly test does it again: export, start in an empty folder, compare.
-2. **Taught models inside (S)**, after [TEACH_A_MODEL](TEACH_A_MODEL_PLAN.md) step 1.
+2. **Taught models inside (S)**, after [TEACH_A_MODEL](TEACH_A_MODEL_PLAN.md) step 3.
 3. **Voice (M)**, with a small engine that runs on the computer itself. To be studied.
 4. **Nothing to install (S):** Node in the folder. *Done when:* someone who doesn't know what Node is starts it on a Windows computer
    and on a Mac.
@@ -137,7 +137,7 @@ page**, where any visitor could read it. It answers this computer only, unless a
 ## Questions
 
 1. **Is this the right form:** a folder you double-click, with the AI from Ollama? Yes (2027-01-01).
-2. **May an exported app be pointed at a paid service with the person's own key?** Not answered. It would take: `https://` allowed in `server.mjs` and in the export, a third line in *Where is the AI*,
-   the README's warning that what people give the page then leaves the computer, and a sentence in [privacy.md](../context/privacy.md).
+2. ~~**May an exported app be pointed at a paid service with the person's own key?**~~ **No** (the owner, 2027-01-01 21:41: *"I agree it stays out"*): LlmOnLan is local, and a
+   visitor's photo would go to that service. The third choice above is not offered until an exhibition needs it, and the owner says so.
 3. **Who is it for first?** An exhibition on one computer (my guess), a student's portfolio on the web, or a phone? It changes what
    comes after step 1. The exhibition (2027-01-01).
