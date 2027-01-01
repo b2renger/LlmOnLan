@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeKnora (Tencent): what it is, and what we take from it</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 18:31 · <a href="index.html">all the reports</a></p>
+<h1>WeKnora (Tencent): what it is, and what we take from it</h1>
+<p class="lead">My answer: we take its ideas, and we leave the program and its agent. The ideas are about how a document is read before the model sees it. You approved that part today and it is being built now. This page replaces the shorter one of 31 December, which you did not find.</p>
+</header>
+<main>
+<h2>Your three questions</h2>
+<table>
+<tr><th>You asked</th><th>Answer</th><th>Why</th></tr>
+<tr><td>What can we use it for?</td><td><b>Not as a program</b></td><td>It is a server for a team. Everybody’s documents go to one shared place, and our rule is that they stay on each person’s computer.</td></tr>
+<tr><td>Can its ideas improve how our chat answers from documents?</td><td><b>Yes</b></td><td>Above all: keep a document’s headings, its tables and the names of its columns when it is read. Its licence (MIT) allows us to take ideas, and even code.</td></tr>
+<tr><td>Can we use its agent?</td><td><b>No</b></td><td>It works on the documents of its own server. LOL Vibe’s agent works in a person’s project folder, with files, pages and commands.</td></tr>
+</table>
+
+<h2>What it is</h2>
+<p>A company puts its documents in WeKnora. People then ask questions, and each answer names the document it comes from. An agent can also search several times and write a file, and a wiki can be written from the documents.</p>
+<figure><img src="assets/2027-01-01/weknora-ask.webp" alt="Two windows of WeKnora: a question with its answer and its source, and its agent at work"><figcaption>Left: a question, the search it did, the answer and its source. Right: its agent. Its own counter says 17 rounds, 20 tools used, 2 minutes 38 seconds for one request. Picture: WeKnora’s project page.</figcaption></figure>
+<table>
+<tr><th>Fact</th><th>Today</th></tr>
+<tr><td>Who uses it</td><td>Very popular: 40,687 stars on GitHub</td></tr>
+<tr><td>Is it alive</td><td>Yes, changed today. Latest version: 0.9.3, 25 December 2026. Still before 1.0: new versions sometimes break the previous one</td></tr>
+<tr><td>Licence</td><td>MIT, free to use and to copy from</td></tr>
+<tr><td>To run it</td><td>Five programs on a server, 4 processor cores and 8 GB of memory, without the models. There is a small version for one person, but nobody publishes it ready to install</td></tr>
+<tr><td>Would it work with our farm’s model</td><td>By its documentation, yes. I did not run it</td></tr>
+<tr><td>Security</td><td>Ten published faults in early 2026. Three were critical: somebody could run commands on the server</td></tr>
+</table>
+
+<h2>What we take, and where it stands</h2>
+<table>
+<tr><th>Its idea</th><th>For us</th><th>State</th></tr>
+<tr><td>Test the answers with real questions of five kinds, some with no answer in the documents</td><td>15 public French documents and 40 questions</td><td><b>Written.</b> Being measured this evening</td></tr>
+<tr><td>Keep headings, tables and column names when a document is read</td><td>Word, Excel, PowerPoint and web pages, read by the farm</td><td><b>Being built</b>, for the next farm version</td></tr>
+<tr><td>Find a PDF’s headings by the size of its letters, and mark none if too many lines look like headings</td><td>The farm’s reading of PDF files</td><td><b>Approved</b>, after the test</td></tr>
+<tr><td>Search, then read what is around the passage found</td><td>A folder of documents in LOL Vibe or LOL Computer</td><td>Needs its own plan, then your yes</td></tr>
+<tr><td>A second small model that sorts the passages found</td><td>On the farm, for small farms and for very large collections</td><td>Later. It needs your yes: the question and the passages would go to it</td></tr>
+</table>
+<p>The school’s farms give each person enough room for a whole document to go to the model. So there, a better <i>search</i> changes nothing for an attached file, and a better <i>reading</i> changes everything. That is why reading comes first.</p>
+
+<h2>What studying it already gave us</h2>
+<table>
+<tr><th>Fault of ours</th><th>State</th></tr>
+<tr><td>The tables of a Word document were read at its end, under the wrong heading</td><td>Corrected, in the next farm version</td></tr>
+<tr><td>On a small farm, a long document was sent whole: 40,624 characters instead of 10,175</td><td>Corrected, in client v0.2.39</td></tr>
+<tr><td>Words lost in Word’s text boxes and notes, and in the grouped shapes and drawings of a slide</td><td>Corrected today by the document test, in the next farm version</td></tr>
+</table>
+
+<h2>What we leave</h2>
+<figure><img src="assets/2027-01-01/weknora-wiki.webp" alt="The wiki that WeKnora writes from the documents, and its map of links"><figcaption>The wiki it writes by itself, and the map of its links. Picture: WeKnora’s project page.</figcaption></figure>
+<ul>
+<li><b>The wiki and its map.</b> They are attractive, but the model works a long time for each document added, on a farm that a class shares.</li>
+<li><b>The shared server</b>, with its accounts and roles.</li>
+<li><b>An extra request to the model before each answer</b>, to rewrite the question. With 30 people, that is 30 more requests each time.</li>
+<li><b>The way it adds words to a search.</b> It knows Chinese and English, not French.</li>
+</ul>
+
+<h2>One question that decides what comes after</h2>
+<p>Do people attach <b>whole collections</b> of documents to a chat, or only <b>a few files</b>? I recommend we assume only files. Without an answer, that is what I build for. If a class does need a large collection (a year of course material, for example), tell me: the search for large collections then comes next.</p>
+
+<details><summary>Sources, and what was not checked</summary>
+<p>Read, not run: <a href="https://github.com/Tencent/WeKnora">WeKnora on GitHub</a>, its <a href="https://github.com/Tencent/WeKnora/security/advisories">security page</a> and its documentation. The whole study, with the files it quotes: <a href="../research/WEKNORA_2026-12-31.md">docs/research/WEKNORA_2026-12-31.md</a>. What we build from it: <a href="../plans/DOCUMENT_SEARCH_PLAN.md">docs/plans/DOCUMENT_SEARCH_PLAN.md</a>.</p>
+<p>Not checked: how good its answers are (it publishes no figure), and how it behaves in French.</p>
+</details>
+</main>
+</body>
+</html>

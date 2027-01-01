@@ -68,7 +68,7 @@ question 2 of the teaching plan.
 3. **Watch: objects**, and *the same one again*. *Done when:* a cup taken away and brought back keeps its number, eight times
    out of ten.
 4. **Listen to sound:** loudness, voice, beats, notes. *Done when:* a light follows the beat of a music.
-5. **Three ready graphs and a lesson each:** the pose game, a counter of objects on a table, a drawing led by the voice.
+5. **Three ready graphs and a lesson each:** the pose game, a counter of objects on a table, a drawing led by the voice. *The vision part: approved by the owner, 2027-01-01 (18:21), being built on the branch `vision-graphs`; the one led by the voice waits for step 4.*
 6. **The big experiment: follow an unknown object in space.** On the PRO 6000 only, nothing shipped.
    - (a) ~~[Metric6D](https://github.com/gaoxiang12/Metric6D): does it work here, at what speed?~~ **Yes** (2026-12-30): on a film drawn by Blender, where the true place is known, 1.2 mm and 1.1° in the middle, 29 to 40
      pictures a second, never lost ([RESULTS](../spike/RESULTS.md), [the note](../research/TRACKING_6DOF_2026-12-30.md)). Next: a real film from your ZED 2 with one of your printed objects and its 3D file.
