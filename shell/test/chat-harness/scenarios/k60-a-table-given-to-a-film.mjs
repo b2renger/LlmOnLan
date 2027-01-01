@@ -24,7 +24,7 @@ const paste = async (/** @type {any} */ h, /** @type {string} */ css, /** @type 
 const yes = async (/** @type {any} */ h) => { await h.sleep(300); await h.input.click('.chat-dialog-ok'); };
 const okOff = (/** @type {any} */ h) => h.eval(() => /** @type {any} */ (document.querySelector('.chat-dialog-ok')).disabled);
 /** One request to the film's own small server. @returns {Promise<{status: number, body: string}>} */
-const ask = (/** @type {string} */ url) => new Promise((ok, no) => { http.get(url, (r) => { let body = ''; r.setEncoding('utf8'); r.on('data', (d) => { body += d; }); r.on('end', () => ok({ status: r.statusCode || 0, body })); }).on('error', no); });
+const ask = (/** @type {string} */ url) => new Promise((ok, no) => { http.get(url, (r) => { let body = ''; r.setEncoding('utf8'); r.on('data', (d) => { body += d; }); r.on('end', () => ok({ status: r.statusCode || 0, body, key: (/desc="(\w+)"/.exec(String(r.headers['server-timing'] || '')) || [])[1] || '' })); }).on('error', no); });
 
 const LIST = '{"title":"Visiteurs","lang":"fr","width":1920,"height":1080,"style":"papier","palette":"mer","shots":[{"id":"01-a","name":"La porte","seconds":2,"ask":"La porte s\'ouvre."}]}';
 const SHOT = "export default (k) => ({ draw(g, t) { k.set(g, 'paysage', { cam: { x: 900 + t * 60, zoom: 1.05 } }); k.title(g, 'Visiteurs', { y: 90, size: 190 }); } });";
@@ -55,7 +55,7 @@ export default [
 
             // The film is made, and the table is its own.
             await h.input.click('#lolchat .film-make'); const made = await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 1 && s.tables.length === 1, 40000); const id = made.projectId; h.eq(kept(), [`${id}/table-1.json`]);
-            const origin = await h.eval(async (/** @type {string} */ p) => new URL((await window.lol.studio.serve(p)).url).origin, id); const page = await ask(`${origin}/lol-table/table-1.json`);
+            const origin = await h.eval(async (/** @type {string} */ p) => new URL((await window.lol.studio.serve(p)).url).origin, id); const page = await ask(`${origin}/lol-table/${(await ask(`${origin}/`)).key}/table-1.json`); h.eq((await ask(`${origin}/lol-table/table-1.json`)).status, 404, 'a page that has read its tables, or a program in it, has no key');
             h.eq([page.status, JSON.parse(page.body).columns.length, MARK.test(page.body)], [200, 3, false], 'no chart names a column yet: the film’s page has no cell');
 
             // In a shot's sentence: the lines are not saved before the answer; left there, they are.

@@ -14,6 +14,7 @@ import { mcpDoor, outputsDoor } from '../projects/bridge.mjs';
 import { EXAMPLES } from './examples/index.mjs';
 import { creativePresets } from '../graph/parts/creative.mjs';
 import { handed, modelSettings, PERSON_ONLY } from '../graph/person-only.mjs';
+import { forChat } from '../graph/publish.mjs';
 import { faceNamesIn, outcomeText } from './runbar.mjs';
 
 export { modelSettings, PERSON_ONLY };
@@ -22,6 +23,10 @@ export { modelSettings, PERSON_ONLY };
 
 const ok = (/** @type {any} */ v) => /** @type {ToolOut} */ ({ text: typeof v === 'string' ? v : JSON.stringify(v, null, 1) });
 const no = (/** @type {string} */ msg) => /** @type {ToolOut} */ ({ text: msg, isError: true });
+/** Beside a graph that is not published: asked to publish it, a model renamed it and said "C'est fait", and took the box's words for the only input (2026-12-31). */
+const PUBLISHING = 'Not published yet, and no tool here can do it. The person does it, in LOL Computer: open the graph, press Publish, turn Published on. Tell them so.';
+/** Only where a chat will have it as a tool: a graph that takes a picture is for a page. */
+const AS_TOOL = ' Then it is a tool: each call brings its own inputs, which stand in for the words in the boxes for that call only.';
 /** Open WebUI drops a tool call at 300 s (published.mjs WAIT_MS): a longer run is answered before, with what is done so far. */
 const RUN_WAIT_MS = 270 * 1000;
 /** A setting longer than this is cut for the model: a Document box holds up to 200,000 characters. Code is whole well before it. */
@@ -69,12 +74,26 @@ function graphOf(comp) {
   };
 }
 
-/** The ＋ menu's entries a model can add: a type, or a preset of one (its settings ride along). */
-function boxTypes() {
+/** The settings a model can give a box of `type`, by name; null when they are not known. @param {any} comp @param {string} type @returns {string[]|null} */
+function settingNames(comp, type) {
+  const spec = comp && comp.session ? comp.session().specs.get(type) : null;
+  return spec && spec.defaults ? Object.keys(modelSettings(type, spec.defaults()).kept) : null;
+}
+/** What a model asked for, without the names this box does not have: they were kept without a word, and a model went on for
+ * fifteen calls with a `format` that Collect calls `mode` (2026-12-31). @param {any} comp @param {string} type @param {any} s */
+function given(comp, type, s) {
+  const { kept, left } = fromModel(type, s); const names = settingNames(comp, type);
+  const odd = names ? Object.keys(kept).filter((k) => !names.includes(k)) : [];
+  for (const k of odd) delete kept[k];
+  return { kept, says: { ...(odd.length ? { not_settings: odd, settings_of_this_box: names } : {}), ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) } };
+}
+
+/** The ＋ menu's entries a model can add: a type, or a preset of one (its settings ride along). @param {any} [comp] */
+function boxTypes(comp) {
   const presets = new Map(creativePresets().map((p) => [p.id, p]));
   return EXAMPLES.map((ex) => {
     const pr = presets.get(ex.key);
-    return { type: ex.key, box: pr ? pr.type : ex.key, title: ex.title, what: ex.what, inputs: ex.inputs.map(([port, words]) => `${port}: ${words}`), output: ex.output };
+    return { type: ex.key, box: pr ? pr.type : ex.key, title: ex.title, what: ex.what, inputs: ex.inputs.map(([port, words]) => `${port}: ${words}`), output: ex.output, settings: (settingNames(comp, pr ? pr.type : ex.key) || []).join(', ') };
   });
 }
 
@@ -118,7 +137,7 @@ export async function runTool(name, args, gone) {
       const pub = new Map((published ? published.tools() : []).map((/** @type {any} */ x) => [x.id, { published: names(x) }]));
       // The one just built is not published yet: its page is written first, and must not guess the names.
       const next = openId && published ? published.proposed() : null;
-      if (next) pub.set(openId, { ifPublished: names(next) });
+      if (next) pub.set(openId, { ifPublished: names(next), publishing: PUBLISHING + (forChat(next) ? AS_TOOL : '') });
       return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId, ...pub.get(r.id) })));
     }
     case 'open_graph': {
@@ -133,7 +152,7 @@ export async function runTool(name, args, gone) {
     case 'read_graph':
       return comp.docId() ? ok(graphOf(comp)) : no('No graph is open. Use open_graph or new_graph.');
     case 'list_box_types':
-      return ok(boxTypes());
+      return ok(boxTypes(comp));
     case 'add_box': {
       if (!comp.docId()) return no('No graph is open. Use open_graph or new_graph.');
       const key = String(a.type || '');
@@ -146,9 +165,9 @@ export async function runTool(name, args, gone) {
       if (!id) return no(`The ${key} box could not be placed.`);
       const preset = creativePresets().find((p) => p.id === key);
       if (preset) comp.setSettings(id, preset.settings);
-      const { kept, left } = fromModel(entry.box, a.settings);
+      const { kept, says } = given(comp, entry.box, a.settings);
       if (Object.keys(kept).length) comp.setSettings(id, kept);
-      return ok({ id, type: entry.box, preset: preset ? key : null, ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
+      return ok({ id, type: entry.box, preset: preset ? key : null, ...says });
     }
     case 'connect_boxes': {
       const d = comp.doc();
@@ -175,9 +194,9 @@ export async function runTool(name, args, gone) {
       const box = comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id);
       if (!box) return no(`No box ${a.id} in the open graph.`);
       if (!a.settings || typeof a.settings !== 'object') return no('settings must be an object.');
-      const { kept, left } = fromModel(box.type, a.settings);
+      const { kept, says } = given(comp, box.type, a.settings);
       if (Object.keys(kept).length) comp.setSettings(String(a.id), kept);
-      return ok({ id: a.id, settings: told(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings), ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
+      return ok({ id: a.id, settings: told(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings), ...says });
     }
     // What a model built wrong, it takes back (COMPUTER_BACKEND_PLAN step 1). Undo in the Computer brings a box or an arrow back.
     case 'remove_box': {

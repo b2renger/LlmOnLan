@@ -283,7 +283,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 ### With the client's release after v0.2.38, by their tutorials
 *They join T18 when it is out.* What only you can say, on the way:
 - **63, a command of the agent**. **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
-  Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: before a command*. Ask it again and say **No**: it goes on without it, or says it cannot.
+  Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: after a command*, and just under it the version from before. Ask it again and say **No**: it goes on without it, or says it cannot.
   *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
 - **64, words in fields** (your Mac, no farm needed once a film is there). Open a film, click a shot, and type over a word under **Words on screen**. Expected: the film stops on that shot with the new word, in a second or two; the word is still there after a change of style.
   Then click a shot made by ComfyQ or by Blender, and type a title in its empty field, with a smaller line under it. Expected: both are over the picture, at the bottom left, and you read them without an effort; they stay when the picture is made again.
@@ -296,9 +296,9 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   *Only you can say:* is the form clear, and is the title worth the wait beside one drawn by the film?
 - **68, your school's colours** (your Mac, 5 minutes). Open a film, **Your colours…**, and give the five of the school's guide. Expected: the film is drawn again with them at once, in each style.
   *Only you can say:* is it still your school's look in the eight styles, *Neon* and *Two-ink print* among them?
-- **69, a ready-made film** (your Mac, 10 minutes, no farm needed). Under **Or start from one of ours, and change its words**, press a picture, and type your own words in each shot. Expected: the film shows them at once, and nothing of the example is left at the end.
+- **69, a ready-made film** (your Mac, 10 minutes, no farm needed). Under **Or start from one of ours, and change its words**, press a picture, and type your own words in each shot. Expected: the film shows them at once, and no word of the example is left at the end. Its drawings stay as they are: **Redo this shot** changes them, and that needs the farm.
   *Only you can say:* which of the six would you really use? What subject is missing?
-- **70, the agent's memory** (your Mac, 10 minutes). In a project of LOL Vibe where you have worked for a while, click the ring beside **Send**, then **Compact now**. Expected: in a minute or less, a line under the last reply with two figures, the second much smaller; **What it kept** opens the summary. Then ask for something you had said at the beginning, and for a change to the page. Expected: it knows, and changes the right file.
+- **70, the agent's memory** (your Mac, 10 minutes). In a project of LOL Vibe, after ten messages or so, without closing LlmOnLan and without working in another project meanwhile (both empty the agent's memory), click the ring beside **Send**, then **Compact now**. Expected: in a minute or less, a line under the last reply with two figures, the second much smaller; **What it kept** opens the summary. Then ask for something you had said at the beginning, and for a change to the page. Expected: it knows, and changes the right file.
   *Only you can say:* is the summary what you would have kept? Do you understand the card without help, and did you see the ring before you were told of it?
 
 ### With farm-v0.0.74, when somebody has the computer for it
@@ -306,7 +306,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 **Strata with a long context, on a real card of 8 or 12 GB** (10 minutes once Strata serves)
 1. The panel, **Strata**: *Context per person* 128k, *People at once* 1, **Apply**. Expected: it serves again within two minutes.
 2. In LOL Chat, paste a long document (a hundred pages) and ask for one detail of its first page. Expected: the first word within half a minute, and the right detail.
-3. The same with 2 people. Expected: slower, a minute or two, and the panel had said so.
+3. The same with 2 people. Expected: slower, a minute or two; on a card of 8 GB, the panel had said so.
 
 **Get started on a real card** (the new Farm app on this computer or on a Spark, with nobody else connected; 10 minutes of yours, and the download)
 1. Open the panel. Expected: **Get started** on top, three models. On this computer: General for 32 people, Code for 48, Fast for 48. On a Spark: 4, 1 or 2, 16. A model that is there already says *Already on this computer*.

@@ -44,6 +44,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
+  ofTable: (/** @type {string} */ f) => `${f} a été fait avec un tableau de la personne : aucun programme ne le montre. Son plan est une ligne de film.json, avec "file", et rien d'autre.`,
   plain: (/** @type {string} */ f) => `cut: true enlève un fond uni, et celui de ${f} ne l'est pas : montre l'image entière, ou demande une image sur fond uni.`,
 } : {
   play: 'Play', pause: 'Pause', time: 'Moment of the film', sheet: 'Contact sheet', back: 'Back to the film', make: 'Make the film (.mp4)', stop: 'Stop',
@@ -65,6 +66,7 @@ const say = FR ? {
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
+  ofTable: (/** @type {string} */ f) => `${f} was made of a table of the person's: no program shows it. Its shot is a line of film.json, with "file", and nothing else.`,
   plain: (/** @type {string} */ f) => `cut: true takes away a plain ground, and the one of ${f} is not: show the whole picture, or ask for one on a plain ground.`,
 };
 const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',') : t.toFixed(1)} s`;
@@ -84,7 +86,7 @@ export const blackAt = (t, seconds, black) => (black > 0 ? prog(t, seconds - 0.0
 export function darken(g, p) { if (!p) return; for (let i = 0; i < 40; i += 1) g.restore(); g.resetTransform(); g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.globalAlpha = p; g.fillStyle = '#000000'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 const bytes = async (/** @type {string} */ file) => {
   const r = await fetch(file).catch(() => null);
-  if (!r || !r.ok) throw new Error(say.gone(file));
+  if (!r || !r.ok) throw new Error(r && r.status === 403 ? say.ofTable(file) : say.gone(file));
   return r.blob();
 };
 /**

@@ -224,8 +224,9 @@ export function install(app) {
       hideHint();
       if (!e || !e.dataTransfer) return;
       const files = filesIn(e.dataTransfer);
+      const table = app.filmTables && app.filmTables.took(Array.from(e.dataTransfer.files || []));      // tables, for a film (ui/film-tables.mjs), with pictures or without
       if (files.length) { e.preventDefault(); void route(files, { shift: !!e.shiftKey }); return; }
-      if (app.filmTables && app.filmTables.took(Array.from(e.dataTransfer.files || []))) return;      // a table, for a film (ui/film-tables.mjs)
+      if (table) return;
       // A file it does not take (a PDF, a Word or Excel file): the page's drop guard swallows it; say so.
       if (e.dataTransfer.files && e.dataTransfer.files.length) say(t('pictures.other'));
     });

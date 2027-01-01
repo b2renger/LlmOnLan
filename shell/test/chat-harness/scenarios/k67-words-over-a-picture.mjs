@@ -16,14 +16,14 @@ const fill = (/** @type {any} */ h, /** @type {string} */ css, /** @type {string
 const redrawn = async (/** @type {any} */ h, /** @type {() => Promise<any>} */ does) => { const n = (await st(h)).reloads; await does(); await h.waitFor((/** @type {number} */ x) => { const s = window.LolChat.debug.film.state(); return s.reloads > x && s.checked && !s.busy ? true : null; }, { timeout: 40000, args: [n] }); return st(h); };
 const OVER = '#lolchat .film-words .film-word';
 /** Real keys over what the field holds, a line at a time, then the field left. */
-const typeOver = async (/** @type {any} */ h, /** @type {string[]} */ ...lines) => { await h.input.click(OVER); await h.input.key('a', { ctrl: true }); await h.input.key('Delete'); for (const [i, l] of lines.entries()) { if (i) await h.input.key('Enter'); await h.input.type(l); } await h.input.key('Tab'); };
+export const typeOver = async (/** @type {any} */ h, /** @type {string[]} */ ...lines) => { await h.input.click(OVER); await h.input.key('a', { ctrl: true }); await h.input.key('Delete'); for (const [i, l] of lines.entries()) { if (i) await h.input.key('Enter'); await h.input.type(l); } await h.input.key('Tab'); };
 const line = async (/** @type {any} */ h, /** @type {number} */ n) => { const s = (await st(h)).film.shots[n]; return [s.words, s.wordsByHand]; };
 const asked = async (/** @type {any} */ h) => [await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length), (await h.mock.log({})).filter((/** @type {any} */ x) => x.method === 'POST').length];
-/** What the film's page answers to one message of the panel's. @param {any} h @param {any} m @param {string} key */
-const page = (h, m, key) => h.eval(async (/** @type {any} */ msg, /** @type {string} */ k) => {
+/** What the film's page answers to one message of the panel's, as a sum, and whether it says that a table is in that picture. @param {any} h @param {any} m @param {string} key */
+export const page = (h, m, key) => h.eval(async (/** @type {any} */ msg, /** @type {string} */ k) => {
     const w = /** @type {any} */ (document.querySelector('#lolchat .film-page')).contentWindow; const got = await new Promise((done) => { const on = (/** @type {any} */ e) => { if (e.source === w && e.data && e.data.lolFilm && e.data.lolFilm[k]) { removeEventListener('message', on); done(e.data.lolFilm[k]); } }; addEventListener('message', on); w.postMessage({ lolMotion: msg }, '*'); setTimeout(done, 20000, null); });
     if (!got) return null; const sum = async (/** @type {any} */ b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).join('.');
-    return got.files ? Promise.all(got.files.map(sum)) : sum(new TextEncoder().encode(got.url));
+    return got.files ? Promise.all(got.files.map(sum)) : `${await sum(new TextEncoder().encode(got.url))}${got.chart ? ' of a table' : ''}`;
 }, m, key);
 /** Its picture as a person sees it, as the look gets it, and the pictures another program is given. */
 const seen = async (/** @type {any} */ h) => ({ still: await page(h, { still: { n: 901, by: 0, at: 1.5 } }, 'still'), look: await page(h, { sheet: { n: 902, first: 1, times: [1.5] } }, 'sheet'), given: await page(h, { shoot: { n: 903, id: '01-market', what: 'pictures' } }, 'shot') });

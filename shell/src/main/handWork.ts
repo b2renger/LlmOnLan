@@ -41,6 +41,8 @@ export interface HandDeps {
     find?: (app: HandApp) => string | null;
     /** Opens the app's own window on a file. */
     show?: (cli: string, app: HandApp, file: string) => ChildProcess;
+    /** The files made of a person's table (tables.ts): is there one in this folder of a film, and: this one is. */
+    tables?: { seen: (projectId: string, under: string) => boolean; mark: (bytes: Buffer) => void };
     everyMs?: number;
     platform?: NodeJS.Platform;
 }
@@ -153,6 +155,8 @@ export function createHandWork(deps: HandDeps) {
         const dir = SHOT.test(shotId) ? await deps.folder(projectId) : null; if (!dir) return no('E_ARGS', 'no such shot');
         const at = path.join(dir, 'shots', shotId); return straight(dir, at) ? at : LINK;
     };
+    /** The shot as a film, and what EffectCraft makes of it, show the table that a file of its folder was made of: they are marked too (tables.ts). */
+    const tabled = (projectId: string, dir: string, bytes: () => Buffer) => { if (deps.tables && deps.tables.seen(projectId, path.join('shots', path.basename(dir)))) deps.tables.mark(bytes()); };
     const known = (): Record<string, string[]> => { try { return JSON.parse(fs.readFileSync(deps.memory, 'utf8')) as Record<string, string[]>; } catch { return {}; } };
     /** The work is the person's as it is now: what it names elsewhere on this computer may be read. */
     function trust(app: HandApp, file: string): void {
@@ -212,7 +216,7 @@ export function createHandWork(deps: HandDeps) {
                     if (comp === undefined) throw new Error('no composition in effect.ecproj');
                     await run(cli, ['render', '--project', file, '--comp', String(comp), '--out', out, '--format', 'h264', '--audio', 'off'], dir);
                 } else await run(cli, ['webp', '--out', out, file], dir);
-                await put(out, path.join(dir, w.gives)); fs.utimesSync(path.join(dir, w.gives), at / 1000, at / 1000);
+                if (app === 'effectcraft') tabled(projectId, dir, () => fs.readFileSync(out)); await put(out, path.join(dir, w.gives)); fs.utimesSync(path.join(dir, w.gives), at / 1000, at / 1000);
             });
             seen.set(file, stamp(dir, app)); unkept(filmOf(dir), [`shots/*/${WORK.effectcraft.gives}`, `shots/*/${WORK.anicraft.gives}`]);
             deps.emit({ projectId, shotId, app, state: 'done' });
@@ -247,7 +251,7 @@ export function createHandWork(deps: HandDeps) {
         async base(projectId: string, shotId: string, film: Uint8Array): Promise<Answer> {
             const dir = await place(projectId, shotId); if (typeof dir !== 'string') return dir;
             if (film.length < 100 || film.length > MOST || Buffer.from(film.subarray(4, 8)).toString('latin1') !== 'ftyp') return no('E_ARGS', 'not an .mp4');
-            try { fs.mkdirSync(dir, { recursive: true }); await inTemp(async (tmp) => { const f = path.join(tmp, 'shot.mp4'); fs.writeFileSync(f, film); await put(f, path.join(dir, 'shot.mp4')); }); unkept(filmOf(dir), [`shots/${shotId}/shot.mp4`]); return { ok: true }; } catch (e) { return no('E_IO', (e as Error).message); }
+            try { fs.mkdirSync(dir, { recursive: true }); await inTemp(async (tmp) => { const f = path.join(tmp, 'shot.mp4'); fs.writeFileSync(f, film); tabled(projectId, dir, () => Buffer.from(film)); await put(f, path.join(dir, 'shot.mp4')); }); unkept(filmOf(dir), [`shots/${shotId}/shot.mp4`]); return { ok: true }; } catch (e) { return no('E_IO', (e as Error).message); }
         },
         /** The shot in the program's window: its work as it was left, or a new one. */
         async open(projectId: string, shotId: string, app: HandApp, film: HandFilm, pictures: Uint8Array[] = []): Promise<Answer> {
