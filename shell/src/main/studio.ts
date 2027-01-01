@@ -1169,7 +1169,7 @@ export function createStudio(deps: StudioDeps) {
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet: press “Install the coding agent” in the panel beside this chat, then send again.');
             const stopsAtSend = stops; const offsAtSend = offs.get(idv.id);
             // Its folder of documents as it is now: what changed is read again. One that cannot be looked into holds up no message.
-            if (!turn) await deps.documents?.refresh(idv.id).catch((e) => console.warn('[studio] the folder of documents:', (e as NodeJS.ErrnoException).code || 'E_IO'));
+            if (!turn && deps.documents?.mark(idv.id)) await deps.documents.refresh(idv.id).catch((e) => console.warn('[studio] the folder of documents:', (e as NodeJS.ErrnoException).code || 'E_IO'));
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             if (rt?.compact) return err('E_BUSY', 'The agent is compacting its memory. Send your message when it is done, or press Stop.');
             // A page still being checked after the last reply: this turn will change it again.

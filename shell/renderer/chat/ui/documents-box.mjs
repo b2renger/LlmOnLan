@@ -7,8 +7,8 @@ import '../strings/documents.en.mjs';
 
 const size = (/** @type {number} */ n) => (n < 1e6 ? t('documents.kb', { n: Math.max(1, Math.round(n / 1e3)) }) : t('documents.mb', { n: (n / 1e6).toFixed(n < 1e7 ? 1 : 0) }));
 // Same-file literal keys (chat-lint rule 5).
-const WHY = { empty: 'documents.why_empty', big: 'documents.why_big', refused: 'documents.why_refused', slow: 'documents.why_slow', moved: 'documents.why_moved', disk: 'documents.why_disk', changing: 'documents.why_changing', pages: 'documents.why_pages' };
-const TROUBLE = { gone: 'documents.trouble_gone', huge: 'documents.trouble_huge', farm: 'documents.trouble_farm', key: 'documents.trouble_key', disk: 'documents.trouble_disk' };
+/** @type {Record<string, string>} */ const WHY = { empty: 'documents.why_empty', big: 'documents.why_big', refused: 'documents.why_refused', slow: 'documents.why_slow', moved: 'documents.why_moved', disk: 'documents.why_disk', changing: 'documents.why_changing', pages: 'documents.why_pages' };
+/** @type {Record<string, string>} */ const TROUBLE = { gone: 'documents.trouble_gone', huge: 'documents.trouble_huge', farm: 'documents.trouble_farm', key: 'documents.trouble_key', disk: 'documents.trouble_disk' };
 
 /** What a choice holds, in sentences. PURE. @param {any} c main's answer to `choose` @returns {string[]} */
 export function sheet(c) {
@@ -22,11 +22,10 @@ export function progress(f) {
   const n = f.files.filter((/** @type {any} */ x) => x.what === 'read').length; const all = f.files.length;
   if (f.reading) return t('documents.reading', { n, all, file: f.now || '…' });
   const said = f.stopped && f.files.some((/** @type {any} */ x) => x.what === 'waits') ? t('documents.stopped', { n, all }) : t('documents.allRead', { n, all });
-  const trouble = TROUBLE[/** @type {keyof typeof TROUBLE} */ (f.trouble)];
-  return trouble ? `${said} ${t(trouble)}` : said;
+  return Object.hasOwn(TROUBLE, f.trouble) ? `${said} ${t(TROUBLE[f.trouble])}` : said;
 }
 /** @param {any} x a file of it */
-const became = (x) => { const why = WHY[/** @type {keyof typeof WHY} */ (x.why)]; return why ? t(why, { n: x.pages }) : x.what === 'read' ? t('documents.isRead') : t('documents.isWaiting'); };
+const became = (x) => (Object.hasOwn(WHY, x.why) ? t(WHY[x.why], { n: x.pages }) : x.what === 'read' ? t('documents.isRead') : t('documents.isWaiting'));
 
 /** @param {{door: any, make: (tag: string, cls: string, text?: string) => any, button: (label: string, cls: string, fn: () => void, tip?: string) => HTMLButtonElement}} o */
 export function createDocumentsBox({ door, make, button }) {
