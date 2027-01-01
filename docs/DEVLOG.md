@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:01), by day: **Show me and Ask in the Docs, for v0.2.40: what was checked**
+- **Show me** (COMPUTER_USE_PLAN steps 1 and 2): under a tutorial's step, a button that puts an orange ring round the real button, opens what has to be open first, or says what is missing. The ring goes with a press or Escape, and nothing is sent. In LOL Chat, which is Open WebUI, no ring: the tutorial's own picture. **102 places asked in the real client, all right** (from the tab and from the Docs' window). Tutorials 14 and 63 to 72 have theirs too; the rings of the film and project tutorials are still to be compared with their pictures.
+- **Ask** (step 3, with sentence A in privacy.md): the question and the tutorials' text go to the farm's model, which gives back a tutorial and a step, or none. The bar was 16 of 20 tutorials, 14 of 20 steps, 4 of 5 questions without an answer. **Qwen4: 19, 16 and 5 (2.3 to 2.7 s). Muse Glimmer 1.5: 17, 15 and 5 (6.1 s).** Twice the same at temperature 0.
+- **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
+- **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
+
 ## 2027-01-01: two graphs that show how a computer sees a picture
 
 The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):

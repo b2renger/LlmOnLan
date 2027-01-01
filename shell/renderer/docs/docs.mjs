@@ -53,8 +53,7 @@ export function mountDocs(host, o) {
       void put(q).catch((e) => ({ error: String((e && e.message) || e), at: null })).then(({ at, error }) => {
         b.disabled = false; if (search.value.trim() !== q) { tell(''); return; }   // another question is being written: this answer is late
         if (error || !at) { tell(error || `No tutorial answers “${q}”.`); return; }
-        search.value = ''; root.classList.remove('is-searching'); open(at.id, at.step);
-        tell(`“${q}”: ${at.step ? `step ${at.step} of this tutorial` : 'this tutorial'}. The farm’s model chose it, and it can be wrong.`);
+        search.value = ''; root.classList.remove('is-searching'); open(at.id, at.step, `“${q}”: ${at.step ? `step ${at.step} of this tutorial` : 'this tutorial'}. The farm’s model chose it, and it can be wrong.`);
       });
     });
     b.title = 'Your question and the text of these tutorials go to the farm’s model, which finds the right one. Nothing is kept.'; bar.append(b);
@@ -123,12 +122,16 @@ export function mountDocs(host, o) {
     kids.push(foot); page.replaceChildren(...kids);
   }
 
-  function open(/** @type {string} */ id, step = 0) {
-    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now); tell('');
+  function open(/** @type {string} */ id, step = 0, says = '') {
+    const t = TUTORIALS.find((x) => x.id === id); now = t ? t.id : ''; keep(now); tell(says);
     root.classList.toggle('is-first', !t);
     if (t) one(t); else first();
     page.scrollTop = 0; paintList();
-    const li = step ? page.querySelector(`.docs-steps > li:nth-child(${step})`) : null; if (li) { li.setAttribute('aria-current', 'step'); li.scrollIntoView({ block: 'center' }); }
+    const li = step ? page.querySelector(`.docs-steps > li:nth-child(${step})`) : null; if (li) {
+      // Again once the tutorial's picture is there: before, the page is too short to scroll, and the picture then pushes the step out of sight.
+      const look = () => li.scrollIntoView({ block: 'center' }); const img = page.querySelector('.docs-fig img');
+      li.setAttribute('aria-current', 'step'); look(); if (img) img.addEventListener('load', look, { once: true });
+    }
     const at = list.querySelector('[aria-current]'); if (at) at.scrollIntoView({ block: 'nearest' });
   }
   search.addEventListener('input', () => { tell(''); root.classList.toggle('is-searching', !!search.value.trim()); paintList(); });
