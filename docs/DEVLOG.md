@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (23:28), by day: **Export as an app, a Pull, the shared address: nine findings of the review, corrected** (branch `fix-export`, for v0.2.39)
+- **A sentence that was untrue:** the export said that the texts and pictures a graph was tried with stay here. Only a box that the page fills leaves empty. *Publish* does not propose an Image box that holds a picture, so that picture left, with the name of its file. The boxes are **not** emptied, for a graph may need a picture that does not change:
+  the sheet now names each Text and Image box that goes with what a person put in it, before anything is written. Tutorial 73 and [computer.md](context/computer.md) said the same untrue thing.
+- **A Pull that met one file held by another program** wrote the others, failed, and the next version recorded that half as the person's own work: a later Pull was refused for good, once that version was made. Each file that the Pull changes or takes away is now asked first, and the whole Pull is refused, by the name of the file. Windows may let a file be written that it does not let go: the two are asked each in its way (to write; to be renamed to itself).
+- **What `.gitignore` keeps out could leave twice more:** while another program held `.gitignore`, in the project or in a folder of it (the export stops now, with a sentence), and when its line and the file's name write an accent differently, as a Mac often does: in the export, and in the versions, so in a Push.
+- **The list of the files that stay** stopped at 300 without a word; it has them all. A file that the page names in other capitals went, and was also listed as staying.
+- **A folder of the project replaced by a link while the system's window was open** was copied from where it led: the list is made again after that window.
+- **The addresses of *Share on the LAN*:** their file is written beside itself and then put in its place. While another program holds it, the share says so and does not start: it gave a new address without a word, and wrote over those of the other projects.
+- **A project named *Con*, *Aux* or *Nul*:** Node makes that folder, and on Windows 11 `cmd` runs what is in it (not for *nul*), but the Explorer neither opens nor copies it, seen here. It is `con-app` now.
+- **Tests, each red on the code of before:** nine units; the Pull against a real git server, a file held by another program of Windows in the two ways, and one that may only be read (this one on a Mac too). `k69` has a picture of the person's in its third graph: the sheet names it, and the answers outside are the same as inside. `export-app`, `project-git`, `studio`, `docs` and three more files: 157 checks. Lint clean. `k69` and two of `k24` in a hidden window.
+- **The price of the whole list:** some 1.5 ms a file on this computer, busy: 0.5 s for 300 files, 4.5 s for 3,000, and the list is made three times for one export.
+- **Left:** a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses. `preview-ports.json` (the Preview's own numbers) is written as the shares' list was. A `.gitignore` held in a folder **inside** the project stops the export, not a version. Nothing was run on a Mac.
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.
