@@ -4614,6 +4614,38 @@ It did turn a teapot back on its feet at the end of turntable 3, and gave a miss
 **Not checked.** One style of eight, one model, one evening, three draws: a film more or less proves nothing. Still pictures: how a movement feels was judged by nobody. One reader for the count by eye; the one who ran the bench had let about five more shots pass, three of them the table's sentence.
 The checks that v0.2.39 got after `dcc24eb1` (the time to read, words over a picture) were not measured. Nothing compares this with v0.2.38. Two films made first are set apart (the folder's name told the agent that it was a bench). The graphics card, the sound, the `.mp4` and the film's page outside the client were not tried here.
 
+## LOL Motion: the films' bench again (2027-01-01, 07:11 to 09:17, Qwen4 on Basalt, spark-59f9): about twice as many shots that can be shown
+
+The same four requests as above, word for word, three films each, with the code of v0.2.40 (branch `next-240` at `34ee7b33`: v0.2.39 and what waits behind it). The same Spark, the same runner, the same form.
+
+**How they were judged.** Last night's twelve films and these twelve, mixed under numbers that say nothing ([mix.cjs](runs/motion/again/mix.cjs)), read by two agents apart, one from film 1 to 24, the other from 24 to 1. Neither knew that there were two versions. One question a shot: *could a teacher show this shot to their class as it is?*
+So one strictness for both versions. It is harder than last night's reader, who kept 18 of the same 44. They agree on 80 shots of 88 ([their words](runs/motion/again/reader-A.txt), [and](runs/motion/again/reader-B.txt); [count.cjs](runs/motion/again/count.cjs)).
+
+| Shots that can be shown, reader A, reader B | Last night | Again | Kept by both, last night | Kept by both, again |
+|---|---|---|---|---|
+| The table | 5, 5 of 9 | **7, 8 of 9** | 5 | 7 |
+| The turntable | 4, 2 of 11 | **6, 9 of 10** | 2 | 6 |
+| The poem | 2, 1 of 14 | **6, 6 of 13** | 1 | 6 |
+| The egg | 3, 3 of 10 | 4, 3 of 12 | 3 | 3 |
+| **All** | **14, 11 of 44** | **23, 26 of 44** | **11** | **22** |
+
+- **Could it be luck?** The share of good shots in a film goes up by 0.27. If last night's films and these are dealt again at random inside each request, in all the 160,000 ways, 1.5 % of them give as much. Three films a request are few all the same.
+- **The false sentence is gone:** October had the total of two years in three films of three; it has its own figure, 2 876, in three of three, and the total is a sentence apart.
+- **The teapot turns:** in one film the spout and the handle go round the pot; in one it is seen from above, and the readers do not agree on it (a teapot, or an eye); in one it is still squashed to a blade.
+- **The wait is shorter:** a film is finished after 4 min 38 (the median; 396 s last night), and the three of the egg after 6 to 8 minutes in place of 16 and more. The Spark was not used by the same people at the two moments: do not read it as a measure of the code.
+- **Every word asked for is there** (24 texts of 24), nothing was broken, no film ended with a fault said by the check.
+
+**What is still wrong, and whose it is:**
+1. **The hand of the egg:** a black club, a red dome, a blob cut by the edge. The kit has no hand, and the model cannot draw one from outlines.
+2. **The morning light is a solid bar** in the three poems (and in two of last night's): the kit could draw a ray that is seen through, and the guide did not say so. It does now: the same poem asked three times again with the corrected guide, and looked at: the ray is seen through, three times of three.
+3. **The pencil "rolls" standing on its tip,** or is yellow on yellow.
+4. A title's paper over somebody's head, once; a second line of text over windows, once.
+
+**A thing lost in the colour behind it: the second rule, read once on these films** (the plan's [rule.md](runs/motion/seen/rule.md): a distance of 3, 22 % of the outline), against what the readers wrote. Shots where one of them speaks of a thing lost, pale or melted in its ground: 8. The rule names 4 of them, and **none of the 22 good ones**.
+The mark was 7 found of 10 and at most 2 good ones named: **not met, for the second time.** It never cries for nothing, and misses half. [FILM_THINGS_SEEN_PLAN](../plans/FILM_THINGS_SEEN_PLAN.md) stays stopped.
+
+**Not checked:** how a movement feels (still pictures), the seven other styles, another model, a graphics card.
+
 ## 2027-01-01, by night: does a window leave fewer faults than reading again? Begun: twenty pages made and read again, the window tried on 2
 
 The first step of [VIBE_BROWSER_PLAN](../plans/VIBE_BROWSER_PLAN.md): it decides whether LOL Vibe's agent gets a window to try its pages in. Twenty requests like a class's (13 in French, 7 in English), a list of what must work
@@ -4745,5 +4777,5 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 - **The look:** two libraries side by side, seven shots at two moments in the eight styles, 112 pictures: 104 the same point for point, the words and the chart in neon among them. The eight others are neon. The town: 0.04 % of its points differ, by 3 of 255 at most at one moment, by 13 at the other (0.001 % by more than 2); on average 0.0003. The worst of all: 35, on one row of points at the foot of a cloud, half covered by the line either way. The town, the sea and the classroom looked at whole, 1920 points wide, before and after: I see no difference. Fifteen typefaces (four of them shining too), and the film upright, square and small: at most 119 points in two million, or 1,092 for the upright town, 14 at most by more than 2.
 - **A film's page, from its opening to *checked*:** the three shots as a film of 12 s: 33.4 and 33.6 s before, 1.4 and 1.4 s now. The film of the scenario `k51-b` (one shot of 2 s and a card): 8.4 and 8.8 s before, 0.44 and 0.45 s now. (The same film of three shots in `papier`: 0.7 s.)
 - **How many pictures that is:** the three shots: 37 drawn. One for the cover, 3 for the list, 24 looks of the check (4 to 10 a shot), 3 to see that a moment drawn again is the same picture, and 6 of the shot before, under a passage. Eight more only ask which words are there, and draw nothing. The film of `k51-b`: 13. A change of style opens the page once (read in `film-panel.mjs`), and the farm's model looks at nothing then.
-- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots. Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A. Nothing else was drawn for nothing in these films. One case was not measured: when a text is hard to read, the check throws away the looks of that shot and draws them all again, with a ground behind the text.
+- **Drawn for nothing:** the bare ground of the style, at each look, to know whether the shot draws anything at all. Now asked until something is seen, so once for most shots (that ground also covered what the last picture had left on the small canvas where two are compared: emptied before each look since 2027-01-01 10:00, or a good shot was accused of two pictures for one moment). Worth 4 % of that time in `papier` (0.70 to 0.67 s), 14 % in `argile`, 10 % in neon; the order was A B B A. Nothing else was drawn for nothing in these films. One case was not measured: when a text is hard to read, the check throws away the looks of that shot and draws them all again, with a ground behind the text.
 - **Not checked:** with a graphics card (not ours to use this morning), so neither its speed nor its look; a Mac; a school laptop. On a graphics card each sheet is a picture of 8 MB in its memory: why GitHub's Macs lose theirs in neon may be this, and nothing here shows it.

@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:02), by day: Neon settled, and two faults of ours that its check brought out: a model picked at the wrong moment was put back, and a good shot was accused
+- **Neon was the cause.** On `1c105a7e`, three of GitHub's Macs ran `k51-b` then `k51-d` in one client, 30 times (run 53115030032): **no loss of the graphics program in 30 runs, 46 in 51 before.** `k51-d`, 30 of 30.
+- **One `k51-b` of the 30 was red, for another reason.** The note left in it for that day said so: the look at the film had its picture, and an answer that could not be read. It had gone to another model of the farm than the one just picked.
+- **The model picked (since the first LOL Vibe, v0.2.38 has it):** the farm is seen again every four seconds, and the picker then reads the chat's record. A model picked during that read was put back to the one before; the chat's record kept the right one, and what was on screen, the next message and the film's look went to the other. Only from a chat's second pick on, and only on a farm that serves several models. The person's last pick now comes before the record while the chat is open (`model-picker.mjs`, 17 lines out, 13 in).
+  - Unit, new (`model-picker.test.mjs`): red on the code of before at the second pick, green now.
+  - Made again in the real client, the read slowed by 400 ms and the farm seen again just before the pick: on `1c105a7e` the picker shows *assistant, mock-code, assistant* and the look ends with the Mac's own line, `["film-look",false,"invalid"]`; now it stays on *mock-code*, and both looks are answered.
+- **The good shot accused (this morning's fault, in no release):** the whole run here on `1c105a7e` gave 529 of 530. Red: `k47-b`, *Shot “Good” gives two different pictures for the same moment*, 2 times in 2, and never in 94 runs before. The neon commit had also stopped painting the style's bare ground at each look of the check, as work for nothing. It was not for nothing: the small canvas where two pictures are compared is never emptied, and that ground covered what the last picture had left there. The canvas is now emptied before each look. The unit of that commit and its fourteen compared pictures could not see it: a whole run did.
+- `k51-b` now writes which model each look was asked of. `mac-one` asks the pair again on this commit, and `p1-errors`, `k38` and `k47-b`, 24 times each.
+- **Filed for v0.2.40, not touched here:** a model picked on LOL Motion's first page is replaced by one that is good at edits, as if the person had picked that one (`film-panel.mjs` ▸ `openFilm`; the Project panel does not do it). In the passage *tear*, the sheet that leaves may uncover a few points with nothing behind them at the right edge: read in the code, not looked at.
+
 ## 2027-01-01 (09:52), by day: **a shot as long as its voice lasts 3 seconds on another computer: why, and what it needs** (branch `leftovers`; nothing changed)
 
 - **Made to happen** without a window: the real share and the real `load()` of `lol-film.mjs`, a film of one shot with `sound: 'refs/voix-1.wav'` (6.24 s) and no `seconds`. Here the voice is there and decides the length. From the share the voice answers 404, and the shot gets 3 s.
@@ -28,12 +38,28 @@ commit so the history records that a feature was tested + documented before it w
 - **Not touched:** a folder of one accented letter before two slashes (`Mes modèles à\\bois.png`) is refused as another computer, in UTF-8 as in Windows-1252: an accent there can be read as a space.
 - **Checked:** `own-blend` 14 of 14, red on the script of before and with the repair of the names taken out; the real Blender on 15 models (the picture is inside the copy, with its size and colour); the 11 model kinds of `docs/spike/runs/blend-addresses`, 0 wrong. **Not run:** a Mac, where a wrong name may open another way; a file of a real old program; the whole units.
 
+## 2027-01-01 (09:46), by day: LOL Motion: a film in *Neon* took down the graphics program of GitHub's Mac, nearly each time; v0.2.39 gets the light drawing of neon
+
+- **On `fe4ee5d2`, the code that was to be offered:** GitHub's Macs ran the two corrected unit files 60 times of 60 and every unit 6 times of 6. The whole run there (53111052112): every unit green, **529 scenarios of 530**. Red: `k51-d`, a shot in 3D; the film said *The 3D of this computer has stopped for a few minutes*, and the scenario waits 25 seconds.
+- **Not by chance:** in the 34 logs kept of these Macs, `[Device] is lost` comes in 46 bursts: **in 46 of the 51 runs of `k51-b`, and in none of the 6,025 runs of other scenarios**. It runs just before, and most often passes all the same. That scenario ends with the film in *Neon*. After such a loss Chromium may refuse 3D to the film's page for two minutes, as the library says it does (`lol-shapes.mjs` ▸ `rests`).
+- **What is heavy there:** one picture of a town in neon is 272 glows, each drawn on two sheets as large as the whole picture. That was known as slow, and corrected for v0.2.40 (`a22ad13a`). The sheets are now as large as the glow: 272 whole pictures become 6.8. On this computer's card, 1920 × 1080, median: a town 1,354 to 76 ms, words 1,186 to 29, a chart 527 to 23.
+- **On `main` for v0.2.39:** that correction alone, with its unit (red on the drawing of before: 74 glows, 74 whole pictures; green now). Fourteen pictures compared with the card: 0.043 % of the points differ at most. v0.2.38 draws neon the old way.
+- **Whether it is the cause was asked of three of GitHub's Macs** (the answer, yes, is in the entry above): `k51-b` then `k51-d` in one client, 30 times. What counts is the losses in `k51-b`, which must be none, not its passing. `mac-one` can now run several scenarios in one client (names with a comma between them).
+
 ## 2027-01-01 (09:45), by day: **the line that says the agent's memory was shortened could be lost too** (branch `leftovers`, for v0.2.40)
 
 - **The same fault as `k65`** (07:13 today), in its other half: when dsh only shortens the long results it had read, the line under the reply was lost if the end of the reply was read first. A person should see it: the agent no longer has the whole of a file it read, and the line was written for that.
 - **Corrected a word of 07:13:** it said that nothing on stdout tells of a shortening. dsh's stdout carries every event of a session, `compaction/prune` too, one for each result. The plugin says one word for all of them, and for the summary when it follows at once.
 - **So that word now says for how many events it answers** (`of`, `agentMemory.ts`), and `studio.ts` takes as many from what is owed. The end of a reply waits two seconds at most, as for a summary.
 - **Checked:** `agent-memory` 14 of 14. Red on the code of before: the word 1.5 s late, and never told (the reply ended after 3 ms). The real dsh with a scripted model that reads three long files: 35,383 tokens to 15,565, one line, the end held 13 ms. With a word that answers for one event only, the reply waits 2 s and two units are red. **Not run:** the whole units, the harness.
+
+## 2027-01-01 (09:27), by day: LOL Motion: the films' bench again, about twice as many shots that can be shown
+
+- The four requests of the night, three films each, with v0.2.40's code (`34ee7b33`), on the same Spark: 07:11 to 09:17.
+- The night's twelve films and these twelve, mixed under numbers that say nothing, read by two agents who did not know that there were two versions. Shots that can be shown as they are: 14 and 11 of 44 for the night's, **23 and 26 of 44** for these; kept by both readers, 11 and **22**.
+- October has its own figure in three films of three. Still wrong: the hand of the egg, the pencil that rolls on its tip. The solid bar of light was the guide's fault (it did not say how): corrected on `next-240`, and seen through in the two poems asked again since.
+- FILM_THINGS_SEEN_PLAN's second rule, read once on these films: 4 of 8, no good shot named. Not met; the plan stays stopped.
+- Evidence: `docs/spike/runs/motion/again/` (the key, the readers' words, `count.cjs`), [RESULTS](spike/RESULTS.md).
 
 ## 2027-01-01 (09:21), by day: *Pull*, *Save* in the Code tab and a change by hand no longer write over each other's work (branch `pull-and-save`, for client v0.2.40)
 

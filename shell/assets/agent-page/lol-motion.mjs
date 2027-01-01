@@ -353,7 +353,8 @@ export async function film(o) {
   const sw = SMALL; const sh = Math.round(SMALL * H / W);
   const small = document.createElement('canvas'); small.width = sw; small.height = sh;
   const sg = /** @type {G} */ (small.getContext('2d', { willReadFrequently: true }));
-  const look = () => { sg.drawImage(work.c, 0, 0, sw, sh); return sg.getImageData(0, 0, sw, sh).data; };
+  /** The picture as it is, small. Emptied first: where a picture leaves a point bare, the one before would show, and the same moment would differ from itself. */
+  const look = () => { sg.clearRect(0, 0, sw, sh); sg.drawImage(work.c, 0, 0, sw, sh); return sg.getImageData(0, 0, sw, sh).data; };
   /** The share of the picture that changed, 0 to 1. @param {Uint8ClampedArray} a @param {Uint8ClampedArray} b */
   const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > MOVED || Math.abs(a[i + 1] - b[i + 1]) > MOVED || Math.abs(a[i + 2] - b[i + 2]) > MOVED) n += 1; return n / (a.length / 4); };
   const same = (/** @type {Uint8ClampedArray} */ a, /** @type {Uint8ClampedArray} */ b) => { for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false; return true; };
