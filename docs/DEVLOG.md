@@ -24,9 +24,9 @@ commit so the history records that a feature was tested + documented before it w
 ## 2027-01-02 (00:16), by night: **The check of a page says when a drawing has no place** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 2, for v0.2.39)
 - **Why:** a canvas that is given `NaN` draws nothing, and the browser says nothing. Five sketches of 2027-01-01 had no ball, and no line under the reply.
 - **What a person sees:** *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."*, in the list that exists, with **Try to fix the errors**. The page they look at is not touched; nothing goes to the agent without their press.
-- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 566 other pages (films, older sketches, the repository's own).
-- **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. The line named is the project's, never p5's.
-- **Tests:** four units, each red on the code before, two cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 483 other pages (films, older sketches, the repository's own). A page that still loads p5 from a site is still not checked.
+- **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. Two false lines were found by thinking, not by the pages, and corrected: a place that comes from data the check does not load, and a drawing that waits for the mouse. The line named is the project's, never p5's.
+- **Tests:** six units, each red on the code before, four cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
 
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 

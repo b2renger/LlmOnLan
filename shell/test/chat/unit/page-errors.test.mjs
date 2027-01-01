@@ -102,11 +102,12 @@ export default (/** @type {any} */ test) => {
   // VIBE_P5_PLAN step 2: what the check's window looks at, on stand-ins for the browser's classes and its clock.
   const canvas = () => {
     /** @type {any} */ const page = vm.createContext({ Error, console }); let beat = () => {};
-    page.window = page; page.setInterval = (/** @type {() => void} */ f) => { beat = f; };
+    page.window = page; page.setInterval = (/** @type {() => void} */ f) => { beat = f; }; page.innerWidth = 640; page.innerHeight = 400;
+    page.document = { dispatchEvent: (/** @type {any} */ e) => { page.heard.push(e.type); page.mouse?.(e); } }; page.heard = []; page.PointerEvent = page.MouseEvent = class { constructor(/** @type {string} */ type, /** @type {any} */ o) { this.type = type; Object.assign(this, o); } };
     vm.runInContext('class CanvasRenderingContext2D {} ; class OffscreenCanvasRenderingContext2D {} ; class Path2D {}; const did = [];'
       + 'for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D, Path2D]) for (const n of ["arc", "fillRect", "fillText", "drawImage", "translate", "setTransform", "lineTo", "clearRect"]) C.prototype[n] = function (...a) { did.push([n, ...a]); return n; };'
       + `(${watchDrawings})(); const g = new CanvasRenderingContext2D();`, page);
-    return { run: (/** @type {string} */ code) => vm.runInContext(code, page), lost: () => vm.runInContext('__lolLost()', page), wait: (/** @type {number} */ quarters) => { for (let i = 0; i < quarters; i += 1) beat(); } };
+    return { page, run: (/** @type {string} */ code) => vm.runInContext(code, page), lost: () => vm.runInContext('__lolLost()', page), wait: (/** @type {number} */ quarters) => { for (let i = 0; i < quarters; i += 1) beat(); } };
   };
 
   test('a canvas given a value that is not a number: seen, and the drawing goes on as it was asked', () => {
@@ -123,6 +124,19 @@ export default (/** @type {any} */ test) => {
     const first = canvas(); first.run('g.arc(NaN, 0, 1, 0, 6)'); for (let i = 0; i < 16; i += 1) { first.wait(1); first.run('g.arc(1, 0, 1, 0, 6)'); } assert.equal(first.lost(), null, 'right since');
     const always = canvas(); for (let i = 0; i < 16; i += 1) { always.run('g.arc(5, 5, 1, 0, 6); g.arc(NaN, 0, 1, 0, 6)'); always.wait(1); } assert.ok(always.lost());
     const other = canvas(); other.run('const h = new CanvasRenderingContext2D(); h.arc(NaN, 0, 1, 0, 6)'); for (let i = 0; i < 16; i += 1) { other.wait(1); other.run('g.arc(1, 0, 1, 0, 6)'); } assert.ok(other.lost(), 'a still canvas beside one that moves');
+  });
+
+  test('a drawing that waits for the mouse: the mouse is said to have moved once, only when something is missing; then nothing is said', () => {
+    const c = canvas(); c.run('let x;'); c.page.mouse = (/** @type {any} */ e) => { c.run(`x = ${e.clientX}`); };
+    for (let i = 0; i < 16; i += 1) { c.run('g.arc(x, 5, 1, 0, 6)'); c.wait(1); }
+    assert.deepEqual([...c.page.heard], ['pointermove', 'mousemove']); assert.equal(c.lost(), null);
+    const fine = canvas(); for (let i = 0; i < 16; i += 1) { fine.run('g.arc(1, 5, 1, 0, 6)'); fine.wait(1); } assert.deepEqual([...fine.page.heard], [], 'a page with nothing missing hears nothing');
+  });
+
+  test('a value that is not a number is not said of a page that was not checked, nor of one whose data was not loaded here', () => {
+    const lost = { at: 'sketch.js:24', moved: false };
+    assert.deepEqual(summarise(seen({ lost })).lost, lost);
+    for (const o of [{ reached: true }, { outsideCode: 'cdn.jsdelivr.net' }, { consoleErrors: ['Web page caused context loss and was blocked'] }]) assert.equal('lost' in summarise(seen({ lost, ...o })), false, JSON.stringify(o));
   });
 
   test('the line named is the project\'s own, not its library\'s', () => {

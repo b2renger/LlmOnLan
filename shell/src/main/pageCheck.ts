@@ -30,7 +30,8 @@ export interface PageCheck {
  * Put in the page before its own scripts, in the check's window only, never in the page a person sees (VIBE_P5_PLAN step 2): each call of a 2D
  * canvas that draws or moves is looked at, then made as it was asked. `window.__lolLost()` gives the first one that was given a value which is
  * not a number, and its stack: only when that canvas was still given one in the last second it drew, or drew at once and no more. (A page whose first
- * picture alone has no time yet, or no size, is a page that works.) Sent as its own text: it uses nothing from outside itself.
+ * picture alone has no time yet, or no size, is a page that works.) A drawing may also wait for the mouse: after 2.5 s, and only when there is such a
+ * value, the mouse is said to have moved over that canvas, once. Sent as its own text: it uses nothing from outside itself.
  */
 export function watchDrawings(): void {
     // Which of its arguments must be numbers: from, to. An argument left out is the browser's own error, seen in the console.
@@ -39,8 +40,13 @@ export function watchDrawings(): void {
         quadraticCurveTo: [0, 4], bezierCurveTo: [0, 6], fillText: [1, 3], strokeText: [1, 3], drawImage: [1, 9], translate: [0, 2], rotate: [0, 1], scale: [0, 2], transform: [0, 6],
     };
     const MOVES = ['translate', 'rotate', 'scale', 'transform'];
-    let tick = 0; setInterval(() => { tick += 1; }, 250);
     const drew = new WeakMap<object, number>(); const bad: { what: object; name: string; stack: string; tick: number }[] = [];
+    const now = () => bad.find((x) => (drew.get(x.what) as number) - x.tick <= 4);
+    let tick = 0; setInterval(() => {
+        tick += 1; const b = tick === 10 && now(); if (!b) return;
+        const canvas = (b.what as CanvasRenderingContext2D).canvas; const over = canvas && canvas.isConnected ? canvas : document; const where = { bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2 };
+        over.dispatchEvent(new PointerEvent('pointermove', where)); over.dispatchEvent(new MouseEvent('mousemove', where));
+    }, 250);
     for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D, Path2D]) {
         const proto = C.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
         for (const [name, [from, to]] of Object.entries(NUMBERS)) {
@@ -58,7 +64,7 @@ export function watchDrawings(): void {
             };
         }
     }
-    Object.defineProperty(window, '__lolLost', { value: () => { const b = bad.find((x) => (drew.get(x.what) as number) - x.tick <= 4); return b ? { stack: b.stack, moved: MOVES.includes(b.name) } : null; } });
+    Object.defineProperty(window, '__lolLost', { value: () => { const b = now(); return b ? { stack: b.stack, moved: MOVES.includes(b.name) } : null; } });
 }
 
 /** PURE: the line of the project's own code in a stack: not a library's (vendor/, lib/, *.min.js, p5.js, and LlmOnLan's own lol-*.mjs), unless there is nothing else. */
@@ -117,9 +123,9 @@ export function sourceOf(sourceId: string, origin: string, line: number): string
 /**
  * PURE: the result from what a run saw. Console errors are kept in order, the same line once; "Failed to load
  * resource" lines are left to the 404 list (they repeat it); the network errors a cancelled request causes are the
- * check's own, dropped when one was cancelled.
+ * check's own, dropped when one was cancelled. A value that is not a number is not said then either: it may be the data that did not come.
  */
-export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean }): PageCheck {
+export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean; lost?: PageCheck['lost'] }): PageCheck {
     const reachedHosts = (seen.reachedHosts || []).slice(0, 3);
     if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, reachedHosts, stalled: false };
     // Chromium's own words (webgl_rendering_context_base.cc), logged by three.js. What the page throws after them comes of it: no error of the page's.
@@ -142,7 +148,7 @@ export function summarise(seen: { consoleErrors: string[]; notFound: string[]; f
     for (const f of seen.failures) add(f);
     let total = 0;
     const capped = out.filter((l) => (total += l.length) <= MAX_TEXT);
-    return { errors: capped, outside: null, reached: seen.reached, reachedHosts, stalled: seen.stalled };
+    return { errors: capped, outside: null, reached: seen.reached, reachedHosts, stalled: seen.stalled, ...(seen.lost && !seen.reached ? { lost: seen.lost } : {}) };
 }
 
 /**
@@ -270,8 +276,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
             // A renderer stuck in a loop may not go with destroy() alone: end it first.
             if (stalled) { try { wc.forcefullyCrashRenderer(); } catch { /* already gone */ } }
             try { win.destroy(); } catch { /* already gone */ }
-            const seen = summarise({ consoleErrors, notFound, failures, outsideCode, reached, reachedHosts, stalled });
-            resolve(cancelled ? null : lost && !seen.outside && !seen.no3d ? { ...seen, lost } : seen);
+            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, reachedHosts, stalled, lost }));
         };
         const onAbort = () => end(true);
         o.signal?.addEventListener('abort', onAbort);

@@ -71,10 +71,10 @@ pages right when played are not fewer than today (the same 10 requests, both way
 |---|---|---|
 | the five sketches without a ball | 5 | **5**, each with its line |
 | the 70 right ones | 70 | **0** |
-| other 2D pages: the repository's 55, 471 of older benches, the 40 of step 1 | 566 | **0** |
+| other 2D pages: the repository's 55, 388 of older benches, the 40 of step 1 | 483 | **0** |
 
-**Kept.** Of the 18 wrong sketches the check now names 16. What differs from the plan: the sentence says *"a position or a size"*, because a radius can be the one that is not a number; a drawing **moved** by such a value has its own (*"…was moved, turned or resized by a value that is not a number, so it is not where it should be"*);
-and a first picture alone that has no time yet is not said. [RESULTS](../spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*.
+**Kept.** With the project's p5 beside them, the check now names 16 of the 18 wrong sketches. What differs from the plan: the sentence says *"a position or a size"*, because a radius can be the one that is not a number; a drawing **moved** by such a value has its own (*"…was moved, turned or resized by a value that is not a number, so it is not where it should be"*);
+and nothing is said of a first picture alone that has no time yet, of a page whose data was not loaded in the check, or of a drawing that waits for the mouse. [RESULTS](../spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*.
 
 ## What it does not do
 

@@ -8,7 +8,7 @@ LOL_CHECK_LISTEN=47123 env -u ELECTRON_RUN_AS_NODE shell/node_modules/electron/d
   docs/spike/ide/pictures/page-check.js docs/spike/ide/pictures/page-check-cases/*
 ```
 
-What each must give (2026-12-08, Electron 45.6.1, the first eight in one run, the process exiting by itself; 9 and 10 on 2027-01-02, Electron 45.7.0):
+What each must give (2026-12-08, Electron 45.6.1, the first eight in one run, the process exiting by itself; 9 to 12 on 2027-01-02, Electron 45.7.0):
 
 | Case | The page | Expected |
 |---|---|---|
@@ -22,3 +22,5 @@ What each must give (2026-12-08, Electron 45.6.1, the first eight in one run, th
 | 8-print | `window.print()` at load | nothing on the screen, not stalled, and the process exits (before the fix it held Electron's main process) |
 | 9-not-a-number | a dot whose `x` was never given a value | no error, `lost: { at: "dot.js:7", moved: false }` |
 | 10-first-picture-only | its first picture has no time yet (`draw()` called by hand) | no error, and no `lost` |
+| 11-data-from-elsewhere | the dot's place comes from a fetch to 127.0.0.1:47123 | no error, `reached: true`, and no `lost`: the value is missing here only |
+| 12-follows-the-mouse | the dot has no place until the mouse moves | no error, and no `lost` (the check says once that the mouse moved) |

@@ -194,11 +194,11 @@
   origin is *not checked* (no false errors); neither is one that the browser refused 3D to because the computer's graphics program had stopped (`no3d`, since v0.2.39); a cancelled data request or picture adds the line *"The check runs the
   page offline: what it gets from <host> was not loaded…"* (`reachedHosts`, the first three), a font or a stylesheet
   nothing (2026-12-09). **A 2D canvas given a value that is not a number** (`lost`, since v0.2.39, [VIBE_P5_PLAN](../plans/VIBE_P5_PLAN.md) step 2): the browser draws nothing then, and says nothing. In this window only, `watchDrawings` looks at the
-  calls that draw or move (`arc`, `fillRect`, `drawImage`, `translate`…) and notes the first one that is given `NaN`, with the project's own line (`lineOf`: never the library's); it is said only when it lasts, not for a first picture that has no time yet. The page a person sees is not touched. The result (`pageCheck`, after `done`) goes on the reply's record
+  calls that draw or move (`arc`, `fillRect`, `drawImage`, `translate`…) and notes the first one that is given `NaN`, with the project's own line (`lineOf`: never the library's); it is said only when it lasts, not for a first picture that has no time yet, nor for a page whose data the check did not load (`reached`), nor for a drawing that waits for the mouse (after 2.5 s, and only on a page with such a value, the window says once that the mouse moved). The page a person sees is not touched. The result (`pageCheck`, after `done`) goes on the reply's record
   (`message.pageErrors`, `projects/agent.mjs` `pageNote`; by `state/repo.mjs` `patchMessage`, as a pin and *Compact now*'s line: each adds its own to the message as it is then, and takes nothing away): a note under the reply, and on the newest reply **Try to fix
   the errors** (the owner's label), which sends them as the person's own message. Nothing reaches the agent without
   that click. Tests: `page-errors.test.mjs`, the studio's, the harness's `k32`, and `docs/spike/ide/pictures/page-check.js`
-  on `page-check-cases/` (ten pages with what each must give, 0 requests out). With *Plan first* on, the button's
+  on `page-check-cases/` (twelve pages with what each must give, 0 requests out). With *Plan first* on, the button's
   message is planned like any other (it is not *Go ahead*): the fix then needs Go ahead.
   **Stop** kills the runtime (its SDK cannot cancel a turn); a Stop that lands while a Send is still starting it (the
   old runtime's kill, the sandbox check: no turn yet) wins too, and that Send starts no turn (`studio.ts` `stops`,

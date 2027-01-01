@@ -4555,12 +4555,14 @@ On this computer, by the processor, with the code that ships (`pageCheck.ts`).
 | the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
 | the 70 right ones | 70 | **0** | **0** |
 | the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
-| other pages with a 2D canvas: 55 of this repository, 471 kept from older benches (78 films among them all, 286 older ball sketches that their own check passes) | 526 | **0** | not counted |
+| other pages with a 2D canvas, no two the same: 55 of this repository, 388 kept from older benches (78 films among them all, 216 older ball sketches that their own check passes) | 443 | **0** | not counted |
 
-- **Of the 18 wrong sketches the check now names 16** (11 before). The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
-- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts. Two cases are kept in `ide/pictures/page-check-cases/` (9 and 10).
+- **Of the 18 wrong sketches the check now names 16** (11 before), with the project's own p5 beside each. As they were written they load p5 from a site: such a page is still not checked, before and after. The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts.
+- **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
+  The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
 - **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
-- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
 
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
