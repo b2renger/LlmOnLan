@@ -941,7 +941,7 @@ function registerIpc(): void {
     const theProjects = () => path.join(resolveDataDir(), 'LOL Studio Projects');
     const documents = createDocuments({
         dataDir: resolveDataDir, home: app.getPath('home'), own: () => [app.getPath('userData'), theProjects()], reader: () => currentExtract,
-        there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } },
+        there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } }, graphs: () => !!clientDir && isInside(resolveDataDir(), clientDir),
         pick: async () => {
             if (!win || win.isDestroyed()) return null; const title = 'Choose the folder of documents';      // a Mac shows no title, but the message
             const r = await dialog.showOpenDialog(win, { title, message: title, buttonLabel: 'Choose this folder', properties: ['openDirectory'] }); return r.canceled ? null : r.filePaths[0] || null;

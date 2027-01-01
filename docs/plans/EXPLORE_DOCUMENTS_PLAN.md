@@ -175,6 +175,42 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 
 **I recommend C, once step 1 works.** Until you say yes, it is A.
 
+## Step 4, settled before the code
+
+*Also look in LOL Chat*, a switch in *Documents*. Written on 2027-01-01, before any of it was built. It is on a branch of its own: **it ships only after your yes to the sentence below.**
+
+**1. The switch.** In *Documents…* of a project, and in the sheet of an *Agent* box, under the folder or without one: *Also look in LOL Chat: my notes and my knowledge bases*. Off at first, one switch for each project and each box. LlmOnLan's own data folder holds it, under the same key as the folder. A graph holds a mark only (*this box looks in LOL Chat*): a copy, an import or another computer has the mark and not the switch, and the box says so and doesn't run. A program can't set it by MCP.
+
+**2. What the model gets.** The same two tools as for a folder, *search_documents* and *read_document*, which then look in LOL Chat too. It never sees a tool of Open WebUI, nor its description. A note or a file has a number of ours there; the model gives that number, and our code finds which note it is.
+
+**3. What leaves our program.** One list, in one place (`src/main/chatDoor.ts`), with its arguments written by us. I read each of them in the code of Open WebUI 0.14.3 (`tools/builtin.py`), whole:
+
+| Open WebUI's tool | What we send, and nothing else | Writes? | An event in the chat? |
+|---|---|---|---|
+| `search_notes` | The words, and for 5 results at most | No: it selects, and cuts 150 characters | None |
+| `manage_note` | `method: "view"`, and the note's id | **This tool can write** (*create*, *update*). *view* returns before both, and writes nothing | Only with `open`, which we never send; and through this door the events go nowhere |
+| `query_knowledge_files` | The words, and for 5 results at most | No: it searches the vectors. The words go to the farm's document search, as from LOL Chat | None |
+| `search_knowledge_files` | No words, for 50 results at most: the list | No | None |
+| `view_file` | The file's id, where to begin, 100,000 characters | No | None |
+
+Open WebUI has no tool that only reads a note whole. So a list of names was not enough, and `manage_note` is there with *view* written by us.
+
+**4. How it signs in.** As the client already does to read the person's settings (the row *Webview* of [the contract](../context/owui-contract.md)): the question is asked from Open WebUI's own page, inside LlmOnLan, which is signed in. No account, no key, nothing written.
+
+**5. When Open WebUI changes.** At the first use after each start, and when you switch it on, our code asks for the list of tools, and looks for the five names, our arguments, and *view*. One is missing: the switch goes off by itself and says it, *"this version of Open WebUI no longer gives its notes or its knowledge bases the way LlmOnLan asks"*. The folder goes on. Open WebUI still starting, or not answering, is another sentence, and the switch stays on. The same check is a script for each update of Open WebUI.
+
+**6. When nobody is there.** This door opens all your notes, not one folder that you chose. So a box looks in LOL Chat only when **you** run it (▶, *Run*, a *Button*). A schedule, a device, a page, a chat or a program gets the folder alone, and the answer says so; a box with no folder then stops, and says why. In LOL Vibe, a message that you put on a schedule is yours, and looks in LOL Chat.
+
+**7. What is kept.** Nothing of it is written in our data folder by this code, and it asks again each time. Two things keep a trace, and they are not new: the record of LOL Vibe's agent (what its tools answered, 30 days at most), which goes when you switch it off, as with *Forget this folder*; and what the model wrote in its answer. A box keeps the names of what it looked in, and no text.
+
+**8. What it costs.** At each question, Open WebUI also connects to every tool server of LOL Chat (ours, and those you added), because its door is made so. They learn nothing of the question.
+
+**The sentence for the privacy page, which I don't write there** before your yes:
+
+> When you switch on "Also look in LOL Chat" for a project of LOL Vibe or an Agent box of LOL Computer, LlmOnLan searches your notes and your knowledge bases in LOL Chat, on this computer, and changes nothing there. The names of the notes and files it finds, and the passages the model reads, go to the farm's model, and the words of each search go to the farm's document search. LOL Vibe's agent keeps what it read in its own record on this computer, until you switch it off, or 30 days.
+
+**Done when:** the six questions above asked in LOL Vibe, six right; the notes have the same dates before and after; a tool that writes is refused.
+
 ## What is not done
 
 - No search by meaning: every text would go to the farm in advance. LOL Chat's knowledge bases have it.

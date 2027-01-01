@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (22:56), by night: **Cline walked in the real VS Code: one step that no reading had found**
+- **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
+- **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
+- **The tutorial** is number 76, with its picture; the report's page of 21:57, which said to read each change "before you say yes", was corrected at 22:45.
+- **Not checked:** the panel on a real farm, a Mac, a farm really full.
+
+## 2027-01-01 (22:54), by day: **The folder of documents, corrected after its review** (branch `explore-notes`, for v0.2.39)
+
+A review of what is on main found nine faults in the folder of LOL Vibe and of the *Agent* box. Each was made to happen by a unit on main's code first (11 units, all red there), then corrected.
+
+- **A slide that has a title alone was lost**, and the model was told that its words are in no document. The same for a scanned page with a title only, and for the end of a title longer than 120 letters. Such a title is a passage of its own now. In the French bench, 9 titles of 4 documents were lost that way, and no question was about them: no miss came from it. Those documents' nine questions asked again on Qwen4: 9 right of 9.
+- **A stick or a network that goes while the folder is looked through** took away the text already read; files that waited were marked as failed for good. What the disk does not say about a file is no longer *gone*, and nothing is read after a look that failed.
+- **One file that broke the farm's answer held up all the others, at every message.** The next one is sent now, those it failed least on first. Two in a row are the farm's own trouble. Three messages at most send such a file.
+- **A short failure of the farm's model (502, 504)** made a scan unreadable for good. It waits for the next message, three times at most too: a long scan whose last page always fails would ask the model that everybody shares for all its pages, at every message.
+- **One folder waiting for the farm held up the texts of another.** Only the farm's requests wait for each other now, one file at a time for all.
+- **In the lesson *An agent with tools*, *Look in a folder…* did not work:** its box keeps the id written in the lesson.
+- **An Undo took the folder's name off the box**, and the warning of the *Publish* panel with it, while the box still answered from the folder. The name is no part of an undo now. *Steps at most* still is: an Undo of a task written before the folder puts 12 back to 6.
+- **Another folder chosen while a program holds a text of the first:** it is refused with the reason, in place of leaving that text on the disk. What is gone of the first one is said, and read again.
+- **Two looks at once:** the sentence *still being looked through* stays until the last one has ended.
+- **The review's question** (a client that starts beside its data folder, with an empty list of graphs: would every box lose its folder?): yes, it would have. LOL Computer then clears no folder.
+- **Checked:** the 11 new units red on main's code and green here; 215 units of nine files (documents, the *Agent* box, Publish, undo, LOL Vibe's agent on the real runtime, the export); lint; `k72` and `k73` by real clicks. Not run: the whole units and the whole harness; a real stick, a real farm that fails.
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.

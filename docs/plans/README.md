@@ -489,6 +489,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **A full farm and the programs that are not ours** ([FULL_FARM_WAIT_PLAN](FULL_FARM_WAIT_PLAN.md), 2027-01-01): Cline gave up after 15 seconds; built for farm-v0.0.75, it asks for 3 minutes. **Left:** B, a request held in the gate until a seat frees, which is the old question *keep the 429, or queue?*
 - **p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), 2027-01-01): LOL Vibe looks at the page it made, and a p5 sketch is the one it cannot look at. With p5 beside them, the check that ships named 11 of 18 wrong sketches with the line, and none of 70 right ones. p5 is already in the installer. Asked on 2027-01-01. **S**.
 - **[UNREAL_RELAY_PLAN](UNREAL_RELAY_PLAN.md)** (asked by the owner, 2027-01-01): a small piece of LlmOnLan between Open WebUI and the Unreal Editor: a tool's name put right, our few words given without pasting them, the editor's pictures shown in the answer. Measured for the name only (36 tries): fewer calls, no more right answers, so not worth building alone. Its yes, and a sentence in privacy.md for the pictures. **S** to **M**.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
