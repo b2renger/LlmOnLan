@@ -26,7 +26,7 @@ no canvas, no button.
 
 | name | its look | palettes | good for |
 |---|---|---|---|
-| `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a school |
+| `affiche` | flat poster, big blocks of colour, one shadow | `rouge` `nuit` | an event, a message, a school |
 | `papier` | cut paper in layers, real shadows, stop motion | `terre` `mer` | a story, nature, children |
 | `riso` | two inks printed with dots, on rough paper | `rose` `menthe` | art, music, a festival |
 | `carnet` | drawn by hand; `tableau` is chalk on a blackboard | `encre` `tableau` | a lesson, an idea |
@@ -79,7 +79,7 @@ export default (k) => ({
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. No `Math.random()` (use `rand(i)`), no `Date.now()`, no
-variable that grows. The style draws the ground.
+variable that grows. The style draws ground and grain.
 
 - `prog(t, from, to, ease)` → 0 before `from`, 1 after `to`. `'out'` (arrivals, the default), `'inOut'` (journeys), `'in'`
   (departures), `'back'`, `'linear'`. `mix(a, b, p)` → from `a` to `b`.
@@ -105,10 +105,10 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   shapes): they come furnished: add no second sun. For a close-up: `cercle` (`x`: its disc), `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
   `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
-  one on the other). For what is brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
+  one on the other). Brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
 - **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, `y` its top; `k.text(…)`, smaller. `glow: true`: they shine. Both return `{ bottom }`: what follows goes at `bottom + 30`.
 - **An arrow on something you put:** `k.mark(g, 'bike', { show })`; on a part, `k.mark(g, { x, y, size })`; `as: 'circle'` goes round.
-  It finds its side and follows; `from: 'left'` only when asked.
+  It finds its side, follows; `from: 'left'` only when asked.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
 
 **What is not in the list, draw it** from its outline, standing on 0, 0, 300 high:
