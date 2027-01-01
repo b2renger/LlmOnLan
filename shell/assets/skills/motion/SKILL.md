@@ -99,8 +99,8 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
 - **Things:** laptop computer phone plane school house building tree plant cloud sun moon mountain book bulb bubble desk chair
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
   trophy lamp shelf note cat chart pin drop fish bird flower car bread ball hand. (`plane` is paper, `note` music, `bubble` speech.)
-- **A hand**, its arm from the left edge (`face: -1`: the right): `k.put(g, 'hand', { x, y, size: 500, hold: egg })` holds a name or
-  your drawing (0.6 as high), its foot on `x`, `y`; `pose: 'open'` lets go; `'point'` touches `x`, `y`.
+- **A hand**, its arm from the left edge (`face: -1`: the right): `k.put(g, 'hand', { x, y, size: 300, hold: egg })` holds a name or
+  your drawing, `size` high, its foot on `x`, `y`; `pose: 'open'` lets go; `'point'` touches `x`, `y`.
 - **Places,** `k.set(g, 'name', { cam })`, then `k.front` with the same: `paysage` `ville` `classe` `atelier` `mer` `espace` `trame` (floating
   shapes): they come furnished: add no second sun. For a close-up: `cercle` (`x`: its disc), `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
