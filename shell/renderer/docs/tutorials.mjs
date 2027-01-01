@@ -26,7 +26,7 @@ export const AIMS = Object.freeze([
   { want: 'Make a video, a sound, a song', ids: ['comfyq', 'from-file', 'generate'] },
   { want: 'Make a film', ids: ['film', 'film-ready', 'film-look', 'redo', 'film-hand', 'film-list', 'film-files', 'film-save'] },
   { want: 'Build a web page or a small app', ids: ['page', 'annotate', 'versions', 'screens', 'front'] },
-  { want: 'Work in 3D', ids: ['solid', 'scene', 'from-file', 'blender', 'twinmotion'] },
+  { want: 'Work in 3D', ids: ['solid', 'scene', 'headset', 'from-file', 'blender', 'twinmotion'] },
   { want: 'Prepare a lesson', ids: ['slides', 'document', 'template', 'opendata'] },
   { want: 'Make a machine that works by itself', ids: ['tour', 'graph', 'publish', 'voicebot', 'world', 'schedule'] },
 ]);
@@ -515,4 +515,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'For another subject, press **New chat in this project**: an empty memory, on the same files.'],
     fail: [['The button is grey', 'The agent is working: wait for the end of its reply. Or it holds nothing: it was stopped, its model or a switch was changed, it worked in another project, or LlmOnLan was closed. Your next message goes with a short reminder of the chat.'], ['It forgot a detail', 'The summary keeps the thread, not every word. Say the detail again, or name the file where it is. Before you compact, tell the agent what it must keep.'], ['“Nothing more to gain”', 'Its memory is already short: its instructions, its tools and your last exchange always stay.']],
     leaves: 'Nothing new. The farm’s model writes the summary from the conversation it already had, and the farm keeps nothing. You can read the summary until LlmOnLan is closed; its figures stay with the chat.' },
+  { n: 71, id: 'headset', group: 'chat', tab: 'chat', title: 'A scene to enter with a headset',
+    what: 'A ball that passes behind your real furniture, a virtual room with things to pick up by hand: the agent writes the page, and a Meta Quest 3 opens it.',
+    steps: [['In a project, say what one sees, and that it is for the headset.', { fr: 'Fais index.html : une scène en réalité mixte pour le Quest 3, où une balle orange va et vient devant moi et passe derrière les vrais meubles.', en: 'Make index.html: a mixed reality scene for the Quest 3, where an orange ball goes back and forth in front of me and passes behind the real furniture.' }],
+      'Turn it with the mouse in the **Preview**. Then press **Share on the LAN**, and leave it on until the end.',
+      'Put the headset on the same Wi-Fi. In its browser, type the address of the panel, with __http://__ and the number at the end. The page opens, and tells you the next step.',
+      'The headset must trust this address: open __chrome://flags__, search for __insecure__, type the address again under __Insecure origins treated as secure__, choose __Enabled__, then __Relaunch__.',
+      'Open the address again, press the button to enter, and say yes to the spatial data. Stand by the edge of an open door: the ball goes behind it.'],
+    fail: [['The page still asks to trust the address', 'The number at the end changes each time you press **Share on the LAN**. Type the new address in the list too.'], ['Nothing hides the ball', 'Choose something tall, nearer to you than the ball: over a chair, you still see it. If that changes nothing, leave the scene with the left controller’s menu button: the page says if the depth is on. If it is off, allow the spatial data for this page in the headset’s browser, and enter again. It takes a Quest 3 or 3S.'], ['The address does not open at all', 'The headset and the computer must be on the same Wi-Fi. The one for guests often keeps them apart.'], ['The ball is not in front of you', 'Hold the button with the Meta sign, on the right controller: the scene comes in front of you.']],
+    leaves: 'Your words go to the farm’s model. While you share, anybody on the network who has the address can open the page. The page gets distances from the headset, never the pictures of your room.' },
 ]));

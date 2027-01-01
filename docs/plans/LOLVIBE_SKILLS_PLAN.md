@@ -78,7 +78,21 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
 4. **`webxr-quest` (S),** once question 4 is answered, with one human test on the owner's Quest 3:
    - the route to a secure context;
    - passthrough;
-   - a ball hidden behind a real chair (depth occlusion, unconfirmed on Quest Browser until then).
+   - a ball hidden behind a real thing, taller than a chair (depth occlusion, unconfirmed on Quest Browser until then).
+
+   **Built 2026-12-31** (question 4 was answered on 8 December and the step then waited by mistake). LlmOnLan's own words and code, from
+   three.js r187's source, the W3C's texts and Meta's documentation; nothing taken from `hz-iwsdk-webxr`, so no NOTICE, and **no file added to
+   `three-r187`** (the button is in the page). **Kept by rule 2**: it loads in 6 runs of 6, never on the plain 3D page, and 6 pages of 6 pass, against 0 of 6 without it. What it
+   really brings: real things that hide the scene (0 of 3 to 3 of 3) and the words on the address to trust; Qwen4 writes a VR room with hands without it
+   (RESULTS ▸ *LOL Vibe's webxr-quest skill*). Left: the owner's headset. What the sources say of the open points:
+   - **Depth on Quest Browser** is in Meta's release notes (36.2: one *Spatial* permission for depth and planes; 39.0: depth can be started and
+     stopped; 146 and 158), and Meta's own SDK asks for it as the skill does (`gpu-optimized`, optional). A Quest 3 or 3S, about 5 metres.
+   - **three.js r187 alone may hide nothing.** Its depth drawing writes no colour, and the WebGL 2 text (*Draw Buffers*) refuses such a drawing unless colour
+     is masked: Chromium 156 refuses it at every frame, with a warning only. People saw r181 hide things on a Quest 3 (three.js issue 32155, October 2025), so
+     whether today's Quest Browser refuses it is not known. The skill's page masks the colour (`colorWrite = false` on r187's own mesh): right in both cases.
+   - **The flag** is described for Quest Browser by NVIDIA's CloudXR guide only (*Insecure origins treated as secure*, the address with its port, Relaunch),
+     and Meta documents the cable (`adb reverse`). See question 7.
+   - **The headset test** is HUMAN_TESTS ▸ 71.
 5. **With each skill:**
    - a unit test that every bundled `SKILL.md`:
      - is at most 10 KB;
@@ -186,3 +200,7 @@ put there by main.
 
    Recommended: no for now. The Computer's route already works, with nothing new leaving the computer. *Default if no
    answer:* no; `devices` stays as built.
+7. **(2026-12-31) May the share on the LAN keep its port, as the Preview does?** Each press of *Share on the LAN* takes a new one, so the address
+   typed in the headset's flag is wrong the next time, and a class with one headset types it again each day. The change: `share()` remembers the
+   port per project, as `serve()` has since 2026-11-21 (a few lines of `studio.ts`, its test). Nothing new leaves the computer; the address becomes one that can be
+   guessed from the day before, on a share that is still off until a person presses it. Recommended: yes. *Default if no answer:* no, as today.

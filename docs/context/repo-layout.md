@@ -44,7 +44,7 @@ LlmOnLan/
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal),
                          #   on-electron.js (tests on Electron's Node), safe-storage.js, mock-dsh.mjs (the agent's stand-in)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
-                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, motion-matter, devices; one SKILL.md each,
+                         #   graphify, shader-art, threejs, slides, solid, computer-box, computer-page, motion, motion-3d, motion-matter, devices, webxr-quest; one SKILL.md each,
                          #   test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop; lol-computer.mjs, a page runs a graph; lol-motion.mjs, a film made of code, with
                          #   lol-styles.mjs, lol-subjects.mjs and lol-shapes.mjs, lol-scene.mjs, its shots in 3D, and lol-stage.mjs with

@@ -288,6 +288,12 @@ const scenes = {
         await newProject(c, 'Compteur'); await say(c, 'Fais index.html : un titre « Compteur » et, au chargement, un appel à la fonction demarrer() d’un fichier compte.js que j’écrirai moi-même. N’écris pas compte.js.'); await replied(c); await c.w.until(() => [...document.querySelectorAll('#lolchat button')].some((b) => /Try to fix the errors/.test(b.textContent)) && 1, 40000); await c.sleep(500);
         await c.shoot([[1, await c.at('.chat-msg-note', 'The page shows')], [2, await c.at('button', 'Try to fix the errors')]], { all: true });
     },
+    // The share is switched on for the picture, then off: for these seconds the page is open to the network.
+    async headset(c) {
+        await newProject(c, 'Balle'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.w.click('.chat-proj-share');
+        const where = await c.w.until(() => { const m = /http:\/\/([\d.]+):\d+/.exec(document.querySelector('.chat-proj-share-note').textContent); return m && m[1]; });
+        try { await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')], [2, await c.at('.chat-proj-share')], [3, await c.at('.chat-proj-share-note')]], { all: true, dress: [[where, '10.10.16.5'], ['spark-59f9 Farm', 'The school farm']] }); } finally { await c.w.click('.chat-proj-share'); }
+    },
     async scene(c) { await newProject(c, 'Chambre'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')]], { all: true }); },
     async slides(c) { await newProject(c, 'Cycle de l’eau'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.w.ev(() => { const e = document.querySelector('.chat-proj-size'); e.value = 'projector'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await c.sleep(2000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-size')], [4, await c.at('.chat-proj-browser')]], { all: true }); },
     async chats(c) {

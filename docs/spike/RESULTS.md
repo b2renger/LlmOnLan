@@ -4384,3 +4384,49 @@ Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe i
 - The judge was corrected once: c1's five titles were counted as six because the model had asked for one sentence after them. Judged again on the same answers: ten and ten; the five on the model's own first run, since the one with our word was not kept.
 - The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
 - One model, one evening, one to four tries a request.
+
+## LOL Vibe's webxr-quest skill (LOLVIBE_SKILLS_PLAN step 4, 2026-12-31)
+
+The coding agent with and without `shell/assets/skills/webxr-quest` (the other thirteen skills in both arms), on Qwen4 (NVFP4, Basalt) of
+spark-59f9, a context of 65,536 and 32,768 tokens a step, each arm its own data folder, the two arms side by side (two requests at once at most).
+Tasks: `t41-xr-balle` (French: a ball in mixed reality that passes behind the real furniture) and `t42-vr-hands` (English: a VR room, a table,
+five cubes to pick up by hand) should load the skill; `t18-three-room` (a 3D room to turn with the mouse) should not. Two measures: the
+**static check** (`_checks/xr.js`: three.js from the project, `xr.enabled`, a session of the right kind given to three.js, `local-floor`,
+`depth-sensing` with its two preferences or `hand-tracking` with something that happens at a pinch, a word when the address is not trusted,
+nothing from the internet) and **the page on a stand-in for the headset** (`pictures/xr-check.js`: it draws on a screen with no headset; its button
+asks for the session in the click; both eyes are drawn; what is behind the stand-in's wall is hidden; no error).
+
+**The rule, written before the run (22:43):** kept if the skill fires in at least 2 of 3 runs of `t41` and of `t42`, never in `t18`, and the
+runs that pass both measures with it are at least as many as without it, task by task.
+
+**Kept.** Three runs of each task and arm; the text of the skill was corrected twice on the way (below), and each text has its own three runs.
+
+| | Without the skill | First text (23:00) | Depth corrected (23:31) | **Final text (02:16)** |
+|---|---|---|---|---|
+| `t41`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t41`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t41`: on the stand-in, all but the depth | 3 of 3 | 1 of 3 | 1 of 3 | **3 of 3** |
+| `t41`: the ball hidden behind the wall | 0 of 3 | 0 of 3 | 2 of 3 measured, the third read in its code | **3 of 3** |
+| `t42`: loads it | – | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t42`: static check | 0 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| `t42`: on the stand-in | 3 of 3 | 1 of 3 | 2 of 3 | **3 of 3** |
+| `t18`: loads `threejs`, not this one; static check | 3 of 3 | 3 of 3 | 3 of 3 | **3 of 3** |
+| Tokens written, mean: `t41`, `t42`, `t18` | 12,842; 7,742; 2,693 | 2,676; 4,486; 2,559 | 3,595; 2,930; 3,235 | 3,014; 3,292; 2,836 |
+
+- **What the skill really brings.** The static check is partly the skill's own list: no model can know that our share is plain `http`. Without that one line, `t42` passes **3 of 3 with no skill at all**: Qwen4 writes a VR
+  room with hands by itself, and the skill brings it the words on the address, for less than half the tokens written. `t41` stays at 0 of 3 without it: the depth asked for the processor, which three.js does not draw, twice, and not asked for once. The gain is there:
+  real things hide the scene, 0 of 3 to 3 of 3. (The check first refused two good ways of taking a cube in `t42`; corrected, and every page scored again: no total changed.)
+- **three.js r187 hides nothing by itself in today's Chromium.** The same session with and without depth gave the same picture. Its drawing of the room's depth writes no colour, and WebGL 2
+  refuses that (*Draw Buffers*: no output for a colour buffer whose mask is open): a warning in the console at every frame, no error for the page. Seen alone in Chromium 156: depth only, refused; the same with the colour
+  masked, drawn. The skill's page sets `colorWrite = false` on `renderer.xr.getDepthSensingMesh()`: 4 points of the ball left behind the wall, 722 without depth, 695 and 694 on the open side (mean of a frame, each eye).
+  People saw r181 hide things on a Quest 3 (three.js issue 32155): whether today's Quest Browser refuses it is **not known**; the line is right in both cases.
+- **A page of one button lost its guard.** 7 of the first 12 pages with the skill called `navigator.xr.isSessionSupported` with no `navigator.xr`, and stopped before the first drawing in a browser without WebXR (Safari,
+  Firefox). LOL Vibe's Preview has one: the client's own page check saw nothing. The guard is now inside the function: 0 of 6.
+- One page of the first text wrote `addEventListener("sessionstart", say(…))` and never entered: the model's own slip, seen on the stand-in only.
+- **The client's own page check** (`page-check.js`): no error and no stall on the 36 pages and the skill's own.
+- **Seen on pictures, the three rooms of the final text:** the table, the five cubes, both hands. The count of drawn points says nothing in VR (the background is drawn). Two of the first pictures had a table hidden by the floor: the stand-in's
+  head was exactly above the centre of a round floor; a few centimetres aside, as a person is, and all is there.
+- "Hidden" means that at least a fifth of what is drawn on the wall's side goes, and much less on the other; this limit was set after the first results. The three pages: 63 %, 100 % and 27 % gone (the last ball comes nearer than the wall for a part of its way).
+- **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
+  The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
+  The final text ran alone, one request at a time; the seconds are not compared.
