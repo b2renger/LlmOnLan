@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (10:19), by day: **v0.2.39's final code, every check again: 530 scenarios of 530 here; the code before it, on GitHub's Mac, red twice for the two faults it corrects**
+- **Here, on `a3d31adc`:** 2,623 units in one process, 0 failed, 1 skipped, and the 45 of `unit.js`; 530 scenarios of 530, none asked twice (four clients at a time, 8 min 40); the lint: 0.
+- **On GitHub's Mac, the commit before (`1c105a7e`, run 53115030031):** 2,615 units, 0 failed, 3 skipped; 528 of 530. The two reds are the two that `a3d31adc` corrects: `k51-b` (the model just picked put back, the look at the film answered by another model) and `k47-b` (*Shot “Good” gives two different pictures for the same moment*). No `[Device] is lost` in its two clients.
+- **What that says:** neon's correction holds over a whole run, not only in the two scenarios asked 30 times.
+
 ## 2027-01-01 (10:02), by day: Neon settled, and two faults of ours that its check brought out: a model picked at the wrong moment was put back, and a good shot was accused
 - **Neon was the cause.** On `1c105a7e`, three of GitHub's Macs ran `k51-b` then `k51-d` in one client, 30 times (run 53115030032): **no loss of the graphics program in 30 runs, 46 in 51 before.** `k51-d`, 30 of 30.
 - **One `k51-b` of the 30 was red, for another reason.** The note left in it for that day said so: the look at the film had its picture, and an answer that could not be read. It had gone to another model of the farm than the one just picked.
