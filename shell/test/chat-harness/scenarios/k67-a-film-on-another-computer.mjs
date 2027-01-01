@@ -60,7 +60,10 @@ export default [
 
             // The same film, here and there.
             await other(h, 'open', url); fs.writeFileSync(path.join(dir, 'shots', '02-b', 'grey.mp4'), Buffer.from(await other(h, 'eval', MAKE), 'base64')); const near = await other(h, 'eval', LOOK); const nearPage = await other(h, 'eval', PAGE);
-            await other(h, 'open', lan[0]); const far = await other(h, 'eval', LOOK); const farPage = await other(h, 'eval', PAGE); await other(h, 'close');
+            await other(h, 'open', lan[0]); const far = await other(h, 'eval', LOOK); const farPage = await other(h, 'eval', PAGE);
+            // A film that has a table asks its own server and nobody else (studio.ts ▸ OWN_ONLY): its clips play there as well.
+            const tables = path.join(h.tmpDir, 'lol-studio', 'tables', id); fs.mkdirSync(tables, { recursive: true }); fs.writeFileSync(path.join(tables, 'table-1.json'), '{"columns":[],"rows":[]}');
+            await other(h, 'open', lan[0]); const shut = await other(h, 'eval', "fetch('film.json').then((r) => r.headers.get('content-security-policy'))"); h.assert(/default-src 'self'/.test(shut || ''), `${shut}`); h.eq((await other(h, 'eval', LOOK)).seen, far.seen, 'with a table'); await other(h, 'close');
             h.note(`the clip's pictures at ${AT.join(', ')}: here ${near.seen} (${near.ms} ms each), there ${far.seen} (${far.ms} ms each); thirty in a row: here ${near.row}; there ${far.row}`); h.note(`the page there: ${farPage.says}`); h.note(`the page here: ${nearPage.says}`);
             h.eq([near.safe, near.decoder, far.safe, far.decoder], [true, 'function function', false, 'undefined undefined'], 'a page of another computer'); h.eq(far.size, near.size);
             const want = AT.map((t) => Math.min(44, Math.floor(t * 30 + 1e-6))); h.eq(near.seen, want, 'by the decoder, the picture of each moment'); const off = [...want.map((w, i) => Math.abs(w - far.seen[i])), ...far.row.map((/** @type {number} */ x, /** @type {number} */ i) => Math.abs(x - i))]; h.assert(Math.max(...off) <= 1, `by the <video>, that picture or the one beside it: ${off}`);
