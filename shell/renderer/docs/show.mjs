@@ -11,7 +11,7 @@ const FILM = 'Open a film first, or make one.'; const SHOT = 'Open a film, and c
 const PROJECT = 'Open a project first: press **Project**, above the chat.'; const GRAPH = 'Open a graph first, or press **New**.'; const AGENT = 'It is there while the agent works.'; const LEARN = 'Open **Learn** first, in the left column.';
 /** 'tutorial.step' → what it presses, in our own window; with a second word, what to do first when it is not on the screen (else: the step before). */
 export const RINGS = Object.freeze(/** @type {Record<string, string | [string, string]>} */ ({
-  'connect.1': '#status', 'connect.2': ['#farm-list .farm', 'Click the pill at the top right first.'],
+  'connect.1': '#status',
   'tabs.1': '#view-owui', 'tabs.2': '#view-motion', 'tabs.3': '#view-chat', 'tabs.4': '#view-computer', 'tabs.5': '#view-docs',
   'settings.1': '#settings-btn', 'settings.2': '#change-folder', 'settings.3': '#check-app-update', 'settings.4': '#theme-toggle',
   'apps.1': '#pref-apps', 'apps.4': '#pref-apps-folder',
@@ -26,8 +26,8 @@ export const RINGS = Object.freeze(/** @type {Record<string, string | [string, s
   'tour.1': '.comp-learn', 'template.1': '.comp-learn',
   'graph.1': '.comp-side-row [data-act="new"]', 'share-graph.2': '.comp-side-row [data-act="import"]',
   'list.1': ['.graph-add', NEW], 'where.1': ['.graph-add', NEW], 'watch.1': ['.graph-add', NEW],
-
-  'connect.3': '#add-host', 'connect.4': ['.farm-key-in', 'A card asks for it only when its farm has a password.'], 'connect.5': ['.farm-auto', 'Click the pill at the top right first.'],
+  // The others are on a screen of their own. (test/docs-pictures: the steps above are pressed by show.cjs, these compared with the pictures by --rings.)
+  'connect.2': ['#farm-list .farm', 'Click the pill at the top right first.'], 'connect.3': ['#add-host', 'Click the pill at the top right first.'], 'connect.4': ['.farm-key-in', 'A card asks for it only when its farm has a password.'], 'connect.5': ['.farm-auto', 'Click the pill at the top right first.'],
   // LOL Motion
   'film.1': ['.film-about', FIRST], 'film.2': ['.film-styles', FIRST], 'film.3': ['.film-make', FIRST], 'film.5': ['.film-shot-head', FILM],
   'redo.1': ['.film-shot-head', FILM], 'redo.2': '.film-change', 'redo.3': ['.film-redo', SHOT], 'redo.4': ['.film-changes', 'It comes once you have asked for a change in this shot.'], 'redo.5': '#chat-input',
