@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
+- **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
+- **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.
+- **`next-240`** has it too, and the hand's pose in *Matter and light* (`647da4cb`): 2,643 units, 0 failed, 1 skipped, and `k51-b`, `k61-a`, `k61-d` green; its whole harness was not run again.
+- **The class rehearsal on `a3d31adc`** (two clients, a farm silent 20 seconds in every minute): 0 farm moves, no *keeps exiting*, ready after 29.8 and 44.3 s, first chats at 30.9 and 33.7 s, nothing heard from outside.
+
 ## 2027-01-01 (11:14), by day: **v0.2.39 is not ready by the rule: `k61-a` 82 of 84 on GitHub's Macs, and its two reds are a fault of LOL Motion**
 - **The 84 runs** (run 53121561560, `a3d31adc`'s product and test as they were): 82 green, 2 red, no breakdown of the graphics program. Both reds are on other lines than the first: *got [3, broken], want [2, broken]* and *got [8, made], want [7, made]*. Both are one message too many: *The film checked itself…*, which LOL Motion sends to the agent, twice at most.
 - **What the entry of 10:53 said was true and too short.** It explained the first red by a test that reads in the moment between "the panel is free" and the new reading of the list. The product itself reads in that same moment.
