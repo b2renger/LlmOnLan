@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and can go out with v0.2.40**: the owner said yes to the sentence for the privacy page at 21:41 (*"ok for the privacy page"*). Left before that: the whole French bench and the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and in no release yet**: the owner said yes to the sentence for the privacy page at 21:41 (*"ok for the privacy page"*), and is asked for a second one, on [who can run a graph, and its web hosts](#what-leaves-the-computer). Step 2 does not go out before that answer. Left too: the whole French bench and the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -156,6 +156,8 @@ Not tried: a Mac, a folder kept by OneDrive, 200 files in the box, the box with 
 The reading of the files is new, so it has its sentence in [privacy.md](../context/privacy.md), with the owner's yes of 2027-01-01 (21:41):
 
 > When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model.
+
+**What that sentence doesn't say, and the app does** (step 2, asked of the owner on 2027-01-01): whoever can run a graph can learn what is in its folder (a person who opens its page on your network, a chat, a program you connected to LOL Computer), and the web hosts you list on the same box can receive what it found, in the addresses it asks for.
 
 ## Notes and workspace of LOL Chat, from LOL Vibe and LOL Computer
 
