@@ -101,7 +101,7 @@ file stays the whole list.
    2. **[DOCUMENT_SEARCH_PLAN](DOCUMENT_SEARCH_PLAN.md)**: the test in French (about 40 questions on public documents), then the farm's reading of Word, Excel and PDF files. Nothing else of that plan.
    3. **Client v0.2.40** (branch `next-240`), with the words for the Unreal Editor's box *Instructions* and their tutorial (branch `mcp-windows`: run the request about the sun once more first), *Share on the LAN* at a fixed address,
       and a richer example for the Quest 3, used with the hands.
-   4. **Show and tell** ([COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)): the ring on our own buttons, then a question in the Docs, then the computer's settings if their trial passes.
+   4. **Show and tell** ([COMPUTER_USE_PLAN](COMPUTER_USE_PLAN.md)): the ring on our own buttons and a question in the Docs are built (2027-01-01, for v0.2.40); then the computer's settings, if their trial passes.
    5. **LOL Vibe's agent and its pages** ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)): finish the second run, and look further for what would make it good. Good, or not shipped.
    6. **Blender, Twinmotion and Unreal by words: model or harness?** The nine requests again with Muse Glimmer 1.5, then Mistral 5 Nano once a farm serves it (no change on a Spark before 4 January).
    7. **Cline** installed here and tried on a farm; **one real shot with a card** on a ComfyQ machine; **spark-59f9's key** on 4 January, with the owner beside it.

@@ -1,6 +1,6 @@
 # COMPUTER_USE_PLAN: show and tell. LlmOnLan shows you where to click, in its own window and in the system's settings
 
-**Status: approved by the owner, 2027-01-01** (17:16, yes to the four questions below), in the plan's order; the computer's settings (sentence B) only if their trial passes, Windows first. Nothing is built yet. The owner, 2026-12-31 (18:34): *"We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials."* Web pages are another plan: Playwright MCP, for LOL Vibe ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)).
+**Status: approved by the owner, 2027-01-01** (17:16, yes to the four questions below), in the plan's order; the computer's settings (sentence B) only if their trial passes, Windows first. **Steps 1, 2 and 3 are built** (2027-01-01, for v0.2.40; what was checked: DEVLOG, that day). Step 4 has not begun: its trial comes first. The owner, 2026-12-31 (18:34): *"We should continue to use cua for settings, and mayb for questions in our own app, it could be a good way to show and tell for the tutorials."* Web pages are another plan: Playwright MCP, for LOL Vibe ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md)).
 
 ## The answer
 

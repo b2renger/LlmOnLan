@@ -16,6 +16,8 @@ module.exports = async ({ w, page, view, inMain, sleep, out, missing }) => {
     };
     const shot = async (name) => fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from((await w.cdp.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     const gone = () => w.until(() => !document.querySelector('.docs-show') && 1, 3000);
+    const side = () => inMain(() => { const all = process.mainModule.require('electron').BrowserWindow.getAllWindows(); const of = (re) => all.find((x) => re.test(x.webContents.getURL())).getBounds(); return of(/docs\/window\.html/).x - of(/renderer\/index\.html/).x; });
+    const sides = [];
     const run = async (docs, from) => {
         const all = Object.entries(RINGS); const own = all.findIndex(([at]) => at === 'connect.2'); if (own < 20) throw new Error('the table has another order');
         for (const [at, ring] of all.slice(0, own)) {
@@ -33,6 +35,7 @@ module.exports = async ({ w, page, view, inMain, sleep, out, missing }) => {
                 const sentence = (Array.isArray(t.steps[n - 1]) ? t.steps[n - 1][0] : t.steps[n - 1]).replace(/\*\*|__|`/g, '');
                 const no = [!s && 'the ring went away', s && s.no, s && s.n !== n && `the number ${s.n}`, s && !s.in && 'not around it', s && !s.near && 'larger than it', s && !s.under && `under ${s.on}`, s && s.over && 'its card is over it', from === 'tab' && s && !s.card.includes(sentence) && 'no sentence', from === 'window' && s && s.card && 'a card'].filter(Boolean);
                 if (from === 'window') {
+                    sides.push(await side());
                     const over = await inMain((rect) => { const { BrowserWindow } = process.mainModule.require('electron'); const all = BrowserWindow.getAllWindows(); const d = all.find((x) => /docs\/window\.html/.test(x.webContents.getURL())).getBounds(); const m = all.find((x) => /renderer\/index\.html/.test(x.webContents.getURL())).getContentBounds(); const [x, y] = [m.x + rect[0], m.y + rect[1]]; return x < d.x + d.width && x + rect[2] > d.x && y < d.y + d.height && y + rect[3] > d.y ? JSON.stringify([d, m, rect]) : ''; }, r.at);
                     if (over) no.push(`the Docs are over it ${over}`);
                 }
@@ -80,7 +83,6 @@ module.exports = async ({ w, page, view, inMain, sleep, out, missing }) => {
     await view('docs'); await w.click('.docs-bar .docs-btn', 'Open in a window'); const d = await page(/docs[\\/]window\.html/); await d.until(() => document.querySelector('.docs-page h1') && 1, 15000);
     await w.click('#theme-toggle'); await sleep(300);
     await asked(d, 'window');
-    const side = () => inMain(() => { const all = process.mainModule.require('electron').BrowserWindow.getAllWindows(); const of = (re) => all.find((x) => re.test(x.webContents.getURL())).getBounds(); return of(/docs\/window\.html/).x - of(/renderer\/index\.html/).x; });
-    const before = await side(); await run(d, 'window'); is('the Docs window went from over the gear to the other side', before > 300 && await side() < 300, `${before}`);
+    const before = await side(); await run(d, 'window'); is('the Docs window went from over the gear to the other side, and came back for what is at the left', before > 300 && Math.min(...sides) < 300 && sides.at(-1) > 300, `${before}, then ${[...new Set(sides)]}`);
     return bad;
 };

@@ -23,6 +23,7 @@ The open tests. What each needs is under its name; the header above says what is
 3. Tell me its number and *works*, or what you saw: *"8 works. 12: no such button."* Also when a sentence is not clear, or a picture is not the right one.
 
 *Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32, 48, 55 if no ComfyQ machine answers through your VPN.
+**In v0.2.40, not published yet: Show me and Ask (3 min, on your Mac).** *Show me* under five steps of your choice, two of them from the Docs' own window: the right tab comes, and the orange ring is around the right button. Then a question of yours, in French, as you would ask a colleague, and **Ask**: is it the right tutorial, and the right step?
 **In 57 to 62,** what only you can say:
 - **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
 - **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
