@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (07:56), by day: LOL Motion: two small races corrected, and what comes at once in the films looked at (branch `film-races`, for the version after v0.2.39)
+
+Three faults that were written down and not corrected.
+
+- **A message sent before the film's list is written gave back what the person had just taken out.** A change made by hand is on screen at once and on the disk a moment later; a turn kept, as the list to give back at its end, the one on the disk. The panel knew its last write, the turn did not ask, and the panel is gone at each change of tab. Now one promise a project (`writeByHand`, `lastByHand` in `projects/bridge.mjs`) holds the person's last write, and a turn waits for it before the agent starts. Made red first: a unit (the write 60 ms late, the panel there and the panel gone), 6 runs of 6, and `k51-i`, 5 of 5: its wait for the disk is gone, and the write is held until 15 ms after the message has left. With the correction 5 units of 5 and 5 scenarios of 5 are green.
+- **The Film tab opened while *Go back* works (History) kept the list and the files of before.** By the code, a change made there by hand would then have written that list over the version gone back to (not run). *Go back* is a write by the person's hand like another: the panel that opens waits for it, and so does a turn. New scenario `k51-t`, on the real History, its first step 1.5 s late: 5 of 5 red (the style and the shot of after the version), then 5 of 5 green. While *Go back* works the Film tab shows its own screen, empty, not the start of a new film.
+- **What comes or goes at once in the middle of a shot, in *Matter and light*:** looked at, not corrected. In the 79 films of the farm's model, 72 things come and 21 go at once, and every one is a condition on the time in the shot's own program: the model's choice. The library adds none. [RESULTS.md](spike/RESULTS.md) ▸ *What comes or goes at once in the middle of a shot*.
+
+**Seen, not touched:** *Pull* (History) has by its code the same hole as *Go back*. It waits for the network: the Film tab and the agent would wait with it, for as long as the network takes. `melt([a, b], p)`, both things in one list, melts nothing and says nothing.
+
+**Checked:** lint; the scenarios of k51 (20), k58, k59 (2), k60 (2), k64 and the one of k24 that uses *Go back*, 27 of 27; the whole chat unit run (2,626 passed, 0 failed, 1 skipped). **Not checked:** the model of a farm (the harness has a stand-in), a Mac, Linux.
+
 ## 2027-01-01 (06:48), by night: **a new project's chat no longer says *press Project* for an instant on a slow computer** (`next-240`; it joins v0.2.39)
 
 - **Seen on GitHub's Mac** (second attempt of 53089610613): `k24-plan-first-changes-nothing-until-go-ahead` read the empty chat's text, and it pointed to *Project* although the chat had just been bound to one.
@@ -553,7 +565,7 @@ MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.
 - **Tests:** units `film-words` (9), `film-panel` (4 more), `film`; harness `k59` and `k59-b` with real keys, the real page and the real History, the agent and the farm's model being stand-ins. Each wall was taken out in turn: 50 in the units, 3 in the harness; each turns a test red. LOL Motion's own scenarios after it (`k51`, 18 of them): 17 green; `k51-j` is red by a fault of the test (its wait reads a variable, `face`, that the page does not have), which this branch does not touch; `next` has its repair.
 - **Found by the harness:** a word cut by the edge was the person's business only until the agent's next turn, whichever it was. When the film sent another shot to be corrected by itself, the turn after it sent the changed shot too. It stays out until the person asks the agent for something.
 - **Found when it was read again:** a word of which only the capitals or the line breaks had been corrected (*lina* to *Lina*) was lost at the agent's next drawing, and nothing was said: the first word passed for theirs. And a shot that plays as EffectCraft made it shows the new word only once EffectCraft has drawn it again: its fields say so.
-- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
+- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work. (Corrected 2027-01-01, branch `film-races`.)
 - **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
 - **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
 

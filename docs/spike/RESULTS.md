@@ -4223,6 +4223,24 @@ The words, asked the same (0.1 s): 9 shots of 93 that have two, a caption with i
 
 **Not one remark of the 17 is of use to a person, so neither is built.** Each would have cost the agent a turn on a film that was right. These films don't have the two faults: the words they are written with (`spring`, `fall`, `out`) each take their time. To look at again if a film shows one.
 
+### What comes or goes at once in the middle of a shot, in *matter and light*: the model's choice, not the library's (2027-01-01, 07:20 to 07:23, this computer, in Node, from the numbers each shot gives; no picture looked at)
+
+A fault noted in the films (things that appear or vanish at once in the middle of a shot) was looked at, not corrected. The films: the 79 that the farm's model wrote in this style and that are not near-copies of another (375 shots), each shot's list of things read 30 times a second. "At once" = half its volume or more from one picture to the next.
+
+| | come | go |
+|---|---|---|
+| by degrees | 114 | 73 |
+| **at once** | **72** | **21** |
+| of these, hidden in or under another thing | 22 | 3 |
+| of these, in the place another thing leaves or takes | 8 | 8 |
+| of these, with the cut | 4 | 0 |
+| **of these, bare: nothing hides it** | **38** | **10** |
+
+- **From the library: none.** What it adds itself takes its time: a letter on a wall 0.42 s, a solid word a spring of 0.75 s (`lol-stage.mjs`), a caption 0.45 s, a figure that melts into another grows from nothing (`lol-matter.mjs`).
+- **From the model: all.** Each is a condition on the time in the shot's own program (`t > 1.7 ? … : []`). The 48 bare ones are in 18 films of 79, and three films have 23 of them (*q-s-eau* alone 12). Of the 38 that come, 30 are what flows, flies or lights (grains, threads, drops, sparks, lava), which can pass for a beat; 8 are solid things or parts of one (a poster twice, the belly of a cloud, a block, two arms, an eye, a part of a rabbit).
+- **Seen on the way, not corrected:** `melt([a, b], p)`, both things written in one list, is accepted without a word and melts nothing (three films of the 79). One old draft has 26 forms where a picture holds 22: the last ones are not drawn, and the check says it.
+- **The bench's poster films** (`affiche`, twelve written by the model, counted by place in the program that draws): 28 come and 22 go at once, all in the three films of an egg, where the whole egg is replaced by its halves. One film's four shots could not be read this way.
+
 ### Which files a work of EffectCraft or AniCraft can name (2026-12-31, read in the source of EffectCraft v0.27.0 and AniCraft v0.3.0, and in files made with their command lines)
 
 - **`.ecproj`** (JSON). An address stands in: `items.N.kind.path` (a footage), `items.N.kind.sequence[]` (each picture of a sequence), `items.N.proxy.footage.path`, and **the value of an effect** (`props.children[]….value` = `{"t":"Str","v":"C:/x/a.cube"}`): Apply Color LUT, Lumetri's two files, an OCIO file or configuration (which names colour tables in its turn), a Mocha shape. Fonts are names, not files. A data footage is kept in the file as text.
