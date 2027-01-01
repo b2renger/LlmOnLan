@@ -104,10 +104,11 @@ file stays the whole list.
 
 **The client after v0.2.39: v0.2.40** (branch `next-240`, on this computer; its code joins `main` once v0.2.39 is out):
    1. **On the branch, with their tests:** an arrow, a circle and a title that shines in the seven drawn styles; the agent told what LlmOnLan put back; *Redo this shot*, *Go ahead* and *Try to fix the errors* pressed as a reply ends; a film's card opens the chat that holds its messages; *Plan first* answers in the person's language; the model's name on its own line in a narrow column; a class that never wears the colour of its room; Twinmotion 2027.1 found by the chat; a *Preview* or *Render* box whose closed page went away before its picture draws it again, once (branch `picture-again`; seen as `k5-creative-write-boxes…` red once on GitHub's Mac, 2027-01-01).
-   2. **Measured, 2027-01-01 by day:** the same four requests, three films each, mixed with the night's and judged by two readers apart: 22 shots of 44 kept by both, 11 for the night's films ([RESULTS](../spike/RESULTS.md) ▸ *the films' bench again*). Left from it: a hand for the flat styles (branch `a-hand`), a pencil that rolls on its tip.
+   2. **Measured, 2027-01-01 by day:** the same four requests, three films each, mixed with the night's and judged by two readers apart: 22 shots of 44 kept by both, 11 for the night's films ([RESULTS](../spike/RESULTS.md) ▸ *the films' bench again*). Left from it: a hand for the flat styles (on the branch since 10:12: it holds well, and the model chose it in one request of three), a pencil that rolls on its tip.
    3. **Each behind its own yes:** the words to paste in the Unreal Editor (branch `mcp-windows`); the commands of LOL Vibe's agent.
    4. **Filed, rare, their cause not found or not proven** (2027-01-01):
-      - `k65-the-memory-of-the-agent…`, once here and once on GitHub's Mac (2026-12-31): the agent compacts during a reply and the line under that reply is missing. Green 38 times of 38 since, ten of them in the order of the red run.
+      - ~~`k65-the-memory-of-the-agent…`~~: its cause was found and is corrected in v0.2.39 (above, 1); 40 green of 40 on GitHub's Mac since.
+      - The model LlmOnLan chooses when a project opens (`preferGoodModel`, `project-panel.mjs`) reads the model on screen before it waits for the chat's record: a model picked in those few thousandths of a second would be put back. Read in the code, never seen; its reading goes after the wait, with a run that shows it first.
       - A film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked.
 
 **The farm release after v0.0.72:**
