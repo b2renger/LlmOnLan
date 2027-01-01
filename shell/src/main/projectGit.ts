@@ -76,9 +76,13 @@ const HERE_ONLY = /^refs\/blender\/(?:[^/]+\.blend|scene-\d{1,3}\.md)$/i;
 /** The lines that LlmOnLan itself writes in a film's .gitignore (handWork.ts ▸ unkept, film-panel.mjs ▸ the notes). */
 const OUR_LINES = /^(?:shots\/[^/]+\/(?:shot\.mp4|effect\.mp4|over\.webp)|refs\/annotations\/|refs\/blender\/(?:\*\.blend|scene-\[0-9\]\*\.md))$/;
 
-/** Throws while another program holds the .gitignore of this folder: it would count as "nothing is ignored", and the films would go in. */
-export function ignoreAnswers(dir: string): void {
-    try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+/** Throws while another program holds the .gitignore of this folder, or one between it and the file `rel`: it would count as "nothing is ignored", and the films would go in.
+ *  `asked`: the folders read already, when there are many files. */
+export function ignoreAnswers(dir: string, rel = '', asked = new Set<string>()): void {
+    rel.split('/').forEach((_, i, a) => {
+        const at = path.join(dir, ...a.slice(0, i)); if (asked.has(at)) return; asked.add(at);
+        try { fs.readFileSync(path.join(at, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+    });
 }
 
 /** Does .gitignore keep this file out? By the lines that `settled` gives, as the listing of commitAll. */
@@ -106,8 +110,10 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     const head = await headOids(dir);
     const add: string[] = [];
     const remove: string[] = [];
+    const asked = new Set<string>();
     for (const [filepath, , work, stage] of await git.statusMatrix({ fs: settled, dir })) {
         if (HERE_ONLY.test(filepath)) continue;
+        if (work !== 0) ignoreAnswers(dir, filepath, asked);
         // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk.
         if (work === 0 || (stage === 0 && head.has(filepath) && await ignored(dir, filepath))) { if (head.has(filepath)) remove.push(filepath); continue; }
         if (emptyLink(path.join(dir, filepath))) continue;
@@ -146,7 +152,7 @@ export async function notInHistory(dir: string, rels: string[]): Promise<string[
 
 /** The first of these files that stays out of every version, by .gitignore or by HERE_ONLY, or '' (agentFiles.ts: it is neither moved nor copied). */
 export async function leftOut(dir: string, rels: string[]): Promise<string> {
-    ignoreAnswers(dir);
+    for (const rel of ['', ...rels]) ignoreAnswers(dir, rel);
     const head = await headOids(dir);
     for (const rel of rels) if (HERE_ONLY.test(rel) || !head.has(rel) && await ignored(dir, rel)) return rel;
     return '';

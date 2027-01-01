@@ -127,7 +127,7 @@ function own(root: string, id: string, rel: string, licence = false): string {
 async function staysHere(dir: string, abs: string): Promise<'refs' | 'ignored' | ''> {
     const rel = onDisk(dir, abs);
     if (/^refs\//i.test(rel)) return 'refs';   // as on the LAN share
-    rel.split('/').forEach((_, i, a) => ignoreAnswers(path.join(dir, ...a.slice(0, i))));
+    ignoreAnswers(dir, rel);
     return await ignored(dir, rel) ? 'ignored' : '';
 }
 
