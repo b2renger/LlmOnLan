@@ -261,7 +261,7 @@ the mouse; in the browser of a Meta Quest headset, the same scene with a button 
 
 **With your hands.** LlmOnLan brings a finished scene: a stage designer's model on your real table. Ask for it (*"mets dans ce projet
 ton exemple à prendre avec les mains, pour le Quest 3"*), try it, then ask for yours in the same project (*"garde les mêmes gestes et
-remplace le décor par une nature morte"*). A scene you ask for directly starts from it too. What the hands do:
+remplace le décor par une nature morte"*). A scene you ask for directly has the same hands. What the hands do:
 
 | | In the headset | With the mouse |
 |---|---|---|
