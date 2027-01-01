@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (20:20), by day: LOL Computer: a published graph with a yes way and a no way answers
+- **The fault** (found by the work on *Export as an app…*, in released clients): a graph published with an answer at the end of each branch of a *Condition* always ended in an error, *The graph gave nothing for: bad*, for the page of LOL Vibe, the chat and the exported app alike. One of the two gives nothing by design.
+- **Corrected** in `resultOf` (`graph/publish.mjs`) with what the run already says (`report.barred`): an answer behind the branch not taken is left out. When neither way is taken, the error stays. A box that failed is still named.
+- The skill `computer-page` says it to the agent: test with `if (out.name)`.
+- Unit `computer-publish`: red on the old code with that very sentence, then 12 of 12. Lint 0.
+
 ## 2027-01-01 (18:17), by day: **Export as an app…: a page of LOL Vibe and its graphs, in a folder that runs without LlmOnLan** (branch `export-app`, for v0.2.40)
 - **Why:** the owner's yes of 17:16 to [EXPORT_PROJECT_PLAN](plans/EXPORT_PROJECT_PLAN.md), steps 0 and 1, first for an exhibition on one computer.
 - **What a person sees:** in a project's **⋯**, a box that says what will not work outside, box by box, and which files go; then the system's window; then a folder with *start*, a README and

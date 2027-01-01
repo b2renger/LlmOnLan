@@ -81,7 +81,7 @@ export async function runCopy(from, args, o) {
   let report;
   try { report = await runner.run({}); } finally { clearTimeout(timer); off(); if (o.onLive) o.onLive(null); }
 
-  const out = resultOf(from, now, specs, !!o.pictures);
+  const out = resultOf(from, now, specs, !!o.pictures, report.barred || []);
   if (!out.missing.length) return { text: answerText(out.values), values: out.values };
   if (ended()) return no(ended());
   // What failed, in the boxes' own words; else what ended the run (Stop, the limit, a hidden window).
