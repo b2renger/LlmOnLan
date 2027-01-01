@@ -10,6 +10,7 @@ import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
 import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
+import { offered } from '../projects/offered.mjs';
 import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } from '../projects/schedule.mjs';
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
@@ -754,7 +755,7 @@ function createPanel(host, app) {
 
   function paintCmd() {
     const on = !!projectId && runCommands(projectId);
-    cmdBtn.hidden = cmdListBtn.hidden = !door;
+    cmdBtn.hidden = cmdListBtn.hidden = !door || !offered.commands;
     cmdBtn.textContent = on ? t('project.runCommandsOn') : t('project.runCommands');
     cmdBtn.title = on ? t('project.tipRunCommandsOn') : t('project.tipRunCommands');
     cmdBtn.setAttribute('aria-pressed', on ? 'true' : 'false');

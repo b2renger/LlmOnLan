@@ -7,6 +7,7 @@
 //   tab      the surface it happens in ('owui' 'motion' 'chat' 'computer'), or '' : its button opens it
 //   steps    a sentence, or [sentence, { fr, en }] with the words to type, each with its Copy button
 //   img      renderer/docs/img/<id>.webp, taken by test/docs-pictures: the real app, never a drawing
+//   needs    a feature that waits for the owner's word (chat/projects/offered.mjs): written here, and not shown
 //   **Name** a button or a label of ours: test/chat/unit/docs.test.mjs looks for it in the code.
 //   __Name__ a button of Open WebUI or of another program: read in the picture, not in our code.
 
@@ -30,7 +31,7 @@ export const AIMS = Object.freeze([
   { want: 'Make a machine that works by itself', ids: ['tour', 'graph', 'publish', 'voicebot', 'world', 'schedule'] },
 ]);
 
-/** @typedef {{ n: number, id: string, group: string, tab: string, title: string, what: string, steps: Array<string | [string, {fr: string, en: string}]>, fail?: Array<[string, string]>, leaves?: string, more?: string }} Tutorial */
+/** @typedef {{ n: number, id: string, needs?: string, group: string, tab: string, title: string, what: string, steps: Array<string | [string, {fr: string, en: string}]>, fail?: Array<[string, string]>, leaves?: string, more?: string }} Tutorial */
 
 /** @type {ReadonlyArray<Tutorial>} */
 export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
@@ -436,7 +437,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'To read first what it would do, turn on **Plan first**: it looks at the files, and moves nothing.'],
     fail: [['A step says that the name is taken', 'Nothing is ever written over. Ask for another name, or say which of the two to delete.'], ['It leaves a file where it is', 'The project’s __.gitignore__ keeps that one out of **History**: deleted, it could not come back; moved, it would enter it. Do it yourself, with **Open folder**.'], ['A Blender file did not move', 'It stays where you put it. In **LOL Motion**, so do the shots and the pictures that the film uses: the agent puts the other files in order.']],
     leaves: 'The names, folders, sizes and dates of the project’s files go to the farm’s model when the agent lists them. The farm keeps nothing.' },
-  { n: 63, id: 'commands', group: 'chat', tab: 'chat', title: 'Let the agent run a command',
+  { n: 63, id: 'commands', needs: 'commands', group: 'chat', tab: 'chat', title: 'Let the agent run a command',
     what: 'An archive to hand in, a Python script, the build of a project: the agent asks to run a command on your computer, and you say yes or no to each one. On Windows only, for now.',
     steps: ['In a project of **LOL Vibe**, press **⋯** and turn on **Let the agent run commands**. Read the note.',
       ['Ask for something that takes a command.', { fr: 'Fais une archive rendu.zip avec la page, les styles et les images, sans le dossier brouillons.', en: 'Make an archive called rendu.zip with the page, the styles and the pictures, without the folder drafts.' }],

@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { buildRecap, unread, emptyTurn, applyRecord, resultOf, startAgentTurn, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, runCommands, setRunCommands, planFirst, setPlanFirst, isGoAhead } from '../../../renderer/chat/projects/agent.mjs';
 import { profileFor, pickEditor } from '../../../renderer/chat/projects/models.mjs';
+import { offered } from '../../../renderer/chat/projects/offered.mjs';
 
 const REC = {
   thought: { kind: 'step', text: '', reasoning: 'I will write the page.', stopReason: 'toolUse', outTokens: 20 },
@@ -281,7 +282,7 @@ export default (test) => {
     // "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the same.
     assert.equal(runCommands('p-one'), false, 'off by default');
     assert.equal(doorRun.prompts[0].commands, undefined, 'and not a part of the other switch');
-    setRunCommands('p-one', true);
+    setRunCommands('p-one', true); assert.equal(runCommands('p-one'), offered.commands, 'built, and not offered before the owner’s word'); offered.commands = true;
     assert.equal(runCommands('p-two'), false, 'per project');
     const doorCmd = fakeDoor();
     const turnCmd = startAgentTurn({ projectId: 'p-one', threadId: 't', model: 'm', text: 'x', commands: runCommands('p-one'), door: doorCmd });

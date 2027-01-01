@@ -282,7 +282,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 
 ### With the client's release after v0.2.38, by their tutorials
 *They join T18 when it is out.* What only you can say, on the way:
-- **63, a command of the agent**. **First, on your Mac, read it** in the Docs, and nothing more: do you understand what a yes gives, and what it cannot undo? In LOL Vibe, **⋯ ▸ Let the agent run commands** must stay off there, and say that it is only on Windows for now.
+- **63, a command of the agent: nothing to do yet.** Neither its switch nor its tutorial is shown before your yes to its longer privacy sentence.
   Then on a Windows computer, in a project with a page, a style, two pictures and a folder `brouillons`: its first sentence. Expected: the whole command under the reply, **No** and **Run it**; after your yes, `rendu.zip` in the project, without `brouillons`; **History** has *Agent: after a command*, and just under it the version from before. Ask it again and say **No**: it goes on without it, or says it cannot.
   *Only you can say:* faced with that card, do you read the command, or do you press by habit? Which word on it is not clear?
 - **64, words in fields** (your Mac, no farm needed once a film is there). Open a film, click a shot, and type over a word under **Words on screen**. Expected: the film stops on that shot with the new word, in a second or two; the word is still there after a change of style.
