@@ -127,6 +127,16 @@ export default async (/** @type {any} */ test) => {
     }
   }));
 
+  // Four poems of the farm's model out of four (2027-01-01) drew "the morning lays its light" as a solid yellow bar over the board: the kit could do it, and the skill did not say so.
+  test('lol-styles: a ray of light is seen through in every style drawn flat, and the skill says how', () => drawn(async () => {
+    const { style, STYLES } = await import('../../../assets/agent-page/lol-styles.mjs'); const names = Object.keys(STYLES).filter((n) => n !== 'matiere'); assert.ok(names.length >= 7);
+    for (const name of names) {
+      const inked = (/** @type {any} */ o) => { const k = style(name); const { g } = kept(); k.begin(g, 1); /** @type {number[]} */ const seen = []; const put = () => { seen.push(g.globalAlpha); }; /** @type {number[]} */ const was = []; const { save, restore } = g; g.save = () => { was.push(g.globalAlpha); save(); }; g.restore = () => { if (was.length) g.globalAlpha = /** @type {number} */ (was.pop()); restore(); }; g.globalAlpha = 1; g.fill = g.stroke = g.fillRect = g.drawImage = put; k.shape(g, 'M0 0 L400 0 L300 500 L-100 500 Z', 'c', o); return { seen, after: g.globalAlpha }; };
+      const whole = inked({}); const light = inked({ soft: 0.35 }); assert.ok(Math.max(...whole.seen) > 0.9, name); assert.ok(light.seen.length > 0 && Math.max(...light.seen) <= 0.36, `${name}: ${light.seen}`); assert.equal(light.after, 1, `${name}: what is drawn next is whole`);
+    }
+    assert.match(fs.readFileSync(path.join(ASSETS, 'skills', 'motion', 'SKILL.md'), 'utf8'), /soft: 0\.35/);
+  }));
+
   test('lol-styles: in neon, a glow is asked of its own corner of the picture, wide enough for all its light: with the whole picture for each, one picture took a second and more without a graphics card', () => drawn(async () => {
     const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('neon'); const { g } = kept(); const W = 1920; const H = 1080;
     /** What may be drawn on, and the outline being traced, as boxes of the picture: [left, top, right, bottom]. @type {number[]} */ let clip = [0, 0, W, H]; /** @type {number[][]} */ let one = []; /** @type {any[]} */ const was = []; const { save, restore } = g; g.shadowBlur = 0;

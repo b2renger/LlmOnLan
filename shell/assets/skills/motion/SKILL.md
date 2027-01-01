@@ -101,7 +101,7 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   pencil camera globe heart star gear mug clock calendar board boat bus bike rocket robot lock loupe palette envelope flask
   trophy lamp shelf note cat chart pin drop fish bird flower car bread ball. (`plane` is paper, `note` music, `bubble` speech.)
 - **Places,** `k.set(g, 'name', { cam })`, then `k.front` with the same: `paysage` `ville` `classe` `atelier` `mer` `espace` `trame` (floating
-  shapes): they come furnished: add no second sun. Two backdrops for a close-up: `cercle` (`x`: where the disc is) and `rayons`.
+  shapes): they come furnished: add no second sun. For a close-up: `cercle` (`x`: its disc), `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
   `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
   one on the other). For what is brown: `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
@@ -110,27 +110,29 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
   It finds its side and follows; `from: 'left'` only when asked.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
 
-**What is not in the list, draw it** from its outline, standing on 0, 0, about 300 high:
+**What is not in the list, draw it** from its outline, standing on 0, 0, 300 high:
 
 ```js
 const kite = (k, g, o) => {
-  k.shape(g, 'M0 -300 L110 -170 L0 0 L-110 -170 Z', 'a');  // an SVG path, filled the style's way
+  k.shape(g, 'M0 -300 L110 -170 L0 0 L-110 -170 Z', 'a');  // an SVG path
   k.shape(g, circle(0, -170, 26), 'white');  // also box(x, y, w, h, r), poly([[x, y], …])
   k.line(g, `M0 0 C60 90 ${-60 + 30 * Math.sin(o.t * 3)} 160 0 260`, 'ink', 8);
 };
 k.put(g, kite, { x: 960, y: 500, size: 400, turn: 0.2 });
 ```
 
+A ray of light is seen through: `k.shape(g, poly(…), 'c', { soft: 0.35 })`.
+
 ## 5. What makes it look made by somebody
 
-- **Change the distance** at each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
+- **Change the distance** each shot: a wide place, then a close-up (`size` 900 to 1300, the feet below the picture: `y: 1300`),
   then a thing alone, huge.
 - **The camera moves in most shots:** `cam` with `x`, `y` (where it looks; middle 960, 540), `zoom` 1 to 1.4.
 - **One thing carries the film**: the same person, a paper plane. It leaves on
   the right, comes in left.
 - **Compose off centre:** the subject on the right third, the words at the top left (`x: 110, y: 80`); never a word
   over a subject. A title is 120 to 260 high; at 130, 14 letters fit beside the subject: break the line with `\n`.
-- **Arrive, then stay.** 0.4 to 0.9 s to arrive, one after the other (0.15 apart). Words stay whole for 1.5 s.
+- **Arrive, then stay.** 0.4 to 0.9 s, one after the other (0.15 apart). Words stay whole 1.5 s.
 - **Never empty at `t = 0`:** place and main subject are there.
 - End on the thing to remember, 2 s, still.
 
