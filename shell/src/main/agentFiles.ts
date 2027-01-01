@@ -17,7 +17,7 @@ import * as path from 'node:path';
 import { straight } from './handWork';
 import { AGENT, commitAll, leftOut, notInHistory } from './projectGit';
 import { MAX_BYTES_PER_PROJECT, MAX_FILES_PER_PROJECT } from './projects';
-import { MAX_ABS_LEN, validateRel } from './projectsPath';
+import { BROUGHT, MAX_ABS_LEN, validateRel } from './projectsPath';
 import { removeTree } from './removeTree';
 
 export interface FilesOptions {
@@ -92,7 +92,7 @@ function under(dir: string, rel: string, forList = false): Entry[] {
             const history = n.toLowerCase() === '.git';
             if (!s || (forList && (history || rel === 'project.json'))) continue;
             out.push({ rel, kind: s.isSymbolicLink() ? 'link' : s.isDirectory() ? 'folder' : 'file', size: s.size, at: s.mtimeMs });
-            if (s.isDirectory() && !history && !(forList && n === 'node_modules')) walk(rel);
+            if (s.isDirectory() && !history && !(forList && BROUGHT.includes(n))) walk(rel);
         }
     };
     walk(rel);
@@ -190,7 +190,7 @@ function list(dir: string, p: Place): string {
     const shown = all.length <= LINES ? all : own.slice(0, LINES);
     const lines = shown.map((e) => (e.kind === 'link' ? `${e.rel}  (a link, not followed)`
         : e.kind === 'file' ? `${e.rel}  ${size(e.size)}  ${day(e.at)}`
-            : `${e.rel}/  (${/(^|\/)node_modules$/.test(e.rel) ? 'packages, not listed' : sum(all.filter((x) => x.kind === 'file' && x.rel.startsWith(`${e.rel}/`)))})`));
+            : `${e.rel}/  (${BROUGHT.includes(path.posix.basename(e.rel)) ? 'not listed: a command brings it back' : sum(all.filter((x) => x.kind === 'file' && x.rel.startsWith(`${e.rel}/`)))})`));
     const more = [all.length > shown.length ? 'Only what is directly here is shown: list one of its folders to see inside.' : '',
         own.length > shown.length ? `And ${own.length - shown.length} more here: glob finds files by name.` : '',
         all.length > MOST ? 'There are too many files to count them all.' : ''].filter(Boolean);

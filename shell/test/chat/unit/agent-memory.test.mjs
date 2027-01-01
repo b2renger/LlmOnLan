@@ -3,6 +3,7 @@
 // then the runner over the mock dsh, which loads our real plugin (agentMemory.ts MEMORY_JS), then the same plugin in the real dsh, in front of a
 // scripted model. What a person sees of it: the harness's k65.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -98,45 +99,78 @@ export default (/** @type {any} */ test) => {
       return { fresh: r.fresh, recs: got.filter((m) => m.turnId === turnId && m.rec).map((m) => m.rec) };
     };
     const memory = () => got.filter((m) => m.memory).map((m) => m.memory).pop();
-    return { studio, got, say, memory, dir, now, over: async () => { await studio.dispose(); fs.rmSync(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
+    /** "Compact now", as the page asks it: with what the chat's next message would be sent with. */
+    const compact = (more = {}) => studio.compact({ projectId: PID, threadId: 'th', model: 'm', ...more });
+    return { studio, got, say, compact, memory, dir, now, over: async () => { await studio.dispose(); fs.rmSync(data, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
   }
 
   test('agent-memory: the runner. Nothing to compact, a gauge after each step, by hand, twice, during a reply, stopped, the farm gone, and forgotten at Stop', async () => {
     const r = rig();
     try {
-      assert.equal((await r.studio.compact('th')).code, 'E_IDLE', 'a chat the agent holds nothing of');
+      assert.equal((await r.compact()).code, 'E_IDLE', 'a chat the agent holds nothing of');
       await r.say('write a.txt: one fill 9000');
       const full = r.memory();
       assert.equal(full.threadId, 'th');
       assert.ok(full.now.used > 13000 && full.now.used < 14000, JSON.stringify(full.now));
       assert.equal(full.now.compactAt, 20480);
-      const c = await r.studio.compact('th');
+      const c = await r.compact();
       assert.equal(c.ok, true, JSON.stringify(c));
       assert.deepEqual([c.before, c.after < 5000, /teal and sand/.test(c.summary), c.trimmed], [full.now.used, true, true, false]);
       assert.deepEqual([r.memory().now.used, r.memory().now.exact], [c.after, false], 'the gauge follows, and says about: dsh estimates what is left');
-      assert.match((await r.studio.compact('th')).message, /nothing more to gain/);
+      assert.match((await r.compact()).message, /nothing more to gain/);
       assert.equal((await r.say('and now?')).fresh, false, 'the same session goes on');
 
       const during = r.studio.prompt({ projectId: PID, threadId: 'th', model: 'm', text: 'steps 4', turnId: 'busy' });
       await during; await sleep(100);
-      assert.equal((await r.studio.compact('th')).code, 'E_BUSY');
+      assert.equal((await r.compact()).code, 'E_BUSY');
       for (let i = 0; i < 500 && !r.got.some((m) => m.turnId === 'busy' && m.done); i++) await sleep(20);
 
-      const stopped = r.studio.compact('th'); await sleep(200);
-      assert.equal((await r.studio.compact('th')).code, 'E_BUSY', 'one at a time');
+      const stopped = r.compact(); await sleep(200);
+      assert.equal((await r.compact()).code, 'E_BUSY', 'one at a time');
       assert.equal((await r.studio.prompt({ projectId: PID, threadId: 'th', model: 'm', text: 'x' })).code, 'E_BUSY');
       r.studio.compactStop();
       assert.match((await stopped).message, /^Stopped/);
       assert.equal((await r.say('still there?')).fresh, false, 'Stop of a compaction is not a Stop of the agent');
 
       await r.say('then no farm');
-      assert.match((await r.studio.compact('th')).message, /farm did not write the summary.*fetch failed/);
+      assert.match((await r.compact()).message, /farm did not write the summary.*fetch failed/);
       r.now.farm = null;
-      assert.equal((await r.studio.compact('th')).code, 'E_FARM');
+      assert.equal((await r.compact()).code, 'E_FARM');
       await r.studio.stop();
       assert.deepEqual(r.memory(), { threadId: null, now: null });
     } finally { await r.over(); }
   }, { timeoutMs: 60000 });
+
+  test('agent-memory: Compact now is refused when the next message would start the agent again (the farm, the model, a switch): it would sum up for nothing, on the farm the person left', async () => {
+    const r = rig();
+    try {
+      await r.say('write a.txt: one fill 9000');
+      const full = r.memory();
+      const first = r.now.farm;
+      const again = async (/** @type {string} */ what, more = {}) => { const c = await r.compact(more); assert.deepEqual([c.ok, c.code, /starts it again/.test(c.message || '')], [false, 'E_IDLE', true], `${what}: ${JSON.stringify(c)}`); };
+      for (const farm of [{ ...first, endpoint: 'http://127.0.0.1:9/another/v1' }, { ...first, key: 'k' }, { ...first, ctxPerSlot: 65536 }]) { r.now.farm = farm; await again(JSON.stringify(farm)); }
+      r.now.farm = first;
+      for (const more of [{ model: 'another' }, { goal: true }, { vision: true }, { projectId: 'other-1234abcd' }]) await again(JSON.stringify(more), more);
+      assert.deepEqual(r.memory(), full, 'nothing was asked of the agent, and it still holds the chat');
+      assert.equal((await r.compact()).ok, true, 'all as before: it compacts');
+      assert.equal((await r.say('and now?')).fresh, false);
+      r.now.farm = { ...first, endpoint: 'http://127.0.0.1:9/another/v1' };
+      assert.equal((await r.say('on the other farm')).fresh, true, 'what it was refused for');
+    } finally { await r.over(); }
+  }, { timeoutMs: 60000 });
+
+  test('agent-memory: the page. Compact now, the check of the page and a pin each add their own to the reply; the live line is the compaction\'s to its end; a scheduled message waits', () => {
+    const page = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'memory', 'page.mjs');
+    const o = JSON.parse(execFileSync(NODE, [page], { encoding: 'utf8', timeout: 20000 }));
+    const all = { errors: true, compacted: 1, pinned: false };
+    assert.deepEqual(o.errorsThenCompact, all, 'the errors were under the reply when Compact now was pressed');
+    assert.deepEqual(o.thenPin, { ...all, pinned: true }, 'pinned from the row as it was drawn before both');
+    assert.deepEqual(o.checkEndsDuring, all); assert.deepEqual(o.compactThenErrors, all);
+    assert.deepEqual([o.lineDuring, o.lineAfter], ['compacting', null]);
+    for (const k of ['projectId', 'threadId', 'model', 'maxTokens', 'goal', 'computer', 'run', 'commands', 'vision']) assert.equal(o.needs[k] || false, o.sent[k] || false, `${k}: Compact now and the message say the same`);
+    assert.deepEqual([o.needs.model, o.needs.maxTokens, o.needs.run, o.needs.vision], ['a', 32768, true, true]);
+    assert.deepEqual(o.scheduled, { runs: 0, skipped: 1, messages: 2, toasts: [] }, 'a scheduled message is skipped, not left in the chat with no answer');
+  }, { timeoutMs: 30000 });
 
   test('agent-memory: dsh compacts by itself during a reply, or only shortens what it read: the reply is told, with the figures', async () => {
     const r = rig();
@@ -187,13 +221,13 @@ export default (/** @type {any} */ test) => {
       const { fresh } = await r.say('go on');
       assert.equal(fresh, false);
       const before = r.memory().now;
-      const c = await r.studio.compact('th');
+      const c = await r.compact();
       assert.equal(c.ok, true, JSON.stringify(c));
       console.log(`     by hand: ${c.before} → ${c.after} (window ${before.window}, by itself at ${before.compactAt})`);
       assert.equal(c.before, before.used);
       assert.ok(c.before - c.after > 8000, JSON.stringify(c));
       assert.match(c.summary, /teal and sand/);
-      assert.match((await r.studio.compact('th')).message, /nothing more to gain|nothing to compact/);
+      assert.match((await r.compact()).message, /nothing more to gain|nothing to compact/);
 
       const after = await r.say('what colours?');
       assert.equal(after.fresh, false);

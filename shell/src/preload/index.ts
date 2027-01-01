@@ -240,7 +240,7 @@ expose('lol', {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
         tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
-        compact: (threadId: string) => ipcRenderer.invoke('lol:studio:compact', threadId),
+        compact: (o: unknown) => ipcRenderer.invoke('lol:studio:compact', o),
         compactStop: () => ipcRenderer.invoke('lol:studio:compact-stop'),
         // "Let the agent run commands" (agentCommand.ts): the answer to one question by its number, whether this computer can, the list, off.
         answer: (o: unknown) => ipcRenderer.invoke('lol:studio:answer', o),

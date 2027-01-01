@@ -560,8 +560,10 @@ const MIME: Record<string, string> = {
  *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
 const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin', '.wasm'];
 
+/** What the page says of a message besides its words (projects/agent.mjs ▸ agentNeeds). */
+export interface AgentNeeds { projectId: string; model: string; maxTokens?: number; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; vision?: boolean }
 interface Rt {
-    child: ChildProcess; key: string; buf: string; stderr: string; dead: boolean;
+    child: ChildProcess; key: string; project: string; buf: string; stderr: string; dead: boolean;
     /** Started with "Let the agent run its code" on: only then has it the tool, and only then is a run answered. */
     run: boolean;
     /** The same for "Let the agent run commands". */
@@ -599,7 +601,7 @@ interface Asked { id: string; callId: string; turnId: string; say: (a: Answer) =
 const NOT_RUN: Record<Exclude<Answer, 'yes'>, { how: string; told: string }> = {
     no: { how: 'You said no.', told: 'The person said no: the command was not run. Do not ask for the same thing in other words. Go on without it, or tell them what you need it for.' },
     newer: { how: 'Not run: the agent asked for another one before you answered.', told: 'You asked for another command before the person answered this one, so it was not run. Ask for one at a time.' },
-    left: { how: 'Not run: you left the project before you answered.', told: 'The person left the project before they answered: the command was not run.' },
+    left: { how: 'Not run: you left the project, or began a new chat, before you answered.', told: 'The person left the project, or began a new chat, before they answered: the command was not run.' },
     off: { how: 'Not run: you switched the commands off.', told: 'The person switched the commands off: the command was not run, and none will be. Go on without them.' },
     stopped: { how: 'Not run: the reply was stopped.', told: 'It was stopped.' },
 };
@@ -1019,7 +1021,26 @@ export function createStudio(deps: StudioDeps) {
         if (deps.seedSkills && fs.existsSync(deps.seedSkills)) seedSkills(deps.seedSkills, dir, path.join(deps.dataDir(), 'lol-studio', 'skills-seeded.json'));
     }
 
-    async function startRuntime(o: { key: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
+    /** What a message starts the agent for. While its key is the same, the process goes on, with what it remembers; another starts it again (prompt), and
+     *  to compact its memory before that would be for nothing, on the farm the person left (compact). */
+    function needs(id: string, o: AgentNeeds, farm: StudioFarm, runtime: StudioRuntime) {
+        // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
+        // — 16384, unless the window is too small to compact around it (agentMaxTokens).
+        const goals = o.goal === true;
+        const maxTokens = agentMaxTokens(o.maxTokens, agentWindow(farm.ctxPerSlot), goals);
+        // "Use the Computer": only when a person switched it on AND this session holds the MCP server's port.
+        const computer = o.computer === true && deps.computer ? deps.computer() : null;
+        // Whether the model sees pictures (PICTURE_TO_PAGE): the farm's verdict, read by the page at each Send.
+        const vision = o.vision === true;
+        // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
+        const run = o.run === true && !!deps.runProgram;
+        // "Let the agent run commands": the same, and never in a film, whatever the page says.
+        const commands = o.commands === true && !isFilm(projectDir(deps.projectsRoot(), id));
+        const key = JSON.stringify([id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
+        return { key, goals, maxTokens, computer, vision, run, commands };
+    }
+
+    async function startRuntime(o: { key: string; project: string; dir: string; model: string; maxTokens: number; farm: StudioFarm; runtime: StudioRuntime; goals: boolean; computer: { url: string; token: string } | null; vision: boolean; run: boolean; commands: boolean }): Promise<Rt | StudioErr> {
         const home = homeOf();
         try {
             seed();
@@ -1064,7 +1085,7 @@ export function createStudio(deps: StudioDeps) {
             detached: process.platform !== 'win32',   // its own group, so killTree takes its children too
         });
         const window = Math.max(4096, agentWindow(o.farm.ctxPerSlot));   // what the patch tells dsh
-        const r: Rt = { child, key: o.key, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime, memory: new Map(), window, compactAt: compactsAt(window, o.maxTokens), compact: null };
+        const r: Rt = { child, key: o.key, project: o.project, buf: '', stderr: '', dead: false, run: o.run, next: 1, pending: new Map(), sessions: new Map(), commands: o.commands, runtime: o.runtime, memory: new Map(), window, compactAt: compactsAt(window, o.maxTokens), compact: null };
         child.stdout!.setEncoding('utf8');
         child.stdout!.on('data', (d: string) => {
             r.buf += d;
@@ -1100,7 +1121,7 @@ export function createStudio(deps: StudioDeps) {
 
     const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
-        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; run?: boolean; commands?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
+        async prompt(o: AgentNeeds & { threadId: string; text: string; recap?: string; turnId?: string; plan?: boolean; images?: unknown }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
             const idv = validateId(o.projectId);
             if (!idv.ok || !o.threadId || !o.text) return err('E_ARGS', 'bad arguments');
@@ -1126,24 +1147,13 @@ export function createStudio(deps: StudioDeps) {
             // out a minute later, failing that Send or killing the other's runtime. A Stop during the wait still counts.
             while (starting) await starting;
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
-            // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
-            // — 16384, unless the window is too small to compact around it (agentMaxTokens).
-            const goals = o.goal === true;
-            const maxTokens = agentMaxTokens(o.maxTokens, agentWindow(farm.ctxPerSlot), goals);
-            // "Use the Computer": only when a person switched it on AND this session holds the MCP server's port.
-            const computer = o.computer === true && deps.computer ? deps.computer() : null;
-            // Whether the model sees pictures (PICTURE_TO_PAGE): the farm's verdict, read by the page at each Send.
-            const vision = o.vision === true;
-            // "Let the agent run its code": only when a person switched it on, and where there is a window to run it in.
-            const run = o.run === true && !!deps.runProgram;
-            // "Let the agent run commands": the same, and never in a film, whatever the page says.
-            const commands = o.commands === true && !isFilm(dir);
-            const key = JSON.stringify([idv.id, o.model, maxTokens, farm.endpoint, farm.key, farm.ctxPerSlot, runtime.bin, goals, !!computer, vision, run, commands]);
+            const need = needs(idv.id, o, farm, runtime);
+            const { key, goals, maxTokens, commands } = need;
             if (!rt || rt.dead || rt.key !== key) {
                 if (goals && maxTokens < GOAL_MAX_TOKENS) {
                     console.info(`[studio] keep going on a ${agentWindow(farm.ctxPerSlot)}-token window: each reply may write ${maxTokens} tokens, not ${GOAL_MAX_TOKENS}, so the agent can still compact`);
                 }
-                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer, vision, run, commands }); })();
+                const go = (async () => { await stopRuntime(); return startRuntime({ ...need, project: idv.id, dir, model: o.model, farm, runtime }); })();
                 starting = go.then(() => undefined, () => undefined);
                 let started: Rt | StudioErr;
                 try { started = await go; } finally { starting = null; }
@@ -1192,14 +1202,16 @@ export function createStudio(deps: StudioDeps) {
         },
 
         /** "Compact now" (VIBE_CONTEXT_PLAN): dsh sums up what it holds of this chat, and goes on from the summary. Nothing else changes: not the chat on
-         *  the screen, not a file. A failure leaves its memory as it was. */
-        async compact(threadId: string): Promise<({ ok: true } & Compacted) | StudioErr> {
-            const no = (code: string, why = '') => err(code === 'busy' ? 'E_BUSY' : code === 'none' ? 'E_IDLE' : 'E_RUNTIME', notCompacted(code, why));
+         *  the screen, not a file. A failure leaves its memory as it was. `o`: the chat, and what its next message would be sent with. */
+        async compact(o: AgentNeeds & { threadId: string }): Promise<({ ok: true } & Compacted) | StudioErr> {
+            const no = (code: string, why = '') => err(code === 'busy' ? 'E_BUSY' : code === 'none' || code === 'again' ? 'E_IDLE' : 'E_RUNTIME', notCompacted(code, why));
             if (turn || starting || rt?.compact) return no('busy');
             const r = rt;
-            const session = r?.sessions.get(threadId);
-            if (!r || r.dead || !session || !r.memory.has(threadId)) return no('none');
-            if (!deps.farm()) return err('E_FARM', 'No farm is connected, so there is no model to write the summary. Its memory is as it was.');
+            const session = r?.sessions.get(o.threadId);
+            if (!r || r.dead || !session || !r.memory.has(o.threadId)) return no('none');
+            const farm = deps.farm(); const runtime = deps.runtime();
+            if (!farm) return err('E_FARM', 'No farm is connected, so there is no model to write the summary. Its memory is as it was.');
+            if (!runtime || o.projectId !== r.project || needs(r.project, o, farm, runtime).key !== r.key) return no('again');
             const id = randomBytes(8).toString('hex');
             const m = await new Promise<any>((done) => {
                 r.compact = { done, stop: () => { if (r.child.connected) r.child.send({ lol: 'compact-stop', id }, () => { /* gone meanwhile */ }); } };
@@ -1256,7 +1268,7 @@ export function createStudio(deps: StudioDeps) {
         /** The switch goes off: a command that waits is a No, one that runs ends, and the agent at work gets no other. The next message starts it without the tool. */
         commandsOff(projectId: string): { ok: true } {
             offs.set(projectId, (offs.get(projectId) || 0) + 1);
-            if (!rt || !rt.commands || (turn && turn.projectId !== projectId)) return { ok: true };
+            if (!rt || !rt.commands || rt.project !== projectId) return { ok: true };
             rt.commands = false; rt.key = '';
             asked?.say('off'); turn?.command?.abort();
             return { ok: true };

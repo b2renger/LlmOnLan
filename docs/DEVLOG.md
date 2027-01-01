@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (00:13-01:01), by night: **the agent and its tools, read by someone who wanted v0.2.39 to fail: six faults corrected, and one figure** (branch `rev-agent`, not released)
+
+A reader of the candidate found them; none was in the way of a build, and no test had seen them. How it works now: [client](context/client.md).
+
+- **A reply lost what had been written on it since.** *Compact now*, the check of the page and a pin each put back a whole old copy: the page's errors and *Try to fix the errors* went at the next drawing, or the line of the compaction did, or the pin. One function of the store, `patchMessage`, reads, changes one field and writes in one step; the three use it. The live line *Compacting* no longer ends with the page's check.
+- **After an install by a command, a person could not save.** `node_modules`, `.venv`, `venv` and `__pycache__` were out of the History, but counted in the project's limits (512 files, 200 MB) and in its list. One list of names now (`projectsPath.ts` `BROUGHT`) for the History, the limits, the person's list, the agent's, and what `run` gives a program. Left as they were: what the Preview and a share serve (a page may ask for a package), what ties up a command's links, and moving the data folder, which takes everything. A **Push** sends the versions, so it had them out already.
+- **A file that is there is always saved, whatever the number of the others:** past 4,000 files the list stopped, and `css/style.css` was taken for a new file. The folders near the top are read first.
+- ***Compact now* on the farm the person had left.** It asked the agent's process, which keeps the address it started with; the next message then started another, with an empty memory. The page now says what its next message would be sent with, and main compares it by the same key as a message: another farm, model or switch, and it is refused with the reason. The ring stays: go back to the same farm or model, and the memory is there.
+- **Small:** a scheduled message during *Compact now* or a wait for a seat was left in the chat with no answer, and is skipped; switching the commands off in one project took the memory of another's idle agent; a new chat while a command waits is no longer told as *you left the project* alone.
+- **A version of 5,000 small files (a build in `dist/`)** took 36 s, with the reply not done and Save waiting behind it; the window went on (50 ms at most without an answer). git wrote its whole list after each file: twenty at a time, 7 s. Each version after it takes 2 s. `dist/`, `.next/` and `target/` stay in the History: they may be the person's own.
+- **Checked:** each fault was seen on the old code first, by its new test, or by a script for the two whose call changed (*Compact now* on the farm left, the switch of another project). 667 unit tests under Electron, the files that load a module that changed, 0 failed; seven harness scenarios with the card off (k24, k32, k59, both k65, p2-meter, p2-trim), 7 of 7; `tsc` clean, lint 0. Not tried: a real farm, a real `npm install`, a Mac, Linux, and the refusal of *Compact now* in a window or on the real dsh (its test runs our stand-in for dsh).
+
 ## 2026-12-31 (22:38-23:38), by day: **our tool servers, asked eighteen new things: 14 pass at the first try, and what the tools now say**
 
 The owner, 22:28: *"You should continue testing and improving the mcp."* The table, whose fault each failure is, and the limits: [RESULTS](spike/RESULTS.md) ▸ *Our tool servers, asked eighteen new things*; the requests and their rules, written before the first run: `docs/spike/runs/mcp-round/requests.md`.

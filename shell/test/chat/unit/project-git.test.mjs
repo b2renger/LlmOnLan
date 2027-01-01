@@ -50,6 +50,16 @@ export default (test) => {
     assert.deepEqual(await G.history(tmp('empty')), [], 'no repository yet: no history');
   });
 
+  test('project git: many new files are one version, every one in it, and git\'s list is not written again for each', async () => {
+    const dir = tmp('many'); const names = Array.from({ length: 130 }, (_, i) => `dist/f${String(i).padStart(3, '0')}.js`);
+    fs.mkdirSync(path.join(dir, 'dist')); for (const n of names) fs.writeFileSync(path.join(dir, n), n);
+    const real = fs.promises.writeFile; let lists = 0;
+    fs.promises.writeFile = /** @type {any} */ ((/** @type {any[]} */ ...a) => { if (/[\\/]\.git[\\/]index$/.test(String(a[0]))) lists += 1; return /** @type {any} */ (real)(...a); });
+    let oid; try { oid = await G.commitAll(dir, 'a build'); } finally { fs.promises.writeFile = real; }
+    assert.deepEqual((await G.changes(dir, oid)).map((f) => [f.path, f.after]), names.map((n) => [n, n]));
+    assert.ok(lists > 0 && lists < 10, `git's list was written ${lists} times`);
+  });
+
   test('project git: a save in the middle of a commit does not lose the commit, and its temporary file is never in it', async () => {
     const dir = tmp('save');
     for (let i = 0; i < 12; i++) fs.writeFileSync(path.join(dir, `a${i}.txt`), 'x\n');

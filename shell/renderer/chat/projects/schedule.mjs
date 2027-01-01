@@ -86,7 +86,8 @@ async function tick(entry) {
   if (schedules.get(entry.projectId) !== entry) return;
   if (Date.now() < entry.next - 50) { wait(entry); return; }   // the hourly re-check before a far run
   const ctl = entry.app && entry.app.controller;
-  if (!ctl || (typeof ctl.isStreaming === 'function' && ctl.isStreaming())) {
+  // The chat's place may be taken with no reply on its way: a wait for a seat, "Compact now". Sent then, it stayed in the chat with no answer.
+  if (!ctl || (typeof ctl.isStreaming === 'function' && ctl.isStreaming()) || (entry.app.gov && !entry.app.gov.canStart('foreground'))) {
     entry.skipped += 1;
   } else {
     entry.runs += 1;

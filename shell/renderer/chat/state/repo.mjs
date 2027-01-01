@@ -405,6 +405,25 @@ export function openRepoSync(options = {}) {
       emit(EV.MESSAGE_PUT, msg);
     },
 
+    /**
+     * A few fields of a message that is written already, read and written in one step: a reader's record is a copy, and
+     * putting it back whole takes away what was written since (a pin, the page's errors, a compaction: found 2027-01-01).
+     * → the message as it is now; null when it is gone, or was not written.
+     * @param {string} messageId @param {(now: any) => any} fields the fields to change, from the message as it is
+     */
+    async patchMessage(messageId, fields) {
+      const msg = await enqueue('patchMessage', async () => {
+        const raw = (await persist.get('messages', messageId)) || (await eph.get('messages', messageId));
+        if (!raw) return null;
+        const was = fromStoreMsg(raw);
+        const next = clone({ ...was, ...fields(was) });
+        await applyOps([{ op: 'put', store: 'messages', value: toStoreMsg(clone(next)) }], isEph(next.threadId));
+        return next;
+      });
+      if (msg) emit(EV.MESSAGE_PUT, msg);
+      return msg || null;
+    },
+
     /** Trailing 1 s throttle per message id — crash safety while a reply streams. @param {any} msg */
     checkpoint(msg) {
       if (!msg || typeof msg.id !== 'string') return;
