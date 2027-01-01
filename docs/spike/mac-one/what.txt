@@ -1,6 +1,6 @@
-k60-the-rows-of-a-table-stay-on-this-computer,k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
-k60-the-rows-of-a-table-stay-on-this-computer,k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
-k60-the-rows-of-a-table-stay-on-this-computer,k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
-k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 7
+k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
+k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
+k61-a-chart-is-a-line-of-the-list-changed-by-its-menus 8
+k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
+k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
+k61-d-what-the-page-of-before-said-is-not-read-after-a-reply 8
