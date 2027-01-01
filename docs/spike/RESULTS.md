@@ -4178,19 +4178,19 @@ MOTION_APPS_PLAN step 1a: the requests that the ArtCraft apps failed in step 0, 
 
 ### The time to read a text, asked of 85 flat films (2026-12-31, 23:36 to 2027-01-01, 00:00, this computer, in Node: a canvas that measures letters and draws nothing)
 
-MOTION_IDEAS_PLAN step 9, the first of its three measures. The page's own check (`film()`), whole, on every film in a flat style that this session's folders hold: 85 films, 385 shots. 58 are the farm's model's (44 without their near-copies), 23 were made by us for tests, 4 are ready-made ones of ours (the other two are in *matter and light*). Three more would not load. Judged on the film by one judge, who wrote the check. The yardstick is not ours: Netflix's French subtitles stay under 17 characters a second for adults, 13 for children.
+MOTION_IDEAS_PLAN step 9, the first of its three measures. The page's own check (`film()`), whole, on every film in a flat style that this session's folders hold: 85 films, 385 shots. 58 are the farm's model's (44 without their near-copies), 23 were made by us for tests, 4 are ready-made ones of ours (the other two are in *matter and light*). Three more would not load. Then the seven shots were drawn by the real page, at three moments each, and looked at by one judge, who wrote the check: the page says the same seven, with the same times. In each, all the letters are there about 0.35 s before the text counts as whole. The yardstick is not ours: Netflix's French subtitles stay under 17 characters a second for adults, 13 for children.
 
-| Film, shot | The text | Whole for, of what it takes | Verdict |
-|---|---|---|---|
-| chart-1, *Le livre* | Et les livres restent. | 0.8 s of 1.2 | true, about 20 characters a second |
-| f03-concert, *Le tambour* (and its two near-copies) | … ce samedi, la fanfare joue. | 1.0 s of 1.5 | true, 21 |
-| e-concert, *La cour endormie* | la cour du lycée s’allume | 0.9 s of 1.5 | true, over 18, and another text comes with it |
-| e-lune, *La fenêtre* | Ce soir, elle regarde la Lune. | 1.1 s of 1.8 | true, 19 |
-| e-lune, *Le rêve* | Elle l’écrit sur un carnet. | 0.8 s of 1.5 | true, over 20, and another text comes with it |
-| e-pain2, *La recette* | …et beaucoup de patience. | 0.7 s of 1.2 | true, over 22 |
-| e-pain, *La pâte* | La pâte se lève avant la ville. | 1.7 s of 2.1 | on the line: about 16, right for an adult, fast for a child |
+| Film, shot | The text | Whole for, of what it takes | Characters a second, from half of it there, from all of it there | Verdict |
+|---|---|---|---|---|
+| f03-concert, *Le tambour* (and its two near-copies) | … ce samedi, la fanfare joue. | 1.0 s of 1.5 | 21, 21 | true |
+| e-pain2, *La recette* | …et beaucoup de patience. | 0.7 s of 1.2 | 22, 23 | true |
+| e-lune, *Le rêve* | Elle l’écrit sur un carnet. | 0.8 s of 1.5 | 20, 22 | true, and a title is there with it |
+| e-concert, *La cour endormie* | la cour du lycée s’allume | 0.9 s of 1.5 | 18, 19 | true, and a title is there with it |
+| e-lune, *La fenêtre* | Ce soir, elle regarde la Lune. | 1.1 s of 1.8 | 16, 20 | on the line |
+| chart-1, *Le livre* | Et les livres restent. | 0.8 s of 1.2 | 15, 18 | on the line |
+| e-pain, *La pâte* | La pâte se lève avant la ville. | 1.7 s of 2.1 | 14, 15 | on the line: right for an adult, fast for a child |
 
-**9 remarks, 7 without the near-copies: 6 true, 1 on the line, none false: kept.** All seven are in films the model wrote. The six ready-made films: nothing, in English, in French and about another subject (`film-ready.test.mjs`).
+**9 remarks, 7 without the near-copies: 4 true, 3 on the line, none false: kept.** The three are faster than a child reads, and an adult may just manage. All seven are in films the model wrote. The ready-made films: nothing (`film-ready.test.mjs`, in English, in French and about another subject).
 
 - **The first way of counting was wrong.** With the 0.4 s asked of the time a text is whole, 35 texts were too short, and most of them read well: a title that takes half a second to come is seen while it comes. The 0.4 s is counted there now.
 - **What it costs:** 6,044 pictures drawn by the check in place of 5,692 (+6 %); none more for 58 films of 85, 40 more for the worst.
