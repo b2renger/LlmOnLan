@@ -122,9 +122,9 @@ export default [
             // Another project: a No.
             const first = await h.eval(() => window.LolChat.app.state.threadId);
             await h.eval(() => { document.getElementById('chat-new').click(); return true; });
-            await h.waitFor(async () => { const l = await window.lol.studio.commands(); return l.commands[0].how === 'Not run: you left the project before you answered.' ? true : null; }, { timeout: 15000 });
+            await h.waitFor(async () => { const l = await window.lol.studio.commands(); return l.commands[0].how === 'Not run: you left the project, or began a new chat, before you answered.' ? true : null; }, { timeout: 15000 });
             await h.eval(async (t) => { await window.LolChat.app.controller.selectThread(t); window.LolChat.app.work.open('project'); return true; }, first);
-            h.eq((await ended(h, n)).cards.map((/** @type {any} */ c) => c.how), ['Not run: you left the project before you answered.']);
+            h.eq((await ended(h, n)).cards.map((/** @type {any} */ c) => c.how), ['Not run: you left the project, or began a new chat, before you answered.']);
 
             // Stop, and the switch: a No.
             n = await send(h, 'command: echo 1');

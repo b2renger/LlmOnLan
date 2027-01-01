@@ -31,15 +31,17 @@ const button = (make, words, cls, fn) => { const b = make('button', `chat-proj-b
 
 /** A table as a person knows it: its number, and the name of its file when it has one. @param {{id: string, name: string}} x */ export const tableLabel = (x) => { const n = t('film.tableNo', { n: x.id.slice(6) }); return x.name ? `${n}, ${x.name}` : n; };
 /** Lines that a person left in a text: they are not offered again. In memory only. @type {Set<string>} */ const left = new Set();
+/** Said yes to before the film is made: kept with it, as it is made. Not the panel's own: the panel goes when the person looks elsewhere. @type {{id: string, table: any}[]} */ const pending = [];
 /** What shows the tables of a film. @type {Set<() => void>} */ const hears = new Set();
 
-/** The box. @param {any} app @param {{text?: string, file?: File}} start @param {(columns: any[]) => string} idOf the number that this table would have
- *  @returns {Promise<{id: string, table: {name: string, columns: any[], rows: any[][]}}|null>} */
+/** What the box opens on: a text or a file, and what was said of it when it opens again. @typedef {{text?: string, file?: File, name?: string, said?: import('../projects/tables.mjs').Said}} Start */
+/** The box. @param {any} app @param {Start} start @param {(columns: any[]) => string} idOf the number that this table would have
+ *  @returns {Promise<{id: string, table: {name: string, columns: any[], rows: any[][]}, start: Start}|null>} */
 async function tableBox(app, start, idOf) {
   const doc = document; const make = maker(doc); const box = make('div', 'film-table');
-  /** @type {import('../projects/tables.mjs').Said} */ let said = {}; let name = ''; let wide = 0; /** @type {any} */ let r = null; let id = ''; /** @type {any} */ let ok = null;
+  /** @type {import('../projects/tables.mjs').Said} */ let said = start.said || {}; let name = start.name || ''; let wide = 0; /** @type {any} */ let r = null; let id = ''; /** @type {any} */ let ok = null;
   const area = make('textarea', 'film-table-paste'); area.rows = 5; area.spellcheck = false; area.wrap = 'off'; area.placeholder = t('film.tablePaste'); area.setAttribute('aria-label', t('film.tablePaste')); area.value = start.text || '';
-  const picker = make('input'); picker.type = 'file'; picker.accept = '.csv,.tsv,.txt'; const from = make('span', 'film-table-from');
+  const picker = make('input'); picker.type = 'file'; picker.accept = '.csv,.tsv,.txt'; const from = make('span', 'film-table-from', name);
   const top = make('div', 'film-table-top'); top.append(button(make, t('film.tableFile'), 'film-table-file', () => { picker.value = ''; picker.click(); }), from);
   const why = make('div', 'film-table-why'); why.setAttribute('role', 'status'); const marks = make('div', 'film-table-marks');
   const firstBox = make('input'); firstBox.type = 'checkbox'; const first = make('label', 'film-table-first'); first.append(firstBox, t('film.tableFirst'));
@@ -98,16 +100,20 @@ async function tableBox(app, start, idOf) {
   box.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter' && /** @type {any} */ (e.target).tagName === 'INPUT') e.preventDefault(); });      // Enter in a name is not a yes to the whole
   const yes = app.dialogs.confirm({ title: t('film.tableBox'), body: box, ok: t('film.tableKeep'), focus: 'body' }); const dialog = box.closest('dialog'); ok = dialog && dialog.querySelector('.chat-dialog-ok');
   show(); if (start.file) await open(start.file);
-  return (await yes) && whole() ? { id, table: { name, columns: r.columns, rows: r.rows } } : null;
+  return (await yes) && whole() ? { id, table: { name, columns: r.columns, rows: r.rows }, start: { text: area.value, name, said } } : null;
 }
 
-/** The table of a film, or of the one that is being prepared: the box, then kept. @param {any} app @param {string} projectId '' : not made yet @param {{id: string, table: any}[]} pending @param {{text?: string, file?: File}} [start] @returns {Promise<boolean>} */
-async function give(app, projectId, pending, start = {}) {
+/** The table of a film, or of the one that is being prepared: the box, then kept. @param {any} app @param {string} projectId '' : not made yet @param {Start} [start] @returns {Promise<boolean>} */
+async function give(app, projectId, start = {}) {
   const door = tablesDoor(); if (!door) return false; const say = (/** @type {string} */ words) => { app.dialogs.toast(words); return false; };
   const have = projectId ? (await tablesOf(projectId)).map((x) => x.id) : pending.map((x) => x.id); if (have.length >= MOST.tables) return say(t('film.tableMany'));
   const f = projectId ? await app.projects.read(projectId, 'film.json') : null; const film = f && f.ok ? /** @type {any} */ (readFilm(f.text)).film || null : null;
-  const got = await tableBox(app, start, (columns) => idFor(film, have, columns)); if (!got) return false;
-  if (!projectId) pending.push(got); else { const w = await door.add(projectId, got.id, got.table).catch(() => null); if (!w || !w.ok) return say(notKept(w)); }
+  // One that could not be kept opens again as it was: pasted lines may be nowhere else.
+  for (let from = start; ;) {
+    const got = await tableBox(app, from, (columns) => idFor(film, have, columns)); if (!got) return false;
+    if (!projectId) { pending.push({ id: got.id, table: got.table }); break; }
+    const w = await door.add(projectId, got.id, got.table).catch(() => null); if (w && w.ok) break; say(notKept(w)); from = got.start;
+  }
   for (const fn of [...hears]) fn(); return true;
 }
 /** @param {any} w main's answer */ const notKept = (w) => { const code = String((w && w.code) || '?'); return NOT_KEPT[code] ? t(/** @type {any} */ (NOT_KEPT[code])) : t('film.tableNotKept', { why: code }); };
@@ -135,14 +141,13 @@ const inBox = (box) => ({ text: () => String(box.value || ''), set: (/** @type {
 /** The tables in the film's panel: the button, those the film has, and the offer of its fields. @param {any} app @param {any} doc @param {() => string} film the open film, '' at the start @param {() => void} [changed] one came, or went */
 export function createTables(app, doc, film, changed = () => {}) {
   const make = maker(doc); const el = make('div', 'film-tables'); el.hidden = !tablesDoor(); const list = make('ul', 'film-table-list'); const hint = make('p', 'chat-proj-note', t('film.tableHint'));
-  /** Said yes to before the film is made: kept with it, as it is made. @type {{id: string, table: any}[]} */ let pending = [];
-  const open = button(make, t('film.tableGive'), 'film-table-give', () => { void give(app, film(), pending); }); open.title = t('film.tipTable'); el.append(open, list, hint);
+  const open = button(make, t('film.tableGive'), 'film-table-give', () => { void give(app, film()); }); open.title = t('film.tipTable'); el.append(open, list, hint);
   /** @type {any[]} */ let shown = [];
   async function paint() {
     if (!tablesDoor()) return; const of = film(); const l = of ? await tablesOf(of) : pending.map((p) => ({ id: p.id, name: p.table.name, columns: p.table.columns, rows: p.table.rows.length })); if (of !== film()) return; shown = l; hint.hidden = !l.length;
     list.replaceChildren(...l.map((x) => {
       const li = make('li'); const label = t('film.tableNo', { n: x.id.slice(6) }); const span = make('span', '', t('film.tableRow', { count: x.rows, name: tableLabel(x), columns: x.columns.map((/** @type {any} */ c) => c.name).join(', '), n: plain(x.rows) })); span.title = span.textContent;
-      const out = button(make, '×', 'film-table-out', () => { void app.dialogs.confirm({ title: t('film.tableOutTitle', { name: label }), body: t('film.tableOutBody'), ok: t('film.tableOutOk') }).then(async (/** @type {boolean} */ yes) => { if (!yes) return; const door = tablesDoor(); if (of && door) { const w = await door.remove(of, x.id).catch(() => null); if (!w || !w.ok) app.dialogs.toast(t('film.tableNotOut', { why: String((w && w.code) || '?') })); } else pending = pending.filter((p) => p.id !== x.id); void paint(); }); });
+      const out = button(make, '×', 'film-table-out', () => { void app.dialogs.confirm({ title: t('film.tableOutTitle', { name: label }), body: t('film.tableOutBody'), ok: t('film.tableOutOk') }).then(async (/** @type {boolean} */ yes) => { if (!yes) return; const door = tablesDoor(); if (of && door) { const w = await door.remove(of, x.id).catch(() => null); if (!w || !w.ok) app.dialogs.toast(t('film.tableNotOut', { why: String((w && w.code) || '?') })); } else pending.splice(0, pending.length, ...pending.filter((p) => p.id !== x.id)); void paint(); }); });
       out.setAttribute('aria-label', t('film.tableOut', { name: label })); out.title = out.getAttribute('aria-label'); li.append(span, out); return li;
     }));
     changed();
@@ -150,9 +155,9 @@ export function createTables(app, doc, film, changed = () => {}) {
   const hear = () => { void paint(); }; hears.add(hear);
   return {
     el, paint, off() { hears.delete(hear); }, shown: () => shown,
-    /** @param {any} box @param {HTMLElement} note the line under it */ offer: (box, note) => offerFor(app, { ...inBox(box), put: (x) => note.after(x), give: (start) => give(app, film(), pending, start) }),
-    /** The film exists: its tables are kept, before the agent hears of it. @param {string} id */
-    async settle(id) { const door = tablesDoor(); for (const p of pending) { const w = door && await door.add(id, p.id, p.table).catch(() => null); if (!w || !w.ok) throw new Error(notKept(w)); } pending = []; },
+    /** @param {any} box @param {HTMLElement} note the line under it */ offer: (box, note) => offerFor(app, { ...inBox(box), put: (x) => note.after(x), give: (start) => give(app, film(), start) }),
+    /** The film exists: its tables are kept, before the agent hears of it. They are let go of when the film is whole: what is given back does it. @param {string} id @returns {Promise<() => void>} */
+    async settle(id) { const door = tablesDoor(); const its = [...pending]; for (const p of its) { const w = door && await door.add(id, p.id, p.table).catch(() => null); if (!w || !w.ok) throw new Error(notKept(w)); } return () => { pending.splice(0, pending.length, ...pending.filter((p) => !its.includes(p))); }; },
   };
 }
 
@@ -161,7 +166,7 @@ export function install(app) {
   /** @type {Map<string, boolean>} */ const films = new Map();
   /** The film of the open chat, or ''. Asked of the store: the controller's copy of a new chat does not have its project yet. A project that cannot be read may be a film. */
   const filmHere = async () => { const at = app.state && app.state.threadId; const th = at && app.repo ? await app.repo.getThread(at) : null; const id = String((th && th.studio && th.studio.projectId) || ''); if (!id || !app.projects) return ''; if (!films.has(id)) { const m = await app.projects.meta(id); if (!m || !m.ok) return id; films.set(id, m.project.kind === 'film'); } return films.get(id) ? id : ''; };
-  const toFilm = async (/** @type {any} */ start) => { const id = await filmHere(); return id ? give(app, id, [], start) : false; };
+  const toFilm = async (/** @type {any} */ start) => { const id = await filmHere(); return id ? give(app, id, start) : false; };
   const message = offerFor(app, { text: () => app.composer.getDraft().text, set: (s) => app.composer.setText(s), put: (el) => app.composer.region('above').after(el), give: toFilm });
   const stops = async () => { if (!tableIn(app.composer.getDraft().text, left) || !(await filmHere())) { message.hide(); return false; } return message.holds(); };
   app.registry.add(SLOTS.BEFORE_SEND, { id: 'film-table', order: 1, stage: 'gate', tells: true, run: async (/** @type {any} */ draft) => ((await stops()) ? null : draft) });
@@ -170,7 +175,7 @@ export function install(app) {
   app.filmTables = {
     /** Another field whose words the agent gets, as they are about to go. @param {any} box @returns {Promise<boolean>} */
     async stops(box) { if (!tableIn(box.value, left) || !(await filmHere())) return false; let o = boxes.get(box); if (!o) { o = offerFor(app, { ...inBox(box), put: (el) => box.after(el), give: toFilm }); boxes.set(box, o); } return o.holds(); },
-    /** A file dropped on the chat of a film: a table is opened here, and is not put in the film's folder. @param {File[]} files @returns {boolean} */
-    took(files) { const file = files.find((f) => FILE.test(f.name)); if (!file || document.body.dataset.view !== 'motion' || !tablesDoor()) return false; void toFilm({ file }); return true; },
+    /** Files dropped on the chat of a film: the tables among them are opened here, one box after the other, and none is put in the film's folder. @param {File[]} files @returns {boolean} */
+    took(files) { const its = files.filter((f) => FILE.test(f.name)); if (!its.length || document.body.dataset.view !== 'motion' || !tablesDoor()) return false; void (async () => { for (const file of its) await toFilm({ file }); })(); return true; },
   };
 }

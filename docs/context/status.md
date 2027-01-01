@@ -5,7 +5,14 @@
 
 ## Build status (2026-12-31) — released: client `v0.2.38` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.74`
 
-> **On `main`, not released:** nothing.
+> **On `main`, not released: what client v0.2.39 brings** (it needs the owner's go; two sentences of the privacy page wait for their answer, [summary](../reports/summary-2026-12-31-2333.html), question 1):
+> - **LOL Motion, the film's making:** six ready-made films to start from (69); five colours of the person's own in the place of a palette (68); a table of theirs drawn as a chart, its rows never sent (66); a title or a transition made by a card of a ComfyQ machine (67); a word of the film corrected in a field, with no call to the model (64); a 3D model of theirs that turns, drawn by their Blender (65);
+> - **LOL Motion, what the agent can draw:** an end in black, a word that shines, an arrow or a circle that follows a thing, a logo without its ground; and it waits when the computer's 3D has stopped, in place of a wrong complaint to the agent;
+> - **LOL Vibe:** what the agent remembers is shown, and *Compact now* sums it up (70); the agent asks to run a command, on Windows only, and nothing runs before a yes (63);
+> - **a film shared on the network plays on the other computers** (up to v0.2.38 they saw an empty page), *but not yet its shots that are clips: being corrected*; a `.blend` file that points to another computer is refused before it is opened; the agent's memory was not summed up when the model thought long (4,096 tokens, now up to 8,192); a heavy 3D page on a slow computer is no longer called *stalled*; the check of a page sees whether it moves; LOL Computer's and the creative apps' tools say what they take when a request is refused;
+> - **the chat's documents on a small farm:** a long file was sent whole to a farm with little room per person; it is searched there, as intended. For the next Farm app: a Word file's tables are read at their place.
+>
+> **Checked so far:** each piece on its own branch, with its tests; the joined code read by four fresh readers (2027-01-01), whose findings are being corrected: a clip made from a table of theirs could lose its mark as such and its picture reach the model; a crafted 3D file still passed the refusal of another computer; a dark logo on a transparent ground was erased; *Compact now* erased the page's errors under a reply; `node_modules` counted in a project's limit. **Not yet, on the joined code:** the whole unit suite, the lint, every scenario of the client, the packed client, the pictures of tutorials 61 and 63 to 70; the turntable with EEVEE; a real job of a ComfyQ card; the check of a page on an ordinary laptop; the commands on a network drive or a USB stick.
 
 > **Farm app farm-v0.0.74, released 2026-12-31 (the owner, 2026-12-31, 19:41).** What an operator gets:
 > - **Context per person** in the Strata section, 8k to 1M: the panel says what full contexts take of the card and of the computer's memory, and never refuses one;

@@ -72,13 +72,17 @@ async function drawing(at) {
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
 
+/** Lent to this page as it is opened, for a film with a table: what is read with it, before the program of a shot is loaded (src/main/studio.ts ▸ fileServer). '' on the network. */ const KEY = String((/** @type {any} */ (performance.getEntriesByType('navigation')[0])?.serverTiming || []).find((/** @type {any} */ x) => x.name === 'lol')?.description || ''); const TABLE = KEY ? `/lol-table/${KEY}/` : '/lol-table/';
+/** Where a file of the film is, or null. One that was made of the person's table, by a card of ComfyQ, is known by its bytes, whatever its name and its line say now (src/main/tables.ts): LlmOnLan's server gives it at another address, to this file and to no program of a shot, and `own` says what may be said of it. @param {string} at @returns {Promise<{at: string, own?: () => string}|null>} */
+const where = (at) => fetch(at, { method: 'HEAD' }).then((r) => (r.ok ? { at } : r.status === 403 ? { at: `${TABLE}${at}`, own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : null), () => null);
+
 /** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
 async function byHand(s, name) {
   let why = '';
-  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
+  /** @type {any} */ let own; const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { const at = `shots/${s.id}/${file}`; try { const w = await where(at); if (w && w.own) own = w.own; return await open(w ? w.at : at); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
   const fx = s.effect === true ? await get('effect.mp4', clip) : null; const top = s.over === true ? await get('over.webp', drawing) : null;
   if (!fx && !top) return { why };
-  return { why, lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
+  return { why, ...(own ? { own } : {}), lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
     hand: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o, /** @type {() => any} */ draw, /** @type {number} */ all) => {
       if (fx) g.drawImage(await fx.at(Math.min(t, fx.seconds - 0.001)), 0, 0, o.width, o.height); else await draw();
       if (!top || all < 2) return;
@@ -89,16 +93,17 @@ async function byHand(s, name) {
 
 /** A chart of the list, from the person's table. What it has to say of the table is for the person (`why`, on the shot's line); only a mistake in its line of the list is the agent's to correct. @param {any} s @param {any} k @param {number} i @param {string} name @param {string} lang the film's */
 async function charted(s, k, i, name, lang) {
-  const { chartOf, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
-  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`/lol-table/${id}.json`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
+  const { chartOf, received, chartShot } = await import('./lol-chart.mjs'); const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : 5; const id = String(s.chart.table || ''); const own = () => (FR ? 'un texte du graphique' : 'a text of the chart');
+  /** @type {any} */ let table = null; if (/^table-\d+$/.test(id)) try { const r = await fetch(`${TABLE}${id}.json?shot=${i}&lang=${lang}`); table = r.ok ? await r.json() : null; } catch { /* as if it were not there: an error would quote it */ }
   const none = (/** @type {string} */ said, /** @type {string} */ why) => ({ name, seconds, ...card(name, said), own, state: 'made', why });
-  if (!table || !Array.isArray(table.columns) || !Array.isArray(table.rows)) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
-  const d = chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
+  if (!table || (!table.drawn && (!Array.isArray(table.columns) || !Array.isArray(table.rows)))) return none(lang === 'fr' ? 'Le tableau de ce graphique n’est pas sur cet ordinateur.' : 'The table of this chart is not on this computer.', FR ? 'Son tableau n\'est pas sur cet ordinateur.' : 'Its table is not on this computer.');
+  // `drawn`: this page is on the network, and gets what the chart shows.
+  const d = table.drawn ? received(table.drawn, FR) : chartOf(s.chart, table, { lang, fr: FR, seconds }); if (d.broken) return { broken: d.broken }; if (d.nothing) return none(d.nothing, d.nothing);
   return { name, seconds, black: s.black, ...await chartShot(d, k, { first: !i }), state: 'made', why: d.notes.join(' ') };
 }
 
-/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang */
-async function load(line, k, i, name, lang) {
+/** @param {any} line one line of the list @param {any} k the style @param {number} i @param {string} name @param {string} lang @param {() => any} ready it has what it plays of the film, but its program: wait for the others */
+async function load(line, k, i, name, lang, ready) {
   // "file" is what somebody else made. An agent named its own program there, with its folder (2026-12-31), and the whole film stayed empty: that is no such file.
   const s = { ...line, file: String(line.file || '').replace(`shots/${line.id}/`, '').replace(/^(\.\/)?(shot\.mjs|scene\.py)$/, '') };
   const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
@@ -108,12 +113,12 @@ async function load(line, k, i, name, lang) {
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
   const theirs = s.maker === 'comfyq' || s.maker === 'blender';
-  const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  const there = !theirs || s.file ? await where(at) : null;
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { black: s.black, ...base, ...(await brought(at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made', ...(s.maker === 'comfyq' && s.comfyq && s.comfyq.table ? { own: () => (FR ? 'un texte du graphique' : 'a text of the chart') } : {}) };      // made of the person's table by a card: its rows can be read there
-    const m = await import(new URL(at, document.baseURI).href);
+    if (s.file) return { black: s.black, ...base, ...(there.own ? { own: there.own } : {}), ...(await brought(there.at, base, s.maker === 'comfyq' ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
+    await ready(); const m = await import(new URL(there.at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
     if (!shot || (typeof shot.draw !== 'function' && !shot.things)) return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
@@ -132,7 +137,10 @@ async function start() {
   const lang = String(list.lang || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
   // Two shots with one name are told apart by their number: what the check says names the shot.
   const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
-  let shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i], lang))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  // No program is loaded before every shot has read what it plays of a table, and the key is given back: it would read it too, and draw it, or say it in an error, for the farm's model.
+  let left = rows.length; /** @type {(v?: any) => void} */ let all = () => {}; const read = new Promise((r) => { all = r; }).then(() => KEY && fetch(`${TABLE}read`)).catch(() => null);
+  const one = (/** @type {any} */ s, /** @type {number} */ i) => { let said = false; const ready = () => { if (!said) { said = true; left -= 1; if (!left) all(); } return KEY ? read : null; }; return load(s, k, i, once[i], lang, ready).finally(ready); };
+  let shots = rows.length ? await Promise.all(rows.map(one)) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
   const inside = location.hash === '#motion'; const width = Number(list.width) || 1920; const height = Number(list.height) || 1080;
   if (list.letters || list.style === 'matiere') await letters(list.letters);
   if (shots.some((/** @type {any} */ s) => s.things)) shots = (await import('./lol-stage.mjs')).stage(shots, { width, height, hex: k.hex, own: own.five ? { ground: k.hex('ground'), ink: k.hex('letters') } : null });

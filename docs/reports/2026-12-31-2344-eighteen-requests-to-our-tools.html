@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our tool servers, tried on eighteen new requests</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-31 · 23:44 · <a href="index.html">all the reports</a></p>
+<h1>Our tool servers, tried on eighteen new requests</h1>
+<p class="lead">You asked me to go on testing and improving them. The farm’s model (Qwen4) got eighteen requests in French that it had never seen, on LOL Computer, ComfyQ and the creative apps. Fourteen were right at the first try. What failed through our fault is repaired, for client v0.2.39.</p>
+</header>
+<main>
+<h2>What came out</h2>
+<figure><img src="assets/2026-12-31/tools-report-poster.webp" alt="On the left, a report with a table of contents, headings and a table of prices; on the right, a dark blue poster for a night of short films"><figcaption>Two of the files, made with one sentence and one correction each: a page of notes laid out by WordCraft, and an A3 poster by DesignCraft whose date was then changed.</figcaption></figure>
+<table>
+<tr><th>Tools</th><th>First try, before the repairs</th><th>What was asked</th></tr>
+<tr><td>LOL Computer</td><td><b>7 of 7</b></td><td>Build a graph, change it, repair one, run it and read it, publish it</td></tr>
+<tr><td>ComfyQ, reading only</td><td><b>3 of 3</b></td><td>Which card for this work, with which settings. One answer is on the edge: no card there enlarges a picture, and it did not say so</td></tr>
+<tr><td>The creative apps</td><td><b>4 of 8</b></td><td>A PDF, a poster, a photo and a spreadsheet: right. A key tag, a sound, a cut-out and a report: wrong</td></tr>
+</table>
+<h2>What is better now</h2>
+<table>
+<tr><th>Request</th><th>Before</th><th>After</th><th>Why</th></tr>
+<tr><td>A key tag of 80 by 40 mm, to cut</td><td>0 of 3</td><td><b>2 of 3</b></td><td>VectorCraft gave a file without a unit, which opens a quarter too small. The model is now told how to ask for millimetres</td></tr>
+<tr><td>Two sounds that melt into each other, as an MP3</td><td>1 of 3</td><td><b>3 of 3</b></td><td>SoundCraft writes no MP3: our own list said it did. The mix is right, and the model now says that it is a WAV</td></tr>
+<tr><td>“Publish this graph”, in LOL Computer</td><td>1 of 1, then 1 of 3 while I was repairing the rest</td><td><b>3 of 3</b></td><td>Only a person can publish. The model now says so, and says where to press</td></tr>
+<tr><td>A setting that a box does not have</td><td>33 calls</td><td><b>15 calls</b></td><td>LOL Computer kept it without a word, and the model looked for the fault. Now it is named, with the settings that exist</td></tr>
+</table>
+<p>And in every creative app, a refusal now ends with what the tool takes, so the model can correct its call instead of guessing.</p>
+<h2>What is still wrong</h2>
+<ul>
+<li><b>The key tag’s second size,</b> once in three: 120 by 40 mm, announced as 120 by 60. The model did not look at its own file. Measure a piece before you cut it.</li>
+<li><b>The report</b> is not proved better: 4 good of 6, against 2 of 3 before. The faults were a table under the wrong heading and a day of the week that nobody gave.</li>
+<li><b>PhotoCraft’s cut-out</b> leaves white in the holes. LOL Motion has a cut-out of its own.</li>
+<li><b>No MP3</b> from SoundCraft. FilmCraft can write one: a line to add, once the graphics card is free to test it.</li>
+</ul>
+<h2>How far to trust this</h2>
+<ul>
+<li>One evening, one to six tries for each request. No file of yours was changed, and nothing was booked on ComfyQ.</li>
+<li>The requests went to the model through a small program of ours, <b>not through a chat in Open WebUI</b>.</li>
+<li>Blender, Twinmotion and Unreal are not in this round: they need the graphics card. Nine requests are written and wait for a free evening.</li>
+</ul>
+<p>Nothing is needed from you now. When v0.2.39 is out, the most useful thing to try is <b>“publie ce graphe”</b> in LOL Computer, from LOL Chat.</p>
+</main>
+</body>
+</html>

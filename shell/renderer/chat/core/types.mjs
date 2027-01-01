@@ -128,6 +128,7 @@
  *   getPath(threadId: string, headId?: string|null): Promise<Message[]>,
  *   appendMessage(threadId: string, partial: Partial<Message>): Message,
  *   putMessage(msg: Message): Promise<void>,
+ *   patchMessage(messageId: string, fields: (now: Message) => Partial<Message>): Promise<Message|null>,
  *   checkpoint(msg: Message): void,
  *   finalize(msg: Message): Promise<void>,
  *   deleteSubtree(messageId: string): Promise<{removed: string[], headId: string|null}>,
@@ -857,7 +858,7 @@ export const TYPES_VERSION = 1;
 export const API_KEYS = Object.freeze({
   repo: Object.freeze([
     'mode', 'ready', 'listThreads', 'getThread', 'createThread', 'updateThread', 'deleteThread',
-    'getMessages', 'getPath', 'appendMessage', 'putMessage', 'checkpoint', 'finalize', 'deleteSubtree',
+    'getMessages', 'getPath', 'appendMessage', 'putMessage', 'patchMessage', 'checkpoint', 'finalize', 'deleteSubtree',
     'scanMessages', 'putAttachment', 'getAttachment', 'listAttachments', 'deleteAttachment',
     'listRecipes', 'putRecipe', 'deleteRecipe', 'findLegacy', 'kvGet', 'kvSet', 'recoverInterrupted',
     'flush', 'estimate', 'runTx', 'debug',

@@ -166,7 +166,7 @@ export default (test) => {
   // ---------------------------------------------------------------- API surfaces
   test('API_KEYS.repo is exactly the §3.4 Repo key list', () => {
     const plan = ['mode', 'ready', 'listThreads', 'getThread', 'createThread', 'updateThread', 'deleteThread', 'getMessages', 'getPath',
-      'appendMessage', 'putMessage', 'checkpoint', 'finalize', 'deleteSubtree', 'scanMessages', 'putAttachment', 'getAttachment',
+      'appendMessage', 'putMessage', 'patchMessage', 'checkpoint', 'finalize', 'deleteSubtree', 'scanMessages', 'putAttachment', 'getAttachment',
       'listAttachments', 'deleteAttachment', 'listRecipes', 'putRecipe', 'deleteRecipe', 'findLegacy', 'kvGet', 'kvSet',
       'recoverInterrupted', 'flush', 'estimate', 'runTx', 'debug',
       // S0 kickoff (studio plan §3.6.2): the graphs + project-ref doors.

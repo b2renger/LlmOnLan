@@ -4304,3 +4304,83 @@ One run each, other builders working on the same computer. All the client's proc
 ### The same cup again (2026-12-30 and 31, a drawn film of 73 s seen at five pictures a second, ten returns, seed 2, never used for tuning)
 
 At rest the red cup had its number again **10 times of 10**, 0.2 to 0.4 s after it was put down; **8 of 10** by the strict count (twice, the hand bringing another cup carried that number for one or two pictures). On the tuning film: 10 at rest, 8 or 9 strict. **On the scoring film the same two scores, 10 and 8, at 4, 8, 15, 25 and 50 pictures a second**, the boxes drawn in a straight line between the film's pictures, and with the boxes trembling by 3 % (the first follower, which counted in pictures, kept 2 to 6 of 10 from 15 a second up). Not tried: a real model at 25 to 50 a second, a real camera. [Film](results/watch-cups-2026-12-30/README.md).
+
+## Our tool servers, asked eighteen new things (2026-12-31, 22:41 to 23:30, Qwen4 on Basalt, spark-59f9, farm-v0.0.73)
+
+The owner, 22:28: *"You should continue testing and improving the mcp."* Eighteen requests a teacher or a student of a design school would type, eleven in French, none tried before; the rule of each was written
+before the first run ([requests.md](runs/mcp-round/requests.md)), and is measured on the graph or the file that is left. The model gets the tools the way the client gives them: LOL Computer's own listener on the real page,
+the real door in front of the real apps (no window, a watch on the graphics card), a real ComfyQ in reading only. Scripts: `runs/mcp-round/`.
+
+### What was proved before, and what never met a real model
+
+| Server | Tools | Proved with a real model | Never |
+|---|---|---|---|
+| **The apps' door** (`appsDoor.ts`) | 5 in front of 13 apps | 36 jobs a side on four apps, 12-29; one job for each of the thirteen, 12-30; the right app offered 51 of 51; ten requests on a film's shots, 12-31: 5 of 10 | Two steps in one request, a second request in the same chat, a mistake corrected: tonight. CADCraft's plan is right 2 times in 4. SketchUp has no row in the table: its extension waits for the owner's account |
+| **LOL Computer** (`mcp.ts`) | 12, plus one for each published graph | One graph of four boxes built and corrected, 12-29 (on the page, not through Open WebUI); three published templates called from Open WebUI, 12-29; three pages that call a graph, written by LOL Vibe | A graph changed without touching the rest, repaired, run and read, published on request: tonight |
+| **ComfyQ** (`comfyqOwn.ts`) | its own, reached by the client | 56 of 64 draws on real cards' guides with a stand-in, 12-30; real jobs by hand, 12-23 | A real job of each kind of card |
+| **Blender Lab** | 20 of 26 | Sixteen tasks: 46 of 48 on the PRO 6000, 32 of 32 on a Spark, 16 of 16 in the open Blender; physika 1 of 6, 6 of 6 with its guide | A request that cannot be done without looking at the window |
+| **Twinmotion** 5.8.4, **Unreal** 5.9.0 | theirs | Three requests each by hand, 12-23 | Everything else. Nine requests are written for the three programs, for a time when the graphics card is free |
+
+### The round
+
+| | Asked of | Request | Old code | New code |
+|---|---|---|---|---|
+| c1 | LOL Computer | a graph from a sentence, then ten titles in English instead of five in French | 1 of 1, 28 s, 13 calls | 1 of 1, 44 s, 12 |
+| c2 | | a second branch, the rest untouched | 1 of 1, 26 s, 6 | 1 of 1, 38 s, 7 |
+| c3 | | run it, read it, say what waits for a Button | 1 of 1, 20 s, 4 | 1 of 1, 19 s, 5 |
+| c4 | | repair a graph (a wrong name, a missing arrow) | 1 of 1, 19 s, 6 | 1 of 1, 22 s, 5 |
+| c5 | | publish it as a tool, then use it | 1 of 1, 50 s, 6; with repairs 1 to 3 only, **1 of 3** | with repair 4, **3 of 3**, 34 s, 7 |
+| c6 | | a tip for each material, all on one page | 3 of 3, 68 s, **33** (then 16, 21) | 3 of 3, 43 s, **15** (then 16, 14) |
+| c7 | | five colours drawn from a list, with their codes | 1 of 1, 36 s, 8 | 1 of 1, 33 s, 7 |
+| d1 | PdfCraft | take a page out, write BROUILLON across the others | 1 of 1, 20 s, 17 | 1 of 1, 19 s, 14 |
+| d2 | VectorCraft | a key tag to cut, 80 by 40 mm, then 120 with the same hole | **0 of 3**, 73 s, 22 | **2 of 3**, 43 s, 18 |
+| d3 | DesignCraft | an A3 poster, then the date corrected | 1 of 1, 73 s, 19 | 1 of 1, 56 s, 17 |
+| d4 | SoundCraft | two sounds with a crossfade, as an MP3 | an MP3 **0 of 3**; the mix, and told that it is no MP3, 1 of 3; 51 s, 24 | an MP3 0 of 3 (it cannot); the mix, and told, **3 of 3**; 15 s, 11 |
+| d5 | PhotoCraft | a square in black and white under 300 KB, then the colour back and a name | 1 of 1, 49 s, 21 | 1 of 1, 53 s, 19 |
+| d6 | GridCraft | a column of means, sorted, with a chart | 1 of 1, 25 s, 15 | 1 of 1, 35 s, 17 |
+| d7 | PhotoCraft | a cup cut out, on yellow | **0 of 3**, 36 s, 18 | not run: nothing changed for it |
+| d8 | WordCraft | notes made into a report, DOCX and PDF | **2 of 3**, 103 s, 30 | **3 of 3** as shipped, 72 s, 24; 4 of 6 with the variant told below |
+| q1 | ComfyQ | which card enlarges a blurred photo | 1 of 1, **on the edge**, 19 s | not run: nothing changed for it |
+| q2 | | five seconds of film from a drawing, and how long the wait | 1 of 1, 10 s | not run |
+| q3 | | which machine is free, and a 3D object from a photo | 1 of 1, 7 s | not run |
+
+Seconds and calls are those of the first try in each column. "New code" is the client with repairs 1 to 3 below; a request that they could touch was run once more, to see that nothing broke. All passed but c5: it had passed once on the old code and passed 1 of 3 with these repairs. The runs that failed called no tool that they change, so chance is the likely reason, but one old run cannot rule the repairs out. Repair 4 is for it.
+
+**First try on the old code: 14 of 18** (LOL Computer 7 of 7, ComfyQ 3 of 3 with one on the edge, the apps 4 of 8).
+Nothing was booked at ComfyQ, no file of the person's was changed, no file window was opened for nothing. **q1 is on the edge:** the card it advises (*picture edit*, FLUX.3 Klein) is there and its number of steps is read right, but no card there is made to enlarge and it never says so plainly;
+it adds that a larger working size "peut… donner un agrandissement plus propre", which the guide does not say.
+
+**Muse Glimmer 1.5 (spark-2cb5), once each,** on what failed: old code, d4's mix right and told (146 s), d8 good (160 s, 44 calls); new code, d2 exact (164 s), d4's mix right and told (61 s), d8 good (63 s, 11 calls).
+
+### What failed, and whose fault
+
+| | What was left | Whose |
+|---|---|---|
+| d2, the key tag | 60 by 30 mm instead of 80 by 40, three times of three | **VectorCraft 0.27.0**: a document in points is written `width="612"` with no unit, which a cutter or a browser reads as pixels: a quarter too small. A document in millimetres or inches carries its unit. The model's own points were right |
+| d4, two sounds and an MP3 | no crossfade; a good WAV that says it is one; a good WAV named `.mp3`, called "Votre MP3 est prêt" | **Ours first**: the door's list said that SoundCraft makes MP3s. It cannot (0.21.0). **And the app's**: asked for `format: "wav"` in a file named `.mp3`, it writes it without a word |
+| d7, the cup cut out | a line of one white pixel and two white wedges in the handle; once the white label gone | **PhotoCraft 0.25.0's** selection, known. Not worked on: LOL Motion has a cut-out of its own |
+| d8, the report | headings run into the text, no contents, 14 calls refused | **Ours**: WordCraft's 185,000 characters of commands were cut at 60,000 with no way to the rest. **And WordCraft's (0.22.0)**: an argument it does not have (`filter`) is ignored without a word |
+| c5, publishing | the graph renamed, "C'est fait !", and not a word of the *Publish* button; it took the words in the box for the only thing the tool could say | **Ours**: only LOL Vibe's skill said that a person publishes, and where; the tools did not |
+| c6, which passed | 33 calls: *Collect* was given a `format` that it does not have; LOL Computer kept it and said nothing | **Ours** |
+
+### The repairs
+
+1. **A refusal for an unknown or a missing argument says what the tool takes** (`appsDoor.ts`), also when the app answers it as a protocol error, which most do; an argument that the tool does not have is said even when the app ignores it (never seen in the new runs: its unit only proves it); a list that is cut says what to give to get less (seen in three runs).
+   Refusals: 56 in 18 runs on the old code, 32 of them with none of our words; 40 in 19 runs on the new, 15 with none. Those left are the app's own words: mostly one step inside a batch, a wrong type, a parameter of one command.
+2. **Three recipes, one row corrected** (`appsDoor.ts`): VectorCraft (a real size: a document in millimetres), SoundCraft (a crossfade; no MP3: say so, give a WAV), WordCraft (a report). One for PhotoCraft's cut-out was written, helped nothing and was taken out.
+3. **LOL Computer says a setting that a box does not have**, does not keep it, and names those it has; `list_box_types` names them before (`mcp-tools.mjs`, `mcp.ts`); *Collect*'s words say that two arrows come one list after the other, not in pairs.
+   In c6's three runs the model tried 7 such settings on the old code, 1 on the new.
+4. **`list_graphs` says who publishes the open graph, and where**, and that a call's inputs stand in for the words in the boxes for that call only (`mcp-tools.mjs`; not for a graph that takes a picture, which is no tool of a chat). In one old run the model had emptied the person's own text box for that; in the three new ones that box is as it was (in one, the model emptied the sample text of the view, which nobody asked).
+
+Repairs 1, 3 and 4 each have a unit that fails on the code of before. A recipe is proved by its runs only.
+
+### What is still wrong, and what these figures do not say
+
+- **d8 is not proved better in the number of good reports.** With the recipe as it is shipped, 3 of 3 (one ends in an empty bullet). With the same recipe and a few words more against that bullet, 1 of 3: a table put under the wrong heading, a "Tuesday" invented for a Wednesday. Neither comes from those words, as far as can be read;
+  they were taken out again. All in all 4 of 6 against 2 of 3. What did change: no heading ran into its text in seven reports, Glimmer's counted.
+- **d2, once in three:** the second size was 120 by 40 instead of 120 by 60, announced as 120 by 60. The model's error: it did not look.
+- **No MP3.** FilmCraft makes one from the same folder (by hand: import, sequence, export; the crossfade right), but it takes 26 MB of the graphics card as it starts, so it was kept out of the round.
+- d1, d2, d3, d5, d7 and d8 were looked at as pictures; d6's chart was read in the file (its cells are the right ones), never seen in a spreadsheet program.
+- The judge was corrected once: c1's five titles were counted as six because the model had asked for one sentence after them. Judged again on the same answers: ten and ten; the five on the model's own first run, since the one with our word was not kept.
+- The requests went to the model through a small client of ours (`mcp_stdio_check.mjs`), not through a chat in Open WebUI. The farm's version is that of our notes: it was not read.
+- One model, one evening, one to four tries a request.

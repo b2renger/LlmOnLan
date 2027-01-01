@@ -11,6 +11,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-31, the chat (22:28), by day; recorded at 22:32.** *"Can you have a look at weknora fro tencent, open source llm knowledge plateform. And see what we can use it for, if we can borrow ideas from them to improve our rag system and if we can use their agent.. You should continue testing and improving the mcp. About the coding agent and its skills, what kind of skills do we have I gave you a list a few weeks back. What about the computer vision and exports ? Btw in lol vibe we should have a way to manage context and compact"* So:
+  - (1) **WeKnora (Tencent): a study** of what it is for us, what our document search can borrow, whether its agent serves. Reading only.
+  - (2) **The tool servers (MCP): another round** of tests with the farm's model, with the repairs it calls for.
+  - (3) **The list of skills is that of 2026-12-05.** Four of its five topics are shipped; the fifth, **XR on the Quest 3**, was answered on 2026-12-08 (*"yes a we will need human testing"*) and never built: the sessions waited for a headset test that nobody had written. Built now.
+  - (4) **LOL Vibe shows how full the model's memory is, and compacts when the person asks:** asked for here, so it is built.
+  - (5) Vision and exports: a question, answered in the chat. Exporting a project still waits for the owner's yes ([EXPORT_PROJECT_PLAN](../plans/EXPORT_PROJECT_PLAN.md)).
 - **2026-12-31, the chat (19:41), by day; recorded at 19:41.** *"yes, publish client v0.2.38, add a way to change context size in strata. The farm operator should always be able to set the context size he wants, we can only warn about gpu and ram usage for many connection. When you have done this release a small update to the farm this is an iportant feature. Then continue with what's planed."* So:
   - (1) **Client v0.2.38 is published.**
   - (2) **The context size is the operator's, on every engine:** the farm never refuses a size for the memory it would take, it warns (graphics memory and ordinary memory, for that many people). Strata gets the setting first. This overturns STRATA_ENGINE_PLAN step 4's *only the sizes that passed*.

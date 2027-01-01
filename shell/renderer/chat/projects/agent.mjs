@@ -7,6 +7,7 @@
 //   reasoning = its steps, one line each ("→ edit index.html ✓ (1 change)") — the reply's collapsible block
 //   changes   = every edit it made ({path, oldText, newText}) and created: the files it made — the Changes tab
 import { studioDoor } from './bridge.mjs';
+import { profileFor } from './models.mjs';
 import { classifyHttp } from '../net/errors.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/agent.en.mjs';
@@ -324,6 +325,25 @@ export function seesPictures(farm, model) {
   const ids = [model, info && info.underlying].filter(Boolean);
   const verdicts = ids.map((id) => farm.cap(id, 'vision'));
   return !verdicts.includes('no') && verdicts.includes('yes');
+}
+
+/**
+ * What a message of this project starts the agent for. While none of it changes, main keeps the agent's process, and with it what the agent
+ * remembers (studio.ts ▸ needs): Send gives it, and "Compact now", which is refused when the next message would start the agent again.
+ * @param {any} farm app.farm @param {string} projectId @param {string} model
+ */
+export function agentNeeds(farm, projectId, model) {
+  const info = model && farm.modelInfo ? farm.modelInfo(model) : null;
+  return {
+    projectId, model,
+    // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know gets the farm's own reply limit.
+    maxTokens: profileFor((info && info.underlying) || model, (farm.get() || {}).replyTokens, info).maxTokens,
+    // A person's switches in the Project panel, off by default and forgotten at restart: "Keep going until done", "Use the Computer", "Let the
+    // agent run its code", and "Let the agent run commands", where each one still waits for a yes.
+    goal: keepGoing(projectId), computer: useComputer(projectId), run: runCode(projectId), commands: runCommands(projectId),
+    // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
+    vision: seesPictures(farm, model),
+  };
 }
 
 /**

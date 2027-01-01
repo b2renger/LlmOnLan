@@ -105,6 +105,12 @@ export function repo(opts = {}) {
       return clone(m);
     },
     async putMessage(/** @type {any} */ msg) { messages.set(msg.id, clone(msg)); },
+    async patchMessage(/** @type {string} */ id, /** @type {(now: any) => any} */ fields) {
+      const m = messages.get(id);
+      if (!m) return null;
+      messages.set(id, clone({ ...m, ...fields(clone(m)) }));
+      return clone(messages.get(id));
+    },
     checkpoint(/** @type {any} */ msg) { messages.set(msg.id, clone(msg)); },
     async finalize(/** @type {any} */ msg) { messages.set(msg.id, clone(msg)); },
     async deleteSubtree(/** @type {string} */ messageId) {

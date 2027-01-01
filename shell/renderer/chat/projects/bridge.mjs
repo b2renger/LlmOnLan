@@ -282,7 +282,7 @@ export function studioDoor() {
     // "Let the agent run commands" (src/main/agentCommand.ts): main asks, by a record; this only carries the answer to that one question.
     answer: (o) => opt('answer', [o]),
     // "Compact now" (VIBE_CONTEXT_PLAN): the agent sums up what it holds of one chat; the person's Stop of that.
-    compact: (threadId) => opt('compact', [String(threadId)]),
+    compact: (o) => opt('compact', [o]),
     compactStop: () => opt('compactStop', []),
     canCommand: (projectId) => opt('canCommand', [String(projectId)]),
     commands: () => opt('commands', []),
@@ -403,7 +403,9 @@ export function install(app) {
 /** A film's shots changed by hand in EffectCraft or AniCraft (src/main/handWork.ts), or null on a build without it. */
 export function handDoor() { return preloadProp('hand', ['apps', 'watch', 'base', 'open', 'onEvent']); }
 /** The tables a person gave to a film (src/main/tables.ts), or null on a build without it. */
-export function tablesDoor() { return preloadProp('tables', ['of', 'add', 'remove']); }
+export function tablesDoor() { return preloadProp('tables', ['of', 'add', 'remove', 'seen']); }
+/** Is there, in this project, a picture or a clip that was made of a table? No answer is a yes. @param {string} projectId */
+export async function madeOfTable(projectId) { const door = tablesDoor(); return !!door && await door.seen(projectId).catch(() => true) !== false; }
 /** A film's tables, without their rows. @param {string} projectId @returns {Promise<{id: string, name: string, columns: {name: string, kind: string, unit: string}[], rows: number}[]>} */
 export async function tablesOf(projectId) { const door = tablesDoor(); const l = door && projectId ? await door.of(projectId).catch(() => null) : null; return Array.isArray(l) ? l : []; }
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
