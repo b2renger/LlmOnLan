@@ -289,7 +289,7 @@ export async function film(o) {
   const of = (/** @type {Shot} */ s) => ({ seconds: s.seconds, width: W, height: H, hex: art ? art.hex : null });
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset(); to.s = whose = s; dark = 0;
-    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn, and a glow drawn by the processor costs a second
+    if (whole) { to.g.beginPath(); to.g.clip(); }   // only which texts are whole: nothing is drawn
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
     if (!s || (veiled && s.own)) return;
@@ -393,7 +393,7 @@ export async function film(o) {
           hands = 2; const seen = texts; texts = null;
           if (broke) return;
           const px = look();
-          if (art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (!oneColour(px)) empty = false;
+          if (empty && art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (empty && !oneColour(px)) empty = false;      // asked until something is seen: the bare ground is a picture too
           const moved = before ? changed(before, px) : null;
           if (moved !== null && beforeT >= s.start + s.fade) most = Math.max(most, moved);      // the passage from the shot before is no movement of this one; a shot too short to be seen twice after it is not judged
           if (!first) { first = px; firstT = t; }

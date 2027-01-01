@@ -7,6 +7,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { canvas, drawn } from './film-ready.test.mjs';
 
 const ASSETS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets');
 
@@ -85,6 +86,26 @@ export default async (/** @type {any} */ test) => {
     assert.deepEqual(t([90, 90, 90], 'saturate(1.45)'), [90, 90, 90, 200], 'a grey has no colour to push'); assert.notDeepEqual(t([40, 90, 200], 'contrast(1.35) grayscale(1)'), t([40, 90, 200], 'grayscale(1) brightness(1.35)'));
     const src = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-styles.mjs'), 'utf8'); const used = [...src.matchAll(/image\('([^']+)'\)/g)].flatMap((m) => m[1].match(/[a-z]+\(/g) || []); assert.ok(used.length > 8); assert.deepEqual([...new Set(used)].filter((x) => !['grayscale(', 'contrast(', 'brightness(', 'saturate('].includes(x)), [], 'a tone that tint() does not know');
   });
+
+  /** A canvas that keeps what is drawn on it: each outline, in the picture's points, and each text with its colour. */
+  const kept = () => {
+    const c = canvas(); Object.assign(c, { width: 1920, height: 1080 }); const g = c.getContext('2d'); /** @type {number[][][]} */ const paths = []; /** @type {string[]} */ const texts = []; /** @type {number[][]} */ let one = [];
+    g.beginPath = () => { one = []; }; g.moveTo = g.lineTo = (/** @type {number} */ x, /** @type {number} */ y) => { const m = g.getTransform(); one.push([m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); }; g.fill = g.stroke = () => { if (one.length) paths.push(one); };
+    const hex = (/** @type {any} */ v) => (typeof v === 'string' ? v : 'pattern'); g.fillText = (/** @type {string} */ t) => texts.push(`${t} ${hex(g.fillStyle)}`); g.strokeText = (/** @type {string} */ t) => texts.push(`line ${t} ${hex(g.strokeStyle)}`); return { g, paths, texts };
+  };
+
+  test('lol-styles: in neon, a glow is asked of its own corner of the picture, wide enough for all its light: with the whole picture for each, one picture took a second and more without a graphics card', () => drawn(async () => {
+    const { style } = await import('../../../assets/agent-page/lol-styles.mjs'); const k = style('neon'); const { g } = kept(); const W = 1920; const H = 1080;
+    /** What may be drawn on, and the outline being traced, as boxes of the picture: [left, top, right, bottom]. @type {number[]} */ let clip = [0, 0, W, H]; /** @type {number[][]} */ let one = []; /** @type {any[]} */ const was = []; const { save, restore } = g; g.shadowBlur = 0;
+    const at = (/** @type {number} */ x, /** @type {number} */ y) => { const m = g.getTransform(); one.push([m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); }; const box = () => [Math.min(...one.map(([x]) => x)), Math.min(...one.map(([, y]) => y)), Math.max(...one.map(([x]) => x)), Math.max(...one.map(([, y]) => y))];
+    g.save = () => { was.push([clip, g.shadowBlur]); save(); }; g.restore = () => { if (was.length) [clip, g.shadowBlur] = was.pop(); restore(); }; g.beginPath = () => { one = []; }; g.moveTo = g.lineTo = at; g.rect = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { at(x, y); at(x + w, y + h); };
+    g.clip = (/** @type {any} */ rule) => { if (rule !== 'evenodd') { const b = box(); clip = [Math.max(clip[0], b[0]), Math.max(clip[1], b[1]), Math.min(clip[2], b[2]), Math.min(clip[3], b[3])]; } };
+    let glows = 0; let sheets = 0; const glow = (/** @type {number[]} */ b, /** @type {number} */ thick) => { if (!g.shadowBlur) return; glows += 1; sheets += (clip[2] - clip[0]) * (clip[3] - clip[1]) / W / H; const e = thick + g.shadowBlur * 1.5; const light = [Math.max(0, b[0] - e), Math.max(0, b[1] - e), Math.min(W, b[2] + e), Math.min(H, b[3] + e)]; assert.ok(clip[0] <= light[0] && clip[1] <= light[1] && clip[2] >= light[2] && clip[3] >= light[3], `its light is cut: ${clip.map(Math.round)} for ${light.map(Math.round)}`); };
+    g.stroke = () => { const m = g.getTransform(); glow(box(), g.lineWidth / 2 * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c))); }; g.fill = () => glow(box(), 0);
+    g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) => { const m = g.measureText(s); one = []; at(x, y - m.actualBoundingBoxAscent); at(x + m.width, y + m.actualBoundingBoxDescent); glow(box(), 0); };
+    k.begin(g, 1); k.put(g, 'person', { x: 900, y: 900, size: 400, pose: 'wave', turn: 0.3 }); k.line(g, 'M200 200 L500 260', 'a', 30, { show: 0.5 }); k.title(g, 'Bonjour', { x: 200, y: 200, size: 120 }); k.text(g, 'Vendredi, à huit heures', { x: 200, y: 500, size: 50 });
+    assert.ok(glows > 60 && sheets < glows * 0.05, `${glows} glows, on sheets that make ${sheets.toFixed(1)} times the picture`);
+  }));
 
   test('lol-motion: a logo whose ground is transparent already is not touched, however dark it is; one half on nothing, half on white, loses the white only', () => {
     const N = 48; const inside = (/** @type {number} */ i) => Math.hypot(i % N - 24, Math.floor(i / N) - 24) < 16;

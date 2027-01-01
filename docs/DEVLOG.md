@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-01 (09:46), by day: LOL Motion: a film in *Neon* took down the graphics program of GitHub's Mac, nearly each time; v0.2.39 gets the light drawing of neon
+
+- **On `fe4ee5d2`, the code that was to be offered:** GitHub's Macs ran the two corrected unit files 60 times of 60 and every unit 6 times of 6. The whole run there (53111052112): every unit green, **529 scenarios of 530**. Red: `k51-d`, a shot in 3D; the film said *The 3D of this computer has stopped for a few minutes*, and the scenario waits 25 seconds.
+- **Not by chance:** in the 34 logs kept of these Macs, `[Device] is lost` comes in 46 bursts: **in 46 of the 51 runs of `k51-b`, and in none of the 6,025 runs of other scenarios**. It runs just before, and most often passes all the same. That scenario ends with the film in *Neon*. After such a loss Chromium may refuse 3D to the film's page for two minutes, as the library says it does (`lol-shapes.mjs` ▸ `rests`).
+- **What is heavy there:** one picture of a town in neon is 272 glows, each drawn on two sheets as large as the whole picture. That was known as slow, and corrected for v0.2.40 (`a22ad13a`). The sheets are now as large as the glow: 272 whole pictures become 6.8. On this computer's card, 1920 × 1080, median: a town 1,354 to 76 ms, words 1,186 to 29, a chart 527 to 23.
+- **On `main` for v0.2.39:** that correction alone, with its unit (red on the drawing of before: 74 glows, 74 whole pictures; green now). Fourteen pictures compared with the card: 0.043 % of the points differ at most. v0.2.38 draws neon the old way.
+- **Whether it is the cause is being asked of three of GitHub's Macs:** `k51-b` then `k51-d` in one client, 30 times. What counts is the losses in `k51-b`, which must be none, not its passing. `mac-one` can now run several scenarios in one client (names with a comma between them).
+
 ## 2027-01-01 (09:27), by day: LOL Motion: the films' bench again, about twice as many shots that can be shown
 
 - The four requests of the night, three films each, with v0.2.40's code (`34ee7b33`), on the same Spark: 07:11 to 09:17.
