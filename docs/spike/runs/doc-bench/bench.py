@@ -24,8 +24,9 @@ DOC_BENCH_KEY; the model's name from DOC_BENCH_MODEL (default "assistant").
 import ast, concurrent.futures, hashlib, html, json, os, random, re, sys, threading, time, types, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCES = json.load(open(os.path.join(HERE, "sources.json"), encoding="utf-8"))
-QUESTIONS = json.load(open(os.path.join(HERE, "questions.json"), encoding="utf-8"))
+SET = os.environ.get("DOC_BENCH_SET", "")   # "-long-cells": the small second set, two PDFs and six questions
+SOURCES = json.load(open(os.path.join(HERE, f"sources{SET}.json"), encoding="utf-8"))
+QUESTIONS = json.load(open(os.path.join(HERE, f"questions{SET}.json"), encoding="utf-8"))
 NAME = {s["id"]: s["file"] for s in SOURCES}
 # Open WebUI is never copied into this repository: its own two files are fetched at the pin and run from the work folder.
 OWUI = "https://raw.githubusercontent.com/open-webui/open-webui/v0.14.3/backend/open_webui/"

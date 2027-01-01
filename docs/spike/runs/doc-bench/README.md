@@ -58,3 +58,11 @@ code). Three things, each alone, one after the other, on the reader as it stands
 3. **Tables,** only as pymupdf finds them by itself. A table that is not one on the page, or a cell lost, and the change is dropped.
 
 What does not pass is dropped, and RESULTS says so.
+
+## A second look at the tables, written 2027-01-01 20:36, after their code and before these two documents were measured
+
+The tables of the 46 questions have short cells. The Ministry's programmes, which a school attaches, have long ones (*Thèmes | Notions |
+Indications pour la mise en œuvre*), and there the pieces grow in number (1,584 to 1,840 on 415 pages), as they did with Word. So: two
+such programmes and six questions, a set apart (`questions-long-cells.json`, `sources-long-cells.json`; `DOC_BENCH_SET=-long-cells`), written by
+reading the text of today's reader. The same rule: no question leaves the first 8, none goes from right to wrong. If one does, a table with long
+rows stays the text it is today, or the tables are dropped; and the 46 are counted again.
