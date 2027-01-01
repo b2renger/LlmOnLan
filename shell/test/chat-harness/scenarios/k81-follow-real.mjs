@@ -109,12 +109,17 @@ const dropOn = (/** @type {any} */ h, /** @type {string} */ id, /** @type {strin
     return true;
 }, at(id, '.graph-watch-given'), fs.readFileSync(path.join(ART, `${name}.png`)).toString('base64'), `${name}.png`);
 
+/** A page of its own, with its graph open: a box placed before that is placed nowhere. */
+async function opened(/** @type {any} */ h) {
+    await h.fresh();
+    await h.view('computer');
+    await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
+}
 const scenario = (/** @type {string} */ name, /** @type {(h: any) => Promise<void>} */ run) => ({
     name, needsMock: true, timeoutMs: 600000, allowConsoleErrors: FARM_ERRORS,
     async run(/** @type {any} */ h) {
         if (!here) { console.log(`${name}: NOT CHECKED. Give LOL_SENSES_DIR and LOL_TEACH_FILMS.`); return; }
-        await h.fresh();
-        await h.view('computer');
+        await opened(h);
         await run(h);
     },
 });
@@ -152,7 +157,7 @@ export default [
     scenario('k81-tags-on-the-box', async (h) => {
         const srv = await serveHere(h);
         try {
-            await h.fresh(); await h.view('computer');
+            await opened(h);
             // Tag 7, 125 points wide, turned by 30 degrees: 40 cm away for somebody who believes that the camera sees 65 degrees.
             await camera(h, { tags: [[7, 640, 360, 30]] });
             const id = await h.computer.place('watch', 40, 40);
@@ -187,7 +192,7 @@ export default [
         if (!ART) { console.log('k81-a-picture-on-the-box: NOT CHECKED. Give LOL_TEACH_ART.'); return; }
         const srv = await serveHere(h);
         try {
-            await h.fresh(); await h.view('computer');
+            await opened(h);
             await camera(h, { picture: 'busy' });
             const id = await h.computer.place('watch', 40, 40);
             await h.computer.set(id, { job: 'picture', mirror: false });

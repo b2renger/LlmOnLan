@@ -2,9 +2,16 @@
 // The two graphs of printed tags and of a picture to follow (docs/plans/TEACH_A_MODEL_PLAN.md): what their own sketches work out, run
 // here as the boxes carry them. What is drawn and heard: chat-harness/scenarios/k81-follow-real.mjs.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import table from '../../../renderer/chat/computer/templates/table-that-plays.mjs';
 import poster from '../../../renderer/chat/computer/templates/poster-comes-alive.mjs';
 import { namedOf, eventOfSeen } from '../../../renderer/chat/graph/watch.mjs';
+
+const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const { SENSES } = createRequire(import.meta.url)(path.join(SHELL, 'build', 'main', 'senses.js'));
 
 /** A sketch's own code, with the few words of p5 it uses while it listens. */
 function sketch(/** @type {any} */ template, /** @type {string} */ names) {
@@ -24,6 +31,19 @@ const tag = (/** @type {number} */ id, /** @type {number} */ x, /** @type {numbe
 
 /** @param {(name: string, fn: () => any) => void} test */
 export default (test) => {
+  test('offered whole or not at all: without an address for OpenCV no list, no help, no tutorial and no ready graph names a tag or a picture to follow', () => {
+    const said = (/** @type {string} */ f, /** @type {RegExp} */ words) => words.test(fs.readFileSync(path.join(SHELL, 'renderer', f), 'utf8'));
+    const places = [['chat/strings/palette.en.mjs', /printed tags/], ['chat/computer/examples/bring.mjs', /printed tags/i], ['chat/computer/tutorial/registry.mjs', /table-that-plays/], ['chat/computer/tutorial/registry.mjs', /poster-comes-alive/],
+      ['docs/tutorials.mjs', /id: 'printed-tags'/], ['docs/tutorials.mjs', /id: 'my-picture'/]];
+    const here = !!SENSES['opencv-4.14.0.js'];
+    for (const [f, words] of /** @type {[string, RegExp][]} */ (places)) assert.equal(said(f, words), here, `${f} ${words}: ${here ? 'missing' : 'named too early'}`);
+    // And no other file of the window speaks of them, but those that do the work and the box's own words.
+    const own = ['chat/graph/eye.mjs', 'chat/graph/watch.mjs', 'chat/graph/tag-sheet.mjs', 'chat/graph/parts/watch.mjs', 'chat/sandbox/eye.js', 'chat/strings/parts-watch.en.mjs', 'chat/computer/templates/table-that-plays.mjs', 'chat/computer/templates/poster-comes-alive.mjs'];
+    const spoken = fs.readdirSync(path.join(SHELL, 'renderer'), { recursive: true, encoding: 'utf8' }).map((f) => f.replace(/\\/g, '/'))
+      .filter((f) => /\.(mjs|js|html)$/.test(f) && !f.includes('vendor') && !own.includes(f) && !places.some((p) => p[0] === f) && said(f, /opencv|printed tags?\b|tags to print|picture to follow/i));
+    assert.deepEqual(spoken, []);
+  });
+
   test('a table that plays: an example until the camera speaks; a tag stays for a short loss and then goes; higher is louder, turned is brighter', () => {
     const s = sketch(table, 'here, loudness, brightness, NOTES, COLOURS, table');
     assert.deepEqual(Object.keys(s.here()), ['1', '3', '5'], 'the example');
