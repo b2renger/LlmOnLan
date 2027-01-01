@@ -741,7 +741,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   review 2026-12-21 M4, a port drawn per install, shipped in v0.2.31. Open WebUI still answers a request whose `Host`
   is another site's; it is not ours to change, and nothing more is proposed.
 - **RAG, uploads and tools inside LOL Vibe (P3/P4):** replaced by the Studio vision, 2026-09-15.
-- **Any new call into Open WebUI** (online documents included): dropped 2026-11-05. A layer in our app instead.
+- **Any new call into Open WebUI** (online documents included): dropped 2026-11-05. A layer in our app instead. One door was allowed since, to read and nothing else: `/api/v1/mcp` for LOL Chat's notes and workspace (the owner, 2027-01-01 21:41, [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4).
 - **"Keep me signed in" and shared computers:** dropped 2026-11-05 (clients run on people's own computers).
 - **The model may look on personal Google accounts:** not offered, 2026-11-05. The person is told why.
 - **Flint on llama.cpp or Ollama for the coding agent:** not adopted (2026-10-23, 2026-11-02; ollama#19191).

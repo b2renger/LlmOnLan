@@ -94,8 +94,8 @@ function stable(v) {
 /** Settings that are VIEW state, not program (critic L1-3): a Preview's `live` choice is written
  * with `undoable: false`, so an Undo or a Redo keeps the present's, as it keeps the present's zoom.
  * Otherwise undoing an older edit would switch a live sketch off (or on) and mark its box stale.
- * An Agent's `folder` is the same: a label of what main keeps (parts/agent-folder.mjs), and no undo gives a folder or takes it. */
-export const VIEW_SETTINGS = Object.freeze(['live', 'folder']);
+ * An Agent's `folder` and `chat` are the same: labels of what main keeps (parts/agent-folder.mjs), and no undo gives a folder or LOL Chat's notes, or takes them. */
+export const VIEW_SETTINGS = Object.freeze(['live', 'folder', 'chat']);
 
 /** A part's settings without its seed (critic R3-4) or its view state. @param {any} settings */
 function programSettings(settings) {

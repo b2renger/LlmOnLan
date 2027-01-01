@@ -98,6 +98,8 @@
   2027-01-01 (21:41) (EXPLORE_DOCUMENTS_PLAN steps 1 and 2; **not released yet**).
 - When a box of LOL Computer looks in your folder, its answer can say what your documents say. Whoever can run that graph can get that answer: a person who opens its page on your network, a chat, or a program you connected. A web host you listed on the box can get it too. — the owner's yes
   2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 2; **not released yet**).
+- When you switch on LOL Chat's notes and workspace in Documents, the agent of LOL Vibe or LOL Computer can read them. What it reads goes to the farm's model. It changes nothing in them. — the owner's yes
+  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 4; **not released yet**).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes

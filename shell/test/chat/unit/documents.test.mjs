@@ -243,11 +243,11 @@ export default (/** @type {any} */ test) => {
     const w = world({ 'a.txt': 'le vernissage est le 12 mai' });
     try {
       const on = doors(w); assert.equal((await on.choose(BOX)).name, 'Cours 2026'); assert.deepEqual(await on.accept(BOX), { ok: true }); await w.read(BOX);
-      const found = on.ask(BOX, 'search_documents', { query: 'vernissage' }); assert.equal(found.ok, true); assert.match(found.text, /a\.txt[\s\S]*le 12 mai/); assert.ok(!found.text.includes(w.top));
-      assert.match(on.ask(BOX, 'read_document', { document: 1 }).text, /all of it/); put(w.dir, { 'b.txt': 'la remise des prix' }); assert.deepEqual(await on.refresh(BOX), { ok: true }); assert.match(on.ask(BOX, 'search_documents', { query: 'remise' }).text, /b\.txt/);
-      assert.equal(on.ask(BOX, 'place', {}).ok, false, 'two things to ask for, and no other');
-      await w.take(); for (const id of [KEY, 'box-x', '../projects', null, `${BOX}/..`]) { assert.equal(on.ask(id, 'search_documents', { query: 'vernissage' }).ok, false, String(id)); assert.equal((await on.refresh(id)).ok, false, String(id)); }
-      const other = BOX.replace('5678', '9999'); assert.equal(on.ask(other, 'search_documents', { query: 'vernissage' }).ok, false, 'a copy of the box has other ids, and nothing'); assert.equal((await on.state(other)).folder, null);
+      const found = await on.ask(BOX, 'search_documents', { query: 'vernissage' }); assert.equal(found.ok, true); assert.match(found.text, /a\.txt[\s\S]*le 12 mai/); assert.ok(!found.text.includes(w.top));
+      assert.match((await on.ask(BOX, 'read_document', { document: 1 })).text, /all of it/); put(w.dir, { 'b.txt': 'la remise des prix' }); assert.deepEqual(await on.refresh(BOX), { ok: true, changed: '' }); assert.match((await on.ask(BOX, 'search_documents', { query: 'remise' })).text, /b\.txt/);
+      assert.equal((await on.ask(BOX, 'place', {})).ok, false, 'two things to ask for, and no other');
+      await w.take(); for (const id of [KEY, 'box-x', '../projects', null, `${BOX}/..`]) { assert.equal((await on.ask(id, 'search_documents', { query: 'vernissage' })).ok, false, String(id)); assert.equal((await on.refresh(id)).ok, false, String(id)); }
+      const other = BOX.replace('5678', '9999'); assert.equal((await on.ask(other, 'search_documents', { query: 'vernissage' })).ok, false, 'a copy of the box has other ids, and nothing'); assert.equal((await on.state(other)).folder, null);
       assert.deepEqual(await on.forget(BOX), { ok: true }); assert.equal(w.forgot, undefined, 'there is no coding agent to stop'); assert.equal((await on.state(BOX)).folder, null); assert.equal((await on.state(KEY)).folder.name, 'Cours 2026');
       await on.forget(KEY); assert.equal(w.forgot, 1);
     } finally { w.done(); }
@@ -365,7 +365,7 @@ export default (/** @type {any} */ test) => {
   test('the Agent box of a lesson keeps the id written in it, and has a folder too; no project\'s id passes for a box', async () => {
     const lesson = 'box-0mh5k2p1qabcd1234-p_agent'; const w = world({ 'a.txt': 'le vernissage' });
     try {
-      const on = doors(w); assert.equal((await on.choose(lesson)).name, 'Cours 2026'); assert.deepEqual(await on.accept(lesson), { ok: true }); await w.read(lesson); assert.match(on.ask(lesson, 'search_documents', { query: 'vernissage' }).text, /a\.txt/);
+      const on = doors(w); assert.equal((await on.choose(lesson)).name, 'Cours 2026'); assert.deepEqual(await on.accept(lesson), { ok: true }); await w.read(lesson); assert.match((await on.ask(lesson, 'search_documents', { query: 'vernissage' })).text, /a\.txt/);
       w.d.sweep(); assert.ok((await on.state(lesson)).folder); assert.deepEqual(await on.forget(lesson), { ok: true });
       const { validateId } = require(path.join(SHELL, 'build', 'main', 'projectsPath.js')); for (const id of [lesson, BOX]) assert.equal(validateId(id).ok, false); for (const id of ['box-0mh5k2p1qabcd1234-abcd1234', 'box-0mh5k2p1qabcd1234-p_agent/..', 'box-0mh5k2p1qabcd1234-P_AGENT', 'box-0mh5k2p1qabcd1234-_']) assert.equal(D.BOX.test(id), false, id);
     } finally { w.done(); }
