@@ -1,6 +1,6 @@
 # EXPORT_PROJECT_PLAN: take your app with you, and run it without LlmOnLan
 
-**Status: proposed, 2026-12-29. Nothing is built.** The owner (20:22): *"In the end we will need a way to export a standalone portable
+**Status: approved by the owner, 2027-01-01** (17:16), first for an exhibition on one computer. The owner (2026-12-29, 20:22): *"In the end we will need a way to export a standalone portable
 project to reproduce outside the environment it is a factory of apps."* The last link of
 [the Computer as a backend](COMPUTER_BACKEND_PLAN.md): it needs that plan's steps 2 and 3. The research is in
 [LIVE_TEACH_EXPORT](../research/LIVE_TEACH_EXPORT_2026-12-29.md).
@@ -31,6 +31,19 @@ project to reproduce outside the environment it is a factory of apps."* The last
 It is yours: LlmOnLan's code is under the MIT licence, so you can publish it, sell it, put it in an exhibition. The licences of the
 libraries inside go with it, in a file: MIT for three.js and Matter, ISC for D3, and LGPL-2.1 for p5, which asks a little more
 (its licence and a way to replace p5 by another version: a separate file, as it is now).
+
+## How a page asks a graph today (the map, 2027-01-01)
+
+1. LOL Vibe's Preview is a small server of the app, one a project, on 127.0.0.1 (`shell/src/main/studio.ts` ▸ `fileServer`): the project's files, and ours under `/lol-*`.
+2. The page imports `/lol-computer.mjs` and calls `run('name', { inputs })`; it makes a picture small (1,536 px) and posts to `/lol-computer/run`.
+3. `src/main/pageGraphs.ts` checks the Host, the Origin, the type and the size, then hands the request to the LOL Computer window.
+4. There `computer/published.mjs` finds the published graph by its name, checks what was given, asks the person once, and runs a **copy** of it, a step at a time.
+5. So the graph runs in the Computer's window, never in the page nor in main: `graph/runner.mjs` walks the boxes, and knows neither the app nor its screen.
+6. The runner and every box are plain modules with no library: 138 files, 1.7 MB, found by following their imports. By hand besides: the sandbox's page and its libraries (three, p5, Matter, D3).
+7. An *Instruction* box calls `app/ask.mjs`, which waits for a place (`core/governor.mjs`) and posts to `<farm>/v1/chat/completions` (`net/run.mjs`), streamed.
+8. A *Code* or *Preview* box runs in a closed frame (`sandbox/host.mjs`), whose own policy lets nothing out.
+9. What comes out of the boxes ticked as outputs goes back to the page: a text, or a picture as a data URL.
+10. Outside, 2, 5, 6, 7 and 8 stay the same files. 1 and 3 become `server.mjs`; 4 loses its question (the person said yes by exporting); the farm's address becomes that server's own, which adds the key.
 
 ## Where is the AI, once outside?
 
