@@ -7,7 +7,7 @@
 import { t } from '../core/i18n.mjs';
 import { createRunner } from '../graph/runner.mjs';
 import { partById, patchPart } from '../graph/model.mjs';
-import { answerText, boxName, copyFor, resultOf, slug } from '../graph/publish.mjs';
+import { answerText, boxName, copyFor, publishOf, resultOf, slug } from '../graph/publish.mjs';
 import { outcomeText } from './runbar.mjs';
 import '../strings/publish.en.mjs';
 
@@ -81,11 +81,11 @@ export async function runCopy(from, args, o) {
   let report;
   try { report = await runner.run({}); } finally { clearTimeout(timer); off(); if (o.onLive) o.onLive(null); }
 
-  const out = resultOf(from, now, specs, !!o.pictures, report.barred || []);
-  if (!out.missing.length) return { text: answerText(out.values), values: out.values };
+  const out = resultOf(from, now, specs, !!o.pictures, report.barred || []); const answers = publishOf(from, specs).outputs.length;
+  if (!out.missing.length) return { text: answerText(out.values, answers), values: out.values };
   if (ended()) return no(ended());
   // What failed, in the boxes' own words; else what ended the run (Stop, the limit, a hidden window).
   const why = late ? 'It was not finished after 20 minutes, so it was stopped.' : (report.errors || []).map((/** @type {any} */ e) => e.message).join(' ') || outcomeText(report);
-  const got = Object.keys(out.values).length ? `\n\nWhat did come out:\n${answerText(out.values)}` : '';
+  const got = Object.keys(out.values).length ? `\n\nWhat did come out:\n${answerText(out.values, answers)}` : '';
   return no(`The graph gave nothing for: ${out.missing.join(', ')}. ${why}${got}`);
 }

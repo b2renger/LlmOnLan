@@ -22,6 +22,56 @@ commit so the history records that a feature was tested + documented before it w
 - **The price of the whole list:** some 1.5 ms a file on this computer, busy: 0.5 s for 300 files, 4.5 s for 3,000, and the list is made three times for one export.
 - **Left:** a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses. `preview-ports.json` (the Preview's own numbers) is written as the shares' list was. A `.gitignore` held in a folder **inside** the project stops the export, not a version. Nothing was run on a Mac.
 
+## 2027-01-01 (23:23), by day: Show me and Ask are on main, the Mac's one red was the test's own, and a graph's answer says which way was taken
+- **Show me and Ask in the Docs** joined `main` (`912169b4`). Each ring was compared with the one of its tutorial's picture, in the real client on the processor: 92 steps, 83 at the same place. The nine others were looked at one by one: the app stood elsewhere than in the picture, so the ring is round what to press first, or the card says what to open. `film-save` could not be put in place by the script. Units `docs`, `ask`, `projects-bridge`, `documents`: 109 passed; lint 0. Its page: [Show me, and Ask](reports/2027-01-01-2316-show-me-and-ask-in-the-docs.html).
+- **GitHub's Mac on `c81f661f`** (run 53203781110): units green, 545 of 546 scenarios. The red, `c1-landing-model-picker-refresh`: the test put two late models in by hand, and the page's own refresh, every 4 s, puts the farm's list back; one just after the two models, and the test waits for what is gone. Shown here: the old check with a refresh just after fails with the same words; the new one gives the models to the page's farm, 6 of 6.
+- **A graph with several answers** of which a *Condition* lets one through: a chat got its text without its name, and could not tell which way was taken (the question of the review of `graph/`, 1 January). The name is said now (`answerText`); pages read `values` and see no change. One old test follows.
+- **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
+- **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
+
+## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md), with the owner's yes to C (21:41) and to its sentence (21:59). A switch in *Documents…*, off at first, for each project and each *Agent* box. The agent keeps its two tools, *search_documents* and *read_document*, which then look in LOL Chat too.
+
+- **One door** (`src/main/chatDoor.ts`): Open WebUI's own tool server, `/api/v1/mcp`, asked from Open WebUI's page, where the person is signed in. Five of its tools, and their arguments, are written in one constant (`LEAVES`). `manage_note` can write: it is only ever asked to `view`, and the model gives a number of ours, never an id or an argument.
+- **An *Agent* box looks there only when a person runs it.** A schedule, a page, a chat or a program gets the folder alone, and the answer says so. In LOL Vibe, a message that the person put on a schedule is theirs, and looks there.
+- **Another Open WebUI** (a tool or an argument gone): the switch goes off with a sentence, and the folder goes on. `docs/spike/runs/owui_notes_door_check.js` is run at each bump of the pin.
+- **A fault of step 2, found by k74:** opened on a selected box, the sheet of the *Agent* box needed Escape twice, because the first press went to the graph and only unselected the box. The sheet now takes the keys as it opens.
+
+Checked: units of eleven files, 228 passed; 33 guards of the door taken out one by one, each seen red; lint; k72, k73 and k74 by real clicks. On the real Open WebUI 0.14.3, no window: the pin check passed (25 requests, 10 to 46 ms). Then the six questions of the first try, in LOL Vibe's own agent on Qwen4: 6 of 6 right, 2 to 13 s each; asked to add a line to a note, it says that it can only read. 47 requests through the door, `manage_note` only ever *view*, and the notes were as they were, dates included.
+
+Not done yet: the same in the client's own window, the whole units and the whole harness. Nobody has tried it on a Mac.
+
+## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
+
+Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
+
+Checked: a unit that sends each refusal through the page's own door, red on the old bridge, green on this one (units documents, agent-part, projects-bridge, film-panel and projects-scope: 88 passed; k72 passed).
+
+The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
+
+## 2027-01-01 (22:56), by day: **Cline walked in the real VS Code: one step that no reading had found**
+- **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
+- **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
+- **The tutorial** is number 76, with its picture; the report's page of 21:57, which said to read each change "before you say yes", was corrected at 22:45.
+- **Not checked:** the panel on a real farm, a Mac, a farm really full.
+
+## 2027-01-01 (22:54), by day: **The folder of documents, corrected after its review** (branch `explore-notes`, for v0.2.39)
+
+A review of what is on main found nine faults in the folder of LOL Vibe and of the *Agent* box. Each was made to happen by a unit on main's code first (11 units, all red there), then corrected.
+
+- **A slide that has a title alone was lost**, and the model was told that its words are in no document. The same for a scanned page with a title only, and for the end of a title longer than 120 letters. Such a title is a passage of its own now. In the French bench, 9 titles of 4 documents were lost that way, and no question was about them: no miss came from it. Those documents' nine questions asked again on Qwen4: 9 right of 9.
+- **A stick or a network that goes while the folder is looked through** took away the text already read; files that waited were marked as failed for good. What the disk does not say about a file is no longer *gone*, and nothing is read after a look that failed.
+- **One file that broke the farm's answer held up all the others, at every message.** The next one is sent now, those it failed least on first. Two in a row are the farm's own trouble. Three messages at most send such a file.
+- **A short failure of the farm's model (502, 504)** made a scan unreadable for good. It waits for the next message, three times at most too: a long scan whose last page always fails would ask the model that everybody shares for all its pages, at every message.
+- **One folder waiting for the farm held up the texts of another.** Only the farm's requests wait for each other now, one file at a time for all.
+- **In the lesson *An agent with tools*, *Look in a folder…* did not work:** its box keeps the id written in the lesson.
+- **An Undo took the folder's name off the box**, and the warning of the *Publish* panel with it, while the box still answered from the folder. The name is no part of an undo now. *Steps at most* still is: an Undo of a task written before the folder puts 12 back to 6.
+- **Another folder chosen while a program holds a text of the first:** it is refused with the reason, in place of leaving that text on the disk. What is gone of the first one is said, and read again.
+- **Two looks at once:** the sentence *still being looked through* stays until the last one has ended.
+- **The review's question** (a client that starts beside its data folder, with an empty list of graphs: would every box lose its folder?): yes, it would have. LOL Computer then clears no folder.
+- **Checked:** the 11 new units red on main's code and green here; 215 units of nine files (documents, the *Agent* box, Publish, undo, LOL Vibe's agent on the real runtime, the export); lint; `k72` and `k73` by real clicks. Not run: the whole units and the whole harness; a real stick, a real farm that fails.
+
 ## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
 - **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
 - **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.
@@ -122,6 +172,12 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - LOL Chat already finds its own notes and knowledge bases, nothing switched on: six questions, six right (Muse Glimmer 1.5, one time each).
 - **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
 - The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
+
+## 2027-01-01 (20:01), by day: **Show me and Ask in the Docs, for v0.2.39: what was checked**
+- **Show me** (COMPUTER_USE_PLAN steps 1 and 2): under a tutorial's step, a button that puts an orange ring round the real button, opens what has to be open first, or says what is missing. The ring goes with a press or Escape, and nothing is sent. In LOL Chat, which is Open WebUI, no ring: the tutorial's own picture. **102 places asked in the real client, all right** (from the tab and from the Docs' window). Tutorials 14 and 63 to 72 have theirs too; the rings of the film and project tutorials are still to be compared with their pictures.
+- **Ask** (step 3, with sentence A in privacy.md): the question and the tutorials' text go to the farm's model, which gives back a tutorial and a step, or none. The bar was 16 of 20 tutorials, 14 of 20 steps, 4 of 5 questions without an answer. **Qwen4: 19, 16 and 5 (2.3 to 2.7 s). Muse Glimmer 1.5: 17, 15 and 5 (6.1 s).** Twice the same at temperature 0. **Asked again the same evening with the form in words** (`next-240` `8ca6f1ff`: Glimmer fills a forced form at random), twice: **20, 17 and 5** both times, 7 to 9 s.
+- **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
+- **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
 
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
@@ -963,7 +1019,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

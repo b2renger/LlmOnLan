@@ -1,0 +1,22 @@
+{"what": "coordinator", "label": "before, one full and one free, together", "peers": 2, "stream": true, "tries": 12, "seconds": {"least": 0.72, "middle": 0.74, "most": 0.87}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "before, one full and one free, together", "peers": 2, "stream": false, "tries": 12, "seconds": {"least": 0.57, "middle": 0.59, "most": 0.76}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "all, one full and one free, together", "peers": 2, "stream": true, "tries": 12, "seconds": {"least": 0.6, "middle": 0.62, "most": 0.74}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "all, one full and one free, together", "peers": 2, "stream": false, "tries": 12, "seconds": {"least": 0.46, "middle": 0.68, "most": 0.82}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "after, one full and one free, together", "peers": 2, "stream": true, "tries": 12, "seconds": {"least": 0.59, "middle": 0.61, "most": 0.73}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "after, one full and one free, together", "peers": 2, "stream": false, "tries": 12, "seconds": {"least": 0.52, "middle": 0.69, "most": 0.82}, "said": {"hello from open": 12}}
+{"what": "coordinator", "label": "before, both 900, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.53, "middle": 0.64, "most": 0.67}, "said": {"RateLimitError 429": 6}}
+{"what": "coordinator", "label": "before, both down, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.47, "middle": 0.58, "most": 0.6}, "said": {"ServiceUnavailableError 503": 6}}
+{"what": "coordinator", "label": "all, both 900, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.48, "middle": 0.57, "most": 0.6}, "said": {"RateLimitError 429": 6}}
+{"what": "coordinator", "label": "all, both down, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.47, "middle": 0.58, "most": 0.62}, "said": {"ServiceUnavailableError 503": 6}}
+{"what": "coordinator", "label": "after, both 900, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.52, "middle": 0.65, "most": 0.67}, "said": {"RateLimitError 429": 6}}
+{"what": "coordinator", "label": "after, both down, together", "peers": 2, "stream": true, "tries": 6, "seconds": {"least": 0.48, "middle": 0.59, "most": 0.62}, "said": {"ServiceUnavailableError 503": 6}}
+{"what":"claude","label":"claude, before, 900","seconds":1,"cut":false,"code":1,"said":"All 1 seats on this server are in use. The next one frees in about 15 min if its holder stays quie"}
+{"what":"claude","label":"claude, after, 900","seconds":0,"cut":false,"code":1,"said":"All 1 seats on this server are in use. The next one frees in about 15 min if its holder stays quie"}
+{"what":"cline","label":"cline, before, 900","seconds":15,"cut":false,"code":1,"said":"All 1 seats on this server are in use. The next one frees in about 15 min if its holder stays quie"}
+{"what":"cline","label":"cline, after, free:120","seconds":120,"cut":false,"code":0,"said":"hello from cline"}
+{"what":"claude","label":"claude, all, 900","seconds":0,"cut":false,"code":1,"said":"All 1 seats on this server are in use. The next one frees in about 15 min if its holder stays quie"}
+{"what":"cline","label":"cline, before, up:100","seconds":15,"cut":false,"code":1,"said":"This farm's model is starting: about 2 minutes. Try again then."}
+{"what":"cline","label":"cline, after, up:100","seconds":119,"cut":false,"code":0,"said":"hello from cline"}
+{"what":"cline","label":"cline, after, 900","seconds":178,"cut":false,"code":1,"said":"All 1 seats on this server are in use. The next one frees in about 15 min if its holder stays quie"}
+{"what": "litellm proxy", "label": "before, one full and one free, three requests in a row, stream", "peers": 2, "seconds": [0.317, 0.012, 0.013], "said": {"hello from before-open": 3}}
+{"what": "litellm proxy", "label": "after, one full and one free, three requests in a row, stream", "peers": 2, "seconds": [0.279, 0.017, 0.011], "said": {"hello from after-open": 3}}

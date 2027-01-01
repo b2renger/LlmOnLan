@@ -1,7 +1,7 @@
 // @ts-check
 // "Documents…" in the Project panel's ⋯ (docs/plans/EXPLORE_DOCUMENTS_PLAN.md step 1): one folder of the person's documents, which the agent of this
 // project may look into. A box under the bar says what will happen before anything is read; main chooses, reads and keeps (src/main/documents.ts), and
-// this page never learns where the folder is. The Agent box of LOL Computer opens the same one (step 2, graph/parts/agent-folder.mjs), in the words of a graph.
+// this page never learns where the folder is. Under it, "LOL Chat's notes and workspace" (step 4): a switch that main keeps, off at first. The Agent box of LOL Computer opens the same one (step 2, graph/parts/agent-folder.mjs), in the words of a graph.
 import { t } from '../core/i18n.mjs';
 import '../strings/documents.en.mjs';
 
@@ -39,7 +39,7 @@ const plain = (tag, cls, text) => { const e = document.createElement(tag); e.cla
 const pressed = (label, cls, fn, tip) => { const b = /** @type {HTMLButtonElement} */ (plain('button', `chat-proj-btn ${cls}`, label)); b.type = 'button'; if (tip) b.title = tip; b.addEventListener('click', fn); return b; };
 
 /** @param {{door: any, make?: (tag: string, cls: string, text?: string) => any, button?: (label: string, cls: string, fn: () => void, tip?: string) => HTMLButtonElement,
- *   graph?: {label: () => string, given: (name: string) => void}}} o `graph`: this is a box of a graph, which holds the folder's name: how to read it, and what to write in it */
+ *   graph?: {label: () => string, chat: () => boolean, given: (to: {folder?: string, chat?: boolean}) => void}}} o `graph`: this is a box of a graph, which holds the folder's name and the mark of LOL Chat: how to read them, and what to write in it */
 export function createDocumentsBox({ door, make = plain, button = pressed, graph }) {
   const w = graph ? inGraph : inChat;
   const el = make('section', 'chat-proj-skills-box chat-proj-docs');
@@ -51,13 +51,14 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
   const title = (/** @type {string} */ words) => make('p', 'chat-proj-export-title', words);
   const line = (/** @type {any[]} */ ...buttons) => { const row = make('div', 'chat-proj-sched-row'); row.append(...buttons); return row; };
 
-  /** One of main's answers, unless another project is on the screen by then. @param {string} what @param {string} project @returns {Promise<any>} */
-  const ask = async (what, project) => {
+  /** One of main's answers, unless another project is on the screen by then. @param {string} what @param {string} project @param {any[]} args @returns {Promise<any>} */
+  const ask = async (what, project, ...args) => {
     const mine = epoch;
-    for (const b of el.querySelectorAll('button')) b.disabled = true;
-    const r = await door.documents(what, project);
+    const all = () => /** @type {HTMLButtonElement[]} */ (Array.from(el.querySelectorAll('button, input')));
+    for (const b of all()) b.disabled = true;
+    const r = await door.documents(what, project, ...args);
     if (mine !== epoch) return null;
-    for (const b of el.querySelectorAll('button')) b.disabled = false;
+    for (const b of all()) b.disabled = false;
     if (!r.ok) { status.textContent = r.message; return null; }
     return r;
   };
@@ -73,9 +74,29 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
     const list = make('div', 'chat-proj-docs-sheet');
     list.append(...sheet(c, w).slice(1).map((words) => make('p', 'chat-proj-note', words)));
     status.textContent = '';
-    el.replaceChildren(title(sheet(c)[0]), list, line(button(t('documents.read'), 'chat-proj-docs-main chat-proj-docs-read', async () => { if (!await ask('accept', project)) return; if (graph) graph.given(c.name); void show(project); }), button(t('documents.cancel'), 'chat-proj-docs-cancel', () => void show(project))), status);
+    el.replaceChildren(title(sheet(c)[0]), list, line(button(t('documents.read'), 'chat-proj-docs-main chat-proj-docs-read', async () => { if (!await ask('accept', project)) return; if (graph) graph.given({ folder: c.name }); void show(project); }), button(t('documents.cancel'), 'chat-proj-docs-cancel', () => void show(project))), status);
   }
 
+  /** LOL Chat's notes and workspace: a switch of its own. @param {string} project @param {any} c main's word on it */
+  const chatRows = (project, c) => {
+    if (!c || !c.can) return [];
+    const row = make('label', 'chat-proj-skill-row chat-proj-docs-chat');
+    const box = make('input', 'chat-proj-docs-chat-on');
+    box.type = 'checkbox';
+    box.checked = !!c.on;
+    box.addEventListener('change', async () => {
+      const on = box.checked;
+      const r = await ask('chat', project, on);
+      if (!r) { box.checked = !on; return; }
+      if (graph) graph.given({ chat: on });
+      void show(project);
+    });
+    row.append(box, make('span', '', t('documents.chat')));
+    const lost = !!graph && !c.on && !c.changed && graph.chat();   // the graph wants them, and this box was not given them here
+    return [row, make('p', 'chat-proj-note', graph ? t('documents.chatGraph') : t('documents.chatSays')),
+      ...(c.changed || lost ? [make('p', 'chat-proj-note chat-proj-docs-chat-why', c.changed ? t('documents.chatChanged') : t('documents.chatNotHere'))] : []),
+      ...(graph && (c.changed || lost) ? [line(button(t('documents.chatWithout'), 'chat-proj-docs-chat-without', async () => { if (!await ask('chat', project, false)) return; graph.given({ chat: false }); void show(project); }))] : [])];
+  };
   /** The project's folder as it is now; while it is read, again each second. @param {string} project @param {string} [said] */
   async function show(project, said = '') {
     const mine = ++epoch;
@@ -86,11 +107,11 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
     if (!f) {
       const name = graph ? graph.label() : '';   // the graph names a folder that this box does not have here
       el.replaceChildren(title(t('documents.title')), make('p', 'chat-proj-note', name ? t('documents.graphNotHere', { name }) : w('intro')),
-        name ? line(choose(project), button(t('documents.graphWithout'), 'chat-proj-docs-without', () => { /** @type {any} */ (graph).given(''); void show(project); })) : choose(project), status);
+        name ? line(choose(project), button(t('documents.graphWithout'), 'chat-proj-docs-without', () => { /** @type {any} */ (graph).given({ folder: '' }); void show(project); })) : choose(project), ...chatRows(project, r.ok && r.chat), status);
       return;
     }
     status.textContent = said || progress(f, w);
-    const act = (/** @type {string} */ label, /** @type {string} */ cls, /** @type {string} */ what, /** @type {string} */ tip = '', after = '') => button(label, cls, async () => { if (!await ask(what, project)) return; if (graph && what === 'forget') graph.given(''); void show(project, after); }, tip || undefined);
+    const act = (/** @type {string} */ label, /** @type {string} */ cls, /** @type {string} */ what, /** @type {string} */ tip = '', after = '') => button(label, cls, async () => { if (!await ask(what, project)) return; if (graph && what === 'forget') graph.given({ folder: '' }); void show(project, after); }, tip || undefined);
     const left = f.files.some((/** @type {any} */ x) => x.what !== 'read');
     const files = make('details', 'chat-proj-export-files');
     const ul = make('ul', 'chat-proj-export-list');
@@ -101,7 +122,7 @@ export function createDocumentsBox({ door, make = plain, button = pressed, graph
     el.replaceChildren(title(f.name), status, ...(f.reading ? [] : [files]), make('p', 'chat-proj-note', w('looked')), ...(graph ? [make('p', 'chat-proj-note', t('documents.graphWho'))] : []),
       line(...(f.reading ? [act(t('documents.stop'), 'chat-proj-docs-stop', 'stop')] : left ? [act(t('documents.rest'), 'chat-proj-docs-rest', 'again')] : []),
         button(t('documents.open'), 'chat-proj-docs-open', () => void ask('open', project)), button(t('documents.other'), 'chat-proj-docs-other', () => void pick(project)),
-        act(t('documents.forget'), 'chat-proj-docs-forget', 'forget', w('tipForget'), w('forgotten'))));
+        act(t('documents.forget'), 'chat-proj-docs-forget', 'forget', w('tipForget'), w('forgotten'))), ...chatRows(project, r.chat));
     while (f.reading && mine === epoch) {
       await new Promise((ok) => setTimeout(ok, 1000));
       const now = mine === epoch ? await door.documents('state', project) : null;

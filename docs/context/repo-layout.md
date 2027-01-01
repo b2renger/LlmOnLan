@@ -17,11 +17,11 @@ LlmOnLan/
                          #   senses: what a Watch box downloads),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
-                         #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph), exportApp (Export as an app…: a folder that runs without us), documents (the person's folder that LOL Vibe's agent, or an Agent box, searches),
+                         #   pageCheck (a LOL Vibe page run once for its errors), runProgram (the agent's programs, in a closed window), pageGraphs (a page runs a graph), exportApp (Export as an app…: a folder that runs without us), documents (the person's folder that LOL Vibe's agent, or an Agent box, searches), chatDoor (LOL Chat's notes and workspace for the same two: the one door into Open WebUI, to read),
                          #   handWork (a film's shot changed by hand in EffectCraft or AniCraft), shotJobs + comfyqShots + blenderShots + ownBlend (one made by ComfyQ, or drawn by Blender, also from the person's own file), tables (a film's tables, kept beside the projects)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
-      docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
+      docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, show.mjs ("Show me": the ring on the real button), window.html, img/ (its pictures);
                          #   main/docsWindow.ts opens the window
       chat/              #   LOL Vibe + the Computer — ES modules, no build; IndexedDB `lol-chat` (in DATA_DIR/lol-client)
         main.mjs         #     LOL Vibe entry (+ app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/)
