@@ -88,8 +88,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 - **In the panel:** Qwen4 35B, Mistral 5 Nano, Muse Glimmer 1.5 30B, each with its size, what it needs and its licence before any download. One more downloads beside the one that serves, *Serve* switches, *Remove* deletes one and leaves the others. A farm that has Strata with Qwen4 changes nothing:
   same files, same command.
 - **The pattern is Basalt's** (a table of models, one button each). The names and the licences are read from the same file, `capacity/basalt.json`.
-- **Nothing was run on a card.** The figures of the panel are sizes and limits read in Strata's source and on the models' pages. It says *Not measured on this kind of card yet* beside the two.
-- **Two sizes are ours to confirm:** 32 GB of memory for Glimmer (its makers say 16 for the program alone), and a card of 8 GB for Nano (Strata's page for its own build says 10).
+- **Run on the card the night after** (2027-01-02, RESULTS, the big card held to 24, 16, 12 and 8 GB): the panel gives the speeds beside each. Nano and Glimmer are slower than Qwen4; Glimmer is too slow to talk with on 8 GB, and on 12 for four people.
+- **Two sizes were ours to confirm:** 32 GB of memory for Glimmer (it kept 3 to 9 GB there, and 14 to 24 counted against Windows' limit), and a card of 8 GB for Nano (Strata's page for its own build says 10): it serves there, at 15 to 30 tokens a second.
 - **Left out:** the drafters (1 to 1.6 GB each), which guess words ahead. Nano's does nothing for two people or more; Glimmer's may be worth a measure.
 - **For one person, Nano keeps up to 8 GB of earlier conversations in the computer's memory** (Strata's own choice, 40 % of what is free at most), so that a question that follows doesn't read all again. We left it, and the panel says it. For two people or more it keeps none.
 
@@ -123,12 +123,12 @@ start. In 0.2.47 they were also kept from one start to the next.
    farm now asks for it (`--set prefill=auto`), and the wait is 13 seconds again.
 4. Only then the pins in `farm/src/strata.js`.
 
-**0.2.49** (published 2027-01-01, 20:27; the pin moved the same evening, before its run on a card, which says whether it stays): it corrects two things the farm rests on. Nano's engine went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868), and
-`--set` lost names without an error (#12784). Glimmer's engine is now of the same release as the others. Read in its source: the three sentences about the disk are the same, and nothing new goes out. Its server reads pictures with memory it borrows from the model and gives back; the farm still keeps 1.6 GB for that on a card of 23 GB or more, until a run says it isn't needed.
+**0.2.49** (published 2027-01-01, 20:27; the pin moved the same evening, and its run on the card the same night says it stays: RESULTS): it corrects two things the farm rests on. Nano's engine went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868), and
+`--set` lost names without an error (#12784). Glimmer's engine is now of the same release as the others. Read in its source: the three sentences about the disk are the same, and nothing new goes out. Its server reads pictures with memory it borrows from the model and gives back; the farm still keeps 1.6 GB for that on a card of 23 GB or more, and 3.7 with Glimmer, whose reader stays on the card (3.6 GB, measured).
 
 **A farm that already has Strata keeps its version** until it is removed and set up again. The switch and the check hold for it too: its engine, 0.1.97, knows the switch and says the same words.
 
-**For Nano and Glimmer** the engines are others, and so are their ways to the disk. Read in the sources of 0.2.48 and 0.2.49 on 2027-01-01; **the run is to come** (`strata-disk.mjs` with `STRATA_MODEL`):
+**For Nano and Glimmer** the engines are others, and so are their ways to the disk. Read in the sources of 0.2.48 and 0.2.49 on 2027-01-01; run on 2027-01-02 (`strata-disk.mjs` with `STRATA_MODEL`, RESULTS): nothing of a chat nor of a picture on the disk.
 
 - **Nano:** set for one person, with a long context and too little memory, its engine puts the end of the conversation in a file, `nck*.tmp` in its temporary folder, which Windows deletes when the engine ends. `NCX_KV_SSD_SPILL=0` forbids it, and the farm sets it at every start. The farm stops an engine whose log says
   `SSD spill ON`, or doesn't say `READY`. The file is made as the engine starts, before a word is written, so finding it proves little: `control` also wants more than 50 MB written by the engine (Windows' own count), and `proof` less than 16.

@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (02:39), by night: **Strata: ten faults found by a fresh reading, and the three models' figures in the panel** (branch `strata-room`, for farm-v0.0.75)
+- **Going back to farm-v0.0.74 was closed:** that farm refuses a config with a name it doesn't know, so a file that said *Qwen4* or *no room* stopped it. The file now names neither when it is the default (`onFile`).
+- **A download refused *Serve with Strata* for hours,** the time of a model's files. It now refuses only while Strata itself is replaced, a few minutes; and a download that would replace it is refused while a switch runs.
+- **An update could leave no Strata at all,** when the second of its two moves failed. The new one is waited for, and the one before goes back. Without its program, *Start* says to press Download, where it gave a system error. Without the internet, the download says so in words.
+- **Glimmer's reader of pictures takes 3.7 GB** and was kept on a 24 GB card already shared with document reading. It now goes to the processor under 18 GB left. The room the panel offers counts it too, and no longer shows a figure above the most that can be left.
+- **Two cards:** Strata is now told to use the first one, which the farm measures (`--gpu 0`). Left alone it may share a model between both, and then says nothing of its disk, so the farm would have stopped it. Read in its source, its launcher asked with `--plan`; never run on two cards.
+- **Nano** refused a request with `logit_bias`, a control of Open WebUI: the gate takes it out. `logprobs`, which only a program asks, keeps its refusal.
+- **Words:** the panel gives each model's speed on the cards measured, in place of *Not tried with this model yet*.
+- **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, the last section.
+- **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. The whole suite was not run again yet.
+
 ## 2027-01-02 (01:21), by night: **Muse Glimmer did not keep to its part of the card: 16.3 GB of one held to 12** (branch `strata-room`, for farm-v0.0.75; needs Strata 0.2.49)
 - **The fault, found by the run on the card:** the farm told Glimmer its part by `GLIMMER_VRAM_GIB`. Its engine plans with it, then makes a second copy of a part of the model (up to 4.4 GB) in whatever the real card has free. With 4 GB left for Blender on a card of 16, it would have taken about 2 of them (by its source).
 - **Now** the three models take the same switch, `--vram-reserve-mib`: Glimmer's engine has it since 0.1.101, and that copy respects it. Its own variable is gone, and the code that carried it.

@@ -134,6 +134,12 @@ const blockFor = (hw, root, m = QWEN4, port = PORT) => ({
     strata: { root, port, model: m.id },
 });
 
+/**
+ * PURE: a part of the `external` block as the config file gets it. Its room and its model are newer than farm-v0.0.74, which refuses a whole file that holds a name it does not know:
+ * they are written only when they say something (`undefined`: taken out of the file), so that a farm where neither was used can go back to it.
+ */
+const onFile = (x) => ({ ...x, ...(x.leaveGb === 0 ? { leaveGb: undefined } : {}), ...(x.strata && x.strata.model === QWEN4.id ? { strata: { ...x.strata, model: undefined } } : {}) });
+
 /** Where the setup puts it: `<storage>/strata`, else the farm's own `.strata` (kept by a Farm app update). */
 const setupDir = (storageDir, farmDir) => (storageDir ? path.join(storageDir, 'strata') : path.join(farmDir, '.strata'));
 
@@ -169,13 +175,15 @@ function strataEnv(root, env = process.env) {
  * was told to leave: 870 MiB with two, 1270 with four, 1810 with eight (2026-12-31); and it does not count the reader's
  * 1.5 GB, nor the plugins. A card filled past its end is one Windows pages: it slows to a crawl. Measured with Qwen4; Nano's engine gets the same.
  * Glimmer's reader stays on the card once it has read a picture, and its engine does not count it in what it leaves: 3.6 GB (2027-01-02), its `readerMib`.
+ * So on a card of 24 GB that also reads documents (9 GB), it reads pictures on the processor: with its reader it would keep less there than on a card of 12 (`readerFrom`, what the plugins must leave it).
  * `leaveGb`, what the operator keeps for other programs: as on a card that much smaller, never more than the card can give (a file's figure, a plugin turned on since).
  */
 function cardPlan({ vision, parallel, leaveGb = 0, strata }, vramGb, pluginsGib = 0) {
     const card = Number(vramGb) - Math.min(leaveGb, Math.max(0, Math.floor(Number(vramGb) - NEEDS.vramGb - pluginsGib)));
-    const reader = !vision ? 'off' : card >= 23 ? 'gpu' : 'cpu';
-    return { reader, reserveMib: Math.round((Number(vramGb) - card + pluginsGib) * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? modelOf(strata).readerMib || 1600 : 0) };
+    const reader = !vision ? 'off' : card >= 23 && card - pluginsGib >= (modelOf(strata).readerFrom || 0) ? 'gpu' : 'cpu';
+    return { reader, reserveMib: Math.round((Number(vramGb) - card + pluginsGib) * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? readerMib(strata) : 0) };
 }
+const readerMib = (strata) => modelOf(strata).readerMib || 1600;
 
 /** What a full context of Qwen4 takes, in GiB for 1,024 tokens (measured 2026-12-31, docs/spike/RESULTS.md): on the card, 14.6 MiB for the first, from the start, and 13 for
  *  each other as it grows (11.4 for the conversation itself, the rest beside it), taken as 14; and 16.6 MiB of ordinary memory, for the copy that spares reading it all
@@ -201,16 +209,16 @@ const mostLeft = (config, hw) => Math.max(0, Math.floor(Number(hw.vramGb) - NEED
 const readsOffCard = (config, hw) => serves(config) && config.external.leaveGb > 0 && Number(hw.vramGb) < 24;
 /**
  * PURE: what the panel says before Apply. `rows[n]`, for n GB left: what the model keeps of the card and what the plugins take (GiB, reckoned, not measured), the room for
- * conversations beside Qwen4 (ROOM), and what leaves the card: 'search', 'pictures', 'scans'.
+ * conversations beside Qwen4 (ROOM), and what leaves the card: 'search', 'pictures', 'scans'. `now`: what the plugins are counted for when no room is asked, by the start itself (up.js strataShare).
  */
-function leaveView(config, hw) {
+function leaveView(config, hw, now = shareGib(config, hw)) {
     const most = mostLeft(config, hw); const V = Number(hw.vramGb); const asked = config.external.leaveGb || 0;
     const as = (leaveGb) => ({ ...config, external: { ...config.external, enabled: true, leaveGb } });
-    const reader = (n) => cardPlan(as(n).external, V, n ? pluginsGib(as(n), hw) : 0).reader;
+    const reader = (n) => cardPlan(as(n).external, V, n ? pluginsGib(as(n), hw) : now).reader;
     const rows = Array.from({ length: most + 1 }, (_, n) => {
-        const c = as(n); const plugins = n ? pluginsGib(c, hw) : shareGib(c, hw);   // none asked: a document search that runs is not counted (up.js startStrata)
+        const c = as(n); const plugins = n ? pluginsGib(c, hw) : now; const p = cardPlan(c.external, V, plugins);
         return {
-            keeps: Math.round((V - cardPlan(c.external, V, plugins).reserveMib / 1024) * 10) / 10, plugins, context: Math.max(0, V - n - plugins - ROOM.modelGib),
+            keeps: Math.round((V - p.reserveMib / 1024) * 10) / 10, plugins, context: Math.max(0, V - n - plugins - ROOM.modelGib - (p.reader === 'gpu' ? readerMib(c.external.strata) / 1024 : 0)),
             moves: [config.embed && config.embed.enabled === true && fillsCard(c, hw) && !fillsCard(as(0), hw) && 'search', reader(n) !== reader(0) && 'pictures', config.ocr && config.ocr.enabled && readsOffCard(c, hw) && 'scans'].filter(Boolean),
         };
     });
@@ -226,7 +234,7 @@ function leaveView(config, hw) {
 const NO_DISK_MIB = 2 ** 30;
 
 const SAID = Object.fromEntries(require('./capacity/basalt.json').models.map((m) => [m.id, { name: m.name.replace(/ \(.*$/, ''), maker: m.maker, licence: m.licence, terms: m.terms }]));
-const NOT_MEASURED = 'Not measured on this kind of card yet: we do not know how fast it answers here, nor how well.';
+const HELD = 'In our tests, on a big card held to the size of a small one,';
 const PICTURES = 'A picture waits until the answers being written are finished, and the next questions wait for it.';
 /**
  * The models Strata serves here, one at a time, under Basalt's names for them (capacity/basalt.json). `dir`: its folder under `models`. `shape`, `packs`: where Strata keeps its
@@ -238,7 +246,7 @@ const LIBRARY = [
         id: 'qwen4-35b-a3b', dir: '', files: FILES, engine: ENGINE, shape: 'q4_lite', packs: /^qwen4-35b-a3b/, mark: MARK,
         disk: 8e9,             // the two programs unpacked (0.4 and 1.2 GB) and what it prepares from the model at its first start (6.4 GB, measured)
         ramGb: 60, sold: 64, holds: 'Strata keeps it there (33 to 42 GB in our tests)', maxSeats: MAX_SEATS,   // 60: a computer sold with 64 GB says 63 or 64
-        about: 'In our tests, on a big card held to the size of a small one (8 to 24 GB), it answered 2.5 to 5 times faster than Ollama, with answers as good.',
+        about: `${HELD} it answered 2.5 to 5 times faster than Ollama, with answers as good.`,
         takes: 'It keeps 33 to 42 GB in the computer\'s memory while it serves.',
         args: ['--ple', 'q4', '--drafting', 'mtp'],
         // How long a piece of a question its engine reads at once: the engine's own choice. From 0.2.48 on it is fixed at 4,096 for two chats or more, 1,536 where that does not
@@ -251,22 +259,24 @@ const LIBRARY = [
         // its start whether it may, and then that it is ready: both read in its source, 0.2.48 and 0.2.49.
         id: 'mistral-5-nano', dir: 'mistral-5-nano', files: NANO_FILES, engine: NANO_ENGINE, shape: 'nemochonk', packs: /^nemochonk-/, made: ['tokenizer-serve'], mark: `${MARK}-mistral-5-nano`,
         disk: 2e9,
-        ramGb: 60, sold: 64, holds: 'Strata keeps it there, about 40 GB by the size of its files', maxSeats: 4,
-        about: `Mistral's general model. ${NOT_MEASURED}`,
-        takes: `By the size of its files, it keeps about 40 GB in the computer's memory while it serves, and up to 8 GB more of earlier conversations when it is set for one person at once. ${PICTURES}`,
+        ramGb: 60, sold: 64, holds: 'Strata keeps it there (34 to 36 GB in our tests)', maxSeats: 4,
+        about: `Mistral's general model. ${HELD} it wrote for one person 67 to 84 tokens a second on 24 GB, 29 to 41 on 12 and 15 to 30 on 8, where Qwen4 writes 56 to 61.`,
+        takes: `It keeps 34 to 36 GB in the computer's memory while it serves, and up to 8 GB more of earlier conversations when it is set for one person at once. A picture takes about 30 seconds to read on a card of 8 or 12 GB. ${PICTURES}`,
         args: ['--mtp', 'off'], set: [],
-        drops: ['presence_penalty', 'frequency_penalty', 'repetition_penalty'],   // its engine refuses a question that has one (nemochonk_kind.refuse, 0.2.49): left out by LiteLLM
+        // What a person can set in a chat's controls and its engine refuses a question for (nemochonk_kind.refuse, 0.2.49): left out by LiteLLM. It refuses `logprobs` too, which only a program asks: that
+        // one keeps its refusal, for an answer without them would not be what it asked.
+        drops: ['presence_penalty', 'frequency_penalty', 'repetition_penalty', 'logit_bias'],
         disks: { off: /\[ncx\] READY:/, on: /SSD spill ON|pinned RAM\+SSD/ },
     },
     {
         // Its engine would put what the memory cannot hold of the conversations in a folder: 0 is its word for none, and its `ready` line says so. The pictures it has read could go to another, which nothing asks for.
         id: 'muse-glimmer-1.5-30b', dir: 'muse-glimmer-1.5-30b', files: GLIMMER_FILES, engine: GLIMMER_ENGINE, shape: 'glimmer', packs: /^glimmer-/, mark: `${MARK}-muse-glimmer-1.5-30b`,
         disk: 2e9,
-        // 30: its makers say 16 GB for the program alone; Windows and the farm need theirs. Not measured.
+        // 30: its makers say 16 GB for the program alone; Windows and the farm need theirs. Measured: 3 to 9 GB in memory, and 14 to 24 counted against Windows' limit.
         ramGb: 30, sold: 32, holds: 'Strata keeps there what the card cannot hold', maxSeats: MAX_SEATS,
-        about: `Meta's model for code. ${NOT_MEASURED}`,
-        takes: `It takes all the graphics memory your plugins leave: on a small card, turn off the ones you do not need. On a card under 16 GB, a part of it works from the computer's memory. ${PICTURES}`,
-        args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], readerMib: 3700,
+        about: `Meta's model for code. ${HELD} it wrote for one person about 40 tokens a second on 16 and 24 GB, and 34 on 12, where a page of text waits 7 seconds for a first word; Qwen4 writes about five times faster there. Set for four people on 12 GB, each had 3 to 8. On 8 GB a short question took 37 seconds.`,
+        takes: `It takes all the graphics memory your plugins leave: on a small card, turn off the ones you do not need. On a card under 16 GB, a part of it works from the computer's memory. On one of 24 GB, document reading keeps 9 GB: it then has what a card of 12 to 16 gives it. ${PICTURES}`,
+        args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], readerMib: 3700, readerFrom: 18,   // whole on the card it holds 12.5 GB for two people, before its reader and what is left free (2027-01-02)
         disks: { off: /\[glimmer\] ready: [^\n]*spill=0\)/, on: /\[glimmer\] ready: [^\n]*spill=[1-9]|image disk cache: / },
     },
 ].map((m) => ({ ...SAID[m.id], ...m, label: `${SAID[m.id].name} · Strata` }));
@@ -317,7 +327,7 @@ function newLog(root, before) {
 }
 
 /** PURE: `strata launch`'s arguments for the external engine `ex` (its `strata` block set), as they were tried. */
-function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = {}) {
+function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off', cards = 1 } = {}) {
     const { root, port } = ex.strata; const m = modelOf(ex.strata);
     return [
         path.join(root, 'app', 'strata.py'), 'launch',
@@ -327,6 +337,9 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
         '--vision', reader, ...m.args, '--tune', 'skip',
         '--access', 'local', '--no-api-key', '--port', String(port),
         ...(reserveMib > 0 ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
+        // With two NVIDIA cards it may share a model between them: what it must leave free is then counted from the wrong card, and its engine says nothing of its disk (generate.cpp, 0.2.49),
+        // where `start` wants its word. So on the one the farm has measured (systemInfo.js). Read in its source: no computer with two cards here.
+        ...(cards > 1 ? ['--gpu', '0'] : []),
         ...m.set,
         // It names what it saves of a start from the build and the context alone, and the two others are the same build (GSQ-RCO-IQ3_XXS): it would refuse the second.
         ...(m === QWEN4 ? [] : ['--save-preset', m.id]),
@@ -389,20 +402,20 @@ function emptyTmp(root) {
 let starting = null;   // the start command while it runs: a stop meanwhile ends it first, with what it started
 
 /** Start it (a Strata already there is replaced) and wait until its model answers. → {ok, model} | {ok: false, message}. */
-async function start(ex, { reserveMib, reader, onLine = () => {} } = {}) {
+async function start(ex, { reserveMib, reader, cards, onLine = () => {} } = {}) {
     const { root } = ex.strata; const m = modelOf(ex.strata);
-    if (!fs.existsSync(python(root))) return { ok: false, message: `Strata is not installed in ${root}: press Remove Strata, then set it up again.` };
+    if (!fs.existsSync(python(root))) return { ok: false, message: `Strata's program is not in ${root}: an update of it was cut short, or its folder was emptied. Press Download beside ${m.name}: it puts back what is missing.` };
     if (!fs.existsSync(fileOf(root, m))) return { ok: false, message: `Strata's model, ${m.name}, is not in ${root}: press Remove Strata, then set it up again.` };
     fs.mkdirSync(emptyTmp(root), { recursive: true });
     const before = engineLogs(root);
     // 20 minutes: the first start checks 35 GB of files and prepares 6 GB from them (141 s on a fast disk; the next ones 36 to 55 s).
-    const r = await command(root, launchArgs(ex, { reserveMib, reader }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
+    const r = await command(root, launchArgs(ex, { reserveMib, reader, cards }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
     starting = null;
     let kept = '';
     if (r.code === 0 && await healthy(ex.strata, 10000)) {
         const l = await getJson(`${baseUrlOf(ex.strata)}/models`, 10000);
         const id = l && Array.isArray(l.data) && l.data[0] && l.data[0].id;
-        // The farm keeps no conversation: it serves only with an engine that says so itself. Silence is a no.
+        // The farm keeps no conversation: it serves only with an engine that says so itself. Silence is a no (but Nano's says only that it is ready: LIBRARY).
         if (id && diskTier(newLog(root, before), m) === 'off') return { ok: true, model: id };
         if (id) kept = 'Strata was stopped: its engine did not say that it keeps no conversation on the disk, and this farm keeps none.';
     }
@@ -464,10 +477,10 @@ function removeFiles(root) {
 /**
  * The setup of a model, in the download slot: Strata's program if it is not there, the model's engine and its files, each checked. Beside a model that serves, which
  * nothing here touches. `deps`: download (ollama.js downloadGguf), extract (llamacpp.js), sha256File and freeBytes
- * (storage.js), ensurePack (basaltSetup.js), serving() (the model Strata runs now, else false; asked again before anything there is replaced), say(text, pct). Uses no graphics memory but for the seconds Strata tries an engine it installs.
+ * (storage.js), ensurePack (basaltSetup.js), serving() (the model Strata runs now, else false; asked again before anything there is replaced), ready() (its program and engines are in place: only the model's files are left), say(text, pct). Uses no graphics memory but for the seconds Strata tries an engine it installs.
  * Returns the `external` block. ponytail: a dropped download starts that file over, as Basalt's.
  */
-async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { download, extract, sha256File, freeBytes, ensurePack, serving = () => false, say = () => {}, heldMs = 15000 }) {
+async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { download, extract, sha256File, freeBytes, ensurePack, serving = () => false, ready = () => {}, say = () => {}, heldMs = 15000 }) {
     const why = whyNot(hw, platform, arch, model);
     if (why) throw new Error(why);
     const old = outdated(root);
@@ -481,9 +494,11 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
     if (free != null && free < need) throw new Error(`${model === QWEN4 ? 'Strata' : model.name} needs ${Math.ceil(need / 1e9)} GB free in ${root}, and ${Math.floor(free / 1e9)} GB are. Free some room (or choose another folder in Model storage), then set it up again.`);
     for (const f of model.files) fs.mkdirSync(path.dirname(path.join(models, f.file)), { recursive: true });
 
+    // A name that is not found, a door that stays shut: in words, and nothing was replaced yet.
+    const online = async (job) => { try { return await job(); } catch (e) { const c = (e && (e.code || (e.cause && e.cause.code))) || ''; if (!/^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH|ECONNRESET|UND_ERR_CONNECT_TIMEOUT)$/.test(c)) throw e; throw new Error(`The download could not reach the internet (${c}${e.hostname ? `, ${e.hostname}` : ''}). Check this computer's connection, then press the button again. What was already here still works.`); } };
     const fetch = async (a, what) => {
         say(`downloading ${what} (${Math.round(a.bytes / 1e6)} MB)`, 0);
-        const got = await download(a.url, (pct) => say(`downloading ${what} (${Math.round(a.bytes / 1e6)} MB)`, pct));
+        const got = await online(() => download(a.url, (pct) => say(`downloading ${what} (${Math.round(a.bytes / 1e6)} MB)`, pct)));
         if ((await sha256File(got.path)) === a.sha256) return got.path;
         fs.rmSync(got.path, { force: true });
         throw new Error(`${a.file} is not the file the farm knows (its checksum differs). It was deleted; set Strata up again.`);
@@ -505,7 +520,14 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
                 await new Promise((r) => setTimeout(r, 250));
             }
         }
-        fs.renameSync(part, app);
+        // The new one in its place. A file still held (an antivirus reads it) is waited for too; and if it never comes free, the one before goes back.
+        for (const until = Date.now() + heldMs; !fs.existsSync(app);) {
+            try { fs.renameSync(part, app); } catch (e) {
+                if (Date.now() <= until) { await new Promise((r) => setTimeout(r, 250)); continue; }
+                let back = false; try { fs.renameSync(aside, app); back = true; } catch { /* there was none, or it is held too: Download again puts one there */ }
+                throw new Error(`Strata's new program could not be put in ${root}: a file of it is in use (${e.code}). ${back ? 'The one before is back.' : 'Strata cannot start until this is done.'} Wait a minute, then download again.`);
+            }
+        }
         try { removeTree(aside); } catch { /* still held: gone with the next update, or with Remove */ }
         fs.rmSync(zip, { force: true });
         if (!fs.existsSync(python(root))) throw new Error('Strata\'s archive did not hold its program.');
@@ -522,16 +544,17 @@ async function setup({ hw, root, keepFree, platform, arch, model = QWEN4 }, { do
         if (r.code !== 0) throw new Error(`Strata's engine did not install: ${r.tail.slice(-3).join(' · ')}`);
         fs.writeFileSync(path.join(root, m.mark), `${m.engine.version}\n`);
     }
+    ready();
     // The small ones without a word each ("0 GB", "a few minutes"): said once.
     for (const f of model.files) {
         const big = f.bytes > 5e8;
         if (!big) say('downloading and checking its small files', null);
-        await ensurePack(f, models, { download, sha256File, freeBytes: null, say: big ? say : () => {} });
+        await online(() => ensurePack(f, models, { download, sha256File, freeBytes: null, say: big ? say : () => {} }));
     }
     return blockFor(hw, root, model);
 }
 
 module.exports = {
     VERSION, CONTROL, LIBRARY, QWEN4, modelOf, installed, halfWay, behind, missingBytes, outdated, removeModel, MAX_SEATS, WINDOW, WINDOWS, ROOM, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, pluginsGib, mostLeft, readsOffCard, leaveView, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
+    atLeast, whyNot, seatsFor, maxSeatsFor, blockFor, sizeText, settingsPatch, onFile, setupDir, baseUrlOf, tmpOf, strataEnv, cardPlan, fillsCard, pluginsGib, mostLeft, readsOffCard, leaveView, launchArgs, diskTier, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

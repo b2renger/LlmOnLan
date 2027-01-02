@@ -1,5 +1,5 @@
 // node docs/spike/runs/closed-farm/strata-disk.mjs <Strata's folder> <control|refuse|proof> <out dir>: does Strata keep a conversation on the disk? (STRATA_ENGINE_PLAN, Moving its pin)
-// The real Strata, started by this checkout's farm/src/strata.js on port 34895, as a card of 8 GB (the whole card is counted: nothing else big may be on it).
+// The real Strata, started by this checkout's farm/src/strata.js on port 34895, as a card of 8 GB, 12 with Glimmer, which is too slow on 8 (the whole card is counted: nothing else big may be on it).
 //   control: without the farm's switch. Its engine must write conversations on the disk here, or the proof proves nothing. What a killed engine leaves is listed, then removed.
 //   refuse:  without the switch, by the farm's own start(): the farm must stop it and say so.
 //   proof:   as the farm starts it, the same load. Nothing of it may be on the disk: after the load, after 35 quiet seconds, after the engine is killed, after a stop.
@@ -19,7 +19,7 @@ const root = path.resolve(rootArg); const OUT = path.resolve(outArg); fs.mkdirSy
 const KINDS = {
   'qwen4-35b-a3b': { exe: 'strata.exe', cut: ["'--set', `session-min-free-mib=${NO_DISK_MIB}`, ", ''], says: /SSD tier/, on: / --session-min-free-mib 1073741824/, places: 2, context: 32768, talks: 10, size: 330 },
   'mistral-5-nano': { exe: 'strata-nemochonk.exe', always: ["NCX_KV_SSD_SPILL: '0',", "NCX_KV_SSD_SPILL: '0', NCX_KV_RESIDENT: '8192', NCX_KV_SSD_SPILL_CAP_MIB: '400',"], cut: ["NCX_KV_SSD_SPILL: '0',", "NCX_KV_SSD_SPILL: '1',"], says: /SSD spill|pinned RAM|streamed DSA|\[ncx\] READY/, places: 1, context: 131072, talks: 1, size: 4950 },
-  'muse-glimmer-1.5-30b': { exe: 'strata-glimmer.exe', cut: ["'kv-spill-dir=0'", `'kv-spill-dir=${path.join(OUT, 'spill').replace(/\\/g, '/')}'`], says: /\[glimmer\] ready|image disk cache/, places: 2, context: 32768, talks: 10, size: 330 },
+  'muse-glimmer-1.5-30b': { exe: 'strata-glimmer.exe', cut: ["'kv-spill-dir=0'", `'kv-spill-dir=${path.join(OUT, 'spill').replace(/\\/g, '/')}'`], says: /\[glimmer\] ready|image disk cache/, card: 12, places: 2, context: 32768, talks: 10, size: 330 },
 }; const ID = process.env.STRATA_MODEL || 'qwen4-35b-a3b'; const K = KINDS[ID]; if (!K) throw new Error(`STRATA_MODEL: one of ${Object.keys(KINDS).join(', ')}`); if (mode === 'control' && ID.startsWith('muse')) throw new Error('no control for this model: its engine writes nothing in the folder it is given'); if (mode === 'refuse' && ID.startsWith('muse')) fs.mkdirSync(path.join(OUT, 'spill'), { recursive: true });
 const change = (t, c) => { if (!c) return t; if (t.split(c[0]).length !== 2) throw new Error('strata.js moved: update this script'); return t.replace(c[0], () => c[1]); }; const text = change(fs.readFileSync(SRC, 'utf8').replace(/\r\n/g, '\n'), K.always);
 const load = (src) => { const m = new Module(SRC); m.filename = SRC; m.paths = Module._nodeModulePaths(path.dirname(SRC)); m._compile(src, SRC); return m.exports; }; const strata = load(mode === 'proof' ? text : change(text, K.cut)); const M = strata.modelOf({ model: ID });
@@ -46,7 +46,7 @@ const made = (was) => [...files()].filter(([p, v]) => was.get(p) !== v && !p.inc
 const clean = (r, when) => { if (mode === 'proof') must(!r.words.length && !r.kept.length && !r.folders.length, `something of the chat is on the disk ${when}`); };
 for (const [i, enc] of ['utf8', 'utf16le'].entries()) { const p = path.join(OUT, `probe${i}`); fs.writeFileSync(p, Buffer.concat([Buffer.alloc((1 << 24) - 5), Buffer.from(word, enc)])); if (has(p) !== true) throw new Error('the search does not find what is there'); fs.rmSync(p); }
 
-const plan = strata.cardPlan(ex, 8); const room = { ...plan, reserveMib: smi('total') - 8192 + plan.reserveMib }; const free0 = smi('used'); places = around(); log(`${mode}: ${root}; card ${free0} MiB used`);
+const GB = K.card || 8; const plan = strata.cardPlan(ex, GB); const room = { ...plan, reserveMib: smi('total') - GB * 1024 + plan.reserveMib }; const free0 = smi('used'); places = around(); log(`${mode}: ${root}; card ${free0} MiB used`);
 try {
   from = engineLog().length; let t0 = Date.now();
   if (mode === 'refuse') { const r = await strata.start(ex, room); log(`the farm's start, without its switch: ${JSON.stringify(r)} in ${Math.round((Date.now() - t0) / 1000)} s; the engine said: ${said(K.says).join(' | ') || 'nothing'}`); must(!r.ok && /keeps no conversation/.test(r.message), 'the farm did not refuse it'); } else {

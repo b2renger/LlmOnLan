@@ -17,7 +17,7 @@ function execFileP(cmd, args, timeoutMs = 4000) {
     });
 }
 
-// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver }.
+// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver, cards }. `cards`: how many NVIDIA cards; the others are the first one's.
 async function detectHardware() {
     const ramGb = Math.round(os.totalmem() / (1024 ** 3));
     const cpuCores = (os.cpus() || []).length;
@@ -25,6 +25,7 @@ async function detectHardware() {
     let vramGb = 0;
     let driver = null;   // NVIDIA's, "580.88": Strata needs a recent one (strata.js)
     const out = await execFileP('nvidia-smi', ['--query-gpu=name,memory.total,driver_version', '--format=csv,noheader,nounits']);
+    const cards = out ? out.trim().split(/\r?\n/).filter(Boolean).length : 0;
     if (out) {
         const [name, memMb, drv] = (out.split(/\r?\n/)[0] || '').split(',').map((s) => (s || '').trim());
         if (name) { gpu = name; vramGb = Math.round((Number(memMb) || 0) / 1024); }
@@ -46,7 +47,7 @@ async function detectHardware() {
         const v = cc && (cc.split(/\r?\n/)[0] || '').trim();
         if (v && /^\d+\.\d+$/.test(v)) computeCap = v;
     }
-    return { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver };
+    return { gpu, vramGb, ramGb, cpuCores, computeCap, unified, driver, cards };
 }
 
 // Live GPU stats (refreshed on the health timer): util% + VRAM used/total in GB, and the
