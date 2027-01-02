@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Vibe's agent tries its pages in a window: not built, by one page</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 06:07 · <a href="index.html">all the reports</a></p>
+<h1>LOL Vibe's agent tries its pages in a window: not built, by one page</h1>
+<p class="lead">You said: good, or not used. The measure is finished. The window does help: 7 pages fewer with a fault, of 40. The rule, written before, asked for 8. So it is not built, and v0.2.39 does not have it. Two smaller things are yours to choose, below.</p>
+</header>
+<main>
+<h2>For a class</h2>
+<ul>
+<li><b>Today, a page made for a student has something that does not work 12 times of 20.</b> When the agent reads its code once more, 8 of 20. When it tries the page in a window, 4 or 5 of 20.</li>
+<li><b>The window's price is time.</b> Making a page takes half a minute. Reading it again adds about a minute and a half. Trying it adds more than two minutes, and up to ten. The farm works all that time: 28 requests in place of 5, and five pictures.</li>
+<li><b>Not measured: a whole class at once.</b> One after the other, thirty readings would take 45 minutes, and thirty tries 85. The farm serves several at the same time, so less than that; how much less, we do not know.</li>
+</ul>
+
+<table>
+<tr><th>The same twenty pages, corrected twice each way</th><th class="num">Read again</th><th class="num">Tried in our window</th></tr>
+<tr><td><b>Left with a fault, the two runs together</b></td><td class="num"><b>16 of 40</b></td><td class="num"><b>9 of 40</b></td></tr>
+<tr><td>First run, second run</td><td class="num">8, 8</td><td class="num">5, 4</td></tr>
+<tr><td>Time added, the middle one</td><td class="num">1 min 24 s</td><td class="num">2 min 15 s</td></tr>
+<tr><td>The longest</td><td class="num">4 min</td><td class="num">10 min</td></tr>
+</table>
+
+<p><b>It is one page from the line, as in the first run.</b> The last page to be tried, a timer, decided alone: at zero its button says <i>Start</i> and does nothing, with the window as without it. <b>If you do not call that a fault, it is 8 fewer, and the rule says to build.</b> I call it one: the list, written before, asks that the buttons do what they say.</p>
+
+<h2>What only the window caught</h2>
+<p>Seven times it left a page good where reading left a fault. Never the other way round.</p>
+<p><img src="assets/2027-01-02/window-or-reading.jpg" alt="Four pictures. A poster maker on a phone: after reading, everything is tiny in a corner; after the window, it fills the screen. A brick breaker when the game is lost: after reading it still says Lives: 1; after the window, Lives: 0" style="max-width:100%"></p>
+<table>
+<tr><th>The page</th><th>What was wrong</th><th>Without a window?</th></tr>
+<tr><td>A poster maker, twice</td><td>Tiny on a phone: one line is missing in the page</td><td><b>Yes:</b> a program can look for that line. Our page check does not today</td></tr>
+<tr><td>A portfolio</td><td>An error as it opens: 2 works of 12 are shown</td><td><b>Yes:</b> the page check already names it. Told of it, the agent repaired it three times of three</td></tr>
+<tr><td>A brick breaker, twice; a drawing page; a pixel editor</td><td><i>Lives: 1</i> when the game is lost; the brush forgets its colour when the window changes size; a colour chosen is not the one that paints</td><td>Not by what we tried (next)</td></tr>
+</table>
+
+<h2>A cheaper idea, tried the same night: it does not work</h2>
+<p>I wrote six short questions from these faults, for the agent to ask itself while it reads. On the same twenty pages they seemed to cure everything. So they were tried on <b>ten other pages</b>, asked by somebody who did not know the questions, and judged by two judges who did not know what for.</p>
+<table>
+<tr><th>Ten other pages, twice each way: left with a fault</th><th class="num">Read again</th><th class="num">With the six questions</th></tr>
+<tr><td>First judge</td><td class="num">6 of 20</td><td class="num">7 of 20</td></tr>
+<tr><td>Second judge</td><td class="num">5 of 20</td><td class="num">7 of 20</td></tr>
+</table>
+<p>They did not leave fewer pages with a fault, so they are dropped. One of the six does work every time, the line for phones, and a program can look for that one.</p>
+
+<h2>To answer</h2>
+<ol>
+<li><b>The page check also looks for the line that makes a page the right size on a phone. Do I add it after v0.2.39?</b> I recommend yes. It was missing in 5 pages of 30, it needs no model, and nobody waits for it. With no answer, it stays a plan.</li>
+<li><b>A button under a reply that made a page, <i>Check the page again</i>. Do I write it, after v0.2.39?</b> I recommend yes. The agent reads its page once more, with what the page check found. It takes about a minute and a half, and only when somebody presses it, so a class is not slowed down. (Reading alone is measured on thirty pages; reading with what the check found, on two.) With no answer, it stays a plan.</li>
+</ol>
+<p>The window stays a plan. It missed by one page, and the number 8 was ours: you may change it. I would not, since the two small things cost a class almost nothing and the window makes each reply two minutes longer.</p>
+
+<h2>How sure is it?</h2>
+<ul>
+<li>The requests, the rule and the way of judging were written before. The judge saw pages with no names.</li>
+<li><b>One slip.</b> The list that says which page is which was printed by mistake, after nine pages were judged and before the last one. None of the nine was changed. What would count as a fault on the last one was written down before it was tried. A second judge, who did not know which way each page came from, used the same words and found the same. They hesitated on the button.</li>
+<li>One model (Qwen4, on a Spark), thirty pages. Not tried: a Mac, a real phone, several people at once.</li>
+</ul>
+<p>The figures: <a href="../spike/RESULTS.md">RESULTS</a>. The plan: <a href="../plans/VIBE_BROWSER_PLAN.md">VIBE_BROWSER_PLAN</a>.</p>
+</main>
+</body>
+</html>
