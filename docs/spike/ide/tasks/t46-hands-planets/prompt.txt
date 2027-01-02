@@ -1,0 +1,1 @@
+Make index.html: a VR scene for the Quest with hand tracking. The planets of the solar system float in front of me. I take a planet in my hand and put it where I like, I make the whole system bigger and turn it with two hands, and I touch a planet with a finger to read its name.

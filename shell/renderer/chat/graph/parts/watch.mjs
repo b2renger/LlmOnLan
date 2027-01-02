@@ -15,7 +15,7 @@
 
 import { valueOf } from '../values.mjs';
 import { partFail, pickerRow, setPicked, foundColours } from './common.mjs';
-import { checkField } from './fields.mjs';
+import { checkField, numberField } from './fields.mjs';
 import { openCamera } from './capture.mjs';
 import { liveFace } from './converse.mjs';
 import { mayFire } from './trigger.mjs';
@@ -23,6 +23,8 @@ import { openEye, EYE_FILES } from '../eye.mjs';
 import { createFollower } from '../follow.mjs';
 import { WATCH_JOBS, namedOf, valueOfSeen, eventOfSeen, drawSeen } from '../watch.mjs';
 import { downstream, thinksFor } from '../topo.mjs';
+import { tagSheet, TAG_CM } from '../tag-sheet.mjs';
+import { download, base64FromBytes } from '../../ui/transfer.mjs';
 import { sensesDoor } from '../../projects/bridge.mjs';
 import { EV } from '../../core/events.mjs';
 import { t } from '../../core/i18n.mjs';
@@ -32,8 +34,8 @@ import '../../strings/parts-watch.en.mjs';
 /** @typedef {import('../watch.mjs').Seen} Seen */
 /** @typedef {{state: 'off'|'getting'|'starting'|'on'|'error', camera: boolean, percent: number, count: number, perSec: number, by: string, why: string, note: string}} Snap */
 
-/** The eye is given a picture this wide: more than any of the models looks at (640 at most). */
-const LOOK_WIDTH = 640;
+/** The eye is given a picture this wide: more than any of the models looks at (640 at most). A tag of 5 cm at 1 m needs the camera's own. */
+const lookWidth = (/** @type {string} */ job) => (job === 'tags' ? 1280 : 640);
 /** Between two values for the graph, from the end of one run to the start of the next: also what lets the graph be saved
  * in between (computer/docstore.mjs waits for 500 quiet ms). */
 export const FEED_MS = 600;
@@ -45,13 +47,38 @@ const ASKS = ['classify', 'trace', 'speak', 'fetch', 'opendata'];
 /** Under this many pictures a second, the box says the computer is slow at it. */
 const SLOW = 8;
 
-const JOB_KEY = { hands: 'parts.watchJobHands', body: 'parts.watchJobBody', face: 'parts.watchJobFace', objects: 'parts.watchJobObjects' };
+const JOB_KEY = { hands: 'parts.watchJobHands', body: 'parts.watchJobBody', face: 'parts.watchJobFace', objects: 'parts.watchJobObjects', tags: 'parts.watchJobTags', picture: 'parts.watchJobPicture' };
 const FILE_KEY = { E_NET: 'parts.errWatchOffline', E_GONE: 'parts.errWatchGone', E_NAME: 'parts.errWatchGone', E_SUM: 'parts.errWatchSum', E_DISK: 'parts.errWatchDisk' };
 const CAMERA_KEY = { refused: 'parts.errWatchRefused', 'no-device': 'parts.errWatchNoCamera' };
 const mbOf = (/** @type {number} */ bytes) => Math.max(1, Math.round(bytes / 1e6));
 
-/** The settings, whatever a file says. @param {any} s @returns {{job: string, mirror: boolean}} */
-const read = (s) => ({ job: WATCH_JOBS.includes(s && s.job) ? s.job : 'hands', mirror: !(s && s.mirror === false) });
+/** The settings, whatever a file says. `size`: a printed tag's black square, in cm (kept as `mm`). `dataUrl`, `name`: the picture to
+ * follow, held as an Image box holds its own. @param {any} s @returns {{job: string, mirror: boolean, size: number, dataUrl: string, name: string}} */
+const read = (s) => ({
+  job: WATCH_JOBS.includes(s && s.job) ? s.job : 'hands', mirror: !(s && s.mirror === false),
+  size: Math.min(100, Math.max(0.5, (Number(s && s.mm) || TAG_CM * 10) / 10)),
+  dataUrl: /^data:image\//.test((s && s.dataUrl) || '') ? s.dataUrl : '', name: String((s && s.name) || ''),
+});
+
+/** A picture is tried on itself before any camera (sandbox/eye.js `trial`, the part of eight tries that were right): under this
+ * it is too empty to follow… */
+const EMPTY = 0.5;
+/** …and under this one it is weak. */
+const GOOD = 0.85;
+
+// How wide this computer's camera sees, in degrees: what makes a size in the picture a distance. No camera says it, so a person
+// measures it once, with a tag at MEASURE_CM. Kept for the computer and not in the graph, which goes to other cameras.
+// ponytail: one camera for a computer; another one is measured again.
+const VIEW_KEY = 'lol:computer:camera-view';
+const VIEW = 65;
+const MEASURE_CM = 50;
+const viewKept = () => { try { return Number(localStorage.getItem(VIEW_KEY)) || 0; } catch { return 0; } };
+/** The true angle, from a tag held at MEASURE_CM and said `away` cm away by someone who believed `view`; 0: no camera sees that.
+ * @param {number} view @param {number} away */
+export function viewFrom(view, away) {
+  const real = Math.atan(Math.tan(view * Math.PI / 360) * away / MEASURE_CM) * 360 / Math.PI;
+  return real >= 30 && real <= 130 ? Math.round(real * 10) / 10 : 0;
+}
 
 /**
  * From a press to the end, whatever ends it. Every outside thing is a dependency. The camera is opened LAST, when all the
@@ -84,6 +111,7 @@ export async function watch(o) {
     if (gone()) return '';
     if (loaded.asked && loaded.asked.length) return t('parts.errWatchAsked');
     if (loaded.error) return t('parts.errWatchLoad', { why: loaded.error });
+    if (loaded.trial < EMPTY) return t('parts.errWatchEmpty');
     // Refused by the graphics card, it works on the processor, slower: `why` is said on the box, never lost.
     o.change({ by: loaded.on, why: loaded.why || '' });
     cam = await o.camera();
@@ -155,9 +183,43 @@ async function filesFor(job, onPercent) {
 let listening = false;
 /** @type {(name: string, n: number) => void} */ let heard = () => {};
 
+/** What the boxes' pictures to follow are worth, each tried once while the app is open. @type {Map<string, {url: string, trial: number, dots: number[][]}>} */
+const judged = new Map();
+/** A held picture as the eye wants it. @param {string} url @returns {Promise<ImageBitmap>} */
+async function bitmapOf(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const c = new OffscreenCanvas(img.naturalWidth, img.naturalHeight);
+  const g = /** @type {any} */ (c.getContext('2d'));
+  g.fillStyle = 'white';                          // the paper, where a picture is see-through
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, 0, 0);
+  return c.transferToImageBitmap();
+}
+/** @param {ImageBitmap} picture @returns {Promise<string>} as a JPEG of 640 at most, in text */
+async function smallOf(picture) {
+  const k = Math.min(1, 640 / Math.max(picture.width, picture.height)), c = new OffscreenCanvas(Math.round(picture.width * k), Math.round(picture.height * k));
+  /** @type {any} */ (c.getContext('2d')).drawImage(picture, 0, 0, c.width, c.height);
+  return `data:image/jpeg;base64,${base64FromBytes(new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 })).arrayBuffer()))}`;
+}
+/** Say what a picture is worth as soon as it is given, when what that takes is on this computer already: its first Start says it
+ * otherwise. @param {string} id @param {string} url */
+async function judge(id, url) {
+  const door = sensesDoor();
+  if (!url || (judged.get(id) || {}).url === url || !door || await door.missing(EYE_FILES.picture) !== 0) return;
+  const file = await door.read(EYE_FILES.picture[0]);
+  if (!file.ok) return;
+  const eye = openEye();
+  try {
+    const r = await eye.load('picture', [file.bytes], await bitmapOf(url));
+    if (r.dots) judged.set(id, { url, trial: r.trial, dots: r.dots });
+  } catch { /* the first Start says why */ } finally { eye.close(); }
+}
+
 /** The camera as the loop wants it: one new picture at a time, small, or null once it is closed. @param {AbortSignal} signal
- * @param {() => void} onEnded */
-async function cameraOf(signal, onEnded) {
+ * @param {number} wide @param {() => void} onEnded */
+async function cameraOf(signal, wide, onEnded) {
   const video = document.createElement('video');
   const cam = await openCamera(video, { signal, onEnded });
   // `fresh`: the camera has shown a picture since the last one taken. One that came while the model was busy is taken at once:
@@ -172,7 +234,7 @@ async function cameraOf(signal, onEnded) {
     async next() {
       if (!fresh && !signal.aborted) await new Promise((r) => { wake = () => r(null); });
       fresh = false;
-      return signal.aborted ? null : createImageBitmap(video, { resizeWidth: Math.min(LOOK_WIDTH, video.videoWidth) });
+      return signal.aborted ? null : createImageBitmap(video, { resizeWidth: Math.min(wide, video.videoWidth) });
     },
   };
 }
@@ -183,7 +245,7 @@ function start(app, id) {
   const session = app.host.session;
   const docId = session.docId();
   const partNow = () => session.doc().parts.find((/** @type {any} */ p) => p.id === id);
-  const { job } = read(partNow().settings);
+  const { job, dataUrl } = read(partNow().settings);
   const ac = new AbortController();
   const mine = { id, docId, stop: () => end(''), value: /** @type {any} */ (null), snap: /** @type {Snap} */ ({ ...OFF }) };
   on = mine;
@@ -211,18 +273,32 @@ function start(app, id) {
   }
   // What it knows of the objects is in here, and goes with it at Stop.
   const follow = createFollower();
+  /** The person's own picture, small, for the Live sketch: it is given no picture of the camera's. */
+  let given = '';
   const cpu = !!(/** @type {any} */ (window).__lolChatTestFlags || {}).eyeOnCpu;
   void watch({
     signal: ac.signal,
     files: (onPercent) => filesFor(job, onPercent),
-    eye: () => { const eye = openEye({ cpu, onEnded: () => end(t('parts.errWatchEnded')) }); return { load: (files) => eye.load(job, files), see: eye.see, close: eye.close }; },
-    camera: () => cameraOf(ac.signal, () => end(t('parts.errWatchUnplugged'))),
+    eye: () => {
+      const eye = openEye({ cpu, onEnded: () => end(t('parts.errWatchEnded')) });
+      return {
+        async load(files) {
+          const picture = job === 'picture' ? await bitmapOf(dataUrl) : undefined;
+          if (picture) given = await smallOf(picture);
+          const r = await eye.load(job, files, picture);
+          if (r.dots) judged.set(id, { url: dataUrl, trial: r.trial, dots: r.dots });
+          return r;
+        },
+        see: (frame, at) => eye.see(frame, at, viewKept() || VIEW), close: eye.close,
+      };
+    },
+    camera: () => cameraOf(ac.signal, lookWidth(job), () => end(t('parts.errWatchUnplugged'))),
     seen: (raw, frame) => {
       const named = namedOf(job, raw, read(partNow().settings));
       const list = job === 'objects' ? follow(named, performance.now()) : named;
       const size = { width: frame.width, height: frame.height };
       mine.value = valueOfSeen(job, list);
-      tell(eventOfSeen(job, list, size));
+      tell({ ...eventOfSeen(job, list, size), ...(given ? { given } : {}) });
       const { mirror } = read(partNow().settings);
       say({}, (/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h) => {
         g.save();
@@ -321,12 +397,73 @@ export const watchPart = /** @type {any} */ ({
     picture.setAttribute('aria-label', t('parts.watchPicture'));
     const note = make('p', 'graph-converse-note');
     const about = make('p', 'graph-converse-noface');
+    // Printed tags: their size, the sheet to print, and the camera measured once, which a tag at a known distance does.
+    const square = numberField(t('parts.watchTagSize'), read(part.settings).size * 10, 5, (mm) => { ctx.update({ mm }); ctx.commit(t('parts.watchTagSize')); }, 1000);
+    square.node.title = t('parts.watchTagSizeHint');
+    const sheet = make('button', 'graph-part-control', t('parts.watchSheet'));
+    sheet.type = 'button';
+    sheet.title = t('parts.watchSheetHint');
+    sheet.addEventListener('click', () => { void download(t('parts.watchSheetFile'), tagSheet(), 'application/pdf', { app }); });
+    const measure = make('button', 'graph-part-control graph-watch-measure', t('parts.watchMeasure'));
+    measure.type = 'button';
+    measure.title = t('parts.watchMeasureHint', { cm: MEASURE_CM });
+    let said = '';
+    measure.addEventListener('click', () => {
+      const seen = (on && on.id === id && on.value && on.value.found) || [];
+      const view = seen.length === 1 ? viewFrom(viewKept() || VIEW, seen[0].cm.away) : 0;
+      if (view) localStorage.setItem(VIEW_KEY, String(view));
+      said = view ? '' : t('parts.watchMeasureNo', { cm: MEASURE_CM });
+      paint(snaps.get(id) || OFF);
+    });
+    const tags = make('div', 'graph-converse-buttons graph-watch-tags');
+    tags.append(sheet, measure);
+    // A picture to follow: dropped or chosen, shown with the details the eye holds on to.
+    const given = make('button', 'graph-watch-given');
+    given.type = 'button';
+    const shot = make('canvas', 'graph-watch-shot');
+    const verdict = make('span', 'graph-watch-verdict');
+    given.append(shot, verdict);
+    let problem = '';
+    let shown = '';
+    const take = (/** @type {any} */ out) => {
+      if (destroyed || !out) return;
+      if (on && on.id === id) on.stop();
+      snaps.delete(id);                           // what was said of the picture before
+      problem = out.error ? String(out.error) : '';
+      if (!out.error) { ctx.update({ dataUrl: out.dataUrl, name: out.name }); ctx.commit(t('parts.watchJobPicture')); }
+      paint(snaps.get(id) || OFF);
+    };
+    const intake = app && app.intake;
+    given.addEventListener('click', () => { if (intake) void intake.pick().then(take); });
+    const files = (/** @type {any} */ ev) => read(live.settings).job === 'picture' && intake && ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files');
+    const over = (/** @type {any} */ ev) => { if (files(ev)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } };
+    // As on an Image box: a file this box takes does not go on to the canvas, which would make another box of it.
+    const drop = (/** @type {any} */ ev) => { if (files(ev)) { ev.preventDefault(); ev.stopPropagation(); void intake.fromDrop(ev.dataTransfer).then(take); } };
+    host.addEventListener('dragover', over);
+    host.addEventListener('drop', drop);
+    /** The held picture, small, with the details the eye holds on to once it was tried. Painting calls it; it does a thing once. */
+    async function worth() {
+      const { dataUrl } = read(live.settings), j = judged.get(id), known = !!j && j.url === dataUrl, key = `${known} ${dataUrl.length} ${dataUrl.slice(-40)}`;
+      if (!dataUrl || key === shown) return;
+      shown = key;
+      const img = await bitmapOf(dataUrl).catch(() => null);
+      if (!img || destroyed || shown !== key) return;
+      const k = Math.min(1, 480 / Math.max(img.width, img.height));
+      shot.width = Math.round(img.width * k);
+      shot.height = Math.round(img.height * k);
+      const g = shot.getContext('2d');
+      g.drawImage(img, 0, 0, shot.width, shot.height);
+      img.close();
+      const { line, ink } = foundColours(shot);
+      for (const [x, y] of known ? j.dots : []) for (const [colour, r] of /** @type {[string, number][]} */ ([[ink, 3.5], [line, 2.2]])) { g.fillStyle = colour; g.beginPath(); g.arc(x * shot.width, y * shot.height, r, 0, 7); g.fill(); }
+      if (!known) { await judge(id, dataUrl); paint(snaps.get(id) || OFF); }
+    }
     const jobPick = pickerRow(t('parts.watchJob'), WATCH_JOBS.map((j) => ({ value: j, label: t(/** @type {any} */ (JOB_KEY)[j]) })), read(part.settings).job, (v) => { ctx.update({ job: v }); ctx.commit(t('parts.watchJob')); void first(); });
     const jobSelect = /** @type {HTMLSelectElement} */ (jobPick.querySelector('select'));
     const mirror = checkField(t('parts.watchMirror'), read(part.settings).mirror, (yes) => { ctx.update({ mirror: yes }); ctx.commit(t('parts.watchMirror')); });
     mirror.node.title = t('parts.watchMirrorHint');
     const wrap = make('div', 'graph-converse graph-watch');
-    wrap.append(head, buttons, note, picture, jobPick, mirror.node, about);
+    wrap.append(head, buttons, note, picture, jobPick, given, square.node, tags, mirror.node, about);
     host.classList.add('graph-converse-host');
     host.replaceChildren(wrap);
 
@@ -335,6 +472,8 @@ export const watchPart = /** @type {any} */ ({
     async function first() {
       const door = sensesDoor();
       toGet = door ? await door.missing(/** @type {any} */ (EYE_FILES)[read(live.settings).job]) : 0;
+      // The two jobs that came later are offered only by a version that can get what they need. (A graph from a newer one keeps its choice, and says so.)
+      for (const o of jobSelect.querySelectorAll('option')) if (o.value === 'tags' || o.value === 'picture') o.hidden = o.disabled = !door || (o.value !== jobSelect.value && await door.missing(/** @type {any} */ (EYE_FILES)[o.value]) === null);
       paint(snaps.get(id) || OFF);
     }
 
@@ -342,6 +481,7 @@ export const watchPart = /** @type {any} */ ({
     function paint(s, draw, size) {
       if (destroyed) return;
       const going = s.state === 'getting' || s.state === 'starting' || s.state === 'on';
+      if (s.state === 'starting' || s.state === 'on') toGet = 0;      // it is here now
       if (draw && size) {
         if (picture.width !== size.width || picture.height !== size.height) { picture.width = size.width; picture.height = size.height; }
         draw(picture.getContext('2d'), size.width, size.height);
@@ -360,12 +500,23 @@ export const watchPart = /** @type {any} */ ({
       stateText.title = !s.camera ? '' : s.by === 'gpu' ? t('parts.watchOnCard') : [t('parts.watchOnProcessor'), s.why && t('parts.watchNoCardWhy', { why: s.why })].filter(Boolean).join(' ');
       camera.hidden = !s.camera;
       startBtn.hidden = going;
-      startBtn.disabled = toGet === null;
+      const { job, dataUrl } = read(live.settings);
+      startBtn.disabled = toGet === null || (job === 'picture' && !dataUrl);
       stopBtn.hidden = !going;
       jobSelect.disabled = going;
-      note.textContent = s.note || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '');
+      given.hidden = job !== 'picture';
+      if (!given.hidden && !going) void worth();
+      given.disabled = going;
+      shot.hidden = !dataUrl || s.state === 'on';
+      const j = judged.get(id);
+      verdict.textContent = problem || (!dataUrl ? t('parts.watchGive') : !j || j.url !== dataUrl ? t('parts.watchJudgeLater') : j.trial < EMPTY ? t('parts.watchEmpty') : j.trial < GOOD ? t('parts.watchWeak') : t('parts.watchGood'));
+      square.node.hidden = tags.hidden = job !== 'tags';
+      if (s.state !== 'on') said = '';
+      measure.hidden = s.state !== 'on';
+      note.textContent = s.note || said || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '');
       note.hidden = !note.textContent;
       about.textContent = toGet === null ? t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[read(live.settings).job]) }) : [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
+        job === 'tags' ? viewKept() ? t('parts.watchMeasured') : t('parts.watchAbout', { cm: MEASURE_CM }) : '',
         session && asksAfter(session, id) ? t('parts.watchAsks', { gap: ASK_GAP_SEC, perHour: ASK_PER_HOUR }) : going ? '' : t('parts.watchLive')].filter(Boolean).join(' ');
     }
 
@@ -380,11 +531,14 @@ export const watchPart = /** @type {any} */ ({
         if (read(live.settings).job !== was) void first();
         setPicked(jobSelect, read(live.settings).job);
         mirror.update(read(live.settings).mirror);
+        square.update(read(live.settings).size * 10);
         paint(snaps.get(id) || OFF);
       },
       destroy() {
         destroyed = true;
         /** @type {any} */ (faces.get(id)).delete(paint);
+        host.removeEventListener('dragover', over);
+        host.removeEventListener('drop', drop);
         host.classList.remove('graph-converse-host');
         delete host.dataset.voice;
         delete host.dataset.watching;

@@ -73,6 +73,7 @@ export function createController(app) {
    *  was a generation to abort. */
   /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
   let inflight = null;
+  let previews = 0;                    // how many were asked: only the newest is heard (preview)
 
   const repo = () => app.repo;
   const caps = () => (app.farm ? app.farm.get() : null);
@@ -930,7 +931,7 @@ export function createController(app) {
 
     /** The request the next send WOULD make: transforms with ctx.preview, no network, no writes. */
     async preview(opts) {
-      const o = opts || {};
+      const o = opts || {}; const mine = ++previews;
       const threadId = o.threadId || app.state.threadId || null;
       const thread = threadId && repo() ? await repo().getThread(threadId) : null;
       const mode = o.mode === 'continue' ? 'continue' : 'new';
@@ -957,7 +958,7 @@ export function createController(app) {
         draft: o.draft || null, preview: true, extraBlocks: o.extraBlocks, extraTurns: o.extraTurns,
         noImages: !!o.noImages,
       });
-      app.bus.emit(EV.REQUEST_PREVIEW, { request: req });
+      if (mine === previews) app.bus.emit(EV.REQUEST_PREVIEW, { request: req });   // a slower count of an older text would stay on the ring
       return req;
     },
 

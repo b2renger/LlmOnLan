@@ -1,6 +1,6 @@
 # p5.js given to a LOL Vibe project, and its page checked
 
-Status: approved by the owner, 2027-01-01 (21:59), both steps. **Step 1 is built** (2027-01-01, for v0.2.39); step 2 is being built.
+Status: approved by the owner, 2027-01-01 (21:59), both steps. **Both are built** (2027-01-01 and 02, for v0.2.39).
 
 ## Why
 
@@ -66,6 +66,15 @@ pages right when played are not fewer than today (the same 10 requests, both way
 
 **Kept if:** it finds the five sketches of 2027-01-01 without a ball, says nothing on the 70 right ones, and says nothing on the
 2D pages that are in the bench and in the examples (a false line under a good page costs more than a missed one).
+
+| | Pages | The new line |
+|---|---|---|
+| the five sketches without a ball | 5 | **5**, each with its line |
+| the 70 right ones | 70 | **0** |
+| other 2D pages: the repository's 55, 388 of older benches, the 40 of step 1 | 483 | **0** |
+
+**Kept.** With the project's p5 beside them, the check now names 16 of the 18 wrong sketches. What differs from the plan: the sentence says *"a position or a size"*, because a radius can be the one that is not a number; a drawing **moved** by such a value has its own (*"…was moved, turned or resized by a value that is not a number, so it is not where it should be"*);
+and nothing is said of a first picture alone that has no time yet, of a page whose data was not loaded in the check, or of a drawing that waits for the mouse. [RESULTS](../spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*.
 
 ## What it does not do
 

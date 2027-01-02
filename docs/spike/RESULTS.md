@@ -4544,6 +4544,27 @@ before the names were opened.
 - **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
 - **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
 
+### Step 2: the check says when a drawing gets a value that is not a number (2027-01-01, 23:06, to 2027-01-02, 00:50)
+
+**Kept.** In the check's hidden window only, the calls of a 2D canvas that draw or move are looked at; the first one given `NaN` is named under the reply, with the line of the project's own code. The rule was written before the first run: the five silent sketches found, and nothing said of a page that works.
+On this computer, by the processor, with the code that ships (`pageCheck.ts`).
+
+| Pages | How many | The new line | Any line of the check |
+|---|---|---|---|
+| the five silent sketches of the evening | 5 | **5**, each with its line | 5 |
+| the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
+| the 70 right ones | 70 | **0** | **0** |
+| the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
+| other pages with a 2D canvas, no two the same: 55 of this repository, 388 kept from older benches (78 films among them all, 216 older ball sketches that their own check passes) | 443 | **0** | not counted |
+
+- **Of the 18 wrong sketches the check now names 16** (11 before), with the project's own p5 beside each. As they were written they load p5 from a site: such a page is still not checked, before and after. The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts.
+- **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
+  The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
+- **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **And on a busy computer the check can give up before it starts:** it waits 3 seconds for its window. In the last run, beside two other agents' programs, that was 40 pages of 659 (run again until each was read). The person is then told nothing, as before this step: that wait is not changed by it.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
+
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
 The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
@@ -4600,7 +4621,7 @@ Two of the six answers call verified a thing that is not so (w7-4, w10-7).
 - **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
 
 **So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
-the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was asked the night after: 6 of 9 as it ships (*Mistral 5 Nano for a night*, at the end).
 
 **What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
 Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
@@ -4728,6 +4749,51 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## LOL Vibe: a scene used with the hands (LOLVIBE_SKILLS_PLAN step 4 ▸ *The hands*, 2027-01-01, from 17:45)
+
+The coding agent as LOL Vibe runs it, on Qwen4 (spark-59f9), a context of 65,536 and 32,768 tokens a step, two requests at once at most. Four requests, twice each, with the
+skill of before (31 December) and with the changed one: `t43` (French: a still life on the real table, pinched, scaled and turned with two hands), `t44` (French, VR: the letters of VOLUME, taken,
+made bigger, a button for a finger), `t45` (English: a garden, a palm that opens the flowers, a button that turns day into night), `t46` (English, VR: planets in the air, two hands, a
+finger that reads a name). **The rule was written before any run** (the plan, 17:41).
+
+Each page is then played by a program (`pictures/xr-hands.js` on `xr-standin.js`): two hands of 25 joints that move and pinch, two controllers, and a mouse on the flat page. What a gesture
+did is read in the scene (what moved, grew, turned, changed), not on a picture. A page is **right** when every line its request asks for is.
+
+| | The skill of before | Changed skill |
+|---|---|---|
+| Right on every line | **0 of 8** | **8 of 8** (played in the night of 2 January, with the correction below), in mixed reality; the four asked for in VR in VR too, **4 of 4**. The client's own page check: nothing to say of the eight |
+| What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
+| The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
+| Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |
+| `t44` | 24,963 and 22,750 | **41,944 and 34,862** |
+| `t45` | 18,475 and 12,794 | 13,833 and 12,495 |
+| `t46` | 11,385 and 17,568 | 11,649 and 10,041 |
+| Mean: tokens, seconds | 18,771, 250 | 19,149, 347 (**no gain in cost**, and longer; the farm was shared, so the seconds are not strictly comparable); without the letters 12,731 against 17,076 |
+| `t41` (the ball behind the furniture): static check; the ball hidden on the stand-in | 3 of 3 (2026-12-31) | 2 of 2; 2 of 2 |
+| `t18` (a plain 3D page): loads `threejs`, not this skill | 3 of 3 (2026-12-31) | 2 of 2 |
+
+- **What was wrong before.** Each page has its own hands, written again each time, and its own fault: nothing for the mouse (6 of 8: one can only look), no controller (3), a scene that stays hidden in mixed reality (1), two hands that
+  enlarge nothing (1), a button a finger does not reach (1), a piece that does not stay where it is put (1). All eight open their session without an error, so nothing said it: the mouse's fault shows on a screen to who tries it, the others in a headset only.
+- **What the changed skill does.** The agent copies a page whose hands work and writes the scene alone. **In the eight pages the part with the hands, the mouse and the headset is the one LlmOnLan brings, to the
+  letter**, and so are the tools of part 1. Each of the eight scenes is built without an error in plain Node, its buttons, touches and palms called: 8 to 50 meshes, 4,696 to 22,848 triangles.
+- **Three forms of the start, and only the third is good.** With the finished example as the start, a page was right and dear: 48,098 tokens and 1,013 s for the planets, 54,869 and 1,199 s for the letters, and that page did not open. With the example in clearer
+  parts: 28,876 tokens for the still life, and the planets had not begun after 15 minutes. The record says why: to put a scene in place of the stage, the agent's `edit` must quote all of the stage; the
+  quote was not exact, it read again, its context was full. With a **short** scene to replace (`hands-start.html`), the planets cost 10,041 tokens and 173 s.
+- **The letters cost more than before** (38,403 tokens on average against 23,857): three.js's letters need a font file, which the project has not, so the model draws six letters point by point, and with more care than before.
+- **A fault of ours that only a model's page showed.** One scene of planets writes their names on sprites. three.js throws when a ray without a camera meets a sprite; our page threw one at each frame, and in the headset nothing could be taken. One line
+  (`ray.camera = camera`), a check, and the same scene is right on every line.
+- **The checker was corrected once, in favour of the pages** (a page that aims by a ray, a hand that changes things from 18 cm, a button of the page itself for the mouse), and the eight pages of before were played again: still 0 of 8.
+- **The example itself**, in mixed reality on the stand-in: a tree taken and put down standing, the whole made 1.31 times bigger and turned by 17.7°, a button pushed 8 mm that changes the light, the lamps that warm under a palm; with a real depth that
+  trembles by 8 mm, 0 points of the picture change, 4,285 without the small step forward. 77 drawing calls and 90,664 triangles at most. With the taking removed from the page, the checker says so: nothing taken, nothing enlarged, controllers and mouse nothing.
+- **The tutorial's last sentence** (the example is in the project; « Garde les mêmes gestes et remplace le décor par une nature morte… », and in English) is the dear road: 42,508 tokens and 818 s in French, 25,718 and 513 s in English. With a
+  line at the head of the example that says from where another scene starts: 23,673 and 538 s, 27,449 and 602 s, one run each: cheaper in French only, and one agent of the two followed the line. It stays, for it is true, and the tutorial says
+  *about ten minutes*. The four pages pass the static check and their scenes are built in plain Node without an error; the hands are ours to the letter in three, and in the fourth the agent wrote out a default of three.js (`true`, twice), which changes nothing.
+  Played in the night of 2 January: **4 of 4 right on every line**.
+- **The rule, answered (2 January, 01:04): kept.** More pages right (8 against 0), no line worse, `t41` and `t18` as they were.
+- **Found while the last pages were played:** the client's own page check gave up after 3 seconds on four of the eight pages, and said nothing: the computer was busy, and its window was not ready. It waits 10 seconds now
+  (`pageCheck.ts`), and the same eight pages are each read in 4.2 s.
+- **Not measured:** anything of a real headset: the pinch in any posture, its depth around a real hand, the shadow on real wood, 72 images a second, comfort. The hand of the stand-in closes at once and never trembles; a real one does.
 
 ## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
 
@@ -5264,4 +5330,37 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
 - **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
-- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **Not measured:** Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+
+# Mistral 5 Nano for a night, beside Qwen4 and Muse Glimmer (spark-2cb5, Basalt 0.10, 2027-01-01 23:17 to 2027-01-02 01:17)
+
+The owner, 2027-01-01 21:59: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Nano took Glimmer's place by the farm's own *Serve*, and was asked what the two others had been asked that day.
+The rule of each measure was written at 22:12 and 22:18, before any request to it. Rule, scripts and figures: `runs/nano-night/`.
+
+**The file is ours of 2026-12-18, not the one the farm would download:** same model, same size (59.2 GB), another conversion, another checksum. It had run on this Spark on 19 December.
+
+| | **Mistral 5 Nano** | Qwen4 35B-A3B | Muse Glimmer 1.5 |
+|---|---|---|---|
+| A JSON form held by the engine: yes/no right, lists usable | **72 of 72, 6 of 6** | 72 of 72, 6 of 6 | 40 of 72, 0 of 6 |
+| The same form in words | 72 of 72, 5 of 6 | 72 of 72, 6 of 6 | 72 of 72, 6 of 6 |
+| One yes/no, held (for Glimmer: in words) | 2.1 s | 0.6 s | 2.0 s |
+| 20 questions on a folder of documents | **20** | 20 | 20 |
+| the middle time of a question | 26 s | 7 s | 18 s |
+| LOL Vibe's agent: the p5 sketch to change | **6 of 6** | 42 of 52 | 2 of 2 |
+| LOL Vibe's agent: the Arduino lamp | **6 of 6** | 1 of 6 | 2 of 2 |
+| the middle time of a lamp | 207 s | 74 s | 161 and 178 s |
+| Unreal, as it ships: the room, the lamp that lights nothing, the stairs | 3, 0, 3 of 3: **6 of 9** | 3, 3, 3: **9 of 9** | 1, 3, 2: 6 of 9 |
+
+- **Nano does not have Glimmer's fault.** It writes a thought before each of its 390 answers, the held ones included, even when asked not to think: then the thought is half as long (146 letters against 282 for a yes/no). Three other ways of asking, `json_object` as the agent of a page does among them: 72 of 72 and 6 of 6 each.
+  The one list missed has four good questions where three were asked. Neither the client nor the farm's gate needs its name.
+- **The folder of documents** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md)): the files and code that the two others had at 21:41 and 21:44. 14 questions are right by the bench's rule; the 6 whose answer is not in the folder were read one by one: each says so. Ten of Glimmer's steps were not in the form asked for, none of Nano's nor Qwen4's.
+- **The lamp is the one gap that the tries can carry:** 6 of 6 against 1 of 6 on the other Spark (Fisher: 1.5 %). *Deux fois par seconde*, which Qwen4 mostly turns into *every 2 seconds*, was right each time. The client's build is the night's for Nano, one of the same day for the others.
+- **Unreal: nothing is claimed from 6 against 9** (nine tries a side: Fisher, 21 %). What is seen: the six tries that build something are all good, and the three on *Ma lampe n'éclaire rien, pourquoi ?* all name the cause, an intensity of 0, and **change nothing**. Twice it offers to do it, once it says what to raise.
+  To a person who asks *why*, that is a fair answer; our rule wants the lamp on, as written before. As it ships, the two others put it right themselves, three times of three each.
+  In nine tries, 424 calls, 110 of them refused: 44 scripts, 25 pictures that this editor cannot give (our bench's own fault), 15 names, 12 arguments, 14 others. Names are not its trouble: the relay would bring it little.
+- **It is slow, and that is its price on a Spark:** a room or a staircase took 296 to 810 s, under our limit of 900. Seconds are only an order of size from one column to the next: other requests ran beside the two others' tries, and Nano's first room ran beside its folder questions.
+
+**The switch, for whoever does it next:** from *Serve* to a healthy Nano, 22 s; 64 GB of the 121 used instead of 35; no restart of the Farm app, same version, seats, window and plugins. **`usage.clients` in `/lol/self` does not say that nobody is there:** it counts the desktop apps. Who asks in another way holds a seat for 15 minutes,
+and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
+
+**Not measured:** French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer has no such figure); several people at once; the file the farm downloads; a form asked together with tools.

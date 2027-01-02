@@ -10,6 +10,7 @@ import { eyeText } from '../sandbox/libs.mjs';
 const LOAD_MS = 120000;
 const SEE_MS = 20000;
 
+const OPENCV = ['opencv-4.14.0.js'];
 const MEDIAPIPE = ['mediapipe-0.10.35.cjs', 'mediapipe-0.10.35-wasm.js', 'mediapipe-0.10.35.wasm'];
 /** The files each job needs, by the names src/main/senses.ts holds sums for: the engine's, then the model. */
 export const EYE_FILES = Object.freeze({
@@ -17,6 +18,8 @@ export const EYE_FILES = Object.freeze({
   hands: [...MEDIAPIPE, 'hand_landmarker.task'],
   face: [...MEDIAPIPE, 'face_landmarker.task'],
   objects: ['onnxruntime-web-1.31.1.mjs', 'onnxruntime-web-1.31.1.wasm', 'LibreYOLO26n.onnx'],
+  tags: OPENCV,
+  picture: OPENCV,
 });
 
 const text = (/** @type {Uint8Array} */ b) => new TextDecoder().decode(b);
@@ -25,9 +28,9 @@ const text = (/** @type {Uint8Array} */ b) => new TextDecoder().decode(b);
  * @param {{doc?: Document, cpu?: boolean, onEnded?: () => void}} [o] `cpu`: never ask for the graphics card (a test beside a
  *   working farm). `onEnded`: the closed page was ended, for a loop beside it as a rule (sandbox/host.mjs endProcess); it is
  *   called in that same task, so that whoever holds the camera closes it at once.
- * @returns {{load(job: string, files: Uint8Array[]): Promise<any>, see(frame: ImageBitmap, at: number): Promise<any>, close(): void}}
- *   Both answers are `{error?: string, timeout?: boolean, asked?: string[]}` and what eye.js adds (`on` and `why`; `seen` and
- *   `ms`). Never throws.
+ * @returns {{load(job: string, files: Uint8Array[], picture?: ImageBitmap): Promise<any>, see(frame: ImageBitmap, at: number, view?: number): Promise<any>, close(): void}}
+ *   `picture`: what the job 'picture' looks for. `view`: the camera's angle in degrees, for 'tags' and 'picture'. Both answers are `{error?: string, timeout?: boolean, asked?: string[]}` and what eye.js adds (`on` and `why`, and for
+ *   a picture its `dots` and `trial`; `seen` and `ms`). Never throws.
  */
 export function openEye(o = {}) {
   const doc = o.doc || document;
@@ -46,16 +49,20 @@ export function openEye(o = {}) {
     return JSON.parse(r.json || '{}');
   };
   return {
-    async load(job, files) {
+    async load(job, files, picture) {
       const eye = await eyeText();
       const objects = job === 'objects';
+      if (job === 'tags' || job === 'picture') {
+        // OpenCV fetches its own WebAssembly, which is inside its file, when there is a `fetch`. Without one it reads it there.
+        return ask(`${eye}\nreturn eyePage(inputs);`, { text: eye, library: `(function (fetch) {\n${text(files[0])}\n}).call(self);`, open: { job, picture } }, LOAD_MS, true);
+      }
       const library = objects ? '' : `self.lolLib = {};\n(function (exports, module) {\n${text(files[0])}\n})(self.lolLib, {});\n(function () {\n${text(files[1])}\nself.lolFactory = ModuleFactory;\n})();`;
       const open = objects
         ? { job, cpu: !!o.cpu, engine: files[0], wasm: files[1], model: files[2] }
         : { job, cpu: !!o.cpu, wasm: files[2], model: files[3] };
       return ask(`${eye}\nreturn eyePage(inputs);`, { text: eye, library, open }, LOAD_MS, true);
     },
-    see: (frame, at) => ask('return window.lolEye(inputs);', { frame, at }, SEE_MS),
+    see: (frame, at, view) => ask('return window.lolEye(inputs);', { frame, at, view }, SEE_MS),
     close() { box.destroy(); mount.remove(); },
   };
 }

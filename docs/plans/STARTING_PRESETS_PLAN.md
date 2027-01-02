@@ -43,6 +43,9 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
 - **Only two Blackwell computers were measured.** On an RTX 50, a preset says *not measured on this card* and gives no number of people.
 - **General on a card under 59 GB was never tried,** and its button is grey and says so. Not *it doesn't fit*: Basalt can keep a part of Nano in the computer's memory (its own page, [mistral5.md](https://github.com/jesdga95/basalt/blob/v0.10.0/docs/models/mistral5.md), lines 76 and 77 in v0.10.0:
   *"With ample RAM, the card can cache copies of experts held in RAM (about 270 of 512 a layer on a 32 GB card)"*). Nobody has measured how fast that is. Glimmer can't be split that way: it needs its 19 GB on the card.
+- **Asked again on 2027-01-02, by night, on a Spark, beside the two others** (RESULTS, *Mistral 5 Nano for a night*): the choice holds, and nothing in the presets changes.
+  *Good tool calling*: 20 of 20 on a folder of documents, 12 of 12 on two tasks of LOL Vibe's agent (Qwen4 missed five Arduino lamps of six), 6 of 9 in Unreal (Qwen4 9, Glimmer 6: nine tries a side, no proven difference). A forced JSON form is right 72 times of 72, where Glimmer needs it in words.
+  Two things for whoever chooses it: **it is the slowest of the three** on a Spark (a middle of 26 s for a question on documents, Qwen4 7 and Glimmer 18), and asked *why* something is wrong in Unreal, it explains and leaves the repair to the person. French was not measured again. Measured with our own conversion of 18 December, not the file the button downloads.
 - **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
 
 **On Strata, only Qwen4 was measured.** The two others can be chosen in the Strata section since 2027-01-01, not here. Strata's own pages (read 2026-12-31, v0.2.47) offer them:
