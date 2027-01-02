@@ -18,7 +18,7 @@ const ORIGIN = 'http://127.0.0.1:41234';
 const seen = (/** @type {any} */ o) => ({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false, ...o });
 
 /** checkPage over a stand-in for Electron: a page that loads after `loads` ms and answers after `answers` ms (null: never). */
-const run = async (/** @type {{ loads: number|null, answers: number|null, settleMs?: number, capMs?: number }} */ { loads, answers, ...o }) => {
+const run = async (/** @type {{ loads: number|null, answers: number|null, film?: number, clears?: boolean, settleMs?: number, capMs?: number, stepMs?: number }} */ { loads, answers, film, clears = true, ...o }) => {
   const nothing = () => {};
   const ended = { crashed: 0, destroyed: 0 };
   class Window {
@@ -27,16 +27,21 @@ const run = async (/** @type {{ loads: number|null, answers: number|null, settle
         debugger: { attach: nothing, sendCommand: async () => ({}) },
         setWebRTCIPHandlingPolicy: nothing, setAudioMuted: nothing, setWindowOpenHandler: nothing,
         loadURL: async (/** @type {string} */ url) => { if (url !== 'about:blank' && loads !== null) setTimeout(() => this.webContents.emit('did-finish-load'), loads); },
-        executeJavaScript: () => new Promise((r) => { if (answers !== null) setTimeout(r, answers); }),
+        executeJavaScript: (/** @type {string} */ code) => new Promise((r) => {
+          if (answers === null) return;
+          if (film && code === '!!window.lolFilm') return void setTimeout(r, answers, true);
+          if (film && code.includes('lolFilm.checked')) return void setTimeout(() => { this.webContents.emit('console-message', { level: 'error', message: 'Shot “Last” never moves', sourceId: '', lineNumber: 0 }); r(0); }, film);
+          setTimeout(r, answers);
+        }),
         forcefullyCrashRenderer: () => { ended.crashed++; },
       });
     }
     destroy() { ended.destroyed++; }
   }
-  const session = Object.assign(new EventEmitter(), { clearStorageData: async () => {}, clearCache: async () => {}, webRequest: { onBeforeRequest: nothing, onHeadersReceived: nothing, onCompleted: nothing },
+  const session = Object.assign(new EventEmitter(), { clearStorageData: () => new Promise((r) => { if (clears) r(undefined); }), clearCache: async () => {}, webRequest: { onBeforeRequest: nothing, onHeadersReceived: nothing, onCompleted: nothing },
     setPermissionRequestHandler: nothing, setPermissionCheckHandler: nothing, setDevicePermissionHandler: nothing });
   const found = await checkPage(`${ORIGIN}/`, { electron: /** @type {any} */ ({ BrowserWindow: Window, session: { fromPartition: () => session } }), settleMs: 20, ...o });
-  return { stalled: found && found.stalled, ...ended };
+  return { stalled: found && found.stalled, ...ended, ...(film ? { errors: found && found.errors } : {}) };
 };
 
 export default (/** @type {any} */ test) => {
@@ -51,6 +56,15 @@ export default (/** @type {any} */ test) => {
   test('a page that never answers is said to have stopped, and its renderer is ended; so is one that never loads', async () => {
     assert.deepEqual(await run({ loads: 1, answers: null }), { stalled: true, crashed: 1, destroyed: 1 }, 'a loop after the load');
     assert.deepEqual(await run({ loads: null, answers: 1, capMs: 50 }), { stalled: true, crashed: 1, destroyed: 1 }, 'a loop at the load');
+  });
+
+  test('a browser that never says its memory is cleared does not hold the check for ever', async () => {
+    const late = new Promise((r) => setTimeout(r, 3000, 'held'));
+    assert.deepEqual(await Promise.race([run({ loads: 1, answers: 1, clears: false, stepMs: 50 }), late]), { stalled: false, crashed: 0, destroyed: 1 });
+  });
+
+  test('a film still looking at itself when the page has run its time is waited for: the fault of its last shot is said', async () => {
+    assert.deepEqual(await run({ loads: 1, answers: 1, film: 400 }), { stalled: false, crashed: 0, destroyed: 1, errors: ['Shot “Last” never moves'] });
   });
 
   test('where an error came from, as a path in the project; another origin names no file', () => {

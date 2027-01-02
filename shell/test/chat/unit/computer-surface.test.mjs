@@ -317,6 +317,22 @@ export default (test) => {
       'a marker naming a deleted graph falls through to the newest row, not to a fresh blank one');
   });
 
+  test('the surface hears of a graph in the same step as it becomes the open one, not once the marker is written', async () => {
+    const repo = fakeRepo();
+    const app = fakeApp(repo);
+    repo.rows.push({ ...createDoc({ id: 'A', threadId: null, now: app.now }), updatedAt: 100 }, { ...createDoc({ id: 'B', threadId: null, now: app.now }), updatedAt: 900 });
+    const session = createSession(app, null);
+    await session.open('A');
+    // What a listener last drew. While it is another graph than docId(), an edit goes to a graph nobody sees.
+    let drawn = 'A'; session.on((/** @type {any} */ ev) => { if (ev.type === 'doc' && ev.loaded) drawn = ev.doc.id; });
+    const write = repo.kvSet; let asked = 0; /** @type {string[]} */ const apart = [];
+    repo.kvSet = async (/** @type {string} */ k, /** @type {any} */ v) => { if (k === LAST_KEY) { asked += 1; if (drawn !== session.docId()) apart.push(`${session.docId()} open, ${drawn} drawn`); } return write(k, v); };
+    await session.open('B');
+    assert.equal(asked, 1, 'the marker was written');
+    assert.deepEqual(apart, [], 'while it is written, the graph that is open is the one drawn');
+    assert.equal(drawn, 'B');
+  });
+
   test('a session edit really persists — the whole point of the library store', async () => {
     const repo = fakeRepo();
     const app = fakeApp(repo);

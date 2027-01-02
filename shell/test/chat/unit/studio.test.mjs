@@ -935,6 +935,17 @@ export default (test) => {
     }
   });
 
+  test('studio: the computer stops while the Previews\' ports are written: those of the other projects are still known', async () => {
+    const r = rig(); const real = fs.writeFileSync; const other = `${PID.slice(0, -1)}${PID.endsWith('z') ? 'y' : 'z'}`;
+    try {
+      fs.cpSync(r.dir, path.join(r.root, other), { recursive: true });
+      const a = await r.studio.serve(PID); const file = path.join(r.data, 'lol-studio', 'preview-ports.json'); const was = fs.readFileSync(file, 'utf8');
+      fs.writeFileSync = (f, text, o) => { if (!String(f).includes('preview-ports')) return real(f, text, o); real(f, String(text).slice(0, -3)); throw new Error('no power'); };
+      assert.equal((await r.studio.serve(other)).ok, true); fs.writeFileSync = real;
+      assert.equal(fs.readFileSync(file, 'utf8'), was); assert.equal(JSON.parse(was)[PID], Number(new URL(a.url).port));
+    } finally { fs.writeFileSync = real; await r.studio.dispose(); }
+  });
+
   test('studio: the Preview serves the project folder to 127.0.0.1 only — no escape, no other Host, no writes', async () => {
     const r = rig();
     try {

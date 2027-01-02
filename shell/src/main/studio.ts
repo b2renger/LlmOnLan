@@ -1383,7 +1383,8 @@ export function createStudio(deps: StudioDeps) {
                 const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, [want], false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)), deps.tables);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
-                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
+                    // Beside it, then in its place: half a list would give every page a new address, without what it had kept.
+                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(`${portsFile}.tmp`, JSON.stringify({ ...readPorts(), [idv.id]: port }), { flush: true }); fs.renameSync(`${portsFile}.tmp`, portsFile); } catch { /* the next start picks a port again */ }
                 }
                 const url = `http://127.0.0.1:${port}/`;
                 servers.set(idv.id, { server, url });
