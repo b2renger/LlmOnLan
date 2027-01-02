@@ -50,6 +50,10 @@ async function headOids(dir: string, ref = 'HEAD'): Promise<Map<string, string>>
     return out;
 }
 
+/** The lines of a .gitignore, each in both ways of writing an accent: a Mac often writes é as two signs in the name of a file, and a line that is typed has one.
+ *  The lines and not the name: `*.csv` then `!élèves.csv` leaves that file in, in either way. */
+const bothWays = (text: string): string => text.split('\n').flatMap((l) => [...new Set([l, l.normalize('NFC'), l.normalize('NFD')])]).join('\n');
+
 /**
  * The files as they will stay: a save writes `name.<8 letters or digits>.tmp` and renames it (projects.ts atomicWrite), and
  * one seen in the listing is gone when it is read, which lost the whole commit. That exact shape and no other: a person's
@@ -61,7 +65,7 @@ const settled = {
         ...fs.promises, readdir: async (p: string) => (await fs.promises.readdir(p)).filter((n) => !/\.[a-z0-9]{8}\.tmp$/.test(n)),
         // A file of the project that another program holds: isomorphic-git's listing fell on it. Listed as if it were empty; commitAll reads it itself and says.
         readFile: async (p: string, o?: Parameters<typeof fs.promises.readFile>[1]) => {
-            try { return await fs.promises.readFile(p, o); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT' || /[\\/]\.git[\\/]/.test(p)) throw e; return Buffer.alloc(0); }
+            try { const body = await fs.promises.readFile(p, o); return typeof body === 'string' && /[\\/]\.gitignore$/.test(p) ? bothWays(body) : body; } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT' || /[\\/]\.git[\\/]/.test(p)) throw e; return Buffer.alloc(0); }
         },
     },
 };
@@ -72,16 +76,17 @@ const HERE_ONLY = /^refs\/blender\/(?:[^/]+\.blend|scene-\d{1,3}\.md)$/i;
 /** The lines that LlmOnLan itself writes in a film's .gitignore (handWork.ts ▸ unkept, film-panel.mjs ▸ the notes). */
 const OUR_LINES = /^(?:shots\/[^/]+\/(?:shot\.mp4|effect\.mp4|over\.webp)|refs\/annotations\/|refs\/blender\/(?:\*\.blend|scene-\[0-9\]\*\.md))$/;
 
-/** Throws while another program holds the .gitignore of this folder: it would count as "nothing is ignored", and the films would go in. */
-export function ignoreAnswers(dir: string): void {
-    try { fs.readFileSync(path.join(dir, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+/** Throws while another program holds the .gitignore of this folder, or one between it and the file `rel`: it would count as "nothing is ignored", and the films would go in.
+ *  `asked`: the folders read already, when there are many files. */
+export function ignoreAnswers(dir: string, rel = '', asked = new Set<string>()): void {
+    rel.split('/').forEach((_, i, a) => {
+        const at = path.join(dir, ...a.slice(0, i)); if (asked.has(at)) return; asked.add(at);
+        try { fs.readFileSync(path.join(at, '.gitignore')); } catch (e) { if (!['ENOENT', 'EISDIR'].includes(String((e as NodeJS.ErrnoException).code))) throw e; }
+    });
 }
 
-/** Does .gitignore keep this file out? In either way of writing an accent: a Mac often writes é as two signs in the name of a file, and a line that is typed has one. */
-export async function ignored(dir: string, rel: string): Promise<boolean> {
-    for (const filepath of new Set([rel, rel.normalize('NFC'), rel.normalize('NFD')])) if (await git.isIgnored({ fs, dir, filepath })) return true;
-    return false;
-}
+/** Does .gitignore keep this file out? By the lines that `settled` gives, as the listing of commitAll. */
+export const ignored = (dir: string, filepath: string): Promise<boolean> => git.isIgnored({ fs: settled, dir, filepath });
 
 /** A merge that the person began with their own git: a version now would hold its conflict marks, and pass for its end. So none is made. */
 export const merging = (dir: string): boolean => fs.existsSync(path.join(dir, '.git', 'MERGE_HEAD'));
@@ -105,10 +110,12 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
     const head = await headOids(dir);
     const add: string[] = [];
     const remove: string[] = [];
+    const asked = new Set<string>();
     for (const [filepath, , work, stage] of await git.statusMatrix({ fs: settled, dir })) {
         if (HERE_ONLY.test(filepath)) continue;
-        // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk. The listing knows one way of writing an accent.
-        if (work === 0 || (stage === 0 && (head.has(filepath) || filepath.normalize('NFC') !== filepath.normalize('NFD')) && await ignored(dir, filepath))) { if (head.has(filepath)) remove.push(filepath); continue; }
+        if (work !== 0) ignoreAnswers(dir, filepath, asked);
+        // Not there any more; or ignored, and `restore` took it out of the index: it leaves the history, and stays on the disk.
+        if (work === 0 || (stage === 0 && head.has(filepath) && await ignored(dir, filepath))) { if (head.has(filepath)) remove.push(filepath); continue; }
         if (emptyLink(path.join(dir, filepath))) continue;
         let object: Buffer;
         try { object = asKept(path.join(dir, filepath)); } catch (e) { if (whole) throw e; console.warn('[git] not in this version, it cannot be read:', (e as Error).message); continue; }
@@ -116,8 +123,9 @@ export async function commitAll(dir: string, message: string, author = PERSON, o
         if (head.get(filepath) !== oid) add.push(filepath);
     }
     if (![...add, ...remove].some((f) => f !== ours)) return null;
+    // `force`: what is ignored is not in this list, and git.add reads .gitignore in one way of writing an accent.
     // Twenty at a time: git writes its whole list at each add. One by one, the 5,000 files of a build took 36 s, and the reply was not done before (7 s now).
-    for (let i = 0; i < add.length; i += 20) await git.add({ fs, dir, filepath: add.slice(i, i + 20) });
+    for (let i = 0; i < add.length; i += 20) await git.add({ fs, dir, filepath: add.slice(i, i + 20), force: true });
     for (const filepath of remove) await git.remove({ fs, dir, filepath });
     const msg = String(message || 'Save').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Save';
     return git.commit({ fs, dir, message: msg, author: { ...author, timestamp: Math.floor(Date.now() / 1000) } });
@@ -144,7 +152,7 @@ export async function notInHistory(dir: string, rels: string[]): Promise<string[
 
 /** The first of these files that stays out of every version, by .gitignore or by HERE_ONLY, or '' (agentFiles.ts: it is neither moved nor copied). */
 export async function leftOut(dir: string, rels: string[]): Promise<string> {
-    ignoreAnswers(dir);
+    for (const rel of ['', ...rels]) ignoreAnswers(dir, rel);
     const head = await headOids(dir);
     for (const rel of rels) if (HERE_ONLY.test(rel) || !head.has(rel) && await ignored(dir, rel)) return rel;
     return '';

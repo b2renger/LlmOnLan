@@ -59,8 +59,9 @@ function hand(k, g, o = {}) {
 /** Where the outlines of a thing are round its foot, whatever size it was drawn at: drawn once for nobody, always at the same moment, so that what holds it does not tremble with it. @param {any} k @param {any} g @param {(k: any, g: any, o: any) => void} draw */
 function extent(k, g, draw) {
   const xs = /** @type {number[]} */ ([]); const ys = /** @type {number[]} */ ([]); const words = () => ({ bottom: 0 }); g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.beginPath(); g.clip(); const quiet = g.lolQuiet; g.lolQuiet = true;      // what a drawing does to the canvas itself is not seen there, nor its words read: a second one stayed in the corner of the picture
   const see = (/** @type {any} */ _g, /** @type {any} */ s) => { const m = g.getTransform(); for (const { p } of typeof s === 'string' ? path(s) : s) for (const [x, y] of p) { xs.push(m.a * x + m.c * y + m.e); ys.push(m.b * x + m.d * y + m.f); } };
-  draw({ ...k, shape: see, line: see, put() {}, photo() {}, bars() {}, title: words, text: words }, g, { t: 0 }); g.restore(); if (!xs.length) return null;
+  draw({ ...k, shape: see, line: see, put() {}, photo() {}, bars() {}, mark() {}, title: words, text: words }, g, { t: 0 }); g.restore(); g.lolQuiet = quiet; if (!xs.length) return null;
   const [x, y] = [Math.min(...xs), Math.min(...ys)]; return { x, y, w: Math.max(1, Math.max(...xs) - x), h: Math.max(1, Math.max(...ys) - y) };
 }
 

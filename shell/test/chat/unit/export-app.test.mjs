@@ -154,9 +154,10 @@ export default (/** @type {any} */ test) => {
   // A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one. The same name to a person, and to a Mac's disk.
   test('what .gitignore keeps out stays, in either way of writing an accent', async () => {
     const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
-    for (const [line, name] of [[one, two], [two, one]]) {
-      const p = project({ 'index.html': `fetch('${one}'); fetch('${two}')`, '.gitignore': `${line}\n`, [name]: 'PRIVATE', 'other.csv': 'x' });
-      try { const plan = await X.pagePlan(p.root, ID); assert.deepEqual([paths(plan.copy), paths(plan.others)], [['index.html'], ['other.csv']]); } finally { p.done(); }
+    for (const line of [one, two]) for (const name of [one, two]) {
+      const plan = async (/** @type {string} */ rules) => { const p = project({ 'index.html': `fetch('${name}')`, '.gitignore': rules, [name]: 'x', 'other.csv': 'x' }); try { return await X.pagePlan(p.root, ID); } finally { p.done(); } };
+      const out = await plan(`${line}\n`); assert.deepEqual([paths(out.copy), paths(out.others)], [['index.html'], ['other.csv']]);
+      const but = await plan(`*.csv\n!${line}\n`); assert.deepEqual([paths(but.copy), paths(but.others)], [['index.html', name].sort(), []], 'an exception lets it go');
     }
   });
 

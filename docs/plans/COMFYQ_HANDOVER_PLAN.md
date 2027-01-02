@@ -1,7 +1,7 @@
 # ComfyQ in Open WebUI: from LlmOnLan's tool to ComfyQ's own MCP server
 
 **Status: approved by the owner, 2026-12-29** (*"Build the comfyQ plans"*, bookings under the plan's default name,
-*LlmOnLan*). **Steps 1 to 3 built 2026-12-29, not released yet**; step 4 a release later. *As built*, below, says where the code
+*LlmOnLan*). **Steps 1 to 3 built 2026-12-29, released in v0.2.33**; step 4 a release later. *As built*, below, says where the code
 departs from this plan. Proposed by night n° 45 (2026-12-24). The owner's decision of 2026-12-23 12:04 (2):
 *"When the owner's ComfyQ MCP runs on every ComfyQ machine, a plan hands LlmOnLan's ComfyQ tool over to it (Open WebUI
 to the machines directly, a privacy path to change then)."* Measured the same night: all four ComfyQ machines answer it

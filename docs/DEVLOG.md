@@ -9,6 +9,65 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
+
+- **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
+  `p2-cost-gate`, *the meter left its over state too*).
+- **Two causes possible, both corrected:** (1) the test read the ring at the instant the button's label came back, and the ring is
+  counted again a quarter of a second after the last letter: on a slow computer, later. It waits for it now, and says how long.
+  (2) in the product, `controller.preview` told every count as it ended. A long text's count that ended after the one of the
+  short text that replaced it stayed on the ring: *too long* on a message that fits. Only the newest is told now.
+- **Tests:** `preview(): of two at once, only the newest is heard` (red on the old code: `short`, then `long`; green now);
+  `p2-cost-gate`, `-disarm`, `p2-trim`, `p2-meter` passed here. To be asked 72 times on GitHub's Macs.
+- **Not known:** which of the two it was on the Mac that day. The run kept no picture of that instant.
+
+## 2027-01-02 (00:53), by night: **LOL Chat's notes, asked in the client's own window; "only read" in words that work** (branch `notes-words`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday without a window. Now in the real client, by real clicks, with the real Open WebUI page and the farm's own vectors, on Qwen4:
+
+- **The six questions: 6 of 6 right, twice** (9 to 21 s, then 12 to 29 s). The *Agent* box is right twice, in 8 s. With the switch off, the agent says that it does not know. The notes were as they were, dates included.
+- **"Add a line to my note" took 104 s and 13 steps:** the agent looked for the note as a file of the project. A first correction (*"they can only be read"*) was worse: twice in five it made a file and called it the note. A second one sent it to the tool for *notes* only, and twice in seven a question on a knowledge base was answered from memory. The words kept (`studio.ts` ▸ `ONLY_READ`) name notes, documents and knowledge, and say what to answer: 6 of 6, 12 s in the middle. The first words were right too, 6 of 6 when asked again, 19 s in the middle: what is gained is time. The table is in the plan.
+- **Pressed while LOL Chat starts**, the switch stays off and now says what to do: *"It may still be starting: try again in a moment."*
+- **The switch taken off after an answer:** in the same chat the agent repeats what it had answered there, because a new start of the agent is given the chat so far, and it cannot read one thing more; in a new chat it does not know. Test 75 said *"it does not know it any more"*, which is wrong in the same chat: steps 5 and 13 now ask in a new one.
+- **A folder and LOL Chat together:** one question on a note and on a PDF of the folder, right in 12 s, with the page.
+- **The agent's own record holds what it read**, compressed (`session.v4.jsonl.zstd`): a search of the files for a word of the note does not see it. Unpacked, it is there, and it goes with the switch.
+
+Checked: units of five files, 165 passed; lint; k74 by real clicks, with main joined (k72 before that). Not checked: a Mac, Muse Glimmer 1.5 on notes, hundreds of notes; the new sentence of the switch is seen by units, not in the window.
+
+## 2027-01-02 (00:42), by night: **PDFs made with a layout program, and the questions asked in LOL Chat itself** (branch `pdf-tries`, for farm-v0.0.75)
+The owner, on the page about the tables of a PDF: *"we need to try it"*. Everything is in [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+- **Six public PDFs from InDesign and QuarkXPress, 20 questions.** Seven faults of the reader found by reading its text beside the pages, mended (`4522a0a2`, `5b41127f`), each with
+  its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
+  The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
+- **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells: 1 wrong of 70 against 5, but the mark written first
+  could not be reached from 37 right of 40. Not in the reader; an open question.
+- Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
+
+## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
+
+- **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`
+  of a folder INSIDE a project, a version was made as if that folder had no such list. A file it names went into the
+  history, and with the next Push to the server. The one at the top of the project was already asked first.
+- **Corrected:** `projectGit.ts` ▸ `ignoreAnswers` now asks every `.gitignore` between the project and each file, as the
+  export already did (the export's own loop is gone: one function). Held, no version is made, and the next one has all.
+  `leftOut` (a file moved or copied by the agent) asks them too.
+- **Tests:** one more case in *"a file that another program holds…"*: red on the old code (*a file that it names would go
+  in*), green now. `project-git`, `export-app`, `agent-files`: 55 passed.
+- **What it costs:** one small read for each folder, 82 ms for 2,041 folders and 4,000 files here.
+
+## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
+- **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
+  (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
+- **An arrow (`k.mark`)** on a thing that is there for less than a second could stop a correct shot, and its .mp4: its side was chosen on six moments of the shot. What is at none of the six is looked for at every half second, then at every tenth; a mark on what is never there still says so. And each arrow keeps its own side: a short one jumped, one on a place
+  changed with the number of marks before it, and of two people by one name only the first `from` was heard.
+- **What a hand holds** is measured out of sight: what its drawing painted on the canvas itself stayed in the corner of the picture.
+- **Nothing else moves:** 341 shots of our trials and of the ready-made films (many are copies: about 160 different ones), 14,245 pictures, 3,516 with an arrow, drawn with the library of before and with this one: none changed. That is what each picture asks to be drawn, compared on the units' canvas, not its points on a screen.
+- **What the looks cost,** once for a shot, on the processor (a crowd of 12, a globe that moves, 1920 x 1080): 3.5 ms a look in *papier*, 7.3 in *carnet*. In a shot of 6 s they fall in the film's check, before it plays (0.1 s more). In a shot of 30 s the check can miss a short arrow, and the film then stops once as it plays: 0.19 and 0.48 s. Looking at every
+  tenth at once, as first written, made that 0.86 and 2.1 s. An arrow there for less than half a second can still cost about that. A picture drawn afterwards costs what it did. Not measured on a Mac.
+- **Left as it is:** in the classroom, somebody described by `who` alone may be dressed otherwise than elsewhere. It was decided on 2027-01-01 (nobody in the colour of the floor); `top` and `legs` keep their clothes. In client.md; the skill has one byte left.
+- **Tests:** seven new units. Red on the code of before: the film opened and the message sent at that instant, the hand, and the two on arrows (through a stand-in of the old choice, since the function is new). The two others hold what the correction could have broken: a disk that refuses, and two waits that wait for each other. Harness `k51-w`, red before: *went back*, then *given back*. A *Pull* and a file saved at that instant have no such scenario: only the unit on the wait they share. On the branch with `main` in it: 308 units of films, projects and styles, lint, tsc, `k51-a`, `t`, `u`, `v`, `w`, `k47-a`, `k47-b`. Nobody has pressed these buttons by hand, and no real model wrote the replies.
+
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 
 - **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
@@ -28,12 +87,12 @@ Checked: harness `k75` by real clicks, with a small home of its own and two stan
 - **A sentence that was untrue:** the export said that the texts and pictures a graph was tried with stay here. Only a box that the page fills leaves empty. *Publish* does not propose an Image box that holds a picture, so that picture left, with the name of its file. The boxes are **not** emptied, for a graph may need a picture that does not change:
   the sheet now names each Text and Image box that goes with what a person put in it, before anything is written. Tutorial 73 and [computer.md](context/computer.md) said the same untrue thing.
 - **A Pull that met one file held by another program** wrote the others, failed, and the next version recorded that half as the person's own work: a later Pull was refused for good, once that version was made. Each file that the Pull changes or takes away is now asked first, and the whole Pull is refused, by the name of the file. Windows may let a file be written that it does not let go: the two are asked each in its way (to write; to be renamed to itself).
-- **What `.gitignore` keeps out could leave twice more:** while another program held `.gitignore`, in the project or in a folder of it (the export stops now, with a sentence), and when its line and the file's name write an accent differently, as a Mac often does: in the export, and in the versions, so in a Push.
+- **What `.gitignore` keeps out could leave twice more:** while another program held `.gitignore`, in the project or in a folder of it (the export stops now, with a sentence), and when its line and the file's name write an accent differently, as a Mac often does: in the export, and in the versions, so in a Push. Each line is read in both ways. The first correction tried both ways on the file's name, and lost a file that an exception lets in (`*.csv`, then `!élèves.csv`), in every project and not on a Mac only. It was in `main` from 2027-01-01 23:30 (4d76be9c) until this line came there, and in no release; both tests have the case now.
 - **The list of the files that stay** stopped at 300 without a word; it has them all. A file that the page names in other capitals went, and was also listed as staying.
 - **A folder of the project replaced by a link while the system's window was open** was copied from where it led: the list is made again after that window.
 - **The addresses of *Share on the LAN*:** their file is written beside itself and then put in its place. While another program holds it, the share says so and does not start: it gave a new address without a word, and wrote over those of the other projects.
 - **A project named *Con*, *Aux* or *Nul*:** Node makes that folder, and on Windows 11 `cmd` runs what is in it (not for *nul*), but the Explorer neither opens nor copies it, seen here. It is `con-app` now.
-- **Tests, each red on the code of before:** nine units; the Pull against a real git server, a file held by another program of Windows in the two ways, and one that may only be read (this one on a Mac too). `k69` has a picture of the person's in its third graph: the sheet names it, and the answers outside are the same as inside. `export-app`, `project-git`, `studio`, `docs` and three more files: 157 checks. Lint clean. `k69` and two of `k24` in a hidden window. The picture of tutorial 73 was taken again in the real client.
+- **Tests, each red on the code of before:** nine units, and by small scripts the three parts that a unit reached only after its first fault; the Pull against a real git server, a file held by another program of Windows in the two ways, and one that may only be read (this one on a Mac too). `k69` has a picture of the person's in its third graph: the sheet names it, and the answers outside are the same as inside. With `main` joined: 210 checks in the units around these files. Lint clean. `k69` and two of `k24` in a hidden window. The picture of tutorial 73 was taken again in the real client.
 - **The price of the whole list:** some 1.5 ms a file on this computer, busy: 0.5 s for 300 files, 4.5 s for 3,000, and the list is made three times for one export.
 - **Left:** a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses. `preview-ports.json` (the Preview's own numbers) is written as the shares' list was. A `.gitignore` held in a folder **inside** the project stops the export, not a version. Nothing was run on a Mac.
 

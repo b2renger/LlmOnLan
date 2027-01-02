@@ -420,5 +420,10 @@ export async function tablesOf(projectId) { const door = tablesDoor(); const l =
 export function writeByHand(projectId, write) { const p = (hands.get(projectId) || Promise.resolve()).then(write, write); hands.set(projectId, p.catch(() => {})); return p; }
 /** Who reads what a person sees of a project waits for this first. @param {string} projectId @returns {Promise<any>|undefined} */
 export const lastByHand = (projectId) => hands.get(projectId);
+/** What the person had set in a film and a reply wrote over, while it is put back (ui/film-panel.mjs ▸ STREAM_END). Of every film together: two chats can hold the same one. @type {Set<Promise<any>>} */ const endings = new Set();
+/** @param {Promise<any>} work one that fails is over too @returns {Promise<any>} */
+export function ending(work) { const p = work.catch(() => {}).then(() => { endings.delete(p); }); endings.add(p); return p; }
+/** Who begins from a film, or writes in its folder, just after a reply waits for this first. Before `writeByHand`, never inside it: the putting back itself waits for the last write by hand. @returns {Promise<any>|undefined} */
+export const lastEnding = () => (endings.size ? Promise.all(endings) : undefined);
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
 export function shotsDoor() { return preloadProp('shots', ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }
