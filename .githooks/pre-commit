@@ -1,0 +1,8 @@
+#!/bin/sh
+# Every changed script must parse. On 2027-01-01 a name declared twice stopped LOL Computer on main for six minutes:
+# the file had been committed without being loaded. Switched on once in a checkout: git config core.hooksPath .githooks
+bad=0
+for f in $(git diff --cached --name-only --diff-filter=ACMR -- '*.js' '*.mjs' '*.cjs'); do
+  [ -f "$f" ] && { node --check "$f" || bad=1; }
+done
+[ "$bad" = 0 ] || { echo "A changed script does not parse (above): nothing is committed."; exit 1; }

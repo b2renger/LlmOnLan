@@ -12,6 +12,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
+const { verdict } = require('./verdict');
 
 const args = process.argv.slice(2);
 const withNode = (() => { const i = args.indexOf('--node'); if (i < 0) return false; args.splice(i, 1); return true; })();
@@ -100,9 +101,7 @@ async function runTask(task) {
     });
     const wallS = (Date.now() - t0) / 1000;
     try { if (/vendor\/three\//.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'))) studio().ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB); } catch { /* no page */ }
-    const k = spawnSync(process.execPath, [path.join(from, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
-    let check;
-    try { check = JSON.parse(k.stdout.trim().split('\n').pop()); } catch { check = { pass: false, raw: (k.stdout + k.stderr).slice(0, 300) }; }
+    const check = verdict(path.join(from, 'check.js'), dir);
     const refused = fs.existsSync(fenceLog) ? fs.readFileSync(fenceLog, 'utf8').trim().split('\n').length : 0;
     return { harness: withNode ? 'pi+node' : 'pi', label, model, task, rep, dir: id, wallS, check, end: code, refused, ...r };
 }

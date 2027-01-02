@@ -15,6 +15,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { verdict } = require('./verdict');
 
 const TASKS = path.join(__dirname, 'tasks');
 const args = process.argv.slice(2);
@@ -92,9 +93,7 @@ function runTask(task) {
     try { if (/vendor\/three\//.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'))) studio().ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB); } catch { /* no page */ }
     let out = null;
     try { out = JSON.parse(String(c.stdout).trim().split('\n').pop()); } catch { /* not JSON: an error text */ }
-    const k = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
-    let check;
-    try { check = JSON.parse(k.stdout.trim().split('\n').pop()); } catch { check = { pass: false, raw: (k.stdout + k.stderr).slice(0, 300) }; }
+    const check = verdict(path.join(TASKS, task, 'check.js'), dir);
     return {
         harness: 'claude-code', label, model, local: !!baseUrl, task, rep, dir: path.basename(dir), wallS, check,
         end: c.error ? String(c.error.code || c.error.message) : c.status === 0 ? 'completed' : `exit ${c.status}`,

@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (15:37), by day: Two checks of our own work, from the study of AgEnFK: a changed script must parse before it is committed, and a bench's check that gives no answer is no longer a failure
+
+- **`.githooks/pre-commit`** (and `pre-merge-commit`) runs `node --check` on every changed `.js`, `.mjs` and `.cjs`, and refuses the commit when one does not parse. Tried on the file that stopped LOL Computer for six minutes on 1 January (`5cbed83b`): refused; its repair (`aff4805d`): accepted. The 1,247 scripts of the repository all pass, those of other projects we carry (`vendor`) not looked at. To switch on once in a checkout: `git config core.hooksPath .githooks`; done on this computer. It sees no fault of sense: a comment that swallows two instructions still parses.
+- **`docs/spike/ide/verdict.js`**, one reading for the three bench runners. A task's check was stopped after 120 s, when `t38`'s own may take 300, and a check with no answer was stored as `pass: false` with no reason: three rows of `t38` are so. Now it has 360 s, and no answer is `pass: null` with why (*cut after 360 s*, *the check broke*). `node docs/spike/ide/verdict.js` runs its four cases. The old rows stay as they are.
+
 ## 2027-01-02 (15:16), by day: The client's harness: a red scenario no longer ends the whole run, and one check of LOL Computer that read too early (on `main`)
 
 **Found by** GitHub's Mac on `c5b40f98` ([53305216467](https://github.com/b2renger/LlmOnLan/actions/runs/53305216467)): one red, `k1-surface-park-idle`, and 223 scenarios that never ran.
