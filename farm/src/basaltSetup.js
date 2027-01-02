@@ -259,7 +259,9 @@ async function ensurePack(pack, modelsDir, { download, sha256File, freeBytes, sa
         try { fs.renameSync(got.path, packPath); } catch { fs.copyFileSync(got.path, packPath); fs.rmSync(got.path, { force: true }); }
     }
     say(`checking ${pack.file} (a few minutes)`, null);
-    if ((await sha256File(packPath)) !== pack.sha256) {
+    const right = async () => (await sha256File(packPath)) === pack.sha256;
+    // Twice before it is called wrong: a good file of 37 GB was read wrong once on a computer without error-correcting memory (2027-01-02), and deleting it costs hours of download.
+    if (!(await right()) && (say(`checking ${pack.file} a second time: the first reading was wrong`, null), !(await right()))) {
         fs.rmSync(packPath, { force: true });
         throw new Error(`${pack.file} is not the file the Hub lists (its checksum differs). It was deleted; download it again.`);
     }

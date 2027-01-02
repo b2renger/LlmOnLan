@@ -3389,6 +3389,22 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     assert.ok(/function externalConfigured\(\) \{\n\s*const raw = readRawConfig\(configPath\);/.test(up), 'externalConfigured reads the config file, not a value from the start');
 });
 
+test('A model\'s file is read a second time before it is deleted: one bad reading of a good file of 37 GB was seen on 2027-01-02, and it cost the whole download', async () => {
+    const { ensurePack } = require('../src/basaltSetup');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-pack-'));
+    const pack = { file: 'tokenizer/m.gguf', bytes: 4, sha256: 'good', repo: 'a/b', rev: 'c' };
+    const at = path.join(dir, pack.file);
+    const go = async (sums) => { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, 'four'); const said = []; let read = 0;
+        const r = await ensurePack(pack, dir, { download: async () => { throw new Error('not downloaded'); }, sha256File: async () => sums[read++], freeBytes: null, say: (t) => said.push(t) }).catch((e) => e.message);
+        return [r === at ? 'there' : r, read, fs.existsSync(at), said.length]; };
+    try {
+        assert.deepEqual(await go(['good']), ['there', 1, true, 1], 'right at once: read once');
+        assert.deepEqual(await go(['bad', 'good']), ['there', 2, true, 2], 'wrong once: read again, kept, and the panel says it reads it again');
+        const [words, read, kept] = await go(['bad', 'bad']);
+        assert.ok(/its checksum differs/.test(words) && read === 2 && !kept, 'wrong twice: deleted, as before');
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per model): the library\'s pins and words, each model\'s settings for a card, the release it needs, the panel\'s Apply checked as it comes', () => {
     const s = require('../src/basaltSetup');
     const b = require('../src/basalt');

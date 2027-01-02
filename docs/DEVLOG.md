@@ -14,6 +14,15 @@ commit so the history records that a feature was tested + documented before it w
 - **The farm's own check did its work:** Inkling's engine keeps conversations on the disk, and the farm stopped it at the first start because it did not say otherwise. Let through for the measure only.
 - Not in the product, nothing in the code changes. The card's other figures of the night are unchanged.
 
+## 2027-01-02 (05:45), by night: **Get started pressed on a real card: General and Code serve; and a good file is no longer deleted after one bad reading** (for farm-v0.0.75)
+
+- **Pressed for real** through `lol up` and the panel's own requests, on a farm with no Strata, the big card held to 16 GB (an RTX 4080 SUPER with 64 GB, as the farm is told), the files of this computer and no way to the internet:
+  - **General** (Mistral 5 Nano): nobody connected, so it switched by itself, 157 s after the press. A sum right, then ten sentences in French, 468 tokens in 6.2 s. 12.7 GB of the card at the most.
+  - **Code** (Muse Glimmer): somebody connected, so it waited at *Ready*, then *Switch now*: 59 s in all. The sum right, 258 tokens in 6.4 s. 12.8 GB at the most.
+- **The first try, at 05:30, had failed:** *NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf is not the file the Hub lists (its checksum differs). It was deleted*. The file was good: eight more readings by the farm's way were right, two other programs' too, and the Hub lists the same sum. **Why one reading was wrong is not known.** Windows logged no error, and this computer's memory has no error correction.
+- **What it cost was ours:** one bad reading deleted a good file of 37 GB, hours of download for a school. The farm now **reads it a second time before it calls it wrong**, and the panel says so. Wrong twice: deleted, as before. Basalt's packs go the same way (`basaltSetup.js` `ensurePack`).
+- **Tests:** the new one is red on the code of before.
+
 ## 2027-01-02 (05:42), by night: **Nano and Qwen4 in Blender, Twinmotion and Unreal with pictures; Muse Glimmer back on spark-2cb5, and its French** (branch `nano-night`, nothing in the product changes)
 
 The end of the night asked for by the owner. Everything is in [RESULTS](spike/RESULTS.md): *The same two with the graphics card*, and *Qwen4's French*.
