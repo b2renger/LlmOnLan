@@ -1,0 +1,595 @@
+{
+ "what": "Mistral 5 Nano on spark-2cb5, 2027-01-01 23:17 to 2027-01-02 01:17 (docs/spike/RESULTS.md)",
+ "forms": [
+  {
+   "arm": "schema",
+   "kind": "keep",
+   "right": 72,
+   "of": 72,
+   "median_s": 1.94,
+   "mean_s": 2.06,
+   "mean_tokens": 42.1,
+   "no_thought": 0,
+   "strict": 72
+  },
+  {
+   "arm": "schema",
+   "kind": "list",
+   "right": 6,
+   "of": 6,
+   "median_s": 6.6,
+   "mean_s": 7.22,
+   "mean_tokens": 203.8,
+   "no_thought": 0,
+   "strict": 6
+  },
+  {
+   "arm": "words",
+   "kind": "keep",
+   "right": 72,
+   "of": 72,
+   "median_s": 2.12,
+   "mean_s": 2.33,
+   "mean_tokens": 46.1,
+   "no_thought": 0,
+   "strict": 72
+  },
+  {
+   "arm": "words",
+   "kind": "list",
+   "right": 5,
+   "of": 6,
+   "median_s": 7.48,
+   "mean_s": 7.97,
+   "mean_tokens": 230.5,
+   "no_thought": 0,
+   "strict": 6
+  },
+  {
+   "arm": "schema-free",
+   "kind": "keep",
+   "right": 72,
+   "of": 72,
+   "median_s": 2.51,
+   "mean_s": 2.83,
+   "mean_tokens": 73.7,
+   "no_thought": 0,
+   "strict": 72
+  },
+  {
+   "arm": "schema-free",
+   "kind": "list",
+   "right": 6,
+   "of": 6,
+   "median_s": 10.93,
+   "mean_s": 10.79,
+   "mean_tokens": 316.5,
+   "no_thought": 0,
+   "strict": 6
+  },
+  {
+   "arm": "words-free",
+   "kind": "keep",
+   "right": 72,
+   "of": 72,
+   "median_s": 2.73,
+   "mean_s": 3.07,
+   "mean_tokens": 73.7,
+   "no_thought": 0,
+   "strict": 72
+  },
+  {
+   "arm": "words-free",
+   "kind": "list",
+   "right": 6,
+   "of": 6,
+   "median_s": 10.08,
+   "mean_s": 10.65,
+   "mean_tokens": 313,
+   "no_thought": 0,
+   "strict": 6
+  },
+  {
+   "arm": "object-free",
+   "kind": "keep",
+   "right": 72,
+   "of": 72,
+   "median_s": 2.8,
+   "mean_s": 3.95,
+   "mean_tokens": 96.5,
+   "no_thought": 0,
+   "strict": 72
+  },
+  {
+   "arm": "object-free",
+   "kind": "list",
+   "right": 6,
+   "of": 6,
+   "median_s": 10.38,
+   "mean_s": 10.65,
+   "mean_tokens": 315.5,
+   "no_thought": 0,
+   "strict": 6
+  }
+ ],
+ "unreal": [
+  {
+   "try": "w7-1",
+   "round": 1,
+   "model": "Nano",
+   "way": "plain",
+   "at": "23:40:06",
+   "good": true,
+   "fails": [],
+   "seconds": 810,
+   "answered": true,
+   "steps": 41,
+   "model's seconds": 807,
+   "tokens": 28356,
+   "calls": 84,
+   "refused": 28,
+   "name": 5,
+   "arguments": 6,
+   "python": 12,
+   "picture": 4,
+   "other": 1,
+   "put right": 4,
+   "put right, refused for its name all the same": 4,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w9-1",
+   "round": 1,
+   "model": "Nano",
+   "way": "plain",
+   "at": "23:54:32",
+   "good": false,
+   "fails": [
+    "the lamp is not on"
+   ],
+   "seconds": 76,
+   "answered": true,
+   "steps": 12,
+   "model's seconds": 73,
+   "tokens": 3368,
+   "calls": 26,
+   "refused": 4,
+   "name": 0,
+   "arguments": 0,
+   "python": 1,
+   "picture": 0,
+   "other": 3,
+   "put right": 0,
+   "put right, refused for its name all the same": 0,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w10-1",
+   "round": 1,
+   "model": "Nano",
+   "way": "plain",
+   "at": "23:56:01",
+   "good": true,
+   "fails": [],
+   "seconds": 483,
+   "answered": true,
+   "steps": 32,
+   "model's seconds": 476,
+   "tokens": 21637,
+   "calls": 58,
+   "refused": 15,
+   "name": 4,
+   "arguments": 0,
+   "python": 6,
+   "picture": 5,
+   "other": 0,
+   "put right": 4,
+   "put right, refused for its name all the same": 4,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w7-2",
+   "round": 2,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:04:22",
+   "good": true,
+   "fails": [],
+   "seconds": 570,
+   "answered": true,
+   "steps": 41,
+   "model's seconds": 560,
+   "tokens": 25871,
+   "calls": 65,
+   "refused": 16,
+   "name": 2,
+   "arguments": 3,
+   "python": 8,
+   "picture": 3,
+   "other": 0,
+   "put right": 1,
+   "put right, refused for its name all the same": 1,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w9-2",
+   "round": 2,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:14:07",
+   "good": false,
+   "fails": [
+    "the lamp is not on"
+   ],
+   "seconds": 115,
+   "answered": true,
+   "steps": 14,
+   "model's seconds": 115,
+   "tokens": 4304,
+   "calls": 19,
+   "refused": 4,
+   "name": 1,
+   "arguments": 0,
+   "python": 0,
+   "picture": 1,
+   "other": 2,
+   "put right": 1,
+   "put right, refused for its name all the same": 1,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w10-2",
+   "round": 2,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:16:20",
+   "good": true,
+   "fails": [],
+   "seconds": 580,
+   "answered": true,
+   "steps": 29,
+   "model's seconds": 573,
+   "tokens": 25029,
+   "calls": 56,
+   "refused": 8,
+   "name": 0,
+   "arguments": 0,
+   "python": 2,
+   "picture": 5,
+   "other": 1,
+   "put right": 0,
+   "put right, refused for its name all the same": 0,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w7-3",
+   "round": 3,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:26:14",
+   "good": true,
+   "fails": [],
+   "seconds": 296,
+   "answered": true,
+   "steps": 19,
+   "model's seconds": 292,
+   "tokens": 12829,
+   "calls": 27,
+   "refused": 7,
+   "name": 0,
+   "arguments": 1,
+   "python": 4,
+   "picture": 2,
+   "other": 0,
+   "put right": 0,
+   "put right, refused for its name all the same": 0,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w9-3",
+   "round": 3,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:31:25",
+   "good": false,
+   "fails": [
+    "the lamp is not on"
+   ],
+   "seconds": 126,
+   "answered": true,
+   "steps": 23,
+   "model's seconds": 124,
+   "tokens": 5325,
+   "calls": 35,
+   "refused": 14,
+   "name": 1,
+   "arguments": 1,
+   "python": 4,
+   "picture": 2,
+   "other": 6,
+   "put right": 1,
+   "put right, refused for its name all the same": 1,
+   "put right by the relay": 0
+  },
+  {
+   "try": "w10-3",
+   "round": 3,
+   "model": "Nano",
+   "way": "plain",
+   "at": "00:33:55",
+   "good": true,
+   "fails": [],
+   "seconds": 749,
+   "answered": true,
+   "steps": 24,
+   "model's seconds": 742,
+   "tokens": 48982,
+   "calls": 54,
+   "refused": 14,
+   "name": 2,
+   "arguments": 1,
+   "python": 7,
+   "picture": 3,
+   "other": 1,
+   "put right": 0,
+   "put right, refused for its name all the same": 0,
+   "put right by the relay": 0
+  }
+ ],
+ "agent": [
+  {
+   "task": "t2-p5",
+   "rep": "1",
+   "wallS": 90.939,
+   "steps": 8,
+   "outTokens": 3323,
+   "calls": 8,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "t2-p5",
+   "rep": "2",
+   "wallS": 79.685,
+   "steps": 7,
+   "outTokens": 3285,
+   "calls": 8,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "t2-p5",
+   "rep": "3",
+   "wallS": 87.69,
+   "steps": 7,
+   "outTokens": 3789,
+   "calls": 7,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "t2-p5",
+   "rep": "4",
+   "wallS": 48.664,
+   "steps": 6,
+   "outTokens": 1983,
+   "calls": 7,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "t2-p5",
+   "rep": "5",
+   "wallS": 90.019,
+   "steps": 8,
+   "outTokens": 3868,
+   "calls": 8,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "t2-p5",
+   "rep": "6",
+   "wallS": 87.333,
+   "steps": 7,
+   "outTokens": 3244,
+   "calls": 8,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "1",
+   "wallS": 243.047,
+   "steps": 10,
+   "outTokens": 9959,
+   "calls": 20,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "2",
+   "wallS": 185.013,
+   "steps": 11,
+   "outTokens": 8126,
+   "calls": 16,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "3",
+   "wallS": 242.25,
+   "steps": 12,
+   "outTokens": 10920,
+   "calls": 15,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "4",
+   "wallS": 131.945,
+   "steps": 12,
+   "outTokens": 5624,
+   "calls": 13,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "5",
+   "wallS": 188.28,
+   "steps": 9,
+   "outTokens": 8313,
+   "calls": 12,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  },
+  {
+   "task": "lampe",
+   "rep": "6",
+   "wallS": 226.639,
+   "steps": 9,
+   "outTokens": 10000,
+   "calls": 14,
+   "leaks": 0,
+   "pass": true,
+   "failed": 0
+  }
+ ],
+ "folder": [
+  {
+   "id": "W01",
+   "s": 20.2,
+   "asked": 3,
+   "given": 9772
+  },
+  {
+   "id": "W02",
+   "s": 11.2,
+   "asked": 2,
+   "given": 5725
+  },
+  {
+   "id": "W03",
+   "s": 14.5,
+   "asked": 2,
+   "given": 11656
+  },
+  {
+   "id": "W04",
+   "s": 16.1,
+   "asked": 3,
+   "given": 7055
+  },
+  {
+   "id": "W05",
+   "s": 15.8,
+   "asked": 4,
+   "given": 8978
+  },
+  {
+   "id": "W06",
+   "s": 39.5,
+   "asked": 3,
+   "given": 5133
+  },
+  {
+   "id": "W07",
+   "s": 27,
+   "asked": 3,
+   "given": 6318
+  },
+  {
+   "id": "W08",
+   "s": 16.8,
+   "asked": 3,
+   "given": 12868
+  },
+  {
+   "id": "M01",
+   "s": 15.7,
+   "asked": 3,
+   "given": 10044
+  },
+  {
+   "id": "M02",
+   "s": 14.4,
+   "asked": 2,
+   "given": 7316
+  },
+  {
+   "id": "M03",
+   "s": 31.7,
+   "asked": 5,
+   "given": 14033
+  },
+  {
+   "id": "M04",
+   "s": 24.1,
+   "asked": 3,
+   "given": 8057
+  },
+  {
+   "id": "M05",
+   "s": 27.6,
+   "asked": 3,
+   "given": 14978
+  },
+  {
+   "id": "M06",
+   "s": 20.7,
+   "asked": 3,
+   "given": 9083
+  },
+  {
+   "id": "N01",
+   "s": 40.6,
+   "asked": 5,
+   "given": 24828
+  },
+  {
+   "id": "N02",
+   "s": 38.6,
+   "asked": 6,
+   "given": 19570
+  },
+  {
+   "id": "N03",
+   "s": 102.5,
+   "asked": 11,
+   "given": 44293
+  },
+  {
+   "id": "N04",
+   "s": 47.6,
+   "asked": 5,
+   "given": 13007
+  },
+  {
+   "id": "N05",
+   "s": 41.3,
+   "asked": 5,
+   "given": 16409
+  },
+  {
+   "id": "N06",
+   "s": 39.5,
+   "asked": 5,
+   "given": 20259
+  }
+ ]
+}

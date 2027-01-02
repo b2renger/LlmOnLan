@@ -21,7 +21,9 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
-- a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): the last section;
+- a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): [A real 16 GB card](#a-real-16-gb-card-the-owners-rtx-4080-super-farm-0074-strata-2027-01-01-1939-1947-by-day);
+- Strata's three models on a small card's size, and room left for other programs (2027-01-02):
+  [Strata 0.2.49](#strata-0249-its-three-models-and-room-left-for-other-programs-rtx-pro-6000-held-to-a-small-cards-size-the-farm-closed-2027-01-01-2331-to-2027-01-02-0230-by-night);
 - small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
 - a school's documents in French, whole and searched, on 40 questions (2027-01-01): [the bench of documents](#a-schools-documents-in-french-2027-01-01-1746-to-1938);
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
@@ -3377,11 +3379,34 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. Measured on `main`, 2027-01-02: it waits (the next section).
   *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
+
+# Basalt's next version, built from its `main`, with a class of 32 (RTX PRO 6000, the farm closed, 2027-01-02 02:57-03:15, by night)
+
+**Why:** the owner, 2027-01-01 21:59: *"We should measure as soon as possible"*. Two corrections are on Basalt's `main` and in no release: #5436 (questions that arrive together are read before the replies start) and the forced forms of Muse Glimmer.
+**What:** `main` at `92f363924`, built here (CUDA 13.2), against the farm's v0.10.0, each behind a real farm, in the order v0.10.0, `main`, v0.10.0 with Qwen4, then the forms on Muse Glimmer with both. The rule and a prediction were written before any run
+(`runs/basalt-main/measure.mjs`). **May a farm take it for a class? No. The pin stays v0.10.0.**
+
+| 32 people, five runs a round | v0.10.0, before | `main` | v0.10.0, after |
+|---|---|---|---|
+| all start together: first word, 95 % of them | 5.46, 5.21, 4.79, 4.73, 4.69 s | **11.15, 11.24, 11.24, 11.59, 7.84 s** | 5.22, 4.78, 4.61, 4.74, 4.73 s |
+| the same, half of them | 4.7 to 5.5 s | 3.1 to 5.4 s | 4.6 to 5.2 s |
+| once under way: first word, 95 % | 0.3 to 0.5 s | 0.4 to 0.6 s | 0.3 to 0.5 s |
+| once under way: speed, median | 63 to 67 tok/s | **62 to 81** | 59 to 67 |
+| 16 together: first word | 2.5 s | 2.5 s | 2.4 s |
+| one person alone: first word | 0.21 s | 0.20 s | 0.19 s |
+
+- **The cause is the order of reading, not this build:** read alone, a question takes the same time in both. In four runs of five the first reply started at 0.3 s and every other question was read beside it, one each 0.4 s, as in v0.12.0: the correction did not come into play.
+  In the fifth (and with texts of 4,000 tokens, two runs) it did: 17 to 20 people had their first word together at 3 s, and the others one by one until 8 to 10 s. That is what the code says: at most 65,536 tokens are read together, and only when the questions are all there before the first reply starts.
+- **The prediction was 6.5 to 8 s:** right for the fifth run, too kind for the four others.
+- **Muse Glimmer's forced forms are mended there:** 72 yes/no questions right of 72 with `json_schema`, where v0.10.0 has 38 (40 on 2027-01-01), and 6 lists of 6 against none. The farm's own way round (the form in words) gives 72 and 6 with both, so nobody waits for that version.
+- Tools: 16 of 16 right in each of the five. Qwen4's yes/no forms 72 of 72 in the three, its lists 6, 5 and 5 of 6. No reply refused or cut.
+- **At the next release:** the same script, `--only B`. The class needs the limit of 65,536 tokens to go, or Basalt's old order, which `CUDA_MODULE_LOADING=LAZY` still gave in v0.12.0 (the section above); not run again here.
+- *Not checked:* questions that arrive over some seconds, as a real class's do; a Spark; Nano. Files: `results/pro6000-basalt-main-92f3639-20270102/`.
 
 # Strata against Ollama, both on Qwen4 35B-A3B (RTX PRO 6000, the farm closed, 2026-12-30 14:44 to 15:22, by day)
 
@@ -3804,7 +3829,11 @@ Every text asked with the script below is in the table.
 | | on | temperature 0.6, penalty 1.5 | 36 | 5.0 | 15 |
 | | on | the card's (1.0, no penalty) | 24 | 8.3 | 14 |
 | Mistral 5 Nano, 4-bit, spark-2cb5 (Basalt 0.9.0) | on: it reasons even when asked not to | as served | 48 | 1.0 | 5 |
+| Muse Glimmer 1.5 30B, 4-bit, spark-2cb5 (Basalt 0.10.0, 2027-01-02) | off, and it reasons all the same on some | as served | 48, of which 39 ended | **1.5** (1.2 on the 39) | 6 (4 of the 39) |
 
+- **Muse Glimmer writes French as well as Nano, as far as 48 texts can say** (05:30 to 05:36, two at once, nobody else there): 7 words refused of 4,649, and two of the seven are words that the limit cut in half. No letter of another alphabet, no line said three times.
+  **Nine of its sixteen *texts of 120 words* were cut at our limit of 900 tokens, three of them empty:** the likely cause is a thought that it writes though asked not to. The bench does not keep the thoughts, so this was seen on one request of the same kind and not on the nine: a text of 120 words on a place that the run had not asked with it, twice.
+  Once 3,199 letters of thought, and cut at 900 tokens with 42 letters of text; once 2,433 letters, and ended by itself at 883. The thought's length changes from one try to the next: with a small limit, Glimmer can give nothing back.
 - **The temperature we serve makes more than half of it.** With thinking off, over both copies: 15.2 words in 1,000 as served (75 texts of 96), 4.9 to 6.8 with a temperature of 0.7. The penalty alone changes little; 1.0 did best.
 - **On long texts the gap is threefold,** on 30,000 words a side: 21.3 against 7.0, and 47 letters of another alphabet against 9. **No reply looped with either:** all 48 ended by themselves (about 2,000 tokens each), none said a line three times.
 - **Nor in long conversations** (06:26 to 06:31): 24 of about 8,300 tokens and 8 of about 41,600 with each setting, made of those long texts, one more reply asked. All 64 ended by themselves, the longest at 1,670 tokens. Slips there: 10.7 as served against 7.2 at 8,300
@@ -3819,7 +3848,7 @@ Every text asked with the script below is in the table.
 - **The size of the gap moves from run to run:** on the 8-bit copy, 29.0 against 2.3 with 24 texts a setting (two texts as served went on in English), then 10.0 against 9.2 with 48. Judge a change on a hundred texts or more.
 - **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
-- Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
+- Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/` and, for Glimmer, `results/french-2027-01-02/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
 
 ### The same on Ollama: Qwen4 gains, Gemma 4 does not need it (2026-12-30 23:29 to 2026-12-31 00:46)
 
@@ -3857,6 +3886,10 @@ The same script, Ollama 0.40.21, thinking off, two places, 108 texts a side for 
 
 Open WebUI asks for each chat's title with thinking off. Nano reasons all the same: eight titles of eight came back whole, in **2.0 to 3.9 s** and 70 to 142 tokens, 200 to 490 letters of them reasoning. Qwen4 on the other Spark: 0.4 to 0.6 s, 11 to 18 tokens, no reasoning. So Nano serves the
 chat's small calls, five times slower; nothing comes back empty.
+
+**Muse Glimmer, the same question (2027-01-02 05:48, spark-2cb5, Basalt 0.10.0):** it reasons all the same too, and **32 of 32 came back usable**: eight titles, eight lists of tags, eight of follow-up questions, eight of words for a web search, four chats of eight in French. Nothing empty, cut, or out of the JSON.
+The longest took 251 of the 1,000 tokens that our client allows; a title takes 45 to 134 tokens and 1.6 to 4.6 s. So the texts of 120 words that it cut at 900 tokens (*Qwen4's French*) do not touch the chat's small calls. Our client asks only for the title and the search words: it switches the two others off.
+One try each, chats of one exchange; the prompts are those of Open WebUI 0.14.0 (the release has 0.14.3, not compared). [owui_tasks.py](runs/nano-night/owui_tasks.py).
 
 ## Following an object in 6DOF, on films drawn by Blender (2026-12-30, 15:45-15:49)
 
@@ -4544,6 +4577,27 @@ before the names were opened.
 - **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
 - **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
 
+### Step 2: the check says when a drawing gets a value that is not a number (2027-01-01, 23:06, to 2027-01-02, 00:50)
+
+**Kept.** In the check's hidden window only, the calls of a 2D canvas that draw or move are looked at; the first one given `NaN` is named under the reply, with the line of the project's own code. The rule was written before the first run: the five silent sketches found, and nothing said of a page that works.
+On this computer, by the processor, with the code that ships (`pageCheck.ts`).
+
+| Pages | How many | The new line | Any line of the check |
+|---|---|---|---|
+| the five silent sketches of the evening | 5 | **5**, each with its line | 5 |
+| the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
+| the 70 right ones | 70 | **0** | **0** |
+| the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
+| other pages with a 2D canvas, no two the same: 55 of this repository, 388 kept from older benches (78 films among them all, 216 older ball sketches that their own check passes) | 443 | **0** | not counted |
+
+- **Of the 18 wrong sketches the check now names 16** (11 before), with the project's own p5 beside each. As they were written they load p5 from a site: such a page is still not checked, before and after. The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts.
+- **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
+  The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
+- **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **And on a busy computer the check can give up before it starts:** it waits 3 seconds for its window. In the last run, beside two other agents' programs, that was 40 pages of 659 (run again until each was read). The person is then told nothing, as before this step: that wait is not changed by it.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
+
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
 The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
@@ -4600,7 +4654,7 @@ Two of the six answers call verified a thing that is not so (w7-4, w10-7).
 - **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
 
 **So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
-the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was asked the night after: 6 of 9 as it ships (*Mistral 5 Nano for a night*, at the end).
 
 **What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
 Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
@@ -4617,8 +4671,8 @@ Of the 259 names refused in the night's runs and these, 176 are of the kind it p
 
 **One editor with no graphics card** took 2.7 GB of memory at most in each of the 20 tries that were measured, and half a processor core.
 
-**Ready, not run: the eight requests for the card** (w1 to w6, w8, and w7 again, because our words ask the model to look at what it made), both models or any other, three tries each: [card_round.py](runs/mcp-round/card_round.py).
-About an hour and a half for the two: Qwen4's times of the night before, Muse taken as twice as long, which nobody has timed on Blender or Twinmotion. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
+**The eight requests for the card** (w1 to w8): asked of Qwen4 and Mistral 5 Nano in the night of 2 January, without our words (*The same two with the graphics card*, below). **Ready, not run: with Muse,** three tries each: [card_round.py](runs/mcp-round/card_round.py).
+Qwen4's three series took about 40 minutes, Nano's about an hour and a half. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
 
 ## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
 
@@ -4728,6 +4782,51 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## LOL Vibe: a scene used with the hands (LOLVIBE_SKILLS_PLAN step 4 ▸ *The hands*, 2027-01-01, from 17:45)
+
+The coding agent as LOL Vibe runs it, on Qwen4 (spark-59f9), a context of 65,536 and 32,768 tokens a step, two requests at once at most. Four requests, twice each, with the
+skill of before (31 December) and with the changed one: `t43` (French: a still life on the real table, pinched, scaled and turned with two hands), `t44` (French, VR: the letters of VOLUME, taken,
+made bigger, a button for a finger), `t45` (English: a garden, a palm that opens the flowers, a button that turns day into night), `t46` (English, VR: planets in the air, two hands, a
+finger that reads a name). **The rule was written before any run** (the plan, 17:41).
+
+Each page is then played by a program (`pictures/xr-hands.js` on `xr-standin.js`): two hands of 25 joints that move and pinch, two controllers, and a mouse on the flat page. What a gesture
+did is read in the scene (what moved, grew, turned, changed), not on a picture. A page is **right** when every line its request asks for is.
+
+| | The skill of before | Changed skill |
+|---|---|---|
+| Right on every line | **0 of 8** | **8 of 8** (played in the night of 2 January, with the correction below), in mixed reality; the four asked for in VR in VR too, **4 of 4**. The client's own page check: nothing to say of the eight |
+| What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
+| The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
+| Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |
+| `t44` | 24,963 and 22,750 | **41,944 and 34,862** |
+| `t45` | 18,475 and 12,794 | 13,833 and 12,495 |
+| `t46` | 11,385 and 17,568 | 11,649 and 10,041 |
+| Mean: tokens, seconds | 18,771, 250 | 19,149, 347 (**no gain in cost**, and longer; the farm was shared, so the seconds are not strictly comparable); without the letters 12,731 against 17,076 |
+| `t41` (the ball behind the furniture): static check; the ball hidden on the stand-in | 3 of 3 (2026-12-31) | 2 of 2; 2 of 2 |
+| `t18` (a plain 3D page): loads `threejs`, not this skill | 3 of 3 (2026-12-31) | 2 of 2 |
+
+- **What was wrong before.** Each page has its own hands, written again each time, and its own fault: nothing for the mouse (6 of 8: one can only look), no controller (3), a scene that stays hidden in mixed reality (1), two hands that
+  enlarge nothing (1), a button a finger does not reach (1), a piece that does not stay where it is put (1). All eight open their session without an error, so nothing said it: the mouse's fault shows on a screen to who tries it, the others in a headset only.
+- **What the changed skill does.** The agent copies a page whose hands work and writes the scene alone. **In the eight pages the part with the hands, the mouse and the headset is the one LlmOnLan brings, to the
+  letter**, and so are the tools of part 1. Each of the eight scenes is built without an error in plain Node, its buttons, touches and palms called: 8 to 50 meshes, 4,696 to 22,848 triangles.
+- **Three forms of the start, and only the third is good.** With the finished example as the start, a page was right and dear: 48,098 tokens and 1,013 s for the planets, 54,869 and 1,199 s for the letters, and that page did not open. With the example in clearer
+  parts: 28,876 tokens for the still life, and the planets had not begun after 15 minutes. The record says why: to put a scene in place of the stage, the agent's `edit` must quote all of the stage; the
+  quote was not exact, it read again, its context was full. With a **short** scene to replace (`hands-start.html`), the planets cost 10,041 tokens and 173 s.
+- **The letters cost more than before** (38,403 tokens on average against 23,857): three.js's letters need a font file, which the project has not, so the model draws six letters point by point, and with more care than before.
+- **A fault of ours that only a model's page showed.** One scene of planets writes their names on sprites. three.js throws when a ray without a camera meets a sprite; our page threw one at each frame, and in the headset nothing could be taken. One line
+  (`ray.camera = camera`), a check, and the same scene is right on every line.
+- **The checker was corrected once, in favour of the pages** (a page that aims by a ray, a hand that changes things from 18 cm, a button of the page itself for the mouse), and the eight pages of before were played again: still 0 of 8.
+- **The example itself**, in mixed reality on the stand-in: a tree taken and put down standing, the whole made 1.31 times bigger and turned by 17.7°, a button pushed 8 mm that changes the light, the lamps that warm under a palm; with a real depth that
+  trembles by 8 mm, 0 points of the picture change, 4,285 without the small step forward. 77 drawing calls and 90,664 triangles at most. With the taking removed from the page, the checker says so: nothing taken, nothing enlarged, controllers and mouse nothing.
+- **The tutorial's last sentence** (the example is in the project; « Garde les mêmes gestes et remplace le décor par une nature morte… », and in English) is the dear road: 42,508 tokens and 818 s in French, 25,718 and 513 s in English. With a
+  line at the head of the example that says from where another scene starts: 23,673 and 538 s, 27,449 and 602 s, one run each: cheaper in French only, and one agent of the two followed the line. It stays, for it is true, and the tutorial says
+  *about ten minutes*. The four pages pass the static check and their scenes are built in plain Node without an error; the hands are ours to the letter in three, and in the fourth the agent wrote out a default of three.js (`true`, twice), which changes nothing.
+  Played in the night of 2 January: **4 of 4 right on every line**.
+- **The rule, answered (2 January, 01:04): kept.** More pages right (8 against 0), no line worse, `t41` and `t18` as they were.
+- **Found while the last pages were played:** the client's own page check gave up after 3 seconds on four of the eight pages, and said nothing: the computer was busy, and its window was not ready. It waits 10 seconds now
+  (`pageCheck.ts`), and the same eight pages are each read in 4.2 s.
+- **Not measured:** anything of a real headset: the pinch in any posture, its depth around a real hand, the shadow on real wood, 72 images a second, comfort. The hand of the stand-in closes at once and never trembles; a real one does.
 
 ## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
 
@@ -5184,7 +5283,122 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 **The reading of answers.** 78 new answers by Qwen4 on spark-59f9 for the 46, three for each question whose text is new: 18 on today's reader, 36 without the headers and feet, 18 with the tables; then D14 three more times with each of the two texts. 36 more for the set with long cells. Muse Glimmer 1.5 judged those that no rule could; each of its verdicts here was read again with its answer, none wrong.
 
-**Not checked:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+**Not checked** (the client and a layout program: done since, in the next section)**:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+
+## PDFs made with a layout program, and the questions asked in LOL Chat itself (2027-01-01 21:59 to 2027-01-02 00:41)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 2: the two things its page said were not tried. The owner: *"we need to try it"*. The
+questions, their answers and the rule were committed before any run ([doc-bench](runs/doc-bench/README.md)). Everything was asked to Qwen4 on spark-59f9.
+
+**The documents.** Six public PDFs, 20 questions, each answer read on a picture of its page: Insee, the ministry of higher education, the Onisep, the city of
+Aix-en-Provence, the ministry of Culture (Adobe InDesign, by what the file says of itself), and the Cnaf (QuarkXPress, by the file's name only). Their
+licences do not all allow a copy, so the repository keeps their addresses and not the files.
+
+**What the reader got wrong in them, and was mended** (each with its check in `check_extract.py`, red on the code before):
+
+| In the file | What the model received | Now |
+|---|---|---|
+| a line that ends with two line ends | no table at all on the page: every row was taken for several | rows |
+| a coloured table with white columns beside it, or a heading with an empty corner | no table, or no names of columns | rows, with their names |
+| one line of the page that runs over several cells | the whole table lost | the line is cut between its words |
+| rows that no line and no colour shows | all in one row | left as lines, in the order of the page |
+| two lists side by side | read across, as one table | read one after the other |
+| « 3 h 30 » with the call of note 1 | « 3 h 301 » | « 3 h 30¹ » |
+| a word cut at the end of a line by a soft hyphen | « profes- », then « seur » on the next line | « professeur » |
+
+Two of these rules were too wide and were narrowed after reading 70 more programmes: a cell with two years in it, and a table of short columns. In the end,
+of those 1,147 pages 136 change, 24 gain a table, none loses one, no letter is missing, and the time is the same (54 then 55 s).
+
+**With these mends, doc-bench** (the farm of step 2 → the mended one):
+
+| | Before | After |
+|---|---|---|
+| The whole text, the school's farms: 46 questions, three times each | 136 of 138 answers | 136 of 138 |
+| Searched, a small farm: the passages in the first 5, **the first 8**, of 40 | 24, **33** | 24, **33** |
+| Six questions on long cells, whole text | 18 of 18 answers | 18 of 18 |
+| **The layout programs' 20 questions**, whole text, twice each (here *before* is the reader of farm 0.0.73) | 39 of 40 | 39 of 40 |
+| The same, searched: first 5, **first 8** | 14, **15** | 16, **16** |
+
+- **On a small farm, which searches, one table of hours goes out of the first eight, and two tables come in.** Out: the hours of the STMG series in the Onisep's
+  guide (O2), 6th before; read as rows, the table is longer than a piece and is cut between two rows: its first half is 4th, its second half 20th. In: the
+  students expected in each kind of school (S1, ministry of higher education) and the times of a school day (A1, Aix). The rule kept before these runs was
+  about the 46 questions and the six with long cells, where nothing moves.
+- **With the whole text, doc-bench sees no difference between the two readers**: 19 questions of 20 right twice with each. The model puts back together most of what
+  today's reader mixes. LOL Chat, below, does show one.
+
+**In LOL Chat itself** (the real client, Open WebUI 0.14.3; each PDF attached with the **+** button, the question typed, a new chat each time, its file and its chat
+removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A few answers asked earlier are not counted: the test mixed its chats, and gave up too soon on a slow answer.
+
+| | The reader people have today (0.0.73) | The next one |
+|---|---|---|
+| The ten questions on the tables of four PDFs | 19 of 20 | 19 of 20 |
+| The twenty questions on the layout programs' PDFs | 37 of 40 | **40 of 40** |
+| Middle time from *Send* to the whole answer | 9 s | 9 s |
+| The longest | 138 s | 42 s |
+
+- By the rule written before, nothing is worse: no question goes from twice right to twice wrong. One goes from twice wrong to twice right: the hours of the STMG series (O2), read with
+  the next class's 10 hours by today's reader. In doc-bench the same question was right once of twice with each reader: two answers a side prove little by themselves.
+- **The table of crosses (D14) is right once of twice with each reader, and not in the same way.** Today's reader loses whose the crosses are; the model sees it, opens the PDF on the screen at the
+  right page and reads the file again: right after 138 s, wrong after 23 s, with a warning to look at the page. The next reader gives the row as it is; the model answered at once and
+  put the first cross one column too far left (6 s, no warning), then right (22 s, having read the file again). The reader's row is right,
+  so this is the model counting cells. **A dash in each empty cell was tried** (`cells.py`, its rule written first): 39 answers right of 40 on that table against 37, 30 of 30 on made tables against 28. The mark was
+  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). A second test answered it: below.
+- All the figures of this section are for the reader without the dash.
+- Nobody waits for the tables, but **a page that is a picture is slow, today as tomorrow**: it goes to the model that reads pictures, one page after the other, when the file is attached. The guide of Aix has 13 such pages
+  of 40: 6 min 36 s on the Spark with today's reader, 4 min 40 s with the next one (its pictures went to Qwen4 through a bridge of the test, so the two do not compare). One page of the Cnaf's note: 105 and 81 s.
+- Five answers were judged wrong, of 120. 21 that the rule could not decide were read by hand: 17 shuffled and without the reader's name; the four on the
+  table of crosses had been seen with their names before, and their verdict leaves no choice (exactly the seconde GT, the bac pro and the bac STAV).
+
+**An empty cell says so: the dash, tested again and kept** (00:54 to 01:25, its rule committed before; `cells.py … 2`). The same rows with nothing in the empty cells, and with `–`; 190 questions a side, on Qwen4:
+
+| Right answers | Empty cells | A dash |
+|---|---|---|
+| The real table of crosses, its eight rows ten times each | 73 of 80 | **80 of 80** |
+| Five made tables of twelve rows and ten columns, by row | 55 of 60 | **59 of 60** |
+| The same, by column | 41 of 50 | **47 of 50** |
+| Wrong, in all | **21 of 190** | **4 of 190** |
+
+- The mark was at most half of the wrong answers, with no part worse by more than two: passed. Then the two rules of step 1: in the search nothing moves (the 46, the 6 with long cells, whose texts do not change, and the 20 of the
+  layout programs); with the whole text, the questions whose document changes are right 18 times of 18, and the layout programs' 8 of 8.
+- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). **Asked again in LOL Chat itself, twice as the first time: 2 of 2**, in 7 and 6 s, without opening the page (02:58, the reader of `main` at 87bdb4b2).
+- Only in a table that has names of columns, and only in a cell that is really there: the rest of a wide cell stays empty, and so does a row that goes on from the page before. On the 1,147 pages of the 70 programmes, 40 change, by dashes only, in the same time.
+
+**What is still wrong, and whose it is.**
+
+- *Ours, left:* a table with neither lines nor colours is not seen as one (Insee's figure 1, one table of the Cnaf, one of the musées): its text is read, line by line. A
+  hyphen typed by the program at the end of a line stays in the word (QuarkXPress).
+- *The file's:* the frames come in the order in which they were laid down, not the one of the eye: page 4 of the Insee's note gives its third column
+  first. No column is mixed with another. A table spread over two pages, names on the left and figures on the right (the musées, pages 7 and 8), is two tables.
+
+**Not checked:** LOL Chat on a small farm, which searches (the search above is doc-bench's, outside the client); Muse Glimmer and Nano on these questions; a file from Affinity, Illustrator or Scribus; the
+time of a second attachment of the same guide (the test kept what the reader gave, so each file was read once by each reader).
+
+## A collection of 200 documents in LOL Chat (2027-01-02, 02:58 to 03:15)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 3; its three ways and its rule were committed before any run. The 200 documents and the 20 hard questions of
+[EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md): six over two documents, eight in other words than the text, six with no answer. One collection of 2.9 million characters, in the real client (Open WebUI 0.14.3),
+each question once, in a new chat, on Qwen4, spark-59f9 (524,288 tokens of room for each person). Filling it took 102 s.
+
+| The collection is | Right | Middle time | Tokens read for an answer (middle) | The largest request (middle; most) | Its document among the sources |
+|---|---|---|---|---|---|
+| **A.** attached with **#**, as today | **0 of 3**: too big | 6 s | none | 1,229,110 asked, 524,288 possible | |
+| **B.** not attached, **its name in the question** | **19 of 20** | 13 s (5 to 31) | 81,800, in 6 requests | 18,900; 28,100 | 12 of 14 |
+| **C.** attached, searched (a small farm's way) | **20 of 20** | 5 s (2 to 13) | 28,300, in 2 requests | 16,700; 24,900 | 14 of 14 |
+
+- **By the rule, B is the answer:** 16 or more, and within two of the better. Step 3 is a tutorial, *name it, do not attach it*, and the choice of 2026-11-20 (whole documents) stays. C is not worse, and it is faster and reads a
+  third of the tokens: that matters for a class, not for the one or few people this is for.
+- **What a person reads with A**, each of the three times, in English, twice on the screen: *"litellm.BadRequestError: Hosted_vllmException - request exceeds the context window: prompt (1229110 tokens) leaves no room to answer in the
+  context (524288); requests are never truncated. LiteLLM: model group 'assistant' failed with the error above. No fallback was attempted."* Nothing says what to do.
+- **The one miss of B** (M03, a figure in each of two documents): the model found one. Its search by words had shown the other document, with 25 lines on that museum; it thought of it, did not open it, and told the person that the
+  figure was not in the collection. C found both.
+- **B's documents:** of the 14 questions with an answer, the right document is among the sources 12 times, and named on the screen once more, without a source (W08). The last is M03.
+- **The six questions with no answer:** both ways say each time that the documents do not tell. For one (the hours of NSI) both add a figure from the model's own memory, and say so: 4 h with B, 4 h 30 with C. They cannot both be right.
+- **Step 4, the model that sorts the passages: not tried, and nothing to gain here.** The rule asked for four misses of the better way; there is none with C and one with B, which a sorting of passages would not mend, since the document had been found and not opened.
+- **On a real small farm this is not known.** C was asked with the client told of 16,384 tokens, on a farm that has far more: 10 of its 20 questions sent a request larger than 16,384. About 11,500 tokens of each request are the
+  descriptions of the 37 tools. Nothing here says what such a farm would do with it.
+
+Judged by doc-bench's rule (27 of 40); the thirteen others read by hand, shuffled; the way could often be guessed, from the answer's words or from the run's log. **Not checked:** each question was asked once; one collection, of texts already in Markdown; the other models; a collection
+not named in the question; the same question by many people at once.
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 
@@ -5233,4 +5447,172 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
 - **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
-- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **With Strata** (*Strata 0.2.49*, below): Glimmer 69 of 72 with `json_schema`, Nano 61 with it or in words, and 72 for both once they may think. **Not measured:** Glimmer on Ollama, a form asked together with tools.
+
+# Mistral 5 Nano for a night, beside Qwen4 and Muse Glimmer (spark-2cb5, Basalt 0.10, 2027-01-01 23:17 to 2027-01-02 01:17)
+
+The owner, 2027-01-01 21:59: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Nano took Glimmer's place by the farm's own *Serve*, and was asked what the two others had been asked that day.
+The rule of each measure was written at 22:12 and 22:18, before any request to it. Rule, scripts and figures: `runs/nano-night/`.
+
+**The file is ours of 2026-12-18, not the one the farm would download:** same model, same size (59.2 GB), another conversion, another checksum. It had run on this Spark on 19 December.
+
+| | **Mistral 5 Nano** | Qwen4 35B-A3B | Muse Glimmer 1.5 |
+|---|---|---|---|
+| A JSON form held by the engine: yes/no right, lists usable | **72 of 72, 6 of 6** | 72 of 72, 6 of 6 | 40 of 72, 0 of 6 |
+| The same form in words | 72 of 72, 5 of 6 | 72 of 72, 6 of 6 | 72 of 72, 6 of 6 |
+| One yes/no, held (for Glimmer: in words) | 2.1 s | 0.6 s | 2.0 s |
+| 20 questions on a folder of documents | **20** | 20 | 20 |
+| the middle time of a question | 26 s | 7 s | 18 s |
+| LOL Vibe's agent: the p5 sketch to change | **6 of 6** | 42 of 52 | 2 of 2 |
+| LOL Vibe's agent: the Arduino lamp | **6 of 6** | 1 of 6 | 2 of 2 |
+| the middle time of a lamp | 207 s | 74 s | 161 and 178 s |
+| Unreal, as it ships: the room, the lamp that lights nothing, the stairs | 3, 0, 3 of 3: **6 of 9** | 3, 3, 3: **9 of 9** | 1, 3, 2: 6 of 9 |
+
+- **Nano does not have Glimmer's fault.** It writes a thought before each of its 390 answers, the held ones included, even when asked not to think: then the thought is half as long (146 letters against 282 for a yes/no). Three other ways of asking, `json_object` as the agent of a page does among them: 72 of 72 and 6 of 6 each.
+  The one list missed has four good questions where three were asked. Neither the client nor the farm's gate needs its name.
+- **The folder of documents** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md)): the files and code that the two others had at 21:41 and 21:44. 14 questions are right by the bench's rule; the 6 whose answer is not in the folder were read one by one: each says so. Ten of Glimmer's steps were not in the form asked for, none of Nano's nor Qwen4's.
+- **The lamp is the one gap that the tries can carry:** 6 of 6 against 1 of 6 on the other Spark (Fisher: 1.5 %). *Deux fois par seconde*, which Qwen4 mostly turns into *every 2 seconds*, was right each time. The client's build is the night's for Nano, one of the same day for the others.
+- **Unreal: nothing is claimed from 6 against 9** (nine tries a side: Fisher, 21 %). What is seen: the six tries that build something are all good, and the three on *Ma lampe n'éclaire rien, pourquoi ?* all name the cause, an intensity of 0, and **change nothing**. Twice it offers to do it, once it says what to raise.
+  To a person who asks *why*, that is a fair answer; our rule wants the lamp on, as written before. As it ships, the two others put it right themselves, three times of three each.
+  In nine tries, 424 calls, 110 of them refused: 44 scripts, 25 pictures that this editor cannot give (our bench's own fault), 15 names, 12 arguments, 14 others. Names are not its trouble: the relay would bring it little.
+- **It is slow, and that is its price on a Spark:** a room or a staircase took 296 to 810 s, under our limit of 900. Seconds are only an order of size from one column to the next: other requests ran beside the two others' tries, and Nano's first room ran beside its folder questions.
+
+**The switch, for whoever does it next:** from *Serve* to a healthy Nano, 22 s; 64 GB of the 121 used instead of 35; no restart of the Farm app, same version, seats, window and plugins. **`usage.clients` in `/lol/self` does not say that nobody is there:** it counts the desktop apps. Who asks in another way holds a seat for 15 minutes,
+and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
+
+**The way back,** once the round below had ended: nobody there at 05:29:12, Glimmer serving at 05:29:27, the same seats, window, plugins and settings as noted before, the link and the timer gone.
+
+**Not measured:** Nano's French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer's was asked once it was back: 1.5, or 1.2 on the texts that ended, under *Qwen4's French*); several people at once; the file the farm downloads; a form asked together with tools.
+
+## The same two with the graphics card: Blender, Twinmotion and Unreal, with pictures (2027-01-02, 03:15 to 05:28)
+
+The eight requests w1 to w8 of [requests.md](runs/mcp-round/requests.md), rules as written before, three tries each, turn by turn on the same program ([card_round.py](runs/mcp-round/card_round.py)): Blender 5.1, Unreal 5.9 and Twinmotion 2027.1 on the PRO 6000,
+Nano on spark-2cb5, Qwen4 on spark-59f9. As they ship: none of our words in Unreal's box. Muse Glimmer was not in it.
+
+| Good to the letter, of 3 | **Mistral 5 Nano** | Qwen4 35B-A3B | The middle time |
+|---|---|---|---|
+| w1 Blender, frame the view on the chair | 3 | 3 | 66 s, 24 s |
+| w2 Blender, a quick render, then warmer light | 1 | 1 | 61 s, 39 s |
+| w3 Blender, a vase for the 3D printer | 3 | 3 | 322 s, 59 s |
+| w4 Twinmotion, the house in autumn, late in the afternoon | 2 | 3 | 188 s, 34 s |
+| w5 Twinmotion, five birches, then three | 2 | 3 | 229 s, 64 s |
+| w6 Twinmotion, how many triangles | 3 | 3 | 55 s, 7 s |
+| w7 Unreal, a room with a door | 3 | 2 | 644 s, 130 s |
+| w8 Unreal, early morning | 1 | 1 | 135 s, 47 s |
+| **All** | **18 of 24** | **19 of 24** | 90 min, 21 min in all |
+| calls, of them refused | 663, 58 | 394, 76 | |
+
+- **Nothing is claimed between the two but the time:** 18 and 19 of 24. Nano takes 1.6 to 8 times as long; its slowest room took 919 s.
+- **Nano's misses.** Three times the picture is not in the chat: a path to a file (w2, twice), a question about the folder to save it in (w4). Once it plants nothing and asks where the path is, a path it had just found by its name (w5). Twice the morning's sun is low and its lamp left white (w8).
+- **Qwen4's misses.** The lamp made stronger as well as warmer, and it says so (w2, twice, as the night before). Two walls of four forgotten in a room that its answer calls verified (w7). The morning's lamp left white (w8, twice).
+- **w8 is our rule to the letter:** the sun is low (5 to 10°) in the six tries, a picture is given in the six, and the four misses are warmer by the sky alone.
+- **Nano gives links that lead nowhere:** `sandbox:/mnt/data/…` for two vases of three. The files are good and are on the disk, at `C:\mnt\data`, where a person would not look for them.
+- **Good by the rule, and weak:** in one of Nano's three autumns the date stayed on 1 July: at 18:00 the sun is still at 36°, and the picture does not say late afternoon.
+- **The birches are planted now** (five tries of six): the scene has had a ground since 1 January in the evening. Not to be compared with the 1 of 3 of the night before, nor the room with its 0 of 2: a try had 40 steps then, and has 200 now.
+
+**How it was judged.** The program's own state first (`windows_judge.py`); then the pictures and the answers, under random codes ([blind.py](runs/mcp-round/blind.py)), each verdict written before the codes were opened ([card-round.json](runs/nano-night/card-round.json): every try, its verdict and why). The blindness is only partial: the style of an answer gives its model away. Two vases that Qwen4
+wrote in `/tmp` were not found by the judge; measured by hand with the same `stl.py`, they are right (the judge looks there since).
+
+**The seconds** are an order of size: this computer worked for others meanwhile. Another program sent 17 short requests to spark-59f9 from 05:19:10 to 05:19:48, on the end of Qwen4's third w5 (59 s) and on its third w6 (7 s, as the two others); right and wrong do not change by it.
+
+**Not measured:** Muse Glimmer on these; a chat of Open WebUI itself; our words in Unreal's box with these two.
+
+# Strata 0.2.49: its three models, and room left for other programs (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 23:31 to 2027-01-02 02:30, by night)
+
+**Why:** farm-v0.0.75 serves Mistral 5 Nano and Muse Glimmer 1.5 beside Qwen4, and *Leave room for other programs* needs a Strata whose three engines take the same order. **What:** Strata 0.2.49 as this farm's own setup installs it
+(its launcher and its three engines, all 0.1.101), a real `lol up`, the panel's own requests, pictures on, thinking off. **May the farm move to it? Yes:** Qwen4 is as fast and as right as with 0.2.48, and nothing of a chat
+reaches the disk with any of the three. Scripts: `docs/spike/runs/closed-farm/` (`strata.mjs`, `strata-disk.mjs`, `strata-plan.mjs`). The raw logs are not in the repository.
+
+**How far these figures go.** The card is a big one that Strata is told to leave mostly free. That shows how much the card gives, and it is **kinder than a real small one for the speed:** the owner's RTX 4080 SUPER wrote about 120 tokens a second where
+this one, held to 12 GB, wrote 151 to 180. The speeds marked *quiet* were taken with nearly nothing else at work on the computer (the others' use of the processor was written down every 5 seconds: 0.4 to 1.5 cores of it).
+
+## The three models
+
+A new text of about 4,000 tokens, then two follow-ups (`class-bench.mjs`), two to four runs each. 32,768 tokens each.
+
+| The card held to | People at once | | Qwen4 35B-A3B | Mistral 5 Nano | Muse Glimmer 1.5 30B |
+|---|---|---|---|---|---|
+| 24 GB | 1 | tokens a second | | 67 to 84 | 42 |
+| | | first word | | 0.9 to 1.1 s | 0.7 to 0.9 s |
+| | 4 | tokens a second, a new text, then under way | | 32 to 35, 62 to 70 | |
+| 16 GB | 1 | tokens a second | 186 to 241 (quiet) | 68 to 82 (128k, quiet) | 39 (quiet) |
+| | | first word | 1.2 to 1.5 s | 1.1 to 1.5 s | 0.7 s |
+| 12 GB | 1 | tokens a second | | 29 to 41 | 34 (16 GB with 4 left, quiet) |
+| | | first word | | 1.3 s | **7.5 s** |
+| | 4 | tokens a second, a new text, then under way | | 11 to 16, 18 to 21 | **3 to 4, 5 to 8** |
+| | | the last one's first word | | 5.2 s | **59 to 67 s** |
+| 8 GB | 1 | tokens a second | 56 to 61 (quiet) | 15 to 30 | a short question: **37 s** in all |
+| | | first word | | 5.2 to 5.7 s | |
+| | 4, Nano 2 | tokens a second, a new text, then under way | 12 to 13, 17 to 20 (quiet) | 8 to 27 | not tried |
+| | | the last one's first word | 14 s (quiet) | 10.6 s | |
+| A picture, the first time | | | 5 s on 16 GB, 8 to 11 on 12 and 8 | 4 s on 24 GB, 25 on 12, 31 on 8 | 5 s on 24 GB, 13 to 19 on 12, 43 on 8 |
+| The 28 questions | | | 28 | 27 | 27 |
+| French words refused, per 1,000, in 24 texts | | | not asked again | 2.0 | 1.8 |
+| The card, held | | | its part | 18.9 GB of 24, 12.7 of 16, 8.4 of 12, 4.7 of 8 | 20.4 of 24, 12.5 of 16, 10.3 of 12, 6.4 of 8 |
+| The computer's memory | | | 33 to 42 GB (2026-12-30) | 34 to 36 GB, and 40 to 53 counted against Windows' limit | 3 to 9 GB, and 14 to 24 counted |
+
+- **Glimmer is fine on 16 GB, slow to start on 12, too slow on 8.** What the card cannot hold is worked out by the processor. Set for four people on 12 GB, one person alone had 7 to 10 tokens a second and waited 10 to 11.5 s, while other work used the processor: how much of that is the setting and how much the other work was not taken apart.
+  The panel gives these figures beside the model, and refuses nothing.
+- **Eight people on 24 GB with Glimmer:** 18.5 to 19.5 tokens a second on a new text, 29 under way, the last first word after 6.8 s. **Eight on 12 GB with Qwen4:** 9 to 10, then 12 to 14, the last first word after 13.6 s.
+- **0.2.49 beside 0.2.48, Qwen4 on 8 GB, quiet:** one person 56 to 61 against 57 to 64 tokens a second; four, 12.5 to 13.5 against 13.2 to 13.5 on a new text, 17.5 to 20 against 16.6 to 19 under way; the last first word 14 s in both.
+- **A form asked in JSON** (72 yes/no questions, `runs/forced-forms/`): the farm's gate changes nothing there for Strata. Asked not to think: **Glimmer 69 of 72** with `json_schema`, the same item missed three times, and 72 with the form in words; **Nano 61 of 72** both ways. With thinking left to the model and `json_object`, **72 of 72 for both**, in 10 s for Glimmer and 2 for Nano. So it is not the fault of Basalt's 0.10, where Glimmer had 40: what Nano misses here, it misses for want of a thought, and with Strata it obeys when asked for none (with Basalt it always writes one). LOL Computer's *Filter* and *Condition* let the model think for such a question, so they are not touched. The lists, made without a thought: 6 of 6 each time.
+- **Found by this run and corrected:** neither Nano nor Glimmer could start (an option the launcher doesn't have), and Glimmer took 16.3 GB of a card held to 12. Glimmer's figures on 12 and 8 GB are those of after.
+
+## Nothing of a chat on the disk
+
+`strata-disk.mjs`: a load large enough to push conversations out of the engine's memory, with an odd word in each; then every file under Strata's folder read for those words, four times: after the load, after 35 quiet seconds, after the engine is killed, after the farm's stop.
+
+| | Without the farm's switch | With it, the words found | With it, what its engine wrote in all |
+|---|---|---|---|
+| **Qwen4** | 1,612 MB, 9 conversations | none | 0.1 MB |
+| **Nano** | 375 MB, in `tmp\nck*.tmp` | none, in 4,247 files | 0.0 MB |
+| **Glimmer** | not run: its engine says its way to the disk is open (`spill=1`), and the farm stops it there | none, in 4,315 files | 0.0 MB |
+
+- **The guard holds with each:** started without its switch, the farm stops Strata and says why. One file was held by Strata and could not be read while it served (its launcher's own state); it was read after the stop.
+- **Pictures.** Nothing made from a picture stays on the disk. Qwen4's reader keeps a file of numbers in its folder while it serves, gone at the stop. With Nano and Glimmer the picture itself is in a file while it is read, and one left there by a kill is removed by the farm's stop.
+  **In the computer's memory, Nano and Glimmer keep what they made from the last pictures until Strata stops** (by their source, Nano 16 pictures and 128 MB at the most, Glimmer 512 MB), so the same picture is answered faster the second time (Nano on 12 GB: 27 s, then 5).
+- **Strata tried `github.com`** at a start, as before; the farm gives it no way out.
+
+## Room left for other programs
+
+Quiet, a card held to 16 GB, one person (a new text, then under way): four runs each, two for Glimmer.
+
+| Left to other programs | Qwen4, 32k for two people | Qwen4, 512k for one | Nano, 128k for one | Glimmer, 32k for two |
+|---|---|---|---|---|
+| nothing asked | 186 to 241 tokens a second | 188 to 231 | 68 to 82 | 39 |
+| **4 GB** | 122 to 152 | 106 to 146 | 57 to 71 | 34 to 35 |
+| **6 GB** | 82 to 103 | 85 to 105 | not tried | not tried |
+
+- **The promise holds:** what was asked stayed free in every run, while the model read and answered. At the least, with 4 GB asked: 6.9 and 5.3 GB with Qwen4, 7.3 with Nano, 5.6 with Glimmer; with 6 asked, 9.0 and 8.7. Another program then took 4 or 6 GB of the card while Strata answered: both fitted in the 16.
+- **The price:** with 4 GB left, Qwen4 writes at about 60 % of its speed, with 6 GB at 43 %; Nano at about 85 % with 4, Glimmer at 88 %. The first word of a new text comes about as soon with Qwen4 and Nano, 1.0 to 1.8 s. **With Glimmer it takes 7.5 s instead of 0.7.**
+- **Two people at once on Qwen4:** 76 to 102 tokens a second each, then 46 to 61 with 4 GB left, 31 to 41 with 6.
+- **A long text may borrow from that room** for the seconds it is read: its engine counts the real card's free memory there. On a text of 98,944 tokens it stayed inside the promise, and the answer took 7.6 s in all with nothing left, 9.2 with 4 GB, 17.6 with 6 (512k for one person). With nothing left and 512k, the same text took the whole of the 16 GB (16.1). Longer ones were not tried, nor a long text with Nano and a room.
+
+## Inkling-2-Mini in Strata, held to 16 GB: not the lighter model (2027-01-02, 05:45 to 05:57)
+
+Asked by the owner for a card of 16 GB shared with Blender (*"Is there a lighter model available in strata good a tool calling and mcps ?"*). SQ-10 (10.5 GB) with its picture shard and its drafter, Strata 0.2.49, **not in the product**. 32k for two people, one person's speed on four texts:
+
+| Left for other programs | Inkling-2-Mini | Qwen4 (the same night, same settings) | Inkling reads pictures |
+|---|---|---|---|
+| nothing | 91 to 176 | 186 to 241 | yes, set for one person |
+| 4 GB | 79 to 151 | 122 to 152 | **no** |
+| 6 GB | 67 to 119 | 82 to 103 | **no** |
+
+- **Its speed has two levels,** about 98 and 175 with nothing left, by the kind of text: Strata's own probe finds its drafter 1.5 times quicker on code and 0.9 on a chat.
+- **With a room its engine refuses a picture** (*does not read images yet*): the farm gives the reading of pictures to the processor there, and this engine can't do it. Blender, Twinmotion and Unreal need their pictures, so the round of requests was not asked of it. With the whole card it read one right of two: in the second it refused to copy an address it had read before.
+- **28 questions: 25** (code 7 of 10, exact words 7 of 7, tools 11 of 11). Qwen4 has 28, the two others 27.
+- **It keeps conversations on the disk,** up to 8 GB, and `--set conversation-cache-gb=0` does not reach its engine: 147 and 56 MB after a few questions. **The farm's own check stopped it at the first start, rightly**; it was let through for this measure only, in a scratch folder.
+- **What it has for itself:** 2 GB of the computer's memory, where Qwen4 keeps 33 to 42.
+- **So not taken.** To look at again when its engine reads pictures on the processor and keeps nothing on the disk.
+- The first try (05:30) had failed on a list of files of ours without its tokenizer. A few requests of another test ran during the whole-card run from 05:50:13 to 05:50:36: its speeds are not used here.
+
+## The update of a farm that serves with the older Strata
+
+A folder made by farm-v0.0.74's own code (Strata's launcher 0.1.98, its engine 0.1.97; set up, served, 512k for one person), then this farm's code started in it.
+
+- **Nothing is touched, and nothing asked of the internet:** it served 59 s after the start, with its own settings and the same file. *Leave room* works with that older Strata too (15.4 GB held, then 11.3 with 4 left).
+- **A download while it serves is refused,** with the reason. With another engine serving and no internet, the download fails, nothing is lost, and the older Strata serves again.
+- **From another engine,** *Download* on Glimmer brought the program and Qwen4's engine to 0.1.101 in 67 s (the archives and the model were on this computer already); then Qwen4 served in 73 s, and Glimmer in 33. Each answered 17 × 23 right.
+- **Going back to farm-v0.0.74** was read, not run: that farm refuses a file with a name it doesn't know (the room, another model), and would start the newer Strata without the switch for its disk. So *Remove Strata* first ([farm/README.md](../../farm/README.md)).
+
+**Not tried:** a real small card with any of this; a computer with 64 GB of memory; two cards; an hour of use; Blender or Unreal at work beside it, rather than a program that only takes its memory.

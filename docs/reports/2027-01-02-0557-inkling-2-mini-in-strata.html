@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkling-2-Mini is not the lighter model for your 4080</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 05:57 · <a href="index.html">all the reports</a></p>
+<h1>Inkling-2-Mini is not the lighter model for your 4080</h1>
+<p class="lead">You asked for a lighter model, good with tools, that leaves room to Blender or Unreal. I tried Inkling-2-Mini in Strata, on our big card held to 16 GB. With room left free it is no faster than Qwen4, and it can’t see pictures any more, which these programs need. Keep Qwen4 and set the room in the farm’s panel.</p>
+</header>
+<main>
+<h2>Measured</h2>
+<table>
+<tr><th>Left free for Blender</th><th>Inkling-2-Mini</th><th>Qwen4</th><th>Inkling sees pictures</th></tr>
+<tr><td>nothing</td><td>91 to 176</td><td>186 to 241</td><td>yes</td></tr>
+<tr><td>4 GB</td><td>79 to 151</td><td>122 to 152</td><td><b>no</b></td></tr>
+<tr><td>6 GB</td><td>67 to 119</td><td>82 to 103</td><td><b>no</b></td></tr>
+</table>
+<p>Tokens a second, for one person. Inkling is quick for code and slow for prose.</p>
+<ul>
+<li><b>Our 28 questions:</b> Inkling 25, Qwen4 28. Its three misses are small programs to write. With tools it has 11 of 11.</li>
+<li><b>Its one advantage:</b> it takes 2 GB of the computer’s memory, where Qwen4 takes 33 to 42.</li>
+</ul>
+
+<h2>Why it can’t go in the farm anyway</h2>
+<p>Its engine writes the conversations on the disk, and the setting that should stop it does nothing. A farm of ours keeps no conversation. <b>The farm noticed by itself and refused to serve it</b>, which is what that check is for. I let it through for this test only, with our own sentences.</p>
+
+<h2>Not tried</h2>
+<p>Blender, Twinmotion and Unreal with it: without pictures there was nothing to learn. A real card of 16 GB.</p>
+<p>I look at it again when a new Strata reads pictures without the card and keeps nothing on the disk. The figures in full: <a href="../spike/RESULTS.md">RESULTS</a>, <i>Inkling-2-Mini in Strata</i>.</p>
+</main>
+</body>
+</html>

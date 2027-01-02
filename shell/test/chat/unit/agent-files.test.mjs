@@ -47,6 +47,28 @@ export default (/** @type {any} */ test) => {
     return { top, dir, at, put, act, ok, no, names };
   }
 
+  // The one thing that comes from outside the project: the finished page of a skill, longer than its SKILL.md may be (webxr-quest's hands.html).
+  test('agent-files: copy takes the page a skill brings, and nothing else of the skills\' folder', async () => {
+    const p = await project({ 'a.txt': 'a' }); const skills = path.join(p.top, 'skills'); const more = { skills };
+    fs.mkdirSync(path.join(skills, 'one', 'more'), { recursive: true }); fs.writeFileSync(path.join(p.top, 'private.html'), 'PRIVATE');
+    for (const [rel, body] of [['one/SKILL.md', '# One'], ['one/page.html', '<p>é</p>'], ['one/more/deep.html', 'deep'], ['loose.html', 'loose']]) fs.writeFileSync(path.join(skills, rel), body);
+    fs.symlinkSync(p.top, path.join(skills, 'linked'), 'junction'); links.push(path.join(skills, 'linked'));
+    const asked = { action: 'copy', path: 'skill:one/page.html', to: 'index.html' };
+    const r = await p.act(asked, more); assert.deepEqual(r, { ok: true, text: 'Copied skill:one/page.html to index.html (9 B).' });
+    assert.equal(fs.readFileSync(p.at('index.html'), 'utf8'), '<p>é</p>');
+    await p.no(asked, /index\.html is taken, and nothing is written over/, more);   // never over what the person has
+    for (const named of ['skill:one/SKILL.md', 'skill:one/more/deep.html', 'skill:one/../loose.html', 'skill:../private.html', 'skill:linked/private.html', 'skill:two/page.html', 'skill:one', 'skill:', path.join(skills, 'one', 'page.html')]) {
+      await p.no({ ...asked, path: named, to: 'b.html' }, /no skill brings .*: take the name that the skill gives\.|only files inside this project/, more);
+    }
+    await p.no({ ...asked, to: '../out.html' }, /only files inside this project/, more); await p.no({ ...asked, to: '.git/x.html' }, /history/, more);
+    await p.no({ ...asked, to: 'c.html' }, /planning/, { ...more, not: 'planning: nothing is changed.' });
+    for (const action of ['move', 'delete', 'list']) await p.no({ action, path: 'skill:one/page.html', to: 'd.html' }, /./, more);
+    await p.no({ ...asked, to: 'e.html' }, /no skill brings/);   // a caller that gives no skills' folder
+    // And as the app has it: the skill's own sentence, on the skills that come with LlmOnLan.
+    const ours = { skills: path.join(SHELL, 'assets', 'skills') }; const named = (fs.readFileSync(path.join(ours.skills, 'webxr-quest', 'SKILL.md'), 'utf8').match(/`(skill:[^`]+)`/) || [])[1];
+    assert.equal((await p.act({ action: 'copy', path: named, to: 'quest/' }, ours)).ok, true); assert.ok(fs.existsSync(p.at('quest/hands.html')));
+  });
+
   test('agent-files: list, a folder, move, rename, copy, delete', async () => {
     const p = await project({ 'index.html': '<p>x</p>', 'a.jpg': 'A', 'b.jpg': 'BB', 'notes/one.txt': '1', 'project.json': '{}' });
     const all = await p.ok({ action: 'list' });

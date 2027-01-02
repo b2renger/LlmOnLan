@@ -87,7 +87,7 @@ def judge(d):
         t0 = (d / "look-before.json").stat().st_mtime
         t1 = (d / "look-0.json").stat().st_mtime + 5
         said = " ".join(json.dumps(c["args"]) + c["said"] for c in run["calls"]) + str(run.get("answer"))
-        files = {f for f in d.parent.rglob("*.stl") if t0 <= f.stat().st_mtime <= t1} | {Path(p.replace("\\\\", "\\")) for p in re.findall(r"[A-Za-z]:[\\/][^\"'\n`*]+?\.stl", said)}
+        files = {f for f in d.parent.rglob("*.stl") if t0 <= f.stat().st_mtime <= t1} | {Path(p.replace("\\\\", "\\")) for p in re.findall(r"[A-Za-z]:[\\/][^\"'\n`*]+?\.stl", said)} | {Path("C:" + p) for p in re.findall(r"(?<![\w:/.])/[\w./-]{1,120}?\.stl", said)}
         out["files"] = {str(f): (lambda m: {**m, "fails": stl.good(m)})(stl.measure(stl.read(f))) for f in files if f.exists()}
         out["objects"] = {k: o["size"] for k, o in last["objects"].items()}
     if w in ("w4", "w5", "w6"):

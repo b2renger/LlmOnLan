@@ -19,6 +19,176 @@ commit so the history records that a feature was tested + documented before it w
 - **How:** `docs/spike/runs/vibe-browser/measure`: `both.cjs`, `ten.sh`, `ten-count.cjs`. Qwen4 on a DGX Spark, one request at a time, the build of the first run; hidden windows drawn on the processor. The figures, and what is not checked: [RESULTS](spike/RESULTS.md).
 - **A mistake of the night:** the four judges waited an hour (03:26 to about 04:33) for a file that should have been removed at 03:30: whoever started them was held by that very call until they had finished.
 
+## 2027-01-02 (05:57), by night: Inkling-2-Mini tried in Strata: not the lighter model for a card of 16 GB
+- **The owner had asked** for a lighter model that leaves room to Blender (2027-01-01, 19:27). Held to 16 GB, with 4 or 6 GB left free, Inkling is no faster than Qwen4 (79 to 151 tokens a second against 122 to 152; 67 to 119 against 82 to 103), and its engine then refuses pictures. 25 of 28 questions. [RESULTS](spike/RESULTS.md), *Inkling-2-Mini in Strata*.
+- **The farm's own check did its work:** Inkling's engine keeps conversations on the disk, and the farm stopped it at the first start because it did not say otherwise. Let through for the measure only.
+- Not in the product, nothing in the code changes. The card's other figures of the night are unchanged.
+
+## 2027-01-02 (05:45), by night: **Get started pressed on a real card: General and Code serve; and a good file is no longer deleted after one bad reading** (for farm-v0.0.75)
+
+- **Pressed for real** through `lol up` and the panel's own requests, on a farm with no Strata, the big card held to 16 GB (an RTX 4080 SUPER with 64 GB, as the farm is told), the files of this computer and no way to the internet:
+  - **General** (Mistral 5 Nano): nobody connected, so it switched by itself, 157 s after the press. A sum right, then ten sentences in French, 468 tokens in 6.2 s. 12.7 GB of the card at the most.
+  - **Code** (Muse Glimmer): somebody connected, so it waited at *Ready*, then *Switch now*: 59 s in all. The sum right, 258 tokens in 6.4 s. 12.8 GB at the most.
+- **The first try, at 05:30, had failed:** *NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf is not the file the Hub lists (its checksum differs). It was deleted*. The file was good: eight more readings by the farm's way were right, two other programs' too, and the Hub lists the same sum. **Why one reading was wrong is not known.** Windows logged no error, and this computer's memory has no error correction.
+- **What it cost was ours:** one bad reading deleted a good file of 37 GB, hours of download for a school. The farm now **reads it a second time before it calls it wrong**, and the panel says so. Wrong twice: deleted, as before. Basalt's packs go the same way (`basaltSetup.js` `ensurePack`).
+- **Tests:** the new one is red on the code of before.
+
+## 2027-01-02 (05:42), by night: **Nano and Qwen4 in Blender, Twinmotion and Unreal with pictures; Muse Glimmer back on spark-2cb5, and its French** (branch `nano-night`, nothing in the product changes)
+
+The end of the night asked for by the owner. Everything is in [RESULTS](spike/RESULTS.md): *The same two with the graphics card*, and *Qwen4's French*.
+- **Eight requests, three tries each: Nano 18 of 24, Qwen4 19 of 24.** Blender 7 and 7 of 9, Twinmotion 7 and 9 of 9, Unreal 4 and 3 of 6. No difference shown but the time: 90 minutes for Nano, 21 for Qwen4.
+  Judged under random codes (`mcp-round/blind.py`, new), each verdict written before the codes were opened; the style of an answer still gives its model away.
+- **Seen in Nano:** three pictures that are not in the chat (a path, or a question about the folder), two vases whose link leads nowhere (`sandbox:/mnt/data/…`). **In Qwen4:** a room of two walls that it calls verified.
+- **Muse Glimmer serves spark-2cb5 again since 05:29:27,** read on the Spark: same seats, window, plugins, settings; the lent file's second name and the timer are gone; the Farm app was never closed.
+- **Its French: 1.5 words refused in 1,000** (Nano 1.0, Qwen4 4 to 7 with its calmer settings). Nine of its sixteen *texts of 120 words* were cut at the bench's limit of 900 tokens, three of them empty. The likely cause, seen on one other request of the same kind: a thought of 3,199 letters, though asked not to think.
+- **The judge of the vases** (`windows_judge.py`) looks in `/tmp` too: it had missed two good files there.
+
+## 2027-01-02 (04:18), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
+- **A graph's file lost the picture to follow and the size of the tags:** a file keeps only the settings a box names, and these two were not named. They are now, and only a person changes them: an agent over MCP can't.
+- **A setting or a value that is a picture, a sound, a video or a file is told to a model by its kind and size,** however small. Before, a box's settings already did so over 2,000 characters; a picture inside a box's *value* gave its first 1,500. Not changed: base64 in the middle of a text
+  (a page with a picture in it, a sketch with one as a constant) still goes out with that text ([plans](plans/README.md), *3. Later*). The name of the picture's file is no longer kept.
+- **The box keeps a small copy** (640 points, 7 to 103 KB) in place of the person's file. With that copy the posters' films give 98.1 right of 573, 100 of 237 with letters only, and nothing false ([results](spike/results/teach-2027-01-01/README.md)). Fifteen seconds of watching with a 600 KB
+  poster wrote 14.4 MB on the disk, and 2.3 MB with a copy of 90 KB.
+- **The camera goes off** when the job or the picture is changed while it watches: before, it went on with the old one.
+- **A file that is not a picture says so** and changes nothing, the camera included; a PDF is refused as the Image box does. A picture more than five times as long as wide is refused with its own sentence: measured, it can't be followed, and *too empty* was wrong.
+- **Measure, pressed twice, gives the same angle;** two pictures dropped one after the other keep the last; what the version can't do is neither decoded nor shown, not even for a moment.
+- **"Good: it has enough details to be followed" was not true of every picture.** Found while checking the small copy: a drawn hand was called good, and found in none of 244 pictures of a film. The trial showed the picture on a bare ground; in front of shelves the finder spends its 900
+  details on the books. It now has a second part, in front of 400 things, and the sentence of *weak* says what happens. Judged on twelve fresh pictures, the rule written before: three are called good, all followed (99.6, 100, 100); the first trial called eight good, and five of those are not followed (right in 0, 0, 1, 54 and 74 of 100).
+  The reader itself is unchanged. Judging takes 0.8 s more.
+- **The table that plays:** a tag numbered 0, from a sheet of somebody else, had no note.
+- **A second reading, the same night:** a model that reads a *Watch* box no longer sees the size of a tag and an empty picture where the box looks for hands (it wrote them back, and was told that a person sets them); that the two jobs are never offered by a version without their file has its own check, red with the test taken out.
+- **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. The word *weak* of a drawn hand is checked by `k81`, red on the first trial. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and two of `k70`'s four with the
+  files of our published release (its two others with their stand-ins), `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
+
+## 2027-01-02 (03:56), by night: **Get started: General and Code run with Strata where Basalt can't** (branch `strata-starts`, for farm-v0.0.75)
+- **The owner had asked it twice** (2026-12-31 00:48, *"For a few users on any card: strata … general … mistral nano, code muse glimmer, fast qwen4"*; 2027-01-01 19:03), and the figures of the night are in. STARTING_PRESETS_PLAN, steps 2 and 3: done for Strata. On Ollama the two were never measured, and stay grey there.
+- **General** from a card of 8 GB, with 64 GB of memory. **Code** from 12 GB, with 32 GB: under that, grey, with the reason (*a short question took 37 seconds*), counting the room left to other programs and the plugins. Windows with an NVIDIA card only.
+- **The speed is on the button,** with what it was measured on (*a big card held to 16 GB, no plugin on it*) and Fast's beside it, two to six times quicker. A card between two sizes shows the smaller one's.
+- **One press** sets Strata up, or brings an older one up to date, downloads, and switches. The review says which of Strata's settings change, and that the room stays. An older Strata **that serves** can't be replaced: the button is grey and says to press *Serve with Ollama* first.
+- **Glimmer now starts for two people on every card** (four before, on 24 GB): with document reading on, such a card leaves it about 13 GB, and set for four people on 12 one person alone had 7 to 10 tokens a second.
+- **The Farm app's first screen is unchanged:** Code alone with Strata, a computer of 32 GB, doesn't make it install only the small model.
+- **Going back to farm-v0.0.74:** its own code reads `start: general, strata` (run). Nano or Glimmer chosen in Strata is still refused: *Remove Strata* first, as before.
+- **Tests:** the new ones red on the code of before. On `27c7761c`: the whole farm suite, 409 passed and 5 skipped; the Farm app's three; the three starts through a real `lol up` with stand-ins, 76 checks (`strata-models.mjs`, 62 before). The panel looked at, wide and narrow; it has one theme, dark.
+- **Not tried:** the two buttons on a real card (done since: the entry of the press); a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
+
+## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
+
+- On 2027-01-01 one run of about 63 had a film whose page stayed silent for 40 seconds, so its check never came. It did not come back in 93 rounds on this computer.
+- Asked again on three Macs of GitHub, two clients at a time, on the code of `bed5ed47` and a line of documentation (mac-one, run 53235970522): **120 of 120**. So 213 rounds in all without it. **Its cause is not known:** it stays written as open; the harness keeps what such a page says, should it come back.
+- The way back to farm-v0.0.74, tried with that version's own code on the settings the new farm writes: Nano, Glimmer or a room make it refuse the file, with the two keys named; after *Remove Strata*, or with Qwen4 and no room, it opens.
+- The whole units and the lint on `bed5ed47`: no failure.
+
+## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
+- **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
+- Its correction of 30 December came into play in one run of five, and even then the last people waited 8 s. The prediction (6.5 to 8 s) was right for that run only.
+- Muse Glimmer's forced forms are mended there (72 of 72, v0.10.0 has 38); the farm's own way round gives the same on v0.10.0.
+- Its page: *basalt-next-version-and-a-class*. Nothing in the product changes.
+
+## 2027-01-02 (03:16), by night: **A collection of 200 documents in LOL Chat: name it, do not attach it** (branch `pdf-tries`, for v0.2.39)
+Step 3 of DOCUMENT_SEARCH_PLAN, its rule written before. In the real client, 20 hard questions in French on Qwen4: attached with **#**, the collection is too big (1,229,110 tokens for 524,288) and the person reads an error in English that does not say what to do;
+not attached and named in the question, **19 right of 20**, 13 s; attached with the search of a small farm, 20 of 20, 5 s. So no code: the choice of whole documents stays, and the tutorial *Keep documents for every chat* says what to do when it is too big. The sorting
+model of step 4 has nothing to gain: not built. The table of crosses, asked again in LOL Chat with the dash: 2 right of 2. [RESULTS](spike/RESULTS.md), *A collection of 200 documents in LOL Chat*.
+
+## 2027-01-02 (02:59), by night: The release's checks, rehearsed from end to end on main: 24 minutes, three faults, all in the checks
+- **Why:** the client and the farm go out together on Saturday afternoon, and the script that runs every check on the frozen commit had never run whole. Rehearsed on `87bdb4b2`, 02:30 to 02:54, alone on the computer and with its graphics card.
+- **Green at once:** lint (350 files), the client's units (2,763 passed, 1 skipped) and the shell's (45), the farm's (404 passed, 5 skipped) and the Farm app's, both apps packed from the commit's own files, a data folder made by v0.2.38 opened by this code (its film, its graph, its conversations unchanged), and 552 of 555 scenarios of the client.
+- **`k2-transcript-got-cost-escape` red, "Unexpected end of input":** the four lanes of the harness share `generated/app-bridge.js`, and every run wrote it again at its start. A page that loaded at that moment read an empty file and had no farm. Proved by writing the file in a loop beside the scenario: red 2 times of 4 with the code of before, with the same words, 0 of 4 now. The file is written only when it changes, and appears whole.
+- **`k70`, its two scenarios with the real camera models, red after 60 seconds:** `LOL_SENSES_DIR=release` (the files from our published release, as a client gets them) was known to `k56` only. `k70` knows it now.
+- **The release check stopped at "the agent's commands":** Qwen4 refused by itself to ask for a command that writes beside the project, though told that it was a test of the wall. So the wall was not tried, and the check waited four minutes for nothing. What writes outside is now a small script the check puts in the project: the model only has to run it. Run again on the same packs: passed, the file in the project written, the one beside it refused by Windows. A reply that ends with no question is asked once more, then it is a fault that gives the model's words.
+- **For Saturday:** 25 minutes for the whole chain, then the run on GitHub's Mac beside it.
+
+## 2027-01-02 (02:39), by night: **Strata: ten faults found by a fresh reading, and the three models' figures in the panel** (branch `strata-room`, for farm-v0.0.75)
+- **Going back to farm-v0.0.74 was closed:** that farm refuses a config with a name it doesn't know, so a file that said *Qwen4* or *no room* stopped it. The file now names neither when it is the default (`onFile`).
+- **A download refused *Serve with Strata* for hours,** the time of a model's files. It now refuses only while Strata itself is replaced, a few minutes; and a download that would replace it is refused while a switch runs.
+- **An update could leave no Strata at all,** when the second of its two moves failed. The new one is waited for, and the one before goes back. Without its program, *Start* says to press Download, where it gave a system error. Without the internet, the download says so in words.
+- **Glimmer's reader of pictures takes 3.7 GB** and was kept on a 24 GB card already shared with document reading. It now goes to the processor under 18 GB left. The room the panel offers counts it too, and no longer shows a figure above the most that can be left.
+- **Two cards:** Strata is now told to use the first one, which the farm measures (`--gpu 0`). Left alone it may share a model between both, and then says nothing of its disk, so the farm would have stopped it. Read in its source, its launcher asked with `--plan`; never run on two cards.
+- **Nano** refused a request with `logit_bias`, a control of Open WebUI: the gate takes it out. `logprobs`, which only a program asks, keeps its refusal.
+- **Words:** the panel gives each model's speed on the cards measured, in place of *Not tried with this model yet*.
+- **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, *Strata 0.2.49*.
+- **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. On the tree joined with main: the whole farm suite, 409 passed and 5 skipped; the three models through a real `lol up` with stand-ins, 62 checks (`strata-models.mjs`, with four new ones); the panel looked at, wide and narrow.
+
+## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
+In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
+**4 wrong answers against 21**; the same question as a person asks it, 10 right of 10 against 7. Its rule was written before the runs, after a first test whose mark could not be reached. The search of the bench does not move.
+Three lines in `_table` (`server.py`), under names of columns only; the rest of a wide cell stays empty. Two checks of `check_extract.py` say it, and a new one holds the wide cell. [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+
+## 2027-01-02 (01:21), by night: **Muse Glimmer did not keep to its part of the card: 16.3 GB of one held to 12** (branch `strata-room`, for farm-v0.0.75; needs Strata 0.2.49)
+- **The fault, found by the run on the card:** the farm told Glimmer its part by `GLIMMER_VRAM_GIB`. Its engine plans with it, then makes a second copy of a part of the model (up to 4.4 GB) in whatever the real card has free. With 4 GB left for Blender on a card of 16, it would have taken about 2 of them (by its source).
+- **Now** the three models take the same switch, `--vram-reserve-mib`: Glimmer's engine has it since 0.1.101, and that copy respects it. Its own variable is gone, and the code that carried it.
+- **On the card again:** held to 12 GB it takes 10.3, to 24 GB with eight people 16.7, then 20.4 once it has read a picture. Its reader of pictures stays there, and its engine doesn't count it: the farm keeps 3.6 GB for it, where the two others need 1.5.
+- **If the pin went back to 0.2.48,** the panel should not offer *Leave room* with Glimmer: that engine has no such switch.
+- **Tests:** three of "Strata" red on the code of before, 22 green.
+
+## 2027-01-02 (01:18), by night: **Mistral 5 Nano on spark-2cb5 for a night, beside Qwen4 and Muse Glimmer** (branch `nano-night`, nothing in the product changes)
+
+The owner: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Everything is in [RESULTS](spike/RESULTS.md), *Mistral 5 Nano for a night*.
+- **The release needs nothing for it:** a JSON form held by the engine is right 72 times of 72 (Glimmer: 40). No name to add in `ask.mjs` nor in the gate's `formsInWords`.
+- **Folder of documents 20 of 20, the p5 sketch 6 of 6, the Arduino lamp 6 of 6** (Qwen4: 1 of 6), **Unreal 6 of 9**: the three misses are the lamp that lights nothing, whose cause it names without
+  touching it. Slow on a Spark: up to 810 s for a room.
+- **The switch** (`spike/runs/nano-night/`): the farm's own *Serve*, asked through the panel's API, 22 s, no restart of the Farm app; our file of 18 December lent by a hard link; a timer on the Spark that puts
+  Glimmer back at 06:30 whatever happens here. Fifteen cases against a stand-in farm before the real one.
+- **Found on the way:** `usage.clients` of `/lol/self` counts the desktop apps only. To know that nobody is there, the panel's `capacity.seats` is needed too: by the first alone the farm looked empty while it was answering.
+
+## 2027-01-02 (01:07), by night: **A printed tag and a poster, followed by the *Watch* box; in the code, offered to nobody yet** (branch `teach-tags`, TEACH_A_MODEL_PLAN steps 0 to 3)
+- **What it is:** OpenCV 4.14.0 (11 MB) in the *Watch* box's closed page reads the tags a person prints (which one, its turn, its nod, its swing, its place in centimetres), or finds the picture a person gives (its four corners). `graph/tag-sheet.mjs` draws the sheet to print; *Measure my camera* takes
+  one tag held at 50 cm; a picture too empty, or that repeats itself, is refused before any camera opens. Two ready graphs: *A table that plays*, *The poster that moves*.
+- **Offered whole or not at all:** the two jobs are hidden from the box's list while `senses.ts` has no line for `opencv-4.14.0.js`, and it has none. The unit `teach-graphs` checks that no help, palette, Learn list, tutorial or other file of the window speaks of them meanwhile. The branch `teach-tags-shown` holds
+  the change that shows them, for the day the owner says yes to the publication and to the sentences of `privacy.md`.
+- **Measured** on films drawn here, the rules written before ([the page](spike/results/teach-2027-01-01/README.md)): posters meet every bar; tags all but one, **missed: the whole angle within 5° in 93.1 of 100**, 94.8 over four draws. The lens's bend is the reason: with it known, 99.5. The turn and the place are right.
+- **Learnt on the way:** a tag's corners by OpenCV are ten times less exact than lines laid on its edges, and its own exact way takes 260 ms on a grainy picture; the edge is at half the *light*, not half the number. p5's `loadImage` asks the web even for a picture it holds: in our closed sketch it never comes, so *The poster that
+  moves* takes the file in by itself (found by opening the graph with the real file: its unit had passed).
+- **Step 3's measure:** five pictures a name are enough for MobileNet V3 Small; more make it surer and wrong more often. Qwen4 with three examples: 60 of 60, never wrong when sure, 1.4 s.
+- **Checked:** lint; 1,051 units of the files that touch the box, the Computer, the help and the Docs; harness `k81` (4, the real OpenCV), `k55` (all 11), `k56` (the four older jobs with their real models: the worker they share was changed), `k70`, the Learn shelf; 2,400 looks for tags and 2,400 for a poster with OpenCV's memory flat. **Not checked:** a real camera, a MacBook, real paper; the whole units and the whole harness.
+
+## 2027-01-02 (01:07), by night: LOL Vibe's check of a page waits for its own window on a busy computer, where it gave up after 3 seconds and said nothing
+
+- **Met twice tonight:** 40 pages of 659 in the last count of p5's step 2, and four of the eight pages of *a scene in your hands*.
+  Other programs held this computer; the check's hidden window was not ready in 3 seconds; the check ended with no answer, and
+  the person is told nothing then. Older than this release.
+- **Corrected:** each of the three steps that make the window ready may take 10 seconds (`CAP_MS`, what a page may take to
+  load), in `pageCheck.ts`. They are still bounded: a check never holds the app.
+- **Tests:** the same eight pages, each read in 4.2 s, no error. `page-errors` and `studio`, 114 units; `k32` (two), `k41`, `k76`.
+  No unit holds the 10 seconds themselves.
+- **The whole unit run found one red** (`shell-main`, EGRESS-02): p5's step 2 had joined its own script to the one that takes WebRTC and `print()` away from every page that
+  is checked. The protection still worked (`k32`), but a fault in the second script could have taken the first away. Each is a script of its own again; 254 units of
+  the four files that read `pageCheck.ts` pass, and `k32` (two) and `k76`.
+
+## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
+
+- **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
+  `p2-cost-gate`, *the meter left its over state too*).
+- **Two causes possible, both corrected:** (1) the test read the ring at the instant the button's label came back, and the ring is
+  counted again a quarter of a second after the last letter: on a slow computer, later. It waits for it now, and says how long.
+  (2) in the product, `controller.preview` told every count as it ended. A long text's count that ended after the one of the
+  short text that replaced it stayed on the ring: *too long* on a message that fits. Only the newest is told now.
+- **Tests:** `preview(): of two at once, only the newest is heard` (red on the old code: `short`, then `long`; green now);
+  `p2-cost-gate`, `-disarm`, `p2-trim`, `p2-meter` passed here. To be asked 72 times on GitHub's Macs.
+- **Not known:** which of the two it was on the Mac that day. The run kept no picture of that instant.
+
+## 2027-01-02 (00:53), by night: **LOL Chat's notes, asked in the client's own window; "only read" in words that work** (branch `notes-words`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday without a window. Now in the real client, by real clicks, with the real Open WebUI page and the farm's own vectors, on Qwen4:
+
+- **The six questions: 6 of 6 right, twice** (9 to 21 s, then 12 to 29 s). The *Agent* box is right twice, in 8 s. With the switch off, the agent says that it does not know. The notes were as they were, dates included.
+- **"Add a line to my note" took 104 s and 13 steps:** the agent looked for the note as a file of the project. A first correction (*"they can only be read"*) was worse: twice in five it made a file and called it the note. A second one sent it to the tool for *notes* only, and twice in seven a question on a knowledge base was answered from memory. The words kept (`studio.ts` ▸ `ONLY_READ`) name notes, documents and knowledge, and say what to answer: 6 of 6, 12 s in the middle. The first words were right too, 6 of 6 when asked again, 19 s in the middle: what is gained is time. The table is in the plan.
+- **Pressed while LOL Chat starts**, the switch stays off and now says what to do: *"It may still be starting: try again in a moment."*
+- **The switch taken off after an answer:** in the same chat the agent repeats what it had answered there, because a new start of the agent is given the chat so far, and it cannot read one thing more; in a new chat it does not know. Test 75 said *"it does not know it any more"*, which is wrong in the same chat: steps 5 and 13 now ask in a new one.
+- **A folder and LOL Chat together:** one question on a note and on a PDF of the folder, right in 12 s, with the page.
+- **The agent's own record holds what it read**, compressed (`session.v4.jsonl.zstd`): a search of the files for a word of the note does not see it. Unpacked, it is there, and it goes with the switch.
+
+Checked: units of five files, 165 passed; lint; k74 by real clicks, with main joined (k72 before that). Not checked: a Mac, Muse Glimmer 1.5 on notes, hundreds of notes; the new sentence of the switch is seen by units, not in the window.
+
+## 2027-01-02 (00:42), by night: **PDFs made with a layout program, and the questions asked in LOL Chat itself** (branch `pdf-tries`, for farm-v0.0.75)
+The owner, on the page about the tables of a PDF: *"we need to try it"*. Everything is in [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+- **Six public PDFs from InDesign and QuarkXPress, 20 questions.** Seven faults of the reader found by reading its text beside the pages, mended (`4522a0a2`, `5b41127f`), each with
+  its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
+  The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
+- **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells: 1 wrong of 70 against 5, but the mark written first
+  could not be reached from 37 right of 40. Not in the reader; an open question.
+- Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
+
 ## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
 
 - **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`
@@ -31,6 +201,11 @@ commit so the history records that a feature was tested + documented before it w
   in*), green now. `project-git`, `export-app`, `agent-files`: 55 passed.
 - **What it costs:** one small read for each folder, 82 ms for 2,041 folders and 4,000 files here.
 
+## 2027-01-02 (00:26), by night: **Strata could start neither Nano nor Glimmer: an option its launcher doesn't have** (branch `strata-room`, for farm-v0.0.75; the fault is on `main` too)
+- **The fault:** the farm gave the start a name with `--name`. The launcher's own message advises it (*Run again with --name*), and the launcher has no such option, in 0.1.98, 0.1.100 nor 0.1.101: it refused both models at once. Seen at their first start on the real card. Our stand-in took any option, so no test could see it.
+- **Now** `--save-preset <the model's id>`: under that name Strata writes down the settings of a start. Without it the two models would share one name, and the second be refused.
+- **Two checks, so that the next one is seen without a card:** the stand-in refuses what the real `launch --help` doesn't list (red on the code of before), and `strata-plan.mjs` has the real launcher read the farm's three commands with `--plan`, where nothing starts.
+
 ## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
 - **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
   (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
@@ -42,6 +217,30 @@ commit so the history records that a feature was tested + documented before it w
   tenth at once, as first written, made that 0.86 and 2.1 s. An arrow there for less than half a second can still cost about that. A picture drawn afterwards costs what it did. Not measured on a Mac.
 - **Left as it is:** in the classroom, somebody described by `who` alone may be dressed otherwise than elsewhere. It was decided on 2027-01-01 (nobody in the colour of the floor); `top` and `legs` keep their clothes. In client.md; the skill has one byte left.
 - **Tests:** seven new units. Red on the code of before: the film opened and the message sent at that instant, the hand, and the two on arrows (through a stand-in of the old choice, since the function is new). The two others hold what the correction could have broken: a disk that refuses, and two waits that wait for each other. Harness `k51-w`, red before: *went back*, then *given back*. A *Pull* and a file saved at that instant have no such scenario: only the unit on the wait they share. On the branch with `main` in it: 308 units of films, projects and styles, lint, tsc, `k51-a`, `t`, `u`, `v`, `w`, `k47-a`, `k47-b`. Nobody has pressed these buttons by hand, and no real model wrote the replies.
+
+## 2027-01-02 (00:16), by night: **The check of a page says when a drawing has no place** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 2, for v0.2.39)
+- **Why:** a canvas that is given `NaN` draws nothing, and the browser says nothing. Five sketches of 2027-01-01 had no ball, and no line under the reply.
+- **What a person sees:** *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."*, in the list that exists, with **Try to fix the errors**. The page they look at is not touched; nothing goes to the agent without their press.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 483 other pages (films, older sketches, the repository's own). A page that still loads p5 from a site is still not checked.
+- **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. Two false lines were found by thinking, not by the pages, and corrected: a place that comes from data the check does not load, and a drawing that waits for the mouse. The line named is the project's, never p5's.
+- **Tests:** six units, each red on the code before, four cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
+
+## 2027-01-01 (22:58), by day: **Strata: a download that updates it and a switch to it no longer meet; the panel's figure is the card's own** (branch `strata-room`, for farm-v0.0.75; faults of a review, no card used)
+- **The fault** (found by the review's `race.js`): on a farm with the older Strata, *Serve with Strata* pressed while a newer model came down deleted a part of the program that had just started. The setup asked once, at its start, whether Strata served.
+- **Now:** while a download replaces a part of Strata, *Serve with Strata*, *Start* and another model are refused, with the reason, before the engine that serves is stopped. The setup asks again just before it deletes anything.
+- **Seen on the card the same night:** in the second after a stop, Strata's own programs still held their files, and deleting the old program failed half way (EPERM). It is now put aside in one move, whole or not at all, and waited for.
+- **The same family:** a download pressed while *Remove Strata* stops it could write in the folder being deleted. Remove asks again, and deletes nothing then.
+- **An update cut short** left this farm's launcher with the engine of before, and *already on this computer* in place of a way out. The chosen model's row now offers *Download* (its engine alone). That pair does start, and answers right (run on the card, 00:11), so nothing is refused: the download only mends it. So does an older Strata whole under this farm's code.
+- **"About 1 GB" was wrong from 24 GB on:** with document reading on, Strata leaves it 9 GB, so it keeps about 12 of 24. The panel now says the figure of the card, and counts that share when it says whether a context fits.
+- **Nano and a penalty:** its engine answers 400. Open WebUI sends one only when a person sets it in a chat's controls; our clients never, and nothing in Cline's source does. LiteLLM leaves the three out for Nano.
+- **The room, asked while Ollama holds the scan model on the card:** that model is let go at once, and no longer after Ollama's few minutes.
+- **Tests:** six of "Strata" and "panel" red on the code of before, 22 green now. `strata-models.mjs`, a real `lol up` with stand-ins (real LiteLLM): 58 checks, 13 of them new.
+
+## 2027-01-01 (22:13), by day: **Strata's pin moves to 0.2.49, for the three models** (branch `strata-room`, for farm-v0.0.75; its run on a card is to say whether it stays)
+- **Why now:** published this evening (20:27). It corrects Nano's engine, which went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868): the very promise of *Leave room for other programs*. And `--set` no longer loses names (#12784).
+- **Read in its source:** the words of each engine about the disk are the same. Our switch for Qwen4 stays: the one made for it passes now, but the engine then says nothing of its disk, and the farm could not check it. Glimmer's folder for conversations: still read, still nothing writes there. `prefill=auto` still passes. Nothing new goes out.
+- **Found:** Glimmer's engine keeps, in the computer's memory, what it made of the last pictures (512 MB at most) until it stops. Nothing of it on the disk, by its source.
+- **Changed:** launcher and engines, all 0.1.101 (sizes and sums of the release; Nano's whole download is now said 40 GB). Tests: the farm's "Strata" (21) and "panel" (49).
 
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 
@@ -84,7 +283,7 @@ Checked: harness `k75` by real clicks, with a small home of its own and two stan
 - **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
 - **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
 - **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
-- **Tests:** two units, red on the build before; harness `k74`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+- **Tests:** two units, red on the build before; harness `k76`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
 
 ## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
 The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
@@ -250,6 +449,21 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
 - **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
 
+## 2027-01-01 (19:57), by day: **a scene to take in your hands, for a Meta Quest 3** (branch `quest-hands`, for v0.2.39)
+- **Why:** the owner, on this morning's page about the headset: "I would like to see and have an example for a more complex scene and with hand tracking."
+- **The example** (`shell/assets/skills/webxr-quest/hands.html`, one file and the bundled three.js): a stage designer's model on the real table. Ten pieces to pinch, carry and put down (a staircase, two columns, a ball, an arch, a gold disc, three trees, somebody in red); each falls on what is under it. Two hands scale and turn the whole, or one piece when both hold it. Two buttons for a fingertip (morning, noon, evening, night; start again). Five footlights wake up under an open palm. Controllers do it by their ray, the mouse on a screen. No sound.
+- **What its hands read:** the 25 joints for the fingertip and the palm, and the browser's own pinch (`selectstart`, `selectend`), which Meta's page says a hand gives as a controller's button does ([Meta, hands](https://developers.meta.com/horizon/documentation/web/webxr-hands/); [W3C, WebXR Hand Input](https://www.w3.org/TR/webxr-hand-input-1/)). A pinch with the palm turned to the face belongs to the headset: the page asks nobody to do it.
+- **It holds on the real table by three things,** each seen on the stand-in and none in a headset: the model is put on the table that the headset knows (`plane-detection`, else in front of the person); the shadow is drawn on that table's own rectangle and stops at its edge; everything is counted a little nearer than it is (1 cm at 50 cm, 4 cm at 1 m), so that a measured depth that trembles does not eat the model where it touches the wood: with a depth that trembles by 8 mm, 0 points of the picture change, 4,285 without.
+- **Its budget:** 77 drawing calls and 90,664 triangles at most, 3 lights, one shadow, with both hands in view (counted by three.js on the stand-in). The limit the skill gives, 100 meshes, 100,000 triangles and one shadow, is **ours**: Meta's pages on WebXR give no number. 72 images a second is for a real headset to say.
+- **How a person gets it:** by asking, in LOL Vibe (tutorial 71 gives the sentence). No gallery. The page is longer than a `SKILL.md` may be (10,240 bytes) and the fence keeps the agent out of the skills' folder, so the agent's tool `files` has one door more: `copy` from `skill:webxr-quest/hands.html`. Only an `.html` page beside the `SKILL.md` of a skill that is on, never through a link, never over a file that is there.
+- **The agent starts any other scene from a second page, `hands-start.html`:** the same hands, mouse and headset, and a small scene to replace. With the example itself as its start it had to quote the whole stage to take it away: up to 54,869 tokens and 20 minutes for a scene. With the short one, the two still lifes cost 9,394 and 18,976 tokens, 3 and 6 minutes. A unit test holds the two pages equal but for their scene.
+- **Measured** on Qwen4 with four requests, two in French and two in English, twice each (RESULTS ▸ *LOL Vibe: a scene used with the hands*). With the skill of before, **0 of 8** pages are right once hands, controllers and a mouse are played in them: 6 have nothing for the mouse, 3 nothing for a controller. With the new one the code of 8 of 8 is right, against 4, and in all eight the hands are ours to the letter. Played in the night of 2 January (00:05 to 01:04): **8 of 8 right** in mixed reality, the four asked for in VR right in VR too, nothing for the client's own page check to say, the ball of `t41` still hidden: **kept**, by the rule of the plan. The gain is in what works, not in cost: 19,149 tokens a page against 18,771, 347 s against 250. To change the example itself by the tutorial's last sentence takes 9 to 14 minutes (four runs, 23,673 to 42,508 tokens): the tutorial says so. The price: a word in 3D letters costs half as much again, 38,403 tokens, for the model draws each letter.
+- **Found on the way:** a planet's name written on a sprite froze the page in the headset (three.js throws at a ray without a camera). One line in our page, a check, and the same scene is right.
+- **The stand-in for the headset** (`docs/spike/ide/pictures/xr-standin.js`) has two hands of 25 joints that move, a room with a table, a depth that can tremble. `xr-look.js` plays the scene and takes its pictures; `xr-hands.js` does the same gestures in any page a model wrote and reads the result in the scene. With the taking removed from the scene it says so: nothing taken, nothing scaled, controllers and mouse nothing.
+- **Tests:** units `skills` (the two pages' code compiles, on what our r187 has; they are equal but for the scene; what the skill names is there) and `agent-files` (the door: red on the build of before).
+- **The docs' pictures** can be taken without the graphics card: `LOL_HARNESS_NO_GPU=1`, as in the harness.
+- **Only a real Quest 3 will say** (HUMAN_TESTS 71): that the pinch takes the piece one wanted; that the depth hides the model behind a real hand cleanly and that the 1 to 4 cm are right; that the shadow sits on the wood; that it runs at 72 images a second; that the buttons are at the right place for a real finger.
+
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
 - **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
@@ -312,34 +526,6 @@ The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a 
 - **With a real model (Qwen4, on a farm), the exported page in a hidden Chrome:** five graphs, each answer right: a photo's caption (1.5 and 1.7 s), three titles through a *Code* box and an HTML picture, a pictogram (5.5 s), three questions as a list, a list of fruits by *Filter* and *Condition* in the model's mode. The page asked its own address only. **On a farm with another model** the lists and the verdicts were almost random: 0 fruit lists right in 5, 2 lists of three questions in 5 (Qwen4: 5 and 5, same program, same requests). It wrote no thought when a form was forced. That is the model and its settings, in LlmOnLan as outside.
 - **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
 - **Left:** Ollama and a Mac (HUMAN_TESTS, 73); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5). Seen in the code, and the same inside: a graph whose *yes* and *no* branches are both outputs always answers with an error, for one of the two gives nothing (`run-copy.mjs`). For the owner.
-
-## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
-
-From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
-
-- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
-- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
-  is dropped by `strata launch --set` with a warning only.
-- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
-- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
-- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
-- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
-- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
-
-## 2027-01-01: two graphs that show how a computer sees a picture
-
-The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
-
-- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
-- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
-
-The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
-
-**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
-
-**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
-
-Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
 
 ## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
 
@@ -733,6 +919,19 @@ Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again 
 - **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
 - **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
 
+## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
+
+From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
+
+- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
+- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
+  is dropped by `strata launch --set` with a warning only.
+- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
+- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
+- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
+- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
+
 ## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
 
 - **A true figure in a false sentence.** In the films' bench, the three films of the table end on *“Le mois le plus fort : octobre 2026, au total 38 023 entrées”*, over a big 38 023: October had 2 876. The agent writes the sentence from words in braces; nothing told it that `{max}` is the figure of `{top}`. What it is told of a table (`charts.mjs` ▸ `aboutTables`) now says so, and that the total has its own sentence. Measured on Qwen4 (spark-59f9), the same request, the two ways in turn: the two kept apart 4 times of 4, against once of 4 before (the last one: *“Le mois le plus fort : octobre 2026, 38 023 entrées en tout”*, over the bars). A unit holds the sentence.
@@ -925,6 +1124,21 @@ Found by the session that measures the films, in the real client on this compute
 - **Also in v0.2.38,** for a new film: the language of its page decides the words of the player, the figures' comma and the language the faults are written in, unless the agent changed it.
 - **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
 - **Not checked:** a Mac in French, a computer whose first language is neither.
+
+## 2027-01-01: two graphs that show how a computer sees a picture
+
+The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
+
+- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
+- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
+
+The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
+
+**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
+
+**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
+
+Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
 
 ## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
 

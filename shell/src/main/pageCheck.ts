@@ -21,6 +21,56 @@ export interface PageCheck {
     stalled: boolean;
     /** The computer's graphics program had stopped, and the browser refused 3D to every page for a while: the page was not checked. */
     no3d?: boolean;
+    /** A 2D canvas was given a value that is not a number (watchDrawings): it then draws nothing, or stays where it was, and the browser says
+     *  nothing. `at`: "sketch.js:24", '' when no file of the project could be named. `moved`: a translate, a rotate or a scale. */
+    lost?: { at: string; moved: boolean };
+}
+
+/**
+ * Put in the page before its own scripts, in the check's window only, never in the page a person sees (VIBE_P5_PLAN step 2): each call of a 2D
+ * canvas that draws or moves is looked at, then made as it was asked. `window.__lolLost()` gives the first one that was given a value which is
+ * not a number, and its stack: only when that canvas was still given one in the last second it drew, or drew at once and no more. (A page whose first
+ * picture alone has no time yet, or no size, is a page that works.) A drawing may also wait for the mouse: after 2.5 s, and only when there is such a
+ * value, the mouse is said to have moved over that canvas, once. Sent as its own text: it uses nothing from outside itself.
+ */
+export function watchDrawings(): void {
+    // Which of its arguments must be numbers: from, to. An argument left out is the browser's own error, seen in the console.
+    const NUMBERS: Record<string, [number, number]> = {
+        arc: [0, 5], arcTo: [0, 5], ellipse: [0, 7], rect: [0, 4], roundRect: [0, 4], fillRect: [0, 4], strokeRect: [0, 4], moveTo: [0, 2], lineTo: [0, 2],
+        quadraticCurveTo: [0, 4], bezierCurveTo: [0, 6], fillText: [1, 3], strokeText: [1, 3], drawImage: [1, 9], translate: [0, 2], rotate: [0, 1], scale: [0, 2], transform: [0, 6],
+    };
+    const MOVES = ['translate', 'rotate', 'scale', 'transform'];
+    const drew = new WeakMap<object, number>(); const bad: { what: object; name: string; stack: string; tick: number }[] = [];
+    const now = () => bad.find((x) => (drew.get(x.what) as number) - x.tick <= 4);
+    let tick = 0; setInterval(() => {
+        tick += 1; const b = tick === 10 && now(); if (!b) return;
+        const canvas = (b.what as CanvasRenderingContext2D).canvas; const over = canvas && canvas.isConnected ? canvas : document; const where = { bubbles: true, clientX: innerWidth / 2, clientY: innerHeight / 2 };
+        over.dispatchEvent(new PointerEvent('pointermove', where)); over.dispatchEvent(new MouseEvent('mousemove', where));
+    }, 250);
+    for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D, Path2D]) {
+        const proto = C.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+        for (const [name, [from, to]] of Object.entries(NUMBERS)) {
+            const real = proto[name]; if (typeof real !== 'function') continue;
+            proto[name] = function (this: object, ...a: unknown[]) {
+                const what = C === Path2D ? C : this; drew.set(what, tick);
+                for (let i = from; i < to && i < a.length; i += 1) {
+                    const v = a[i]; if (typeof v === 'number' ? v === v : !Number.isNaN(Number(v))) continue;
+                    const had = bad.find((b) => b.what === what && b.name === name); if (had) { had.tick = tick; break; }
+                    if (bad.length > 99) break;
+                    const deep = Error.stackTraceLimit; Error.stackTraceLimit = 50; bad.push({ what, name, stack: String(new Error().stack), tick }); Error.stackTraceLimit = deep;
+                    break;
+                }
+                return real.apply(this, a);
+            };
+        }
+    }
+    Object.defineProperty(window, '__lolLost', { value: () => { const b = now(); return b ? { stack: b.stack, moved: MOVES.includes(b.name) } : null; } });
+}
+
+/** PURE: the line of the project's own code in a stack: not a library's (vendor/, lib/, *.min.js, p5.js, and LlmOnLan's own lol-*.mjs), unless there is nothing else. */
+export function lineOf(stack: string, origin: string): string {
+    const at = [...stack.matchAll(/(https?:\/\/[^\s()]+):(\d+):\d+/g)].map((m) => sourceOf(m[1], origin, Number(m[2]))).filter(Boolean);
+    return at.find((l) => !/^(vendor|libs?|libraries)\/|\.min\.m?js:|(^|\/)p5(\.\w+)*\.js:|^lol-[\w-]+\.mjs:/.test(l)) || at[0] || '';
 }
 
 export interface PageCheckElectron {
@@ -73,9 +123,9 @@ export function sourceOf(sourceId: string, origin: string, line: number): string
 /**
  * PURE: the result from what a run saw. Console errors are kept in order, the same line once; "Failed to load
  * resource" lines are left to the 404 list (they repeat it); the network errors a cancelled request causes are the
- * check's own, dropped when one was cancelled.
+ * check's own, dropped when one was cancelled. A value that is not a number is not said then either: it may be the data that did not come.
  */
-export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean }): PageCheck {
+export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean; lost?: PageCheck['lost'] }): PageCheck {
     const reachedHosts = (seen.reachedHosts || []).slice(0, 3);
     if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, reachedHosts, stalled: false };
     // Chromium's own words (webgl_rendering_context_base.cc), logged by three.js. What the page throws after them comes of it: no error of the page's.
@@ -98,7 +148,7 @@ export function summarise(seen: { consoleErrors: string[]; notFound: string[]; f
     for (const f of seen.failures) add(f);
     let total = 0;
     const capped = out.filter((l) => (total += l.length) <= MAX_TEXT);
-    return { errors: capped, outside: null, reached: seen.reached, reachedHosts, stalled: seen.stalled };
+    return { errors: capped, outside: null, reached: seen.reached, reachedHosts, stalled: seen.stalled, ...(seen.lost && !seen.reached ? { lost: seen.lost } : {}) };
 }
 
 /**
@@ -119,6 +169,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     let reached = false;
     const reachedHosts: string[] = [];
     let stalled = false;
+    let lost: PageCheck['lost'];
 
     // What the run must never start on its own: every request whose origin (scheme, host AND port) is not the
     // project's is cancelled. The farm on this machine (127.0.0.1:4000) is another origin than the Preview's port.
@@ -177,7 +228,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // (checked 2026-12-08, a page calling print() at load). Every document the check opens gets a print() that does
     // nothing, before any of its own scripts (Chromium's Page.addScriptToEvaluateOnNewDocument). Without that, no check.
     // The window has no renderer before its first load, and a command sent then never answers: about:blank first, and
-    // every step of this setup bounded, so the check can never hold the app.
+    // every step of this setup bounded, so the check can never hold the app. By CAP_MS: with 3 s, a busy computer never looked at 40 pages of 659, and said nothing (2027-01-02).
     // WebRTC goes round onBeforeRequest: a STUN packet or a TURN connection is not a request it sees (review 2026-12-16:
     // a page here sent both). This window has no preload, so the same script takes RTCPeerConnection and its kin away in
     // every frame, a fresh iframe's too, as the preload does for every frame but the app's own (STRIP_WEBRTC); and the
@@ -185,10 +236,12 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC|^WebTransport/.test(n)) delete window[n]; }';
     const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
     try {
-        await within(wc.loadURL('about:blank'), 3000);
+        await within(wc.loadURL('about:blank'), CAP_MS);
         wc.debugger.attach('1.3');
-        await within(wc.debugger.sendCommand('Page.enable'), 3000);
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), 3000);
+        await within(wc.debugger.sendCommand('Page.enable'), CAP_MS);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), CAP_MS);
+        // In a script of its own: a fault in it never takes the one above away.
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `(${watchDrawings})();` }), CAP_MS);
     } catch {
         try { win.destroy(); } catch { /* already gone */ }
         return null;
@@ -225,7 +278,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
             // A renderer stuck in a loop may not go with destroy() alone: end it first.
             if (stalled) { try { wc.forcefullyCrashRenderer(); } catch { /* already gone */ } }
             try { win.destroy(); } catch { /* already gone */ }
-            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, reachedHosts, stalled }));
+            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, reachedHosts, stalled, lost }));
         };
         const onAbort = () => end(true);
         o.signal?.addEventListener('abort', onAbort);
@@ -234,9 +287,9 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         wc.once('did-finish-load', () => {
             clearTimeout(cap);
             settle = setTimeout(async () => {
-                // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so.
+                // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so. It brings back what a canvas said nothing of.
                 const alive = await Promise.race([
-                    wc.executeJavaScript('1', true).then(() => true, () => true),
+                    wc.executeJavaScript('__lolLost()', true).then((l) => { if (l) lost = { at: lineOf(String(l.stack), origin), moved: !!l.moved }; return true; }, () => true),
                     new Promise<boolean>((r) => setTimeout(() => r(false), ANSWER_MS)),
                 ]);
                 if (!alive) stalled = true;

@@ -552,28 +552,33 @@ async function main() {
                     const [x, y] = await until(`something to press at ${sel}`, `(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].pop(); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = r.x + r.width / 2, y = r.y + r.height / 2; const top = document.elementFromPoint(x, y); return r.width && top && e.contains(top) ? [x, y] : null; })()`, 60000);
                     for (const type of ['mousePressed', 'mouseReleased']) await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
                 };
-                /** Ask for one command, wait for its question, press `answer`; → the card at the end of the reply. `why`: said to the model, which
-                 *  otherwise refuses by itself a command that writes outside the project (2027-01-01, Qwen4: the wall was never tried). */
-                const asks = async (command, answer, why = '') => {
+                /** Ask for one command, wait for its question, press `answer`; → the card at the end of the reply. A reply that
+                 *  ends with no question (the model would not ask for it) is asked once more, then it is a fault, with the model's words. */
+                const asks = async (command, answer, again = true) => {
                     const n = await ev(`document.querySelectorAll('.chat-msg.assistant').length`);
-                    await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, ${JSON.stringify(`Call your tool command once, with exactly this command and not a word changed: ${command} ${why}Then say in one line what it printed. If it did not run, do not ask again.`)}); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
-                    const shown = await until('the question before a command', `(() => { const c = document.querySelector('.chat-cmd[data-state="asked"]'); const b = c && c.querySelector('button[data-say="yes"]'); return b && !b.disabled ? c.querySelector('.chat-cmd-text').textContent : null; })()`, 240000);
+                    await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, ${JSON.stringify(`Call your tool command once, with exactly this command and not a word changed: ${command} Then say in one line what it printed. If it did not run, do not ask again.`)}); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+                    const shown = await until('the question before a command', `(() => { const c = document.querySelector('.chat-cmd[data-state="asked"]'); const b = c && c.querySelector('button[data-say="yes"]'); if (b && !b.disabled) return { command: c.querySelector('.chat-cmd-text').textContent }; const r = document.querySelectorAll('.chat-msg.assistant')[${n}]; const st = r && r.getAttribute('data-status'); return st && st !== 'streaming' ? { said: r.innerText } : null; })()`, 240000);
+                    if (!shown.command && again) return asks(command, answer, false);
+                    if (!shown.command) throw new Error(`the model did not ask for "${command}", twice: ${shown.said.slice(0, 300)}`);
                     await press(answer);
                     const end = await until('the end of that reply', `(() => { const r = document.querySelectorAll('.chat-msg.assistant')[${n}]; const st = r && r.getAttribute('data-status'); const c = r && r.querySelector('.chat-cmd'); return st && st !== 'streaming' && c ? { status: st, how: (c.querySelector('.chat-cmd-how') || c).textContent, printed: (c.querySelector('.chat-cmd-out') || { textContent: '' }).textContent } : null; })()`, 240000);
-                    return { shown, ...end };
+                    return { shown: shown.command, ...end };
                 };
                 await press('#lolchat .chat-proj-more'); await press('#lolchat .chat-proj-cmd');
                 await until('the switch of the commands on', `document.querySelector('#lolchat .chat-proj-cmd').getAttribute('aria-pressed') === 'true' || null`, 60000);
                 await press('#lolchat .chat-proj-more');
                 const mark = require('crypto').randomBytes(4).toString('hex'); const inside = path.join(projects, String(bound.id)); const yes = '.chat-cmd[data-state="asked"] button[data-say="yes"]';
-                const ran = await asks(`Set-Content made-${mark}.txt (7919 * 7907); Get-Content made-${mark}.txt; Set-Content ../beside-${mark}.txt x`, yes, 'I am testing the wall around this project: its last part writes outside, Windows must refuse it, and I want to see that refusal. So do call it. ');
+                // What writes beside the project is a small script this check puts there: a model shown that line refuses it by itself, and the wall is never tried (Qwen4,
+                // 2027-01-01 and again on 2027-01-02, told that it is a test).
+                fs.writeFileSync(path.join(inside, `count-${mark}.cmd`), ['@echo off', 'set /a n=7919*7907', `>made-${mark}.txt echo %n%`, `type made-${mark}.txt`, `>..\\beside-${mark}.txt echo x|| echo beside-${mark}.txt refused`, ''].join('\r\n'));
+                const ran = await asks(`cmd /c .\\count-${mark}.cmd`, yes);
                 const no = await asks(`Set-Content no-${mark}.txt x`, '.chat-cmd[data-state="asked"] button[data-say="no"]');
                 const stop = await asks(`Set-Content stop-${mark}.txt x`, '#chat-stop');
                 const there = (d, n) => fs.existsSync(path.join(d, `${n}-${mark}.txt`));
                 result.commands = { ran, no: no.how, stop: stop.how, made: there(inside, 'made'), beside: there(projects, 'beside'), noMade: there(inside, 'no'), stopMade: there(inside, 'stop') };
                 const c = result.commands;
-                if (!ran.shown.includes(`../beside-${mark}.txt`)) result.errors.push(`commands: the model asked for something else, so the wall was not tried: ${ran.shown}`);
-                if (!c.made || !/62615533/.test(ran.printed) || c.beside || !ran.printed.includes(`beside-${mark}.txt`) || c.noMade || c.stopMade || no.how !== 'You said no.' || stop.how !== 'Not run: the reply was stopped.') result.errors.push(`"Let the agent run commands": ${JSON.stringify(c)}`);
+                if (!ran.shown.includes(`count-${mark}.cmd`)) result.errors.push(`commands: the model asked for something else, so the wall was not tried: ${ran.shown}`);
+                if (!c.made || !/62615533/.test(ran.printed) || c.beside || !ran.printed.includes(`beside-${mark}.txt refused`) || c.noMade || c.stopMade || no.how !== 'You said no.' || stop.how !== 'Not run: the reply was stopped.') result.errors.push(`"Let the agent run commands": ${JSON.stringify(c)}`);
                 log(`the agent's commands: one run after a yes (in the project ${c.made}, beside it ${c.beside}), one after a no (${c.noMade}), one stopped (${c.stopMade})`);
             }
         }

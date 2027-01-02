@@ -1,0 +1,895 @@
+{
+ "people": 32,
+ "url": "http://127.0.0.1:4780/v1/chat/completions",
+ "model": "assistant",
+ "startedAt": "2027-01-02T02:03:10.034Z",
+ "wallS": 15.144,
+ "cold": {
+  "requests": 32,
+  "ok": 32,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 5.3728045,
+  "ttftP95": 11.5897893,
+  "tpsP10": 55.65139963270075,
+  "tpsMedian": 60.68416477781211,
+  "passes": false
+ },
+ "underWay": {
+  "requests": 64,
+  "ok": 64,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 0.19926869999999963,
+  "ttftP95": 0.4898588,
+  "tpsP10": 58.31825874156796,
+  "tpsMedian": 76.79151209865317,
+  "passes": true
+ },
+ "rows": [
+  {
+   "person": 1,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 0.6639624,
+   "prompt": 3288,
+   "tokens": 177,
+   "tps": 128.14637578021848
+  },
+  {
+   "person": 19,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 1.144388,
+   "prompt": 3210,
+   "tokens": 186,
+   "tps": 90.87911643098353
+  },
+  {
+   "person": 1,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.20866269999999987,
+   "prompt": 3485,
+   "tokens": 106,
+   "tps": 109.20349363816847
+  },
+  {
+   "person": 2,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 0.9014222,
+   "prompt": 3288,
+   "tokens": 250,
+   "tps": 91.23408610980825
+  },
+  {
+   "person": 12,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 1.4009540999999999,
+   "prompt": 3333,
+   "tokens": 211,
+   "tps": 94.31181209637913
+  },
+  {
+   "person": 3,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 1.6634094,
+   "prompt": 3336,
+   "tokens": 186,
+   "tps": 71.09385661076217
+  },
+  {
+   "person": 9,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 1.9308543,
+   "prompt": 3245,
+   "tokens": 179,
+   "tps": 70.08432758910895
+  },
+  {
+   "person": 1,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.26744879999999965,
+   "prompt": 3609,
+   "tokens": 76,
+   "tps": 67.6231708721216
+  },
+  {
+   "person": 19,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.28727559999999996,
+   "prompt": 3416,
+   "tokens": 113,
+   "tps": 72.10450517961424
+  },
+  {
+   "person": 2,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.22172769999999992,
+   "prompt": 3558,
+   "tokens": 110,
+   "tps": 86.66872763310725
+  },
+  {
+   "person": 12,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.22243280000000004,
+   "prompt": 3564,
+   "tokens": 101,
+   "tps": 75.29564836329847
+  },
+  {
+   "person": 15,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 2.528208,
+   "prompt": 3316,
+   "tokens": 210,
+   "tps": 71.9748075775904
+  },
+  {
+   "person": 19,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.3566134000000002,
+   "prompt": 3547,
+   "tokens": 34,
+   "tps": 67.11349339155794
+  },
+  {
+   "person": 3,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.32540900000000056,
+   "prompt": 3542,
+   "tokens": 81,
+   "tps": 59.774368198003806
+  },
+  {
+   "person": 12,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.19926869999999963,
+   "prompt": 3683,
+   "tokens": 48,
+   "tps": 68.35901280858818
+  },
+  {
+   "person": 18,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 2.2399022,
+   "prompt": 3293,
+   "tokens": 248,
+   "tps": 62.611053821856046
+  },
+  {
+   "person": 9,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.11869229999999971,
+   "prompt": 3444,
+   "tokens": 109,
+   "tps": 66.11319313255325
+  },
+  {
+   "person": 6,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 3.1125221,
+   "prompt": 3264,
+   "tokens": 205,
+   "tps": 60.61757902660291
+  },
+  {
+   "person": 2,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.2726491999999998,
+   "prompt": 3686,
+   "tokens": 84,
+   "tps": 65.77501631894003
+  },
+  {
+   "person": 14,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 3.8522129,
+   "prompt": 3287,
+   "tokens": 183,
+   "tps": 60.578559190894126
+  },
+  {
+   "person": 11,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 2.8232011000000004,
+   "prompt": 3247,
+   "tokens": 240,
+   "tps": 59.238512468901334
+  },
+  {
+   "person": 3,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.2412491,
+   "prompt": 3641,
+   "tokens": 61,
+   "tps": 83.34048672511061
+  },
+  {
+   "person": 9,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.3679445999999998,
+   "prompt": 3571,
+   "tokens": 60,
+   "tps": 63.93138580272462
+  },
+  {
+   "person": 18,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.4055131000000001,
+   "prompt": 3561,
+   "tokens": 78,
+   "tps": 74.45903336509288
+  },
+  {
+   "person": 21,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 4.183872099999999,
+   "prompt": 3349,
+   "tokens": 230,
+   "tps": 59.76722830809781
+  },
+  {
+   "person": 15,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.3529409999999998,
+   "prompt": 3546,
+   "tokens": 156,
+   "tps": 69.44371018299267
+  },
+  {
+   "person": 6,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.5532282999999998,
+   "prompt": 3489,
+   "tokens": 77,
+   "tps": 74.73186011926416
+  },
+  {
+   "person": 10,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 3.4693994000000004,
+   "prompt": 3295,
+   "tokens": 270,
+   "tps": 56.716644361633925
+  },
+  {
+   "person": 18,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.11948450000000048,
+   "prompt": 3657,
+   "tokens": 34,
+   "tps": 70.76767487014122
+  },
+  {
+   "person": 11,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.17228240000000006,
+   "prompt": 3507,
+   "tokens": 87,
+   "tps": 62.310166823879115
+  },
+  {
+   "person": 13,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 4.9385677,
+   "prompt": 3226,
+   "tokens": 215,
+   "tps": 58.6280906250012
+  },
+  {
+   "person": 22,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 5.781105500000001,
+   "prompt": 3309,
+   "tokens": 161,
+   "tps": 56.57505173876879
+  },
+  {
+   "person": 16,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 4.5890385,
+   "prompt": 3275,
+   "tokens": 247,
+   "tps": 60.09546531100417
+  },
+  {
+   "person": 20,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 6.1676943,
+   "prompt": 3292,
+   "tokens": 174,
+   "tps": 65.64172239478151
+  },
+  {
+   "person": 32,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 5.3728045,
+   "prompt": 3274,
+   "tokens": 212,
+   "tps": 60.68416477781211
+  },
+  {
+   "person": 14,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.17466859999999998,
+   "prompt": 3490,
+   "tokens": 132,
+   "tps": 60.90894558989941
+  },
+  {
+   "person": 11,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.1894431999999997,
+   "prompt": 3612,
+   "tokens": 44,
+   "tps": 58.31825874156796
+  },
+  {
+   "person": 15,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.17877179999999954,
+   "prompt": 3720,
+   "tokens": 84,
+   "tps": 64.40264221538882
+  },
+  {
+   "person": 6,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.14989990000000034,
+   "prompt": 3584,
+   "tokens": 63,
+   "tps": 48.095231039793305
+  },
+  {
+   "person": 16,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.4195110000000004,
+   "prompt": 3542,
+   "tokens": 54,
+   "tps": 77.12972637865742
+  },
+  {
+   "person": 23,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 6.5894724,
+   "prompt": 3347,
+   "tokens": 179,
+   "tps": 55.65139963270075
+  },
+  {
+   "person": 26,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 7.3754586,
+   "prompt": 3229,
+   "tokens": 150,
+   "tps": 54.67170248085141
+  },
+  {
+   "person": 21,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.17939840000000004,
+   "prompt": 3599,
+   "tokens": 133,
+   "tps": 58.44588926815254
+  },
+  {
+   "person": 32,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.24917989999999918,
+   "prompt": 3506,
+   "tokens": 97,
+   "tps": 71.02170267873883
+  },
+  {
+   "person": 14,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.3082591000000011,
+   "prompt": 3640,
+   "tokens": 55,
+   "tps": 54.520171504305424
+  },
+  {
+   "person": 13,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.5125108999999993,
+   "prompt": 3461,
+   "tokens": 90,
+   "tps": 56.51705818170778
+  },
+  {
+   "person": 20,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.2967443999999996,
+   "prompt": 3486,
+   "tokens": 122,
+   "tps": 69.67439714659734
+  },
+  {
+   "person": 16,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.44310879999999997,
+   "prompt": 3614,
+   "tokens": 52,
+   "tps": 76.79151209865317
+  },
+  {
+   "person": 10,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.38788290000000053,
+   "prompt": 3585,
+   "tokens": 119,
+   "tps": 50.07246716593445
+  },
+  {
+   "person": 22,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.4898588,
+   "prompt": 3490,
+   "tokens": 144,
+   "tps": 76.15185809468687
+  },
+  {
+   "person": 8,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 7.74658,
+   "prompt": 3311,
+   "tokens": 183,
+   "tps": 51.92669730684181
+  },
+  {
+   "person": 26,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.5831865999999991,
+   "prompt": 3399,
+   "tokens": 47,
+   "tps": 77.77112026931803
+  },
+  {
+   "person": 4,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 7.034969,
+   "prompt": 3289,
+   "tokens": 261,
+   "tps": 56.86333075603932
+  },
+  {
+   "person": 13,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.48926980000000003,
+   "prompt": 3569,
+   "tokens": 36,
+   "tps": 64.10372642287825
+  },
+  {
+   "person": 23,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.44266529999999876,
+   "prompt": 3546,
+   "tokens": 121,
+   "tps": 74.36738915618109
+  },
+  {
+   "person": 32,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.23669990000000143,
+   "prompt": 3621,
+   "tokens": 57,
+   "tps": 48.49696642814819
+  },
+  {
+   "person": 22,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.18633469999999944,
+   "prompt": 3652,
+   "tokens": 58,
+   "tps": 78.4991513140001
+  },
+  {
+   "person": 20,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.3294034999999985,
+   "prompt": 3626,
+   "tokens": 61,
+   "tps": 75.54910981743052
+  },
+  {
+   "person": 21,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.23535490000000028,
+   "prompt": 3750,
+   "tokens": 74,
+   "tps": 52.589109544628016
+  },
+  {
+   "person": 7,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 8.1960929,
+   "prompt": 3240,
+   "tokens": 220,
+   "tps": 56.077144123688875
+  },
+  {
+   "person": 10,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.21086259999999857,
+   "prompt": 3722,
+   "tokens": 66,
+   "tps": 61.99646944413384
+  },
+  {
+   "person": 26,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.3126882000000005,
+   "prompt": 3464,
+   "tokens": 52,
+   "tps": 79.26516529118294
+  },
+  {
+   "person": 23,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.20462800000000061,
+   "prompt": 3685,
+   "tokens": 21,
+   "tps": 108.69571124766982
+  },
+  {
+   "person": 5,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 10.6917374,
+   "prompt": 3277,
+   "tokens": 97,
+   "tps": 61.42316710390157
+  },
+  {
+   "person": 29,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 8.594899400000001,
+   "prompt": 3251,
+   "tokens": 228,
+   "tps": 58.67595156302785
+  },
+  {
+   "person": 27,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 9.8277255,
+   "prompt": 3335,
+   "tokens": 165,
+   "tps": 62.19952226215719
+  },
+  {
+   "person": 31,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 9.488290400000002,
+   "prompt": 3341,
+   "tokens": 153,
+   "tps": 50.24219049604182
+  },
+  {
+   "person": 24,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 9.1009926,
+   "prompt": 3305,
+   "tokens": 238,
+   "tps": 69.40267634875974
+  },
+  {
+   "person": 8,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.34236319999999976,
+   "prompt": 3514,
+   "tokens": 98,
+   "tps": 79.32853060417017
+  },
+  {
+   "person": 7,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.11014090000000033,
+   "prompt": 3480,
+   "tokens": 118,
+   "tps": 139.33239063657783
+  },
+  {
+   "person": 29,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.19313300000000164,
+   "prompt": 3499,
+   "tokens": 67,
+   "tps": 137.5567421561395
+  },
+  {
+   "person": 4,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.4482651999999998,
+   "prompt": 3570,
+   "tokens": 127,
+   "tps": 103.88057427489915
+  },
+  {
+   "person": 5,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.1022469000000001,
+   "prompt": 3394,
+   "tokens": 81,
+   "tps": 84.55086580086585
+  },
+  {
+   "person": 8,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.08956700000000092,
+   "prompt": 3630,
+   "tokens": 45,
+   "tps": 87.20331055477172
+  },
+  {
+   "person": 31,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.14279419999999846,
+   "prompt": 3514,
+   "tokens": 96,
+   "tps": 119.1430230472771
+  },
+  {
+   "person": 30,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 10.230458200000001,
+   "prompt": 3196,
+   "tokens": 220,
+   "tps": 65.76696853104612
+  },
+  {
+   "person": 27,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.1911278999999995,
+   "prompt": 3520,
+   "tokens": 98,
+   "tps": 101.78001707805734
+  },
+  {
+   "person": 24,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.14037910000000012,
+   "prompt": 3563,
+   "tokens": 116,
+   "tps": 105.70970277189222
+  },
+  {
+   "person": 7,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.09992900000000009,
+   "prompt": 3616,
+   "tokens": 80,
+   "tps": 126.39878657164904
+  },
+  {
+   "person": 29,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.10079830000000038,
+   "prompt": 3584,
+   "tokens": 61,
+   "tps": 105.92616275590208
+  },
+  {
+   "person": 5,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.11904150000000117,
+   "prompt": 3493,
+   "tokens": 49,
+   "tps": 104.73770079362835
+  },
+  {
+   "person": 17,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 11.1654412,
+   "prompt": 3266,
+   "tokens": 187,
+   "tps": 68.13738401533602
+  },
+  {
+   "person": 31,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.09645790000000125,
+   "prompt": 3628,
+   "tokens": 61,
+   "tps": 120.85095994938784
+  },
+  {
+   "person": 25,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 11.5897893,
+   "prompt": 3307,
+   "tokens": 219,
+   "tps": 88.065568289738
+  },
+  {
+   "person": 4,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.09294530000000123,
+   "prompt": 3715,
+   "tokens": 86,
+   "tps": 115.68981138885897
+  },
+  {
+   "person": 27,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.10944670000000042,
+   "prompt": 3636,
+   "tokens": 57,
+   "tps": 124.41447437994958
+  },
+  {
+   "person": 24,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.11040710000000035,
+   "prompt": 3697,
+   "tokens": 42,
+   "tps": 121.0901182193964
+  },
+  {
+   "person": 28,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 11.9506193,
+   "prompt": 3349,
+   "tokens": 220,
+   "tps": 95.28505197690814
+  },
+  {
+   "person": 30,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.10126379999999881,
+   "prompt": 3436,
+   "tokens": 87,
+   "tps": 143.33240167272254
+  },
+  {
+   "person": 17,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.09210049999999864,
+   "prompt": 3473,
+   "tokens": 59,
+   "tps": 196.23492839624203
+  },
+  {
+   "person": 25,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.09634840000000076,
+   "prompt": 3546,
+   "tokens": 72,
+   "tps": 184.36774457744636
+  },
+  {
+   "person": 30,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.13333679999999912,
+   "prompt": 3541,
+   "tokens": 47,
+   "tps": 205.38666719055118
+  },
+  {
+   "person": 17,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.1153773999999994,
+   "prompt": 3550,
+   "tokens": 52,
+   "tps": 218.3293948422886
+  },
+  {
+   "person": 28,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.06972659999999996,
+   "prompt": 3589,
+   "tokens": 90,
+   "tps": 177.50047815437847
+  },
+  {
+   "person": 25,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.07860820000000059,
+   "prompt": 3636,
+   "tokens": 63,
+   "tps": 316.3310496272399
+  },
+  {
+   "person": 28,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.05589789999999994,
+   "prompt": 3697,
+   "tokens": 86,
+   "tps": 331.7720530835299
+  }
+ ]
+}

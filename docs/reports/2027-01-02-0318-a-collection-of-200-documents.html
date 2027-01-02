@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>200 documents in LOL Chat: name the collection, do not attach it</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 03:18 · <a href="index.html">all the reports</a></p>
+<h1>200 documents in LOL Chat: name the collection, do not attach it</h1>
+<p class="lead">You asked for very large collections. They already work, without any change: write the name of the collection in the question, and do not attach it. 19 answers of 20 are right. Attached with #, 200 documents are too big and LOL Chat shows an error.</p>
+</header>
+<main>
+<h2>The test</h2>
+<p>One collection of 200 public documents, and 20 difficult questions in French: some need two documents, some use other words than the text, and six have no answer in the documents. Each was asked once in the real client. Qwen4 answered, on your Spark.</p>
+<table>
+<tr><th>The collection is</th><th>Right answers</th><th>Usual time</th></tr>
+<tr><td>Attached with #, as today</td><td>It fails: too big (three tries)</td><td></td></tr>
+<tr><td><b>Not attached, its name in the question</b></td><td><b>19 of 20</b></td><td>13 seconds</td></tr>
+<tr><td>Attached, with the search of a small farm</td><td>20 of 20</td><td>5 seconds</td></tr>
+</table>
+
+<h2>What to do with a big collection</h2>
+<p>Start a new chat and write, for example: <i>Dans ma collection « Dossier de l’école » : est-ce que j’ai le droit d’écrire à ma famille avec mon adresse du travail ?</i> The model looks in the documents by itself. It named the right one for 13 of the 14 questions that have an answer.</p>
+<figure><img src="assets/2027-01-02/collection-named.webp" alt="LOL Chat: an answer that names the document it comes from after each sentence"><figcaption>The right document of the 200, found with only the name of the collection in the question.</figcaption></figure>
+<p>The one wrong answer: the model saw the right document in its search, did not open it, and said that the figure was not there.</p>
+
+<h2>What a person sees when it is too big</h2>
+<figure><img src="assets/2027-01-02/collection-too-big.webp" alt="LOL Chat: a long technical error in English"><figcaption>200 documents attached with #. The error does not say what to do.</figcaption></figure>
+<p>I added a line on this error in the tutorial <i>Keep documents for every chat</i>. The farm could also say it in plain words, in place of this error. That is not built: it needs your yes.</p>
+
+<h2>What this decides</h2>
+<ul>
+<li><b>Your choice of whole documents stays.</b> I had written before the test that the named collection would be enough with 16 right answers of 20.</li>
+<li><b>The small model that sorts the passages is not built.</b> It would correct nothing here.</li>
+</ul>
+
+<h2>Not tried</h2>
+<ul>
+<li>A real small farm: I do not know if it has enough room for these questions.</li>
+<li>The other models, and a whole class asking at once.</li>
+</ul>
+</main>
+</body>
+</html>

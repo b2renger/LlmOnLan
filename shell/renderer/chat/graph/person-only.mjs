@@ -1,7 +1,9 @@
 // @ts-check
 // What only a person chooses on a box. Two doors read this file: a model never sets these through
-// the MCP tools (computer/mcp-tools.mjs), and a graph that came from a file lists them once before
-// its first run (owner 2026-11-06; computer/host.mjs `start`). PURE: no DOM, no strings.
+// the MCP tools (computer/mcp-tools.mjs), and a graph that came from a file lists once, before its
+// first run, what it reaches with them (SHOWN below; owner 2026-11-06; computer/host.mjs `start`).
+// Listen and a Watch box's two are not in that list: an import turns Listen off, and a picture to
+// follow and a length reach nothing. PURE: no DOM, no strings.
 
 /** Per box type, the settings only a person may set. */
 export const PERSON_ONLY = Object.freeze({
@@ -9,6 +11,8 @@ export const PERSON_ONLY = Object.freeze({
   send: ['serialPort', 'serialLabel'], receive: ['serialPort', 'serialLabel'],
   // The home (docs/HOME_ASSISTANT.md): which devices a Home box reads, and the device, action and details of a Home command.
   home: ['entities', 'names'], 'home-command': ['entity', 'name', 'action', 'data'],
+  // A file of theirs, and a length they measure with a ruler.
+  watch: ['dataUrl', 'mm'],
 });
 
 /** PURE: a model's settings for a box of `type`, without what only a person may set. @param {string} type @param {any} settings */
@@ -25,7 +29,7 @@ export function modelSettings(type, settings) {
 /** @param {any} s the board a box talks to, when it talks over USB */
 const board = (s) => (s.transport === 'serial' ? [s.serialLabel, s.serialPort].filter(Boolean).join(' · ') : '');
 
-/** What each box would reach. Listen is not here: an imported Sound box always opens with it off. */
+/** What each box would reach. */
 const SHOWN = /** @type {Record<string, (s: any) => any>} */ ({
   fetch: (s) => s.url,
   opendata: (s) => s.link,

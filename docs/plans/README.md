@@ -74,7 +74,7 @@ file stays the whole list.
 ## 1. Now
 
 **For v0.2.39: p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), approved by the owner 2027-01-01, 21:59). Step 1, the project's own copy, is built: 10 pages of 10 use it with Qwen4, 10 of 10 with Muse Glimmer.
-Step 2, a check that says when a drawing is given a value that is not a number, is being built.
+Step 2, the check that says when a drawing is given a value that is not a number, is built too: the five silent sketches are named, and nothing is said of 553 other pages.
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
@@ -100,18 +100,18 @@ Step 2, a check that says when a drawing is given a value that is not a number, 
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **The release of Saturday 2 January: client v0.2.39 and farm v0.0.75** (the owner, 2027-01-01 21:59: *"put as many things (tested) in the release as you can … before sunday"*; [DECISIONS](../sessions/DECISIONS.md)). Everything joins `main`; it is **frozen at 12:00 that day**, and every check then runs on that exact commit.
-   1. **In `main` already:** what v0.2.39 was on 1 January (tutorials 63 to 71, all its corrections), what was called v0.2.40 (an arrow, a circle and a title that shines in the seven drawn styles; a hand; *Share on the LAN* at a fixed address; the words for the Unreal Editor's *Instructions*; four vision graphs; *Export as an app…*; Muse Glimmer asked in words), and the farm's part (Word, Excel, PowerPoint and PDF tables read; three models for Strata; Glimmer's forced forms written in words at the gate; *Leave room for other programs*), a folder of documents for LOL Vibe and LOL Computer (tutorial 75), LOL Chat's notes and workspace for the two agents, off at first ([EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4), *Show me* and *Ask* in the Docs, Cline in both documentations (76) and a longer wait for it on a full farm, and the corrections of the three reviews of 1 January on the documents, the export and the farm's reader.
-   2. **Being built or finished, each joins when its checks pass:** Strata 0.2.49 and the review's corrections of its panel (`strata-room`); p5 inside a project, and its page looked at ([VIBE_P5_PLAN](VIBE_P5_PLAN.md)); the review's corrections on the films (`fix-films`);
-      the example for the Quest 3 used with the hands (`quest-hands`); if they are whole by then, printed tags and a poster followed ([TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md) steps 1 and 2), which also need the owner's yes to a sentence and to the publication of their file.
-   3. **Measured tonight:** Strata's three models on the card; Inkling-2-Mini beside Blender; Basalt's correction of 30 December with a class of 32; Mistral 5 Nano on one Spark, at night (its forced forms: 72 right of 72, so no correction is needed for it); a PDF's tables and a layout program's PDF asked in LOL Chat itself; a very large collection of documents.
+   1. **In `main` already:** what v0.2.39 was on 1 January (tutorials 63 to 71, all its corrections), what was called v0.2.40 (an arrow, a circle and a title that shines in the seven drawn styles; a hand; *Share on the LAN* at a fixed address; the words for the Unreal Editor's *Instructions*; four vision graphs; *Export as an app…*; Muse Glimmer asked in words), and the farm's part (Word, Excel, PowerPoint and PDF tables read; three models for Strata; Glimmer's forced forms written in words at the gate; *Leave room for other programs*), a folder of documents for LOL Vibe and LOL Computer (tutorial 75), LOL Chat's notes and workspace for the two agents, off at first ([EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4), *Show me* and *Ask* in the Docs, Cline in both documentations (76) and a longer wait for it on a full farm, p5.js inside a LOL Vibe project and its page looked at ([VIBE_P5_PLAN](VIBE_P5_PLAN.md)), a scene for the Quest 3 taken in the hands (71), and the corrections of the reviews of 1 January on the documents, the export, the films and the farm's reader.
+   2. **Being built or finished, each joins when its checks pass:** Strata 0.2.49 and the review's corrections of its panel (`strata-room`);
+      if they are whole by then, printed tags and a poster followed ([TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md) steps 1 and 2), which also need the owner's yes to a sentence and to the publication of their file.
+   3. **Measured tonight:** Strata's three models on the card; Inkling-2-Mini with room for Blender (done: no faster than Qwen4 there, and blind: not taken, RESULTS); Basalt's correction of 30 December with a class of 32 (done: it makes a class wait, the pin stays); Mistral 5 Nano on one Spark, at night (its forced forms: 72 right of 72, so no correction is needed for it); a PDF's tables and a layout program's PDF asked in LOL Chat itself; a very large collection of documents.
    4. **The checks on the frozen commit:** units and lint, the whole harness with the graphics card, the packed client with a data folder of v0.2.38, GitHub's Mac whole, the whole farm suite. **The rule, unchanged:** a red whose cause is in the product blocks. A red shown to be in the test does not, if that scenario then passes 20 times of 20 through `mac-one` on the same commit. A red whose cause is not found blocks. The whole run is not started again to have a green one.
-   5. **After the release:** the export tried with Ollama on a computer without LlmOnLan (HUMAN_TESTS, 73); ~~the second run on LOL Vibe's agent and its pages~~ done on 2 January: 7 pages fewer of 40, the rule asked for 8, so the window is not shipped ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md), question 2: two smaller things to choose); **one real shot with a card** on a ComfyQ machine; the eight requests to Blender, Twinmotion and Unreal that need the card, with Muse; **spark-59f9's key** on 4 January, with the owner beside it.
+   5. **After the release:** the export tried with Ollama on a computer without LlmOnLan (HUMAN_TESTS, 73); ~~the second run on LOL Vibe's agent and its pages~~ done on 2 January: 7 pages fewer of 40, the rule asked for 8, so the window is not shipped ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md), question 2: two smaller things to choose); **one real shot with a card** on a ComfyQ machine; the eight requests to Blender, Twinmotion and Unreal that need the card, with Muse (asked of Qwen4 and Nano in the night of 2 January: 19 and 18 of 24); **spark-59f9's key** on 4 January, with the owner beside it.
    6. **Rare, filed, the cause not found:** a film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked. To be asked 60 times on GitHub's Macs.
 
 **The farm release after v0.0.72:**
-   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73.** The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
+   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73;** steps 2 and 3 are on `main` for Strata (2027-01-02, farm-v0.0.75): General and Code run with Strata where Basalt can't. The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: released in farm-v0.0.73. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
-   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 to 3: released in farm-v0.0.73, measured behind a real farm on this computer's card, used as one of 8 and of 12 GB ([RESULTS](../spike/RESULTS.md)); step 4, the context the operator's choice, in farm-v0.0.74. Since then, not released: **a choice of three models**, Qwen4, Mistral 5 Nano and Muse Glimmer 1.5 30B (the owner, 2027-01-01 19:03). Left: the two new ones measured, and a real small card.
+   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 to 3: released in farm-v0.0.73, measured behind a real farm on this computer's card, used as one of 8 and of 12 GB ([RESULTS](../spike/RESULTS.md)); step 4, the context the operator's choice, in farm-v0.0.74. Since then, not released: **a choice of three models**, Qwen4, Mistral 5 Nano and Muse Glimmer 1.5 30B (the owner, 2027-01-01 19:03), measured on 2027-01-02 on this computer's card held to 24, 16, 12 and 8 GB, and **room left for other programs**. Left: a real small card with the two new ones.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
    5. ~~LiteLLM dies or `lol up` is killed, and Basalt keeps the graphics card (Linux)~~: repaired 2026-12-31, on `main`; ten minutes on a Spark are in HUMAN_TESTS.
    6. ~~The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*)~~: both given on 2026-12-31 (14:40 and 12:23).
@@ -278,7 +278,7 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
   farm-v0.0.63 ([SESSION_REVIEW_2026-12-08](../reviews/SESSION_REVIEW_2026-12-08.md)).
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (approved by the owner
   2026-12-08 09:58). `shader-art`, `threejs`, `slides`, `computer-box` and `devices` built and kept, 2026-12-08 to
-  12-14 (RESULTS; the plan). `webxr-quest` built 2026-12-31 and kept (not released); **left: the owner's headset test** (HUMAN_TESTS 71) and question 7. Seen, not built:
+  12-14 (RESULTS; the plan). `webxr-quest` built 2026-12-31 and kept (not released); its finished scene to take in one's hands, and the short one the agent starts from, 2027-01-01, for v0.2.39; **left: the owner's headset test** (HUMAN_TESTS 71) and question 7. Seen, not built:
   `shader-art`'s trimmed library has no `vec2` hash. **S** each. LOL Vibe.
 - ~~**[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md):** a page's errors after a reply, fixed on a click~~
   2026-12-08, released in v0.2.28.
@@ -291,6 +291,11 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
   released in v0.2.28 and farm-v0.0.63.
 
 ## 2. Next — the most value for the office
+
+**Open WebUI's scheduled automations fail in our client** (found 2027-01-02 in the real client, Open WebUI 0.14.3, on Windows; older than v0.2.39): *"Every Monday at 9…"*,
+in LOL Chat or through its Automations, ends in *Invalid RRULE: Error during worker process initialization*. The process that checks the schedule loads our `sidecar/launcher.py` again, which calls `app()` with no
+`if __name__ == "__main__":`, so it tries to start the server a second time. With the line added in a copy, the two schedules tried were accepted. **Two lines, with the next build of the sidecar** (a new pin, or `BUNDLE_REV` raised):
+it reaches nobody without a new download of the chat engine, so it was not put in v0.2.39 at the last minute. Then: one schedule accepted **and run** by the built sidecar on Windows and on a Mac. **S**.
 
 **Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
@@ -447,6 +452,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
   already knows what fits (`farm/src/capacity/scenarios.js` `recommend`).
   **Approved 2026-12-30, steps 0 to 2 built: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
+- **Pictures written inside a text** (the second reading of the *Watch* box, 2027-01-02; the same in v0.2.38):
+  - base64 in the middle of a text goes to the model with it: a page with `<img src="data:…">`, a sketch with a picture as a constant (`shell/renderer/chat/computer/mcp-tools.mjs:42` `held` takes only a text that is a picture
+    from its first character). A plain placeholder would destroy the picture when the model writes the code back. Sure only if each has a number, and the box puts the bytes back where the model wrote that number, or refuses when one is missing;
+  - a published graph's answer to a chat gives the whole base64 of a picture that a box returns as text or inside an object, 24,033 characters in the reader's try (`shell/renderer/chat/graph/publish.mjs:193` `heldText`).
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run~~ 2026-12-18 (`f6f3113c`);

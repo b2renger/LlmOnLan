@@ -84,6 +84,10 @@ export default (test) => {
     const types = JSON.parse((await tool('list_box_types')).text); const of = (t) => types.find((x) => x.type === t).settings;
     assert.equal(of('collect'), 'mode, template, separator');
     assert.ok(!/url/.test(of('fetch')), 'what only a person sets is not offered');
+    // Nor the two settings of its later jobs, which a version may not have: a picture of theirs, and a length they measure.
+    assert.equal(of('watch'), 'job, mirror');
+    const eye = JSON.parse((await tool('add_box', { type: 'watch', settings: { job: 'body', dataUrl: 'data:image/png;base64,AAAA', mm: 80 } })).text);
+    assert.deepEqual([eye.left_for_a_person, now().doc.parts.at(-1).settings], [['dataUrl', 'mm'], { job: 'body' }]);
     for (const x of types) assert.equal(typeof x.settings, 'string', x.type);
   }));
 
@@ -108,6 +112,32 @@ export default (test) => {
     await tool('set_box', { id: 'a', settings: { ...box, name: 'other.jpg' } });
     const kept = now().doc.parts[0].settings;
     assert.deepEqual([kept.dataUrl === photo, kept.pages[0].text === book, kept.name], [true, true, 'other.jpg']);
+  }));
+
+  test('a Watch box shows a model what its job uses: no size of a tag nor picture to follow where it looks for hands, and nothing is said of them when it writes the settings back', () => withGraph(async (tool, now) => {
+    const box = now().doc.parts[1], both = { mirror: true, mm: 50, dataUrl: 'data:image/png;base64,AAAA' }; box.type = 'watch';
+    const shown = async (/** @type {any} */ s) => { now().doc.parts[1].settings = s; return JSON.parse((await tool('read_graph')).text).boxes[1].settings; };
+    const hands = await shown({ job: 'hands', ...both, dataUrl: '' });
+    assert.deepEqual([hands, await shown({ job: 'tags', ...both }), await shown({ job: 'picture', ...both })],
+      [{ job: 'hands', mirror: true }, { job: 'tags', mirror: true, mm: 50 }, { job: 'picture', mirror: true, dataUrl: '(a picture, 1 KB: it stays in the box)' }]);
+    await shown({ job: 'hands', ...both });
+    assert.deepEqual(JSON.parse((await tool('set_box', { id: 'b', settings: { ...hands, mirror: false } })).text), { id: 'b', settings: { job: 'hands', mirror: false } });
+  }));
+
+  test('a setting or a value that is a picture, a sound, a video or a file is told by its kind and size, however small; the words written back change nothing', () => withGraph(async (tool, now) => {
+    const B = 'QUJD'.repeat(20), small = { a: `data:image/png;base64,${B}`, b: `data:audio/wav;base64,${B}`, c: `data:video/mp4;base64,${B}`, d: `data:application/pdf;base64,${B}`, e: `data:image/svg+xml,<svg>${B}</svg>` };
+    const [, box] = now().doc.parts; box.settings = { ...small, list: [small], note: 'data: is a word' }; box.value = { kind: 'list', data: [{ kind: 'image', data: { dataUrl: small.a, name: 'x' } }] };
+    now().doc.parts[2].value = { kind: 'text', data: small.b };
+    const read = await tool('read_graph'), told = JSON.parse(read.text).boxes[1].settings;
+    assert.ok(!read.text.includes('QUJD'), read.text.slice(0, 3000));
+    const words = ['a picture', 'a sound', 'a video', 'a file', 'a picture'].map((x) => `(${x}, 1 KB: it stays in the box)`);
+    assert.deepEqual([['a', 'b', 'c', 'd', 'e'].map((k) => told[k]), told.list[0].c, told.note], [words, words[2], 'data: is a word']);
+    await tool('set_box', { id: 'b', settings: { ...told, note: 'new' } });
+    const kept = now().doc.parts[1].settings;
+    assert.deepEqual([kept.a, kept.c, kept.list[0].d, kept.note], [small.a, small.c, small.d, 'new']);
+    // In the middle of a text it stays, and goes out: cut there, a page that the model writes back would lose its picture.
+    const page = `<p>One</p><img src="${small.a}">`; kept.note = page;
+    assert.equal(JSON.parse((await tool('read_graph')).text).boxes[1].settings.note, page);
   }));
 
   test('run_graph answers before Open WebUI stops listening (300 s), and says the graph goes on', () => withGraph(async (tool) => {

@@ -1,0 +1,441 @@
+[
+ {
+  "task": "title",
+  "chat": 0,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 134,
+  "thought": 334,
+  "seconds": 4.6,
+  "got": "Gare Nocturne et Matériaux",
+  "said": "{ \"title\": \"Gare Nocturne et Matériaux\" }"
+ },
+ {
+  "task": "title",
+  "chat": 1,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 99,
+  "thought": 287,
+  "seconds": 3.3,
+  "got": "CMYK vs RGB",
+  "said": "{\"title\": \"CMYK vs RGB\"}"
+ },
+ {
+  "task": "title",
+  "chat": 2,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 81,
+  "thought": 260,
+  "seconds": 2.3,
+  "got": "Erreur ledPin Arduino",
+  "said": "{\"title\": \"Erreur ledPin Arduino\"}"
+ },
+ {
+  "task": "title",
+  "chat": 3,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 45,
+  "thought": 129,
+  "seconds": 1.6,
+  "got": "Chair Design Workshop",
+  "said": "{ \"title\": \"Chair Design Workshop\" }"
+ },
+ {
+  "task": "title",
+  "chat": 4,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 94,
+  "thought": 258,
+  "seconds": 2.8,
+  "got": "Portes Ouvertes Écoles d'Art",
+  "said": "{\"title\": \"Portes Ouvertes Écoles d'Art\"}"
+ },
+ {
+  "task": "title",
+  "chat": 5,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 85,
+  "thought": 282,
+  "seconds": 2.3,
+  "got": "Winter Lighthouse Poem",
+  "said": "{\"title\": \"Winter Lighthouse Poem\"}"
+ },
+ {
+  "task": "title",
+  "chat": 6,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 100,
+  "thought": 300,
+  "seconds": 3.2,
+  "got": "Palette pour Affiche",
+  "said": "{ \"title\": \"Palette pour Affiche\" }"
+ },
+ {
+  "task": "title",
+  "chat": 7,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 91,
+  "thought": 252,
+  "seconds": 2.2,
+  "got": "Compasso d'Oro Lamp",
+  "said": "{ \"title\": \"Compasso d'Oro Lamp\" }"
+ },
+ {
+  "task": "tags",
+  "chat": 0,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 191,
+  "thought": 719,
+  "seconds": 6.2,
+  "got": [
+   "General"
+  ],
+  "said": "{\"tags\": [\"General\"]}"
+ },
+ {
+  "task": "tags",
+  "chat": 1,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 74,
+  "thought": 247,
+  "seconds": 2.3,
+  "got": [
+   "General"
+  ],
+  "said": "{\"tags\": [\"General\"]}"
+ },
+ {
+  "task": "tags",
+  "chat": 2,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 168,
+  "thought": 514,
+  "seconds": 5.2,
+  "got": [
+   "Technologie",
+   "Informatique",
+   "Arduino",
+   "Programmation",
+   "Débogage"
+  ],
+  "said": "{ \"tags\": [\"Technologie\", \"Informatique\", \"Arduino\", \"Programmation\", \"Débogage\"] }"
+ },
+ {
+  "task": "tags",
+  "chat": 3,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 164,
+  "thought": 555,
+  "seconds": 3.8,
+  "got": [
+   "Education",
+   "Arts",
+   "Furniture Design",
+   "Workshop Planning",
+   "Industrial Design"
+  ],
+  "said": "{ \"tags\": [\"Education\", \"Arts\", \"Furniture Design\", \"Workshop Planning\", \"Industrial Design\"] }"
+ },
+ {
+  "task": "tags",
+  "chat": 4,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 106,
+  "thought": 397,
+  "seconds": 3.0,
+  "got": [
+   "General"
+  ],
+  "said": "{\"tags\": [\"General\"]}"
+ },
+ {
+  "task": "tags",
+  "chat": 5,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 71,
+  "thought": 204,
+  "seconds": 1.6,
+  "got": [
+   "General"
+  ],
+  "said": "{ \"tags\": [\"General\"] }"
+ },
+ {
+  "task": "tags",
+  "chat": 6,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 104,
+  "thought": 349,
+  "seconds": 3.0,
+  "got": [
+   "General"
+  ],
+  "said": "{ \"tags\": [\"General\"] }"
+ },
+ {
+  "task": "tags",
+  "chat": 7,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 84,
+  "thought": 254,
+  "seconds": 2.0,
+  "got": [
+   "General"
+  ],
+  "said": "{ \"tags\": [\"General\"] }"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 0,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 210,
+  "thought": 460,
+  "seconds": 8.9,
+  "got": [
+   "Compte les mots et ajuste le texte pour faire exactement 120 mots.",
+   "Rends la description plus sensorielle, avec plus d’odeurs, de sons et de textures.",
+   "Donne-moi une version plus courte, adaptée à une consigne d’exercice en atelier.",
+   "Ajoute des exemples concrets de matières à observer : verre, métal, béton, bois, papier.",
+   "Réécris-le avec un ton plus poétique mais toujours pédagogique pour des étudiants en design."
+  ],
+  "said": "{ \"follow_ups\": [\"Compte les mots et ajuste le texte pour faire exactement 120 mots.\", \"Rends la description plus sensorielle, avec plus d’odeurs, de sons et de textures.\", \"Donne-moi une version plus courte, adaptée à une consigne d’exercice en atelier.\", \"Ajoute des exemples concrets de matières à"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 1,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 120,
+  "thought": 221,
+  "seconds": 5.0,
+  "got": [
+   "What resolution and file format should I use for the print?",
+   "How do I check which of my colors won't print well?",
+   "Can you convert my design guide from RGB to CMYK values?",
+   "What bleed and trim size should I set up for an A2 poster?"
+  ],
+  "said": "{ \"follow_ups\": [\"What resolution and file format should I use for the print?\", \"How do I check which of my colors won't print well?\", \"Can you convert my design guide from RGB to CMYK values?\", \"What bleed and trim size should I set up for an A2 poster?\"] }"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 2,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 140,
+  "thought": 241,
+  "seconds": 6.2,
+  "got": [
+   "Je l'ai déclaré en haut mais j'ai toujours l'erreur, voici mon code complet",
+   "Comment faire clignoter la LED sur une autre broche que 13 ?",
+   "Peux-tu me corriger ce programme complet ?",
+   "Quelle est la différence entre ledPin et LED_BUILTIN ?",
+   "Ajoute un capteur ou un bouton qui contrôle la LED"
+  ],
+  "said": "{\"follow_ups\": [\"Je l'ai déclaré en haut mais j'ai toujours l'erreur, voici mon code complet\", \"Comment faire clignoter la LED sur une autre broche que 13 ?\", \"Peux-tu me corriger ce programme complet ?\", \"Quelle est la différence entre ledPin et LED_BUILTIN ?\", \"Ajoute un capteur ou un bouton qui c"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 3,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 139,
+  "thought": 193,
+  "seconds": 5.7,
+  "got": [
+   "Add exact timings for each day and a minute-by-minute schedule for Day 2.",
+   "Make a materials and budget list for 30 students, with quantities and costs.",
+   "Add a rubric for grading the final joint, poster, and presentation.",
+   "Turn this into a one-page handout I can give to the students on Day 1.",
+   "What should I do if I only have one room, not two?"
+  ],
+  "said": "{\"follow_ups\": [\"Add exact timings for each day and a minute-by-minute schedule for Day 2.\", \"Make a materials and budget list for 30 students, with quantities and costs.\", \"Add a rubric for grading the final joint, poster, and presentation.\", \"Turn this into a one-page handout I can give to the stu"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 4,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 207,
+  "thought": 374,
+  "seconds": 9.0,
+  "got": [
+   "Peux-tu me faire une liste des principales écoles d'art en France à surveiller pour leurs portes ouvertes ?",
+   "Quelles étaient les dates en 2026 pour te baser sur un calendrier prévisionnel 2027 ?",
+   "Je vise les écoles supérieures d'art publiques, focus sur celles en Île-de-France ?",
+   "Fais-moi un tableau avec école, ville, période habituelle et lien officiel à consulter",
+   "Y a-t-il un site central qui regroupe toutes les portes ouvertes d'art chaque année ?"
+  ],
+  "said": "{\"follow_ups\": [\"Peux-tu me faire une liste des principales écoles d'art en France à surveiller pour leurs portes ouvertes ?\", \"Quelles étaient les dates en 2026 pour te baser sur un calendrier prévisionnel 2027 ?\", \"Je vise les écoles supérieures d'art publiques, focus sur celles en Île-de-France ?"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 5,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 142,
+  "thought": 233,
+  "seconds": 5.2,
+  "got": [
+   "Make it longer and more melancholic, keep the keeper imagery.",
+   "Rewrite it in a free verse style without rhymes.",
+   "Now write a follow-up stanza about spring returning to the lighthouse.",
+   "Give me a title and a shorter version for a caption.",
+   "Write a second poem, this time from the shipwrecked sailor's perspective."
+  ],
+  "said": "{ \"follow_ups\": [\"Make it longer and more melancholic, keep the keeper imagery.\", \"Rewrite it in a free verse style without rhymes.\", \"Now write a follow-up stanza about spring returning to the lighthouse.\", \"Give me a title and a shorter version for a caption.\", \"Write a second poem, this time from"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 6,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 160,
+  "thought": 322,
+  "seconds": 6.1,
+  "got": [
+   "Donne-moi un exemple de mise en page avec ces proportions",
+   "Quelle typographie utiliser avec le bleu et le jaune ?",
+   "Comment les utiliser si je veux un fond bleu foncé ?",
+   "Fais-moi 3 variantes de hiérarchie titre / texte / accent",
+   "Est-ce que le jaune passe en impression sur papier crème ?"
+  ],
+  "said": "{ \"follow_ups\": [\"Donne-moi un exemple de mise en page avec ces proportions\", \"Quelle typographie utiliser avec le bleu et le jaune ?\", \"Comment les utiliser si je veux un fond bleu foncé ?\", \"Fais-moi 3 variantes de hiérarchie titre / texte / accent\", \"Est-ce que le jaune passe en impression sur pa"
+ },
+ {
+  "task": "follow_ups",
+  "chat": 7,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 251,
+  "thought": 607,
+  "seconds": 7.8,
+  "got": [
+   "Try again — check the ADI site and give me the most recent lamp winner and the jury's reason.",
+   "List all Compasso d'Oro winners that were lamps, newest first.",
+   "Which lamp won in the last edition, 2024 or 2025?",
+   "If you can't verify the latest one, what do you know for certain about recent winners?",
+   "Give me the designer and the official citation for that lamp."
+  ],
+  "said": "{\"follow_ups\": [\"Try again — check the ADI site and give me the most recent lamp winner and the jury's reason.\", \"List all Compasso d'Oro winners that were lamps, newest first.\", \"Which lamp won in the last edition, 2024 or 2025?\", \"If you can't verify the latest one, what do you know for certain ab"
+ },
+ {
+  "task": "queries",
+  "chat": 0,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 136,
+  "thought": 657,
+  "seconds": 5.0,
+  "got": [],
+  "said": "{\"queries\": []}"
+ },
+ {
+  "task": "queries",
+  "chat": 1,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 136,
+  "thought": 604,
+  "seconds": 3.4,
+  "got": [],
+  "said": "{\"queries\": []}"
+ },
+ {
+  "task": "queries",
+  "chat": 2,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 206,
+  "thought": 980,
+  "seconds": 6.9,
+  "got": [],
+  "said": "{\"queries\": []}"
+ },
+ {
+  "task": "queries",
+  "chat": 3,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 73,
+  "thought": 162,
+  "seconds": 2.5,
+  "got": [
+   "three-day chair design workshop curriculum",
+   "chair design workshop activities for students",
+   "furniture design workshop planning 30 students"
+  ],
+  "said": "{\"queries\": [\"three-day chair design workshop curriculum\", \"chair design workshop activities for students\", \"furniture design workshop planning 30 students\"]}"
+ },
+ {
+  "task": "queries",
+  "chat": 4,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 105,
+  "thought": 228,
+  "seconds": 2.9,
+  "got": [
+   "portes ouvertes écoles d'art France 2027 dates",
+   "jours portes ouvertes écoles artistiques 2027 France calendrier",
+   "portes ouvertes écoles d'art 2027 Beaux-Arts inscriptions"
+  ],
+  "said": "{\"queries\": [\"portes ouvertes écoles d'art France 2027 dates\", \"jours portes ouvertes écoles artistiques 2027 France calendrier\", \"portes ouvertes écoles d'art 2027 Beaux-Arts inscriptions\"]}"
+ },
+ {
+  "task": "queries",
+  "chat": 5,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 78,
+  "thought": 361,
+  "seconds": 2.2,
+  "got": [],
+  "said": "{\"queries\": []}"
+ },
+ {
+  "task": "queries",
+  "chat": 6,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 182,
+  "thought": 607,
+  "seconds": 5.8,
+  "got": [
+   "utiliser couleurs bleu marine jaune doré beige affiche",
+   "palette #1F3A5F #E8C547 #F4F1EA design affiche",
+   "conseils combinaison couleurs affiche graphisme"
+  ],
+  "said": "{\"queries\": [\"utiliser couleurs bleu marine jaune doré beige affiche\", \"palette #1F3A5F #E8C547 #F4F1EA design affiche\", \"conseils combinaison couleurs affiche graphisme\"]}"
+ },
+ {
+  "task": "queries",
+  "chat": 7,
+  "verdict": "usable",
+  "end": "stop",
+  "tokens": 114,
+  "thought": 278,
+  "seconds": 2.7,
+  "got": [
+   "last Compasso d'Oro winner lamp",
+   "Compasso d'Oro award lamp most recent winner reason",
+   "ADI Compasso d'Oro 2024 2025 lamp design winner"
+  ],
+  "said": "{\"queries\": [\"last Compasso d'Oro winner lamp\", \"Compasso d'Oro award lamp most recent winner reason\", \"ADI Compasso d'Oro 2024 2025 lamp design winner\"]}"
+ }
+]

@@ -939,7 +939,7 @@ export function createStudio(deps: StudioDeps) {
         if (!t) return { ok: false, text: 'the reply is over.' };
         const not = t.plan ? 'planning: nothing is changed until the person approves the plan.'
             : t.kept ? '' : 'LlmOnLan could not write the project\'s history before this reply, so nothing is moved or deleted in it. Tell the person.';
-        return recorded(t.dir, () => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted }));
+        return recorded(t.dir, () => agentFiles(t.dir, args, { rel: (p) => relPath(p, t.dir), not, stopped: () => t.over.signal.aborted, skills: skillsOf() }));
     }
 
     /** "Let the agent run commands" (AGENT_COMMANDS_PLAN step 2): the question and the run are this one function, and nothing else runs a command. The
@@ -1781,6 +1781,8 @@ export const FILES_JS = askTool('the tool "files" of the coding agent', {
     timeoutMs: 120000,
 });
 
+/** Without it the agent, asked to add a line to a note, looked for the note as a file; told only that a note can be read, it made a file and called it the note (EXPLORE_DOCUMENTS_PLAN, step 4). */
+const ONLY_READ = 'When the person speaks of their notes, their documents or their knowledge, look here first. What is in LOL Chat can only be read: asked to write, change or delete a note, say that no tool of yours can (a file of the project is no note of theirs), and give the words for the person to put in themselves. ';
 /** The person's documents (EXPLORE_DOCUMENTS_PLAN steps 1 and 4): loaded only for a project that may look in a folder of theirs, or in LOL Chat's notes and workspace. documents.ts answers; a document is named
  *  by its number. Without LOL Chat the words are those the plan's benches were run with (test/chat/unit/studio.test.mjs). */
 export const documentsJs = ({ folder, chat }: { folder: boolean; chat: boolean }): Record<string, string> => ({
@@ -1788,8 +1790,8 @@ export const documentsJs = ({ folder, chat }: { folder: boolean; chat: boolean }
         name: 'search_documents',
         description: (folder || !chat ? 'Search the person\'s own folder of documents by words, in French or in English; accents, capitals and plurals do not matter. That folder is not in the project: glob, grep and read do not see it. '
             + 'Gives the best passages, each with the number and the name of its document, its own number, and the headings above it. It knows no synonyms: if the answer is not there, search again with other words that the document itself could use. Without query: the list of the documents. '
-                + (chat ? 'It searches the person\'s notes and workspace in LOL Chat at the same time: "(LOL Chat, note)" or "(LOL Chat, workspace)" after a name says so. In those notes accents and plurals count: search again with one word, as the note would write it. ' : '')
-            : 'Search the person\'s own notes, and the documents of their workspace, in LOL Chat, by words, in French or in English. They are not in the project: glob, grep and read do not see them. '
+                + (chat ? 'It searches the person\'s notes and workspace in LOL Chat at the same time: "(LOL Chat, note)" or "(LOL Chat, workspace)" after a name says so. In those notes accents and plurals count: search again with one word, as the note would write it. ' + ONLY_READ : '')
+            : 'Search the person\'s own notes, and the documents of their workspace, in LOL Chat, by words, in French or in English. They are not in the project: glob, grep and read do not see them. ' + ONLY_READ
                 + 'Gives the notes that hold the words, and the passages of the workspace nearest to them, each with the number and the name of its document. In the notes accents and plurals count: if the answer is not there, search again with one word, as the note would write it. Without query: the list of the notes and documents. ')
             + 'Say in your answer which document each fact comes from, by its name, and its page if it has one; if the documents do not say it, say so.',
         parameters: { type: 'object', additionalProperties: false, properties: {

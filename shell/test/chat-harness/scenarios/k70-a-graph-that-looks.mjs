@@ -4,7 +4,8 @@
 // things on a table, a figure of sticks for a body (nobody is filmed in these tests).
 //   - Without more, the models are stand-ins of a few lines that read that drawing, where the real ones run (as k55-watch).
 //   - With LOL_SENSES_DIR (as k56-watch-real) each graph is looked at once more, with the real models on the processor and
-//     the drawings of test/docs-pictures/files. Without it those two say so and check nothing.
+//     the drawings of test/docs-pictures/files. LOL_SENSES_DIR=release downloads the files from our published release, as a
+//     client does. Without it those two say so and check nothing.
 // LOL_K70_SHOTS=<folder>: the pictures of the real look, at twice the size, for a page or a tutorial.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -61,6 +62,7 @@ exports.PoseLandmarker = { createFromOptions: async function () {
 
 /** The models' files over http: the stand-ins with their sums, or the real ones, and the client told to ask there. @param {any} h @param {boolean} real */
 async function serve(h, real) {
+    if (real && DIR === 'release') { fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), '{}'); return { close() {} }; }
     /** @type {Record<string, Buffer>} */ const files = {
         'mediapipe-0.10.35.cjs': Buffer.from(POSE), 'mediapipe-0.10.35-wasm.js': Buffer.from('var ModuleFactory = async function () { return {}; };'),
         'mediapipe-0.10.35.wasm': Buffer.from('not really wasm'), 'pose_landmarker_lite.task': Buffer.from('not really a model'),
