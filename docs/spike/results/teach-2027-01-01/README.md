@@ -64,6 +64,10 @@ By how the tag is held, over the four:
 **Pictures refused, by their own trial** (the file is bent and darkened, then looked for, before any camera): the empty poster, stripes and a grid 0 (a picture that repeats itself has no one place); one word in the middle 0.63, a hand drawn large 0.75,
 a page of text 0.5 (*weak*); busy, its twin, another, letters, a shelf, a QR code: 1.
 
+**With the small copy the box keeps** (since the corrections of 2 January: 640 points at most, a JPEG; 7 to 103 KB for the thirteen drawn pictures). The posters above were given whole. The same films of seed 2, looked at a second time with the copies, the reader
+unchanged: busy found 98.1 and right **98.1** of 573 (moved fast 93.3, in the hand 99.3, under a hand 94.2 of 121, the others 100), letters only **100** of 237, **0** false in 3,150 pictures for each. Their own trials: the empty poster, stripes and a grid still 0 and
+refused; one word 0.75, a page of text 0.63 (*weak*); the hand drawn large 1, so *good* where it was *weak*; the others 1.
+
 **Long and thin pictures.** Five full drawings, standing and lying, cut into strips longer and longer. At four times as long as wide their trial is 0.5 to 0.88, at five 0 to 0.75, at five and a half 0 to 0.38, at six one of the ten has 0.5 and the others less, at seven all
 have 0. That is not *too empty*, which is what the box said of them: above five times it now refuses them with a sentence of their own.
 

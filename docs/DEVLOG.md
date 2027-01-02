@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (03:32), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
+- **A graph's file lost the picture to follow and the size of the tags:** a file keeps only the settings a box names, and these two were not named. They are now, and only a person changes them: an agent over MCP can't.
+- **A picture, a sound, a video or a file never reaches a model as its bytes,** however small. The log and the boxes read over MCP cut long ones only, and a picture of 30 KB passed. The file's name is no longer kept.
+- **The box keeps a small copy** (640 points, 7 to 103 KB) in place of the person's file. With that copy the posters' films give 98.1 right of 573, 100 of 237 with letters only, and nothing false ([results](spike/results/teach-2027-01-01/README.md)). Fifteen seconds of watching with a 600 KB
+  poster wrote 14.4 MB on the disk, and 2.3 MB with a copy of 90 KB.
+- **The camera goes off** when the job or the picture is changed while it watches: before, it went on with the old one.
+- **A file that is not a picture says so** and changes nothing, the camera included; a PDF is refused as the Image box does. A picture more than five times as long as wide is refused with its own sentence: measured, it can't be followed, and *too empty* was wrong.
+- **Measure, pressed twice, gives the same angle;** two pictures dropped one after the other keep the last; what the version can't do is neither decoded nor shown, not even for a moment.
+- **The table that plays:** a tag numbered 0, from a sheet of somebody else, had no note.
+- **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and `k70` 4 with the files of our
+  published release, `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
+
 ## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
 - **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
 - Its correction of 30 December came into play in one run of five, and even then the last people waited 8 s. The prediction (6.5 to 8 s) was right for that run only.
