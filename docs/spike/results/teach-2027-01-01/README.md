@@ -17,7 +17,7 @@
 | | Bar | Measured (seed 2) | |
 |---|---|---|---|
 | Tag read, whole, under 1 m | 95 of 100 | **97.7** of 1,556 | met |
-| Tag in the middle: its place within 2 cm | no share given | **all** of 1,085 (95 of 100 within 0.8 cm) | met |
+| Tag in the middle: its place within 2 cm | no share given | **all** of 1,085 (95 of 100 within 0.8 cm), the camera's angle of view being known: the app believes 65° until a person measures it | met |
 | Tag in the middle: its whole angle within 5° | no share given; 95 if read like the first line | **93.1** of 1,085 | **missed** |
 | Wrong way round | less than 1 in 100 | **0.46** | met |
 | A tag found that is not there | never | **0** in 3,150 pictures | met |

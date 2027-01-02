@@ -9,6 +9,11 @@ import { fileURLToPath } from 'node:url';
 import table from '../../../renderer/chat/computer/templates/table-that-plays.mjs';
 import poster from '../../../renderer/chat/computer/templates/poster-comes-alive.mjs';
 import { namedOf, eventOfSeen } from '../../../renderer/chat/graph/watch.mjs';
+import { leaving, lost } from '../../../renderer/chat/graph/outside.mjs';
+import { toolOf } from '../../../renderer/chat/graph/publish.mjs';
+import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
+import { docDelta } from '../../../renderer/chat/computer/devlog-format.mjs';
+import { runTool } from '../../../renderer/chat/computer/mcp-tools.mjs';
 
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const { SENSES } = createRequire(import.meta.url)(path.join(SHELL, 'build', 'main', 'senses.js'));
@@ -42,6 +47,22 @@ export default (test) => {
     const spoken = fs.readdirSync(path.join(SHELL, 'renderer'), { recursive: true, encoding: 'utf8' }).map((f) => f.replace(/\\/g, '/'))
       .filter((f) => /\.(mjs|js|html)$/.test(f) && !f.includes('vendor') && !own.includes(f) && !places.some((p) => p[0] === f) && said(f, /opencv|printed tags?\b|tags to print|picture to follow/i));
     assert.deepEqual(spoken, []);
+  });
+
+  test('the picture given to a Watch box does not leave: not with an exported app, a published graph, the box\'s own numbers, the log, or an agent that reads the graph', async () => {
+    const MINE = 'UE9TVEVS', dataUrl = `data:image/jpeg;base64,${MINE.repeat(500)}`, specs = specMap(), has = (/** @type {any} */ v) => JSON.stringify(v).includes(MINE);
+    const doc = /** @type {any} */ ({ id: 'g', title: 'Mine', createdAt: 1, wires: [{ id: 'w', from: 'eye', to: 'say', port: 'in', label: '' }],
+      parts: [{ id: 'eye', type: 'watch', x: 0, y: 0, settings: { job: 'picture', dataUrl, name: 'mine.jpg', mirror: false } }, { id: 'say', type: 'code', x: 400, y: 0, settings: { code: 'return 1' } }],
+      settings: { publish: { on: true, name: 'mine', what: 'says one', inputs: [], outputs: [{ part: 'say', name: 'answer' }] } } });
+    assert.ok(has(doc), 'the graph itself holds it');
+    assert.deepEqual(lost(doc, specs).map((x) => [x.part.id, x.stops]), [['eye', true]], 'the export says that this box stays');
+    assert.ok(!has(leaving(doc, specs)) && !has(toolOf(doc, specs)), 'an exported app, and what a page of the LAN is told');
+    assert.ok(!has(namedOf('picture', [tag(0, 0.5, 0.5, 0)])) && !has(eventOfSeen('picture', namedOf('picture', [tag(0, 0.5, 0.5, 0)]), size)), 'what goes on by the wire');
+    const before = { ...doc, parts: [{ ...doc.parts[0], settings: { job: 'picture' } }, doc.parts[1]] }, delta = docDelta(before, doc);
+    assert.match(JSON.stringify(delta), /mine\.jpg/); assert.ok(!has(delta), 'Record log writes its size');
+    const g = /** @type {any} */ (globalThis), was = g.window, comp = { docId: () => 'g', doc: () => doc, session: () => ({ specs }) };
+    g.window = { LolComputer: { debug: { computer: comp, library: { rows: async () => [{ id: 'g', title: 'Mine' }], list: async () => [{ id: 'g', title: 'Mine' }] } } } };
+    try { const told = await runTool('read_graph', {}); assert.match(JSON.stringify(told), /a picture, \d+ KB: it stays in the box/); assert.ok(!has(told), 'an agent is told that there is one'); } finally { g.window = was; }
   });
 
   test('a table that plays: an example until the camera speaks; a tag stays for a short loss and then goes; higher is louder, turned is brighter', () => {
