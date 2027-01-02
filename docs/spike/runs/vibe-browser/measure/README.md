@@ -71,6 +71,21 @@ It decides nothing, and no rule reads it. Of the seven pages that only the windo
 - **The questions were written from the faults of these same pages.** So it shows what such a list can do **at best**. An honest measure needs other pages.
 - The same judges and the same second tries. Not blind: there is one way only, and its judge knows it.
 
+## Ten other pages: do the six questions hold? (written before any of these pages is made, 2027-01-02, 01:53)
+
+The six questions were written from the faults of the twenty pages, so they must be tried on pages they have not seen. **Nobody who knew them wrote the requests:** an agent with no context was asked for ten requests such as a design school's students type, and what must work in each. It was told nothing of the questions, of
+the faults seen before, or of what is measured; only which twenty subjects were taken. Not a word of it was changed ([ten/requests.json](ten/requests.json)).
+
+1. **What is done.** Each page is made once (the person's words alone), then read again from copies, **twice each way**: plainly (the words of `reads`), and with the same words and the six questions of [habits.txt](habits.txt), as they are since their commit 5141c51a. Without the page check's words: the questions alone. The same agent, model and build as above (`ten.sh`).
+2. **The rule: the six questions hold if, of 20 pages a way (ten pages, two runs), at least 4 fewer are left with a fault than after plain reading,** and they break no more than it does (a thing that passes as made and fails after). One in five, as the plan asked of the window. Under 4, they do not hold, and the page for the owner says so.
+3. If plain reading leaves fewer than 4 pages of 20 with a fault, the rule cannot be met: the result then says that these pages were too easy, and nothing else.
+4. **Two judges,** two fresh agents. They are told the request, its list, the two common things and the rules of the judging above (2, 3 and 5), and nothing of the ways, of the questions or of what is at stake. All copies of a page have random names; the same bytes are judged once. Each writes their own way of trying, the same for every copy of a page, and looks at pictures of every copy.
+5. Where the two differ on a thing, each tries it again, told only what the other saw. **If they still differ, each keeps their verdict, and the rule must be met in the count of each.** Who wrote the questions and this rule gives no verdict.
+6. The key is opened when the last page is judged by both. Searches for private names do not read it (the slip of 01:24).
+7. If the time ends first (07:00), only the pages judged whole by both count, and the rule is not answered.
+
+**What I expect:** plain reading leaves about 7 of 20, the questions about 5. So: not met.
+
 ## To run it
 
 | | |
