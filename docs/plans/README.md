@@ -292,6 +292,10 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 
 ## 2. Next — the most value for the office
 
+**A graph counts as open a moment before its boxes are drawn** (found 2027-01-02 by reading, then shown with a write slowed by 400 ms; v0.2.38 has it too): `openInner` in
+`shell/renderer/chat/computer/host.mjs` swaps the document, waits for the last-graph mark to be written, and only then tells the canvas. Until then the screen shows the graph one leaves, while an edit goes to the one that opens. A few milliseconds on an ordinary disk.
+The correction: tell the canvas in the same step as the swap, then write the mark. Done when: `k8-input-a-graph-switch-builds-fresh-boxes`, with the mark written late and without its wait on `opening()`, is red before and green after. For the client after v0.2.39. **S**.
+
 **The farm's automatic context with Ollama takes the model's maximum for Gemma 4, whatever the card** (found 2027-01-02 by running `resolveOllamaContext` on Ollama 0.40.21 with the card held small; older than farm-v0.0.75): Ollama's `/api/ps`
 does not count the weights of a model that comes with a small draft model, which is Gemma 4's case (E4B and the 12B measured; Qwen4, Qwen3 and Gemma 3 are counted), so a card that is too small is never seen to be. A new farm on a small card starts with Gemma 4 E4B: for two people, held to 8 GB, it wrote 43 tokens a second in place of 243. Being corrected on the branch `auto-context`, **for the farm that
 comes after client v0.2.39**: with the right context a small card gives about 16,000 tokens a person, where LOL Chat needs `small-farm-tools` (section 4). Done when: the right size on a card that spills, one that fits, a Mac and a card without `nvidia-smi`; the old answers in

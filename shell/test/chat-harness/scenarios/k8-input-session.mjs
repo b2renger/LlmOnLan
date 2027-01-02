@@ -208,25 +208,25 @@ export default [
         needsMock: true,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {
-            const a = await freshDoc(h, 'k8 same ids A');
-            const b = await lib(h, 'create', 'k8 same ids B');
-            // Two documents holding a part with the SAME id (as two lessons do).
-            await h.eval(async (ids) => {
-                const repo = window.LolComputer.app.repo;
-                for (const [gid, text] of [[ids.a, 'from A'], [ids.b, 'from B']]) {
-                    const row = await repo.getGraph(gid);
-                    row.parts = [{ id: 'n_same', type: 'note', x: 60, y: 60, w: 260, h: 170, settings: { text, locked: false }, value: null, state: 'idle', error: null, stats: null }];
-                    row.wires = [];
-                    await repo.putGraph(row);
-                }
+            // Two documents holding a part with the SAME id (as two lessons do). Each gets its words while it is the OPEN one, through
+            // the session: written straight into the store, B's row was lost when freshDoc's view, which the canvas saves 150 ms later,
+            // landed on B, open and still empty (red once on GitHub's Mac, 2027-01-02).
+            const words = (/** @type {string} */ id, /** @type {string} */ text) => h.eval((gid, said) => {
+                const s = window.LolComputer.app.host.session;
+                if (s.docId() !== gid) return false;
+                s.apply({ ...s.doc(), parts: [{ id: 'n_same', type: 'note', x: 60, y: 60, w: 260, h: 170, settings: { text: said, locked: false }, value: null, state: 'idle', error: null, stats: null }], wires: [] });
                 return true;
-            }, { a, b });
-            await lib(h, 'open', b);
+            }, id, text);
+            const a = await freshDoc(h, 'k8 same ids A');
+            h.assert(await words(a, 'from A'), 'graph A is the open one');
+            const b = await lib(h, 'create', 'k8 same ids B');
+            h.assert(await words(b, 'from B'), 'graph B is the open one');
             await lib(h, 'open', a);
             await h.waitFor((d) => (window.LolComputer.debug.computer.docId() === d && document.querySelector('#lolcomputer .graph-part[data-id="n_same"]') ? true : null), { args: [a] });
             await h.eval(() => { document.querySelector('#lolcomputer .graph-part[data-id="n_same"]').dataset.k8mark = 'A'; return true; });
             await h.input.click(`#lolcomputer .comp-card[data-id="${b}"] .comp-card-open`);
-            await h.waitFor((d) => (window.LolComputer.debug.computer.docId() === d ? true : null), { args: [b] });
+            // `docId` says B a moment before its boxes are drawn: wait for the end of the open.
+            await h.waitFor((d) => (window.LolComputer.debug.computer.docId() === d && !window.LolComputer.app.host.session.opening() ? true : null), { args: [b] });
             await frame(h);
             const box = await h.eval(() => {
                 const el = document.querySelector('#lolcomputer .graph-part[data-id="n_same"]');
