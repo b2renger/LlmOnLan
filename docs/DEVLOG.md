@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (05:59), by night: **LOL Vibe's agent and a window for its pages: the second run is finished, and by its rule the window is not built** (nothing of the product changes)
+
+- **Why:** the owner, 2027-01-01 (17:16): *"finish the second run and continue investigating playwright can be a powerfull feature for students we need to make it good or not use it."*
+- **The answer:** the same twenty pages, twice each way. Left with a fault: 12 of 20 as made, **16 of 40 after the agent reads its code again, 9 of 40 after it tries the page in our window. 7 fewer; the rule, written before, asks for 8.** Seven times only the window left the page good, and never only the reading. It costs 135 s and 28.5 steps, the middle one, against 83.5 s and 5.
+- **The last page decided alone** (the timer, 03:25): at 0 its button says *Start* and does nothing, both ways. What would fail had been written and committed before its try, because the key of the nine pages before it was printed by mistake at 01:24, after their verdicts. A second judge, told nothing, gave the same sixteen verdicts.
+- **Something smaller, tried the same night:** six questions for the agent that reads, written from the faults of these pages. On the same pages they seem to cure everything. **On ten other pages, whose requests were written by an agent that knew nothing of them, they do not help:** 7 pages of 20 left with a fault, against 6 and 5 after plain reading, by two judges. The rule asked for 4 fewer.
+- **What is left for the owner to choose** ([VIBE_BROWSER_PLAN](plans/VIBE_BROWSER_PLAN.md), question 2): the page check looks for the line that gives a page its width on a phone (5 pages of 30 lack it); a button to have the page read again, with what the check found.
+- **How:** `docs/spike/runs/vibe-browser/measure`: `both.cjs`, `ten.sh`, `ten-count.cjs`. Qwen4 on a DGX Spark, one request at a time, the build of the first run; hidden windows drawn on the processor. The figures, and what is not checked: [RESULTS](spike/RESULTS.md).
+- **A mistake of the night:** the four judges waited an hour (03:26 to about 04:33) for a file that should have been removed at 03:30: whoever started them was held by that very call until they had finished.
+
 ## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
 
 - **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`

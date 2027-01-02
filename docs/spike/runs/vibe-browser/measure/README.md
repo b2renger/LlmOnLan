@@ -50,9 +50,8 @@ The first run came out one page from the line, with one run each way. So both wa
    `portes pad budget atelier pendu folio quiz affiche frise pixel moyenne bricks kanban photos palette points month serpent memory crit`.
 6. **Apart, and out of the rule:** reading again **with the words of the page check that ships**, for the two pages where it names an error as made (`folio`, `portes`): the words of `reads`, then the message that *Try to fix the errors* sends. Three runs for each page, judged among the other copies.
 
-**Where the second run is, 2027-01-01 (10:57):** `reads` 20 of 20, `tries` **10 of 20** (`portes` to `pixel` in the order above), judged; `words1` to `words3` for `folio` and `portes`, judged. Left with a fault on these ten pages: 5 and 5 after reading, 3 and 2 after the window.
-**The rule is not answered** (20 pages a way, it asks for 40). The key is open for these ten; the ten others get their names when they are complete.
-To go on: `bash second.sh <no run after> <no judge after>` (the environment of `run.sh`, with `LOCK` and `MEM`), then the same second tries by hand as in the first run, then `node both.cjs`: both runs side by side, then together.
+**Done, 2027-01-02 (05:50): 20 pages of 20 both ways, judged. Two runs together, left with a fault: 16 of 40 after reading, 9 of 40 after the window. Seven fewer, and the rule asks for 8: the window is not built.** `node both.cjs` gives the table. The figures: [RESULTS](../../../RESULTS.md).
+It was made with `second.sh <no run after> <no judge after>` (the environment of `run.sh`, with `LOCK` and `MEM`), then the same second tries by hand as in the first run.
 
 **Written before the last page is tried, 2027-01-02 (01:24).** Nine of the ten tries that were left are done and judged, the key is closed. The timer (`crit`) is left: it takes the longest, and this computer is needed by another measure, so it is tried later, whole, and not cut short.
 How it will be judged, the same for every copy: thing 6 as in the first run (after 0, the button does what it says). **And the bar is looked at:** where it cannot be seen while the time goes down, things 2 and 5 fail. They are in its list; the first run saw it only after its key was opened and did not count it, which changed no page there,
@@ -64,12 +63,16 @@ But the judge now knows that **the nine pages and the first ten give seven fewer
 - The bar "cannot be seen" when it is less than 4 points high at 1280 × 720, with one name written and the time going down.
 - After the script and these two looks, a second judge, who is told neither what is at stake nor which way a copy comes from, gives their own verdicts on the same copies. Where the two differ, both are in the results.
 
+**Done (05:57):** the second judge's sixteen verdicts are the same. In both copies the button at 0 says *Start* and does nothing; in one of them the bar is 0 points high. The key was opened at 05:49, before the second judge had finished: they were not told.
+
 ## Apart: reading with six questions (written before its first run, 2027-01-02, 01:25)
 
 It decides nothing, and no rule reads it. Of the seven pages that only the window left good, one threw an error that the page check of today already names, and two only forgot the line that gives a page its width on a phone. So: **how far does reading go, without a window, when it is told what to look for?**
 - The words of `reads`, then the six questions of [habits.txt](habits.txt), then the errors of the page check where it names some. One run for each of the twenty pages as made, the same agent and the same model (`habits.sh`).
 - **The questions were written from the faults of these same pages.** So it shows what such a list can do **at best**. An honest measure needs other pages.
 - The same judges and the same second tries. Not blind: there is one way only, and its judge knows it.
+
+**Done (20 of 20, 01:26 to 01:47), read and not judged:** in the code, the causes of the seven are corrected. The ten pages below say what it is worth.
 
 ## Ten other pages: do the six questions hold? (written before any of these pages is made, 2027-01-02, 01:53)
 
@@ -85,6 +88,9 @@ the faults seen before, or of what is measured; only which twenty subjects were 
 7. If the time ends first (07:00), only the pages judged whole by both count, and the rule is not answered.
 
 **What I expect:** plain reading leaves about 7 of 20, the questions about 5. So: not met.
+
+**Done, 2027-01-02 (05:59): the six questions do not hold.** Left with a fault, of 20 pages a way: 6 after plain reading and 7 after the questions for the first judge, 5 and 7 for the second; they broke one thing, plain reading none. `node ten-count.cjs` gives the tables. Each page was judged by two agents of four (`judged-1.jsonl`, `judged-2.jsonl`).
+The making and the readings ran from 01:54 to 02:51, before the timer was judged and not after as first planned: they need no window. The key was opened at 05:58, after the last verdict.
 
 ## To run it
 
