@@ -5401,7 +5401,7 @@ A new text of about 4,000 tokens, then two follow-ups (`class-bench.mjs`), two t
 | | | first word | | 0.9 to 1.1 s | 0.7 to 0.9 s |
 | | 4 | tokens a second, a new text, then under way | | 32 to 35, 62 to 70 | |
 | 16 GB | 1 | tokens a second | 186 to 241 (quiet) | 68 to 82 (128k, quiet) | 39 (quiet) |
-| | | first word | 1.2 to 1.6 s | 1.1 to 1.5 s | 0.7 s |
+| | | first word | 1.2 to 1.5 s | 1.1 to 1.5 s | 0.7 s |
 | 12 GB | 1 | tokens a second | | 29 to 41 | 34 (16 GB with 4 left, quiet) |
 | | | first word | | 1.3 s | **7.5 s** |
 | | 4 | tokens a second, a new text, then under way | | 11 to 16, 18 to 21 | **3 to 4, 5 to 8** |
@@ -5449,9 +5449,9 @@ Quiet, a card held to 16 GB, one person (a new text, then under way): four runs 
 | **6 GB** | 82 to 103 | 85 to 105 | not tried | not tried |
 
 - **The promise holds:** what was asked stayed free in every run, while the model read and answered. At the least, with 4 GB asked: 6.9 and 5.3 GB with Qwen4, 7.3 with Nano, 5.6 with Glimmer; with 6 asked, 9.0 and 8.7. Another program then took 4 or 6 GB of the card while Strata answered: both fitted in the 16.
-- **The price:** with 4 GB left, Qwen4 writes at about 60 % of its speed, with 6 GB at 43 %; Nano at about 85 % with 4, Glimmer at 88 %. The first word of a new text comes as soon with Qwen4 and Nano, 1.2 to 1.6 s. **With Glimmer it takes 7.5 s instead of 0.7.**
+- **The price:** with 4 GB left, Qwen4 writes at about 60 % of its speed, with 6 GB at 43 %; Nano at about 85 % with 4, Glimmer at 88 %. The first word of a new text comes about as soon with Qwen4 and Nano, 1.0 to 1.8 s. **With Glimmer it takes 7.5 s instead of 0.7.**
 - **Two people at once on Qwen4:** 76 to 102 tokens a second each, then 46 to 61 with 4 GB left, 31 to 41 with 6.
-- **A long text may borrow from that room** for the seconds it is read: its engine counts the real card's free memory there. On a text of 98,944 tokens it stayed inside the promise. With nothing left and 512k, the same text took the whole of the 16 GB (16.1). Longer ones were not tried, nor a long text with Nano and a room.
+- **A long text may borrow from that room** for the seconds it is read: its engine counts the real card's free memory there. On a text of 98,944 tokens it stayed inside the promise, and the answer took 7.6 s in all with nothing left, 9.2 with 4 GB, 17.6 with 6 (512k for one person). With nothing left and 512k, the same text took the whole of the 16 GB (16.1). Longer ones were not tried, nor a long text with Nano and a room.
 
 ## The update of a farm that serves with the older Strata
 
