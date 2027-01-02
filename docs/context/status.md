@@ -24,7 +24,7 @@
 > - **a forced form goes to Muse Glimmer in words** on Basalt before its v0.11.0, which fills it at random;
 > - **on a full farm, Cline is told to come back within a minute**; the farm's documentation says how to use VS Code with it.
 >
-> **Checked so far:** each piece on its own branch, with its tests, and read by a fresh reader before it joined; the joined code on GitHub's Mac (`4131f5dd`, run 53208815310): 2,705 units and 547 scenarios, none red; a data folder made by v0.2.38 opened by the code of `a3d31adc`, its conversations, its film and its picture unchanged. Every check is done again on the commit that goes out.
+> **Checked so far:** each piece on its own branch, with its tests, and read by a fresh reader before it joined; the joined code on GitHub's Mac (`e9c37b90`, run 53221961030): 2,756 units and 554 scenarios, none red at the first try; a data folder made by v0.2.38 opened by the code of `a3d31adc`, its conversations, its film and its picture unchanged. Every check is done again on the commit that goes out.
 > **Not checked:** a person's Mac and its Safari; a real job of a ComfyQ card; the page for a headset in a real Quest 3; the check of a page on an ordinary laptop; a shared film on a phone; its shots in 3D on a second computer; an exported app on a real Mac with Ollama; a real teacher's folder, a Mac's or OneDrive's; Strata on a real card of 8 or 12 GB with a creative program beside it.
 
 > **Farm app farm-v0.0.74, released 2026-12-31 (the owner, 2026-12-31, 19:41).** What an operator gets:
