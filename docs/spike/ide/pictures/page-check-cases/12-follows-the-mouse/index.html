@@ -1,0 +1,16 @@
+<!doctype html>
+<title>A dot that follows the mouse: no place until it moves</title>
+<canvas id="c" width="300" height="200"></canvas>
+<script>
+const c = document.getElementById('c'); const g = c.getContext('2d');
+let x, y;
+c.addEventListener('mousemove', (e) => { x = e.offsetX; y = e.offsetY; });
+function draw() {
+  g.clearRect(0, 0, 300, 200);
+  g.beginPath();
+  g.arc(x, y, 20, 0, 7);
+  g.fill();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
