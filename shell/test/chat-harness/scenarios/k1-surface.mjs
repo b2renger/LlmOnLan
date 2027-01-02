@@ -288,7 +288,8 @@ export default [
             // a race against a reply that lands in eight milliseconds.
             await h.mock.state({ askDelayMs: 1500 });
             const running = h.computer.run();
-            await h.waitFor(() => (window.LolComputer.debug.computer.running() ? true : null), { timeout: 10000 });
+            // The box itself, not the run: between the two nothing executes yet, and `visible` is down for that moment (GitHub's Mac, 2027-01-02; below).
+            await h.waitFor((b) => (window.LolComputer.debug.computer.state().parts.find((p) => p.id === b).state === 'running' ? true : null), { timeout: 10000, args: [id] });
             await h.view('chat');
             const duringRun = await h.eval(() => ({
                 visible: window.LolComputer.debug.visible(),
@@ -310,6 +311,20 @@ export default [
                 return v === false ? { visible: v } : null;
             }, { timeout: 8000 });
             h.eq(after.visible, false, 'the run ended, the surface is still hidden: visible drops again');
+
+            // Left in the very moment of the press, before its first box executes: `visible` comes back with the box, and the model is asked.
+            await h.computer.open();
+            await h.computer.set(id, { instruction: 'another slow one, left at once' });
+            await h.mock.state({ askDelayMs: 1500 });
+            await h.eval(() => {
+                const c = window.LolComputer.debug.computer; window.__left = c.run({}); document.getElementById('lolcomputer').classList.add('hidden');
+                return true;
+            });
+            await h.waitFor((b) => (window.LolComputer.debug.computer.state().parts.find((p) => p.id === b).state === 'running' && window.LolComputer.debug.visible() ? true : null), { timeout: 10000, args: [id] });
+            const left = await h.eval(() => window.__left.then((/** @type {any} */ x) => ({ ran: x.ran, errors: x.errors || [] })));
+            await h.mock.state({ askDelayMs: 0 });
+            h.eq(left.errors.length, 0, `left at once, the run still finished: ${JSON.stringify(left.errors)}`);
+            h.eq((await parts(h))[id].state, 'done');
         },
     },
 

@@ -524,4 +524,11 @@ async function main() {
     return exitCode;
 }
 
+// A scenario that stops in the middle leaves behind what it had asked the page; the next one closes that page, and that refusal, which nobody waits for any more,
+// ended this program: one red, and the 223 scenarios after it never ran (GitHub's Mac, 2027-01-02). Any other one still ends it.
+process.on('unhandledRejection', (e) => {
+    if (!/Inspected target navigated or closed|CDP socket closed/.test(String(e && e.message))) throw e;
+    console.log(`[run] an answer of a page that is closed, which nobody waits for: ${e.message}`);
+});
+
 main().then((code) => process.exit(code), (err) => { console.error(err); process.exit(1); });

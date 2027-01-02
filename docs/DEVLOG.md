@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (15:16), by day: The client's harness: a red scenario no longer ends the whole run, and one check of LOL Computer that read too early (on `main`)
+
+**Found by** GitHub's Mac on `c5b40f98` ([53305216467](https://github.com/b2renger/LlmOnLan/actions/runs/53305216467)): one red, `k1-surface-park-idle`, and 223 scenarios that never ran.
+
+- **The red: the test's.** It started a run, hid LOL Computer, and asked that it still count as in use. It waited for *the run has started*; the rule counts *a box executes*. Between the two nothing executes yet: seen here, in the tick of the start, `running` is true and `visible` is false. The check now waits for its box.
+- **And the product in that very gap:** a second part hides LOL Computer in the tick of the press. `visible` comes back with the first box, before it asks the farm: the model is asked, and the run ends with no error.
+- **The runner.** A scenario that stops in the middle leaves a question to the page that nobody waits for any more; the next scenario closes that page, and the refusal ended Node. It is now told in one line, and the run goes on; any other refusal still ends it. Shown with a red made on purpose: one scenario of two with the old runner, both with the new one.
+- **Checked:** the scenario 24 times of 24 here, drawn by the processor, three at once; the 22 scenarios of its group; lint. On GitHub's Mac: to do.
+
 ## 2027-01-02 (14:57), by day: LOL Vibe: a Pull brings all of its files or none, on a full disk too, and says so when Windows refuses a file's name (on `main`, for the client after v0.2.39)
 
 The two cases left open on 2027-01-01 (*a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses*). Both reproduced against a real git server on this computer.
