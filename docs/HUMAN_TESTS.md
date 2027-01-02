@@ -343,7 +343,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 1. The panel, **Strata**, *Models*. Expected: it says that this Strata was set up by an older version of the farm, and that it goes on serving.
 2. Serve with **Ollama** first, then press **Download** beside *Muse Glimmer 1.5 30B*. Expected: Strata itself is brought up to date within a few minutes, then the 15 GB come down.
 3. **Serve** on its row: it is now the model chosen. Then **Serve with Strata**, at the end of the section. Expected: it serves within two minutes. In LOL Vibe, ask for a page you have already asked of Qwen4. Held to 16 GB, our big card wrote 39 tokens a second; yours may be slower.
-4. **Serve** on *Qwen4 35B-A3B*. Expected: Qwen4 is back within two minutes.
+4. **Serve** on *Qwen4 35B-A3B*. Then put back **512k** and **1** person, **Apply**: changing the model sets the context and the places it starts with. Expected: Qwen4 is back within two minutes.
 *Only you can say:* is its code worth waiting about five times longer than Qwen4's?
 
 ### With farm-v0.0.74, when somebody has the computer for it

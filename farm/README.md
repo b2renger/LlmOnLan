@@ -712,10 +712,10 @@ those you do not need. Glimmer is not intended for individuals under the age of 
 |---|---|---|---|
 | 24 GB | not asked again | 67 to 84 | 42 |
 | 16 GB | 186 to 241 | 68 to 82 | 39 |
-| 12 GB | 151 to 180 | 29 to 41 | 34, after 7 seconds of waiting on a new text |
+| 12 GB | 151 to 180 | 29 to 41 | 34 set for two people, after 7 seconds of waiting on a new text |
 | 8 GB | 56 to 61 | 15 to 30 | a short question took 37 seconds |
 
-On 12 GB set for four people, Glimmer gave each 3 to 8, and the last one waited a minute for a word.
+On 12 GB set for four people, Glimmer gave each 3 to 8 (one person alone 7 to 10), and the last one waited a minute for a word. Strata starts with two places on such a card.
 
 A real small card is slower than these: an RTX 4080 SUPER wrote about 120 with Qwen4. Nano takes about 30 seconds to read a picture on 8 or 12 GB, Glimmer 19 on 12 and 43 on 8. The same picture asked about again comes faster, until Strata stops.
 
@@ -753,7 +753,7 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
 
   Afterwards it says what you asked, and what the card really has free at that moment. Programs already open have taken their part, and so has Windows' own display. More than 4 people at once, with under 12 GB left for the model, take about 1.5 GB of that room: the panel warns. If you turn on another plugin later, Strata leaves what the card
   can still give at its next start, and the panel says so. Serving another model keeps the room; *Remove Strata* forgets it.
-- **Going back to an older farm** (farm-v0.0.74): press **Remove Strata** first, unless the panel says that this Strata was set up by an older farm. That farm would start the newer one without the switch that keeps conversations off the disk. If you only left room or changed the settings, put the room back to 0 first: that farm refuses a file that names it.
+- **Going back to an older farm** (farm-v0.0.74): press **Remove Strata** first. That farm would start the newer Strata without the switch that keeps conversations off the disk. If the panel says that this Strata was set up by an older farm, you can keep it: only put **Leave room for other programs** back to 0 first, because that farm refuses a settings file that names it.
 - **Two NVIDIA cards:** Strata uses the first one, the one the farm measures. Not tried.
 - **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
 - **Remove Strata**, while another engine serves, deletes it with all its models: what the setup made, and only that: a file of yours in the folder

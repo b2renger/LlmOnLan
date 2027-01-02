@@ -274,7 +274,7 @@ const LIBRARY = [
         disk: 2e9,
         // 30: its makers say 16 GB for the program alone; Windows and the farm need theirs. Measured: 3 to 9 GB in memory, and 14 to 24 counted against Windows' limit.
         ramGb: 30, sold: 32, holds: 'Strata keeps there what the card cannot hold', maxSeats: MAX_SEATS,
-        about: `Meta's model for code. ${HELD} it wrote for one person about 40 tokens a second on 16 and 24 GB, and 34 on 12, where a page of text waits 7 seconds for a first word; Qwen4 writes about five times faster there. Set for four people on 12 GB, each had 3 to 8. On 8 GB a short question took 37 seconds.`,
+        about: `Meta's model for code. ${HELD} it wrote for one person about 40 tokens a second on 16 and 24 GB, and 34 on 12 (set for two people), where a page of text waits 7 seconds for a first word; Qwen4 writes about five times faster there. Set for four people on 12 GB, each had 3 to 8, and one alone 7 to 10. On 8 GB a short question took 37 seconds.`,
         takes: `It takes all the graphics memory your plugins leave: on a small card, turn off the ones you do not need. On a card under 16 GB, a part of it works from the computer's memory. On one of 24 GB, document reading keeps 9 GB: it then has what a card of 12 to 16 gives it. ${PICTURES}`,
         args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], readerMib: 3700, readerFrom: 18,   // whole on the card it holds 12.5 GB for two people, before its reader and what is left free (2027-01-02)
         disks: { off: /\[glimmer\] ready: [^\n]*spill=0\)/, on: /\[glimmer\] ready: [^\n]*spill=[1-9]|image disk cache: / },

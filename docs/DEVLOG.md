@@ -17,7 +17,7 @@ commit so the history records that a feature was tested + documented before it w
 - **Two cards:** Strata is now told to use the first one, which the farm measures (`--gpu 0`). Left alone it may share a model between both, and then says nothing of its disk, so the farm would have stopped it. Read in its source, its launcher asked with `--plan`; never run on two cards.
 - **Nano** refused a request with `logit_bias`, a control of Open WebUI: the gate takes it out. `logprobs`, which only a program asks, keeps its refusal.
 - **Words:** the panel gives each model's speed on the cards measured, in place of *Not tried with this model yet*.
-- **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, the last section.
+- **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, *Strata 0.2.49*.
 - **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. The whole suite was not run again yet.
 
 ## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
