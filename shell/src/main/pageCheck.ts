@@ -239,7 +239,9 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         await within(wc.loadURL('about:blank'), CAP_MS);
         wc.debugger.attach('1.3');
         await within(wc.debugger.sendCommand('Page.enable'), CAP_MS);
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `${NO_PRINT_NO_RTC} (${watchDrawings})();` }), CAP_MS);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), CAP_MS);
+        // In a script of its own: a fault in it never takes the one above away.
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `(${watchDrawings})();` }), CAP_MS);
     } catch {
         try { win.destroy(); } catch { /* already gone */ }
         return null;
