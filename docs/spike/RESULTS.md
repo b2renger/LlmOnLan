@@ -5546,6 +5546,24 @@ Quiet, a card held to 16 GB, one person (a new text, then under way): four runs 
 - **Two people at once on Qwen4:** 76 to 102 tokens a second each, then 46 to 61 with 4 GB left, 31 to 41 with 6.
 - **A long text may borrow from that room** for the seconds it is read: its engine counts the real card's free memory there. On a text of 98,944 tokens it stayed inside the promise, and the answer took 7.6 s in all with nothing left, 9.2 with 4 GB, 17.6 with 6 (512k for one person). With nothing left and 512k, the same text took the whole of the 16 GB (16.1). Longer ones were not tried, nor a long text with Nano and a room.
 
+## Inkling-2-Mini in Strata, held to 16 GB: not the lighter model (2027-01-02, 05:45 to 05:57)
+
+Asked by the owner for a card of 16 GB shared with Blender (*"Is there a lighter model available in strata good a tool calling and mcps ?"*). SQ-10 (10.5 GB) with its picture shard and its drafter, Strata 0.2.49, **not in the product**. 32k for two people, one person's speed on four texts:
+
+| Left for other programs | Inkling-2-Mini | Qwen4 (the same night, same settings) | Inkling reads pictures |
+|---|---|---|---|
+| nothing | 91 to 176 | 186 to 241 | yes, set for one person |
+| 4 GB | 79 to 151 | 122 to 152 | **no** |
+| 6 GB | 67 to 119 | 82 to 103 | **no** |
+
+- **Its speed has two levels,** about 98 and 175 with nothing left, by the kind of text: Strata's own probe finds its drafter 1.5 times quicker on code and 0.9 on a chat.
+- **With a room its engine refuses a picture** (*does not read images yet*): the farm gives the reading of pictures to the processor there, and this engine can't do it. Blender, Twinmotion and Unreal need their pictures, so the round of requests was not asked of it. With the whole card it read one right of two: in the second it refused to copy an address it had read before.
+- **28 questions: 25** (code 7 of 10, exact words 7 of 7, tools 11 of 11). Qwen4 has 28, the two others 27.
+- **It keeps conversations on the disk,** up to 8 GB, and `--set conversation-cache-gb=0` does not reach its engine: 147 and 56 MB after a few questions. **The farm's own check stopped it at the first start, rightly**; it was let through for this measure only, in a scratch folder.
+- **What it has for itself:** 2 GB of the computer's memory, where Qwen4 keeps 33 to 42.
+- **So not taken.** To look at again when its engine reads pictures on the processor and keeps nothing on the disk.
+- The first try (05:30) had failed on a list of files of ours without its tokenizer. A few requests of another test ran during the whole-card run from 05:50:13 to 05:50:36: its speeds are not used here.
+
 ## The update of a farm that serves with the older Strata
 
 A folder made by farm-v0.0.74's own code (Strata's launcher 0.1.98, its engine 0.1.97; set up, served, 512k for one person), then this farm's code started in it.

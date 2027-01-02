@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (05:57), by night: Inkling-2-Mini tried in Strata: not the lighter model for a card of 16 GB
+- **The owner had asked** for a lighter model that leaves room to Blender (2027-01-01, 19:27). Held to 16 GB, with 4 or 6 GB left free, Inkling is no faster than Qwen4 (79 to 151 tokens a second against 122 to 152; 67 to 119 against 82 to 103), and its engine then refuses pictures. 25 of 28 questions. [RESULTS](spike/RESULTS.md), *Inkling-2-Mini in Strata*.
+- **The farm's own check did its work:** Inkling's engine keeps conversations on the disk, and the farm stopped it at the first start because it did not say otherwise. Let through for the measure only.
+- Not in the product, nothing in the code changes. The card's other figures of the night are unchanged.
+
 ## 2027-01-02 (05:42), by night: **Nano and Qwen4 in Blender, Twinmotion and Unreal with pictures; Muse Glimmer back on spark-2cb5, and its French** (branch `nano-night`, nothing in the product changes)
 
 The end of the night asked for by the owner. Everything is in [RESULTS](spike/RESULTS.md): *The same two with the graphics card*, and *Qwen4's French*.
