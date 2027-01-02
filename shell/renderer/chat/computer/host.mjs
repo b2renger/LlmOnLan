@@ -345,8 +345,9 @@ export function createSession(app, host) {
     selected = [];
     doc = out.doc;
     docIdOpen = doc.id;
-    await store.setLastId(doc.id);
+    // Told in the same step too: while the marker was written first, the canvas still showed graph A and an edit went to B (2027-01-02).
     emit({ type: 'doc', doc, loaded: true, dropped: out.dropped });
+    await store.setLastId(doc.id);
     return { id: doc.id, created: created || out.created };
   }
   return session;
