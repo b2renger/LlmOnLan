@@ -279,7 +279,7 @@
       Glimmer's reply from its first token: no thought, and valid JSON filled at random (RESULTS 2027-01-01; its makers' own test of the same fault:
       [#3537](https://github.com/jesdga95/basalt/pull/3537), 0 of 12 before, 12 of 12 after). The gate takes the form off and writes the schema in the system
       message (`seats.js` `formToWords`), for every program that asks. Which model and up to which Basalt: `formsInWords` in `capacity/basalt.json`, so it
-      switches itself off when the pin moves to v0.11.0 or later. Chat completions only. Qwen4 needs nothing (72 of 72 both ways); Nano was not asked (no farm serves it now).
+      switches itself off when the pin moves to v0.11.0 or later. Chat completions only. Qwen4 and Mistral 5 Nano need nothing (72 of 72 both ways; RESULTS 2027-01-02).
   - **Strata — in the external slot too, run by the farm, for A FEW PEOPLE who share its speed, never a class** (STRATA_ENGINE_PLAN, the
     owner 2026-12-30, *a few* since 2026-12-31; since farm-v0.0.73; run behind the farm on a big card used as a small one, 2026-12-31; also tested with `test/fake-strata.js`).
     - `external.strata` `{root, port 8782, model}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as

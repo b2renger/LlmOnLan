@@ -19,3 +19,10 @@ Added 22:18, still before any request to Nano:
   (box/chat-words), once, as the client would ship it; the held way is not run again there. If it does not fail: the files as they are.
 - The client's build for c: S/wv, built 22:11:17 from main (eb926a28 of 22:11:08). Qwen4's and Muse's tries of these two tasks are from earlier builds of the same day.
 - French is not measured tonight. Known: words refused by the spell checker per 1,000: Nano 1.0 (48 texts, 30 December), Qwen4 11.8 to 16.3 as served; Muse has no figure.
+
+Changed 23:39, before any Unreal try and any folder question: the window lane is held by another agent since 23:26, so the folder questions go first and Unreal waits beside them. Should Unreal start
+meanwhile, two benches ask at once (two requests, the limit given): then the seconds of that part are said to be shared. Forms, held: 72 of 72 and 6 of 6, so the folder questions are asked with the files as they are.
+23:40: the coordinator gives the lane `window` for Unreal. The waiting runner (no try made) is stopped and a copy with that lane starts; it runs beside the folder questions, one request each.
+23:49: folder questions done, 14 by the rule and 6 of 6 read by me as right. They ran beside w7-1 from 23:40:06 on (one request each): its seconds are shared. The agent's tasks wait for the end of Unreal, so that its 900 seconds are Nano's own.
+00:30: no try of the sketch or the lamp begins from 01:30 to 02:45 (Strata's speeds are measured on this computer, and the lamp's check compiles here). What is left then is made after 02:45. Nano stays after this list for the coordinator's round
+of creative apps; Glimmer comes back at the coordinator's word, by me at 06:10 without one, by the timer at 06:30 at the latest. The lamp of Unreal is counted by the rule, and what it said is told beside it.

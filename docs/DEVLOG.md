@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:18), by night: **Mistral 5 Nano on spark-2cb5 for a night, beside Qwen4 and Muse Glimmer** (branch `nano-night`, nothing in the product changes)
+
+The owner: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Everything is in [RESULTS](spike/RESULTS.md), *Mistral 5 Nano for a night*.
+- **The release needs nothing for it:** a JSON form held by the engine is right 72 times of 72 (Glimmer: 40). No name to add in `ask.mjs` nor in the gate's `formsInWords`.
+- **Folder of documents 20 of 20, the p5 sketch 6 of 6, the Arduino lamp 6 of 6** (Qwen4: 1 of 6), **Unreal 6 of 9**: the three misses are the lamp that lights nothing, whose cause it names without
+  touching it. Slow on a Spark: up to 810 s for a room.
+- **The switch** (`spike/runs/nano-night/`): the farm's own *Serve*, asked through the panel's API, 22 s, no restart of the Farm app; our file of 18 December lent by a hard link; a timer on the Spark that puts
+  Glimmer back at 06:30 whatever happens here. Fifteen cases against a stand-in farm before the real one.
+- **Found on the way:** `usage.clients` of `/lol/self` counts the desktop apps only. To know that nobody is there, the panel's `capacity.seats` is needed too: by the first alone the farm looked empty while it was answering.
+
 ## 2027-01-02 (01:07), by night: LOL Vibe's check of a page waits for its own window on a busy computer, where it gave up after 3 seconds and said nothing
 
 - **Met twice tonight:** 40 pages of 659 in the last count of p5's step 2, and four of the eight pages of *a scene in your hands*.
