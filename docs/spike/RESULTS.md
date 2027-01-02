@@ -3829,7 +3829,10 @@ Every text asked with the script below is in the table.
 | | on | temperature 0.6, penalty 1.5 | 36 | 5.0 | 15 |
 | | on | the card's (1.0, no penalty) | 24 | 8.3 | 14 |
 | Mistral 5 Nano, 4-bit, spark-2cb5 (Basalt 0.9.0) | on: it reasons even when asked not to | as served | 48 | 1.0 | 5 |
+| Muse Glimmer 1.5 30B, 4-bit, spark-2cb5 (Basalt 0.10.0, 2027-01-02) | off, and it reasons all the same on some | as served | 48, of which 39 ended | **1.5** (1.2 on the 39) | 6 (4 of the 39) |
 
+- **Muse Glimmer writes French as well as Nano, as far as 48 texts can say** (05:30 to 05:36, two at once, nobody else there): 7 words refused of 4,649, and two of the seven are words that the limit cut in half. No letter of another alphabet, no line said three times.
+  **Nine of its sixteen *texts of 120 words* were cut at our limit of 900 tokens, three of them empty:** it counts the words in a thought, though asked not to think. One of the three, asked once more: 3,199 letters of thought in 900 tokens; with room for 4,000 it ends at 883. Whoever gives Glimmer a small limit can get nothing back.
 - **The temperature we serve makes more than half of it.** With thinking off, over both copies: 15.2 words in 1,000 as served (75 texts of 96), 4.9 to 6.8 with a temperature of 0.7. The penalty alone changes little; 1.0 did best.
 - **On long texts the gap is threefold,** on 30,000 words a side: 21.3 against 7.0, and 47 letters of another alphabet against 9. **No reply looped with either:** all 48 ended by themselves (about 2,000 tokens each), none said a line three times.
 - **Nor in long conversations** (06:26 to 06:31): 24 of about 8,300 tokens and 8 of about 41,600 with each setting, made of those long texts, one more reply asked. All 64 ended by themselves, the longest at 1,670 tokens. Slips there: 10.7 as served against 7.2 at 8,300
@@ -3844,7 +3847,7 @@ Every text asked with the script below is in the table.
 - **The size of the gap moves from run to run:** on the 8-bit copy, 29.0 against 2.3 with 24 texts a setting (two texts as served went on in English), then 10.0 against 9.2 with 48. Judge a change on a hundred texts or more.
 - **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
-- Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
+- Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/` and, for Glimmer, `results/french-2027-01-02/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
 
 ### The same on Ollama: Qwen4 gains, Gemma 4 does not need it (2026-12-30 23:29 to 2026-12-31 00:46)
 
@@ -4663,8 +4666,8 @@ Of the 259 names refused in the night's runs and these, 176 are of the kind it p
 
 **One editor with no graphics card** took 2.7 GB of memory at most in each of the 20 tries that were measured, and half a processor core.
 
-**Ready, not run: the eight requests for the card** (w1 to w6, w8, and w7 again, because our words ask the model to look at what it made), both models or any other, three tries each: [card_round.py](runs/mcp-round/card_round.py).
-About an hour and a half for the two: Qwen4's times of the night before, Muse taken as twice as long, which nobody has timed on Blender or Twinmotion. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
+**The eight requests for the card** (w1 to w8): asked of Qwen4 and Mistral 5 Nano in the night of 2 January, without our words (*The same two with the graphics card*, below). **Ready, not run: with Muse,** three tries each: [card_round.py](runs/mcp-round/card_round.py).
+Qwen4's three series took about 40 minutes, Nano's about an hour and a half. A file called `stop` in its folder ends it in two seconds, and it goes on from there.
 
 ## Blender's window, the Unreal Editor and Twinmotion, asked nine things (2027-01-01, 03:39 to 05:38, Qwen4 on Basalt, spark-59f9)
 
@@ -5430,7 +5433,42 @@ The rule of each measure was written at 22:12 and 22:18, before any request to i
 **The switch, for whoever does it next:** from *Serve* to a healthy Nano, 22 s; 64 GB of the 121 used instead of 35; no restart of the Farm app, same version, seats, window and plugins. **`usage.clients` in `/lol/self` does not say that nobody is there:** it counts the desktop apps. Who asks in another way holds a seat for 15 minutes,
 and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
 
-**Not measured:** French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer has no such figure); several people at once; the file the farm downloads; a form asked together with tools.
+**The way back,** once the round below had ended: nobody there at 05:29:12, Glimmer serving at 05:29:27, the same seats, window, plugins and settings as noted before, the link and the timer gone.
+
+**Not measured:** Nano's French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer's was asked once it was back: 1.5, or 1.2 on the texts that ended, under *Qwen4's French*); several people at once; the file the farm downloads; a form asked together with tools.
+
+## The same two with the graphics card: Blender, Twinmotion and Unreal, with pictures (2027-01-02, 03:15 to 05:28)
+
+The eight requests w1 to w8 of [requests.md](runs/mcp-round/requests.md), rules as written before, three tries each, turn by turn on the same program ([card_round.py](runs/mcp-round/card_round.py)): Blender 5.1, Unreal 5.9 and Twinmotion 2027.1 on the PRO 6000,
+Nano on spark-2cb5, Qwen4 on spark-59f9. As they ship: none of our words in Unreal's box. Muse Glimmer was not in it.
+
+| Good to the letter, of 3 | **Mistral 5 Nano** | Qwen4 35B-A3B | The middle time |
+|---|---|---|---|
+| w1 Blender, frame the view on the chair | 3 | 3 | 66 s, 24 s |
+| w2 Blender, a quick render, then warmer light | 1 | 1 | 61 s, 39 s |
+| w3 Blender, a vase for the 3D printer | 3 | 3 | 322 s, 59 s |
+| w4 Twinmotion, the house in autumn, late in the afternoon | 2 | 3 | 188 s, 34 s |
+| w5 Twinmotion, five birches, then three | 2 | 3 | 229 s, 64 s |
+| w6 Twinmotion, how many triangles | 3 | 3 | 55 s, 7 s |
+| w7 Unreal, a room with a door | 3 | 2 | 644 s, 130 s |
+| w8 Unreal, early morning | 1 | 1 | 135 s, 47 s |
+| **All** | **18 of 24** | **19 of 24** | 90 min, 21 min in all |
+| calls, of them refused | 663, 58 | 394, 76 | |
+
+- **Nothing is claimed between the two but the time:** 18 and 19 of 24. Nano takes 1.6 to 8 times as long; its slowest room took 919 s.
+- **Nano's misses.** Three times the picture is not in the chat: a path to a file (w2, twice), a question about the folder to save it in (w4). Once it plants nothing and asks where the path is, a path it had just found by its name (w5). Twice the morning's sun is low and its lamp left white (w8).
+- **Qwen4's misses.** The lamp made stronger as well as warmer, and it says so (w2, twice, as the night before). Two walls of four forgotten in a room that its answer calls verified (w7). The morning's lamp left white (w8, twice).
+- **w8 is our rule to the letter:** the sun is low (5 to 10°) in the six tries, a picture is given in the six, and the four misses are warmer by the sky alone.
+- **Nano gives links that lead nowhere:** `sandbox:/mnt/data/…` for two vases of three. The files are good and are on the disk, at `C:\mnt\data`, where a person would not look for them.
+- **Good by the rule, and weak:** in one of Nano's three autumns the date stayed on 1 July: at 18:00 the sun is still at 36°, and the picture does not say late afternoon.
+- **The birches are planted now** (five tries of six): the scene has had a ground since 1 January in the evening. Not to be compared with the 1 of 3 of the night before, nor the room with its 0 of 2: a try had 40 steps then, and has 200 now.
+
+**How it was judged.** The program's own state first (`windows_judge.py`); then the pictures and the answers, under random codes ([blind.py](runs/mcp-round/blind.py)), each verdict written before the codes were opened ([card-round.json](runs/nano-night/card-round.json): every try, its verdict and why). The blindness is only partial: the style of an answer gives its model away. Two vases that Qwen4
+wrote in `/tmp` were not found by the judge; measured by hand with the same `stl.py`, they are right (the judge looks there since).
+
+**The seconds** are an order of size: this computer worked for others meanwhile. Another program sent 17 short requests to spark-59f9 from 05:19:10 to 05:19:48, on the end of Qwen4's third w5 (59 s) and on its third w6 (7 s, as the two others); right and wrong do not change by it.
+
+**Not measured:** Muse Glimmer on these; a chat of Open WebUI itself; our words in Unreal's box with these two.
 
 # Strata 0.2.49: its three models, and room left for other programs (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 23:31 to 2027-01-02 02:30, by night)
 
