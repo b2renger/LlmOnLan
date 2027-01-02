@@ -103,11 +103,11 @@ async function stop(/** @type {any} */ h, /** @type {string} */ id) {
     h.eq(await h.eval(() => /** @type {any} */ (window).__cams.flatMap((/** @type {any} */ c) => c.getTracks().map((/** @type {any} */ t) => t.readyState)).join()), 'ended', 'the camera is off');
 }
 /** A file dropped on the box, as from a folder. */
-const dropOn = (/** @type {any} */ h, /** @type {string} */ id, /** @type {string} */ name) => h.eval((s, b64, file) => {
-    const f = new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], file, { type: 'image/png' }), dt = new DataTransfer(); dt.items.add(f);
+const dropOn = (/** @type {any} */ h, /** @type {string} */ id, /** @type {string} */ name, type = 'image/png') => h.eval((s, b64, file, kind) => {
+    const f = new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], file, { type: kind }), dt = new DataTransfer(); dt.items.add(f);
     for (const t of ['dragenter', 'dragover', 'drop']) /** @type {any} */ (document.querySelector(s)).dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
     return true;
-}, at(id, '.graph-watch-given'), fs.readFileSync(path.join(ART, `${name}.png`)).toString('base64'), `${name}.png`);
+}, at(id, '.graph-watch-given'), fs.readFileSync(path.join(ART, `${name}.png`)).toString('base64'), `${name}.png`, type);
 
 /** A page of its own, with its graph open: a box placed before that is placed nowhere. */
 async function opened(/** @type {any} */ h) {
@@ -212,6 +212,34 @@ export default [
             h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'judged without a camera');
             await new Promise((r) => setTimeout(r, 500));
             await h.screenshot('k81-good');
+            // What the graph keeps of it: a small copy, and not its name.
+            const held = async () => (await h.computer.doc()).parts.find((/** @type {any} */ p) => p.id === id).settings, kept = await held();
+            const size = await h.eval(async (u) => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, kept.dataUrl);
+            h.assert(Math.max(...size) === 640 && kept.dataUrl.length < 200000 && !('name' in kept), `a small copy: ${size.join(' x ')}, ${kept.dataUrl.length} characters, ${Object.keys(kept)}`);
+            // LOL_TEACH_KEPT=<an empty folder>: both posters as the box keeps them, in place of art.mjs's own, to score the films with them (score.mjs).
+            if (process.env.LOL_TEACH_KEPT) {
+                /** @type {Record<string, number[]>} */ const sizes = {};
+                for (const name of ['letters', 'busy']) {
+                    const was = (await held()).dataUrl;
+                    await dropOn(h, id, name);
+                    while ((await held()).dataUrl === was) await new Promise((r) => setTimeout(r, 100));
+                    const out = await h.eval(async (u) => {
+                        const i = new Image(); i.src = u; await i.decode();
+                        const c = new OffscreenCanvas(i.naturalWidth, i.naturalHeight), g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0);
+                        const d = g.getImageData(0, 0, c.width, c.height).data; let s = ''; for (let k = 0; k < d.length; k += 8192) s += String.fromCharCode(...d.subarray(k, k + 8192));
+                        return { w: c.width, h: c.height, kb: Math.round(u.length / 1024), rgba: btoa(s) };
+                    }, (await held()).dataUrl);
+                    console.log(`kept: ${name}, ${out.w} x ${out.h}, ${out.kb} KB`);
+                    sizes[name] = [out.w, out.h]; fs.writeFileSync(path.join(process.env.LOL_TEACH_KEPT, `${name}.rgba`), Buffer.from(out.rgba, 'base64'));
+                }
+                fs.writeFileSync(path.join(process.env.LOL_TEACH_KEPT, 'art.json'), JSON.stringify(sizes));
+                await h.waitFor((s) => /^Good/.test(document.querySelector(s).textContent) || null, { timeout: 30000, args: [at(id, '.graph-watch-verdict')] });
+            }
+            // A file it cannot take: one sentence, and what it holds is still there.
+            await dropOn(h, id, 'empty', 'application/pdf');
+            await h.waitFor((s) => /not a picture \(application\/pdf\)/.test(document.querySelector(s).textContent) || null, { timeout: 5000, args: [at(id, '.graph-converse-note')] });
+            h.assert(/^Good/.test(await text(h, id, '.graph-watch-verdict')), 'and the picture is still good');
+            await h.screenshot('k81-not-a-picture');
             await start(h, id);
             const v = await soon(h, id, (x) => x.found[0], 'the poster');
             h.eq([v.job, v.count, v.found[0].what, Object.keys(v.found[0].points).join()], ['picture', 1, 'picture', 'top_left,top_right,bottom_right,bottom_left'], 'its four corners');

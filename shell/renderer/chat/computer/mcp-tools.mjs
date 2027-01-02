@@ -37,23 +37,29 @@ function doors() {
   return { comp: L && L.debug && L.debug.computer, lib: L && L.debug && L.debug.library, published: L && L.app && L.app.published };
 }
 
+/** The bytes of a picture, a sound, a video or a file, however few, are never text for a model: it reads that they are there. @param {string} v */
+function held(v) {
+  const d = /^\s*data:(?:(image|audio|video)\/|[^,]*;base64,)/i.exec(v);
+  const what = d && (/** @type {Record<string, string>} */ ({ image: 'a picture', audio: 'a sound', video: 'a video' })[String(d[1]).toLowerCase()] || 'a file');
+  return what ? `(${what}, ${Math.max(1, Math.round(v.length * 0.75 / 1024))} KB: it stays in the box)` : v;
+}
+
 /** A value, short enough for a model's context. @param {any} v */
 function brief(v) {
   if (!v || typeof v !== 'object') return null;
   if (v.kind === 'image') return '(a picture)';
   if (v.kind === 'file') return '(a file)';
-  const s = typeof v.data === 'string' ? v.data : JSON.stringify(v.data);
+  const s = typeof v.data === 'string' ? held(v.data) : JSON.stringify(v.data, (_, x) => (typeof x === 'string' ? held(x) : x));
   return s.length > 1500 ? `${s.slice(0, 1500)}… (${s.length} characters)` : s;
 }
 
-const STAYS = /^\((a picture|a sound|a file), \d+ KB: it stays in the box\)$|… \(cut here: \d+ characters in all, the rest stays in the box\)$/;
+const STAYS = /^\((a picture|a sound|a video|a file), \d+ KB: it stays in the box\)$|… \(cut here: \d+ characters in all, the rest stays in the box\)$/;
 /** A box's settings as a model reads them: the bytes of a picture or a sound stay in the box (one photo was 359,000
  * tokens, more than any farm of ours takes, and the chat keeps every answer). @param {any} v @returns {any} */
 function told(v) {
   if (typeof v === 'string') {
-    const d = v.length > 2000 && /^data:(\w+)\//.exec(v);
-    if (d) return `(${d[1] === 'image' ? 'a picture' : d[1] === 'audio' ? 'a sound' : 'a file'}, ${Math.round(v.length * 0.75 / 1024)} KB: it stays in the box)`;
-    return v.length > LONG ? `${v.slice(0, LONG)}… (cut here: ${v.length} characters in all, the rest stays in the box)` : v;
+    const s = held(v);
+    return s.length > LONG ? `${s.slice(0, LONG)}… (cut here: ${s.length} characters in all, the rest stays in the box)` : s;
   }
   if (Array.isArray(v)) return v.map(told);
   return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, told(x)])) : v;

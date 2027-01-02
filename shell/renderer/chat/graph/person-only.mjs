@@ -9,6 +9,8 @@ export const PERSON_ONLY = Object.freeze({
   send: ['serialPort', 'serialLabel'], receive: ['serialPort', 'serialLabel'],
   // The home (docs/HOME_ASSISTANT.md): which devices a Home box reads, and the device, action and details of a Home command.
   home: ['entities', 'names'], 'home-command': ['entity', 'name', 'action', 'data'],
+  // A file of theirs, and a length they measure with a ruler.
+  watch: ['dataUrl', 'mm'],
 });
 
 /** PURE: a model's settings for a box of `type`, without what only a person may set. @param {string} type @param {any} settings */

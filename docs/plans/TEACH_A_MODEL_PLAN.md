@@ -103,7 +103,7 @@ I'm not sure it does, so I ask (question 2). In every case: no emotion reading, 
 
 Steps 1 and 2, after the *Watch* box's own sentence:
 
-> *Watch* can also follow a printed tag, or a picture you give it. This is done on this computer: the picture you give is kept in the data folder and is not sent.
+> *Watch* can also follow a printed tag, or a picture you give it. This is done on this computer: the picture you give is kept in the graph, in the data folder, and is not sent. It goes with the graph if you give somebody its file.
 
 In the sentence on what *Watch* downloads at the first Start, *(a hand, a body, a face, objects)* becomes *(a hand, a body, a face, objects, a printed tag, a picture of yours)*, and *15 to 45 MB* becomes *11 to 45 MB*.
 

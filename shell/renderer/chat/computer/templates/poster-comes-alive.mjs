@@ -113,7 +113,7 @@ export default {
         id: 'a_change', type: 'sticky', x: 40, y: 206, w: 300, h: 340,
         settings: {
           colour: 'yellow',
-          text: 'What to do first\n\n1. Drop the file of your poster on the Watch box. It says if the poster can be followed.\n2. Print it, or open it on a phone.\n3. Press ▶ Live on the big box, then ● Start on the Watch box.\n4. Hold the poster up: turn it, tilt it, walk away.\n5. In the code, change TILES and JUMP, then write your own animation in pieces().',
+          text: 'What to do first\n\n1. Drop the file of your poster, a PNG or a JPEG, on the Watch box. It says if the poster can be followed.\n2. Print it, or open it on a phone.\n3. Press ▶ Live on the big box, then ● Start on the Watch box.\n4. Hold the poster up: turn it, tilt it, walk away.\n5. In the code, change TILES and JUMP, then write your own animation in pieces().',
         },
       },
       {

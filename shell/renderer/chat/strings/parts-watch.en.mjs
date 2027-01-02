@@ -39,6 +39,8 @@ registerStrings('parts', {
   watchWeak: 'Weak: it may be lost when it is far or tilted. More details would help.',
   watchEmpty: 'It cannot be followed: it is too empty, or repeats itself. Choose a picture with different details, all over it.',
 
+  watchThin: 'This picture is too long and thin to be followed. It can be {n} times as long as it is wide, at most.',
+
   watchStateOff: 'Camera off',
   watchStateGetting: 'Getting what it needs: {n} %',
   watchStateStarting: 'Getting ready',
