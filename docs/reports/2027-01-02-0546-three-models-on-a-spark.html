@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three models on a Spark: what each one is good at</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 05:46 · <a href="index.html">all the reports</a></p>
+<h1>Three models on a Spark: what each one is good at</h1>
+<p class="lead">Mistral Nano made no mistake in LOL Vibe or with documents, and it is the slowest. Qwen4 is most often three to five times faster. It misses more in LOL Vibe, and does as well as Nano in Blender, Twinmotion and Unreal with pictures. Muse Glimmer made no mistake in LOL Vibe or with documents either, on fewer tries in LOL Vibe, and its speed is between the two. For <i>General</i>, Nano keeps two reasons: its French, and it reads a request word for word. With documents and in these three programs, Qwen4 does as well and is faster.</p>
+</header>
+<main>
+<p>You wrote: <i>“If you want to test nano, you can easily switch a model during the night on one of the spark.”</i> Nano took the place of Muse Glimmer on spark-2cb5 on Friday at 23:17. It was asked what the two others had been asked that day.</p>
+
+<h2>The results</h2>
+<table>
+<tr><th>Right answers</th><th>Mistral Nano</th><th>Qwen4</th><th>Muse Glimmer</th></tr>
+<tr><td>20 questions on a folder of 15 documents of schools and town halls</td><td>20 of 20</td><td>20 of 20</td><td>20 of 20</td></tr>
+<tr><td>LOL Vibe: change a p5 sketch</td><td>6 of 6</td><td>42 of 52</td><td>2 of 2</td></tr>
+<tr><td>LOL Vibe: write an Arduino lamp</td><td><b>6 of 6</b></td><td><b>1 of 6</b></td><td>2 of 2</td></tr>
+<tr><td>Unreal, without a picture: a room, a dark lamp, ten stairs</td><td>6 of 9</td><td>9 of 9</td><td>6 of 9</td></tr>
+<tr><td>Yes/no answers inside LOL Computer’s boxes</td><td>72 of 72</td><td>72 of 72</td><td>72 of 72, with our correction</td></tr>
+<tr><td>Blender, with pictures: frame a chair, a render, a vase to print</td><td>7 of 9</td><td>7 of 9</td><td>not asked</td></tr>
+<tr><td>Twinmotion: a house in autumn, a row of birches, what weighs most</td><td>7 of 9</td><td>9 of 9</td><td>not asked</td></tr>
+<tr><td>Unreal, with pictures: a room, early morning</td><td>4 of 6</td><td>3 of 6</td><td>not asked</td></tr>
+<tr><td>French: words a spell checker refuses, in 1,000</td><td>1.0</td><td>4 to 7</td><td>1.5</td></tr>
+<tr><th>Time</th><th></th><th></th><th></th></tr>
+<tr><td>A question on the documents</td><td>26 s</td><td>7 s</td><td>18 s</td></tr>
+<tr><td>The Arduino lamp</td><td>3 min 27 s</td><td>1 min 14 s</td><td>about 2 min 50 s</td></tr>
+<tr><td>A vase in Blender</td><td>5 min 22 s</td><td>59 s</td><td>not asked</td></tr>
+<tr><td>A room in Unreal</td><td>10 min 44 s</td><td>2 min 10 s</td><td>not asked</td></tr>
+</table>
+<p>The times are the middle of the tries. They give an idea only: the Sparks were not always quiet at the same moments. The French was counted on short texts: Nano’s and Qwen4’s on 30 December, Muse Glimmer’s this morning. Nine of Glimmer’s 48 texts were cut by a limit of our own test, three of them empty; none of Nano’s was.</p>
+
+<h2>What to take for what</h2>
+<ul>
+<li><b>Mistral Nano: for its French, and for LOL Vibe when nobody is in a hurry.</b> It reads a request word for word. You ask for a display “deux fois par seconde”, and it does it each time, where Qwen4 mostly writes “every 2 seconds”. A Spark serves 4 people at once with it, 2 if they start together.</li>
+<li><b>Qwen4: for a class, and to be quick.</b> 16 people at once on a Spark, 8 if all start in the same minute. In Blender, Twinmotion and Unreal take it first: as good as Nano, in a quarter of the time. Look at what it makes: it can miss a detail. One of its rooms had two walls of four, and it said that all was verified.</li>
+<li><b>Muse Glimmer: for code.</b> In December it did 45 of 45 coding tasks on a Spark. This time each LOL Vibe task was asked only twice, and right both times. Its French is good too. Asked for <i>“un texte de 120 mots”</i>, it can count the words in its head for a long time, even when told not to think: the answer comes later.</li>
+</ul>
+<p><b>One habit of Nano to know.</b> To <i>“Ma lampe n’éclaire rien, pourquoi ?”</i> in Unreal, it finds the cause each time, a light set to 0. Then it explains, and leaves the repair to the person. The two others repair it themselves. Our rule counts Nano’s three answers as missed. Ask it to repair, and not only why.</p>
+<p><b>Another one:</b> it sometimes gives a link to a picture or a file, and the link leads nowhere. The vase was good each time, but twice of three its link was false: the file was in <code>C:\mnt\data</code>. Ask it to show the picture in the chat, and say in which folder it must save.</p>
+
+<h2>What is sure, and what is not</h2>
+<ul>
+<li><b>Sure enough:</b> the Arduino lamp, 6 of 6 against 1 of 6.</li>
+<li><b>Not proven:</b> 6 against 9 in Unreal without a picture: nine tries each are too few. In Blender, Twinmotion and Unreal with pictures, Nano has 18 of 24 and Qwen4 19 of 24: the same, but for the time.</li>
+<li><b>Not tried:</b> Muse Glimmer with pictures in these three programs; several people at once. All of this is one person, or two requests, at a time.</li>
+<li>Nano’s file is the one we converted on 18 December, not the one that the farm’s button downloads. It is the same model.</li>
+</ul>
+
+<h2>What it changes for you</h2>
+<ul>
+<li><b>Nothing in the release, and nothing to do.</b> The fault found yesterday in LOL Computer’s boxes with Muse Glimmer does not exist with Nano.</li>
+<li><b>The three buttons of <i>Get started</i> stay as you chose them:</b> General is Nano, Code is Muse Glimmer, Fast is Qwen4. You can think again about <i>General</i>: with documents and with Blender, Twinmotion and Unreal, Qwen4 did as well, three to five times faster. Nano writes the better French.</li>
+<li>spark-2cb5 serves Muse Glimmer again since Saturday 05:29, as before. The Farm app was never closed.</li>
+</ul>
+<p>The figures: <a href="../spike/RESULTS.md">RESULTS</a>, <i>Mistral 5 Nano for a night</i>. The plan of the three buttons: <a href="../plans/STARTING_PRESETS_PLAN.md">STARTING_PRESETS_PLAN</a>. Yesterday’s page on Unreal: <a href="2027-01-01-2158-blender-twinmotion-unreal-model-or-harness.html">model or harness</a>.</p>
+</main>
+</body>
+</html>
