@@ -339,12 +339,12 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 2. Open a scene in Unreal, Blender or Twinmotion, and ask for something long in LOL Chat. Expected: the answer is slower than before, and the scene still moves. *Only you can say:* is each of the two still usable?
 3. Put back **0** and **512k**, then **Apply**. Expected: Strata takes the card again, as before.
 
-**Muse Glimmer with Strata** (15 GB to download, then 10 minutes; nobody else connected)
-1. The panel, **Strata**, *Models*. Expected: it says that this Strata was set up by an older version of the farm, and that it goes on serving.
-2. Serve with **Ollama** first, then press **Download** beside *Muse Glimmer 1.5 30B*. Expected: Strata itself is brought up to date within a few minutes, then the 15 GB come down.
-3. **Serve** on its row: it is now the model chosen. Then **Serve with Strata**, at the end of the section. Expected: it serves within two minutes. In LOL Vibe, ask for a page you have already asked of Qwen4. Held to 16 GB, our big card wrote 39 tokens a second; yours may be slower.
-4. **Serve** on *Qwen4 35B-A3B*. Then put back **512k** and **1** person, **Apply**: changing the model sets the context and the places it starts with. Expected: Qwen4 is back within two minutes.
-*Only you can say:* is its code worth waiting about five times longer than Qwen4's?
+**Get started with Strata: Code** (15 GB to download, then 10 minutes; nobody else connected)
+1. The panel, **Get started**. Expected: **General** and **Code** are grey, and say that this farm serves with an older Strata: press *Serve with Ollama* first.
+2. Press **Serve with Ollama**, in Ollama's section, then **Review…** under *Code*. Expected: Muse Glimmer with Strata, 39 tokens a second on a big card held to 16 GB (34 if you leave 4 GB to other programs), Fast's figure beside it, the 15 GB to download, Strata brought up to date, your context and places that change, and the licence.
+3. **Apply**. Expected: the farm serves meanwhile; at the end it switches by itself if no client is open, else **Switch now**. It serves within two minutes. In LOL Vibe, ask for a page you have already asked of Qwen4. Held to 16 GB, our big card wrote 39 tokens a second; yours may be slower.
+4. **Get started**, *Fast*, **Review…**, **Apply**: nothing to download. Then, in the section **Strata**, put back **512k** and **1** person, **Apply**: changing the model sets the context and the places it starts with. Expected: Qwen4 is back within two minutes.
+*Only you can say:* is its code worth waiting about five times longer than Qwen4's? **General** is the same test with 40 GB to download: is its French worth waiting about three times longer?
 
 ### With farm-v0.0.74, when somebody has the computer for it
 

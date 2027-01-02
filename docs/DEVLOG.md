@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2027-01-02 (03:32), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
+## 2027-01-02 (04:18), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
 - **A graph's file lost the picture to follow and the size of the tags:** a file keeps only the settings a box names, and these two were not named. They are now, and only a person changes them: an agent over MCP can't.
 - **A picture, a sound, a video or a file never reaches a model as its bytes,** however small. The log and the boxes read over MCP cut long ones only, and a picture of 30 KB passed. The file's name is no longer kept.
 - **The box keeps a small copy** (640 points, 7 to 103 KB) in place of the person's file. With that copy the posters' films give 98.1 right of 573, 100 of 237 with letters only, and nothing false ([results](spike/results/teach-2027-01-01/README.md)). Fifteen seconds of watching with a 600 KB
@@ -23,6 +23,24 @@ commit so the history records that a feature was tested + documented before it w
 - **The table that plays:** a tag numbered 0, from a sheet of somebody else, had no note.
 - **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. The word *weak* of a drawn hand is checked by `k81`, red on the first trial. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and two of `k70`'s four with the
   files of our published release (its two others with their stand-ins), `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
+
+## 2027-01-02 (03:56), by night: **Get started: General and Code run with Strata where Basalt can't** (branch `strata-starts`, for farm-v0.0.75)
+- **The owner had asked it twice** (2026-12-31 00:48, *"For a few users on any card: strata … general … mistral nano, code muse glimmer, fast qwen4"*; 2027-01-01 19:03), and the figures of the night are in. STARTING_PRESETS_PLAN, steps 2 and 3: done for Strata. On Ollama the two were never measured, and stay grey there.
+- **General** from a card of 8 GB, with 64 GB of memory. **Code** from 12 GB, with 32 GB: under that, grey, with the reason (*a short question took 37 seconds*), counting the room left to other programs and the plugins. Windows with an NVIDIA card only.
+- **The speed is on the button,** with what it was measured on (*a big card held to 16 GB, no plugin on it*) and Fast's beside it, two to six times quicker. A card between two sizes shows the smaller one's.
+- **One press** sets Strata up, or brings an older one up to date, downloads, and switches. The review says which of Strata's settings change, and that the room stays. An older Strata **that serves** can't be replaced: the button is grey and says to press *Serve with Ollama* first.
+- **Glimmer now starts for two people on every card** (four before, on 24 GB): with document reading on, such a card leaves it about 13 GB, and set for four people on 12 one person alone had 7 to 10 tokens a second.
+- **The Farm app's first screen is unchanged:** Code alone with Strata, a computer of 32 GB, doesn't make it install only the small model.
+- **Going back to farm-v0.0.74:** its own code reads `start: general, strata` (run). Nano or Glimmer chosen in Strata is still refused: *Remove Strata* first, as before.
+- **Tests:** the new ones red on the code of before. On `27c7761c`: the whole farm suite, 409 passed and 5 skipped; the Farm app's three; the three starts through a real `lol up` with stand-ins, 76 checks (`strata-models.mjs`, 62 before). The panel looked at, wide and narrow; it has one theme, dark.
+- **Not tried:** the two buttons on a real card; a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
+
+## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
+
+- On 2027-01-01 one run of about 63 had a film whose page stayed silent for 40 seconds, so its check never came. It did not come back in 93 rounds on this computer.
+- Asked again on three Macs of GitHub, two clients at a time, on the code of `bed5ed47` and a line of documentation (mac-one, run 53235970522): **120 of 120**. So 213 rounds in all without it. **Its cause is not known:** it stays written as open; the harness keeps what such a page says, should it come back.
+- The way back to farm-v0.0.74, tried with that version's own code on the settings the new farm writes: Nano, Glimmer or a room make it refuse the file, with the two keys named; after *Remove Strata*, or with Qwen4 and no room, it opens.
+- The whole units and the lint on `bed5ed47`: no failure.
 
 ## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
 - **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
