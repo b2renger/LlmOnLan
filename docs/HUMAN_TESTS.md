@@ -337,6 +337,13 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 2. Open a scene in Unreal, Blender or Twinmotion, and ask for something long in LOL Chat. Expected: the answer is slower than before, and the scene still moves. *Only you can say:* is each of the two still usable?
 3. Put back **0** and **512k**, then **Apply**. Expected: Strata takes the card again, as before.
 
+**Muse Glimmer with Strata** (15 GB to download, then 10 minutes; nobody else connected)
+1. The panel, **Strata**, *Models*. Expected: it says that this Strata was set up by an older version of the farm, and that it goes on serving.
+2. Serve with **Ollama** first, then press **Download** beside *Muse Glimmer 1.5 30B*. Expected: Strata itself is brought up to date within a few minutes, then the 15 GB come down.
+3. **Serve** on its row: it is now the model chosen. Then **Serve with Strata**, at the end of the section. Expected: it serves within two minutes. In LOL Vibe, ask for a page you have already asked of Qwen4. Held to 16 GB, our big card wrote 39 tokens a second; yours may be slower.
+4. **Serve** on *Qwen4 35B-A3B*. Expected: Qwen4 is back within two minutes.
+*Only you can say:* is its code worth waiting about five times longer than Qwen4's?
+
 ### With farm-v0.0.74, when somebody has the computer for it
 
 **Strata with a long context, on a real card of 8 or 12 GB** (10 minutes once Strata serves)
