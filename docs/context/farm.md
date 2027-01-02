@@ -468,22 +468,24 @@
   - **Get started** (STARTING_PRESETS_PLAN step 1, approved by the owner 2026-12-31; since farm-v0.0.73; pressed on a real card, the PRO 6000, on 2026-12-31):
     three models, each for a use, and the computer chooses the engine. **General** = Mistral 5 Nano, **Code** = Muse Glimmer 1.5 30B,
     **Fast** = Qwen4 35B-A3B (`capacity/basalt.json`: `start` marks each, `memory` says what a pack needs with its source, `terms` its licence's limit).
-    - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model,
-      else Basalt (a Blackwell card, the pack fits beside what the plugins keep, enough ordinary memory), else Strata, else Ollama from 48 GB. Only
-      Fast runs outside Basalt: General and Code are grey there until step 2 measures them. *Does not fit* is said only where nothing of the model can stay
+    - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model (Strata: or can get it, since a model sent to Basalt there would ask to delete Strata first),
+      else Basalt (a Blackwell card, the pack fits beside what the plugins keep, enough ordinary memory), else Strata, else Ollama from 48 GB (Fast
+      only: nobody measured the two others there). **The three run with Strata since farm-v0.0.75** (the owner, 2026-12-31: *"For a few users on any card: strata"*, and 2027-01-01): `strataWhy` is Strata's own `whyNot` (Windows, an NVIDIA card of 8 GB, the memory and the driver) and, for
+      Glimmer, 12 GB of the card for the model (`tooSlow`: a short question took 37 s on 8), counting the room asked and the plugins (`taken`: `strataTaken` in `up.js`). Strata's own section refuses nothing for its speed. Code alone with Strata, a computer of 32 GB, does not count for the Farm app's first screen (`anyStart`): it keeps its first model. *Does not fit* is said only where nothing of the model can stay
       in the computer's memory (Glimmer); Nano on a card under 59 GB says *not tried on a card this size*. Never another model under that name.
-    - **People** (`peopleOf`): `basalt.json`'s rows for this very card, else *not measured on this card*. A big card that is not a Blackwell
+    - **People** (`peopleOf`): `basalt.json`'s rows for this very card, else *not measured on this card*. With Strata, *a few people*, and the speed for one from `strata.js` `LIBRARY` `speeds`, by the size the big card was held to (`measuredAt`: the largest this card reaches, 2 GB of plugins let pass), Fast's beside it. A big card that is not a Blackwell
       sends a class to *By use* (`classHint`).
     - **Apply** (`makeStarts`, wired in `up.js`) uses the panel's own setups, downloads and switches: what is missing in the download slot (kind
       `start`), the farm serving, then the switch as a job. By itself only when nobody is connected (the clients on the beacon and the seats held, a
       seat for 15 minutes after its last request); else **Ready**, and **Switch now**. A ready start is forgotten at a farm restart; its files are not.
     - **A model that does not start**: the engine's own way back (`basaltAgain`, `strataAgain`, `serveOnOllama`'s undo) restores the settings
       and the model of before, and the job says why. On Ollama the model is loaded once before the switch counts. A farm on an older Basalt gets the pinned
-      release with the model, and goes back to its own if that one fails.
+      release with the model, and goes back to its own if that one fails. An older Strata that serves cannot be replaced: the start is grey and says what to press (`blocked`); from another engine it is brought up to date in the same press.
+    - **What else a start changes with Strata** is in its review (`also`): the settings, which are the model's own (`strataBlock`), from what to what, and the room left for other programs, which stays. Glimmer starts for two people on every card (`places`).
     - **Scanned pages** are still read by Ollama's default beside Basalt or Strata: the E4B on a farm that began with it (`resolveOcrModel`), nothing
       more to download.
     - `start: {id, engine}` in the config, beside `preset`, and `POST /lol/admin/start` (`dryRun`, `now`).
-    - Checks: `npm test` (`starts:`, `Get started`), and a real `lol up` with a stand-in Basalt, Strata and Ollama for a PRO 6000, a Spark, an RTX 5090, an
+    - Checks: `npm test` (`starts:`, `Get started`), and a real `lol up` with stand-ins: the three pressed with Strata (`docs/spike/runs/closed-farm/strata-models.mjs`), and a Basalt, a Strata and an Ollama for a PRO 6000, a Spark, an RTX 5090, an
       RTX 4070, a big Mac, a small one, and a farm on Basalt v0.8.0.
   - **Presets**, headed *By use* in the panel since 2026-12-31 (owner 2026-10-27, `src/presets.js` + `up.js` `makePresets`; branches `presets`
     and `presets-users`, released in farm-v0.0.50): one per session — **Balanced** (the default, the farm as it ships:

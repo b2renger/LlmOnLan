@@ -11469,6 +11469,8 @@ const GS_HW = {
     rtx5090: stHw('NVIDIA GeForce RTX 5090', 32, 64, '12.0'),
     rtx5080: stHw('NVIDIA GeForce RTX 5080', 16, 64, '12.0'),
     rtx4070: stHw('NVIDIA GeForce RTX 4070', 12, 64, '8.9'),
+    rtx3070: stHw('NVIDIA GeForce RTX 3070', 8, 64, '8.6'),
+    small: stHw('NVIDIA GeForce RTX 4060 Ti', 16, 32, '8.9'),
     a6000: stHw('NVIDIA RTX A6000', 48, 128, '8.6', { platform: 'linux' }),
     mac: stHw('Unknown GPU', 0, 32, null, { platform: 'darwin', arch: 'arm64' }),
     macBig: stHw('Unknown GPU', 0, 96, null, { platform: 'darwin', arch: 'arm64' }),
@@ -11479,28 +11481,40 @@ test('starts: the engine for each kind of computer. Basalt on a Blackwell card t
     assert.deepEqual(GS.STARTS.map((s) => [s.id, s.label, s.name]), [['general', 'General', 'Mistral 5 Nano'], ['code', 'Code', 'Muse Glimmer 1.5 30B'], ['fast', 'Fast', 'Qwen4 35B-A3B']], 'the owner\'s three, in this order');
     const engines = Object.fromEntries(Object.entries(GS_HW).map(([k, hw]) => [k, stEngines(hw)]));
     assert.deepEqual(engines, {
-        pro6000: ['basalt', 'basalt', 'basalt'], spark: ['basalt', 'basalt', 'basalt'], rtx5090: [null, 'basalt', 'basalt'],
-        rtx5080: [null, null, 'strata'], rtx4070: [null, null, 'strata'], a6000: [null, null, 'ollama'], mac: [null, null, null], macBig: [null, null, 'ollama'],
+        pro6000: ['basalt', 'basalt', 'basalt'], spark: ['basalt', 'basalt', 'basalt'], rtx5090: ['strata', 'basalt', 'basalt'],
+        rtx5080: ['strata', 'strata', 'strata'], rtx4070: ['strata', 'strata', 'strata'], rtx3070: ['strata', null, 'strata'], small: [null, 'strata', null],
+        a6000: [null, null, 'ollama'], mac: [null, null, null], macBig: [null, null, 'ollama'],
     });
     for (const [k, hw] of Object.entries(GS_HW)) for (const s of GS.STARTS) { const r = GS.startOf(s, hw); assert.equal(!!r.engine, !r.why, `${k} ${s.id}: an engine or a reason`); }
     const why = (k, id, o) => GS.startOf(GS.STARTS.find((s) => s.id === id), typeof k === 'string' ? GS_HW[k] : k, o).why;
     // Basalt can keep a part of Nano in the computer's memory (its own page): not measured here, never "does not fit".
-    assert.match(why('rtx5090', 'general'), /^Not tried on a card this size: Mistral 5 Nano wants about 59 GB of graphics memory, and this card has 32\. Basalt can keep a part of it .* nobody has measured that here\.$/);
+    const linux = (k) => ({ ...GS_HW[k], platform: 'linux' });
+    assert.match(why(linux('rtx5090'), 'general'), /^Not tried on a card this size: Mistral 5 Nano wants about 59 GB of graphics memory, and this card has 32\. Basalt can keep a part of it .* nobody has measured that here\.$/);
     // Glimmer is whole on the card or not at all: there the sum says no.
-    assert.match(why('rtx5080', 'code'), /does not fit on this card: it takes about 19 GB/);
-    assert.match(why(stHw('NVIDIA RTX PRO 4000 Blackwell', 24, 64, '12.0'), 'code'), /does not fit beside the farm's plugins: .* they keep 12 of this card's 24\. Turn some off/);
-    assert.equal(why(stHw('NVIDIA RTX PRO 4000 Blackwell', 24, 64, '12.0'), 'code', { reserveGib: 2.5 }), null, 'with document reading off it does');
-    assert.match(why({ ...GS_HW.pro6000, ramGb: 32 }, 'general'), /^Not tried with so little memory: Mistral 5 Nano wants a computer with 64 GB/);
+    assert.match(why(linux('rtx5080'), 'code'), /does not fit on this card: it takes about 19 GB/);
+    const pro4000 = stHw('NVIDIA RTX PRO 4000 Blackwell', 24, 64, '12.0');
+    assert.match(why({ ...pro4000, platform: 'linux' }, 'code'), /does not fit beside the farm's plugins: .* they keep 12 of this card's 24\. Turn some off/);
+    assert.deepEqual([stEngines(pro4000)[1], stEngines(pro4000, { reserveGib: 2.5 })[1]], ['strata', 'basalt'], 'Strata runs it there, Basalt once document reading is off');
+    assert.match(why({ ...linux('pro6000'), ramGb: 32 }, 'general'), /^Not tried with so little memory: Mistral 5 Nano wants a computer with 64 GB/);
     assert.equal(why({ ...GS_HW.pro6000, ramGb: 63 }, 'general'), null, 'a computer sold with 64 GB');
-    assert.match(why('rtx4070', 'general'), /^Not on this computer yet: Get started sets Mistral 5 Nano up with Basalt only, and Basalt needs an NVIDIA Blackwell card/);
+    assert.match(why('a6000', 'general'), /^Not on this computer yet: Mistral 5 Nano runs with Basalt, which needs an NVIDIA Blackwell card \(.*\), or with Strata, tried on Windows with an NVIDIA card only\.$/);
+    assert.match(why('mac', 'code'), /^Not on this computer yet: Muse Glimmer/);
+    // Strata's own conditions: its memory, its card, its driver. A model that was too slow to be used is refused with its figure, and what to do.
+    assert.match(why('small', 'general'), /^Mistral 5 Nano needs a computer with 64 GB of memory/);
+    assert.match(why('rtx3070', 'code'), /^Too slow on this card: Muse Glimmer 1\.5 30B wants 12 GB of graphics memory or more, and this card has 8\. On a big card held to 8 GB, a short question took 37 seconds\.$/);
+    const held = (k, leaveGb, plugins) => why(k, 'code', { taken: { leaveGb, plugins } });
+    assert.deepEqual([held('rtx5080', 4, 1.5), held('rtx5080', 0, 1.5), held('rtx4070', 0, 1.5), held(pro4000, 0, 10.5)], [null, null, null, null], 'the sizes it was measured at, document search let pass');
+    assert.match(held('rtx5080', 6, 1.5), /^Too slow with the 6 GB of this card that you leave to other programs: .* wants 12 or more for itself\. .* 37 seconds\. Leave less, in Strata's settings\.$/);
+    assert.match(held('rtx4070', 0, 3.5), /^Too slow beside the farm's plugins: they keep 4 of this card's 12 GB, .* Turn some off, then look here again\.$/);
+    assert.equal(why('rtx5080', 'general', { taken: { leaveGb: 6, plugins: 1.5 } }), null, 'Nano was measured down to 8 GB');
     assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast'), /needs a computer with 64 GB of memory/, 'Strata\'s own reason');
     assert.match(why('mac', 'fast'), /^This computer has 32 GB of memory: Qwen4 35B-A3B wants 72 GB/);
     // An engine already set up that has the model keeps it: a 16 GB Blackwell with Basalt from its own section, a 5090 on Strata.
-    assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), [null, null, 'basalt']);
-    assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), [null, 'basalt', 'strata']);
+    assert.deepEqual(stEngines(GS_HW.rtx5080, { here: { engine: 'basalt', has: ['qwen4-35b-a3b'] } }), ['strata', 'strata', 'basalt']);
+    assert.deepEqual(stEngines(GS_HW.rtx5090, { here: { engine: 'strata', has: ['qwen4-35b-a3b'] } }), ['strata', 'basalt', 'strata']);
     // Strata there for Glimmer, on a computer too small for Qwen4: a reason, never a press that cannot end well.
     assert.match(why({ ...GS_HW.rtx4070, ramGb: 32 }, 'fast', { here: { engine: 'strata', has: [] } }), /needs a computer with 64 GB of memory/);
-    assert.deepEqual(Object.entries(GS_HW).filter(([, hw]) => GS.anyStart(hw)).map(([k]) => k), ['pro6000', 'spark', 'rtx5090', 'rtx5080', 'rtx4070'], 'where the first setup leaves the big model to Get started');
+    assert.deepEqual(Object.entries(GS_HW).filter(([, hw]) => GS.anyStart(hw)).map(([k]) => k), ['pro6000', 'spark', 'rtx5090', 'rtx5080', 'rtx4070', 'rtx3070'], 'where the first setup leaves the big model to Get started: not for Code alone, on a computer of 32 GB');
     // Every pack says what memory it takes, and who says so.
     for (const m of GS.STARTS.map((s) => s.model)) for (const p of m.packs) assert.ok(p.memory.cardGb > 0 && typeof p.memory.spills === 'boolean' && p.memory.source.length > 40, p.id);
     // No installed package: the Farm app asks before anything is installed.
@@ -11517,7 +11531,27 @@ test('starts: how many people, only what was measured on this very card; the cla
     assert.deepEqual(people('spark', 'code')[0], 'For 1 or 2 people.');
     assert.deepEqual(people('spark', 'fast'), ['For 16 people once a session is under way, 8 when everyone starts together.', null]);
     for (const id of ['code', 'fast']) assert.deepEqual(people('rtx5090', id), ['Not measured on this card: we cannot say for how many people.', null], 'no number of another card');
-    assert.deepEqual(people('rtx4070', 'fast'), ['For a few people: they share its speed.', null]);
+    // With Strata: the speed, on what it was measured, and Fast's beside it.
+    const few = 'For a few people: they share its speed.';
+    assert.deepEqual(people('rtx4070', 'fast'), [few, 'One person: 151 to 180 tokens a second on a big card held to 12 GB, no plugin on it. A real one may be slower.']);
+    assert.deepEqual(people('rtx5080', 'fast'), [few, 'One person: 186 to 241 tokens a second on a big card held to 16 GB, no plugin on it, about 120 on a real one, an RTX 4080 SUPER.']);
+    assert.deepEqual(people('rtx5090', 'general', { taken: { plugins: 1.5 } }), [few, 'One person: 67 to 84 tokens a second on a big card held to 24 GB, no plugin on it. A real one may be slower. Fast is quicker: 186 to 241 on 16 GB.']);
+    assert.match(people('rtx5090', 'general', { taken: { plugins: 10.5 } })[1], /^One person: 68 to 82 tokens a second on a big card held to 16 GB/, 'document reading beside it: the size below, never the one above');
+    assert.equal(people('rtx3070', 'general')[1], 'One person: 15 to 30 tokens a second on a big card held to 8 GB, no plugin on it. A real one may be slower. A page of new text waits 5 seconds for a first word, a picture takes about 30. Fast is quicker: 56 to 61.');
+    assert.equal(people('rtx5080', 'code', { taken: { leaveGb: 4, plugins: 1.5 } })[1], 'One person: 34 tokens a second on a big card held to 12 GB, no plugin on it. A real one may be slower. A page of new text waits 7 seconds for a first word. Fast is quicker: 151 to 180.');
+    assert.equal(people('small', 'code')[1], 'One person: 39 tokens a second on a big card held to 16 GB, no plugin on it. A real one may be slower.', 'Fast cannot run on 32 GB of memory: not compared with it');
+    // Between two sizes: the one below. The room left to others counts, whatever the plugins let pass.
+    const pc = (vramGb, id, taken) => GS.peopleOf(GS.STARTS.find((s) => s.id === id), 'strata', { ...GS_HW.rtx4070, vramGb }, { taken }).note;
+    assert.match(pc(10, 'general', { plugins: 0 }), /held to 8 GB/); assert.match(pc(11, 'fast', { plugins: 1.5 }), /held to 8 GB/);
+    assert.match(pc(16, 'fast', { leaveGb: 2, plugins: 0 }), /held to 12 GB/); assert.match(pc(24, 'code', { leaveGb: 0, plugins: 1.5 }), /held to 24 GB/); assert.match(pc(24, 'code', { leaveGb: 0, plugins: 10.5 }), /held to 12 GB/);
+    assert.match(GS.startOf(GS.STARTS[1], { ...GS_HW.rtx4070, vramGb: 10 }).why, /wants 12 GB of graphics memory or more, and this card has 10\./);
+    // Its files are there, and the card has become too small for it: said, not hidden.
+    assert.deepEqual(GS.peopleOf(GS.STARTS[1], 'strata', GS_HW.rtx3070), { people: few, note: 'On a big card held to 8 GB, a short question took 37 seconds.' });
+    // The figures are those of RESULTS, and the models' own words in Strata's section say the same.
+    const strataLib = require('../src/strata').LIBRARY; const blockFor = (i) => require('../src/strata').blockFor({ vramGb: 24 }, 'r', strataLib[i]);
+    assert.deepEqual([0, 1, 2].map((i) => blockFor(i).parallel), [4, 4, 2], 'Glimmer starts for two people: set for four, one alone had 7 to 10 tokens a second where the card is short');
+    for (const m of strataLib) assert.deepEqual(m.speeds.map((x) => x.gb), [...m.speeds.map((x) => x.gb)].sort((a, b) => b - a), `${m.id}: the largest first`);
+    for (const t of ['67 to 84', '29 to 41', '15 to 30']) assert.ok(strataLib[1].about.includes(t) && strataLib[1].speeds.some((x) => x.tok === t), t);
     assert.match(people('a6000', 'fast', { ollamaPeople: 3 })[0], /Ollama answers 3 at a time/);
     assert.match(GS.classHint(GS_HW.a6000), /take Balanced under By use: it serves with vLLM/);
     for (const k of ['pro6000', 'spark', 'rtx4070', 'mac']) assert.equal(GS.classHint(GS_HW[k]), null, k);
@@ -11528,13 +11562,13 @@ test('starts: how many people, only what was measured on this very card; the cla
 function startFarm(over = {}) {
     const { makeJobs } = require('../src/commands/up');
     const f = {
-        hw: GS_HW.pro6000, here: null, people: 0, now: { engine: 'ollama', model: 'gemma4:e4b', up: true, text: 'gemma4:e4b' }, onDisk: false, free: 500e9, blocked: null,
+        hw: GS_HW.pro6000, here: null, people: 0, now: { engine: 'ollama', model: 'gemma4:e4b', up: true, text: 'gemma4:e4b' }, onDisk: false, free: 500e9, blocked: null, taken: { leaveGb: 0, plugins: 1.5 }, also: [], update: false,
         did: [], recorded: null, prepared: { ok: true }, served: { ok: true }, whilePreparing: () => {}, ...over,
     };
     f.jobs = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });
     f.ops = GS.makeStarts({
-        jobs: f.jobs, hw: () => f.hw, here: () => f.here, reserveGib: () => 11.5, ollamaPeople: () => 2, people: () => f.people, serving: () => f.now, blocked: () => f.blocked,
-        files: (engine, m) => ({ dir: 'D:/lol', bytes: f.onDisk ? 0 : 62e9, disk: f.onDisk ? 0 : 63e9, done: f.onDisk, setUp: !f.onDisk && engine !== 'ollama' }),
+        jobs: f.jobs, hw: () => f.hw, here: () => f.here, reserveGib: () => 11.5, ollamaPeople: () => 2, people: () => f.people, serving: () => f.now, blocked: () => f.blocked, taken: () => f.taken, also: () => f.also,
+        files: (engine, m) => ({ dir: 'D:/lol', bytes: f.onDisk ? 0 : 62e9, disk: f.onDisk ? 0 : 63e9, done: f.onDisk, setUp: !f.onDisk && engine !== 'ollama' && !f.update, update: f.update }),
         free: async () => f.free, keepFree: 10e9, refresh: async () => {},
         prepare: async (engine, m) => { f.did.push(`get ${m.id} for ${engine}`); await f.whilePreparing(); if (f.prepared.ok) f.onDisk = true; return f.prepared; },
         serve: async (engine, m) => { f.did.push(`serve ${m.id} with ${engine}`); if (f.served.ok) f.now = { engine, model: m.id, up: true, text: m.name }; return f.served; },
@@ -11587,6 +11621,23 @@ test('starts: Apply downloads while the farm serves, then switches by itself onl
     await f.settled();
     assert.deepEqual(f.did, ['serve muse-glimmer-1.5-30b with basalt']);
 
+    // With Strata, on a card that is not a Blackwell: the same press. What else changes is said, and an older Strata brought up to date.
+    f = startFarm({ hw: GS_HW.rtx4070, also: ['Strata goes on leaving 4 GB of the card to other programs.'] });
+    d = await f.ops.dryRun('general');
+    assert.match(d.changes[0], /^Downloads Mistral 5 Nano and Strata, the engine that runs it: 62 GB/);
+    assert.deepEqual(d.changes.slice(1), ['Then the farm serves Mistral 5 Nano with Strata, in place of gemma4:e4b. Nobody can chat for a minute or two while it starts.', 'Strata goes on leaving 4 GB of the card to other programs.', 'The plugins and their settings stay as they are.']);
+    assert.equal(f.of('code').what, 'LOL Vibe\'s agent, for a person or two.', 'not a coding lab');
+    await f.ops.apply('general'); await f.settled();
+    assert.deepEqual([f.did, f.recorded], [['get mistral-5-nano for strata', 'serve mistral-5-nano with strata'], { id: 'general', engine: 'strata' }]);
+    f = startFarm({ hw: GS_HW.rtx4070, update: true });
+    assert.match((await f.ops.dryRun('code')).changes[0], /^Downloads Muse Glimmer 1\.5 30B, and brings Strata up to date: 62 GB/);
+    // One place for Basalt and Strata: a card where Basalt runs the two others is told so before Strata takes it.
+    f = startFarm({ hw: GS_HW.rtx5090 });
+    assert.match((await f.ops.dryRun('general')).changes.at(-1), /^Basalt and Strata use the same place on a farm\. This card can run Code and Fast with Basalt, for more people: to have that later, press Remove Strata/);
+    assert.ok(!(await f.ops.dryRun('fast')).changes.join(' ').includes('the same place'));
+    f = startFarm({ here: { engine: 'strata', has: GS.STARTS.map((s) => s.model.id) } });
+    assert.match((await f.ops.dryRun('general')).changes.at(-1), /This card can run General, Code and Fast with Basalt, for more people/, 'Strata chosen in its own section, on a card that Basalt fits');
+
     // Its model, but the engine stopped: started again, whoever waits for it.
     f = startFarm({ onDisk: true, people: 3, now: { engine: 'basalt', model: 'qwen4-35b-a3b', up: false, text: 'Qwen4 35B-A3B' } });
     assert.match((await f.ops.dryRun('fast')).changes.join(' '), /^Starts Qwen4 35B-A3B again\./);
@@ -11605,8 +11656,8 @@ test('starts: refused, failed or not starting, each leaves the farm as it was an
     f.free = 74e9; assert.equal((await f.ops.dryRun('general')).refusal, null);
     f.blocked = 'This farm has Strata.'; assert.equal((await f.ops.apply('general')).error, 'This farm has Strata.');
     assert.equal(f.of('general').why, 'This farm has Strata.');
-    f = startFarm({ hw: GS_HW.rtx4070 });
-    assert.match((await f.ops.apply('code')).error, /^Not on this computer yet/);
+    f = startFarm({ hw: GS_HW.rtx3070 });
+    assert.match((await f.ops.apply('code')).error, /^Too slow on this card: .* 37 seconds\.$/);
     assert.deepEqual(f.did, []); same(f, 'refused');
     assert.equal((await f.ops.apply('balanced')).ok, false);
     // The download fails.
@@ -11631,11 +11682,12 @@ test('panel: Get started comes first, three models side by side: in use, grey wi
     const view = (over) => { const f = startFarm(over); return f.ops.view(); };
     const card = (html) => html.slice(html.indexOf('id="starts"'), html.indexOf('id="presets"') > 0 ? html.indexOf('id="presets"') : undefined);
     const tile = (html, label) => card(html).split('class="startx').find((t) => t.includes(`class="mname">${label}`));
-    const html = render(adminState({ starts: view({ hw: GS_HW.rtx4070 }), presets: { status: { id: 'balanced', label: 'Balanced', changed: [] }, presets: [] } }));
+    const html = render(adminState({ starts: view({ hw: GS_HW.rtx3070 }), presets: { status: { id: 'balanced', label: 'Balanced', changed: [] }, presets: [] } }));
     assert.ok(html.indexOf('id="starts"') > 0 && html.indexOf('id="starts"') < html.indexOf('id="presets"'), 'above the presets');
     assert.ok(/id="presets"><h2>By use<\/h2>/.test(html));
     assert.deepEqual(['General', 'Code', 'Fast'].map((l) => card(html).indexOf(`class="mname">${l}`) > 0), [true, true, true]);
-    assert.ok(/^ off"/.test(tile(html, 'General')) && tile(html, 'General').includes('Not on this computer yet') && /data-startlook="general" disabled/.test(html), 'grey, its reason, no button to press');
+    assert.ok(/^ off"/.test(tile(html, 'Code')) && tile(html, 'Code').includes('a short question took 37 seconds') && /data-startlook="code" disabled/.test(html), 'grey, its reason, no button to press');
+    assert.ok(tile(html, 'General').includes('One person: 15 to 30 tokens a second on a big card held to 8 GB') && tile(html, 'General').includes('With Strata.') && /data-startlook="general" aria-expanded="false">Review…/.test(html), 'General with its real speed, and Fast\'s beside it');
     assert.ok(tile(html, 'Fast').includes('For a few people: they share its speed.') && tile(html, 'Fast').includes('With Strata. Downloads 62 GB.') && !/very long documents|most people/.test(tile(html, 'Fast')), 'Strata is not given Basalt\'s crowd');
     assert.ok(/data-startlook="fast" aria-expanded="false">Review…/.test(html));
     // In use, and nothing to press; its engine down: Start again.

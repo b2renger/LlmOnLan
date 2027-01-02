@@ -130,7 +130,7 @@ function settingsPatch(body, ex, hw, roomMost = 0) {
 
 /** PURE: the `external` block the setup saves, switched off: the settings `m` starts with. Nano answers no request with a penalty (a 400): none is ever added. */
 const blockFor = (hw, root, m = QWEN4, port = PORT) => ({
-    enabled: false, contextLength: WINDOW, parallel: seatsFor(hw), vision: true, presencePenalty: null, model: null, label: null,
+    enabled: false, contextLength: WINDOW, parallel: m.places || seatsFor(hw), vision: true, presencePenalty: null, model: null, label: null,
     strata: { root, port, model: m.id },
 });
 
@@ -239,7 +239,8 @@ const PICTURES = 'A picture waits until the answers being written are finished, 
 /**
  * The models Strata serves here, one at a time, under Basalt's names for them (capacity/basalt.json). `dir`: its folder under `models`. `shape`, `packs`: where Strata keeps its
  * engine and what it prepares for it. `mark`: written once its engine is installed. `disk`: what it writes beside the downloads. `args` and `set`: its part of the command.
- * `drops`: what a question may ask that its engine refuses. `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does.
+ * `drops`: what a question may ask that its engine refuses. `speeds`: what one person had on the big card held to each size, the largest first (RESULTS 2027-01-02 and, for Qwen4 on 12 GB, 2026-12-31),
+ * for Get started, which offers no model where it was `tooSlow`. `places`: how many it starts with, when the card's size does not say. `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does.
  */
 const LIBRARY = [
     {
@@ -248,6 +249,7 @@ const LIBRARY = [
         ramGb: 60, sold: 64, holds: 'Strata keeps it there (33 to 42 GB in our tests)', maxSeats: MAX_SEATS,   // 60: a computer sold with 64 GB says 63 or 64
         about: `${HELD} it answered 2.5 to 5 times faster than Ollama, with answers as good.`,
         takes: 'It keeps 33 to 42 GB in the computer\'s memory while it serves.',
+        speeds: [{ gb: 16, tok: '186 to 241', real: 'about 120 on a real one, an RTX 4080 SUPER' }, { gb: 12, tok: '151 to 180' }, { gb: 8, tok: '56 to 61' }],
         args: ['--ple', 'q4', '--drafting', 'mtp'],
         // How long a piece of a question its engine reads at once: the engine's own choice. From 0.2.48 on it is fixed at 4,096 for two chats or more, 1,536 where that does not
         // fit, and eight people on a card of 12 GB waited 38 s for a word instead of 13 (RESULTS 2027-01-01).
@@ -262,6 +264,8 @@ const LIBRARY = [
         ramGb: 60, sold: 64, holds: 'Strata keeps it there (34 to 36 GB in our tests)', maxSeats: 4,
         about: `Mistral's general model. ${HELD} it wrote for one person 67 to 84 tokens a second on 24 GB, 29 to 41 on 12 and 15 to 30 on 8, where Qwen4 writes 56 to 61.`,
         takes: `It keeps 34 to 36 GB in the computer's memory while it serves, and up to 8 GB more of earlier conversations when it is set for one person at once. A picture takes about 30 seconds to read on a card of 8 or 12 GB. ${PICTURES}`,
+        speeds: [{ gb: 24, tok: '67 to 84' }, { gb: 16, tok: '68 to 82' }, { gb: 12, tok: '29 to 41', also: 'A picture takes about 30 seconds.' },
+            { gb: 8, tok: '15 to 30', also: 'A page of new text waits 5 seconds for a first word, a picture takes about 30.' }],
         args: ['--mtp', 'off'], set: [],
         // What a person can set in a chat's controls and its engine refuses a question for (nemochonk_kind.refuse, 0.2.49): left out by LiteLLM. It refuses `logprobs` too, which only a program asks: that
         // one keeps its refusal, for an answer without them would not be what it asked.
@@ -276,6 +280,9 @@ const LIBRARY = [
         ramGb: 30, sold: 32, holds: 'Strata keeps there what the card cannot hold', maxSeats: MAX_SEATS,
         about: `Meta's model for code. ${HELD} it wrote for one person about 40 tokens a second on 16 and 24 GB, and 34 on 12 (set for two people), where a page of text waits 7 seconds for a first word; Qwen4 writes about five times faster there. Set for four people on 12 GB, each had 3 to 8, and one alone 7 to 10. On 8 GB a short question took 37 seconds.`,
         takes: `It takes all the graphics memory your plugins leave: on a small card, turn off the ones you do not need. On a card under 16 GB, a part of it works from the computer's memory. On one of 24 GB, document reading keeps 9 GB: it then has what a card of 12 to 16 gives it. ${PICTURES}`,
+        speeds: [{ gb: 24, tok: '42' }, { gb: 16, tok: '39' }, { gb: 12, tok: '34', also: 'A page of new text waits 7 seconds for a first word.' }],
+        tooSlow: 'On a big card held to 8 GB, a short question took 37 seconds.',
+        places: 2,             // on 24 GB document reading leaves it 15, and set for four on 12 GB one person alone had 7 to 10 tokens a second
         args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], readerMib: 3700, readerFrom: 18,   // whole on the card it holds 12.5 GB for two people, before its reader and what is left free (2027-01-02)
         disks: { off: /\[glimmer\] ready: [^\n]*spill=0\)/, on: /\[glimmer\] ready: [^\n]*spill=[1-9]|image disk cache: / },
     },
