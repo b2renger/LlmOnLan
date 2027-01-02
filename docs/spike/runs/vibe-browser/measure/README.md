@@ -91,6 +91,7 @@ the faults seen before, or of what is measured; only which twenty subjects were 
 
 **Done, 2027-01-02 (05:59): the six questions do not hold.** Left with a fault, of 20 pages a way: 6 after plain reading and 7 after the questions for the first judge, 5 and 7 for the second; they broke one thing, plain reading none. `node ten-count.cjs` gives the tables. Each page was judged by two agents of four (`judged-1.jsonl`, `judged-2.jsonl`).
 The making and the readings ran from 01:54 to 02:51, before the timer was judged and not after as first planned: they need no window. The key was opened at 05:58, after the last verdict.
+The five `room` pages use the 3D library that the Preview puts into a project by itself. The nameless copies did not have it: it was put into the judges' folders at 04:52, and these pages were judged with it. Without it, the product's page check, run on all 44 copies at 06:02, says that the file is missing; that is not a fault of these pages.
 
 ## To run it
 

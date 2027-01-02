@@ -5004,7 +5004,7 @@ On the twenty pages themselves they seemed to work, as they had to: in the code,
 | `lampe`, `horloge`, `exposure`, `pencil` | none | none; none | none; none |
 
 - **What holds is the phone line alone.** Three pages of these ten lack it as made, and two of the twenty: **5 of 30.** With the question it is always put back (6 times of 6); without it, 4 times of 6. A program can look for it, with no model.
-- **The worst page is one that the page check of today names:** the story that shows nothing. Neither way is told of it here: in four readings it was missed twice.
+- **The worst page is one that the page check of today names:** the story that shows nothing. Neither way is told of it here: in four readings it was missed twice. Run on the 44 different copies, the check names that page and the till's added check, with the line, and no other.
 - **Reading again is worth something, by itself:** over the thirty pages it goes from 12 of 20 as made to 8 and 8, and from 4 or 5 of 10 to between 2 and 4.
 - The two judges gave the same verdict 358 times of 367. They tried again what differed, each told what the other had seen; 361 in the end. What is left: whether a page drawn tiny on a phone is a fault, and whether the change of hour also fails the first thing of the list. Neither changes the answer. Counted as in the twenty pages (no phone line is a fault), it is 7 and 7.
 - **Not checked:** the questions together with the page check's words; another model; more than two readings of a page.
