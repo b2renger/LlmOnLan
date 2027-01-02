@@ -230,7 +230,8 @@
       `recommend`: the panel's words; `hidden`: none since 2026-12-21, Glimmer shown with Meta's under-18 line in its `watch`). `basaltSetup.js` `modelBlock`, `modelPack`, `runsModel`,
       `settingsPatch`, `ensureRelease`, `ensurePack` (a file is read twice before it is called wrong and deleted); `up.js` `basaltServeModel` (also Start, for the model it serves
       when Basalt is down), `basaltDownloadModel`, `basaltUpdate`, `basaltSettings`, `applyBasalt` (stop, write, start,
-      the proxy's new key; put back on failure), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
+      the proxy's new key; put back on failure; from the stop to the end of the load the gate answers *starting* and the farm stays
+      healthy, `engineChanging`, Strata's too: since farm-v0.0.76, before that only from the start of the load), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
       Routes `/lol/admin/basalt-model`, `basalt-update`, `basalt-settings`. Basalt pinned at **v0.10.0** (min driver
       580). The panel offers *Update Basalt* only when the farm's Basalt is older than the pin, compared as numbers
       (`admin/index.html`, *since farm-v0.0.71*: up to farm-v0.0.70 a newer Basalt, spark-59f9's hand-installed

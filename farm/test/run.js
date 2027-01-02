@@ -3209,7 +3209,7 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     // An operator-run external server is still never stopped: stopEngine's Basalt branch needs external.basalt.
     const up = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*if \(e === 'external' && config\.external\.strata\) \{[^\n]*stopStrata\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt (or a Strata) the farm runs');
-    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\) && !\(config\.external\.strata && strataState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
+    assert.match(up, /const ours = \(\) => config\.external\.enabled && !engineChanging\(\);\n\s*if \(ours\(\)\) \{\n\s*const alive = await externalAlive\(config\.external\);\n\s*if \(ours\(\) && alive/, 'the health tick leaves a Basalt that loads, or leaves, alone: no fail-over (a real switch: slowToLeave)');
     // Its key reaches no client: the snapshot (/lol/self, the beacon) and the panel's Basalt facts carry none of it.
     const { buildSnapshot } = require('../src/snapshot');
     const keyed = ConfigSchema.parse({ external: { enabled: true, apiKey: 'sekret-basalt-key-0123', parallel: 8, basalt: { root: 'C:/basalt', pack: 'C:/m/Qwen4.basalt' } } });
@@ -11790,6 +11790,23 @@ test('the farm is killed: the next one, or the Farm app, ends the Basalt of the 
     c2.kill('SIGKILL'); await ended(c2);
     assert.ok(isAlive(r2.basaltPid) && f.record() && f.record().basaltPid === r2.basaltPid, 'in the record until it has ended');
 }));
+
+// A farm that says it is unhealthy is left at once by every client, and each move starts Open WebUI again there (10 to 27 s).
+const slowToLeave = async ({ f, up, serving, until }, atOnce) => {
+    f.set({ stop: 13000 });   // the farm looks at its engine every 10 s
+    const c = up(); await serving(c);
+    const panel = async (p, body) => (await fetch(`http://127.0.0.1:${f.ports.panel}/lol/${p}`, { headers: { authorization: 'Bearer test', 'content-type': 'application/json' }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) })).json();
+    const chat = async () => { const r = await fetch(`http://127.0.0.1:${f.ports.gate}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer lol' }, body: JSON.stringify({ model: 'assistant', messages: [{ role: 'user', content: 'x' }] }) }); return `${r.status} ${await r.text()}`; };
+    assert.equal((await panel('self')).healthy, true);
+    const asked = await panel('admin/backend', { engine: 'llamacpp' }); assert.ok(asked.ok !== false, JSON.stringify(asked));
+    await new Promise((r) => setTimeout(r, 300)); const told = await chat(); const seen = [];
+    const job = await until('the switch ends', async () => { seen.push((await panel('self')).healthy); const { job: j } = await panel('admin/state'); return j && j.done && j; }, 40);
+    assert.ok(job.ok, JSON.stringify(job));
+    assert.equal(seen.filter((x) => x === false).length, 0, `unhealthy ${seen.filter((x) => x === false).length} times of ${seen.length}`);
+    if (!atOnce) assert.match(told, /^503 .*lol_engine_starting/);
+};
+test('a switch from Basalt, which takes up to 20 s to leave a DGX Spark\'s card: the farm stays healthy, and a chat is told that its model is starting', () => endsWith((t) => slowToLeave(t, process.platform === 'win32')));   // Windows ends it at once
+if (process.platform === 'win32') test('a switch from Strata, which ends by a command of its own: the same', () => endsWith(slowToLeave, { strata: true }));
 
 test('the farm still starts, Basalt loads its model for minutes: a signal, `lol down` or a kill leaves no Basalt', () => endsWith(async ({ f, up, loading, serving, ended, gone }) => {
     f.set({ load: 60000 });

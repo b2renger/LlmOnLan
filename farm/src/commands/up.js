@@ -1441,7 +1441,10 @@ async function run(args) {
     // (privacy.md). basaltState.starting makes the gate answer "starting" while its pack loads (minutes for 62 GB).
     let basaltChild = null;
     // `root`: the release folder the running Basalt was started from (an Update Basalt changes the config's at once).
-    const basaltState = { starting: false, root: null };
+    // `leaving`: it was asked to stop and still holds the card (up to 20 s on Linux).
+    const basaltState = { starting: false, leaving: false, root: null };
+    // The farm itself is stopping or starting its engine in the external slot: no fault, and a chat is told to come back in a few minutes.
+    const engineChanging = () => (config.external.basalt && (basaltState.starting || basaltState.leaving)) || (config.external.strata && (strataState.starting || strataState.leaving));
     const BASALT_KEY_FILE = pathMod.join(pathMod.dirname(RUNTIME_FILE), '.basalt.key');
     async function startBasalt(progress = () => {}) {
         const ex = config.external;
@@ -1519,13 +1522,16 @@ async function run(args) {
         const child = basaltChild;
         basaltChild = null;
         basaltState.starting = false;
-        if (child && child.pid) { try { await killTree(child.pid); } catch { /* already gone */ } }
-        basaltMod.removeKeyFile(BASALT_KEY_FILE);
-        if (!child || !config.external.basalt) return;
-        for (let i = 0; i < 60; i++) {
-            if (!(await basaltMod.basaltHealth(config.external.basalt, 1000))) return;
-            await new Promise((r) => setTimeout(r, 250));
-        }
+        basaltState.leaving = !!child;
+        try {
+            if (child && child.pid) { try { await killTree(child.pid); } catch { /* already gone */ } }
+            basaltMod.removeKeyFile(BASALT_KEY_FILE);
+            if (!child || !config.external.basalt) return;
+            for (let i = 0; i < 60; i++) {
+                if (!(await basaltMod.basaltHealth(config.external.basalt, 1000))) return;
+                await new Promise((r) => setTimeout(r, 250));
+            }
+        } finally { basaltState.leaving = false; }
         log.warn(`Basalt still answering on :${config.external.basalt.port} after 15 s — the next start may fail to bind.`);
     }
 
@@ -1568,8 +1574,8 @@ async function run(args) {
     }
     async function stopStrata() {
         strataState.up = false;
-        strataState.starting = false;
-        const r = await strataMod.stop(config.external.strata);
+        Object.assign(strataState, { starting: false, leaving: true });
+        const r = await strataMod.stop(config.external.strata).finally(() => { strataState.leaving = false; });
         if (!r.ok) log.err(r.error);
         return r;
     }
@@ -2514,7 +2520,7 @@ async function run(args) {
                 // §3.10: while the farm's vLLM is not ready, a generation gets a 503 that says why. Its code and
                 // Retry-After say which case (review 2026-11-05: a stopped vLLM was called starting).
                 unavailable: () => {
-                    if (engineOf(config) === 'external' && ((config.external.basalt && basaltState.starting) || (config.external.strata && strataState.starting))) {
+                    if (engineOf(config) === 'external' && engineChanging()) {
                         return { message: 'This farm\'s model is starting: a few minutes. Try again then.', code: 'lol_engine_starting', retryAfter: 120 };
                     }
                     if (engineOf(config) !== 'vllm' || vllmState.phase === 'ready') return null;
@@ -2766,11 +2772,12 @@ async function run(args) {
             // The external backend is not our child — there is no exit event to
             // catch, so polling is the only way to know it died. Flipping engineUp
             // makes snapshot.healthy false and clients fail over to another farm.
-            // Not while the farm's own Basalt (or Strata) loads its model (a switch from the panel): the switch's job says so,
-            // and the gate answers "starting"; a farm marked unhealthy then would send everyone to another farm.
-            if (config.external.enabled && !(config.external.basalt && basaltState.starting) && !(config.external.strata && strataState.starting)) {
+            // Not while the farm puts its own Basalt (or Strata) away or loads its model (a switch from the panel): the switch's job says so,
+            // and the gate answers "starting"; a farm marked unhealthy then would send everyone to another farm. Read again after the question: a switch can begin meanwhile.
+            const ours = () => config.external.enabled && !engineChanging();
+            if (ours()) {
                 const alive = await externalAlive(config.external);
-                if (alive !== liveHealth.engineUp) {
+                if (ours() && alive !== liveHealth.engineUp) {
                     log[alive ? 'ok' : 'err'](alive
                         ? `External engine at ${config.external.baseUrl} is back.`
                         : `External engine at ${config.external.baseUrl} stopped answering — this farm is now unhealthy so clients fail over.`);

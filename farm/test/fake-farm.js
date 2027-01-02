@@ -28,8 +28,8 @@ function standIns(farm) {
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 const status = (port, p) => new Promise((resolve) => { const r = http.get({ host: '127.0.0.1', port, path: p, timeout: 2000 }, (x) => { x.resume(); resolve(x.statusCode); }); r.on('timeout', () => r.destroy()); r.on('error', () => resolve(null)); });
 
-/** The farm, ready to start, on Basalt or, with `llamacpp`, on llama.cpp. Null: no Node to be Basalt here. */
-async function fakeFarm({ llamacpp = false } = {}) {
+/** The farm, ready to start, on Basalt or, with `llamacpp` or `strata` (Windows), on that one. Null: no Node to be Basalt here. */
+async function fakeFarm({ llamacpp = false, strata = false } = {}) {
     const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lol-ends-')));
     const farm = path.join(root, 'farm'); const here = path.join(__dirname, '..');
     for (const d of ['bin', 'src', 'contract', 'package.json']) fs.cpSync(path.join(here, d), path.join(farm, d), { recursive: true });
@@ -47,19 +47,21 @@ async function fakeFarm({ llamacpp = false } = {}) {
         external: { enabled: !llamacpp, alias: 'assistant', baseUrl: `http://127.0.0.1:${port}/v1`, contextLength: 32768, parallel: 2, basalt: { root: basalt, pack, port } },
         llamacpp: { enabled: llamacpp, port, model: 'https://example.org/fake.gguf', contextLength: 8192 }, vllm: off({ root: '/nowhere/lol-vllm' }), websearch: off(), ocr: off(), tts: off(), classify: off(), stt: off(), svg: off(), bus: off(), embed: off(),
     };
+    const sRoot = path.join(farm, '.strata');
+    if (strata) { const s = require('../src/strata'); if (!require('./fake-strata').install(sRoot)) return null; delete config.external.basalt; Object.assign(config.external, s.blockFor(HW, sRoot, s.LIBRARY[0], port), { enabled: true }); }
     fs.writeFileSync(path.join(farm, 'lol.config.json'), JSON.stringify(config));
     const engine = await require('./fake-ollama').startFakeOllama(ollama);
     const env = { ...process.env, LOL_FAKE_FARM: farm, NODE_PATH: path.join(here, 'node_modules') };
     const lol = (cmd) => { let out = ''; const c = spawn(process.execPath, ['--require', __filename, path.join(farm, 'bin', 'lol.js'), cmd, ...(cmd === 'up' ? ['--no-pick'] : [])], { cwd: farm, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] }); for (const s of [c.stdout, c.stderr]) s.on('data', (d) => { out += d; }); c.text = () => out; return c; };
     return {
-        farm, basalt, ports: { gate, inner, basalt: port }, lol,
+        farm, basalt, ports: { gate, inner, panel, basalt: port }, lol,
         // The release's own switches (fake-basalt.js): how long it loads, how long it takes to end.
-        set: (o) => { for (const [k, v] of Object.entries(o)) fs.writeFileSync(path.join(basalt, k), String(v)); },
+        set: (o) => { const d = strata ? path.join(sRoot, 'data') : basalt; fs.mkdirSync(d, { recursive: true }); for (const [k, v] of Object.entries(o)) fs.writeFileSync(path.join(d, k), String(v)); },
         record: () => { try { return JSON.parse(fs.readFileSync(path.join(farm, '.lol-runtime.json'), 'utf8')); } catch { return null; } },
         basaltPid: () => { try { return Number(fs.readFileSync(path.join(basalt, 'pid'), 'utf8')); } catch { return null; } },
         health: () => status(port, '/health'), chats: () => status(gate, '/v1/models'),
         signal: (c, s) => { if (process.platform === 'win32') c.send(s); else c.kill(s); },
-        close: async () => { await engine.close(); try { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a file still held: a temporary folder */ } },
+        close: async () => { if (strata) await require('../src/strata').stop({ root: sRoot, port }); await engine.close(); try { fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* a file still held: a temporary folder */ } },
     };
 }
 

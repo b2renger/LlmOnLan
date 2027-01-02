@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (14:43), by day: The farm stays healthy while it puts Basalt or Strata away for a change of model (on `main`, for farm-v0.0.76)
+- **The fault** (found while the plan for a *Restart Basalt* button was written): when an operator changes the model, a setting or the engine, the farm stops the one that serves, then starts the next. It said *starting* from the second step only. Basalt takes up to 20 seconds to leave a DGX Spark's card, and Strata ends by a command of its own; the farm looks at its engine every 10 seconds. A look in that gap found nothing there, called the farm unhealthy, and left it so until the new model had loaded, since nobody looks during a load. **Every client leaves an unhealthy farm at once**, and each move starts Open WebUI again: 10 to 27 seconds, twice. A chat sent in that gap got an error in place of *This farm's model is starting*.
+- **Reproduced first**, with a real `lol up` on stand-ins: on Linux, Basalt taking 13 s to leave, the farm said unhealthy in 52 readings of 158; on Windows, the same with Strata, 49 readings.
+- **Corrected:** one mark is held from the stop to the end of the load (`engineChanging`, `farm/src/commands/up.js`), read by the health look, before its question and after, and by the gate. Nothing else changes: an engine that stops by itself still makes the farm unhealthy.
+- **Checked:** the two new tests green on the corrected farm (Basalt's on Linux, Strata's on Windows) and the whole suite. Not on a real Spark.
+
 ## 2027-01-02 (14:15), by day: LOL Chat's scheduled automations and the calendar's repeated events work, with no new download (on `main`, for the client after v0.2.39)
 - **The fault** (filed this morning, as old as Open WebUI's automations in our client): *"Every Monday at 9"* ended in *Invalid RRULE: Error during worker process initialization*. Found today besides: **a repeated event of the calendar was refused too.** Open WebUI reads a schedule in a process of its own, which loads the program that started the server once more; ours, `sidecar/launcher.py`, started a second server then.
 - **Corrected in our file, Open WebUI untouched:** everything in the launcher is under `if __name__ == "__main__":`, as in the program that pip makes.
