@@ -15,7 +15,7 @@ The two cases left open on 2027-01-01 (*a Pull can still stop in the middle for 
 
 - **A disk that fills up during a Pull:** some files had come and the others not. The next version recorded that half as this person's own work, with the missing files deleted, and the next Push took them off the server. Now every file goes back as it was, git's own list too, and the sentence is *this disk is full. Nothing was brought here.* With room again, the next Pull brings all of it. The same for the first Pull of a new project: it stays a new one.
 - **A name that Windows refuses.** `scene 1: intro.md`, made on a Mac, did not even fail: Windows keeps it as a hidden part of a file named `scene 1`, which nobody sees, and the next version said that it was deleted. The Pull now stops before its first file, names it, and says what to do. Git refuses these names on Windows too.
-- **Checked:** a new test, red on the old code (three pulls with the disk made to refuse one file, two with the name, on Windows; on a Mac the name is an ordinary one). **Not checked:** a disk really full.
+- **Checked:** a new test, red on the old code (three pulls with the disk made to refuse one file, two with the name, on Windows; on a Mac the name is an ordinary one). And on a disk really full (3 MB, in WSL): the old code left five files of which two were new, and the next Pull was refused for good (*a simple fast-forward merge was not possible*); the new one leaves the four files as they were, makes no version, and the next Pull, with room, brings all of it.
 - `projectGit.ts` `come`, `notHere`.
 
 ## 2027-01-02 (14:53), by day: On an Intel Mac, LOL Chat opens with a farm that does not index documents, or with no farm yet (on `main`, for the client after v0.2.39)
