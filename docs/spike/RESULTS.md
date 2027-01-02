@@ -4698,16 +4698,16 @@ runs that pass both measures with it are at least as many as without it, task by
 ## LOL Vibe: a scene used with the hands (LOLVIBE_SKILLS_PLAN step 4 ▸ *The hands*, 2027-01-01, from 17:45)
 
 The coding agent as LOL Vibe runs it, on Qwen4 (spark-59f9), a context of 65,536 and 32,768 tokens a step, two requests at once at most. Four requests, twice each, with the
-skill of v0.2.39 and with the changed one: `t43` (French: a still life on the real table, pinched, scaled and turned with two hands), `t44` (French, VR: the letters of VOLUME, taken,
+skill of before (31 December) and with the changed one: `t43` (French: a still life on the real table, pinched, scaled and turned with two hands), `t44` (French, VR: the letters of VOLUME, taken,
 made bigger, a button for a finger), `t45` (English: a garden, a palm that opens the flowers, a button that turns day into night), `t46` (English, VR: planets in the air, two hands, a
 finger that reads a name). **The rule was written before any run** (the plan, 17:41).
 
 Each page is then played by a program (`pictures/xr-hands.js` on `xr-standin.js`): two hands of 25 joints that move and pinch, two controllers, and a mouse on the flat page. What a gesture
 did is read in the scene (what moved, grew, turned, changed), not on a picture. A page is **right** when every line its request asks for is.
 
-| | Skill of v0.2.39 | Changed skill |
+| | The skill of before | Changed skill |
 |---|---|---|
-| Right on every line | **0 of 8** | **3 of the 3 played** (a still life, the letters, the planets after the correction below), all three in mixed reality, the planets in VR too, as they were asked for; five still to play, the three other pages asked for in VR still to play there, and the client's own page check still to run on all eight |
+| Right on every line | **0 of 8** | **8 of 8** (played in the night of 2 January, with the correction below), in mixed reality; the four asked for in VR in VR too, **4 of 4**. The client's own page check: nothing to say of the eight |
 | What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
 | The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
 | Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |
@@ -4715,7 +4715,7 @@ did is read in the scene (what moved, grew, turned, changed), not on a picture. 
 | `t45` | 18,475 and 12,794 | 13,833 and 12,495 |
 | `t46` | 11,385 and 17,568 | 11,649 and 10,041 |
 | Mean: tokens, seconds | 18,771, 250 | 19,149, 347 (**no gain in cost**, and longer; the farm was shared, so the seconds are not strictly comparable); without the letters 12,731 against 17,076 |
-| `t41` (the ball behind the furniture): static check | 3 of 3 (2026-12-31) | 2 of 2 |
+| `t41` (the ball behind the furniture): static check; the ball hidden on the stand-in | 3 of 3 (2026-12-31) | 2 of 2; 2 of 2 |
 | `t18` (a plain 3D page): loads `threejs`, not this skill | 3 of 3 (2026-12-31) | 2 of 2 |
 
 - **What was wrong before.** Each page has its own hands, written again each time, and its own fault: nothing for the mouse (6 of 8: one can only look), no controller (3), a scene that stays hidden in mixed reality (1), two hands that
@@ -4734,7 +4734,10 @@ did is read in the scene (what moved, grew, turned, changed), not on a picture. 
 - **The tutorial's last sentence** (the example is in the project; « Garde les mêmes gestes et remplace le décor par une nature morte… », and in English) is the dear road: 42,508 tokens and 818 s in French, 25,718 and 513 s in English. With a
   line at the head of the example that says from where another scene starts: 23,673 and 538 s, 27,449 and 602 s, one run each: cheaper in French only, and one agent of the two followed the line. It stays, for it is true, and the tutorial says
   *about ten minutes*. The four pages pass the static check and their scenes are built in plain Node without an error; the hands are ours to the letter in three, and in the fourth the agent wrote out a default of three.js (`true`, twice), which changes nothing.
-  Not played yet.
+  Played in the night of 2 January: **4 of 4 right on every line**.
+- **The rule, answered (2 January, 01:04): kept.** More pages right (8 against 0), no line worse, `t41` and `t18` as they were.
+- **Found while the last pages were played:** the client's own page check gave up after 3 seconds on four of the eight pages, and said nothing: the computer was busy, and its window was not ready. It waits 10 seconds now
+  (`pageCheck.ts`), and the same eight pages are each read in 4.2 s.
 - **Not measured:** anything of a real headset: the pinch in any posture, its depth around a real hand, the shadow on real wood, 72 images a second, comfort. The hand of the stand-in closes at once and never trembles; a real one does.
 
 ## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
