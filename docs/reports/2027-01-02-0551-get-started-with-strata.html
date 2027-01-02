@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get started: General and Code now work with Strata, in one press</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 05:51 · <a href="index.html">all the reports</a></p>
+<h1>Get started: General and Code now work with Strata, in one press</h1>
+<p class="lead">On a Windows computer where Basalt can’t run a model, such as yours with the 4080, the three buttons of <i>Get started</i> now all have an engine: Strata. Both new ones were pressed for real this morning, on our big card held to 16 GB, and both models answered. The farm also stops throwing away a good download after one bad reading.</p>
+</header>
+<main>
+<p>You had asked for it twice: <i>“For a few users on any card: strata … general … should be mistral nano, code muse glimmer, fast qwen4”</i>, then <i>“in strata we should be also able to serve mistral nano and muse glimmer”</i>.</p>
+
+<figure><img src="assets/2027-01-02/get-started-strata.webp" alt="Get started in the farm's panel: General with Mistral 5 Nano, Code with Muse Glimmer, Fast with Qwen4, in use. Under Code, what Apply does: what it downloads, the settings that change, the 4 GB left free, and Meta's rule on age."><figcaption>Before you press, the panel says what it downloads, what changes, and how fast each one is. Drawn from a made-up farm with a card of 16 GB that leaves 4 to other programs.</figcaption></figure>
+
+<h2>Pressed for real</h2>
+<table>
+<tr><th></th><th>General: Mistral 5 Nano</th><th>Code: Muse Glimmer</th></tr>
+<tr><td>From the press to the first answer</td><td>157 s</td><td>59 s</td></tr>
+<tr><td>How it switched</td><td>by itself: nobody was connected</td><td>it waited, because somebody was; then <i>Switch now</i></td></tr>
+<tr><td>A sum, then ten sentences in French</td><td>right, 6.2 s</td><td>right, 6.4 s</td></tr>
+<tr><td>Of the card, at the most</td><td>12.7 GB</td><td>12.8 GB</td></tr>
+</table>
+<p>A recorder of mine read each large file twice, so the real times are shorter. The files were already on this computer. For you, the first press downloads 39 GB for Nano, and 15 for Glimmer.</p>
+
+<h2>What you will see</h2>
+<ul>
+<li><b>The speed is on the button,</b> with Fast’s beside it. On 16 GB, for one person: General 68 to 82 tokens a second, Code 39, Fast 186 to 241. On a real card of 16 GB, Fast gives about 120; the two others were not tried on one.</li>
+<li><b>General</b> needs 8 GB of graphics memory and 64 GB of memory. <b>Code</b> needs 12 and 32. Under that the button is grey and says why: on 8 GB, Glimmer took 37 seconds for a short question.</li>
+<li><b>The room you leave to Blender stays</b> when you change model.</li>
+<li><b>If an older Strata is serving,</b> General and Code are grey: press <i>Serve with Ollama</i> first, then press them.</li>
+</ul>
+
+<h2>A fault found by pressing</h2>
+<p>The first try failed: <i>“… is not the file the Hub lists (its checksum differs). It was deleted; download it again.”</i> The file was good. It was read ten more times, right each time. Why one reading went wrong is not known: this computer’s memory has no error correction, and Windows noted nothing.</p>
+<p>A school would have lost a download of 37 GB, which takes hours. <b>The farm now reads a file a second time before it says it is wrong.</b> Its test fails on the code of before.</p>
+
+<h2>Not tried</h2>
+<p>A real card of 8, 12 or 16 GB; document search running beside them; LOL Vibe’s agent with Glimmer on Strata. The steps for your card are in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>, under farm-v0.0.75.</p>
+</main>
+</body>
+</html>
