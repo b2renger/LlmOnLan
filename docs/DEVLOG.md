@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
+In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
+**4 wrong answers against 21**; the same question as a person asks it, 10 right of 10 against 7. Its rule was written before the runs, after a first test whose mark could not be reached. The search of the bench does not move.
+Three lines in `_table` (`server.py`), under names of columns only; the rest of a wide cell stays empty. Two checks of `check_extract.py` say it, and a new one holds the wide cell. [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+
 ## 2027-01-02 (01:18), by night: **Mistral 5 Nano on spark-2cb5 for a night, beside Qwen4 and Muse Glimmer** (branch `nano-night`, nothing in the product changes)
 
 The owner: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Everything is in [RESULTS](spike/RESULTS.md), *Mistral 5 Nano for a night*.

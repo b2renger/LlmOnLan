@@ -5267,11 +5267,26 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
   right page and reads the file again: right after 138 s, wrong after 23 s, with a warning to look at the page. The next reader gives the row as it is; the model answered at once and
   put the first cross one column too far left (6 s, no warning), then right (22 s, having read the file again). The reader's row is right,
   so this is the model counting cells. **A dash in each empty cell was tried** (`cells.py`, its rule written first): 39 answers right of 40 on that table against 37, 30 of 30 on made tables against 28. The mark was
-  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). Not in the reader: the rule came first.
+  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). A second test answered it: below.
+- All the figures of this section are for the reader without the dash.
 - Nobody waits for the tables, but **a page that is a picture is slow, today as tomorrow**: it goes to the model that reads pictures, one page after the other, when the file is attached. The guide of Aix has 13 such pages
   of 40: 6 min 36 s on the Spark with today's reader, 4 min 40 s with the next one (its pictures went to Qwen4 through a bridge of the test, so the two do not compare). One page of the Cnaf's note: 105 and 81 s.
 - Five answers were judged wrong, of 120. 21 that the rule could not decide were read by hand: 17 shuffled and without the reader's name; the four on the
   table of crosses had been seen with their names before, and their verdict leaves no choice (exactly the seconde GT, the bac pro and the bac STAV).
+
+**An empty cell says so: the dash, tested again and kept** (00:54 to 01:25, its rule committed before; `cells.py … 2`). The same rows with nothing in the empty cells, and with `–`; 190 questions a side, on Qwen4:
+
+| Right answers | Empty cells | A dash |
+|---|---|---|
+| The real table of crosses, its eight rows ten times each | 73 of 80 | **80 of 80** |
+| Five made tables of twelve rows and ten columns, by row | 55 of 60 | **59 of 60** |
+| The same, by column | 41 of 50 | **47 of 50** |
+| Wrong, in all | **21 of 190** | **4 of 190** |
+
+- The mark was at most half of the wrong answers, with no part worse by more than two: passed. Then the two rules of step 1: in the search nothing moves (the 46, the 6 with long cells, whose texts do not change, and the 20 of the
+  layout programs); with the whole text, the questions whose document changes are right 18 times of 18, and the layout programs' 8 of 8.
+- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). Not asked again in LOL Chat.
+- Only in a table that has names of columns, and only in a cell that is really there: the rest of a wide cell stays empty, and so does a row that goes on from the page before. On the 1,147 pages of the 70 programmes, 40 change, by dashes only, in the same time.
 
 **What is still wrong, and whose it is.**
 

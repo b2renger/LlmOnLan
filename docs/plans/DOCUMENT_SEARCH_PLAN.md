@@ -19,7 +19,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 - **Steps 0 and 1, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *A school's documents in French*; for the next farm): the bench is in [runs/doc-bench](../spike/runs/doc-bench/README.md). Excel, PowerPoint and HTML passed the rule and are in the reader, with nine faults corrected; **Word's headings and tables did not pass**, in three forms, and are not. With the whole text, the school's farms' way, the answers were right 39 times of 40 before: what is gained is for small farms.
 - **Step 2, 2027-01-01** ([RESULTS](../spike/RESULTS.md), *The same documents, PDF*; for the next farm): **a PDF's tables are read as rows** and passed the rule (a table of crosses that no answer could read now is). **Headers and feet, and headings by the size of the letters, did not pass**, in three forms each, and are not in the reader: a foot that names the document is what lets a small farm find its passages.
 - **Step 2, tried further, 2027-01-02** ([RESULTS](../spike/RESULTS.md), *PDFs made with a layout program*; for the next farm): six PDFs from InDesign and QuarkXPress showed seven faults of the reader, mended. In LOL Chat itself, thirty
-  questions twice: 56 right of 60 with the reader of today's farm, 59 with the next one. On a small farm two more tables are found, and one of hours is lost (cut between two rows).
+  questions twice: 56 right of 60 with the reader of today's farm, 59 with the next one. On a small farm two more tables are found, and one of hours is lost (cut between two rows). Then an empty cell of a PDF's table got a dash: the model counted the empty ones wrong, 21 answers of 190, 4 with the dash.
 
 ## The steps
 
