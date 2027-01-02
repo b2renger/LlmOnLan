@@ -64,6 +64,13 @@ But the judge now knows that **the nine pages and the first ten give seven fewer
 - The bar "cannot be seen" when it is less than 4 points high at 1280 × 720, with one name written and the time going down.
 - After the script and these two looks, a second judge, who is told neither what is at stake nor which way a copy comes from, gives their own verdicts on the same copies. Where the two differ, both are in the results.
 
+## Apart: reading with six questions (written before its first run, 2027-01-02, 01:25)
+
+It decides nothing, and no rule reads it. Of the seven pages that only the window left good, one threw an error that the page check of today already names, and two only forgot the line that gives a page its width on a phone. So: **how far does reading go, without a window, when it is told what to look for?**
+- The words of `reads`, then the six questions of [habits.txt](habits.txt), then the errors of the page check where it names some. One run for each of the twenty pages as made, the same agent and the same model (`habits.sh`).
+- **The questions were written from the faults of these same pages.** So it shows what such a list can do **at best**. An honest measure needs other pages.
+- The same judges and the same second tries. Not blind: there is one way only, and its judge knows it.
+
 ## To run it
 
 | | |

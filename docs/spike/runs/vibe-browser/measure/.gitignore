@@ -1,2 +1,4 @@
 # second.sh copies the pages as made from the first run
 results/second/pages/*/make/
+# the same for habits.sh
+results/habits/pages/*/make/
