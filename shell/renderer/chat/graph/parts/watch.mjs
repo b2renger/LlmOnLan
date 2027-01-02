@@ -190,8 +190,9 @@ let listening = false;
 const judged = new Map();
 /** The longest side of a held picture: the eye works at 512 (sandbox/eye.js). */
 const HELD = 640;
-/** …and how many times longer than wide it may be: the eye compares squares of a tenth of its length, and a thinner picture holds none. */
-const LONGER = 10;
+/** …and how many times longer than wide it may be. The eye compares squares of a tenth of its length, and a thin picture holds few: of ten full
+ * drawings, nine failed their trial at six times and all at seven, which is not "too empty" (docs/spike/results/teach-2027-01-01). */
+const LONGER = 5;
 /** A picture as the eye wants it, and no larger than that whatever a file holds. @param {string} url @returns {Promise<ImageBitmap>} */
 async function bitmapOf(url) {
   const img = new Image();

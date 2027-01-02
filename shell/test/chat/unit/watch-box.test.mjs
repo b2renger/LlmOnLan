@@ -164,13 +164,13 @@ export default (test) => {
     await sleep(150);
     assert.deepEqual({ ...b.now(), dataUrl: inside(b.now().dataUrl) }, { job: 'picture', mirror: false, mm: 50, dataUrl: 'second 480x640' });
     // What the eye can do nothing with, and a reading that breaks: a sentence, and the picture it holds stays.
-    b.drop({ dataUrl: picture('ribbon', 4000, 300) });
-    await until(() => b.note() === t('parts.watchThin', { n: 10 }), 'a ribbon is refused');
+    b.drop({ dataUrl: picture('ribbon', 4000, 700) });
+    await until(() => b.note() === t('parts.watchThin', { n: 5 }), 'a ribbon is refused');
     b.drop(Promise.reject(new Error('gone')));
     await until(() => b.note() === t('parts.imageUnreadable'), 'a reading that breaks');
     assert.equal(inside(b.now().dataUrl), 'second 480x640');
-    b.drop({ dataUrl: picture('banner', 4000, 400) });
-    await until(() => inside(b.now().dataUrl) === 'banner 640x64' && !b.note(), 'ten times as long as wide is the last one');
+    b.drop({ dataUrl: picture('banner', 4000, 800) });
+    await until(() => inside(b.now().dataUrl) === 'banner 640x128' && !b.note(), 'five times as long as wide is the last one');
   }));
 
   test('the Live sketch is given the person\'s picture once a second, and not with each picture of the camera', () => withBox({ job: 'picture', mirror: false, dataUrl: picture('mine') }, async (b) => {
