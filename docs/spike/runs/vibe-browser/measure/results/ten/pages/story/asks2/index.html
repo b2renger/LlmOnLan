@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The School After Dark</title>
+<style>
+  :root { --ink:#c9d4e0; --dim:#7d8ea0; --line:#2a3442; --amber:#ffcf6e; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; justify-content:center;
+    background:radial-gradient(120% 100% at 50% 0%, #10141d 0%, #07090e 70%);
+    color:var(--ink); font-family:Georgia, 'Times New Roman', serif;
+  }
+  main { width:min(560px, 94vw); padding:18px 0 40px; }
+  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  h1 { font-size:1.05rem; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:0; flex:1; }
+  .chip {
+    font-family:system-ui, sans-serif; font-size:.78rem; padding:4px 10px; border-radius:999px;
+    border:1px solid var(--line); background:#121826; color:var(--amber);
+    animation:pop .35s ease;
+  }
+  @keyframes pop { from { transform:scale(.6); opacity:0; } }
+  #restartTop {
+    font-family:system-ui, sans-serif; font-size:.72rem; padding:4px 10px; border-radius:8px;
+    background:none; border:1px solid var(--line); color:var(--dim); cursor:pointer;
+  }
+  #restartTop:hover { color:var(--ink); border-color:var(--dim); }
+  #picture {
+    border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0a0c12;
+    box-shadow:0 0 40px rgba(0,0,0,.6) inset;
+  }
+  #picture svg { display:block; width:100%; height:auto; }
+  #text { font-size:1.02rem; line-height:1.65; margin:18px 4px; min-height:5em; }
+  .choices { display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+  .choices button, #again {
+    font-family:Georgia, serif; font-size:.98rem; text-align:left; padding:12px 14px;
+    border-radius:10px; border:1px solid var(--line); background:#111725; color:var(--ink);
+    cursor:pointer; transition:border-color .15s, transform .1s;
+  }
+  .choices button:hover { border-color:var(--amber); transform:translateX(3px); }
+  #again { text-align:center; margin-top:14px; width:100%; background:#1a2233; }
+  .end-good  #text, .end-good  .banner { color:#bfe8c5; }
+  .end-bad   #text, .end-bad   .banner { color:#f0b9b3; }
+  .banner { font-size:1.3rem; letter-spacing:.1em; text-transform:uppercase; margin:4px 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The School After Dark</h1>
+    <span id="hud"></span>
+    <button id="restartTop" title="Start over">↺ start over</button>
+  </header>
+  <div id="picture"></div>
+  <div class="banner" id="banner"></div>
+  <p id="text"></p>
+  <div class="choices" id="choices"></div>
+  <button id="again" hidden>↺ Play again</button>
+</main>
+
+<script>
+// ---------- tiny drawings ----------
+const frame = inner =>
+  `<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">` +
+  `<rect width="200" height="140" fill="#0a0c12"/>` +
+  `<g fill="none" stroke="#8fa3b8" stroke-width="2" stroke-linecap="round">${inner}</g></svg>`;
+
+const draws = {
+  start: frame(`
+    <rect x="22" y="20" width="34" height="42"/><line x1="39" y1="20" x2="39" y2="62"/>
+    <circle cx="47" cy="30" r="5" stroke="#c8d4e2"/>
+    <path d="M18 100 h70 M24 100 v22 M82 100 v22"/>
+    <path d="M138 122 L154 58 L170 122 M144 96 h20"/>
+    <circle cx="118" cy="86" r="7"/><path d="M118 93 v20 M110 100 l16 0"/>`),
+  search: frame(`
+    <polygon points="34,112 96,58 140,78" fill="#ffcf6e" opacity=".18" stroke="none"/>
+    <rect x="24" y="104" width="20" height="10" rx="3"/>
+    <circle cx="49" cy="109" r="3" fill="#ffcf6e" stroke="none"/>
+    <path d="M96 78 h56 M100 78 v26 M148 78 v26"/>
+    <path d="M18 20 l6 8 M34 16 l2 9 M50 20 l-4 8" opacity=".5"/>`),
+  door: frame(`
+    <rect x="60" y="16" width="80" height="112"/><line x1="100" y1="16" x2="100" y2="128"/>
+    <rect x="70" y="30" width="20" height="26"/><rect x="110" y="30" width="20" height="26"/>
+    <circle cx="94" cy="76" r="3"/><circle cx="106" cy="76" r="3"/>
+    <path d="M114 38 a6 7 0 1 1 12 0 M112 52 q8 -8 16 0" stroke="#e7b8b2" opacity=".9"/>
+    <path d="M74 40 a5 6 0 1 1 10 0" opacity=".55"/>`),
+  force: frame(`
+    <rect x="60" y="16" width="80" height="112"/><line x1="100" y1="16" x2="100" y2="128"/>
+    <circle cx="94" cy="76" r="3"/>
+    <path d="M84 76 l-14 -8 M84 76 l-16 4 M84 76 l-8 14 M84 70 l-4 -14" stroke="#e7b8b2"/>
+    <path d="M30 40 q6 -6 12 0 M24 56 q6 -6 12 0 M158 40 q6 -6 12 0" opacity=".5"/>`),
+  hide: frame(`
+    <rect x="56" y="14" width="88" height="116"/>
+    <line x1="72" y1="14" x2="72" y2="130"/><line x1="100" y1="14" x2="100" y2="130"/><line x1="128" y1="14" x2="128" y2="130"/>
+    <path d="M100 34 a9 20 0 1 0 14 0 M107 60 q-4 30 2 56 M107 62 l-12 26 M107 62 l14 28" stroke="#dfe7ee"/>
+    <ellipse cx="103" cy="40" rx="3" ry="5" fill="#c9f24d" stroke="none"/>
+    <ellipse cx="112" cy="40" rx="3" ry="5" fill="#c9f24d" stroke="none"/>`),
+  window: frame(`
+    <rect x="52" y="16" width="96" height="86"/><line x1="100" y1="16" x2="100" y2="102"/><line x1="52" y1="59" x2="148" y2="59"/>
+    <line x1="64" y1="16" x2="64" y2="102" opacity=".6"/><line x1="82" y1="16" x2="82" y2="102" opacity=".6"/>
+    <line x1="118" y1="16" x2="118" y2="102" opacity=".6"/><line x1="136" y1="16" x2="136" y2="102" opacity=".6"/>
+    <circle cx="130" cy="34" r="7" stroke="#c8d4e2" opacity=".8"/>
+    <path d="M70 96 q2 -26 4 -30 q2 4 4 30 M72 70 l-8 16 M78 70 l8 16" stroke="#e7b8b2"/>
+    <line x1="52" y1="118" x2="148" y2="118" opacity=".4"/>`),
+  hall: frame(`
+    <path d="M10 130 L86 74 M190 130 L114 74 M10 10 L86 62 M190 10 L114 62"/>
+    <rect x="86" y="62" width="28" height="24"/>
+    <path d="M30 108 h26 v-34 h-26 z" /><text x="34" y="90" font-size="8" fill="#8fa3b8" stroke="none" font-family="system-ui">GYM</text>
+    <path d="M150 92 l10 8 l10 8 l10 8 M150 104 h10 M160 112 h10" opacity=".9"/>
+    <circle cx="100" cy="72" r="2" fill="#c9f24d" stroke="none"/>`),
+  gym: frame(`
+    <path d="M150 30 q6 8 0 14" /><circle cx="150" cy="50" r="6"/>
+    <path d="M144 56 l-6 18 M150 56 l0 20 M156 56 l7 17" opacity=".7"/>
+    <circle cx="150" cy="52" r="11" stroke="#ffcf6e" opacity=".5"/>
+    <path d="M148 58 l-2 12 l4 0 l1 -4 l3 0 l1 -4" stroke="#ffcf6e"/>
+    <rect x="26" y="30" width="52" height="98"/><path d="M78 30 L96 40 L96 118 L78 128" opacity=".8"/>
+    <circle cx="84" cy="80" r="2.5"/>`),
+  tunnel: frame(`
+    <path d="M20 130 v-40 a80 62 0 0 1 160 0 v40"/>
+    <path d="M40 130 v-36 a60 46 0 0 1 120 0 v36" opacity=".5"/>
+    <line x1="86" y1="66" x2="86" y2="130"/><line x1="100" y1="62" x2="100" y2="130"/><line x1="114" y1="66" x2="114" y2="130"/>
+    <line x1="80" y1="88" x2="120" y2="88"/><line x1="80" y1="110" x2="120" y2="110"/>
+    <circle cx="100" cy="99" r="6" stroke="#ffcf6e"/><rect x="97" y="102" width="6" height="8" stroke="#ffcf6e"/>
+    <path d="M148 70 l30 -14 M148 84 l30 0 M150 98 l28 14" stroke="#c8d4e2" opacity=".7"/>`),
+  good: frame(`
+    <circle cx="160" cy="30" r="12" stroke="#c8d4e2"/>
+    <path d="M20 110 h70 v-46 h-24 v-14 h-22 v14 h-24 z"/><rect x="40" y="76" width="10" height="12" stroke="#ffcf6e"/>
+    <path d="M30 12 l-4 10 M50 8 l-4 10 M70 14 l-4 10 M110 10 l-4 10 M130 16 l-4 10" opacity=".4"/>
+    <path d="M150 128 v-16 M150 116 l-7 -7 M150 116 l7 -6 M150 112 a3 3 0 1 0 6 0" />
+    <path d="M138 132 q12 -4 24 0" opacity=".6"/>`),
+  bad: frame(`
+    <ellipse cx="76" cy="58" rx="10" ry="16" fill="#c9f24d" stroke="none" opacity=".9" transform="rotate(-12 76 58)"/>
+    <ellipse cx="124" cy="58" rx="10" ry="16" fill="#c9f24d" stroke="none" opacity=".9" transform="rotate(12 124 58)"/>
+    <circle cx="79" cy="54" r="3" fill="#0a0c12" stroke="none"/><circle cx="121" cy="54" r="3" fill="#0a0c12" stroke="none"/>
+    <path d="M60 96 l10 8 l10 -8 l10 8 l10 -8 l10 8 l10 -8 l10 8" stroke="#e7b8b2"/>
+    <path d="M14 130 q10 -22 4 -40 M26 132 q8 -18 4 -32 M186 130 q-10 -22 -4 -40 M174 132 q-8 -18 -4 -32" opacity=".5"/>`)
+};
+
+// ---------- story ----------
+const S = {};                 // inventory: { torch, key }
+let cur = 'start';
+
+const story = {
+  start: {
+    d:'start',
+    t:`You fell asleep in the art room after a late club. You wake to a school with no lights — and the door shut tight behind you. Somewhere upstairs, something slow starts pacing the floor. Tap. Tap. Tap.`,
+    c:[ {l:`Search the room for a way out`, go:'search'},
+        {l:`Go straight to the door`, go:'door'} ]
+  },
+  search: {
+    d:'search', g:['torch'],
+    t:`You feel across desks and easels in the dark. Behind the paint sink your fingers close on something cold — a torch. It still works. The beam pushes the corners of the room away, and for one second you wish it hadn't: something is standing in the doorway, watching you.`,
+    c:[ {l:`Take the torch to the door`, go:'door'},
+        {l:`Check the windows first`, go:'window'} ]
+  },
+  window: {
+    d:'window',
+    t:`The window is ground-floor, but the glass is wired and painted shut from outside. Below, in the courtyard, the thing that was upstairs is standing by the railings — looking up. At your window. It knows you're here.`,
+    c:[ {l:`Back away and try the main door`, go:'door'},
+        {l:`Slip out through the side fire door`, go:'hall'} ]
+  },
+  door: {
+    d:'door',
+    t:`The big double doors don't budge. Locked from outside, of course. In the dark glass your reflection looks like it's standing a little bit behind you. You check again. It doesn't.`,
+    c:[ {l:`Force the handle`, go:'force'},
+        {l:`Look for another way out`, go:'hall'} ]
+  },
+  force: {
+    d:'force',
+    t:`You throw your whole weight against the doors. They don't move — but the noise does. Upstairs, the pacing stops. Then the tapping starts again. It's coming down the corridor now.`,
+    c:[ {l:`Hide in the art cupboards`, go:'hide'},
+        {l:`Run for the corridor door`, go:'hall'} ]
+  },
+  hide: {
+    d:'hide',
+    t:`You fold yourself into a cupboard between mops and a box of cracking clay. Through the slats you see it: tall, thin, mostly shadow, smelling the air like it's tasting it. It drifts toward the door of the room.`,
+    c:[ {l:`Stay perfectly still`, go:'caught'},
+        {l:`Burst out and sprint for the corridor`, go:'hall'} ]
+  },
+  hall: {
+    d:'hall',
+    t:`The corridor is a throat of darkness. Exam posters curl off the walls like dead leaves. Two ways lead on: the gym door, standing half open, and the basement stairs going down into perfect black.`,
+    c:[ {l:`Try the gym`, go:'gym'},
+        {l:`Go down the basement stairs`, go:'stairs'} ]
+  },
+  gym: {
+    d:'gym', g:['key'],
+    t:`You slide through the gym door into the smell of floor wax. In the caretaker's corner, hanging from a hook, is a ring of keys — and one small brass key that is warm to the touch, like it was just being held. You take it. Behind you, the half-open door creaks wider.`,
+    c:[ {l:`Take the brass key to the front doors`, go:'good'},
+        {l:`Try the basement tunnel instead`, go:'stairs'} ]
+  },
+  stairs: {
+    d:'hall',
+    t: s => s.torch
+      ? `Your torch beam slides down the stairs and finds a rusted service door at the bottom, standing slightly open. Cold night air breathes through the gap. That's the way out — if you can get down ten steps in one piece.`
+      : `The stairs go down into absolute black. You count ten steps before you realise you were only counting to avoid hearing what is behind you. There is no light here. There is no way to see any of this.`,
+    c:[ {l:`Go down`, go: s => s.torch ? 'tunnel' : 'caught'},
+        {l:`Climb back up to the corridor`, go:'hall'} ]
+  },
+  tunnel: {
+    d:'tunnel',
+    t:`The service tunnel runs under the school like a vein. At the far end: an iron gate with a heavy brass lock — and beyond it, a slot of moonlit wet gravel. Freedom is ten metres away. The dark behind you is not.`,
+    c:[ {l:`Unlock the gate with the brass key`, go: s => s.key ? 'good' : 'caught'},
+        {l:`Force the rusted bars instead`, go:'caught'} ]
+  },
+  good: {
+    d:'good', end:'good', banner:'🌙 You got out',
+    t:`The brass key turns like it was made for this lock — maybe it was. You run across the wet gravel without stopping, and you don't look back at the windows. You know now what waited for you in the dark: some nights, the building gets hungry.`
+  },
+  caught: {
+    d:'bad', end:'bad', banner:'💀 You never got out',
+    t:`Cold hands — too many joints in the fingers — close over your shoulder. The tapping stops. In the silence, very close to your ear, something whispers: "Found you." They will look for you in the morning. They always do.`
+  }
+};
+
+// ---------- engine ----------
+const $ = id => document.getElementById(id);
+const ITEMS = { torch:'🔦 torch', key:'🗝️ key' };
+
+function restart(){ S.torch=false; S.key=false; go('start'); }
+
+function go(id){
+  cur = id;
+  const n = story[cur];
+  (n.g||[]).forEach(i => S[i]=true);
+
+  $('hud').innerHTML = Object.keys(ITEMS).filter(k=>S[k])
+    .map(k=>`<span class="chip">${ITEMS[k]}</span>`).join(' ');
+  $('picture').innerHTML = draws[n.d]();
+  $('text').textContent = typeof n.t==='function' ? n.t(S) : n.t;
+
+  document.body.className = n.end ? 'end-'+n.end : '';
+  $('banner').textContent = n.banner || '';
+  $('again').hidden = !n.end;
+
+  const box = $('choices'); box.innerHTML='';
+  (n.c||[]).forEach(ch => {
+    const b = document.createElement('button');
+    b.textContent = ch.l;
+    b.onclick = () => go(typeof ch.go==='function' ? ch.go(S) : ch.go);
+    box.appendChild(b);
+  });
+}
+
+$('again').onclick = restart;
+$('restartTop').onclick = restart;
+go('start');
+</script>
+</body>
+</html>

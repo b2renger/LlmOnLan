@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caisse crêpes — fête de l'école</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2em auto; padding: 0 1em; }
+  h1 { font-size: 1.3em; }
+  button { font-size: 1.2em; padding: .5em .8em; margin: .2em; cursor: pointer; }
+  #produits button { width: 46%; }
+  #panier { list-style: none; padding: 0; }
+  #panier button { font-size: 1em; text-decoration: line-through; }
+  .total { font-size: 1.4em; font-weight: bold; }
+  #rendu { font-size: 1.3em; font-weight: bold; min-height: 1.5em; }
+  input { font-size: 1.2em; padding: .4em; width: 8em; }
+  footer { margin-top: 2em; border-top: 2px solid #ccc; padding-top: .5em; }
+</style>
+</head>
+<body>
+<h1>🥞 Caisse crêpes — fête de l'école</h1>
+
+<div id="produits"></div>
+
+<h2>Panier</h2>
+<ul id="panier"></ul>
+<p class="total">Total : <span id="total">0,00 €</span></p>
+
+<p>
+  Le client donne&nbsp;: <input type="number" id="donne" step="0.50" min="0" placeholder="€">
+  <button id="encaisser">Encaisser</button>
+</p>
+<p id="rendu"></p>
+
+<button id="suivant">➡️ Client suivant</button>
+
+<footer>
+  Recette du jour : <span id="recette">0,00 €</span> — <span id="nbclients">0</span> client(s)
+</footer>
+
+<script>
+const PRODUITS = [
+  { nom: "Crêpe au sucre",   prix: 200 },
+  { nom: "Crêpe au chocolat", prix: 250 },
+  { nom: "Jus de pomme",     prix: 100 },
+  { nom: "Café",             prix: 100 },
+];
+
+let panier = [];          // indices des produits, un par clic (en centimes pour éviter les erreurs d'arrondi)
+let recette = 0;          // centimes encaissés depuis le début
+let nbClients = 0;
+
+const $ = id => document.getElementById(id);
+const fmt = c => (c / 100).toFixed(2).replace(".", ",") + " €";
+const totalPanier = () => panier.reduce((s, i) => s + PRODUITS[i].prix, 0);
+
+function afficher() {
+  $("panier").innerHTML = "";
+  panier.forEach((i, pos) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.textContent = PRODUITS[i].nom + " — " + fmt(PRODUITS[i].prix);
+    b.title = "Cliquer pour retirer";
+    b.onclick = () => { panier.splice(pos, 1); afficher(); };
+    li.appendChild(b);
+    $("panier").appendChild(li);
+  });
+  $("total").textContent = fmt(totalPanier());
+  $("recette").textContent = fmt(recette);
+  $("nbclients").textContent = nbClients;
+}
+
+PRODUITS.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.textContent = p.nom + " · " + fmt(p.prix);
+  b.onclick = () => { panier.push(i); afficher(); };
+  $("produits").appendChild(b);
+});
+
+$("encaisser").onclick = () => {
+  const total = totalPanier();
+  const donne = Math.round(parseFloat($("donne").value) * 100) || 0;
+  if (!panier.length) return;
+  if (donne < total) { $("rendu").textContent = "Pas assez : il manque " + fmt(total - donne); return; }
+  recette += total;
+  nbClients++;
+  $("rendu").textContent = "Rendu : " + fmt(donne - total);
+  afficher();
+};
+
+$("suivant").onclick = () => {
+  panier = [];
+  $("donne").value = "";
+  $("rendu").textContent = "";
+  afficher();
+};
+
+afficher();
+
+// Auto-contrôle (console du navigateur) : casse si la logique money change
+(function () {
+  console.assert(fmt(1250) === "12,50 €", "fmt");
+  panier = [0, 1]; console.assert(totalPanier() === 450, "total");
+  panier = []; afficher();
+})();
+</script>
+</body>
+</html>

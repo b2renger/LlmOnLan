@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedroom planner</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14161c; font-family: system-ui, sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #ui {
+    position: fixed; top: 12px; left: 12px; z-index: 1;
+    background: rgba(20, 23, 30, 0.82); backdrop-filter: blur(6px);
+    border: 1px solid #2c3140; border-radius: 12px; padding: 12px 14px;
+    color: #e8eaf0; max-width: 340px; user-select: none;
+  }
+  #ui h1 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+  label { font-size: 12px; color: #aab2c5; display: flex; align-items: center; gap: 4px; }
+  input[type=number] {
+    width: 62px; background: #1b1f29; color: #e8eaf0; border: 1px solid #3a4152;
+    border-radius: 6px; padding: 4px 6px; font-size: 13px;
+  }
+  button {
+    background: #2b3345; color: #e8eaf0; border: 1px solid #3a4152;
+    border-radius: 7px; padding: 5px 10px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { background: #39445c; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #applyRoom { background: #2f5d3a; border-color: #3c7a4c; }
+  #applyRoom:hover { background: #3a7349; }
+  #remove { background: #5d2f35; border-color: #7a3c44; }
+  #remove:hover { background: #733a42; }
+  .hidden { display: none !important; }
+  #selInfo { font-size: 12.5px; color: #ffd479; margin-right: 2px; }
+  .hint { font-size: 11.5px; color: #7f8798; margin: 2px 0 0; line-height: 1.45; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }
+</script>
+</head>
+<body>
+<div id="ui">
+  <h1>Bedroom planner</h1>
+  <div class="row">
+    <label>Width <input id="rw" type="number" value="4" step="0.1" min="1" max="30"></label>
+    <label>Depth <input id="rd" type="number" value="3.5" step="0.1" min="1" max="30"></label>
+    <button id="applyRoom">Set room</button>
+  </div>
+  <div class="row">
+    <button data-add="bed">+ Bed</button>
+    <button data-add="desk">+ Desk</button>
+    <button data-add="wardrobe">+ Wardrobe</button>
+    <button data-add="chair">+ Chair</button>
+  </div>
+  <div class="row hidden" id="selbar">
+    <span id="selInfo"></span>
+    <button id="rotL">&#10226; 15&deg;</button>
+    <button id="rotR">&#10227; 15&deg;</button>
+    <button id="remove">Remove</button>
+  </div>
+  <p class="hint">Drag furniture to move it &middot; double-click or R turns it &middot; Del removes it &middot; wheel zooms. Grid squares are 0.5&nbsp;m.</p>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+// ---------- furniture catalogue (sizes in metres, real-world) ----------
+const DEFS = {
+  bed:      { name: "Bed",      w: 1.6, d: 2.0 },   // double bed
+  desk:     { name: "Desk",     w: 1.4, d: 0.7 },
+  wardrobe: { name: "Wardrobe", w: 1.8, d: 0.6 },
+  chair:    { name: "Chair",    w: 0.5, d: 0.5 },
+};
+
+// ---------- renderer / scene / camera (true top-down orthographic) ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14161c);
+
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+camera.up.set(0, 0, -1);              // screen-up = north (-z) when looking straight down
+camera.position.set(0, 60, 0);
+camera.lookAt(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(8, 14, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun, sun.target);
+
+// ---------- shared resources (never disposed per-item) ----------
+const UNIT = new THREE.BoxGeometry(1, 1, 1);
+const MAT = {
+  floor:   new THREE.MeshStandardMaterial({ color: 0x8a6f52, roughness: 0.9 }),
+  wall:    new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.95 }),
+  woodDk:  new THREE.MeshStandardMaterial({ color: 0x6e5136, roughness: 0.7 }),
+  woodLt:  new THREE.MeshStandardMaterial({ color: 0xa97e4f, roughness: 0.6 }),
+  mattress:new THREE.MeshStandardMaterial({ color: 0xe9e5da, roughness: 0.9 }),
+  duvet:   new THREE.MeshStandardMaterial({ color: 0x4f6d8e, roughness: 0.9 }),
+  pillow:  new THREE.MeshStandardMaterial({ color: 0xf7f5ee, roughness: 0.9 }),
+  metal:   new THREE.MeshStandardMaterial({ color: 0x50565f, roughness: 0.5, metalness: 0.4 }),
+  ward:    new THREE.MeshStandardMaterial({ color: 0x7a6248, roughness: 0.8 }),
+  seat:    new THREE.MeshStandardMaterial({ color: 0x8e3b3b, roughness: 0.8 }),
+};
+
+function part(mat, sx, sy, sz, x, y, z) {
+  const m = new THREE.Mesh(UNIT, mat);
+  m.scale.set(sx, sy, sz);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  return m;
+}
+
+// ---------- room state ----------
+const room = { W: 4, D: 3.5 };
+let zoom = 1;
+const items = [];        // { group, def }
+let selected = null;
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), MAT.floor);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// walls (outside the floor edge so the usable area stays exact)
+const wallT = 0.12, wallH = 1.0;
+const walls = [];
+for (let i = 0; i < 4; i++) {
+  const w = new THREE.Mesh(UNIT, MAT.wall);
+  w.castShadow = true; w.receiveShadow = true;
+  walls.push(w); scene.add(w);
+}
+
+// 0.5 m grid lines
+const gridMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.13 });
+let grid = null;
+
+function buildGrid(W, D) {
+  if (grid) { scene.remove(grid); grid.geometry.dispose(); }
+  const pts = [];
+  for (let x = -W / 2; x <= W / 2 + 1e-6; x += 0.5) pts.push(x, 0, -D / 2, x, 0, D / 2);
+  for (let z = -D / 2; z <= D / 2 + 1e-6; z += 0.5) pts.push(-W / 2, 0, z, W / 2, 0, z);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  grid = new THREE.LineSegments(g, gridMat);
+  grid.position.y = 0.005;
+  scene.add(grid);
+}
+
+// selection outline (unit square, scaled to the selected item)
+const selOutline = new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 0, -0.5),
+    new THREE.Vector3(0.5, 0, 0.5), new THREE.Vector3(-0.5, 0, 0.5),
+  ]),
+  new THREE.LineBasicMaterial({ color: 0xffd479 })
+);
+selOutline.visible = false;
+selOutline.renderOrder = 5;
+scene.add(selOutline);
+
+function applyRoom(W, D) {
+  room.W = W; room.D = D;
+  floor.scale.set(W, D, 1);
+  const [n, s, e, w2] = walls;
+  n.scale.set(W + 2 * wallT, wallH, wallT); n.position.set(0, wallH / 2, -(D / 2 + wallT / 2));
+  s.scale.set(W + 2 * wallT, wallH, wallT); s.position.set(0, wallH / 2, D / 2 + wallT / 2);
+  e.scale.set(wallT, wallH, D);             e.position.set(-(W / 2 + wallT / 2), wallH / 2, 0);
+  w2.scale.set(wallT, wallH, D);            w2.position.set(W / 2 + wallT / 2, wallH / 2, 0);
+  buildGrid(W, D);
+  const r = Math.max(W, D) / 2 + 3;
+  Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 80 });
+  sun.shadow.camera.updateProjectionMatrix();
+  items.forEach(clampItem);
+  fitCamera();
+}
+
+function fitCamera() {
+  const aspect = innerWidth / innerHeight;
+  const margin = 1.6;
+  const s = Math.max((room.D + margin) / 2, (room.W + margin) / (2 * aspect)) / zoom;
+  camera.left = -s * aspect; camera.right = s * aspect;
+  camera.top = s; camera.bottom = -s;
+  camera.updateProjectionMatrix();
+}
+
+// ---------- furniture builders (front of every piece faces +z) ----------
+function buildBed(def) {
+  const g = new THREE.Group();
+  g.add(part(MAT.woodDk, def.w, 0.3, def.d, 0, 0.15, 0));                       // frame
+  g.add(part(MAT.mattress, def.w - 0.1, 0.18, def.d - 0.1, 0, 0.39, 0));        // mattress
+  g.add(part(MAT.pillow, 0.6, 0.1, 0.35, -def.w / 4, 0.53, -def.d / 2 + 0.28)); // pillows
+  g.add(part(MAT.pillow, 0.6, 0.1, 0.35, def.w / 4, 0.53, -def.d / 2 + 0.28));
+  g.add(part(MAT.duvet, def.w - 0.08, 0.06, def.d * 0.55, 0, 0.51, def.d * 0.2));// duvet
+  g.add(part(MAT.woodDk, def.w, 0.5, 0.08, 0, 0.45, -def.d / 2 + 0.04));        // headboard
+  return g;
+}
+function buildDesk(def) {
+  const g = new THREE.Group();
+  g.add(part(MAT.woodLt, def.w, 0.04, def.d, 0, 0.73, 0));                      // top
+  const lx = def.w / 2 - 0.06, lz = def.d / 2 - 0.06;
+  for (const [x, z] of [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]])
+    g.add(part(MAT.metal, 0.05, 0.71, 0.05, x, 0.355, z));                      // legs
+  return g;
+}
+function buildWardrobe(def) {
+  const g = new THREE.Group();
+  g.add(part(MAT.ward, def.w, 2.0, def.d, 0, 1.0, 0));                          // body
+  g.add(part(MAT.woodDk, def.w - 0.06, 0.012, 0.07, 0, 2.006, def.d / 2 - 0.08));// front edge cue
+  return g;
+}
+function buildChair(def) {
+  const g = new THREE.Group();
+  g.add(part(MAT.seat, def.w - 0.04, 0.05, def.d - 0.04, 0, 0.44, 0));          // seat
+  const l = def.w / 2 - 0.05;
+  for (const [x, z] of [[-l, -l], [l, -l], [-l, l], [l, l]])
+    g.add(part(MAT.metal, 0.04, 0.42, 0.04, x, 0.21, z));                        // legs
+  g.add(part(MAT.seat, def.w - 0.04, 0.45, 0.05, 0, 0.69, -(def.d / 2 - 0.03)));// backrest
+  return g;
+}
+const BUILDERS = { bed: buildBed, desk: buildDesk, wardrobe: buildWardrobe, chair: buildChair };
+
+function makeLabel(text) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(15, 18, 24, 0.72)";
+  g.beginPath(); g.roundRect(28, 8, 200, 48, 12); g.fill();
+  g.font = "600 30px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = "#ffffff";
+  g.fillText(text, 128, 33);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  spr.scale.set(0.9, 0.225, 1);   // metres on the floor plan
+  spr.renderOrder = 10;
+  return spr;
+}
+
+let spawnCount = 0;
+function addItem(type) {
+  const def = DEFS[type];
+  const group = new THREE.Group();
+  group.add(BUILDERS[type](def));
+  const label = makeLabel(def.name);
+  label.position.set(0, (type === "wardrobe" ? 2.1 : type === "desk" ? 1.0 : type === "chair" ? 0.95 : 0.8), 0);
+  group.add(label);
+  // stagger the spawn so new pieces do not land exactly on top of each other
+  const k = spawnCount++ % 6;
+  group.position.set((k % 3 - 1) * 0.5, 0, (Math.floor(k / 3) - 0.5) * 0.6);
+  const item = { group, def, label };
+  group.userData.item = item;
+  scene.add(group);
+  items.push(item);
+  clampItem(item);
+  select(item);
+}
+
+// keep a piece fully inside the room, accounting for its rotation
+function clampItem(it) {
+  const a = it.group.rotation.y;
+  const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const hx = (it.def.w * c + it.def.d * s) / 2;
+  const hz = (it.def.w * s + it.def.d * c) / 2;
+  const mx = Math.max(0, room.W / 2 - hx), mz = Math.max(0, room.D / 2 - hz);
+  it.group.position.x = THREE.MathUtils.clamp(it.group.position.x, -mx, mx);
+  it.group.position.z = THREE.MathUtils.clamp(it.group.position.z, -mz, mz);
+}
+
+// ---------- selection / rotation / removal ----------
+const selbar = document.getElementById("selbar");
+const selInfo = document.getElementById("selInfo");
+
+function select(it) {
+  selected = it;
+  selOutline.visible = !!it;
+  selbar.classList.toggle("hidden", !it);
+  if (it) updateSelInfo();
+}
+function updateSelInfo() {
+  if (!selected) return;
+  const deg = ((THREE.MathUtils.radToDeg(selected.group.rotation.y) % 360) + 360) % 360;
+  selInfo.textContent = `${selected.def.name} · ${selected.def.w.toFixed(2)} × ${selected.def.d.toFixed(2)} m · ${deg.toFixed(0)}°`;
+}
+function rotateSelected(rad) {
+  if (!selected) return;
+  selected.group.rotation.y += rad;
+  clampItem(selected);
+  updateSelInfo();
+}
+function removeSelected() {
+  if (!selected) return;
+  selected.label.material.map.dispose();  // each label has its own canvas texture and material
+  selected.label.material.dispose();
+  scene.remove(selected.group);           // part geometries and materials are shared, nothing to dispose
+  items.splice(items.indexOf(selected), 1);
+  select(null);
+}
+
+// ---------- pointer: drag to move, click to select ----------
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let dragging = null;
+const dragOffset = new THREE.Vector3();
+
+function setNdc(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+}
+function floorPoint(e) {
+  setNdc(e);
+  raycaster.setFromCamera(ndc, camera);
+  const p = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(floorPlane, p) ? p : null;
+}
+function pickItem(e) {
+  setNdc(e);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(items.map(i => i.group), true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o && !o.userData.item) o = o.parent;
+  return o ? o.userData.item : null;
+}
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  const it = pickItem(e);
+  if (!it) { select(null); return; }
+  select(it);
+  dragging = it;
+  const p = floorPoint(e);
+  dragOffset.copy(it.group.position).sub(p);
+  renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  const p = floorPoint(e);
+  if (!p) return;
+  dragging.group.position.x = p.x + dragOffset.x;
+  dragging.group.position.z = p.z + dragOffset.z;
+  clampItem(dragging);
+});
+renderer.domElement.addEventListener("pointerup", () => { dragging = null; });
+renderer.domElement.addEventListener("pointercancel", () => { dragging = null; });
+
+renderer.domElement.addEventListener("dblclick", e => {
+  const it = pickItem(e);
+  if (it) { select(it); rotateSelected(Math.PI / 4); }
+});
+
+// ---------- zoom ----------
+renderer.domElement.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoom = THREE.MathUtils.clamp(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), 0.5, 4);
+  fitCamera();
+}, { passive: false });
+
+// ---------- UI wiring ----------
+document.querySelectorAll("[data-add]").forEach(b =>
+  b.addEventListener("click", () => addItem(b.dataset.add)));
+
+function applyRoomFromInputs() {
+  const W = parseFloat(document.getElementById("rw").value);
+  const D = parseFloat(document.getElementById("rd").value);
+  if (!(W >= 1 && W <= 30) || !(D >= 1 && D <= 30)) return;
+  applyRoom(W, D);
+}
+document.getElementById("applyRoom").addEventListener("click", applyRoomFromInputs);
+for (const id of ["rw", "rd"])
+  document.getElementById(id).addEventListener("keydown", e => { if (e.key === "Enter") applyRoomFromInputs(); });
+
+document.getElementById("rotL").addEventListener("click", () => rotateSelected(-Math.PI / 12));
+document.getElementById("rotR").addEventListener("click", () => rotateSelected(Math.PI / 12));
+document.getElementById("remove").addEventListener("click", removeSelected);
+
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "r" || e.key === "R") rotateSelected(e.shiftKey ? -Math.PI / 12 : Math.PI / 12);
+  else if (e.key === "Delete" || e.key === "Backspace") removeSelected();
+  else if (e.key === "Escape") select(null);
+});
+
+addEventListener("resize", () => {
+  renderer.setSize(innerWidth, innerHeight);
+  fitCamera();
+});
+
+// ---------- render loop ----------
+renderer.setAnimationLoop(() => {
+  if (selected) {
+    selOutline.position.copy(selected.group.position);
+    selOutline.position.y = 0.012;
+    selOutline.rotation.y = selected.group.rotation.y;
+    selOutline.scale.set(selected.def.w, 1, selected.def.d);
+  }
+  renderer.render(scene, camera);
+});
+
+applyRoom(room.W, room.D);
+addItem("bed");   // one bed to start with; everything else is added from the toolbar
+select(null);
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Lina!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2b1055, #7597de);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    overflow: hidden;
+  }
+
+  .scene { position: relative; width: 480px; height: 560px; perspective: 1200px; }
+
+  /* ---------- ENVELOPE ---------- */
+  #envelope {
+    position: absolute; inset: 0; margin: auto;
+    width: 360px; height: 240px;
+    cursor: pointer;
+    transition: transform .6s ease, opacity .6s ease;
+  }
+  #envelope.open { transform: translateY(180px) scale(.9); opacity: 0; pointer-events: none; }
+
+  .env-back {
+    position: absolute; inset: 0;
+    background: #e8b04b; border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 180px solid transparent;
+    border-right: 180px solid transparent;
+    border-top: 120px solid #f6c76b;
+    transform-origin: top;
+    transition: transform .7s ease;
+    z-index: 3;
+  }
+  #envelope:hover .env-flap { transform: rotateX(30deg); }
+  .env-pocket {
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 180px solid transparent;
+    border-right: 180px solid transparent;
+    border-bottom: 140px solid #d99a2b;
+    border-radius: 0 0 6px 6px;
+    z-index: 2;
+  }
+  .env-label {
+    position: absolute; top: 55%; left: 0; right: 0;
+    text-align: center; color: #7a4d00;
+    font-weight: bold; letter-spacing: 2px; z-index: 4;
+  }
+  .hint {
+    position: absolute; bottom: -50px; left: 0; right: 0;
+    text-align: center; color: #ffe9b0; font-size: 18px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* ---------- CARD ---------- */
+  #card {
+    position: absolute; left: 50%; top: 60px;
+    transform: translate(-50%, 420px) scale(.3);
+    width: 420px; padding: 28px 24px 34px;
+    background: #fffaf0; border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    text-align: center;
+    opacity: 0;
+    transition: transform .9s cubic-bezier(.2,.9,.3,1.2), opacity .5s ease;
+    z-index: 5;
+  }
+  #card.out { transform: translate(-50%, 0) scale(1); opacity: 1; }
+
+  #card h2 { color: #b4478f; margin-bottom: 6px; font-size: 24px; }
+  #card p.sub { color: #8a6d3b; font-size: 15px; margin-bottom: 18px; }
+
+  /* ---------- CAKE ---------- */
+  .cake { position: relative; width: 260px; margin: 0 auto; height: 210px; }
+
+  .candles { display: flex; justify-content: center; gap: 34px; height: 80px; align-items: flex-end; }
+  .candle {
+    position: relative; width: 14px; height: 62px;
+    border-radius: 4px; cursor: pointer;
+    background: repeating-linear-gradient(45deg, #ff6b9d 0 8px, #fff 8px 16px);
+    transition: transform .15s ease;
+  }
+  .candle:hover { transform: translateY(-3px) scale(1.05); }
+  .candle.wick::after {
+    content: ''; position: absolute; top: -8px; left: 6px;
+    width: 2px; height: 8px; background: #444; border-radius: 1px;
+  }
+
+  .flame {
+    position: absolute; top: -30px; left: 50%;
+    width: 16px; height: 24px;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 50% 75%, #ffdd55 0%, #ff9d00 55%, transparent 75%);
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    animation: flicker .35s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 8px rgba(255,160,0,.9));
+  }
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(1) rotate(-3deg); }
+    to   { transform: translateX(-50%) scale(1.12,.94) rotate(3deg); }
+  }
+  .candle.lit .flame { display: block; }
+  .candle:not(.lit) .flame { display: none; }
+
+  .smoke {
+    position: absolute; top: -26px; left: 50%;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(200,200,200,.7);
+    transform: translateX(-50%);
+    opacity: 0; pointer-events: none;
+  }
+  .candle.just-blown .smoke { animation: smokeUp 1.4s ease-out forwards; }
+  @keyframes smokeUp {
+    0%   { opacity: .9; transform: translate(-50%, 0) scale(.6); }
+    100% { opacity: 0;  transform: translate(-80%, -42px) scale(1.8); }
+  }
+
+  .tier-top, .tier-bottom { margin: 0 auto; border-radius: 8px; position: relative; }
+  .tier-top {
+    width: 150px; height: 46px; margin-top: 4px;
+    background: #ff9ebb;
+    box-shadow: inset 0 -8px 0 #e2739b;
+  }
+  .icing-top, .icing-bottom {
+    position: absolute; top: -10px; left: 0; right: 0; height: 18px;
+    background: #fff6fb; border-radius: 8px;
+    -webkit-mask: radial-gradient(circle 10px at 10px -2px, transparent 98%, #000) repeat-x;
+    mask: radial-gradient(circle 10px at 10px -2px, transparent 98%, #000) 0 0/20px 100%;
+  }
+  .tier-bottom {
+    width: 230px; height: 60px; margin-top: 4px;
+    background: #b5773a;
+    box-shadow: inset 0 -10px 0 #8f5a26;
+  }
+  .icing-bottom { top: -12px; height: 20px; }
+  .plate {
+    width: 260px; height: 14px; margin: 0 auto;
+    background: #d8d8e0; border-radius: 0 0 40px 40px;
+    box-shadow: 0 4px 8px rgba(0,0,0,.2);
+  }
+
+  /* ---------- MESSAGE / BUTTON ---------- */
+  #message {
+    margin-top: 16px; font-size: 22px; font-weight: bold; color: #b4478f;
+    opacity: 0; transform: scale(.6); transition: all .5s cubic-bezier(.2,1.4,.4,1);
+    min-height: 30px;
+  }
+  #message.show { opacity: 1; transform: scale(1); }
+
+  #relight {
+    margin-top: 12px; padding: 10px 26px;
+    border: none; border-radius: 30px; cursor: pointer;
+    background: linear-gradient(135deg, #ff6b9d, #ffa751);
+    color: #fff; font-size: 16px; font-weight: bold;
+    box-shadow: 0 4px 14px rgba(255,107,157,.5);
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: all .4s ease .3s;
+  }
+  #relight.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  #relight:hover { filter: brightness(1.1); }
+
+  /* ---------- CONFETTI ---------- */
+  .confetti {
+    position: fixed; top: -20px; z-index: 99;
+    width: 10px; height: 14px; opacity: .95;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div id="envelope" title="Open me!">
+    <div class="env-back"></div>
+    <div class="env-pocket"></div>
+    <div class="env-flap"></div>
+    <div class="env-label">FOR LINA &#10084;</div>
+    <div class="hint">Click to open!</div>
+  </div>
+
+  <div id="card">
+    <h2>A birthday treat for Lina</h2>
+    <p class="sub">Click each candle to blow it out! &#127874;</p>
+
+    <div class="cake">
+      <div class="candles" id="candles"></div>
+      <div class="tier-top"><div class="icing-top"></div></div>
+      <div class="tier-bottom"><div class="icing-bottom"></div></div>
+      <div class="plate"></div>
+    </div>
+
+    <div id="message">Happy 18th Lina, you legend! &#127881;</div>
+    <button id="relight">Light the candles again &#128367;</button>
+  </div>
+</div>
+
+<script>
+  const NUM_CANDLES = 5;
+  const envelope = document.getElementById('envelope');
+  const card = document.getElementById('card');
+  const candlesBox = document.getElementById('candles');
+  const message = document.getElementById('message');
+  const relightBtn = document.getElementById('relight');
+
+  function buildCandles(lit) {
+    candlesBox.innerHTML = '';
+    for (let i = 0; i < NUM_CANDLES; i++) {
+      const c = document.createElement('div');
+      c.className = 'candle wick' + (lit ? ' lit' : '');
+      c.innerHTML = '<div class="flame"></div><div class="smoke"></div>';
+      c.addEventListener('click', () => blowOut(c));
+      candlesBox.appendChild(c);
+    }
+  }
+
+  function blowOut(candle) {
+    if (!candle.classList.contains('lit')) return;
+    candle.classList.remove('lit');
+    candle.classList.add('just-blown');
+    setTimeout(() => candle.classList.remove('just-blown'), 1500);
+
+    const remaining = candlesBox.querySelectorAll('.candle.lit').length;
+    if (remaining === 0) celebrate();
+  }
+
+  function celebrate() {
+    message.classList.add('show');
+    relightBtn.classList.add('show');
+    launchConfetti(160);
+    setTimeout(() => launchConfetti(120), 700);
+  }
+
+  function launchConfetti(count) {
+    const colors = ['#ff6b9d', '#ffa751', '#4fc3f7', '#aed581', '#ba68c8', '#fff176'];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * .6) + 's';
+      piece.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 5200);
+    }
+  }
+
+  envelope.addEventListener('click', () => {
+    envelope.classList.add('open');
+    buildCandles(true);
+    message.classList.remove('show');
+    relightBtn.classList.remove('show');
+    setTimeout(() => card.classList.add('out'), 350);
+  });
+
+  relightBtn.addEventListener('click', () => {
+    buildCandles(true);
+    message.classList.remove('show');
+    relightBtn.classList.remove('show');
+  });
+</script>
+</body>
+</html>

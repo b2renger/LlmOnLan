@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pencil Catch</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2b2620;font-family:system-ui,sans-serif}
+  #wrap{position:relative}
+  canvas{display:block;background:#f7f3e8;border-radius:8px;max-width:96vw;height:auto}
+  #overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(247,243,232,.92);border-radius:8px;text-align:center;color:#3a3226}
+  #overlay h1{margin:0;font-size:34px}
+  #overlay p{margin:0;font-size:18px;line-height:1.5}
+  button{font-size:18px;padding:10px 26px;border:0;border-radius:6px;background:#e0a83c;color:#2b2620;cursor:pointer}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="480" height="640"></canvas>
+  <div id="overlay">
+    <h1>✏️ Pencil Catch</h1>
+    <p>Catch the falling 📄, dodge the ☕!<br>← → to move · 3 lives</p>
+    <button id="btn">Play</button>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const overlay = document.getElementById('overlay'), btn = document.getElementById('btn');
+const W = cv.width, H = cv.height, GROUND = H - 64;
+
+let state = 'start', score = 0, lives = 3, t = 0;
+let best = +(localStorage.getItem('pencilBest') || 0);
+let px = W / 2, keys = {}, items = [], spawnIn = 0, flash = 0;
+
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault(); // keep the page from scrolling instead of moving the pencil
+  keys[e.key] = true;
+  if ((state !== 'play') && (e.key === 'Enter' || e.key === ' ')) start();
+});
+addEventListener('keyup', e => keys[e.key] = false);
+btn.onclick = start;
+
+function start() {
+  score = 0; lives = 3; t = 0; items = []; spawnIn = .4; px = W / 2; flash = 0;
+  state = 'play'; overlay.classList.add('hidden'); cv.focus();
+}
+
+function gameOver() {
+  state = 'over';
+  if (score > best) { best = score; localStorage.setItem('pencilBest', best); }
+  overlay.innerHTML = `<h1>Game over</h1><p>Score: <b>${score}</b><br>Best: <b>${best}</b></p><button id="btn">Play again</button>`;
+  document.getElementById('btn').onclick = start;
+  overlay.classList.remove('hidden');
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+
+  if (state === 'play') {
+    t += dt;
+    if (keys.ArrowLeft || keys.q) px -= 340 * dt;
+    if (keys.ArrowRight || keys.d) px += 340 * dt;
+    px = Math.max(28, Math.min(W - 28, px));
+
+    // speed climbs with time; spawn interval shrinks
+    const fall = 150 + t * 7;                       // ponytail: linear ramp, add levels if pacing feels flat
+    spawnIn -= dt;
+    if (spawnIn <= 0) {
+      spawnIn = Math.max(.35, .95 - t * .01);
+      items.push({ x: 30 + Math.random() * (W - 60), y: -24, coffee: Math.random() < .3 });
+    }
+
+    for (const it of items) {
+      it.y += fall * dt;
+      const hit = it.y >= GROUND - 18 && Math.abs(it.x - px) < 36;
+      if (hit) {
+        it.dead = true;
+        if (it.coffee) { lives--; flash = .25; if (!lives) gameOver(); }
+        else score++;
+      } else if (it.y > H + 24) it.dead = true;     // missed paper costs nothing, per spec
+    }
+    items = items.filter(i => !i.dead);
+    flash = Math.max(0, flash - dt);
+  }
+
+  // draw
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const it of items) ctx.fillText(it.coffee ? '☕' : '📄', it.x, it.y);
+  ctx.save();                                        // pencil points up-ish toward falling stuff
+  ctx.translate(px, GROUND + 8); ctx.rotate(-Math.PI / 4); ctx.font = '56px serif';
+  ctx.fillText('✏️', 0, 0); ctx.restore();
+
+  ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = '#3a3226';
+  ctx.fillText('Score: ' + score, 14, 26);
+  ctx.textAlign = 'right';
+  ctx.fillText('❤️'.repeat(Math.max(0, lives)) || '💔', W - 14, 26);
+
+  if (flash > 0) { ctx.fillStyle = `rgba(200,40,40,${flash * 1.6})`; ctx.fillRect(0, 0, W, H); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

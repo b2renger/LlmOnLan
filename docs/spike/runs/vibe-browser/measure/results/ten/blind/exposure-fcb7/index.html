@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperture · Shutter · ISO — see what each one does</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#1c1e24; color:#eee; margin:0; padding:24px; }
+  h1 { font-size:1.3em; margin:0 0 4px; }
+  .sub { color:#aab; margin-bottom:16px; font-size:.95em; }
+  canvas#scene { width:100%; max-width:900px; display:block; border-radius:10px; background:#000; }
+  .controls { max-width:900px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:16px 0 8px; }
+  .ctl { background:#262a33; border-radius:10px; padding:12px 14px; }
+  .ctl b { display:flex; justify-content:space-between; font-size:1em; }
+  .ctl .val { color:#7ec8f7; font-variant-numeric:tabular-nums; }
+  .ctl input[type=range] { width:100%; margin:10px 0 4px; accent-color:#7ec8f7; }
+  .ctl small { color:#99a; display:block; line-height:1.35; }
+  #verdict-scene { max-width:900px; font-size:1.05em; margin:6px 0 24px; }
+  .panel { max-width:900px; background:#262a33; border-radius:10px; padding:14px 16px; }
+  .drop { border:2px dashed #556; border-radius:8px; padding:18px; text-align:center; color:#99a; cursor:pointer; }
+  .drop:hover, .drop.over { border-color:#7ec8f7; color:#cde; }
+  #photoRow { display:none; gap:16px; margin-top:14px; flex-wrap:wrap; align-items:flex-start; }
+  #verdict-photo { font-size:1.2em; font-weight:700; padding:8px 14px; border-radius:8px; }
+  .dark  { background:#3a2f6b; color:#cfc4ff; }
+  .good  { background:#2c5e3a; color:#c9f5d4; }
+  .bright{ background:#6b4a2a; color:#ffe0b8; }
+</style>
+</head>
+<body>
+
+<h1>The exposure triangle, drawn: a cyclist going past</h1>
+<div class="sub">Drag each slider and watch: <b>aperture</b> changes brightness + blurs the background (depth of field),
+<b>shutter speed</b> changes brightness + smears the moving cyclist (motion blur),
+<b>ISO</b> changes brightness + adds grain.</div>
+
+<canvas id="scene" width="900" height="500"></canvas>
+<div id="verdict-scene"></div>
+
+<div class="controls">
+  <div class="ctl">
+    <b>Aperture <span class="val" id="fVal">f/5.6</span></b>
+    <input type="range" id="fStop" min="0" max="8" step="1" value="4">
+    <small>Bigger hole (small f-number) = more light, and the background goes blurry behind your subject. Big f-number = everything sharp, but darker.</small>
+  </div>
+  <div class="ctl">
+    <b>Shutter speed <span class="val" id="tVal">1/125 s</span></b>
+    <input type="range" id="tStop" min="0" max="11" step="1" value="3">
+    <small>Short shutter = freezes the cyclist, less light. Long shutter = more light, but the moving cyclist smears into a streak.</small>
+  </div>
+  <div class="ctl">
+    <b>ISO <span class="val" id="isoVal">400</span></b>
+    <input type="range" id="isoStop" min="0" max="8" step="1" value="2">
+    <small>Signal amplifier = more light without opening up, but grain (noise) comes up. Last resort at night.</small>
+  </div>
+</div>
+
+<div class="panel">
+  <b>Photo check — is YOUR photo too dark, good or too bright?</b>
+  <div class="drop" id="drop">Drop a photo here, or click to choose one<br><small>(it never leaves your computer)</small></div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div id="photoRow">
+    <canvas id="photoThumb" width="240" height="160"></canvas>
+    <div>
+      <span id="verdict-photo"></span>
+      <div style="margin-top:8px;color:#99a;font-size:.85em">Histogram (shadows ← → highlights):</div>
+      <canvas id="histo" width="240" height="60"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const W = 900, H = 500;
+const cvs = document.getElementById('scene'), ctx = cvs.getContext('2d');
+
+// ---- slider scales (stop steps) ----
+const F_STOPS = [1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22];
+const T_STOPS = [1/1000, 1/500, 1/250, 1/125, 1/60, 1/30, 1/15, 1/8, 1/4, 1/2, 1, 2];
+const ISO_STOPS = [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600];
+const tLabel = t => t < 1 ? "1/" + Math.round(1/t) + " s" : t + " s";
+
+// ---- static background (street scene), painted once ----
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(function paintBG(){
+  const g = bg.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 300);
+  sky.addColorStop(0, '#8ecdf5'); sky.addColorStop(1, '#e6f4ff');
+  g.fillStyle = sky; g.fillRect(0, 0, W, 300);
+  // sun + clouds
+  g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(780, 70, 38, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)';
+  for (const [cx, cy, s] of [[140,60,1],[420,95,.8],[620,45,.6]]) {
+    g.beginPath();
+    g.ellipse(cx, cy, 46*s, 16*s, 0, 0, 7);
+    g.ellipse(cx+30*s, cy-10*s, 30*s, 12*s, 0, 0, 7);
+    g.ellipse(cx-28*s, cy-6*s, 26*s, 11*s, 0, 0, 7);
+    g.fill();
+  }
+  // buildings
+  const cols = ['#c96f4a','#8d9e6a','#7a96a8','#b7a05a','#9a7aa8'];
+  let x = -10, i = 0;
+  while (x < W) {
+    const bw = 90 + ((i*37)%4)*22, bh = 140 + ((i*53)%5)*26, c = cols[i%cols.length];
+    g.fillStyle = c; g.fillRect(x, 300-bh, bw, bh);
+    g.fillStyle = 'rgba(20,20,30,.18)'; g.fillRect(x+bw-8, 300-bh, 8, bh);
+    // windows
+    for (let r = 0; r < Math.floor((bh-24)/30); r++)
+      for (let q = 0; q < Math.floor((bw-16)/24); q++) {
+        const lit = ((i*31 + r*17 + q*13) % 5) < 3;
+        g.fillStyle = lit ? 'rgba(255,244,190,.9)' : 'rgba(40,50,70,.55)';
+        g.fillRect(x+10+q*24, 300-bh+14+r*30, 13, 18);
+      }
+    x += bw + 6; i++;
+  }
+  // sidewalk + road
+  g.fillStyle = '#b9b4ab'; g.fillRect(0, 300, W, 32);
+  g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 2;
+  for (let sx = 0; sx < W; sx += 70) { g.beginPath(); g.moveTo(sx, 300); g.lineTo(sx-8, 332); g.stroke(); }
+  g.fillStyle = '#565a60'; g.fillRect(0, 332, W, H-332);
+  g.fillStyle = '#e8e4d8';
+  for (let dx = 10; dx < W; dx += 90) g.fillRect(dx, 418, 42, 7);
+})();
+
+// ---- cyclist sprite (drawn once, reused for motion-blur streaks) ----
+const cw = document.createElement('canvas'); cw.width = 260; cw.height = 180;
+(function paintCyclist(){
+  const g = cw.getContext('2d');
+  g.lineCap = 'round';
+  // wheels
+  for (const wx of [60, 200]) {
+    g.strokeStyle = '#222'; g.lineWidth = 6;
+    g.beginPath(); g.arc(wx, 130, 38, 0, 7); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = '#666';
+    for (let a = 0; a < Math.PI; a += Math.PI/8) {
+      g.beginPath();
+      g.moveTo(wx - 34*Math.cos(a), 130 - 34*Math.sin(a));
+      g.lineTo(wx + 34*Math.cos(a), 130 + 34*Math.sin(a));
+      g.stroke();
+    }
+  }
+  // frame
+  g.strokeStyle = '#d84330'; g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(60,130); g.lineTo(105,75); g.lineTo(135,128); g.lineTo(60,130);   // rear triangle
+  g.moveTo(105,75); g.lineTo(188,68); g.lineTo(135,128);                      // top + down tubes
+  g.moveTo(188,68); g.lineTo(200,130);                                        // fork
+  g.stroke();
+  g.strokeStyle = '#222'; g.lineWidth = 7;                                    // handlebar + saddle
+  g.beginPath(); g.moveTo(188,68); g.lineTo(196,58); g.moveTo(96,70); g.lineTo(114,70); g.stroke();
+  // rider
+  g.strokeStyle = '#2f6fb3'; g.lineWidth = 11;                                // torso (leaning forward)
+  g.beginPath(); g.moveTo(105,72); g.lineTo(146,50); g.stroke();
+  g.fillStyle = '#e8b48c'; g.beginPath(); g.arc(160,38,13,0,7); g.fill();     // head
+  g.fillStyle = '#d84330'; g.beginPath(); g.arc(160,32,14,Math.PI,0); g.fill(); // helmet
+  g.strokeStyle = '#2f6fb3'; g.lineWidth = 7;                                 // arm
+  g.beginPath(); g.moveTo(146,52); g.lineTo(192,62); g.stroke();
+  g.strokeStyle = '#333'; g.lineWidth = 8;                                    // legs to pedals
+  g.beginPath(); g.moveTo(105,74); g.lineTo(128,104); g.lineTo(137,128); g.stroke();
+  g.beginPath(); g.moveTo(105,74); g.lineTo(146,110); g.lineTo(133,132); g.stroke();
+})();
+
+// ---- grain tile (regenerated a few times per second) ----
+const grain = document.createElement('canvas'); grain.width = grain.height = 140;
+function regenGrain(){
+  const gg = grain.getContext('2d');
+  const img = gg.createImageData(140,140), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = Math.random()*255|0;
+    d[i]=d[i+1]=d[i+2]=v; d[i+3]=255;
+  }
+  gg.putImageData(img,0,0);
+}
+
+// ---- main loop ----
+const fEl = document.getElementById('fStop'), tEl = document.getElementById('tStop'), sEl = document.getElementById('isoStop');
+let frame = 0;
+function render(now){
+  requestAnimationFrame(render);
+  const N = F_STOPS[fEl.value], t = T_STOPS[tEl.value], S = ISO_STOPS[sEl.value];
+
+  // exposure in stops relative to f/5.6 · 1/125 s · ISO 400 ("correct")
+  const stops = Math.log2((5.6/N)**2 * (t*125) * (S/400));
+
+  // background with depth-of-field blur (wide aperture -> blurry)
+  ctx.clearRect(0,0,W,H);
+  const dof = Math.min(9, (2.8/N)*3.2);
+  if (dof >= 0.5) ctx.filter = `blur(${dof.toFixed(1)}px)`; else ctx.filter = 'none';
+  ctx.drawImage(bg, 0, 0);
+  ctx.filter = 'none';
+
+  // cyclist going past (left -> right), motion smear grows with shutter time
+  const x = (now*0.13) % (W + 520) - 320;
+  const y = 288;
+  const spread = Math.min(110, 6 + t*220);   // total smear width in px
+  if (spread < 6) {
+    ctx.drawImage(cw, x, y);
+  } else {
+    const n = 14;
+    for (let k = n-1; k >= 1; k--) {          // ghosts trailing behind
+      ctx.globalAlpha = 0.30 * (1 - k/(n+2));
+      ctx.drawImage(cw, x - spread*k/n, y);
+    }
+    ctx.globalAlpha = Math.max(0.25, 1 - spread/140); // sharp copy fades as smear grows
+    ctx.drawImage(cw, x, y);
+    ctx.globalAlpha = 1;
+  }
+
+  // brightness overlay (negative stops -> dark, positive -> washed out)
+  if (stops < 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(.85,-stops*.27)})`; ctx.fillRect(0,0,W,H); }
+  else if (stops > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(.85,stops*.2)})`; ctx.fillRect(0,0,W,H); }
+
+  // grain, strength from ISO
+  const gStops = Math.log2(S/100);            // 0 .. 8
+  if (gStops > 0 && (frame % 4 === 0)) regenGrain();
+  if (gStops > 0) {
+    ctx.globalAlpha = Math.min(.4, gStops/8 * .38);
+    ctx.globalCompositeOperation = 'overlay';
+    for (let gy = 0; gy < H; gy += 140) for (let gx = 0; gx < W; gx += 140) ctx.drawImage(grain, gx, gy);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  // readouts + verdict for the drawn scene
+  document.getElementById('fVal').textContent = 'f/' + N;
+  document.getElementById('tVal').textContent = tLabel(t);
+  document.getElementById('isoVal').textContent = 'ISO ' + S;
+  const v = document.getElementById('verdict-scene');
+  if (stops < -1.2)      { v.textContent = `Scene: TOO DARK (${stops.toFixed(1)} stops under) — more light needed: open up, slower shutter, or higher ISO.`; v.style.color = '#cfc4ff'; }
+  else if (stops > 1.2)  { v.textContent = `Scene: TOO BRIGHT (${stops.toFixed(1)} stops over) — less light needed: stop down, faster shutter, or lower ISO.`; v.style.color = '#ffe0b8'; }
+  else                   { v.textContent = `Scene: GOOD exposure (±${Math.abs(stops).toFixed(1)} stops around the middle).`; v.style.color = '#c9f5d4'; }
+  frame++;
+}
+requestAnimationFrame(render);
+
+// ---- photo check ----
+const drop = document.getElementById('drop'), file = document.getElementById('file');
+drop.addEventListener('click', () => file.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files[0]) loadPhoto(e.dataTransfer.files[0]);
+});
+file.addEventListener('change', () => file.files[0] && loadPhoto(file.files[0]));
+
+function loadPhoto(f){
+  const img = new Image();
+  img.onload = () => {
+    const th = document.getElementById('photoThumb'), tc = th.getContext('2d');
+    const s = Math.min(240/img.width, 160/img.height);
+    th.width = Math.round(img.width*s); th.height = Math.round(img.height*s);
+    tc.drawImage(img, 0, 0, th.width, th.height);
+    const d = tc.getImageData(0, 0, th.width, th.height).data;
+    let sum = 0; const hist = new Array(16).fill(0);
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = .2126*d[i] + .7152*d[i+1] + .0722*d[i+2];   // perceived brightness
+      sum += lum; hist[Math.min(15, lum>>4)]++;
+    }
+    const mean = sum / (d.length/4);
+    // histogram bars
+    const hc = document.getElementById('histo'), hg = hc.getContext('2d');
+    hg.clearRect(0,0,hc.width,hc.height); hg.fillStyle = '#7ec8f7';
+    const mx = Math.max(...hist);
+    hist.forEach((v,i) => { const h = v/mx*54; hg.fillRect(i*15+2, 58-h, 12, h); });
+    // verdict
+    const el = document.getElementById('verdict-photo');
+    document.getElementById('photoRow').style.display = 'flex';
+    if (mean < 80)       { el.textContent = 'TOO DARK'; el.className = 'dark'; }
+    else if (mean > 178) { el.textContent = 'TOO BRIGHT'; el.className = 'bright'; }
+    else                 { el.textContent = 'GOOD'; el.className = 'good'; }
+    img.src = ''; URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+}
+</script>
+</body>
+</html>
