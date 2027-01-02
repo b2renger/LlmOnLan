@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (14:57), by day: LOL Vibe: a Pull brings all of its files or none, on a full disk too, and says so when Windows refuses a file's name (on `main`, for the client after v0.2.39)
+
+The two cases left open on 2027-01-01 (*a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses*). Both reproduced against a real git server on this computer.
+
+- **A disk that fills up during a Pull:** some files had come and the others not. The next version recorded that half as this person's own work, with the missing files deleted, and the next Push took them off the server. Now every file goes back as it was, git's own list too, and the sentence is *this disk is full. Nothing was brought here.* With room again, the next Pull brings all of it. The same for the first Pull of a new project: it stays a new one.
+- **A name that Windows refuses.** `scene 1: intro.md`, made on a Mac, did not even fail: Windows keeps it as a hidden part of a file named `scene 1`, which nobody sees, and the next version said that it was deleted. The Pull now stops before its first file, names it, and says what to do. Git refuses these names on Windows too.
+- **Checked:** a new test, red on the old code (three pulls with the disk made to refuse one file, two with the name, on Windows; on a Mac the name is an ordinary one). **Not checked:** a disk really full.
+- `projectGit.ts` `come`, `notHere`.
+
 ## 2027-01-02 (14:43), by day: The farm stays healthy while it puts Basalt or Strata away for a change of model (on `main`, for farm-v0.0.76)
 - **The fault** (found while the plan for a *Restart Basalt* button was written): when an operator changes the model, a setting or the engine, the farm stops the one that serves, then starts the next. It said *starting* from the second step only. Basalt takes up to 20 seconds to leave a DGX Spark's card, and Strata ends by a command of its own; the farm looks at its engine every 10 seconds. A look in that gap found nothing there, called the farm unhealthy, and left it so until the new model had loaded, since nobody looks during a load. **Every client leaves an unhealthy farm at once**, and each move starts Open WebUI again: 10 to 27 seconds, twice. A chat sent in that gap got an error in place of *This farm's model is starting*.
 - **Reproduced first**, with a real `lol up` on stand-ins: on Linux, Basalt taking 13 s to leave, the farm said unhealthy in 52 readings of 158; on Windows, the same with Strata, 49 readings.
