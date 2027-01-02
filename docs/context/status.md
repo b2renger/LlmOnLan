@@ -20,7 +20,7 @@
 >
 > Farm app:
 > - **Strata serves one of three models**, Qwen4, Mistral 5 Nano or Muse Glimmer 1.5 30B, and **leaves room on the card for other programs** when the operator asks; its engine writes no conversation on the disk ([farm.md](farm.md));
-> - **the reader of documents:** the tables of Word, Excel, PowerPoint and PDF files are rows, at their place, also in a PDF made with a layout program; what it lost is read (a slide's groups of shapes and SmartArt; Word's text boxes, forms' fields, insertions under review and notes); an Excel sheet's column names are said again every few rows, a slide's title stands beside its number, a web page's headings are marked; a page with thousands of drawn shapes no longer holds up everybody's PDFs ([RESULTS](../spike/RESULTS.md), *A school's documents in French* and the sections after it);
+> - **the reader of documents:** the tables of Word, Excel, PowerPoint and PDF files are rows, at their place, also in a PDF made with a layout program, where an empty cell has a dash (a model counted them wrong); what it lost is read (a slide's groups of shapes and SmartArt; Word's text boxes, forms' fields, insertions under review and notes); an Excel sheet's column names are said again every few rows, a slide's title stands beside its number, a web page's headings are marked; a page with thousands of drawn shapes no longer holds up everybody's PDFs ([RESULTS](../spike/RESULTS.md), *A school's documents in French* and the sections after it);
 > - **a forced form goes to Muse Glimmer in words** on Basalt before its v0.11.0, which fills it at random;
 > - **on a full farm, Cline is told to come back within a minute**; the farm's documentation says how to use VS Code with it.
 >
