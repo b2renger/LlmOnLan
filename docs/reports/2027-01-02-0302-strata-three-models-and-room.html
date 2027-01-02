@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender or Unreal beside Strata: you choose how much of the card stays free</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 03:02 · <a href="index.html">all the reports</a></p>
+<h1>Blender or Unreal beside Strata: you choose how much of the card stays free</h1>
+<p class="lead">With farm-v0.0.75, a number in the farm’s panel keeps 4, 6 or up to 8 GB of your 16 for other programs. Qwen4 then answers more slowly, and stays the one to take on your card: it is still the fastest of the three models Strata can now serve.</p>
+</header>
+<main>
+<h2>What you can do</h2>
+<p>In the panel, <b>Strata</b> ▸ <i>Settings</i>: type how many GB to leave, choose the context, press <b>Apply</b>. Strata restarts, about a minute. Put back 0 when you are done with Blender.</p>
+<figure><img src="assets/2027-01-02/strata-leave-room.webp" alt="The Settings of Strata in the panel: 128k tokens, 1 person, 6 GB left for other programs. Under it: Qwen4 keeps about 7.3 GB of this card's 16, and the farm's plugins 1.5."><figcaption>Before you press, the panel says what it changes. Drawn from a made-up farm with a card of 16 GB.</figcaption></figure>
+
+<h2>What it costs</h2>
+<p>One person, on <b>our big card held to 16 GB</b>. Tokens a second, then the wait for the first word on a new text of 4,000 tokens.</p>
+<table>
+<tr><th>Left for other programs</th><th>Qwen4, 512k</th><th>Mistral 5 Nano, 128k</th><th>Muse Glimmer 1.5, 32k</th></tr>
+<tr><td>nothing</td><td>188 to 231<br>1.3 to 1.4 s</td><td>68 to 82<br>1.1 to 1.5 s</td><td>39<br>0.7 s</td></tr>
+<tr><td><b>4 GB</b></td><td><b>106 to 146</b><br>1.6 to 1.7 s</td><td>57 to 71<br>1.3 to 1.6 s</td><td>34 to 35<br><b>7.5 s</b></td></tr>
+<tr><td><b>6 GB</b></td><td><b>85 to 105</b><br>1.0 to 1.2 s</td><td>not tried</td><td>not tried</td></tr>
+</table>
+<ul>
+<li><b>Yours may be slower.</b> On 1 January it wrote about 120 tokens a second with nothing left, where the big card writes 188 to 231. If it loses the same share, expect about 70 with 4 GB left and 55 with 6. That is a calculation, not a measure. Your farm also keeps 1.5 GB of the card for document search, which was off in these tests.</li>
+<li><b>The room is really free.</b> In each test more stayed free than was asked, and another program could take its 4 or 6 GB while Qwen4 was answering.</li>
+<li><b>The context.</b> With 6 GB left, the panel advises 128k. In our test 512k started too, and a text of 99,000 tokens was answered in 18 seconds, against 9 with 4 GB left and 8 with nothing. Longer texts were not tried with a room.</li>
+<li><b>Scanned pages</b> are then read without the card, slowly.</li>
+</ul>
+
+<h2>Which of the three on your card</h2>
+<figure><img src="assets/2027-01-02/strata-three-models.webp" alt="The Models of Strata in the panel: Qwen4 35B-A3B, serving; Mistral 5 Nano, 39 GB to download; Muse Glimmer 1.5 30B, 15 GB to download. Each with its speeds, what it needs and its licence."><figcaption>The panel gives each one’s measured speed, what it needs, and its licence.</figcaption></figure>
+<ul>
+<li><b>Qwen4: yes.</b> Two to three times faster than Nano, four to five times faster than Glimmer, and 28 of our 28 questions right (27 for each of the two others).</li>
+<li><b>Mistral 5 Nano: to compare its answers.</b> Like Qwen4, it takes more than half of the computer’s 64 GB of memory, which Blender needs too.</li>
+<li><b>Muse Glimmer: if you prefer its code, or if the computer’s memory is what you lack.</b> It keeps 3 to 9 GB there, where Qwen4 keeps 33 to 42. With a room, each new text waits 7 seconds.</li>
+</ul>
+
+<h2>Nothing of a chat on the disk</h2>
+<p>No word of a chat goes to the disk, and nothing made from a picture is left there once Strata has stopped, with any of the three. <span class="proof">The proof: an odd word in each conversation, then the more than 4,200 files of Strata’s folder searched for it while Strata served, after its engine was killed, and after the stop. It was never found.</span></p>
+
+<h2>Coming from farm-v0.0.74</h2>
+<ul>
+<li><b>Nothing to do, and nothing is downloaded.</b> Your Strata goes on serving with your settings, and the room works with it. We tried it on a folder made by that version.</li>
+<li><b>For Nano or Glimmer,</b> serve with Ollama first, then press <i>Download</i>: Strata itself is brought up to date at the same time.</li>
+<li><b>Before going back to farm-v0.0.74,</b> press <i>Remove Strata</i>. If you never downloaded a second model, putting the room back to 0 is enough.</li>
+</ul>
+
+<h2>Not tried</h2>
+<p>All of this on a real card of 16 GB. Blender, Unreal or Twinmotion at work beside it: the other program in our test only took its memory and drew nothing. Two cards in one computer. The steps for your card are in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>, under farm-v0.0.75.</p>
+</main>
+</body>
+</html>
