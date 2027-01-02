@@ -18,7 +18,7 @@ commit so the history records that a feature was tested + documented before it w
 - **Nano** refused a request with `logit_bias`, a control of Open WebUI: the gate takes it out. `logprobs`, which only a program asks, keeps its refusal.
 - **Words:** the panel gives each model's speed on the cards measured, in place of *Not tried with this model yet*.
 - **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, *Strata 0.2.49*.
-- **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. The whole suite was not run again yet.
+- **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. On the tree joined with main: the whole farm suite, 409 passed and 5 skipped; the three models through a real `lol up` with stand-ins, 62 checks (`strata-models.mjs`, with four new ones); the panel looked at, wide and narrow.
 
 ## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
 In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
