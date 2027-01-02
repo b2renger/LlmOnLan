@@ -50,7 +50,10 @@ export default [
             await h.input.click('#lolchat .chat-proj-empty .chat-proj-name-in');
             await h.input.type('ball');
             await h.input.click('#lolchat .chat-proj-empty .chat-proj-new .chat-proj-create');
-            await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? s : null; }, { timeout: 15000 });
+            // Red once on GitHub's Mac (2027-01-02) with nothing to say why: what is on the screen is told with it.
+            await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? s : null; }, { timeout: 15000 })
+                .catch(async (/** @type {any} */ err) => { throw new Error(`no project: ${await h.eval(() => { const q = (/** @type {string} */ s) => /** @type {any} */ (document.querySelector('#lolchat .chat-proj-empty ' + s)); const p = window.LolChat.debug.project.state();
+                    return JSON.stringify({ name: q('.chat-proj-name-in').value, says: q('.chat-proj-status').textContent, focus: document.activeElement && document.activeElement.className, message: /** @type {any} */ (document.getElementById('chat-input')).value, id: p.projectId, url: p.serveUrl }); })} (${err.message})`); });
 
             // 1. Drawn, with the project's own p5.
             await say(h, `write index.html: ${PAGE}\nalso write sketch.js: ${sketch('x = width / 2; y = height / 2;')}`);
