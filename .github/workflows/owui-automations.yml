@@ -1,5 +1,6 @@
 # Open WebUI's scheduled automations and repeated events, on the systems this computer is not: the published chat engine of each, with the launcher.py the app carries
 # (docs/spike/runs/owui_automations_check.js, 2027-01-02). First with the bundle's own launcher, to see the fault there: what that one says fails nothing.
+# It starts Open WebUI with the environment the client gives it, so it also says whether the engine starts there at all: nothing else starts the Intel Mac's.
 # A push of the `night` backup that changes one of the files below starts it. It builds and publishes nothing.
 
 name: owui-automations
@@ -7,7 +8,7 @@ name: owui-automations
 on:
   workflow_dispatch:
   push:
-    paths: ['sidecar/launcher.py', 'sidecar/OPENWEBUI_VERSION', 'docs/spike/runs/owui_automations_check.js', '.github/workflows/owui-automations.yml']
+    paths: ['shell/src/main/configBridge.ts', 'sidecar/launcher.py', 'sidecar/OPENWEBUI_VERSION', 'docs/spike/runs/owui_automations_check.js', '.github/workflows/owui-automations.yml']
     branches: [night]
 
 permissions:
