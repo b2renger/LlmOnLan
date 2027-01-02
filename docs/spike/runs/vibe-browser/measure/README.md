@@ -63,7 +63,7 @@ But the judge now knows that **the nine pages and the first ten give seven fewer
 - The bar "cannot be seen" when it is less than 4 points high at 1280 × 720, with one name written and the time going down.
 - After the script and these two looks, a second judge, who is told neither what is at stake nor which way a copy comes from, gives their own verdicts on the same copies. Where the two differ, both are in the results.
 
-**Done (05:57):** the second judge's sixteen verdicts are the same. In both copies the button at 0 says *Start* and does nothing; in one of them the bar is 0 points high. The key was opened at 05:49, before the second judge had finished: they were not told.
+**Done (05:57):** the second judge, with the same written measure, gave the same sixteen verdicts; they hesitated on thing 6, where the measure decided. If thing 6 were no fault in the four copies of the timer, the window would leave 8 fewer pages and not 7. In both copies the button at 0 says *Start* and does nothing; in one of them the bar is 0 points high. The key was opened at 05:49, before the second judge had finished: they were not told.
 
 ## Apart: reading with six questions (written before its first run, 2027-01-02, 01:25)
 
