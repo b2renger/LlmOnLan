@@ -78,7 +78,14 @@
   things of one colour can swap, another light can lose one, and a person has no colours kept, so one who leaves is a new number. The engines and models (15 to 43 MB
   a job) are downloaded at the first Start from the project's own GitHub release, `src/main/senses.ts` (one address, a size and a sum for each file, checked at
   each reading, kept in `<userData>/senses`); without a network the box says so. A model whose line is taken out of that
-  file is *not available*: its job says it in one sentence, Start stays grey, and the other jobs work (made for the face's, should it have to stay out). Tests: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
+  file is *not available*: its job says it in one sentence, Start stays grey, and the other jobs work (made for the face's, should it have to stay out).
+  **Printed tags** and **My picture** ([TEACH_A_MODEL_PLAN](../plans/TEACH_A_MODEL_PLAN.md) steps 1 and 2, built 2027-01-02) are two more jobs, on OpenCV 4.14.0 in the same closed worker, on the processor only.
+  They are **not in the box's list while `senses.ts` has no line for `opencv-4.14.0.js`**: its publication waits for the owner. OpenCV fetches its own WebAssembly when there is a `fetch`; without one it reads it
+  from its own file, so `graph/eye.mjs` wraps it in a function whose `fetch` is undefined. A tag (AprilTag's family 36h11) is found by OpenCV and its edge measured by us (`eyeEdges`: OpenCV's corners are ten times less exact,
+  its exact way takes 260 ms a picture); out come `number`, `turn`, `nod`, `swing` in degrees (0 when it faces the camera; in three.js `rotation.set(-nod, swing, -turn, 'YXZ')`) and `cm: {x, y, away}`, from the black square's side (`mm`) and the camera's angle:
+  65° until a person measures it with one tag at 50 cm (`localStorage`, one camera a computer). When a tag faces the camera its `nod` and `swing` are often several degrees off, and 4 times in 1,000 mirrored; its `turn` was never more than 1.3° off (the lens bends, and nobody tells us how much). The box prints its own sheet of twelve tags (`graph/tag-sheet.mjs`, a PDF written by hand: a printer keeps its sizes). A picture to follow is held in the box's settings as an Image box
+  holds its own, tried on itself before any camera (`trial`: eight tries, under half it is refused), then followed: its four corners in `points`, its angles, and no distance. The ▶ Live sketch gets that file, small (`given`), never the camera's picture. Measured on drawn films:
+  [results](../spike/results/teach-2027-01-01/README.md). Tests: units `tags`, `teach-graphs`; harness `k81-follow-real` (the real OpenCV, from `LOL_SENSES_DIR`). Tests of the rest: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
   as the camera) and `k56-watch-real` (the real ones, from a folder given as `LOL_SENSES_DIR`), Split, Filter, Collect,
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;

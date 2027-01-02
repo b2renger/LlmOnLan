@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:07), by night: **A printed tag and a poster, followed by the *Watch* box; in the code, offered to nobody yet** (branch `teach-tags`, TEACH_A_MODEL_PLAN steps 0 to 3)
+- **What it is:** OpenCV 4.14.0 (11 MB) in the *Watch* box's closed page reads the tags a person prints (which one, its turn, its nod, its swing, its place in centimetres), or finds the picture a person gives (its four corners). `graph/tag-sheet.mjs` draws the sheet to print; *Measure my camera* takes
+  one tag held at 50 cm; a picture too empty, or that repeats itself, is refused before any camera opens. Two ready graphs: *A table that plays*, *The poster that moves*.
+- **Offered whole or not at all:** the two jobs are hidden from the box's list while `senses.ts` has no line for `opencv-4.14.0.js`, and it has none. The unit `teach-graphs` checks that no help, palette, Learn list, tutorial or other file of the window speaks of them meanwhile. The branch `teach-tags-shown` holds
+  the change that shows them, for the day the owner says yes to the publication and to the sentences of `privacy.md`.
+- **Measured** on films drawn here, the rules written before ([the page](spike/results/teach-2027-01-01/README.md)): posters meet every bar; tags all but one, **missed: the whole angle within 5° in 93.1 of 100**, 94.8 over four draws. The lens's bend is the reason: with it known, 99.5. The turn and the place are right.
+- **Learnt on the way:** a tag's corners by OpenCV are ten times less exact than lines laid on its edges, and its own exact way takes 260 ms on a grainy picture; the edge is at half the *light*, not half the number. p5's `loadImage` asks the web even for a picture it holds: in our closed sketch it never comes, so *The poster that
+  moves* takes the file in by itself (found by opening the graph with the real file: its unit had passed).
+- **Step 3's measure:** five pictures a name are enough for MobileNet V3 Small; more make it surer and wrong more often. Qwen4 with three examples: 60 of 60, never wrong when sure, 1.4 s.
+- **Checked:** lint; 1,051 units of the files that touch the box, the Computer, the help and the Docs; harness `k81` (4, the real OpenCV), `k55` (all 11), `k56` (the four older jobs with their real models: the worker they share was changed), `k70`, the Learn shelf; 2,400 looks for tags and 2,400 for a poster with OpenCV's memory flat. **Not checked:** a real camera, a MacBook, real paper; the whole units and the whole harness.
+
 ## 2027-01-02 (01:07), by night: LOL Vibe's check of a page waits for its own window on a busy computer, where it gave up after 3 seconds and said nothing
 
 - **Met twice tonight:** 40 pages of 659 in the last count of p5's step 2, and four of the eight pages of *a scene in your hands*.

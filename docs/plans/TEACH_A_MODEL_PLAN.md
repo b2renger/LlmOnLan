@@ -5,6 +5,11 @@
 computer"*. And on 2027-01-01 (21:41): *"What about yolo libre 2026 ? What about teaching it to recognize a specific object and track it's position ? Can we
 also borrow things from openCV ? => we will get to the tests with real camera later."*
 
+**Where it stands, 2027-01-02 (01:07):** steps 0, 1, 2 and the measure of step 3 are done, on drawn films ([the numbers](../spike/results/teach-2027-01-01/README.md)). *My picture* meets every bar. *Printed tags* meets every bar but one: the whole angle is within 5° in
+93.1 pictures of 100 (94.8 over four draws), because a tag that faces the camera says its nod and its swing badly when the lens bends; its turn and its place are right. The two jobs are in the code and **offered to nobody**: they appear the day `senses.ts` has an address
+for OpenCV's file, which needs the owner's yes, like the sentences below. That change is ready on the branch `teach-tags-shown`. Step 3: **five pictures a name are enough** for the small comparer (right 95.9 %, wrong in 1.6 of 100 when sure); Qwen4 does better with three
+(60 of 60), in a second and a half. Its two boxes are not built.
+
 Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); it goes with [the Watch box](COMPUTER_SENSES_PLAN.md). The research, with every link:
 [TEACH_TRACK_OPENCV](../research/TEACH_TRACK_OPENCV_2027-01-01.md), and before it [LIVE_TEACH_EXPORT](../research/LIVE_TEACH_EXPORT_2026-12-29.md).
 
