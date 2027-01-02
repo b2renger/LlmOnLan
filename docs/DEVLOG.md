@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
+- **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
+- Its correction of 30 December came into play in one run of five, and even then the last people waited 8 s. The prediction (6.5 to 8 s) was right for that run only.
+- Muse Glimmer's forced forms are mended there (72 of 72, v0.10.0 has 38); the farm's own way round gives the same on v0.10.0.
+- Its page: *basalt-next-version-and-a-class*. Nothing in the product changes.
+
 ## 2027-01-02 (03:16), by night: **A collection of 200 documents in LOL Chat: name it, do not attach it** (branch `pdf-tries`, for v0.2.39)
 Step 3 of DOCUMENT_SEARCH_PLAN, its rule written before. In the real client, 20 hard questions in French on Qwen4: attached with **#**, the collection is too big (1,229,110 tokens for 524,288) and the person reads an error in English that does not say what to do;
 not attached and named in the question, **19 right of 20**, 13 s; attached with the search of a small farm, 20 of 20, 5 s. So no code: the choice of whole documents stays, and the tutorial *Keep documents for every chat* says what to do when it is too big. The sorting

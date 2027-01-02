@@ -1,0 +1,58 @@
+{
+ "people": 1,
+ "url": "http://127.0.0.1:4780/v1/chat/completions",
+ "model": "assistant",
+ "startedAt": "2027-01-02T02:05:39.951Z",
+ "wallS": 1.177,
+ "cold": {
+  "requests": 1,
+  "ok": 1,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 0.19128269999999997,
+  "ttftP95": 0.19128269999999997,
+  "tpsP10": 355.78444746411117,
+  "tpsMedian": 355.78444746411117,
+  "passes": true
+ },
+ "underWay": {
+  "requests": 2,
+  "ok": 2,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 0.03990059999999994,
+  "ttftP95": 0.041799399999999994,
+  "tpsP10": 374.70271747635553,
+  "tpsMedian": 374.70271747635553,
+  "passes": true
+ },
+ "rows": [
+  {
+   "person": 1,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 0.19128269999999997,
+   "prompt": 3318,
+   "tokens": 203,
+   "tps": 355.78444746411117
+  },
+  {
+   "person": 1,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.041799399999999994,
+   "prompt": 3541,
+   "tokens": 97,
+   "tps": 395.0893683920275
+  },
+  {
+   "person": 1,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.03990059999999994,
+   "prompt": 3656,
+   "tokens": 35,
+   "tps": 374.70271747635553
+  }
+ ]
+}

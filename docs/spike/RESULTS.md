@@ -3379,11 +3379,34 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. Measured on `main`, 2027-01-02: it waits (the next section).
   *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
+
+# Basalt's next version, built from its `main`, with a class of 32 (RTX PRO 6000, the farm closed, 2027-01-02 02:57-03:15, by night)
+
+**Why:** the owner, 2027-01-01 21:59: *"We should measure as soon as possible"*. Two corrections are on Basalt's `main` and in no release: #5436 (questions that arrive together are read before the replies start) and the forced forms of Muse Glimmer.
+**What:** `main` at `92f363924`, built here (CUDA 13.2), against the farm's v0.10.0, each behind a real farm, in the order v0.10.0, `main`, v0.10.0 with Qwen4, then the forms on Muse Glimmer with both. The rule and a prediction were written before any run
+(`runs/basalt-main/measure.mjs`). **May a farm take it for a class? No. The pin stays v0.10.0.**
+
+| 32 people, five runs a round | v0.10.0, before | `main` | v0.10.0, after |
+|---|---|---|---|
+| all start together: first word, 95 % of them | 5.46, 5.21, 4.79, 4.73, 4.69 s | **11.15, 11.24, 11.24, 11.59, 7.84 s** | 5.22, 4.78, 4.61, 4.74, 4.73 s |
+| the same, half of them | 4.7 to 5.5 s | 3.1 to 5.4 s | 4.6 to 5.2 s |
+| once under way: first word, 95 % | 0.3 to 0.5 s | 0.4 to 0.6 s | 0.3 to 0.5 s |
+| once under way: speed, median | 63 to 67 tok/s | **62 to 81** | 59 to 67 |
+| 16 together: first word | 2.5 s | 2.5 s | 2.4 s |
+| one person alone: first word | 0.21 s | 0.20 s | 0.19 s |
+
+- **The cause is the order of reading, not this build:** read alone, a question takes the same time in both. In four runs of five the first reply started at 0.3 s and every other question was read beside it, one each 0.4 s, as in v0.12.0: the correction did not come into play.
+  In the fifth (and with texts of 4,000 tokens, two runs) it did: 17 to 20 people had their first word together at 3 s, and the others one by one until 8 to 10 s. That is what the code says: at most 65,536 tokens are read together, and only when the questions are all there before the first reply starts.
+- **The prediction was 6.5 to 8 s:** right for the fifth run, too kind for the four others.
+- **Muse Glimmer's forced forms are mended there:** 72 yes/no questions right of 72 with `json_schema`, where v0.10.0 has 38 (40 on 2027-01-01), and 6 lists of 6 against none. The farm's own way round (the form in words) gives 72 and 6 with both, so nobody waits for that version.
+- Tools: 16 of 16 right in each of the five. Qwen4's yes/no forms 72 of 72 in the three, its lists 6, 5 and 5 of 6. No reply refused or cut.
+- **At the next release:** the same script, `--only B`. The class needs the limit of 65,536 tokens to go, or Basalt's old order, which `CUDA_MODULE_LOADING=LAZY` still gave in v0.12.0 (the section above); not run again here.
+- *Not checked:* questions that arrive over some seconds, as a real class's do; a Spark; Nano. Files: `results/pro6000-basalt-main-92f3639-20270102/`.
 
 # Strata against Ollama, both on Qwen4 35B-A3B (RTX PRO 6000, the farm closed, 2026-12-30 14:44 to 15:22, by day)
 
