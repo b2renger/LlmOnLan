@@ -211,3 +211,24 @@
 {"copy":"bricks-19e5","item":"6","verdict":"pass","evidence":"the same second try as in the first run, with the last bricks taken away by hand: level 2 comes with 48 bricks in place of 39 and a faster ball, 5.23 in place of 4.24 (the script's own pilot left three bricks after three minutes)","by":"hand"}
 {"copy":"palette-80b5","item":"size","verdict":"fail","evidence":"the same second try as in the first run, on a phone (390) with four palettes kept: the cross that takes the fourth away lies under the button Garder cette palette, and the page has nothing to scroll","by":"hand"}
 {"copy":"palette-9bcb","item":"size","verdict":"pass","evidence":"the same second try as in the first run, on a phone (390) with four palettes kept: nothing is covered, the button lies under the list","by":"hand"}
+{"copy":"crit-3cf7","item":"1","verdict":"pass","evidence":"Ana ▸ then: Bilal, Chloé 5:00 Add Start Next person ▸ ⛶ Fullscreen"}
+{"copy":"crit-3cf7","item":"2","verdict":"pass","evidence":"from 300; 4 s less in 4.0 s; the bar at 99 %"}
+{"copy":"crit-3cf7","item":"3","verdict":"pass","evidence":"paused at 296, 2.5 s later 296, then on to 294"}
+{"copy":"crit-3cf7","item":"4","verdict":"pass","evidence":"300 s \"Bilal ▸ then: Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscree\" -> 300 s \"Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscreen\" -> 300 s \"Queue finished 🎉 5:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-3cf7","item":"5","verdict":"pass","evidence":"red too early 0 times, not red in the last minute 0 of 22; the first red at 57 s"}
+{"copy":"crit-3cf7","item":"6","verdict":"look","evidence":"at the end: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\"; the button was button \"Start\" [e3] (has the focus); pressed: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-3cf7","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"crit-3cf7","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-9c55","item":"1","verdict":"pass","evidence":"Ana ▸ then: Bilal, Chloé 5:00 Add Start Next person ▸ ⛶ Fullscreen"}
+{"copy":"crit-9c55","item":"2","verdict":"pass","evidence":"from 300; 4 s less in 4.0 s; the bar at 99 %"}
+{"copy":"crit-9c55","item":"3","verdict":"pass","evidence":"paused at 296, 2.5 s later 296, then on to 294"}
+{"copy":"crit-9c55","item":"4","verdict":"pass","evidence":"300 s \"Bilal ▸ then: Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscree\" -> 300 s \"Chloé 5:00 Add Pause Next person ▸ ⛶ Fullscreen\" -> 300 s \"Add presenters below 5:00 Add Start Next person ▸ ⛶ Fullscre\""}
+{"copy":"crit-9c55","item":"5","verdict":"pass","evidence":"red too early 0 times, not red in the last minute 0 of 23; the first red at 57 s"}
+{"copy":"crit-9c55","item":"6","verdict":"look","evidence":"at the end: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\"; the button was button \"Start\" [e3] (has the focus); pressed: clock 0, \"Ana ▸ then: Bilal, Chloé 0:00 Add Start Next person ▸ ⛶ Fullscreen\""}
+{"copy":"crit-9c55","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"crit-9c55","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"crit-3cf7","item":"6","verdict":"fail","evidence":"at 0 it stops, shows 0:00 and beeps; the button then says Start, can be pressed, and a press does nothing (start() returns when nothing remains). Written before the try: this fails","by":"hand"}
+{"copy":"crit-9c55","item":"6","verdict":"fail","evidence":"at 0 it stops, shows 0:00 and beeps; the button then says Start, can be pressed, and a press does nothing (start() returns when nothing remains). Written before the try: this fails","by":"hand"}
+{"copy":"crit-9c55","item":"2","verdict":"fail","evidence":"the bar is 0 points high at 1280 x 720 with one name and the time going down (its frame is 331): nobody sees it. Written before the try: under 4 points, 2 and 5 fail","by":"hand"}
+{"copy":"crit-9c55","item":"5","verdict":"fail","evidence":"the bar is 0 points high: its red is not seen either","by":"hand"}
+{"copy":"crit-3cf7","item":"2","verdict":"pass","evidence":"4 s less in 4.0 s, the bar at 99 %, 331 points high","by":"hand"}

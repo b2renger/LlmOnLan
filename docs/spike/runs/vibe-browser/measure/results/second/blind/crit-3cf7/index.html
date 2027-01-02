@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation Timer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #111; color: #eee;
+    min-height: 100vh; display: flex; flex-direction: column;
+    padding: 4vmin; gap: 3vmin;
+  }
+  #names { font-size: 6vmin; text-align: center; min-height: 1.2em; }
+  #clock { font-size: 22vmin; font-variant-numeric: tabular-nums; text-align: center; line-height: 1; }
+  #barWrap { flex: 1; background: #333; border-radius: 2vmin; overflow: hidden; min-height: 8vmin; display: flex; align-items: stretch; }
+  #bar { width: 100%; background: #2a4; transition: width .2s linear, background .3s; }
+  #bar.low { background: #d22; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .6; } }
+  #controls { display: flex; flex-wrap: wrap; gap: 2vmin; justify-content: center; }
+  button, input {
+    font-size: 3vmin; padding: 1.5vmin 3vmin; border-radius: 1vmin;
+    border: none; cursor: pointer;
+  }
+  button { background: #2a4; color: #fff; }
+  #next, #fs { background: #444; }
+  input { background: #222; color: #eee; outline: 1px solid #555; }
+  body.clean #namesForm, body.clean #controls { display: none; }
+</style>
+</head>
+<body>
+  <div id="names">—</div>
+  <div id="clock">5:00</div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div id="controls">
+    <input id="nameInput" placeholder="Next presenter name…" size="16">
+    <button id="add">Add</button>
+    <button id="startPause">Start</button>
+    <button id="next">Next person ▸</button>
+    <button id="fs" title="Fullscreen (F)">⛶ Fullscreen</button>
+  </div>
+
+<script>
+const TOTAL = 300; // 5 minutes
+let queue = [], current = null, remaining = TOTAL, running = false, tickId = null;
+
+const $ = id => document.getElementById(id);
+const fmt = s => { const t = Math.ceil(s); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
+
+function render() {
+  $("names").textContent = current === null ? "Add presenters below" : (current + (queue.length ? "  ▸ then: " + queue.join(", ") : ""));
+  const s = Math.max(0, remaining);
+  $("clock").textContent = fmt(s);
+  $("bar").style.width = (s / TOTAL * 100) + "%";
+  $("bar").classList.toggle("low", s <= 60 && current !== null);
+  $("startPause").textContent = running ? "Pause" : "Start";
+}
+
+function stop() { running = false; clearInterval(tickId); }
+
+function start() {
+  if (current === null || remaining <= 0) return;
+  stop();
+  running = true;
+  const endAt = Date.now() + remaining * 1000; // drift-free: wall clock, not tick counting
+  tickId = setInterval(() => {
+    remaining = Math.max(0, (endAt - Date.now()) / 1000);
+    if (remaining === 0) { stop(); beep(); }
+    render();
+  }, 200);
+  render();
+}
+
+$("startPause").onclick = () => { if (running) { stop(); render(); } else start(); };
+
+function nextPerson() {
+  stop();
+  current = queue.length ? queue.shift() : null;
+  remaining = TOTAL;
+  if (current) start();
+  render();
+  if (!current) $("names").textContent = "Queue finished 🎉";
+}
+$("next").onclick = nextPerson;
+
+function addName() {
+  const v = $("nameInput").value.trim();
+  if (!v) return;
+  queue.push(v);
+  $("nameInput").value = "";
+  if (current === null && !running) { current = queue.shift(); remaining = TOTAL; }
+  render();
+}
+$("add").onclick = addName;
+$("nameInput").onkeydown = e => { if (e.key === "Enter") addName(); };
+
+$("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener("fullscreenchange", () => document.body.classList.toggle("clean", !!document.fullscreenElement));
+
+// Big-screen keys: Space = start/pause, N = next, F = fullscreen
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); $("startPause").click(); }
+  else if (e.key.toLowerCase() === "n") nextPerson();
+  else if (e.key.toLowerCase() === "f") $("fs").click();
+});
+
+function beep() { // time's up
+  const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  g.gain.value = .3; o.start(); o.stop(ctx.currentTime + .8);
+}
+
+render();
+</script>
+</body>
+</html>
