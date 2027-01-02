@@ -1,6 +1,7 @@
 // TEACH_A_MODEL_PLAN step 0: the flat things of the films, drawn once as SVG: posters, a shelf of books, a page of text, a QR-like square, hands.
-//   shell/node_modules/electron/dist/electron docs/spike/runs/drawn/el.cjs docs/spike/runs/teach/art.mjs <out folder>     (unset ELECTRON_RUN_AS_NODE first)
-// Writes <name>.rgba (raw, 4 bytes a point, its size in art.json) for film.mjs, and <name>.png to look at and to drop on the box.
+//   shell/node_modules/electron/dist/electron docs/spike/runs/drawn/el.cjs docs/spike/runs/teach/art.mjs <out folder> [fresh]     (unset ELECTRON_RUN_AS_NODE first)
+// Writes <name>.rgba (raw, 4 bytes a point, its size in art.json) for film.mjs, and <name>.png to look at and to drop on the box; in <out folder>_kept, the small copies
+// the box keeps. For the films of the fresh ones, put both sets in one folder with one art.json: the room of a film is made of the first set.
 const fs = require('fs');
 const rnd = (seed) => { let s = seed * 7919 + 17; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; };
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
@@ -60,12 +61,30 @@ const ART = {
   nearly: code(17, 6, false),
   hand: svg(900, 1100, '<g fill="#c98f6e"><rect x="250" y="420" width="420" height="700" rx="160"/><rect x="230" y="120" width="105" height="470" rx="52"/><rect x="345" y="40" width="108" height="520" rx="54"/><rect x="462" y="60" width="106" height="500" rx="53"/><rect x="576" y="140" width="96" height="460" rx="48"/><rect x="80" y="520" width="330" height="120" rx="60" transform="rotate(38 240 580)"/></g><g stroke="#a06a4e" stroke-width="5" fill="none"><path d="M240 330h85M355 290h88M472 300h86M586 350h76"/></g>'),
 };
-export default async ([out]) => {
+/** Twelve more, drawn on 2 January 2027 to judge the words good and weak: nothing was chosen on them. */
+const R = rnd(101), pick = (l) => l[Math.floor(R() * l.length)], many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join(''), P = (fill, body) => svg(1000, 1414, `<rect width="1000" height="1414" fill="${fill}"/>${body}`);
+const FRESH = {
+  f01_title: P('#ffffff', say(70, 420, 260, 'OPEN', '#c2261d', 'Impact') + say(70, 690, 260, 'DAYS', '#c2261d', 'Impact') + say(70, 1300, 40, 'saturday and sunday, from ten', '#222')),
+  f02_portrait: P('#f7f3ea', '<g fill="none" stroke="#222" stroke-width="7"><path d="M300 620c-30-280 130-400 230-400s250 130 220 400c-20 180-120 300-220 300s-210-120-230-300z"/><path d="M390 560q55-50 110 0M560 560q55-50 110 0M530 580l-30 130h60M430 790q100 70 200 0"/><path d="M280 500c-60-300 180-420 290-400s270 130 200 420M420 920v140c-180 30-300 90-330 354M640 920v140c180 30 260 90 290 354"/></g>'),
+  f03_gradient: svg(1000, 1414, '<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a5c"/><stop offset=".55" stop-color="#e9875b"/><stop offset="1" stop-color="#2a1c33"/></linearGradient></defs><rect width="1000" height="1414" fill="url(#a)"/><circle cx="690" cy="690" r="95" fill="#ffe2a8"/><path d="M0 980l180-130 150 90 220-210 190 170 260-120v634H0z" fill="#241a33"/>'),
+  f04_diagram: P('#ffffff', many(12, (i) => `<rect x="${80 + (i % 3) * 300}" y="${160 + Math.floor(i / 3) * 290}" width="220" height="130" fill="${pick(['#dfeaf7', '#f9e6c8', '#e2f2df'])}" stroke="#333" stroke-width="4"/>${say(100 + (i % 3) * 300, 235 + Math.floor(i / 3) * 290, 34, pick(WORDS) + ' ' + pick(WORDS).slice(0, 4))}`) + many(8, (i) => `<path d="M${300 + (i % 2) * 300} ${225 + Math.floor(i / 2) * 290}h80" stroke="#333" stroke-width="5"/>`)),
+  f05_map: P('#f2efe6', many(46, () => `<path d="M${R() * 1000} ${R() * 1414}L${R() * 1000} ${R() * 1414}" stroke="${pick(['#c9a24b', '#8d8d86', '#ffffff', '#6f9ec4'])}" stroke-width="${4 + R() * 16}"/>`) + many(18, () => say(R() * 800, 60 + R() * 1300, 30, pick(WORDS), '#333'))),
+  f06_article: P('#fdfdfb', say(80, 190, 110, 'The night', '#111', 'Georgia') + say(80, 310, 110, 'of the kiln', '#111', 'Georgia') + `<rect x="80" y="380" width="840" height="420" fill="#9a5b3c"/><circle cx="360" cy="590" r="140" fill="#2d2a33"/><path d="M560 760l150-310 130 310z" fill="#e9c46a"/>` + lines(R, 80, 870, 400, 15, 24, 34) + lines(R, 520, 870, 400, 15, 24, 34)),
+  f07_logo: P('#ffffff', '<path d="M500 420l230 400H270z" fill="#111"/><circle cx="500" cy="700" r="70" fill="#fff"/>' + say(330, 980, 90, 'triode', '#111', 'Arial', 'font-weight="700"')),
+  f08_collage: P('#20242c', many(60, () => `<rect x="${R() * 900}" y="${R() * 1300}" width="${40 + R() * 200}" height="${30 + R() * 160}" fill="hsl(${R() * 360} 65% ${35 + R() * 40}%)" transform="rotate(${R() * 90} 500 700)"/>`)),
+  f09_pale: P('#efece4', many(40, () => `<rect x="${R() * 900}" y="${R() * 1300}" width="${50 + R() * 190}" height="${30 + R() * 150}" fill="hsl(${R() * 60} 18% ${80 + R() * 9}%)"/>`) + say(70, 700, 150, 'quiet', '#d6d0c2', 'Georgia')),
+  f10_type: P('#ffdf2b', ['RISO', 'PRINT', 'CLUB', 'THURS', 'DAYS'].map((t, i) => say(40, 270 + i * 230, 260, t, '#0b2d8a', 'Arial', 'font-weight="700"')).join('')),
+  f11_photo: P('#8aa0a8', many(900, () => { const x = R() * 1000, y = R() * 1414; return `<circle cx="${x}" cy="${y}" r="${10 + R() * 34}" fill="hsl(${90 + 60 * y / 1414} ${15 + R() * 25}% ${18 + 45 * (1 - y / 1414) + R() * 14}%)"/>`; })),
+  f12_form: P('#ffffff', say(80, 130, 52, 'Registration', '#111', 'Arial', 'font-weight="700"') + many(14, (i) => say(80, 230 + i * 82, 28, `${pick(WORDS)} ${pick(WORDS)}`, '#333') + `<rect x="420" y="${196 + i * 82}" width="500" height="48" fill="none" stroke="#555" stroke-width="3"/>`)),
+};
+export default async ([out, set]) => {
   fs.mkdirSync(out, { recursive: true }); const sizes = {};
-  for (const [name, text] of Object.entries(ART)) {
+  for (const [name, text] of Object.entries(set === 'fresh' ? FRESH : ART)) {
     const im = new Image(); im.src = `data:image/svg+xml;base64,${Buffer.from(text).toString('base64')}`; await im.decode();
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
     fs.writeFileSync(`${out}/${name}.rgba`, Buffer.from(g.getImageData(0, 0, c.width, c.height).data.buffer)); fs.writeFileSync(`${out}/${name}.png`, Buffer.from(c.toDataURL().split(',')[1], 'base64')); sizes[name] = [c.width, c.height];
   }
+  // The copies the box keeps: 640 points at most, smoothed, on white, a JPEG of 0.85.
+  fs.mkdirSync(`${out}_kept`, { recursive: true }); const small = {}; for (const name of Object.keys(sizes)) { const [w, h] = sizes[name], k = Math.min(1, 640 / Math.max(w, h)), c = new OffscreenCanvas(Math.round(w * k), Math.round(h * k)), g = c.getContext('2d'), im = await createImageBitmap(new Blob([fs.readFileSync(`${out}/${name}.png`)])); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); g.drawImage(await createImageBitmap(await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 })), 0, 0); fs.writeFileSync(`${out}_kept/${name}.rgba`, Buffer.from(g.getImageData(0, 0, c.width, c.height).data.buffer)); small[name] = [c.width, c.height]; } fs.writeFileSync(`${out}_kept/art.json`, JSON.stringify(small));
   fs.writeFileSync(`${out}/art.json`, JSON.stringify(sizes)); console.log(Object.keys(sizes).join(' '));
 };

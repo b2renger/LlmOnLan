@@ -213,7 +213,12 @@ export default [
             h.assert(/too empty, or repeats itself/.test(await text(h, id, '.graph-converse-note')), `refused: ${await text(h, id, '.graph-converse-note')}`);
             h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'no camera was asked for');
             await h.screenshot('k81-too-empty');
-            // Then the file is here: a good one is judged as it is dropped, with its details, and still no camera.
+            // Then the file is here: one is judged as it is dropped, and still no camera. A drawn hand is found in front of nothing, and
+            // never in front of shelves: it was called good (2027-01-02).
+            await dropOn(h, id, 'hand');
+            h.assert(/^Weak/.test(await h.waitFor((s) => /^(Good|Weak)/.exec(document.querySelector(s).textContent)?.[0] || null, { timeout: 30000, args: [at(id, '.graph-watch-verdict')] })), `a drawn hand is weak: ${await text(h, id, '.graph-watch-verdict')}`);
+            await h.screenshot('k81-weak');
+            // A good one, with its details.
             await dropOn(h, id, 'busy');
             await h.waitFor((s) => /^Good/.test(document.querySelector(s).textContent) || null, { timeout: 30000, args: [at(id, '.graph-watch-verdict')] });
             h.eq(await h.eval(() => /** @type {any} */ (window).__asked), 0, 'judged without a camera');

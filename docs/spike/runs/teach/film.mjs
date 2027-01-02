@@ -120,6 +120,8 @@ export function films(art, seed) {
     'tag-table': [0, 1, 2, 3].map((i) => tag(3 + i * 7, inView(wave(-0.75 + i * 0.5 - 0.08, -0.75 + i * 0.5 + 0.08, 4), wave(-0.1, 0.5, 3 + i), wave(60, 90, 4)), wave(25, 55, 3), () => 0 + i * 4, around(i % 2 ? 40 : -40))),
     'tag-dark': [tag(id(), mid(0.3), wave(0, 55, 2.6), around(70), around(50))],
     // posters: A3 on a wall, A5 in the hand
+    // Any other picture of the folder: x<name>-turned, x<name>-hand.
+    ...Object.fromEntries(Object.keys(art).flatMap((n) => [[`x${n}-turned`, turnIt(n)], [`x${n}-hand`, inHand(n)]])),
     'busy-turned': turnIt('busy'), 'busy-hand': inHand('busy'), 'letters-turned': turnIt('letters'), 'letters-hand': inHand('letters'), 'empty-turned': turnIt('empty'),
     'busy-hidden': (() => { const q = inHand('busy'); return [...q, hand((s) => { const t = q[0](s).t; return [t[0] + 9 - 3 * Math.sin(s), t[1] + 9, t[2] - 4]; })]; })(),
     'other-turned': turnIt('other'), 'other-hand': inHand('other'), 'twin-turned': turnIt('twin'),

@@ -324,16 +324,16 @@ function eyePicture(cv, given) {
     return null;
   };
   /** Can it be followed at all? It is tried on itself, before any camera: drawn small, turned and tilted in eight ways, with
-   * grain, each looked for from nothing. The part of the eight that was found in its place, 0 to 1. */
-  var trial = function () {
+   * grain, each looked for from nothing. The part of the eight that was found in its place, 0 to 1. `room`: what is behind it. */
+  var tried = function (room) {
     var good = 0, seed = 7, rough = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
     for (var i = 0; i < 8; i++) {
       var tall = h > w ? 170 : 170 * h / w, wide = tall * w / h, turned = i * 50 * Math.PI / 180, c = Math.cos(turned), n = Math.sin(turned), low = i % 2 ? 0.68 : 1, near = i % 2 ? 0.18 : 0;
       // Seen from the front, then tilted by 47 degrees: one way shorter, and its far side smaller.
       var ends = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (p) { var x = p[0] * wide / 2, y = p[1] * tall / 2, u = x * c - y * n, v = x * n + y * c, k = 1 + near * v / tall; return [320 + u * k, 180 + v * low * k]; });
-      var a = flat(EDGE), b = flat(ends), M = cv.getPerspectiveTransform(a, b), scene = new cv.Mat(360, 640, cv.CV_8U, new cv.Scalar(128)), by = refs[1].cols / w;
+      var a = flat(EDGE), b = flat(ends), M = cv.getPerspectiveTransform(a, b), scene = room ? room.clone() : new cv.Mat(360, 640, cv.CV_8U, new cv.Scalar(128)), by = refs[1].cols / w;
       var m = Array.from(M.data64F), m2 = matOf([m[0] / by, m[1] / by, m[2], m[3] / by, m[4] / by, m[5], m[6] / by, m[7] / by, m[8]]);
-      cv.warpPerspective(refs[1], scene, m2, new cv.Size(640, 360), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar(128));
+      cv.warpPerspective(refs[1], scene, m2, new cv.Size(640, 360), cv.INTER_LINEAR, room ? cv.BORDER_TRANSPARENT : cv.BORDER_CONSTANT, new cv.Scalar(128));
       for (var j = 0; j < scene.data.length; j++) scene.data[j] = Math.max(0, Math.min(255, scene.data[j] + 14 * rough()));
       was = before = null;
       var r = look(scene);
@@ -342,6 +342,17 @@ function eyePicture(cv, given) {
     }
     was = before = null;
     return good / 8;
+  };
+  /** In front of nothing first: under a half it is refused. Then in front of 400 things, for the finder keeps the 900 strongest
+   * details of what it sees, and those of a drawn hand are lost among a shelf of books. What is lost there is weak, not good. */
+  var trial = function () {
+    var bare = tried(null);
+    if (bare < 0.85) return bare;
+    var room = new cv.Mat(360, 640, cv.CV_8U, new cv.Scalar(128)), seed = 11, next = function (n) { seed = (seed * 16807) % 2147483647; return seed % n; };
+    for (var i = 0; i < 400; i++) { var x = next(640), y = next(360); cv.rectangle(room, new cv.Point(x, y), new cv.Point(x + 4 + next(30), y + 4 + next(30)), new cv.Scalar(next(256)), -1); }
+    var full = tried(room);
+    room.delete();
+    return Math.max(0.5, Math.min(bare, full));
   };
   return { dots: hold.map(function (p) { return [p[0] / w, p[1] / h]; }), look: look, trial: trial };
 }

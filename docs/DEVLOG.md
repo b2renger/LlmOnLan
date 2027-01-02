@@ -17,9 +17,12 @@ commit so the history records that a feature was tested + documented before it w
 - **The camera goes off** when the job or the picture is changed while it watches: before, it went on with the old one.
 - **A file that is not a picture says so** and changes nothing, the camera included; a PDF is refused as the Image box does. A picture more than five times as long as wide is refused with its own sentence: measured, it can't be followed, and *too empty* was wrong.
 - **Measure, pressed twice, gives the same angle;** two pictures dropped one after the other keep the last; what the version can't do is neither decoded nor shown, not even for a moment.
+- **"Good: it has enough details to be followed" was not true of every picture.** Found while checking the small copy: a drawn hand was called good, and found in none of 244 pictures of a film. The trial showed the picture on a bare ground; in front of shelves the finder spends its 900
+  details on the books. It now has a second part, in front of 400 things, and the sentence of *weak* says what happens. Judged on twelve fresh pictures, the rule written before: three are called good, all followed (99.6, 100, 100); the first trial called seven good, four of them lost.
+  The reader itself is unchanged. Judging takes 0.8 s more.
 - **The table that plays:** a tag numbered 0, from a sheet of somebody else, had no note.
-- **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and `k70` 4 with the files of our
-  published release, `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
+- **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. The word *weak* of a drawn hand is checked by `k81`, red on the first trial. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and two of `k70`'s four with the
+  files of our published release (its two others with their stand-ins), `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
 
 ## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
 - **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
