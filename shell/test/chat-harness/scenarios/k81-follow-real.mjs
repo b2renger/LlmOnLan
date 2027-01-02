@@ -1,15 +1,19 @@
 // @ts-check
 // Printed tags and a picture of one's own, with the REAL OpenCV in the closed page (docs/plans/TEACH_A_MODEL_PLAN.md). It is 11 MB and the
 // films are 200 MB each: neither is in the repository. Without them each scenario says so and checks nothing.
-//   LOL_SENSES_DIR=<a folder with opencv-4.14.0.js>  LOL_TEACH_FILMS=<the films of docs/spike/runs/teach/film.mjs, seed 2>  LOL_TEACH_ART=<those of art.mjs>
+//   LOL_SENSES_DIR=<a folder with opencv-4.14.0.js, or `release`: from our published release, as a client gets it>  LOL_TEACH_FILMS=<the films of docs/spike/runs/teach/film.mjs, seed 2>  LOL_TEACH_ART=<those of art.mjs>
 // What is checked here: nothing is asked of the network, what the closed page finds is where the film's truth says, and how long a look takes.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 const DIR = process.env.LOL_SENSES_DIR || '', FILMS = process.env.LOL_TEACH_FILMS || '', ART = process.env.LOL_TEACH_ART || '';
-const here = DIR && FILMS && fs.existsSync(path.join(DIR, 'opencv-4.14.0.js'));
+const NAME = 'opencv-4.14.0.js', RELEASE = DIR === 'release', { SENSES } = createRequire(import.meta.url)(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'senses.js'));
+/** Why nothing can be checked; '' when it can. */
+const lacks = RELEASE && !SENSES[NAME] ? `${NAME} is not in our release yet` : !FILMS || !DIR || (!RELEASE && !fs.existsSync(path.join(DIR, NAME))) ? 'Give LOL_SENSES_DIR and LOL_TEACH_FILMS' : '';
 const W = 1280, H = 720, SIZE = W * H * 1.5 + 6;
 
 /** One film through the closed page. `given`: the poster to look for, without it the tags. @param {any} h @param {string} name @param {string} [given] */
@@ -18,20 +22,22 @@ async function look(h, name, given) {
     const srv = http.createServer((q, r) => {
         const [what, i] = decodeURIComponent(String(q.url)).slice(1).split('/');
         r.writeHead(200, { 'Access-Control-Allow-Origin': '*' });
-        if (what === 'opencv') { fs.createReadStream(path.join(DIR, 'opencv-4.14.0.js')).pipe(r); return; }
+        if (what === 'opencv') { fs.createReadStream(path.join(DIR, NAME)).pipe(r); return; }
         if (what === 'art') { fs.createReadStream(path.join(ART, `${i}.png`)).pipe(r); return; }
         const file = path.join(FILMS, `${name}.y4m`), from = fs.statSync(file).size - SIZE * (film.frames.length - Number(i)) + 6;
         fs.createReadStream(file, { start: from, end: from + W * H - 1 }).pipe(r);
     });
     await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(null)));
+    if (RELEASE) fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), '{}');
     try {
         const url = `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}`;
-        return { film, ...await h.eval(async (/** @type {string} */ base, /** @type {number} */ n, /** @type {number[]} */ at, /** @type {string} */ pic) => {
+        return { film, ...await h.eval(async (/** @type {string} */ base, /** @type {number} */ n, /** @type {number[]} */ at, /** @type {string} */ pic, /** @type {string} */ published) => {
             const { openEye } = await import('../../renderer/chat/graph/eye.mjs');
             const bytes = async (/** @type {string} */ u) => new Uint8Array(await (await fetch(`${base}/${u}`)).arrayBuffer());
             const eye = openEye(), t0 = performance.now();
             const picture = pic ? await createImageBitmap(new Blob([await bytes(`art/${pic}`)])) : undefined;
-            const opened = await eye.load(pic ? 'picture' : 'tags', [await bytes('opencv')], picture), ready = performance.now() - t0;
+            const cv = published ? (await /** @type {any} */ (window).lol.senses.read(published)).bytes : await bytes('opencv');
+            const opened = await eye.load(pic ? 'picture' : 'tags', [cv], picture), ready = performance.now() - t0;
             /** @type {any[]} */ const seen = []; /** @type {string[]} */ const asked = [...(opened.asked || [])];
             let error = opened.error || '';
             const wide = pic ? 640 : 1280;
@@ -45,7 +51,7 @@ async function look(h, name, given) {
             }
             eye.close();
             return { opened: { on: opened.on, trial: opened.trial, dots: opened.dots && opened.dots.length }, ready, seen, asked, error };
-        }, url, film.frames.length, film.frames.map((/** @type {any} */ f) => f.at), given || '') };
+        }, url, film.frames.length, film.frames.map((/** @type {any} */ f) => f.at), given || '', RELEASE ? NAME : '') };
     } finally { srv.close(); }
 }
 const middle = (/** @type {number[]} */ l, p = 0.5) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * p))];
@@ -53,14 +59,15 @@ const middle = (/** @type {number[]} */ l, p = 0.5) => [...l].sort((a, b) => a -
 const off = (f, q) => Math.max(...f.corners.map((/** @type {number[]} */ p, /** @type {number} */ k) => Math.hypot(p[0] * 640 - (q.corners[k][0] + 0.5) / 2, p[1] * 360 - (q.corners[k][1] + 0.5) / 2)));
 
 const PIN = { bytes: 11059007, sha256: '840050731ee0e3d8783f85226dae3e66a42ad8698d270b87072b6acdf69c2aca' };
-/** The client told to get OpenCV from a folder of this computer, through the real senses.ts. @param {any} h */
+/** The client told to get OpenCV from a folder of this computer, or left to its own list, through the real senses.ts. @param {any} h */
 async function serveHere(h) {
-    /** @type {string[]} */ const asked = [];
-    const srv = http.createServer((q, r) => { asked.push(String(q.url)); r.writeHead(200); fs.createReadStream(path.join(DIR, 'opencv-4.14.0.js')).pipe(r); });
-    await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(null)));
     fs.rmSync(path.join(h.tmpDir, 'senses'), { recursive: true, force: true });
-    fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({ base: `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}/`, files: { 'opencv-4.14.0.js': PIN } }));
-    return { asked, close: () => srv.close() };
+    if (RELEASE) { fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), '{}'); return { once() {}, close() {} }; }
+    /** @type {string[]} */ const asked = [];
+    const srv = http.createServer((q, r) => { asked.push(String(q.url)); r.writeHead(200); fs.createReadStream(path.join(DIR, NAME)).pipe(r); });
+    await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(null)));
+    fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({ base: `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}/`, files: { [NAME]: PIN } }));
+    return { once: () => h.eq(asked, [`/${NAME}`], 'one file, asked for once'), close: () => srv.close() };
 }
 /** The camera: a drawing on a canvas 1280 wide: printed tags that stay, each [number, x, y, degrees] and 125 points wide, or a picture of
  * art.mjs that sways. @param {any} h @param {{tags?: number[][], picture?: string}} o */
@@ -118,7 +125,7 @@ async function opened(/** @type {any} */ h) {
 const scenario = (/** @type {string} */ name, /** @type {(h: any) => Promise<void>} */ run) => ({
     name, needsMock: true, timeoutMs: 600000, allowConsoleErrors: FARM_ERRORS,
     async run(/** @type {any} */ h) {
-        if (!here) { console.log(`${name}: NOT CHECKED. Give LOL_SENSES_DIR and LOL_TEACH_FILMS.`); return; }
+        if (lacks) { console.log(`${name}: NOT CHECKED. ${lacks}.`); return; }
         await opened(h);
         await run(h);
     },
@@ -185,7 +192,7 @@ export default [
             await h.input.click(at(id, '.graph-watch-measure'));
             await h.waitFor((s) => /Not measured/.test(document.querySelector(s).textContent) || null, { timeout: 5000, args: [at(id, '.graph-converse-note')] });
             await stop(h, id);
-            h.eq(srv.asked, ['/opencv-4.14.0.js'], 'one file, asked for once');
+            srv.once();
         } finally { srv.close(); await h.eval(() => { localStorage.removeItem('lol:computer:camera-view'); clearInterval(/** @type {any} */ (window).__film); return true; }); }
     }),
     scenario('k81-a-picture-on-the-box', async (h) => {
@@ -253,7 +260,7 @@ export default [
             await new Promise((r) => setTimeout(r, 4000));
             h.eq((await valueOf(h, id)).count, 0, 'another poster is not taken for it');
             await stop(h, id);
-            h.eq(srv.asked, ['/opencv-4.14.0.js'], 'one file, asked for once');
+            srv.once();
         } finally { srv.close(); await h.eval(() => { clearInterval(/** @type {any} */ (window).__film); return true; }); }
     }),
 ];

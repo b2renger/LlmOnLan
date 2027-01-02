@@ -162,7 +162,7 @@ export default (test) => {
     b.drop(late({ dataUrl: picture('first'), name: 'first.jpg' }, 80));
     b.drop(late({ dataUrl: picture('second'), name: 'second.jpg' }, 20));
     await sleep(150);
-    assert.deepEqual({ ...b.now(), dataUrl: inside(b.now().dataUrl) }, { job: 'picture', mirror: false, dataUrl: 'second 480x640' });
+    assert.deepEqual({ ...b.now(), dataUrl: inside(b.now().dataUrl) }, { job: 'picture', mirror: false, mm: 50, dataUrl: 'second 480x640' });
     // What the eye can do nothing with, and a reading that breaks: a sentence, and the picture it holds stays.
     b.drop({ dataUrl: picture('ribbon', 4000, 300) });
     await until(() => b.note() === t('parts.watchThin', { n: 10 }), 'a ribbon is refused');
