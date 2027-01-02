@@ -186,7 +186,7 @@ export default [
         h.assert(p.thumb_tip.x > p.pinky_tip.x, 'mirrored');
         // Which hand it is, the model guesses, and it changes its mind on a drawing (right first, then left): only that it says one.
         h.assert(side === 'left' || side === 'right', `a side: ${side}`);
-        h.assert(new Set(got.map((f) => f.points.wrist.x)).size >= 4, 'and it is followed as it moves');
+        h.assert(got.filter((f, i) => !i || f.points.wrist.x !== got[i - 1].points.wrist.x).length >= 4, 'and it is followed as it moves');
     }),
     scenario('body', ['drawn-body.jpg'], (h, values) => {
         const got = values.filter((v) => v.count === 1).map((v) => v.found[0].points);

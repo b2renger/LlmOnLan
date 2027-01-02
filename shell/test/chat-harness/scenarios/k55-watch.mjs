@@ -332,10 +332,10 @@ export default [
                 try {
                     const id = await start();
                     await on(h, id);
-                    /** @type {Set<number>} */ const xs = new Set();
+                    /** @type {number[]} */ const xs = [];   // its moves, not its different places (from-start-to-stop says why)
                     const until = Date.now() + 8000;
-                    while (Date.now() < until && xs.size < 4) { const v = await valueOf(h, id); if (v && v.count === 1 && v.found[0].what === 'cup') xs.add(v.found[0].x); await sleep(150); }
-                    h.assert(xs.size >= 4, `${objects}: the cup is followed: ${[...xs].join(' ')}`);
+                    while (Date.now() < until && xs.length < 4) { const v = await valueOf(h, id); if (v && v.count === 1 && v.found[0].what === 'cup' && v.found[0].x !== xs[xs.length - 1]) xs.push(v.found[0].x); await sleep(150); }
+                    h.assert(xs.length >= 4, `${objects}: the cup is followed: ${xs.join(' ')}`);
                     const told = await h.eval((s, b) => ({ title: document.querySelector(s).title, by: document.querySelector(b).dataset.watching }), at(id, '.graph-converse-state'), at(id, '[data-watching]'));
                     h.eq(told.by, by, objects);
                     h.assert(says.test(told.title), `${objects}: ${told.title}`);
@@ -411,11 +411,13 @@ export default [
                 h.eq(srv.asked.slice().sort(), NAMES.slice().sort(), 'each file was asked for once');
 
                 // The graph gets numbers that move, and the box after it runs on them.
-                /** @type {Set<number>} */ const xs = new Set();
+                // Its moves are counted, not its different places: a value comes every 0.7 s and the film starts again every 2 s, so the same
+                // three places can come back for more than 6 s (red once on this computer, 2027-01-02).
+                /** @type {number[]} */ const xs = [];
                 const until = Date.now() + 6000;
-                while (Date.now() < until && xs.size < 4) { const v = await valueOf(h, code); if (v && typeof v.x === 'number') xs.add(v.x); await sleep(150); }
+                while (Date.now() < until && xs.length < 4) { const v = await valueOf(h, code); if (v && typeof v.x === 'number' && v.x !== xs[xs.length - 1]) xs.push(v.x); await sleep(150); }
                 const after = (await h.computer.doc()).parts.find((/** @type {any} */ p) => p.id === code);
-                h.assert(xs.size >= 4, `the box after it follows the square: ${[...xs].join(' ')} (${after.state}: ${JSON.stringify(after.error)} ${JSON.stringify(after.value)})`);
+                h.assert(xs.length >= 4, `the box after it follows the square: ${xs.join(' ')} (${after.state}: ${JSON.stringify(after.error)} ${JSON.stringify(after.value)})`);
                 const v = await valueOf(h, id);
                 h.eq([v.job, v.count, v.found[0].what, v.found[0].side, Object.keys(v.found[0].points).length], ['hands', 1, 'hand', 'left', 21]);
                 h.assert(!('dots' in v.found[0]) && JSON.stringify(v).length < 3000, `numbers, and few of them: ${JSON.stringify(v).length} characters`);

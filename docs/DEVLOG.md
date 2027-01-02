@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (11:44), by day: A third red, on this computer, and its cause: a test that counted places where it should count moves
+- **The whole client run here before the freeze** (`6de8f8b7`, on the card, four clients at a time, 11:23 to 11:33): 554 of 555. Red: `k55-watch-from-start-to-stop`, *the box after it follows the square: 0.845 0.545 0.245*. It wants four different places in six seconds.
+- **The cause is the test's.** The Watch box hands on a value every 0.7 s (half a second, and the run of the box after it); the square of the test's film crosses the picture in two seconds and starts again. Three values a loop: the same three places come back. Timed here, alone and beside other clients, eleven runs: the fourth place came after 1.8 to 5.4 s. In the red run it took more than six.
+  The box had handed on its values all along: not slower beside three other clients than alone.
+- **Corrected in the test:** it counts the moves (four in about two seconds), here and in the two other places that counted the same way. The Watch family, real models included: 16 of 16. The red one: 20 times of 20. It is still red when the box after it does not follow.
+- **So three reds since 10:00, each in a test and none in the product**, whose code is still that of `704cb892`.
+
 ## 2027-01-02 (11:15), by day: A second red on GitHub's Mac, and its cause: the harness pressed a button that was still sliding
 - **The whole run of the corrected candidate** (`ae663eb7`, run 53279268748): 2,766 units passed, and one scenario of 554 red: `k76`, a p5 page in LOL Vibe, at its very beginning. It typed a project's name, pressed *Create*, and no project came. The five runs before had passed it. The graph's switch of the entry before is green there, and passed 120 times of 120 on GitHub's Macs (run 53279282381).
 - **The cause, shown here and not on the Mac itself, is the harness's.** When the panel opens, LOL Vibe's surface slides for 160 ms; *Create* goes 204 points to the left and 229 up. The harness presses where a button *stays*: it looks twice, 25 ms apart. A Mac of GitHub's draws about four pictures a second, so in the middle of the slide the button looks still, and the press lands beside it. Shown here with the same slide drawn every 60 ms: red at the same line with the same words, one time of two; every 120 ms, red both times, at the next press. What is on the screen then: the name in its field, no project, *Create* never pressed (4 times of 4).
