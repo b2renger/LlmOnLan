@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (03:56), by night: **Get started: General and Code run with Strata where Basalt can't** (branch `strata-starts`, for farm-v0.0.75)
+- **The owner had asked it twice** (2026-12-31 00:48, *"For a few users on any card: strata … general … mistral nano, code muse glimmer, fast qwen4"*; 2027-01-01 19:03), and the figures of the night are in. STARTING_PRESETS_PLAN, steps 2 and 3: done for Strata. On Ollama the two were never measured, and stay grey there.
+- **General** from a card of 8 GB, with 64 GB of memory. **Code** from 12 GB, with 32 GB: under that, grey, with the reason (*a short question took 37 seconds*), counting the room left to other programs and the plugins. Windows with an NVIDIA card only.
+- **The speed is on the button,** with what it was measured on (*a big card held to 16 GB, no plugin on it*) and Fast's beside it, two to six times quicker. A card between two sizes shows the smaller one's.
+- **One press** sets Strata up, or brings an older one up to date, downloads, and switches. The review says which of Strata's settings change, and that the room stays. An older Strata **that serves** can't be replaced: the button is grey and says to press *Serve with Ollama* first.
+- **Glimmer now starts for two people on every card** (four before, on 24 GB): with document reading on, such a card leaves it about 13 GB, and set for four people on 12 one person alone had 7 to 10 tokens a second.
+- **The Farm app's first screen is unchanged:** Code alone with Strata, a computer of 32 GB, doesn't make it install only the small model.
+- **Going back to farm-v0.0.74:** its own code reads `start: general, strata` (run). Nano or Glimmer chosen in Strata is still refused: *Remove Strata* first, as before.
+- **Tests:** the new ones red on the code of before. On `27c7761c`: the whole farm suite, 409 passed and 5 skipped; the Farm app's three; the three starts through a real `lol up` with stand-ins, 76 checks (`strata-models.mjs`, 13 of them new). The panel looked at, wide and narrow; it has one theme, dark.
+- **Not tried:** the two buttons on a real card; a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
+
 ## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
 
 - On 2027-01-01 one run of about 63 had a film whose page stayed silent for 40 seconds, so its check never came. It did not come back in 93 rounds on this computer.
