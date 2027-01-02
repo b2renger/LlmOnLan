@@ -12,6 +12,7 @@ const URL_ = new URL(process.argv[4] || 'http://127.0.0.1:4000/v1/chat/completio
 const MODEL = process.argv[5] || 'assistant';
 const TURNS = 3;
 const MAX_TOKENS = 400;
+const SENTENCES = Number(process.env.SENTENCES || 230);   // 230: about 4,000 tokens, every class in RESULTS
 
 // Varied prose, different for each person (a mixture of experts reads varied text with more experts; a shared text
 // would be read once and cached for everyone).
@@ -24,7 +25,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 function text(person) {
     const r = rng(1000 + person * 7919 + Date.now() % 100000);
     const out = [`Notes ${person}-${Date.now()}.`];
-    for (let i = 0; i < 230; i++) {
+    for (let i = 0; i < SENTENCES; i++) {
         const n = 9 + Math.floor(r() * 9);
         const w = Array.from({ length: n }, () => WORDS[Math.floor(r() * WORDS.length)]);
         out.push(w[0][0].toUpperCase() + w[0].slice(1) + ' ' + w.slice(1).join(' ') + '.');
@@ -36,7 +37,7 @@ function ask(person, messages) {
     const body = JSON.stringify({ model: MODEL, messages, stream: true, stream_options: { include_usage: true }, max_tokens: MAX_TOKENS,
         chat_template_kwargs: { enable_thinking: false } });
     return new Promise((resolve) => {
-        const t0 = performance.now(); let tFirst = null; let tokens = null; let content = ''; let buf = '';
+        const t0 = performance.now(); let tFirst = null; let tokens = null; let prompt = null; let content = ''; let buf = '';
         const req = http.request({ host: URL_.hostname, port: URL_.port, path: URL_.pathname, method: 'POST', localAddress: `127.0.0.${10 + person}`,
             headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) } }, (res) => {
             if (res.statusCode !== 200) { let e = ''; res.on('data', (c) => { e += c; }); res.on('end', () => resolve({ ok: false, status: res.statusCode, error: e.slice(0, 200) })); return; }
@@ -50,13 +51,13 @@ function ask(person, messages) {
                     let j; try { j = JSON.parse(d); } catch { continue; }
                     const delta = j.choices && j.choices[0] && j.choices[0].delta;
                     if (delta && (delta.content || delta.reasoning_content || delta.reasoning)) { if (tFirst == null) tFirst = performance.now(); content += delta.content || ''; }
-                    if (j.usage && j.usage.completion_tokens != null) tokens = j.usage.completion_tokens;
+                    if (j.usage && j.usage.completion_tokens != null) { tokens = j.usage.completion_tokens; prompt = j.usage.prompt_tokens ?? null; }
                 }
             });
             res.on('end', () => {
                 const tEnd = performance.now();
                 if (tFirst == null) return resolve({ ok: false, status: 200, error: 'no token' });
-                resolve({ ok: true, ttftS: (tFirst - t0) / 1000, tokens, tps: tokens > 1 ? (tokens - 1) / ((tEnd - tFirst) / 1000) : null, content });
+                resolve({ ok: true, ttftS: (tFirst - t0) / 1000, prompt, tokens, tps: tokens > 1 ? (tokens - 1) / ((tEnd - tFirst) / 1000) : null, content });
             });
             res.on('error', (e) => resolve({ ok: false, error: String(e.message) }));
         });

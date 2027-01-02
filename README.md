@@ -68,7 +68,7 @@ one of 2026-06 to 2026-08, is archived: [`docs/archive/plans/implementation_plan
 
 **Released — client `v0.2.38` (self‑updating; Open WebUI `0.14.3` on a new install, while a computer that updates
 keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.74` (manual update
-check), 2026-12-31 and 2026-12-30.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
+check), 2026-12-31 and 2026-12-31.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
 status in [`docs/context/status.md`](docs/context/status.md).
 
 *Chat + farm* — the farm serves **`gemma4:26b` on [Ollama](farm/README.md#backends--ollama-default-and-llamacpp)**
@@ -134,7 +134,7 @@ network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Si
 
 > **Serving a group?** The default farm (gemma4 on Ollama) answers **two requests at a time per box**
 > (llama.cpp: one). Before a workshop, open the farm panel — the Farm app's window. The quickest way is the
-> **Presets** card (**By use** in the next release, under **Get started**): **Review…** then **Apply** sets the farm up for a session (**Documents**, **LOL
+> **Presets** card (**By use**, under **Get started**, since farm-v0.0.73): **Review…** then **Apply** sets the farm up for a session (**Documents**, **LOL
 > Vibe** or **Computer**, picked for this box for the most people; **Balanced** is the farm as it ships). By hand: the serving engine's section ▸ **People served
 > at once** (on Ollama it applies after a farm restart); on a big NVIDIA GPU, **vLLM** serves far more. The sizing table is in
 > [`docs/GETTING_STARTED.md` ▸ capacity](docs/GETTING_STARTED.md#4-a-room-full-of-people-capacity--multiple-gpu-boxes),

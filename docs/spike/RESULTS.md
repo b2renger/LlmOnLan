@@ -3379,7 +3379,8 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. This class brings about 128,000 (32 × 4,000), so half of it may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
@@ -4512,6 +4513,60 @@ The request says "deux fois par seconde"; Qwen4 mostly writes *every 2 seconds*.
 
 Neither our skills nor the line change it by the six that the rule asked for. **Nothing is changed.** It is Qwen4's own slip, and it comes more often in the agent's long request than with the same skill asked directly.
 
+## p5.js in a LOL Vibe project (VIBE_P5_PLAN step 1, 2027-01-01, 22:10 to 23:21)
+
+**Kept.** The app gives the project its own copy of p5.js (`vendor/p5/p5.min.js`, version 1.11.13) when a page asks for it. What was measured: how the agent should learn that path, and whether its sketches are still as often right.
+Qwen4 on spark-59f9 and Muse Glimmer 1.5 on spark-2cb5, both on Basalt; the agent without its window, one request at a time on each; the rule written before the first run.
+
+**A line or a skill?** Counted by each engine on the real text:
+
+| Tokens | In every conversation | More, when a sketch is asked |
+|---|---|---|
+| One line in the agent's first words | **86** (Qwen4), **83** (Glimmer) | 0 |
+| A skill | 121, 117: its line in the list of skills | 463, 438 for its text, and one more step |
+
+The line costs less in both cases, so it was tried first; the rule kept the skill for the case where the line failed.
+
+**Ten new sketches, asked once each way on each model:** rain, circles behind the mouse, five balls, a clock, a tree with a slider, waves, a grid to click, the microphone, snake, a poster. Each page was played in a hidden window with the same p5, under a random name; each was judged from its pictures
+before the names were opened.
+
+| | Qwen4, before | Qwen4, with the line | Glimmer, before | Glimmer, with the line |
+|---|---|---|---|---|
+| pages that use the project's copy | 0 of 10 | **10 of 10** | 0 of 10 | **10 of 10** |
+| right when played | 9 of 10 | 9 of 10 | 8 of 10 | 10 of 10 |
+| seconds, the ten together | 196 | 213 | 385 | 450 |
+| tokens written | 14,107 | 16,383 | 18,887 | 21,469 |
+| steps | 41 | 33 | 38 | 40 |
+
+- **The wrong ones:** with the line, one: the five balls of Qwen4, a white page (`random` called before p5 is ready), and the check after the reply now names it with its line. Without, three: a snake too fast to play whose arrows throw (Qwen4), a snake whose arrows do nothing, and the microphone with p5.sound from the internet, which does not run on a closed network (both Glimmer). On an open network that last one may work: then it is 18 against 19, and the rule is met all the same.
+- The ten took 9 % and 17 % longer with the line, and 16 % and 14 % more was written. One try a side does not say whether that is the line or chance; the steps go both ways.
+- **A page that already loads p5 from the internet** (the task `t2-p5`, 3 times a model): its address was left as it was, 6 of 6.
+- **A second request** on a page that has the copy (*make the rain red, add a slider*): twice with Qwen4, once with Glimmer: done in 7 or 8 steps, and the library was neither read nor searched. In none of the 32 runs with the line was it.
+- **"It must work without the internet"**, asked of a page that loads p5 from a site: both models changed the line to the project's copy, and nothing else (once each).
+- **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
+- **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
+
+### Step 2: the check says when a drawing gets a value that is not a number (2027-01-01, 23:06, to 2027-01-02, 00:50)
+
+**Kept.** In the check's hidden window only, the calls of a 2D canvas that draw or move are looked at; the first one given `NaN` is named under the reply, with the line of the project's own code. The rule was written before the first run: the five silent sketches found, and nothing said of a page that works.
+On this computer, by the processor, with the code that ships (`pageCheck.ts`).
+
+| Pages | How many | The new line | Any line of the check |
+|---|---|---|---|
+| the five silent sketches of the evening | 5 | **5**, each with its line | 5 |
+| the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
+| the 70 right ones | 70 | **0** | **0** |
+| the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
+| other pages with a 2D canvas, no two the same: 55 of this repository, 388 kept from older benches (78 films among them all, 216 older ball sketches that their own check passes) | 443 | **0** | not counted |
+
+- **Of the 18 wrong sketches the check now names 16** (11 before), with the project's own p5 beside each. As they were written they load p5 from a site: such a page is still not checked, before and after. The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts.
+- **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
+  The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
+- **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **And on a busy computer the check can give up before it starts:** it waits 3 seconds for its window. In the last run, beside two other agents' programs, that was 40 pages of 659 (run again until each was read). The person is then told nothing, as before this step: that wait is not changed by it.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
+
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
 The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
@@ -4568,7 +4623,7 @@ Two of the six answers call verified a thing that is not so (w7-4, w10-7).
 - **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
 
 **So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
-the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was asked the night after: 6 of 9 as it ships (*Mistral 5 Nano for a night*, at the end).
 
 **What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
 Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
@@ -4696,6 +4751,51 @@ runs that pass both measures with it are at least as many as without it, task by
 - **Not measured:** that a cube follows the hand (the check reads the code for it; the pinch is sent, and raises no error), and anything of a real headset: what Quest Browser grants, its real depth, the passthrough, the comfort, the speed.
   The pages were served by the bench's own small server, not through *Share on the LAN* (read in `studio.ts`: it sends no header that forbids XR).
   The final text ran alone, one request at a time; the seconds are not compared.
+
+## LOL Vibe: a scene used with the hands (LOLVIBE_SKILLS_PLAN step 4 ▸ *The hands*, 2027-01-01, from 17:45)
+
+The coding agent as LOL Vibe runs it, on Qwen4 (spark-59f9), a context of 65,536 and 32,768 tokens a step, two requests at once at most. Four requests, twice each, with the
+skill of before (31 December) and with the changed one: `t43` (French: a still life on the real table, pinched, scaled and turned with two hands), `t44` (French, VR: the letters of VOLUME, taken,
+made bigger, a button for a finger), `t45` (English: a garden, a palm that opens the flowers, a button that turns day into night), `t46` (English, VR: planets in the air, two hands, a
+finger that reads a name). **The rule was written before any run** (the plan, 17:41).
+
+Each page is then played by a program (`pictures/xr-hands.js` on `xr-standin.js`): two hands of 25 joints that move and pinch, two controllers, and a mouse on the flat page. What a gesture
+did is read in the scene (what moved, grew, turned, changed), not on a picture. A page is **right** when every line its request asks for is.
+
+| | The skill of before | Changed skill |
+|---|---|---|
+| Right on every line | **0 of 8** | **8 of 8** (played in the night of 2 January, with the correction below), in mixed reality; the four asked for in VR in VR too, **4 of 4**. The client's own page check: nothing to say of the eight |
+| What its code says (`_checks/hands.js`) | 4 of 8 | **8 of 8** |
+| The mouse does something on a screen | 2 of 8 | 8 of 8 by its code (the mouse is the page's own) |
+| Tokens written, `t43` | 17,670 and 24,566 | 9,394 and 18,976 |
+| `t44` | 24,963 and 22,750 | **41,944 and 34,862** |
+| `t45` | 18,475 and 12,794 | 13,833 and 12,495 |
+| `t46` | 11,385 and 17,568 | 11,649 and 10,041 |
+| Mean: tokens, seconds | 18,771, 250 | 19,149, 347 (**no gain in cost**, and longer; the farm was shared, so the seconds are not strictly comparable); without the letters 12,731 against 17,076 |
+| `t41` (the ball behind the furniture): static check; the ball hidden on the stand-in | 3 of 3 (2026-12-31) | 2 of 2; 2 of 2 |
+| `t18` (a plain 3D page): loads `threejs`, not this skill | 3 of 3 (2026-12-31) | 2 of 2 |
+
+- **What was wrong before.** Each page has its own hands, written again each time, and its own fault: nothing for the mouse (6 of 8: one can only look), no controller (3), a scene that stays hidden in mixed reality (1), two hands that
+  enlarge nothing (1), a button a finger does not reach (1), a piece that does not stay where it is put (1). All eight open their session without an error, so nothing said it: the mouse's fault shows on a screen to who tries it, the others in a headset only.
+- **What the changed skill does.** The agent copies a page whose hands work and writes the scene alone. **In the eight pages the part with the hands, the mouse and the headset is the one LlmOnLan brings, to the
+  letter**, and so are the tools of part 1. Each of the eight scenes is built without an error in plain Node, its buttons, touches and palms called: 8 to 50 meshes, 4,696 to 22,848 triangles.
+- **Three forms of the start, and only the third is good.** With the finished example as the start, a page was right and dear: 48,098 tokens and 1,013 s for the planets, 54,869 and 1,199 s for the letters, and that page did not open. With the example in clearer
+  parts: 28,876 tokens for the still life, and the planets had not begun after 15 minutes. The record says why: to put a scene in place of the stage, the agent's `edit` must quote all of the stage; the
+  quote was not exact, it read again, its context was full. With a **short** scene to replace (`hands-start.html`), the planets cost 10,041 tokens and 173 s.
+- **The letters cost more than before** (38,403 tokens on average against 23,857): three.js's letters need a font file, which the project has not, so the model draws six letters point by point, and with more care than before.
+- **A fault of ours that only a model's page showed.** One scene of planets writes their names on sprites. three.js throws when a ray without a camera meets a sprite; our page threw one at each frame, and in the headset nothing could be taken. One line
+  (`ray.camera = camera`), a check, and the same scene is right on every line.
+- **The checker was corrected once, in favour of the pages** (a page that aims by a ray, a hand that changes things from 18 cm, a button of the page itself for the mouse), and the eight pages of before were played again: still 0 of 8.
+- **The example itself**, in mixed reality on the stand-in: a tree taken and put down standing, the whole made 1.31 times bigger and turned by 17.7°, a button pushed 8 mm that changes the light, the lamps that warm under a palm; with a real depth that
+  trembles by 8 mm, 0 points of the picture change, 4,285 without the small step forward. 77 drawing calls and 90,664 triangles at most. With the taking removed from the page, the checker says so: nothing taken, nothing enlarged, controllers and mouse nothing.
+- **The tutorial's last sentence** (the example is in the project; « Garde les mêmes gestes et remplace le décor par une nature morte… », and in English) is the dear road: 42,508 tokens and 818 s in French, 25,718 and 513 s in English. With a
+  line at the head of the example that says from where another scene starts: 23,673 and 538 s, 27,449 and 602 s, one run each: cheaper in French only, and one agent of the two followed the line. It stays, for it is true, and the tutorial says
+  *about ten minutes*. The four pages pass the static check and their scenes are built in plain Node without an error; the hands are ours to the letter in three, and in the fourth the agent wrote out a default of three.js (`true`, twice), which changes nothing.
+  Played in the night of 2 January: **4 of 4 right on every line**.
+- **The rule, answered (2 January, 01:04): kept.** More pages right (8 against 0), no line worse, `t41` and `t18` as they were.
+- **Found while the last pages were played:** the client's own page check gave up after 3 seconds on four of the eight pages, and said nothing: the computer was busy, and its window was not ready. It waits 10 seconds now
+  (`pageCheck.ts`), and the same eight pages are each read in 4.2 s.
+- **Not measured:** anything of a real headset: the pinch in any posture, its depth around a real hand, the shadow on real wood, 72 images a second, comfort. The hand of the stand-in closes at once and never trembles; a real one does.
 
 ## An arrow on a thing and a word that shines, in the drawn styles (MOTION_IDEAS_PLAN ▸ *Seen on the way*, 2027-01-01)
 
@@ -5110,7 +5210,95 @@ No style uses a canvas `filter` in these shots (only photos do). A real shot of 
 
 **The reading of answers.** 78 new answers by Qwen4 on spark-59f9 for the 46, three for each question whose text is new: 18 on today's reader, 36 without the headers and feet, 18 with the tables; then D14 three more times with each of the two texts. 36 more for the set with long cells. Muse Glimmer 1.5 judged those that no rule could; each of its verdicts here was read again with its answer, none wrong.
 
-**Not checked:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+**Not checked** (the client and a layout program: done since, in the next section)**:** a client; two people's PDFs read at once by an older pymupdf (with 1.28.2, 60 readings four at once gave the same texts; the search for tables is one page at a time in any case); a PDF in columns (none of the four is, and the reader follows the order in which the file was written); tables drawn without lines, which pymupdf does not see; a PDF laid out with a design program (most of those read were made by Word). Answer times are not given: the Spark was shared.
+
+## PDFs made with a layout program, and the questions asked in LOL Chat itself (2027-01-01 21:59 to 2027-01-02 00:41)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 2: the two things its page said were not tried. The owner: *"we need to try it"*. The
+questions, their answers and the rule were committed before any run ([doc-bench](runs/doc-bench/README.md)). Everything was asked to Qwen4 on spark-59f9.
+
+**The documents.** Six public PDFs, 20 questions, each answer read on a picture of its page: Insee, the ministry of higher education, the Onisep, the city of
+Aix-en-Provence, the ministry of Culture (Adobe InDesign, by what the file says of itself), and the Cnaf (QuarkXPress, by the file's name only). Their
+licences do not all allow a copy, so the repository keeps their addresses and not the files.
+
+**What the reader got wrong in them, and was mended** (each with its check in `check_extract.py`, red on the code before):
+
+| In the file | What the model received | Now |
+|---|---|---|
+| a line that ends with two line ends | no table at all on the page: every row was taken for several | rows |
+| a coloured table with white columns beside it, or a heading with an empty corner | no table, or no names of columns | rows, with their names |
+| one line of the page that runs over several cells | the whole table lost | the line is cut between its words |
+| rows that no line and no colour shows | all in one row | left as lines, in the order of the page |
+| two lists side by side | read across, as one table | read one after the other |
+| « 3 h 30 » with the call of note 1 | « 3 h 301 » | « 3 h 30¹ » |
+| a word cut at the end of a line by a soft hyphen | « profes- », then « seur » on the next line | « professeur » |
+
+Two of these rules were too wide and were narrowed after reading 70 more programmes: a cell with two years in it, and a table of short columns. In the end,
+of those 1,147 pages 136 change, 24 gain a table, none loses one, no letter is missing, and the time is the same (54 then 55 s).
+
+**With these mends, doc-bench** (the farm of step 2 → the mended one):
+
+| | Before | After |
+|---|---|---|
+| The whole text, the school's farms: 46 questions, three times each | 136 of 138 answers | 136 of 138 |
+| Searched, a small farm: the passages in the first 5, **the first 8**, of 40 | 24, **33** | 24, **33** |
+| Six questions on long cells, whole text | 18 of 18 answers | 18 of 18 |
+| **The layout programs' 20 questions**, whole text, twice each (here *before* is the reader of farm 0.0.73) | 39 of 40 | 39 of 40 |
+| The same, searched: first 5, **first 8** | 14, **15** | 16, **16** |
+
+- **On a small farm, which searches, one table of hours goes out of the first eight, and two tables come in.** Out: the hours of the STMG series in the Onisep's
+  guide (O2), 6th before; read as rows, the table is longer than a piece and is cut between two rows: its first half is 4th, its second half 20th. In: the
+  students expected in each kind of school (S1, ministry of higher education) and the times of a school day (A1, Aix). The rule kept before these runs was
+  about the 46 questions and the six with long cells, where nothing moves.
+- **With the whole text, doc-bench sees no difference between the two readers**: 19 questions of 20 right twice with each. The model puts back together most of what
+  today's reader mixes. LOL Chat, below, does show one.
+
+**In LOL Chat itself** (the real client, Open WebUI 0.14.3; each PDF attached with the **+** button, the question typed, a new chat each time, its file and its chat
+removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A few answers asked earlier are not counted: the test mixed its chats, and gave up too soon on a slow answer.
+
+| | The reader people have today (0.0.73) | The next one |
+|---|---|---|
+| The ten questions on the tables of four PDFs | 19 of 20 | 19 of 20 |
+| The twenty questions on the layout programs' PDFs | 37 of 40 | **40 of 40** |
+| Middle time from *Send* to the whole answer | 9 s | 9 s |
+| The longest | 138 s | 42 s |
+
+- By the rule written before, nothing is worse: no question goes from twice right to twice wrong. One goes from twice wrong to twice right: the hours of the STMG series (O2), read with
+  the next class's 10 hours by today's reader. In doc-bench the same question was right once of twice with each reader: two answers a side prove little by themselves.
+- **The table of crosses (D14) is right once of twice with each reader, and not in the same way.** Today's reader loses whose the crosses are; the model sees it, opens the PDF on the screen at the
+  right page and reads the file again: right after 138 s, wrong after 23 s, with a warning to look at the page. The next reader gives the row as it is; the model answered at once and
+  put the first cross one column too far left (6 s, no warning), then right (22 s, having read the file again). The reader's row is right,
+  so this is the model counting cells. **A dash in each empty cell was tried** (`cells.py`, its rule written first): 39 answers right of 40 on that table against 37, 30 of 30 on made tables against 28. The mark was
+  four more on the real one, and with 37 right already **it could not be reached: the rule was badly set, and the question stays open** (in all, 1 wrong of 70 with the dash, 5 without). A second test answered it: below.
+- All the figures of this section are for the reader without the dash.
+- Nobody waits for the tables, but **a page that is a picture is slow, today as tomorrow**: it goes to the model that reads pictures, one page after the other, when the file is attached. The guide of Aix has 13 such pages
+  of 40: 6 min 36 s on the Spark with today's reader, 4 min 40 s with the next one (its pictures went to Qwen4 through a bridge of the test, so the two do not compare). One page of the Cnaf's note: 105 and 81 s.
+- Five answers were judged wrong, of 120. 21 that the rule could not decide were read by hand: 17 shuffled and without the reader's name; the four on the
+  table of crosses had been seen with their names before, and their verdict leaves no choice (exactly the seconde GT, the bac pro and the bac STAV).
+
+**An empty cell says so: the dash, tested again and kept** (00:54 to 01:25, its rule committed before; `cells.py … 2`). The same rows with nothing in the empty cells, and with `–`; 190 questions a side, on Qwen4:
+
+| Right answers | Empty cells | A dash |
+|---|---|---|
+| The real table of crosses, its eight rows ten times each | 73 of 80 | **80 of 80** |
+| Five made tables of twelve rows and ten columns, by row | 55 of 60 | **59 of 60** |
+| The same, by column | 41 of 50 | **47 of 50** |
+| Wrong, in all | **21 of 190** | **4 of 190** |
+
+- The mark was at most half of the wrong answers, with no part worse by more than two: passed. Then the two rules of step 1: in the search nothing moves (the 46, the 6 with long cells, whose texts do not change, and the 20 of the
+  layout programs); with the whole text, the questions whose document changes are right 18 times of 18, and the layout programs' 8 of 8.
+- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). Not asked again in LOL Chat.
+- Only in a table that has names of columns, and only in a cell that is really there: the rest of a wide cell stays empty, and so does a row that goes on from the page before. On the 1,147 pages of the 70 programmes, 40 change, by dashes only, in the same time.
+
+**What is still wrong, and whose it is.**
+
+- *Ours, left:* a table with neither lines nor colours is not seen as one (Insee's figure 1, one table of the Cnaf, one of the musées): its text is read, line by line. A
+  hyphen typed by the program at the end of a line stays in the word (QuarkXPress).
+- *The file's:* the frames come in the order in which they were laid down, not the one of the eye: page 4 of the Insee's note gives its third column
+  first. No column is mixed with another. A table spread over two pages, names on the left and figures on the right (the musées, pages 7 and 8), is two tables.
+
+**Not checked:** LOL Chat on a small farm, which searches (the search above is doc-bench's, outside the client); Muse Glimmer and Nano on these questions; a file from Affinity, Illustrator or Scribus; the
+time of a second attachment of the same guide (the test kept what the reader gave, so each file was read once by each reader).
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 
@@ -5159,7 +5347,40 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
 - **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
-- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **With Strata** (the last section): Glimmer 72 of 72, Nano 61, as many as with the form in words. **Not measured:** Glimmer on Ollama, a form asked together with tools.
+
+# Mistral 5 Nano for a night, beside Qwen4 and Muse Glimmer (spark-2cb5, Basalt 0.10, 2027-01-01 23:17 to 2027-01-02 01:17)
+
+The owner, 2027-01-01 21:59: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Nano took Glimmer's place by the farm's own *Serve*, and was asked what the two others had been asked that day.
+The rule of each measure was written at 22:12 and 22:18, before any request to it. Rule, scripts and figures: `runs/nano-night/`.
+
+**The file is ours of 2026-12-18, not the one the farm would download:** same model, same size (59.2 GB), another conversion, another checksum. It had run on this Spark on 19 December.
+
+| | **Mistral 5 Nano** | Qwen4 35B-A3B | Muse Glimmer 1.5 |
+|---|---|---|---|
+| A JSON form held by the engine: yes/no right, lists usable | **72 of 72, 6 of 6** | 72 of 72, 6 of 6 | 40 of 72, 0 of 6 |
+| The same form in words | 72 of 72, 5 of 6 | 72 of 72, 6 of 6 | 72 of 72, 6 of 6 |
+| One yes/no, held (for Glimmer: in words) | 2.1 s | 0.6 s | 2.0 s |
+| 20 questions on a folder of documents | **20** | 20 | 20 |
+| the middle time of a question | 26 s | 7 s | 18 s |
+| LOL Vibe's agent: the p5 sketch to change | **6 of 6** | 42 of 52 | 2 of 2 |
+| LOL Vibe's agent: the Arduino lamp | **6 of 6** | 1 of 6 | 2 of 2 |
+| the middle time of a lamp | 207 s | 74 s | 161 and 178 s |
+| Unreal, as it ships: the room, the lamp that lights nothing, the stairs | 3, 0, 3 of 3: **6 of 9** | 3, 3, 3: **9 of 9** | 1, 3, 2: 6 of 9 |
+
+- **Nano does not have Glimmer's fault.** It writes a thought before each of its 390 answers, the held ones included, even when asked not to think: then the thought is half as long (146 letters against 282 for a yes/no). Three other ways of asking, `json_object` as the agent of a page does among them: 72 of 72 and 6 of 6 each.
+  The one list missed has four good questions where three were asked. Neither the client nor the farm's gate needs its name.
+- **The folder of documents** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md)): the files and code that the two others had at 21:41 and 21:44. 14 questions are right by the bench's rule; the 6 whose answer is not in the folder were read one by one: each says so. Ten of Glimmer's steps were not in the form asked for, none of Nano's nor Qwen4's.
+- **The lamp is the one gap that the tries can carry:** 6 of 6 against 1 of 6 on the other Spark (Fisher: 1.5 %). *Deux fois par seconde*, which Qwen4 mostly turns into *every 2 seconds*, was right each time. The client's build is the night's for Nano, one of the same day for the others.
+- **Unreal: nothing is claimed from 6 against 9** (nine tries a side: Fisher, 21 %). What is seen: the six tries that build something are all good, and the three on *Ma lampe n'éclaire rien, pourquoi ?* all name the cause, an intensity of 0, and **change nothing**. Twice it offers to do it, once it says what to raise.
+  To a person who asks *why*, that is a fair answer; our rule wants the lamp on, as written before. As it ships, the two others put it right themselves, three times of three each.
+  In nine tries, 424 calls, 110 of them refused: 44 scripts, 25 pictures that this editor cannot give (our bench's own fault), 15 names, 12 arguments, 14 others. Names are not its trouble: the relay would bring it little.
+- **It is slow, and that is its price on a Spark:** a room or a staircase took 296 to 810 s, under our limit of 900. Seconds are only an order of size from one column to the next: other requests ran beside the two others' tries, and Nano's first room ran beside its folder questions.
+
+**The switch, for whoever does it next:** from *Serve* to a healthy Nano, 22 s; 64 GB of the 121 used instead of 35; no restart of the Farm app, same version, seats, window and plugins. **`usage.clients` in `/lol/self` does not say that nobody is there:** it counts the desktop apps. Who asks in another way holds a seat for 15 minutes,
+and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
+
+**Not measured:** French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer has no such figure); several people at once; the file the farm downloads; a form asked together with tools.
 
 # Strata 0.2.49: its three models, and room left for other programs (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 23:31 to 2027-01-02 02:30, by night)
 

@@ -691,11 +691,11 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
 ## Strata, run by the farm (a few people)
 
 *Since farm-v0.0.73* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). Tested
-with a stand-in, and with the real Strata on a big card used as a small one (RESULTS, 2026-12-31); not on a real small card.
+with a stand-in, and with the real Strata on a big card used as a small one (RESULTS, 2026-12-31 and 2027-01-02); on a real small card, an RTX 4080 SUPER, with Qwen4 only.
 
 [Strata](https://github.com/Niko1221/Strata) (MIT) runs a large model on a small NVIDIA card: what the card cannot
-hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed. It serves one model at a time, of three (*the two others after
-farm-v0.0.74*):
+hold stays in the computer's ordinary memory. **For a few people, not for a class:** they share its speed. It serves one model at a time, of three (*the two others since
+farm-v0.0.75*):
 
 | | Download | The computer's memory | People at once | Tried here |
 |---|---|---|---|---|
@@ -744,7 +744,7 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
   about 1.8 GB of the graphics card and 2 GB of the computer's memory for each 128k. A long one slows every answer on a small card, even short ones: 37 tokens a second in place of 49, with 128k in place of 32k on 8 GB, for two people.
   **For long documents on a small card, set *People at once* to 1:** a text of 128,000 tokens is read in 13 seconds on 8 GB (14 with 256k), and in a minute and a half when Strata is set for two. For one person, it keeps in the computer's memory
   what the card cannot hold. On 12 GB set for two, 113,000 tokens take half a minute, and two people can do it at once. All measured on a big card held to a small one's size; 1M was not tried inside a card of 8 or 12 GB.
-- **Leave room for other programs** (*after farm-v0.0.74*): how many GB of the card Strata leaves to Blender, Unreal or Twinmotion on this computer. 0 at first: Strata fills the card but for about 1 GB (all of it while it reads a very long text: with 512k for one person, it held the whole of a card held to 16 GB), and the 9 GB of document reading on a card of 24 GB or more when that plugin is on. The panel gives the figure for your card. It works for the three models, with the same **Apply**. The most is what the
+- **Leave room for other programs** (*since farm-v0.0.75*): how many GB of the card Strata leaves to Blender, Unreal or Twinmotion on this computer. 0 at first: Strata fills the card but for about 1 GB (all of it while it reads a very long text: with 512k for one person, it held the whole of a card held to 16 GB), and the 9 GB of document reading on a card of 24 GB or more when that plugin is on. The panel gives the figure for your card. It works for the three models, with the same **Apply**. The most is what the
   card has past the 8 GB the model needs and your other plugins: 8 GB on a card of 16, 4 on one of 12, none on one of 8. Before you press, the panel says how much of the card the model keeps (an estimate), whether the context you set still fits and the longest that does, and what else changes:
   - the model answers more slowly, since more of it works from the computer's memory. On our big card held to 16 GB, Qwen4 wrote at about 60 % of its speed with 4 GB left, and 43 % with 6; Nano at 85 % with 4, Glimmer at 88 %, but 7 seconds before the first word of a new text instead of one. What you asked for stayed free while they read and answered, and another program could take it. Not measured on a real card of 16 GB;
   - **document search** goes to the processor once under 10 GB are left for the model and it, and adding documents takes longer. It comes back to the card when you ask for less;
@@ -1510,7 +1510,8 @@ well before people arrive. From another machine, every user shares that machine'
 **Who's connected.** Clients POST presence to the farm every ~10 s (`/lol/client-ping`: install id,
 hostname, platform, app version, idle seconds). The admin panel's **Clients** card lists them with idle
 times, and it rides the beacon as `usage.clients` — so you can see who is actually on a box before
-restarting it. Machines drop off ~30 s after the app closes.
+restarting it. Machines drop off ~30 s after the app closes. Only LlmOnLan says it is there: a person in VS Code shows as
+a seat only ([below](#vs-code-and-other-programs-on-the-farm)).
 
 That count is also published against the slot count as `capacity: { slots, clients, seatsUsed }`, which
 is what lets both ends show occupancy: every farm card in the desktop client turns amber once a box is
@@ -1572,6 +1573,58 @@ checks), and the admin panel's own **token** gate, which is separate and unchang
 [message bus](#message-bus) checks the same password itself (MQTT, WebSocket and OSC each carry it their
 own way). This is a trusted-LAN convenience lock, not hardened auth: traffic is plain HTTP on your own
 network.
+
+## VS Code and other programs on the farm
+
+*Written 2027-01-01.* The farm speaks the OpenAI format, so a program that lets a person type a server's address can use its
+model without LlmOnLan. This is for a few people who already code in VS Code. For a class, take LOL Vibe: on a full farm it
+waits up to 15 minutes for a seat, and these programs give up much sooner.
+
+**What to give the person**
+
+| The program asks | Write |
+|---|---|
+| Address (*Base URL*) | `http://<farm>:4000/v1`, with the farm's own address. The port is `proxy.port` |
+| Key | `lol` on a farm with no password (any word is accepted); else the [farm password](#password-protecting-a-farm) |
+| Model | `assistant`, unless you [renamed it](#the-name-chats-use-and-the-name-people-see); `http://<farm>:4000/v1/models` lists what the farm serves |
+| Context | `200000` when the **Serving** card gives each person at least that much; else the card's own number |
+| Pictures | on, when the model reads them |
+
+**Cline** (an extension for VS Code, free, Apache 2.0). In its panel: *Bring my own API key* if it asks (its first page
+depends on a word from its maker's server), then *OpenAI Compatible*, then the values above. The person's steps are tutorial *Use the farm from VS Code, with Cline* in the client's **Docs**. To know
+before you give it:
+- **What was tried** (2027-01-01, [the study](../docs/research/CLINE_2027-01-01.md)): its command-line version 3.0.77, on two
+  farms that run Basalt, with Qwen4 35B-A3B and Muse Glimmer 1.5. Six small tasks, each done twice on each model, came right; one try was cut by
+  our own test guard and done again. It is slower than LOL Vibe: a little over two minutes a task, against about one. Ollama, llama.cpp, vLLM and
+  Strata were not tried with it. The panel in VS Code (4.1.30) was walked once, on Windows, with a stand-in for the farm.
+- **As installed, it reads and changes files, in the open folder or outside it, and opens web pages, without asking** (seen in
+  4.1.30 for a file of the folder, read in its program for the rest; its documentation says the contrary). The person clears *Edit files* and *Fetch web content* under
+  *Auto-approve*, and *Read files* if it matters. Commands wait for a yes. **The command-line version accepts everything by
+  itself:** it is not for students.
+- **Its future is not sure.** Its company [joins Replit](https://docs.cline.bot/joining-replit), no new account is given
+  since 16 December 2026, and no page found says who will maintain it. A farm needs no account, and the program goes on.
+- **What leaves the computer:** the command line asks `data.cline.bot` at each start, statistics off or not, with a number made
+  from the computer and nothing of the chat (measured). The extension asks three when it starts: that one, `api.cline.bot` and `models.dev` (measured).
+  A web page that Cline opens sees the person's computer. What it reads goes to the farm's model, like every message.
+
+**Claude Code in VS Code** works too, and [Anthropic does not support it](https://code.claude.com/docs/en/llm-gateway) on a farm. Its
+address is `http://<farm>:4000`, *without* `/v1`, and it needs a file of settings:
+[the page with the file](../docs/reports/2026-12-31-2012-claude-code-in-vs-code-on-a-farm.html). Its web search must be
+switched off, as that file does: on a farm it invents its results.
+
+**Seats.** One computer takes one seat, as with LlmOnLan, and holds it for 15 minutes after its last answer (*Free an idle seat after*).
+LlmOnLan and VS Code on the same computer share it. But inside its seat Cline can ask for several answers at once (three were
+measured, when it uses helpers), and each one is work for the graphics card.
+
+**When the farm is full** the gate answers 429, *"All N seats on this server are in use…"*, with the wait in `Retry-After`.
+Cline asks four times, then stops and shows that sentence. It obeys a wait only under a minute, so *since farm-v0.0.75* the gate gives it one more header,
+`retry-after-ms`, of 59 seconds at most: it asks for about **three minutes**, and takes a seat that frees meanwhile (measured with its command line). On an
+older farm it stops after 15 seconds. After that the person presses *Retry*. The same when the model is starting. Claude Code stops at once when
+the wait is long, and asks for almost six minutes when a seat is due in 30 seconds (measured). For a group that uses them, set **Free an idle seat after** to 1 or 2 minutes.
+
+**What you see in the panel,** in the **Clients** card: the computer's address among the *Generation seats*, and its answers in
+the counts. Not its name in the list: only LlmOnLan says it is there. So before you restart a farm, look at the seats too.
+One message that Cline could not send counts as four *turned away*.
 
 ## Message bus
 
@@ -2108,7 +2161,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   workshop, where an idle seat should not block the next person. A generation on a full
   farm gets a clear 429 ("All N seats on this server are in use…") instead of silently queueing behind idlers; its
   `Retry-After` is the seconds until the soonest idle seat frees (the whole idle window when every seat
-  is generating: none frees sooner).
+  is generating: none frees sooner). A program made with the AI SDK, as Cline is, also gets `retry-after-ms`, 59 seconds at
+  most ([why](#vs-code-and-other-programs-on-the-farm)).
   With a `proxy.masterKey`, the gate checks it **before** seating anyone: a missing or wrong key
   gets a 401 and no seat. The gate's own 401, 429 and 502 carry `Access-Control-Allow-Origin: *` (as
   LiteLLM's answers do) and expose `Retry-After`, so an agent page on another origin can read them.

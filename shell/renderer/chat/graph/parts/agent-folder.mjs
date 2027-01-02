@@ -3,6 +3,8 @@
 // Main chooses it in the system's own window, reads it and keeps its text (src/main/documents.ts), under the graph's id and the box's together. So the graph
 // holds the folder's NAME and nothing else (`settings.folder`, a label): a copy of it, or the same file on another computer, has the name and no folder, and
 // then the box says so and does not run. What decides is always main's answer, never the label.
+// "LOL Chat's notes and workspace" (step 4) is the same: a switch that main keeps for this box, and a mark in the graph (`settings.chat`). Only a run that a
+// person started looks there: what they wrote for themselves is not for a page, a chat, a schedule or a program.
 import { studioDoor } from '../../projects/bridge.mjs';
 import { createDocumentsBox } from '../../ui/documents-box.mjs';
 import { partFail } from './common.mjs';
@@ -23,20 +25,27 @@ function keyOf(app, partId) {
  * The folder of this box, for one run: null when it has none. Throws, in words, when the graph names one that was not chosen here: an answer that looks as if
  * the documents had been searched is worse than none.
  * Only a run that a person started looks through the folder again, which may send a changed file to the farm's reader. Every other one (a schedule, a device,
- * a page, a chat, a program) searches what was read before.
- * @param {any} input the run's input @returns {Promise<null | {ask: (what: string, args: any) => Promise<any>}>}
+ * a page, a chat, a program) searches what was read before, and never LOL Chat.
+ * @param {any} input the run's input @returns {Promise<null | {ask: (what: string, args: any) => Promise<any>, chat: '' | 'also' | 'only', note: string}>} `note`: what was not looked in, for the person
  */
 export async function folderFor(input) {
   const key = keyOf(input.app, input.part.id);
   const door = key ? studioDoor() : null;
   const had = door ? await door.documents('state', key) : null;
-  if (!door || !had || !had.ok || !had.folder) {
-    const name = String((input.part.settings && input.part.settings.folder) || '');
-    if (name) throw partFail(t('parts.agentNoFolder', { name }), 'part');
-    return null;
-  }
-  if (input.run && input.run.person === true) await door.documents('refresh', key);
-  return { ask: (what, args) => door.documents('ask', key, what, args) };
+  const settings = input.part.settings || {};
+  const folder = !!(had && had.ok && had.folder);
+  const name = String(settings.folder || '');
+  if (!folder && name) throw partFail(t('parts.agentNoFolder', { name }), 'part');
+  const person = !!(input.run && input.run.person === true);
+  const was = (had && had.ok && had.chat) || {};
+  let changed = !!was.changed;
+  if (settings.chat === true && !was.on && !changed) throw partFail(t('parts.agentNoChat'), 'part');
+  if (!door || !(folder || was.on || changed)) return null;
+  // Open WebUI may have changed since: main looks, and switches it off.
+  if (person && (folder || was.on)) { const r = await door.documents('refresh', key); changed = changed || !!(r && r.changed); }
+  const note = changed ? t('parts.agentChatNotNow', { why: t('documents.chatChanged') }) : was.on && !person ? t('parts.agentChatNotRun') : '';
+  if (note && !folder) throw partFail(changed ? note : t('parts.agentChatYou'), 'part');
+  return { ask: (what, args) => door.documents('ask', key, what, args, person), chat: note || !was.on ? '' : folder ? 'also' : 'only', note };
 }
 
 /**
@@ -59,11 +68,11 @@ export async function clearFolders(app) {
   const session = app.host.session;
   for (const g of [session.doc(), ...(session.history ? session.history() : [])]) hold(g);
   let n = 0;
-  for (const key of had.boxes) if (!held.has(key) && (await door.documents('forget', key)).ok) n += 1;
+  for (const key of had.boxes) if (!held.has(key) && (await door.documents('chat', key, false)).ok && (await door.documents('forget', key)).ok) n += 1;
   return n;
 }
 
-/** The row on the box's face: the folder's name, and the button that opens its sheet. @param {any} ctx the box's PartCtx @param {(name: string) => void} given what to write in the box: the folder's name, or '' */
+/** The row on the box's face: the folder's name, and the button that opens its sheet. @param {any} ctx the box's PartCtx @param {(to: {folder?: string, chat?: boolean}) => void} given what to write in the box: the folder's name, or '', and the mark of LOL Chat */
 export function folderRow(ctx, given) {
   const row = document.createElement('div');
   row.className = 'graph-board graph-docs';
@@ -83,18 +92,22 @@ export function folderRow(ctx, given) {
   row.append(line, note);
 
   const label = () => String((ctx.part.settings && ctx.part.settings.folder) || '');
+  const chat = () => !!(ctx.part.settings && ctx.part.settings.chat === true);
   /** What main has for this box; undefined until it answered. @type {any} */ let held;
   let gone = false;
   const paint = () => {
-    name.textContent = (held && held.name) || label() || t('parts.agentFolderNone');
+    const has = held || {};
+    name.textContent = [(has.folder && has.folder.name) || label(), (has.chat && has.chat.on) || chat() ? t('parts.agentChat') : ''].filter(Boolean).join(' + ') || t('parts.agentFolderNone');
     name.title = name.textContent || '';
-    note.hidden = held === undefined || !!held || !label();
+    const changed = !!(has.chat && has.chat.changed);
+    note.textContent = changed ? t('documents.chatChanged') : t('parts.agentFolderNotHere');
+    note.hidden = held === undefined || !((label() && !has.folder) || changed || (chat() && !(has.chat && has.chat.on)));
   };
   async function look() {
     const door = studioDoor();
     const r = door ? await door.documents('state', keyOf(ctx.app, ctx.part.id)) : null;
     if (gone) return;
-    held = r && r.ok ? r.folder : null;
+    held = r && r.ok ? r : null;
     paint();
   }
   btn.addEventListener('click', (e) => {
@@ -104,7 +117,8 @@ export function folderRow(ctx, given) {
     if (!door || !key) return;
     ctx.app.dialogs.popover(btn, (/** @type {HTMLElement} */ el) => {
       el.classList.add('graph-docs-pop');
-      const box = createDocumentsBox({ door, graph: { label, given: (to) => { given(to); void look(); } } });
+      el.tabIndex = -1; el.autofocus = true;   // the keys are the sheet's: Escape pressed on the button goes to the graph, which keeps it when a box is selected
+      const box = createDocumentsBox({ door, graph: { label, chat, given: (to) => { given(to); void look(); } } });
       // It grows once main has answered: kept inside the window.
       const grown = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
         const over = el.getBoundingClientRect().bottom + 6 - window.innerHeight;
@@ -116,13 +130,14 @@ export function folderRow(ctx, given) {
       box.toggle(key);
     });
   });
-  let was = label();
+  const marks = () => `${chat()} ${label()}`;
+  let was = marks();
   paint();
   void look();
   return {
     node: row,
     /** An undo may bring the label back: what main has is asked again. */
-    update() { if (label() !== was) { was = label(); void look(); } },
+    update() { if (marks() !== was) { was = marks(); void look(); } },
     destroy() { gone = true; },
   };
 }

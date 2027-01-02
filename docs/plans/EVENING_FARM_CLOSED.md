@@ -20,7 +20,7 @@ Read `http://127.0.0.1:41997/lol/self` first: no answer means closed. One part a
 | 1 | **Strata behind a real farm**, the card held to 7, 8 and 12 GB | It starts, answers, gives the card back, and leaves no word of a chat on the disk: the first privacy sentence | yes |
 | 2 | **General, Code, Fast**, one press each | Each button ends on a farm that answers with its model. The first press also downloads and sets up Basalt (98 MB): the button broken in farm v0.0.68 to v0.0.72 | yes |
 | 3 | **A film made inside LOL Motion**, with the new film library | The memory and the time of a real one. For the client's v0.2.38, not for the farm | no |
-| 4 | Nano and Glimmer on Strata and on Ollama ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) step 2) | Whether General and Code can be offered on a card that isn't a Blackwell | no. **Ready for Strata since 2027-01-01** (4, below); for Ollama, no script is written |
+| 4 | Nano and Glimmer on Strata and on Ollama ([STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) step 2) | Whether General and Code can be offered on a card that isn't a Blackwell | no. **Done for Strata, the night of 2027-01-02** (RESULTS, *Strata 0.2.49*); for Ollama, no script is written |
 
 `S` is the session's scratch folder; `F:/lol-evening` is a new folder that the script makes and removes.
 

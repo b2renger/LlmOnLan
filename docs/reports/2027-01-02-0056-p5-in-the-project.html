@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>p5.js in LOL Vibe: in the project, and checked</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 00:56 · <a href="index.html">all the reports</a></p>
+<h1>p5.js in LOL Vibe: in the project, and checked</h1>
+<p class="lead">A p5.js sketch made by LOL Vibe now has its own copy of p5: it works without the internet, and LlmOnLan looks at it after each reply. A sketch that loads p5 from a site was never checked. With p5 in the project, the check names 16 of 18 wrong sketches with their line, and says nothing of 70 right ones. It goes out with v0.2.39.</p>
+</header>
+<main>
+<figure><img src="assets/2027-01-02/p5-tree.webp" alt="LOL Vibe's Preview: a green tree on a dark ground, with a slider for the angle of its branches"><figcaption>One of the ten sketches, as Muse Glimmer 1.5 wrote it at the first request, in the client’s Preview.</figcaption></figure>
+<h2>What a person does</h2>
+<p>They ask for a sketch with p5, and press nothing. The file of p5 comes into the project by itself, and <b>Export as an app</b> and <b>Share on the LAN</b> take it with them. Tutorial 30 has an example.</p>
+<p>When a drawing does not show because its place is not a number, a line under the reply says so, with <b>Try to fix the errors</b>. The browser itself says nothing of that fault.</p>
+<figure><img src="assets/2027-01-02/p5-no-ball.webp" alt="A reply, the line: a drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 26), and a Preview with an empty dark canvas"><figcaption>A real sketch of 1 January, with no ball. The reply beside it is a scripted one, for the picture.</figcaption></figure>
+<h2>Before and after</h2>
+<table>
+<tr><th>Ten new sketches, asked once each way</th><th class="num">Before</th><th class="num">Now</th></tr>
+<tr><td>Qwen4: pages with their own p5</td><td class="num">0 of 10</td><td class="num"><b>10 of 10</b></td></tr>
+<tr><td>Qwen4: right when played</td><td class="num">9 of 10</td><td class="num">9 of 10</td></tr>
+<tr><td>Muse Glimmer 1.5: pages with their own p5</td><td class="num">0 of 10</td><td class="num"><b>10 of 10</b></td></tr>
+<tr><td>Muse Glimmer 1.5: right when played</td><td class="num">8 of 10</td><td class="num">10 of 10</td></tr>
+</table>
+<p>Each page was judged from its pictures before I knew which way it was made. One wrong page before or after is within chance: the gain is the copy and the check, not better sketches.</p>
+<table>
+<tr><th>What the check names, over 88 ball sketches of 1 January</th><th class="num">p5 from a site</th><th class="num">p5 in the project, the old check</th><th class="num">and the new one</th></tr>
+<tr><td>18 wrong sketches</td><td class="num">not checked</td><td class="num">11</td><td class="num"><b>16</b></td></tr>
+<tr><td>70 right ones</td><td class="num">not checked</td><td class="num">0</td><td class="num"><b>0</b></td></tr>
+<tr><td>483 other pages with a 2D drawing (films, games, older sketches): the new line</td><td class="num">–</td><td class="num">–</td><td class="num"><b>0</b></td></tr>
+</table>
+<p>The two that stay silent are a ball at the wrong speed and a ball that leaves the canvas: a person sees them.</p>
+<h2>What was chosen</h2>
+<ul>
+<li><b>One line in the agent’s first words, not a skill.</b> The line costs 86 tokens in every conversation. A skill costs 121, and 463 more when it is read.</li>
+<li><b>A page that already loads p5 from a site is left as it is</b> (6 tries of 6). Ask the agent to make it work without the internet, and it takes the project’s copy.</li>
+<li><b>The sentence says “a position or a size”</b>, where the plan said “a position”: a circle’s radius can be the value that is missing.</li>
+</ul>
+<h2>What it does not do</h2>
+<ul>
+<li>A page that still loads p5 from a site is still not checked, and the line under the reply says so.</li>
+<li>p5.sound is not there, and no picture, font or sound comes with p5.</li>
+<li>A 3D drawing with a wrong value is not seen, nor a fault that comes after four seconds or after a click.</li>
+<li>Not tried: Mistral 5 Nano, a Mac. Nothing new leaves the computer.</li>
+</ul>
+<p>The figures: <a href="../spike/RESULTS.md">RESULTS</a>, <i>p5.js in a LOL Vibe project</i>. The plan: <a href="../plans/VIBE_P5_PLAN.md">VIBE_P5_PLAN</a>.</p>
+</main>
+</body>
+</html>

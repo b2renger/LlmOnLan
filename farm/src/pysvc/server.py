@@ -127,7 +127,8 @@ _SPACES = dict.fromkeys((0xA0, 0x2007, 0x2009, 0x202F), " ")
 
 
 def _page(content, page, source, engine):
-    return {"page_content": (content or "").translate(_SPACES), "metadata": {"page": page, "source": source, "engine": engine}}
+    # A soft hyphen is where a word was cut at the end of a line (a layout program writes one): the word is made whole.
+    return {"page_content": re.sub(r"\u00ad\s*", "", content or "").translate(_SPACES), "metadata": {"page": page, "source": source, "engine": engine}}
 
 
 def _ext(filename, content_type):
@@ -142,13 +143,41 @@ def _read_text(path):
         return f.read().decode("utf-8", errors="replace")
 
 
+def _elements(s, names, write):
+    """s with each element of these names as write(name, what is inside) gives it. One pass: a tag opened a thousand times
+    and never closed is looked for once, not a thousand times to the end of the page."""
+    marks = [(*m.span(), m[1], m[2].lower()) for m in re.finditer(rf"(?i)<(/?)({names})\b[^<>]*>", s)]
+    last = {name: start for start, _, closing, name in marks if closing}
+    out, at, opened = [], 0, None
+    for start, end, closing, name in marks:
+        if opened is None and not closing and last.get(name, -1) > start:
+            opened = start, end, name
+        elif opened and closing and name == opened[2]:
+            out += [s[at:opened[0]], write(name, s[opened[1]:start])]
+            at, opened = end, None
+    return "".join([*out, s[at:]])
+
+
+def _no_tags(s):
+    end = s.rfind(">") + 1   # after it no tag is closed
+    return re.sub(r"<[^>]+>", " ", s[:end]) + s[end:]
+
+
 def _strip_html(s):
-    s = re.sub(r"(?is)<(script|style).*?</\1>", " ", s)
-    s = re.sub(r"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>",
-               lambda m: f"\n\n{'#' * int(m[1])} {' '.join(re.sub(r'(?s)<[^>]+>', ' ', m[2]).split())}\n", s)
-    s = html.unescape(re.sub(r"(?s)<[^>]+>", " ", s)).replace("\xa0", " ")
+    s = _elements(s, "script|style", lambda name, inside: " ")
+    s = _elements(s, "h[1-6]", lambda name, inside: f"\n\n{'#' * int(name[1])} {' '.join(_no_tags(inside).split())}\n")
+    s = html.unescape(_no_tags(s)).replace("\xa0", " ")
     s = re.sub(r"[ \t]{2,}", " ", s)
     return s.strip()
+
+
+def _or_nothing(what, read, nothing):
+    """A part of a file that is not as it should be costs that part, never the document. The log gets the fault's type: its words can be the person's."""
+    try:
+        return read()
+    except Exception as e:
+        print(f"{what} could not be read ({type(e).__name__}); the rest is kept", flush=True)
+        return nothing
 
 
 def _word_tag(e):
@@ -168,7 +197,7 @@ def _word_text(el, notes):
         elif tag == "noBreakHyphen":
             out += "-"
         elif tag in ("footnoteReference", "endnoteReference"):
-            note = notes.get((tag[:-9], e.get(e.tag.rsplit("}", 1)[0] + "}id")))
+            note = notes.pop((tag[:-9], e.get(e.tag.rsplit("}", 1)[0] + "}id")), "")   # once: a file can call one note a thousand times
             out += f" (note : {note})" if note else ""
         elif tag not in ("pPr", "rPr", "sdtPr", "moveFrom", "txbxContent", "Fallback"):
             out += _word_text(e, notes)
@@ -193,10 +222,33 @@ def _word_blocks(el):
             yield tag, e
             for box in _word_boxes(e) if tag == "p" else ():
                 yield from _word_blocks(box)
-        # A table of contents repeats the headings with the numbers of pages that are not in the text: left out.
+        # A table of contents repeats the headings with the numbers of pages that are not in the text: left out (the control that
+        # says it is one, not one that holds a whole document and its table of contents).
         elif tag in ("sdt", "sdtContent", "ins", "customXml") and not any(
-                _word_tag(g) == "docPartGallery" and "Table of Contents" in g.attrib.values() for g in e.iter()):
+                _word_tag(g) == "docPartGallery" and "Table of Contents" in g.attrib.values()
+                for own in e if _word_tag(own) == "sdtPr" for g in own.iter()):
             yield from _word_blocks(e)
+
+
+def _word_cells(table):
+    """A cell or a row that is itself a form's field is put back in its place: python-docx doesn't see it."""
+    for e in reversed(list(table.iter())):
+        if _word_tag(e) == "sdtContent" and any(_word_tag(x) in ("tc", "tr") for x in e):
+            field = e.getparent()
+            for x in list(e):
+                field.addprevious(x)
+            field.getparent().remove(field)
+
+
+def _word_lines(el):
+    """The paragraphs of a cell, those of a table inside it too."""
+    for tag, e in _word_blocks(el):
+        if tag == "p":
+            yield e
+        else:
+            for row in e:
+                for cell in row:
+                    yield from _word_lines(cell)
 
 
 def _word_notes(part):
@@ -216,14 +268,15 @@ def _word_notes(part):
 def _extract_docx(path):
     import docx  # python-docx
     d = docx.Document(path)
-    notes = _word_notes(d.part)
+    notes = _or_nothing("the notes of a Word file", lambda: _word_notes(d.part), {})
     parts = []
     for tag, e in _word_blocks(d.element.body):
         if tag == "p":
             parts.append(_word_text(e, notes).strip())
             continue
+        _word_cells(e)
         for row in docx.table.Table(e, d).rows:
-            cells = ["\n".join(filter(None, (_word_text(x, notes).strip() for k, x in _word_blocks(c._tc) if k == "p"))) for c in row.cells]
+            cells = ["\n".join(filter(None, (_word_text(x, notes).strip() for x in _word_lines(c._tc)))) for c in row.cells]
             if any(cells):
                 parts.append(" | ".join(cells))
     return "\n".join(filter(None, parts))
@@ -265,7 +318,7 @@ def _shape_lines(shapes):
         for e in shape._element.iter("{http://schemas.openxmlformats.org/drawingml/2006/diagram}relIds"):
             rid = e.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}dm")
             if rid in shape.part.rels:
-                yield from _smartart(shape.part.related_part(rid).blob)
+                yield from _or_nothing("a SmartArt", lambda: _smartart(shape.part.related_part(rid).blob), [])
 
 
 def _extract_pptx(path):
@@ -284,24 +337,28 @@ def _extract_pptx(path):
 SHEET_PART = 900
 
 
-def _sheet(rows):
-    """A sheet's rows as lines. When its columns have names it is a Markdown table, the names said again at the head of each part."""
+def _sheet(rows, n=None):
+    """A sheet's rows as lines. When its columns have names (row n, when it is known) it is a Markdown table, the names said again at the head of each part."""
     cells = [["" if v is None else str(v).removesuffix(" 00:00:00").strip() for v in r] for r in rows]   # a date is stored with a midnight
     full = [sum(map(bool, r)) for r in cells]
     wide = max((i + 1 for r in cells for i, c in enumerate(r) if c), default=0)
     # The names: the first line about as full as the fullest (a title above has one cell), mostly words, none said again in its column.
-    n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
+    if n is None:
+        n = next((i for i, f in enumerate(full[:10]) if f > 1 and f >= 0.7 * max(full)), None)
     if n is None or n + 1 == len(rows) or 2 * sum(isinstance(v, str) for v in rows[n]) <= full[n] \
             or any(a and a == b for r in cells[n + 1:] for a, b in zip(cells[n], r)):
         return "\n".join(" | ".join(r[:wide]) for r in cells)
     line = lambda r: "| " + " | ".join(c.replace("|", "\\|").replace("\n", "<br>") for c in r[:wide]) + " |"
     head = line(cells[n]) + "\n" + "|---" * wide + "|"
-    parts = [head]
+    parts, size = [[head]], len(head)
     for row in map(line, cells[n + 1:]):
-        if len(parts[-1]) + len(row) > SHEET_PART and parts[-1] != head and len(head) <= SHEET_PART // 2:
-            parts.append(head)
-        parts[-1] += "\n" + row
-    return "\n".join([*(" | ".join(filter(None, r)) for r in cells[:n]), "", "\n\n".join(parts)])
+        # Long names are said again less often: they never take more than half of the text.
+        if size + len(row) > max(SHEET_PART, 2 * len(head)) and len(parts[-1]) > 1:
+            parts.append([head])
+            size = len(head)
+        parts[-1].append(row)
+        size += len(row) + 1
+    return "\n".join([*(" | ".join(filter(None, r)) for r in cells[:n]), "", "\n\n".join(map("\n".join, parts))])
 
 
 def _extract_xlsx(path):
@@ -310,7 +367,13 @@ def _extract_xlsx(path):
     parts = []
     for ws in wb.worksheets:
         parts.append(f"# {ws.title}")
-        parts.append(_sheet([r for r in ws.iter_rows(values_only=True) if any(v is not None and str(v).strip() for v in r)]))
+        # Only the cells with something in them, and the columns that have one: a cell far on the right (Excel has 16,384 columns) costs itself.
+        rows = [r for r in ({i: v for i, v in enumerate(r) if v is not None and str(v).strip()} for r in ws.iter_rows(values_only=True)) if r]
+        used = sorted({i for r in rows for i in r})
+        if len(used) * len(rows) > max(1_000_000, 20 * sum(map(len, rows))):   # almost all blanks: they aren't written
+            parts.append("\n".join(" | ".join(str(v).strip() for v in r.values()) for r in rows))
+        else:
+            parts.append(_sheet([[r.get(i) for i in used] for r in rows]))
     wb.close()
     return "\n".join(parts)
 
@@ -358,32 +421,155 @@ def _render_page(page, workdir, i):
 os.environ.setdefault("PYMUPDF_SUGGEST_LAYOUT_ANALYZER", "0")   # its advertisement for another package, at the first table searched
 
 
-def _pdf_text(page):
-    """A page's text, each table drawn on it written as rows. Left as it is: a frame around a text, mostly empty, and a table
-    where a line of the page runs over two cells. The cells are made of the page's own lines: nothing is lost."""
-    text, tables = page.get_text("text").strip(), []
-    try:
-        with _tables_turn:
-            tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count] if text else []
-    except Exception as e:   # costs the page its tables, never the document its text
-        print(f"page {page.number + 1}: the search for tables failed ({e}); its text is kept", flush=True)
-    lines = [(pymupdf.Rect(l["bbox"]) * page.rotation_matrix, "".join(s["text"] for s in l["spans"]),
-              all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip()))
-             for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for l in b.get("lines", [])] if tables else []
-    if "\n".join(l[1] for l in lines).strip() != text:   # no table, or a script (Arabic) whose lines lose a sign here
-        return text
-    for t in tables:
-        cells = [[[k for k, (b, _, _) in enumerate(lines) if c and c[0] - 3 < b.x0 and b.x1 < c[2] + 3 and c[1] <= (b.y0 + b.y1) / 2 < c[3]]
-                  for c in row.cells] for row in t.rows]
-        mine, box = sorted(k for row in cells for c in row for k in c), pymupdf.Rect(t.bbox)
-        rows = [[" ".join(" ".join(lines[k][1] for k in c).split()) for c in row] for row in cells]
-        if mine != [k for k, (b, _, _) in enumerate(lines) if (b.tl + b.br) / 2 in box] or 2 * sum(bool(c) for r in rows for c in r) < t.row_count * t.col_count:
+_RAISED = str.maketrans("0123456789+-−–", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁻")
+
+
+def _raise(s):
+    """A raised number keeps its height: "3 h 30¹", the call of a note, was read "3 h 301"."""
+    raised = s["flags"] & pymupdf.TEXT_FONT_SUPERSCRIPT and re.fullmatch(r"[\d,+−–-]+\s*", s["text"])
+    return s["text"].translate(_RAISED) if raised else s["text"]
+
+
+# A page is searched for its tables when its drawings have at most this many strokes along the page, and crossings between them: the
+# search compares each with every other. Within the limits a real page took 2.5 s at most (a table of 72 rows and 40 columns), one made
+# to be slow 4.4 s; above them a map of 10,000 houses took 11 s, 2,400 small squares 6 s. Measured on 88 public PDFs (1,391 pages, 2027-01-01):
+# at most 599 and 1,325, 748 where there is a table. Lost: a table on a page that is also such a drawing; its text is kept, line by line.
+STROKES, CROSSINGS = 2000, 3000
+DRAWING_BYTES = 1_000_000   # a page longer than this isn't even counted (the longest real one: 428,448; 500,000 houses take 2 s and 744 MB to list)
+PAGE_CHARS = 30_000         # nor searched one with more text than this (the fullest real one: 7,388): each character is listed for the search
+TABLES_SECONDS = 60         # the reading of one document, tables and all: 200 pages like the slowest real one (0.25 s) take 50 s; the pages after it are read without
+
+
+def _is_drawing(page):
+    """Is this page too much of a drawing (a map, a façade, graph paper) to be searched for tables?"""
+    doc = page.parent
+    if sum(len(doc.xref_stream(x) or b"") for x in {*page.get_contents(), *(x[0] for x in doc.get_page_xobjects(page.number))}) > DRAWING_BYTES:
+        return True
+    strokes, down, across = 0, {}, {}   # by the line they are on, 3 points wide as in the search
+    for p in page.get_cdrawings():
+        along = False
+        for kind, *at in p.get("items", ()):
+            if kind == "re":
+                x0, y0, x1, y1 = at[0]
+                sides = ((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))
+            elif kind == "qu":
+                ul, ur, ll, lr = at[0]
+                sides = (ul, ur), (ur, lr), (lr, ll), (ll, ul)
+            else:
+                sides = (at,) if kind == "l" else ()
+            for (x0, y0), (x1, y1) in sides:
+                for lines, a, b, c, d in ((down, x0, x1, y0, y1), (across, y0, y1, x0, x1)):
+                    if abs(a - b) <= 3:
+                        along = True
+                        lines.setdefault(round(a / 3), []).append((min(c, d), max(c, d)))
+        strokes += not along   # a shape with none costs the search as much as one
+    for lines in (down, across):
+        for at, pieces in lines.items():   # the pieces of one stroke are one
+            whole = []
+            for a, b in sorted(pieces):
+                if whole and a <= whole[-1][1] + 3:
+                    whole[-1][1] = max(b, whole[-1][1])
+                else:
+                    whole.append([a, b])
+            lines[at] = whole
+            strokes += len(whole)
+    return strokes > STROKES or CROSSINGS < sum(
+        top - 3 <= 3 * y <= bottom + 3 and left - 3 <= 3 * x <= right + 3
+        for x, tall in down.items() for top, bottom in tall for y, wide in across.items() for left, right in wide)
+
+
+def _cut(line, cells):
+    """A line of the page that runs over several cells, cut where they meet. Only where its words stand clearly further apart
+    than inside the cells: in a sentence that runs over a frame they don't, and it stays whole."""
+    _, _, y, height, text, bold, words = line
+    at = [next((i for i, c in enumerate(cells) if c[0] <= (x0 + x1) / 2 <= c[2]), None) for x0, x1, _ in words]
+    gaps = [(b[0] - a[1], i != j) for a, b, i, j in zip(words, words[1:], at, at[1:])]
+    if None in at or "".join(w for _, _, w in words) != "".join(text.split()) \
+            or min((g for g, over in gaps if over), default=0) < 1.5 * max((g for g, over in gaps if not over), default=height / 4):
+        return [line]
+    parts = []
+    for (x0, x1, w), i, before in zip(words, at, [None, *at]):
+        if i != before:
+            parts.append((x0, x1, y, height, w, bold, ()))
+        else:
+            parts[-1] = (parts[-1][0], x1, y, height, parts[-1][4] + " " + w, bold, ())
+    return parts
+
+
+def _table(t, lines):
+    """The page's lines with this table's put together as rows, its cells made of those lines: nothing is lost. None when it isn't
+    a table, and its text stays as it is."""
+    left, top, right, bottom = t.bbox
+    rows = [[[] for _ in row.cells] for row in t.rows]
+    cells = [(r, i, c) for r, row in enumerate(t.rows) for i, c in enumerate(row.cells) if c]
+    levels = {}   # the cells at a height
+    out, first = [], None
+    for l in lines:
+        x0, x1, y = l[:3]
+        if not (left <= (x0 + x1) / 2 <= right and top <= y <= bottom):
+            out.append(l)
             continue
-        # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
-        names = all(len(c) < 100 for c in rows[0]) and (all(lines[k][2] for c in cells[0] for k in c) or not rows[0][0] and all(rows[0][1:]))
-        table = _sheet(rows).strip() if names else "\n".join(" | ".join(r) for r in rows if any(r))
-        lines = [(l[0], f"\n{table}\n", False) if k == mine[0] else l for k, l in enumerate(lines) if k not in mine[1:]]
-    return "\n".join(l[1] for l in lines).strip()
+        if first is None:
+            first = len(out)
+            out.append(None)
+        if y not in levels:
+            levels[y] = [(r, i, c) for r, i, c in cells if c[1] <= y < c[3]]
+        level = levels[y]
+        home = lambda p: [rows[r][i] for r, i, c in level if c[0] - 3 < p[0] and p[1] < c[2] + 3]
+        for p in [l] if home(l) else _cut(l, [c for _, _, c in level]):
+            if len(home(p)) != 1:   # a sentence of the page runs over two cells
+                return None
+            home(p)[0].append(p)
+    number = lambda l: bool(re.fullmatch(r"[-–−+\s]*\d[\d\s.,%]*", l[4]))
+    if any(len(c) > 1 and all(map(number, c)) for row in rows for c in row):   # rows that no line shows
+        return None
+    said = [[" ".join(" ".join(l[4] for l in c).split()) for c in row] for row in rows]
+    used = [i for i, c in enumerate(zip(*said)) if any(c)]   # the others are the white beside a coloured table
+    said = [[r[i] for i in used] for r in said if any(r)]
+    # A frame around a text: one column, or mostly empty.
+    if min(len(said), len(used)) < 2 or 2 * sum(bool(c) for r in said for c in r) < t.row_count * (used[-1] + 1 - used[0]):
+        return None
+    # Two lists side by side: each has its own lines, out of step with the other's.
+    begins = [[bool(row.cells[i]) for i in used] for row in t.rows]
+    if len(used) == 2 and sum(sorted(pair) == [[False, True], [True, False]] for pair in zip(begins, begins[1:])) > 2:
+        return None
+    # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
+    bold = all(l[5] for c in next(filter(any, rows)) for l in c) and any(map(str.isalpha, "".join(said[0])))
+    names = all(len(c) < 100 for c in said[0]) and (bold or not said[0][0] and all(said[0][1:]))
+    if names:   # an empty cell says so: between two bars, a model counts them wrong. One merged with its neighbour, or with the page before, stays empty.
+        there = [[bool(row.cells[i]) for i in used] for row, c in zip(t.rows, rows) if any(c)]
+        said[1:] = [[c or "–" * b for c, b in zip(*r)] for r in zip(said[1:], there[1:])]
+    table = _sheet(said, 0).strip() if names else "\n".join(map(" | ".join, said))
+    out[first] = (left, right, top, 0, f"\n{table}\n", False, ())
+    return out
+
+
+def _pdf_text(page, search=True):
+    """A page's text, each table drawn on it written as rows."""
+    text = page.get_text("text").strip()
+    written = lambda l, span=lambda s: s["text"]: "".join(map(span, l["spans"])).rstrip("\n")   # a line cut by hand in a layout program ends twice
+    raw = [((b["number"], n), l) for b in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"] for n, l in enumerate(b.get("lines", [])) if written(l)]
+    if "\n".join(written(l) for _, l in raw).strip() != text:   # a script (Arabic) whose lines lose a sign here
+        return text
+    turn, tables, words = page.rotation_matrix, [], {}
+    try:
+        # A page both turned and cropped is not searched: the search undoes the crop, and the picture of the page would show what was cut off.
+        if search and 0 < len(text) <= PAGE_CHARS and not (page.rotation and page.cropbox != page.mediabox) and not _is_drawing(page):
+            with _tables_turn:
+                tables = [t for t in page.find_tables().tables if t.row_count > 1 < t.col_count]
+        for x0, y0, x1, y1, word, block, line, _ in page.get_text("words", flags=pymupdf.TEXTFLAGS_TEXT) if tables else ():
+            box = pymupdf.Rect(x0, y0, x1, y1) * turn
+            words.setdefault((block, line), []).append((box.x0, box.x1, word))
+    except Exception as e:   # costs the page its tables, never the document its text
+        print(f"page {page.number + 1}: the search for tables failed ({type(e).__name__}); its text is kept", flush=True)
+    lines = []
+    for key, l in raw:
+        box = pymupdf.Rect(l["bbox"]) * turn
+        lines.append((box.x0, box.x1, (box.y0 + box.y1) / 2, box.height, written(l, _raise),
+                      all(s["flags"] & pymupdf.TEXT_FONT_BOLD for s in l["spans"] if s["text"].strip()), words.get(key, ())))
+    for t in tables:
+        lines = _or_nothing("a table", lambda: _table(t, lines), None) or lines
+    return "\n".join(l[4] for l in lines).strip()
 
 
 def _extract_pdf(src, filename, workdir, stop=None):
@@ -394,7 +580,7 @@ def _extract_pdf(src, filename, workdir, stop=None):
     client has gone: the next page is not read, so one abandoned PDF stops
     holding the shared GPU (plans ▸ Next 2)."""
     doc = pymupdf.open(src)
-    out = []
+    out, spent = [], 0
     try:
         # Multi-page docs get a "[Page N]" header on every page's content: it makes
         # per-page coverage VISIBLE in OWUI's extracted-text preview, and it lets a
@@ -407,7 +593,12 @@ def _extract_pdf(src, filename, workdir, stop=None):
                 print(f"document: the client left; stopped after {i} of {doc.page_count} page(s)", flush=True)
                 raise HTTPException(status_code=499, detail="The client closed the request; extraction stopped.")
             page = doc[i]
-            text = _pdf_text(page)
+            # thread_time: this document's own work, not its wait for another's
+            began, search = time.thread_time(), spent < TABLES_SECONDS
+            text = _pdf_text(page, search)
+            spent += time.thread_time() - began
+            if search and spent >= TABLES_SECONDS:
+                print(f"document: its tables took {TABLES_SECONDS} s to look for; the pages after page {i + 1} are read without", flush=True)
             if OCR_PDF_ENGINE == "text":
                 mode = "text"
             elif OCR_PDF_ENGINE == "vision":

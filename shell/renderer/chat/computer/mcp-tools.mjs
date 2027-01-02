@@ -97,7 +97,7 @@ function boxTypes(comp) {
   });
 }
 
-const LEFT_NOTE = 'left for a person to set in the Computer (only a person chooses where a box reads from, which web hosts an agent may read, which folder of documents it looks in, a USB board, Listen, and which home devices a box reads or switches)';
+const LEFT_NOTE = 'left for a person to set in the Computer (only a person chooses where a box reads from, which web hosts an agent may read, which folder of documents it looks in, the notes and workspace of LOL Chat, a USB board, Listen, and which home devices a box reads or switches)';
 /** What a model is told when it asks to run a Converse box. */
 export const CONVERSE_NOTE = 'A conversation is started by a person, with ● Start on the box: only a person opens the microphone.';
 /** What a model is told about a graph that came from a file and that no person looked at yet. */

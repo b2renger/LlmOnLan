@@ -296,7 +296,7 @@ export function onPageCheck(turnId, fn) {
  * PURE: what goes under the reply from a page check (main's pageCheck.ts), or null when there is nothing to say.
  * `fix` is the message "Try to fix the errors" sends, or null when there is nothing to fix (a page loading code from
  * the internet was not checked; a page that only reaches outside ran clean).
- * @param {{errors?: string[], outside?: string|null, reached?: boolean, reachedHosts?: string[], stalled?: boolean}|null|undefined} c
+ * @param {{errors?: string[], outside?: string|null, reached?: boolean, reachedHosts?: string[], stalled?: boolean, no3d?: boolean, lost?: {at: string, moved: boolean}}|null|undefined} c
  * @returns {{note: string, fix: string|null}|null}
  */
 export function pageNote(c) {
@@ -305,6 +305,11 @@ export function pageNote(c) {
   if (c.no3d) return { note: t('agent.pageNo3d'), fix: null };
   const errors = (c.errors || []).slice();
   if (c.stalled) errors.push(t('agent.pageStalled'));
+  // Last: after an error of the code, a value that is not a number is often what came of it.
+  if (c.lost) {
+    const [, file, line] = /^(.*):(\d+)$/.exec(c.lost.at || '') || [];
+    errors.push((c.lost.moved ? t('agent.pageLostMove') : t('agent.pageLost')) + (file ? t('agent.pageLostAt', { file, line }) : '.'));
+  }
   // Named when the check said where (a reply saved before 2026-12-09 has no hosts: the general sentence).
   const hosts = Array.isArray(c.reachedHosts) ? c.reachedHosts.filter((h) => typeof h === 'string' && h) : [];
   const reached = hosts.length ? t('agent.pageReachedFrom', { hosts: hosts.join(', ') }) : t('agent.pageReached');

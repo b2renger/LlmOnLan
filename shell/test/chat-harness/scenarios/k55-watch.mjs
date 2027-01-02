@@ -617,6 +617,7 @@ export default [
                 await h.waitFor((s) => (document.querySelector(s).disabled ? true : null), { timeout: 10000, args: [start] });
                 h.eq((await face(h, id)).about, '“A face” is not available in this version of LlmOnLan. Choose something else to look for.', 'the face says it');
                 await h.screenshot('k55-not-available');
+                h.eq(await h.eval((q) => [...document.querySelector(q).options].filter((o) => !o.hidden).map((o) => o.value).join(), at(id, 'select')), 'hands,body,face,objects', 'printed tags and a picture of one’s own are not offered without their file');
                 await h.input.click(start);
                 await sleep(500);
                 h.eq({ asked: srv.asked, cameras: await tracks(h), state: (await face(h, id)).state }, { asked: [], cameras: [], state: 'Camera off' }, 'a press on it does nothing');

@@ -19,8 +19,9 @@ const sum = (/** @type {Buffer} */ b) => crypto.createHash('sha256').update(b).d
 export default (test) => {
   // This list is a second copy ON PURPOSE. MediaPipe 1.0.0 and later send use figures to Google: a version that moves in
   // senses.ts must fail here, and be read about, before it is written here.
-  // Only the face's model may be left out of a version: its job then says it is not available (k55-watch-says-what-went-wrong).
-  const FACE = 'face_landmarker.task';
+  // Only these may be left out of a version. Without the face's model its job says that it is not available
+  // (k55-watch-says-what-went-wrong); without OpenCV its two jobs are not in the box's list.
+  const FACE = 'face_landmarker.task', OPENCV = 'opencv-4.14.0.js', SPARE = [FACE, OPENCV];
   test('MediaPipe is 0.10.35, byte for byte, and so is every other file', () => {
     const pinned = /** @type {Record<string, string>} */ ({
       'mediapipe-0.10.35.cjs': '137566 7fba4f9807297e229371318df577e96fc9f1b3d93e79075e3798ade2fc790c9e',
@@ -32,8 +33,9 @@ export default (test) => {
       'onnxruntime-web-1.31.1.mjs': '122491 c90275ffcd0e74e8929f527840ce9339399bfd45f11a74887e4b81a893907b70',
       'onnxruntime-web-1.31.1.wasm': '28747738 ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec',
       'LibreYOLO26n.onnx': '13712111 a2e0e72d6fe05326c1e897703a0a8e1fa2b21d052cc5434cef84924406db70c4',
+      'opencv-4.14.0.js': '11059007 840050731ee0e3d8783f85226dae3e66a42ad8698d270b87072b6acdf69c2aca',
     });
-    if (!SENSES[FACE]) delete pinned[FACE];
+    for (const name of SPARE) if (!SENSES[name]) delete pinned[name];
     assert.deepEqual(Object.fromEntries(Object.entries(SENSES).map(([n, f]) => [n, `${f.bytes} ${f.sha256}`])), pinned);
   });
 
@@ -46,8 +48,9 @@ export default (test) => {
   });
 
   test('every file a job needs has a sum, and every file is some job\'s', () => {
-    assert.deepEqual([...new Set(Object.values(EYE_FILES).flat())].filter((n) => n !== FACE || SENSES[n]).sort(), Object.keys(SENSES).sort());
+    assert.deepEqual([...new Set(Object.values(EYE_FILES).flat())].filter((n) => !SPARE.includes(n) || SENSES[n]).sort(), Object.keys(SENSES).sort());
     assert.deepEqual(Object.entries(EYE_FILES).filter(([, names]) => names.includes(FACE)).map(([job]) => job), ['face'], 'no other job needs the face\'s model');
+    assert.deepEqual(Object.entries(EYE_FILES).filter(([, names]) => names.includes(OPENCV)).map(([job]) => job), ['tags', 'picture'], 'no other job needs OpenCV');
   });
 
   test('no face "blendshapes" are asked for: they are what emotions are read from', () => {

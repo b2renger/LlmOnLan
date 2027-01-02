@@ -73,6 +73,9 @@ file stays the whole list.
 
 ## 1. Now
 
+**For v0.2.39: p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), approved by the owner 2027-01-01, 21:59). Step 1, the project's own copy, is built: 10 pages of 10 use it with Qwen4, 10 of 10 with Muse Glimmer.
+Step 2, the check that says when a drawing is given a value that is not a number, is built too: the five silent sketches are named, and nothing is said of 553 other pages.
+
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    0. **[FILM_CRAFT_PLAN](FILM_CRAFT_PLAN.md), asked by the owner on 2026-12-31 (01:50) and first in line:** a person annotates each shot of a film; then films nearer to fframes' showcase: the camera, the twelve principles of animation and shaders inside the
       film library (a storyboard written before the code was tried on 2026-12-31 and set aside). For the releases after v0.2.37. Added by the owner on 2026-12-31 (14:40): three typefaces for each kind of letters, and the simple people in every style: both **released in v0.2.38**, with the notes on the shots and the style *Matter and light*.
@@ -97,10 +100,10 @@ file stays the whole list.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **The release of Saturday 2 January: client v0.2.39 and farm v0.0.75** (the owner, 2027-01-01 21:59: *"put as many things (tested) in the release as you can … before sunday"*; [DECISIONS](../sessions/DECISIONS.md)). Everything joins `main`; it is **frozen at 12:00 that day**, and every check then runs on that exact commit.
-   1. **In `main` already:** what v0.2.39 was on 1 January (tutorials 63 to 71, all its corrections), what was called v0.2.40 (an arrow, a circle and a title that shines in the seven drawn styles; a hand; *Share on the LAN* at a fixed address; the words for the Unreal Editor's *Instructions*; four vision graphs; *Export as an app…*; Muse Glimmer asked in words), and the farm's part (Word, Excel, PowerPoint and PDF tables read; three models for Strata; Glimmer's forced forms written in words at the gate; *Leave room for other programs*), and a folder of documents for LOL Vibe and LOL Computer (tutorial 75).
-   2. **Being built or finished, each joins when its checks pass:** Strata 0.2.49 (`strata-room`); LOL Chat's notes and workspace for the two agents, off at first ([EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4); p5 inside a project, and its page looked at ([VIBE_P5_PLAN](VIBE_P5_PLAN.md)); *Show me* and *Ask* in the Docs (`docs-ask`);
-      the example for the Quest 3 used with the hands (`quest-hands`); Cline in both documentations, and what it does on a full farm (`cline-docs`).
-   3. **Measured tonight:** Strata's three models on the card; Inkling-2-Mini beside Blender; Basalt's correction of 30 December with a class of 32; Mistral 5 Nano on one Spark, at night; a PDF's tables and a layout program's PDF asked in LOL Chat itself; a very large collection of documents.
+   1. **In `main` already:** what v0.2.39 was on 1 January (tutorials 63 to 71, all its corrections), what was called v0.2.40 (an arrow, a circle and a title that shines in the seven drawn styles; a hand; *Share on the LAN* at a fixed address; the words for the Unreal Editor's *Instructions*; four vision graphs; *Export as an app…*; Muse Glimmer asked in words), and the farm's part (Word, Excel, PowerPoint and PDF tables read; three models for Strata; Glimmer's forced forms written in words at the gate; *Leave room for other programs*), a folder of documents for LOL Vibe and LOL Computer (tutorial 75), LOL Chat's notes and workspace for the two agents, off at first ([EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4), *Show me* and *Ask* in the Docs, Cline in both documentations (76) and a longer wait for it on a full farm, p5.js inside a LOL Vibe project and its page looked at ([VIBE_P5_PLAN](VIBE_P5_PLAN.md)), a scene for the Quest 3 taken in the hands (71), and the corrections of the reviews of 1 January on the documents, the export, the films and the farm's reader.
+   2. **Being built or finished, each joins when its checks pass:** Strata 0.2.49 and the review's corrections of its panel (`strata-room`);
+      if they are whole by then, printed tags and a poster followed ([TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md) steps 1 and 2), which also need the owner's yes to a sentence and to the publication of their file.
+   3. **Measured tonight:** Strata's three models on the card; Inkling-2-Mini beside Blender; Basalt's correction of 30 December with a class of 32; Mistral 5 Nano on one Spark, at night (its forced forms: 72 right of 72, so no correction is needed for it); a PDF's tables and a layout program's PDF asked in LOL Chat itself; a very large collection of documents.
    4. **The checks on the frozen commit:** units and lint, the whole harness with the graphics card, the packed client with a data folder of v0.2.38, GitHub's Mac whole, the whole farm suite. **The rule, unchanged:** a red whose cause is in the product blocks. A red shown to be in the test does not, if that scenario then passes 20 times of 20 through `mac-one` on the same commit. A red whose cause is not found blocks. The whole run is not started again to have a green one.
    5. **After the release:** the export tried with Ollama on a computer without LlmOnLan (HUMAN_TESTS, 73); the second run on LOL Vibe's agent and its pages ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md): good, or not shipped); **one real shot with a card** on a ComfyQ machine; the eight requests to Blender, Twinmotion and Unreal that need the card, with Muse; **spark-59f9's key** on 4 January, with the owner beside it.
    6. **Rare, filed, the cause not found:** a film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked. To be asked 60 times on GitHub's Macs.
@@ -275,7 +278,7 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
   farm-v0.0.63 ([SESSION_REVIEW_2026-12-08](../reviews/SESSION_REVIEW_2026-12-08.md)).
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (approved by the owner
   2026-12-08 09:58). `shader-art`, `threejs`, `slides`, `computer-box` and `devices` built and kept, 2026-12-08 to
-  12-14 (RESULTS; the plan). `webxr-quest` built 2026-12-31 and kept (not released); **left: the owner's headset test** (HUMAN_TESTS 71) and question 7. Seen, not built:
+  12-14 (RESULTS; the plan). `webxr-quest` built 2026-12-31 and kept (not released); its finished scene to take in one's hands, and the short one the agent starts from, 2027-01-01, for v0.2.39; **left: the owner's headset test** (HUMAN_TESTS 71) and question 7. Seen, not built:
   `shader-art`'s trimmed library has no `vec2` hash. **S** each. LOL Vibe.
 - ~~**[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md):** a page's errors after a reply, fixed on a click~~
   2026-12-08, released in v0.2.28.
@@ -489,7 +492,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **p5.js given to a LOL Vibe project, and its page checked** ([VIBE_P5_PLAN](VIBE_P5_PLAN.md), 2027-01-01): LOL Vibe looks at the page it made, and a p5 sketch is the one it cannot look at. With p5 beside them, the check that ships named 11 of 18 wrong sketches with the line, and none of 70 right ones. p5 is already in the installer. Asked on 2027-01-01. **S**.
+- **LOL Vibe's agent and chat inside VS Code** ([VSCODE_EXTENSION_PLAN](VSCODE_EXTENSION_PLAN.md), 2027-01-01, asked by the owner: *"reuse what we have … feel like claude code extension"*): both ran outside LlmOnLan the same evening, their files unchanged. Step 0 in a real VS Code (S), then M M M S; *Open in VS Code* beside them, S. **On hold** (the owner, 2027-01-02, 00:22: *"For now we wait on the vscode extension"*). If it starts again: one yes to steps 0 to 2, which also covers one sentence for privacy.md.
+- **A full farm and the programs that are not ours** ([FULL_FARM_WAIT_PLAN](FULL_FARM_WAIT_PLAN.md), 2027-01-01): Cline gave up after 15 seconds; built for farm-v0.0.75, it asks for 3 minutes. **Left:** B, a request held in the gate until a seat frees, which is the old question *keep the 429, or queue?*
 - **[UNREAL_RELAY_PLAN](UNREAL_RELAY_PLAN.md)** (asked by the owner, 2027-01-01): a small piece of LlmOnLan between Open WebUI and the Unreal Editor: a tool's name put right, our few words given without pasting them, the editor's pictures shown in the answer. Measured for the name only (36 tries): fewer calls, no more right answers, so not worth building alone. Its yes, and a sentence in privacy.md for the pictures. **S** to **M**.
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
@@ -520,7 +524,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB, the owner's yes of 2026-12-30 19:40). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
-     Written anew on 2027-01-01 (the owner, 21:41): first printed tags and a poster followed with OpenCV, then examples, then LibreYOLO26 taught from a 3D file; judged on drawn films; four questions.
+     Written anew on 2027-01-01 (the owner, 21:41): first printed tags and a poster followed with OpenCV, then examples, then LibreYOLO26 taught from a 3D file; judged on drawn films. **Steps 0 to 2, the measure of step 3, then step 4: approved on 2027-01-01 (22:58).**
      Its research: [TEACH_TRACK_OPENCV](../research/TEACH_TRACK_OPENCV_2027-01-01.md).
   10. [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) (2026-12-30, the owner's ask of 13:56): lessons in the app, an example for each
       feature, a chat that says what it can make. Three questions, one of them a sentence for privacy.md.
@@ -740,7 +744,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   review 2026-12-21 M4, a port drawn per install, shipped in v0.2.31. Open WebUI still answers a request whose `Host`
   is another site's; it is not ours to change, and nothing more is proposed.
 - **RAG, uploads and tools inside LOL Vibe (P3/P4):** replaced by the Studio vision, 2026-09-15.
-- **Any new call into Open WebUI** (online documents included): dropped 2026-11-05. A layer in our app instead.
+- **Any new call into Open WebUI** (online documents included): dropped 2026-11-05. A layer in our app instead. One door was allowed since, to read and nothing else: `/api/v1/mcp` for LOL Chat's notes and workspace (the owner, 2027-01-01 21:41, [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) step 4).
 - **"Keep me signed in" and shared computers:** dropped 2026-11-05 (clients run on people's own computers).
 - **The model may look on personal Google accounts:** not offered, 2026-11-05. The person is told why.
 - **Flint on llama.cpp or Ollama for the coding agent:** not adopted (2026-10-23, 2026-11-02; ollama#19191).

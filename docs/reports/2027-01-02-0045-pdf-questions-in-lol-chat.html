@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDFs asked in LOL Chat itself, and PDFs made with InDesign</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 00:45 · <a href="index.html">all the reports</a></p>
+<h1>PDFs asked in LOL Chat itself, and PDFs made with InDesign</h1>
+<p class="lead">You asked for the two tries that were missing. In LOL Chat, 59 answers of 60 are right with the next farm, 56 of 60 with today’s. PDFs made with InDesign are read well, after seven corrections. A small farm wins two tables and loses one. It comes with farm v0.0.75, which is not released.</p>
+</header>
+<main>
+<h2>The questions asked in LOL Chat</h2>
+<p>This was done in the real client, as a person does it: the PDF attached with the <b>+</b> button, the question typed, a new chat each time. Thirty questions in French on ten public PDFs, each asked twice with each farm. Qwen4 answered, on your Spark.</p>
+<figure><img src="assets/2027-01-02/pdf-lol-chat-insee.webp" alt="LOL Chat: a PDF of the Insee is attached, the question is about one line of its table, and the answer gives the two right figures"><figcaption>A note of the Insee made with InDesign (<i>Les comptes de la Nation en 2025</i>, Insee Première 2105). One line of its table, found in five seconds.</figcaption></figure>
+<table>
+<tr><th>Right answers</th><th>Today’s farm</th><th>The next one</th></tr>
+<tr><td>Ten questions on the tables of four PDFs</td><td>19 of 20</td><td>19 of 20</td></tr>
+<tr><td>Twenty questions on PDFs made with a layout program</td><td>37 of 40</td><td><b>40 of 40</b></td></tr>
+<tr><td>Usual time for an answer</td><td>9 seconds</td><td>9 seconds</td></tr>
+</table>
+
+<h2>The table of crosses is still fragile</h2>
+<p>The one question of the sixty that the next farm missed. On the last page of a ministry’s note, a table of crosses: which diplomas have a cross for <i>Pratiques professionnelles et projets</i>? It is right <b>once of two</b> with both farms.</p>
+<ul>
+<li><b>Today’s farm</b> mixes the crosses. The model notices it and opens the page on the screen: right after 2 min 18 s, then wrong after 23 s.</li>
+<li><b>The next farm</b> gives the line as it is. The model counted the empty cells wrong once, in 6 seconds and with no warning. The other time it was right.</li>
+</ul>
+<figure><img src="assets/2027-01-02/pdf-lol-chat-opens-the-page.webp" alt="LOL Chat shows page 15 of the PDF above its answer, with the table of crosses"><figcaption>Today’s farm: the model opens page 15 by itself, to look at the table (annex 7 of a note of the Ministry of Agriculture, Licence Ouverte).</figcaption></figure>
+<p>I tried a dash in each empty cell. It looks useful (1 wrong answer of 70, against 5), but the mark I had written before the test could not be reached, because I set it badly. So it is not in, and it needs a better test.</p>
+
+<h2>PDFs made with a layout program</h2>
+<p>Six documents: the Insee, the ministry of higher education, the Onisep’s guide for the 3e, the city of Aix-en-Provence, the ministry of Culture, and an old note of the CAF that seems to come from QuarkXPress. The farm made these faults, now corrected:</p>
+<ul>
+<li>some tables were not seen, or lost the names of their columns;</li>
+<li>two lists side by side were read across, as one;</li>
+<li>“3 h 30” with a note 1 beside it was read “3 h 301”;</li>
+<li>words cut at the end of a line stayed cut.</li>
+</ul>
+
+<h2>A small farm wins two tables and loses one</h2>
+<p>A small farm does not give the whole document to the model. It searches, and gives the eight best passages. On these twenty questions:</p>
+<ul>
+<li><b>Two tables come in:</b> the number of students expected in each kind of school, and the times of a school day in Aix.</li>
+<li><b>One table goes out:</b> the weekly hours of the STMG series, in the Onisep’s guide. It is now cut in two, and only its first half is found.</li>
+</ul>
+<p>On the 46 questions of the first test, nothing moves. Your farms give the whole document, so they are not concerned.</p>
+
+<h2>What is left</h2>
+<ul>
+<li><b>Pages that are pictures are slow,</b> as they are today. The guide of Aix has 13 of them: about 6 minutes and a half on the Spark after you attach it, before the first question.</li>
+<li>A table with neither lines nor colours is read as plain text.</li>
+<li>Some InDesign files keep their frames in the order they were drawn. All the text is there, in another order.</li>
+<li>Not tried: LOL Chat on a small farm, and the other models.</li>
+</ul>
+</main>
+</body>
+</html>
