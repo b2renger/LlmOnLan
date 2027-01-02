@@ -292,6 +292,11 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 
 ## 2. Next — the most value for the office
 
+**Open WebUI's scheduled automations fail in our client** (found 2027-01-02 in the real client, Open WebUI 0.14.3, on Windows; older than v0.2.39): *"Every Monday at 9…"*,
+in LOL Chat or through its Automations, ends in *Invalid RRULE: Error during worker process initialization*. The process that checks the schedule loads our `sidecar/launcher.py` again, which calls `app()` with no
+`if __name__ == "__main__":`, so it tries to start the server a second time. With the line added in a copy, the two schedules tried were accepted. **Two lines, with the next build of the sidecar** (a new pin, or `BUNDLE_REV` raised):
+it reaches nobody without a new download of the chat engine, so it was not put in v0.2.39 at the last minute. Then: one schedule accepted **and run** by the built sidecar on Windows and on a Mac. **S**.
+
 **Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
 released in farm-v0.0.68** (`573b3446`, `8627c6f1`; DEVLOG 2026-12-18 18:51): Nemotron 3.5 Lightning and Flint out of vLLM's list, a saved list drops any
