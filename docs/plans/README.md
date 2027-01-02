@@ -299,7 +299,7 @@ card is read changed after the measures: the 12B after Qwen4 on the whole card, 
 
 ~~**Open WebUI's scheduled automations fail in our client**~~ corrected 2027-01-02, on `main` for the client after v0.2.39, with no new download of the chat engine (DEVLOG): a schedule is accepted and runs on Windows. Passed on GitHub's Apple Mac and on Linux (x64 and ARM) the same day.
 
-**On an Intel Mac LOL Chat does not open unless the farm indexes documents** (seen 2027-01-02, the published engine): corrected on `main` for the client after v0.2.39, its proof on GitHub's Intel Mac in the DEVLOG.
+**On an Intel Mac LOL Chat does not open unless the farm indexes documents** (seen 2027-01-02, the published engine): corrected on `main` for the client after v0.2.39, and proven on GitHub's Intel Mac.
 
 **Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
