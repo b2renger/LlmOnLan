@@ -228,7 +228,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // (checked 2026-12-08, a page calling print() at load). Every document the check opens gets a print() that does
     // nothing, before any of its own scripts (Chromium's Page.addScriptToEvaluateOnNewDocument). Without that, no check.
     // The window has no renderer before its first load, and a command sent then never answers: about:blank first, and
-    // every step of this setup bounded, so the check can never hold the app.
+    // every step of this setup bounded, so the check can never hold the app. By CAP_MS: with 3 s, a busy computer never looked at 40 pages of 659, and said nothing (2027-01-02).
     // WebRTC goes round onBeforeRequest: a STUN packet or a TURN connection is not a request it sees (review 2026-12-16:
     // a page here sent both). This window has no preload, so the same script takes RTCPeerConnection and its kin away in
     // every frame, a fresh iframe's too, as the preload does for every frame but the app's own (STRIP_WEBRTC); and the
@@ -236,10 +236,10 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC|^WebTransport/.test(n)) delete window[n]; }';
     const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
     try {
-        await within(wc.loadURL('about:blank'), 3000);
+        await within(wc.loadURL('about:blank'), CAP_MS);
         wc.debugger.attach('1.3');
-        await within(wc.debugger.sendCommand('Page.enable'), 3000);
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `${NO_PRINT_NO_RTC} (${watchDrawings})();` }), 3000);
+        await within(wc.debugger.sendCommand('Page.enable'), CAP_MS);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `${NO_PRINT_NO_RTC} (${watchDrawings})();` }), CAP_MS);
     } catch {
         try { win.destroy(); } catch { /* already gone */ }
         return null;

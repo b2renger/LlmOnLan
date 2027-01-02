@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:07), by night: LOL Vibe's check of a page waits for its own window on a busy computer, where it gave up after 3 seconds and said nothing
+
+- **Met twice tonight:** 40 pages of 659 in the last count of p5's step 2, and four of the eight pages of *a scene in your hands*.
+  Other programs held this computer; the check's hidden window was not ready in 3 seconds; the check ended with no answer, and
+  the person is told nothing then. Older than this release.
+- **Corrected:** each of the three steps that make the window ready may take 10 seconds (`CAP_MS`, what a page may take to
+  load), in `pageCheck.ts`. They are still bounded: a check never holds the app.
+- **Tests:** the same eight pages, each read in 4.2 s, no error. `page-errors` and `studio`, 114 units; `k32` (two), `k41`, `k76`.
+  No unit holds the 10 seconds themselves.
+
 ## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
 
 - **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
