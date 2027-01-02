@@ -149,6 +149,12 @@ export default (test) => {
     assert.deepEqual(resultOf(g, done, specs, true).values, { caption: 'A cat.', affiche: 'data:image/png;base64,BB==' });
     assert.match(resultOf(g, done, specs).values.affiche, /^\(a picture/);
 
+    // The same picture given as text, or inside an object: a page has its bytes, a chat read 24,000 characters of them.
+    const url = `data:image/png;base64,${'QUJD'.repeat(9000)}`, says = (/** @type {any} */ value) => ({ ...done, parts: done.parts.map((p) => (p.id === 'run:ask' ? { ...p, value } : p)) });
+    for (const [value, chat] of [[{ kind: 'text', data: `Here: ${url} (a cat)` }, 'Here: (a picture, 26 KB: it can be seen in LOL Computer only) (a cat)'], [{ kind: 'json', data: { made: url } }, '{\n  "made": "(a picture, 26 KB: it can be seen in LOL Computer only)"\n}']]) {
+      assert.equal(resultOf(g, says(value), specs).values.caption, chat); assert.ok(resultOf(g, says(value), specs, true).values.caption.includes(url));
+    }
+
     // A Preview that draws: its picture for a page, the code it was given for a chat.
     const svg = { ...g, parts: g.parts.map((p) => (p.id === 'page' ? { ...p, settings: { mode: 'svg' } } : p)) };
     assert.equal(toolOf(svg, specs).outputs[0].kind, 'picture');

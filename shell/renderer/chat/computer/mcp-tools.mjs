@@ -15,6 +15,8 @@ import { EXAMPLES } from './examples/index.mjs';
 import { creativePresets } from '../graph/parts/creative.mjs';
 import { handed, modelSettings, PERSON_ONLY } from '../graph/person-only.mjs';
 import { forChat } from '../graph/publish.mjs';
+import { mediaName, swapBytes } from '../graph/parts/common.mjs';
+import { hash } from '../core/ids.mjs';
 import { faceNamesIn, outcomeText } from './runbar.mjs';
 
 export { modelSettings, PERSON_ONLY };
@@ -37,13 +39,32 @@ function doors() {
   return { comp: L && L.debug && L.debug.computer, lib: L && L.debug && L.debug.library, published: L && L.app && L.app.published };
 }
 
-/** A text that IS a picture, a sound, a video or a file, however small: a model reads that it is there. Base64 in the middle of a text goes out
- * with it: a model that wrote a placeholder back would destroy the picture. @param {string} v */
+/** A text that IS a picture, a sound, a video or a file, however small: a model reads that it is there. In the middle of a text (a page with its
+ * photo) each has a name made of its bytes, which the model keeps where it stands: `backIn` puts the bytes back. @param {string} v */
 function held(v) {
   const d = /^\s*data:(?:(image|audio|video)\/|[^,]*;base64,)/i.exec(v);
-  const what = d && (/** @type {Record<string, string>} */ ({ image: 'a picture', audio: 'a sound', video: 'a video' })[String(d[1]).toLowerCase()] || 'a file');
-  return what ? `(${what}, ${Math.max(1, Math.round(v.length * 0.75 / 1024))} KB: it stays in the box)` : v;
+  return d ? `(${mediaName(d[1])}, ${Math.max(1, Math.round(v.length * 0.75 / 1024))} KB: it stays in the box)` : swapBytes(v, (url) => `${url.slice(0, url.indexOf(',') + 1)}${nameOf(url)}`);
 }
+const nameOf = (/** @type {string} */ url) => `STAYS-IN-THE-BOX-${hash(url)}`;
+const NAMED = /(?:data:[^,"'`\s<>()]*,)?STAYS-IN-THE-BOX-([0-9a-f]{8})/g;
+const NAMED_NOTE = 'STAYS-IN-THE-BOX-… stands for the bytes of a picture, a sound or a file written in that text. Keep each one where it is when you write the text back: the box puts the bytes there again.';
+
+/** What a model wrote for a box, with the bytes that stayed put back in their places, from any box of the open graph.
+ * @param {any} comp @param {any} v @returns {{v: any, lost: string[]}} */
+function backIn(comp, v) {
+  /** @type {Map<string, string>|null} */ let all = null; /** @type {string[]} */ const lost = [];
+  const look = (/** @type {any} */ x) => { if (typeof x === 'string') swapBytes(x, (url) => { /** @type {any} */ (all).set(hash(url), url); return ''; }); else if (x && typeof x === 'object') Object.values(x).forEach(look); };
+  const put = (/** @type {any} */ x) => {
+    if (typeof x === 'string') return x.replace(NAMED, (name, h) => {
+      if (!all) { all = new Map(); for (const p of comp.doc().parts) { look(p.settings); look(p.value); } }
+      const url = all.get(h); if (!url) lost.push(name); return url || name;
+    });
+    if (Array.isArray(x)) return x.map(put);
+    return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, put(y)])) : x;
+  };
+  return { v: put(v), lost };
+}
+const lostNote = (/** @type {string[]} */ lost) => `Nothing was changed: no box of the open graph holds ${lost.join(', ')}. Copy these names exactly as read_graph gives them, or leave them out.`;
 
 /** A value, short enough for a model's context. @param {any} v */
 function brief(v) {
@@ -77,10 +98,12 @@ const toldOf = (p) => told(p.type === 'watch' ? Object.fromEntries(Object.entrie
 /** The open graph, as a model reads it. @param {any} comp */
 function graphOf(comp) {
   const d = comp.doc();
+  const boxes = d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: toldOf(p), state: p.state || null, value: brief(p.value), error: p.error || null }));
   return {
     id: comp.docId(),
     title: d.title || '',
-    boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: toldOf(p), state: p.state || null, value: brief(p.value), error: p.error || null })),
+    ...(JSON.stringify(boxes).includes('STAYS-IN-THE-BOX-') ? { note: NAMED_NOTE } : {}),
+    boxes,
     arrows: d.wires.map((/** @type {any} */ w) => ({ id: w.id, from: w.from, to: w.to, port: w.port, label: w.label || '' })),
   };
 }
@@ -169,6 +192,7 @@ export async function runTool(name, args, gone) {
       const key = String(a.type || '');
       const entry = boxTypes().find((b) => b.type === key);
       if (!entry) return no(`No box type ${key}. list_box_types gives them.`);
+      const back = backIn(comp, a.settings); if (back.lost.length) return no(lostNote(back.lost));
       // A model's coordinates count only where a person can find the box again.
       const near = (/** @type {any} */ v) => Number.isFinite(v) && Math.abs(v) <= 1e5;
       const spot = near(a.x) && near(a.y) ? { x: Number(a.x), y: Number(a.y) } : freeSpot(comp);
@@ -176,7 +200,7 @@ export async function runTool(name, args, gone) {
       if (!id) return no(`The ${key} box could not be placed.`);
       const preset = creativePresets().find((p) => p.id === key);
       if (preset) comp.setSettings(id, preset.settings);
-      const { kept, says } = given(comp, entry.box, a.settings);
+      const { kept, says } = given(comp, entry.box, back.v);
       if (Object.keys(kept).length) comp.setSettings(id, kept);
       return ok({ id, type: entry.box, preset: preset ? key : null, ...says });
     }
@@ -205,7 +229,8 @@ export async function runTool(name, args, gone) {
       const box = comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id);
       if (!box) return no(`No box ${a.id} in the open graph.`);
       if (!a.settings || typeof a.settings !== 'object') return no('settings must be an object.');
-      const { kept, says } = given(comp, box.type, a.settings);
+      const back = backIn(comp, a.settings); if (back.lost.length) return no(lostNote(back.lost));
+      const { kept, says } = given(comp, box.type, back.v);
       if (Object.keys(kept).length) comp.setSettings(String(a.id), kept);
       return ok({ id: a.id, settings: toldOf(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id)), ...says });
     }

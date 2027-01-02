@@ -133,6 +133,15 @@ export function textOf(value) {
   return '';
 }
 
+/** The pictures, sounds and files written INSIDE a text as base64 (a page with its photo, a sketch with a picture as a constant), each replaced by
+ * what `say` gives: thousands of characters that no model reads as anything. One of a few hundred characters stays.
+ * @param {string} s @param {(url: string, what: string) => string} say @returns {string} */
+export function swapBytes(s, say) {
+  return s.replace(/data:(\w*)[^,"'`\s<>()]*;base64,[A-Za-z0-9+/=_-]{400,}/gi, (url, kind) => say(url, mediaName(kind)));
+}
+/** @param {string} kind the first half of a media type */
+export const mediaName = (kind) => (/** @type {Record<string, string>} */ ({ image: 'a picture', audio: 'a sound', video: 'a video' })[String(kind).toLowerCase()] || 'a file');
+
 /** `{item}` / `{i}` / `{n}` in a per-item template.
  * @param {string} tpl @param {string} item @param {number} i @param {number} n @returns {string} */
 export function fillTemplate(tpl, item, i, n) {
