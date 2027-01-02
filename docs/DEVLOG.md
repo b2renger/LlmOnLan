@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (14:06), by day: LOL Vibe says the faults of a slow film's last shots too; a graph is called open once its boxes are there; two files written whole (on `main`, for the client after v0.2.39)
+- **How it was found:** a red of `k47` (a film made of code, its faults under the reply) at midday, once, in 446 scenarios run on the processor: the page had told its faults and nothing came under the reply. Asked again 80 times, alone (50) and after the scenarios that came before it (30): **never red, so its cause is not known.** The test now says what is on the screen when it waits in vain, and the check says in the log when its window did not open.
+- **Looking for it, a real fault:** a film looks at itself shot by shot; LOL Vibe's check of the page listened for 4 seconds after the load. Seven films written by the farm's model, in the check's own closed window: 0.3 to 3.2 s on this computer; slowed four times, **6 to 15 s for four of the seven**. What was wrong in their last shots was then never said, to the person or to the agent. (LOL Motion hears its film another way: not touched by it.)
+- **Corrected:** the check waits for a film that is still looking at itself, 30 s at most; a page that no longer answers is still called so after 3 s. New: `k47-c`, a film where each picture takes 150 ms on any computer, and a unit check: both red on the code of v0.2.39, green now.
+- **The check could wait for ever:** two steps before its window opens (the browser's memory cleared) had no limit, where the others had 10 s. They have it now. Shown with a stand-in for the browser that never answers; never seen for real.
+- **A graph is called open once its boxes are drawn:** the word that it is loaded went out after a write on the disk; on a slow disk the canvas still showed graph A while a change went to graph B. They are now one step. The unit check is red on the old code. v0.2.38 and v0.2.39 have it.
+- **Two lists written beside, then put in place:** the addresses of the Previews (`preview-ports.json`; half a file gave every page a new address, without what it had kept in the browser; its check is red on the old code) and the sealed access tokens of LOL Vibe's repositories (the same write; no check of its own).
+- **Checked:** the lint (350 files, nothing), 2,778 unit checks, none red and none left out; the 41 scenarios of pages and films, 41 green, here on the processor, on the code as it is. Not yet: the whole run of the real app on this code.
+- **The code of v0.2.39 once more on GitHub's Mac** (`afb23c87`, run 53294751541): green.
+
 ## 2027-01-02 (13:19), **client v0.2.39 and farm-v0.0.75 published, one release**
 
 (what is in them was written down as it was built, in the entries from 2026-12-31 to 2027-01-02 below; the owner asked for one larger release before Sunday, 2027-01-01 21:59)

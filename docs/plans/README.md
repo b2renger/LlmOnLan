@@ -101,7 +101,7 @@ Step 2, the check that says when a drawing is given a value that is not a number
 
 **After client v0.2.39 and farm-v0.0.75** (released 2027-01-02, one release as the owner asked on 2027-01-01 21:59; what they hold: [status](../context/status.md)):
    1. **First:** the export tried with Ollama on a computer without LlmOnLan (HUMAN_TESTS, 73); ~~the second run on LOL Vibe's agent and its pages~~ done on 2 January: 7 pages fewer of 40, the rule asked for 8, so the window is not shipped ([VIBE_BROWSER_PLAN](VIBE_BROWSER_PLAN.md), question 2: two smaller things to choose); **one real shot with a card** on a ComfyQ machine; the eight requests to Blender, Twinmotion and Unreal that need the card, with Muse (asked of Qwen4 and Nano in the night of 2 January: 19 and 18 of 24); **spark-59f9's key** on 4 January, with the owner beside it.
-   2. **Rare, filed, the cause not found:** a film just made whose page stayed silent for 40 seconds, once in about 63 runs: it was never checked. To be asked 60 times on GitHub's Macs.
+   2. **Rare, filed, the causes not found:** a film just made whose page stayed silent for 40 seconds (`k60`, once in about 63 runs, then 213 rounds without it); and `k47` on 2 January, once: the film told its faults and nothing came under the reply (80 rounds since without it). Both now say what was on the screen, should they come back.
 
 **The farm release after v0.0.72:**
    1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 released in farm-v0.0.73;** steps 2 and 3 are on `main` for Strata (2027-01-02, farm-v0.0.75): General and Code run with Strata where Basalt can't. The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
@@ -287,9 +287,7 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 
 ## 2. Next — the most value for the office
 
-**A graph counts as open a moment before its boxes are drawn** (found 2027-01-02 by reading, then shown with a write slowed by 400 ms; v0.2.38 has it too): `openInner` in
-`shell/renderer/chat/computer/host.mjs` swaps the document, waits for the last-graph mark to be written, and only then tells the canvas. Until then the screen shows the graph one leaves, while an edit goes to the one that opens. A few milliseconds on an ordinary disk.
-The correction: tell the canvas in the same step as the swap, then write the mark. Done when: `k8-input-a-graph-switch-builds-fresh-boxes`, with the mark written late and without its wait on `opening()`, is red before and green after. For the client after v0.2.39. **S**.
+~~**A graph counts as open a moment before its boxes are drawn**~~ corrected 2027-01-02, on `main` for the client after v0.2.39 (DEVLOG).
 
 **The farm's automatic context with Ollama takes the model's maximum for Gemma 4, whatever the card** (found 2027-01-02 by running `resolveOllamaContext` on Ollama 0.40.21 with the card held small; older than farm-v0.0.75): Ollama's `/api/ps`
 does not count the weights of a model that comes with a small draft model, which is Gemma 4's case (E4B and the 12B measured; Qwen4, Qwen3 and Gemma 3 are counted), so a card that is too small is never seen to be. A new farm on a small card starts with Gemma 4 E4B: for two people, held to 8 GB, it wrote 43 tokens a second in place of 243. Being corrected on the branch `auto-context`, **for the farm that
