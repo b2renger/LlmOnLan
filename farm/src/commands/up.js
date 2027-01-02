@@ -989,7 +989,7 @@ async function run(args) {
     // Plugins started before the farm is public go down with a boot that gives up.
     // And a vLLM the boot started early (FARM_START step 1): stopped, its job let go (it returns, nothing else).
     // Strata (startStrata, below): here, for a boot that fails after it started.
-    const strataState = { starting: false, up: false, bootError: null };   // bootError: why the farm that starts serves with another engine
+    const strataState = { starting: false, up: false, bootError: null, replacing: false };   // bootError: why the farm that starts serves with another engine. replacing: a download that brings Strata itself up to date
     const stopServices = async () => {
         if (child) await killTree(child.pid);
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
@@ -1532,10 +1532,13 @@ async function run(args) {
     // Strata (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30), run by the farm in the external slot like Basalt, for
     // a few people. Its own command starts and stops it, and what it starts outlives that command: so there is no
     // child to watch, and the health tick is what sees it stop. `strataState.starting` makes the gate answer "starting".
+    const strataShare = () => (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0) + embedReserveGib() + sttReserveGib() + svgReserveGib();
+    const UPDATING = 'Strata itself is being brought up to date by the download that runs: a few minutes, not the whole download. Then serve it.';
     async function startStrata(progress = () => {}) {
         const ex = config.external; const m = strataMod.modelOf(ex.strata);
         const why = strataMod.whyNot(hw, process.platform, process.arch, m);
         if (why) return { ok: false, message: why };
+        if (strataState.replacing) return { ok: false, message: UPDATING };
         if (stopping) return ENDING;
         progress('starting Strata (its first start prepares the model: a few minutes)', null);
         Object.assign(strataState, { up: false, starting: true, bootError: null });
@@ -1552,9 +1555,8 @@ async function run(args) {
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
         // ponytail: with no room asked, a plugin that already runs is not counted, as before 2027-01-01: on the owner's 16 GB card it held 15.1 at most so. When a room is
         // asked every plugin that is on is: what its engine leaves is counted from the whole card.
-        const plugins = ex.leaveGb ? strataMod.pluginsGib(config, hw) : (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
-            + embedReserveGib() + sttReserveGib() + svgReserveGib();
-        const r = await strataMod.start(ex, { ...strataMod.cardPlan(ex, hw.vramGb, plugins), onLine: (l) => progress(`Strata: ${l}`, null) });
+        const plugins = ex.leaveGb ? strataMod.pluginsGib(config, hw) : strataShare();
+        const r = await strataMod.start(ex, { ...strataMod.cardPlan(ex, hw.vramGb, plugins), cards: hw.cards, onLine: (l) => progress(`Strata: ${l}`, null) });
         strataState.starting = false;
         if (!r.ok) return r;
         strataState.up = true;
@@ -1603,10 +1605,18 @@ async function run(args) {
     }
     const strataDir = () => strataMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR);
     // Inside a download: a model got ready in Strata's folder. And the first one (Strata's own button, a start of Get started), saved with it.
-    const getStrataModel = (root, model, progress) => strataMod.setup({ hw, root, keepFree: storageMod.KEEP_FREE, model }, {
-        download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
-        freeBytes: storageMod.freeBytes, ensurePack: basaltSetupMod.ensurePack, serving: () => strataState.up || strataState.starting, say: (t, pct) => progress(t, pct),
-    });
+    // One that replaces a part of Strata (an older one): it is not started meanwhile, and says why (UPDATING).
+    async function getStrataModel(root, model, progress) {
+        const serving = () => (strataState.up || strataState.starting) && strataMod.modelOf(config.external.strata);
+        strataState.replacing = !serving() && strataMod.behind(root);
+        try {
+            return await strataMod.setup({ hw, root, keepFree: storageMod.KEEP_FREE, model }, {
+                download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
+                freeBytes: storageMod.freeBytes, ensurePack: basaltSetupMod.ensurePack, serving, say: (t, pct) => progress(t, pct),
+                ready: () => { strataState.replacing = false; },   // a model's files take an hour or two: Strata may serve another one meanwhile
+            });
+        } finally { strataState.replacing = false; }
+    }
     const setupStrataIn = async (progress, model) => saveSetup(await getStrataModel(strataDir(), model, progress));
     const strataModel = (body) => strataMod.LIBRARY.find((m) => m.id === (body || {}).id);
     function setupStrata(body) {
@@ -1624,12 +1634,14 @@ async function run(args) {
     }
     // Strata's three models (the owner, 2027-01-01: "in strata we should be also able to serve mistral nano and muse glimmer"), as Basalt's: one downloads beside the one that
     // serves, Serve switches to it, and Remove gives back the room of one that does not serve.
-    const strataHas = (m) => m === strataMod.modelOf(config.external.strata) || strataMod.installed(config.external.strata.root, m);
+    // The one it serves is there, unless an update was cut short: its row offers the download again.
+    const strataHas = (m) => { const { root } = config.external.strata; return m === strataMod.modelOf(config.external.strata) ? !strataMod.halfWay(root, m) : strataMod.installed(root, m); };
+    const strataGb = (root, m) => Math.max(1, Math.round(strataMod.missingBytes(root, m) / 1e9));   // an engine alone is under one
     // The panel's list: each model, what it takes and asks for, and where it stands here (`root`: Strata's folder, or where its setup would put it).
     const strataModelsView = (root) => strataMod.LIBRARY.map((m) => ({
         id: m.id, name: m.name, maker: m.maker, licence: m.licence, terms: m.terms, about: m.about, takes: m.takes,
         needs: `a graphics card of ${strataMod.NEEDS.vramGb} GB or more, and ${m.sold} GB of memory`, why: strataMod.whyNot(hw, process.platform, process.arch, m), seats: strataMod.maxSeatsFor(hw, m),
-        gb: Math.round(strataMod.missingBytes(root, m) / 1e9), diskGb: Math.ceil((strataMod.missingBytes(root, m) + m.disk) / 1e9),
+        gb: strataGb(root, m), diskGb: Math.ceil((strataMod.missingBytes(root, m) + m.disk) / 1e9),
         current: !!config.external.strata && m === strataMod.modelOf(config.external.strata), onDisk: !!config.external.strata && strataHas(m),
     }));
     // The settings `m` starts with, in this farm's Strata.
@@ -1680,12 +1692,15 @@ async function run(args) {
         if (why) return { ok: false, error: why };
         if (action === 'download') {
             if (strataHas(m)) return { ok: true, already: true, message: `${m.name} is already on this computer: press Serve.` };
-            return runDownload('strata', `Downloading ${m.name} (${Math.round(strataMod.missingBytes(root, m) / 1e9)} GB)`, async (progress) => {
+            // A switch under way may be about to start Strata, or to put it back: what it needs is not replaced under it.
+            if (busy() && strataMod.behind(root)) return busyErr();
+            return runDownload('strata', `Downloading ${m.name} (${strataGb(root, m)} GB)`, async (progress) => {
                 await getStrataModel(root, m, progress);
                 return { ok: true, message: `${m.name} is downloaded and checked: press Serve to switch to it.` };
             });
         }
         if (action !== 'serve') return { ok: false, error: 'Unknown action.' };
+        if (strataState.replacing) return { ok: false, error: UPDATING };
         if (current) return strataAction({ action: 'start' });
         if (!strataHas(m)) return { ok: false, error: `Download ${m.name} first.` };
         return runJob('engine', `Switching Strata to ${m.name}`, (progress) => applyStrata(strataBlock(m), progress, { later: `Strata serves ${m.name} when you press Serve with Strata`, said: `Strata serves ${m.name}` }));
@@ -1710,6 +1725,7 @@ async function run(args) {
         if (b.action === 'start') {
             if (!serving) return { ok: false, error: 'Strata is not this farm\'s engine now: Serve with Strata switches to it.' };
             if (strataState.up || strataState.starting) return { ok: true, already: true, message: 'Strata already serves.' };
+            if (strataState.replacing) return { ok: false, error: UPDATING };
             return runJob('engine', 'Starting Strata', strataAgain);
         }
         if (b.action === 'settings') {
@@ -1717,6 +1733,7 @@ async function run(args) {
             if (p.error) return { ok: false, error: p.error };
             if (p.same) return { ok: true, already: true, message: 'Strata already has these settings.' };
             const want = p.patch;
+            if (serving && strataState.replacing) return { ok: false, error: UPDATING };
             return runJob('engine', 'Applying Strata\'s settings', (progress) => applyStrata(want, progress, {
                 later: 'Saved: Strata starts with them when it serves',
                 said: `Strata restarted: ${strataMod.sizeText(want.contextLength)} tokens each, ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}${(want.leaveGb ?? ex.leaveGb) ? `, ${want.leaveGb ?? ex.leaveGb} GB left for other programs` : ''}`,
@@ -1730,6 +1747,7 @@ async function run(args) {
                 progress('stopping Strata', null);
                 const s = await stopStrata();
                 if (!s.ok) return { ok: false, error: `${s.error} Nothing was deleted.` };
+                const late = strataGetting(); if (late) return late;   // a download asked while it stopped: nothing below waits, so none comes after
                 progress(`deleting its files in ${root}`, null);
                 // The place in the settings first: a file that cannot be deleted must not leave an engine half there.
                 const r = patchConfigFile(configPath, (raw) => {
@@ -2243,7 +2261,10 @@ async function run(args) {
         const want = resolveOcrModel(config, ocrInstalled); const { offCard } = svc.desc.makeCtx(config, pluginRuntime);
         if (svc.ctx.model === want && !!svc.ctx.offCard === offCard) return;
         log.step(`Document reading now uses ${want}${offCard ? ', in the computer\'s memory' : ''} …`);
+        const was = svc.ctx;
         await bringDown(svc);
+        // Ollama keeps a model on the card for some minutes after the last page: out at once, for the room was asked now.
+        if (offCard && !was.offCard) await ollama.evictModel(new URL(was.ollamaUrl).origin, was.model);
         await bringUp(svc);
         writeRuntimeState();
     }
@@ -3173,13 +3194,14 @@ async function run(args) {
             // card) or where another server has its place.
             strata: config.external.strata ? {
                 port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
-                starting: strataState.starting, running: strataState.up || strataState.starting, bootError: strataState.bootError,
+                older: strataMod.outdated(config.external.strata.root),   // set up by an older farm: it goes on serving as it is
+                starting: strataState.starting, running: strataState.up || strataState.starting, bootError: strataState.bootError, updating: strataState.replacing ? UPDATING : null,
                 why: strataMod.whyNot(hw, process.platform, process.arch, strataMod.modelOf(config.external.strata)), models: strataModelsView(config.external.strata.root),
                 contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.maxSeatsFor(hw, strataMod.modelOf(config.external.strata)), vision: !!config.external.vision,
                 // What a full context takes was measured with Qwen4 only.
                 windows: strataMod.WINDOWS, room: strataMod.modelOf(config.external.strata) === strataMod.QWEN4 ? { ...strataMod.ROOM, vramGb: hw.vramGb, ramGb: hw.ramGb } : null,
                 // Leave room for other programs: asked, the most, and what each size costs.
-                leave: strataMod.leaveView(config, hw),
+                leave: strataMod.leaveView(config, hw, strataShare()),
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
                 && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {
@@ -3518,7 +3540,7 @@ async function run(args) {
     // Those round-trip through lol.config.json, applied in memory FIRST so a read-only
     // config directory degrades to "works now, forgets later" instead of failing.
     function persist(section, patch) {
-        const r = patchSection(configPath, section, patch);
+        const r = patchSection(configPath, section, section === 'external' ? strataMod.onFile(patch) : patch);
         return notSaved(r);
     }
     function persistLlamacpp(patch) {
@@ -3668,6 +3690,7 @@ async function run(args) {
         }
         const from = engineOf(config);
         if (from === want) return { ok: true, already: true, engine: want };
+        if (want === 'external' && config.external.strata && strataState.replacing) return { ok: false, error: UPDATING };   // before the one that serves is stopped
         if (!inJob && busy()) return busyErr();
         // The external server is a vLLM on this computer the farm can run as it is (§9): switching to vLLM then means
         // keeping it, with nothing restarted, not stopping it to start the same thing again.

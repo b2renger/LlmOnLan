@@ -75,9 +75,9 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
    - **Conversations on the disk** (read on 2027-01-01 in the source of 0.2.48; the line before this one said the two engines weren't read, and that only Hy4's went to the disk): each can, by a way of its own, and each has a switch. The farm closes both, and refuses an engine that
      doesn't say so at its start ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) ▸ *Moving its pin*).
    - **The builds taken** are GSQ-RCO *IQ3_XXS*, by ISTA-DASLab: 37 GB for Nano, 12.6 for Glimmer, without the drafters. Strata runs this one of Nano since 0.2.48, and it takes 2 to 4 people.
-   **Ready to run** (2027-01-01): [`strata.mjs`](../spike/runs/closed-farm/strata.mjs) and [`strata-disk.mjs`](../spike/runs/closed-farm/strata-disk.mjs) take `STRATA_MODEL`. Tried with the stand-in only.
+   **Ready to run** (2027-01-01): [`strata.mjs`](../spike/runs/closed-farm/strata.mjs) and [`strata-disk.mjs`](../spike/runs/closed-farm/strata-disk.mjs) take `STRATA_MODEL`. **Done for Strata on 2027-01-02** ([RESULTS](../spike/RESULTS.md), *Strata 0.2.49*): both are slower than Qwen4 on every size, and Glimmer too slow on 8 GB. Ollama was not asked.
 3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). **Built on 2027-01-01, before step 2's measures, at the owner's word** (*"in strata we should be also able to serve mistral nano and muse glimmer"*): a choice of three models in the Strata section, and
-   the two new ones say *Not measured on this kind of card yet*. **What is left:** step 2's figures, then those words go, or the model does. Get started's General and Code stay grey on Strata until then.
+   the panel gives each one's measured speeds (2027-01-02). **What is left:** the owner's choice, whether Get started's General and Code use them on a card that isn't a Blackwell. They stay grey there until then.
 4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
 
 **Before the release:** Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.

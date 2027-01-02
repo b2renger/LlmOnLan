@@ -85,7 +85,14 @@ function extract(appJsPath) {
 function write(dest, appJsPath) {
     const out = dest || path.join(__dirname, 'generated', 'app-bridge.js');
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, extract(appJsPath));
+    // Runs side by side share this file, and a page may be loading it now: a page that read it half written had no farm
+    // (k2-transcript-got-cost-escape, 2027-01-02). So it is written only when it changes, and appears whole.
+    const text = extract(appJsPath);
+    let now = '';
+    try { now = fs.readFileSync(out, 'utf8'); } catch { /* the first run */ }
+    if (now === text) return out;
+    fs.writeFileSync(`${out}.${process.pid}`, text);
+    fs.renameSync(`${out}.${process.pid}`, out);
     return out;
 }
 

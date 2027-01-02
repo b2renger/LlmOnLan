@@ -21,7 +21,9 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
-- a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): the last section;
+- a real 16 GB card, the owner's RTX 4080 SUPER on Strata (2027-01-01): [A real 16 GB card](#a-real-16-gb-card-the-owners-rtx-4080-super-farm-0074-strata-2027-01-01-1939-1947-by-day);
+- Strata's three models on a small card's size, and room left for other programs (2027-01-02):
+  [Strata 0.2.49](#strata-0249-its-three-models-and-room-left-for-other-programs-rtx-pro-6000-held-to-a-small-cards-size-the-farm-closed-2027-01-01-2331-to-2027-01-02-0230-by-night);
 - small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29);
 - a school's documents in French, whole and searched, on 40 questions (2027-01-01): [the bench of documents](#a-schools-documents-in-french-2027-01-01-1746-to-1938);
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
@@ -3377,11 +3379,34 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
   reading beside, and leaves with it. **The pin stays v0.10.0.**
 - **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
-  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. To measure at the next release.
+  read whole before the replies start, **but at most 65,536 tokens of them**. So a part of this class may still wait. Measured on `main`, 2027-01-02: it waits (the next section).
   *Corrected 2027-01-01:* this line said that the class brings about 128,000 tokens (32 × 4,000). Counted with the model's own tokenizer, the bench's text is 3,183 to 3,328 tokens a person, 104,529 for 32: 20 people fit in the 65,536, 12 do not. Elsewhere on this page too, the "4,000 tokens" of `class-bench.mjs` are about 3,300 of Qwen4's.
 - Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
+
+# Basalt's next version, built from its `main`, with a class of 32 (RTX PRO 6000, the farm closed, 2027-01-02 02:57-03:15, by night)
+
+**Why:** the owner, 2027-01-01 21:59: *"We should measure as soon as possible"*. Two corrections are on Basalt's `main` and in no release: #5436 (questions that arrive together are read before the replies start) and the forced forms of Muse Glimmer.
+**What:** `main` at `92f363924`, built here (CUDA 13.2), against the farm's v0.10.0, each behind a real farm, in the order v0.10.0, `main`, v0.10.0 with Qwen4, then the forms on Muse Glimmer with both. The rule and a prediction were written before any run
+(`runs/basalt-main/measure.mjs`). **May a farm take it for a class? No. The pin stays v0.10.0.**
+
+| 32 people, five runs a round | v0.10.0, before | `main` | v0.10.0, after |
+|---|---|---|---|
+| all start together: first word, 95 % of them | 5.46, 5.21, 4.79, 4.73, 4.69 s | **11.15, 11.24, 11.24, 11.59, 7.84 s** | 5.22, 4.78, 4.61, 4.74, 4.73 s |
+| the same, half of them | 4.7 to 5.5 s | 3.1 to 5.4 s | 4.6 to 5.2 s |
+| once under way: first word, 95 % | 0.3 to 0.5 s | 0.4 to 0.6 s | 0.3 to 0.5 s |
+| once under way: speed, median | 63 to 67 tok/s | **62 to 81** | 59 to 67 |
+| 16 together: first word | 2.5 s | 2.5 s | 2.4 s |
+| one person alone: first word | 0.21 s | 0.20 s | 0.19 s |
+
+- **The cause is the order of reading, not this build:** read alone, a question takes the same time in both. In four runs of five the first reply started at 0.3 s and every other question was read beside it, one each 0.4 s, as in v0.12.0: the correction did not come into play.
+  In the fifth (and with texts of 4,000 tokens, two runs) it did: 17 to 20 people had their first word together at 3 s, and the others one by one until 8 to 10 s. That is what the code says: at most 65,536 tokens are read together, and only when the questions are all there before the first reply starts.
+- **The prediction was 6.5 to 8 s:** right for the fifth run, too kind for the four others.
+- **Muse Glimmer's forced forms are mended there:** 72 yes/no questions right of 72 with `json_schema`, where v0.10.0 has 38 (40 on 2027-01-01), and 6 lists of 6 against none. The farm's own way round (the form in words) gives 72 and 6 with both, so nobody waits for that version.
+- Tools: 16 of 16 right in each of the five. Qwen4's yes/no forms 72 of 72 in the three, its lists 6, 5 and 5 of 6. No reply refused or cut.
+- **At the next release:** the same script, `--only B`. The class needs the limit of 65,536 tokens to go, or Basalt's old order, which `CUDA_MODULE_LOADING=LAZY` still gave in v0.12.0 (the section above); not run again here.
+- *Not checked:* questions that arrive over some seconds, as a real class's do; a Spark; Nano. Files: `results/pro6000-basalt-main-92f3639-20270102/`.
 
 # Strata against Ollama, both on Qwen4 35B-A3B (RTX PRO 6000, the farm closed, 2026-12-30 14:44 to 15:22, by day)
 
@@ -5285,7 +5310,7 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
 
 - The mark was at most half of the wrong answers, with no part worse by more than two: passed. Then the two rules of step 1: in the search nothing moves (the 46, the 6 with long cells, whose texts do not change, and the 20 of the
   layout programs); with the whole text, the questions whose document changes are right 18 times of 18, and the layout programs' 8 of 8.
-- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). Not asked again in LOL Chat.
+- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). **Asked again in LOL Chat itself, twice as the first time: 2 of 2**, in 7 and 6 s, without opening the page (02:58, the reader of `main` at 87bdb4b2).
 - Only in a table that has names of columns, and only in a cell that is really there: the rest of a wide cell stays empty, and so does a row that goes on from the page before. On the 1,147 pages of the 70 programmes, 40 change, by dashes only, in the same time.
 
 **What is still wrong, and whose it is.**
@@ -5297,6 +5322,33 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
 
 **Not checked:** LOL Chat on a small farm, which searches (the search above is doc-bench's, outside the client); Muse Glimmer and Nano on these questions; a file from Affinity, Illustrator or Scribus; the
 time of a second attachment of the same guide (the test kept what the reader gave, so each file was read once by each reader).
+
+## A collection of 200 documents in LOL Chat (2027-01-02, 02:58 to 03:15)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 3; its three ways and its rule were committed before any run. The 200 documents and the 20 hard questions of
+[EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md): six over two documents, eight in other words than the text, six with no answer. One collection of 2.9 million characters, in the real client (Open WebUI 0.14.3),
+each question once, in a new chat, on Qwen4, spark-59f9 (524,288 tokens of room for each person). Filling it took 102 s.
+
+| The collection is | Right | Middle time | Tokens read for an answer (middle) | The largest request (middle; most) | Its document among the sources |
+|---|---|---|---|---|---|
+| **A.** attached with **#**, as today | **0 of 3**: too big | 6 s | none | 1,229,110 asked, 524,288 possible | |
+| **B.** not attached, **its name in the question** | **19 of 20** | 13 s (5 to 31) | 81,800, in 6 requests | 18,900; 28,100 | 12 of 14 |
+| **C.** attached, searched (a small farm's way) | **20 of 20** | 5 s (2 to 13) | 28,300, in 2 requests | 16,700; 24,900 | 14 of 14 |
+
+- **By the rule, B is the answer:** 16 or more, and within two of the better. Step 3 is a tutorial, *name it, do not attach it*, and the choice of 2026-11-20 (whole documents) stays. C is not worse, and it is faster and reads a
+  third of the tokens: that matters for a class, not for the one or few people this is for.
+- **What a person reads with A**, each of the three times, in English, twice on the screen: *"litellm.BadRequestError: Hosted_vllmException - request exceeds the context window: prompt (1229110 tokens) leaves no room to answer in the
+  context (524288); requests are never truncated. LiteLLM: model group 'assistant' failed with the error above. No fallback was attempted."* Nothing says what to do.
+- **The one miss of B** (M03, a figure in each of two documents): the model found one. Its search by words had shown the other document, with 25 lines on that museum; it thought of it, did not open it, and told the person that the
+  figure was not in the collection. C found both.
+- **B's documents:** of the 14 questions with an answer, the right document is among the sources 12 times, and named on the screen once more, without a source (W08). The last is M03.
+- **The six questions with no answer:** both ways say each time that the documents do not tell. For one (the hours of NSI) both add a figure from the model's own memory, and say so: 4 h with B, 4 h 30 with C. They cannot both be right.
+- **Step 4, the model that sorts the passages: not tried, and nothing to gain here.** The rule asked for four misses of the better way; there is none with C and one with B, which a sorting of passages would not mend, since the document had been found and not opened.
+- **On a real small farm this is not known.** C was asked with the client told of 16,384 tokens, on a farm that has far more: 10 of its 20 questions sent a request larger than 16,384. About 11,500 tokens of each request are the
+  descriptions of the 37 tools. Nothing here says what such a farm would do with it.
+
+Judged by doc-bench's rule (27 of 40); the thirteen others read by hand, shuffled; the way could often be guessed, from the answer's words or from the run's log. **Not checked:** each question was asked once; one collection, of texts already in Markdown; the other models; a collection
+not named in the question; the same question by many people at once.
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 
@@ -5345,7 +5397,7 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
 - **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
-- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **Not measured:** Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **With Strata** (*Strata 0.2.49*, below): Glimmer 69 of 72 with `json_schema`, Nano 61 with it or in words, and 72 for both once they may think. **Not measured:** Glimmer on Ollama, a form asked together with tools.
 
 # Mistral 5 Nano for a night, beside Qwen4 and Muse Glimmer (spark-2cb5, Basalt 0.10, 2027-01-01 23:17 to 2027-01-02 01:17)
 
@@ -5379,3 +5431,85 @@ The rule of each measure was written at 22:12 and 22:18, before any request to i
 and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
 
 **Not measured:** French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer has no such figure); several people at once; the file the farm downloads; a form asked together with tools.
+
+# Strata 0.2.49: its three models, and room left for other programs (RTX PRO 6000 held to a small card's size, the farm closed, 2027-01-01 23:31 to 2027-01-02 02:30, by night)
+
+**Why:** farm-v0.0.75 serves Mistral 5 Nano and Muse Glimmer 1.5 beside Qwen4, and *Leave room for other programs* needs a Strata whose three engines take the same order. **What:** Strata 0.2.49 as this farm's own setup installs it
+(its launcher and its three engines, all 0.1.101), a real `lol up`, the panel's own requests, pictures on, thinking off. **May the farm move to it? Yes:** Qwen4 is as fast and as right as with 0.2.48, and nothing of a chat
+reaches the disk with any of the three. Scripts: `docs/spike/runs/closed-farm/` (`strata.mjs`, `strata-disk.mjs`, `strata-plan.mjs`). The raw logs are not in the repository.
+
+**How far these figures go.** The card is a big one that Strata is told to leave mostly free. That shows how much the card gives, and it is **kinder than a real small one for the speed:** the owner's RTX 4080 SUPER wrote about 120 tokens a second where
+this one, held to 12 GB, wrote 151 to 180. The speeds marked *quiet* were taken with nearly nothing else at work on the computer (the others' use of the processor was written down every 5 seconds: 0.4 to 1.5 cores of it).
+
+## The three models
+
+A new text of about 4,000 tokens, then two follow-ups (`class-bench.mjs`), two to four runs each. 32,768 tokens each.
+
+| The card held to | People at once | | Qwen4 35B-A3B | Mistral 5 Nano | Muse Glimmer 1.5 30B |
+|---|---|---|---|---|---|
+| 24 GB | 1 | tokens a second | | 67 to 84 | 42 |
+| | | first word | | 0.9 to 1.1 s | 0.7 to 0.9 s |
+| | 4 | tokens a second, a new text, then under way | | 32 to 35, 62 to 70 | |
+| 16 GB | 1 | tokens a second | 186 to 241 (quiet) | 68 to 82 (128k, quiet) | 39 (quiet) |
+| | | first word | 1.2 to 1.5 s | 1.1 to 1.5 s | 0.7 s |
+| 12 GB | 1 | tokens a second | | 29 to 41 | 34 (16 GB with 4 left, quiet) |
+| | | first word | | 1.3 s | **7.5 s** |
+| | 4 | tokens a second, a new text, then under way | | 11 to 16, 18 to 21 | **3 to 4, 5 to 8** |
+| | | the last one's first word | | 5.2 s | **59 to 67 s** |
+| 8 GB | 1 | tokens a second | 56 to 61 (quiet) | 15 to 30 | a short question: **37 s** in all |
+| | | first word | | 5.2 to 5.7 s | |
+| | 4, Nano 2 | tokens a second, a new text, then under way | 12 to 13, 17 to 20 (quiet) | 8 to 27 | not tried |
+| | | the last one's first word | 14 s (quiet) | 10.6 s | |
+| A picture, the first time | | | 5 s on 16 GB, 8 to 11 on 12 and 8 | 4 s on 24 GB, 25 on 12, 31 on 8 | 5 s on 24 GB, 13 to 19 on 12, 43 on 8 |
+| The 28 questions | | | 28 | 27 | 27 |
+| French words refused, per 1,000, in 24 texts | | | not asked again | 2.0 | 1.8 |
+| The card, held | | | its part | 18.9 GB of 24, 12.7 of 16, 8.4 of 12, 4.7 of 8 | 20.4 of 24, 12.5 of 16, 10.3 of 12, 6.4 of 8 |
+| The computer's memory | | | 33 to 42 GB (2026-12-30) | 34 to 36 GB, and 40 to 53 counted against Windows' limit | 3 to 9 GB, and 14 to 24 counted |
+
+- **Glimmer is fine on 16 GB, slow to start on 12, too slow on 8.** What the card cannot hold is worked out by the processor. Set for four people on 12 GB, one person alone had 7 to 10 tokens a second and waited 10 to 11.5 s, while other work used the processor: how much of that is the setting and how much the other work was not taken apart.
+  The panel gives these figures beside the model, and refuses nothing.
+- **Eight people on 24 GB with Glimmer:** 18.5 to 19.5 tokens a second on a new text, 29 under way, the last first word after 6.8 s. **Eight on 12 GB with Qwen4:** 9 to 10, then 12 to 14, the last first word after 13.6 s.
+- **0.2.49 beside 0.2.48, Qwen4 on 8 GB, quiet:** one person 56 to 61 against 57 to 64 tokens a second; four, 12.5 to 13.5 against 13.2 to 13.5 on a new text, 17.5 to 20 against 16.6 to 19 under way; the last first word 14 s in both.
+- **A form asked in JSON** (72 yes/no questions, `runs/forced-forms/`): the farm's gate changes nothing there for Strata. Asked not to think: **Glimmer 69 of 72** with `json_schema`, the same item missed three times, and 72 with the form in words; **Nano 61 of 72** both ways. With thinking left to the model and `json_object`, **72 of 72 for both**, in 10 s for Glimmer and 2 for Nano. So it is not the fault of Basalt's 0.10, where Glimmer had 40: what Nano misses here, it misses for want of a thought, and with Strata it obeys when asked for none (with Basalt it always writes one). LOL Computer's *Filter* and *Condition* let the model think for such a question, so they are not touched. The lists, made without a thought: 6 of 6 each time.
+- **Found by this run and corrected:** neither Nano nor Glimmer could start (an option the launcher doesn't have), and Glimmer took 16.3 GB of a card held to 12. Glimmer's figures on 12 and 8 GB are those of after.
+
+## Nothing of a chat on the disk
+
+`strata-disk.mjs`: a load large enough to push conversations out of the engine's memory, with an odd word in each; then every file under Strata's folder read for those words, four times: after the load, after 35 quiet seconds, after the engine is killed, after the farm's stop.
+
+| | Without the farm's switch | With it, the words found | With it, what its engine wrote in all |
+|---|---|---|---|
+| **Qwen4** | 1,612 MB, 9 conversations | none | 0.1 MB |
+| **Nano** | 375 MB, in `tmp\nck*.tmp` | none, in 4,247 files | 0.0 MB |
+| **Glimmer** | not run: its engine says its way to the disk is open (`spill=1`), and the farm stops it there | none, in 4,315 files | 0.0 MB |
+
+- **The guard holds with each:** started without its switch, the farm stops Strata and says why. One file was held by Strata and could not be read while it served (its launcher's own state); it was read after the stop.
+- **Pictures.** Nothing made from a picture stays on the disk. Qwen4's reader keeps a file of numbers in its folder while it serves, gone at the stop. With Nano and Glimmer the picture itself is in a file while it is read, and one left there by a kill is removed by the farm's stop.
+  **In the computer's memory, Nano and Glimmer keep what they made from the last pictures until Strata stops** (by their source, Nano 16 pictures and 128 MB at the most, Glimmer 512 MB), so the same picture is answered faster the second time (Nano on 12 GB: 27 s, then 5).
+- **Strata tried `github.com`** at a start, as before; the farm gives it no way out.
+
+## Room left for other programs
+
+Quiet, a card held to 16 GB, one person (a new text, then under way): four runs each, two for Glimmer.
+
+| Left to other programs | Qwen4, 32k for two people | Qwen4, 512k for one | Nano, 128k for one | Glimmer, 32k for two |
+|---|---|---|---|---|
+| nothing asked | 186 to 241 tokens a second | 188 to 231 | 68 to 82 | 39 |
+| **4 GB** | 122 to 152 | 106 to 146 | 57 to 71 | 34 to 35 |
+| **6 GB** | 82 to 103 | 85 to 105 | not tried | not tried |
+
+- **The promise holds:** what was asked stayed free in every run, while the model read and answered. At the least, with 4 GB asked: 6.9 and 5.3 GB with Qwen4, 7.3 with Nano, 5.6 with Glimmer; with 6 asked, 9.0 and 8.7. Another program then took 4 or 6 GB of the card while Strata answered: both fitted in the 16.
+- **The price:** with 4 GB left, Qwen4 writes at about 60 % of its speed, with 6 GB at 43 %; Nano at about 85 % with 4, Glimmer at 88 %. The first word of a new text comes about as soon with Qwen4 and Nano, 1.0 to 1.8 s. **With Glimmer it takes 7.5 s instead of 0.7.**
+- **Two people at once on Qwen4:** 76 to 102 tokens a second each, then 46 to 61 with 4 GB left, 31 to 41 with 6.
+- **A long text may borrow from that room** for the seconds it is read: its engine counts the real card's free memory there. On a text of 98,944 tokens it stayed inside the promise, and the answer took 7.6 s in all with nothing left, 9.2 with 4 GB, 17.6 with 6 (512k for one person). With nothing left and 512k, the same text took the whole of the 16 GB (16.1). Longer ones were not tried, nor a long text with Nano and a room.
+
+## The update of a farm that serves with the older Strata
+
+A folder made by farm-v0.0.74's own code (Strata's launcher 0.1.98, its engine 0.1.97; set up, served, 512k for one person), then this farm's code started in it.
+
+- **Nothing is touched, and nothing asked of the internet:** it served 59 s after the start, with its own settings and the same file. *Leave room* works with that older Strata too (15.4 GB held, then 11.3 with 4 left).
+- **A download while it serves is refused,** with the reason. With another engine serving and no internet, the download fails, nothing is lost, and the older Strata serves again.
+- **From another engine,** *Download* on Glimmer brought the program and Qwen4's engine to 0.1.101 in 67 s (the archives and the model were on this computer already); then Qwen4 served in 73 s, and Glimmer in 33. Each answered 17 × 23 right.
+- **Going back to farm-v0.0.74** was read, not run: that farm refuses a file with a name it doesn't know (the room, another model), and would start the newer Strata without the switch for its disk. So *Remove Strata* first ([farm/README.md](../../farm/README.md)).
+
+**Not tried:** a real small card with any of this; a computer with 64 GB of memory; two cards; an hour of use; Blender or Unreal at work beside it, rather than a program that only takes its memory.
