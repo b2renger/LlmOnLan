@@ -1,0 +1,45 @@
+# Open WebUI's scheduled automations and repeated events, on the systems this computer is not: the published chat engine of each, with the launcher.py the app carries
+# (docs/spike/runs/owui_automations_check.js, 2027-01-02). First with the bundle's own launcher, to see the fault there: what that one says fails nothing.
+# A push of the `night` backup that changes one of the files below starts it. It builds and publishes nothing.
+
+name: owui-automations
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['sidecar/launcher.py', 'sidecar/OPENWEBUI_VERSION', 'docs/spike/runs/owui_automations_check.js', '.github/workflows/owui-automations.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, plat: darwin-arm64 }
+          - { os: macos-15-intel, plat: darwin-x64 }
+          - { os: ubuntu-latest, plat: linux-x64 }
+          - { os: ubuntu-24.04-arm, plat: linux-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build
+        working-directory: shell
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - name: The chat engine of the last release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine" && cd "$RUNNER_TEMP"
+          gh release download -R "$GITHUB_REPOSITORY" -p 'owui-sidecar-${{ matrix.plat }}.tar.gz' && tar -xzf owui-sidecar-*.tar.gz -C engine && rm owui-sidecar-*.tar.gz; ls engine
+      - name: With the bundle's launcher (told, not judged)
+        run: REH_SIDECAR="$RUNNER_TEMP/engine" node docs/spike/runs/owui_automations_check.js 8197 "$RUNNER_TEMP/engine/launcher.py" || true
+      - name: With the app's launcher
+        run: |
+          mkdir -p "$RUNNER_TEMP/app/Contents/Resources" && cp sidecar/launcher.py "$RUNNER_TEMP/app/Contents/Resources/"
+          REH_SIDECAR="$RUNNER_TEMP/engine" node docs/spike/runs/owui_automations_check.js 8198 "$RUNNER_TEMP/app/Contents/Resources/launcher.py"

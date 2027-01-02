@@ -8,13 +8,18 @@ appId: com.llmonlan.client
 productName: LlmOnLan
 
 # App sources (node_modules production deps — incl. electron-updater — are
-# included automatically; dev deps are pruned). No extraResources: the heavy OWUI
-# sidecar is fetched at runtime, keeping the installer small.
+# included automatically; dev deps are pruned). The heavy OWUI sidecar is fetched at
+# runtime, keeping the installer small; only the few lines that start it travel with the app.
 files:
   - build/**/*
   - renderer/**/*
   - assets/**/*
   - package.json
+
+# The program that starts Open WebUI (ours, not Open WebUI's): Python reads it, so outside app.asar; paths.ts resolveSidecarCommand.
+extraResources:
+  - from: ../sidecar/launcher.py
+    to: launcher.py
 
 # Blender Lab's MCP server (assets/blender-mcp, BLENDER_LAB_MCP_PLAN): pip installs it from the file, and pip cannot
 # read inside app.asar. Unpacked to app.asar.unpacked/assets/blender-mcp; paths.ts `unpackedPath` points there.
