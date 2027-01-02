@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A scene to take in your hands, for your Quest 3</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 01:08 · <a href="index.html">all the reports</a></p>
+<h1>A scene to take in your hands, for your Quest 3</h1>
+<p class="lead">You asked for a more complex scene, with hand tracking. There is one now: a stage designer’s model on your real table. The agent also uses its hands for the scenes you ask for. All eight of its test scenes work; none did before. It comes with v0.2.39. Nobody has seen it in a real headset yet.</p>
+</header>
+<main>
+<h2>The example</h2>
+<figure><img src="assets/2027-01-02/quest-hands-example.webp" alt="Six pictures of a theatre set on a table: as it opens, a tree held between two fingers, the tree put down beside a red figure, the whole made bigger with two hands, the evening light, and the lamps lit under a palm"><figcaption>One eye of the headset, played here by a program with two hands: take a tree, put it down, make everything bigger with both hands, press the button for the evening, warm the lamps with a palm.</figcaption></figure>
+<ul>
+<li><b>Ten pieces to pinch</b> and put elsewhere. Two hands make the whole bigger and turn it.</li>
+<li><b>Two buttons for a finger,</b> and five lamps that wake under an open palm.</li>
+<li><b>Controllers and a mouse do the same,</b> so a class can try it on a screen first.</li>
+<li><b>Your real hands hide it</b> when they pass in front, and it stands on your real table.</li>
+</ul>
+<p>To get it, ask in a project of LOL Vibe. Tutorial 71 gives the sentence, and the next one to ask for your own scene. Count 9 to 14 minutes for that.</p>
+
+<h2>What the agent makes now</h2>
+<figure><img src="assets/2027-01-02/quest-hands-before-after.webp" alt="Four scenes, before above and now below: a still life, the letters of VOLUME on a workbench, a garden, planets"><figcaption>The same four requests: above, as the agent wrote them before; below, now.</figcaption></figure>
+<table>
+<tr><th>Four requests, twice each, with Qwen4</th><th>Before</th><th>Now</th></tr>
+<tr><td>Scenes where hands, controllers and a mouse all work</td><td>0 of 8</td><td><b>8 of 8</b></td></tr>
+<tr><td>The four asked for in virtual reality, played there</td><td>not played</td><td>4 of 4</td></tr>
+<tr><td>Your own scene made from the example, in French and in English</td><td></td><td>4 of 4</td></tr>
+<tr><td>Time to write one, on average</td><td>about 4 minutes</td><td>about 6 minutes</td></tr>
+</table>
+<p>Before, the agent wrote the hands again each time, each time with another fault. Most often nothing worked with a mouse. Now it starts from a page whose hands work, and writes only the scene.</p>
+
+<h2>What to know</h2>
+<ul>
+<li><b>It takes longer,</b> and a word in 3D letters is the slowest, 11 to 12 minutes, because the model draws each letter.</li>
+<li><b>Found on the way:</b> on a busy computer, LOL Vibe’s check of a page could give up after 3 seconds and say nothing. It waits up to 10 now.</li>
+</ul>
+
+<h2>What only you can say</h2>
+<p>A program played the headset and its hands. Test 71, 15 minutes with your Quest 3, asks:</p>
+<ul>
+<li>Does a pinch take the piece you wanted?</li>
+<li>Do your real hands hide the model cleanly?</li>
+<li>Does it sit on the wood, and move without jerks?</li>
+</ul>
+</main>
+</body>
+</html>
