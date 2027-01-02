@@ -292,6 +292,11 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 
 ## 2. Next — the most value for the office
 
+**The farm's automatic context with Ollama takes the model's maximum on every card** (found 2027-01-02 by running `resolveOllamaContext` on Ollama 0.40.21 with the card held small; older than farm-v0.0.75): Ollama's `/api/ps`
+no longer counts the weights, so a card that is too small is never seen to be. It is the default of every new farm, and Gemma 4 E4B held to 6 GB wrote 41 tokens a second in place of 246. Being corrected on the branch `auto-context`, **for the farm that
+comes after client v0.2.39**: with the right context a small card gives about 16,000 tokens a person, where LOL Chat needs `small-farm-tools` (section 4). Done when: the right size on a card that spills, one that fits, a Mac and a card without `nvidia-smi`; the old answers in
+`ollama-ctx.json` measured again; a first start not much longer. **M**.
+
 **Open WebUI's scheduled automations fail in our client** (found 2027-01-02 in the real client, Open WebUI 0.14.3, on Windows; older than v0.2.39): *"Every Monday at 9…"*,
 in LOL Chat or through its Automations, ends in *Invalid RRULE: Error during worker process initialization*. The process that checks the schedule loads our `sidecar/launcher.py` again, which calls `app()` with no
 `if __name__ == "__main__":`, so it tries to start the server a second time. With the line added in a copy, the two schedules tried were accepted. **Two lines, with the next build of the sidecar** (a new pin, or `BUNDLE_REV` raised):

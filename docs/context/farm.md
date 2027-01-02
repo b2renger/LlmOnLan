@@ -23,7 +23,7 @@
     (*Get started*, below; `starts.js` `anyStart`), the first choice is `gemma4:e4b` whatever the card, and the screen says the panel offers a
     stronger model next; the other models stay under *Choose another model* (2026-12-31). The CLI's
     default is unchanged. `ollama.contextLength:
-    'auto'` MEASURES the largest `num_ctx` that stays fully in VRAM: loads the default at 16k and 32k, takes
+    'auto'` (**it takes the model's maximum on every card with today's Ollama**, whose `/api/ps` no longer counts the weights: found on 2027-01-02, not corrected yet, branch `auto-context`; a size set by hand is right) MEASURES the largest `num_ctx` that stays fully in VRAM: loads the default at 16k and 32k, takes
     the per-token slope from `/api/ps`, aims at min(model native max, VRAM − max(1 GB, 8%)) and verifies with one more
     load (one halving then 16k if that spills; 8k/4k if even 16k spills). A 32k that spills keeps 16k; an aim of exactly
     32k needs no third load; with the VRAM unknown it skips 32k and verifies the native max (`up.js` `resolveOllamaContext`). The verdict caches per (model, VRAM,
