@@ -64,6 +64,9 @@ By how the tag is held, over the four:
 **Pictures refused, by their own trial** (the file is bent and darkened, then looked for, before any camera): the empty poster, stripes and a grid 0 (a picture that repeats itself has no one place); one word in the middle 0.63, a hand drawn large 0.75,
 a page of text 0.5 (*weak*); busy, its twin, another, letters, a shelf, a QR code: 1.
 
+**Long and thin pictures.** Five full drawings, standing and lying, cut into strips longer and longer. At four times as long as wide their trial is 0.5 to 0.88, at five 0 to 0.75, at five and a half 0 to 0.38, at six one of the ten has 0.5 and the others less, at seven all
+have 0. That is not *too empty*, which is what the box said of them: above five times it now refuses them with a sentence of their own.
+
 **How long a look takes**, in the app's closed page, on the processor, this computer busy with other work (`k81-follow-real`): tags, 1280 wide: ready in 0.3 s, a look 25 to 28 ms, slow ones 29 to 40. A poster, 640 wide: ready in 1.2 to 1.5 s, a look 15 ms while it
 follows it, 77 ms while it searches. OpenCV's memory stayed at 128 MB over 2,400 looks for tags and 2,400 for a poster.
 
