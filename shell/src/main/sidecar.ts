@@ -11,7 +11,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { bundledOwuiVersion, resolveSidecarCommand, sidecarExists } from './paths';
 import { app, net } from 'electron';
-import { adoptEmbedding, buildSidecarEnv, embedAnswers, embeddingBlocked, embeddingContract, envProxy, FarmEmbed, FarmStt, folderContract, hubAnswers, miniLmState, repairMiniLm } from './configBridge';
+import { adoptEmbedding, buildSidecarEnv, embedAnswers, embeddingBlocked, embeddingContract, envProxy, FarmEmbed, FarmStt, folderContract, hubAnswers, miniLmRuns, miniLmState, repairMiniLm } from './configBridge';
 import { findFreePort, killTree, waitForHttp } from './util';
 import { loadSettings, updateSettings } from './store';
 import { SidecarState } from './types';
@@ -169,6 +169,7 @@ export interface SidecarStartOpts {
 // Told once when a launch is ready (app.js toasts it). Plain words: the person acts on them.
 const REINDEX_NOTICE = 'Documents are now indexed on the farm, with a model that understands many languages. The documents you added before need indexing again, once: in Open WebUI open Admin Panel ▸ Settings ▸ Documents, then press Reindex next to "Reindex Knowledge and Memory Vectors". A file attached straight to an older chat: attach it again.';
 const BLOCKED_NOTICE = 'This farm does not index documents the way your documents are indexed, so uploading a document fails here: nothing is indexed with another model. Chat works. Uploads work again on a farm that indexes documents.';
+export const INTEL_MAC_NOTICE = 'On a Mac with an Intel processor, documents are indexed by the farm only, and this farm does not do it: uploading a document fails here. Chat works.';
 const HEALTH_PATH = '/health';
 const MAX_CRASH_RESTARTS = 5;
 // A fresh Mac was not healthy after 137 s in the class of 2026-11-17 (the owner: the download time explains it). Past the first 3 minutes the panel says it
@@ -285,7 +286,8 @@ export class SidecarSupervisor extends EventEmitter {
             if (adopted) console.log(`[sidecar] this data folder now indexes documents on the farm (${folderContract(this.dataDir)})`);
         } catch (e) { console.warn(`[sidecar] could not record the data folder's document search: ${(e as Error).message}`); }
         // MiniLM only matters to a folder still on it: Open WebUI never loads it with the farm's engine.
-        const onMiniLm = !embeddingContract(this.dataDir, embed);
+        const noContract = !embeddingContract(this.dataDir, embed);
+        const onMiniLm = noContract && miniLmRuns();
         const blocked = embeddingBlocked(this.dataDir, embed);
         if (blocked) console.log('[sidecar] this farm does not offer the document search this data folder uses: uploads fail rather than mix two models');
         // No Open WebUI runs now (the old child is gone): the one moment a broken embedding model can be removed.
@@ -307,6 +309,7 @@ export class SidecarSupervisor extends EventEmitter {
             hubOffline ? 'Document uploads need one start with internet access: the search model (about 92 MB) is not on this computer yet, and huggingface.co does not answer. Chat works. Quit and reopen LlmOnLan once this computer is online.' : '',
             adopted === 'reindex' ? REINDEX_NOTICE : '',
             blocked ? BLOCKED_NOTICE : '',
+            noContract && !miniLmRuns() && this.endpoint ? INTEL_MAC_NOTICE : '',
             this.repaired ?? '',
         ].filter(Boolean).join(' ') || undefined;
 

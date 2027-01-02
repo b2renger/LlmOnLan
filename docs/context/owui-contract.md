@@ -71,6 +71,9 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   `RAG_EMBEDDING_TIMEOUT=300`. A folder with a contract on a farm that does not offer it: the same, with
   `RAG_OPENAI_API_BASE_URL=http://127.0.0.1:0/v1` (port 0: nothing listens, an upload fails at once) and
   `RAG_OPENAI_API_KEY=sk-lol-none`. The env changes only with the farm's service or the folder's marker.
+  **An Intel Mac** with a folder that has no contract (`miniLmRuns`, 2027-01-02): the same engine pointed nowhere, with the model named `none`, in place
+  of MiniLM. The last PyTorch made for that Mac is 2.2.2 and OWUI's transformers 5 asks for 2.4, so importing its document model ended OWUI's start. The
+  person is told that documents need a farm that indexes them (`INTEL_MAC_NOTICE`).
 - **With a farm:** `ENABLE_OPENAI_API=true` · `OPENAI_API_BASE_URL=http://<host we reached it at>:<proxyPort>/v1`
   · `OPENAI_API_KEY`=<farm password> or `sk-lol-lan` · `DEFAULT_MODELS`=<the farm's default id, when listed>.
   **Without:** `ENABLE_OPENAI_API=false` (a no‑farm boot must not fall back to api.openai.com).

@@ -854,6 +854,23 @@ export default (test) => {
     }
   });
 
+  // 2027-01-02, on GitHub's Intel Mac with the published chat engine: loading MiniLM ended Open WebUI's start, so with no farm, or a farm without document search, LOL Chat never opened.
+  test('document search: on an Intel Mac Open WebUI never loads its own model, which would end its start; documents wait for a farm that indexes them', () => {
+    assert.deepEqual([CB.miniLmRuns('darwin', 'x64'), CB.miniLmRuns('darwin', 'arm64'), CB.miniLmRuns('win32', 'x64'), CB.miniLmRuns('linux', 'x64')], [false, true, true, true]);
+    const data = tempDir('emb-intel');
+    for (const endpoint of [null, 'http://10.0.0.5:4000/v1']) {
+      const env = CB.buildSidecarEnv({ endpoint, dataDir: data, apiKey: 'farm-pw', embed: null }, false);
+      assert.equal(env.RAG_EMBEDDING_ENGINE, 'openai', 'any engine but its own: that one is imported at the start');
+      assert.equal(env.RAG_OPENAI_API_BASE_URL, CB.NO_EMBEDDING_URL, 'and it points nowhere: no text leaves');
+      assert.ok(env.RAG_EMBEDDING_MODEL && env.RAG_OPENAI_API_KEY && env.RAG_OPENAI_API_KEY !== 'farm-pw');
+    }
+    assert.equal(CB.folderContract(data), null, 'the folder is not bound to anything');
+    const farm = { endpoint: 'http://10.0.0.5:4000/v1', dataDir: data, embed: farmEmbed };
+    assert.deepEqual(CB.buildSidecarEnv(farm, false), CB.buildSidecarEnv(farm, true), 'with a farm that indexes documents: as on any computer');
+    const src = fs.readFileSync(new URL('../../../src/main/sidecar.ts', import.meta.url), 'utf8');
+    assert.ok(/noContract && !miniLmRuns\(\) && this\.endpoint \? INTEL_MAC_NOTICE/.test(src), 'and the person is told why a document fails');
+  });
+
   test('document search: a data folder adopts its contract once, and never goes back to MiniLM', () => {
     const data = tempDir('emb-marker');
     assert.equal(CB.folderContract(data), null, 'a new folder is on MiniLM');
