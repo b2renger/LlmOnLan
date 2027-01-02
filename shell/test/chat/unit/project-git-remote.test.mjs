@@ -124,6 +124,40 @@ export default (test) => {
     } finally { server.close(); }
   });
 
+  // A disk that fills up, or a name this system refuses, stops the files in the middle: some had come, the next version recorded that half as this person's own, and the next
+  // Push took the missing ones off the server. And `scene 1: intro.md`, made on a Mac, came on Windows as a hidden part of a file `scene 1`: never seen, then recorded as deleted (2027-01-02).
+  (HAS_GIT ? test : test.skip)('project git remote: a pull whose files stop in the middle brings none of them; a name that Windows refuses stops it before, in words', async () => {
+    const root = tmp('server'); const bare = path.join(root, 'site.git'); spawnSync('git', ['init', '--bare', '-b', 'main', bare]);
+    const server = gitServer(root, 'good-token'); await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const url = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/site.git`; const a = tmp('a'); const b = tmp('b'); const c = tmp('c');
+    const all = (/** @type {string} */ dir) => Object.fromEntries(/** @type {string[]} */ (fs.readdirSync(dir, { recursive: true })).map(String).filter((n) => !/^\.git\b/.test(n) && fs.statSync(path.join(dir, n)).isFile()).sort().map((n) => [n.replaceAll('\\', '/'), fs.readFileSync(path.join(dir, n), 'utf8')]));
+    const put = (/** @type {Record<string, string>} */ files) => { for (const [n, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(a, n)), { recursive: true }); fs.writeFileSync(path.join(a, n), t); } };
+    /** The disk is full for `d.txt` while `fn` runs. @param {() => Promise<void>} fn */
+    const full = async (fn) => {
+      const was = fs.promises.writeFile; fs.promises.writeFile = /** @type {any} */ (async (/** @type {any} */ f, /** @type {any[]} */ ...r) => { if (String(f).endsWith('d.txt')) throw Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' }); return /** @type {any} */ (was)(f, ...r); });
+      try { await fn(); } finally { fs.promises.writeFile = was; }
+    };
+    const said = (/** @type {any} */ e) => /disk is full/.test(e.message) && /Nothing was brought here/.test(e.message);
+    try {
+      await G.setRemote(a, url); put({ 'a.txt': 'old', 'd.txt': 'old', 'gone.txt': 'old' }); await G.push(a, 'good-token');
+      await G.setRemote(b, url); await G.pull(b, 'good-token'); const was = all(b);
+      put({ 'a.txt': 'theirs', 'd.txt': 'theirs', 'new/one.txt': 'theirs' }); fs.rmSync(path.join(a, 'gone.txt')); await G.push(a, 'good-token');
+      await full(() => assert.rejects(G.pull(b, 'good-token'), said));
+      assert.deepEqual(all(b), was, 'every file is as it was');
+      assert.equal(await G.commitAll(b, 'You: a change'), null, 'no version of a half');
+      // The first pull of a new project: none of it, and the project is still a new one.
+      await G.setRemote(c, url); await full(() => assert.rejects(G.pull(c, 'good-token'), said));
+      assert.deepEqual([all(c), (await G.history(c)).length], [{}, 0]);
+      for (const d of [b, c]) { await G.pull(d, 'good-token'); assert.deepEqual(all(d), all(a), 'with room again, all of it comes'); }
+      if (process.platform !== 'win32') return;
+      const more = 'commit refs/heads/main\ncommitter T <t@example.org> 1700000000 +0000\ndata 4\nmore\nfrom refs/heads/main^0\nM 100644 inline a.txt\ndata 5\nnewer\nM 100644 inline "scene 1: intro.md"\ndata 2\nhi\n';
+      const made = spawnSync('git', ['-c', 'core.protectNTFS=false', '--git-dir', bare, 'fast-import', '--quiet'], { input: more, encoding: 'utf8' }); assert.equal(made.status, 0, made.stderr);
+      const before = all(b); const d = tmp('d'); await G.setRemote(d, url);
+      for (const dir of [b, d]) await assert.rejects(G.pull(dir, 'good-token'), (/** @type {any} */ e) => e.message.startsWith('scene 1: intro.md') && /Windows/.test(e.message) && /Nothing was brought here/.test(e.message));
+      assert.deepEqual([all(b), all(d), await G.commitAll(b, 'You: a change'), (await G.history(d)).length], [before, {}, null, 0]);
+    } finally { server.close(); }
+  });
+
   // The files of a Pull come one by one: one that another program held stayed old, the others were new, and the next version recorded that half as this person's own:
   // "both have changes the other lacks", for good (review, 2027-01-01).
   (HAS_GIT ? test : test.skip)('project git remote: a file that cannot be changed stops a pull before anything is written, and the next pull brings all of it', async () => {

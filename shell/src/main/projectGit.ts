@@ -6,7 +6,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import git from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
-import { BROUGHT } from './projectsPath';
+import { BROUGHT, RESERVED } from './projectsPath';
 
 export const AGENT = { name: 'LOL Vibe agent', email: 'agent@llmonlan.local' };
 export const PERSON = { name: 'You', email: 'you@llmonlan.local' };
@@ -237,13 +237,43 @@ export async function push(dir: string, token: string | null, record = true): Pr
     if (!r.ok) throw new Error(r.error || 'the remote refused the push');
 }
 
+/** A name that Windows refuses, or keeps wrongly: `scene 1: intro.md` becomes a hidden part of a file `scene 1`, and the next version says it was deleted. Git refuses these on Windows too. */
+const notHere = (rel: string): boolean => process.platform === 'win32' && rel.split('/').some((s) => /[<>:"|?*\\\u0000-\u001f]|[. ]$/.test(s) || RESERVED.has(s.split('.')[0].toLowerCase()));
+
 /** Throws when a file that is to change cannot: the others came, that one did not, and the next version recorded this half as the person's own work (2027-01-01).
- *  Asked as the checkout will ask: Windows may let a file be written that it does not let go. Not seen here: a disk that is full, a name that this system refuses. */
+ *  Asked as the checkout will ask: Windows may let a file be written that it does not let go. What is not seen here (a disk that is full) is undone in `come`. */
 function allFree(dir: string, now: Map<string, string>, next: Map<string, string>): void {
+    for (const [rel, oid] of next) if (now.get(rel) !== oid && notHere(rel)) throw new Error(`${rel}: Windows cannot keep a file of that name. Nothing was brought here. Rename it where it was made (without < > : " | ? *), push it, then pull again.`);
     for (const [rel, oid] of now) {
         const abs = path.join(dir, rel);
         if (next.get(rel) === oid || isLink(abs) || !fs.existsSync(abs)) continue;
         try { if (next.has(rel)) fs.closeSync(fs.openSync(abs, 'r+')); else fs.renameSync(abs, abs); } catch { throw new Error(`${rel} cannot be changed: another program holds it, or it may only be read. Nothing was brought here. Close that program, then pull again.`); }
+    }
+}
+
+/** The branch `main` has moved, from `ours` (null: a project without a version): its files come in the place of those, all of them, or none, and the branch goes back. They come one by one, and what had come when one could not (a disk that is full)
+ *  would be this person's own change in the next version, the missing ones deleted by them, on the server too at the next Push. A refusal by the checkout itself comes before its first file. */
+async function come(dir: string, ours: string | null, force: boolean): Promise<void> {
+    const now = ours ? await headOids(dir, ours) : new Map<string, string>(); const next = await headOids(dir, 'main');
+    const ref = 'refs/heads/main'; const back = () => (ours ? git.writeRef({ fs, dir, ref, value: ours, force: true }) : git.deleteRef({ fs, dir, ref }));
+    try { allFree(dir, now, next); } catch (e) { await back(); throw e; }
+    const changed = [...new Set([...now.keys(), ...next.keys()])].filter((rel) => now.get(rel) !== next.get(rel));
+    const had = new Set(changed.filter((rel) => fs.existsSync(path.join(dir, rel))));
+    try { await git.checkout({ fs, dir, ref: 'main', force }); } catch (e) {
+        await back();
+        const x = e as { code?: string; errors?: Error[] };
+        if (x.code === 'CheckoutConflictError') throw e;
+        const left: string[] = [];
+        // What goes goes first: it makes room for what comes back.
+        for (const rel of changed) if (!now.has(rel) && !had.has(rel)) try { fs.rmSync(path.join(dir, rel), { force: true }); } catch { left.push(rel); }
+        for (const rel of changed) {
+            const abs = path.join(dir, rel); if (!now.has(rel) || !had.has(rel) || isLink(abs)) continue;
+            try { const { blob } = await git.readBlob({ fs, dir, oid: now.get(rel)! }); if (!fs.existsSync(abs) || !fs.readFileSync(abs).equals(blob)) { fs.mkdirSync(path.dirname(abs), { recursive: true }); fs.writeFileSync(abs, blob); } } catch { left.push(rel); }
+        }
+        // Git's own list too: a file it no longer knew would stay behind at the next Pull, as one of this person's.
+        for (const filepath of changed) await git.resetIndex({ fs, dir, filepath }).catch(() => {});
+        const first = ((x.errors && x.errors[0]) || e) as { code?: string; message?: string };
+        throw new Error(`${first.code === 'ENOSPC' ? 'this disk is full' : first.message || first}. ${left.length ? `Not put back as before: ${left.join(', ')}.` : 'Nothing was brought here.'}`);
     }
 }
 
@@ -255,8 +285,7 @@ export async function pull(dir: string, token: string | null, record = true, inL
         const f = await git.fetch({ fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, ...auth(token) });
         if (!f.fetchHead) throw new Error('the remote has no main branch yet');
         await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: f.fetchHead, force: true });
-        await git.checkout({ fs, dir, ref: 'main', force: true });
-        return;
+        return come(dir, null, true);
     }
     const { fetchHead } = await git.fetch({ fs, http, dir, remote: 'origin', ref: 'main', singleBranch: true, ...auth(token) });
     if (!fetchHead) throw new Error('the remote has no main branch yet');
@@ -265,7 +294,7 @@ export async function pull(dir: string, token: string | null, record = true, inL
     await inLine(async () => {
         const ours = await git.resolveRef({ fs, dir, ref: 'refs/heads/main' });
         await git.merge({ fs, dir, ours: 'main', theirs: fetchHead, fastForwardOnly: true });
-        try { allFree(dir, await headOids(dir, ours), await headOids(dir, 'main')); await git.checkout({ fs, dir, ref: 'main' }); } catch (e) { await git.writeRef({ fs, dir, ref: 'refs/heads/main', value: ours, force: true }); throw e; }
+        await come(dir, ours, false);
     });
 }
 
