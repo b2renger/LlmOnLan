@@ -1,0 +1,1 @@
+Make index.html: a mixed reality scene for my Quest 3, used with my bare hands. A small garden on my real table, with trees, stones and flowers: I pinch a tree or a stone to move it, the flowers open when my palm comes near, and a button I press with a finger turns day into night.

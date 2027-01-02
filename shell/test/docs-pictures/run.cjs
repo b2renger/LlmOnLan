@@ -28,7 +28,7 @@ async function start() {
     // folder, so the command is that Python, and "serve" a file there that does what launcher.py does.
     const box = path.resolve(arg('sidecar')); fs.mkdirSync(path.join(ud, 'logs')); env.LOL_SIDECAR_CMD = path.join(box, 'python', process.platform === 'win32' ? 'python.exe' : 'bin/python3');
     fs.writeFileSync(path.join(ud, 'logs', 'serve'), 'import sys\nfrom open_webui import app\nsys.argv = ["open-webui", "serve"] + sys.argv[1:]\napp()\n');
-    const child = spawn(require('electron'), ['-r', path.join(__dirname, 'quiet.cjs'), SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, `--inspect=127.0.0.1:${CDP + 1}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.LOL_HARNESS_NO_GPU ? ['--disable-gpu'] : [])], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
+    const child = spawn(require('electron'), ['-r', path.join(__dirname, 'quiet.cjs'), SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, `--inspect=127.0.0.1:${CDP + 1}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.LOL_HARNESS_NO_GPU ? ['--disable-gpu', '--enable-unsafe-swiftshader'] : [])], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
     child.unref(); const left = { pid: child.pid, root }; fs.writeFileSync(LEFT, JSON.stringify(left)); return left;
 }
 async function stop({ pid, root }) {

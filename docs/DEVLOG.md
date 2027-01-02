@@ -292,6 +292,21 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
 - **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
 
+## 2027-01-01 (19:57), by day: **a scene to take in your hands, for a Meta Quest 3** (branch `quest-hands`, for v0.2.39)
+- **Why:** the owner, on this morning's page about the headset: "I would like to see and have an example for a more complex scene and with hand tracking."
+- **The example** (`shell/assets/skills/webxr-quest/hands.html`, one file and the bundled three.js): a stage designer's model on the real table. Ten pieces to pinch, carry and put down (a staircase, two columns, a ball, an arch, a gold disc, three trees, somebody in red); each falls on what is under it. Two hands scale and turn the whole, or one piece when both hold it. Two buttons for a fingertip (morning, noon, evening, night; start again). Five footlights wake up under an open palm. Controllers do it by their ray, the mouse on a screen. No sound.
+- **What its hands read:** the 25 joints for the fingertip and the palm, and the browser's own pinch (`selectstart`, `selectend`), which Meta's page says a hand gives as a controller's button does ([Meta, hands](https://developers.meta.com/horizon/documentation/web/webxr-hands/); [W3C, WebXR Hand Input](https://www.w3.org/TR/webxr-hand-input-1/)). A pinch with the palm turned to the face belongs to the headset: the page asks nobody to do it.
+- **It holds on the real table by three things,** each seen on the stand-in and none in a headset: the model is put on the table that the headset knows (`plane-detection`, else in front of the person); the shadow is drawn on that table's own rectangle and stops at its edge; everything is counted a little nearer than it is (1 cm at 50 cm, 4 cm at 1 m), so that a measured depth that trembles does not eat the model where it touches the wood: with a depth that trembles by 8 mm, 0 points of the picture change, 4,285 without.
+- **Its budget:** 77 drawing calls and 90,664 triangles at most, 3 lights, one shadow, with both hands in view (counted by three.js on the stand-in). The limit the skill gives, 100 meshes, 100,000 triangles and one shadow, is **ours**: Meta's pages on WebXR give no number. 72 images a second is for a real headset to say.
+- **How a person gets it:** by asking, in LOL Vibe (tutorial 71 gives the sentence). No gallery. The page is longer than a `SKILL.md` may be (10,240 bytes) and the fence keeps the agent out of the skills' folder, so the agent's tool `files` has one door more: `copy` from `skill:webxr-quest/hands.html`. Only an `.html` page beside the `SKILL.md` of a skill that is on, never through a link, never over a file that is there.
+- **The agent starts any other scene from a second page, `hands-start.html`:** the same hands, mouse and headset, and a small scene to replace. With the example itself as its start it had to quote the whole stage to take it away: up to 54,869 tokens and 20 minutes for a scene. With the short one, the two still lifes cost 9,394 and 18,976 tokens, 3 and 6 minutes. A unit test holds the two pages equal but for their scene.
+- **Measured** on Qwen4 with four requests, two in French and two in English, twice each (RESULTS ▸ *LOL Vibe: a scene used with the hands*). With the skill of before, **0 of 8** pages are right once hands, controllers and a mouse are played in them: 6 have nothing for the mouse, 3 nothing for a controller. With the new one the code of 8 of 8 is right, against 4, and in all eight the hands are ours to the letter. Played in the night of 2 January (00:05 to 01:04): **8 of 8 right** in mixed reality, the four asked for in VR right in VR too, nothing for the client's own page check to say, the ball of `t41` still hidden: **kept**, by the rule of the plan. The gain is in what works, not in cost: 19,149 tokens a page against 18,771, 347 s against 250. To change the example itself by the tutorial's last sentence takes 9 to 14 minutes (four runs, 23,673 to 42,508 tokens): the tutorial says so. The price: a word in 3D letters costs half as much again, 38,403 tokens, for the model draws each letter.
+- **Found on the way:** a planet's name written on a sprite froze the page in the headset (three.js throws at a ray without a camera). One line in our page, a check, and the same scene is right.
+- **The stand-in for the headset** (`docs/spike/ide/pictures/xr-standin.js`) has two hands of 25 joints that move, a room with a table, a depth that can tremble. `xr-look.js` plays the scene and takes its pictures; `xr-hands.js` does the same gestures in any page a model wrote and reads the result in the scene. With the taking removed from the scene it says so: nothing taken, nothing scaled, controllers and mouse nothing.
+- **Tests:** units `skills` (the two pages' code compiles, on what our r187 has; they are equal but for the scene; what the skill names is there) and `agent-files` (the door: red on the build of before).
+- **The docs' pictures** can be taken without the graphics card: `LOL_HARNESS_NO_GPU=1`, as in the harness.
+- **Only a real Quest 3 will say** (HUMAN_TESTS 71): that the pinch takes the piece one wanted; that the depth hides the model behind a real hand cleanly and that the 1 to 4 cm are right; that the shadow sits on the wood; that it runs at 72 images a second; that the buttons are at the right place for a real finger.
+
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
 - **Why:** the owner's yes of today, *install Cline here, and try it on a farm*. The page: [CLINE_2027-01-01](research/CLINE_2027-01-01.md); scripts, results, commands and traffic: [runs/cline_on_a_farm](spike/runs/cline_on_a_farm/).
@@ -354,34 +369,6 @@ The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a 
 - **With a real model (Qwen4, on a farm), the exported page in a hidden Chrome:** five graphs, each answer right: a photo's caption (1.5 and 1.7 s), three titles through a *Code* box and an HTML picture, a pictogram (5.5 s), three questions as a list, a list of fruits by *Filter* and *Condition* in the model's mode. The page asked its own address only. **On a farm with another model** the lists and the verdicts were almost random: 0 fruit lists right in 5, 2 lists of three questions in 5 (Qwen4: 5 and 5, same program, same requests). It wrote no thought when a form was forced. That is the model and its settings, in LlmOnLan as outside.
 - **`start.cmd` for real**, in a folder named *Mon été & co*: with Node, a second time (the port is taken), without Node, with a mistake in `settings.json`: a sentence each time.
 - **Left:** Ollama and a Mac (HUMAN_TESTS, 73); a page that uses `lol-agent.mjs`, and a film, do not go; an app is not opened again in LlmOnLan (step 5). Seen in the code, and the same inside: a graph whose *yes* and *no* branches are both outputs always answers with an error, for one of the two gives nothing (`run-copy.mjs`). For the owner.
-
-## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
-
-From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
-
-- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
-- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
-  is dropped by `strata launch --set` with a warning only.
-- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
-- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
-- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
-- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
-- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
-
-## 2027-01-01: two graphs that show how a computer sees a picture
-
-The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
-
-- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
-- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
-
-The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
-
-**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
-
-**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
-
-Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
 
 ## 2027-01-01 (17:51), by day: **the words for the Unreal Editor join, and the tutorial says how to use them** (branch `small-240`, for v0.2.40)
 
@@ -775,6 +762,19 @@ Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again 
 - **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
 - **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
 
+## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
+
+From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
+
+- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
+- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
+  is dropped by `strata launch --set` with a warning only.
+- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
+- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
+- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
+- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
+
 ## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
 
 - **A true figure in a false sentence.** In the films' bench, the three films of the table end on *“Le mois le plus fort : octobre 2026, au total 38 023 entrées”*, over a big 38 023: October had 2 876. The agent writes the sentence from words in braces; nothing told it that `{max}` is the figure of `{top}`. What it is told of a table (`charts.mjs` ▸ `aboutTables`) now says so, and that the total has its own sentence. Measured on Qwen4 (spark-59f9), the same request, the two ways in turn: the two kept apart 4 times of 4, against once of 4 before (the last one: *“Le mois le plus fort : octobre 2026, 38 023 entrées en tout”*, over the bars). A unit holds the sentence.
@@ -968,6 +968,21 @@ Found by the session that measures the films, in the real client on this compute
 - **Now** main asks the system (`app.getPreferredSystemLanguages()`, `fr-FR` here while `app.getLocale()` says `en-US`) and gives it to the window; `filmLanguage` reads that. The harness gives a language the same way (English, or `LOL_HARNESS_LANGUAGE`), and `k64` asks that the film's be the computer's.
 - **Not checked:** a Mac in French, a computer whose first language is neither.
 
+## 2027-01-01: two graphs that show how a computer sees a picture
+
+The owner, 18:21: *"I would like to see some exammples comuter graphs about vision algorithm"*. Two templates of LOL Computer that need no model and no farm (the two with the camera are on `vision-camera`):
+
+- **See an edge**: grey, soften, compare the neighbours (Sobel), keep what is above a number. A picture after each step; the number is in a Text box.
+- **What changed?**: two pictures of one table, subtract, keep what is big, put together the points that touch, a numbered box round each group. Four things changed and four boxes come out, none elsewhere.
+
+The code of each step is at the top of its box, in plain words; what every box shares (read a picture, show a picture) is under it. The two pictures are ours, rendered in Blender on the processor.
+
+**Found on the way, in the Preview box:** the code of an SVG round a photo filled two fifths of the box with letters, so the pictures were 72 points high; it is folded now, as a report's is, behind *Show code*. And such an SVG drawn as a PNG can pass 1 MB: the box then handed on nothing, without a word; it hands on a JPEG.
+
+**My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
+
+Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
+
 ## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
 
 The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
@@ -1132,7 +1147,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)

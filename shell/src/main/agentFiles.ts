@@ -11,6 +11,7 @@
 //   - Only what History holds is deleted: what .gitignore names, or projectGit.ts keeps on this computer (HERE_ONLY), could not
 //     come back. Nor is that moved or copied: under another name it would enter History, then a Push (a key, a private folder),
 //     and *Go back* would take it away.
+//   - One thing comes from outside: `copy` takes the page that comes with a skill, "skill:webxr-quest/hands.html" (broughtBy, 2027-01-01).
 //   - Each act is done in the project's line of versions (studio.ts ▸ recorded): the version made here before a delete is in that turn.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -27,6 +28,8 @@ export interface FilesOptions {
     not: string;
     /** The person's Stop. */
     stopped: () => boolean;
+    /** The skills' folder (DATA_DIR/skills), for `copy`. */
+    skills?: string;
 }
 type Said = { ok: boolean; text: string };
 /** `rel` as it was asked, `real` with the names the disk has: GIT~1 is .git on Windows. */
@@ -155,6 +158,17 @@ function free(dir: string, asked: unknown, film: boolean, o: FilesOptions, from?
     return p;
 }
 
+/** "skill:<its name>/<a page>": the finished page that comes with a skill, longer than its SKILL.md may be. Null: `asked` names no skill. One plain
+ *  file beside the SKILL.md, by a way with no link. The agent reads nothing in the skills' folder (the fence): it reads the copy, in its project. */
+function broughtBy(asked: unknown, o: FilesOptions): Buffer | null {
+    const given = String(asked ?? '').trim();
+    if (!/^skill:/i.test(given)) return null;
+    const [, skill, page] = /^skill:([\w-]+)\/([\w-]+\.html)$/i.exec(given) || [];
+    const abs = o.skills && page ? path.join(o.skills, skill, page) : '';
+    if (!abs || !straight(o.skills!, abs) || !look(abs)?.isFile()) throw new No(`no skill brings ${given}: take the name that the skill gives.`);
+    return fs.readFileSync(abs);
+}
+
 /** A program that shows a file holds it for a moment. On Windows a rename writes over what is there, so the name is looked at each time. */
 async function rename(from: string, to: string, stopped: () => boolean): Promise<void> {
     const was = look(to);
@@ -217,6 +231,12 @@ export async function agentFiles(dir: string, asked: unknown, o: FilesOptions): 
             const p = free(dir, a.path, film, o);
             fs.mkdirSync(p.abs);
             return { ok: true, text: `Made the folder ${p.rel}.` };
+        }
+        const page = a.action === 'copy' ? broughtBy(a.path, o) : null;
+        if (page) {
+            const to = free(dir, /[\\/]$/.test(String(a.to ?? '').trim()) ? String(a.to).trim() + path.posix.basename(String(a.path).trim()) : a.to, film, o);
+            fs.writeFileSync(to.abs, page, { flag: 'wx' });
+            return { ok: true, text: `Copied ${String(a.path).trim()} to ${to.rel} (${size(page.length)}).` };
         }
         // A copy takes nothing away: in a film, a picture of a shot may be copied out of it.
         const from = taken(dir, a.path, film && a.action !== 'copy', o);
