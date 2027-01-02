@@ -3277,6 +3277,22 @@ export default (test) => {
     assert.match(src, /const cleanup = Promise\.allSettled\(\[windows,/, 'both with the cleanup, while the main window is still open');
   });
 
+  test('the installed app starts Open WebUI with its own copy of our launcher, else with the bundle\'s; loaded a second time, the launcher starts nothing', async () => {
+    stubElectron(); const { resolveSidecarCommand } = require(path.join(BUILD, 'paths.js')); const packed = fakeApp.isPackaged;
+    const there = tempDir('launcher'); const launcher = fs.readFileSync(path.join(SHELL, '..', 'sidecar', 'launcher.py'), 'utf8');
+    try {
+      /** @type {any} */ (fakeApp).isPackaged = true;
+      await withEnv({ LOL_SIDECAR_CMD: undefined }, () => {
+        assert.match(resolveSidecarCommand(there).args[0], /sidecar[\\/]launcher\.py$/, 'none beside the app: the bundle\'s');
+        fs.writeFileSync(path.join(there, 'launcher.py'), launcher);
+        assert.deepEqual(resolveSidecarCommand(there).args, [path.join(there, 'launcher.py'), 'serve']);
+      });
+    } finally { /** @type {any} */ (fakeApp).isPackaged = packed; }
+    assert.match(fs.readFileSync(path.join(SHELL, 'electron-builder.yml'), 'utf8').replace(/\r/g, ''), /\nextraResources:\n  - from: \.\.\/sidecar\/launcher\.py\n    to: launcher\.py\n/, 'it travels with the app');
+    // Open WebUI reads a schedule in a process that loads this file once more (docs/spike/runs/owui_automations_check.js, against the real one).
+    const code = launcher.split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#')); assert.equal(code[0], 'if __name__ == "__main__":'); assert.ok(code.slice(1).every((l) => l.startsWith('    ')), 'everything is under it');
+  });
+
   test('cleanup', () => {
     const { removeTree } = require(path.join(BUILD, 'removeTree.js'));
     for (const d of temps) { try { removeTree(d); } catch { /* best effort */ } }

@@ -8,10 +8,16 @@
 # it with argv. This keeps the invocation path-independent (no pip console-script
 # shebang that would break once the bundle is relocated by the installer).
 
-import sys
+# Only when started as the program: Open WebUI reads a schedule in a process of its own (its automations, the repeated
+# events of its calendar), which loads this file once more, and would start a second server (up to v0.2.39 every
+# schedule was refused: docs/spike/runs/owui_automations_check.js). The installed app starts the copy in its own
+# resources (shell/src/main/paths.ts), so a correction here needs no new download of the bundle.
 
-from open_webui import app  # Typer application (the `open-webui` CLI)
+if __name__ == "__main__":
+    import sys
 
-# Forward everything after `launcher.py` (e.g. `serve --host .. --port ..`).
-sys.argv = ["open-webui"] + sys.argv[1:]
-app()
+    from open_webui import app  # Typer application (the `open-webui` CLI)
+
+    # Forward everything after `launcher.py` (e.g. `serve --host .. --port ..`).
+    sys.argv = ["open-webui"] + sys.argv[1:]
+    app()

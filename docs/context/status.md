@@ -5,7 +5,7 @@
 
 ## Build status (2027-01-02) — released: client `v0.2.39` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.75`
 
-> **On `main`, not released** (2027-01-02, for the client after v0.2.39): LOL Vibe's check of a page waits for a film that is still looking at itself, so what is wrong in its last shots is said on a slow computer too; a graph of LOL Computer is called open once its boxes are drawn; the Previews' addresses and the repositories' sealed tokens are written beside, then put in place.
+> **On `main`, not released** (2027-01-02, for the client after v0.2.39): LOL Vibe's check of a page waits for a film that is still looking at itself, so what is wrong in its last shots is said on a slow computer too; **in LOL Chat, a scheduled automation (*every Monday at 9*) and a repeated event of the calendar are accepted** (Open WebUI refused every one in our client, for a fault of our launcher), with no new download of the chat engine; a graph of LOL Computer is called open once its boxes are drawn; the Previews' addresses and the repositories' sealed tokens are written beside, then put in place.
 
 > **Client v0.2.39, released 2027-01-02 (the owner's word for one release, 2027-01-01, 21:59 and 22:01).** What a person gets:
 > - **LOL Vibe, a folder of the person's documents** (75, [EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md)): the agent searches it, reads around what it found and names the document; the same folder on the **Agent** box of LOL Computer. And **LOL Chat's notes and workspace**, read and never written, off until a person ticks it;

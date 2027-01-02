@@ -23,7 +23,7 @@ export function sidecarRoot(): string {
 //      (downloaded by sidecarManager — NOT bundled in the installer).
 //   3. Dev: the repo's sidecar/.venv console script.
 // `args` is the leading args BEFORE the supervisor appends --host/--port.
-export function resolveSidecarCommand(): { command: string; args: string[]; source: string } {
+export function resolveSidecarCommand(resources = process.resourcesPath): { command: string; args: string[]; source: string } {
     const override = process.env.LOL_SIDECAR_CMD;
     if (override) return { command: override, args: ['serve'], source: 'env' };
 
@@ -32,7 +32,9 @@ export function resolveSidecarCommand(): { command: string; args: string[]; sour
         //   <python> launcher.py serve --host --port
         const root = sidecarRoot();
         const py = isWin ? path.join(root, 'python', 'python.exe') : path.join(root, 'python', 'bin', 'python3');
-        return { command: py, args: [path.join(root, 'launcher.py'), 'serve'], source: 'downloaded' };
+        // Our own few lines, as this version of the app has them (electron-builder.yml, extraResources); the bundle's are those of the day it was built.
+        const own = path.join(resources, 'launcher.py');
+        return { command: py, args: [fs.existsSync(own) ? own : path.join(root, 'launcher.py'), 'serve'], source: 'downloaded' };
     }
 
     // Dev: the repo's venv console script. shell/ is app.getAppPath().

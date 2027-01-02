@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (14:15), by day: LOL Chat's scheduled automations and the calendar's repeated events work, with no new download (on `main`, for the client after v0.2.39)
+- **The fault** (filed this morning, as old as Open WebUI's automations in our client): *"Every Monday at 9"* ended in *Invalid RRULE: Error during worker process initialization*. Found today besides: **a repeated event of the calendar was refused too.** Open WebUI reads a schedule in a process of its own, which loads the program that started the server once more; ours, `sidecar/launcher.py`, started a second server then.
+- **Corrected in our file, Open WebUI untouched:** everything in the launcher is under `if __name__ == "__main__":`, as in the program that pip makes.
+- **It reaches everybody with an ordinary update.** It was filed as "with the next build of the chat engine" (2.5 GB to download again). The launcher is ours and a few lines: the app now carries it in its resources and starts that one; the bundle's stays for an app that has none.
+- **Checked on the real Open WebUI 0.14.3** of the released bundle, on Windows, with the env of our client and a stand-in for the farm (`docs/spike/runs/owui_automations_check.js`, new, to run at each bump of the pin): with the launcher people have today, all three schedules refused; with the new one, from another folder than the bundle's: every Monday at 9 accepted, a weekly event there four times in four weeks, a schedule set 40 seconds ahead **run by itself 4 s after its time**, its words asked of the model, its answer in a chat.
+- A unit check for the choice of the launcher and its shape, red on the old file. Shell units of that file: 131 green; lint: nothing.
+- **Not yet:** a packed client started with it; a Mac.
+- To know: an automation runs while LlmOnLan is open, since Open WebUI runs on the person's computer.
+
 ## 2027-01-02 (14:06), by day: LOL Vibe says the faults of a slow film's last shots too; a graph is called open once its boxes are there; two files written whole (on `main`, for the client after v0.2.39)
 - **How it was found:** a red of `k47` (a film made of code, its faults under the reply) at midday, once, in 446 scenarios run on the processor: the page had told its faults and nothing came under the reply. Asked again 80 times, alone (50) and after the scenarios that came before it (30): **never red, so its cause is not known.** The test now says what is on the screen when it waits in vain, and the check says in the log when its window did not open.
 - **Looking for it, a real fault:** a film looks at itself shot by shot; LOL Vibe's check of the page listened for 4 seconds after the load. Seven films written by the farm's model, in the check's own closed window: 0.3 to 3.2 s on this computer; slowed four times, **6 to 15 s for four of the seven**. What was wrong in their last shots was then never said, to the person or to the agent. (LOL Motion hears its film another way: not touched by it.)

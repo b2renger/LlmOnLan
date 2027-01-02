@@ -41,6 +41,8 @@ new pin's source and on one box:
 - a test script still signs in as a script (`shell/test/owui-signin.js`: 0.14.2+ refuses a browser-looking sign-in);
 - Open WebUI's own tool server (`/api/v1/mcp`) still gives the five tools that *LOL Chat's notes and workspace* asks, with our arguments, and still writes nothing when `manage_note` is asked to `view`:
   `REH_SIDECAR=<sidecar> node shell/test/on-electron.js docs/spike/runs/owui_notes_door_check.js` prints `PASSED` (about a minute). A tool renamed there switches the thing off in people's clients, with a sentence: nothing else breaks;
+- a schedule is still accepted, and runs: `REH_SIDECAR=<sidecar> node shell/test/on-electron.js docs/spike/runs/owui_automations_check.js` prints `PASSED` (about two minutes; Open WebUI reads a schedule in a process that loads our
+  `sidecar/launcher.py` once more: everything in it stays under `if __name__ == "__main__":`);
 - the release check's broken database still breaks: its step picks a migration that makes something without looking
   first (0.14.3's newest all look first);
 - `TOOL_SERVER_CONNECTIONS` still takes the Computer's `type: "mcp"` entry with `auth_type: "bearer"`;
