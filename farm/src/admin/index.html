@@ -1316,7 +1316,7 @@ function strataSection(s, jobRunning, running) {
   if (!s.strata) {
     if (t.why) return what + `<div class="hint">${esc(t.why)}</div>`;
     return what + `<div class="hint">This computer can run it: ${esc(t.gpu)}, ${esc(String(t.vramGb))} GB of graphics memory, ${esc(String(t.ramGb))} GB of memory. Setting it up downloads the program from GitHub and the model from Hugging Face into ${esc(t.dir)}, and checks each file. `
-      + `The farm keeps serving meanwhile, and an interrupted download starts that file over. Then <b>Serve with Strata</b> starts it: ${esc(String(t.seats))} people at once, ${esc(fmtK(t.contextLength))} tokens each, pictures read. You can change all three, and add another model later.</div>`
+      + `The farm keeps serving meanwhile, and an interrupted download starts that file over. Then <b>Serve with Strata</b> starts it: ${esc(String(t.seats))} people at once${t.fewer ? ` (${esc(t.fewer)})` : ''}, ${esc(fmtK(t.contextLength))} tokens each, pictures read. You can change all three, and add another model later.</div>`
       + `<h3 class="subh">Set it up with</h3>` + strataModelsBlock(s, jobRunning);
   }
   const serves = strataServes(s); const off = jobRunning ? ' disabled' : '';

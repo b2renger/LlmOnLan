@@ -1,6 +1,6 @@
 # STARTING_PRESETS_PLAN: three presets to get a farm started
 
-**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."* **Step 1 is built (2026-12-31, released in farm-v0.0.73). Step 2 is next.**
+**Status: approved by the owner, 2026-12-31 (00:48).** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt. General purpose and good tool calling and french, should be mistral nano; code muse glimmer; fast qwen4."* **Step 1 is built (2026-12-31, released in farm-v0.0.73). Steps 2 and 3 are done for Strata (2027-01-02, for farm-v0.0.75).** Left: Ollama, and step 4.
 
 ## What the operator sees
 
@@ -19,7 +19,7 @@ One press shows what will change. **Apply** does the whole of it: the engine's s
 **The same three models exist for every engine, and the computer chooses the engine:**
 1. **Basalt**, when the graphics card is an NVIDIA Blackwell and the model fits in it.
 2. Else **Strata**, for a few people: what the card can't hold stays in the computer's ordinary memory.
-3. Else **Ollama**, whose library has the three as well (53, 19 and 37 GB, read 2026-12-31).
+3. Else **Ollama**, whose library has the three as well (53, 19 and 37 GB, read 2026-12-31). Fast only for now: the two others were not measured there.
 
 **A button never installs another model under its name.** When none of the three can run that model here, or when we have not tried it, the button is grey and says so. A big card that is not a Blackwell and serves a class is sent to vLLM, under *By use*.
 
@@ -48,7 +48,18 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
   Two things for whoever chooses it: **it is the slowest of the three** on a Spark (a middle of 26 s for a question on documents, Qwen4 7 and Glimmer 18), and asked *why* something is wrong in Unreal, it explains and leaves the repair to the person. French was not measured again. Measured with our own conversion of 18 December, not the file the button downloads.
 - **Nano reasons even when asked not to:** a chat's title takes it 2 to 4 seconds, where Qwen4 takes half a second. Nothing comes back empty (8 of 8, 2026-12-31).
 
-**On Strata, only Qwen4 was measured.** The two others can be chosen in the Strata section since 2027-01-01, not here. Strata's own pages (read 2026-12-31, v0.2.47) offer them:
+**On Strata, the three are measured** (2027-01-02, on a big card held to a small one's size: [RESULTS](../spike/RESULTS.md), *Strata 0.2.49*). Tokens a second for one person:
+
+| The card held to | General (Nano) | Code (Glimmer) | Fast (Qwen4) |
+|---|---|---|---|
+| 24 GB | 67 to 84 | 42 | not asked again |
+| 16 GB | 68 to 82 | 39 | 186 to 241 (about 120 on a real RTX 4080 SUPER) |
+| 12 GB | 29 to 41 | 34, and 7 s before the first word of a new text | 151 to 180 |
+| 8 GB | 15 to 30, and 5 s before it | a short question took 37 s | 56 to 61 |
+
+**So General is offered from 8 GB, with 64 GB of memory; Code from 12 GB, with 32 GB; and each says its speed, with Fast's beside it.** Not tried: a real small card with General or Code, LOL Vibe's agent with Code on Strata, a card with document search on it.
+
+What we had read before, in Strata's own pages (2026-12-31, v0.2.47):
 
 | | Strata's own words | What is left to know |
 |---|---|---|
@@ -77,7 +88,8 @@ The four presets there today (Balanced, Documents, LOL Vibe, Computer) stay unde
    - **The builds taken** are GSQ-RCO *IQ3_XXS*, by ISTA-DASLab: 37 GB for Nano, 12.6 for Glimmer, without the drafters. Strata runs this one of Nano since 0.2.48, and it takes 2 to 4 people.
    **Ready to run** (2027-01-01): [`strata.mjs`](../spike/runs/closed-farm/strata.mjs) and [`strata-disk.mjs`](../spike/runs/closed-farm/strata-disk.mjs) take `STRATA_MODEL`. **Done for Strata on 2027-01-02** ([RESULTS](../spike/RESULTS.md), *Strata 0.2.49*): both are slower than Qwen4 on every size, and Glimmer too slow on 8 GB. Ollama was not asked.
 3. **Nano and Glimmer on Strata in the panel:** the pinned files, as Qwen4's (size and checksum in our code). **Built on 2027-01-01, before step 2's measures, at the owner's word** (*"in strata we should be also able to serve mistral nano and muse glimmer"*): a choice of three models in the Strata section, and
-   the panel gives each one's measured speeds (2027-01-02). **What is left:** the owner's choice, whether Get started's General and Code use them on a card that isn't a Blackwell. They stay grey there until then.
+   the panel gives each one's measured speeds (2027-01-02). **Get started uses them since 2027-01-02.** The line here left that to the owner; their two messages had said it: *"For a few users on any card: strata … general … mistral nano, code muse glimmer, fast qwen4"* (2026-12-31, 00:48) and the one above (2027-01-01, 19:03).
+   General and Code run with Strata where Basalt can't, as the table above says, and are grey with the reason elsewhere. How it works: [farm.md](../context/farm.md) ▸ *Get started*. **Still to see:** one press of each on a real small card.
 4. **Another kind of computer** (AMD, a Mac, Linux): one at a time, when someone has one to lend.
 
 **Before the release:** Strata's own run behind the farm ([STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) step 3), its sentence in the privacy page, and the owner's word.

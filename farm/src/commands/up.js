@@ -3208,7 +3208,7 @@ async function run(args) {
                 // Said for all of them when none can run here: the one that asks for the least says why.
                 forWhom: strataMod.FOR_WHOM, gpu: hw.gpu, vramGb: hw.vramGb, ramGb: hw.ramGb, models: strataModelsView(strataDir()),
                 why: strataMod.LIBRARY.map((m) => strataMod.whyNot(hw, process.platform, process.arch, m)).reduce((a, b) => a && b),
-                dir: strataDir(), seats: strataMod.seatsFor(hw), contextLength: strataMod.WINDOW,
+                dir: strataDir(), seats: strataMod.seatsFor(hw), fewer: strataMod.LIBRARY.filter((m) => m.places < strataMod.seatsFor(hw)).map((m) => `${m.places} with ${m.name}`).join(', '), contextLength: strataMod.WINDOW,
             } : null,
             // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
             // Basalt would download and where; null otherwise, so the panel says nothing of Basalt there.
@@ -5065,10 +5065,10 @@ async function run(args) {
             return { dir: storageMod.ollamaModelsFor(config.storage) || storageMod.ollamaDefaultStore(), bytes: done ? 0 : gb * 1e9, disk: done ? 0 : gb * 1e9, done, setUp: false };
         }
         if (engine === 'strata') {
-            const s = config.external.strata; const done = !!s && strataHas(strataMod.QWEN4);
+            const s = config.external.strata; const q = strataModel(m); const done = !!s && strataHas(q);
             const dir = s ? s.root : strataDir();
-            const bytes = done ? 0 : strataMod.missingBytes(dir, strataMod.QWEN4);
-            return { dir, bytes, disk: done ? 0 : bytes + strataMod.QWEN4.disk, done, setUp: !s };
+            const bytes = done ? 0 : strataMod.missingBytes(dir, q);
+            return { dir, bytes, disk: done ? 0 : bytes + q.disk, done, setUp: !s, update: !!s && strataMod.outdated(dir) };
         }
         const b = config.external.basalt;
         const { pack, dir, there } = startPack(m);
@@ -5116,8 +5116,8 @@ async function run(args) {
         return r;
     }
     // As serveOnBasalt: Strata may have served another of its models last.
-    async function serveQwenOnStrata(progress) {
-        const ex = config.external; const q = strataMod.QWEN4; const serving = engineOf(config) === 'external';
+    async function serveOnStrata(m, progress) {
+        const ex = config.external; const q = strataModel(m); const serving = engineOf(config) === 'external';
         if (strataMod.modelOf(ex.strata) === q) return serving ? strataAgain(progress) : setBackend('external', progress);
         const block = strataBlock(q); const before = Object.fromEntries(Object.keys(block).map((k) => [k, ex[k]]));
         const r = await applyStrata(block, progress, { later: 'Saved', said: `Strata serves ${q.name}` });
@@ -5126,12 +5126,17 @@ async function run(args) {
         if (on.ok === false) { Object.assign(ex, before); persist('external', before); }
         return on;
     }
+    const startHw = () => ({ platform: process.platform, arch: process.arch, ...hw });
+    // What of the card is not for Strata's model: the room asked, and the plugins that are on, as if Strata served.
+    const strataTaken = () => {
+        const external = { ...config.external, enabled: true, strata: config.external.strata || {} };
+        return { leaveGb: Math.min(external.leaveGb || 0, strataMod.mostLeft(config, hw)), plugins: strataMod.pluginsGib({ ...config, external }, hw) };
+    };
     const startOps = startsMod.makeStarts({
         jobs, free: storageMod.freeBytes, keepFree: storageMod.KEEP_FREE, files: startFiles,
-        hw: () => ({ platform: process.platform, arch: process.arch, ...hw }),
+        hw: startHw, taken: strataTaken,
         here: () => {
-            // Fast only: General and Code are the two others, which nobody has measured with Strata yet.
-            if (config.external.strata) return { engine: 'strata', has: strataHas(strataMod.QWEN4) || !strataMod.whyNot(hw) ? [startsMod.FAST.id] : [] };
+            if (config.external.strata) return { engine: 'strata', has: startsMod.STARTS.filter((s) => strataHas(strataModel(s.model)) || !startsMod.strataWhy(s, startHw(), strataTaken())).map((s) => s.model.id) };
             return config.external.basalt ? { engine: 'basalt', has: startsMod.STARTS.filter((s) => startPack(s.model).there).map((s) => s.model.id) } : null;
         },
         // What the plugins that are on take of the card, running or not (startBasalt counts those not running yet).
@@ -5151,18 +5156,38 @@ async function run(args) {
             const fast = engine === 'ollama' && !!id && norm(id) === norm(startsMod.ON_OLLAMA.id);
             return { engine, model: fast ? startsMod.FAST.id : id, up: true, text: fast ? startsMod.nameOf(startsMod.FAST) : modelLabelOf(id) };
         },
-        blocked: (engine) => {
+        blocked: (engine, m) => {
             const ex = config.external;
             if (!ex.basalt && !ex.strata && (fileConfig() || config).external.enabled) return 'This farm answers with a server it did not start. Press Serve with Ollama first, in Ollama\'s section: this works then.';
             if (engine === 'ollama') return localOllamas().length ? null : 'It runs with Ollama here, and no Ollama answers on this computer.';
             if (engine === 'basalt' && ex.strata) return 'It runs with Basalt here, and this farm has Strata, which uses the same place. Switch to another engine, then press Remove Strata in Strata\'s section.';
-            if (engine === 'strata' && ex.basalt) return 'It runs with Strata here, and this farm has Basalt, which uses the same place.';
+            if (engine === 'strata' && ex.basalt) return 'It runs with Strata on this card, and this farm has Basalt, which uses the same place: a farm has one of the two.';
+            // strata.js setup refuses it too, once asked: a program that serves is not replaced.
+            if (engine === 'strata' && ex.strata && (strataState.up || strataState.starting) && strataMod.outdated(ex.strata.root) && !strataHas(strataModel(m))) {
+                return 'This farm serves with an older Strata, and this model needs the newer one. Press Serve with Ollama first, in Ollama\'s section, then come back here: Strata is brought up to date with the model.';
+            }
             return null;
+        },
+        // Strata's settings are one set: another model brings its own, and the room left for other programs stays.
+        also: (engine, m) => {
+            const ex = config.external; const q = strataModel(m);
+            if (engine !== 'strata' || !ex.strata) return [];
+            const said = (x) => `${strataMod.sizeText(x.contextLength)} tokens each, ${x.parallel} at once, pictures ${x.vision ? 'on' : 'off'}`;
+            const block = q === strataMod.modelOf(ex.strata) ? ex : strataBlock(q);
+            return [
+                ...(said(block) === said(ex) ? [] : [`Strata's settings become the ones this model starts with: ${said(block)}. They were: ${said(ex)}. You can change them afterwards in Strata's section.`]),
+                ...(ex.leaveGb ? [`Strata goes on leaving ${ex.leaveGb} GB of the card to other programs.`] : []),
+            ];
         },
         refresh: async () => { startNames = (await Promise.all(localOllamas().map((h) => ollama.listModels(h)))).flat(); },
         prepare: async (engine, m, progress) => {
-            if (engine === 'strata' && !config.external.strata) return setupStrataIn(progress, strataMod.QWEN4);
-            if (engine === 'strata') { await getStrataModel(config.external.strata.root, strataMod.QWEN4, progress); return { ok: true }; }
+            if (engine === 'strata' && !config.external.strata) return setupStrataIn(progress, strataModel(m));
+            if (engine === 'strata') {
+                const { root } = config.external.strata;
+                if (busy() && strataMod.behind(root)) return busyErr();   // as its own Download: a switch may be about to start Strata
+                await getStrataModel(root, strataModel(m), progress);
+                return { ok: true };
+            }
             if (engine === 'ollama') return pullOnto(localOllamas(), startsMod.ON_OLLAMA.id, progress);
             const b = config.external.basalt;
             if (!b) return setupBasaltIn(progress, m);
@@ -5174,7 +5199,7 @@ async function run(args) {
         serve: async (engine, m, progress) => {
             if (engine === 'ollama') return serveOnOllama(startsMod.ON_OLLAMA.id, progress);
             if (engine === 'basalt') return serveOnBasalt(m, progress);
-            return serveQwenOnStrata(progress);
+            return serveOnStrata(m, progress);
         },
         stored: () => config.start,
         // Which start was chosen, beside the preset By use: whose own record of the engine follows, so it does not call

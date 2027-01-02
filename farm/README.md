@@ -736,10 +736,10 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
   10 more to stay free. The farm keeps serving meanwhile; an interrupted download starts that file over.
 - **Serve with Strata** starts it: about a minute, a few more the very first time (it prepares the model). A start that fails
   puts the engine before it back, and says why.
-- **Models:** **Download** brings another one while the first one serves; **Serve** switches to it, with its own settings (32k, two people at once, four on a card of 24 GB), and puts the one before back if it does not start; **Remove** deletes one that is not
+- **Models:** **Download** brings another one while the first one serves; **Serve** switches to it, with its own settings (32k, two people at once; Qwen4 and Nano four on a card of 24 GB), and puts the one before back if it does not start; **Remove** deletes one that is not
   chosen, and leaves the others. On a farm set up with an older Strata, switch to another engine before a download: Strata itself is brought up to date with it. *Serve with Strata* waits a few minutes for that, not for the model's own files. The panel says when a farm still has an older Strata: it serves as before, with its own settings, and nothing is downloaded until you ask. An update cut short leaves the chosen model without its new engine: its row then offers **Download** again.
   Nano answers a question that carries a penalty (*Frequency Penalty* in a chat's controls) without it: its engine would refuse the whole question.
-- **Context per person** (*since farm-v0.0.74*; 8k to 1M tokens, 1M being all the model reads; 32k at first), **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
+- **Context per person** (*since farm-v0.0.74*; 8k to 1M tokens, 1M being all the model reads; 32k at first), **People at once** (1 to 8, 4 at most on a card under 12 GB; two at first, four on a card of 24 GB, but two with Glimmer) and **Pictures**, with one **Apply**, which restarts it once.
   Settings that do not start are put back. **The context is your choice: the farm warns, it never refuses.** Under the menu, before you press Apply, it says what full contexts take for that many people:
   about 1.8 GB of the graphics card and 2 GB of the computer's memory for each 128k. A long one slows every answer on a small card, even short ones: 37 tokens a second in place of 49, with 128k in place of 32k on 8 GB, for two people.
   **For long documents on a small card, set *People at once* to 1:** a text of 128,000 tokens is read in 13 seconds on 8 GB (14 with 256k), and in a minute and a half when Strata is set for two. For one person, it keeps in the computer's memory
@@ -1294,16 +1294,22 @@ slot to be free.
 
 *Since farm-v0.0.73* ([STARTING_PRESETS_PLAN](../docs/plans/STARTING_PRESETS_PLAN.md), approved by the owner 2026-12-31). At the top of the panel, three
 models, each for a use. **The farm picks the engine that runs it on this computer:** [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only) on an NVIDIA
-Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-people), for a few people, else Ollama.
+Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-people), for a few people, else Ollama (Fast only).
 
 | | Model | For | RTX PRO 6000 | DGX Spark | Elsewhere |
 |---|---|---|---|---|---|
-| **General** | Mistral 5 Nano | chat in good French, documents, pictures, the tools | 32 people, 16 who start together | 4 people, 2 who start together | grey: not measured |
-| **Code** | Muse Glimmer 1.5 30B | LOL Vibe's agent, a coding lab | 48 people, 16 who start together | 1 or 2 people | an RTX 50 of 32 GB runs it, not measured; else grey |
-| **Fast** | Qwen4 35B-A3B | the most people, the quickest answers, very long documents | 48 people, 32 who start together | 16 people, 8 who start together | an RTX 50 of 32 GB runs it, not measured; Strata (Windows, 64 GB of memory) and Ollama (a card of 48 GB, a Mac of 72): a few people |
+| **General** | Mistral 5 Nano | chat in good French, documents, pictures, the tools | 32 people, 16 who start together | 4 people, 2 who start together | Strata (Windows, a card of 8 GB, 64 GB of memory): a few people; else grey |
+| **Code** | Muse Glimmer 1.5 30B | LOL Vibe's agent, a coding lab | 48 people, 16 who start together | 1 or 2 people | an RTX 50 of 32 GB runs it, not measured; Strata (Windows, a card of 12 GB, 32 GB of memory): a person or two; else grey |
+| **Fast** | Qwen4 35B-A3B | the most people, the quickest answers, very long documents | 48 people, 32 who start together | 16 people, 8 who start together | an RTX 50 of 32 GB runs it, not measured; Strata (Windows, a card of 8 GB, 64 GB of memory) and Ollama (a card of 48 GB, a Mac of 72): a few people |
 
 - **A button never installs another model under its name.** One that cannot run its model here, or that we have not tried, is grey
   and says why. The people are those measured on this very card (`src/capacity/basalt.json`): on another, the panel says it does not know.
+- **With Strata, the button gives the speed** (*General and Code since farm-v0.0.75*): what one person had on a big card held to a size this one reaches, with Fast's beside it, which is about three to six times quicker on every size.
+  The figures are those of [Strata's table](#strata-run-by-the-farm-a-few-people). **Measured with no plugin on the card, and never on a real small one with General or Code**: the button says so. Document search takes 1.5 GB of it, and that was not measured.
+  **Code is refused under 12 GB**, where a short question took 37 seconds: a smaller card, a room of more than that left to other programs, or plugins that take it. The button says which. Its row in Strata's own section stays open to whoever wants it all the same.
+  - Strata set up already with another model: the button downloads this one beside it and switches. Strata's settings become the ones the model starts with (*Review…* says from what to what), and the room left for other programs stays.
+  - An older Strata that serves: the button is grey and says to press *Serve with Ollama* first. Then one press brings Strata up to date with the model.
+  - Basalt and Strata use the same place on a farm. On an RTX 50 of 32 GB, General runs with Strata and the two others with Basalt: *Review…* says what the choice closes.
 - **For a class of 30 that starts together, take Fast.** On a big card that is not a Blackwell, the panel sends a class to
   [By use](#by-use-the-four-presets), which serves with vLLM.
 - **Review…** says what Apply does, the size and the time of the download, and the model's licence. Two have a limit: Glimmer is not for
