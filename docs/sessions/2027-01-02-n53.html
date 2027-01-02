@@ -10,9 +10,9 @@
 </head>
 <body>
 <header>
-<p class="when">Session 53, by night. <time datetime="2027-01-02">Saturday 2 January 2027</time>, 02:00 to 06:48</p>
+<p class="when">Session 53, by night. <time datetime="2027-01-02">Saturday 2 January 2027</time>, 02:00 to 06:50</p>
 <h1>Today’s release is joined, and its checks ran whole once</h1>
-<p>Everything that was ready is on <code>main</code>, and the whole chain of checks ran once. <i>Get started</i> was pressed for real on the card. Nothing is published yet: the code is frozen at noon. Where each thing you asked for stands is in <a href="../reports/summary-2027-01-02-0648.html">the sum-up</a>.</p>
+<p>Everything that was ready is on <code>main</code>, and the whole chain of checks ran once. <i>Get started</i> was pressed for real on the card. Nothing is published yet: the code is frozen at noon. Where each thing you asked for stands is in <a href="../reports/summary-2027-01-02-0650.html">the sum-up</a>.</p>
 <nav><a href="#release">The release</a> <a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
 </header>
 <main>
@@ -78,7 +78,7 @@
 
 <section id="questions">
 <h2>To answer</h2>
-<p>With their exact sentences in <a href="../reports/summary-2027-01-02-0648.html#questions">the sum-up</a>:</p>
+<p>With their exact sentences in <a href="../reports/summary-2027-01-02-0650.html#questions">the sum-up</a>:</p>
 <ol><li>The privacy page: pictures on a farm that runs Strata.</li><li>The privacy page: what LOL Vibe’s agent read in LOL Chat’s notes.</li><li>One line in <code>CLAUDE.md</code> on the door to LOL Chat’s notes.</li><li>Printed tags and a poster to follow: the sentence, the file to publish, and the line that is missed.</li><li>The small farm’s correction.</li></ol>
 </section>
 
@@ -112,7 +112,7 @@
 <li>Open WebUI’s scheduled automations (“Every Monday at 9…”) end in an error in our client, v0.2.38 included. The cause is ours, in the file that starts the chat engine. Filed, with its correction.</li>
 <li>A film that was once never checked (<code>k60</code>) was asked 120 times more on GitHub’s Macs: 120 good. Its cause stays unknown.</li>
 <li>Going back from farm v0.0.75 to v0.0.74: with Nano, Glimmer or a room chosen in Strata, the old farm refuses the settings. <i>Remove Strata</i> first, and it opens. Written in the notes.</li>
-<li><b>The farm’s automatic context with Ollama</b> always takes the model’s longest, whatever the card: Ollama’s figures no longer count the model itself. On a small card, part of the model goes to the processor: 41 tokens a second in place of 246 (Gemma 4 E4B held to 6 GB). Being corrected on its own branch, <code>auto-context</code>; it goes out with the next farm, after this client: with the right context, a 12 GB card gives so little room that LOL Chat needs question 5’s correction first.</li>
+<li><b>The farm’s automatic context with Ollama</b> always takes the longest for Gemma 4, whatever the card: Ollama’s figures leave out the weights of a model that comes with a small draft model. Qwen4 is counted. On a small card, part of Gemma goes to the processor: 43 tokens a second in place of 243 (E4B held to 8 GB, two people). Being corrected on its own branch, <code>auto-context</code>; it goes out with the next farm, after this client: with the right context, a 12 GB card gives so little room that LOL Chat needs question 5’s correction first.</li>
 <li>The farm read a good 15 GB file wrong once, and deleted it. The same file was then read right eight times of eight. Cause unknown; the farm now reads twice before it deletes (test first, red on the old code).</li>
 <li>Our test folders skipped five of the farm’s checks for want of a Python; one of them had been red since yesterday, through a fault of the test. All 415 run now. The client’s own skip said that ComfyQ had thirteen new cards: they are known now.</li>
 <li>On a collection of 200 documents attached to a chat, Open WebUI answers with an error about the context that a teacher cannot understand. Filed.</li>
@@ -121,7 +121,7 @@
 <h3>The class rehearsal</h3>
 <p>Two clients, two farms, three minutes, on <code>main</code> (<code>docs/spike/results/rehearsal-2027-01-020530-2c.json</code>): no farm move, no <i>keeps exiting</i>, nothing heard from outside. Ready after 30.5 and 45.6 s, first answers after 31.8 and 34.8 s. The day before: 29.8 and 44.3 s, then 30.9 and 33.7 s.</p>
 <h3>The run</h3>
-<p id="run">Model: Opus 5.6, with five agents over the night. Branch: main, <code>87bdb4b2</code> to <code>d4f771ff</code>, backed up to <code>night</code>. This computer’s farm stayed closed; its card worked for us from 02:57 to the end of the session, and a last measure goes on after it, until about 07:15.</p>
+<p id="run">Model: Opus 5.6, with five agents over the night. Branch: main, <code>87bdb4b2</code> to <code>bb7dd8c6</code>, backed up to <code>night</code>. This computer’s farm stayed closed; its card worked for us from 02:57 to the end of the session, and a last measure goes on after it, until about 07:15.</p>
 </section>
 
 </main>

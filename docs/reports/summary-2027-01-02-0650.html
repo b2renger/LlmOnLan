@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sum-up, 2027-01-02 06:48: where each thing you asked for stands</title>
-<meta name="date" content="2027-01-02T06:48">
+<title>Sum-up, 2027-01-02 06:50: where each thing you asked for stands</title>
+<meta name="date" content="2027-01-02T06:50">
 <link rel="stylesheet" href="../sessions/report.css">
 <style>
 .state { font-weight: 650; white-space: nowrap; }
@@ -15,7 +15,7 @@ td { vertical-align: top; }
 </head>
 <body>
 <header>
-<p class="when">Sum-up written on <time datetime="2027-01-02T06:48">Saturday, 2 January 2027, 06:48</time>. The one before: <a href="summary-2027-01-01-1139.html">1 January at 11:39</a>.</p>
+<p class="when">Sum-up written on <time datetime="2027-01-02T06:50">Saturday, 2 January 2027, 06:50</time>. The one before: <a href="summary-2027-01-01-1139.html">1 January at 11:39</a>.</p>
 <h1>Today’s release is joined; its checks run at noon</h1>
 <p>Everything you asked for that was ready and tested is in one release: the client v0.2.39 and the farm v0.0.75. You have nothing to do for it to go out. Five questions are below; two of them can still add something to this release if you answer before 10:00.</p>
 <nav><a href="#asks">Your asks</a> <a href="#measured">The figures</a> <a href="#know">What you should know</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
@@ -76,7 +76,7 @@ td { vertical-align: top; }
 <section id="know">
 <h2>What you should know</h2>
 <ul>
-<li><b>A farm on a small card, with Ollama, can be much slower than it should.</b> Left on <i>automatic</i>, it always picks the longest context the model can take, because Ollama’s figures no longer count the model itself. Gemma 4 E4B, held to 6 GB, wrote 41 tokens a second in place of 246. It was so before, and it stays so in this release: the correction touches every farm on Ollama, so it takes its time, and comes with the next farm. Until then, set the context by hand in the panel: 32k for that one. Your Sparks and Strata are not concerned.</li>
+<li><b>Gemma 4 on a small card, with Ollama, can be much slower than it should.</b> It is the model a new farm is offered first. Left on <i>automatic</i>, the farm picks the longest context Gemma 4 can take, because Ollama’s figures leave the model itself out. For two people, E4B held to 8 GB wrote 43 tokens a second in place of 243, and the 12B held to 12 GB 24 in place of 232. Qwen4 is not concerned, nor are your Sparks, nor Strata. It was so before, and it stays so in this release: the correction comes with the next farm. Until then, set the context by hand in the panel: 32k for E4B on 8 GB, 16k on 6 GB, and 16k for the 12B on 12 GB.</li>
 <li><b>A good download was thrown away once.</b> At 05:30 the farm read Nano’s file, found it wrong and deleted it. The same file was then read right eight times of eight. I don’t know why the first reading was wrong; this computer’s memory has no error correction, and Windows noted no fault. The farm now reads a second time before it deletes.</li>
 <li><b>Inkling’s speed, corrected.</b> In the night I wrote here “300 to 450 tokens a second”. That was for very short answers. Over an ordinary answer it is 91 to 176.</li>
 <li><b>The agents’ commands work on Windows only</b> in this release. On your Mac, LOL Vibe says that it can’t yet.</li>

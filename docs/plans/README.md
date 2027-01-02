@@ -292,8 +292,8 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 
 ## 2. Next — the most value for the office
 
-**The farm's automatic context with Ollama takes the model's maximum on every card** (found 2027-01-02 by running `resolveOllamaContext` on Ollama 0.40.21 with the card held small; older than farm-v0.0.75): Ollama's `/api/ps`
-no longer counts the weights, so a card that is too small is never seen to be. It is the default of every new farm, and Gemma 4 E4B held to 6 GB wrote 41 tokens a second in place of 246. Being corrected on the branch `auto-context`, **for the farm that
+**The farm's automatic context with Ollama takes the model's maximum for Gemma 4, whatever the card** (found 2027-01-02 by running `resolveOllamaContext` on Ollama 0.40.21 with the card held small; older than farm-v0.0.75): Ollama's `/api/ps`
+does not count the weights of a model that comes with a small draft model, which is Gemma 4's case (E4B and the 12B measured; Qwen4, Qwen3 and Gemma 3 are counted), so a card that is too small is never seen to be. A new farm on a small card starts with Gemma 4 E4B: for two people, held to 8 GB, it wrote 43 tokens a second in place of 243. Being corrected on the branch `auto-context`, **for the farm that
 comes after client v0.2.39**: with the right context a small card gives about 16,000 tokens a person, where LOL Chat needs `small-farm-tools` (section 4). Done when: the right size on a card that spills, one that fits, a Mac and a card without `nvidia-smi`; the old answers in
 `ollama-ctx.json` measured again; a first start not much longer. **M**.
 
