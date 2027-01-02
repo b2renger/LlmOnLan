@@ -74,6 +74,7 @@ export default [
                 debugLog: window.lol && window.lol.debugLog ? Object.keys(window.lol.debugLog) : null,
                 studio: window.lol && window.lol.studio ? Object.keys(window.lol.studio) : null,
                 home: window.lol && window.lol.home ? Object.keys(window.lol.home) : null,
+                serial: window.lol && window.lol.serial ? Object.keys(window.lol.serial) : null,
                 mcp: window.lol && window.lol.mcp ? Object.keys(window.lol.mcp) : null,
                 hand: window.lol && window.lol.hand ? Object.keys(window.lol.hand) : null,
                 shots: window.lol && window.lol.shots ? Object.keys(window.lol.shots) : null,
@@ -83,7 +84,9 @@ export default [
             // P5 (docs/plans/IDE_PLAN.md): ONE more additive property, `studio` (the IDE's coding agent) — a prompt names a
             // project, a thread and a model, never a path, a URL or a password.
             // D-C7 (2026-12-02): ONE more, `appWindow` — `forward()`, the asking window brought forward, nothing read back.
-            h.eq(shape.keys, ['getBlenderConnection', 'language', 'projects', 'debugLog', 'io', 'senses', 'home', 'studio', 'hand', 'tables', 'shots', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
+            h.eq(shape.keys, ['getBlenderConnection', 'language', 'projects', 'debugLog', 'io', 'senses', 'home', 'serial', 'studio', 'hand', 'tables', 'shots', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
+            // The boards on USB (the real preload's since 2026-09; a stand-in of it here since 2027-01-01, for k75).
+            h.eq(shape.serial, ['onChoose', 'chosen'], 'window.lol.serial is not the real preload method set');
             // The Computer's MCP door (2026-12-29): a chat's or a page's call comes in, its answer goes out.
             // A film's shot changed by hand in EffectCraft or AniCraft (2026-12-30): a project's and a shot's name go in, never a path.
             h.eq(shape.hand, ['apps', 'watch', 'base', 'open', 'onEvent'], 'window.lol.hand is not the real preload method set');
@@ -100,7 +103,9 @@ export default [
             // `compact`, `compactStop` (VIBE_CONTEXT_PLAN, 2026-12-31): a chat's number, and nothing of what the agent remembers.
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).
             // "Let the agent run commands" (2026-12-31): `answer` takes a turn, the number of a question and a word. No command goes in by this door: main shows it, and runs it.
-            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'compact', 'compactStop', 'answer', 'canCommand', 'commands', 'commandsOff', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
+            // `exportPlan`, `exportApp` (EXPORT_PROJECT_PLAN, 2027-01-01): a project's id and what the person chose on the sheet; main asks for the folder.
+            // `documents` (EXPLORE_DOCUMENTS_PLAN, 2027-01-01): a word and whose folder it is, never a place.
+            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'compact', 'compactStop', 'answer', 'canCommand', 'commands', 'commandsOff', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'exportPlan', 'exportApp', 'documents', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
             h.eq(shape.debugLog, ['start', 'append', 'stop', 'mark', 'reveal', 'status'], 'window.lol.debugLog is not the real preload method set');
             h.eq(shape.projects, [
                 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',

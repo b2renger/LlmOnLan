@@ -1,6 +1,6 @@
 # TEACH_A_MODEL_PLAN: teach the Computer to recognise your things, and to follow where they are
 
-**Status: proposed, 2027-01-01 (it replaces the version of 2026-12-29, never answered). Nothing is built.** The owner, 2026-12-29 (20:22): *"I want a way to teach, or autolabel with a condidence"*, and
+**Status: steps 0 to 2, the measure of step 3 and, after step 2, step 4: approved by the owner, 2027-01-01 (22:58, *"yes to all"*, to what each question recommends). People are not taught by name; step 7 waits for step 4's result. Before a step ships: its sentence for `privacy.md` and the publication of its files, each with a yes of its own.** Written on 2027-01-01 (it replaces the version of 2026-12-29, never answered). The owner, 2026-12-29 (20:22): *"I want a way to teach, or autolabel with a condidence"*, and
 *"we need to think of a way of teaching a model, and a way to run the taught models, I think this belongs in lol
 computer"*. And on 2027-01-01 (21:41): *"What about yolo libre 2026 ? What about teaching it to recognize a specific object and track it's position ? Can we
 also borrow things from openCV ? => we will get to the tests with real camera later."*

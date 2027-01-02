@@ -97,7 +97,7 @@ person's computer; only the model is shared.
    kept and shown in the answer as ComfyQ's are, and *ask for a file*. *You see:* a book cover made from a chat, with a
    photo you picked. *Done when:* that job runs on Open WebUI 0.14.3 for real, the file window's wait included, and a path
    outside the folder is refused by a test.
-   **Done 2026-12-29** (`shell/src/main/appsDoor.ts`, not released yet). In the real client on Open WebUI 0.14.3 with Qwen4: the
+   **Done 2026-12-29** (`shell/src/main/appsDoor.ts`). In the real client on Open WebUI 0.14.3 with Qwen4: the
    photo picked in the system's window, a finished cover in under 30 s (picture, layered file, PDF), then changed on
    request in about 70 s. A window left open for 4 minutes is answered, and a later pick is kept. *For step 2:* that
    change took 102 calls where a crop does it, so each app deserves a few lines of recipes.

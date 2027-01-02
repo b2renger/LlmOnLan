@@ -214,9 +214,10 @@ export function resultOf(doc, ran, specs, pictures = false, barred = []) {
   return { values, missing: Object.keys(values).length ? missing : [...missing, ...shut] };
 }
 
-/** PURE: the answer a model reads: the text alone when there is one, else each with its name. @param {Record<string, string>} values */
-export function answerText(values) {
+/** PURE: the answer a model reads: the text alone when the graph gives one answer, else each with its name; also the only one of several, which says the way a Condition took.
+ * @param {Record<string, string>} values @param {number} [of] how many answers the graph gives */
+export function answerText(values, of = 1) {
   const keys = Object.keys(values);
-  const all = keys.length === 1 ? values[keys[0]] : keys.map((k) => `## ${k}\n${values[k]}`).join('\n\n');
+  const all = keys.length === 1 && of < 2 ? values[keys[0]] : keys.map((k) => `## ${k}\n${values[k]}`).join('\n\n');
   return all.length > ANSWER_MAX ? `${all.slice(0, ANSWER_MAX)}\n… (cut: ${all.length} characters in all)` : all;
 }

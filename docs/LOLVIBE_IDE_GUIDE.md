@@ -253,6 +253,12 @@ Text in 3D and a few other three.js extras are not there: the agent builds the s
 (The skill is adapted from three.js's own instructions for language models and from
 [threejs-skills](https://github.com/CloudAI-X/threejs-skills), both MIT.)
 
+### Sketches with p5.js
+
+*Since v0.2.39.* Ask for a sketch with p5: *"un croquis p5.js : des cercles qui suivent la souris"*, *"a p5 sketch of rain, with a slider for the wind"*. p5.js (version 1.11) is put in the project, in
+`vendor/p5/`, the first time the **Preview** opens the page, as three.js is: the sketch works without the internet, travels with the project, and is checked after each reply (*When the page has errors*, below).
+p5.sound is not there, and no picture, font or sound comes with it: put your own files in the project first. A page that already loads p5 from the internet stays as it is; ask the agent to *"use the project's own p5"* to change it.
+
 ### A scene for a headset (webxr-quest)
 
 *Not released yet.* Say *headset*, *Quest*, *VR* or *mixed reality*: *"une scène en réalité mixte pour le Quest 3, où une balle
@@ -372,12 +378,14 @@ each with its file and line. Press **Try to fix the errors** to send them to the
 Nothing goes to the agent unless you press it.
 
 - That hidden run reaches nothing outside your project: not the farm, not a device, not the internet.
-- A page that loads code from the internet (three.js from jsDelivr, say) says *it was not checked*: without that code
+- A page that loads code from the internet (an older p5 sketch, say) says *it was not checked*: without that code
   it would show errors it does not have.
 - A page that gets data or pictures from elsewhere (the farm, a web address) says *the check runs the page offline*,
   and names where: that part did not run, so its errors, if any, are not in the list. A web font or a stylesheet gets
   no such line: no code waits for it.
 - A page that never answers (an endless loop) is stopped after 10 seconds and says so.
+- *Since v0.2.39.* A drawing with no place is said too: *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."* The browser says nothing of it: the ball is
+  simply not there. It is for drawings on a canvas (p5.js too), not for 3D.
 - With **Plan first** on, the agent first answers the button with a plan: press **Go ahead** to let it fix the page.
 
 ## 4. Share on the LAN

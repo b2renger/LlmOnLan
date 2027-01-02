@@ -4,7 +4,7 @@
 // sidecar (pointed at the farm via config-bridge), and loads it in a <webview>.
 // Discovery (M3) and full Preferences (M4) layer onto this skeleton.
 
-import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, WebContents, net } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, protocol, Session, safeStorage, webContents, WebContents, net } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -22,7 +22,7 @@ import { initAutoUpdate, checkForAppUpdate, quitAndInstallUpdate, setUpdateNotif
 import { OWUI_ENABLED } from './clientMode';
 import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
-import { checkPictures, createStudio, resolveRuntime, Studio } from './studio';
+import { checkPictures, createStudio, p5Files, resolveRuntime, Studio } from './studio';
 import { checkPage } from './pageCheck';
 import { createProgramRunner, RUN_SCHEME, type RunRequest } from './runProgram';
 import { captureSelf } from './capture';
@@ -37,6 +37,7 @@ import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
 import { installExport } from './exportApp';
+import { createChatDoor } from './chatDoor';
 import { createDocuments, installDocuments } from './documents';
 import { validateId } from './projectsPath';
 import { createShotJobs, installShotJobs } from './shotJobs';
@@ -825,7 +826,7 @@ function configureWebviewPermissions(): void {
 function registerIpc(): void {
     // VIBE_PAGE_PLAN step 2: LOL Vibe's page in a window of its own (its messages checked and routed in pageWindow.ts).
     pageWindows = installPageWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildPageWindow });
-    docsWindows = installDocsWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildDocsWindow });
+    docsWindows = installDocsWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildDocsWindow, workArea: (of) => screen.getDisplayMatching(of).workArea });
     ipcMain.handle('get-sidecar-state', () => sidecar.getState());
     ipcMain.handle('get-settings', () => loadSettings());
     // D-C7: a click on LOL Vibe's notification brings the window that raised it forward; from the page, window.focus()
@@ -939,9 +940,15 @@ function registerIpc(): void {
     }), (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // A folder of the person's documents, for a project that is no film (documents.ts): chosen in this window and nowhere else.
     const theProjects = () => path.join(resolveDataDir(), 'LOL Studio Projects');
+    // LOL Chat's notes and workspace, for those who switch them on there: asked in Open WebUI's own page, where the person is signed in, and in no other (chatDoor.ts).
+    const chat = createChatDoor({ page: (js) => {
+        const at = sidecar.getState().url; const wc = webContents.getAllWebContents().find((w) => w.getType() === 'webview' && !w.isDestroyed() && sameOrigin(w.getURL(), at));
+        return wc ? wc.executeJavaScript(js) : Promise.reject(new Error('Open WebUI is not on the screen'));
+    } });
     const documents = createDocuments({
+        chat,
         dataDir: resolveDataDir, home: app.getPath('home'), own: () => [app.getPath('userData'), theProjects()], reader: () => currentExtract,
-        there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } },
+        there: () => { try { return fs.readdirSync(theProjects()); } catch { return null; } }, graphs: () => !!clientDir && isInside(resolveDataDir(), clientDir),
         pick: async () => {
             if (!win || win.isDestroyed()) return null; const title = 'Choose the folder of documents';      // a Mac shows no title, but the message
             const r = await dialog.showOpenDialog(win, { title, message: title, buttonLabel: 'Choose this folder', properties: ['openDirectory'] }); return r.canceled ? null : r.filePaths[0] || null;
@@ -968,6 +975,7 @@ function registerIpc(): void {
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),
+                p5Lib: p5Files(path.join(app.getAppPath(), 'renderer', 'chat')),
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
                 checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show me, and Ask: two buttons in the Docs</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-01 · 23:16 · <a href="index.html">all the reports</a></p>
+<h1>Show me, and Ask: two buttons in the Docs</h1>
+<p class="lead"><b>Show me</b>, under a step, puts an orange ring around the real button. <b>Ask</b> finds the right tutorial for a question typed in your own words. Both are built and tested on Windows, and they go out with v0.2.39.</p>
+</header>
+<main>
+<h2>Show me</h2>
+<figure><img src="assets/2027-01-01/docs-show-me.webp" alt="LOL Vibe with an orange ring, numbered 4, around System prompt, and a card at the bottom right with the step's sentence, Back to the tutorial and Next"><figcaption>Step 4 of tutorial 36: the app opens the right tab, rings the button, and keeps the sentence beside it.</figcaption></figure>
+<ul>
+<li>You press the button yourself. Show me presses nothing and sends nothing.</li>
+<li>If something must be open first, the card says so:</li>
+</ul>
+<figure><img src="assets/2027-01-01/docs-show-me-missing.webp" alt="LOL Computer with no graph: the card says Press New first, at the top left"><figcaption>No graph is open, so the card says what to do before.</figcaption></figure>
+<ul>
+<li>In LOL Chat there is no ring, because that page is Open WebUI and we draw nothing in it. You get the tutorial’s picture, beside the chat.</li>
+<li>From the Docs’ own window, the window moves aside when it covers the button.</li>
+</ul>
+
+<h2>Ask</h2>
+<figure><img src="assets/2027-01-01/docs-ask.webp" alt="The Docs: the question Comment je fais un objet pour l'imprimante 3D opens tutorial 29, An object to print in 3D"><figcaption>“Comment je fais un objet pour l’imprimante 3D ?” opens tutorial 29.</figcaption></figure>
+<p>Your question and the text of the tutorials go to the farm’s model when you press Ask, never while you type. That is the sentence you approved for the privacy page.</p>
+<table>
+<tr><th>Half in French, half in English</th><th>Qwen4</th><th>Muse Glimmer</th></tr>
+<tr><td>The right tutorial, 20 questions</td><td>19</td><td>20</td></tr>
+<tr><td>The right step, 20 questions</td><td>16</td><td>17</td></tr>
+<tr><td>“No tutorial answers”, 5 questions</td><td>5</td><td>5</td></tr>
+<tr><td>Time for an answer</td><td>2 to 3 seconds</td><td>7 to 9 seconds</td></tr>
+</table>
+<p>The line above the tutorial says that the model can be wrong.</p>
+
+<h2>What was checked</h2>
+<ul>
+<li>102 places pressed in the real app on Windows, from the tab and from the Docs’ window: the ring is around the right button each time.</li>
+<li>In 92 steps the ring was compared with the one drawn on the tutorial’s picture. 83 are at the same place. I looked at the other nine: the app was not at the same point as in the picture, and the ring was around what to press next, or the card said what to open first.</li>
+</ul>
+
+<h2>Not checked</h2>
+<p>A Mac, and your own way of asking. That is the three-minute test for you after the release: <b>Show me</b> under five steps, then one question of yours with <b>Ask</b>.</p>
+</main>
+</body>
+</html>

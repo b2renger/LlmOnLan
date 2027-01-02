@@ -558,7 +558,7 @@ export default (test) => {
   });
 
   test('L1-3: Undo and Redo keep the PRESENT’s Live choice (view state, like the zoom) and stale nothing for it', () => {
-    assert.deepEqual(VIEW_SETTINGS.slice(), ['live']);
+    assert.ok(VIEW_SETTINGS.includes('live'));
     const box = (id, x, live, extra = {}) => ({
       id, type: 'preview', x, y: 0, w: 380, h: 500, state: 'done', value: null,
       settings: { mode: 'p5', source: `// ${id}`, live }, ...extra,

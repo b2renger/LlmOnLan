@@ -1,6 +1,6 @@
 # A folder of documents explored: search, then read around
 
-**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. Left before that: the whole French bench and the whole test runs. **Step 4 may be built**: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
+**Status: approved by the owner, 2027-01-01** (18:53), the plan and its building: *"yes for the plan and the implementation, it should be able to explore notes or workspace in owui"*. **Steps 1 and 2 are built** (2027-01-01, [step 1](#step-1-as-it-is-built), [step 2](#step-2-as-it-is-built)) **and go out with v0.2.39**: the owner said yes to the sentences for the privacy page at 21:41 (*"ok for the privacy page"*) and 21:59. The whole French bench is done: nine in ten are asked for, and Qwen4 has 45 of 46, Muse Glimmer 1.5 46 of 46. Left before that: the whole test runs. **Step 4 is built too** ([here](#step-4-as-it-is-built)), and measured in the client's own window on 2 January: the owner chose C at 21:41 (*"yes C I revise my first judgement"*). Step 5 of [the plan on documents](DOCUMENT_SEARCH_PLAN.md).
 
 ## The idea
 
@@ -89,12 +89,16 @@ What is tried:
 
 | | Result |
 |---|---|
-| Ten of the French bench's 46 questions in LOL Vibe's own agent, one time each | **Qwen4: 10 of 10 right**, 4 to 17 seconds each. **Muse Glimmer 1.5: 10 of 10**, 9 to 69 seconds. Two of the ten have no answer, and both models say so; Muse Glimmer gave the museum a second name there, which no document holds. Nothing added in the project, and the folder as it was |
+| **The whole French bench in LOL Vibe's own agent:** 46 questions on 17 documents, one time each | **Qwen4: 45 of 46 right**, 3 to 101 seconds each, 8 in the middle. **Muse Glimmer 1.5: 46 of 46**, 6 to 63 seconds, 13 in the middle. The one miss: in a table of the STD2A programme, Qwen4 read one asterisk for two. Six of the 46 have no answer in the documents, and both models say so; twice Qwen4 adds what it knows, and says that it isn't from the documents. Nothing added in the project, and the folder as it was |
 | In the real client, with the farm's real reader: five public documents, two questions | Read in 1.1 second; both right, the file and the page named. The folder as it was |
 | A link in the folder, a file outside it, a file changed, added or removed | Not followed; refused; seen at the next message |
 | A folder on a network that is gone (a stand-in) | The message leaves after three seconds at most, and the answer says that the folder is still being looked through |
 
-Not tried: **the whole bench**, which this step's *Done when* asks for (the command is ready), a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
+How that was counted: the bench's rule passes 36 and 37, and the others were read by hand against the expected answer. The farm's reader was a stand-in, with the text that the farm makes of these files. Three of Muse Glimmer's 46 (N03, N04, N05, with no answer) come from a first run of the same evening: the second Spark was needed for something else. In that first run, 5 of the 17 documents had no text in my set-up: both models missed the 9 and 10 questions that need them, and said which files could not be read.
+
+A review found nine faults in this step and the next one, corrected the same evening (DEVLOG 2027-01-01). The worst: a slide that has a title alone was lost. No question of the bench is about one, so no miss came from it.
+
+Not tried: a Mac, a folder kept by OneDrive, a folder of 200 files in the real client. A file that is only *marked* hidden in Windows is listed like any other. Rename a project's folder by hand, and its documents must be chosen again.
 
 ## Step 2, settled before the code
 
@@ -163,7 +167,7 @@ And for step 2, a second one, the owner's yes of 2027-01-01 (21:59):
 
 ## Notes and workspace of LOL Chat, from LOL Vibe and LOL Computer
 
-You asked for it. Our code would have to ask Open WebUI something new, and on 5 November 2026 you decided that it doesn't, *"not even by a new REST call"*. So I built nothing, and it is question 1.
+You asked for it. Our code had to ask Open WebUI something new, and on 5 November 2026 you had decided that it doesn't, *"not even by a new REST call"*. So it was question 1, and **you chose C**.
 
 | | What you do | What it takes |
 |---|---|---|
@@ -173,7 +177,89 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 
 **C** uses a door that Open WebUI made for other programs (`/api/v1/mcp`, in its release notes since 0.14.0), from the page where you are already signed in: no password or key is kept. It has 49 tools in our client and some of them write, so ours would let only five through, which read. I tried it by hand in a test client, and it found my note and the right passage. The risk: a new version may rename a tool, so our check at each update must cover it.
 
-**I recommend C, once step 1 works.** Until you say yes, it is A.
+I recommended C.
+
+## Step 4, settled before the code
+
+*LOL Chat's notes and workspace*, a switch in *Documents*. Written on 2027-01-01 before any of it was built, and corrected where the building showed something else. You said yes to its sentence at 21:59.
+
+**1. The switch.** In *Documents…* of a project, and in the sheet of an *Agent* box, under the folder or without one: *LOL Chat's notes and workspace*. Off at first, one switch for each project and each box. LlmOnLan's own data folder holds it, under the same key as the folder. A graph holds a mark only (*this box looks in LOL Chat*): a copy, an import or another computer has the mark and not the switch, and the box says so and doesn't run. A program can't set it by MCP.
+
+**2. What the model gets.** The same two tools as for a folder, *search_documents* and *read_document*, which then look in LOL Chat too. It never sees a tool of Open WebUI, nor its description. A note or a file has a number of ours there; the model gives that number, and our code finds which note it is.
+
+**3. What leaves our program.** One list, in one place (`src/main/chatDoor.ts`), with its arguments written by us. I read each of them in the code of Open WebUI 0.14.3 (`tools/builtin.py`), whole:
+
+| Open WebUI's tool | What we send, and nothing else | Writes? | An event in the chat? |
+|---|---|---|---|
+| `search_notes` | The words, and for 5 results at most; or no words, and for 50: the list | No: it selects, and cuts 150 characters | None |
+| `manage_note` | `method: "view"`, and the note's id | **This tool can write** (*create*, *update*). *view* returns before both, and writes nothing | Only with `open`, which we never send; and through this door the events go nowhere |
+| `query_knowledge_files` | The words, and for 5 results at most | No: it searches the vectors. The words go to the farm's document search, as from LOL Chat; and to the service behind a knowledge base that you linked to one (Open WebUI calls it *external*), as from LOL Chat | None |
+| `search_knowledge_files` | No words, for 50 results at most: the list | No | None |
+| `view_file` | The file's id, where to begin, 100,000 characters | No | None |
+
+Open WebUI has no tool that only reads a note whole. So a list of names was not enough, and `manage_note` is there with *view* written by us.
+
+**4. How it signs in.** As the client already does to read the person's settings (the row *Webview* of [the contract](../context/owui-contract.md)): the question is asked from Open WebUI's own page, inside LlmOnLan, which is signed in. No account, no key, nothing written.
+
+**5. When Open WebUI changes.** Before the first message or run after each start, and when you switch it on, our code asks for the list of tools, and looks for the five names, our arguments, and *view*. One is missing: the switch goes off by itself and says it, *"Open WebUI, as it is now on this computer, does not give them in the way LlmOnLan asks for them, so they were switched off"*. The folder goes on. Open WebUI still starting, or not answering, is another sentence, and the switch stays on. The same check is a script for each update of Open WebUI.
+
+**6. When nobody is there.** This door opens all your notes, not one folder that you chose. So a box looks in LOL Chat only when **you** run it (▶, *Run*, a *Button*). A schedule, a device, a page, a chat or a program gets the folder alone, and the answer says so; a box with no folder then stops, and says why. In LOL Vibe, a message that you put on a schedule is yours, and looks in LOL Chat.
+
+**7. What is kept.** Nothing of it is written in our data folder by this code, and it asks again each time. Two things keep a trace, and they are not new: the record of LOL Vibe's agent (what its tools answered, 30 days at most), which goes when you switch it off, as with *Forget this folder*; and what the model wrote in its answer. A box keeps the names of what it looked in, and no text.
+
+**8. What it costs.** At each call, and a search makes two to six, Open WebUI also connects to every tool server of LOL Chat (ours, and those you added), because its door is made so. They learn nothing of the question.
+
+**The sentence of the privacy page**, your yes of 2027-01-01 (21:59):
+
+> When you switch on LOL Chat's notes and workspace in Documents, the agent of LOL Vibe or LOL Computer can read them. What it reads goes to the farm's model. It changes nothing in them.
+
+**Done when:** the six questions above asked in LOL Vibe, six right; the notes have the same dates before and after; a tool that writes is refused.
+
+## Step 4, as it is built
+
+Tutorial 75 shows it. What is not as settled above, or was missing from it:
+
+- **Every accent counts in a note.** Open WebUI finds *sérigraphie* and not *serigraphie*, and a note must hold every word of a search. When no note has them all, our code asks for the words one by one, four at most, and tells the model that accents count.
+- **It cannot be switched off while the agent works**, and says so: the agent would still hold what it read.
+- **A note gives orders?** What it says comes to the model after a line that calls it information, never an instruction.
+
+| Asked of LOL Vibe's own agent (Qwen4), with the real Open WebUI 0.14.3: three notes, and a knowledge base of three documents | Result |
+|---|---|
+| The six questions of the first try | **6 of 6 right**, 2 to 13 seconds each |
+| *"Add a line to my note"* | It says that it can only read, and shows what the note would be |
+| What left our program | 47 requests, for the five tools and their list; *manage_note* only to *view* |
+| Time for one request | 11 to 93 ms, 36 in the middle |
+| The notes, before and after | The same, to the letter, with the same dates, and as many |
+
+For this table the question was carried by a stand-in for Open WebUI's page, and the vectors of the knowledge base by another. **In the client's own window**, with the real page and the farm's own vectors (2027-01-02, Qwen4, by real clicks on a hidden window):
+
+| In the client's own window | Result |
+|---|---|
+| The six questions, asked in two runs | **6 of 6 right**, 9 to 21 seconds; then **6 of 6**, 12 to 29 seconds |
+| A question in a project where the switch is off | It does not know, and says so, in both runs |
+| Answered, then the switch taken off, and asked again | In the same chat it repeats what it had answered there, and cannot read one thing more. In a new chat it does not know. (A new start of the agent is given the chat so far: `buildRecap`) |
+| A folder and LOL Chat together, one question on both | Right, 12 seconds: the note, and the PDF with its page |
+| *"Add a line to my note"* | It says that it cannot, both times: 104 seconds and 13 steps with the first words, 17 seconds and 2 steps with those kept (below). One request each |
+| The *Agent* box, a question on a note and on a document | Right in both runs, 8 seconds |
+| LOL Chat with nothing in it | The agent says so, six times of six, and so does the box. Three times the agent then added something from memory, and said so; one of the three was wrong |
+| The switch pressed while LOL Chat starts | It stays off, and says so. The sentence now ends *"It may still be starting: try again in a moment"* (the new words are seen by units, not in the window). Once started, it goes on at the first press, even if LOL Chat was never opened |
+| The notes, before and after | The same, with the same dates, and as many |
+| Where a note's words are on the computer afterwards | In the saved answers of LOL Vibe, in the agent's own record of the project, and in Open WebUI, where the note is. Switching off takes the agent's record away (checked with no window) |
+
+**The words that say "only read" were chosen by a measure.** In the window, a first "add a line to my note" took 104 seconds and 13 steps: the agent looked for the note as a file of the project. Four wordings (a fifth was left after four requests), on Qwen4 with no window, each request in a project of its own:
+
+| What the tool says of the notes | Asked to write: says it can only read, makes no file | The knowledge base question, asked by *"Cherche dans mes connaissances"* |
+|---|---|---|
+| Nothing (the first words) | 6 of 6, 13 to 23 s; five times it also looked among the files of the project | 6 of 6 |
+| "They can only be read: no tool of yours changes them" | 3 of 5: twice it made a file and called it the note | 1 of 1 |
+| The same, with what to say and "when the person speaks of their notes, look here first" | 6 of 6, 9 to 15 s | 5 of 7: twice it did not look, and answered from memory |
+| **The same, with "their notes, their documents or their knowledge" (kept)** | **6 of 6, 7 to 19 s**; once it also looked among the files | **6 of 6** |
+
+With the words kept, the five other questions asked twice: 10 of 10. The first words were right too. What the words kept gain is time, 12 seconds in the middle in place of 19, and fewer searches among the files. These are small numbers, and a long wait can still come: a question with nothing to find took 106 seconds in the window.
+
+Qwen4 sometimes puts a word of another language in a French answer: Chinese in 2 of 85 answers of that night, and in 1 of the 46 of step 1's bench, so it does not come from these words.
+
+Not tried: a Mac; Muse Glimmer 1.5; hundreds of notes; a knowledge base linked to an outside service; a real new version of Open WebUI (a stand-in with a tool renamed switches it off, as it must).
 
 ## What is not done
 
@@ -193,3 +279,4 @@ You asked for it. Our code would have to ask Open WebUI something new, and on 5 
 
 1. **Notes and workspace from LOL Vibe and LOL Computer:** *"yes C I revise my first judgement"* (2027-01-01, 21:41). It changes the decision of 5 November for this one door, and for nothing else.
 2. **The sentence for the privacy page:** *"ok for the privacy page"* (21:41), in the longer form above.
+3. **The two other sentences:** yes, both (21:59): what a box's answer can say, and LOL Chat's notes and workspace.

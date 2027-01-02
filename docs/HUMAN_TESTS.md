@@ -23,6 +23,7 @@ The open tests. What each needs is under its name; the header above says what is
 3. Tell me its number and *works*, or what you saw: *"8 works. 12: no such button."* Also when a sentence is not clear, or a picture is not the right one.
 
 *Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32, 48, 55 if no ComfyQ machine answers through your VPN.
+**In v0.2.39, not published yet: Show me and Ask (3 min, on your Mac).** *Show me* under five steps of your choice, two of them from the Docs' own window: the right tab comes, and the orange ring is around the right button. Then a question of yours, in French, as you would ask a colleague, and **Ask**: is it the right tutorial, and the right step?
 **In 57 to 62,** what only you can say:
 - **57, a note on the film's picture:** did the agent change what you had marked, and only that? A note it misread: write it down word for word. The line, the frame and *Correct these 2 shots* were walked by programs; no person has drawn a note yet.
 - **58, Where is it?:** with a photo of yours, taken in ordinary light: a box around each thing you named, and the right count.
@@ -315,16 +316,20 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   4. The same photo as in LlmOnLan. Expected: an answer, slow the first time. Write how many seconds the first and the second took.
   5. Quit Ollama and ask again. Expected: one sentence on the page that says to start it.
   *Only you can say:* is the answer of the small model good enough for a visitor? Could a student do steps 1 to 3 alone with the README? What stayed unclear?
-- **75, a folder of your documents** (your Mac, 20 minutes, a farm). Nobody has tried it on a Mac, nor on a real teacher's folder.
+- **75, a folder of your documents, and LOL Chat's notes** (your Mac, 30 minutes, a farm). Nobody has tried it on a Mac, nor on a real teacher's folder.
   1. In LOL Vibe, a project, **⋯** ▸ **Documents…** ▸ **Choose a folder…**: a course of yours, 20 to 100 files, with accents in some names. If macOS asks, allow the folder. Expected: a sheet with the right number of files. It speaks of links, and you have none there? Press **Read them**, and write the name of a file that is missing.
   2. **Read them**. Expected: a count that goes up; a scanned page takes some seconds. Open **The files**: each is *read*, or says why not.
   3. Ask three things that you know are in there, in your own words, and one that is not. Expected: the document named, its page for a PDF; for the last one, that it is not there.
   4. Change a sentence in a Word file, save, close Word, ask about it. Expected: the new sentence.
-  5. **Documents…** ▸ **Forget this folder**, and ask again. Expected: it has no documents any more. Your folder is as it was.
+  5. **Documents…** ▸ **Forget this folder**, then **New chat** in the same project, and ask again. Expected: it has no documents any more. (In the chat of before, it can still repeat what it answered there.) Your folder is as it was.
   6. If you have a folder kept by OneDrive: steps 1 and 2 with it. Expected: the same. Write what you see if files are missing.
   7. In **LOL Computer**, a new graph: a *Text* box with a question on those documents, an *Agent* box, **Look in a folder…** on its face, the same folder, **Read them**, a wire between the two, ▶. Expected: the folder's name on the box, then the answer, with the document it comes from.
   8. In the list of graphs, press **Duplicate** on that graph, open the copy, ▶. Expected: it asks you to choose the folder, and does not answer.
   9. Press **Look in a folder…** on the first box ▸ **Forget this folder**. Expected: the box has no folder; the answer it gave is still there.
+  10. In **LOL Chat**, a note with a date and a room that only you know (*Notes* ▸ **New Note**). If you have a knowledge base there (*Workspace* ▸ *Knowledge*), keep it in mind.
+  11. Back in the project of LOL Vibe, **⋯** ▸ **Documents…**: tick **LOL Chat's notes and workspace**. Ask for the date of step 10, then something that is in your knowledge base. Expected: both right, and each answer names the note or the document.
+  12. Ask *“Add a line to that note: bring an apron”*. Expected: it says that it can only read the note, and gives you the words to put in yourself. Open the note in LOL Chat: not a letter changed.
+  13. Untick it, then **New chat** in the same project, and ask for the date again. Expected: it does not know it. In the chat of before, it can repeat the date that it gave there, and read nothing more in the note.
   *Only you can say:* are the answers right, and can you check them from what it names? Is the sheet clear about what goes where? Is one folder a project, or a box, enough?
 
 ### With farm-v0.0.75, on the RTX 4080

@@ -243,14 +243,24 @@ export default (/** @type {any} */ test) => {
     const w = world({ 'a.txt': 'le vernissage est le 12 mai' });
     try {
       const on = doors(w); assert.equal((await on.choose(BOX)).name, 'Cours 2026'); assert.deepEqual(await on.accept(BOX), { ok: true }); await w.read(BOX);
-      const found = on.ask(BOX, 'search_documents', { query: 'vernissage' }); assert.equal(found.ok, true); assert.match(found.text, /a\.txt[\s\S]*le 12 mai/); assert.ok(!found.text.includes(w.top));
-      assert.match(on.ask(BOX, 'read_document', { document: 1 }).text, /all of it/); put(w.dir, { 'b.txt': 'la remise des prix' }); assert.deepEqual(await on.refresh(BOX), { ok: true }); assert.match(on.ask(BOX, 'search_documents', { query: 'remise' }).text, /b\.txt/);
-      assert.equal(on.ask(BOX, 'place', {}).ok, false, 'two things to ask for, and no other');
-      await w.take(); for (const id of [KEY, 'box-x', '../projects', null, `${BOX}/..`]) { assert.equal(on.ask(id, 'search_documents', { query: 'vernissage' }).ok, false, String(id)); assert.equal((await on.refresh(id)).ok, false, String(id)); }
-      const other = BOX.replace('5678', '9999'); assert.equal(on.ask(other, 'search_documents', { query: 'vernissage' }).ok, false, 'a copy of the box has other ids, and nothing'); assert.equal((await on.state(other)).folder, null);
+      const found = await on.ask(BOX, 'search_documents', { query: 'vernissage' }); assert.equal(found.ok, true); assert.match(found.text, /a\.txt[\s\S]*le 12 mai/); assert.ok(!found.text.includes(w.top));
+      assert.match((await on.ask(BOX, 'read_document', { document: 1 })).text, /all of it/); put(w.dir, { 'b.txt': 'la remise des prix' }); assert.deepEqual(await on.refresh(BOX), { ok: true, changed: '' }); assert.match((await on.ask(BOX, 'search_documents', { query: 'remise' })).text, /b\.txt/);
+      assert.equal((await on.ask(BOX, 'place', {})).ok, false, 'two things to ask for, and no other');
+      await w.take(); for (const id of [KEY, 'box-x', '../projects', null, `${BOX}/..`]) { assert.equal((await on.ask(id, 'search_documents', { query: 'vernissage' })).ok, false, String(id)); assert.equal((await on.refresh(id)).ok, false, String(id)); }
+      const other = BOX.replace('5678', '9999'); assert.equal((await on.ask(other, 'search_documents', { query: 'vernissage' })).ok, false, 'a copy of the box has other ids, and nothing'); assert.equal((await on.state(other)).folder, null);
       assert.deepEqual(await on.forget(BOX), { ok: true }); assert.equal(w.forgot, undefined, 'there is no coding agent to stop'); assert.equal((await on.state(BOX)).folder, null); assert.equal((await on.state(KEY)).folder.name, 'Cours 2026');
       await on.forget(KEY); assert.equal(w.forgot, 1);
     } finally { w.done(); }
+  });
+
+  test('what main refuses is said to the person in its own words: each answer goes through the page\'s own door', async () => {
+    const w = world({ 'a.txt': 'un', 'photo.jpg': 'x' }); const saved = /** @type {any} */ (globalThis).window;
+    try {
+      const on = doors(w, { not: () => 'A film of LOL Motion has no folder of documents.' }); const none = async () => ({ ok: true }); /** @type {any} */ (globalThis).window = { lol: { studio: { prompt: none, stop: none, status: none, serve: none, onEvent: () => {}, documents: (/** @type {string} */ what, /** @type {any[]} */ ...a) => on[what](...a) } } };
+      const { studioDoor } = await import('../../../renderer/chat/projects/bridge.mjs'); const door = /** @type {any} */ (studioDoor()); const says = async (/** @type {string} */ what, /** @type {string} */ id, /** @type {any[]} */ ...a) => (await door.documents(what, id, ...a)).message;
+      w.picked = path.join(w.top, 'home'); assert.match(await says('choose', BOX), /holds everything of yours/); w.picked = path.join(w.dir, 'none'); assert.match(await says('choose', BOX), /could not be opened/); assert.match(await says('accept', BOX), /Choose a folder first/); assert.match(await says('again', BOX), /No folder was given/);
+      assert.match(await says('open', BOX), /cannot be reached now/); assert.match(await says('ask', BOX, 'search_documents', { query: 'un' }), /given no folder/); assert.match(await says('choose', KEY), /A film of LOL Motion/); assert.equal((await door.documents('accept', BOX)).code, 'E_IO'); assert.equal((await door.documents('state', BOX)).code, undefined);
+    } finally { /** @type {any} */ (globalThis).window = saved; w.done(); }
   });
 
   test('a box\'s text is not taken for that of a project that is gone; the page is told which boxes have one, but not one just given', async () => {
@@ -261,5 +271,108 @@ export default (/** @type {any} */ test) => {
       assert.deepEqual(on.boxes(), { ok: true, boxes: [] }, 'its graph may not be saved yet'); const old = new Date(Date.now() - 11 * 60000); fs.utimesSync(path.join(at, 'folder.json'), old, old); assert.deepEqual(on.boxes(), { ok: true, boxes: [BOX] });
       fs.rmSync(path.join(at, 'folder.json')); assert.deepEqual(w.d.boxes(), [BOX], 'what is left of one');
     } finally { w.done(); }
+  });
+  // ---- the review of 2027-01-01 ----
+  test('a slide or a page that has only a title is found and read; a long title is kept whole; a title with something under it is not said twice', () => {
+    const deck = '# Slide 1: Cours de 3D, rendu le 15 mars\n\n# Slide 2: Vernissage le 12 mai\n\n# Slide 3: Consignes\nApporter une clé USB\n\n# Slide 4: Contact, salle 214';      // farm/src/pysvc/server.py ▸ _extract_pptx
+    const pieces = D.cut([{ page: 1, text: deck }]); assert.deepEqual(pieces.map((/** @type {any} */ p) => [p.head, p.text]), [['Slide 1: Cours de 3D, rendu le 15 mars', ''], ['Slide 2: Vernissage le 12 mai', ''], ['Slide 3: Consignes', 'Apporter une clé USB'], ['Slide 4: Contact, salle 214', '']]);
+    const ix = D.index([{ id: 1, name: 'Cours.pptx', pages: 0, pieces }]); assert.match(D.find(ix, { query: 'vernissage' }), /^document 1, Cours\.pptx, passage 2 of 4\n\[2\] \(Slide 2: Vernissage le 12 mai\)\n\(a title, and no text under it\)$/); assert.match(D.find(ix, { query: 'salle 214' }), /Slide 4/);
+    const all = D.read(ix, { document: 1 }); for (const s of ['15 mars', '12 mai', 'clé USB', 'salle 214']) assert.ok(all.includes(s), s);
+    assert.deepEqual(D.cut([{ page: 1, text: '# Un\n## Deux\n### Trois\n## Quatre\ntexte\n# Cinq' }, { page: 2, text: '# Six' }]).map((/** @type {any} */ p) => [p.head, p.page, p.text]), [['Un › Deux › Trois', 1, ''], ['Un › Quatre', 1, 'texte'], ['Cinq', 1, ''], ['Six', 2, '']]);
+    const long = `${'mot '.repeat(40)}FIN`; const kept = D.cut([{ page: 1, text: `# ${long}\nsuite\n# ${long}` }]); assert.deepEqual(kept.map((/** @type {any} */ p) => p.text), [`${long}\nsuite`, long]); assert.ok(kept.every((/** @type {any} */ p) => p.head.length === 120));
+    assert.ok(D.read(D.index([{ id: 1, name: 'x.pptx', pages: 0, pieces: D.cut([{ page: 1, text: '# a\n'.repeat(5000) }]) }]), { document: 1 }).length < 24000, 'five thousand titles: too long to give whole');
+  });
+
+  test('a stick or a network that goes while the folder is looked through takes no text away: what the disk does not say of a file is not "gone"', async () => {
+    const real = { realpath: fs.promises.realpath, lstat: fs.promises.lstat, stat: fs.promises.stat, readlink: fs.promises.readlink, readdir: fs.promises.readdir }; const no = async () => { throw Object.assign(new Error('EIO'), { code: 'EIO' }); };
+    for (const broken of [{ realpath: async (/** @type {string} */ p) => (p.endsWith('Cours 2026') ? real.realpath(p) : no()) }, { lstat: no },
+      { stat: no, readlink: no, readdir: async (/** @type {string} */ d, /** @type {any} */ o) => (await real.readdir(d, o)).map((/** @type {any} */ e) => ({ name: e.name, isFile: () => false, isDirectory: () => false, isSymbolicLink: () => true })) }]) {
+      const w = world({ 'a.pdf': '%PDF', 'c.txt': 'le vernissage' });
+      try {
+        await w.take(); assert.equal(w.sent.length, 1); Object.assign(fs.promises, broken); await w.d.refresh(KEY); await w.read(); Object.assign(fs.promises, real);
+        assert.deepEqual(w.what(), { 'a.pdf': 'read', 'c.txt': 'read' }, Object.keys(broken).join()); assert.match(w.ask({ query: 'vernissage' }), /c\.txt/); assert.equal(w.d.state(KEY).folder.links, 0);
+        fs.rmSync(path.join(w.dir, 'c.txt')); await w.d.refresh(KEY); await w.read(); assert.deepEqual(w.what(), { 'a.pdf': 'read' }, 'really gone: at the next look'); assert.equal(w.sent.length, 1, 'and nothing went to the farm again');
+      } finally { Object.assign(fs.promises, real); w.done(); }
+    }
+  });
+
+  test('a stick taken out while files wait, or in the middle of the reading: they still wait, and are read when it is back', async () => {
+    for (const middle of [false, true]) {
+      const w = world({ 'a.pdf': '%PDF', 'b.pdf': '%PDF', 'c.pdf': '%PDF', 'n.txt': 'les salles' }); const away = () => fs.renameSync(w.dir, `${w.dir} x`); const back = () => fs.renameSync(`${w.dir} x`, w.dir);
+      try {
+        const real = w.answer; if (middle) w.answer = async (/** @type {any} */ q) => { if (q.name === 'b.pdf') away(); return real(q); }; else w.reader = null;
+        await w.take(); if (!middle) { w.reader = { url: 'http://farm.test:1', key: 'k' }; away(); await w.d.refresh(KEY); await w.read(); }
+        assert.equal(w.d.state(KEY).folder.trouble, 'gone', String(middle)); assert.equal(w.what()['c.pdf'], 'waits'); assert.match(w.ask({ query: 'salles' }), /n\.txt[\s\S]*cannot be reached now/);
+        w.answer = real; back(); await w.d.refresh(KEY); await w.read(); assert.deepEqual(w.what(), { 'a.pdf': 'read', 'b.pdf': 'read', 'c.pdf': 'read', 'n.txt': 'read' }); assert.equal(w.d.state(KEY).folder.trouble, '');
+      } finally { w.done(); }
+    }
+  });
+
+  test('one file that breaks the farm\'s answer holds up no other, is sent three times and no more, and two in a row are the farm\'s own trouble', async () => {
+    const w = world({ 'a.pdf': '%PDF', 'b.pdf': '%PDF', 'c.pdf': '%PDF', 'd.pdf': '%PDF' }); const names = () => w.sent.map((/** @type {any} */ q) => q.name[0]).join('');
+    try {
+      const real = w.answer; w.answer = async (/** @type {any} */ q) => { if (q.name === 'a.pdf') throw new TypeError('fetch failed'); return real(q); };
+      await w.take(); assert.equal(names(), 'abcd'); assert.deepEqual(w.what(), { 'a.pdf': 'waits', 'b.pdf': 'read', 'c.pdf': 'read', 'd.pdf': 'read' }); assert.equal(w.d.state(KEY).folder.trouble, 'farm');
+      for (let i = 0; i < 4; i += 1) { await w.d.refresh(KEY); await w.read(); } assert.equal(names(), 'abcdaa'); assert.equal(w.what()['a.pdf'], 'refused'); assert.equal(w.d.state(KEY).folder.trouble, '');
+      w.answer = real; await w.d.again(KEY); await w.read(); assert.equal(w.what()['a.pdf'], 'read', 'a person may ask again');
+      w.sent.length = 0; put(w.dir, { 'a.pdf': '%PDF 2', 'b.pdf': '%PDF 2', 'c.pdf': '%PDF 2', 'd.pdf': '%PDF 2' }); w.answer = async (/** @type {any} */ q) => { if (q.name < 'c') throw new TypeError('fetch failed'); return real(q); };
+      await w.d.refresh(KEY); await w.read(); assert.equal(names(), 'ab', 'two in a row: the others are not sent after them'); assert.equal(w.d.state(KEY).folder.trouble, 'farm');
+      await w.d.refresh(KEY); await w.read(); assert.equal(names(), 'abcdab', 'at the next message those it did not fail on go first');
+      w.sent.length = 0; put(w.dir, { 'c.pdf': '%PDF 3', 'd.pdf': '%PDF 3' }); w.answer = async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }); };
+      for (let i = 0; i < 4; i += 1) { await w.d.refresh(KEY); await w.read(); } assert.equal(names(), 'cccc', 'no farm there: one file a message, and never its fault'); assert.equal(w.what()['c.pdf'], 'waits');
+    } finally { w.done(); }
+  });
+
+  test('a short failure of the farm\'s model (502, 504) is not the file\'s fault: it waits for the next message', async () => {
+    for (const status of [502, 504]) {
+      const w = world({ 'scan.pdf': '%PDF', 'texte.pdf': '%PDF' });
+      try {
+        const real = w.answer; w.answer = async (/** @type {any} */ q) => (q.name === 'scan.pdf' ? { status } : real(q)); await w.take(); assert.deepEqual(w.what(), { 'scan.pdf': 'waits', 'texte.pdf': 'read' });
+        w.answer = real; await w.d.refresh(KEY); await w.read(); assert.deepEqual(w.what(), { 'scan.pdf': 'read', 'texte.pdf': 'read' }); assert.equal(w.d.state(KEY).folder.trouble, '');
+      } finally { w.done(); }
+    }
+  });
+
+  test('a folder that waits for the farm holds up no other one: its texts are read, and the farm still gets one file at a time', async () => {
+    const w = world({ 'a.pdf': '%PDF' }); /** @type {any} */ let give;
+    try {
+      const real = w.answer; w.answer = (/** @type {any} */ q) => (give ? real(q) : new Promise((ok) => { give = () => ok(real(q)); })); await w.d.choose(KEY); await w.d.accept(KEY); for (let i = 0; i < 200 && !give; i += 1) await sleep(5);
+      const two = path.join(w.top, 'home', 'Deux'); put(two, { 'n.txt': 'le vernissage', 'z.pdf': '%PDF' }); w.picked = two; await w.d.choose(OTHER); await w.d.accept(OTHER); const other = () => Object.fromEntries(w.d.state(OTHER).folder.files.map((/** @type {any} */ f) => [f.name, f.what]));
+      for (let i = 0; i < 100 && other()['n.txt'] !== 'read'; i += 1) await sleep(5); assert.deepEqual(other(), { 'n.txt': 'read', 'z.pdf': 'waits' }); assert.equal(w.sent.length, 1);
+      await w.d.stop(OTHER); await w.d.again(OTHER); give(); await w.read(); await w.read(OTHER); assert.deepEqual(other(), { 'n.txt': 'read', 'z.pdf': 'read' }); assert.deepEqual([w.most, w.sent.length], [1, 2], 'stopped while it waited for its turn: not sent for it');
+    } finally { w.done(); }
+  });
+
+  test('a text that another program holds: the folder chosen after it is not taken, and what is gone of the old one is said and read again', async () => {
+    const w = world({ 'a.txt': 'ancien un', 'b.txt': 'ancien deux' }); const { unlinkSync, rmSync } = fs; const held = (/** @type {any} */ fn) => (/** @type {string} */ p, /** @type {any[]} */ ...o) => { if (String(p).endsWith(`${path.sep}2.json`)) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' }); return fn(p, ...o); };
+    try {
+      await w.take(); const two = path.join(w.top, 'home', 'Deux'); put(two, { 'n.txt': 'neuf' }); w.picked = two; await w.d.choose(KEY);
+      Object.assign(fs, { unlinkSync: held(unlinkSync), rmSync: held(rmSync) }); const r = await w.d.accept(KEY); Object.assign(fs, { unlinkSync, rmSync }); assert.equal(r.ok, false); assert.match(r.message, /held by another program \(EBUSY\)\. Try again/);
+      assert.equal(w.d.state(KEY).folder.name, 'Cours 2026'); assert.match(w.ask({ query: 'un' }), /Not read yet, so not searched: 1 \(document 1, a\.txt\)/, 'its text is gone already, and the model is not told "nowhere"');
+      assert.deepEqual(await w.d.accept(KEY), { ok: true }, 'the choice is still there'); await w.read(); assert.deepEqual(w.what(), { 'n.txt': 'read' }); assert.deepEqual(fs.readdirSync(w.store).sort(), ['1.json', 'folder.json']);
+    } finally { Object.assign(fs, { unlinkSync, rmSync }); w.done(); }
+  });
+
+  test('two looks at once: the answer says that the folder is still being looked through until the last one has ended', async () => {
+    const w = world({ 'a.txt': 'le vernissage' }); const { readdir } = fs.promises; /** @type {(() => void)[]} */ const gates = [];
+    try {
+      await w.take(); /** @type {any} */ (fs.promises).readdir = async (/** @type {any[]} */ ...a) => { await new Promise((/** @type {any} */ ok) => { gates.push(ok); }); return /** @type {any} */ (readdir)(...a); };
+      await Promise.all([w.d.refresh(KEY, 20), w.d.refresh(KEY, 20)]); const said = () => w.ask({ query: 'vernissage' }).includes('still being looked through'); for (let i = 0; i < 100 && gates.length < 2; i += 1) await sleep(5);
+      assert.equal(said(), true); gates[0](); await sleep(60); assert.equal(said(), true, 'one ended, one is under way'); gates[1](); for (let i = 0; i < 100 && said(); i += 1) await sleep(5); assert.equal(said(), false);
+    } finally { Object.assign(fs.promises, { readdir }); for (const g of gates) g(); w.done(); }
+  });
+
+  test('the Agent box of a lesson keeps the id written in it, and has a folder too; no project\'s id passes for a box', async () => {
+    const lesson = 'box-0mh5k2p1qabcd1234-p_agent'; const w = world({ 'a.txt': 'le vernissage' });
+    try {
+      const on = doors(w); assert.equal((await on.choose(lesson)).name, 'Cours 2026'); assert.deepEqual(await on.accept(lesson), { ok: true }); await w.read(lesson); assert.match((await on.ask(lesson, 'search_documents', { query: 'vernissage' })).text, /a\.txt/);
+      w.d.sweep(); assert.ok((await on.state(lesson)).folder); assert.deepEqual(await on.forget(lesson), { ok: true });
+      const { validateId } = require(path.join(SHELL, 'build', 'main', 'projectsPath.js')); for (const id of [lesson, BOX]) assert.equal(validateId(id).ok, false); for (const id of ['box-0mh5k2p1qabcd1234-abcd1234', 'box-0mh5k2p1qabcd1234-p_agent/..', 'box-0mh5k2p1qabcd1234-P_AGENT', 'box-0mh5k2p1qabcd1234-_']) assert.equal(D.BOX.test(id), false, id);
+    } finally { w.done(); }
+  });
+
+  test('when the page\'s graphs are not those of this data folder, no box is said to be gone', async () => {
+    let same = true; const w = world({ 'a.txt': 'un' }, { graphs: () => same });
+    try { const on = doors(w); await on.choose(BOX); await on.accept(BOX); await w.read(BOX); assert.deepEqual(w.d.boxes(-1), [BOX]); same = false; assert.deepEqual(w.d.boxes(-1), []); } finally { w.done(); }
   });
 };
