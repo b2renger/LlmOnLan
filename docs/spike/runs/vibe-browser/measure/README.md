@@ -58,6 +58,12 @@ To go on: `bash second.sh <no run after> <no judge after>` (the environment of `
 How it will be judged, the same for every copy: thing 6 as in the first run (after 0, the button does what it says). **And the bar is looked at:** where it cannot be seen while the time goes down, things 2 and 5 fail. They are in its list; the first run saw it only after its key was opened and did not count it, which changed no page there,
 for the timer had another fault in the three ways. The result is given with this and without it.
 
+**The key was seen too early, by mistake (written at 01:24).** A search for private names in these files, just before the commit of 01:24, printed it. The verdicts of the nine pages and the paragraph above were already written, and none of them is changed from here on. The timer is not in that key: its copies get their names when its try is done.
+But the judge now knows that **the nine pages and the first ten give seven fewer, so the timer alone decides**. So its measure is said exactly, before its try:
+- Thing 6 fails when, at 0, a button that can be pressed says something that a press does not do. It passes when that button starts again, has another true word, cannot be pressed (and looks so), or is gone; and when the clock stops at 0:00.
+- The bar "cannot be seen" when it is less than 4 points high at 1280 × 720, with one name written and the time going down.
+- After the script and these two looks, a second judge, who is told neither what is at stake nor which way a copy comes from, gives their own verdicts on the same copies. Where the two differ, both are in the results.
+
 ## To run it
 
 | | |
