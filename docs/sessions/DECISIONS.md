@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2027-01-02, the chat (15:19), by day; recorded at 15:21.** Three projects to study, *"Use an agent for each one and write a report on how this could be integrated into our multiple workflows"*:
+  - [warpgrid](https://github.com/cglab-public/warpgrid), *"maybe as an alternative to vllm for serving mutliple people without the basalt blackwell lock"*;
+  - [agenfk](https://github.com/cglab-public/agenfk), *"we could use some of their ideas and code to improve our lol vibe agent and our coding across all lol"*;
+  - [code-driven-h3](https://github.com/xxheyu/code-driven-h3), *"for lol motion with a job booked via comfyQ"*.
+  A study and a report: nothing is built, installed or downloaded from them before their yes.
 - **Closed at noon, 2027-01-02, with no answer: each took its default** (asked in the chat between 23:31 and 01:40, no answer at 02:02). The last message of session 53 asked for (4) and (5) before 10:00, the last merge, and for (1) to (3) before the freeze at 12:00; then each takes the default written here, and the owner can overturn it.
   - (1) The privacy page, pictures on a farm that runs Strata: the question comes back with one sentence once Glimmer's disk is read. *Default taken, 2027-01-02 (12:00), no answer:* the page keeps its stricter words.
   - (2) One more sentence after LOL Chat's notes (what LOL Vibe's agent read there stays in its own record of the project, on the computer, 30 days at most, or until the switch is off). *Default taken, 2027-01-02 (12:00), no answer:* only the general line on the agent's record.
