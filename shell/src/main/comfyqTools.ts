@@ -48,7 +48,7 @@ const LOST_MS = 60_000;
 const IMAGE_MAX = 20 * 1048576;
 const MEDIA_MAX = 300 * 1048576;
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
-const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
+const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', 'motion-graphics': 'makes motion graphics', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
 
 /** How a picture of the chat is changed, said to the model (OWUI_IMAGE_EDIT_PLAN). Open WebUI's Image switch shows itself to
  *  the model in one way: `generate_image` is among its tools (0.14.3 utils/tools.py), with nothing that says ComfyQ answers it

@@ -19,11 +19,11 @@ const OUT = path.join(__dirname, '..', 'src', 'main', 'comfyqPrompts.json');
 const KINDS = [
     ['3d', '3D'], ['audio', 'Audio'], ['description', 'Description'], ['image', 'Image generation'],
     ['image-edit', 'Image editing'], ['video', 'Video generation'], ['video-edit', 'Video editing'],
-    ['utility', 'Utilities'], ['other', 'Other'],
+    ['motion', 'Motion graphics (Code2Video)'], ['utility', 'Utilities'], ['other', 'Other'],
 ];
 const KIND_OF = {
     '3d': '3d', audio: 'audio', description: 'description', t2i: 'image', 'image-edit': 'image-edit',
-    i2v: 'video', 'video-edit': 'video-edit', i2i: 'utility', preprocessor: 'utility', other: 'other',
+    i2v: 'video', 'video-edit': 'video-edit', 'motion-graphics': 'motion', i2i: 'utility', preprocessor: 'utility', other: 'other',
 };
 
 const TEXT = new Set(['text', 'textarea']);

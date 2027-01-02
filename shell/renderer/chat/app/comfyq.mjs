@@ -20,7 +20,7 @@ import { EV } from '../core/events.mjs';
 import { KV_KEYS } from '../core/types.mjs';
 
 /** Kinds in the order a person meets them (ComfyQ's `category`). */
-const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'preprocessor', 'audio', '3d', 'description'];
+const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'motion-graphics', 'preprocessor', 'audio', '3d', 'description'];
 /** Inputs LOL Vibe can send today: the text of the message, and pictures. */
 const CAN_GIVE = new Set(['text', 'textarea', 'image']);
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
@@ -42,7 +42,7 @@ export const UPLOAD_TRIES = 12;
 /** A kind's name for a person. */
 const KIND_KEY = {
   t2i: 'comfyq.kind_t2i', 'image-edit': 'comfyq.kind_image_edit', i2i: 'comfyq.kind_i2i', i2v: 'comfyq.kind_i2v',
-  'video-edit': 'comfyq.kind_video_edit', preprocessor: 'comfyq.kind_preprocessor', audio: 'comfyq.kind_audio',
+  'video-edit': 'comfyq.kind_video_edit', 'motion-graphics': 'comfyq.kind_motion', preprocessor: 'comfyq.kind_preprocessor', audio: 'comfyq.kind_audio',
   '3d': 'comfyq.kind_3d', description: 'comfyq.kind_description', other: 'comfyq.kind_other',
 };
 const kindName = (/** @type {string} */ k) => t(KIND_KEY[/** @type {keyof typeof KIND_KEY} */ (KINDS.includes(k) ? k : 'other')]);

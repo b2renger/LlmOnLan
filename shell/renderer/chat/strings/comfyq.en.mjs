@@ -60,6 +60,7 @@ registerStrings('comfyq', {
   kind_i2i: 'Improve a picture',
   kind_i2v: 'Make a video',
   kind_video_edit: 'Edit a video',
+  kind_motion: 'Motion graphics',
   kind_preprocessor: 'Video tools',
   kind_audio: 'Make a sound',
   kind_3d: 'Make 3D',

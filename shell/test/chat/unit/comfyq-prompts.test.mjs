@@ -8,6 +8,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { listMarkdown } from '../../../renderer/chat/app/comfyq.mjs';
 
 const require = createRequire(import.meta.url);
 const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -67,6 +68,10 @@ export default async (test) => {
       lines += ids.length;
     }
     assert.equal(lines, DATA.workflows.length);
+    // ComfyQ 2.3.0 brought a category of its own for the Code2Video cards (2027-01-02): a new one must get its name, here and in the list of LOL Vibe.
+    const categories = [...new Set(DATA.workflows.map((/** @type {any} */ w) => w.category))].filter((c) => c !== 'other');
+    assert.deepEqual(DATA.workflows.filter((/** @type {any} */ w) => w.kind === 'other' && w.category !== 'other').map((/** @type {any} */ w) => w.category), [], 'a category the generator does not know');
+    for (const kind of categories) assert.doesNotMatch(listMarkdown([{ key: 'a', name: 'a', models: [{ id: 'x', title: 'x', kind }] }]).text, /\*\*Other\*\*/, `LOL Vibe's list does not name ${kind}`);
     assert.match(text, /- image_flux2_klein_9b_t2i · Flux2 Klein 9B — text to image · text only · prompt guide/);
     assert.match(text, /- video_ltx2_5_i2v · LTX 2\.5 — image to video \+ audio · needs a picture · prompt guide/);
     assert.match(text, /no text prompt to write.*SeedVR2 — image upscale to 4K/s, 'the workflows with nothing to write are named, not listed as prompts');
