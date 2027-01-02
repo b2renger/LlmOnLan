@@ -5,7 +5,7 @@
 // that outlives it, `launch --stop` ends it, /health, /v1/models and vLLM's names in /metrics. Requests past `--parallel`
 // wait, as Strata's do. What it saw goes to `seen.json` in its `data` folder; a file `fail` there makes the next starts fail, the next one alone with `once`
 // in it. Its engine's log is where the real one's is, added to at each start, with the real one's words about the folder for conversations: off with the farm's
-// switch, on without it; a file `tier` in `data` holds another line (or nothing) to write in its place. It serves the model whose file it is given, as the
+// switch, on without it; a file `stop` there: how long `--stop` takes, in ms, its port shut first; a file `tier` in `data` holds another line (or nothing) to write in its place. It serves the model whose file it is given, as the
 // real one; for the two others its words are the source's (0.2.48 and 0.2.49), and it refuses what the farm must never send them: Qwen4's own switches, and five people for Nano.
 const fs = require('fs');
 const path = require('path');
@@ -57,7 +57,7 @@ async function main(argv) {
     const pidFile = path.join(process.env.LOCALAPPDATA, 'fake.pid');
     const stop = () => { try { process.kill(Number(fs.readFileSync(pidFile, 'utf8'))); } catch { /* none */ } fs.rmSync(pidFile, { force: true }); };
     if (argv[0] === 'components') { console.log(`installed ${path.basename(argv[2])}`); return; }
-    if (argv.includes('--stop')) { stop(); console.log('Stopped balanced-32k.'); return; }
+    if (argv.includes('--stop')) { stop(); const slow = path.join(data, 'stop'); if (fs.existsSync(slow)) await new Promise((r) => setTimeout(r, Number(fs.readFileSync(slow, 'utf8')))); console.log('Stopped balanced-32k.'); return; }
     fs.writeFileSync(path.join(data, 'seen.json'), JSON.stringify({ argv, env: process.env }));
     const fail = path.join(data, 'fail');
     if (fs.existsSync(fail)) { if (fs.readFileSync(fail, 'utf8') === 'once') fs.rmSync(fail); console.log('A graphics card is too full for this start.'); process.exit(1); }
