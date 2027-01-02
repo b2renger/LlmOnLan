@@ -468,7 +468,7 @@
   - **Get started** (STARTING_PRESETS_PLAN step 1, approved by the owner 2026-12-31; since farm-v0.0.73; pressed on a real card, the PRO 6000, on 2026-12-31):
     three models, each for a use, and the computer chooses the engine. **General** = Mistral 5 Nano, **Code** = Muse Glimmer 1.5 30B,
     **Fast** = Qwen4 35B-A3B (`capacity/basalt.json`: `start` marks each, `memory` says what a pack needs with its source, `terms` its licence's limit).
-    - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model,
+    - **The choice** is `src/starts.js` `startOf`, pure and tested for each kind of computer: the engine already set up when it has the model (Strata: or can get it, since a model sent to Basalt there would ask to delete Strata first),
       else Basalt (a Blackwell card, the pack fits beside what the plugins keep, enough ordinary memory), else Strata, else Ollama from 48 GB (Fast
       only: nobody measured the two others there). **The three run with Strata since farm-v0.0.75** (the owner, 2026-12-31: *"For a few users on any card: strata"*, and 2027-01-01): `strataWhy` is Strata's own `whyNot` (Windows, an NVIDIA card of 8 GB, the memory and the driver) and, for
       Glimmer, 12 GB of the card for the model (`tooSlow`: a short question took 37 s on 8), counting the room asked and the plugins (`taken`: `strataTaken` in `up.js`). Strata's own section refuses nothing for its speed. Code alone with Strata, a computer of 32 GB, does not count for the Farm app's first screen (`anyStart`): it keeps its first model. *Does not fit* is said only where nothing of the model can stay

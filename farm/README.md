@@ -1304,7 +1304,7 @@ Blackwell card the model fits in, else [Strata](#strata-run-by-the-farm-a-few-pe
 
 - **A button never installs another model under its name.** One that cannot run its model here, or that we have not tried, is grey
   and says why. The people are those measured on this very card (`src/capacity/basalt.json`): on another, the panel says it does not know.
-- **With Strata, the button gives the speed** (*General and Code since farm-v0.0.75*): what one person had on a big card held to a size this one reaches, with Fast's beside it, which is about three to six times quicker on every size.
+- **With Strata, the button gives the speed** (*General and Code since farm-v0.0.75*): what one person had on a big card held to a size this one reaches, with Fast's beside it, which is two to six times quicker on the sizes where both were measured.
   The figures are those of [Strata's table](#strata-run-by-the-farm-a-few-people). **Measured with no plugin on the card, and never on a real small one with General or Code**: the button says so. Document search takes 1.5 GB of it, and that was not measured.
   **Code is refused under 12 GB**, where a short question took 37 seconds: a smaller card, a room of more than that left to other programs, or plugins that take it. The button says which. Its row in Strata's own section stays open to whoever wants it all the same.
   - Strata set up already with another model: the button downloads this one beside it and switches. Strata's settings become the ones the model starts with (*Review…* says from what to what), and the room left for other programs stays.

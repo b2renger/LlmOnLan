@@ -5126,16 +5126,17 @@ async function run(args) {
         if (on.ok === false) { Object.assign(ex, before); persist('external', before); }
         return on;
     }
-    const startHw = () => ({ platform: process.platform, arch: process.arch, ...hw });
     // What of the card is not for Strata's model: the room asked, and the plugins that are on, as if Strata served.
     const strataTaken = () => {
         const external = { ...config.external, enabled: true, strata: config.external.strata || {} };
         return { leaveGb: Math.min(external.leaveGb || 0, strataMod.mostLeft(config, hw)), plugins: strataMod.pluginsGib({ ...config, external }, hw) };
     };
+    const startHw = () => ({ platform: process.platform, arch: process.arch, ...hw });
     const startOps = startsMod.makeStarts({
         jobs, free: storageMod.freeBytes, keepFree: storageMod.KEEP_FREE, files: startFiles,
         hw: startHw, taken: strataTaken,
         here: () => {
+            // Or that it can get: one place for the two engines, so a model sent to Basalt here would ask to delete Strata first.
             if (config.external.strata) return { engine: 'strata', has: startsMod.STARTS.filter((s) => strataHas(strataModel(s.model)) || !startsMod.strataWhy(s, startHw(), strataTaken())).map((s) => s.model.id) };
             return config.external.basalt ? { engine: 'basalt', has: startsMod.STARTS.filter((s) => startPack(s.model).there).map((s) => s.model.id) } : null;
         },

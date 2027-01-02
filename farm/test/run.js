@@ -11539,6 +11539,12 @@ test('starts: how many people, only what was measured on this very card; the cla
     assert.match(people('rtx5090', 'general', { taken: { plugins: 10.5 } })[1], /^One person: 68 to 82 tokens a second on a big card held to 16 GB/, 'document reading beside it: the size below, never the one above');
     assert.equal(people('rtx3070', 'general')[1], 'One person: 15 to 30 tokens a second on a big card held to 8 GB, no plugin on it. A real one may be slower. A page of new text waits 5 seconds for a first word, a picture takes about 30. Fast is quicker: 56 to 61.');
     assert.equal(people('rtx5080', 'code', { taken: { leaveGb: 4, plugins: 1.5 } })[1], 'One person: 34 tokens a second on a big card held to 12 GB, no plugin on it. A real one may be slower. A page of new text waits 7 seconds for a first word. Fast is quicker: 151 to 180.');
+    assert.equal(people('small', 'code')[1], 'One person: 39 tokens a second on a big card held to 16 GB, no plugin on it. A real one may be slower.', 'Fast cannot run on 32 GB of memory: not compared with it');
+    // Between two sizes: the one below. The room left to others counts, whatever the plugins let pass.
+    const pc = (vramGb, id, taken) => GS.peopleOf(GS.STARTS.find((s) => s.id === id), 'strata', { ...GS_HW.rtx4070, vramGb }, { taken }).note;
+    assert.match(pc(10, 'general', { plugins: 0 }), /held to 8 GB/); assert.match(pc(11, 'fast', { plugins: 1.5 }), /held to 8 GB/);
+    assert.match(pc(16, 'fast', { leaveGb: 2, plugins: 0 }), /held to 12 GB/); assert.match(pc(24, 'code', { leaveGb: 0, plugins: 1.5 }), /held to 24 GB/); assert.match(pc(24, 'code', { leaveGb: 0, plugins: 10.5 }), /held to 12 GB/);
+    assert.match(GS.startOf(GS.STARTS[1], { ...GS_HW.rtx4070, vramGb: 10 }).why, /wants 12 GB of graphics memory or more, and this card has 10\./);
     // Its files are there, and the card has become too small for it: said, not hidden.
     assert.deepEqual(GS.peopleOf(GS.STARTS[1], 'strata', GS_HW.rtx3070), { people: few, note: 'On a big card held to 8 GB, a short question took 37 seconds.' });
     // The figures are those of RESULTS, and the models' own words in Strata's section say the same.
@@ -11629,6 +11635,8 @@ test('starts: Apply downloads while the farm serves, then switches by itself onl
     f = startFarm({ hw: GS_HW.rtx5090 });
     assert.match((await f.ops.dryRun('general')).changes.at(-1), /^Basalt and Strata use the same place on a farm\. This card can run Code and Fast with Basalt, for more people: to have that later, press Remove Strata/);
     assert.ok(!(await f.ops.dryRun('fast')).changes.join(' ').includes('the same place'));
+    f = startFarm({ here: { engine: 'strata', has: GS.STARTS.map((s) => s.model.id) } });
+    assert.match((await f.ops.dryRun('general')).changes.at(-1), /This card can run General, Code and Fast with Basalt, for more people/, 'Strata chosen in its own section, on a card that Basalt fits');
 
     // Its model, but the engine stopped: started again, whoever waits for it.
     f = startFarm({ onDisk: true, people: 3, now: { engine: 'basalt', model: 'qwen4-35b-a3b', up: false, text: 'Qwen4 35B-A3B' } });

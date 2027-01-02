@@ -47,15 +47,16 @@ function basaltWhy(m, name, hw, reserveGib) {
 // What Strata gives, as it was measured (strata.js LIBRARY `speeds`), for one of the three. `taken`: what of the card is not for the model, in GB: `leaveGb`, the room the
 // operator leaves to other programs, and `plugins`.
 const onStrata = (s) => strata.LIBRARY.find((m) => m.id === s.model.id);
-/** PURE: the measure to show on this card: the largest size the big card was held to that this one reaches, document search's 1.5 GB let pass; or null. */
-const measuredAt = (m, hw, { leaveGb = 0, plugins = 0 } = {}) => m.speeds.find((x) => Number(hw.vramGb) - leaveGb - plugins >= x.gb - 2) || null;
+/** PURE: the measure to show on this card: the largest size the big card was held to that this one reaches, without the room left to other programs, and with document search's
+ *  1.5 GB let pass; or null. */
+const measuredAt = (m, hw, { leaveGb = 0, plugins = 0 } = {}) => m.speeds.find((x) => hw.vramGb - leaveGb >= x.gb && hw.vramGb - leaveGb - plugins >= x.gb - 2) || null;
 
 /** PURE: null when Strata can run this start here and it is quick enough to be used, else the sentence that says why not. Strata's own section refuses nothing for its speed. */
 function strataWhy(s, hw, taken = {}) {
     const m = onStrata(s); const why = strata.whyNot(hw, hw.platform, hw.arch, m);
     if (why || !m.tooSlow) return why;
+    if (measuredAt(m, hw, taken)) return null;
     const { leaveGb = 0, plugins = 0 } = taken; const card = Number(hw.vramGb); const from = m.speeds[m.speeds.length - 1].gb;
-    if (card - leaveGb >= from && measuredAt(m, hw, taken)) return null;
     if (card < from) return `Too slow on this card: ${s.name} wants ${from} GB of graphics memory or more, and this card has ${card}. ${m.tooSlow}`;
     return leaveGb ? `Too slow with the ${leaveGb} GB of this card that you leave to other programs: ${s.name} wants ${from} or more for itself. ${m.tooSlow} Leave less, in Strata's settings.`
         : `Too slow beside the farm's plugins: they keep ${Math.ceil(plugins)} of this card's ${card} GB, and ${s.name} wants ${from}. ${m.tooSlow} Turn some off, then look here again.`;
@@ -73,7 +74,7 @@ function fastWhy(hw, name) {
 /**
  * PURE: the engine that runs a start on this computer: { engine } ('basalt', 'strata' or 'ollama') or { engine: null, why }.
  * `hw`: systemInfo's detectHardware, plus `platform` and `arch`. `here`: the engine already set up in the farm's one
- * extra place and the models it can serve ({ engine, has }), or null: what is there and has the model is kept. `taken`: strataWhy's.
+ * extra place and the models it has or can get ({ engine, has }), or null: what is there and has the model is kept. `taken`: strataWhy's.
  */
 function startOf(s, hw, { reserveGib = PLUGINS_GIB, here = null, taken } = {}) {
     if (here && here.has.includes(s.model.id)) return { engine: here.engine, why: null };
@@ -97,7 +98,7 @@ const anyStart = (hw) => STARTS.some((s) => { const { engine } = startOf(s, hw);
  */
 function peopleOf(s, engine, hw, { ollamaPeople = 2, taken } = {}) {
     if (engine === 'strata') {
-        const at = measuredAt(onStrata(s), hw, taken); const fast = measuredAt(strata.QWEN4, hw, taken);
+        const at = measuredAt(onStrata(s), hw, taken); const fast = !strata.whyNot(hw, hw.platform, hw.arch) && measuredAt(strata.QWEN4, hw, taken);
         return {
             people: 'For a few people: they share its speed.',
             note: !at ? onStrata(s).tooSlow || 'Not measured with so little of the card left for it.'
@@ -205,7 +206,7 @@ function makeStarts(ctx) {
             changes.push(...ctx.also(engine, s.model), 'The plugins and their settings stay as they are.');
             // One place for the two engines: on a Blackwell card that Basalt's Nano does not fit in, Strata takes it from the two others.
             const others = engine === 'strata' ? STARTS.filter((o) => startOf(o, ctx.hw(), { reserveGib: ctx.reserveGib() }).engine === 'basalt').map((o) => o.label) : [];
-            if (others.length) changes.push(`Basalt and Strata use the same place on a farm. This card can run ${others.join(' and ')} with Basalt, for more people: to have that later, press Remove Strata in Strata's section.`);
+            if (others.length) changes.push(`Basalt and Strata use the same place on a farm. This card can run ${others.join(', ').replace(/, (?=[^,]*$)/, ' and ')} with Basalt, for more people: to have that later, press Remove Strata in Strata's section.`);
         }
         return { ...p, refusal, changes };
     }
@@ -275,4 +276,4 @@ function makeStarts(ctx) {
     return { view, dryRun, apply, switchNow };
 }
 
-module.exports = { STARTS, FAST, ON_OLLAMA, ENGINE, PLUGINS_GIB, nameOf, onStrata, strataWhy, startOf, anyStart, peopleOf, classHint, downloadTime, makeStarts };
+module.exports = { STARTS, FAST, ON_OLLAMA, ENGINE, PLUGINS_GIB, nameOf, strataWhy, startOf, anyStart, peopleOf, classHint, downloadTime, makeStarts };
