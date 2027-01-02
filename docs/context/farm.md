@@ -554,7 +554,8 @@
     `# Slide 3: its title`, groups of shapes and SmartArt read, the slide's number and the date not. Excel: under clear
     column names, a Markdown table in parts of 900 characters (Open WebUI cuts at 1,024; longer parts when the names
     alone pass 450), the names again on each part; else lines; empty columns are left out. HTML: headings marked. PDF (`_pdf_text`): a table drawn with lines is rows in the same way, its cells made
-    of the page's own lines so that nothing is lost; one line of the page over several cells is cut where they meet, if its
+    of the page's own lines so that nothing is lost, and, under names of columns, an empty cell is a dash (`–`: between two bars a model
+    counts the empty cells wrong, 21 answers of 190 against 4; the rest of a wide cell stays empty); one line of the page over several cells is cut where they meet, if its
     words stand clearly apart there. These stay text: a frame around a text, a table mostly empty, one where a sentence runs
     over two cells, two lists side by side, and a cell with several numbers (rows that no line shows). A raised number keeps
     its height (`3 h 30¹`, which was read `3 h 301`), and in every format a word cut at a line's end by a soft hyphen is whole

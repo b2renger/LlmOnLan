@@ -128,7 +128,7 @@ for turn in (0, 90):
         for c in range(2):
             page.draw_rect(pymupdf.Rect(60 + 100 * c, 300 + 20 * r, 160 + 100 * c, 320 + 20 * r) * at)
     write(64, 314, "À rendre")
-rows = ["Épreuves par diplôme", "| Épreuve | Seconde | Bac pro |", "|---|---|---|", "| Projets | X |  |", "| Mobilité |  | X |", "À rendre"]
+rows = ["Épreuves par diplôme", "| Épreuve | Seconde | Bac pro |", "|---|---|---|", "| Projets | X | – |", "| Mobilité | – | X |", "À rendre"]
 check("PDF: a table is read as rows", read("table.pdf", lambda b: f.save(b)), ["[Page 1]", *rows, "[Page 2]", *rows])
 
 # ---- PDF made with a layout program (six public ones, 2027-01-01: each of these was read wrong in one of them)
@@ -148,7 +148,16 @@ def calendar(boxes, write):
         for c, v in enumerate(row):
             write(64 + 100 * c, 94 + 20 * r, v)
 check("PDF: an empty corner, and white columns beside the table", page(calendar),
-      ["|  | Dernier jour | Reprise |", "|---|---|---|", "| Rentrée |  | 1er septembre |", "| Toussaint | 17 octobre | 2 novembre |"])
+      ["|  | Dernier jour | Reprise |", "|---|---|---|", "| Rentrée | – | 1er septembre |", "| Toussaint | 17 octobre | 2 novembre |"])
+
+
+def merged(boxes, write):
+    boxes([60, 160, 260, 360], [80, 100, 120]), boxes([60, 160, 360], [120, 140]), boxes([60, 160, 260, 360], [140, 160])   # the third row's two cells are one
+    for r, row in enumerate([("", "CAP", "Bac pro"), ("Projets", "", "X"), ("Stage", "12 semaines", ""), ("Mobilité", "", "")]):
+        for c, v in enumerate(row):
+            write(64 + 100 * c, 94 + 20 * r, v)
+check("PDF: an empty cell has a dash, the rest of a wide one has none", page(merged),
+      ["|  | CAP | Bac pro |", "|---|---|---|", "| Projets | – | X |", "| Stage | 12 semaines |  |", "| Mobilité | – | – |"])
 
 
 def one_line(boxes, write):

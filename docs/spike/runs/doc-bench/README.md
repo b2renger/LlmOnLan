@@ -100,3 +100,5 @@ and the question is open** ([RESULTS](../../RESULTS.md), *PDFs made with a layou
 times each (80); five new made tables of twelve rows and ten columns, asked by row (60) and by column (50). **The dash passes if its wrong answers are at most half of those without it, with eight or more
 without it, and if no part is worse by more than two.** Under eight without it, the fault is too rare to change the reader, and the question is closed. If it passes, only a cell that is really there and empty gets the dash
 (a merged cell stays empty), and the two rules of step 1 are measured on the bench before it goes in.
+
+**Passed: 4 wrong of 190 with the dash, 21 without; nothing worse on the bench.** It is in the reader, in tables that have names of columns ([RESULTS](../../RESULTS.md)).

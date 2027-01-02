@@ -536,6 +536,9 @@ def _table(t, lines):
     # The names of the columns are short, and in bold or around an empty corner. Any other first line is a row like the next.
     bold = all(l[5] for c in next(filter(any, rows)) for l in c) and any(map(str.isalpha, "".join(said[0])))
     names = all(len(c) < 100 for c in said[0]) and (bold or not said[0][0] and all(said[0][1:]))
+    if names:   # an empty cell says so: between two bars, a model counts them wrong. One merged with its neighbour, or with the page before, stays empty.
+        there = [[bool(row.cells[i]) for i in used] for row, c in zip(t.rows, rows) if any(c)]
+        said[1:] = [[c or "–" * b for c, b in zip(*r)] for r in zip(said[1:], there[1:])]
     table = _sheet(said, 0).strip() if names else "\n".join(map(" | ".join, said))
     out[first] = (left, right, top, 0, f"\n{table}\n", False, ())
     return out
