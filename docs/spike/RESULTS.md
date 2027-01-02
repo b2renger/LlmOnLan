@@ -4621,7 +4621,7 @@ Two of the six answers call verified a thing that is not so (w7-4, w10-7).
 - **The room's rule and its judge.** [requests.md](runs/mcp-round/requests.md) says "floor of 600 by 400"; the judge, since the night before, measures the inside, from wall to wall. In w7-4 and w7-12 the floor itself is 600 by 400. With these two taken as good: 17 of 18 as it ships against 15 with the relay, Muse 17 against Qwen4 15. Still under what would count.
 
 **So, model or harness?** For the steps lost: what stands between them, and with Qwen4 only. For what comes out wrong in the end: the model, either of them, another slip each time, which no relay can see. What changed the result most was between them too, and is done:
-the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was not asked: no farm serves it today.
+the few words in the editor's *Instructions* (the night before: the room 0 of 2 without them, 12 of 12 with them, Qwen4; here 5 of 6, both ways together). Mistral 5 Nano was asked the night after: 6 of 9 as it ships (*Mistral 5 Nano for a night*, at the end).
 
 **What the relay leaves:** 216 refusals that are not for a name, over the 36 tries: 111 scripts (a function of Unreal's Python that does not exist, an argument too many), 73 pictures this editor cannot give (our bench's fault, above), 29 arguments, 3 others.
 Of the 259 names refused in the night's runs and these, 176 are of the kind it puts right; 50 are a bare name with no toolset or a wrong one, 25 are `call_tool` inside itself, 8 a full name beside another toolset. The 25 could be undone in the same place; that was not tried.
@@ -5330,4 +5330,37 @@ words. 72 yes/no questions in French and English (is it a fruit, an animal, a co
   Its makers found the same and corrected it in v0.11.0 ([#3537](https://github.com/jesdga95/basalt/pull/3537): 0 of 12 before, 12 of 12 after; [#3540](https://github.com/jesdga95/basalt/pull/3540)). Our pin stays v0.10.0, for a class that starts together.
 - **Done:** LOL Computer and LOL Motion ask Glimmer in words (`ask.mjs`, for v0.2.39, on any farm); the farm's gate does it for every program (`seats.js` `formToWords`, for the release after farm-v0.0.74). The answers in words were strict JSON 156 times of 156.
 - **Touched until then, on a farm that serves Glimmer with Basalt:** the boxes *List*, *Filter*, *Condition*, *Agent*; LOL Motion's look at a finished film and its filling of a ComfyQ card; the agent inside a page made by LOL Vibe; any program that asks a farm for JSON; and *Ask* in the Docs, which is not released (with the form in words, twice: the right tutorial 20 and 20 times of 20, the right step 17 and 17 of 20, the five questions about something else refused each time, 7 to 9 s; with the forced form, 17 and 15 right tutorials). Not the chats (Open WebUI forces a form only in its tool search, which is off) nor LOL Vibe's own agent.
-- **Not measured:** Mistral 5 Nano (no farm serves it until 4 January), Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+- **Mistral 5 Nano was asked the night after:** 72 of 72 held, nothing to change for it (the next section). **Not measured:** Glimmer on Strata (the check is ready) and on Ollama, a form asked together with tools.
+
+# Mistral 5 Nano for a night, beside Qwen4 and Muse Glimmer (spark-2cb5, Basalt 0.10, 2027-01-01 23:17 to 2027-01-02 01:17)
+
+The owner, 2027-01-01 21:59: *"If you want to test nano, you can easily switch a model during the night on one of the spark."* Nano took Glimmer's place by the farm's own *Serve*, and was asked what the two others had been asked that day.
+The rule of each measure was written at 22:12 and 22:18, before any request to it. Rule, scripts and figures: `runs/nano-night/`.
+
+**The file is ours of 2026-12-18, not the one the farm would download:** same model, same size (59.2 GB), another conversion, another checksum. It had run on this Spark on 19 December.
+
+| | **Mistral 5 Nano** | Qwen4 35B-A3B | Muse Glimmer 1.5 |
+|---|---|---|---|
+| A JSON form held by the engine: yes/no right, lists usable | **72 of 72, 6 of 6** | 72 of 72, 6 of 6 | 40 of 72, 0 of 6 |
+| The same form in words | 72 of 72, 5 of 6 | 72 of 72, 6 of 6 | 72 of 72, 6 of 6 |
+| One yes/no, held (for Glimmer: in words) | 2.1 s | 0.6 s | 2.0 s |
+| 20 questions on a folder of documents | **20** | 20 | 20 |
+| the middle time of a question | 26 s | 7 s | 18 s |
+| LOL Vibe's agent: the p5 sketch to change | **6 of 6** | 42 of 52 | 2 of 2 |
+| LOL Vibe's agent: the Arduino lamp | **6 of 6** | 1 of 6 | 2 of 2 |
+| the middle time of a lamp | 207 s | 74 s | 161 and 178 s |
+| Unreal, as it ships: the room, the lamp that lights nothing, the stairs | 3, 0, 3 of 3: **6 of 9** | 3, 3, 3: **9 of 9** | 1, 3, 2: 6 of 9 |
+
+- **Nano does not have Glimmer's fault.** It writes a thought before each of its 390 answers, the held ones included, even when asked not to think: then the thought is half as long (146 letters against 282 for a yes/no). Three other ways of asking, `json_object` as the agent of a page does among them: 72 of 72 and 6 of 6 each.
+  The one list missed has four good questions where three were asked. Neither the client nor the farm's gate needs its name.
+- **The folder of documents** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md)): the files and code that the two others had at 21:41 and 21:44. 14 questions are right by the bench's rule; the 6 whose answer is not in the folder were read one by one: each says so. Ten of Glimmer's steps were not in the form asked for, none of Nano's nor Qwen4's.
+- **The lamp is the one gap that the tries can carry:** 6 of 6 against 1 of 6 on the other Spark (Fisher: 1.5 %). *Deux fois par seconde*, which Qwen4 mostly turns into *every 2 seconds*, was right each time. The client's build is the night's for Nano, one of the same day for the others.
+- **Unreal: nothing is claimed from 6 against 9** (nine tries a side: Fisher, 21 %). What is seen: the six tries that build something are all good, and the three on *Ma lampe n'éclaire rien, pourquoi ?* all name the cause, an intensity of 0, and **change nothing**. Twice it offers to do it, once it says what to raise.
+  To a person who asks *why*, that is a fair answer; our rule wants the lamp on, as written before. As it ships, the two others put it right themselves, three times of three each.
+  In nine tries, 424 calls, 110 of them refused: 44 scripts, 25 pictures that this editor cannot give (our bench's own fault), 15 names, 12 arguments, 14 others. Names are not its trouble: the relay would bring it little.
+- **It is slow, and that is its price on a Spark:** a room or a staircase took 296 to 810 s, under our limit of 900. Seconds are only an order of size from one column to the next: other requests ran beside the two others' tries, and Nano's first room ran beside its folder questions.
+
+**The switch, for whoever does it next:** from *Serve* to a healthy Nano, 22 s; 64 GB of the 121 used instead of 35; no restart of the Farm app, same version, seats, window and plugins. **`usage.clients` in `/lol/self` does not say that nobody is there:** it counts the desktop apps. Who asks in another way holds a seat for 15 minutes,
+and only the panel's state shows it (`capacity.seats`): at 22:12 it read 0 clients and one seat in use.
+
+**Not measured:** French that night (known: 1.0 word refused in 1,000 on 48 texts, 2026-12-30; Glimmer has no such figure); several people at once; the file the farm downloads; a form asked together with tools.
