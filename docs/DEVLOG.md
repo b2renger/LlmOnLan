@@ -9,6 +9,11 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (03:16), by night: **A collection of 200 documents in LOL Chat: name it, do not attach it** (branch `pdf-tries`, for v0.2.39)
+Step 3 of DOCUMENT_SEARCH_PLAN, its rule written before. In the real client, 20 hard questions in French on Qwen4: attached with **#**, the collection is too big (1,229,110 tokens for 524,288) and the person reads an error in English that does not say what to do;
+not attached and named in the question, **19 right of 20**, 13 s; attached with the search of a small farm, 20 of 20, 5 s. So no code: the choice of whole documents stays, and the tutorial *Keep documents for every chat* says what to do when it is too big. The sorting
+model of step 4 has nothing to gain: not built. The table of crosses, asked again in LOL Chat with the dash: 2 right of 2. [RESULTS](spike/RESULTS.md), *A collection of 200 documents in LOL Chat*.
+
 ## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
 In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
 **4 wrong answers against 21**; the same question as a person asks it, 10 right of 10 against 7. Its rule was written before the runs, after a first test whose mark could not be reached. The search of the bench does not move.

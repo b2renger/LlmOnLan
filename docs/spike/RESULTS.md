@@ -5285,7 +5285,7 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
 
 - The mark was at most half of the wrong answers, with no part worse by more than two: passed. Then the two rules of step 1: in the search nothing moves (the 46, the 6 with long cells, whose texts do not change, and the 20 of the
   layout programs); with the whole text, the questions whose document changes are right 18 times of 18, and the layout programs' 8 of 8.
-- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). Not asked again in LOL Chat.
+- D14 as a person asks it, in doc-bench: **7 right of 10 without the dash, 10 of 10 with it** (read by hand, shuffled, without the reader's name). **Asked again in LOL Chat itself, twice as the first time: 2 of 2**, in 7 and 6 s, without opening the page (02:58, the reader of `main` at 87bdb4b2).
 - Only in a table that has names of columns, and only in a cell that is really there: the rest of a wide cell stays empty, and so does a row that goes on from the page before. On the 1,147 pages of the 70 programmes, 40 change, by dashes only, in the same time.
 
 **What is still wrong, and whose it is.**
@@ -5297,6 +5297,33 @@ removed after; thirty questions, each twice with each reader, 23:26 to 00:33). A
 
 **Not checked:** LOL Chat on a small farm, which searches (the search above is doc-bench's, outside the client); Muse Glimmer and Nano on these questions; a file from Affinity, Illustrator or Scribus; the
 time of a second attachment of the same guide (the test kept what the reader gave, so each file was read once by each reader).
+
+## A collection of 200 documents in LOL Chat (2027-01-02, 02:58 to 03:15)
+
+[DOCUMENT_SEARCH_PLAN](../plans/DOCUMENT_SEARCH_PLAN.md), step 3; its three ways and its rule were committed before any run. The 200 documents and the 20 hard questions of
+[EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md): six over two documents, eight in other words than the text, six with no answer. One collection of 2.9 million characters, in the real client (Open WebUI 0.14.3),
+each question once, in a new chat, on Qwen4, spark-59f9 (524,288 tokens of room for each person). Filling it took 102 s.
+
+| The collection is | Right | Middle time | Tokens read for an answer (middle) | The largest request (middle; most) | Its document among the sources |
+|---|---|---|---|---|---|
+| **A.** attached with **#**, as today | **0 of 3**: too big | 6 s | none | 1,229,110 asked, 524,288 possible | |
+| **B.** not attached, **its name in the question** | **19 of 20** | 13 s (5 to 31) | 81,800, in 6 requests | 18,900; 28,100 | 12 of 14 |
+| **C.** attached, searched (a small farm's way) | **20 of 20** | 5 s (2 to 13) | 28,300, in 2 requests | 16,700; 24,900 | 14 of 14 |
+
+- **By the rule, B is the answer:** 16 or more, and within two of the better. Step 3 is a tutorial, *name it, do not attach it*, and the choice of 2026-11-20 (whole documents) stays. C is not worse, and it is faster and reads a
+  third of the tokens: that matters for a class, not for the one or few people this is for.
+- **What a person reads with A**, each of the three times, in English, twice on the screen: *"litellm.BadRequestError: Hosted_vllmException - request exceeds the context window: prompt (1229110 tokens) leaves no room to answer in the
+  context (524288); requests are never truncated. LiteLLM: model group 'assistant' failed with the error above. No fallback was attempted."* Nothing says what to do.
+- **The one miss of B** (M03, a figure in each of two documents): the model found one. Its search by words had shown the other document, with 25 lines on that museum; it thought of it, did not open it, and told the person that the
+  figure was not in the collection. C found both.
+- **B's documents:** of the 14 questions with an answer, the right document is among the sources 12 times, and named on the screen once more, without a source (W08). The last is M03.
+- **The six questions with no answer:** both ways say each time that the documents do not tell. For one (the hours of NSI) both add a figure from the model's own memory, and say so: 4 h with B, 4 h 30 with C. They cannot both be right.
+- **Step 4, the model that sorts the passages: not tried, and nothing to gain here.** The rule asked for four misses of the better way; there is none with C and one with B, which a sorting of passages would not mend, since the document had been found and not opened.
+- **On a real small farm this is not known.** C was asked with the client told of 16,384 tokens, on a farm that has far more: 10 of its 20 questions sent a request larger than 16,384. About 11,500 tokens of each request are the
+  descriptions of the 37 tools. Nothing here says what such a farm would do with it.
+
+Judged by doc-bench's rule (27 of 40); the thirteen others read by hand, shuffled, without the way's name. **Not checked:** each question was asked once; one collection, of texts already in Markdown; the other models; a collection
+not named in the question; the same question by many people at once.
 
 # A real 16 GB card: the owner's RTX 4080 SUPER, farm 0.0.74, Strata (2027-01-01 19:39-19:47, by day)
 
