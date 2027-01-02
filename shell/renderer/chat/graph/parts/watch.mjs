@@ -25,10 +25,12 @@ import { WATCH_JOBS, namedOf, valueOfSeen, eventOfSeen, drawSeen } from '../watc
 import { downstream, thinksFor } from '../topo.mjs';
 import { tagSheet, TAG_CM } from '../tag-sheet.mjs';
 import { download, base64FromBytes } from '../../ui/transfer.mjs';
+import { fitWithin } from '../../computer/intake.mjs';
 import { sensesDoor } from '../../projects/bridge.mjs';
 import { EV } from '../../core/events.mjs';
 import { t } from '../../core/i18n.mjs';
 import '../../strings/parts-watch.en.mjs';
+import '../../strings/parts-image.en.mjs';
 
 /** @typedef {import('../../core/types.mjs').PartSpec} PartSpec */
 /** @typedef {import('../watch.mjs').Seen} Seen */
@@ -52,12 +54,13 @@ const FILE_KEY = { E_NET: 'parts.errWatchOffline', E_GONE: 'parts.errWatchGone',
 const CAMERA_KEY = { refused: 'parts.errWatchRefused', 'no-device': 'parts.errWatchNoCamera' };
 const mbOf = (/** @type {number} */ bytes) => Math.max(1, Math.round(bytes / 1e6));
 
-/** The settings, whatever a file says. `size`: a printed tag's black square, in cm (kept as `mm`). `dataUrl`, `name`: the picture to
- * follow, held as an Image box holds its own. @param {any} s @returns {{job: string, mirror: boolean, size: number, dataUrl: string, name: string}} */
+/** The settings, whatever a file says. `size`: a printed tag's black square, in cm (kept as `mm`). `dataUrl`: the picture to follow, a small
+ * copy of it. What its file was called is not kept: nothing uses it, and it may name a person. @param {any} s
+ * @returns {{job: string, mirror: boolean, size: number, dataUrl: string}} */
 const read = (s) => ({
   job: WATCH_JOBS.includes(s && s.job) ? s.job : 'hands', mirror: !(s && s.mirror === false),
   size: Math.min(100, Math.max(0.5, (Number(s && s.mm) || TAG_CM * 10) / 10)),
-  dataUrl: /^data:image\//.test((s && s.dataUrl) || '') ? s.dataUrl : '', name: String((s && s.name) || ''),
+  dataUrl: /^data:image\//.test((s && s.dataUrl) || '') ? s.dataUrl : '',
 });
 
 /** A picture is tried on itself before any camera (sandbox/eye.js `trial`, the part of eight tries that were right): under this
@@ -151,7 +154,7 @@ export async function watch(o) {
 
 // ---- the one session: a computer has one camera to look at -----------------------------------------------------------
 
-/** @type {{id: string, docId: string, stop: () => void, value: any, snap: Snap}|null} */ let on = null;
+/** `view`: the camera's angle that `value` was worked out with. @type {{id: string, docId: string, stop: () => void, value: any, view: number, snap: Snap}|null} */ let on = null;
 /** What each box last said, so a box redrawn says it again: numbers and a sentence, never a picture. @type {Map<string, Snap>} */
 const snaps = new Map();
 /** @type {Map<string, Set<(snap: Snap, draw?: (g: any, w: number, h: number) => void, size?: any) => void>>} */ const faces = new Map();
@@ -185,22 +188,30 @@ let listening = false;
 
 /** What the boxes' pictures to follow are worth, each tried once while the app is open. @type {Map<string, {url: string, trial: number, dots: number[][]}>} */
 const judged = new Map();
-/** A held picture as the eye wants it. @param {string} url @returns {Promise<ImageBitmap>} */
+/** The longest side of a held picture: the eye works at 512 (sandbox/eye.js). */
+const HELD = 640;
+/** …and how many times longer than wide it may be. The eye compares squares of a tenth of its length, and a thin picture holds few: of ten full
+ * drawings, nine failed their trial at six times and all at seven, which is not "too empty" (docs/spike/results/teach-2027-01-01). */
+const LONGER = 5;
+/** A picture as the eye wants it, and no larger than that whatever a file holds. @param {string} url @returns {Promise<ImageBitmap>} */
 async function bitmapOf(url) {
   const img = new Image();
   img.src = url;
   await img.decode();
-  const c = new OffscreenCanvas(img.naturalWidth, img.naturalHeight);
+  const { w, h } = fitWithin(img.naturalWidth, img.naturalHeight, HELD);
+  if (Math.max(w, h) > LONGER * Math.min(w, h)) throw Object.assign(new Error(t('parts.watchThin', { n: LONGER })), { code: 'files' });
+  const c = new OffscreenCanvas(w, h);
   const g = /** @type {any} */ (c.getContext('2d'));
   g.fillStyle = 'white';                          // the paper, where a picture is see-through
-  g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(img, 0, 0);
+  g.fillRect(0, 0, w, h);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, w, h);
   return c.transferToImageBitmap();
 }
-/** @param {ImageBitmap} picture @returns {Promise<string>} as a JPEG of 640 at most, in text */
+/** @param {ImageBitmap} picture one of bitmapOf() @returns {Promise<string>} as a JPEG, in text */
 async function smallOf(picture) {
-  const k = Math.min(1, 640 / Math.max(picture.width, picture.height)), c = new OffscreenCanvas(Math.round(picture.width * k), Math.round(picture.height * k));
-  /** @type {any} */ (c.getContext('2d')).drawImage(picture, 0, 0, c.width, c.height);
+  const c = new OffscreenCanvas(picture.width, picture.height);
+  /** @type {any} */ (c.getContext('2d')).drawImage(picture, 0, 0);
   return `data:image/jpeg;base64,${base64FromBytes(new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.85 })).arrayBuffer()))}`;
 }
 /** Say what a picture is worth as soon as it is given, when what that takes is on this computer already: its first Start says it
@@ -247,7 +258,7 @@ function start(app, id) {
   const partNow = () => session.doc().parts.find((/** @type {any} */ p) => p.id === id);
   const { job, dataUrl } = read(partNow().settings);
   const ac = new AbortController();
-  const mine = { id, docId, stop: () => end(''), value: /** @type {any} */ (null), snap: /** @type {Snap} */ ({ ...OFF }) };
+  const mine = { id, docId, stop: () => end(''), value: /** @type {any} */ (null), view: VIEW, snap: /** @type {Snap} */ ({ ...OFF }) };
   on = mine;
   const say = (/** @type {Partial<Snap>} */ patch, /** @type {any} */ draw, /** @type {any} */ size) => {
     Object.assign(mine.snap, patch);
@@ -258,7 +269,11 @@ function start(app, id) {
   const offs = [
     app.bus.on(EV.COMPUTER_SHOWN, (/** @type {any} */ p) => { if (p && p.shown === false) mine.stop(); }),
     app.bus.on(EV.VISIBLE, (/** @type {any} */ p) => { if (p && p.pageVisible === false) mine.stop(); }),
-    session.on(() => { if (session.docId() !== docId || !partNow()) mine.stop(); }),
+    // An undo, a redo or an agent can change the box under it: it looks for what it was started on, or for nothing.
+    session.on(() => {
+      const p = session.docId() === docId && partNow(), now = p && read(p.settings);
+      if (!now || now.job !== job || now.dataUrl !== dataUrl) mine.stop();
+    }),
   ];
   const tell = (/** @type {any} */ ev) => { const face = liveFace(app); if (face) face.send(ev); };
   const feed = feeder(app, id, () => mine.value);
@@ -273,8 +288,12 @@ function start(app, id) {
   }
   // What it knows of the objects is in here, and goes with it at Stop.
   const follow = createFollower();
-  /** The person's own picture, small, for the Live sketch: it is given no picture of the camera's. */
+  /** The person's own picture, small, for the Live sketch: it is given no picture of the camera's. Once a second and not with each: a
+   * sketch that starts, or starts again, has it within a second. */
   let given = '';
+  let gaveAt = -Infinity;
+  /** The camera's angle for the look in hand. */
+  let view = VIEW;
   const cpu = !!(/** @type {any} */ (window).__lolChatTestFlags || {}).eyeOnCpu;
   void watch({
     signal: ac.signal,
@@ -289,7 +308,7 @@ function start(app, id) {
           if (r.dots) judged.set(id, { url: dataUrl, trial: r.trial, dots: r.dots });
           return r;
         },
-        see: (frame, at) => eye.see(frame, at, viewKept() || VIEW), close: eye.close,
+        see: (frame, at) => { view = viewKept() || VIEW; return eye.see(frame, at, view); }, close: eye.close,
       };
     },
     camera: () => cameraOf(ac.signal, lookWidth(job), () => end(t('parts.errWatchUnplugged'))),
@@ -298,7 +317,10 @@ function start(app, id) {
       const list = job === 'objects' ? follow(named, performance.now()) : named;
       const size = { width: frame.width, height: frame.height };
       mine.value = valueOfSeen(job, list);
-      tell({ ...eventOfSeen(job, list, size), ...(given ? { given } : {}) });
+      mine.view = view;
+      const due = given && performance.now() - gaveAt >= 1000;
+      if (due) gaveAt = performance.now();
+      tell({ ...eventOfSeen(job, list, size), ...(due ? { given } : {}) });
       const { mirror } = read(partNow().settings);
       say({}, (/** @type {any} */ g, /** @type {number} */ w, /** @type {number} */ h) => {
         g.save();
@@ -360,7 +382,8 @@ export const watchPart = /** @type {any} */ ({
   minH: 200,
   inputs: [],
   output: 'json',
-  defaults: () => ({ job: 'hands', mirror: true }),
+  // All of them: a graph's file keeps what is named here and nothing else (graph/serialize.mjs).
+  defaults: () => ({ job: 'hands', mirror: true, mm: TAG_CM * 10, dataUrl: '' }),
 
   // The face is Converse's (css/computer-converse.css): a dot and a state, the device in red while it is open, two buttons.
   render(host, part, ctx) {
@@ -388,7 +411,7 @@ export const watchPart = /** @type {any} */ ({
       b.addEventListener('click', (/** @type {any} */ e) => { if (e.isTrusted && session) fn(); });
       return b;
     };
-    const startBtn = button('graph-converse-start', t('parts.watchStart'), t('parts.watchStartHint'), () => start(app, id));
+    const startBtn = button('graph-converse-start', t('parts.watchStart'), t('parts.watchStartHint'), () => { problem = ''; start(app, id); });
     const stopBtn = button('graph-converse-end', t('parts.watchStop'), t('parts.watchStopHint'), stopWatching);
     const buttons = make('div', 'graph-converse-buttons');
     buttons.append(startBtn, stopBtn);
@@ -410,7 +433,8 @@ export const watchPart = /** @type {any} */ ({
     let said = '';
     measure.addEventListener('click', () => {
       const seen = (on && on.id === id && on.value && on.value.found) || [];
-      const view = seen.length === 1 ? viewFrom(viewKept() || VIEW, seen[0].cm.away) : 0;
+      // From the angle that this distance was worked out with: a second press on the same picture says the same.
+      const view = on && seen.length === 1 ? viewFrom(on.view, seen[0].cm.away) : 0;
       if (view) localStorage.setItem(VIEW_KEY, String(view));
       said = view ? '' : t('parts.watchMeasureNo', { cm: MEASURE_CM });
       paint(snaps.get(id) || OFF);
@@ -423,22 +447,37 @@ export const watchPart = /** @type {any} */ ({
     const shot = make('canvas', 'graph-watch-shot');
     const verdict = make('span', 'graph-watch-verdict');
     given.append(shot, verdict);
+    /** Why the last file was refused, until the next one, a Start or a change. */
     let problem = '';
     let shown = '';
-    const take = (/** @type {any} */ out) => {
-      if (destroyed || !out) return;
-      if (on && on.id === id) on.stop();
-      snaps.delete(id);                           // what was said of the picture before
-      problem = out.error ? String(out.error) : '';
-      if (!out.error) { ctx.update({ dataUrl: out.dataUrl, name: out.name }); ctx.commit(t('parts.watchJobPicture')); }
+    let takes = 0;
+    /** A picture that was chosen or dropped: the last one, when a slower one before it is still being read. A small copy is kept, since the
+     * graph is written again with every value. Refused, it says why and changes nothing. @param {Promise<any>} reading
+     * @param {string} [none] said when there was no picture in it */
+    const take = async (reading, none = '') => {
+      const my = ++takes;
+      let small = '', why = none;
+      try {
+        const out = await reading;
+        if (out && out.dataUrl) small = await smallOf(await bitmapOf(out.dataUrl)); else if (out) why = String(out.error);
+      } catch (e) { why = (e && /** @type {any} */ (e).code) === 'files' ? /** @type {any} */ (e).message : t('parts.imageUnreadable'); }
+      if (destroyed || my !== takes) return;
+      problem = small ? '' : why;
+      if (small) { ctx.update({ dataUrl: small }); ctx.commit(t('parts.watchJobPicture')); }
       paint(snaps.get(id) || OFF);
     };
     const intake = app && app.intake;
-    given.addEventListener('click', () => { if (intake) void intake.pick().then(take); });
-    const files = (/** @type {any} */ ev) => read(live.settings).job === 'picture' && intake && ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files');
+    given.addEventListener('click', () => { if (intake) void take(intake.pick()); });
+    const files = (/** @type {any} */ ev) => read(live.settings).job === 'picture' && toGet !== null && intake && ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files');
     const over = (/** @type {any} */ ev) => { if (files(ev)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } };
     // As on an Image box: a file this box takes does not go on to the canvas, which would make another box of it.
-    const drop = (/** @type {any} */ ev) => { if (files(ev)) { ev.preventDefault(); ev.stopPropagation(); void intake.fromDrop(ev.dataTransfer).then(take); } };
+    const drop = (/** @type {any} */ ev) => {
+      if (!files(ev)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const [file] = ev.dataTransfer.files || [];
+      void take(intake.fromDrop(ev.dataTransfer), t('parts.imageNotAnImage', { type: (file && file.type) || t('parts.imageTypeUnknown') }));
+    };
     host.addEventListener('dragover', over);
     host.addEventListener('drop', drop);
     /** The held picture, small, with the details the eye holds on to once it was tried. Painting calls it; it does a thing once. */
@@ -460,6 +499,11 @@ export const watchPart = /** @type {any} */ ({
     }
     const jobPick = pickerRow(t('parts.watchJob'), WATCH_JOBS.map((j) => ({ value: j, label: t(/** @type {any} */ (JOB_KEY)[j]) })), read(part.settings).job, (v) => { ctx.update({ job: v }); ctx.commit(t('parts.watchJob')); void first(); });
     const jobSelect = /** @type {HTMLSelectElement} */ (jobPick.querySelector('select'));
+    // The two jobs that came later are offered only by a version that can get what they need, and not before the app has said so. (A graph
+    // from a newer one keeps its choice, and says so.)
+    const later = [...jobSelect.querySelectorAll('option')].filter((o) => o.value === 'tags' || o.value === 'picture');
+    const offer = (/** @type {HTMLOptionElement} */ o, /** @type {boolean} */ yes) => { o.hidden = o.disabled = !yes && o.value !== jobSelect.value; };
+    for (const o of later) offer(o, false);
     const mirror = checkField(t('parts.watchMirror'), read(part.settings).mirror, (yes) => { ctx.update({ mirror: yes }); ctx.commit(t('parts.watchMirror')); });
     mirror.node.title = t('parts.watchMirrorHint');
     const wrap = make('div', 'graph-converse graph-watch');
@@ -467,14 +511,14 @@ export const watchPart = /** @type {any} */ ({
     host.classList.add('graph-converse-host');
     host.replaceChildren(wrap);
 
-    /** What the first Start will download, said before it is pressed; null: this version is without this job's model. */
-    let toGet = /** @type {number|null} */ (0);
+    /** What the first Start will download, said before it is pressed; null: this version is without this job's model; undefined: not known yet. */
+    let toGet = /** @type {number|null|undefined} */ (undefined);
     async function first() {
-      const door = sensesDoor();
-      toGet = door ? await door.missing(/** @type {any} */ (EYE_FILES)[read(live.settings).job]) : 0;
-      // The two jobs that came later are offered only by a version that can get what they need. (A graph from a newer one keeps its choice, and says so.)
-      for (const o of jobSelect.querySelectorAll('option')) if (o.value === 'tags' || o.value === 'picture') o.hidden = o.disabled = !door || (o.value !== jobSelect.value && await door.missing(/** @type {any} */ (EYE_FILES)[o.value]) === null);
-      paint(snaps.get(id) || OFF);
+      const door = sensesDoor(), { job } = read(live.settings);
+      toGet = undefined;
+      const n = door ? await door.missing(/** @type {any} */ (EYE_FILES)[job]) : 0;
+      if (job === read(live.settings).job) { toGet = n; paint(snaps.get(id) || OFF); }      // or it was asked again since
+      for (const o of later) offer(o, !!door && await door.missing(/** @type {any} */ (EYE_FILES)[o.value]) !== null);
     }
 
     /** @param {Snap} s @param {(g: any, w: number, h: number) => void} [draw] @param {{width: number, height: number}} [size] */
@@ -504,16 +548,19 @@ export const watchPart = /** @type {any} */ ({
       startBtn.disabled = toGet === null || (job === 'picture' && !dataUrl);
       stopBtn.hidden = !going;
       jobSelect.disabled = going;
-      given.hidden = job !== 'picture';
+      // Only where it can be done: a file may hold any picture, and a version without the job has nothing to do with it.
+      const here = typeof toGet === 'number';
+      given.hidden = job !== 'picture' || !here;
       if (!given.hidden && !going) void worth();
       given.disabled = going;
       shot.hidden = !dataUrl || s.state === 'on';
       const j = judged.get(id);
-      verdict.textContent = problem || (!dataUrl ? t('parts.watchGive') : !j || j.url !== dataUrl ? t('parts.watchJudgeLater') : j.trial < EMPTY ? t('parts.watchEmpty') : j.trial < GOOD ? t('parts.watchWeak') : t('parts.watchGood'));
-      square.node.hidden = tags.hidden = job !== 'tags';
+      verdict.textContent = !dataUrl ? t('parts.watchGive') : !j || j.url !== dataUrl ? t('parts.watchJudgeLater') : j.trial < EMPTY ? t('parts.watchEmpty') : j.trial < GOOD ? t('parts.watchWeak') : t('parts.watchGood');
+      square.node.hidden = tags.hidden = job !== 'tags' || !here;
       if (s.state !== 'on') said = '';
       measure.hidden = s.state !== 'on';
-      note.textContent = s.note || said || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '');
+      // A refused file does not hide why the camera stopped.
+      note.textContent = [problem, s.note || said || (s.state === 'on' && s.perSec < SLOW ? [t('parts.watchSlow', { perSec: s.perSec }), s.why && t('parts.watchNoCard')].filter(Boolean).join(' ') : '')].filter(Boolean).join(' ');
       note.hidden = !note.textContent;
       about.textContent = toGet === null ? t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[read(live.settings).job]) }) : [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
         job === 'tags' ? viewKept() ? t('parts.watchMeasured') : t('parts.watchAbout', { cm: MEASURE_CM }) : '',
@@ -526,12 +573,15 @@ export const watchPart = /** @type {any} */ ({
     void first();
     return {
       update(next) {
-        const was = read(live.settings).job;
+        const was = read(live.settings);
         live = next || live;
-        if (read(live.settings).job !== was) void first();
-        setPicked(jobSelect, read(live.settings).job);
-        mirror.update(read(live.settings).mirror);
-        square.update(read(live.settings).size * 10);
+        const now = read(live.settings);
+        setPicked(jobSelect, now.job);
+        mirror.update(now.mirror);
+        square.update(now.size * 10);
+        // Another thing to look for, or another picture: what was said of the one before goes.
+        if (now.job !== was.job || now.dataUrl !== was.dataUrl) { problem = ''; snaps.delete(id); }
+        if (now.job !== was.job) void first();
         paint(snaps.get(id) || OFF);
       },
       destroy() {

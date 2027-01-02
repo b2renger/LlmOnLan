@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (04:18), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
+- **A graph's file lost the picture to follow and the size of the tags:** a file keeps only the settings a box names, and these two were not named. They are now, and only a person changes them: an agent over MCP can't.
+- **A setting or a value that is a picture, a sound, a video or a file is told to a model by its kind and size,** however small. Before, a box's settings already did so over 2,000 characters; a picture inside a box's *value* gave its first 1,500. Not changed: base64 in the middle of a text
+  (a page with a picture in it, a sketch with one as a constant) still goes out with that text ([plans](plans/README.md), *3. Later*). The name of the picture's file is no longer kept.
+- **The box keeps a small copy** (640 points, 7 to 103 KB) in place of the person's file. With that copy the posters' films give 98.1 right of 573, 100 of 237 with letters only, and nothing false ([results](spike/results/teach-2027-01-01/README.md)). Fifteen seconds of watching with a 600 KB
+  poster wrote 14.4 MB on the disk, and 2.3 MB with a copy of 90 KB.
+- **The camera goes off** when the job or the picture is changed while it watches: before, it went on with the old one.
+- **A file that is not a picture says so** and changes nothing, the camera included; a PDF is refused as the Image box does. A picture more than five times as long as wide is refused with its own sentence: measured, it can't be followed, and *too empty* was wrong.
+- **Measure, pressed twice, gives the same angle;** two pictures dropped one after the other keep the last; what the version can't do is neither decoded nor shown, not even for a moment.
+- **"Good: it has enough details to be followed" was not true of every picture.** Found while checking the small copy: a drawn hand was called good, and found in none of 244 pictures of a film. The trial showed the picture on a bare ground; in front of shelves the finder spends its 900
+  details on the books. It now has a second part, in front of 400 things, and the sentence of *weak* says what happens. Judged on twelve fresh pictures, the rule written before: three are called good, all followed (99.6, 100, 100); the first trial called eight good, and five of those are not followed (right in 0, 0, 1, 54 and 74 of 100).
+  The reader itself is unchanged. Judging takes 0.8 s more.
+- **The table that plays:** a tag numbered 0, from a sheet of somebody else, had no note.
+- **A second reading, the same night:** a model that reads a *Watch* box no longer sees the size of a tag and an empty picture where the box looks for hands (it wrote them back, and was told that a person sets them); that the two jobs are never offered by a version without their file has its own check, red with the test taken out.
+- **Tests:** `watch-box` (7, the real box with a stand-in for the camera's reader), four more in two other units. On the code of before, 11 red; now all green. The word *weak* of a drawn hand is checked by `k81`, red on the first trial. In hidden windows, on the processor: `k81` 4 of 4 with the real OpenCV, `k55` 11, `k56` 4 and two of `k70`'s four with the
+  files of our published release (its two others with their stand-ins), `k19-mcp-tools`. `k81` with that release says *not checked*: OpenCV is not in it. Not checked: a real camera, a Mac.
+
 ## 2027-01-02 (03:56), by night: **Get started: General and Code run with Strata where Basalt can't** (branch `strata-starts`, for farm-v0.0.75)
 - **The owner had asked it twice** (2026-12-31 00:48, *"For a few users on any card: strata … general … mistral nano, code muse glimmer, fast qwen4"*; 2027-01-01 19:03), and the figures of the night are in. STARTING_PRESETS_PLAN, steps 2 and 3: done for Strata. On Ollama the two were never measured, and stay grey there.
 - **General** from a card of 8 GB, with 64 GB of memory. **Code** from 12 GB, with 32 GB: under that, grey, with the reason (*a short question took 37 seconds*), counting the room left to other programs and the plugins. Windows with an NVIDIA card only.

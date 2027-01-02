@@ -37,23 +37,30 @@ function doors() {
   return { comp: L && L.debug && L.debug.computer, lib: L && L.debug && L.debug.library, published: L && L.app && L.app.published };
 }
 
+/** A text that IS a picture, a sound, a video or a file, however small: a model reads that it is there. Base64 in the middle of a text goes out
+ * with it: a model that wrote a placeholder back would destroy the picture. @param {string} v */
+function held(v) {
+  const d = /^\s*data:(?:(image|audio|video)\/|[^,]*;base64,)/i.exec(v);
+  const what = d && (/** @type {Record<string, string>} */ ({ image: 'a picture', audio: 'a sound', video: 'a video' })[String(d[1]).toLowerCase()] || 'a file');
+  return what ? `(${what}, ${Math.max(1, Math.round(v.length * 0.75 / 1024))} KB: it stays in the box)` : v;
+}
+
 /** A value, short enough for a model's context. @param {any} v */
 function brief(v) {
   if (!v || typeof v !== 'object') return null;
   if (v.kind === 'image') return '(a picture)';
   if (v.kind === 'file') return '(a file)';
-  const s = typeof v.data === 'string' ? v.data : JSON.stringify(v.data);
+  const s = typeof v.data === 'string' ? held(v.data) : JSON.stringify(v.data, (_, x) => (typeof x === 'string' ? held(x) : x));
   return s.length > 1500 ? `${s.slice(0, 1500)}… (${s.length} characters)` : s;
 }
 
-const STAYS = /^\((a picture|a sound|a file), \d+ KB: it stays in the box\)$|… \(cut here: \d+ characters in all, the rest stays in the box\)$/;
+const STAYS = /^\((a picture|a sound|a video|a file), \d+ KB: it stays in the box\)$|… \(cut here: \d+ characters in all, the rest stays in the box\)$/;
 /** A box's settings as a model reads them: the bytes of a picture or a sound stay in the box (one photo was 359,000
  * tokens, more than any farm of ours takes, and the chat keeps every answer). @param {any} v @returns {any} */
 function told(v) {
   if (typeof v === 'string') {
-    const d = v.length > 2000 && /^data:(\w+)\//.exec(v);
-    if (d) return `(${d[1] === 'image' ? 'a picture' : d[1] === 'audio' ? 'a sound' : 'a file'}, ${Math.round(v.length * 0.75 / 1024)} KB: it stays in the box)`;
-    return v.length > LONG ? `${v.slice(0, LONG)}… (cut here: ${v.length} characters in all, the rest stays in the box)` : v;
+    const s = held(v);
+    return s.length > LONG ? `${s.slice(0, LONG)}… (cut here: ${s.length} characters in all, the rest stays in the box)` : s;
   }
   if (Array.isArray(v)) return v.map(told);
   return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, told(x)])) : v;
@@ -63,13 +70,17 @@ const echoed = (v) => (typeof v === 'string' ? STAYS.test(v) : !!v && typeof v =
 /** @param {string} type @param {any} s */
 const fromModel = (type, s) => modelSettings(type, Object.fromEntries(Object.entries(s && typeof s === 'object' ? s : {}).filter(([, v]) => !echoed(v))));
 
+/** A box's settings for a model, without those its job does not use: a Watch box has the size of its tags and a picture whatever it looks for, and a
+ * model that wrote them back was told that a person sets them. @param {any} p */
+const toldOf = (p) => told(p.type === 'watch' ? Object.fromEntries(Object.entries(p.settings).filter(([k]) => (k !== 'mm' || p.settings.job === 'tags') && (k !== 'dataUrl' || p.settings.job === 'picture'))) : p.settings);
+
 /** The open graph, as a model reads it. @param {any} comp */
 function graphOf(comp) {
   const d = comp.doc();
   return {
     id: comp.docId(),
     title: d.title || '',
-    boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: told(p.settings), state: p.state || null, value: brief(p.value), error: p.error || null })),
+    boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: toldOf(p), state: p.state || null, value: brief(p.value), error: p.error || null })),
     arrows: d.wires.map((/** @type {any} */ w) => ({ id: w.id, from: w.from, to: w.to, port: w.port, label: w.label || '' })),
   };
 }
@@ -196,7 +207,7 @@ export async function runTool(name, args, gone) {
       if (!a.settings || typeof a.settings !== 'object') return no('settings must be an object.');
       const { kept, says } = given(comp, box.type, a.settings);
       if (Object.keys(kept).length) comp.setSettings(String(a.id), kept);
-      return ok({ id: a.id, settings: told(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings), ...says });
+      return ok({ id: a.id, settings: toldOf(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id)), ...says });
     }
     // What a model built wrong, it takes back (COMPUTER_BACKEND_PLAN step 1). Undo in the Computer brings a box or an arrow back.
     case 'remove_box': {

@@ -12,6 +12,7 @@ import { namedOf, eventOfSeen } from '../../../renderer/chat/graph/watch.mjs';
 import { leaving, lost } from '../../../renderer/chat/graph/outside.mjs';
 import { toolOf } from '../../../renderer/chat/graph/publish.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
+import { toText, fromText } from '../../../renderer/chat/graph/serialize.mjs';
 import { docDelta } from '../../../renderer/chat/computer/devlog-format.mjs';
 import { runTool } from '../../../renderer/chat/computer/mcp-tools.mjs';
 
@@ -52,24 +53,34 @@ export default (test) => {
   test('the picture given to a Watch box does not leave: not with an exported app, a published graph, the box\'s own numbers, the log, or an agent that reads the graph', async () => {
     const MINE = 'UE9TVEVS', dataUrl = `data:image/jpeg;base64,${MINE.repeat(500)}`, specs = specMap(), has = (/** @type {any} */ v) => JSON.stringify(v).includes(MINE);
     const doc = /** @type {any} */ ({ id: 'g', title: 'Mine', createdAt: 1, wires: [{ id: 'w', from: 'eye', to: 'say', port: 'in', label: '' }],
-      parts: [{ id: 'eye', type: 'watch', x: 0, y: 0, settings: { job: 'picture', dataUrl, name: 'mine.jpg', mirror: false } }, { id: 'say', type: 'code', x: 400, y: 0, settings: { code: 'return 1' } }],
+      parts: [{ id: 'eye', type: 'watch', x: 0, y: 0, settings: { job: 'picture', dataUrl, mirror: false } }, { id: 'say', type: 'code', x: 400, y: 0, settings: { code: 'return 1' } }],
       settings: { publish: { on: true, name: 'mine', what: 'says one', inputs: [], outputs: [{ part: 'say', name: 'answer' }] } } });
     assert.ok(has(doc), 'the graph itself holds it');
     assert.deepEqual(lost(doc, specs).map((x) => [x.part.id, x.stops]), [['eye', true]], 'the export says that this box stays');
     assert.ok(!has(leaving(doc, specs)) && !has(toolOf(doc, specs)), 'an exported app, and what a page of the LAN is told');
     assert.ok(!has(namedOf('picture', [tag(0, 0.5, 0.5, 0)])) && !has(eventOfSeen('picture', namedOf('picture', [tag(0, 0.5, 0.5, 0)]), size)), 'what goes on by the wire');
     const before = { ...doc, parts: [{ ...doc.parts[0], settings: { job: 'picture' } }, doc.parts[1]] }, delta = docDelta(before, doc);
-    assert.match(JSON.stringify(delta), /mine\.jpg/); assert.ok(!has(delta), 'Record log writes its size');
+    assert.deepEqual(Object.keys(delta.settings[0].changed), ['dataUrl', 'mirror']); assert.match(delta.settings[0].changed.dataUrl, /^\[image\/jpeg \d+ KB\]$/); assert.ok(!has(delta), 'Record log writes its kind and its size');
     const g = /** @type {any} */ (globalThis), was = g.window, comp = { docId: () => 'g', doc: () => doc, session: () => ({ specs }) };
     g.window = { LolComputer: { debug: { computer: comp, library: { rows: async () => [{ id: 'g', title: 'Mine' }], list: async () => [{ id: 'g', title: 'Mine' }] } } } };
     try { const told = await runTool('read_graph', {}); assert.match(JSON.stringify(told), /a picture, \d+ KB: it stays in the box/); assert.ok(!has(told), 'an agent is told that there is one'); } finally { g.window = was; }
   });
 
+  test('a graph given as a file keeps the picture to follow and the size of the printed tags', () => {
+    const specs = specMap(), dataUrl = `data:image/jpeg;base64,${'UE9TVEVS'.repeat(500)}`;
+    const box = (/** @type {string} */ id, /** @type {any} */ settings) => ({ id, type: 'watch', x: 0, y: 0, w: 340, h: 480, settings });
+    const mine = [{ job: 'picture', mirror: false, mm: 50, dataUrl }, { job: 'tags', mirror: true, mm: 80, dataUrl: '' }];
+    let n = 0;
+    const back = /** @type {any} */ (fromText(toText(/** @type {any} */ ({ id: 'g', title: 'Mine', wires: [], parts: mine.map((s, i) => box(`w${i}`, s)) }), { specs }), { specs, newId: () => `n${n++}` }));
+    assert.deepEqual(back.doc.parts.map((/** @type {any} */ p) => p.settings), mine);
+  });
+
   test('a table that plays: an example until the camera speaks; a tag stays for a short loss and then goes; higher is louder, turned is brighter', () => {
-    const s = sketch(table, 'here, loudness, brightness, NOTES, COLOURS, table');
+    const s = sketch(table, 'here, loudness, brightness, NOTES, COLOURS, table, place');
     assert.deepEqual(Object.keys(s.here()), ['1', '3', '5'], 'the example');
     assert.equal(s.NOTES.length, 12);
     assert.equal(s.COLOURS.length, 12, 'a colour for each tag of the sheet');
+    assert.deepEqual(['1', '12', '13', '0'].map(s.place), [0, 11, 0, 11], 'a tag from another sheet has a note and a colour too, number 0 as well');
     const see = (/** @type {any[]} */ tags) => ({ ...eventOfSeen('tags', namedOf('tags', tags), size) });
     s.hear(see([tag(4, 0.3, 0.2, 90), tag(7, 0.6, 0.8, 0)]), 1000);
     assert.deepEqual(Object.keys(s.here()), ['4', '7']);

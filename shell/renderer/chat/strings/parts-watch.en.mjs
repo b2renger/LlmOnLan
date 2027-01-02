@@ -36,8 +36,10 @@ registerStrings('parts', {
   watchGive: 'Drop the picture to follow here, or click to choose one.',
   watchJudgeLater: '● Start says if it can be followed, before the camera opens.',
   watchGood: 'Good: it has enough details to be followed.',
-  watchWeak: 'Weak: it may be lost when it is far or tilted. More details would help.',
+  watchWeak: 'Weak: it may be lost, or not found at all in front of many things. Stronger details, all over it, would help.',
   watchEmpty: 'It cannot be followed: it is too empty, or repeats itself. Choose a picture with different details, all over it.',
+
+  watchThin: 'This picture is too long and thin to be followed. It can be {n} times as long as it is wide, at most.',
 
   watchStateOff: 'Camera off',
   watchStateGetting: 'Getting what it needs: {n} %',
