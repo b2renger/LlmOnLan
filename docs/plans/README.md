@@ -297,7 +297,9 @@ comes after client v0.2.39**: with the right context a small card gives about 16
 card is read changed after the measures: the 12B after Qwen4 on the whole card, 262,144; E4B after the 12B on 12 GB, 98,304, as without it; E4B on 8 GB, 32,768, 251 tokens a second. **Before it joins:** a stranger's reading. Seen and not corrected: `up.js` reads the same wrong number for Gemma 4 in two other places (what llama.cpp is sized beside, and the memory shown for the document reader's model).
 *A question for the owner:* should the panel say so when a person gets 8,192 tokens or less? Today only the farm's log gives the number.
 
-~~**Open WebUI's scheduled automations fail in our client**~~ corrected 2027-01-02, on `main` for the client after v0.2.39, with no new download of the chat engine (DEVLOG): a schedule is accepted and runs on Windows. **Left:** the same on a Mac, by the release check or a person. **S**.
+~~**Open WebUI's scheduled automations fail in our client**~~ corrected 2027-01-02, on `main` for the client after v0.2.39, with no new download of the chat engine (DEVLOG): a schedule is accepted and runs on Windows. Passed on GitHub's Apple Mac and on Linux (x64 and ARM) the same day.
+
+**On an Intel Mac LOL Chat does not open unless the farm indexes documents** (seen 2027-01-02, the published engine): corrected on `main` for the client after v0.2.39, its proof on GitHub's Intel Mac in the DEVLOG.
 
 **Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
@@ -438,10 +440,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 22. ~~**Measure Classify on vLLM's decision endpoint against Laya**~~ measured 2026-11-26
     ([CLASSIFY_VLLM_PLAN](CLASSIFY_VLLM_PLAN.md), *1. Now*; released in farm-v0.0.56 and v0.2.22).
 
-**Approved by the owner 2026-12-23 11:02, a plan to write** ([DECISIONS](../sessions/DECISIONS.md)); none written yet:
-- **A *Restart Basalt* button** for the model that runs: after *Update Basalt*, nothing in the panel starts Basalt from
+**Approved by the owner 2026-12-23 11:02, a plan to write** ([DECISIONS](../sessions/DECISIONS.md)); both written 2027-01-02, and each waits for the owner's yes:
+- **A *Restart Basalt* button** ([RESTART_BASALT_PLAN](RESTART_BASALT_PLAN.md)) for the model that runs: after *Update Basalt*, nothing in the panel starts Basalt from
   the new release for the model it serves (farm `c595dca8` says so in the panel).
-- **A client waits before moving back** to a farm that restarted: a farm closed for an update moves its clients twice,
+- **A client waits before moving back** ([CLIENT_RETURN_PLAN](CLIENT_RETURN_PLAN.md)) to a farm that restarted: a farm closed for an update moves its clients twice,
   each move an Open WebUI restart of 10 to 27 s (seen 2026-12-23).
 
 ## 3. Later
