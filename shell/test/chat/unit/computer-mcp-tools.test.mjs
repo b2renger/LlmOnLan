@@ -135,9 +135,31 @@ export default (test) => {
     await tool('set_box', { id: 'b', settings: { ...told, note: 'new' } });
     const kept = now().doc.parts[1].settings;
     assert.deepEqual([kept.a, kept.c, kept.list[0].d, kept.note], [small.a, small.c, small.d, 'new']);
-    // In the middle of a text it stays, and goes out: cut there, a page that the model writes back would lose its picture.
+    // In the middle of a text a small one goes out as it is: a model copies a hundred characters.
     const page = `<p>One</p><img src="${small.a}">`; kept.note = page;
     assert.equal(JSON.parse((await tool('read_graph')).text).boxes[1].settings.note, page);
+  }));
+
+  test('a photo in the middle of a page stays in the box under a name of its own; the page that the model writes back, in that box or another, has its bytes again', () => withGraph(async (tool, now) => {
+    const photo = `data:image/jpeg;base64,${'QUJD'.repeat(9000)}==`, sound = `data:audio/wav;base64,${'UklG'.repeat(3000)}`;
+    const page = `<h1>One</h1><img src="${photo}" alt="a cat">\n<script>const s = '${sound}', again = "${photo}";</script>`;
+    now().doc.parts[0].settings = { code: page }; now().doc.parts[2].value = { kind: 'text', data: page };
+    const read = JSON.parse((await tool('read_graph')).text), seen = read.boxes[0].settings.code;
+    assert.ok(JSON.stringify(read).length < 3000, `${JSON.stringify(read).length} characters`); assert.match(read.note, /Keep each one where it is/);
+    assert.match(seen, /^<h1>One<\/h1><img src="data:image\/jpeg;base64,STAYS-IN-THE-BOX-[0-9a-f]{8}" alt="a cat">\n<script>const s = 'data:audio\/wav;base64,STAYS-IN-THE-BOX-[0-9a-f]{8}', again = "data:image/);
+    assert.match(read.boxes[2].value, /STAYS-IN-THE-BOX-/, 'an answer too');
+
+    const wrote = await tool('set_box', { id: 'a', settings: { code: seen.replace('One', 'Two') } });
+    assert.equal(now().doc.parts[0].settings.code, page.replace('One', 'Two')); assert.ok(!wrote.text.includes('QUJDQUJD'), 'nor in what the tool answers');
+    await tool('add_box', { type: 'note', settings: { text: seen } }); assert.equal(now().doc.parts.at(-1).settings.text, page, 'another box');
+    const bare = seen.match(/STAYS-IN-THE-BOX-[0-9a-f]{8}/)[0]; await tool('set_box', { id: 'b', settings: { code: `<img src='${bare}'>` } });
+    assert.equal(now().doc.parts[1].settings.code, `<img src='${photo}'>`, 'the name alone is enough');
+
+    const boxes = now().doc.parts.length, before = now().doc.parts[0].settings.code, odd = seen.replace(bare, 'STAYS-IN-THE-BOX-00000000');
+    for (const out of [await tool('set_box', { id: 'a', settings: { code: odd } }), await tool('add_box', { type: 'note', settings: { text: odd } })]) { assert.equal(out.isError, true); assert.match(out.text, /^Nothing was changed: no box of the open graph holds .*STAYS-IN-THE-BOX-00000000/); }
+    assert.deepEqual([now().doc.parts.length, now().doc.parts[0].settings.code], [boxes, before], 'a name that no box knows never takes the place of a picture');
+    now().doc.parts[0].settings = { code: 'x' }; now().doc.parts[1].settings = {}; now().doc.parts[2].value = null; now().doc.parts.at(-1).settings = {};
+    assert.equal(JSON.parse((await tool('read_graph')).text).note, undefined, 'no word of it where there is none');
   }));
 
   test('run_graph answers before Open WebUI stops listening (300 s), and says the graph goes on', () => withGraph(async (tool) => {

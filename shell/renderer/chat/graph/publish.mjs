@@ -9,7 +9,7 @@
 
 import { partById, wiresInto } from './model.mjs';
 import { handed } from './person-only.mjs';
-import { textOf } from './parts/common.mjs';
+import { swapBytes, textOf } from './parts/common.mjs';
 
 /** Boxes that wait for a person or a device: with one of them a call from a chat would hang (a Watch box: have nothing to say). */
 export const WAITS = Object.freeze(['button', 'confirm', 'dialog', 'converse', 'watch', 'receive', 'trigger']);
@@ -208,7 +208,9 @@ export function resultOf(doc, ran, specs, pictures = false, barred = []) {
   /** @type {string[]} */ const shut = [];
   outs.forEach((d, i) => {
     const part = partById(ran, `run:${d.part}`);
-    const text = part ? heldText(ran, part, pictures) : '';
+    const held = part ? heldText(ran, part, pictures) : '';
+    // A chat reads words: a picture that a box gives as text, or inside an object, filled its answer with 24,000 characters of base64.
+    const text = pictures ? held : swapBytes(held, (url, what) => `(${what}, ${Math.round(url.length * 0.75 / 1024)} KB: it can be seen in LOL Computer only)`);
     if (text.trim()) values[keys[i]] = text; else (barred.includes(`run:${d.part}`) ? shut : missing).push(keys[i]);
   });
   return { values, missing: Object.keys(values).length ? missing : [...missing, ...shut] };

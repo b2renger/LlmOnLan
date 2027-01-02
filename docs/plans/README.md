@@ -454,10 +454,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
   already knows what fits (`farm/src/capacity/scenarios.js` `recommend`).
   **Approved 2026-12-30, steps 0 to 2 built: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
-- **Pictures written inside a text** (the second reading of the *Watch* box, 2027-01-02; the same in v0.2.38):
-  - base64 in the middle of a text goes to the model with it: a page with `<img src="data:…">`, a sketch with a picture as a constant (`shell/renderer/chat/computer/mcp-tools.mjs:42` `held` takes only a text that is a picture
-    from its first character). A plain placeholder would destroy the picture when the model writes the code back. Sure only if each has a number, and the box puts the bytes back where the model wrote that number, or refuses when one is missing;
-  - a published graph's answer to a chat gives the whole base64 of a picture that a box returns as text or inside an object, 24,033 characters in the reader's try (`shell/renderer/chat/graph/publish.mjs:193` `heldText`).
+- ~~**Pictures written inside a text** go to the model with it, and a published graph's answer gives a chat the whole base64 of a picture~~ corrected 2027-01-02, on `main` for the client after v0.2.39 (DEVLOG).
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run~~ 2026-12-18 (`f6f3113c`);
