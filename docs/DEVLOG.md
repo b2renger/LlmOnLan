@@ -32,6 +32,7 @@ commit so the history records that a feature was tested + documented before it w
 - **The whole unit run found one red** (`shell-main`, EGRESS-02): p5's step 2 had joined its own script to the one that takes WebRTC and `print()` away from every page that
   is checked. The protection still worked (`k32`), but a fault in the second script could have taken the first away. Each is a script of its own again; 254 units of
   the four files that read `pageCheck.ts` pass, and `k32` (two) and `k76`.
+
 ## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
 
 - **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
