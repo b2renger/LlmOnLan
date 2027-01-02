@@ -227,7 +227,7 @@ function engineFallback(config, engine) {
 // The route to an OpenAI-compatible server (an external one, or the vLLM the farm runs): one `hosted_vllm/`
 // deployment, plus the coordinator peers that serve the same name. No reply cap here: such a server enforces
 // its own (see buildLitellmConfig).
-function serverRoute(name, servedModel, apiBase, apiKey, { presencePenalty = null, vision = false, dropTemplateKwargs = false } = {}, peers = []) {
+function serverRoute(name, servedModel, apiBase, apiKey, { presencePenalty = null, vision = false, dropTemplateKwargs = false, drops = [] } = {}, peers = []) {
     const out = [{
         model_name: name,
         litellm_params: {
@@ -243,7 +243,8 @@ function serverRoute(name, servedModel, apiBase, apiKey, { presencePenalty = nul
             // thinking switch (Flint) loses it too: vLLM's glm47 parser takes enable_thinking false as "do not read its
             // thinking apart", and Flint thinks anyway, so its <think> block landed in the answer (6 titles of 6,
             // 2026-11-02).
-            ...(dropTemplateKwargs ? { additional_drop_params: ['chat_template_kwargs'] } : {}),
+            // `drops`: what this server refuses a question for (Strata's Nano: a penalty a person set in Open WebUI would be a 400).
+            ...(dropTemplateKwargs || drops.length ? { additional_drop_params: [...(dropTemplateKwargs ? ['chat_template_kwargs'] : []), ...drops] } : {}),
         },
         // Flagging a text-only model as vision makes OWUI offer an image upload that then fails.
         ...(vision ? { model_info: { supports_vision: true } } : {}),
@@ -341,7 +342,7 @@ function buildLitellmConfig(config, peers = []) {
         // A null model passes the alias through (a server started with --served-model-name <alias> answers to
         // it). No projector to inspect and no portable capability endpoint: the operator declares vision.
         model_list.push(...serverRoute(ex.alias, ex.model || ex.alias, ex.baseUrl, ex.apiKey || 'sk-lol-external',
-            { presencePenalty: ex.presencePenalty, vision: ex.vision }, peers));
+            { presencePenalty: ex.presencePenalty, vision: ex.vision, drops: ex.strata ? require('./strata').modelOf(ex.strata).drops : undefined }, peers));
     }
     // The vLLM the farm runs: the same route, to serve.sh's relay. vLLM serves the model under its library id
     // (--served-model-name), which never changes, so a rename only changes model_name: one proxy bounce, and vLLM

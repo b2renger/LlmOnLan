@@ -9,10 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (02:39), by night: **Strata: ten faults found by a fresh reading, and the three models' figures in the panel** (branch `strata-room`, for farm-v0.0.75)
+- **Going back to farm-v0.0.74 was closed:** that farm refuses a config with a name it doesn't know, so a file that said *Qwen4* or *no room* stopped it. The file now names neither when it is the default (`onFile`).
+- **A download refused *Serve with Strata* for hours,** the time of a model's files. It now refuses only while Strata itself is replaced, a few minutes; and a download that would replace it is refused while a switch runs.
+- **An update could leave no Strata at all,** when the second of its two moves failed. The new one is waited for, and the one before goes back. Without its program, *Start* says to press Download, where it gave a system error. Without the internet, the download says so in words.
+- **Glimmer's reader of pictures takes 3.7 GB** and was kept on a 24 GB card already shared with document reading. It now goes to the processor under 18 GB left. The room the panel offers counts it too, and no longer shows a figure above the most that can be left.
+- **Two cards:** Strata is now told to use the first one, which the farm measures (`--gpu 0`). Left alone it may share a model between both, and then says nothing of its disk, so the farm would have stopped it. Read in its source, its launcher asked with `--plan`; never run on two cards.
+- **Nano** refused a request with `logit_bias`, a control of Open WebUI: the gate takes it out. `logprobs`, which only a program asks, keeps its refusal.
+- **Words:** the panel gives each model's speed on the cards measured, in place of *Not tried with this model yet*.
+- **On a real folder of farm-v0.0.74** (made by that version's own code, on the card, 02:15 to 02:30): this farm serves it as it is, with nothing downloaded; a download while Strata serves is refused; from another engine it updates Strata, and Qwen4 then answers. RESULTS, *Strata 0.2.49*.
+- **Tests:** "Strata" on the code of before: 8 red, 18 green; now 26 green. Each correction of the setup was taken out once: red each time. On the tree joined with main: the whole farm suite, 409 passed and 5 skipped; the three models through a real `lol up` with stand-ins, 62 checks (`strata-models.mjs`, with four new ones); the panel looked at, wide and narrow.
+
 ## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
 In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
 **4 wrong answers against 21**; the same question as a person asks it, 10 right of 10 against 7. Its rule was written before the runs, after a first test whose mark could not be reached. The search of the bench does not move.
 Three lines in `_table` (`server.py`), under names of columns only; the rest of a wide cell stays empty. Two checks of `check_extract.py` say it, and a new one holds the wide cell. [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+
+## 2027-01-02 (01:21), by night: **Muse Glimmer did not keep to its part of the card: 16.3 GB of one held to 12** (branch `strata-room`, for farm-v0.0.75; needs Strata 0.2.49)
+- **The fault, found by the run on the card:** the farm told Glimmer its part by `GLIMMER_VRAM_GIB`. Its engine plans with it, then makes a second copy of a part of the model (up to 4.4 GB) in whatever the real card has free. With 4 GB left for Blender on a card of 16, it would have taken about 2 of them (by its source).
+- **Now** the three models take the same switch, `--vram-reserve-mib`: Glimmer's engine has it since 0.1.101, and that copy respects it. Its own variable is gone, and the code that carried it.
+- **On the card again:** held to 12 GB it takes 10.3, to 24 GB with eight people 16.7, then 20.4 once it has read a picture. Its reader of pictures stays there, and its engine doesn't count it: the farm keeps 3.6 GB for it, where the two others need 1.5.
+- **If the pin went back to 0.2.48,** the panel should not offer *Leave room* with Glimmer: that engine has no such switch.
+- **Tests:** three of "Strata" red on the code of before, 22 green.
 
 ## 2027-01-02 (01:18), by night: **Mistral 5 Nano on spark-2cb5 for a night, beside Qwen4 and Muse Glimmer** (branch `nano-night`, nothing in the product changes)
 
@@ -95,6 +113,11 @@ The owner, on the page about the tables of a PDF: *"we need to try it"*. Everyth
   in*), green now. `project-git`, `export-app`, `agent-files`: 55 passed.
 - **What it costs:** one small read for each folder, 82 ms for 2,041 folders and 4,000 files here.
 
+## 2027-01-02 (00:26), by night: **Strata could start neither Nano nor Glimmer: an option its launcher doesn't have** (branch `strata-room`, for farm-v0.0.75; the fault is on `main` too)
+- **The fault:** the farm gave the start a name with `--name`. The launcher's own message advises it (*Run again with --name*), and the launcher has no such option, in 0.1.98, 0.1.100 nor 0.1.101: it refused both models at once. Seen at their first start on the real card. Our stand-in took any option, so no test could see it.
+- **Now** `--save-preset <the model's id>`: under that name Strata writes down the settings of a start. Without it the two models would share one name, and the second be refused.
+- **Two checks, so that the next one is seen without a card:** the stand-in refuses what the real `launch --help` doesn't list (red on the code of before), and `strata-plan.mjs` has the real launcher read the farm's three commands with `--plan`, where nothing starts.
+
 ## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
 - **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
   (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
@@ -113,6 +136,23 @@ The owner, on the page about the tables of a PDF: *"we need to try it"*. Everyth
 - **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 483 other pages (films, older sketches, the repository's own). A page that still loads p5 from a site is still not checked.
 - **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. Two false lines were found by thinking, not by the pages, and corrected: a place that comes from data the check does not load, and a drawing that waits for the mouse. The line named is the project's, never p5's.
 - **Tests:** six units, each red on the code before, four cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
+
+## 2027-01-01 (22:58), by day: **Strata: a download that updates it and a switch to it no longer meet; the panel's figure is the card's own** (branch `strata-room`, for farm-v0.0.75; faults of a review, no card used)
+- **The fault** (found by the review's `race.js`): on a farm with the older Strata, *Serve with Strata* pressed while a newer model came down deleted a part of the program that had just started. The setup asked once, at its start, whether Strata served.
+- **Now:** while a download replaces a part of Strata, *Serve with Strata*, *Start* and another model are refused, with the reason, before the engine that serves is stopped. The setup asks again just before it deletes anything.
+- **Seen on the card the same night:** in the second after a stop, Strata's own programs still held their files, and deleting the old program failed half way (EPERM). It is now put aside in one move, whole or not at all, and waited for.
+- **The same family:** a download pressed while *Remove Strata* stops it could write in the folder being deleted. Remove asks again, and deletes nothing then.
+- **An update cut short** left this farm's launcher with the engine of before, and *already on this computer* in place of a way out. The chosen model's row now offers *Download* (its engine alone). That pair does start, and answers right (run on the card, 00:11), so nothing is refused: the download only mends it. So does an older Strata whole under this farm's code.
+- **"About 1 GB" was wrong from 24 GB on:** with document reading on, Strata leaves it 9 GB, so it keeps about 12 of 24. The panel now says the figure of the card, and counts that share when it says whether a context fits.
+- **Nano and a penalty:** its engine answers 400. Open WebUI sends one only when a person sets it in a chat's controls; our clients never, and nothing in Cline's source does. LiteLLM leaves the three out for Nano.
+- **The room, asked while Ollama holds the scan model on the card:** that model is let go at once, and no longer after Ollama's few minutes.
+- **Tests:** six of "Strata" and "panel" red on the code of before, 22 green now. `strata-models.mjs`, a real `lol up` with stand-ins (real LiteLLM): 58 checks, 13 of them new.
+
+## 2027-01-01 (22:13), by day: **Strata's pin moves to 0.2.49, for the three models** (branch `strata-room`, for farm-v0.0.75; its run on a card is to say whether it stays)
+- **Why now:** published this evening (20:27). It corrects Nano's engine, which went up to 1.25 GB past the memory it was told to leave after a long chat (their #12868): the very promise of *Leave room for other programs*. And `--set` no longer loses names (#12784).
+- **Read in its source:** the words of each engine about the disk are the same. Our switch for Qwen4 stays: the one made for it passes now, but the engine then says nothing of its disk, and the farm could not check it. Glimmer's folder for conversations: still read, still nothing writes there. `prefill=auto` still passes. Nothing new goes out.
+- **Found:** Glimmer's engine keeps, in the computer's memory, what it made of the last pictures (512 MB at most) until it stops. Nothing of it on the disk, by its source.
+- **Changed:** launcher and engines, all 0.1.101 (sizes and sums of the release; Nano's whole download is now said 40 GB). Tests: the farm's "Strata" (21) and "panel" (49).
 
 ## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
 

@@ -31,8 +31,8 @@ const PLUGINS_GIB = 11.5;
 
 /** PURE: null when Basalt can hold `m` on this computer, else the sentence that says why not. */
 function basaltWhy(m, name, hw, reserveGib) {
-    if (!basalt.isBlackwell(hw.computeCap)) return `Not on this computer yet: we have not measured ${name} with Strata or Ollama, and Basalt needs an NVIDIA Blackwell card (RTX 50, RTX PRO Blackwell, DGX Spark).`;
-    if (!basaltSetup.assetFor(hw.platform, hw.arch)) return `Not on this computer yet: we have not measured ${name} with Strata or Ollama, and Basalt has no version for this computer.`;
+    if (!basalt.isBlackwell(hw.computeCap)) return `Not on this computer yet: Get started sets ${name} up with Basalt only, and Basalt needs an NVIDIA Blackwell card (RTX 50, RTX PRO Blackwell, DGX Spark).`;
+    if (!basaltSetup.assetFor(hw.platform, hw.arch)) return `Not on this computer yet: Get started sets ${name} up with Basalt only, and Basalt has no version for this computer.`;
     const { cardGb, spills, ramGb } = basaltSetup.modelPack(m, hw).memory;
     const card = Number(hw.vramGb); const kept = Math.ceil(reserveGib);
     if (spills && !hw.unified) {
