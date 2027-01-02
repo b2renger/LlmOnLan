@@ -997,7 +997,7 @@ function registerIpc(): void {
                         let all: Record<string, string> = {};
                         try { all = JSON.parse(fs.readFileSync(gitTokensFile(), 'utf8')) || {}; } catch { /* first token */ }
                         if (sealed) all[host] = sealed; else delete all[host];
-                        fs.writeFileSync(gitTokensFile(), JSON.stringify(all));
+                        fs.writeFileSync(`${gitTokensFile()}.tmp`, JSON.stringify(all), { flush: true }); fs.renameSync(`${gitTokensFile()}.tmp`, gitTokensFile());   // half a file would lose every token
                         return true;
                     },
                 },

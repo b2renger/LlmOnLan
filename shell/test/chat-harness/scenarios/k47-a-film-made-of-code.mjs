@@ -87,7 +87,12 @@ const row = (/** @type {any} */ h, /** @type {number} */ n, told = false) => h.w
     const note = r.querySelector('.chat-msg-note'); const fix = /** @type {HTMLElement|null} */ (r.querySelector("[data-action='page-fix']"));
     if (wants && (!note || note.classList.contains('hidden') || !fix)) return null;
     return { note: note && !note.classList.contains('hidden') ? note.textContent : '', fix: !!fix && getComputedStyle(fix).display !== 'none' };
-}, { timeout: 40000, args: [n, told] });
+}, { timeout: 40000, args: [n, told] }).catch(async (/** @type {any} */ e) => {
+    // Red once in 2027-01 with nothing to read: what was on the screen.
+    const now = await h.eval(() => { const all = [...document.querySelectorAll('#lolchat .chat-msg.assistant')]; const r = /** @type {any} */ (all[all.length - 1]); const note = r && r.querySelector('.chat-msg-note');
+        return { replies: all.length, status: r && r.dataset.status, checked: /** @type {any} */ (window).__k47checked, note: note && [note.className, String(note.textContent).slice(0, 300)], fix: !!(r && r.querySelector("[data-action='page-fix']")), said: /** @type {any} */ (window).__k47.map((/** @type {any} */ x) => JSON.stringify(x).slice(0, 400)) }; });
+    throw new Error(`${e.message}; on the screen: ${JSON.stringify(now)}`);
+});
 
 /** LOL Vibe open on a project, listening to what its page says. */
 async function project(/** @type {any} */ h) {
@@ -151,6 +156,22 @@ export default [
             h.assert(/^Save the film \(\d+\.\d MB\)$/.test(made.words) && Math.abs(made.seconds - 2) < 0.11 && Math.abs(made.music - 2) < 0.15, JSON.stringify(made));
             h.assert(made.off.every((/** @type {number} */ x) => x < 6), `each picture of the file is the one drawn: ${JSON.stringify(made.off)}`);
             await h.screenshot('k47-film');
+        },
+    },
+    {
+        // Every picture costs the same time on any computer: the film is still looking at itself long after the 4 s a page is given to run.
+        name: 'k47-c-a-film-slow-to-look-at-itself-is-waited-for-and-its-last-shots-fault-is-said',
+        needsMock: true,
+        timeoutMs: 150000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await project(h);
+            const slow = (/** @type {string} */ name, /** @type {string} */ x) => `{ name: '${name}', seconds: 2, draw(g, t) { const end = performance.now() + 150; while (performance.now() < end); g.fillStyle = '#fff'; g.fillRect(${x}, 60, 60, 40); } }`;
+            await send(h, `write index.html: <!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><script type="module">import { film } from '/lol-motion.mjs'; await film({ title: 'Slow', width: 320, height: 180, fps: 10, background: '#102040', shots: [${['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'].map((n) => slow(n, '20 + t * 60')).join(', ')}, ${slow('Last', '40')}] });</script></body></html>`);
+            const r = await row(h, 1, true);
+            h.assert(/Last/.test(r.note) && !/One|Two|Eight/.test(r.note), r.note);
+            h.assert(r.fix, 'Try to fix the errors');
+            h.note(r.note.replace(/\n/g, ' | ').slice(0, 200));
         },
     },
     {

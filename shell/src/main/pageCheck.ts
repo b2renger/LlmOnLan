@@ -85,12 +85,18 @@ export interface PageCheckOptions {
     settleMs?: number;
     /** The most a page may take to load (ms): one that never finishes is ended here. */
     capMs?: number;
+    /** The most each step before the page may take (ms). */
+    stepMs?: number;
 }
 
 const SETTLE_MS = 4000;
 const CAP_MS = 10000;
 /** How long a page that ran may take to answer: a heavy 3D page on a small computer takes its time, a loop never answers. */
 const ANSWER_MS = 3000;
+/** How long a film (lol-motion.mjs) may take to look at itself. It says its faults shot by shot: 1 to 3 s for the agent's films on a fast computer, 6 to 15
+ *  on one four times slower, where the check had stopped listening after 4 and the last shots' faults were never said (2027-01-02). */
+const FILM_MS = 30000;
+const FILM_LOOKED = 'Promise.resolve(window.lolFilm.checked).then(() => 0, () => 0).then(() => new Promise((r) => setTimeout(r, 0)))';   // its last fault is said from a timer
 const MAX_TEXT = 2000;
 // One in-memory partition (no "persist:"), cleared before each run: no cookie or storage of the person's, and no new
 // session per run kept alive in memory.
@@ -160,7 +166,9 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     try { origin = new URL(url).origin; } catch { return null; }
     if (o.signal?.aborted) return null;
     const ses = o.electron.session.fromPartition(PARTITION, { cache: false });
-    try { await ses.clearStorageData(); await ses.clearCache(); } catch { /* a fresh partition has nothing to clear */ }
+    const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
+    const step = o.stepMs ?? CAP_MS;
+    try { await within(ses.clearStorageData(), step); await within(ses.clearCache(), step); } catch { /* a fresh partition has nothing to clear; each project has an origin of its own besides */ }
 
     const consoleErrors: string[] = [];
     const notFound: string[] = [];
@@ -234,15 +242,15 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // every frame, a fresh iframe's too, as the preload does for every frame but the app's own (STRIP_WEBRTC); and the
     // main window's policy keeps UDP off besides. A page that uses WebRTC is then told so, as in its Preview.
     const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC|^WebTransport/.test(n)) delete window[n]; }';
-    const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
     try {
-        await within(wc.loadURL('about:blank'), CAP_MS);
+        await within(wc.loadURL('about:blank'), step);
         wc.debugger.attach('1.3');
-        await within(wc.debugger.sendCommand('Page.enable'), CAP_MS);
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), CAP_MS);
+        await within(wc.debugger.sendCommand('Page.enable'), step);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), step);
         // In a script of its own: a fault in it never takes the one above away.
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `(${watchDrawings})();` }), CAP_MS);
-    } catch {
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: `(${watchDrawings})();` }), step);
+    } catch (e) {
+        console.warn('[pagecheck] its window did not open, so the page was not looked at:', (e as Error).message);
         try { win.destroy(); } catch { /* already gone */ }
         return null;
     }
@@ -288,11 +296,15 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
             clearTimeout(cap);
             settle = setTimeout(async () => {
                 // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so. It brings back what a canvas said nothing of.
-                const alive = await Promise.race([
-                    wc.executeJavaScript('__lolLost()', true).then((l) => { if (l) lost = { at: lineOf(String(l.stack), origin), moved: !!l.moved }; return true; }, () => true),
-                    new Promise<boolean>((r) => setTimeout(() => r(false), ANSWER_MS)),
+                const answer = (code: string, ms: number): Promise<any> => Promise.race([       // undefined: no answer in time
+                    wc.executeJavaScript(code, true).then((v) => v ?? null, () => null),
+                    new Promise<undefined>((r) => setTimeout(() => r(undefined), ms)),
                 ]);
-                if (!alive) stalled = true;
+                const film = await answer('!!window.lolFilm', ANSWER_MS);
+                if (film) await answer(FILM_LOOKED, FILM_MS);
+                const l = film === undefined ? undefined : await answer('__lolLost()', ANSWER_MS);
+                if (l) lost = { at: lineOf(String(l.stack), origin), moved: !!l.moved };
+                if (l === undefined) stalled = true;
                 end(false);
             }, o.settleMs ?? SETTLE_MS);
         });
