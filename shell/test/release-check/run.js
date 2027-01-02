@@ -435,6 +435,16 @@ async function main() {
             };
             result.owuiChat = await owuiAsk('Answer with one English word: what colour is a ripe banana?');
             if (!/yellow/i.test(result.owuiChat)) result.errors.push(`Open WebUI chat: ${result.owuiChat}`);
+            // The app carries its own launcher.py (electron-builder only warns when it is missing), and Open WebUI takes a
+            // schedule with it: the bundles published up to owui-0.14.3 have one that refuses every schedule.
+            const own = path.join(path.dirname(EXE), 'resources', 'launcher.py');
+            result.ownLauncher = fs.existsSync(own);
+            if (!result.ownLauncher) result.errors.push(`the app does not carry its launcher.py (${own})`);
+            const sched = await fetch(`${owuiUrl}/api/v1/automations/create`, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
+                body: JSON.stringify({ name: 'release check', data: { action: { type: 'prompt', prompt: 'hello', model_id: result.owuiModels[0] }, triggers: [{ type: 'schedule', rrule: 'RRULE:FREQ=WEEKLY;BYDAY=MO;BYHOUR=8;BYMINUTE=0' }] } }) });
+            result.owuiSchedule = sched.status;
+            if (sched.status !== 200) result.errors.push(`Open WebUI refused a weekly schedule: HTTP ${sched.status} ${(await sched.text()).slice(0, 160)}`);
+            log(`the app's own launcher.py: ${result.ownLauncher}; a weekly schedule: HTTP ${sched.status}`);
             const fd = new FormData();
             fd.append('file', new Blob([textPdf('The school garden code is 7351, and the bird by the pond is a heron.')], { type: 'application/pdf' }), 'garden.pdf');
             const file = await (await fetch(`${owuiUrl}/api/v1/files/`, { method: 'POST', headers: auth, body: fd })).json();
