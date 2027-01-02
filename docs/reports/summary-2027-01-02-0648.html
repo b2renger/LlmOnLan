@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, 2027-01-02 06:48: where each thing you asked for stands</title>
+<meta name="date" content="2027-01-02T06:48">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2027-01-02T06:48">Saturday, 2 January 2027, 06:48</time>. The one before: <a href="summary-2027-01-01-1139.html">1 January at 11:39</a>.</p>
+<h1>Today’s release is joined; its checks run at noon</h1>
+<p>Everything you asked for that was ready and tested is in one release: the client v0.2.39 and the farm v0.0.75. You have nothing to do for it to go out. Five questions are below; two of them can still add something to this release if you answer before 10:00.</p>
+<nav><a href="#asks">Your asks</a> <a href="#measured">The figures</a> <a href="#know">What you should know</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>What you asked for, and where it is</h2>
+<p><b>In the release</b> means made, tested, and part of the client v0.2.39 or the farm v0.0.75 of today. <b>Measured</b> means tried, with its figures. What was out before is in <a href="summary-2027-01-01-1139.html">the last sum-up</a>.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>One larger release before Sunday</td><td class="state">This afternoon</td><td>The last change goes in at 10:00. At 12:00 nothing changes any more, and every check runs on exactly that code: about an hour, GitHub’s Mac included. All good: I publish both and write to you here. A fault of ours: I correct it first.</td></tr>
+<tr><td>A more complex scene for the Quest 3, with the hands, at the same address</td><td class="state">In the release</td><td><a href="2027-01-02-0108-a-scene-in-your-hands.html">A stage model on your real table</a>: ten pieces to pinch, two buttons, five lamps. Scenes the agent writes: 8 of 8 work with hands, none did before. <i>Share on the LAN</i> keeps its address. Nobody has worn the headset yet: tutorial 71.</td></tr>
+<tr><td>A folder of documents, searched and read around</td><td class="state">In the release</td><td><a href="2027-01-01-2303-folder-of-documents-searched.html">In LOL Vibe and LOL Computer</a>. 46 hard questions in French on 17 documents: 45 right with Qwen4, 46 with Muse Glimmer. Tutorial 75.</td></tr>
+<tr><td>The notes and workspace of LOL Chat</td><td class="state">In the release</td><td><a href="2027-01-02-0052-notes-of-lol-chat-read.html">Read, never changed</a>, by the agents of LOL Vibe and LOL Computer. A switch in <i>Documents…</i>, off at first. Six right answers of six.</td></tr>
+<tr><td>A second small model that sorts the passages, for individuals</td><td class="state">Measured: not needed</td><td><a href="2027-01-02-0318-a-collection-of-200-documents.html">200 documents, 20 hard questions in French</a>. Attached to the chat, such a collection is too big, and the answer is an error: 0 of 3. Not attached, and named in the question: 19 of 20 right, in 13 seconds. So a second model has nothing to add; the tutorial now says to name the collection.</td></tr>
+<tr><td>A PDF’s tables asked in LOL Chat itself, and PDFs made with a layout program</td><td class="state">In the release</td><td><a href="2027-01-02-0317-pdf-questions-in-lol-chat.html">Asked in LOL Chat</a>: 59 right answers of 60 with the new farm, 56 with today’s. In a PDF made with a layout program, an empty cell now has a dash: the model counted it wrong before.</td></tr>
+<tr><td>Nano and Glimmer in Strata, and room for Blender</td><td class="state">In the release</td><td>You choose the model, and <a href="2027-01-02-0302-strata-three-models-and-room.html">the gigabytes to leave free</a>. <a href="2027-01-02-0551-get-started-with-strata.html"><i>Get started</i> does it in one press</a>: General is Nano, Code is Glimmer, Fast is Qwen4. On 16 GB, for one person: Qwen4 writes 186 to 241 tokens a second, Nano 68 to 82, Glimmer 39. With 4 GB left free: 106 to 152, 57 to 71, 34. Measured on our big card held to these sizes.</td></tr>
+<tr><td>A lighter model for the 4080: Inkling-2-Mini</td><td class="state">Measured: not taken</td><td><a href="2027-01-02-0557-inkling-2-mini-in-strata.html">With room left for Blender it is no faster than Qwen4</a>, and it can’t see pictures any more. It also writes conversations on the disk: our farm refused it by itself. For your 4080, keep Qwen4 and set the room in the panel.</td></tr>
+<tr><td>Blender, Twinmotion, Unreal: the model, or what stands between?</td><td class="state">Measured</td><td><a href="2027-01-01-2158-blender-twinmotion-unreal-model-or-harness.html">Both, for different things</a>. What comes out wrong is mostly the model’s own slip, and no other model does better: with pictures, <a href="2027-01-02-0546-three-models-on-a-spark.html">Nano has 18 good tries of 24, Qwen4 19</a>, and Nano takes up to eight times longer. Keep Qwen4. What helps most is our few words pasted in Unreal: the room was right 17 times of 18. They are in this release, with a copy button.</td></tr>
+<tr><td>Nano for a night on a Spark</td><td class="state">Measured</td><td><a href="2027-01-02-0546-three-models-on-a-spark.html">Three models on a Spark</a>. Nano makes no mistake in LOL Vibe or with documents, writes the best French, and is the slowest. Muse Glimmer serves spark-2cb5 again since 05:29, as before.</td></tr>
+<tr><td>Basalt’s next version with a class of 32</td><td class="state">Measured: not for us yet</td><td><a href="2027-01-02-0320-basalt-next-version-and-a-class.html">When 32 people ask at the same moment</a>, the slowest first words come after 11 seconds, against 5 with the version we have. We stay on 0.10. It fills forms well with Glimmer (72 of 72, against 38), and our farm already gets 72 of 72 another way.</td></tr>
+<tr><td>LOL Vibe’s agent and its own pages: good, or not used</td><td class="state">Measured: not built</td><td><a href="2027-01-02-0607-lol-vibes-window-the-answer.html">It misses by one page</a>. Of 40 corrections, 16 pages keep a fault when the agent reads its code again, 9 when it tries the page in a window: 7 fewer, and the rule written before asked for 8. Each reply would take more than two minutes longer. Two small things come out of it, for after this release: they are on that page.</td></tr>
+<tr><td>Examples of computer vision in LOL Computer</td><td class="state">In the release</td><td><a href="2027-01-01-2018-vision-graphs-in-lol-computer.html">Four graphs</a>: how an edge is found, what changed between two pictures, what is on the table, a game of poses with your camera. Tutorials 72 and 74.</td></tr>
+<tr><td>Teach it your own object, follow it, borrow from OpenCV</td><td class="state">Ready, waits for your yes</td><td><a href="2027-01-02-0415-follow-a-tag-or-a-poster.html">Follow a printed tag, or your own poster</a>, with OpenCV. Measured on films drawn here; no camera yet. Two strangers read the code, and what they found is corrected. Question 4.</td></tr>
+<tr><td>Take a project elsewhere</td><td class="state">In the release</td><td><a href="2027-01-01-2020-export-a-project-as-an-app.html"><i>Export as an app…</i></a> makes a folder with your page and its graph, which runs with Ollama on a computer without LlmOnLan. The paid service stays out, as you said. To try on a real second computer: tutorial 73.</td></tr>
+<tr><td>Show and tell in the tutorials</td><td class="state">In the release</td><td><a href="2027-01-01-2316-show-me-and-ask-in-the-docs.html"><i>Show me</i> and <i>Ask</i></a>. A ring in Windows’ own settings was tried and is not good enough with Qwen4: <a href="2027-01-01-1931-windows-settings-a-ring-no-for-now.html">not built</a>.</td></tr>
+<tr><td>Cline in VS Code, better and documented</td><td class="state">In the release</td><td>Tutorial 76 and the farm’s documentation. On a full farm it gave up after 15 seconds; the new farm tells it how long to wait. <a href="2027-01-01-2256-cline-in-vs-code-on-your-sparks.html">The page</a>.</td></tr>
+<tr><td>A VS Code extension of ours</td><td class="state">Waits</td><td>As you said at 00:22. <a href="2027-01-02-0015-a-vs-code-extension-of-ours.html">The study is there</a> for the day you want it.</td></tr>
+<tr><td>p5.js in a LOL Vibe project</td><td class="state">In the release</td><td><a href="2027-01-02-0056-p5-in-the-project.html">Its own copy, and a check after each reply</a>: 16 wrong sketches of 18 named with their line, nothing said of 70 right ones. Tutorial 30.</td></tr>
+<tr><td>See and shorten the agent’s memory</td><td class="state">In the release</td><td>Tutorial 70.</td></tr>
+<tr><td>The agents run commands</td><td class="state">In the release</td><td>On Windows only, until a Mac has tried it. Off until you switch it on in a project, and each command waits for your yes. Tutorial 63.</td></tr>
+<tr><td>The words for the Unreal Editor, explained</td><td class="state">In the release</td><td>Tutorial 14 says where to paste them, and why. <a href="2027-01-01-1820-the-same-address-and-the-words-for-unreal.html">The page</a>.</td></tr>
+<tr><td>WeKnora (Tencent)</td><td class="state">Done</td><td><a href="2027-01-01-1831-weknora-tencent-what-it-is-and-what-we-take.html">What we take from it</a>: how a document is read before the model sees it. Three rows above come from it.</td></tr>
+<tr><td>Films judged shot by shot</td><td class="state">Kept</td><td>Every change to how a film is made is judged so. No new round since yesterday’s (22 shots of 44, against 11): the night went to the release.</td></tr>
+<tr><td>The key of spark-59f9</td><td class="state">4 January</td><td>With you beside it. Nothing was touched.</td></tr>
+<tr><td>One real shot with a ComfyQ card</td><td class="state">Waits for you</td><td>Say which machine, and when. It takes a few minutes. ComfyQ 2.3.0 came out yesterday: the chat now knows how to write for its thirteen new cards, eleven of them motion graphics.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="measured">
+<h2>The figures of the release</h2>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>GitHub’s Mac, everything</td><td>2,766 small tests and 554 scenarios of the real app: none red. Four more small tests need Windows or a program of this computer, and run here only. Only documents changed since.</td></tr>
+<tr><td>This computer, every small test and the lint</td><td>2,774 good, none red, none left out.</td></tr>
+<tr><td>This computer, the real app driven by a program</td><td>552 scenarios good of 555. The three red ones were faults of the tests, corrected, and green on the Mac since.</td></tr>
+<tr><td>The farm’s own tests</td><td>415 good, none left out. Five had been skipped in our test folders. One of those was red, through a fault of the test, and is corrected.</td></tr>
+<tr><td>The two installers, and the packed app</td><td>Both made; the packed app passed its check, and opened a data folder of v0.2.38 as it was.</td></tr>
+<tr><td>General and Code of <i>Get started</i>, with Strata</td><td>Pressed for real on the card held to 16 GB. Each then answered a sum and wrote a text in French. Pictures and tools were tried with the same models the day before.</td></tr>
+<tr><td>At noon</td><td>All of it again, on the exact code that goes out.</td></tr>
+</tbody></table></div>
+
+</section>
+
+<section id="know">
+<h2>What you should know</h2>
+<ul>
+<li><b>A farm on a small card, with Ollama, can be much slower than it should.</b> Left on <i>automatic</i>, it always picks the longest context the model can take, because Ollama’s figures no longer count the model itself. Gemma 4 E4B, held to 6 GB, wrote 41 tokens a second in place of 246. It was so before, and it stays so in this release: the correction touches every farm on Ollama, so it takes its time, and comes with the next farm. Until then, set the context by hand in the panel: 32k for that one. Your Sparks and Strata are not concerned.</li>
+<li><b>A good download was thrown away once.</b> At 05:30 the farm read Nano’s file, found it wrong and deleted it. The same file was then read right eight times of eight. I don’t know why the first reading was wrong; this computer’s memory has no error correction, and Windows noted no fault. The farm now reads a second time before it deletes.</li>
+<li><b>Inkling’s speed, corrected.</b> In the night I wrote here “300 to 450 tokens a second”. That was for very short answers. Over an ordinary answer it is 91 to 176.</li>
+<li><b>The agents’ commands work on Windows only</b> in this release. On your Mac, LOL Vibe says that it can’t yet.</li>
+<li><b>Going back to farm v0.0.74:</b> if you chose Nano, Glimmer or a room in Strata, press <i>Remove Strata</i> first. Without it the old farm refuses its settings.</li>
+<li><b>Scheduled automations in LOL Chat</b> (“Every Monday at 9…”) end in an error, in v0.2.38 and in this release. The cause is ours, and the correction comes with the next build of the chat engine, not today.</li>
+</ul>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<p>With no answer by 10:00 for 4 and 5, and by 12:00 for 1 to 3, the release goes out with the default written under each.</p>
+<ol>
+<li><b>The privacy page, for a farm that runs Strata.</b> May I write: <i>“With Mistral 5 Nano and Muse Glimmer, nothing made from a picture goes on the farm computer’s disk; it stays in its memory until Strata stops.”</i> You had said yes to a shorter sentence; once measured, it was not exact: the pictures do stay in memory. I recommend yes. <b>If you don’t answer:</b> the page keeps its stricter words.</li>
+<li><b>The privacy page, for LOL Chat’s notes.</b> May I add: <i>“What LOL Vibe’s agent read there stays in its own record of the project, on this computer, for 30 days at most, or until you switch this off.”</i> I recommend yes: it is what happens. <b>If you don’t answer:</b> only the general line on the agent’s record is there.</li>
+<li><b>One line in <code>CLAUDE.md</code>.</b> That file still says we never call Open WebUI in a new way, and you opened one door yesterday. May I add under it: <i>“One door was allowed since, to read and nothing else: LOL Chat’s notes and workspace (the owner, 2027-01-01 21:41).”</i> I recommend yes. <b>If you don’t answer:</b> the file stays as it is.</li>
+<li><b>Following a printed tag, or a picture you give.</b> <a href="2027-01-02-0415-follow-a-tag-or-a-poster.html">It works on our drawn films</a>, and needs three yeses in one:
+<ul><li>this sentence on the privacy page: <i>“Watch can also follow a printed tag, or a picture you give it. This is done on this computer: the picture you give is kept in the graph, in the data folder, and is not sent. It goes with the graph if you give somebody its file.”</i></li>
+<li>OpenCV’s file (11 MB) published on LlmOnLan’s public GitHub page, with its licence, for the app to fetch;</li>
+<li>to ship although one figure is under what we asked: the tag’s lean is right within 5 degrees 93 times of 100, for 95. Its place is always within 2 cm.</li></ul>
+I recommend yes. <b>If you don’t answer:</b> both stay out of this release and go in the next one.</li>
+<li><b>LOL Chat on a farm that gives little room.</b> Where a person gets 16,384 tokens, LOL Chat stops after seven answers; at 8,192 it refuses even “Hello”. Open WebUI sends the description of its 32 tools with each message. The cure is two of Open WebUI’s own settings, in our app, for such farms only. Then twelve questions in one chat all get their answer, and at 8,192, 9 requests of 12 pass where none did. Its price: a new note or an event takes up to 16 seconds, in place of 4. Today it helps only a farm whose context was set by hand; after the farm’s next version, small cards too (see <i>What you should know</i>). Your Sparks and your big cards don’t change. May it go in this release? I recommend yes. <b>If you don’t answer:</b> it waits for the next one.</li>
+</ol>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li><b>Before 10:00:</b> what you say yes to above goes in.</li>
+<li><b>12:00:</b> the code is frozen, every check runs on it, then both are published. I write to you here.</li>
+<li><b>You, when it is out,</b> on your Mac: update the app, then the tutorials in the Docs, one by one. First 75 (your own folder of documents) and 73 (take a project elsewhere): no program could try those for you.</li>
+<li><b>The Sparks’ farms</b> stay at 0.0.73 until you say so.</li>
+<li><b>Monday 4 January, with you:</b> the key of spark-59f9.</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

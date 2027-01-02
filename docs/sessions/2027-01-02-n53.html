@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 53, 2027-01-02: today’s release, joined and tried whole once</title>
+<meta name="session" content="53">
+<meta name="date" content="2027-01-02">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">Session 53, by night. <time datetime="2027-01-02">Saturday 2 January 2027</time>, 02:00 to 06:48</p>
+<h1>Today’s release is joined, and its checks ran whole once</h1>
+<p>Everything that was ready is on <code>main</code>, and the whole chain of checks ran once. <i>Get started</i> was pressed for real on the card. Nothing is published yet: the code is frozen at noon. Where each thing you asked for stands is in <a href="../reports/summary-2027-01-02-0648.html">the sum-up</a>.</p>
+<nav><a href="#release">The release</a> <a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="release">
+<h2>The release of today</h2>
+<article><h3>Client v0.2.39 and farm v0.0.75: what is left before they go out</h3>
+<p>You asked for one larger release before Sunday, with as many tested things as possible. The last change goes in at 10:00. At 12:00 the code is frozen, and every check runs again on that very code. If all pass, both are published in the afternoon, and I tell you here. If one fails through a fault of ours, nothing goes out before it is corrected.</p>
+<ul><li><b>Before 10:00:</b> what you say yes to, if it is before then: the printed tags (question 4) and the small farm (question 5). Both are written and tested on their own branch.</li><li><b>10:00 to 12:00:</b> every small test, the lint and GitHub’s Mac on the code as it is then.</li><li><b>12:00:</b> the code is frozen. The whole chain again, on that code, and the three models of Strata started for real.</li><li><b>Then:</b> the notes, the two releases, their files downloaded and compared, and word to you.</li></ul>
+<p class="proof">Checked by: GitHub’s Mac, everything, on <code>704cb892</code> (run 53252727534): 2,766 small tests and 554 scenarios, none red. Here, on the same code: the lint, 2,774 small tests, and the farm’s 415, none left out. The packed app and a data folder of v0.2.38: on <code>87bdb4b2</code>, earlier in the night. Only documents changed since <code>704cb892</code>.</p></article>
+</section>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-chain">
+<h3>The whole chain of checks, tried before the real day</h3>
+<p>Build, small tests, the real app driven by a program, the two installers, the packed client, an old data folder: 24 minutes, one command. It found three faults, all in the checks themselves: a test that read a file while another wrote it, two that looked for their models in the wrong place, and one that hoped the model would ask for a forbidden command. Corrected, so that they do not stop us at noon.</p>
+<p class="proof">Checked by: the chain on <code>87bdb4b2</code>, 02:30 to 02:54; each fault made to happen on the old checks first; the packed client’s check again, passed.</p>
+</article>
+
+<article id="done-strata">
+<h3>Strata: three models, room for Blender, and two more buttons</h3>
+<p>The operator picks Qwen4, Nano or Glimmer, and says how many gigabytes to leave to other programs. <i>Get started</i> now offers General and Code with Strata too, for a few people, each with its measured speed. <a href="../reports/2027-01-02-0302-strata-three-models-and-room.html">The figures</a>.</p>
+<p class="proof">Checked by: General and Code pressed on a real farm on the card held to 16 GB, 05:40 to 05:45; the first try, at 05:30, found a fault, corrected with its test. <a href="../reports/2027-01-02-0551-get-started-with-strata.html">The page</a>.</p>
+</article>
+
+<article id="done-small">
+<h3>On a small farm, LOL Chat could refuse “Hello”</h3>
+<p>Open WebUI sends the description of its 32 tools with every message: 11,000 tokens. A farm that gives 8,192 refuses the first word; one that gives 16,384 stops after nine answers. v0.2.38 does it too. The correction is ready and waits for your word (question 5). With Gemma 4 E4B, the model of every new farm: at 8,192 tokens, 0 requests of 12 pass today and 9 of 12 corrected; at 16,384, 23 of 28 and 24 of 30, and twelve questions in one chat all get their answer, in place of seven.</p>
+</article>
+
+<article id="done-basalt">
+<h3>Basalt’s next version, with a class of 32</h3>
+<p>It makes a class wait: 11 seconds for the slowest first words, against 5. We stay on 0.10. <a href="../reports/2027-01-02-0320-basalt-next-version-and-a-class.html">The page</a>.</p>
+</article>
+
+<article id="done-docs">
+<h3>Documents asked in LOL Chat itself</h3>
+<p><a href="../reports/2027-01-02-0317-pdf-questions-in-lol-chat.html">PDFs</a>: 59 right answers of 60 with the new farm. <a href="../reports/2027-01-02-0318-a-collection-of-200-documents.html">A collection of 200 documents</a>: named in the question, 19 of 20; attached to the chat, it is too big. So no second model is needed.</p>
+</article>
+
+<article id="done-round">
+<h3>Blender, Twinmotion and Unreal, with Nano and with Qwen4</h3>
+<p><a href="../reports/2027-01-01-2158-blender-twinmotion-unreal-model-or-harness.html">Both, for different things</a>. What comes out wrong is mostly the model’s own slip, and no other model does better: with pictures, <a href="../reports/2027-01-02-0546-three-models-on-a-spark.html">Nano has 18 good tries of 24, Qwen4 19</a>, and Nano takes up to eight times longer. Keep Qwen4. What helps most is our few words pasted in Unreal: the room was right 17 times of 18. They are in this release, with a copy button.</p>
+</article>
+
+<article id="done-tags">
+<h3>Follow a printed tag or your picture: read twice by strangers</h3>
+<p><a href="../reports/2027-01-02-0415-follow-a-tag-or-a-poster.html">Follow a printed tag, or your own poster</a>, with OpenCV. Measured on films drawn here; no camera yet. Two strangers read the code, and what they found is corrected. Question 4.</p>
+</article>
+
+<article id="done-pages">
+<h3>LOL Vibe’s agent and its own pages: the answer</h3>
+<p><a href="../reports/2027-01-02-0607-lol-vibes-window-the-answer.html">It misses by one page</a>. Of 40 corrections, 16 pages keep a fault when the agent reads its code again, 9 when it tries the page in a window: 7 fewer, and the rule written before asked for 8. Each reply would take more than two minutes longer. Two small things come out of it, for after this release: they are on that page.</p>
+</article>
+
+<article id="done-ink">
+<h3>Inkling-2-Mini in Strata</h3>
+<p><a href="../reports/2027-01-02-0557-inkling-2-mini-in-strata.html">With room left for Blender it is no faster than Qwen4</a>, and it can’t see pictures any more. It also writes conversations on the disk: our farm refused it by itself. For your 4080, keep Qwen4 and set the room in the panel.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<p>With their exact sentences in <a href="../reports/summary-2027-01-02-0648.html#questions">the sum-up</a>:</p>
+<ol><li>The privacy page: pictures on a farm that runs Strata.</li><li>The privacy page: what LOL Vibe’s agent read in LOL Chat’s notes.</li><li>One line in <code>CLAUDE.md</code> on the door to LOL Chat’s notes.</li><li>Printed tags and a poster to follow: the sentence, the file to publish, and the line that is missed.</li><li>The small farm’s correction.</li></ol>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>Freeze at noon, check, publish</h3>
+<dl><dt>Done when</dt><dd>On one commit: every small test and the lint, every scenario here and on GitHub’s Mac, the two installers, the packed client, a data folder of v0.2.38, the farm’s tests, and one real start of each of Strata’s three models. Then client v0.2.39 and farm v0.0.75 are published, their files downloaded again and compared, and you are told what to try first.</dd><dt>Side task</dt><dd>None.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>What you find in v0.2.39 on your Mac, before everything else.</li>
+<li>What you say yes to in the questions above, if it came too late for today.</li>
+<li>Open WebUI’s scheduled automations, which fail in our client: two lines, with the next build of the chat engine.</li>
+<li>Monday 4 January, with you: the key of spark-59f9.</li>
+<li>Session 55, about 4 January, is a review.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li><b>The release itself:</b> planned for the afternoon, after the freeze.</li>
+<li><b>Inkling with Blender, Twinmotion and Unreal:</b> with room left for them it can’t see a picture, so the trial would have shown nothing for your 4080.</li>
+<li><b>A Strata model on a real small card:</b> every figure is from our big card held to a size. Your 4080 will say more.</li>
+<li><b>The real camera, the headset, a shot by a real ComfyQ machine:</b> they need you.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li>Open WebUI’s scheduled automations (“Every Monday at 9…”) end in an error in our client, v0.2.38 included. The cause is ours, in the file that starts the chat engine. Filed, with its correction.</li>
+<li>A film that was once never checked (<code>k60</code>) was asked 120 times more on GitHub’s Macs: 120 good. Its cause stays unknown.</li>
+<li>Going back from farm v0.0.75 to v0.0.74: with Nano, Glimmer or a room chosen in Strata, the old farm refuses the settings. <i>Remove Strata</i> first, and it opens. Written in the notes.</li>
+<li><b>The farm’s automatic context with Ollama</b> always takes the model’s longest, whatever the card: Ollama’s figures no longer count the model itself. On a small card, part of the model goes to the processor: 41 tokens a second in place of 246 (Gemma 4 E4B held to 6 GB). Being corrected on its own branch, <code>auto-context</code>; it goes out with the next farm, after this client: with the right context, a 12 GB card gives so little room that LOL Chat needs question 5’s correction first.</li>
+<li>The farm read a good 15 GB file wrong once, and deleted it. The same file was then read right eight times of eight. Cause unknown; the farm now reads twice before it deletes (test first, red on the old code).</li>
+<li>Our test folders skipped five of the farm’s checks for want of a Python; one of them had been red since yesterday, through a fault of the test. All 415 run now. The client’s own skip said that ComfyQ had thirteen new cards: they are known now.</li>
+<li>On a collection of 200 documents attached to a chat, Open WebUI answers with an error about the context that a teacher cannot understand. Filed.</li>
+<li>Inkling’s engine in Strata writes conversations on the disk and ignores the setting that forbids it. The farm’s own check stopped it.</li>
+</ul>
+<h3>The class rehearsal</h3>
+<p>Two clients, two farms, three minutes, on <code>main</code> (<code>docs/spike/results/rehearsal-2027-01-020530-2c.json</code>): no farm move, no <i>keeps exiting</i>, nothing heard from outside. Ready after 30.5 and 45.6 s, first answers after 31.8 and 34.8 s. The day before: 29.8 and 44.3 s, then 30.9 and 33.7 s.</p>
+<h3>The run</h3>
+<p id="run">Model: Opus 5.6, with five agents over the night. Branch: main, <code>87bdb4b2</code> to <code>d4f771ff</code>, backed up to <code>night</code>. This computer’s farm stayed closed; its card worked for us from 02:57 to the end of the session, and a last measure goes on after it, until about 07:15.</p>
+</section>
+
+</main>
+<footer>The long account: docs/DEVLOG.md. The decisions taken so far: DECISIONS.md.</footer>
+</body>
+</html>
