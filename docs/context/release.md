@@ -39,7 +39,8 @@ Release flow (in `shell/`):
   `REH_SIDECAR=<the released sidecar, unpacked> node test/release-check/run.js --farm <a scratch farm's /lol/self port>`:
   the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private
   group, the farm added by address) reaches Open WebUI ready, a chat in it and a PDF it hands to the farm's reader (when
-  the farm in use offers one; the answer is checked, not the reader; when it offers document search, the data folder
+  the farm in use offers one; before them, the app's own `launcher.py` is in its resources and Open WebUI accepts a weekly
+  schedule, since 2027-01-02; the answer is checked, not the reader; when it offers document search, the data folder
   must take the farm's model, its `lol-embedding.json` naming the farm's contract, and nothing may be written under
   MiniLM's folder in the Hugging Face cache: archive I2; on a farm without it, no marker, the folder stays on MiniLM:
   I5; both since 2026-12-07), a LOL Vibe answer, one coding-agent
@@ -198,6 +199,8 @@ is so on both Macs (Safari 27.2, for every project: [runner-images#15474](https:
 **What can be judged there** is in the two columns *Safari, drawn by the processor*, each beside Chromium's of the same name: a relay of the trial puts one line first in the film's page, so that each 2D canvas asks `willReadFrequently`, and a WebGL canvas is copied in a drawing by hand (Safari's own copy gives nothing there, and probably takes the page's other canvases with it). That is our own
 code in a real Safari, without the card: a fault there is ours to look at, but for a clip, whose pictures may need the card's memory. The second of them, *without WebGL*, is the same film in a drawn style, where matter and 3D are not asked: nothing of WebGL can spoil it, so believe it when the two disagree. They say nothing of speed, nor of what the card draws on a person's Mac.
 **A film plays in Safari** (on a Mac whose first line is good; a person's, or GitHub's once mended; **on 2027-01-01, run 53077975058, both Macs drew the ten shots in the two columns of the processor,** less than 1 % of the pixels far from Chromium's, all of them edges of letters) when both *Safari, here* and *Safari, network* say *drawn* ten times (for *another picture*, look at the two pictures), with no *its line says*, no *its check says*, no *in a frame* and no *NOT MEASURED* under them, and *the page's key* is *yes* at 127.0.0.1 (*NO* on the network is right, and so are `ImageDecoder` and `canvas filter` *NO*). If *WebGL2* is *NO*, that Mac has no graphics for it, and matter, 3D and the charts say nothing of a person's Mac. The film is not played there, nor heard, nor made into an `.mp4`. Its Electron half runs on any computer: `LOL_TRIAL_HERE=1 node docs/spike/mac-one/safari.mjs <folder>` after the build, nothing open to the network.
+
+**Open WebUI's schedules on the systems this computer is not** (since 2027-01-02; `.github/workflows/owui-automations.yml`): a push of the backup that changes `sidecar/launcher.py`, the pin or the check runs `docs/spike/runs/owui_automations_check.js` on the published chat engine of a Mac (Apple's and Intel's) and of Linux (x64 and ARM), first with the bundle's own launcher (told, not judged), then with the one the app carries, from a folder of its own.
 
 **The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit
 suite and the whole client harness on `macos-latest`, and keeps the logs, the pictures and `failed.txt` for seven days (`gh run download <id> -R b2renger/LlmOnLan`). It builds no installer. The

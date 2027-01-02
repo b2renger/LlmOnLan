@@ -119,6 +119,7 @@ LlmOnLan/
   .github/workflows/release.yml              # client, on `v*` tags
   .github/workflows/release-farm.yml         # Farm app, on `farm-v*` tags
   .github/workflows/build-llamacpp-arm64.yml # the Spark's llama-server tarball (on a pin bump)
+  .github/workflows/owui-automations.yml     # Open WebUI's schedules with the app's launcher.py, on Mac and Linux (a push of `night`)
   .github/workflows/build-dsh-runtime.yml    # a dry run of the coding agent's runtime on every platform (publishes
                                              # nothing; release.yml builds it)
   .claude/               # how Claude Code works here: agents/ (the Haiku explorers search, grep, docs), skills/
