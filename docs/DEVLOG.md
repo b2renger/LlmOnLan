@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
+
+- On 2027-01-01 one run of about 63 had a film whose page stayed silent for 40 seconds, so its check never came. It did not come back in 93 rounds on this computer.
+- Asked again on three Macs of GitHub, two clients at a time, on the code of `bed5ed47` and a line of documentation (mac-one, run 53235970522): **120 of 120**. So 213 rounds in all without it. **Its cause is not known:** it stays written as open; the harness keeps what such a page says, should it come back.
+- The way back to farm-v0.0.74, tried with that version's own code on the settings the new farm writes: Nano, Glimmer or a room make it refuse the file, with the two keys named; after *Remove Strata*, or with Qwen4 and no room, it opens.
+- The whole units and the lint on `bed5ed47`: no failure.
+
 ## 2027-01-02 (03:20), by night: **Basalt's next version makes a class wait: the pin stays v0.10.0**
 - **Measured on the big card** (RESULTS, *Basalt's next version, built from its `main`*): 32 people who start together have a first word within 7.8 to 11.6 s with Basalt's `main`, 4.6 to 5.5 with v0.10.0. The rule asked for 5. One person alone waits the same in both: it is the order of reading.
 - Its correction of 30 December came into play in one run of five, and even then the last people waited 8 s. The prediction (6.5 to 8 s) was right for that run only.
