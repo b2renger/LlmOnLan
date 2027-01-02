@@ -16,7 +16,7 @@ The end of the night asked for by the owner. Everything is in [RESULTS](spike/RE
   Judged under random codes (`mcp-round/blind.py`, new), each verdict written before the codes were opened; the style of an answer still gives its model away.
 - **Seen in Nano:** three pictures that are not in the chat (a path, or a question about the folder), two vases whose link leads nowhere (`sandbox:/mnt/data/…`). **In Qwen4:** a room of two walls that it calls verified.
 - **Muse Glimmer serves spark-2cb5 again since 05:29:27,** read on the Spark: same seats, window, plugins, settings; the lent file's second name and the timer are gone; the Farm app was never closed.
-- **Its French: 1.5 words refused in 1,000** (Nano 1.0, Qwen4 4 to 7 with its calmer settings). Nine of its sixteen *texts of 120 words* were cut at the bench's limit of 900 tokens, three of them empty: it counts the words in a thought even when asked not to think.
+- **Its French: 1.5 words refused in 1,000** (Nano 1.0, Qwen4 4 to 7 with its calmer settings). Nine of its sixteen *texts of 120 words* were cut at the bench's limit of 900 tokens, three of them empty. The likely cause, seen on one other request of the same kind: a thought of 3,199 letters, though asked not to think.
 - **The judge of the vases** (`windows_judge.py`) looks in `/tmp` too: it had missed two good files there.
 
 ## 2027-01-02 (04:18), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
