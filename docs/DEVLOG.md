@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:21), by night: **Muse Glimmer did not keep to its part of the card: 16.3 GB of one held to 12** (branch `strata-room`, for farm-v0.0.75; needs Strata 0.2.49)
+- **The fault, found by the run on the card:** the farm told Glimmer its part by `GLIMMER_VRAM_GIB`. Its engine plans with it, then makes a second copy of a part of the model (up to 4.4 GB) in whatever the real card has free. With 4 GB left for Blender on a card of 16, it would have taken about 2 of them (by its source).
+- **Now** the three models take the same switch, `--vram-reserve-mib`: Glimmer's engine has it since 0.1.101, and that copy respects it. Its own variable is gone, and the code that carried it.
+- **On the card again:** held to 12 GB it takes 10.3, to 24 GB with eight people 16.7, then 20.4 once it has read a picture. Its reader of pictures stays there, and its engine doesn't count it: the farm keeps 3.6 GB for it, where the two others need 1.5.
+- **If the pin went back to 0.2.48,** the panel should not offer *Leave room* with Glimmer: that engine has no such switch.
+- **Tests:** three of "Strata" red on the code of before, 22 green.
+
 ## 2027-01-02 (00:26), by night: **Strata could start neither Nano nor Glimmer: an option its launcher doesn't have** (branch `strata-room`, for farm-v0.0.75; the fault is on `main` too)
 - **The fault:** the farm gave the start a name with `--name`. The launcher's own message advises it (*Run again with --name*), and the launcher has no such option, in 0.1.98, 0.1.100 nor 0.1.101: it refused both models at once. Seen at their first start on the real card. Our stand-in took any option, so no test could see it.
 - **Now** `--save-preset <the model's id>`: under that name Strata writes down the settings of a start. Without it the two models would share one name, and the second be refused.

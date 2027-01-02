@@ -147,8 +147,8 @@ const baseUrlOf = (s) => `http://127.0.0.1:${s.port}/v1`;
  */
 const tmpOf = (root, env = process.env) => (/\s/.test(root) ? path.join(env.ProgramData || 'C:\\ProgramData', 'LlmOnLan-strata-tmp') : path.join(root, 'tmp'));
 
-/** PURE: the environment every Strata command gets (the file's header says why), with `more` for one model's engine. */
-function strataEnv(root, env = process.env, more = {}) {
+/** PURE: the environment every Strata command gets (the file's header says why). */
+function strataEnv(root, env = process.env) {
     const set = {
         PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', PYTHONNOUSERSITE: '1',
         STRATA_HOME: path.join(root, 'home'), LOCALAPPDATA: path.join(root, 'local'), APPDATA: path.join(root, 'roaming'),
@@ -159,7 +159,7 @@ function strataEnv(root, env = process.env, more = {}) {
     };
     const out = {};
     for (const [k, v] of Object.entries(env)) if (!(k.toUpperCase() in set) && !/^(STRATA|PYTHON|HF|HUGGINGFACE|MODELSCOPE|NCX|GLIMMER)_?/i.test(k)) out[k] = v;
-    return { ...out, ...set, ...more };
+    return { ...out, ...set };
 }
 
 /**
@@ -168,13 +168,13 @@ function strataEnv(root, env = process.env, more = {}) {
  * The room: Strata's own (0.6 to 1.25 GB) is made for one person. Its engine takes more as people ask at once, past what it
  * was told to leave: 870 MiB with two, 1270 with four, 1810 with eight (2026-12-31); and it does not count the reader's
  * 1.5 GB, nor the plugins. A card filled past its end is one Windows pages: it slows to a crawl. Measured with Qwen4; Nano's engine gets the same.
- * `cardGib`: the card without the plugins' share, for Glimmer's, which counts its people, its reader and a room of its own (1 to 1.5 GB) out of what it is told (glimmer_planner.hpp).
+ * Glimmer's reader stays on the card once it has read a picture, and its engine does not count it in what it leaves: 3.6 GB (2027-01-02), its `readerMib`.
  * `leaveGb`, what the operator keeps for other programs: as on a card that much smaller, never more than the card can give (a file's figure, a plugin turned on since).
  */
-function cardPlan({ vision, parallel, leaveGb = 0 }, vramGb, pluginsGib = 0) {
+function cardPlan({ vision, parallel, leaveGb = 0, strata }, vramGb, pluginsGib = 0) {
     const card = Number(vramGb) - Math.min(leaveGb, Math.max(0, Math.floor(Number(vramGb) - NEEDS.vramGb - pluginsGib)));
     const reader = !vision ? 'off' : card >= 23 ? 'gpu' : 'cpu';
-    return { reader, reserveMib: Math.round((Number(vramGb) - card + pluginsGib) * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? 1600 : 0), cardGib: Math.max(4, card - pluginsGib) };
+    return { reader, reserveMib: Math.round((Number(vramGb) - card + pluginsGib) * 1024) + 1280 + 160 * Math.max(0, parallel - 2) + (reader === 'gpu' ? modelOf(strata).readerMib || 1600 : 0) };
 }
 
 /** What a full context of Qwen4 takes, in GiB for 1,024 tokens (measured 2026-12-31, docs/spike/RESULTS.md): on the card, 14.6 MiB for the first, from the start, and 13 for
@@ -231,7 +231,7 @@ const PICTURES = 'A picture waits until the answers being written are finished, 
 /**
  * The models Strata serves here, one at a time, under Basalt's names for them (capacity/basalt.json). `dir`: its folder under `models`. `shape`, `packs`: where Strata keeps its
  * engine and what it prepares for it. `mark`: written once its engine is installed. `disk`: what it writes beside the downloads. `args` and `set`: its part of the command.
- * `drops`: what a question may ask that its engine refuses. `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does. `capEnv`: the variable that tells an engine with no `--vram-reserve-mib` how much of the card is its.
+ * `drops`: what a question may ask that its engine refuses. `disks`: what its engine's log says when it keeps no conversation on the disk, and when it does.
  */
 const LIBRARY = [
     {
@@ -266,7 +266,7 @@ const LIBRARY = [
         ramGb: 30, sold: 32, holds: 'Strata keeps there what the card cannot hold', maxSeats: MAX_SEATS,
         about: `Meta's model for code. ${NOT_MEASURED}`,
         takes: `It takes all the graphics memory your plugins leave: on a small card, turn off the ones you do not need. On a card under 16 GB, a part of it works from the computer's memory. ${PICTURES}`,
-        args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], capEnv: 'GLIMMER_VRAM_GIB',
+        args: ['--mtp', 'off'], set: ['--set', 'kv-spill-dir=0'], readerMib: 3700,
         disks: { off: /\[glimmer\] ready: [^\n]*spill=0\)/, on: /\[glimmer\] ready: [^\n]*spill=[1-9]|image disk cache: / },
     },
 ].map((m) => ({ ...SAID[m.id], ...m, label: `${SAID[m.id].name} · Strata` }));
@@ -326,7 +326,7 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
         '--parallel', String(Math.min(m.maxSeats, Math.max(1, ex.parallel))), '--context', String(ex.contextLength),
         '--vision', reader, ...m.args, '--tune', 'skip',
         '--access', 'local', '--no-api-key', '--port', String(port),
-        ...(reserveMib > 0 && !m.capEnv ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
+        ...(reserveMib > 0 ? ['--vram-reserve-mib', String(Math.round(reserveMib))] : []),
         ...m.set,
         // It names what it saves of a start from the build and the context alone, and the two others are the same build (GSQ-RCO-IQ3_XXS): it would refuse the second.
         ...(m === QWEN4 ? [] : ['--save-preset', m.id]),
@@ -334,7 +334,7 @@ function launchArgs(ex, { reserveMib = 0, reader = ex.vision ? 'on' : 'off' } = 
 }
 
 /** Run one of its commands. `onLine` gets each line it prints, `onChild` its process. → {code, tail} (its last lines). */
-function command(root, args, { onLine = () => {}, onChild = () => {}, timeoutMs = 200000, env = process.env, more = {} } = {}) {
+function command(root, args, { onLine = () => {}, onChild = () => {}, timeoutMs = 200000, env = process.env } = {}) {
     return new Promise((resolve) => {
         const tail = [];
         let rest = '';
@@ -344,7 +344,7 @@ function command(root, args, { onLine = () => {}, onChild = () => {}, timeoutMs 
             for (const l of lines.map((x) => x.trim()).filter(Boolean)) { tail.push(l); if (tail.length > 40) tail.shift(); onLine(l); }
         };
         let child;
-        try { child = spawn(python(root), args, { cwd: path.join(root, 'app'), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: strataEnv(root, env, more) }); } catch (e) { return resolve({ code: -1, tail: [e.message] }); }
+        try { child = spawn(python(root), args, { cwd: path.join(root, 'app'), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: strataEnv(root, env) }); } catch (e) { return resolve({ code: -1, tail: [e.message] }); }
         onChild(child);
         let timer = null;
         const done = (code) => { clearTimeout(timer); if (rest.trim()) tail.push(rest.trim()); resolve({ code, tail }); };
@@ -389,14 +389,14 @@ function emptyTmp(root) {
 let starting = null;   // the start command while it runs: a stop meanwhile ends it first, with what it started
 
 /** Start it (a Strata already there is replaced) and wait until its model answers. → {ok, model} | {ok: false, message}. */
-async function start(ex, { reserveMib, reader, cardGib, onLine = () => {} } = {}) {
+async function start(ex, { reserveMib, reader, onLine = () => {} } = {}) {
     const { root } = ex.strata; const m = modelOf(ex.strata);
     if (!fs.existsSync(python(root))) return { ok: false, message: `Strata is not installed in ${root}: press Remove Strata, then set it up again.` };
     if (!fs.existsSync(fileOf(root, m))) return { ok: false, message: `Strata's model, ${m.name}, is not in ${root}: press Remove Strata, then set it up again.` };
     fs.mkdirSync(emptyTmp(root), { recursive: true });
     const before = engineLogs(root);
     // 20 minutes: the first start checks 35 GB of files and prepares 6 GB from them (141 s on a fast disk; the next ones 36 to 55 s).
-    const r = await command(root, launchArgs(ex, { reserveMib, reader }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000, more: m.capEnv && cardGib ? { [m.capEnv]: String(cardGib) } : {} });
+    const r = await command(root, launchArgs(ex, { reserveMib, reader }), { onLine, onChild: (c) => { starting = c; }, timeoutMs: 20 * 60000 });
     starting = null;
     let kept = '';
     if (r.code === 0 && await healthy(ex.strata, 10000)) {

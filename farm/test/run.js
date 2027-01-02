@@ -10778,13 +10778,13 @@ test('Strata: its command and its environment. This computer only, no window ope
         assert.equal(v('--model-path'), path.join(root, 'models', m.id, m.files[0].file), 'in a folder of its own');
     }
     assert.deepEqual([nano, glimmer].map((m) => other(m)[other(m).indexOf('--parallel') + 1]), ['4', '8'], 'Nano\'s engine refuses five');
-    assert.deepEqual([other(nano).includes('--vram-reserve-mib'), other(glimmer).includes('--vram-reserve-mib'), other(glimmer).includes('kv-spill-dir=0')], [true, false, true], 'Glimmer\'s engine has no such switch: it is told by GLIMMER_VRAM_GIB');
+    assert.deepEqual([other(nano).includes('--vram-reserve-mib'), other(glimmer).includes('--vram-reserve-mib'), other(glimmer).includes('kv-spill-dir=0')], [true, true, true], 'the same switch for the three: told its part of the card by GLIMMER_VRAM_GIB, Glimmer took 16 GB of a card held to 12 (2027-01-02)');
     const says = (m, ...lines) => lines.map((l) => s.diskTier(l, m));
     assert.deepEqual(says(nano, '[ncx] READY: trunk 2.50 GiB', '[ncx] E12 DSA cold-KV SSD spill ON (auto)\n[ncx] READY: trunk', '[ncx] FULL+long-ctx: full 4096 cells in pinned RAM+SSD, kv=q8_0\n[ncx] READY: trunk', '[ncx] experts: SSD tier', 'strata serve: conversation cache: no SSD tier'), ['off', 'on', 'on', null, null]);
     assert.deepEqual(says(glimmer, '[glimmer] ready: arch=A kv_global=q8_0(res=13/13,host_mib=0.0,hm=0,ssd_tier2_mib=0.0,spill=0) kv_swa', '[glimmer] ready: arch=A kv_global=q8_0(res=2/13,host_mib=9.0,hm=0,ssd_tier2_mib=64.0,spill=1) kv_swa', '[glimmer] image disk cache: 0 picture(s)\n[glimmer] ready: a(b,spill=0)', '[glimmer] load'), ['off', 'on', 'on', null]);
     const plan = (vision, parallel, gb, plugins) => { const p = s.cardPlan({ vision, parallel }, gb, plugins); return [p.reader, p.reserveMib]; };
     assert.deepEqual([plan(true, 2, 8), plan(true, 8, 12), plan(false, 1, 12), plan(true, 4, 24), plan(true, 4, 96, 2)], [['cpu', 1280], ['cpu', 2240], ['off', 1280], ['gpu', 3200], ['gpu', 5248]], 'its engine takes more for each person, and does not count its own picture reader nor the plugins: the farm keeps their room');
-    assert.deepEqual([s.cardPlan({ vision: true, parallel: 4 }, 24, 2.5).cardGib, s.cardPlan({ vision: true, parallel: 4 }, 8, 9).cardGib], [21.5, 4], 'Glimmer is told the card without the plugins\' share, never under the 4 GB it reads');
+    assert.deepEqual([12, 24].map((gb) => s.cardPlan({ vision: true, parallel: 4, strata: { model: glimmer.id } }, gb).reserveMib), [1600, 5300], 'Glimmer\'s reader of pictures keeps 3.6 GB of the card once it has read one, where the others take 1.5');
     assert.equal(s.launchArgs(strataBlock().external, { reader: 'cpu' })[s.launchArgs(strataBlock().external).indexOf('--vision') + 1], 'cpu', 'a small card is kept for the model: pictures are read by the processor');
     assert.match(fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8'), /strataMod\.start\(ex, \{ \.\.\.strataMod\.cardPlan\(ex, hw\.vramGb, plugins\)/);
     const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', NCX_KV_SSD_SPILL_CAP_MIB: '64', GLIMMER_PROFILE: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
@@ -10899,7 +10899,7 @@ test('Strata, a stand-in, with each of the two other models: it starts under its
             assert.ok(r.ok, `${m.id}: ${JSON.stringify(r)}`);
             assert.notEqual(r.model, fake.ID);
             const seen = JSON.parse(fs.readFileSync(path.join(root, 'data', 'seen.json'), 'utf8'));
-            assert.deepEqual([seen.env.NCX_KV_SSD_SPILL, seen.env.GLIMMER_VRAM_GIB], ['0', m === glimmer ? '10.5' : undefined], m.id);
+            assert.deepEqual([seen.env.NCX_KV_SSD_SPILL, seen.env.GLIMMER_VRAM_GIB, seen.argv[seen.argv.indexOf('--vram-reserve-mib') + 1]], ['0', undefined, '2816'], m.id);
             assert.ok(left.every((p) => !fs.existsSync(p)), 'what a crash left is gone at the start');
             for (const p of left) writeFile(p, 'x');
             assert.deepEqual(await s.stop(ex(m.id).strata), { ok: true });
@@ -11227,7 +11227,6 @@ test('Strata: leave room for other programs. What is asked is kept free beside t
         for (let n = 1; n <= most; n++) {
             const c = roomFarm({ leaveGb: n }, on); const plugins = s.pluginsGib(c, hw); const p = s.cardPlan(c.external, vram, plugins); const what = `${name}, ${n} of ${vram}`;
             assert.ok(p.reserveMib >= (n + plugins) * 1024 + 1280, `${what}: ${p.reserveMib}`);
-            assert.ok(p.cardGib <= vram - n - plugins && p.cardGib >= 8, `${what}: Glimmer is told ${p.cardGib}; under 4 it would take all the card`);
             assert.ok(vram * 1024 - p.reserveMib >= 6.5 * 1024, `${what}: the model keeps what it needs to start (Nano's launcher, told of less than 1 GB, would take all the card): ${vram * 1024 - p.reserveMib}`);
         }
     }
@@ -11246,7 +11245,7 @@ test('Strata: leave room for other programs. What is asked is kept free beside t
     assert.deepEqual(s.cardPlan({ vision: true, parallel: 2, leaveGb: 4 }, 8), s.cardPlan({ vision: true, parallel: 2 }, 8));
     // What each engine is told.
     const [qwen, nano, glimmer] = s.LIBRARY; const told = (m) => { const ex = { ...strataBlock({ leaveGb: 4 }).external, strata: { root: 'r', port: 8782, model: m.id } }; const a = s.launchArgs(ex, s.cardPlan(ex, 16, 1.5)); const i = a.indexOf('--vram-reserve-mib'); return i < 0 ? null : a[i + 1]; };
-    assert.deepEqual([told(qwen), told(nano), told(glimmer), glimmer.capEnv, s.cardPlan({ vision: true, parallel: 2, leaveGb: 4 }, 16, 1.5).cardGib], ['6912', '6912', null, 'GLIMMER_VRAM_GIB', 10.5]);
+    assert.deepEqual([told(qwen), told(nano), told(glimmer)], ['6912', '6912', '6912']);
 });
 
 test('Strata: leave room for other programs, as the panel asks it. Not said, it stays; past the most, the answer says the most; one the card can no longer give does not stop another change; another model keeps it, Remove takes it', () => {
