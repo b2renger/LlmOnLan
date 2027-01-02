@@ -227,7 +227,9 @@ class _Page:
     def __init__(self, i):
         self.i = i
 
-    def get_text(self, _):
+    def get_text(self, kind, flags=0):
+        if kind == "dict":   # no line of its own: the text is taken as it is, as for a script whose lines lose a sign
+            return {"blocks": []}
         read.append(self.i)
         if self.i == 1:
             leave.set()   # the client leaves while page 2 is being read
@@ -245,6 +247,7 @@ class _Doc:
 
 
 ocr.pymupdf.open = lambda _src: _Doc()
+ocr.pymupdf.TEXTFLAGS_TEXT = 0
 ocr.OCR_PDF_ENGINE = "text"
 try:
     with contextlib.redirect_stdout(io.StringIO()):

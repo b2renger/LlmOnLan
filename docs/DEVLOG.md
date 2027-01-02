@@ -9,6 +9,9 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (06:06), by night: A farm check that nobody saw red
+The farm's suite skips five checks in a tree without a farm's Python, and every tree of ours is one. Run with this computer's Pythons, one of them was red since the new reading of PDF tables (`d2d0193d`, `51e5c5c0`): `check_services.py`'s stand-in for a PDF page did not know the second way the reader now reads a page (`get_text("dict")`). The product was not at fault: the real library has it, and the document reader's own check passes. The stand-in knows it now, and the check is green. The other two that need a Python pass as they are: the document reader's (the Farm app's own environment) and the web search's (the main checkout's). The release's chain of checks (session scratch, `chain6.sh`) now runs the three by name, so a skip no longer reads as a pass. Two stay out here: the map of a real model file's memory (the fleet's own file) and the farm's vLLM answering as Classify.
+
 ## 2027-01-02 (05:57), by night: Inkling-2-Mini tried in Strata: not the lighter model for a card of 16 GB
 - **The owner had asked** for a lighter model that leaves room to Blender (2027-01-01, 19:27). Held to 16 GB, with 4 or 6 GB left free, Inkling is no faster than Qwen4 (79 to 151 tokens a second against 122 to 152; 67 to 119 against 82 to 103), and its engine then refuses pictures. 25 of 28 questions. [RESULTS](spike/RESULTS.md), *Inkling-2-Mini in Strata*.
 - **The farm's own check did its work:** Inkling's engine keeps conversations on the disk, and the farm stopped it at the first start because it did not say otherwise. Let through for the measure only.
