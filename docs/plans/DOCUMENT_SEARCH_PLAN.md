@@ -12,7 +12,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 - **A smaller farm:** a file of up to 8,000 characters goes whole (from client v0.2.39), a longer one is searched and the 8 best passages go.
 - So a better *search* changes nothing on the school's farms for what a person attaches. A better *reading* helps everywhere: it comes first.
 
-## Already done, 2026-12-31 (faults, corrected for v0.2.39)
+## Already done, 2026-12-31 (faults, corrected in v0.2.39)
 
 - **On a small farm, a long file was sent whole:** 40,624 characters with the first question, now 10,175 (client v0.2.39).
 - **A Word document's tables were read at its end,** under the wrong heading (the next farm).
@@ -32,7 +32,7 @@ The study: [research/WEKNORA_2026-12-31.md](../research/WEKNORA_2026-12-31.md). 
 | **2** | **PDF:** headings from the size of the letters, tables, repeated headers removed. If more than 40 % of the lines look like headings, none is marked (WeKnora's rule). **Done 2027-01-01: the tables are kept; headers and feet, and headings, did not pass.** Tried on 2027-01-02 on PDFs of a layout program (seven faults mended) and in LOL Chat itself: 59 right of 60, 56 with today's reader | M | The same, and no wrong heading in the bench's PDFs |
 | **3** | **A knowledge base too big for the room is searched instead of failing.** It changes the owner's choice of 2026-11-20 (whole documents), so: measure, then ask. **Measured 2027-01-02: no change is needed. Not attached and named in the question, 19 right of 20; attached, it fails. It is a tutorial** | S to write, M to measure | The measure is in front of the owner |
 | **4** | **A reranker on the farm:** a small model that reads the question with thirty passages and keeps the best eight. The question and the passages would go to it, kept nowhere: **a new sentence in the privacy page, shown to the owner before it ships**. Off at first, behind a switch for one or a few people, not for a class (owner, 2027-01-01). Only after step 3. **Not built: step 3's measure leaves it nothing to gain (one miss of 20, which no sorting would mend; the rule asked for four)** | M | The bench says it is worth its memory beside the main model |
-| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only, so the search sends nothing new; **the reading does:** the folder's Word, PowerPoint, Excel and PDF files go to the farm's reader, which needs a sentence in the privacy page, the owner's yes. Approved, plan and build (owner, 2027-01-01). **Its steps 1 and 2, LOL Vibe and LOL Computer, are built and not released** | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
+| **5** | **LOL Vibe and LOL Computer look inside a folder of documents:** search, then read around what was found. By words only, so the search sends nothing new; **the reading does:** the folder's Word, PowerPoint, Excel and PDF files go to the farm's reader, which needs a sentence in the privacy page, the owner's yes. Approved, plan and build (owner, 2027-01-01). **Its steps 1 and 2, LOL Vibe and LOL Computer, are released in v0.2.39** | L | [EXPLORE_DOCUMENTS_PLAN](EXPLORE_DOCUMENTS_PLAN.md) |
 
 With 40 questions, one question is 2.5 points: a difference of two or three proves nothing.
 

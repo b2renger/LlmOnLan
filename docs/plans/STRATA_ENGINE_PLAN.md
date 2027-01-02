@@ -59,7 +59,7 @@ On a computer that can't run it, the same section says why, in one sentence, wit
    for farm-v0.0.74:** *Context per person* in the Strata section, 8k to 1M, with what full contexts take for that many people said before *Apply*. Nothing is refused for its memory; a size that does not start is undone.
    Measured first on the real Strata ([RESULTS](../spike/RESULTS.md)): it took one thing off the first draft, which said that memory is taken only as conversations grow. One whole context is reserved at the start.
 
-5. **Leave room for other programs** (approved by the owner, 2027-01-01, 21:41: *"Yes definitely we want this asap"*). Their RTX 4080 SUPER held 14.3 GB of 16, 15.1 during a film: nothing was left for Blender, Unreal or Twinmotion. **Built the same evening, for farm-v0.0.75:** in the Strata section, 0 GB (as before) to
+5. **Leave room for other programs** (approved by the owner, 2027-01-01, 21:41: *"Yes definitely we want this asap"*). Their RTX 4080 SUPER held 14.3 GB of 16, 15.1 during a film: nothing was left for Blender, Unreal or Twinmotion. **Built the same evening, released in farm-v0.0.75:** in the Strata section, 0 GB (as before) to
    what the card can give. The panel says what it costs before *Apply*, and nothing is refused but what could not start: then it says the most. **Not run on a card yet.** *Done when:* on a card held to 16 GB, 4 and 6 GB are really left while the model answers, and the owner has opened one of those programs beside it
    ([HUMAN_TESTS](../HUMAN_TESTS.md)).
 

@@ -261,7 +261,7 @@ p5.sound is not there, and no picture, font or sound comes with it: put your own
 
 ### A scene for a headset (webxr-quest)
 
-*Not released yet.* Say *headset*, *Quest*, *VR* or *mixed reality*: *"une scène en réalité mixte pour le Quest 3, où une balle
+*Since v0.2.39.* Say *headset*, *Quest*, *VR* or *mixed reality*: *"une scène en réalité mixte pour le Quest 3, où une balle
 va et vient devant moi et passe derrière les vrais meubles"*. The agent writes `index.html`: on a screen, a 3D scene to turn with
 the mouse; in the browser of a Meta Quest headset, the same scene with a button to enter it, in your room or in a virtual one.
 

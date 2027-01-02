@@ -1,6 +1,6 @@
 # The memory of LOL Vibe's agent: see it, compact it
 
-Status: asked by the owner, 2026-12-31 (22:28), and built the same night on the branch vibe-context, not released
+Status: asked by the owner, 2026-12-31 (22:28), and built the same night , released in v0.2.39
 
 *"in lol vibe we should have a way to manage context and compact"* (owner, 2026-12-31 22:28). For a chat tied to a project, in LOL
 Vibe and LOL Motion, where the coding agent (dsh) answers. A plain chat keeps its context ring and its own rule.
