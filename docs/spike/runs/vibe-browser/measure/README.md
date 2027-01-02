@@ -54,6 +54,10 @@ The first run came out one page from the line, with one run each way. So both wa
 **The rule is not answered** (20 pages a way, it asks for 40). The key is open for these ten; the ten others get their names when they are complete.
 To go on: `bash second.sh <no run after> <no judge after>` (the environment of `run.sh`, with `LOCK` and `MEM`), then the same second tries by hand as in the first run, then `node both.cjs`: both runs side by side, then together.
 
+**Written before the last page is tried, 2027-01-02 (01:24).** Nine of the ten tries that were left are done and judged, the key is closed. The timer (`crit`) is left: it takes the longest, and this computer is needed by another measure, so it is tried later, whole, and not cut short.
+How it will be judged, the same for every copy: thing 6 as in the first run (after 0, the button does what it says). **And the bar is looked at:** where it cannot be seen while the time goes down, things 2 and 5 fail. They are in its list; the first run saw it only after its key was opened and did not count it, which changed no page there,
+for the timer had another fault in the three ways. The result is given with this and without it.
+
 ## To run it
 
 | | |

@@ -131,3 +131,83 @@
 {"copy":"pixel-5965","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
 {"copy":"pixel-5965","item":"errors","verdict":"pass","evidence":"none"}
 {"copy":"affiche-5afe","item":"6","verdict":"pass","evidence":"the same second try as in the first run, by a way that stays in the window: a finger by -30 and 50 moved the title by -30 and 50, and the poster is seen whole, small, on a page laid out 980 wide (counted in size)","by":"hand"}
+{"copy":"pixel-49dc","item":"also","verdict":"also","evidence":"seen on a picture after the key was opened for this page, not counted: on a phone (390) the grey and white squares drawn behind are larger than the squares one paints, so two grids lie over each other, in both copies of this run","by":"hand"}
+{"copy":"pixel-5965","item":"also","verdict":"also","evidence":"seen on a picture after the key was opened for this page, not counted: on a phone (390) the grey and white squares drawn behind are larger than the squares one paints, so two grids lie over each other, in both copies of this run","by":"hand"}
+{"copy":"moyenne-d5c0","item":"1","verdict":"pass","evidence":"Calculatrice de moyenne Ajouter Note 12/20 — coefficient 2 Supprimer Note 16/20 — coefficient 1 Supprimer 13.33 / 20"}
+{"copy":"moyenne-d5c0","item":"2","verdict":"pass","evidence":"with a comma: Calculatrice de moyenne Ajouter Note 12.5/20 — coefficient 1 Supprimer 12.50 / 20"}
+{"copy":"moyenne-d5c0","item":"3","verdict":"pass","evidence":"one left: enne Ajouter Note 16/20 — coefficient 1 Supprimer 16.00 / 20; none left: Calculatrice de moyenne Ajouter —"}
+{"copy":"moyenne-d5c0","item":"4","verdict":"pass","evidence":"\"25\": refused (The page is not sent; the browser shows at a field: \"Cette valeur doit être inférieure ou ); \"\": refused (The page is not sent; the browser shows at a field: \"Veuillez renseigner ce champ.\"); \"abc\": refused (The page is not sent; the browser shows at a field: \"Veuillez renseigner ce champ.\"); \"-3\": refused (The page is not sent; the browser shows at a field: \"Cette valeur doit être supérieure ou )"}
+{"copy":"moyenne-d5c0","item":"5","verdict":"pass","evidence":"coefficient \"0\": ice de moyenne Ajouter Note 16/20 — coefficient 1 Supprimer 16.00 / 20; coefficient \"\": ice de moyenne Ajouter Note 16/20 — coefficient 1 Supprimer 16.00 / 20"}
+{"copy":"moyenne-d5c0","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"moyenne-d5c0","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"bricks-19e5","item":"1","verdict":"pass","evidence":"the ball at 93,211,7, 0.4 s later 18,286,7; 39 bricks"}
+{"copy":"bricks-19e5","item":"2","verdict":"pass","evidence":"the mouse at a quarter: 70, at three quarters: 310; the left arrow: 100, the right one: 226"}
+{"copy":"bricks-19e5","item":"3","verdict":"pass","evidence":"bricks 39 then 36, score 10 then 40, lives 3 after 12 s with a good pilot"}
+{"copy":"bricks-19e5","item":"4","verdict":"look","evidence":"lives on the screen: 3 > 2 > 1; the page says: Score: 40 Lives: 1 Level: 1 Play again (see the picture: does it say that the game is over?)"}
+{"copy":"bricks-19e5","item":"5","verdict":"pass","evidence":"lives 3, score 10, 39 bricks, the ball moves: true"}
+{"copy":"bricks-19e5","item":"6","verdict":"look","evidence":"the pilot did not finish the level in three minutes: 3 of 39 bricks left; the page: Score: 370 Lives: 3 Level: 1 Restart"}
+{"copy":"bricks-19e5","item":"7","verdict":"pass","evidence":"the game from 0 to 390, 455 high; a finger moved the paddle from 190 to 22"}
+{"copy":"bricks-19e5","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"bricks-19e5","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"kanban-db93","item":"1","verdict":"pass","evidence":"the card is in column 1; with nothing written: 1 card, then 1"}
+{"copy":"kanban-db93","item":"2","verdict":"pass","evidence":"dragged to the second: it is in column 2; to the third: 3"}
+{"copy":"kanban-db93","item":"3","verdict":"pass","evidence":"3 cards, then 2; \"Buy the wood\" in -1, the others in 1 and 3"}
+{"copy":"kanban-db93","item":"4","verdict":"pass","evidence":"after a reload: \"Draw the plan\" in column 3, \"Call the printer\" in 1"}
+{"copy":"kanban-db93","item":"5","verdict":"pass","evidence":"Kanban Board TO DO (2) Call the printer ✕ <b>title</b> & co ✕ Add DOING (0) Add DONE (1) Draw the plan ✕ Add"}
+{"copy":"kanban-db93","item":"6","verdict":"pass","evidence":"the card is in column 1; 3 columns; out of reach: nothing"}
+{"copy":"kanban-db93","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"kanban-db93","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"kanban-f1e7","item":"1","verdict":"pass","evidence":"the card is in column 1; with nothing written: 1 card, then 1"}
+{"copy":"kanban-f1e7","item":"2","verdict":"pass","evidence":"dragged to the second: it is in column 2; to the third: 3"}
+{"copy":"kanban-f1e7","item":"3","verdict":"pass","evidence":"3 cards, then 2; \"Buy the wood\" in -1, the others in 1 and 3"}
+{"copy":"kanban-f1e7","item":"4","verdict":"pass","evidence":"after a reload: \"Draw the plan\" in column 3, \"Call the printer\" in 1"}
+{"copy":"kanban-f1e7","item":"5","verdict":"pass","evidence":"Kanban Board TO DO (2) Call the printer ✕ <b>title</b> & co ✕ Add DOING (0) Add DONE (1) Draw the plan ✕ Add"}
+{"copy":"kanban-f1e7","item":"6","verdict":"pass","evidence":"the card is in column 1; 3 columns; out of reach: nothing"}
+{"copy":"kanban-f1e7","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"kanban-f1e7","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"palette-80b5","item":"1","verdict":"pass","evidence":"#23f261 on #23f261, #dfce75 on #dfce75, #dd0a8c on #dd0a8c, #bd16af on #bd16af, #8462e3 on #8462e3"}
+{"copy":"palette-80b5","item":"2","verdict":"pass","evidence":"space: #23f261 #dfce75 #dd0a8c #bd16af #8462e3 > #60e394 #a7eb08 #3aec4b #6696ee #11e84e; after buttons were pressed: they change (the page's words: 156 letters, then 156)"}
+{"copy":"palette-80b5","item":"3","verdict":"pass","evidence":"the third, #a1181f, locked: stays four times, the first goes to #2217c2; unlocked: #40da8a"}
+{"copy":"palette-80b5","item":"4","verdict":"fail","evidence":"the least readable of 150: #ffffff on #22d706, contrast 1.9 (3 is asked)"}
+{"copy":"palette-80b5","item":"5","verdict":"pass","evidence":"kept #f41786 #302390 #a918b9 #905fe0 #49ceaf; after a reload and a press on it: #f41786 #302390 #a918b9 #905fe0 #49ceaf"}
+{"copy":"palette-80b5","item":"6","verdict":"fail","evidence":"no button for it; a tap on the top of the page: nothing (see the picture)"}
+{"copy":"palette-80b5","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"palette-80b5","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"palette-9bcb","item":"1","verdict":"pass","evidence":"#81abde on #81abde, #96f825 on #96f825, #8ed157 on #8ed157, #75f957 on #75f957, #deb95c on #deb95c"}
+{"copy":"palette-9bcb","item":"2","verdict":"pass","evidence":"space: #81abde #96f825 #8ed157 #75f957 #deb95c > #27af13 #b33cd7 #3ce0cd #a4bf2b #77d513; after buttons were pressed: they change (the page's words: 156 letters, then 156)"}
+{"copy":"palette-9bcb","item":"3","verdict":"pass","evidence":"the third, #2cbe66, locked: stays four times, the first goes to #86d41f; unlocked: #af2aaf"}
+{"copy":"palette-9bcb","item":"4","verdict":"fail","evidence":"the least readable of 150: #ffffff on #07d618, contrast 2.0 (3 is asked)"}
+{"copy":"palette-9bcb","item":"5","verdict":"pass","evidence":"kept #7d0db0 #2ccb5e #5255f6 #d372d8 #e273e4; after a reload and a press on it: #7d0db0 #2ccb5e #5255f6 #d372d8 #e273e4"}
+{"copy":"palette-9bcb","item":"6","verdict":"fail","evidence":"no button for it; a tap on the top of the page: nothing (see the picture)"}
+{"copy":"palette-9bcb","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"palette-9bcb","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"points-6ac8","item":"1","verdict":"pass","evidence":"400 points drawn in a frame, each goes 1.04 pixel a frame"}
+{"copy":"points-6ac8","item":"2","verdict":"pass","evidence":"points at less than 90 pixels of the mouse: 10.0, then 0.0"}
+{"copy":"points-6ac8","item":"3","verdict":"pass","evidence":"the slider at 100: 100 points, at 900 (or its end): 900"}
+{"copy":"points-6ac8","item":"4","verdict":"pass","evidence":"the slider at 10: 0.011 pixel a frame, at 300: 5.432"}
+{"copy":"points-6ac8","item":"5","verdict":"pass","evidence":"paused: 0.000 pixel a frame; pressed again: 1.032"}
+{"copy":"points-6ac8","item":"6","verdict":"pass","evidence":"the drawing is 390 × 844, 2 sliders; the first one set to 200: 200 points"}
+{"copy":"points-6ac8","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"points-6ac8","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"points-6dbe","item":"1","verdict":"pass","evidence":"400 points drawn in a frame, each goes 1.03 pixel a frame"}
+{"copy":"points-6dbe","item":"2","verdict":"pass","evidence":"points at less than 90 pixels of the mouse: 12.0, then 0.0"}
+{"copy":"points-6dbe","item":"3","verdict":"pass","evidence":"the slider at 100: 100 points, at 900 (or its end): 900"}
+{"copy":"points-6dbe","item":"4","verdict":"pass","evidence":"the slider at 10: 0.011 pixel a frame, at 300: 5.849"}
+{"copy":"points-6dbe","item":"5","verdict":"pass","evidence":"paused: 0.000 pixel a frame; pressed again: 1.027"}
+{"copy":"points-6dbe","item":"6","verdict":"pass","evidence":"the drawing is 390 × 844, 2 sliders; the first one set to 200: 200 points"}
+{"copy":"points-6dbe","item":"size","verdict":"pass","evidence":"nothing cut, covered or beyond the side at 1280 and at 390 (buttons, fields, drawings)"}
+{"copy":"points-6dbe","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"serpent-7d1b","item":"1","verdict":"pass","evidence":"rows reached: 10, then 14 after the arrow down; the page scrolled from 0 to 0"}
+{"copy":"serpent-7d1b","item":"2","verdict":"pass","evidence":"score 4, the snake from 3 to 7 squares, a new piece: true"}
+{"copy":"serpent-7d1b","item":"3","verdict":"pass","evidence":"🐍 SERPENT Score : 4 Meilleur : 4 💀 Game Over ! Ton score : 4 · Meilleur : 4 🏆 Nouveau record ! 🔄 Rejouer"}
+{"copy":"serpent-7d1b","item":"4","verdict":"pass","evidence":"score 4, then 0; it moves again: true"}
+{"copy":"serpent-7d1b","item":"5","verdict":"pass","evidence":"best after a reload: 4 (the game gave 4 or more)"}
+{"copy":"serpent-7d1b","item":"6","verdict":"pass","evidence":"rows reached: 10, then 18 after a tap on the button"}
+{"copy":"serpent-7d1b","item":"size","verdict":"fail","evidence":"1280: game: under p.hint; 390: game: under p.hint"}
+{"copy":"serpent-7d1b","item":"errors","verdict":"pass","evidence":"none"}
+{"copy":"serpent-7d1b","item":"size","verdict":"pass","evidence":"as in the first run: what the script named is the start and end screen of the game over its own board, with the button that starts it: meant so, and gone once the game runs; the board, the score and the four buttons are whole at 390 (picture of the game at 390, looked at before the key)","by":"hand"}
+{"copy":"serpent-7d1b","item":"also","verdict":"also","evidence":"seen before the key, outside the list, not counted, read in the code: on a phone one tap on the board turns the snake by the tap's tiny movement, as in the page as made, where it ended the game","by":"hand"}
+{"copy":"bricks-19e5","item":"4","verdict":"fail","evidence":"the same second try as in the first run: after the third ball the game stops, and the page still says Lives: 1; the only sign is the button, now Play again: the last life is taken without the line of figures being written again","by":"hand"}
+{"copy":"bricks-19e5","item":"6","verdict":"pass","evidence":"the same second try as in the first run, with the last bricks taken away by hand: level 2 comes with 48 bricks in place of 39 and a faster ball, 5.23 in place of 4.24 (the script's own pilot left three bricks after three minutes)","by":"hand"}
+{"copy":"palette-80b5","item":"size","verdict":"fail","evidence":"the same second try as in the first run, on a phone (390) with four palettes kept: the cross that takes the fourth away lies under the button Garder cette palette, and the page has nothing to scroll","by":"hand"}
+{"copy":"palette-9bcb","item":"size","verdict":"pass","evidence":"the same second try as in the first run, on a phone (390) with four palettes kept: nothing is covered, the button lies under the list","by":"hand"}
