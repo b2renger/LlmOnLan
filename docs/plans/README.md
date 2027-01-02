@@ -296,6 +296,9 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 does not count the weights of a model that comes with a small draft model, which is Gemma 4's case (E4B and the 12B measured; Qwen4, Qwen3 and Gemma 3 are counted), so a card that is too small is never seen to be. A new farm on a small card starts with Gemma 4 E4B: for two people, held to 8 GB, it wrote 43 tokens a second in place of 243. Being corrected on the branch `auto-context`, **for the farm that
 comes after client v0.2.39**: with the right context a small card gives about 16,000 tokens a person, where LOL Chat needs `small-farm-tools` (section 4). Done when: the right size on a card that spills, one that fits, a Mac and a card without `nvidia-smi`; the old answers in
 `ollama-ctx.json` measured again; a first start not much longer. **M**.
+*State, 2027-01-02, 07:05:* written, the farm's suite green (417 passed, 5 skipped for want of a Python or a file). **Before it joins:** one real run on the card (five minutes: the 12B after Qwen4 on the whole card, E4B after the 12B, E4B on 8 GB), since the
+order in which the card is read changed after the measures; then a stranger's reading. Seen and not corrected: `up.js` reads the same wrong number for Gemma 4 in two other places (what llama.cpp is sized beside, and the memory shown for the document reader's model).
+*A question for the owner:* should the panel say so when a person gets 8,192 tokens or less? Today only the farm's log gives the number.
 
 **Open WebUI's scheduled automations fail in our client** (found 2027-01-02 in the real client, Open WebUI 0.14.3, on Windows; older than v0.2.39): *"Every Monday at 9…"*,
 in LOL Chat or through its Automations, ends in *Invalid RRULE: Error during worker process initialization*. The process that checks the schedule loads our `sidecar/launcher.py` again, which calls `app()` with no
