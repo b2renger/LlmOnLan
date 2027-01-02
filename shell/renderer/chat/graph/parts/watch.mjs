@@ -473,7 +473,7 @@ export const watchPart = /** @type {any} */ ({
       const door = sensesDoor();
       toGet = door ? await door.missing(/** @type {any} */ (EYE_FILES)[read(live.settings).job]) : 0;
       // The two jobs that came later are offered only by a version that can get what they need. (A graph from a newer one keeps its choice, and says so.)
-      for (const o of jobSelect.options) if (o.value === 'tags' || o.value === 'picture') o.hidden = o.disabled = !door || (o.value !== jobSelect.value && await door.missing(/** @type {any} */ (EYE_FILES)[o.value]) === null);
+      for (const o of jobSelect.querySelectorAll('option')) if (o.value === 'tags' || o.value === 'picture') o.hidden = o.disabled = !door || (o.value !== jobSelect.value && await door.missing(/** @type {any} */ (EYE_FILES)[o.value]) === null);
       paint(snaps.get(id) || OFF);
     }
 
