@@ -212,7 +212,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     fail: [['It does not look like it', 'Send the picture of one part only, and ask for that part.']],
     leaves: 'The picture goes to the farm’s model, and is kept with the chat on this computer.' },
   { n: 27, id: 'errors', group: 'chat', tab: 'chat', title: 'When the page shows errors',
-    what: 'After each reply, LlmOnLan runs the page once, hidden, and tells you what broke.',
+    what: 'After each reply, LlmOnLan runs the page once, hidden, and tells you what broke. Also a drawing that does not show because its place is not a number.',
     steps: ['Read the line under the reply: how many errors, in which file.', 'Press **Try to fix the errors**: the agent gets them and corrects.', 'Still there after two tries? Go back to the last version that worked (tutorial 24), and ask in another way.'] },
   { n: 28, id: 'screens', group: 'chat', tab: 'chat', title: 'On a phone, and in front of the class',
     what: 'See the page at the size of a phone, a tablet or a projector, then let the room open it.',

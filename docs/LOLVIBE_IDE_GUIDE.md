@@ -370,6 +370,8 @@ Nothing goes to the agent unless you press it.
   and names where: that part did not run, so its errors, if any, are not in the list. A web font or a stylesheet gets
   no such line: no code waits for it.
 - A page that never answers (an endless loop) is stopped after 10 seconds and says so.
+- *Since v0.2.39.* A drawing with no place is said too: *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."* The browser says nothing of it: the ball is
+  simply not there. It is for drawings on a canvas (p5.js too), not for 3D.
 - With **Plan first** on, the agent first answers the button with a plan: press **Go ahead** to let it fix the page.
 
 ## 4. Share on the LAN

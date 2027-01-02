@@ -4544,6 +4544,27 @@ before the names were opened.
 - **Before, nobody knew:** all twenty pages without the line load p5 from cdnjs or jsDelivr, and the check of the page answers *"it was not checked"*.
 - **Not measured:** other models (Mistral 5 Nano, Qwen3.6), a project of many files, a sketch of more than one request but the one above.
 
+### Step 2: the check says when a drawing gets a value that is not a number (2027-01-01, 23:06, to 2027-01-02, 00:50)
+
+**Kept.** In the check's hidden window only, the calls of a 2D canvas that draw or move are looked at; the first one given `NaN` is named under the reply, with the line of the project's own code. The rule was written before the first run: the five silent sketches found, and nothing said of a page that works.
+On this computer, by the processor, with the code that ships (`pageCheck.ts`).
+
+| Pages | How many | The new line | Any line of the check |
+|---|---|---|---|
+| the five silent sketches of the evening | 5 | **5**, each with its line | 5 |
+| the 13 other wrong ones of that evening | 13 | 0 | 11, as before |
+| the 70 right ones | 70 | **0** | **0** |
+| the 40 pages of step 1 | 40 | 0 | 2 (one wrong, one not checked: p5.sound from a site) |
+| other pages with a 2D canvas, no two the same: 55 of this repository, 388 kept from older benches (78 films among them all, 216 older ball sketches that their own check passes) | 443 | **0** | not counted |
+
+- **Of the 18 wrong sketches the check now names 16** (11 before), with the project's own p5 beside each. As they were written they load p5 from a site: such a page is still not checked, before and after. The last two are a ball at the wrong speed and a ball that leaves the canvas: for a person's eye.
+- **A first picture with no time yet** (`draw()` called by hand before the browser gives the time) is not said: only what lasts.
+- **Two false lines that none of these pages showed,** found by asking what the check lacks that a person has, and corrected: a drawing whose place comes from data that the check did not load (it reaches nothing outside), and one that waits for the mouse. The first is not said; for the second the window says once, after 2.5 s and only when such a value is there, that the mouse moved.
+  The four cases are in `ide/pictures/page-check-cases/` (9 to 12), and every page above was run again after it.
+- **Seen on the way:** four checks at once in one program give false errors (they share one window's session). The app makes one at a time; a bench must too.
+- **And on a busy computer the check can give up before it starts:** it waits 3 seconds for its window. In the last run, beside two other agents' programs, that was 40 pages of 659 (run again until each was read). The person is then told nothing, as before this step: that wait is not changed by it.
+- **Not seen:** a 3D canvas, whose values go to the graphics card and not through these calls; a drawing given a number that is only wrong; a fault that comes later than the 4 seconds, or after a click. A page that waits for a press on *Start* before its drawing has a place is said too: it does not show yet.
+
 ## Unreal: is it the model, or what stands between them? (2027-01-01, by evening)
 
 The owner, on the page of the nine things: *"How can improve this ? is this a model issue ? a harness one ? do muse or mistral nano give better results ?"*
