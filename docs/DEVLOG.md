@@ -59,7 +59,7 @@ The end of the night asked for by the owner. Everything is in [RESULTS](spike/RE
 - **The Farm app's first screen is unchanged:** Code alone with Strata, a computer of 32 GB, doesn't make it install only the small model.
 - **Going back to farm-v0.0.74:** its own code reads `start: general, strata` (run). Nano or Glimmer chosen in Strata is still refused: *Remove Strata* first, as before.
 - **Tests:** the new ones red on the code of before. On `27c7761c`: the whole farm suite, 409 passed and 5 skipped; the Farm app's three; the three starts through a real `lol up` with stand-ins, 76 checks (`strata-models.mjs`, 62 before). The panel looked at, wide and narrow; it has one theme, dark.
-- **Not tried:** the two buttons on a real card; a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
+- **Not tried:** the two buttons on a real card (done since: the entry of the press); a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
 
 ## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
 
